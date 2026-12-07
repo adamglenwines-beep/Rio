@@ -1321,3 +1321,17 @@ at a stone quay (z = 14) with calm sea beyond. The pier leaves the quay in front
 houses: uneven planks, round piles with cross bracing, rope rails, lamp posts and strings of
 lights, nets, crates, moored boats, and a bougainvillea pergola with a bench, pots and a lemon tree
 at the head. Views 9–16. `scripts/pier.gd`, `shaders/water.gdshader`; pier wood uses Planks012.
+
+## Godot test v1.5 · Churches and breakwater (8 Dec 2026)
+Adam said the church was not up to standard and asked for a rustic level 1 and the current level
+as well, then a stone breakwater based on the reference photos.
+- **Level 1 chapel** (`Church.build_chapel_extras`): small rubble-stone shell (Bricks078), slate
+  gable roof, bell-cote with a real bell, round window, weathered lime-wash, dry-stone yard wall.
+- **Higher-level parish church** (`Church.build_parish`): façade slab with truly recessed portal,
+  rose window and niches; giant pilasters, entablature and pediment; black-and-white striped
+  Ligurian portal with columns; panelled doors; buttresses and apse; bell tower with open belfry,
+  bell, clock, pinnacles and dome; pebble-mosaic (risseu) forecourt, cypresses.
+- All stone trim on every building now uses chamfered boxes (`MeshBuilder.bbox`).
+- **Breakwater** (`scripts/breakwater.gd`), after `photos/vernazza-aerial-harbour-breakwater.jpg`
+  and `vernazza-tower-breakwater.jpg`: dog-leg paved mole with parapet, heaped pale boulders on
+  the sea side (rock_face_03 texture), foam patches, round head with a harbour light, moored boats.

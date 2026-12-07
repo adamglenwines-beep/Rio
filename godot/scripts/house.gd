@@ -107,20 +107,20 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 	for g in gaps:
 		if g[0] - cur > 0.05:
 			var mid: float = (cur + g[0]) * 0.5
-			mb.box("stone", p.call(mid, 0.28, 0.045), Vector3(g[0] - cur, 0.56, 0.09), basis,
+			mb.bbox("stone", p.call(mid, 0.28, 0.045), Vector3(g[0] - cur, 0.56, 0.09), basis,
 				trim.darkened(0.12))
-			mb.box("stone", p.call(mid, 0.59, 0.03), Vector3(g[0] - cur, 0.07, 0.13), basis, trim)
+			mb.bbox("stone", p.call(mid, 0.59, 0.03), Vector3(g[0] - cur, 0.07, 0.13), basis, trim)
 		cur = max(cur, g[1])
 
 	# string course at first-floor level, cornice under the eaves
 	if int(spec.floors) > 1 and spec.get("string_course", true):
-		mb.box("stone", p.call(width / 2, GF - 0.02, 0.04), Vector3(width + 0.16, 0.17, 0.08),
+		mb.bbox("stone", p.call(width / 2, GF - 0.02, 0.04), Vector3(width + 0.16, 0.17, 0.08),
 			basis, trim)
-		mb.box("stone", p.call(width / 2, GF + 0.085, 0.06), Vector3(width + 0.24, 0.05, 0.12),
+		mb.bbox("stone", p.call(width / 2, GF + 0.085, 0.06), Vector3(width + 0.24, 0.05, 0.12),
 			basis, trim)
-	mb.box("stone", p.call(width / 2, hgt - 0.13, 0.07), Vector3(width + 0.28, 0.26, 0.14),
+	mb.bbox("stone", p.call(width / 2, hgt - 0.13, 0.07), Vector3(width + 0.28, 0.26, 0.14),
 		basis, trim)
-	mb.box("stone", p.call(width / 2, hgt - 0.34, 0.035), Vector3(width + 0.14, 0.16, 0.07),
+	mb.bbox("stone", p.call(width / 2, hgt - 0.34, 0.035), Vector3(width + 0.14, 0.16, 0.07),
 		basis, trim.darkened(0.06))
 
 	# quoins: alternating long and short corner stones
@@ -130,9 +130,9 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 		while y < hgt - 0.75:
 			var qw := 0.52 if k % 2 == 0 else 0.34
 			var tone := trim.darkened(0.04 * (k % 3))
-			mb.box("stone", p.call(qw / 2 - 0.03, y + 0.2, 0.035), Vector3(qw, 0.37, 0.07),
+			mb.bbox("stone", p.call(qw / 2 - 0.03, y + 0.2, 0.035), Vector3(qw, 0.37, 0.07),
 				basis, tone)
-			mb.box("stone", p.call(width - qw / 2 + 0.03, y + 0.2, 0.035), Vector3(qw, 0.37, 0.07),
+			mb.bbox("stone", p.call(width - qw / 2 + 0.03, y + 0.2, 0.035), Vector3(qw, 0.37, 0.07),
 				basis, tone)
 			y += 0.41
 			k += 1
@@ -168,6 +168,10 @@ static func _layout(rng: RandomNumberGenerator, spec: Dictionary, sd: Dictionary
 				ops.append(_op("door", cu, 2.1, 0.18, 2.5, true, 0, b))
 			"lancet":    # tall arched church window, no shutters
 				ops.append(_op("window", cu, 0.95, 3.4, 2.7, true, 0, b))
+			"chapel_door":
+				ops.append(_op("door", cu, 1.3, 0.18, 1.5, true, 0, b))
+			"slitwin":
+				ops.append(_op("window", cu, 0.5, 2.0, 0.9, true, 0, b))
 			"belfry":    # open arch near the top of a tower
 				ops.append(_op("void", cu, min(bw - 1.3, 1.5), height(spec) - 4.3, 2.0, true, 0, b))
 				ops.append(_op("void", cu, 0.34, height(spec) * 0.42, 1.1, false, 0, b))
@@ -294,28 +298,28 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 			var c: Vector3 = p.call(cu, v1, to * 0.5) + radial * (rad + TRIM_W * 0.5)
 			var key := k == segs2 / 2
 			var sz := Vector3(TRIM_W * (1.25 if key else 1.0), seg_len * 1.04, to * (1.5 if key else 1.0))
-			mb.box("stone", c, sz, Basis(radial, tang, n), trim.darkened(0.03 * (k % 2)))
+			mb.bbox("stone", c, sz, Basis(radial, tang, n), trim.darkened(0.03 * (k % 2)))
 		for sgn in [-1.0, 1.0]:
 			var uu: float = cu + sgn * (rad + TRIM_W * 0.5)
-			mb.box("stone", p.call(uu, (v0 + v1) / 2, to * 0.5), Vector3(TRIM_W, v1 - v0, to), basis, trim)
-			mb.box("stone", p.call(uu, v1, to * 0.6), Vector3(TRIM_W + 0.05, 0.12, to * 1.3), basis, trim)
+			mb.bbox("stone", p.call(uu, (v0 + v1) / 2, to * 0.5), Vector3(TRIM_W, v1 - v0, to), basis, trim)
+			mb.bbox("stone", p.call(uu, v1, to * 0.6), Vector3(TRIM_W + 0.05, 0.12, to * 1.3), basis, trim)
 	else:
 		for sgn in [-1.0, 1.0]:
 			var uu: float = cu + sgn * (rad + TRIM_W * 0.5)
-			mb.box("stone", p.call(uu, (v0 + v1) / 2, to * 0.5), Vector3(TRIM_W, v1 - v0, to), basis, trim)
-		mb.box("stone", p.call(cu, v1 + TRIM_W * 0.55, to * 0.6),
+			mb.bbox("stone", p.call(uu, (v0 + v1) / 2, to * 0.5), Vector3(TRIM_W, v1 - v0, to), basis, trim)
+		mb.bbox("stone", p.call(cu, v1 + TRIM_W * 0.55, to * 0.6),
 			Vector3(ow + TRIM_W * 2 + 0.12, TRIM_W * 1.1, to * 1.25), basis, trim)
 		if kind == "shop":
-			mb.box("stone", p.call(cu, v1 + TRIM_W * 1.2, to * 0.9),
+			mb.bbox("stone", p.call(cu, v1 + TRIM_W * 1.2, to * 0.9),
 				Vector3(ow + TRIM_W * 2 + 0.24, 0.07, to * 1.8), basis, trim)
 	if kind == "window" or kind == "shop":
-		mb.box("stone", p.call(cu, v0 - 0.055, (to + 0.1) * 0.5),
+		mb.bbox("stone", p.call(cu, v0 - 0.055, (to + 0.1) * 0.5),
 			Vector3(ow + TRIM_W * 2 + 0.18, 0.11, to + 0.12), basis, trim)
-		mb.box("stone", p.call(cu, v0 - 0.15, to * 0.5),
+		mb.bbox("stone", p.call(cu, v0 - 0.15, to * 0.5),
 			Vector3(ow + TRIM_W * 2 + 0.06, 0.09, to), basis, trim.darkened(0.06))
 	if kind == "door" or (kind == "shop" and op.arch):
-		mb.box("stone", p.call(cu, 0.09, 0.3), Vector3(ow + 0.75, 0.18, 0.6), basis, trim.darkened(0.08))
-		mb.box("stone", p.call(cu, 0.045, 0.62), Vector3(ow + 1.1, 0.09, 0.5), basis, trim.darkened(0.14))
+		mb.bbox("stone", p.call(cu, 0.09, 0.3), Vector3(ow + 0.75, 0.18, 0.6), basis, trim.darkened(0.08))
+		mb.bbox("stone", p.call(cu, 0.045, 0.62), Vector3(ow + 1.1, 0.09, 0.5), basis, trim.darkened(0.14))
 
 	if (kind == "window" or kind == "french") and not op.arch and spec.get("shutters", true):
 		_shutters(mb, rng, op, p, r, n, shut, spec.get("shutters_closed", 0.15), spec.get("mat_shutter", "paint"))
@@ -400,8 +404,8 @@ static func _balcony(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionary
 	var bw: float = (op.u1 - op.u0) + 1.0
 	var dep := 0.85
 	var v: float = op.v0
-	mb.box("stone", p.call(cu, v - 0.07, dep * 0.5), Vector3(bw, 0.14, dep), basis, trim)
-	mb.box("stone", p.call(cu, v - 0.17, dep * 0.5 - 0.04), Vector3(bw - 0.12, 0.07, dep - 0.08), basis,
+	mb.bbox("stone", p.call(cu, v - 0.07, dep * 0.5), Vector3(bw, 0.14, dep), basis, trim)
+	mb.bbox("stone", p.call(cu, v - 0.17, dep * 0.5 - 0.04), Vector3(bw - 0.12, 0.07, dep - 0.08), basis,
 		trim.darkened(0.07))
 	for sgn in [-1.0, 1.0]:
 		var uu: float = cu + sgn * (bw * 0.5 - 0.22)
@@ -544,7 +548,7 @@ static func _chimney(mb: MeshBuilder, rng: RandomNumberGenerator, w: float, d: f
 	var base := Vector3(x, hgt + 0.4, z)
 	var hh := rng.randf_range(1.5, 2.1)
 	mb.box("wall", base + UP * hh * 0.5, Vector3(0.6, hh, 0.6))
-	mb.box("stone", base + UP * (hh + 0.05), Vector3(0.78, 0.1, 0.78), Basis.IDENTITY, Color(0.78, 0.74, 0.66))
+	mb.bbox("stone", base + UP * (hh + 0.05), Vector3(0.78, 0.1, 0.78), Basis.IDENTITY, Color(0.78, 0.74, 0.66))
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			mb.box("paint", base + UP * (hh + 0.2) + Vector3(sx * 0.26, 0, sz * 0.26), Vector3(0.1, 0.22, 0.1),

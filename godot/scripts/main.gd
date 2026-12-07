@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.3 · Other buildings and pier"
+const VERSION := "Borgo · Godot test v1.5 · Churches and breakwater"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -77,20 +77,6 @@ var TEX_HOUSES := [
 
 # Other building types, standing in a row to the right of the piazza and facing the sun.
 var EXTRA := [
-	{   # church nave: gabled front, big arched door, tall arched side windows
-		"name": "Church", "pos": Vector3(36, 0, -13.5), "rot": 0.0, "w": 9.0, "d": 15.0, "floors": 1, "height": 8.6,
-		"tint": Color(0.93, 0.82, 0.66), "wear": 0.3, "trim": CREAM, "seed": 101, "roof": "gable", "pitch": 27.0,
-		"door": Color(0.26, 0.36, 0.26), "chimney": false, "shutters": false, "quoins": true,
-		"sides": {"front": {"bays": 1, "gf": ["portal"]}, "left": {"bays": 4, "gf": ["lancet", "lancet", "lancet", "lancet"]},
-			"right": {"bays": 4, "gf": ["lancet", "lancet", "none", "none"]}, "back": "blank"},
-	},
-	{   # bell tower
-		"name": "Tower", "pos": Vector3(42.4, 0, -17.2), "rot": 0.0, "w": 3.8, "d": 3.8, "floors": 1, "height": 18.5,
-		"tint": Color(0.86, 0.80, 0.70), "wear": 0.55, "trim": CREAM, "seed": 103, "pitch": 48.0, "overhang": 0.35,
-		"chimney": false, "shutters": false, "quoins": true,
-		"sides": {"front": {"bays": 1, "gf": ["belfry"]}, "left": {"bays": 1, "gf": ["belfry"]},
-			"right": {"bays": 1, "gf": ["belfry"]}, "back": {"bays": 1, "gf": ["belfry"]}},
-	},
 	{   # harbour-front tower house: boat stores below, four floors of rooms above
 		"name": "Harbour1", "pos": Vector3(53, 0, -9.5), "rot": 0.0, "w": 5.6, "d": 7.0, "floors": 5,
 		"tint": Color(0.84, 0.40, 0.36), "wear": 0.6, "trim": CREAM, "shutter": GREEN, "seed": 107,
@@ -121,13 +107,20 @@ var VIEWS := [
 	{"name": "texture-close", "target": Vector3(-50.5, 4.6, -5), "yaw": 78.0, "pitch": -2.0, "dist": 10.0, "fov": 55.0},
 	{"name": "texture-vs-drawn", "target": Vector3(-30, 4.0, -4), "yaw": 22.0, "pitch": -20.0, "dist": 58.0, "fov": 42.0},
 	{"name": "other-buildings", "target": Vector3(55, 6.5, -8), "yaw": 0.0, "pitch": -7.0, "dist": 50.0, "fov": 50.0},
-	{"name": "church", "target": Vector3(38, 8.0, -8), "yaw": 22.0, "pitch": 3.0, "dist": 24.0, "fov": 55.0},
+	{"name": "church", "target": Vector3(39, 9.0, -8), "yaw": 20.0, "pitch": 4.0, "dist": 27.0, "fov": 58.0},
+	{"name": "church-portal", "target": Vector3(38, 3.6, -6), "yaw": 14.0, "pitch": 2.0, "dist": 9.5, "fov": 58.0},
+	{"name": "chapel", "target": Vector3(24.6, 3.0, -6), "yaw": 24.0, "pitch": -3.0, "dist": 13.0, "fov": 55.0},
+	{"name": "both-churches", "target": Vector3(32.5, 7.0, -7), "yaw": 6.0, "pitch": -4.0, "dist": 34.0, "fov": 55.0},
 	{"name": "harbour-houses", "target": Vector3(56, 6.5, -6), "yaw": -14.0, "pitch": 2.0, "dist": 20.0, "fov": 55.0},
 	{"name": "olive-press", "target": Vector3(73, 2.5, -6), "yaw": 16.0, "pitch": -5.0, "dist": 15.0, "fov": 52.0},
 	{"name": "pier", "target": Vector3(56, 0.5, 29), "yaw": 62.0, "pitch": -14.0, "dist": 30.0, "fov": 48.0},
 	{"name": "pier-walk", "target": Vector3(56, 1.5, 34), "yaw": 180.0, "pitch": -5.0, "dist": 19.0, "fov": 58.0},
 	{"name": "pier-from-sea", "target": Vector3(56, 3.5, 12), "yaw": -16.0, "pitch": -5.0, "dist": 46.0, "fov": 46.0},
 	{"name": "pier-head", "target": Vector3(55.5, 1.2, 40.5), "yaw": 130.0, "pitch": -12.0, "dist": 10.5, "fov": 55.0},
+	{"name": "breakwater", "target": Vector3(76, 0.5, 38), "yaw": -128.0, "pitch": -22.0, "dist": 44.0, "fov": 46.0},
+	{"name": "breakwater-walk", "target": Vector3(82.5, 1.6, 34), "yaw": 180.0, "pitch": -6.0, "dist": 17.0, "fov": 60.0},
+	{"name": "breakwater-rocks", "target": Vector3(84, 0.5, 30), "yaw": 118.0, "pitch": -9.0, "dist": 20.0, "fov": 52.0},
+	{"name": "harbour-from-above", "target": Vector3(66, 0, 26), "yaw": 150.0, "pitch": -38.0, "dist": 78.0, "fov": 44.0},
 	{"name": "red-house-close", "target": Vector3(-9.2, 4.6, -9), "yaw": -18.0, "pitch": 2.0, "dist": 10.5, "fov": 50.0},
 ]
 
@@ -162,6 +155,7 @@ func _ready() -> void:
 	_texture_houses()
 	_extra_buildings(wall_shader)
 	_harbour()
+	_churches(wall_shader)
 
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
@@ -225,39 +219,6 @@ func _extra_buildings(wall_shader: Shader) -> void:
 		add_child(mi)
 
 	var pale := Color(0.66, 0.63, 0.58)
-	# church: pediment trim, rose window, cross, wide steps
-	var cz := -6.0
-	var apex := 8.6 + 4.5 * tan(deg_to_rad(27.0))
-	for sgn in [-1.0, 1.0]:
-		var a := Vector3(36 + sgn * 4.7, 8.6, cz + 0.08)
-		var b := Vector3(36, apex + 0.1, cz + 0.08)
-		var dn := (b - a).normalized()
-		mb.box("stone", (a + b) * 0.5, Vector3((b - a).length() + 0.3, 0.32, 0.22), Basis(dn, Vector3.BACK.cross(dn), Vector3.BACK), CREAM)
-	mb.box("stone", Vector3(36, 8.5, cz + 0.07), Vector3(9.5, 0.3, 0.18), Basis.IDENTITY, CREAM)
-	var rc := Vector3(36, 6.1, cz)
-	var glass_cols := [Color(0.20, 0.32, 0.55), Color(0.55, 0.20, 0.22), Color(0.70, 0.55, 0.20), Color(0.20, 0.42, 0.34)]
-	for k in 16:
-		var a0 := TAU * k / 16.0
-		var a1 := TAU * (k + 1) / 16.0
-		var am := (a0 + a1) * 0.5
-		var p0 := rc + Vector3(cos(a0), sin(a0), 0) * 1.05 + Vector3(0, 0, 0.02)
-		var p1 := rc + Vector3(cos(a1), sin(a1), 0) * 1.05 + Vector3(0, 0, 0.02)
-		mb.tri("glass", rc + Vector3(0, 0, 0.02), p0, p1, Vector3.BACK, glass_cols[k % 4])
-		var radial := Vector3(cos(am), sin(am), 0)
-		var tang := Vector3(-sin(am), cos(am), 0)
-		mb.box("stone", rc + radial * 1.17 + Vector3(0, 0, 0.07), Vector3(0.26, 0.5, 0.16), Basis(radial, tang, Vector3.BACK), CREAM.darkened(0.03 * (k % 2)))
-		mb.box("stone", rc + radial * 0.55 + Vector3(0, 0, 0.05), Vector3(1.0, 0.05, 0.06), Basis(radial, tang, Vector3.BACK), CREAM)
-	mb.box("iron", Vector3(36, apex + 0.9, cz + 0.1), Vector3(0.1, 1.5, 0.1), Basis.IDENTITY, Color(0.2, 0.2, 0.22))
-	mb.box("iron", Vector3(36, apex + 1.2, cz + 0.1), Vector3(0.8, 0.1, 0.1), Basis.IDENTITY, Color(0.2, 0.2, 0.22))
-	mb.box("iron", Vector3(42.4, 18.5 + 2.9, -17.2), Vector3(0.08, 1.4, 0.08), Basis.IDENTITY, Color(0.2, 0.2, 0.22))
-	mb.box("iron", Vector3(42.4, 18.5 + 3.2, -17.2), Vector3(0.6, 0.08, 0.08), Basis.IDENTITY, Color(0.2, 0.2, 0.22))
-	for k in 3:
-		mb.box("stone", Vector3(36, 0.06 + k * 0.12, cz + 1.6 - k * 0.45), Vector3(7.0 - k * 1.2, 0.12, 2.2 - k * 0.5), Basis.IDENTITY, CREAM.darkened(0.1 - k * 0.03))
-	Props.pot_row(mb, rng, Vector3(32.0, 0, -5.6), Vector3(33.6, 0, -5.6), 3, Vector3.BACK)
-	Props.pot_row(mb, rng, Vector3(38.6, 0, -5.6), Vector3(40.2, 0, -5.6), 3, Vector3.BACK)
-	Props.lantern(mb, Vector3(34.3, 3.4, -6.0), Vector3.BACK)
-	Props.lantern(mb, Vector3(37.7, 3.4, -6.0), Vector3.BACK)
-
 	# harbour houses: boats hauled up, crates, washing between the two
 	Props.boat(mb, Vector3(52.2, 0, -2.2), deg_to_rad(18), Color(0.86, 0.84, 0.78), Color(0.75, 0.25, 0.22))
 	Props.boat(mb, Vector3(58.8, 0, -1.6), deg_to_rad(-25), Color(0.30, 0.50, 0.62), Color(0.92, 0.88, 0.78))
@@ -285,14 +246,114 @@ func _extra_buildings(wall_shader: Shader) -> void:
 		mb.quad("stone", q0 + up * 0.11, q1 + up * 0.11, q1 - up * 0.11, q0 - up * 0.11, lean * Vector3(cos((a0 + a1) * 0.5), 0, sin((a0 + a1) * 0.5)), Color(0.55, 0.53, 0.50))
 	Props.lantern(mb, Vector3(74.6, 2.6, -6.0), Vector3.BACK)
 
-	for ap in [[36.0, 11.0], [56.0, 13.0], [73.0, 13.5]]:
+	for ap in [[56.0, 13.0], [73.0, 13.5]]:
 		mb.box("stone", Vector3(ap[0], 0.012, -2.5), Vector3(ap[1], 0.03, 7.0), Basis.IDENTITY, pale)
 	var mi2 := MeshInstance3D.new()
 	mi2.mesh = mb.commit(mats)
 	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	add_child(mi2)
-	for lab in [["Church and bell tower", Vector3(38, 23.5, -11)], ["Harbour-front houses\n(boat stores below)", Vector3(56, 20.5, -9.5)],
+	for lab in [["Harbour-front houses\n(boat stores below)", Vector3(56, 20.5, -9.5)],
 			["Olive press\n(stone: Bricks078)", Vector3(73, 9.5, -9.5)]]:
+		var lb := Label3D.new()
+		lb.text = lab[0]
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 40
+		lb.outline_size = 14
+		lb.pixel_size = 0.02
+		lb.position = lab[1]
+		add_child(lb)
+
+
+func _wall_mat(wall_shader: Shader, tint: Color, wear: float, top: float) -> ShaderMaterial:
+	var wm := ShaderMaterial.new()
+	wm.shader = wall_shader
+	wm.set_shader_parameter("tint", tint)
+	wm.set_shader_parameter("wear", wear)
+	wm.set_shader_parameter("top_y", top)
+	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	return wm
+
+
+func _churches(wall_shader: Shader) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1212
+	var all := mats.duplicate()
+	var pebble := _mat(true, 0.85)
+	pebble.albedo_texture = load("res://textures/cobble.jpg")
+	pebble.albedo_color = Color(1.5, 1.5, 1.5)
+	pebble.uv1_triplanar = true
+	pebble.uv1_world_triplanar = true
+	pebble.uv1_scale = Vector3(1.4, 1.4, 1.4)
+	all["pebble"] = pebble
+	all["rubble"] = _set_mat("Bricks078", 0.45)
+	all["rubble"].albedo_color = Color(0.86, 0.84, 0.80)
+
+	# ---- level 2: parish church (front centre at PARISH)
+	var parish := Vector3(38.0, 0, -6.0)
+	var cream := Color(0.94, 0.84, 0.66)
+	var nave := {
+		"name": "ParishNave", "w": 9.3, "d": 16.0, "floors": 1, "height": 9.0, "roof": "gable", "pitch": 30.0,
+		"trim": Church.STONE, "seed": 131, "chimney": false, "shutters": false, "trim_blank": false,
+		"sides": {"front": "blank", "back": "blank", "left": {"bays": 4, "gf": ["lancet", "lancet", "lancet", "lancet"]},
+			"right": {"bays": 4, "gf": ["lancet", "none", "none", "lancet"]}},
+	}
+	var nm := _wall_mat(wall_shader, cream, 0.3, 9.0)
+	var nmi := House.build(nave, mats, nm)
+	nmi.position = parish + Vector3(0, 0, -0.45 - 8.0)
+	add_child(nmi)
+	var mb := MeshBuilder.new()
+	Church.build_parish(mb, rng)
+	var pm := all.duplicate()
+	pm["wall"] = _wall_mat(wall_shader, cream, 0.22, 30.0)
+	var pmi := MeshInstance3D.new()
+	pmi.mesh = mb.commit(pm)
+	pmi.position = parish
+	pmi.name = "ParishChurch"
+	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(pmi)
+
+	# ---- level 1: rustic chapel
+	var chapel := Vector3(24.6, 0, -6.0)
+	var slate := ShaderMaterial.new()
+	slate.shader = load("res://shaders/roof.gdshader")
+	slate.set_shader_parameter("tile_a", Color(0.40, 0.42, 0.45))
+	slate.set_shader_parameter("tile_b", Color(0.50, 0.51, 0.53))
+	slate.set_shader_parameter("tile_c", Color(0.33, 0.35, 0.39))
+	slate.set_shader_parameter("tile_w", 0.5)
+	slate.set_shader_parameter("tile_l", 0.34)
+	slate.set_shader_parameter("flat_tiles", 1.0)
+	var cm := mats.duplicate()
+	cm["slate"] = slate
+	var shell := {
+		"name": "Chapel", "w": 5.2, "d": 8.0, "floors": 1, "height": 3.9, "roof": "gable", "pitch": 34.0,
+		"trim": Color(0.66, 0.63, 0.58), "seed": 137, "chimney": false, "shutters": false, "mat_roof": "slate",
+		"door": Color(0.42, 0.32, 0.22), "flowerbox": 0.0,
+		"sides": {"front": {"bays": 1, "gf": ["chapel_door"]}, "back": "blank", "left": {"bays": 2, "gf": ["slitwin", "slitwin"]},
+			"right": {"bays": 2, "gf": ["slitwin", "slitwin"]}},
+	}
+	var sw := ShaderMaterial.new()
+	sw.shader = load("res://shaders/plaster_tex.gdshader")
+	sw.set_shader_parameter("gain", 1.1)
+	sw.set_shader_parameter("tex_scale", 0.45)
+	sw.set_shader_parameter("top_y", 3.9)
+	sw.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+	sw.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	sw.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+	var smi := House.build(shell, cm, sw)
+	smi.position = chapel + Vector3(0, 0, -4.0)
+	add_child(smi)
+	var mb2 := MeshBuilder.new()
+	Church.build_chapel_extras(mb2, rng, 5.2, 3.9, 34.0)
+	var cmi := MeshInstance3D.new()
+	cmi.mesh = mb2.commit(all)
+	cmi.position = chapel
+	cmi.name = "ChapelExtras"
+	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	add_child(cmi)
+
+	for lab in [["Church, level 1\n(rustic chapel)", chapel + Vector3(0, 10.0, -3)], ["Church, higher level", parish + Vector3(0, 16.5, 0)]]:
 		var lb := Label3D.new()
 		lb.text = lab[0]
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -330,6 +391,20 @@ func _harbour() -> void:
 	mb.quad("water", Vector3(-s, Pier.WATER_Y, QUAY_Z - 0.5), Vector3(s, Pier.WATER_Y, QUAY_Z - 0.5), Vector3(s, Pier.WATER_Y, s), Vector3(-s, Pier.WATER_Y, s), Vector3.UP)
 	Pier.quay(mb, rng, -110.0, 130.0, QUAY_Z, 56.0)
 	Pier.build(mb, rng, 56.0, QUAY_Z)
+	var rock := _set_mat("rock_face_03", 0.22)
+	rock.albedo_color = Color(1.45, 1.7, 1.95)
+	rock.roughness = 0.95
+	all["rock"] = rock
+	var foam := StandardMaterial3D.new()
+	foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	foam.albedo_color = Color(1, 1, 1, 0.55)
+	all["foam"] = foam
+	var lg := _mat(true, 0.4)
+	lg.emission_enabled = true
+	lg.emission = Color(0.2, 0.9, 0.5)
+	all["lamp_green"] = lg
+	Breakwater.build(mb, rng, Vector3(84.0, 0, QUAY_Z), Vector3(84.0, 0, 36.0), Vector3(69.0, 0, 53.0))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit(all)
 	mi.name = "Harbour"
@@ -596,7 +671,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9–12 church, harbour houses, olive press, 13–16 pier)"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater)"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

@@ -74,6 +74,42 @@ func box(mat: String, center: Vector3, size: Vector3, basis := Basis.IDENTITY,
 			quad(mat, o - u - w, o + u - w, o + u + w, o - u + w, n, col)
 
 
+## Box with chamfered edges, so corners catch the light instead of looking knife-sharp.
+func bbox(mat: String, center: Vector3, size: Vector3, basis := Basis.IDENTITY, col := Color.WHITE,
+		bevel := 0.03) -> void:
+	var h := size * 0.5
+	var b: float = min(bevel, min(h.x, min(h.y, h.z)) * 0.6)
+	if b < 0.004:
+		box(mat, center, size, basis, col)
+		return
+	var ax := [basis.x, basis.y, basis.z]
+	var hs := [h.x, h.y, h.z]
+	for i in 3:
+		var j := (i + 1) % 3
+		var k := (i + 2) % 3
+		for sgn in [-1.0, 1.0]:
+			var n: Vector3 = ax[i] * sgn
+			var o: Vector3 = center + n * hs[i]
+			var u: Vector3 = ax[j] * (hs[j] - b)
+			var w: Vector3 = ax[k] * (hs[k] - b)
+			quad(mat, o - u - w, o + u - w, o + u + w, o - u + w, n, col)
+		# the four edges that run along axis k, between faces i and j
+		for si in [-1.0, 1.0]:
+			for sj in [-1.0, 1.0]:
+				var n2: Vector3 = (ax[i] * si + ax[j] * sj).normalized()
+				var pa: Vector3 = center + ax[i] * si * hs[i] + ax[j] * sj * (hs[j] - b)
+				var pb: Vector3 = center + ax[i] * si * (hs[i] - b) + ax[j] * sj * hs[j]
+				var w2: Vector3 = ax[k] * (hs[k] - b)
+				quad(mat, pa - w2, pa + w2, pb + w2, pb - w2, n2, col)
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				var c0: Vector3 = center + ax[0] * sx * hs[0] + ax[1] * sy * (hs[1] - b) + ax[2] * sz * (hs[2] - b)
+				var c1: Vector3 = center + ax[0] * sx * (hs[0] - b) + ax[1] * sy * hs[1] + ax[2] * sz * (hs[2] - b)
+				var c2: Vector3 = center + ax[0] * sx * (hs[0] - b) + ax[1] * sy * (hs[1] - b) + ax[2] * sz * hs[2]
+				tri(mat, c0, c1, c2, (ax[0] * sx + ax[1] * sy + ax[2] * sz).normalized(), col)
+
+
 ## Tapered box: bottom size and top size differ (for corbels, chimneys, pots stands).
 func taper(mat: String, base_center: Vector3, bottom: Vector2, top: Vector2, height: float,
 		basis := Basis.IDENTITY, col := Color.WHITE, top_shift := Vector3.ZERO) -> void:
@@ -157,6 +193,44 @@ func blob(mat: String, center: Vector3, radius: Vector3, col := Color.WHITE,
 				tri3(mat, a, b, c, nr.call(a), nr.call(b), nr.call(c), sh.call(a), sh.call(b), sh.call(c))
 			if r != rings - 1:
 				tri3(mat, a, c, d, nr.call(a), nr.call(c), nr.call(d), sh.call(a), sh.call(c), sh.call(d))
+
+
+## Angular boulder: a jittered ball with flat facets, darker where it sits in the water.
+func rock(mat: String, center: Vector3, radius: Vector3, col: Color, rng: RandomNumberGenerator,
+		wet_y := -99.0, basis := Basis.IDENTITY) -> void:
+	var segs := 7
+	var rings := 4
+	var pts := []
+	for r in rings + 1:
+		var row := []
+		var phi := PI * r / rings
+		for sidx in segs:
+			var th := TAU * sidx / segs + (0.45 if r % 2 == 1 else 0.0)
+			var j := rng.randf_range(0.72, 1.18) if (r > 0 and r < rings) else rng.randf_range(0.8, 1.0)
+			var dir := Vector3(sin(phi) * cos(th), cos(phi), sin(phi) * sin(th))
+			row.append(center + basis * (dir * radius * j))
+		pts.append(row)
+	var shade := func(q: Vector3, k: float) -> Color:
+		var w := 1.0
+		if q.y < wet_y + 0.35:
+			w = lerp(0.5, 1.0, clampf((q.y - wet_y) / 0.35, 0.0, 1.0))
+		return Color(col.r * k * w, col.g * k * w * (1.0 + (1.0 - w) * 0.12), col.b * k * w)
+	for r in rings:
+		for sidx in segs:
+			var s2 := (sidx + 1) % segs
+			var quad_pts := [pts[r][sidx], pts[r][s2], pts[r + 1][s2], pts[r + 1][sidx]]
+			for t in [[0, 1, 2], [0, 2, 3]]:
+				var a: Vector3 = quad_pts[t[0]]
+				var b: Vector3 = quad_pts[t[1]]
+				var c: Vector3 = quad_pts[t[2]]
+				var n := (b - a).cross(c - a)
+				if n.length() < 0.00001:
+					continue
+				n = n.normalized()
+				if n.dot((a + b + c) / 3.0 - center) < 0.0:
+					n = -n
+				var k := rng.randf_range(0.9, 1.06)
+				tri3(mat, a, b, c, n, n, n, shade.call(a, k), shade.call(b, k), shade.call(c, k))
 
 
 func commit(mats: Dictionary) -> ArrayMesh:
