@@ -3,7 +3,7 @@ extends Node3D
 ## Everything is built here in code at start-up; there is no generator and no gameplay.
 ## To change a house, edit its entry in HOUSES below.
 
-const VERSION := "Borgo · Godot test v1"
+const VERSION := "Borgo · Godot test v1.1 · Texture houses"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -48,12 +48,41 @@ var HOUSES := [
 	},
 ]
 
+# Standalone houses that use the downloaded CC0 texture sets, for comparing with the drawn ones.
+# They stand in a row to the left of the piazza, facing the same way as the yellow house.
+var TEX_HOUSES := [
+	{   # T1: plastered_wall tinted coral, green painted-wood shutters, RoofingTiles012A
+		"name": "T1", "label": "T1\nplastered_wall (tinted)\nPaintedWood009A\nRoofingTiles012A",
+		"pos": Vector3(-54, 0, -17), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 71, "trim": CREAM,
+		"wall": "plastered_wall", "tint": Color(0.86, 0.42, 0.32), "gain": 1.75,
+		"shutter_tex": "PaintedWood009A", "roof_tex": "RoofingTiles012A", "quoins": true,
+		"sides": {"front": {"bays": 3, "gf": ["win", "door_arch", "win"], "balc": {1: [1]}}},
+	},
+	{   # T2: red_plaster_weathered as it comes, blue painted-wood shutters, RoofingTiles008
+		"name": "T2", "label": "T2\nred_plaster_weathered\nPaintedWood007A\nRoofingTiles008",
+		"pos": Vector3(-54, 0, -5), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 83, "trim": CREAM,
+		"wall": "red_plaster_weathered", "tint": Color(1, 1, 1), "gain": 1.0,
+		"shutter_tex": "PaintedWood007A", "roof_tex": "RoofingTiles008",
+		"sides": {"front": {"bays": 3, "gf": ["door", "win", "win"], "balc": {2: [1]}}},
+	},
+	{   # T3: Plaster003 tinted ochre over a Bricks078 rubble-stone ground floor, RoofingTiles006
+		"name": "T3", "label": "T3\nPlaster003 (tinted) + Bricks078\nPaintedWood003\nRoofingTiles006",
+		"pos": Vector3(-54, 0, 7), "rot": 90.0, "w": 7.5, "d": 7.0, "floors": 3, "seed": 97, "trim": CREAM,
+		"wall": "Plaster003", "tint": Color(0.95, 0.78, 0.45), "gain": 1.15, "ground_wall": "Bricks078",
+		"shutter_tex": "PaintedWood003", "roof_tex": "RoofingTiles006", "string_course": true,
+		"sides": {"front": {"bays": 3, "gf": ["win", "arch", "door"], "balc": {1: [0]}}},
+	},
+]
+
 var VIEWS := [
 	{"name": "overview", "target": Vector3(0, 3.5, -6), "yaw": 0.0, "pitch": -30.0, "dist": 48.0, "fov": 40.0},
 	{"name": "piazza", "target": Vector3(-1, 4.2, -7), "yaw": 14.0, "pitch": -2.0, "dist": 19.0, "fov": 58.0},
 	{"name": "lane", "target": Vector3(2.1, 3.4, -19), "yaw": 0.0, "pitch": -1.0, "dist": 9.5, "fov": 62.0},
 	{"name": "yellow-house", "target": Vector3(-13, 4.4, -4), "yaw": 72.0, "pitch": -4.0, "dist": 15.0, "fov": 50.0},
 	{"name": "three-quarter", "target": Vector3(0, 4, -7), "yaw": 38.0, "pitch": -17.0, "dist": 36.0, "fov": 42.0},
+	{"name": "texture-houses", "target": Vector3(-50.5, 5.0, -5), "yaw": 90.0, "pitch": -4.0, "dist": 24.0, "fov": 52.0},
+	{"name": "texture-close", "target": Vector3(-50.5, 4.6, -5), "yaw": 78.0, "pitch": -2.0, "dist": 10.0, "fov": 55.0},
+	{"name": "texture-vs-drawn", "target": Vector3(-30, 4.0, -4), "yaw": 22.0, "pitch": -20.0, "dist": 58.0, "fov": 42.0},
 	{"name": "red-house-close", "target": Vector3(-9.2, 4.6, -9), "yaw": -18.0, "pitch": 2.0, "dist": 10.5, "fov": 50.0},
 ]
 
@@ -85,6 +114,7 @@ func _ready() -> void:
 		mi.rotation_degrees.y = spec.rot
 		add_child(mi)
 	_props(wall_shader)
+	_texture_houses()
 
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
@@ -97,6 +127,69 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
+
+
+func _tex(name: String) -> Texture2D:
+	return load("res://textures/" + name + ".jpg")
+
+
+## Standard material from a downloaded set, mapped in world space (no UVs needed).
+func _set_mat(set_name: String, scale: float, triplanar := true) -> StandardMaterial3D:
+	var m := _mat(true, 0.8)
+	m.albedo_texture = _tex(set_name + "_c")
+	m.normal_enabled = true
+	m.normal_texture = _tex(set_name + "_n")
+	if triplanar:
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(scale, scale, scale)
+	return m
+
+
+func _texture_houses() -> void:
+	var sh: Shader = load("res://shaders/plaster_tex.gdshader")
+	var mb := MeshBuilder.new()
+	for spec in TEX_HOUSES:
+		var wm := ShaderMaterial.new()
+		wm.shader = sh
+		wm.set_shader_parameter("tint", spec.tint)
+		wm.set_shader_parameter("gain", spec.gain)
+		wm.set_shader_parameter("top_y", House.height(spec))
+		wm.set_shader_parameter("col_tex", _tex(spec.wall + "_c"))
+		wm.set_shader_parameter("nrm_tex", _tex(spec.wall + "_n"))
+		wm.set_shader_parameter("rgh_tex", _tex(spec.wall + "_r"))
+		if spec.has("ground_wall"):
+			wm.set_shader_parameter("ground_h", House.GF - 0.1)
+			wm.set_shader_parameter("g_col_tex", _tex(spec.ground_wall + "_c"))
+			wm.set_shader_parameter("g_nrm_tex", _tex(spec.ground_wall + "_n"))
+			wm.set_shader_parameter("g_rgh_tex", _tex(spec.ground_wall + "_r"))
+		var hm := mats.duplicate()
+		hm["tex_shutter"] = _set_mat(spec.shutter_tex, 0.9)
+		hm["tex_roof"] = _set_mat(spec.roof_tex, 0.42, false)
+		spec["mat_shutter"] = "tex_shutter"
+		spec["mat_door"] = "tex_shutter"
+		spec["mat_roof"] = "tex_roof"
+		spec["shutter"] = Color(1, 1, 1)
+		spec["door"] = Color(0.92, 0.92, 0.92)
+		var mi := House.build(spec, hm, wm)
+		mi.name = "House" + spec.name
+		mi.position = spec.pos
+		mi.rotation_degrees.y = spec.rot
+		add_child(mi)
+		var lb := Label3D.new()
+		lb.text = spec.label
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 40
+		lb.outline_size = 14
+		lb.pixel_size = 0.011
+		lb.position = spec.pos + Vector3(0, House.height(spec) + 4.2, 0)
+		add_child(lb)
+		# paving apron and a few pots so each stands like the others
+		var front: Vector3 = spec.pos + Vector3(3.5, 0, 0)
+		mb.box("stone", front + Vector3(2.0, 0.012, 0), Vector3(4.0, 0.03, 8.4), Basis.IDENTITY, Color(0.66, 0.63, 0.58))
+	var mi2 := MeshInstance3D.new()
+	mi2.mesh = mb.commit(mats)
+	add_child(mi2)
 
 
 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -312,7 +405,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Keys or buttons 1–6: views"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Keys or buttons 1–9: views (6–8: texture houses)"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

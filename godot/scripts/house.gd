@@ -237,7 +237,7 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 	# what fills the hole
 	var kind: String = op.kind
 	if kind == "door":
-		_door(mb, rng, op, p, basis, n, arc, door_col)
+		_door(mb, rng, op, p, basis, n, arc, door_col, spec.get("mat_door", "wood"))
 	else:
 		var gcol := Color(0.16, 0.22, 0.28) if kind != "shop" else Color(0.22, 0.26, 0.28)
 		mb.quad("glass", p.call(u0, v0, back), p.call(u1, v0, back), p.call(u1, v1, back),
@@ -300,7 +300,7 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 		mb.box("stone", p.call(cu, 0.045, 0.62), Vector3(ow + 1.1, 0.09, 0.5), basis, trim.darkened(0.14))
 
 	if kind == "window" or kind == "french":
-		_shutters(mb, rng, op, p, r, n, shut, spec.get("shutters_closed", 0.15))
+		_shutters(mb, rng, op, p, r, n, shut, spec.get("shutters_closed", 0.15), spec.get("mat_shutter", "paint"))
 	if op.balcony:
 		_balcony(mb, rng, op, p, basis, r, n, trim)
 	elif kind == "window" and rng.randf() < spec.get("flowerbox", 0.35):
@@ -308,31 +308,31 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 
 
 static func _door(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionary, p: Callable,
-		basis: Basis, n: Vector3, arc: Array, col: Color) -> void:
+		basis: Basis, n: Vector3, arc: Array, col: Color, mat := "wood") -> void:
 	var u0: float = op.u0
 	var u1: float = op.u1
 	var v0: float = op.v0
 	var v1: float = op.v1
 	var cu := (u0 + u1) * 0.5
 	var z := -REVEAL * 0.75
-	mb.quad("wood", p.call(u0, v0, z), p.call(u1, v0, z), p.call(u1, v1, z), p.call(u0, v1, z), n, col)
+	mb.quad(mat, p.call(u0, v0, z), p.call(u1, v0, z), p.call(u1, v1, z), p.call(u0, v1, z), n, col)
 	for k in arc.size() - 1:
-		mb.tri("wood", p.call(cu, v1, z), p.call(arc[k].x, arc[k].y, z),
+		mb.tri(mat, p.call(cu, v1, z), p.call(arc[k].x, arc[k].y, z),
 			p.call(arc[k + 1].x, arc[k + 1].y, z), n, col.darkened(0.1))
 	var ow := u1 - u0
 	var planks := 5
 	for k in planks:
 		var uu := u0 + ow * (k + 0.5) / planks
-		mb.box("wood", p.call(uu, (v0 + v1) / 2, z + 0.02), Vector3(ow / planks - 0.025, v1 - v0 - 0.04, 0.04),
+		mb.box(mat, p.call(uu, (v0 + v1) / 2, z + 0.02), Vector3(ow / planks - 0.025, v1 - v0 - 0.04, 0.04),
 			basis, col.darkened(0.05 * (k % 2)) if k % 2 == 0 else col.lightened(0.04))
 	for vv in [v0 + 0.25, v1 - 0.25]:
-		mb.box("wood", p.call(cu, vv, z + 0.045), Vector3(ow - 0.04, 0.12, 0.03), basis, col.darkened(0.18))
-	mb.box("wood", p.call(cu, v1 + 0.02, z + 0.03), Vector3(ow, 0.08, 0.07), basis, col.darkened(0.25))
+		mb.box(mat, p.call(cu, vv, z + 0.045), Vector3(ow - 0.04, 0.12, 0.03), basis, col.darkened(0.18))
+	mb.box(mat, p.call(cu, v1 + 0.02, z + 0.03), Vector3(ow, 0.08, 0.07), basis, col.darkened(0.25))
 	mb.box("iron", p.call(u1 - 0.2, v0 + 1.02, z + 0.08), Vector3(0.05, 0.14, 0.06), basis, Color(0.75, 0.62, 0.3))
 
 
 static func _shutters(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionary, p: Callable,
-		r: Vector3, n: Vector3, col: Color, closed_chance: float) -> void:
+		r: Vector3, n: Vector3, col: Color, closed_chance: float, mat := "paint") -> void:
 	var u0: float = op.u0
 	var u1: float = op.u1
 	var v0: float = op.v0 + 0.03
@@ -351,29 +351,29 @@ static func _shutters(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionar
 			var t := deg_to_rad(rng.randf_range(2.0, 20.0))
 			hinge = p.call(u0 - 0.01 if side == 0 else u1 + 0.01, v0, TRIM_OUT + 0.035)
 			dir = ((-r if side == 0 else r) * cos(t) + n * sin(t)).normalized()
-		_leaf(mb, hinge, dir, lw, hh, c)
+		_leaf(mb, hinge, dir, lw, hh, c, mat)
 
 
 ## One louvred shutter leaf: stiles, rails and angled slats.
-static func _leaf(mb: MeshBuilder, hinge: Vector3, dir: Vector3, lw: float, hh: float, col: Color) -> void:
+static func _leaf(mb: MeshBuilder, hinge: Vector3, dir: Vector3, lw: float, hh: float, col: Color, mat := "paint") -> void:
 	var z := dir.cross(UP).normalized()
 	var b := Basis(dir, UP, z)
 	var th := 0.045
 	var st := 0.065
 	var mid := hinge + dir * lw * 0.5 + UP * hh * 0.5
-	mb.box("paint", hinge + dir * st * 0.5 + UP * hh * 0.5, Vector3(st, hh, th), b, col)
-	mb.box("paint", hinge + dir * (lw - st * 0.5) + UP * hh * 0.5, Vector3(st, hh, th), b, col)
+	mb.box(mat, hinge + dir * st * 0.5 + UP * hh * 0.5, Vector3(st, hh, th), b, col)
+	mb.box(mat, hinge + dir * (lw - st * 0.5) + UP * hh * 0.5, Vector3(st, hh, th), b, col)
 	for vv in [st * 0.5, hh * 0.5, hh - st * 0.5]:
-		mb.box("paint", hinge + dir * lw * 0.5 + UP * vv, Vector3(lw - st * 2, st, th), b, col)
+		mb.box(mat, hinge + dir * lw * 0.5 + UP * vv, Vector3(lw - st * 2, st, th), b, col)
 	var sb := b * Basis(Vector3.RIGHT, deg_to_rad(38))
 	var sc := col.darkened(0.12)
 	var y := st + 0.04
 	while y < hh - st:
 		if abs(y - hh * 0.5) > st * 0.7:
-			mb.box("paint", hinge + dir * lw * 0.5 + UP * y, Vector3(lw - st * 2, 0.012, 0.05), sb, sc)
+			mb.box(mat, hinge + dir * lw * 0.5 + UP * y, Vector3(lw - st * 2, 0.012, 0.05), sb, sc)
 		y += 0.075
 	# backing so you cannot see through between slats from far away
-	mb.box("paint", mid, Vector3(lw - st * 2, hh - st * 2, 0.006), b, col.darkened(0.45))
+	mb.box(mat, mid, Vector3(lw - st * 2, hh - st * 2, 0.006), b, col.darkened(0.45))
 
 
 static func _balcony(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionary, p: Callable,
@@ -451,14 +451,15 @@ static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: fl
 	for i in 4:
 		c[i].y = y
 	var rcol := Color(0.80, 0.42, 0.27)
+	var rmat: String = spec.get("mat_roof", "roof")
 	if w >= d:
 		var hh := ez * tan(pitch)
 		var r0 := Vector3(-(ex - ez), y + hh, 0)
 		var r1 := Vector3(ex - ez, y + hh, 0)
-		_roof_face(mb, [c[0], c[1], r1, r0])
-		_roof_face(mb, [c[2], c[3], r0, r1])
-		_roof_face(mb, [c[1], c[2], r1])
-		_roof_face(mb, [c[3], c[0], r0])
+		_roof_face(mb, rmat, [c[0], c[1], r1, r0])
+		_roof_face(mb, rmat, [c[2], c[3], r0, r1])
+		_roof_face(mb, rmat, [c[1], c[2], r1])
+		_roof_face(mb, rmat, [c[3], c[0], r0])
 		mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3((ex - ez) * 2 + 0.3, 0.12, 0.26), Basis.IDENTITY, rcol)
 		for pair in [[c[0], r0], [c[1], r1], [c[2], r1], [c[3], r0]]:
 			_hip_cap(mb, pair[0], pair[1], rcol)
@@ -466,10 +467,10 @@ static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: fl
 		var hh := ex * tan(pitch)
 		var r0 := Vector3(0, y + hh, ez - ex)
 		var r1 := Vector3(0, y + hh, -(ez - ex))
-		_roof_face(mb, [c[1], c[2], r1, r0])
-		_roof_face(mb, [c[3], c[0], r0, r1])
-		_roof_face(mb, [c[0], c[1], r0])
-		_roof_face(mb, [c[2], c[3], r1])
+		_roof_face(mb, rmat, [c[1], c[2], r1, r0])
+		_roof_face(mb, rmat, [c[3], c[0], r0, r1])
+		_roof_face(mb, rmat, [c[0], c[1], r0])
+		_roof_face(mb, rmat, [c[2], c[3], r1])
 		mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, (ez - ex) * 2 + 0.3), Basis.IDENTITY, rcol)
 		for pair in [[c[0], r0], [c[1], r0], [c[2], r1], [c[3], r1]]:
 			_hip_cap(mb, pair[0], pair[1], rcol)
@@ -483,7 +484,7 @@ static func _hip_cap(mb: MeshBuilder, a: Vector3, b: Vector3, col: Color) -> voi
 
 
 ## One roof plane; pts[0]→pts[1] is the eave. UVs are in metres for the tile shader.
-static func _roof_face(mb: MeshBuilder, pts: Array) -> void:
+static func _roof_face(mb: MeshBuilder, rmat: String, pts: Array) -> void:
 	var e: Vector3 = (pts[1] - pts[0]).normalized()
 	var n: Vector3 = e.cross(pts[2] - pts[0]).normalized()
 	if n.y < 0:
@@ -495,9 +496,9 @@ static func _roof_face(mb: MeshBuilder, pts: Array) -> void:
 	for q in pts:
 		uv.append(Vector2((q - pts[0]).dot(e), (q - pts[0]).dot(s)))
 	if pts.size() == 4:
-		mb.quad("roof", pts[0], pts[1], pts[2], pts[3], n, Color.WHITE, uv)
+		mb.quad(rmat, pts[0], pts[1], pts[2], pts[3], n, Color.WHITE, uv)
 	else:
-		mb.tri("roof", pts[0], pts[1], pts[2], n, Color.WHITE, uv[0], uv[1], uv[2])
+		mb.tri(rmat, pts[0], pts[1], pts[2], n, Color.WHITE, uv[0], uv[1], uv[2])
 
 
 static func _chimney(mb: MeshBuilder, rng: RandomNumberGenerator, w: float, d: float, hgt: float) -> void:

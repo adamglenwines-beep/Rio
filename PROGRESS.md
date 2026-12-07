@@ -1304,3 +1304,10 @@ separate small test scene in `godot/` (piazza, one lane, six code-built houses, 
 its browser build in `godot-web/`, live at https://adamglenwines-beep.github.io/Rio/godot-web/.
 See `godot/README.md`. Checked only with Godot's Compatibility renderer in software and in a
 headless browser; the Forward+ look on a real graphics card has not been seen yet.
+
+## Godot test v1.1 · Texture houses (8 Dec 2026)
+Adam asked whether the downloaded textures were used (only three were) and for standalone
+houses built from them to compare. Added three houses in a row west of the piazza (views 6–8),
+each labelled with its sets: T1 plastered_wall tinted + PaintedWood009A + RoofingTiles012A;
+T2 red_plaster_weathered as is + PaintedWood007A + RoofingTiles008; T3 Plaster003 tinted over a
+Bricks078 ground floor + PaintedWood003 + RoofingTiles006. Same geometry as the drawn houses.
