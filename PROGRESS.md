@@ -1311,3 +1311,13 @@ houses built from them to compare. Added three houses in a row west of the piazz
 each labelled with its sets: T1 plastered_wall tinted + PaintedWood009A + RoofingTiles012A;
 T2 red_plaster_weathered as is + PaintedWood007A + RoofingTiles008; T3 Plaster003 tinted over a
 Bricks078 ground floor + PaintedWood003 + RoofingTiles006. Same geometry as the drawn houses.
+
+## Godot test v1.3 · Other buildings and pier (8 Dec 2026)
+Adam asked for the building types most unlike a town house, then a wooden pier "as pretty,
+rustic and romantically Ligurian as possible". Added, in a row east of the piazza: a church with
+gabled front, rose window and bell tower; two tall harbour-front houses with boat-store arches and
+hauled-up boats; a low rubble-stone olive press with oil jars and a millstone. The paving now ends
+at a stone quay (z = 14) with calm sea beyond. The pier leaves the quay in front of the harbour
+houses: uneven planks, round piles with cross bracing, rope rails, lamp posts and strings of
+lights, nets, crates, moored boats, and a bougainvillea pergola with a bench, pots and a lemon tree
+at the head. Views 9–16. `scripts/pier.gd`, `shaders/water.gdshader`; pier wood uses Planks012.

@@ -18,7 +18,7 @@ const TERRACOTTA := Color(0.78, 0.42, 0.27)
 
 
 static func height(spec: Dictionary) -> float:
-	return GF + FL * (int(spec.floors) - 1)
+	return spec.get("height", GF + FL * (int(spec.floors) - 1))
 
 
 static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) -> MeshInstance3D:
@@ -162,6 +162,15 @@ static func _layout(rng: RandomNumberGenerator, spec: Dictionary, sd: Dictionary
 				ops.append(_op("shop", cu, min(bw - 0.75, 2.3), 0.62, 1.95, false, 0, b))
 			"arch":
 				ops.append(_op("shop", cu, min(bw - 0.8, 1.9), 0.18, 1.55, true, 0, b))
+			"boat":      # wide boat-store or cart arch with timber doors, at ground level
+				ops.append(_op("boat", cu, min(bw - 0.7, 2.7), 0.0, 1.45, true, 0, b))
+			"portal":    # church door
+				ops.append(_op("door", cu, 2.1, 0.18, 2.5, true, 0, b))
+			"lancet":    # tall arched church window, no shutters
+				ops.append(_op("window", cu, 0.95, 3.4, 2.7, true, 0, b))
+			"belfry":    # open arch near the top of a tower
+				ops.append(_op("void", cu, min(bw - 1.3, 1.5), height(spec) - 4.3, 2.0, true, 0, b))
+				ops.append(_op("void", cu, 0.34, height(spec) * 0.42, 1.1, false, 0, b))
 		for f in range(1, floors):
 			if [f, b] in skip:
 				continue
@@ -238,6 +247,15 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 	var kind: String = op.kind
 	if kind == "door":
 		_door(mb, rng, op, p, basis, n, arc, door_col, spec.get("mat_door", "wood"))
+	elif kind == "boat":
+		_door(mb, rng, op, p, basis, n, arc, spec.get("boat_door", Color(0.36, 0.50, 0.50)).darkened(rng.randf() * 0.25),
+			spec.get("mat_door", "wood"))
+	elif kind == "void":
+		var dark := Color(0.07, 0.07, 0.09)
+		mb.quad("paint", p.call(u0, v0, back), p.call(u1, v0, back), p.call(u1, v1, back), p.call(u0, v1, back), n, dark)
+		for k in arc.size() - 1:
+			mb.tri("paint", p.call(cu, v1, back), p.call(arc[k].x, arc[k].y, back),
+				p.call(arc[k + 1].x, arc[k + 1].y, back), n, dark)
 	else:
 		var gcol := Color(0.16, 0.22, 0.28) if kind != "shop" else Color(0.22, 0.26, 0.28)
 		mb.quad("glass", p.call(u0, v0, back), p.call(u1, v0, back), p.call(u1, v1, back),
@@ -299,11 +317,11 @@ static func _opening(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictiona
 		mb.box("stone", p.call(cu, 0.09, 0.3), Vector3(ow + 0.75, 0.18, 0.6), basis, trim.darkened(0.08))
 		mb.box("stone", p.call(cu, 0.045, 0.62), Vector3(ow + 1.1, 0.09, 0.5), basis, trim.darkened(0.14))
 
-	if kind == "window" or kind == "french":
+	if (kind == "window" or kind == "french") and not op.arch and spec.get("shutters", true):
 		_shutters(mb, rng, op, p, r, n, shut, spec.get("shutters_closed", 0.15), spec.get("mat_shutter", "paint"))
 	if op.balcony:
 		_balcony(mb, rng, op, p, basis, r, n, trim)
-	elif kind == "window" and rng.randf() < spec.get("flowerbox", 0.35):
+	elif kind == "window" and not op.arch and rng.randf() < spec.get("flowerbox", 0.35):
 		_flowerbox(mb, rng, p.call(cu, v0 + 0.02, to + 0.16), basis, ow * 0.9)
 
 
@@ -320,7 +338,7 @@ static func _door(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionary, p
 		mb.tri(mat, p.call(cu, v1, z), p.call(arc[k].x, arc[k].y, z),
 			p.call(arc[k + 1].x, arc[k + 1].y, z), n, col.darkened(0.1))
 	var ow := u1 - u0
-	var planks := 5
+	var planks: int = max(5, int(ow / 0.24))
 	for k in planks:
 		var uu := u0 + ow * (k + 0.5) / planks
 		mb.box(mat, p.call(uu, (v0 + v1) / 2, z + 0.02), Vector3(ow / planks - 0.025, v1 - v0 - 0.04, 0.04),
@@ -428,13 +446,32 @@ static func _flowerbox(mb: MeshBuilder, rng: RandomNumberGenerator, c: Vector3, 
 # ---------------------------------------------------------------- roof
 
 static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: float) -> void:
+	var wood := Color(0.45, 0.33, 0.24)
 	var ov: float = spec.get("overhang", 0.55)
 	var pitch := deg_to_rad(spec.get("pitch", 23.0))
+	if spec.get("roof", "hip") == "gable":
+		# ridge runs front to back; the front and back walls rise into gables
+		var gy := hgt + 0.02
+		var gx := w / 2 + 0.45
+		var gz := d / 2 + 0.4
+		var top := gy + gx * tan(pitch)
+		var rf := Vector3(0, top, gz)
+		var rb := Vector3(0, top, -gz)
+		_roof_face(mb, spec.get("mat_roof", "roof"), [Vector3(gx, gy, gz), Vector3(gx, gy, -gz), rb, rf])
+		_roof_face(mb, spec.get("mat_roof", "roof"), [Vector3(-gx, gy, -gz), Vector3(-gx, gy, gz), rf, rb])
+		mb.box("paint", (rf + rb) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, gz * 2), Basis.IDENTITY, Color(0.80, 0.42, 0.27))
+		var apex := hgt + (w / 2) * tan(pitch)
+		for sgn in [1.0, -1.0]:
+			var z: float = sgn * d / 2
+			mb.tri("wall", Vector3(-w / 2, hgt, z), Vector3(w / 2, hgt, z), Vector3(0, apex, z), Vector3(0, 0, sgn))
+			# soffits under the overhang
+			mb.quad("wood", Vector3(sgn * w / 2, gy, gz), Vector3(sgn * gx, gy, gz), Vector3(sgn * gx, gy, -gz),
+				Vector3(sgn * w / 2, gy, -gz), -UP, wood.darkened(0.2))
+		return
 	var y := hgt + 0.04
 	var ex := w / 2 + ov
 	var ez := d / 2 + ov
 	var c := [Vector3(-ex, y, ez), Vector3(ex, y, ez), Vector3(ex, y, -ez), Vector3(-ex, y, -ez)]
-	var wood := Color(0.45, 0.33, 0.24)
 	# soffit and fascia
 	mb.quad("wood", c[0], c[1], c[2], c[3], -UP, wood.darkened(0.2))
 	mb.box("wood", Vector3(0, y + 0.03, ez), Vector3(ex * 2, 0.15, 0.07), Basis.IDENTITY, wood)

@@ -182,3 +182,63 @@ static func bougainvillea(mb: MeshBuilder, rng: RandomNumberGenerator, at: Vecto
 			mb.blob("paint", c, Vector3(rad, rad * 0.8, rad), LEAF.darkened(rng.randf() * 0.2), rng, 6, 4)
 		else:
 			mb.blob("paint", c, Vector3(rad, rad * 0.8, rad), mag[rng.randi() % 3], rng, 6, 4)
+
+
+## Small open fishing boat hauled up on the paving. `yaw` turns it; bow points along local +x.
+static func boat(mb: MeshBuilder, at: Vector3, yaw: float, hull: Color, trim: Color, chocks := true) -> void:
+	var b := Basis(UP, yaw)
+	var n := 10
+	var length := 4.2
+	var rows := []
+	for i in n + 1:
+		var t := float(i) / n
+		var x := (t - 0.5) * length
+		var hw := 0.78 * pow(sin(PI * clampf(t * 0.93 + 0.05, 0.0, 1.0)), 0.55)
+		var sheer := 0.62 + 0.22 * pow(abs(t - 0.45) * 2.0, 2.0)
+		rows.append([x, hw, sheer])
+	for i in n:
+		var r0: Array = rows[i]
+		var r1: Array = rows[i + 1]
+		for sgn in [-1.0, 1.0]:
+			var g0: Vector3 = at + b * Vector3(r0[0], r0[2], sgn * r0[1])
+			var g1: Vector3 = at + b * Vector3(r1[0], r1[2], sgn * r1[1])
+			var m0: Vector3 = at + b * Vector3(r0[0], 0.3, sgn * r0[1] * 0.8)
+			var m1: Vector3 = at + b * Vector3(r1[0], 0.3, sgn * r1[1] * 0.8)
+			var k0: Vector3 = at + b * Vector3(r0[0], 0.06, 0)
+			var k1: Vector3 = at + b * Vector3(r1[0], 0.06, 0)
+			var out: Vector3 = b * Vector3(0, 0.2, sgn)
+			mb.quad("paint", g0, g1, m1, m0, out.normalized(), trim if i % 1 == 0 and false else hull)
+			mb.quad("paint", m0, m1, k1, k0, (b * Vector3(0, -0.7, sgn)).normalized(), hull.darkened(0.25))
+			# inside faces
+			mb.quad("paint", g0, g1, m1, m0, -out.normalized(), hull.lightened(0.25))
+			mb.quad("paint", m0, m1, k1, k0, (b * Vector3(0, 0.7, -sgn)).normalized(), hull.lightened(0.15))
+			# gunwale stripe
+			var d := g1 - g0
+			var dn := d.normalized()
+			mb.box("paint", (g0 + g1) * 0.5, Vector3(d.length() * 1.05, 0.07, 0.07), Basis(dn, UP, dn.cross(UP).normalized()), trim)
+	for x in [-0.9, 0.2, 1.1]:
+		mb.box("wood", at + b * Vector3(x, 0.5, 0), Vector3(0.22, 0.04, 1.3), b, Color(0.62, 0.46, 0.30))
+	# chocks
+	if not chocks:
+		return
+	for x in [-1.2, 1.2]:
+		mb.box("wood", at + b * Vector3(x, 0.05, 0), Vector3(0.18, 0.1, 1.0), b, Color(0.45, 0.33, 0.24))
+
+
+## Big terracotta oil jar.
+static func jar(mb: MeshBuilder, at: Vector3, s := 1.0) -> void:
+	var prof := []
+	for q in [Vector2(0.001, 0), Vector2(0.16, 0), Vector2(0.36, 0.3), Vector2(0.42, 0.6), Vector2(0.34, 0.92),
+			Vector2(0.2, 1.05), Vector2(0.24, 1.12), Vector2(0.17, 1.12), Vector2(0.15, 1.05), Vector2(0.001, 1.05)]:
+		prof.append(q * s)
+	mb.lathe("paint", at, prof, 14, Color(0.76, 0.44, 0.28))
+
+
+static func barrel(mb: MeshBuilder, at: Vector3, s := 1.0) -> void:
+	var prof := []
+	for q in [Vector2(0.001, 0), Vector2(0.3, 0), Vector2(0.37, 0.25), Vector2(0.39, 0.45), Vector2(0.37, 0.65),
+			Vector2(0.3, 0.9), Vector2(0.001, 0.9)]:
+		prof.append(q * s)
+	mb.lathe("wood", at, prof, 14, Color(0.56, 0.40, 0.26))
+	for y in [0.2, 0.7]:
+		mb.lathe("iron", at, [Vector2(0.385 * s, (y - 0.03) * s), Vector2(0.385 * s, (y + 0.03) * s)], 14, Color(0.2, 0.2, 0.22))
