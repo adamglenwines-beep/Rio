@@ -1,0 +1,177 @@
+class_name MeshBuilder
+extends RefCounted
+## Collects triangles per material name and turns them into one ArrayMesh.
+## Every shape is flat-shaded: each triangle carries the normal it is given.
+
+var surf := {}
+
+
+func _s(mat: String) -> Dictionary:
+	if not surf.has(mat):
+		surf[mat] = {
+			"v": PackedVector3Array(), "n": PackedVector3Array(),
+			"uv": PackedVector2Array(), "c": PackedColorArray(),
+		}
+	return surf[mat]
+
+
+## One triangle whose front faces along n (winding is fixed up automatically).
+func tri(mat: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, col := Color.WHITE,
+		ua := Vector2.ZERO, ub := Vector2.ZERO, uc := Vector2.ZERO) -> void:
+	var s := _s(mat)
+	# Godot front faces are clockwise seen from the front.
+	if (b - a).cross(c - a).dot(n) > 0.0:
+		var t := b
+		b = c
+		c = t
+		var tu := ub
+		ub = uc
+		uc = tu
+	s.v.append(a); s.v.append(b); s.v.append(c)
+	s.n.append(n); s.n.append(n); s.n.append(n)
+	s.uv.append(ua); s.uv.append(ub); s.uv.append(uc)
+	s.c.append(col); s.c.append(col); s.c.append(col)
+
+
+## Triangle with its own normal at each corner (smooth shading).
+func tri3(mat: String, a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc: Vector3,
+		ca := Color.WHITE, cb := Color.WHITE, cc := Color.WHITE) -> void:
+	var s := _s(mat)
+	if (b - a).cross(c - a).dot(na + nb + nc) > 0.0:
+		var t := b; b = c; c = t
+		var tn := nb; nb = nc; nc = tn
+		var tc := cb; cb = cc; cc = tc
+	s.v.append(a); s.v.append(b); s.v.append(c)
+	s.n.append(na); s.n.append(nb); s.n.append(nc)
+	s.uv.append(Vector2.ZERO); s.uv.append(Vector2.ZERO); s.uv.append(Vector2.ZERO)
+	s.c.append(ca); s.c.append(cb); s.c.append(cc)
+
+
+func quad(mat: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3,
+		col := Color.WHITE, uvs: Array = []) -> void:
+	if uvs.size() == 4:
+		tri(mat, a, b, c, n, col, uvs[0], uvs[1], uvs[2])
+		tri(mat, a, c, d, n, col, uvs[0], uvs[2], uvs[3])
+	else:
+		tri(mat, a, b, c, n, col)
+		tri(mat, a, c, d, n, col)
+
+
+## Box centred on `center`; `basis` columns are its local x, y, z directions.
+func box(mat: String, center: Vector3, size: Vector3, basis := Basis.IDENTITY,
+		col := Color.WHITE) -> void:
+	var h := size * 0.5
+	var ax := [basis.x, basis.y, basis.z]
+	var hs := [h.x, h.y, h.z]
+	for i in 3:
+		var j := (i + 1) % 3
+		var k := (i + 2) % 3
+		for sgn in [-1.0, 1.0]:
+			var n: Vector3 = ax[i] * sgn
+			var o: Vector3 = center + n * hs[i]
+			var u: Vector3 = ax[j] * hs[j]
+			var w: Vector3 = ax[k] * hs[k]
+			quad(mat, o - u - w, o + u - w, o + u + w, o - u + w, n, col)
+
+
+## Tapered box: bottom size and top size differ (for corbels, chimneys, pots stands).
+func taper(mat: String, base_center: Vector3, bottom: Vector2, top: Vector2, height: float,
+		basis := Basis.IDENTITY, col := Color.WHITE, top_shift := Vector3.ZERO) -> void:
+	var b := []
+	var t := []
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			b.append(base_center + basis.x * sx * bottom.x * 0.5 + basis.z * sz * bottom.y * 0.5)
+			t.append(base_center + basis.y * height + basis * top_shift
+				+ basis.x * sx * top.x * 0.5 + basis.z * sz * top.y * 0.5)
+	# order: 0(-,-) 1(-,+) 2(+,-) 3(+,+)
+	var mid: Vector3 = base_center + basis.y * height * 0.5
+	quad(mat, b[0], b[1], b[3], b[2], -basis.y, col)
+	quad(mat, t[0], t[1], t[3], t[2], basis.y, col)
+	for f in [[0, 2], [2, 3], [3, 1], [1, 0]]:
+		var a0: Vector3 = b[f[0]]
+		var a1: Vector3 = b[f[1]]
+		var n: Vector3 = (a1 - a0).cross(t[f[0]] - a0).normalized()
+		if n.dot((a0 + a1) * 0.5 - mid) < 0.0:
+			n = -n
+		quad(mat, a0, a1, t[f[1]], t[f[0]], n, col)
+
+
+## Surface of revolution round a vertical axis. profile = [Vector2(radius, y), ...],
+## travelling so the outside is on the right (up the outside, inwards over the top).
+func lathe(mat: String, center: Vector3, profile: Array, segs := 16, col := Color.WHITE,
+		squash := Vector2.ONE) -> void:
+	for i in profile.size() - 1:
+		var p0: Vector2 = profile[i]
+		var p1: Vector2 = profile[i + 1]
+		var d := p1 - p0
+		if d.length() < 0.0001:
+			continue
+		var n2 := Vector2(d.y, -d.x).normalized()
+		for sidx in segs:
+			var a0 := TAU * sidx / segs
+			var a1 := TAU * (sidx + 1) / segs
+			var am := (a0 + a1) * 0.5
+			var r0 := Vector3(cos(a0) * squash.x, 0, sin(a0) * squash.y)
+			var r1 := Vector3(cos(a1) * squash.x, 0, sin(a1) * squash.y)
+			var n0 := (Vector3(cos(a0), 0, sin(a0)) * n2.x + Vector3.UP * n2.y).normalized()
+			var n1 := (Vector3(cos(a1), 0, sin(a1)) * n2.x + Vector3.UP * n2.y).normalized()
+			var a := center + r0 * p0.x + Vector3.UP * p0.y
+			var b := center + r1 * p0.x + Vector3.UP * p0.y
+			var c := center + r1 * p1.x + Vector3.UP * p1.y
+			var e := center + r0 * p1.x + Vector3.UP * p1.y
+			if p0.x >= 0.0001:
+				tri3(mat, a, b, c, n0, n1, n1, col, col, col)
+			if p1.x >= 0.0001:
+				tri3(mat, a, c, e, n0, n1, n0, col, col, col)
+
+
+## Lumpy low-poly ball, for foliage and flowers.
+func blob(mat: String, center: Vector3, radius: Vector3, col := Color.WHITE,
+		rng: RandomNumberGenerator = null, segs := 7, rings := 5) -> void:
+	var pts := []
+	for r in rings + 1:
+		var row := []
+		var phi := PI * r / rings
+		for sidx in segs:
+			var th := TAU * sidx / segs + (0.4 if r % 2 == 1 else 0.0)
+			var j := 1.0
+			if rng != null and r > 0 and r < rings:
+				j = rng.randf_range(0.8, 1.15)
+			var dir := Vector3(sin(phi) * cos(th), cos(phi), sin(phi) * sin(th))
+			row.append(center + dir * radius * j)
+		pts.append(row)
+	var nr := func(q: Vector3) -> Vector3:
+		return ((q - center) / radius).normalized()
+	var sh := func(q: Vector3) -> Color:
+		var k: float = 0.62 + 0.38 * clampf(nr.call(q).y * 0.6 + 0.5, 0.0, 1.0)
+		return Color(col.r * k, col.g * k, col.b * k)
+	for r in rings:
+		for sidx in segs:
+			var s2 := (sidx + 1) % segs
+			var a: Vector3 = pts[r][sidx]
+			var b: Vector3 = pts[r][s2]
+			var c: Vector3 = pts[r + 1][s2]
+			var d: Vector3 = pts[r + 1][sidx]
+			if r != 0:
+				tri3(mat, a, b, c, nr.call(a), nr.call(b), nr.call(c), sh.call(a), sh.call(b), sh.call(c))
+			if r != rings - 1:
+				tri3(mat, a, c, d, nr.call(a), nr.call(c), nr.call(d), sh.call(a), sh.call(c), sh.call(d))
+
+
+func commit(mats: Dictionary) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for mat in surf:
+		var s: Dictionary = surf[mat]
+		if s.v.size() == 0:
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = s.v
+		arr[Mesh.ARRAY_NORMAL] = s.n
+		arr[Mesh.ARRAY_TEX_UV] = s.uv
+		arr[Mesh.ARRAY_COLOR] = s.c
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		if mats.has(mat):
+			mesh.surface_set_material(mesh.get_surface_count() - 1, mats[mat])
+	return mesh

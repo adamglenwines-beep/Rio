@@ -1297,3 +1297,10 @@ PHASE D: Sky and water
 - If time allows: lit windows at dusk (interior mapping), a random mix of lit and dark windows.
 
 (All of the above is done; the lists are kept for reference.)
+
+## Godot test v1 (8 Dec 2026)
+Adam chose to move the game to Godot. This round did not touch the browser game. It adds a
+separate small test scene in `godot/` (piazza, one lane, six code-built houses, Godot 4.7.2) and
+its browser build in `godot-web/`, live at https://adamglenwines-beep.github.io/Rio/godot-web/.
+See `godot/README.md`. Checked only with Godot's Compatibility renderer in software and in a
+headless browser; the Forward+ look on a real graphics card has not been seen yet.
