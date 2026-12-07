@@ -37,7 +37,7 @@ when a design decision changes.
 - Stay efficient anyway: instanced or merged meshes, no per-object draw calls, and watch
   growth-step and rebuild times on desktop.
 - **Keep a future engine port cheap.** The game may later be ported to a game engine
-  (Godot is the current lean; not decided). So:
+  (decided 8 Dec 2026: Godot; test scene in `godot/`). So:
   - **Content is data, not code.** Buildings, resources, household levels and needs,
     wealth bands and production chains live in plain JSON files (e.g. under `data/`),
     read by the game. Don't hard-code them in JS modules.

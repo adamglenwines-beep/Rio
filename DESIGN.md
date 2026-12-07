@@ -329,3 +329,10 @@ that light up at dusk). The houses' shapes and colours are unchanged.
 - Economy depth: demand model, trade, seasons.
 - How deliberate placement (quarry, work buildings, terraces) and organic growth share the
   same land.
+
+## Engine (decided 8 Dec 2026)
+The game is moving to **Godot** (chosen over Unity). The browser prototype stays as it is for
+reference. The first Godot work is a small flat Ligurian test scene in `godot/` (piazza, one lane,
+six houses, no generator), used to judge the look before any of the game is rebuilt. The generator
+rules, the JSON data, this document and the reference library carry over; the Three.js rendering
+code does not.
