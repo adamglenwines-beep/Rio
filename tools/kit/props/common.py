@@ -729,6 +729,17 @@ def _label(text, loc, size=0.2):
     return ob
 
 
+def resave_jpeg(path):
+    """Blender's JPEGs fail to load in Godot's importer; re-encode them with PIL if present."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    im = Image.open(path).convert("RGB")
+    im.load()
+    im.save(path, "JPEG", quality=88)
+
+
 def setup_render_scene(res=(2000, 1000), samples=32):
     sc = bpy.context.scene
     ground = bpy.data.meshes.new("_ground")
@@ -876,6 +887,7 @@ def layout_and_render(items, out_path, views=None, row_width=16.0, res=(2000, 10
                 name += "-" + suffix
             bpy.context.scene.render.filepath = name + ".jpg"
             bpy.ops.render.render(write_still=True)
+            resave_jpeg(name + ".jpg")
             outs.append(name + ".jpg")
             print("rendered", name + ".jpg")
     return outs

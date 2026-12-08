@@ -473,8 +473,18 @@ def render_views(out_dir, tag=""):
             path = os.path.join(out_dir, f"gozzo{tag}-{variant}-{vname}.jpg")
             bpy.context.scene.render.filepath = path
             bpy.ops.render.render(write_still=True)
+            C.resave_jpeg(path)
             outs.append(path)
             print("rendered", path)
+    try:
+        from PIL import Image
+        names = [os.path.join(out_dir, f"gozzo{tag}-beached-{v}.jpg") for v in ("bow34", "side", "above", "inside")]
+        grid = Image.new("RGB", (1600, 900))
+        for i, n in enumerate(names):
+            grid.paste(Image.open(n).resize((800, 450)), ((i % 2) * 800, (i // 2) * 450))
+        grid.save(os.path.join(out_dir, f"gozzo{tag}-sheet.jpg"), "JPEG", quality=85)
+    except ImportError:
+        pass
     return outs
 
 
