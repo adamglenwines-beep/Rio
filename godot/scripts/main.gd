@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.8 · Day and night"
+const VERSION := "Borgo · Godot test v1.9 · Afternoon light, sky and haze"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -133,11 +133,16 @@ var sun: DirectionalLight3D
 var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
+var grade_tex: GradientTexture1D
+var grade_on := true
+var tone_idx := 0
+const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
+const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
 var base := {}
-var time_h := DEFAULT_TIME
+var time_h := START_TIME
 var time_playing := false
 var moon: DirectionalLight3D
-var sky_mat: ProceduralSkyMaterial
+var sky_mat: ShaderMaterial
 var lamp_lights: Array[OmniLight3D] = []
 var time_slider: HSlider
 var time_label: Label
@@ -196,6 +201,12 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
 			shot_views = arg.trim_prefix("--views=").split(",")
+		if arg.begins_with("--tone="):
+			tone_idx = int(arg.trim_prefix("--tone="))
+			_apply_lighting(lighting_full)
+		if arg == "--nograde":
+			grade_on = false
+			_apply_lighting(lighting_full)
 		if arg.begins_with("--time="):
 			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
@@ -589,12 +600,9 @@ func _materials() -> void:
 
 func _environment() -> void:
 	full_renderer = RenderingServer.get_current_rendering_method() == "forward_plus"
-	sky_mat = ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.22, 0.47, 0.88)
-	sky_mat.sky_horizon_color = Color(0.72, 0.84, 0.96)
-	sky_mat.ground_horizon_color = Color(0.72, 0.80, 0.90)
-	sky_mat.ground_bottom_color = Color(0.50, 0.50, 0.56)
-	sky_mat.sun_angle_max = 8.0
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/sky.gdshader")
+	sky_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	env = Environment.new()
@@ -605,6 +613,13 @@ func _environment() -> void:
 	env.fog_sky_affect = 0.0
 	env.glow_enabled = true
 	env.adjustment_enabled = true
+	# colour grade: one curve per channel, lifting blue in the shadows and red in the highlights
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.25, 0.75, 1.0])
+	g.colors = PackedColorArray([Color(0.0, 0.004, 0.022), Color(0.236, 0.250, 0.272), Color(0.772, 0.750, 0.722), Color(1.0, 0.990, 0.955)])
+	grade_tex = GradientTexture1D.new()
+	grade_tex.gradient = g
+	grade_tex.width = 256
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -664,7 +679,7 @@ func _apply_time() -> void:
 	sun.visible = hgt > -0.03
 	if sun.visible:
 		sun.look_at_from_position(dir * 40.0, Vector3.ZERO)
-	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.0, 0.5, hgt))
+	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
 	moon.light_energy = 0.32 * night
 	moon.visible = night > 0.01
@@ -673,16 +688,22 @@ func _apply_time() -> void:
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
-	sky_mat.sky_top_color = top.lerp(Color(0.30, 0.34, 0.62), low * 0.5)
-	sky_mat.sky_horizon_color = hor
-	sky_mat.ground_horizon_color = hor.lerp(Color(0.72, 0.80, 0.90), day * 0.6)
-	sky_mat.ground_bottom_color = Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day)
+	var warm: float = 1.0 - smoothstep(0.25, 0.75, hgt)       # how golden the light is
+	sky_mat.set_shader_parameter("top_col", top.lerp(Color(0.30, 0.34, 0.62), low * 0.5))
+	sky_mat.set_shader_parameter("hor_col", hor)
+	sky_mat.set_shader_parameter("glow_col", Color(1.0, 0.86, 0.66).lerp(Color(1.0, 0.62, 0.34), low) * day)
+	sky_mat.set_shader_parameter("cloud_lit", Color(0.10, 0.12, 0.18).lerp(Color(1.0, 0.98, 0.95).lerp(Color(1.0, 0.84, 0.68), warm * 0.8), day))
+	sky_mat.set_shader_parameter("cloud_shade", Color(0.03, 0.04, 0.07).lerp(Color(0.66, 0.72, 0.84).lerp(Color(0.62, 0.52, 0.62), warm * 0.7), day))
+	sky_mat.set_shader_parameter("hill_col", Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day))
+	sky_mat.set_shader_parameter("ground_col", Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day))
+	sky_mat.set_shader_parameter("night", night)
+	sky_mat.set_shader_parameter("cloud_offset", Vector2(time_h * 0.012, time_h * 0.004))
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	env.glow_intensity = base.glow + 0.55 * lamps
-	env.tonemap_exposure = lerpf(1.25, 1.0, day)
+	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 
 	var lamp_mat: StandardMaterial3D = mats["lamp"]
 	lamp_mat.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
@@ -731,6 +752,13 @@ func _lamp_lights() -> void:
 ## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
 func _apply_lighting(full: bool) -> void:
 	_lighting_base(full)
+	if lighting_full:
+		env.tonemap_mode = TONES[tone_idx][1]
+		if TONES[tone_idx][0] == "AgX":
+			env.tonemap_exposure = 1.1
+			if "tonemap_agx_contrast" in env:
+				env.set("tonemap_agx_contrast", 1.3)
+	env.adjustment_color_correction = grade_tex if grade_on else null
 	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
 		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
 	_apply_time()
@@ -750,6 +778,8 @@ func _lighting_base(full: bool) -> void:
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
 	env.ssil_enabled = false
+	env.fog_aerial_perspective = 0.0
+	env.volumetric_fog_enabled = false
 	env.sdfgi_enabled = false
 	env.ssr_enabled = false
 	env.glow_intensity = 0.35
@@ -794,7 +824,17 @@ func _lighting_base(full: bool) -> void:
 	env.ssr_fade_in = 0.1
 	env.ssr_fade_out = 2.5
 	env.ssr_depth_tolerance = 0.5
-	env.fog_density = 0.0016
+	env.fog_density = 0.0022
+	# air: far things take on the sky's colour, plus a thin fog that catches the sun
+	env.fog_aerial_perspective = 0.6
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.004
+	env.volumetric_fog_albedo = Color(0.92, 0.95, 1.0)
+	env.volumetric_fog_anisotropy = 0.65
+	env.volumetric_fog_length = 160.0
+	env.volumetric_fog_gi_inject = 0.6
+	env.volumetric_fog_ambient_inject = 0.25
+	env.volumetric_fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 6.0
 	env.tonemap_exposure = 1.0
@@ -975,13 +1015,32 @@ func _ui() -> void:
 	time_slider.focus_mode = Control.FOCUS_NONE
 	time_slider.value_changed.connect(func(v): _set_time(v))
 	trow.add_child(time_slider)
-	for preset in [["Dawn", 6.3], ["Morning", DEFAULT_TIME], ["Noon", 12.0], ["Golden hour", 17.0], ["Dusk", 18.2], ["Night", 22.0]]:
+	for preset in [["Dawn", 6.3], ["Morning", DEFAULT_TIME], ["Noon", 12.0], ["Afternoon", START_TIME], ["Golden hour", 17.0], ["Dusk", 18.2], ["Night", 22.0]]:
 		var tb := Button.new()
 		tb.text = " %s " % preset[0]
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.pressed.connect(func(): _set_time(preset[1]))
 		trow.add_child(tb)
 	_apply_time()
+	if full_renderer:
+		var tb2 := Button.new()
+		tb2.text = " Tone: %s " % TONES[tone_idx][0]
+		tb2.tooltip_text = "How bright light values are squeezed onto the screen: ACES, AgX or Filmic"
+		tb2.focus_mode = Control.FOCUS_NONE
+		tb2.pressed.connect(func():
+			tone_idx = (tone_idx + 1) % TONES.size()
+			_apply_lighting(lighting_full)
+			tb2.text = " Tone: %s " % TONES[tone_idx][0])
+		row.add_child(tb2)
+	var gb := Button.new()
+	gb.text = " Grade: on "
+	gb.tooltip_text = "Colour grade: slightly cooler shadows, slightly warmer highlights"
+	gb.focus_mode = Control.FOCUS_NONE
+	gb.pressed.connect(func():
+		grade_on = not grade_on
+		_apply_lighting(lighting_full)
+		gb.text = " Grade: on " if grade_on else " Grade: off ")
+	row.add_child(gb)
 	var pb := Button.new()
 	pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode]
 	pb.tooltip_text = "Depth trick on paving and rubble stone: off, simple (offset limiting) or deep (occlusion)"

@@ -46,6 +46,15 @@ The bar at the bottom has a slider, a "Play day" button (24 hours in 90 seconds)
 The scene starts at 10:20, where the sun sits exactly where it did before v1.8.
 `--time=18.2` sets the hour in screenshot mode; `--ui` keeps the buttons in the shot.
 
+## Afternoon light, sky and haze (v1.9)
+- The scene opens at 15:25 (`START_TIME`): sun about 30 degrees up, coming from the west, warm.
+- `shaders/sky.gdshader` replaces the plain gradient sky: glow around the sun, soft clouds,
+  stars at night and two ridges of distant hills on the landward side. `_apply_time()` sets its
+  colours each hour.
+- PC build only: aerial perspective (far things take the sky's colour) and thin volumetric fog.
+- Colour grade (cooler shadows, warmer highlights) with a "Grade: on / off" button, and a
+  "Tone: ACES / AgX / Filmic" button on PC. `--tone=0|1|2` and `--nograde` in screenshot mode.
+
 ## Seeing Forward+ in the cloud workspace (no graphics card)
 Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then:
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`
