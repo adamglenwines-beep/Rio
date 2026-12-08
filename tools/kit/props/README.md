@@ -57,7 +57,9 @@ A full `--render` run takes roughly 2 to 5 minutes per group.
 - **Ambient occlusion (AO)** is baked into a vertex colour attribute named `AO`. Godot
   imports it as `COLOR_0`, in linear values, ready to multiply into the albedo. My own
   baker casts rays from each face corner and also counts a ground plane, so things darken
-  where they meet the ground.
+  where they meet the ground. Barrels also carry a per-plank shade in the same `AO` colour
+  (each stave and head board a little lighter or darker), so they read as separate pieces
+  of wood without needing a texture.
 - **Variants and fill levels** are child nodes of the piece's root node. Show one child and
   hide the others:
   - `Fill0` (nearly empty), `Fill1` (half), `Fill2` (full);

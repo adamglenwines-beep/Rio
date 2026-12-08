@@ -331,34 +331,121 @@ def crate_stack():
     return roots
 
 
-def barrel_into(p, m, H=0.9, rb=0.31, re=0.26, staves=16):
-    segs = staves * 2
-    rings = 11
-    prof = []
-    for j in range(rings + 1):
-        z = H * j / rings
+def barrel_into(p, m, H=0.9, rb=0.31, re=0.26, staves=16, seed=7):
+    """A coopered barrel: separate oak staves (each a curved slab with a small gap to its
+    neighbours and its own shade), heads made of boards set into the staves below the rim,
+    and flat iron hoops. Stands on z=0, axis along Z (before m)."""
+    from mathutils import Matrix
+    rng = random.Random(seed)
+    m = m if m is not None else Matrix.Identity(4)
+    rings = 12
+    t = 0.024            # stave thickness
+    chime = 0.04         # head sits this far inside the stave ends
+
+    def rad(z):
         u = 2 * z / H - 1
-        prof.append((re + (rb - re) * (1 - u * u), z))
-    chime = 0.022
-    # top and bottom: stave ends turn in to the recessed head
-    prof = [(re - chime, chime), (re - chime * 0.3, 0.0)] + prof + [(re - chime * 0.3, H), (re - chime, H - chime)]
+        return re + (rb - re) * (1 - u * u)
 
-    def rfn(i, j, a, r):
-        return r - (0.0035 if i % 2 == 0 else 0.0)
+    # stave widths vary like real hand-split staves
+    w = [rng.uniform(0.8, 1.2) for _ in range(staves)]
+    tot = sum(w)
+    edges = [0.0]
+    for x in w:
+        edges.append(edges[-1] + 2 * math.pi * x / tot)
+    a_off = rng.uniform(0, 2 * math.pi)
+    cols = 3
+    for k in range(staves):
+        dr = rng.uniform(-0.0015, 0.0025)                      # some stand proud
+        ztop = H + rng.uniform(-0.004, 0.003)
+        gap = 0.0022 / rb
+        a0, a1 = a_off + edges[k] + gap, a_off + edges[k + 1] - gap
+        zs = [ztop * j / rings for j in range(rings + 1)]
+        angs = [a0 + (a1 - a0) * c / (cols - 1) for c in range(cols)]
+        p.tone = rng.choice((0.62, 0.78, 0.9, 1.0)) * rng.uniform(0.95, 1.0)
+        outer, inner = [], []
+        for z in zs:
+            r = rad(min(z, H)) + dr
+            for ang in angs:
+                outer.append((r * math.cos(ang), r * math.sin(ang), z))
+                inner.append(((r - t) * math.cos(ang), (r - t) * math.sin(ang), z))
+        nz = len(zs)
+        fo, fi = [], []
+        for j in range(nz - 1):
+            for c in range(cols - 1):
+                q = (j * cols + c, j * cols + c + 1, (j + 1) * cols + c + 1, (j + 1) * cols + c)
+                fo.append(q)
+                fi.append(tuple(reversed(q)))
+        p.add("Wood", outer, fo, m, True)
+        p.add("Wood", inner, fi, m, True)
+        # edges of the stave: the two long sides and the two end-grain ends
+        verts = outer + inner
+        n = len(outer)
+        flat = []
+        for j in range(nz - 1):
+            lo, hi = j * cols, (j + 1) * cols
+            flat.append((lo, n + lo, n + hi, hi))                            # side at a0
+            flat.append((hi + cols - 1, n + hi + cols - 1, n + lo + cols - 1, lo + cols - 1))  # side at a1
+        top = (nz - 1) * cols
+        for c in range(cols - 1):
+            flat.append((c + 1, n + c + 1, n + c, c))                         # bottom end
+            flat.append((top + c, n + top + c, n + top + c + 1, top + c + 1))   # top end
+        p.add("Wood", verts, flat, m, False)
+    p.tone = None
+    # dark liner hidden inside the stave thickness: closes the seams so they read as dark
+    # joints instead of showing light through
+    p.tone = 0.35
+    p.lathe("Wood", [(rad(z) - t * 0.55, z) for z in [0.006] + [H * j / rings for j in range(1, rings)] + [H - 0.006]],
+            32, m=m, smooth=True)
+    p.tone = None
 
-    p.lathe("Wood", prof, segs, m=m, smooth=True, rfn=rfn)
-    # heads
-    for z, up in ((chime, False), (H - chime, True)):
-        rr = re - chime
-        verts = [(rr * math.cos(2 * math.pi * i / segs), rr * math.sin(2 * math.pi * i / segs), z) for i in range(segs)]
-        p.add("Wood", verts, [tuple(range(segs)) if up else tuple(reversed(range(segs)))], m, False)
-    # iron hoops: two near each end
-    for zc in (0.07, 0.2, H - 0.2, H - 0.07):
-        u = 2 * zc / H - 1
-        r0 = re + (rb - re) * (1 - u * u) + 0.002
-        hw = 0.022
-        ring = [(r0 - 0.012, zc - hw), (r0 + 0.004, zc - hw), (r0 + 0.004, zc + hw), (r0 - 0.012, zc + hw)]
-        p.lathe("Iron", ring, segs, m=m, smooth=False)
+    # heads: boards across, set into the croze just inside the stave ends
+    for zc, up in ((chime, False), (H - chime, True)):
+        R = rad(zc) - t + 0.006            # tucked into the staves
+        nb = 5
+        bw = [rng.uniform(0.85, 1.15) for _ in range(nb)]
+        xs = [-R]
+        for x in bw:
+            xs.append(xs[-1] + 2 * R * x / sum(bw))
+        th = 0.022
+        for k in range(nb):
+            x0, x1 = xs[k] + 0.0016, xs[k + 1] - 0.0016
+            steps = 5
+            top_edge = []
+            for i in range(steps + 1):
+                x = x0 + (x1 - x0) * i / steps
+                top_edge.append((x, math.sqrt(max(R * R - x * x, 0.0))))
+            ring = top_edge + [(x, -y) for (x, y) in reversed(top_edge)]
+            ring = [(x, y) for (x, y) in ring]
+            nr = len(ring)
+            z0, z1 = (zc - th, zc) if up else (zc, zc + th)
+            verts = [(x, y, z1) for x, y in ring] + [(x, y, z0) for x, y in ring]
+            faces = [tuple(reversed(range(nr))), tuple(nr + i for i in range(nr))]
+            for i in range(nr):
+                i2 = (i + 1) % nr
+                faces.append((i, i2, nr + i2, nr + i))
+            p.tone = rng.uniform(0.78, 0.95)
+            p.add("Wood", verts, faces, m, False)
+        p.tone = None
+
+    # flat iron hoops, two near each end, hugging the barrel's taper
+    for zc in (0.075, 0.22, H - 0.22, H - 0.075):
+        hw = 0.024
+        prof = []
+        for z in (zc - hw, zc + hw):
+            prof.append(rad(z))
+        ring = [(prof[0] - 0.005, zc - hw), (prof[0] + 0.0045, zc - hw),
+                (prof[1] + 0.0045, zc + hw), (prof[1] - 0.005, zc + hw)]
+        p.lathe("Iron", ring + [ring[0]], 48, m=m, smooth=False)
+
+    # bung: a wooden plug in the widest part of one stave
+    k = 0
+    ang = a_off + (edges[k] + edges[k + 1]) / 2
+    d = Vector((math.cos(ang), math.sin(ang), 0))
+    loc = d * (rb - 0.004) + Vector((0, 0, H / 2))
+    rot = Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
+    p.tone = 0.7
+    p.cyl("Wood", 0.024, 0.012, 10, m=m @ Matrix.Translation(loc) @ rot)
+    p.tone = None
 
 
 def barrel():
@@ -648,7 +735,7 @@ PIECES = [
     Piece("plank_stack", plank_stack, "Sawn planks drying on three bearers with stickers between layers."),
     Piece("crate", crate, "Slatted wooden crate 0.6 x 0.4 x 0.36 m; Open shares the body mesh with Closed."),
     Piece("crate_stack", crate_stack, "Closed crates stacked up to three high."),
-    Piece("barrel", barrel, "Oak barrel 0.9 m tall, staves and four iron hoops."),
+    Piece("barrel", barrel, "Oak barrel 0.9 m tall: separate staves in slightly different shades, board heads set below the rim, four flat iron hoops, a bung."),
     Piece("barrel_group", barrel_group, "Group of barrels; every barrel is an instance of one shared mesh."),
     Piece("sack", sack, "Filled grain/flour sack lying down, tied at the neck."),
     Piece("sack_pile", sack_pile, "Pile of sacks, up to three layers."),

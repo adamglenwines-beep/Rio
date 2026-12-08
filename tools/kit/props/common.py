@@ -174,6 +174,10 @@ class Part:
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.mats = []
+        # Optional brightness for the faces added next (e.g. each barrel stave a slightly
+        # different shade of wood). bake_ao multiplies it into the AO colour, then drops it.
+        self.tone = None
+        self._tone = None
 
     def _mi(self, mat):
         if mat not in self.mats:
@@ -184,6 +188,8 @@ class Part:
     def add(self, mat, verts, faces, m=None, smooth=False, uvs=None):
         """verts: list of xyz; faces: list of index tuples; uvs: optional per-vertex (u, v)."""
         mi = self._mi(mat)
+        if self.tone is not None and self._tone is None:
+            self._tone = self.bm.faces.layers.float.new("tone")   # before any new face refs
         bv = []
         for p in verts:
             v = Vector(p)
@@ -197,6 +203,8 @@ class Part:
                 continue
             face.material_index = mi
             face.smooth = smooth
+            if self.tone is not None:
+                face[self._tone] = self.tone - 1.0   # stored as offset: unset faces read 0
             if uvs is not None:
                 for loop, i in zip(face.loops, f):
                     loop[self.uv].uv = uvs[i]
@@ -501,6 +509,13 @@ def bake_ao(obj, others=(), ground=True, dist=0.5, rays=24, strength=1.0, floor=
             a = max(floor, 1.0 - strength * occ / rays)
             cache[key] = a
             vals[li] = a
+    tone = me.attributes.get("tone")
+    if tone is not None:
+        for poly in me.polygons:
+            t = 1.0 + tone.data[poly.index].value
+            for li in poly.loop_indices:
+                vals[li] *= t
+        me.attributes.remove(tone)
     data = []
     for a in vals:
         data.extend((a, a, a, 1.0))
