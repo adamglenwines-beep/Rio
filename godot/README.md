@@ -9,7 +9,10 @@ trees or gameplay. Built with Godot 4.7.2.
   "Compatibility" renderer, so it is flatter than the PC version).
 - **On a PC (the view that counts):** download Godot 4.7 (free, no install) from
   https://godotengine.org/download, choose Import, pick `godot/project.godot`, then press F5.
-  This uses the full Forward+ renderer with ambient occlusion and soft shadows.
+  This uses the full Forward+ renderer. Since v1.6 the PC version has its own lighting set-up:
+  real bounced light (SDFGI), contact shading (SSAO + SSIL), reflections on the water (SSR) and
+  ACES tonemapping. The "Lighting: new / old" button switches between it and the original.
+  The browser build cannot run these effects and keeps the original lighting.
 - Drag to look around, right-drag or WASD to move, wheel to zoom, keys or buttons 1–6 for views.
 
 ## How it is made
@@ -26,3 +29,9 @@ trees or gameplay. Built with Godot 4.7.2.
 ## Checking the look from the command line
 `godot --path godot -- --shots=/some/folder` saves one PNG per preset view and quits.
 `godot --headless --path godot --export-release Web` rebuilds `godot-web/`.
+
+## Seeing Forward+ in the cloud workspace (no graphics card)
+Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then:
+`VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`
+It is slow (about a minute per view). `--views=` limits which preset views are saved and
+`--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.

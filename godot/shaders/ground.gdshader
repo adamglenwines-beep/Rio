@@ -1,0 +1,38 @@
+shader_type spatial;
+// Town paving: warm stone setts that stay crisp near the camera and melt into a calm,
+// even stone tone further away, so the ground stops reading as noise towards the horizon.
+
+uniform sampler2D col_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D nrm_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 calm_col : source_color = vec3(0.60, 0.56, 0.50);
+uniform float tex_scale = 0.3;
+uniform float contrast = 0.6;
+uniform float calm_start = 22.0;
+uniform float calm_end = 85.0;
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 uv = wpos.xz * tex_scale;
+	float dist = length(wpos - CAMERA_POSITION_WORLD);
+	float detail = 1.0 - smoothstep(calm_start, calm_end, dist);
+	vec3 tex = texture(col_tex, uv).rgb * tint;
+	// pull the setts towards their average so joints are quieter
+	vec3 col = mix(calm_col, tex, contrast * detail);
+	// broad, soft patches: worn paths, damp, sun-bleached areas
+	float m1 = texture(noise_tex, wpos.xz * 0.013).r;
+	float m2 = texture(noise_tex, wpos.xz * 0.047 + vec2(0.37, 0.11)).g;
+	col *= mix(0.90, 1.08, m1 * 0.65 + m2 * 0.35);
+	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, m2) * 0.5);
+	ALBEDO = col;
+	NORMAL_MAP = texture(nrm_tex, uv).rgb;
+	NORMAL_MAP_DEPTH = 0.7 * detail;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.3;
+}

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.5 · Churches and breakwater"
+const VERSION := "Borgo · Godot test v1.6 · Lighting and ground"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -125,6 +125,14 @@ var VIEWS := [
 ]
 
 var mats := {}
+var env: Environment
+var sun: DirectionalLight3D
+var fill: DirectionalLight3D
+var bounce: DirectionalLight3D
+var full_renderer := false
+var water_mat: ShaderMaterial
+var shot_views := PackedStringArray()
+var lighting_full := false
 var cam: Camera3D
 
 
@@ -165,6 +173,11 @@ func _ready() -> void:
 	cam.current = true
 	_ui()
 
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--views="):
+			shot_views = arg.trim_prefix("--views=").split(",")
+		if arg == "--basic":
+			_apply_lighting(false)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
@@ -247,7 +260,7 @@ func _extra_buildings(wall_shader: Shader) -> void:
 	Props.lantern(mb, Vector3(74.6, 2.6, -6.0), Vector3.BACK)
 
 	for ap in [[56.0, 13.0], [73.0, 13.5]]:
-		mb.box("stone", Vector3(ap[0], 0.012, -2.5), Vector3(ap[1], 0.03, 7.0), Basis.IDENTITY, pale)
+		_apron(mb, Vector3(ap[0], 0, -2.5), Vector2(ap[1], 7.0))
 	var mi2 := MeshInstance3D.new()
 	mi2.mesh = mb.commit(mats)
 	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
@@ -369,6 +382,8 @@ func _harbour() -> void:
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water.set_shader_parameter("shore_z", QUAY_Z)
+	water_mat = water
+	_apply_lighting(lighting_full)
 	var qw := ShaderMaterial.new()
 	qw.shader = load("res://shaders/plaster_tex.gdshader")
 	qw.set_shader_parameter("gain", 0.95)
@@ -452,10 +467,23 @@ func _texture_houses() -> void:
 		add_child(lb)
 		# paving apron and a few pots so each stands like the others
 		var front: Vector3 = spec.pos + Vector3(3.5, 0, 0)
-		mb.box("stone", front + Vector3(2.0, 0.012, 0), Vector3(4.0, 0.03, 8.4), Basis.IDENTITY, Color(0.66, 0.63, 0.58))
+		_apron(mb, front + Vector3(2.0, 0, 0), Vector2(4.0, 8.4))
 	var mi2 := MeshInstance3D.new()
 	mi2.mesh = mb.commit(mats)
 	add_child(mi2)
+
+
+## A paved forecourt: warm setts flush with the ground, framed by a thin pale stone kerb.
+func _apron(mb: MeshBuilder, c: Vector3, size: Vector2) -> void:
+	var hx := size.x * 0.5
+	var hz := size.y * 0.5
+	var y := 0.02
+	mb.quad("cobble_warm", c + Vector3(-hx, y, hz), c + Vector3(hx, y, hz), c + Vector3(hx, y, -hz), c + Vector3(-hx, y, -hz), Vector3.UP)
+	var kerb := Color(0.80, 0.76, 0.69)
+	for sx in [-1.0, 1.0]:
+		mb.box("stone", c + Vector3(sx * hx, 0.015, 0), Vector3(0.3, 0.04, size.y + 0.3), Basis.IDENTITY, kerb)
+	mb.box("stone", c + Vector3(0, 0.015, hz), Vector3(size.x + 0.3, 0.04, 0.3), Basis.IDENTITY, kerb)
+	mb.box("stone", c + Vector3(0, 0.015, -hz), Vector3(size.x + 0.3, 0.04, 0.3), Basis.IDENTITY, kerb)
 
 
 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -491,20 +519,22 @@ func _materials() -> void:
 	var roof := ShaderMaterial.new()
 	roof.shader = load("res://shaders/roof.gdshader")
 	mats["roof"] = roof
-	for pair in [["cobble", Color(0.80, 0.82, 0.93)], ["cobble_warm", Color(1.12, 1.05, 0.96)]]:
-		var c := _mat(false, 0.9)
-		c.albedo_texture = load("res://textures/cobble.jpg")
-		c.normal_enabled = true
-		c.normal_texture = load("res://textures/cobble_n.jpg")
-		c.normal_scale = 0.8
-		c.albedo_color = pair[1]
-		c.uv1_triplanar = true
-		c.uv1_world_triplanar = true
-		c.uv1_scale = Vector3(0.3, 0.3, 0.3)
+	# paving: [tint, calm colour, contrast]
+	for pair in [["cobble", Color(0.98, 0.95, 0.92), Color(0.45, 0.42, 0.38), 0.55],
+			["cobble_warm", Color(1.22, 1.10, 0.94), Color(0.64, 0.57, 0.47), 0.75]]:
+		var c := ShaderMaterial.new()
+		c.shader = load("res://shaders/ground.gdshader")
+		c.set_shader_parameter("col_tex", load("res://textures/cobble.jpg"))
+		c.set_shader_parameter("nrm_tex", load("res://textures/cobble_n.jpg"))
+		c.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		c.set_shader_parameter("tint", pair[1])
+		c.set_shader_parameter("calm_col", pair[2])
+		c.set_shader_parameter("contrast", pair[3])
 		mats[pair[0]] = c
 
 
 func _environment() -> void:
+	full_renderer = RenderingServer.get_current_rendering_method() == "forward_plus"
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.22, 0.47, 0.88)
 	sky_mat.sky_horizon_color = Color(0.72, 0.84, 0.96)
@@ -513,35 +543,20 @@ func _environment() -> void:
 	sky_mat.sun_angle_max = 8.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.66, 0.64, 0.80)
-	env.ambient_light_sky_contribution = 0.25
-	env.ambient_light_energy = 0.62
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.74, 0.83, 0.94)
-	env.fog_density = 0.0012
 	env.fog_sky_affect = 0.0
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 5.0
-	env.ssao_enabled = true
-	env.ssao_radius = 1.2
-	env.ssao_intensity = 2.2
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.22
-	env.adjustment_contrast = 1.04
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.94, 0.82)
-	sun.light_energy = 1.7
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 110.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
@@ -552,19 +567,90 @@ func _environment() -> void:
 	sun.look_at_from_position(Vector3(15, 25, 20), Vector3.ZERO)
 
 	# soft violet-blue fill from the far side, so shade has colour (no shadows)
-	var fill := DirectionalLight3D.new()
+	fill = DirectionalLight3D.new()
 	fill.light_color = Color(0.62, 0.66, 0.95)
-	fill.light_energy = 0.22
 	fill.light_specular = 0.0
 	add_child(fill)
 	fill.look_at_from_position(Vector3(-18, 10, -12), Vector3.ZERO)
 	# warm bounce off the paving
-	var bounce := DirectionalLight3D.new()
+	bounce = DirectionalLight3D.new()
 	bounce.light_color = Color(1.0, 0.82, 0.62)
-	bounce.light_energy = 0.14
 	bounce.light_specular = 0.0
 	add_child(bounce)
 	bounce.look_at_from_position(Vector3(4, -12, 6), Vector3.ZERO)
+	_apply_lighting(full_renderer)
+
+
+## Two lighting set-ups. "Basic" is the original (and what the browser build uses).
+## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
+func _apply_lighting(full: bool) -> void:
+	full = full and full_renderer
+	lighting_full = full
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.66, 0.64, 0.80)
+	env.ambient_light_sky_contribution = 0.25
+	env.ambient_light_energy = 0.62
+	env.fog_density = 0.0012
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 5.0
+	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 2.2
+	env.ssil_enabled = false
+	env.sdfgi_enabled = false
+	env.ssr_enabled = false
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.04
+	env.adjustment_saturation = 1.22
+	env.adjustment_contrast = 1.04
+	sun.light_energy = 1.7
+	sun.light_angular_distance = 0.0
+	if water_mat:
+		water_mat.set_shader_parameter("ripple", 1.0)
+		water_mat.set_shader_parameter("gloss", 0.5)
+	fill.light_energy = 0.22
+	bounce.light_energy = 0.14
+	if not full:
+		return
+	# real bounced light replaces most of the flat ambient and the two fake fill lights
+	env.sdfgi_enabled = true
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.25
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_bounce_feedback = 0.6
+	env.sdfgi_energy = 1.0
+	env.sdfgi_read_sky_light = true
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = 0.30
+	fill.light_energy = 0.06
+	bounce.light_energy = 0.0
+	sun.light_energy = 2.0
+	sun.light_angular_distance = 0.8   # softer shadow edges further from the caster
+	# contact shading: a tight dark line where things meet, plus a broader soft one
+	env.ssao_radius = 0.9
+	env.ssao_intensity = 2.6
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.ssao_light_affect = 0.12
+	env.ssil_enabled = true
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 1.0
+	env.ssr_enabled = true
+	env.ssr_max_steps = 96
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 2.5
+	env.ssr_depth_tolerance = 0.5
+	env.fog_density = 0.0016
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 6.0
+	env.tonemap_exposure = 1.0
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.08
+	env.glow_intensity = 0.25
+	if water_mat:
+		water_mat.set_shader_parameter("ripple", 0.2)
+		water_mat.set_shader_parameter("gloss", 0.35)
 
 
 func _ground() -> void:
@@ -699,6 +785,16 @@ func _ui() -> void:
 			cam.dist *= z[1]
 			cam._apply())
 		row.add_child(b2)
+	if full_renderer:
+		var lb := Button.new()
+		lb.text = " Lighting: new "
+		lb.tooltip_text = "Switch between the new full lighting and the original basic lighting"
+		lb.focus_mode = Control.FOCUS_NONE
+		lb.pressed.connect(func():
+			_apply_lighting(not lighting_full)
+			lb.text = " Lighting: new " if lighting_full else " Lighting: old ")
+		lb.name = "LightingToggle"
+		row.add_child(lb)
 	layer.name = "UI"
 
 
@@ -709,8 +805,10 @@ func _shots(dir: String) -> void:
 	for i in 6:
 		await get_tree().process_frame
 	for v in VIEWS:
+		if shot_views.size() > 0 and not (v.name in shot_views):
+			continue
 		cam.set_view(v)
-		for i in 4:
+		for i in (24 if lighting_full else 4):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
