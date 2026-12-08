@@ -50,6 +50,7 @@ static func rope(mb: MeshBuilder, a: Vector3, b: Vector3, sag := 0.25, thick := 
 static func fairy_lights(mb: MeshBuilder, a: Vector3, b: Vector3, sag := 0.5) -> void:
 	rope(mb, a, b, sag, 0.015, Color(0.2, 0.2, 0.2), 14)
 	var n := int(a.distance_to(b) / 0.55)
+	Props.lamp_at(a.lerp(b, 0.5) - UP * (sag + 0.25), 0.55, 6.0)
 	for k in range(1, n):
 		var t := float(k) / n
 		var q := a.lerp(b, t) - UP * sin(t * PI) * sag
@@ -113,6 +114,7 @@ static func lamp_post(mb: MeshBuilder, at: Vector3, top: float, arm: Vector3) ->
 	mb.taper("iron", c + UP * 0.1, Vector2(0.22, 0.22), Vector2(0.05, 0.05), 0.1, Basis.IDENTITY, Color(0.15, 0.15, 0.17))
 	mb.taper("lamp", c - UP * 0.14, Vector2(0.11, 0.11), Vector2(0.17, 0.17), 0.24, Basis.IDENTITY, Color(1.0, 0.86, 0.55))
 	mb.box("iron", c - UP * 0.155, Vector3(0.13, 0.03, 0.13), Basis.IDENTITY, Color(0.15, 0.15, 0.17))
+	Props.lamp_at(c - UP * 0.3)
 
 
 ## The whole pier. It leaves the quay at (cx, 0, z0) and runs out along +z.

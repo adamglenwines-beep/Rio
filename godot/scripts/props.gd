@@ -1,5 +1,14 @@
 class_name Props
 extends RefCounted
+
+## Every lamp built records where it is, so the scene can put a real light there at night.
+static var lamp_points: Array = []
+static var lamp_origin := Vector3.ZERO
+
+
+static func lamp_at(pos: Vector3, energy := 1.0, reach := 9.0) -> void:
+	lamp_points.append([lamp_origin + pos, energy, reach])
+
 ## Small code-built street furniture: pots, fountain, bench, lantern, washing line, awning.
 
 const UP := Vector3.UP
@@ -120,6 +129,7 @@ static func lantern(mb: MeshBuilder, at: Vector3, n: Vector3) -> void:
 	mb.taper("iron", c + UP * 0.07, Vector2(0.24, 0.24), Vector2(0.06, 0.06), 0.1, b, iron)
 	mb.taper("lamp", c - UP * 0.17, Vector2(0.12, 0.12), Vector2(0.19, 0.19), 0.24, b, Color(1.0, 0.86, 0.55))
 	mb.box("iron", c - UP * 0.185, Vector3(0.14, 0.03, 0.14), b, iron)
+	lamp_at(c - UP * 0.25 + n * 0.15)
 
 
 ## Washing or bunting on a sagging line between two points.

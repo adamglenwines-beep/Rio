@@ -160,6 +160,7 @@ static func build(mb: MeshBuilder, rng: RandomNumberGenerator, start: Vector3, c
 				# lamp post standing on the parapet
 				var lp := q + inn * 0.05 + UP * (DECK + 1.14)
 				mb.lathe("iron", lp, [Vector2(0.09, 0.0), Vector2(0.05, 0.2), Vector2(0.04, 2.1), Vector2(0.001, 2.1)], 8, Color(0.14, 0.14, 0.16))
+				Props.lamp_at(lp + UP * 1.95)
 				mb.taper("lamp", lp + UP * 2.1, Vector2(0.12, 0.12), Vector2(0.2, 0.2), 0.28, Basis.IDENTITY, Color(1.0, 0.86, 0.55))
 				mb.taper("iron", lp + UP * 2.38, Vector2(0.26, 0.26), Vector2(0.04, 0.04), 0.14, Basis.IDENTITY, Color(0.14, 0.14, 0.16))
 			else:

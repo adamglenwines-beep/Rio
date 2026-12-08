@@ -38,6 +38,14 @@ lookup) and occlusion (steps along the view ray). PC starts on deep, the browser
 It fades out between 18 m and 45 m from the camera. Views 24-26 are close-ups for judging it.
 `--parallax=0|1|2` sets it in screenshot mode.
 
+## Day and night (v1.8)
+`_apply_time()` in `scripts/main.gd` drives everything from one number, the hour (0-24): sun
+position and colour, sky and fog colours, shade brightness, a dim moon, lamp glow, lit windows,
+and a real light at every lamp (lamps record their positions in `Props.lamp_points`).
+The bar at the bottom has a slider, a "Play day" button (24 hours in 90 seconds) and presets.
+The scene starts at 10:20, where the sun sits exactly where it did before v1.8.
+`--time=18.2` sets the hour in screenshot mode; `--ui` keeps the buttons in the shot.
+
 ## Seeing Forward+ in the cloud workspace (no graphics card)
 Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then:
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`

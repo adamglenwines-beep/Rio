@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.7 · Parallax stone and paving"
+const VERSION := "Borgo · Godot test v1.8 · Day and night"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -133,6 +133,17 @@ var sun: DirectionalLight3D
 var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
+var base := {}
+var time_h := DEFAULT_TIME
+var time_playing := false
+var moon: DirectionalLight3D
+var sky_mat: ProceduralSkyMaterial
+var lamp_lights: Array[OmniLight3D] = []
+var time_slider: HSlider
+var time_label: Label
+const DEFAULT_TIME := 10.33      # the hour at which the sun sits where it always has in this scene
+const SUN_TILT := 0.6747         # how far the sun's arc leans towards the sea (south), radians
+const DAY_SECONDS := 90.0        # how long a full 24 hours takes when playing
 var parallax_mats: Array[ShaderMaterial] = []
 var parallax_mode := 2
 const PARALLAX_NAMES := ["off", "simple", "deep"]
@@ -143,6 +154,7 @@ var cam: Camera3D
 
 
 func _ready() -> void:
+	Props.lamp_points.clear()
 	_materials()
 	_environment()
 	_ground()
@@ -172,6 +184,7 @@ func _ready() -> void:
 	_churches(wall_shader)
 
 	_set_parallax(parallax_mode if full_renderer else 1)
+	_lamp_lights()
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
 	cam.presets = VIEWS
@@ -183,6 +196,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
 			shot_views = arg.trim_prefix("--views=").split(",")
+		if arg.begins_with("--time="):
+			_set_time(float(arg.trim_prefix("--time=")))
 		if arg.begins_with("--parallax="):
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
@@ -327,7 +342,9 @@ func _churches(wall_shader: Shader) -> void:
 	nmi.position = parish + Vector3(0, 0, -0.45 - 8.0)
 	add_child(nmi)
 	var mb := MeshBuilder.new()
+	Props.lamp_origin = parish
 	Church.build_parish(mb, rng)
+	Props.lamp_origin = Vector3.ZERO
 	var pm := all.duplicate()
 	pm["wall"] = _wall_mat(wall_shader, cream, 0.22, 30.0)
 	var pmi := MeshInstance3D.new()
@@ -369,7 +386,9 @@ func _churches(wall_shader: Shader) -> void:
 	smi.position = chapel + Vector3(0, 0, -4.0)
 	add_child(smi)
 	var mb2 := MeshBuilder.new()
+	Props.lamp_origin = chapel
 	Church.build_chapel_extras(mb2, rng, 5.2, 3.9, 34.0)
+	Props.lamp_origin = Vector3.ZERO
 	var cmi := MeshInstance3D.new()
 	cmi.mesh = mb2.commit(all)
 	cmi.position = chapel
@@ -570,7 +589,7 @@ func _materials() -> void:
 
 func _environment() -> void:
 	full_renderer = RenderingServer.get_current_rendering_method() == "forward_plus"
-	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat = ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.22, 0.47, 0.88)
 	sky_mat.sky_horizon_color = Color(0.72, 0.84, 0.96)
 	sky_mat.ground_horizon_color = Color(0.72, 0.80, 0.90)
@@ -613,12 +632,111 @@ func _environment() -> void:
 	bounce.light_specular = 0.0
 	add_child(bounce)
 	bounce.look_at_from_position(Vector3(4, -12, 6), Vector3.ZERO)
+	# moonlight: cool, dim, from the opposite side of the sky
+	moon = DirectionalLight3D.new()
+	moon.light_color = Color(0.55, 0.66, 1.0)
+	moon.shadow_enabled = true
+	moon.shadow_blur = 2.0
+	moon.directional_shadow_max_distance = 110.0
+	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(moon)
+	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
 	_apply_lighting(full_renderer)
+
+
+## Sun height above the horizon at a given hour, from -1 (midnight) to 1 (overhead at noon).
+func _sun_height(h: float) -> float:
+	return sin((h - 6.0) / 12.0 * PI)
+
+
+## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
+func _apply_time() -> void:
+	if base.is_empty() or sun == null:
+		return
+	var a := (time_h - 6.0) / 12.0 * PI
+	var hgt := sin(a)
+	var dir := Vector3(cos(a), sin(a) * cos(SUN_TILT), sin(a) * sin(SUN_TILT))
+	var day: float = smoothstep(-0.08, 0.22, hgt)          # 0 at night, 1 in full daylight
+	var low: float = (1.0 - smoothstep(0.0, 0.5, hgt)) * smoothstep(-0.25, 0.02, hgt)   # sunrise and sunset glow
+	var night: float = 1.0 - smoothstep(-0.22, 0.02, hgt)
+	var lamps: float = 1.0 - smoothstep(-0.02, 0.16, hgt)
+
+	sun.visible = hgt > -0.03
+	if sun.visible:
+		sun.look_at_from_position(dir * 40.0, Vector3.ZERO)
+	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.0, 0.5, hgt))
+	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
+	moon.light_energy = 0.32 * night
+	moon.visible = night > 0.01
+	fill.light_energy = base.fill * day
+	bounce.light_energy = base.bounce * day
+
+	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
+	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
+	sky_mat.sky_top_color = top.lerp(Color(0.30, 0.34, 0.62), low * 0.5)
+	sky_mat.sky_horizon_color = hor
+	sky_mat.ground_horizon_color = hor.lerp(Color(0.72, 0.80, 0.90), day * 0.6)
+	sky_mat.ground_bottom_color = Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day)
+	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
+	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
+	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
+	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	env.glow_intensity = base.glow + 0.55 * lamps
+	env.tonemap_exposure = lerpf(1.25, 1.0, day)
+
+	var lamp_mat: StandardMaterial3D = mats["lamp"]
+	lamp_mat.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
+	var glass: StandardMaterial3D = mats["glass"]
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.70, 0.36)
+	glass.emission_energy_multiplier = 1.0 * lamps
+	for l in lamp_lights:
+		l.visible = lamps > 0.01
+		l.light_energy = float(l.get_meta("energy")) * lamps
+	if time_label:
+		var hh := int(time_h) % 24
+		var mm := int((time_h - floor(time_h)) * 60.0)
+		time_label.text = " %02d:%02d " % [hh, mm]
+	if time_slider and not is_equal_approx(time_slider.value, time_h):
+		time_slider.set_value_no_signal(time_h)
+
+
+func _set_time(h: float) -> void:
+	time_h = fposmod(h, 24.0)
+	_apply_time()
+
+
+func _process(delta: float) -> void:
+	if time_playing:
+		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
+
+
+## A real light at every lamp, switched on at dusk.
+func _lamp_lights() -> void:
+	for lp in Props.lamp_points:
+		var l := OmniLight3D.new()
+		l.position = lp[0]
+		l.light_color = Color(1.0, 0.72, 0.40)
+		l.omni_range = lp[2]
+		l.omni_attenuation = 1.4
+		l.light_specular = 0.3
+		l.set_meta("energy", 2.6 * float(lp[1]))
+		l.visible = false
+		add_child(l)
+		lamp_lights.append(l)
+	_apply_time()
 
 
 ## Two lighting set-ups. "Basic" is the original (and what the browser build uses).
 ## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
 func _apply_lighting(full: bool) -> void:
+	_lighting_base(full)
+	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
+		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
+	_apply_time()
+
+
+func _lighting_base(full: bool) -> void:
 	full = full and full_renderer
 	lighting_full = full
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -792,7 +910,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups)"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -830,6 +948,40 @@ func _ui() -> void:
 			lb.text = " Lighting: new " if lighting_full else " Lighting: old ")
 		lb.name = "LightingToggle"
 		row.add_child(lb)
+	var trow := HBoxContainer.new()
+	trow.anchor_top = 1.0
+	trow.anchor_bottom = 1.0
+	trow.offset_left = 14
+	trow.offset_top = -52
+	trow.offset_bottom = -14
+	layer.add_child(trow)
+	var play := Button.new()
+	play.text = " Play day "
+	play.tooltip_text = "Run through 24 hours in about a minute and a half"
+	play.focus_mode = Control.FOCUS_NONE
+	play.pressed.connect(func():
+		time_playing = not time_playing
+		play.text = " Pause " if time_playing else " Play day ")
+	trow.add_child(play)
+	time_label = Label.new()
+	time_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	time_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	trow.add_child(time_label)
+	time_slider = HSlider.new()
+	time_slider.min_value = 0.0
+	time_slider.max_value = 24.0
+	time_slider.step = 0.05
+	time_slider.custom_minimum_size = Vector2(360, 24)
+	time_slider.focus_mode = Control.FOCUS_NONE
+	time_slider.value_changed.connect(func(v): _set_time(v))
+	trow.add_child(time_slider)
+	for preset in [["Dawn", 6.3], ["Morning", DEFAULT_TIME], ["Noon", 12.0], ["Golden hour", 17.0], ["Dusk", 18.2], ["Night", 22.0]]:
+		var tb := Button.new()
+		tb.text = " %s " % preset[0]
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.pressed.connect(func(): _set_time(preset[1]))
+		trow.add_child(tb)
+	_apply_time()
 	var pb := Button.new()
 	pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode]
 	pb.tooltip_text = "Depth trick on paving and rubble stone: off, simple (offset limiting) or deep (occlusion)"
@@ -843,7 +995,7 @@ func _ui() -> void:
 
 ## Screenshot mode for checking the look: `godot --path godot -- --shots=/some/folder`
 func _shots(dir: String) -> void:
-	get_node("UI").visible = false
+	get_node("UI").visible = "--ui" in OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(dir)
 	for i in 6:
 		await get_tree().process_frame
