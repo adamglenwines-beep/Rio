@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.15 · Props"
+const VERSION := "Borgo · Godot test v1.16 · Painted walls"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -230,6 +230,7 @@ const PARALLAX_NAMES := ["off", "simple", "deep"]
 var water_mat: ShaderMaterial
 var shot_views := PackedStringArray()
 var lighting_full := false
+var walls_painted := true
 var cam: Camera3D
 
 
@@ -306,6 +307,9 @@ func _ready() -> void:
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
 			_apply_lighting(false)
+		if arg == "--plainwalls":
+			walls_painted = false
+			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
@@ -1692,6 +1696,15 @@ func _ui() -> void:
 		_set_parallax((parallax_mode + 1) % 3)
 		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
 	row.add_child(pb)
+	var pwb := Button.new()
+	pwb.text = " Walls: painted "
+	pwb.tooltip_text = "Painted walls (v1.16): muted colour, gradient, repainted patches, rain streaks. Plain = the v1.15 look"
+	pwb.focus_mode = Control.FOCUS_NONE
+	pwb.pressed.connect(func():
+		walls_painted = not walls_painted
+		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
+		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
+	row.add_child(pwb)
 	layer.name = "UI"
 
 

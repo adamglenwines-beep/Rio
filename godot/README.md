@@ -160,3 +160,16 @@ code-drawn boats, benches and fountain are still there for comparison.
   stockpiles show different fill levels (64).
 - The new lamp posts light up at dusk like the older lamps.
 - Pictures in `screenshots/kit-props/v1.15-*.jpg`.
+
+## Painted walls (v1.16)
+Walls only; roofs unchanged.
+- `shaders/plaster.gdshader` now has a painted look (function `painted()`): a muted version of
+  the house tint, deeper towards the foot and sun-bleached towards the eaves, broad brushy
+  clouds of chalky and deeper colour, repainted rectangles, thin rain streaks below the eaves
+  (stronger on worn walls) and a damp, slightly green foot. Fallen plaster with brick showing
+  is kept.
+- One setting switches every wall: the shader global `wall_paint` in `project.godot`
+  (0 = plain v1.15 look, 1 = painted). In the scene: the "Walls: painted / plain" button.
+  For screenshots: `--plainwalls`.
+- House tints in `main.gd` are unchanged; the muting happens in the shader.
+- Pictures in `screenshots/walls/v1.16-*.jpg` (before/after pairs, and the browser renderer).

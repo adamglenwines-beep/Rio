@@ -392,3 +392,10 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   (`Fill0`–`Fill2`) so a store can show its stock; other variants (`Open`/`Closed`,
   `Afloat`/`Beached`) are child nodes too. Slots are recoloured per copy (for example hull
   paint per boat). The water shader leaves the sea out inside floating boats.
+
+## Work order (agreed with Adam, 9 Dec 2026, "for now")
+1. Walls pass (done as Godot v1.16, walls only, roofs later), then Adam's verdict on the building kit.
+2. Slope test: one sloped lane with a few kit houses stepping down it.
+3. Path drawing and plot-filling: flat ground first, then on the slope.
+4. Zoning: what each plot or floor is used for.
+5. Full terrain: cliffs, terraces, wild hillside.

@@ -4,7 +4,27 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-## The current run: props merged and placed, v1.15 (chat session, 9 Dec 2026)
+## The current run: painted walls, v1.16 (chat session, 9 Dec 2026)
+
+Adam asked for the wall painting from the Luca list (item 4), walls only: roofs are left as
+they were. He also set the work order that follows (see "Work order" in `DESIGN.md`).
+
+- **v1.16 · Painted walls:** `godot/shaders/plaster.gdshader` gained a painted look: muted
+  tint, a foot-to-eaves gradient, brushy two-tone limewash, repainted rectangles, rain streaks
+  from the eaves and a damp greenish foot. It applies to every wall that uses the plaster
+  shader (code-drawn houses, kit houses, churches). Details in `godot/README.md`.
+- **Switch:** project setting `wall_paint` (a shader global), the "Walls: painted / plain"
+  button, and `--plainwalls` for screenshots. Plain is exactly the v1.15 look.
+- **Decided without asking:** muting is done in the shader (about 10% less saturated, 8%
+  darker), so the house colours in `main.gd` and the kit data are unchanged. The texture
+  houses (T1–T3) use a different shader and were not touched.
+- **Checked:** PC renderer before/after of five views and the browser renderer for two.
+  Pictures in `godot/screenshots/walls/`.
+- **What still falls short:** sunlit red walls are still fairly flat; the repainted
+  rectangles are faint; streaks do not know where the windows are, so nothing runs from the
+  sills; the yellow piazza house reads slightly khaki in afternoon light.
+
+## Earlier run: props merged and placed, v1.15 (chat session, 9 Dec 2026)
 
 Adam asked for the two overnight runs to be merged, backed up, the props placed in the scene
 and the result published.
