@@ -377,3 +377,12 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   arches only on harbour fronts; balconies mostly on the first upper floor; party walls are blank.
 - **A kit house draws no walls or trim in code**, only the roof and chimney. Kit houses stand
   straight (the v1.11 lean and sag is not applied to them yet).
+- **Wealth (v1.14)** is one input (poor under 30% of needs met, middle, rich from 80%) and sets:
+  surround (plain / flat / pediment), shutters (rough plank / louvred), plaster wear, paint fade
+  and wear, trim dirt, and the chances of quoins, string course, plinth, balconies, window boxes,
+  pots and washing. All numbers are in `kit.json` → `rules`.
+- **Fixings (v1.14)** are kit pieces hung by rule after the bays are placed: drainpipe, gutter,
+  wall lamp, pots, washing line, wall shrine. Rule of thumb: never in front of an opening.
+- **Slots added:** Copper. Shutter and Door use a painted-wood shader (paint colour from the
+  house, wear from wealth). Pieces carry baked shading in vertex colour RGB and a worn-edge flag
+  in its alpha.

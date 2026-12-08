@@ -35,7 +35,8 @@
   "Flower": "flowers (colour chosen per house)",
   "Wood": "bare weathered timber",
   "Cloth": "washing",
-  "Lamp": "lamp glass (glows at dusk)"
+  "Lamp": "lamp glass (glows at dusk)",
+  "Copper": "gutters and drainpipes (weathered copper or zinc)"
  },
  "pieces": [
   {
@@ -654,6 +655,47 @@
    }
   },
   {
+   "id": "drainpipe",
+   "file": "res://kit/drainpipe.glb",
+   "width": 0.2,
+   "height": 2.95,
+   "level": "any",
+   "nodes": [
+    "PipeGround",
+    "PipeUpper",
+    "PipeUpperTop"
+   ],
+   "slots": [
+    "Copper",
+    "Iron"
+   ],
+   "tris": 324,
+   "kind": "fixing",
+   "eave_out": 0.62,
+   "floors": {
+    "ground": "PipeGround",
+    "upper": "PipeUpper",
+    "top": "PipeUpperTop"
+   }
+  },
+  {
+   "id": "gutter",
+   "file": "res://kit/gutter.glb",
+   "width": 1.0,
+   "height": 0.1,
+   "level": "any",
+   "nodes": [
+    "Gutter"
+   ],
+   "slots": [
+    "Copper"
+   ],
+   "tris": 52,
+   "kind": "fixing",
+   "eave_out": 0.62,
+   "stretch": "free"
+  },
+  {
    "id": "plain_1800_ground",
    "file": "res://kit/plain_1800_ground.glb",
    "width": 1.8,
@@ -736,6 +778,33 @@
    ]
   },
   {
+   "id": "pots",
+   "file": "res://kit/pots.glb",
+   "width": 0.6,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "PotS",
+    "PotM",
+    "PotL",
+    "PotJar"
+   ],
+   "slots": [
+    "Terracotta",
+    "Plant",
+    "Flower",
+    "Wood"
+   ],
+   "tris": 1140,
+   "kind": "fixing",
+   "sizes": {
+    "PotS": 0.12,
+    "PotM": 0.17,
+    "PotL": 0.3,
+    "PotJar": 0.25
+   }
+  },
+  {
    "id": "shop_2400_ground",
    "file": "res://kit/shop_2400_ground.glb",
    "width": 2.4,
@@ -776,6 +845,24 @@
     "sill": 0.0,
     "head": 2.47
    }
+  },
+  {
+   "id": "shrine",
+   "file": "res://kit/shrine.glb",
+   "width": 0.62,
+   "height": 0.9,
+   "level": "any",
+   "nodes": [
+    "Shrine"
+   ],
+   "slots": [
+    "Stone",
+    "Frame",
+    "Terracotta",
+    "Flower"
+   ],
+   "tris": 439,
+   "kind": "fixing"
   },
   {
    "id": "shutter_1000x1200",
@@ -1010,6 +1097,44 @@
     "rich": "CorniceRich"
    },
    "string": "String"
+  },
+  {
+   "id": "walllamp",
+   "file": "res://kit/walllamp.glb",
+   "width": 0.3,
+   "height": 0.4,
+   "level": "any",
+   "nodes": [
+    "Lamp"
+   ],
+   "slots": [
+    "Iron",
+    "Lamp"
+   ],
+   "tris": 176,
+   "kind": "fixing",
+   "reach": 0.42
+  },
+  {
+   "id": "washing",
+   "file": "res://kit/washing.glb",
+   "width": 2.4,
+   "height": 0.85,
+   "level": "any",
+   "nodes": [
+    "LineA",
+    "LineB"
+   ],
+   "slots": [
+    "Iron",
+    "Cloth",
+    "Wood"
+   ],
+   "tris": 618,
+   "kind": "fixing",
+   "span": 2.4,
+   "drop": 0.85,
+   "stretch": "free"
   },
   {
    "id": "window_1800_ground",
@@ -1537,6 +1662,103 @@
    "about": "Share of household needs met.",
    "poor_below": 0.3,
    "rich_from": 0.8
+  },
+  "paint": {
+   "about": "Shutter and door paint by wealth: fade = chalky and sun-bleached (0 fresh .. 1), wear = how much has worn through to bare wood, trim_dirt = how much darker the trim is.",
+   "poor": {
+    "fade": 0.55,
+    "wear": 0.55,
+    "trim_dirt": 0.1
+   },
+   "middle": {
+    "fade": 0.15,
+    "wear": 0.22,
+    "trim_dirt": 0.03
+   },
+   "rich": {
+    "fade": 0.0,
+    "wear": 0.06,
+    "trim_dirt": 0.0
+   }
+  },
+  "fixings": {
+   "about": "Small things hung on a finished wall. Chances are 0..1. Nothing goes in front of a door or window: lamps and ground pots stand on the strip of wall between two bays, washing hangs below the sills between two windows, balcony pots stand to either side of the door, a shrine only goes on a blank bay.",
+   "lamp": {
+    "about": "One bracket lamp beside the front door.",
+    "chance": {
+     "piazza": 0.7,
+     "lane": 0.55,
+     "harbour": 0.5
+    },
+    "height": 2.5
+   },
+   "pots": {
+    "about": "Per strip of wall between two ground-floor bays, and per balcony.",
+    "ground": {
+     "poor": 0.22,
+     "middle": 0.4,
+     "rich": 0.55
+    },
+    "face": {
+     "piazza": 1.0,
+     "lane": 1.0,
+     "harbour": 0.5,
+     "side": 0.5,
+     "back": 0.3,
+     "party": 0.0
+    },
+    "beside_door": 1.6,
+    "second_pot": 0.4,
+    "max_per_wall": 4,
+    "sizes": {
+     "PotS": 0.3,
+     "PotM": 0.35,
+     "PotL": 0.2,
+     "PotJar": 0.15
+    },
+    "balcony": {
+     "poor": 0.5,
+     "middle": 0.7,
+     "rich": 0.85
+    }
+   },
+   "washing": {
+    "about": "Per pair of neighbouring windows on an upper floor.",
+    "chance": {
+     "poor": 0.3,
+     "middle": 0.14,
+     "rich": 0.03
+    },
+    "face": {
+     "piazza": 0.4,
+     "lane": 1.0,
+     "harbour": 0.7,
+     "side": 1.0,
+     "back": 1.3,
+     "party": 0.0
+    },
+    "below_sill": 0.13,
+    "max_per_wall": 2
+   },
+   "shrine": {
+    "about": "Per front, and only if it has a blank bay.",
+    "chance": {
+     "piazza": 0.5,
+     "lane": 0.5,
+     "harbour": 0.25
+    },
+    "height": 1.6
+   },
+   "drain": {
+    "about": "Gutter under every eave that is not a party wall; a drainpipe at one end of a wall.",
+    "gutter": true,
+    "pipe": {
+     "front": 0.8,
+     "other": 0.3
+    },
+    "pipe_from_corner": 0.15,
+    "gutter_rise": 0.09
+   }
   }
  }
 }

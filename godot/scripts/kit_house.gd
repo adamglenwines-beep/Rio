@@ -201,6 +201,32 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			for nd in nodes:
 				Kit.add(wn, id, nd, xf, km)
 
+	# gutters under the eaves and drainpipes down the corners (kit.json -> rules.fixings.drain)
+	var D: Dictionary = Kit.rules.get("fixings", {}).get("drain", {})
+	if not D.is_empty() and spec.get("drains", true):
+		var ov: float = spec.get("overhang", 0.55)
+		var eave_out: float = float(Kit.pieces.drainpipe.eave_out)
+		for i in n:
+			var w: Dictionary = info.walls[i]
+			if w.faces == "party":
+				continue
+			var ln: float = w.length
+			# the eave runs past each corner: by the overhang at a square corner, less at a blunt one
+			var e0: float = ov / tan(deg_to_rad(corner_angle(pts, i)) * 0.5)
+			var e1: float = ov / tan(deg_to_rad(corner_angle(pts, (i + 1) % n)) * 0.5)
+			var gp := []
+			if D.get("gutter", true):
+				gp.append({"piece": "gutter", "node": "Gutter", "u": (ln + e1 - e0) * 0.5, "v": hgt + float(D.gutter_rise),
+					"out": ov + 0.07, "sx": ln + e0 + e1 + 0.1})
+			var front: bool = Kit.rules.faces.get(w.faces, {}).get("front", false)
+			if floors > 1 and is_equal_approx(ov + 0.07, eave_out) and rng.randf() < float(D.pipe.front if front else D.pipe.other):
+				var at_end := rng.randf() < 0.5
+				var u: float = (ln - float(D.pipe_from_corner)) if at_end else float(D.pipe_from_corner)
+				for f in floors:
+					var node: String = Kit.pieces.drainpipe.floors["ground" if f == 0 else ("top" if f == floors - 1 else "upper")]
+					gp.append({"piece": "drainpipe", "node": node, "u": u, "v": 0.0 if f == 0 else gh + uh * (f - 1)})
+			Kit.place_all(w.node, gp, km)
+
 	# roof (and chimney), drawn in code as before
 	var mb := MeshBuilder.new()
 	if n == 4 and not spec.has("footprint"):

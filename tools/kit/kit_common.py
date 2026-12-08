@@ -64,6 +64,7 @@ SLOTS = {
     "Wood": ((0.42, 0.30, 0.20), 0.85, "bare weathered timber"),
     "Cloth": ((0.92, 0.90, 0.86), 0.9, "washing"),
     "Lamp": ((1.0, 0.8, 0.5), 0.4, "lamp glass (glows at dusk)"),
+    "Copper": ((0.36, 0.27, 0.20), 0.6, "gutters and drainpipes (weathered copper or zinc)"),
 }
 
 
@@ -121,25 +122,35 @@ class Part:
 
     def _paint(self, faces, mat, shade, smooth=False):
         mi = self._mi(mat)
-        c = (shade, shade, shade, 1.0)
+        # shade: a grey level, or an (r, g, b) tint for the few pieces that carry their own colours
+        c = (shade[0], shade[1], shade[2], 1.0) if isinstance(shade, (tuple, list)) else (shade, shade, shade, 1.0)
         for f in faces:
             f.material_index = mi
             f.smooth = smooth
             for lp in f.loops:
                 lp[self.col] = c
 
-    def _absorb(self, tmp, mat, shade, smooth=False):
-        """Move a temporary bmesh's geometry into this part."""
+    def _absorb(self, tmp, mat, shade, smooth=False, edges=None):
+        """Move a temporary bmesh's geometry into this part. edges: per face of tmp, True where
+        the face is a chamfered edge (stored as alpha 0 in the vertex colour: paint wears there)."""
         tmp.verts.ensure_lookup_table()
         new = [self.bm.verts.new(v.co) for v in tmp.verts]
         faces = []
-        for f in tmp.faces:
+        worn = []
+        for k, f in enumerate(tmp.faces):
             try:
-                faces.append(self.bm.faces.new([new[v.index] for v in f.verts]))
+                nf = self.bm.faces.new([new[v.index] for v in f.verts])
             except ValueError:
-                pass
+                continue
+            faces.append(nf)
+            if edges is not None and edges[k]:
+                worn.append(nf)
         tmp.free()
         self._paint(faces, mat, shade, smooth)
+        for f in worn:
+            for lp in f.loops:
+                c = lp[self.col]
+                lp[self.col] = (c[0], c[1], c[2], 0.0)
         return faces
 
     def box(self, mat, lo, hi, bevel=0.0, rot=None, pivot=None, shade=1.0):
@@ -150,10 +161,14 @@ class Part:
         size = Vector(hi) - Vector(lo)
         centre = (Vector(hi) + Vector(lo)) * 0.5
         bmesh.ops.scale(tmp, vec=size, verts=tmp.verts)
+        edges = None
         if bevel > 0:
             b = min(bevel, min(size) * 0.45)
             bmesh.ops.bevel(tmp, geom=list(tmp.edges), offset=b, segments=1,
                             affect="EDGES", profile=0.5)
+            tmp.normal_update()
+            # the chamfer faces are the ones not square to an axis: flag them as worn edges
+            edges = [max(abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)) < 0.99 for f in tmp.faces]
         if rot is not None:
             bmesh.ops.rotate(tmp, verts=tmp.verts, cent=(0, 0, 0), matrix=rot)
         bmesh.ops.translate(tmp, vec=centre, verts=tmp.verts)
@@ -161,7 +176,7 @@ class Part:
             for mtx, about in ([pivot] if isinstance(pivot, tuple) else pivot):
                 bmesh.ops.rotate(tmp, verts=tmp.verts, cent=about, matrix=mtx)
         tmp.verts.index_update()
-        return self._absorb(tmp, mat, shade)
+        return self._absorb(tmp, mat, shade, edges=edges)
 
     def poly(self, mat, pts, facing=None, shade=1.0):
         """One flat polygon. facing: a direction its front should look along (it is flipped if
@@ -248,9 +263,97 @@ class Part:
         self.bm.free()
         for m in self.mats:
             me.materials.append(material(m))
+        # the glTF exporter only writes the colour attribute that is marked active
+        ca = me.color_attributes.get("Col")
+        if ca is not None:
+            me.color_attributes.active_color = ca
+            me.color_attributes.render_color_index = list(me.color_attributes).index(ca)
         ob = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(ob)
         return ob
+
+
+# ---------------------------------------------------------------- baked shading
+
+AO_REACH = 0.45        # how far a surface looks for something shading it (metres)
+AO_STRENGTH = 0.8      # 0 = no baked shading, 1 = fully black in a closed corner
+AO_MAX_AREA = 0.9      # faces bigger than this (the plain wall) are left alone: vertex shading smears on them
+_AO_DIRS = None
+
+
+def _ao_dirs():
+    """A fixed fan of directions over a hemisphere (around +Z), cosine-weighted."""
+    global _AO_DIRS
+    if _AO_DIRS is None:
+        _AO_DIRS = []
+        for ring, (n, tilt) in enumerate(((1, 0.0), (6, 0.55), (9, 1.05))):
+            for k in range(n):
+                a = math.tau * (k + 0.5 * ring) / n
+                _AO_DIRS.append(Vector((math.sin(tilt) * math.cos(a), math.sin(tilt) * math.sin(a), math.cos(tilt))))
+    return _AO_DIRS
+
+
+def bake_ao(objs, base=(), wall=False):
+    """Darken the vertex colours where a piece shades itself: inside window reveals, under sills,
+    cornices and balcony slabs, between louvre slats. Each object is shaded by itself and by the
+    objects named in base (the parts that are always shown), not by its alternatives.
+    wall=True: the piece hangs on a wall that is not part of it, so shade it by that wall too."""
+    from mathutils.bvhtree import BVHTree
+
+    def polys_of(o):
+        vs = [v.co.copy() for v in o.data.vertices]
+        return vs, [list(pl.vertices) for pl in o.data.polygons]
+
+    def key(o):
+        return o.name.split(".")[0]       # Blender adds .001 when a name is already taken
+
+    geo = {key(o): polys_of(o) for o in objs}
+    dirs = _ao_dirs()
+    for o in objs:
+        verts, polys = [], []
+        names = [key(o)] + [b for b in base if b != key(o) and b in geo]
+        for nm in names:
+            vs, ps = geo[nm]
+            off = len(verts)
+            verts += vs
+            polys += [[i + off for i in pl] for pl in ps]
+        if wall and "Closed" not in o.name:
+            off = len(verts)
+            verts += [Vector((-4, 0.003, -4)), Vector((4, 0.003, -4)), Vector((4, 0.003, 6)), Vector((-4, 0.003, 6))]
+            polys.append([off, off + 1, off + 2, off + 3])
+        if not polys:
+            continue
+        tree = BVHTree.FromPolygons(verts, polys, all_triangles=False)
+        me = o.data
+        col = me.color_attributes.get("Col")
+        if col is None:
+            continue
+        cache = {}
+        for pl in me.polygons:
+            if pl.area > AO_MAX_AREA:
+                continue
+            nrm = pl.normal
+            # a frame to turn the fan of directions onto this face
+            ref = Vector((0, 0, 1)) if abs(nrm.z) < 0.9 else Vector((1, 0, 0))
+            tx = nrm.cross(ref).normalized()
+            ty = nrm.cross(tx)
+            centre = pl.center
+            for li in pl.loop_indices:
+                vco = me.vertices[me.loops[li].vertex_index].co
+                ck = (round(vco.x, 4), round(vco.y, 4), round(vco.z, 4), round(nrm.x, 2), round(nrm.y, 2), round(nrm.z, 2))
+                ao = cache.get(ck)
+                if ao is None:
+                    start = vco.lerp(centre, 0.08) + nrm * 0.012
+                    occ = 0.0
+                    for d in dirs:
+                        wd = tx * d.x + ty * d.y + nrm * d.z
+                        hit = tree.ray_cast(start, wd, AO_REACH)
+                        if hit[0] is not None:
+                            occ += 1.0 - hit[3] / AO_REACH
+                    ao = 1.0 - AO_STRENGTH * occ / len(dirs)
+                    cache[ck] = ao
+                c = col.data[li].color
+                col.data[li].color = (c[0] * ao, c[1] * ao, c[2] * ao, c[3])
 
 
 def export(objs, path):

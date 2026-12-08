@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.13 · Kit street"
+const VERSION := "Borgo · Godot test v1.14 · Kit dressed"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -24,7 +24,7 @@ var HOUSES := [
 		# v1.13: this house is now built entirely from the kit (its code-drawn twin stands by the kit test houses)
 		"kit": true, "wealth": "middle", "string_course": true, "plinth": true, "door": Color(0.20, 0.34, 0.24),
 		"faces": {"front": "piazza", "right": "party", "back": "back", "left": "side"},
-		"walls": {"front": {"ground": ["window", "archdoor", "window"], "balcony": {1: [1]}}},
+		"walls": {"front": {"ground": ["window", "archdoor", "window"], "balcony": {1: [1]}, "lamp": true, "ground_pots": false}},
 	},
 	{   # B: tall orange house beside the lane
 		"name": "B", "pos": Vector3(-2.5, 0, -13), "rot": 0.0, "w": 6.0, "d": 8.0, "floors": 4,
@@ -116,6 +116,15 @@ var KIT_HOUSES := [
 	{"name": "K2", "label": "Kit stretched 7%\n2.57 m bays", "pos": Vector3(-20.5, 0, -24), "w": 7.7, "kit": true},
 ]
 
+# The same house three times, to show what wealth changes (v1.14): poor (under 30% of needs met),
+# middle (30 to 79%), rich (80% and over). Same width, floors, colours and seed.
+var WEALTH_ROW := [
+	{"wealth": "poor", "label": "Poor (needs under 30% met)\nrough plank shutters, one leaf askew, a slat missing\nplain surrounds, no plinth or string course\nfaded paint, worn plaster"},
+	{"wealth": "middle", "label": "Middle (30 to 79%)\nlouvred shutters, flat surrounds\nstring course, plinth, plain cornice"},
+	{"wealth": "rich", "label": "Rich (80% and over)\npediments over the windows, corner stones\ndentil cornice, more balconies and flowers\nfresh paint, clean plaster"},
+]
+const WEALTH_ROW_AT := Vector3(-62.0, 0, -62.0)
+
 # Kit-only street (v1.13), west of everything else. Row along the harbour front (z = 4, facing
 # the sea), a five-sided house on the bend, then two houses up the lane that runs inland.
 # "plot" is the land as the lane leaves it; its corners are rounded to 90/105/120/135 degrees.
@@ -138,7 +147,7 @@ var KIT_STREET := [
 		"faces": {"front": "lane", "right": "side", "back": "back", "left": "party"}},
 	{"name": "S6", "label": "Poor house up the lane\n4 floors, poor\n5.2 m", "pos": Vector3(-109.04, 0, -11.74), "rot": -60.0, "w": 5.2, "d": 7.0,
 		"floors": 4, "wealth": "poor", "seed": 239, "tint": Color(0.74, 0.79, 0.66), "trim": Color(0.84, 0.82, 0.74), "shutter": BROWN,
-		"faces": {"front": "lane", "right": "party", "back": "back", "left": "side"}},
+		"faces": {"front": "lane", "right": "party", "back": "back", "left": "side"}, "walls": {"front": {"shrine": true}}},
 ]
 
 var VIEWS := [
@@ -181,6 +190,12 @@ var VIEWS := [
 	{"name": "kit-street-lane", "target": Vector3(-107.5, 4.6, -6.5), "yaw": -66.0, "pitch": -1.0, "dist": 19.0, "fov": 52.0},
 	{"name": "kit-street-wedge", "target": Vector3(-105.6, 1.6, -2.0), "yaw": -36.0, "pitch": -14.0, "dist": 9.5, "fov": 52.0},
 	{"name": "kit-street-above", "target": Vector3(-97.0, 2.0, -3.0), "yaw": -24.0, "pitch": -48.0, "dist": 52.0, "fov": 44.0},
+	{"name": "kit-fixings-harbour", "target": Vector3(-88.0, 2.6, 4.0), "yaw": -18.0, "pitch": -3.0, "dist": 11.0, "fov": 52.0},
+	{"name": "kit-fixings-lane", "target": Vector3(-109.0, 3.0, -8.5), "yaw": -78.0, "pitch": 0.0, "dist": 12.0, "fov": 52.0},
+	{"name": "kit-fixings-eaves", "target": Vector3(-96.0, 9.5, 4.0), "yaw": 30.0, "pitch": 12.0, "dist": 13.0, "fov": 50.0},
+	{"name": "kit-wealth", "target": Vector3(-62.0, 4.6, -58.5), "yaw": 0.0, "pitch": -3.0, "dist": 24.0, "fov": 50.0},
+	{"name": "kit-wealth-poor", "target": Vector3(-69.9, 4.4, -58.5), "yaw": 14.0, "pitch": 1.0, "dist": 9.5, "fov": 50.0},
+	{"name": "kit-wealth-rich", "target": Vector3(-54.1, 4.4, -58.5), "yaw": -14.0, "pitch": 1.0, "dist": 9.5, "fov": 50.0},
 	{"name": "kit-sampler", "target": Vector3(-89.5, 4.8, -52), "yaw": 0.0, "pitch": -3.0, "dist": 21.0, "fov": 50.0},
 	{"name": "kit-sampler-ground", "target": Vector3(-92.5, 1.9, -52), "yaw": -22.0, "pitch": -2.0, "dist": 8.5, "fov": 52.0},
 	{"name": "kit-sampler-upper", "target": Vector3(-96.0, 5.0, -52), "yaw": 20.0, "pitch": 4.0, "dist": 7.0, "fov": 52.0},
@@ -259,6 +274,7 @@ func _ready() -> void:
 	_kit_houses(wall_shader)
 	_kit_sampler(wall_shader)
 	_kit_street(wall_shader)
+	_kit_wealth_row(wall_shader)
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -684,8 +700,24 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		mats["kit_wood"] = solid.call(Color(0.42, 0.31, 0.22), 0.9)
 		mats["kit_cloth"] = solid.call(Color(0.93, 0.91, 0.87), 0.9)
 		mats["kit_cloth"].cull_mode = BaseMaterial3D.CULL_DISABLED
+		mats["kit_copper"] = solid.call(Color(0.33, 0.25, 0.19), 0.55, 0.4)
 	var trim: Color = spec.get("trim", CREAM)
 	var shutter: Color = spec.get("shutter", GREEN)
+	var door: Color = spec.get("door", shutter.darkened(0.12))
+	var paint: Dictionary = Kit.rules.get("paint", {}).get(spec.get("wealth", "middle"), {})
+	trim = trim.darkened(float(paint.get("trim_dirt", 0.0)))
+	# shutters and doors: painted timber that fades and wears with the household's wealth
+	# (kit.json -> rules.paint; shader: shaders/painted_wood.gdshader)
+	var wood := func(c: Color) -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/painted_wood.gdshader")
+		m.set_shader_parameter("paint", c)
+		m.set_shader_parameter("wear", float(spec.get("paint_wear", paint.get("wear", 0.2))))
+		m.set_shader_parameter("fade", float(spec.get("paint_fade", paint.get("fade", 0.1))))
+		m.set_shader_parameter("paint_tex", load("res://textures/PaintedWood009A_c.jpg"))
+		m.set_shader_parameter("bare_tex", load("res://textures/Planks012_c.jpg"))
+		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		return m
 	return {
 		"Plaster": wall,
 		"Trim": solid.call(trim, 0.8),
@@ -693,9 +725,9 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		"Frame": mats["kit_frame"],
 		"Glass": mats["kit_glass"],
 		"Interior": mats["kit_interior"],
-		"Shutter": solid.call(shutter, 0.65),
+		"Shutter": wood.call(shutter),
 		"Iron": mats["kit_iron"],
-		"Door": solid.call(spec.get("door", shutter.darkened(0.12)), 0.7),
+		"Door": wood.call(door),
 		"Stone": mats["kit_stone"],
 		"Terracotta": mats["kit_terracotta"],
 		"Plant": mats["kit_plant"],
@@ -703,6 +735,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		"Wood": mats["kit_wood"],
 		"Cloth": mats["kit_cloth"],
 		"Lamp": mats["lamp"],
+		"Copper": mats["kit_copper"],
 	}
 
 
@@ -849,6 +882,12 @@ func _kit_houses(wall_shader: Shader) -> void:
 
 ## A house built entirely from kit pieces (scripts/kit_house.gd), placed in the scene.
 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
+	if not spec.has("wear"):
+		# how worn the plaster is follows wealth (kit.json -> rules.house.wear)
+		var band: Array = Kit.rules.house.wear[spec.get("wealth", "middle")]
+		var wr := RandomNumberGenerator.new()
+		wr.seed = int(spec.get("seed", 1)) * 31 + 7
+		spec["wear"] = lerpf(float(band[0]), float(band[1]), wr.randf())
 	var wm := _house_wall_mat(wall_shader, spec)
 	if spec.has("ground_tint"):
 		wm.set_shader_parameter("ground_tint", spec.ground_tint)
@@ -859,6 +898,30 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
 	return root
+
+
+## Three copies of one house, poor / middle / rich, side by side (v1.14). See WEALTH_ROW.
+func _kit_wealth_row(wall_shader: Shader) -> void:
+	Kit.ready()
+	var mb := MeshBuilder.new()
+	var w := 6.9
+	for i in WEALTH_ROW.size():
+		var r: Dictionary = WEALTH_ROW[i]
+		var spec := {
+			"name": "W" + r.wealth, "pos": WEALTH_ROW_AT + Vector3((i - 1) * (w + 1.0), 0, 0), "w": w, "d": 7.0, "floors": 3,
+			"wealth": r.wealth, "seed": 311, "tint": Color(0.86, 0.60, 0.42), "trim": CREAM, "shutter": GREEN,
+			"faces": {"front": "piazza", "right": "side", "back": "back", "left": "side"},
+			"walls": {"front": {"ground": ["window", "door", "window"]}},
+		}
+		if r.wealth == "rich":
+			spec["quoins"] = true        # three in four rich houses get corner stones; make sure this one does
+		var root := _kit_house(spec, wall_shader)
+		root.name = "Wealth" + r.wealth
+		_label(r.label, spec.pos + Vector3(0, KitHouse.height(spec) + 4.4, 0), 0.009)
+		_apron(mb, spec.pos + Vector3(0, 0, 3.5 + 2.2), Vector2(w + 1.0, 4.4))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	add_child(mi)
 
 
 ## A short street built only from the kit (v1.13): four houses along the harbour front, one
@@ -1280,7 +1343,7 @@ func _props(wall_shader: Shader) -> void:
 	Props.bench(mb, Vector3(4.4, 0, 3.9), deg_to_rad(200))
 	Props.bench(mb, Vector3(12.2, 0, -7.6), deg_to_rad(-90))
 
-	Props.lantern(mb, Vector3(-8.15, 2.5, -9.0), Z)
+	# (house A's lamp is now a kit piece, hung by the composer)
 	Props.lantern(mb, Vector3(-5.5 + 1.0, 3.0, -9.0), Z)
 	Props.lantern(mb, Vector3(3.7, 3.1, -10.2), -X)
 	Props.lantern(mb, Vector3(-13.0, 3.0, -1.5), X)
@@ -1335,7 +1398,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–43 every kit bay) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

@@ -126,3 +126,14 @@ It is slow (about a minute per view). `--views=` limits which preset views are s
   (harbour fronts), 36 (the bend), 37 (up the lane), 38 (wedge between houses), 39 (from above).
 - `scripts/filler.gd` fills leftover wedges by what they touch.
 - Pictures in `screenshots/kit/v1.13-*.jpg`.
+
+## Building kit: wealth, fixings and look (v1.14)
+- **Wealth** (poor / middle / rich) now drives surrounds, shutter type, plaster wear, paint fade
+  and wear, trim, balconies and flowers. Views 43–45 show one house three ways.
+- **Fixings** (`tools/kit/fixings.py`): drainpipes and gutters, wall lamp, pots in four sizes,
+  washing lines, wall shrine; placed by the rules in `data/kit.json` → `rules.fixings`.
+  Views 40 (harbour front), 41 (lane, with the shrine and washing), 42 (eaves and gutters).
+- **Baked shading** in every piece's vertex colours (`bake_ao` in `tools/kit/kit_common.py`).
+- **Painted wood shader** `shaders/painted_wood.gdshader` for shutters and doors.
+- Views 46–49 are now the wall with every bay.
+- Pictures in `screenshots/kit/v1.14-*.jpg`.

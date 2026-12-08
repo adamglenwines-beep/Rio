@@ -191,6 +191,17 @@ static func compose(run: Dictionary) -> Dictionary:
 					kind = "balcony"
 			bay.upper.append(kind)
 
+	# a wall that is to carry a shrine needs one blank ground-floor bay
+	if run.get("shrine", false):
+		var blank := false
+		for bay in bays:
+			blank = blank or bay.ground == "plain"
+		for k in n:
+			var bay: Dictionary = bays[n - 1 - k]
+			if not blank and bay.ground == "window":
+				bay.ground = "plain"
+				blank = true
+
 	# ---- turn it into placements
 	var pls := []
 	var cornice: String = run.get("cornice", wealth)
@@ -212,12 +223,124 @@ static func compose(run: Dictionary) -> Dictionary:
 			opts["shut"] = "OO" if r < p_open else ("CC" if r < p_open + p_closed else ("OC" if rng.randf() < 0.5 else "CO"))
 			var box_chance: float = float(R.window_box[wealth]) * float(F.box) if f > 0 else float(R.window_box.ground)
 			opts["box"] = kind in ["window", "windowsmall"] and rng.randf() < box_chance
+			bay["box%d" % f] = opts.box
 			pls.append_array(expand_bay(id, bay.u, v, s, opts))
 			if f == 0 and floors > 1 and run.get("string", true):
 				pls.append({"piece": trim, "node": Kit.pieces[trim].string, "u": bay.u, "v": gh, "sx": s})
 			if f == floors - 1:
 				pls.append({"piece": trim, "node": Kit.pieces[trim].cornice[cornice], "u": bay.u, "v": v + (gh if f == 0 else uh), "sx": s})
+	pls.append_array(_fixings(run, bays, balc))
 	return {"placements": pls, "bays": bays, "mix": mix, "stretch": s, "ok": fitted.ok, "balconies": balc}
+
+
+## Small fixings hung on a finished wall: a lamp by the door, pots, washing lines, a shrine.
+## Rules: kit.json -> rules.fixings. Nothing is put in front of a door or window: lamps and
+## ground pots go on the strip of wall where two bays meet, washing below the sills between two
+## windows, balcony pots to either side of the balcony door, the shrine only on a blank bay.
+## Uses its own random numbers, so changing these rules never changes the bays.
+static func _fixings(run: Dictionary, bays: Array, balc: Dictionary) -> Array:
+	var X: Dictionary = Kit.rules.get("fixings", {})
+	var out := []
+	if X.is_empty() or not run.get("fixings", true):
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([int(run.get("seed", 1)), "fixings"])
+	var faces: String = run.get("faces", "lane")
+	var wealth: String = run.get("wealth", "middle")
+	var floors: int = run.get("floors", 3)
+	var gh: float = Kit.dim("ground_h")
+	var uh: float = Kit.dim("upper_h")
+	var n := bays.size()
+	if n == 0 or faces == "party":
+		return out
+	# seam k is the line between bay k-1 and bay k (0 and n are the two ends by the corners)
+	var seam := func(k: int) -> float:
+		if k >= n:
+			return float(bays[n - 1].u) + float(bays[n - 1].w) * 0.5
+		return float(bays[k].u) - float(bays[k].w) * 0.5
+	var door_i := -1
+	for bay in bays:
+		if bay.ground in ["door", "archdoor"]:
+			door_i = bay.i
+
+	# -- a lamp beside the front door
+	if door_i >= 0 and (rng.randf() < float(X.lamp.chance.get(faces, 0.0)) or run.get("lamp", false)):
+		var k := door_i + (1 if rng.randf() < 0.5 else 0)
+		out.append({"piece": "walllamp", "node": "Lamp", "u": seam.call(k), "v": float(X.lamp.height)})
+
+	# -- pots on the ground, on the seams between bays
+	var P: Dictionary = X.pots
+	var pots := 0
+	for k in range(0, n + 1):
+		var chance: float = float(P.ground[wealth]) * float(P.face.get(faces, 0.5))
+		var tight := false                                   # wide arches leave little wall: small pots only
+		for j in [k - 1, k]:
+			if j >= 0 and j < n:
+				if j == door_i:
+					chance *= float(P.beside_door)
+				if bays[j].ground in ["shop", "boat"]:
+					tight = true
+		if pots >= int(P.max_per_wall) or rng.randf() >= chance or not run.get("ground_pots", true):
+			continue
+		var node := _pick(P.sizes, rng)
+		if tight and node in ["PotL", "PotJar"]:
+			node = "PotM"
+		var r: float = float(Kit.pieces.pots.sizes[node])
+		var u: float = seam.call(k)
+		if k == 0:
+			u += r + 0.05
+		elif k == n:
+			u -= r + 0.05
+		out.append({"piece": "pots", "node": node, "u": u, "v": 0.0, "out": r + 0.08, "yaw": rng.randf() * TAU})
+		pots += 1
+		if not tight and rng.randf() < float(P.second_pot):
+			var side := -1.0 if (k == n or (k > 0 and rng.randf() < 0.5)) else 1.0
+			out.append({"piece": "pots", "node": "PotS", "u": u + side * (r + 0.2), "v": 0.0, "out": 0.2 + rng.randf() * 0.12, "yaw": rng.randf() * TAU})
+			pots += 1
+
+	# -- pots on balconies, to either side of the door
+	for f in balc:
+		for i in balc[f]:
+			if rng.randf() >= float(P.balcony[wealth]):
+				continue
+			var bay: Dictionary = bays[i]
+			var v: float = gh + uh * (int(f) - 1) + 0.05
+			var reach: float = float(bay.w) * 0.5 - 0.32
+			var first := -1.0 if rng.randf() < 0.5 else 1.0
+			out.append({"piece": "pots", "node": "PotM" if rng.randf() < 0.6 else "PotS", "u": float(bay.u) + first * reach,
+				"v": v, "out": 0.5 + rng.randf() * 0.12, "yaw": rng.randf() * TAU})
+			if rng.randf() < 0.55:
+				out.append({"piece": "pots", "node": "PotS", "u": float(bay.u) - first * reach,
+					"v": v, "out": 0.45 + rng.randf() * 0.2, "yaw": rng.randf() * TAU})
+
+	# -- washing lines from one window to the next, under the sills
+	var W: Dictionary = X.washing
+	var lines := 0
+	for f in range(1, floors):
+		var i := 0
+		while i < n - 1:
+			var a: Dictionary = bays[i]
+			var b: Dictionary = bays[i + 1]
+			var ok: bool = a.upper[f - 1] in ["window", "windowsmall"] and b.upper[f - 1] == a.upper[f - 1]
+			ok = ok and not a.get("box%d" % f, false) and not b.get("box%d" % f, false)
+			if ok and lines < int(W.max_per_wall) and rng.randf() < float(W.chance[wealth]) * float(W.face.get(faces, 1.0)):
+				var id := _piece(a.upper[f - 1], a.nominal, "upper")
+				var sill: float = float(Kit.pieces[id].opening.sill)
+				out.append({"piece": "washing", "node": "LineA" if rng.randf() < 0.5 else "LineB",
+					"u": (float(a.u) + float(b.u)) * 0.5, "v": gh + uh * (f - 1) + sill - float(W.below_sill),
+					"sx": (float(b.u) - float(a.u)) / float(Kit.pieces.washing.span)})
+				lines += 1
+				i += 1                                       # the next pair would share a window with this one
+			i += 1
+
+	# -- a wall shrine on a blank ground-floor bay
+	var S: Dictionary = X.shrine
+	if run.get("shrine", false) or rng.randf() < float(S.chance.get(faces, 0.0)):
+		for bay in bays:
+			if bay.ground == "plain":
+				out.append({"piece": "shrine", "node": "Shrine", "u": bay.u, "v": float(S.height)})
+				break
+	return out
 
 
 ## One bay with everything that goes with it: its surround for the wealth level, shutter

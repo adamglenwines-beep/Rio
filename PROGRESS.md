@@ -23,9 +23,9 @@ pushed by another chat after v1.10), so this run builds on v1.11 and its version
 | 2. More bays | `v1.12 · Kit bays` | **done, published** |
 | 3. Corners and trim | | **done** |
 | 4. Façade composer, house A from the kit, kit street | `v1.13 · Kit street` | **done, published** |
-| 5. Wealth versions | | |
-| 6. Small fixings by rule | | |
-| 7. Look upgrades | | |
+| 5. Wealth versions | | **done** |
+| 6. Small fixings by rule | | **done** |
+| 7. Look upgrades | `v1.14 · Kit dressed` | **done, published** (see what is thin, below) |
 
 ### Decisions made without asking (with reasons)
 - **One file per bay, shutters and window boxes as separate shared pieces.** A window bay file holds
@@ -124,6 +124,128 @@ pushed by another chat after v1.10), so this run builds on v1.11 and its version
   proportions and the mix of closed and open shutters read right. Real fronts are taller (five to
   seven floors), flatter and dirtier, with painted-on surrounds instead of raised ones.
 - Pictures: `godot/screenshots/kit/v1.13-*.jpg` (one from the browser renderer).
+
+### Step 5 · Wealth versions — done
+- Every bay already carried a poor, a middle and a rich surround, and the shutters a louvred and a
+  rough-plank version (one plank leaf has a board missing, one hangs askew). What this step added:
+  wealth now also sets how worn the plaster is, how faded and worn the shutter and door paint is,
+  and how dirty the trim is (`kit.json` → `rules.house.wear`, `rules.paint`); and the composer and
+  kit house take wealth for everything they choose (door kind, balconies, window boxes, quoins,
+  string course, plinth, cornice).
+- Views 43–45: the same house three times, poor / middle / rich, same width, floors, colours and
+  seed. Picture: `godot/screenshots/kit/v1.14-wealth.jpg`.
+- Not done: the rich "painted trompe-l'oeil surround". Rich houses get the moulded pediment only.
+  A painted surround wants a texture or decal drawn for it; see what I'd tune next.
+
+### Step 6 · Small fixings by rule — done
+- New pieces (`tools/kit/fixings.py`): drainpipe (ground, upper and top lengths; the top one swans
+  out to the gutter), half-round gutter (1 m, stretched to the eave), iron bracket lamp, terracotta
+  pots in four sizes (small tuft of flowers, geranium, clipped bush, old oil jar with an agave),
+  washing line with five or four cloths (two versions, stretched from window to window), wall
+  shrine (shelf, blue panel, figure, tiled gable). Shutter catches were already on the window bays.
+- Placement rules (`kit.json` → `rules.fixings`, done in `facade.gd` and `kit_house.gd`): a lamp
+  beside the front door; pots on the strip of wall where two bays meet (more beside the door, small
+  ones only next to wide arches, fewer on the harbour) and to either side of a balcony door;
+  washing between two neighbouring windows under the sills, never where there is a window box,
+  mostly on poor houses and on lanes and backs; a shrine only on a blank ground-floor bay; a gutter
+  under every eave that is not a party wall and a drainpipe at one end of most fronts. Nothing
+  stands in front of a door or window. Fixings use their own random numbers, so tuning them never
+  changes a house's bays.
+- New slot: **Copper** (gutters and drainpipes). Washing carries its own colours in the vertex
+  colours (the Cloth slot is white).
+- House A's lantern is now the kit lamp. Views 40–42.
+
+### Step 7 · Look upgrades — done, with one fault found on the way
+- **Fault found and fixed:** the grey "shade" every piece carries was never reaching the game. The
+  Blender exporter only writes the colour layer marked as active, and the scripts did not mark it.
+  So v1.12 and v1.13 pieces were flat-coloured. Fixed in `kit_common.py`; all pieces rebuilt.
+- **Baked shading (ambient occlusion)** in the vertex colours (`kit_common.bake_ao`): each piece is
+  darkened where it shades itself: inside window and door reveals, under sills, cornices and
+  balcony slabs, between louvre slats, behind window boxes. Big plain wall faces are left alone
+  (vertex shading smears across them). Adds about 3 seconds to a full kit build.
+- **Painted wood** (`godot/shaders/painted_wood.gdshader`) on shutters and doors: the house's
+  paint colour, with brush marks and knots from the CC0 `PaintedWood009A` texture, wearing through
+  to silvered bare planks (`Planks012`). Wear starts on the edges (the pieces flag their chamfered
+  edges in the colour's alpha) and near the bottom of a leaf; how much is set by wealth.
+- **Plaster shader on kit pieces:** works unchanged. It is laid on in world space, so it needs no
+  UVs, and the limewash blotches, wear patches and exposed brick run across kit walls exactly as
+  on code-drawn ones. It multiplies in the vertex colour, so reveals now darken inwards.
+- Thin: worn *edges* are subtle (chamfers are only 3–4 mm wide); no AO on the plain wall under
+  sills and balconies (needs a small texture or more wall polygons).
+
+### End-of-run report (v1.14)
+
+**Where to look.** Live: https://adamglenwines-beep.github.io/Rio/godot-web/ : the label top left
+should read **Borgo · Godot test v1.14 · Kit dressed** (hard refresh if it shows an older one).
+The browser version uses the simpler renderer. For the full look on your PC: on GitHub open the
+`godot-v1` branch, Code → Download ZIP, unzip, open Godot 4.7, Import → pick `godot/project.godot`,
+press F5.
+
+**Which view buttons show what** (the row of numbered buttons):
+- **2** the piazza. House A (red, back left) is now built from the kit.
+- **32–33** house A twice, side by side: from the kit (left) and still drawn in code (right).
+- **34–39** the kit street: whole street, harbour fronts, the five-sided house on the bend, up the
+  lane, the wedge between houses, from above.
+- **40–42** the small fixings: harbour front (lamp, pots, drainpipes), the lane (washing, shrine,
+  shop house), eaves and gutters.
+- **43–45** one house three ways: poor, middle, rich; then close-ups of the poor and the rich one.
+- **46–49** a free-standing wall with every bay in the kit.
+- **28–31** the earlier v1.10 kit test houses (kept).
+
+**What came out well**
+- The kit works as a system. 41 pieces fill any wall from about 4 m, at four corner angles, three
+  wealth levels and any number of floors, and the houses read as Ligurian houses, not as boxes with
+  windows. A new house is now about ten lines of description (plot, floors, wealth, colours, what
+  each wall faces); nothing on its walls is drawn in code.
+- The composer's choices look deliberate: door under the balcony, the narrow bay as the door bay,
+  boat arches only on the water, shops only where asked, a mix of open, closed and half-open
+  shutters, small windows under the eaves of tall houses.
+- The five-sided house and its roof: the angle rounding and the hip roof both worked first time.
+- Wealth reads at a glance (view 43): planks and bare wood against louvres and pediments.
+- Fixings add a lot for their cost: the lane view (41) with washing, shrine, lamp and pots is the
+  closest any view gets to the style target.
+
+**What got worse, or looks made by code**
+- **Kit houses stand dead straight.** House A lost the lean and sag v1.11 gave it; next to its
+  crooked neighbours in the piazza it looks a little new. The street is all ruler-straight.
+- **Everything is a bit too crisp and thin.** Trim, sills and surrounds are true to the photos
+  (thin, flat), but the style target is chunkier: thicker sills and surrounds, softer edges.
+- **Repetition shows up close:** every rich window has the same pediment, every pot of one size is
+  the same pot, the two washing lines repeat.
+- **Heavy for what it is:** about 100,000 vertices and 160 separate objects per house. Fine for
+  seven houses on the PC renderer; a town of two hundred would need the pieces batched
+  (MultiMesh) and simpler far-away versions. Not done.
+- The wedge steps lead to a blank gap; fillers are placeholders for the idea.
+- Roofs and chimneys are still the old code-drawn ones and look plainer than the walls now.
+
+**What could not be done, or was left out**
+- Rich houses' *painted* (trompe-l'oeil) surrounds: needs artwork (a texture or decal). They get
+  the moulded pediment only.
+- Baked shading on the plain wall itself (the soft shadow under a sill or balcony): vertex shading
+  cannot do it on big flat faces. Reveals, cornices, louvres and slabs do have it.
+- Worn paint *on edges* is barely visible (the chamfers are 3–4 mm). Worn patches work well.
+- Inward (concave) corners and L-shaped footprints: the kit only has outward corners, as specified.
+- Boat-store arches wider than one 2.4 m bay (the real ones are).
+- Bending kit houses (the v1.11 crook).
+
+**Honest estimate against the style targets** (`style-target-v3`, the Cinque Terre video frames):
+façade structure and rhythm about 75% there; props and life on the walls about 60%; materials and
+the hand-painted, chunky feel about 40%; overall I would say the kit gets a street **a bit over
+half way** to the target. The missing half is mostly not more pieces: it is exaggeration (thicker,
+softer, more crooked), painted texture on trim and stone, and ground-level clutter (steps,
+benches, awnings, stalls, plants climbing walls).
+
+**What I would tune next** (in order)
+1. Bend kit houses: apply the v1.11 lean and sag in the vertex shader (per house: a lean and a sag
+   amount), so shared pieces can be crooked without new meshes.
+2. Chunkier variants of sill, surround and cornice (a "style" switch in `parts.py` scaling depths
+   and adding a soft bevel), and compare against the target frames.
+3. Batch pieces with MultiMesh per (piece, material) and add a low-detail shutter for distance.
+4. A painted surround for rich houses and a stone texture for trim and quoins.
+5. Kit roofs: eaves with rafter ends, ridge tiles, chimney pieces, dormers.
+6. More ground-floor life as fixings: awnings, shop signs, benches, steps up to doors, climbing
+   plants, house numbers.
+7. Wider boat arch (a two-bay piece) and an inward corner piece.
 
 ## Earlier run: v0.16 → v0.21 · Buildings that look built and sunlit (unattended overnight run)
 

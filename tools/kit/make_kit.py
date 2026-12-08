@@ -370,6 +370,10 @@ def build_piece(entry):
     """Build one piece in the current (empty) scene; returns (objects, kit.json entry)."""
     objs, meta = entry["fn"](*entry["args"])
     level = entry["level"]
+    # baked shading: by the piece's own always-shown parts; pieces with no wall of their own
+    # (shutters, trim, fixings, window boxes) are also shaded by the wall they hang on
+    base = meta.get("base", [])
+    bake_ao(objs, base, wall=not any(b in ("Wall", "Corner") for b in base) and meta.get("ao_wall", True))
     out = {
         "id": entry["id"], "file": f"res://kit/{entry['id']}.glb", "width": round(entry["width"], 3),
         "height": HEIGHTS.get(level, meta.get("height", 0.0)), "level": level,
