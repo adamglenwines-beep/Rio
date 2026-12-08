@@ -41,14 +41,14 @@ COLOURS = {
     "HullPaint": ((0.86, 0.86, 0.83), 0.45, {}),
     "HullTrim": ((0.10, 0.33, 0.62), 0.45, {}),
     "Fish": ((0.55, 0.60, 0.64), 0.35, {"metallic": 0.2}),
-    "Plant": ((0.20, 0.38, 0.14), 0.8, {}),
+    "Plant": ((0.17, 0.33, 0.12), 0.8, {}),
     # slots added by this kit (listed in kit_props.json "slots")
     "Bark": ((0.27, 0.21, 0.15), 0.95, {}),
     "Fruit": ((0.25, 0.27, 0.12), 0.5, {}),
     "HullBottom": ((0.55, 0.12, 0.08), 0.6, {}),
     "Net": ((0.55, 0.42, 0.30), 0.9, {"net": True}),
     "Cork": ((0.72, 0.52, 0.32), 0.9, {}),
-    "Water": ((0.05, 0.10, 0.11), 0.05, {}),
+    "Water": ((0.16, 0.27, 0.27), 0.05, {}),
     "Marble": ((0.85, 0.84, 0.80), 0.35, {}),
     "Soil": ((0.20, 0.14, 0.10), 1.0, {}),
     "WaterMask": ((0.2, 0.5, 0.9), 1.0, {}),
@@ -1002,3 +1002,30 @@ def mirror_x(part, weld=1e-5):
     bmesh.ops.reverse_faces(bm, faces=faces)
     centre = [v for v in bm.verts if abs(v.co.x) < weld]
     bmesh.ops.remove_doubles(bm, verts=centre, dist=weld)
+
+
+def check_normals(obj, eps=1e-4, max_dist=2.0):
+    """Rough check for faces whose normal points into the solid: cast a ray outwards from
+    each face centre; if the first thing it meets is a face seen from behind, flag it.
+    Thin open surfaces and parts buried inside other parts can be flagged harmlessly."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(bm)
+    bad = []
+    for f in bm.faces:
+        if f.calc_area() < 1e-7:
+            continue
+        c = f.calc_center_median()
+        n = f.normal
+        loc, hn, idx, d = tree.ray_cast(c + n * eps, n, max_dist)
+        out_back = idx is not None and hn.dot(n) > 0.2
+        if not out_back:
+            continue
+        # a correct outward face has solid behind it: the inward ray meets a face from behind
+        loc2, hn2, idx2, d2 = tree.ray_cast(c - n * eps, -n, max_dist)
+        in_back = idx2 is not None and hn2.dot(-n) > 0.2
+        if out_back and not in_back:
+            bad.append((obj.data.materials[f.material_index].name if obj.data.materials else "?", tuple(round(v, 2) for v in c)))
+    bm.free()
+    return bad
