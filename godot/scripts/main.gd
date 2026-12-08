@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.14 · Kit dressed"
+const VERSION := "Borgo · Godot test v1.15 · Props"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -275,6 +275,8 @@ func _ready() -> void:
 	_kit_sampler(wall_shader)
 	_kit_street(wall_shader)
 	_kit_wealth_row(wall_shader)
+	_prop_row()
+	_prop_dressing()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -973,6 +975,185 @@ func _kit_street(wall_shader: Shader) -> void:
 		print("Kit: street pieces ", n, " verts ", tris)
 
 
+## Every prop of the prop kit (v1.15) set out in rows on empty ground, each with its name, so
+## they can be judged one by one. Fill levels and variants stand side by side.
+const PROP_ROW_AT := Vector3(30.0, 0, -58.0)
+const PROP_ROW_WIDTH := 30.0
+
+func _prop_row() -> void:
+	var root := Node3D.new()
+	root.name = "PropRow"
+	add_child(root)
+	var items := []      # [id, variant, width, depth, height]
+	for g in ["street", "resources", "harbour", "boat"]:
+		for id in PropKit.ids(g):
+			var vs := PropKit.variants(id)
+			if id == "gozzo":
+				vs = ["Beached"]
+			if vs.is_empty():
+				vs = [""]
+			for v in vs:
+				var sz := PropKit.size(id, v)
+				if id == "gozzo":
+					sz = Vector3(sz.z, sz.y, sz.x)     # shown side-on
+				items.append([id, v, sz.x, sz.z, sz.y, g])
+	var z := PROP_ROW_AT.z - 22.0
+	var i := 0
+	var row_n := 0
+	while i < items.size():
+		var j := i
+		var w := 0.0
+		var deep := 0.0
+		while j < items.size() and (j == i or (w + items[j][2] + 0.9 <= PROP_ROW_WIDTH and items[j][5] == items[i][5])):
+			w += items[j][2] + 0.9
+			deep = maxf(deep, items[j][3])
+			j += 1
+		z += deep * 0.5
+		var x := PROP_ROW_AT.x - w * 0.5
+		for k in range(i, j):
+			var it: Array = items[k]
+			var at := Vector3(x + (it[2] + 0.9) * 0.5, 0, z)
+			PropKit.add(root, it[0], at, 90.0 if it[0] == "gozzo" else 0.0, it[1])
+			var text: String = String(it[0]).replace("_", " ")
+			if it[1] != "":
+				text += "\n" + it[1]
+			_label(text, at + Vector3(0, it[4] + 0.5, 0), 0.006)
+			x += it[2] + 0.9
+		row_n += 1
+		VIEWS.append({"name": "props-row-%d" % row_n, "target": Vector3(PROP_ROW_AT.x, 1.0, z), "yaw": 0.0, "pitch": -20.0, "dist": 18.0, "fov": 52.0})
+		z += deep * 0.5 + 3.4
+		i = j
+	var mid := (PROP_ROW_AT.z - 22.0 + z) * 0.5
+	VIEWS.insert(VIEWS.size() - row_n, {"name": "props-all", "target": Vector3(PROP_ROW_AT.x, 0.5, mid), "yaw": 0.0, "pitch": -40.0, "dist": 44.0, "fov": 46.0})
+	_label("Prop kit: every piece", Vector3(PROP_ROW_AT.x, 6.5, PROP_ROW_AT.z - 24.0), 0.016)
+
+
+## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,
+## furniture on the piazza, a storage yard by the olive press. The older code-drawn props stay.
+func _prop_dressing() -> void:
+	var root := Node3D.new()
+	root.name = "PropDressing"
+	add_child(root)
+	var mb := MeshBuilder.new()
+	var wy := Pier.WATER_Y
+
+	# --- gozzi on the water, moored along the quay west of the pier ---
+	var white := Color(0.88, 0.87, 0.82)
+	var afloat := [
+		[Vector3(45.0, wy, 18.3), 4.0, {"HullPaint": white, "HullTrim": Color(0.12, 0.33, 0.58)}],
+		[Vector3(41.5, wy, 18.6), -7.0, {"HullPaint": Color(0.20, 0.42, 0.52), "HullTrim": Color(0.90, 0.86, 0.76)}],
+		[Vector3(35.6, wy, 18.2), 6.0, {"HullPaint": white, "HullTrim": Color(0.66, 0.20, 0.16)}],
+		[Vector3(48.6, wy, 27.5), 74.0, {"HullPaint": Color(0.84, 0.70, 0.36), "HullTrim": Color(0.16, 0.36, 0.30)}],
+	]
+	var packed: Array[Vector4] = []
+	for b in afloat:
+		PropKit.add(root, "gozzo", b[0], b[1], "Afloat", b[2])
+		var yaw := deg_to_rad(b[1])
+		packed.append(Vector4(b[0].x, b[0].z, cos(yaw), sin(yaw)))
+	if water_mat:
+		water_mat.set_shader_parameter("boat_count", packed.size())
+		while packed.size() < 12:
+			packed.append(Vector4(0, -9999, 1, 0))
+		water_mat.set_shader_parameter("boats", packed)
+		water_mat.set_shader_parameter("hull", PropKit.profile())
+	# stern lines up to bollards on the quay
+	for k in 3:
+		var bp: Vector3 = afloat[k][0]
+		PropKit.add(root, "bollard_stone", Vector3(bp.x, 0.13, QUAY_Z - 0.45), 180.0, "Plain")
+		Pier.rope(mb, Vector3(bp.x, 0.5, QUAY_Z - 0.45), Vector3(bp.x, wy + 0.75, bp.z - 3.1), 0.3, 0.03)
+
+	# --- hauled out on the quay, with the day's gear around it ---
+	PropKit.add(root, "gozzo", Vector3(46.6, 0, 8.7), 100.0, "Beached", {"HullPaint": Color(0.72, 0.26, 0.20), "HullTrim": Color(0.92, 0.88, 0.78)})
+	PropKit.add(root, "net_rack", Vector3(38.2, 0, 9.6), 12.0)
+	PropKit.add(root, "net_heap", Vector3(41.2, 0, 10.9), 40.0)
+	PropKit.add(root, "lobster_pot", Vector3(47.9, 0, 11.3), 20.0)
+	PropKit.add(root, "lobster_pot", Vector3(48.7, 0, 11.7), -50.0)
+	PropKit.add(root, "lobster_pot", Vector3(48.2, 0, 12.2), 110.0)
+	PropKit.add(root, "eel_trap", Vector3(49.6, 0, 11.0), 70.0)
+	PropKit.add(root, "eel_trap", Vector3(49.9, 0, 11.7), 84.0)
+	PropKit.add(root, "fish_crate", Vector3(51.6, 0, 11.6), 8.0, "Full")
+	PropKit.add(root, "fish_crate", Vector3(52.3, 0, 11.5), -6.0, "Full")
+	PropKit.add(root, "fish_crate", Vector3(51.7, 0, 12.2), 96.0, "Empty")
+	PropKit.add(root, "fish_crate", Vector3(51.7, 0.16, 12.2), 84.0, "Empty")
+	PropKit.add(root, "rope_coil", Vector3(46.9, 0, 12.4), 0.0)
+	PropKit.add(root, "rope_coil", Vector3(42.9, 0, 12.6), 50.0)
+	PropKit.add(root, "grapnel", Vector3(45.2, 0, 11.0), 30.0)
+	PropKit.add(root, "mooring_post", Vector3(50.6, 0, 13.0), 180.0, "Roped")
+	PropKit.add(root, "oars_leaning", Vector3(53.0, 0, -5.7), 0.0)
+	PropKit.add(root, "handcart", Vector3(51.2, 0, 5.2), -62.0, "Empty")
+	PropKit.add(root, "fountain_basin", Vector3(47.2, 0, -3.6), 0.0)
+	PropKit.add(root, "barrel", Vector3(62.3, 0, -5.3), 0.0)
+
+	# --- the piazza: lamps, a well, café tables, benches facing the sea ---
+	for lp in [Vector3(-8.6, 0, 7.4), Vector3(8.6, 0, 7.4)]:
+		PropKit.add(root, "lamp_post", lp, 0.0)
+		Props.lamp_at(lp + Vector3(0, PropKit.size("lamp_post").y - 0.45, 0), 1.0, 10.0)
+	PropKit.add(root, "lamp_post_arm", Vector3(21.5, 0, 11.2), 180.0)
+	Props.lamp_at(Vector3(21.5, PropKit.size("lamp_post_arm").y - 0.6, 10.6), 1.0, 10.0)
+	PropKit.add(root, "well", Vector3(-9.3, 0, 3.4), 20.0)
+	PropKit.add(root, "cafe_set", Vector3(4.3, 0, -6.2), 25.0)
+	PropKit.add(root, "cafe_set", Vector3(9.4, 0, -6.4), -40.0)
+	PropKit.add(root, "bench_stone", Vector3(-4.6, 0, 11.3), 0.0)
+	PropKit.add(root, "bench_wood", Vector3(4.6, 0, 11.3), 0.0)
+	PropKit.add(root, "planter", Vector3(-1.6, 0, 11.6), 0.0)
+	PropKit.add(root, "planter", Vector3(1.6, 0, 11.6), 0.0)
+	PropKit.add(root, "handcart", Vector3(10.2, 0, -1.4), 38.0, "Loaded")
+	PropKit.add(root, "trough", Vector3(-9.6, 0, 9.0), 90.0)
+
+	# --- by the olive press: baskets and casks at the door ---
+	PropKit.add(root, "olive_basket", Vector3(76.1, 0, -5.4), 0.0)
+	PropKit.add(root, "olive_basket", Vector3(76.8, 0, -5.2), 40.0)
+	PropKit.add(root, "olive_basket", Vector3(76.4, 0, -4.7), 80.0)
+	PropKit.add(root, "lemon_basket", Vector3(77.6, 0, -5.4), 15.0)
+	PropKit.add(root, "wine_cask", Vector3(68.6, 0, -5.2), 90.0)
+	PropKit.add(root, "sack", Vector3(70.0, 0, -5.4), 10.0)
+
+	# --- storage yard east of the press: kerb, gate, stock on platforms at different fill levels ---
+	var yc := Vector3(95.0, 0, -4.0)
+	var kw := PropKit.size("store_kerb").x
+	for side in 4:
+		var along := Vector3.RIGHT if side % 2 == 0 else Vector3.BACK
+		var half := 6.0 if side % 2 == 0 else 4.5
+		var off := (Vector3.BACK * 4.5 if side == 0 else Vector3.FORWARD * 4.5) if side % 2 == 0 else (Vector3.RIGHT * 6.0 if side == 1 else Vector3.LEFT * 6.0)
+		var n := int(floor(half * 2.0 / kw))
+		for k in n:
+			var t := -half + (k + 0.5) * (half * 2.0 / n)
+			if side == 0 and absf(t) < 1.7:
+				continue      # the gateway, on the seaward side
+			PropKit.add(root, "store_kerb", yc + off + along * t, 0.0 if side % 2 == 0 else 90.0, "", {}, 1.0)
+	PropKit.add(root, "gate", yc + Vector3(0, 0, 4.5), 0.0, "Open")
+	var stock := [
+		["stone_stack", Vector3(-5.6, 0, -3.8), 0.0, "Fill2"], ["stone_stack", Vector3(-5.6, 0, -1.6), 0.0, "Fill0"],
+		["stone_block", Vector3(-3.6, 0, -1.4), 25.0, ""], ["rubble_heap", Vector3(-5.2, 0, 2.6), 0.0, "Fill1"],
+		["log_pile", Vector3(-0.6, 0, -4.2), 0.0, "Fill2"], ["plank_stack", Vector3(3.4, 0, -4.3), 0.0, "Fill1"],
+		["crate_stack", Vector3(5.9, 0, -0.8), 90.0, "Fill2"], ["barrel_group", Vector3(5.6, 0, 2.6), 90.0, "Fill1"],
+		["sack_pile", Vector3(2.6, 0, 3.4), 0.0, "Fill2"], ["wine_cask", Vector3(6.4, 0, -3.6), 90.0, ""],
+		["crate", Vector3(0.9, 0, 3.6), 30.0, "Open"], ["crate", Vector3(0.2, 0, 3.0), -15.0, "Closed"],
+		["lemon_basket", Vector3(-1.0, 0, 3.6), 0.0, ""],
+	]
+	for st in stock:
+		var at: Vector3 = yc + st[1] * 0.75
+		if st[0] in ["log_pile", "plank_stack", "sack_pile", "crate_stack"]:
+			PropKit.add(root, "stock_platform", at, st[2])
+			at.y += PropKit.size("stock_platform").y
+		PropKit.add(root, st[0], at, st[2], st[3])
+	_label("Storage yard\n(fill levels show stock)", yc + Vector3(0, 4.2, -4.5), 0.012)
+
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "PropRopes"
+	add_child(mi)
+	VIEWS.append_array([
+		{"name": "props-gozzi", "target": Vector3(40.5, 0.0, 16.5), "yaw": 172.0, "pitch": -18.0, "dist": 13.0, "fov": 52.0},
+		{"name": "props-gozzo-close", "target": Vector3(45.0, -0.6, 18.3), "yaw": 128.0, "pitch": -20.0, "dist": 8.0, "fov": 50.0},
+		{"name": "props-quay-gear", "target": Vector3(47.0, 0.6, 9.5), "yaw": 24.0, "pitch": -16.0, "dist": 15.0, "fov": 52.0},
+		{"name": "props-quay-from-sea", "target": Vector3(44.0, 1.5, 8.0), "yaw": -10.0, "pitch": -8.0, "dist": 30.0, "fov": 46.0},
+		{"name": "props-piazza", "target": Vector3(0.0, 1.2, 4.0), "yaw": 0.0, "pitch": -20.0, "dist": 24.0, "fov": 52.0},
+		{"name": "props-well", "target": Vector3(-9.3, 1.0, 5.5), "yaw": 30.0, "pitch": -10.0, "dist": 9.0, "fov": 52.0},
+		{"name": "props-yard", "target": Vector3(95.0, 0.6, -3.8), "yaw": 18.0, "pitch": -22.0, "dist": 17.0, "fov": 50.0},
+	])
+
+
 func _apron(mb: MeshBuilder, c: Vector3, size: Vector2) -> void:
 	var hx := size.x * 0.5
 	var hz := size.y * 0.5
@@ -1152,6 +1333,8 @@ func _apply_time() -> void:
 		kg.emission_enabled = true
 		kg.emission = Color(1.0, 0.70, 0.36)
 		kg.emission_energy_multiplier = 1.0 * lamps
+	for pg in PropKit.lamp_glow:
+		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:
 		l.visible = lamps > 0.01
 		l.light_energy = float(l.get_meta("energy")) * lamps
@@ -1398,7 +1581,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

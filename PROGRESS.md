@@ -4,7 +4,38 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-## The current run: Godot building kit, v1.12 onwards (unattended overnight run, 8–9 Dec 2026)
+## The current run: props merged and placed, v1.15 (chat session, 9 Dec 2026)
+
+Adam asked for the two overnight runs to be merged, backed up, the props placed in the scene
+and the result published.
+
+- **Backup:** branch `backup-v1.14-before-props` is v1.14 exactly as the overnight kit run left
+  it (a tag was refused by GitHub from the chat session, so it is a branch).
+- **Merge:** `kit-props` merged into `godot-v1` with no conflicts (the two runs touched no file
+  in common).
+- **v1.15 · Props:** `godot/scripts/prop_kit.gd` loads the props; `main.gd` sets every prop out
+  in labelled rows (views 50–57) and dresses the scene with them (views 58–64). Details in
+  `godot/README.md` under "Prop kit in the scene (v1.15)".
+- **Decided without asking** (Adam chose "both a display row and dressed into the scene"):
+  - Nothing code-drawn was removed, so old and new can be compared side by side.
+  - Stone steps are only in the display rows: the test scene is flat, so there is nowhere
+    honest to put them yet.
+  - The sea is kept out of floating boats by the water shader (it is told where each boat is),
+    not by drawing the boat's WaterMask mesh depth-only as the props notes suggested. The water
+    is drawn as a solid surface, and Godot gives no simple way to make a solid mesh hide it
+    without also hiding the boat's own floor.
+  - A few slot colours are set for this scene's light in `PropKit.TINT` rather than using the
+    Blender preview colours.
+- **Checked:** PC renderer screenshots of the new views, and the browser renderer for the boats
+  and piazza.
+- **What is weak:** the props are flat colour with baked shading, no textures, so next to the
+  textured paving they look cleaner and more toy-like than the houses. The rubble heap sits on
+  a smooth pale mound that reads as a blob. The storage yard is a plain kerbed rectangle.
+  Placement is by hand-typed coordinates, not by rule.
+- **Next:** a shared wood/stone texture for the props; rule-based scattering (already on the
+  later-ideas list); replace the code-drawn boats with gozzi if Adam prefers them.
+
+## Earlier run: Godot building kit, v1.12 to v1.14 (unattended overnight run, 8–9 Dec 2026)
 
 Adam's brief (8 Dec 2026, he is asleep: no questions, decisions recorded here with reasons): grow
 the Blender building kit from its one window bay into a full set (more bays, corners and trim), write

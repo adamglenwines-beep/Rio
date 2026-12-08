@@ -9,6 +9,12 @@ uniform float ripple = 1.0;
 uniform float gloss = 0.5;
 uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 
+// Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw), using the
+// hull's half-width along its length at the waterline (29 samples, 0.25 m apart).
+uniform int boat_count = 0;
+uniform vec4 boats[12];
+uniform float hull[29];
+
 varying vec3 wpos;
 
 void vertex() {
@@ -16,6 +22,18 @@ void vertex() {
 }
 
 void fragment() {
+	for (int i = 0; i < boat_count; i++) {
+		vec2 dv = wpos.xz - boats[i].xy;
+		float lx = dv.x * boats[i].z - dv.y * boats[i].w;
+		float lz = dv.x * boats[i].w + dv.y * boats[i].z;
+		float f = lz / 0.25 + 14.0;
+		if (f > 0.0 && f < 28.0) {
+			int k = int(floor(f));
+			if (abs(lx) < mix(hull[k], hull[k + 1], fract(f)) - 0.015) {
+				discard;
+			}
+		}
+	}
 	vec2 uv = wpos.xz;
 	float t = TIME;
 	vec3 n1 = texture(noise_tex, uv * 0.035 + vec2(t * 0.006, t * 0.004)).rgb;

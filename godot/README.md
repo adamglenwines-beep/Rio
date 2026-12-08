@@ -137,3 +137,26 @@ It is slow (about a minute per view). `--views=` limits which preset views are s
 - **Painted wood shader** `shaders/painted_wood.gdshader` for shutters and doors.
 - Views 46–49 are now the wall with every bay.
 - Pictures in `screenshots/kit/v1.14-*.jpg`.
+
+## Prop kit in the scene (v1.15)
+The props made in Blender by the tandem run (`tools/kit/props/`, 42 files in `kit/props/`,
+listed in `data/kit_props.json`) are now loaded and placed. Nothing older was removed: the
+code-drawn boats, benches and fountain are still there for comparison.
+- **`scripts/prop_kit.gd` (`PropKit`)** reads `kit_props.json` and places a prop with
+  `PropKit.add(parent, id, position, yaw, variant, colours)`. `variant` picks the child to show
+  (`Fill0`–`Fill2`, `Open`/`Closed`, `Afloat`/`Beached`, ...). `colours` repaints a slot for
+  that copy (for example `HullPaint` and `HullTrim` per boat). Materials are shared per slot
+  and colour, and use the baked shading in the vertex colours.
+- **Sea inside a floating boat.** The boat's `WaterMask` mesh is not drawn. Instead the water
+  shader is told where each floating gozzo is (`boats`, up to 12) and the hull's width along its
+  length (`hull`, read from the WaterMask mesh), and leaves the sea out inside the hull.
+- **Every prop in rows** (`_prop_row()` in `main.gd`), with names, on empty ground behind the
+  town: view 50 is all of them, 51–57 one row each (street furniture, stockpiles, goods,
+  harbour gear, the gozzo).
+- **Props in the scene** (`_prop_dressing()`): four gozzi moored west of the pier with stern
+  lines to bollards and one hauled out on rollers (views 58–59), nets, pots, traps and fish
+  crates on the quay (60–61), lamp posts, well, trough, café tables, benches and planters on
+  the piazza (62–63), and a kerbed storage yard with a gate east of the olive press where the
+  stockpiles show different fill levels (64).
+- The new lamp posts light up at dusk like the older lamps.
+- Pictures in `screenshots/kit-props/v1.15-*.jpg`.

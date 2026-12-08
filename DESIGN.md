@@ -386,3 +386,9 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Slots added:** Copper. Shutter and Door use a painted-wood shader (paint colour from the
   house, wear from wealth). Pieces carry baked shading in vertex colour RGB and a worn-edge flag
   in its alpha.
+- **Prop kit (v1.15, `godot/data/kit_props.json`, `godot/scripts/prop_kit.gd`)**: free-standing
+  props made the same way (stockpiles, a gozzo, harbour gear, street furniture). Pivot at the
+  bottom-centre on the ground; boats at the waterline. Stockpiles carry three fill levels
+  (`Fill0`–`Fill2`) so a store can show its stock; other variants (`Open`/`Closed`,
+  `Afloat`/`Beached`) are child nodes too. Slots are recoloured per copy (for example hull
+  paint per boat). The water shader leaves the sea out inside floating boats.
