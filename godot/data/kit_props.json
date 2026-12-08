@@ -1,0 +1,758 @@
+{
+ "about": "Borgo prop kit (branch kit-props). Made by tools/kit/props/*.py in Blender. Metres. Pivot: bottom-centre on the ground (boats: hull centre at the waterline / ground). Pieces face +Z in Godot. Material names are slots the game recolours; colours in the files are previews. 'AO' = baked ambient occlusion in vertex colour COLOR_0 (linear, multiply into albedo) where ao_baked is true. Variants/fill levels are child nodes: show one. size_m: w = x, d = depth (Godot z), h = height.",
+ "slots": {
+  "Wood": {
+   "preview_rgb": [
+    0.42,
+    0.3,
+    0.19
+   ],
+   "note": "standard kit slot"
+  },
+  "WoodPaint": {
+   "preview_rgb": [
+    0.22,
+    0.42,
+    0.3
+   ],
+   "note": "standard kit slot"
+  },
+  "Stone": {
+   "preview_rgb": [
+    0.56,
+    0.53,
+    0.49
+   ],
+   "note": "standard kit slot"
+  },
+  "Iron": {
+   "preview_rgb": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "note": "standard kit slot"
+  },
+  "Terracotta": {
+   "preview_rgb": [
+    0.66,
+    0.33,
+    0.2
+   ],
+   "note": "standard kit slot"
+  },
+  "Rope": {
+   "preview_rgb": [
+    0.62,
+    0.52,
+    0.36
+   ],
+   "note": "standard kit slot"
+  },
+  "Cloth": {
+   "preview_rgb": [
+    0.66,
+    0.57,
+    0.42
+   ],
+   "note": "standard kit slot"
+  },
+  "Wicker": {
+   "preview_rgb": [
+    0.6,
+    0.46,
+    0.27
+   ],
+   "note": "standard kit slot"
+  },
+  "Glass": {
+   "preview_rgb": [
+    0.1,
+    0.12,
+    0.13
+   ],
+   "note": "standard kit slot"
+  },
+  "LampGlow": {
+   "preview_rgb": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "note": "standard kit slot"
+  },
+  "HullPaint": {
+   "preview_rgb": [
+    0.86,
+    0.86,
+    0.83
+   ],
+   "note": "standard kit slot"
+  },
+  "HullTrim": {
+   "preview_rgb": [
+    0.1,
+    0.33,
+    0.62
+   ],
+   "note": "standard kit slot"
+  },
+  "Fish": {
+   "preview_rgb": [
+    0.55,
+    0.6,
+    0.64
+   ],
+   "note": "standard kit slot"
+  },
+  "Plant": {
+   "preview_rgb": [
+    0.2,
+    0.38,
+    0.14
+   ],
+   "note": "standard kit slot"
+  },
+  "Bark": {
+   "preview_rgb": [
+    0.27,
+    0.21,
+    0.15
+   ],
+   "note": "log bark (Wood is the cut end grain)"
+  },
+  "Fruit": {
+   "preview_rgb": [
+    0.25,
+    0.27,
+    0.12
+   ],
+   "note": "olives / lemons in baskets (preview colour differs per piece)"
+  },
+  "HullBottom": {
+   "preview_rgb": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "note": "antifouling below the boat's waterline"
+  },
+  "Net": {
+   "preview_rgb": [
+    0.55,
+    0.42,
+    0.3
+   ],
+   "note": "fishing net: small embedded RGBA mesh texture, alpha-clipped, double-sided"
+  },
+  "Cork": {
+   "preview_rgb": [
+    0.72,
+    0.52,
+    0.32
+   ],
+   "note": "cork net floats"
+  },
+  "Water": {
+   "preview_rgb": [
+    0.05,
+    0.1,
+    0.11
+   ],
+   "note": "still water surface in wells, fountains and troughs"
+  },
+  "Marble": {
+   "preview_rgb": [
+    0.85,
+    0.84,
+    0.8
+   ],
+   "note": "cafe table top"
+  },
+  "Soil": {
+   "preview_rgb": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "earth in planters"
+  }
+ },
+ "groups": {
+  "resources": {
+   "stone_block": {
+    "file": "kit/props/resources/stone_block.glb",
+    "description": "One rough quarried stone block, about 1.1 x 0.7 x 0.55 m.",
+    "slots": [
+     "Stone"
+    ],
+    "size_m": {
+     "w": 1.13,
+     "d": 0.72,
+     "h": 0.58,
+     "min_z": -0.01
+    },
+    "tris": 428,
+    "tris_unique": 428,
+    "ao_baked": true,
+    "node": "StoneBlock"
+   },
+   "stone_stack": {
+    "file": "kit/props/resources/stone_stack.glb",
+    "description": "Stack of cut stone blocks (0.6 x 0.36 x 0.3 m each) in courses.",
+    "slots": [
+     "Stone"
+    ],
+    "size_m": {
+     "w": 2.02,
+     "d": 1.17,
+     "h": 0.9,
+     "min_z": -0.01
+    },
+    "tris": 1320,
+    "tris_unique": 1320,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.3,
+       "d": 0.49,
+       "h": 0.6,
+       "min_z": -0.01
+      },
+      "tris": 132,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.91,
+       "d": 0.8,
+       "h": 0.6,
+       "min_z": -0.01
+      },
+      "tris": 352,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.02,
+       "d": 1.17,
+       "h": 0.9,
+       "min_z": -0.01
+      },
+      "tris": 836,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "rubble_heap": {
+    "file": "kit/props/resources/rubble_heap.glb",
+    "description": "Heap of broken rubble stone on a mound; grows with fill.",
+    "slots": [
+     "Stone"
+    ],
+    "size_m": {
+     "w": 3.12,
+     "d": 3.07,
+     "h": 1.02,
+     "min_z": -0.07
+    },
+    "tris": 7044,
+    "tris_unique": 7044,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.55,
+       "d": 1.7,
+       "h": 0.31,
+       "min_z": -0.07
+      },
+      "tris": 1028,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 2.59,
+       "d": 2.45,
+       "h": 0.66,
+       "min_z": -0.03
+      },
+      "tris": 2172,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 3.12,
+       "d": 3.07,
+       "h": 0.98,
+       "min_z": -0.03
+      },
+      "tris": 3844,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "log_pile": {
+    "file": "kit/props/resources/log_pile.glb",
+    "description": "Log pile, 2.4 m logs with bark and sawn ends; stakes hold the fuller piles.",
+    "slots": [
+     "Bark",
+     "Wood"
+    ],
+    "size_m": {
+     "w": 2.65,
+     "d": 1.77,
+     "h": 1.43,
+     "min_z": -0.0
+    },
+    "tris": 5052,
+    "tris_unique": 5052,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 2.5,
+       "d": 0.89,
+       "h": 0.31,
+       "min_z": -0.0
+      },
+      "tris": 540,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 2.55,
+       "d": 1.44,
+       "h": 0.89,
+       "min_z": -0.0
+      },
+      "tris": 1716,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.62,
+       "d": 1.77,
+       "h": 1.43,
+       "min_z": -0.0
+      },
+      "tris": 2796,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "plank_stack": {
+    "file": "kit/props/resources/plank_stack.glb",
+    "description": "Sawn planks drying on three bearers with stickers between layers.",
+    "slots": [
+     "Wood"
+    ],
+    "size_m": {
+     "w": 2.92,
+     "d": 1.36,
+     "h": 0.62,
+     "min_z": 0.0
+    },
+    "tris": 3784,
+    "tris_unique": 3784,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 2.88,
+       "d": 1.36,
+       "h": 0.14,
+       "min_z": 0.0
+      },
+      "tris": 264,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 2.91,
+       "d": 1.36,
+       "h": 0.31,
+       "min_z": 0.0
+      },
+      "tris": 1120,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.92,
+       "d": 1.36,
+       "h": 0.62,
+       "min_z": 0.0
+      },
+      "tris": 2400,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "crate": {
+    "file": "kit/props/resources/crate.glb",
+    "description": "Slatted wooden crate 0.6 x 0.4 x 0.36 m; Open shares the body mesh with Closed.",
+    "slots": [
+     "Wood"
+    ],
+    "size_m": {
+     "w": 0.6,
+     "d": 0.4,
+     "h": 0.4,
+     "min_z": 0.0
+    },
+    "tris": 932,
+    "tris_unique": 576,
+    "ao_baked": true,
+    "variants": {
+     "Open": {
+      "size_m": {
+       "w": 0.6,
+       "d": 0.4,
+       "h": 0.36,
+       "min_z": 0.0
+      },
+      "tris": 356,
+      "children": [
+       "Open_body"
+      ]
+     },
+     "Closed": {
+      "size_m": {
+       "w": 0.6,
+       "d": 0.4,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 576,
+      "children": [
+       "Closed_body",
+       "Closed_lid"
+      ]
+     }
+    }
+   },
+   "crate_stack": {
+    "file": "kit/props/resources/crate_stack.glb",
+    "description": "Closed crates stacked up to three high.",
+    "slots": [
+     "Wood"
+    ],
+    "size_m": {
+     "w": 1.87,
+     "d": 0.89,
+     "h": 1.19,
+     "min_z": 0.0
+    },
+    "tris": 6624,
+    "tris_unique": 6624,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.28,
+       "d": 0.52,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 576,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.25,
+       "d": 0.89,
+       "h": 0.79,
+       "min_z": 0.0
+      },
+      "tris": 1728,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.87,
+       "d": 0.86,
+       "h": 1.19,
+       "min_z": 0.0
+      },
+      "tris": 4320,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "barrel": {
+    "file": "kit/props/resources/barrel.glb",
+    "description": "Oak barrel 0.9 m tall, staves and four iron hoops.",
+    "slots": [
+     "Wood",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 0.61,
+     "d": 0.61,
+     "h": 0.9,
+     "min_z": 0.0
+    },
+    "tris": 1788,
+    "tris_unique": 1788,
+    "ao_baked": true,
+    "node": "Barrel"
+   },
+   "barrel_group": {
+    "file": "kit/props/resources/barrel_group.glb",
+    "description": "Group of barrels; every barrel is an instance of one shared mesh.",
+    "slots": [
+     "Wood",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 2.25,
+     "d": 1.3,
+     "h": 0.9,
+     "min_z": 0.0
+    },
+    "tris": 17880,
+    "tris_unique": 1788,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.62,
+       "d": 0.62,
+       "h": 0.9,
+       "min_z": 0.0
+      },
+      "tris": 1788,
+      "children": [
+       "Fill0_barrel0"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.3,
+       "d": 1.21,
+       "h": 0.9,
+       "min_z": 0.0
+      },
+      "tris": 5364,
+      "children": [
+       "Fill1_barrel0",
+       "Fill1_barrel1",
+       "Fill1_barrel2"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.25,
+       "d": 1.26,
+       "h": 0.9,
+       "min_z": 0.0
+      },
+      "tris": 10728,
+      "children": [
+       "Fill2_barrel0",
+       "Fill2_barrel1",
+       "Fill2_barrel2",
+       "Fill2_barrel3",
+       "Fill2_barrel4",
+       "Fill2_barrel5"
+      ]
+     }
+    }
+   },
+   "sack": {
+    "file": "kit/props/resources/sack.glb",
+    "description": "Filled grain/flour sack lying down, tied at the neck.",
+    "slots": [
+     "Cloth",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.82,
+     "d": 0.48,
+     "h": 0.27,
+     "min_z": 0.0
+    },
+    "tris": 524,
+    "tris_unique": 524,
+    "ao_baked": true,
+    "node": "Sack"
+   },
+   "sack_pile": {
+    "file": "kit/props/resources/sack_pile.glb",
+    "description": "Pile of sacks, up to three layers.",
+    "slots": [
+     "Cloth",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 1.74,
+     "d": 1.46,
+     "h": 0.63,
+     "min_z": 0.0
+    },
+    "tris": 9956,
+    "tris_unique": 9956,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.93,
+       "d": 1.0,
+       "h": 0.27,
+       "min_z": 0.0
+      },
+      "tris": 1048,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.89,
+       "d": 1.4,
+       "h": 0.43,
+       "min_z": 0.0
+      },
+      "tris": 2620,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.74,
+       "d": 1.46,
+       "h": 0.63,
+       "min_z": 0.0
+      },
+      "tris": 6288,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "olive_basket": {
+    "file": "kit/props/resources/olive_basket.glb",
+    "description": "Wide wicker olive basket with side handles, heaped with olives.",
+    "slots": [
+     "Wicker",
+     "Fruit"
+    ],
+    "size_m": {
+     "w": 0.66,
+     "d": 0.6,
+     "h": 0.26,
+     "min_z": 0.0
+    },
+    "tris": 4888,
+    "tris_unique": 4888,
+    "ao_baked": true,
+    "node": "OliveBasket"
+   },
+   "lemon_basket": {
+    "file": "kit/props/resources/lemon_basket.glb",
+    "description": "Wicker basket with an arched handle, filled with lemons and a few leaves.",
+    "slots": [
+     "Wicker",
+     "Fruit",
+     "Plant"
+    ],
+    "size_m": {
+     "w": 0.46,
+     "d": 0.46,
+     "h": 0.45,
+     "min_z": 0.0
+    },
+    "tris": 5268,
+    "tris_unique": 5268,
+    "ao_baked": true,
+    "node": "LemonBasket"
+   },
+   "wine_cask": {
+    "file": "kit/props/resources/wine_cask.glb",
+    "description": "Large wine cask lying on a timber cradle with chocks, tap and bung.",
+    "slots": [
+     "Wood",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 1.25,
+     "d": 0.96,
+     "h": 1.11,
+     "min_z": 0.0
+    },
+    "tris": 2600,
+    "tris_unique": 2600,
+    "ao_baked": true,
+    "node": "WineCask"
+   },
+   "stock_platform": {
+    "file": "kit/props/resources/stock_platform.glb",
+    "description": "Plain wooden stockpile platform 2.0 x 1.4 m, boards on three bearers.",
+    "slots": [
+     "Wood"
+    ],
+    "size_m": {
+     "w": 2.0,
+     "d": 1.41,
+     "h": 0.11,
+     "min_z": 0.0
+    },
+    "tris": 528,
+    "tris_unique": 528,
+    "ao_baked": true,
+    "node": "StockPlatform"
+   },
+   "store_kerb": {
+    "file": "kit/props/resources/store_kerb.glb",
+    "description": "Low stone storage-yard kerb, 2.0 m section, square ends so it tiles.",
+    "slots": [
+     "Stone"
+    ],
+    "size_m": {
+     "w": 1.99,
+     "d": 0.3,
+     "h": 0.23,
+     "min_z": 0.0
+    },
+    "tris": 176,
+    "tris_unique": 176,
+    "ao_baked": false,
+    "node": "StoreKerb"
+   }
+  }
+ }
+}
