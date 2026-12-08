@@ -51,6 +51,7 @@ COLOURS = {
     "Water": ((0.05, 0.10, 0.11), 0.05, {}),
     "Marble": ((0.85, 0.84, 0.80), 0.35, {}),
     "Soil": ((0.20, 0.14, 0.10), 1.0, {}),
+    "WaterMask": ((0.2, 0.5, 0.9), 1.0, {}),
 }
 SLOT_NOTES = {
     "Bark": "log bark (Wood is the cut end grain)",
@@ -61,6 +62,7 @@ SLOT_NOTES = {
     "Water": "still water surface in wells, fountains and troughs",
     "Marble": "cafe table top",
     "Soil": "earth in planters",
+    "WaterMask": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat",
 }
 
 _colour_override = {}
@@ -689,7 +691,12 @@ def _ao_preview_materials():
             em = nt.nodes.new("ShaderNodeEmission")
             em.inputs[0].default_value = (1, 0, 1, 1)
             ms = nt.nodes.new("ShaderNodeMixShader")
-            nt.links.new(geo.outputs["Backfacing"], ms.inputs[0])
+            lp = nt.nodes.new("ShaderNodeLightPath")
+            mul = nt.nodes.new("ShaderNodeMath")
+            mul.operation = "MULTIPLY"
+            nt.links.new(geo.outputs["Backfacing"], mul.inputs[0])
+            nt.links.new(lp.outputs["Is Camera Ray"], mul.inputs[1])
+            nt.links.new(mul.outputs[0], ms.inputs[0])
             nt.links.new(bsdf.outputs[0], ms.inputs[1])
             nt.links.new(em.outputs[0], ms.inputs[2])
             nt.links.new(ms.outputs[0], out.inputs["Surface"])
@@ -873,3 +880,112 @@ def render_group_sheet(pieces, out_path, **kw):
             for r in roots:
                 items.append((f"{pc.name}/{r.name.split('.')[0]}", [r]))
     return layout_and_render(items, out_path, **kw)
+
+
+# ---------------------------------------------------------------- shared small props
+# (used by more than one group: the boat carries a rope coil and a fish crate)
+
+def rope_coil_into(p, m=None, r_out=0.2, turns=4.5, rope_r=0.011, layers=2, seed=0):
+    """A loose flat coil of rope lying on z=0, with a short free tail."""
+    rng = random.Random(seed)
+    pts = []
+    steps = int(turns * 22)
+    for i in range(steps + 1):
+        t = i / steps
+        a = 2 * math.pi * turns * t
+        layer = min(int(t * layers), layers - 1)
+        rr = r_out - 2.2 * rope_r * (turns * t % (turns / layers)) * 0.9 + rng.uniform(-0.004, 0.004)
+        z = rope_r + layer * rope_r * 1.7 + 0.0015 * math.sin(a * 3)
+        pts.append(Vector((rr * math.cos(a), rr * math.sin(a), z)))
+    # free end trailing off over the coil and onto the ground
+    a = 2 * math.pi * turns
+    end = pts[-1]
+    d = Vector((-math.sin(a), math.cos(a), 0))
+    for k in range(1, 8):
+        q = end + d * (0.05 * k) + Vector((0, 0, -min(end.z - rope_r, 0.006 * k)))
+        q.z = max(q.z, rope_r)
+        pts.append(q)
+    p.sweep("Rope", pts, radius=rope_r, segs=6, m=m, twist=math.pi * steps * 0.6)
+
+
+def fish_into(p, m=None, length=0.3, rng=None, plump=1.0):
+    """A simple fish lying on its side along +X (head at +X), resting on z=0."""
+    rng = rng or random.Random(0)
+    st = 9
+    rows = []
+    hmax = length * 0.13 * plump
+    wmax = length * 0.06 * plump
+    for i in range(st + 1):
+        t = i / st
+        x = -length / 2 + length * 0.82 * t
+        prof = math.sin(math.pi * min(1.0, 0.12 + t * 0.92)) ** 0.7
+        if t > 0.9:
+            prof *= 1 - (t - 0.9) * 6
+        h = hmax * max(prof, 0.06)
+        w = wmax * max(prof, 0.06)
+        row = []
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            row.append((x, w * math.sin(a), h * math.cos(a)))
+        rows.append(row)
+    # grid rows run tail -> head; close around
+    p.grid("Fish", rows, m=_lying(m, wmax), close_u=False, smooth=True, flip=False)
+    mm = _lying(m, wmax)
+    for i in range(st):
+        a, b = rows[i], rows[i + 1]
+        p.add("Fish", [a[-1], b[-1], b[0], a[0]], [(0, 1, 2, 3)], mm, True)
+    p.add("Fish", rows[-1], [tuple(range(6))], mm, True)
+    p.add("Fish", rows[0], [tuple(reversed(range(6)))], mm, True)
+    # tail fin
+    xt = -length / 2
+    tail = [(xt + 0.01, 0, -hmax * 0.15), (xt - length * 0.16, 0, -hmax * 1.0), (xt - length * 0.12, 0, 0),
+            (xt - length * 0.16, 0, hmax * 1.0), (xt + 0.01, 0, hmax * 0.15)]
+    p.add("Fish", tail, [(0, 1, 2), (0, 2, 4), (4, 2, 3), (2, 1, 0), (4, 2, 0), (3, 2, 4)], mm, False)
+
+
+def _lying(m, w):
+    base = Matrix.Translation((0, 0, w * 0.9)) @ Matrix.Rotation(math.radians(90), 4, "X")
+    return base if m is None else m @ base
+
+
+def fish_crate_into(p, m=None, rng=None, fish=0, w=0.6, d=0.4, h=0.15):
+    """Shallow wooden fish crate with hand slots in the ends; optional fish inside."""
+    rng = rng or random.Random(1)
+    t = 0.014
+    p.box("Wood", (-w / 2, -d / 2, 0), (w / 2, d / 2, 0.014), m=m)
+    for s in (-1, 1):
+        y0 = s * (d / 2 - t / 2)
+        p.box("Wood", (-w / 2, y0 - t / 2, 0.014), (w / 2, y0 + t / 2, h), bevel=0.003, m=m)
+        x0 = s * (w / 2 - t / 2)
+        # end board in two parts: a slot between them is the hand hold
+        p.box("Wood", (x0 - t / 2, -d / 2 + t, 0.014), (x0 + t / 2, d / 2 - t, h - 0.05), bevel=0.003, m=m)
+        p.box("Wood", (x0 - t / 2, -d / 2 + t, h - 0.022), (x0 + t / 2, d / 2 - t, h), bevel=0.003, m=m)
+        for sy in (-1, 1):
+            p.box("Wood", (x0 - t / 2, sy * (d / 2 - t) - (0.06 if sy > 0 else 0), h - 0.05),
+                  (x0 + t / 2, sy * (d / 2 - t) + (0 if sy > 0 else 0.06), h - 0.022), m=m)
+    # corner blocks so crates stack
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            cx, cy = sx * (w / 2 - t - 0.02), sy * (d / 2 - t - 0.02)
+            p.box("Wood", (cx - 0.02, cy - 0.02, 0.014), (cx + 0.02, cy + 0.02, h + 0.012), m=m)
+    for k in range(fish):
+        L = rng.uniform(0.2, 0.3)
+        x = rng.uniform(-w / 2 + L / 2 + 0.03, w / 2 - L / 2 - 0.03)
+        y = rng.uniform(-d / 2 + 0.06, d / 2 - 0.06)
+        z = 0.014 + (k // 5) * 0.03
+        fm = M((x, y, z), (0, 0, rng.uniform(-20, 20) + (180 if rng.random() < 0.5 else 0)))
+        fish_into(p, fm if m is None else m @ fm, L, rng, plump=rng.uniform(0.85, 1.1))
+
+
+def mirror_x(part, weld=1e-5):
+    """Duplicate everything in the part mirrored across x=0 and weld the centreline."""
+    bm = part.bm
+    geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+    ret = bmesh.ops.duplicate(bm, geom=geom)
+    verts = [e for e in ret["geom"] if isinstance(e, bmesh.types.BMVert)]
+    faces = [e for e in ret["geom"] if isinstance(e, bmesh.types.BMFace)]
+    for v in verts:
+        v.co.x = -v.co.x
+    bmesh.ops.reverse_faces(bm, faces=faces)
+    centre = [v for v in bm.verts if abs(v.co.x) < weld]
+    bmesh.ops.remove_doubles(bm, verts=centre, dist=weld)

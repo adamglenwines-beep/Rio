@@ -176,6 +176,14 @@
     0.1
    ],
    "note": "earth in planters"
+  },
+  "WaterMask": {
+   "preview_rgb": [
+    0.2,
+    0.5,
+    0.9
+   ],
+   "note": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat"
   }
  },
  "groups": {
@@ -752,6 +760,58 @@
     "tris_unique": 176,
     "ao_baked": false,
     "node": "StoreKerb"
+   }
+  },
+  "boat": {
+   "gozzo": {
+    "file": "kit/props/boat/gozzo.glb",
+    "description": "Ligurian gozzo, 6.6 m x 2.1 m wooden rowing/fishing boat: double-ended, raised stem post, rubbing strip, three thwarts, floorboards, thole pins with grommets, two oars, rope coil and a fish crate aboard. Afloat: z=0 is the water. Beached: z=0 is the ground, on two rollers, heeled 5 degrees. One shared boat mesh.",
+    "slots": [
+     "HullPaint",
+     "HullTrim",
+     "HullBottom",
+     "Wood",
+     "Rope",
+     "Fish",
+     "WaterMask"
+    ],
+    "size_m": {
+     "w": 2.22,
+     "d": 6.81,
+     "h": 2.43,
+     "min_z": -0.44
+    },
+    "tris": 47626,
+    "tris_unique": 23919,
+    "ao_baked": true,
+    "variants": {
+     "Afloat": {
+      "size_m": {
+       "w": 2.18,
+       "d": 6.81,
+       "h": 1.82,
+       "min_z": -0.44
+      },
+      "tris": 23787,
+      "children": [
+       "Afloat_boat",
+       "Afloat_watermask"
+      ]
+     },
+     "Beached": {
+      "size_m": {
+       "w": 2.17,
+       "d": 6.81,
+       "h": 2.01,
+       "min_z": -0.01
+      },
+      "tris": 23839,
+      "children": [
+       "Beached_boat",
+       "Beached_rollers"
+      ]
+     }
+    }
    }
   }
  }
