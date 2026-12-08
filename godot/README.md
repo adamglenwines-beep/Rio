@@ -30,6 +30,14 @@ trees or gameplay. Built with Godot 4.7.2.
 `godot --path godot -- --shots=/some/folder` saves one PNG per preset view and quits.
 `godot --headless --path godot --export-release Web` rebuilds `godot-web/`.
 
+## Parallax (v1.7)
+The paving (`ground.gdshader`) and rubble stone (`plaster_tex.gdshader`, where the set has a
+`_h.jpg` height map) slide their texture by height so stones look raised and joints sunk.
+The "Parallax: off / simple / deep" button switches between none, offset limiting (one extra
+lookup) and occlusion (steps along the view ray). PC starts on deep, the browser on simple.
+It fades out between 18 m and 45 m from the camera. Views 24-26 are close-ups for judging it.
+`--parallax=0|1|2` sets it in screenshot mode.
+
 ## Seeing Forward+ in the cloud workspace (no graphics card)
 Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then:
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`

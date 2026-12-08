@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.6 · Lighting and ground"
+const VERSION := "Borgo · Godot test v1.7 · Parallax stone and paving"
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -121,6 +121,9 @@ var VIEWS := [
 	{"name": "breakwater-walk", "target": Vector3(82.5, 1.6, 34), "yaw": 180.0, "pitch": -6.0, "dist": 17.0, "fov": 60.0},
 	{"name": "breakwater-rocks", "target": Vector3(84, 0.5, 30), "yaw": 118.0, "pitch": -9.0, "dist": 20.0, "fov": 52.0},
 	{"name": "harbour-from-above", "target": Vector3(66, 0, 26), "yaw": 150.0, "pitch": -38.0, "dist": 78.0, "fov": 44.0},
+	{"name": "cobbles-close", "target": Vector3(3.5, 0.2, 5.0), "yaw": 28.0, "pitch": -13.0, "dist": 6.0, "fov": 55.0},
+	{"name": "stone-close", "target": Vector3(72.0, 1.5, -5.5), "yaw": 38.0, "pitch": -4.0, "dist": 5.5, "fov": 55.0},
+	{"name": "quay-wall", "target": Vector3(40.0, -0.2, 14.0), "yaw": 24.0, "pitch": -7.0, "dist": 8.0, "fov": 55.0},
 	{"name": "red-house-close", "target": Vector3(-9.2, 4.6, -9), "yaw": -18.0, "pitch": 2.0, "dist": 10.5, "fov": 50.0},
 ]
 
@@ -130,6 +133,9 @@ var sun: DirectionalLight3D
 var fill: DirectionalLight3D
 var bounce: DirectionalLight3D
 var full_renderer := false
+var parallax_mats: Array[ShaderMaterial] = []
+var parallax_mode := 2
+const PARALLAX_NAMES := ["off", "simple", "deep"]
 var water_mat: ShaderMaterial
 var shot_views := PackedStringArray()
 var lighting_full := false
@@ -165,6 +171,7 @@ func _ready() -> void:
 	_harbour()
 	_churches(wall_shader)
 
+	_set_parallax(parallax_mode if full_renderer else 1)
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
 	cam.presets = VIEWS
@@ -176,6 +183,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
 			shot_views = arg.trim_prefix("--views=").split(",")
+		if arg.begins_with("--parallax="):
+			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
 			_apply_lighting(false)
 	for arg in OS.get_cmdline_user_args():
@@ -214,6 +223,7 @@ func _extra_buildings(wall_shader: Shader) -> void:
 			wm.set_shader_parameter("top_y", House.height(spec))
 			wm.set_shader_parameter("col_tex", _tex(spec.stone_wall + "_c"))
 			wm.set_shader_parameter("nrm_tex", _tex(spec.stone_wall + "_n"))
+			_parallax(wm, spec.stone_wall, "")
 			wm.set_shader_parameter("rgh_tex", _tex(spec.stone_wall + "_r"))
 		else:
 			wm.shader = wall_shader
@@ -353,6 +363,7 @@ func _churches(wall_shader: Shader) -> void:
 	sw.set_shader_parameter("top_y", 3.9)
 	sw.set_shader_parameter("col_tex", _tex("Bricks078_c"))
 	sw.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	_parallax(sw, "Bricks078", "")
 	sw.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
 	var smi := House.build(shell, cm, sw)
 	smi.position = chapel + Vector3(0, 0, -4.0)
@@ -391,6 +402,7 @@ func _harbour() -> void:
 	qw.set_shader_parameter("top_y", 50.0)
 	qw.set_shader_parameter("col_tex", _tex("Bricks078_c"))
 	qw.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	_parallax(qw, "Bricks078", "")
 	qw.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
 	var pw := _set_mat("Planks012", 0.55)
 	pw.albedo_color = Color(2.0, 2.15, 2.3)
@@ -438,11 +450,13 @@ func _texture_houses() -> void:
 		wm.set_shader_parameter("top_y", House.height(spec))
 		wm.set_shader_parameter("col_tex", _tex(spec.wall + "_c"))
 		wm.set_shader_parameter("nrm_tex", _tex(spec.wall + "_n"))
+		_parallax(wm, spec.wall, "")
 		wm.set_shader_parameter("rgh_tex", _tex(spec.wall + "_r"))
 		if spec.has("ground_wall"):
 			wm.set_shader_parameter("ground_h", House.GF - 0.1)
 			wm.set_shader_parameter("g_col_tex", _tex(spec.ground_wall + "_c"))
 			wm.set_shader_parameter("g_nrm_tex", _tex(spec.ground_wall + "_n"))
+			_parallax(wm, spec.ground_wall, "g_")
 			wm.set_shader_parameter("g_rgh_tex", _tex(spec.ground_wall + "_r"))
 		var hm := mats.duplicate()
 		hm["tex_shutter"] = _set_mat(spec.shutter_tex, 0.9)
@@ -474,6 +488,25 @@ func _texture_houses() -> void:
 
 
 ## A paved forecourt: warm setts flush with the ground, framed by a thin pale stone kerb.
+## Give a textured-wall material its height map (if the set has one) so it can use parallax.
+func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void:
+	var path := "res://textures/" + set_name + "_h.jpg"
+	if not ResourceLoader.exists(path):
+		return
+	m.set_shader_parameter(prefix + "hgt_tex", load(path))
+	m.set_shader_parameter(prefix + "has_hgt", true)
+	m.set_shader_parameter("parallax_mode", parallax_mode)
+	if not (m in parallax_mats):
+		parallax_mats.append(m)
+
+
+## 0 = off, 1 = simple (offset limiting), 2 = deep (occlusion)
+func _set_parallax(mode: int) -> void:
+	parallax_mode = mode
+	for m in parallax_mats:
+		m.set_shader_parameter("parallax_mode", mode)
+
+
 func _apron(mb: MeshBuilder, c: Vector3, size: Vector2) -> void:
 	var hx := size.x * 0.5
 	var hz := size.y * 0.5
@@ -530,6 +563,8 @@ func _materials() -> void:
 		c.set_shader_parameter("tint", pair[1])
 		c.set_shader_parameter("calm_col", pair[2])
 		c.set_shader_parameter("contrast", pair[3])
+		c.set_shader_parameter("hgt_tex", load("res://textures/cobble_h.jpg"))
+		parallax_mats.append(c)
 		mats[pair[0]] = c
 
 
@@ -757,7 +792,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater)"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups)"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -795,6 +830,14 @@ func _ui() -> void:
 			lb.text = " Lighting: new " if lighting_full else " Lighting: old ")
 		lb.name = "LightingToggle"
 		row.add_child(lb)
+	var pb := Button.new()
+	pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode]
+	pb.tooltip_text = "Depth trick on paving and rubble stone: off, simple (offset limiting) or deep (occlusion)"
+	pb.focus_mode = Control.FOCUS_NONE
+	pb.pressed.connect(func():
+		_set_parallax((parallax_mode + 1) % 3)
+		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
+	row.add_child(pb)
 	layer.name = "UI"
 
 
