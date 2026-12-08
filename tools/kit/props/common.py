@@ -395,6 +395,18 @@ class Part:
             faces.append((a + i, a + i2, top))
         self.add(mat, verts, faces, m, smooth)
 
+    def drop_to_ground(self, z=0.0):
+        """Move everything so the lowest point sits at height z."""
+        if not self.bm.verts:
+            return
+        lo = min(v.co.z for v in self.bm.verts)
+        for v in self.bm.verts:
+            v.co.z += z - lo
+
+    def transform(self, m):
+        for v in self.bm.verts:
+            v.co = m @ v.co
+
     def finish(self, parent=None, name=None):
         me = bpy.data.meshes.new(name or self.name)
         self.bm.normal_update()
@@ -830,13 +842,14 @@ def layout_and_render(items, out_path, views=None, row_width=16.0, res=(2000, 10
             chunk_objs.append(po)
         for label, roots in chunk:
             lo, hi = bounds(roots)
-            w = hi.x - lo.x
+            w_obj = hi.x - lo.x
+            w = max(w_obj, len(label) * label_size * 0.62)    # leave room for the label
             if x > 0 and x + w > row_width:
                 x = 0.0
                 y += row_depth + gap + 1.6
                 row_depth = 0.0
             for r in roots:
-                r.location = r.location + Vector((x - lo.x, y - lo.y, 0))
+                r.location = r.location + Vector((x + (w - w_obj) / 2 - lo.x, y - lo.y, 0))
                 chunk_objs.extend(_descendants(r))
             chunk_objs.append(_label(label, (x + w / 2, y - 0.35, 0.002), label_size))
             x += w + gap

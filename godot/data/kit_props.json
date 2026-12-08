@@ -813,6 +813,269 @@
      }
     }
    }
+  },
+  "harbour": {
+   "bollard_stone": {
+    "file": "kit/props/harbour/bollard_stone.glb",
+    "description": "Stone mooring bollard on a square plinth; Roped adds a mooring rope eye with its line running off and lying on the ground (-Y).",
+    "slots": [
+     "Stone",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.58,
+     "d": 2.09,
+     "h": 0.62,
+     "min_z": 0.0
+    },
+    "tris": 1400,
+    "tris_unique": 938,
+    "ao_baked": true,
+    "variants": {
+     "Plain": {
+      "size_m": {
+       "w": 0.58,
+       "d": 0.58,
+       "h": 0.62,
+       "min_z": 0.0
+      },
+      "tris": 462,
+      "children": [
+       "Plain_bollard"
+      ]
+     },
+     "Roped": {
+      "size_m": {
+       "w": 0.58,
+       "d": 2.09,
+       "h": 0.62,
+       "min_z": 0.0
+      },
+      "tris": 938,
+      "children": [
+       "Roped_bollard",
+       "Roped_rope"
+      ]
+     }
+    }
+   },
+   "mooring_post": {
+    "file": "kit/props/harbour/mooring_post.glb",
+    "description": "Timber mooring post 1.05 m with iron bands; Roped adds a rope eye and line.",
+    "slots": [
+     "Wood",
+     "Iron",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.32,
+     "d": 2.06,
+     "h": 1.05,
+     "min_z": 0.0
+    },
+    "tris": 708,
+    "tris_unique": 592,
+    "ao_baked": true,
+    "variants": {
+     "Plain": {
+      "size_m": {
+       "w": 0.25,
+       "d": 0.25,
+       "h": 1.05,
+       "min_z": 0.0
+      },
+      "tris": 116,
+      "children": [
+       "Plain_post"
+      ]
+     },
+     "Roped": {
+      "size_m": {
+       "w": 0.32,
+       "d": 2.06,
+       "h": 1.05,
+       "min_z": 0.0
+      },
+      "tris": 592,
+      "children": [
+       "Roped_post",
+       "Roped_rope"
+      ]
+     }
+    }
+   },
+   "net_rack": {
+    "file": "kit/props/harbour/net_rack.glb",
+    "description": "Net drying rack: two poles and a lashed rail, a net hung over it with a cork float line on the front hem and lead sinkers on the back. 3.3 m wide, 2.1 m high.",
+    "slots": [
+     "Wood",
+     "Rope",
+     "Net",
+     "Cork",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 3.3,
+     "d": 0.45,
+     "h": 2.08,
+     "min_z": -0.0
+    },
+    "tris": 2556,
+    "tris_unique": 2556,
+    "ao_baked": true,
+    "node": "NetRack"
+   },
+   "net_heap": {
+    "file": "kit/props/harbour/net_heap.glb",
+    "description": "Heap of net on the ground with a float line and corks.",
+    "slots": [
+     "Rope",
+     "Net",
+     "Cork"
+    ],
+    "size_m": {
+     "w": 1.61,
+     "d": 1.2,
+     "h": 0.42,
+     "min_z": 0.0
+    },
+    "tris": 1640,
+    "tris_unique": 1640,
+    "ao_baked": true,
+    "node": "NetHeap"
+   },
+   "lobster_pot": {
+    "file": "kit/props/harbour/lobster_pot.glb",
+    "description": "Domed wicker pot (nassa) with a funnel entrance on top and a rope bridle.",
+    "slots": [
+     "Wicker",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.6,
+     "d": 0.6,
+     "h": 0.52,
+     "min_z": 0.0
+    },
+    "tris": 4750,
+    "tris_unique": 4750,
+    "ao_baked": true,
+    "node": "LobsterPot"
+   },
+   "eel_trap": {
+    "file": "kit/props/harbour/eel_trap.glb",
+    "description": "Long wicker eel trap lying down, conical mouth turned inwards, tail tied.",
+    "slots": [
+     "Wicker",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 1.05,
+     "d": 0.36,
+     "h": 0.36,
+     "min_z": 0.0
+    },
+    "tris": 4636,
+    "tris_unique": 4636,
+    "ao_baked": true,
+    "node": "EelTrap"
+   },
+   "fish_crate": {
+    "file": "kit/props/harbour/fish_crate.glb",
+    "description": "Shallow wooden fish crate with hand slots; Empty / Full (fish are a separate mesh).",
+    "slots": [
+     "Wood",
+     "Fish"
+    ],
+    "size_m": {
+     "w": 0.6,
+     "d": 0.4,
+     "h": 0.16,
+     "min_z": 0.0
+    },
+    "tris": 2053,
+    "tris_unique": 1681,
+    "ao_baked": true,
+    "variants": {
+     "Empty": {
+      "size_m": {
+       "w": 0.6,
+       "d": 0.4,
+       "h": 0.16,
+       "min_z": 0.0
+      },
+      "tris": 372,
+      "children": [
+       "Empty_crate"
+      ]
+     },
+     "Full": {
+      "size_m": {
+       "w": 0.6,
+       "d": 0.4,
+       "h": 0.16,
+       "min_z": 0.0
+      },
+      "tris": 1681,
+      "children": [
+       "Full_crate",
+       "Full_fish"
+      ]
+     }
+    }
+   },
+   "rope_coil": {
+    "file": "kit/props/harbour/rope_coil.glb",
+    "description": "Loose coil of rope, about 0.5 m across.",
+    "slots": [
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.49,
+     "d": 0.58,
+     "h": 0.05,
+     "min_z": -0.0
+    },
+    "tris": 1676,
+    "tris_unique": 1676,
+    "ao_baked": true,
+    "node": "RopeCoil"
+   },
+   "grapnel": {
+    "file": "kit/props/harbour/grapnel.glb",
+    "description": "Small four-pronged grapnel anchor with a ring, lying on two flukes.",
+    "slots": [
+     "Iron"
+    ],
+    "size_m": {
+     "w": 0.56,
+     "d": 0.32,
+     "h": 0.33,
+     "min_z": 0.0
+    },
+    "tris": 736,
+    "tris_unique": 736,
+    "ao_baked": true,
+    "node": "Grapnel"
+   },
+   "oars_leaning": {
+    "file": "kit/props/harbour/oars_leaning.glb",
+    "description": "A pair of 3.2 m oars leaning blade-up; their tops rest against a wall along the back of the bounding box (Blender +Y, Godot -Z).",
+    "slots": [
+     "Wood",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.38,
+     "d": 0.73,
+     "h": 3.15,
+     "min_z": 0.03
+    },
+    "tris": 912,
+    "tris_unique": 912,
+    "ao_baked": false,
+    "node": "OarsLeaning"
+   }
   }
  }
 }
