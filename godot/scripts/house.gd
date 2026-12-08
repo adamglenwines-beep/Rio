@@ -61,7 +61,10 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 	var p := func(u: float, v: float, dp: float) -> Vector3:
 		return o + r * u + UP * v + n * dp
 
-	var ops := [] if blank else _layout(rng, spec, sd, width)
+	# a side listed in "kit_sides" gets its wall and windows from kit pieces placed by main.gd;
+	# here it only keeps the building-wide trim (plinth, string course, cornice, quoins)
+	var kit: bool = name in spec.get("kit_sides", [])
+	var ops := [] if (blank or kit) else _layout(rng, spec, sd, width)
 
 	# wall with holes: cut the façade into a grid along every opening edge
 	var us := [0.0, width]
@@ -85,7 +88,7 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 				if cu > op.u0 and cu < op.u1 and cv > op.v0 and cv < op.top:
 					hole = true
 					break
-			if not hole:
+			if not hole and not kit:
 				mb.quad("wall", p.call(u0, v0, 0), p.call(u1, v0, 0), p.call(u1, v1, 0),
 					p.call(u0, v1, 0), n)
 

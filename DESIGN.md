@@ -336,3 +336,25 @@ reference. The first Godot work is a small flat Ligurian test scene in `godot/` 
 six houses, no generator), used to judge the look before any of the game is rebuilt. The generator
 rules, the JSON data, this document and the reference library carry over; the Three.js rendering
 code does not.
+
+## Building kit (decided 8 Dec 2026)
+Buildings are not made as whole models. The game works out each building's shape (footprint,
+floors, roof) from the plot the player's roads and zones leave, then fills its walls with
+**kit pieces** made in Blender, and dresses them with props by rule.
+- **Bays:** 2.4 m (normal) and 1.8 m (narrow). The code combines the two widths and stretches
+  bays by up to about 7% so a wall of any length (from about 4 m up) is filled exactly.
+- **Floor heights:** ground floor 3.3 m, upper floors 2.95 m.
+- **Corners:** made corner pieces at a fixed set of angles. Plot corners are rounded to the
+  nearest allowed angle so houses always look liveable. The small wedges this leaves take their
+  cue from what they touch: piazza paving next to a piazza, a wider lane or steps next to a lane,
+  quay stone on the harbour, a tiny yard or pots between houses, terrace wall against the hill.
+  Household wealth can change how a wedge is dressed. These rules belong to the town generator.
+- **Depths** (judged from the Riomaggiore photos): shutters almost flush with the wall; window
+  frame and glass set back 0.25 m; ground-floor doors and arches about 0.4-0.5 m.
+- **Pivot:** bottom-centre of the wall's outer face; the piece faces outwards (+Z in Godot).
+- **Materials** are named slots the game fills per house: Plaster (the house's wall shader),
+  Trim, Sill, Frame, Glass, Interior, Shutter, Iron.
+- Pieces are made by scripts (`tools/kit/`) run in Blender without its interface, so they can be
+  rebuilt and tweaked. Hard-edged architecture suits this; soft hand-shaped things (plants, pots,
+  sagging roofs) may be better from downloaded CC0 models or hand modelling.
+- First piece: the 2.4 m window bay (v1.10 of the Godot test).

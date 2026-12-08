@@ -60,3 +60,19 @@ Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`
 It is slow (about a minute per view). `--views=` limits which preset views are saved and
 `--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.
+
+## Building kit: first window bay (v1.10)
+- `tools/kit/make_bay.py` builds a 2.4 m window bay in Blender (installed as the `bpy` Python
+  package, no interface needed) and writes `godot/kit/bay_2400_ground.glb` (3.3 m) and
+  `bay_2400_upper.glb` (2.95 m). Run `python3 tools/kit/make_bay.py --render /tmp/out` to also
+  render previews. Kit rules are in `DESIGN.md` under "Building kit".
+- Each .glb has three nodes: `Bay` (wall with recessed opening, painted surround with a cap,
+  stone sill, two-casement frame with glazing bars, glass), `ShuttersOpen` and `ShuttersClosed`
+  (louvred leaves with iron hinges). The game shows one shutter node per window.
+- In the scene: three copies of one house stand to the left of the yellow house, facing the sea
+  (views 28-31). "Drawn in code" is built like the other houses; "Kit" uses the bay pieces on its
+  front; "Kit stretched 7%" is 7.7 m wide to show the largest stretch the rules allow.
+  `House.build()` accepts `"kit_sides": ["front"]` to leave a side's wall to kit pieces while
+  keeping plinth, string course, cornice and quoins.
+- `_kit_mats()` in `main.gd` fills the pieces' named material slots: the house's plaster shader
+  for `Plaster`, and plain colours for the rest (the .glb colours are previews only).
