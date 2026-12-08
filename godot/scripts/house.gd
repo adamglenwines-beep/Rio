@@ -10,6 +10,9 @@ const REVEAL := 0.26     # how deep windows and doors sit in the wall
 const TRIM_W := 0.20     # width of stone surrounds
 const TRIM_OUT := 0.10   # how far surrounds stand proud of the wall
 const UP := Vector3.UP
+## How crooked houses are built (v1.11): 0 = ruler-straight as before, 1 = normal.
+static var wonk := 1.0
+static var last_crook: Crook = null   # the bend used by the most recent build() (null if straight)
 
 const FLOWERS := [Color(0.86, 0.22, 0.45), Color(0.93, 0.36, 0.30), Color(0.78, 0.30, 0.72),
 	Color(0.96, 0.78, 0.28), Color(0.95, 0.92, 0.88)]
@@ -28,6 +31,11 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 	var w: float = spec.w
 	var d: float = spec.d
 	var hgt := height(spec)
+	var ck := wonk * float(spec.get("crook", 1.0))
+	last_crook = null
+	if ck > 0.0:
+		last_crook = Crook.for_house(spec, hgt, wonk)
+		mb.warp = last_crook.apply
 
 	var sides := {
 		"front": [Vector3(-w / 2, 0, d / 2), Vector3.RIGHT, Vector3.BACK, w],
@@ -35,11 +43,27 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 		"back": [Vector3(w / 2, 0, -d / 2), Vector3.LEFT, Vector3.FORWARD, w],
 		"left": [Vector3(-w / 2, 0, -d / 2), Vector3.BACK, Vector3.LEFT, d],
 	}
+	# When the house is bent, all four walls are cut at the same heights, so that they still meet
+	# exactly at the corners after bending.
+	var shared_vs := []
+	if ck > 0.0:
+		var dry := RandomNumberGenerator.new()
+		for name in sides:
+			var sd0 = spec.get("sides", {}).get(name, {})
+			if sd0 is String:
+				continue
+			for op in _layout(dry, spec, sd0, sides[name][3], true):
+				shared_vs.append(op.v0)
+				shared_vs.append(op.top)
 	for name in sides:
 		var s: Array = sides[name]
-		_side(mb, rng, spec, name, s[0], s[1], s[2], s[3], hgt)
+		_side(mb, rng, spec, name, s[0], s[1], s[2], s[3], hgt, shared_vs)
 
 	_roof(mb, spec, w, d, hgt)
+	if ck > 0.0:
+		# dark lining just inside the walls, so no hairline seam between bent pieces can show daylight
+		mb.box("paint", Vector3(0, hgt * 0.5, 0), Vector3(w - 0.64, hgt - 0.1, d - 0.64), Basis.IDENTITY,
+			Color(0.05, 0.05, 0.06))
 	if spec.get("chimney", true):
 		_chimney(mb, rng, w, d, hgt)
 
@@ -54,7 +78,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 # ---------------------------------------------------------------- one façade
 
 static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary, name: String,
-		o: Vector3, r: Vector3, n: Vector3, width: float, hgt: float) -> void:
+		o: Vector3, r: Vector3, n: Vector3, width: float, hgt: float, shared_vs: Array = []) -> void:
 	var sd = spec.get("sides", {}).get(name, {})
 	var blank := sd is String
 	var basis := Basis(r, UP, n)
@@ -69,9 +93,26 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 	# wall with holes: cut the façade into a grid along every opening edge
 	var us := [0.0, width]
 	var vs := [0.0, hgt]
+	for sv in shared_vs:
+		var fresh := true
+		for e in vs:
+			if absf(e - sv) < 0.0005:
+				fresh = false
+		if fresh:
+			vs.append(sv)
 	for op in ops:
 		us.append(op.u0); us.append(op.u1)
 		vs.append(op.v0); vs.append(op.top)
+	var ck: float = wonk * float(spec.get("crook", 1.0))
+	if ck > 0.0:     # extra cuts near the corners so they can be rounded
+		for f in [0.2, 0.45, 0.72, 1.0]:
+			for cu2 in [0.3 * ck * f, width - 0.3 * ck * f]:
+				var clear := true
+				for e in us:
+					if absf(e - cu2) < 0.03:
+						clear = false
+				if clear:
+					us.append(cu2)
 	us.sort(); vs.sort()
 	for i in us.size() - 1:
 		for j in vs.size() - 1:
@@ -143,7 +184,7 @@ static func _side(mb: MeshBuilder, rng: RandomNumberGenerator, spec: Dictionary,
 
 ## Works out where the openings go on one façade.
 static func _layout(rng: RandomNumberGenerator, spec: Dictionary, sd: Dictionary,
-		width: float) -> Array:
+		width: float, all_windows := false) -> Array:
 	var ops := []
 	var bays: int = sd.get("bays", max(1, int(width / 2.4)))
 	var bw := width / bays
@@ -153,7 +194,7 @@ static func _layout(rng: RandomNumberGenerator, spec: Dictionary, sd: Dictionary
 	var floors: int = spec.floors
 	for b in bays:
 		var cu := bw * (b + 0.5)
-		var kind: String = gf[b] if b < gf.size() else ("win" if rng.randf() < 0.75 else "none")
+		var kind: String = gf[b] if b < gf.size() else ("win" if (all_windows or rng.randf() < 0.75) else "none")
 		match kind:
 			"win":
 				ops.append(_op("window", cu, 0.98, 1.15, 1.3, false, 0, b))
@@ -191,6 +232,26 @@ static func _layout(rng: RandomNumberGenerator, spec: Dictionary, sd: Dictionary
 				var top_floor := f == floors - 1
 				var hh := 1.25 if (top_floor and floors > 2) else 1.5
 				ops.append(_op("window", cu, 0.98, base + 0.92, hh, false, f, b))
+	# nothing lines up exactly: nudge each opening a little off its grid position
+	var ck: float = wonk * float(spec.get("crook", 1.0))
+	if ck > 0.0:
+		var jr := RandomNumberGenerator.new()
+		for op in ops:
+			# each opening's nudge depends only on which opening it is, never on the others
+			jr.seed = hash([int(spec.get("seed", 1)), int(width * 100.0), op.floor, op.bay, op.kind, int(op.v0 * 10.0)])
+			var big: bool = op.kind in ["shop", "boat", "void"] or (op.u1 - op.u0) > 1.6
+			var du := jr.randf_range(-0.16, 0.16) * ck * (0.3 if big else 1.0)
+			var dv := jr.randf_range(-0.11, 0.11) * ck
+			var gw := 1.0 + jr.randf_range(-0.10, 0.10) * ck
+			if op.v0 < 0.7 or op.balcony:
+				dv = 0.0 if op.v0 < 0.7 else dv * 0.4
+			var cc: float = (op.u0 + op.u1) * 0.5 + du
+			var half: float = (op.u1 - op.u0) * 0.5 * gw
+			op.u0 = cc - half
+			op.u1 = cc + half
+			op.v0 += dv
+			op.v1 += dv
+			op.top = op.v1 + (half if op.arch else 0.0)
 	return ops
 
 
@@ -380,9 +441,20 @@ static func _shutters(mb: MeshBuilder, rng: RandomNumberGenerator, op: Dictionar
 
 
 ## One louvred shutter leaf: stiles, rails and angled slats.
-static func _leaf(mb: MeshBuilder, hinge: Vector3, dir: Vector3, lw: float, hh: float, col: Color, mat := "paint") -> void:
+static func _leaf(mb: MeshBuilder, hinge: Vector3, dir: Vector3, lw: float, hh: float, col: Color, mat := "paint",
+		droop := 0.0) -> void:
 	var z := dir.cross(UP).normalized()
 	var b := Basis(dir, UP, z)
+	if droop != 0.0:
+		var inner := MeshBuilder.new()
+		_leaf(inner, Vector3.ZERO, dir, lw, hh, col, mat, 0.0)
+		var rot := Basis(z, droop)
+		for m in inner.surf:
+			var s: Dictionary = inner.surf[m]
+			for i in range(0, s.v.size(), 3):
+				mb.tri(m, hinge + rot * s.v[i], hinge + rot * s.v[i + 1], hinge + rot * s.v[i + 2],
+					rot * s.n[i], s.c[i])
+		return
 	var th := 0.045
 	var st := 0.065
 	var mid := hinge + dir * lw * 0.5 + UP * hh * 0.5

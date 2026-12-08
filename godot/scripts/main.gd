@@ -4,7 +4,11 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.10 · Building kit: first window bay"
+const VERSION := "Borgo · Godot test v1.11 · Crooked houses"
+const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
+static var keep_view := {}
+static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
+var crooks := []                 # one entry per bent house: where it stands and how it bends
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
 const CREAM := Color(0.80, 0.75, 0.65)
@@ -175,6 +179,11 @@ var cam: Camera3D
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--straight":
+			House.wonk = 0.0
+		if arg.begins_with("--crooked="):
+			House.wonk = float(arg.trim_prefix("--crooked="))
 	_materials()
 	_environment()
 	_ground()
@@ -197,6 +206,7 @@ func _ready() -> void:
 		mi.position = spec.pos
 		mi.rotation_degrees.y = spec.rot
 		add_child(mi)
+		_reg_crook(mi, spec)
 	_props(wall_shader)
 	_texture_houses()
 	_extra_buildings(wall_shader)
@@ -213,6 +223,9 @@ func _ready() -> void:
 	cam.set_view(VIEWS[0])
 	cam.current = true
 	_ui()
+	if keep_time >= 0.0:     # coming back from a rebuild: same hour, same view
+		_set_time(keep_time)
+		cam.set_view(keep_view)
 
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--views="):
@@ -232,6 +245,36 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
+
+
+## Remember how a house was bent, so things fixed to its walls can be bent the same way.
+func _reg_crook(mi: MeshInstance3D, spec: Dictionary) -> void:
+	if House.last_crook == null:
+		return
+	crooks.append({"xf": mi.transform, "inv": mi.transform.affine_inverse(), "c": House.last_crook,
+		"hw": spec.w * 0.5, "hd": spec.d * 0.5})
+
+
+## Lanterns, washing lines, climbers and pots near a wall move with that wall.
+## Anything more than about a metre and a half from every house is left alone.
+func _bend_props(mb: MeshBuilder) -> void:
+	if crooks.is_empty():
+		return
+	mb.max_edge = 1000.0
+	mb.warp_normals = false
+	mb.warp = func(p: Vector3) -> Vector3:
+		var out := p
+		for e in crooks:
+			var l: Vector3 = e.inv * p
+			var dx: float = maxf(absf(l.x) - e.hw, 0.0)
+			var dz: float = maxf(absf(l.z) - e.hd, 0.0)
+			var dist := sqrt(dx * dx + dz * dz)
+			if dist > 1.5:
+				continue
+			var wgt := 1.0 - smoothstep(0.5, 1.5, dist)
+			var moved: Vector3 = e.c.apply(l) - l
+			out += e.xf.basis * moved * wgt
+		return out
 
 
 func _tex(name: String) -> Texture2D:
@@ -282,6 +325,7 @@ func _extra_buildings(wall_shader: Shader) -> void:
 		mi.name = spec.name
 		mi.position = spec.pos
 		add_child(mi)
+		_reg_crook(mi, spec)
 
 	var pale := Color(0.66, 0.63, 0.58)
 	# harbour houses: boats hauled up, crates, washing between the two
@@ -314,6 +358,7 @@ func _extra_buildings(wall_shader: Shader) -> void:
 	for ap in [[56.0, 13.0], [73.0, 13.5]]:
 		_apron(mb, Vector3(ap[0], 0, -2.5), Vector2(ap[1], 7.0))
 	var mi2 := MeshInstance3D.new()
+	_bend_props(mb)
 	mi2.mesh = mb.commit(mats)
 	mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	add_child(mi2)
@@ -360,7 +405,7 @@ func _churches(wall_shader: Shader) -> void:
 	var cream := Color(0.94, 0.84, 0.66)
 	var nave := {
 		"name": "ParishNave", "w": 9.3, "d": 16.0, "floors": 1, "height": 9.0, "roof": "gable", "pitch": 30.0,
-		"trim": Church.STONE, "seed": 131, "chimney": false, "shutters": false, "trim_blank": false,
+		"trim": Church.STONE, "seed": 131, "crook": 0.0, "chimney": false, "shutters": false, "trim_blank": false,
 		"sides": {"front": "blank", "back": "blank", "left": {"bays": 4, "gf": ["lancet", "lancet", "lancet", "lancet"]},
 			"right": {"bays": 4, "gf": ["lancet", "none", "none", "lancet"]}},
 	}
@@ -413,6 +458,9 @@ func _churches(wall_shader: Shader) -> void:
 	smi.position = chapel + Vector3(0, 0, -4.0)
 	add_child(smi)
 	var mb2 := MeshBuilder.new()
+	if House.wonk > 0.0:   # the bellcote, porch and buttresses bend with the chapel they are built onto
+		var ck := Crook.for_house(shell, 3.9, House.wonk)
+		mb2.warp = func(q: Vector3) -> Vector3: return ck.apply(q - Vector3(0, 0, -4.0)) + Vector3(0, 0, -4.0)
 	Props.lamp_origin = chapel
 	Church.build_chapel_extras(mb2, rng, 5.2, 3.9, 34.0)
 	Props.lamp_origin = Vector3.ZERO
@@ -517,6 +565,7 @@ func _texture_houses() -> void:
 		mi.position = spec.pos
 		mi.rotation_degrees.y = spec.rot
 		add_child(mi)
+		_reg_crook(mi, spec)
 		var lb := Label3D.new()
 		lb.text = spec.label
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -608,7 +657,7 @@ func _kit_houses(wall_shader: Shader) -> void:
 	for k in KIT_HOUSES:
 		var spec := {
 			"name": k.name, "pos": k.pos, "rot": 0.0, "w": k.w, "d": 7.0, "floors": 3,
-			"tint": KIT_TINT, "wear": 0.45, "trim": CREAM, "shutter": GREEN, "seed": 131,
+			"tint": KIT_TINT, "wear": 0.45, "trim": CREAM, "shutter": GREEN, "seed": 131, "crook": 0.0,
 			"sides": {"front": {"bays": 3, "gf": ["win", "win", "win"]}},
 		}
 		if k.kit:
@@ -843,6 +892,12 @@ func _apply_time() -> void:
 		time_slider.set_value_no_signal(time_h)
 
 
+func _rebuild() -> void:
+	keep_time = time_h
+	keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
+	get_tree().reload_current_scene()
+
+
 func _set_time(h: float) -> void:
 	time_h = fposmod(h, 24.0)
 	_apply_time()
@@ -1061,6 +1116,7 @@ func _props(wall_shader: Shader) -> void:
 	var all := mats.duplicate()
 	all["wall"] = gw
 	var mi := MeshInstance3D.new()
+	_bend_props(mb)
 	mi.mesh = mb.commit(all)
 	mi.name = "Props"
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
@@ -1153,6 +1209,18 @@ func _ui() -> void:
 			_apply_lighting(lighting_full)
 			tb2.text = " Tone: %s " % TONES[tone_idx][0])
 		row.add_child(tb2)
+	var wb := Button.new()
+	var wi := 2
+	for i in WONK_LEVELS.size():
+		if is_equal_approx(WONK_LEVELS[i][1], House.wonk):
+			wi = i
+	wb.text = " Crooked: %s " % WONK_LEVELS[wi][0]
+	wb.tooltip_text = "How far the houses lean, wobble and sag: off (ruler-straight, as before), gentle, normal or storybook. Rebuilds the scene, which takes a moment."
+	wb.focus_mode = Control.FOCUS_NONE
+	wb.pressed.connect(func():
+		House.wonk = WONK_LEVELS[(wi + 1) % WONK_LEVELS.size()][1]
+		_rebuild())
+	row.add_child(wb)
 	var gb := Button.new()
 	gb.text = " Grade: on "
 	gb.tooltip_text = "Colour grade: slightly cooler shadows, slightly warmer highlights"

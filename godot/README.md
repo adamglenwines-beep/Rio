@@ -55,6 +55,24 @@ The scene starts at 10:20, where the sun sits exactly where it did before v1.8.
 - Colour grade (cooler shadows, warmer highlights) with a "Grade: on / off" button, and a
   "Tone: ACES / AgX / Filmic" button on PC. `--tone=0|1|2` and `--nograde` in screenshot mode.
 
+## Crooked houses (v1.11)
+Houses are still built ruler-straight, then bent just before the mesh is made, so everything on a
+wall (windows, shutters, trim, balconies) moves with it.
+- `scripts/crook.gd` holds the bend for one house: a slight lean, walls that undulate and spread
+  at the foot, rounded corners, a ridge that sags and eaves that wave. Each house gets its own
+  from its `seed`. All the amounts are at the top of that file and in `Crook.for_house()`.
+- `scripts/mesh_builder.gd` applies it in `commit()`: long triangles are first cut where a
+  straight edge would miss the bend by more than a few millimetres; small parts (slats, pots,
+  quoins) are simply moved whole. All four walls are cut at the same heights so corners stay sealed.
+- `scripts/house.gd` also nudges each window and door a little off its grid position and lets
+  shutters drop on their hinges.
+- Lanterns, washing lines, pots and climbers near a wall follow it (`_bend_props()` in `main.gd`).
+- The "Crooked: off / gentle / normal / storybook" button rebuilds the scene at that strength
+  (off is exactly the pre-crooked geometry). A house spec can set `"crook": 0.0` to stay straight;
+  the parish church does. `--straight` or `--crooked=1.6` set it in screenshot mode.
+- Cost: bending is done in script at start-up and adds several seconds to loading (none when
+  off). Before/after shots are in `screenshots/v1.11/`.
+
 ## Seeing Forward+ in the cloud workspace (no graphics card)
 Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then:
 `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-method forward_plus --rendering-driver vulkan --resolution 1600x900 -- --shots=/tmp/shots --views=piazza,overview`

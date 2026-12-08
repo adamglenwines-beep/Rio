@@ -1335,3 +1335,16 @@ as well, then a stone breakwater based on the reference photos.
 - **Breakwater** (`scripts/breakwater.gd`), after `photos/vernazza-aerial-harbour-breakwater.jpg`
   and `vernazza-tower-breakwater.jpg`: dog-leg paved mole with parapet, heaped pale boulders on
   the sea side (rock_face_03 texture), foam patches, round head with a harbour light, moored boats.
+
+## Godot test v1.11 · Crooked houses (8 Dec 2026)
+- Item 3 of the Luca list ("break the straight lines"). Houses are built straight, then bent as the
+  mesh is made: lean, undulating walls that spread at the foot, rounded corners, sagging ridges,
+  waving eaves. Windows and doors are nudged off their grid; shutters drop on their hinges.
+  New `godot/scripts/crook.gd`; bending and triangle cutting in `mesh_builder.gd`.
+- "Crooked: off / gentle / normal / storybook" button (rebuilds the scene; off = v1.9 geometry).
+- Wall-mounted props follow their wall. The parish church stays straight; the chapel bends.
+- Got worse: start-up is several seconds slower (bending is done in script, about 6 s extra in
+  the cloud workspace; more in the browser); triangle count is up by roughly 60%.
+- Not done: paving, quay, pier and breakwater edges are still straight; roof tiles follow the sag
+  but tile rows are not individually uneven; silhouettes of trim are still machined.
+- Before/after: `godot/screenshots/v1.11/`.
