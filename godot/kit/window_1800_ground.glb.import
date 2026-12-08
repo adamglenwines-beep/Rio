@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dxgsa4aha8ms4"
-path="res://.godot/imported/bay_2400_upper.glb-d33107dc233ee6539f327faeae6cdced.scn"
+uid="uid://bgfsug4sk37h6"
+path="res://.godot/imported/window_1800_ground.glb-34528f70ec61263516cedf880343e143.scn"
 
 [deps]
 
-source_file="res://kit/bay_2400_upper.glb"
-dest_files=["res://.godot/imported/bay_2400_upper.glb-d33107dc233ee6539f327faeae6cdced.scn"]
+source_file="res://kit/window_1800_ground.glb"
+dest_files=["res://.godot/imported/window_1800_ground.glb-34528f70ec61263516cedf880343e143.scn"]
 
 [params]
 

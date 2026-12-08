@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.11 · Crooked houses"
+const VERSION := "Borgo · Godot test v1.12 · Kit bays"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -144,6 +144,10 @@ var VIEWS := [
 	{"name": "kit-vs-drawn", "target": Vector3(-34.0, 4.8, -20.5), "yaw": -24.0, "pitch": -3.0, "dist": 15.0, "fov": 52.0},
 	{"name": "kit-close", "target": Vector3(-29.5, 4.9, -20.5), "yaw": 16.0, "pitch": 1.0, "dist": 6.5, "fov": 52.0},
 	{"name": "kit-side", "target": Vector3(-29.5, 4.5, -20.5), "yaw": -62.0, "pitch": -2.0, "dist": 9.0, "fov": 52.0},
+	{"name": "kit-sampler", "target": Vector3(-89.5, 4.8, -52), "yaw": 0.0, "pitch": -3.0, "dist": 21.0, "fov": 50.0},
+	{"name": "kit-sampler-ground", "target": Vector3(-92.5, 1.9, -52), "yaw": -22.0, "pitch": -2.0, "dist": 8.5, "fov": 52.0},
+	{"name": "kit-sampler-upper", "target": Vector3(-96.0, 5.0, -52), "yaw": 20.0, "pitch": 4.0, "dist": 7.0, "fov": 52.0},
+	{"name": "kit-sampler-right", "target": Vector3(-85.5, 3.2, -52), "yaw": 24.0, "pitch": 2.0, "dist": 9.5, "fov": 52.0},
 ]
 
 var mats := {}
@@ -213,6 +217,7 @@ func _ready() -> void:
 	_harbour()
 	_churches(wall_shader)
 	_kit_houses(wall_shader)
+	_kit_sampler(wall_shader)
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -615,28 +620,120 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	return wm
 
 
-## Plain colour materials for the kit's named slots (the .glb's own colours are only previews).
+## Materials for the kit's named slots (the .glb's own colours are only previews). Each piece
+## carries a grey shade in its vertex colours, which every slot material multiplies in.
+## Slots that are the same on every house are made once and shared.
 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
-	if not mats.has("kit_glass"):
-		var g := _mat(false, 0.08, 0.3)
-		g.albedo_color = Color(0.07, 0.08, 0.09)
-		g.metallic_specular = 0.8
-		mats["kit_glass"] = g
 	var solid := func(c: Color, rough: float, metal := 0.0) -> StandardMaterial3D:
-		var m := _mat(false, rough, metal)
+		var m := _mat(true, rough, metal)
+		m.vertex_color_is_srgb = false
 		m.albedo_color = c
 		return m
+	if not mats.has("kit_glass"):
+		var g: StandardMaterial3D = solid.call(Color(0.07, 0.08, 0.09), 0.08, 0.3)
+		g.metallic_specular = 0.8
+		mats["kit_glass"] = g
+		mats["kit_sill"] = solid.call(Color(0.74, 0.72, 0.67), 0.85)
+		mats["kit_frame"] = solid.call(Color(0.86, 0.84, 0.79), 0.6)
+		mats["kit_interior"] = solid.call(Color(0.04, 0.035, 0.03), 1.0)
+		mats["kit_iron"] = solid.call(Color(0.07, 0.07, 0.07), 0.5, 0.5)
+		mats["kit_stone"] = solid.call(Color(0.72, 0.69, 0.63), 0.9)
+		mats["kit_terracotta"] = solid.call(Color(0.74, 0.40, 0.26), 0.85)
+		mats["kit_plant"] = solid.call(Color(0.30, 0.47, 0.22), 0.9)
+		mats["kit_wood"] = solid.call(Color(0.42, 0.31, 0.22), 0.9)
+		mats["kit_cloth"] = solid.call(Color(0.93, 0.91, 0.87), 0.9)
+		mats["kit_cloth"].cull_mode = BaseMaterial3D.CULL_DISABLED
 	var trim: Color = spec.get("trim", CREAM)
+	var shutter: Color = spec.get("shutter", GREEN)
 	return {
 		"Plaster": wall,
 		"Trim": solid.call(trim, 0.8),
-		"Sill": solid.call(Color(0.74, 0.72, 0.67), 0.85),
-		"Frame": solid.call(Color(0.86, 0.84, 0.79), 0.6),
+		"Sill": mats["kit_sill"],
+		"Frame": mats["kit_frame"],
 		"Glass": mats["kit_glass"],
-		"Interior": solid.call(Color(0.04, 0.035, 0.03), 1.0),
-		"Shutter": solid.call(spec.get("shutter", GREEN), 0.65),
-		"Iron": solid.call(Color(0.07, 0.07, 0.07), 0.5, 0.5),
+		"Interior": mats["kit_interior"],
+		"Shutter": solid.call(shutter, 0.65),
+		"Iron": mats["kit_iron"],
+		"Door": solid.call(spec.get("door", shutter.darkened(0.12)), 0.7),
+		"Stone": mats["kit_stone"],
+		"Terracotta": mats["kit_terracotta"],
+		"Plant": mats["kit_plant"],
+		"Flower": solid.call(spec.get("flower", Color(0.86, 0.22, 0.42)), 0.8),
+		"Wood": mats["kit_wood"],
+		"Cloth": mats["kit_cloth"],
+		"Lamp": mats["lamp"],
 	}
+
+
+func _label(text: String, at: Vector3, px := 0.011) -> void:
+	var lb := Label3D.new()
+	lb.text = text
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.font_size = 40
+	lb.outline_size = 14
+	lb.pixel_size = px
+	lb.position = at
+	add_child(lb)
+
+
+## Every bay of the kit on one free-standing wall (v1.12), laid out like tools/kit/preview.py.
+func _kit_sampler(wall_shader: Shader) -> void:
+	Kit.ready()
+	var origin := Vector3(-100.0, 0, -52.0)
+	var spec := {"tint": Color(0.90, 0.62, 0.40), "wear": 0.3, "trim": CREAM, "shutter": GREEN, "floors": 3,
+		"door": Color(0.22, 0.36, 0.25)}
+	var wm := _house_wall_mat(wall_shader, spec)
+	var km := _kit_mats(spec, wm)
+	var root := Node3D.new()
+	root.name = "KitSampler"
+	root.position = origin
+	add_child(root)
+	var rows := [
+		[["window_2400_ground", {}], ["door_2400_ground", {}], ["archdoor_2400_ground", {}], ["shop_2400_ground", {}],
+			["boat_2400_ground", {}], ["window_1800_ground", {"shut": "OC"}], ["door_1800_ground", {}],
+			["archdoor_1800_ground", {}], ["plain_2400_ground", {}]],
+		[["window_2400_upper", {"box": true}], ["balcony_2400_upper", {}], ["window_2400_upper", {"shut": "CC"}],
+			["plain_2400_upper", {}], ["window_2400_upper", {"shut": "CO"}], ["window_1800_upper", {"box": true}],
+			["balcony_1800_upper", {"shut": "OC"}], ["window_1800_upper", {"shut": "CC"}], ["plain_2400_upper", {}]],
+		[["windowsmall_2400_upper", {}], ["windowsmall_2400_upper", {"shut": "CC"}], ["window_2400_upper", {}],
+			["balcony_2400_upper", {"shut": "CC"}], ["windowsmall_2400_upper", {"shut": "OC"}],
+			["windowsmall_1800_upper", {}], ["plain_1800_upper", {}], ["windowsmall_1800_upper", {"shut": "CC"}],
+			["window_2400_upper", {"box": true, "shut": "OC"}]],
+	]
+	var pls := []
+	var v := 0.0
+	var width := 0.0
+	for r in rows.size():
+		var u := 0.0
+		var lh := 0.0
+		for cell in rows[r]:
+			var p: Dictionary = Kit.pieces[cell[0]]
+			var w: float = p.width
+			pls.append_array(Facade.expand_bay(cell[0], u + w * 0.5, v, 1.0, cell[1]))
+			var trim := "trim_%d" % int(round(w * 1000.0))
+			if r == 0:
+				pls.append({"piece": trim, "node": "String", "u": u + w * 0.5, "v": float(p.height), "sx": 1.0})
+			if r == rows.size() - 1:
+				pls.append({"piece": trim, "node": "Cornice", "u": u + w * 0.5, "v": v + float(p.height), "sx": 1.0})
+			u += w
+			lh = p.height
+		width = maxf(width, u)
+		v += lh
+	Kit.place_all(root, pls, km)
+	# a plain back and ends so the wall stands as a slab, and paving in front
+	var mb := MeshBuilder.new()
+	mb.box("wall", origin + Vector3(width * 0.5, v * 0.5, -0.85), Vector3(width, v, 0.6))
+	for ex in [-0.15, width + 0.15]:
+		mb.box("wall", origin + Vector3(ex, v * 0.5, -0.575), Vector3(0.3, v, 1.15))
+	mb.box("stone", origin + Vector3(width * 0.5, v + 0.05, -0.5), Vector3(width + 0.7, 0.1, 1.4), Basis.IDENTITY, CREAM)
+	_apron(mb, origin + Vector3(width * 0.5, 0, 2.6), Vector2(width + 1.5, 5.0))
+	var all := mats.duplicate()
+	all["wall"] = wm
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(all)
+	add_child(mi)
+	_label("Building kit: every bay (made in Blender)\nground: window, door, arched door, shop, boat store, narrow window, narrow door, narrow arch, plain\nabove: window box, balcony, shutters closed, plain, half open, narrow versions, small top-floor windows",
+		origin + Vector3(width * 0.5, v + 2.6, 0), 0.012)
 
 
 func _apply_kit_mats(node: Node, km: Dictionary) -> void:
@@ -652,7 +749,7 @@ func _apply_kit_mats(node: Node, km: Dictionary) -> void:
 
 ## Building-kit test: three copies of one house, see KIT_HOUSES.
 func _kit_houses(wall_shader: Shader) -> void:
-	var scenes := {"ground": load("res://kit/bay_2400_ground.glb"), "upper": load("res://kit/bay_2400_upper.glb")}
+	Kit.ready()
 	var mb := MeshBuilder.new()
 	for k in KIT_HOUSES:
 		var spec := {
@@ -677,25 +774,15 @@ func _kit_houses(wall_shader: Shader) -> void:
 			var bw: float = k.w / bays
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 7
+			var pls := []
 			for f in 3:
 				var v0 := 0.0 if f == 0 else House.GF + House.FL * (f - 1)
 				for b in bays:
-					var piece: Node3D = scenes["ground" if f == 0 else "upper"].instantiate()
-					piece.position = Vector3((b + 0.5) * bw, v0, 0)
-					piece.scale = Vector3(bw / 2.4, 1, 1)
 					var open := rng.randf() > 0.3
-					piece.get_node("ShuttersOpen").visible = open
-					piece.get_node("ShuttersClosed").visible = not open
-					_apply_kit_mats(piece, km)
-					front.add_child(piece)
-		var lb := Label3D.new()
-		lb.text = k.label
-		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		lb.font_size = 40
-		lb.outline_size = 14
-		lb.pixel_size = 0.011
-		lb.position = k.pos + Vector3(0, House.height(spec) + 4.2, 0)
-		add_child(lb)
+					pls.append_array(Facade.expand_bay("window_2400_ground" if f == 0 else "window_2400_upper",
+						(b + 0.5) * bw, v0, bw / 2.4, {"shut": "OO" if open else "CC", "plinth": false}))
+			Kit.place_all(front, pls, km)
+		_label(k.label, k.pos + Vector3(0, House.height(spec) + 4.2, 0))
 		_apron(mb, k.pos + Vector3(0, 0, 3.5 + 2.2), Vector2(k.w + 1.2, 4.4))
 	var mi2 := MeshInstance3D.new()
 	mi2.mesh = mb.commit(mats)
@@ -1127,7 +1214,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–35 every kit bay) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
