@@ -94,3 +94,21 @@ It is slow (about a minute per view). `--views=` limits which preset views are s
   keeping plinth, string course, cornice and quoins.
 - `_kit_mats()` in `main.gd` fills the pieces' named material slots: the house's plaster shader
   for `Plaster`, and plain colours for the rest (the .glb colours are previews only).
+
+## Building kit: more bays (v1.12)
+- The kit scripts are now `tools/kit/kit_common.py` (shared numbers and helpers), `parts.py`
+  (shapes), `make_kit.py` (the list of pieces) and `preview.py` (test renders).
+  `python3 tools/kit/make_kit.py` rebuilds every piece in `godot/kit/` and the piece list in
+  `godot/data/kit.json`; add `--render /tmp/out` for preview sheets, `--only window` for some.
+- `data/kit.json` lists every piece (file, nodes, width, height, level, wealth versions, slots)
+  and, under `rules`, how they are used. `scripts/kit.gd` loads it and shares one mesh between all
+  copies of a piece; `scripts/facade.gd` chooses pieces.
+- Bays (2.4 m and 1.8 m, ground 3.3 m and upper 2.95 m): `window`, `windowsmall` (top floors),
+  `balcony`, `plain`, `door` (plank door, stone surround, fanlight), `archdoor`, and 2.4 m only
+  `shop` and `boat` (boat-store arch). Each bay has three surround nodes: `SurroundPoor`,
+  `Surround`, `SurroundRich`; ground bays also have `Plinth`.
+- Shared add-ons: `shutter_<width>x<height>` (nodes `ShutL_Open`, `ShutR_Open`, `ShutL_Closed`,
+  `ShutR_Closed`, and the same with `_Poor` for rough plank leaves), `windowbox`, and `trim_2400` /
+  `trim_1800` (string course and three cornices).
+- Slots added: Door, Stone, Terracotta, Plant, Flower, Wood, Cloth, Lamp.
+- In the scene: a sample wall with every bay far to the left (views 32–35).

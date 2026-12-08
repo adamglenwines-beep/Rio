@@ -358,3 +358,13 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   rebuilt and tweaked. Hard-edged architecture suits this; soft hand-shaped things (plants, pots,
   sagging roofs) may be better from downloaded CC0 models or hand modelling.
 - First piece: the 2.4 m window bay (v1.10 of the Godot test).
+- **Piece list (v1.12, `godot/data/kit.json`)**: bays `window`, `windowsmall` (top floors of tall
+  houses), `balcony`, `plain`, `door`, `archdoor` in both widths, `shop` and `boat` (boat-store arch)
+  at 2.4 m; shared add-ons `shutter_*` (per opening size; left and right leaf, open and closed,
+  louvred or rough plank), `windowbox`, `trim_*` (string course, cornices). Narrow bays have a
+  0.76 m window so open shutters stay inside the bay.
+- **Wealth is a choice of nodes, not of files**: every bay carries a poor, a middle and a rich
+  surround; shutters have a louvred and a rough-plank version.
+- **More slots**: Door, Stone, Terracotta, Plant, Flower, Wood, Cloth, Lamp. Each piece also
+  carries a grey shade in its vertex colours, multiplied into the slot colour.
+- **Stretch works both ways** (0.93 to 1.07, with 1% slack). Walls are outer faces only.

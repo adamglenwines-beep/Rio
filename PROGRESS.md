@@ -4,7 +4,78 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-## The current run: v0.16 → v0.21 · Buildings that look built and sunlit (unattended overnight run)
+## The current run: Godot building kit, v1.12 onwards (unattended overnight run, 8–9 Dec 2026)
+
+Adam's brief (8 Dec 2026, he is asleep: no questions, decisions recorded here with reasons): grow
+the Blender building kit from its one window bay into a full set (more bays, corners and trim), write
+a façade composer that fills any wall with kit pieces by rule, rebuild house A and a new street from
+the kit, then wealth versions, small fixings and look upgrades. Godot only; the browser game
+(`src/`) is untouched. Branch `godot-v1`, published by pushing `godot-v1` to `main`.
+Reference photos: `Rio-reference` (`facades/`, `painted-facades/`, `plaster-walls/`,
+`maps-and-streetview/`, `style-target-v3/`), looked at before modelling.
+
+**Starting point.** `godot-v1` and `main` were the same commit (`ecd352a`, v1.11 · Crooked houses,
+pushed by another chat after v1.10), so this run builds on v1.11 and its versions start at v1.12.
+
+| Step | Version | State |
+|---|---|---|
+| 1. Kit data and piece script layout | | **done** |
+| 2. More bays | `v1.12 · Kit bays` | **done, published** |
+| 3. Corners and trim | | in progress |
+| 4. Façade composer, house A from the kit, kit street | | |
+| 5. Wealth versions | | |
+| 6. Small fixings by rule | | |
+| 7. Look upgrades | | |
+
+### Decisions made without asking (with reasons)
+- **One file per bay, shutters and window boxes as separate shared pieces.** A window bay file holds
+  the wall, sill, frame and glass plus three surrounds (poor, middle, rich) as separate nodes; the
+  game shows the one it wants. Shutter leaves are their own files by opening size (four leaves:
+  left/right, open/closed, in louvred and rough-plank versions), so every window of that size shares
+  them and a window can have one leaf open and one closed. The window box is also its own piece,
+  hung on the sill by rule. Reason: fewer and smaller files, and more variety from the same pieces.
+- **Walls are outer faces only** (no backs, tops or ends): they are never seen, and it keeps pieces
+  light. Wall thickness shows only in the reveals.
+- **Narrow (1.8 m) bays have a 0.76 m window** (normal bays 1.0 m), so two open shutters still fit
+  inside the bay.
+- **Corner pieces cover 0.3 m of each wall** and bays fill what is left between them. With the 7%
+  rule that fills any wall from about 3.95 m (two narrow bays, squeezed). Between about 4.45 and
+  4.5 m the stretch needed is just over 7% (up to 8%); the composer allows that 1% slack rather
+  than leave a gap.
+- **"Stretch at most about 7%" is read as both ways** (0.93 to 1.07): Adam's "any wall from about
+  4 m up" only works out if bays may also be squeezed.
+- **New material slots** (the brief allowed them): Door, Stone, Terracotta, Plant, Flower, Wood,
+  Cloth, Lamp. Listed with what goes in each in `godot/data/kit.json` → `slots`.
+- **Every piece carries a grey "shade" in its vertex colours** that the game multiplies into the
+  slot colour: plank-to-plank and stone-to-stone tone differences now, baked shading later (step 7).
+- **Kit houses stand straight.** v1.11's crooked bending is done on meshes built in code; kit pieces
+  are shared meshes and cannot be bent one by one. See the end-of-run notes.
+
+### Steps 1 and 2 · Kit layout and more bays (v1.12) — done
+- `tools/kit/kit_common.py` holds the shared numbers (bay widths, floor heights, wall thickness,
+  reveal depths, corner leg, slots) and the mesh helpers; `parts.py` the shapes (walls with
+  openings, frames, shutters, surrounds, balcony, doors, arches, plinth, trim profiles);
+  `make_kit.py` the list of pieces. `python3 tools/kit/make_kit.py` rebuilds every `.glb` in
+  `godot/kit/` in about 3 seconds and rewrites the piece list in `godot/data/kit.json`
+  (the hand-edited `rules` part of that file is kept). `--render <folder>` renders preview sheets.
+  `make_bay.py` is kept as a shortcut for the window bays only.
+- `godot/scripts/kit.gd` reads `kit.json` and hands out shared meshes; `facade.gd` turns "this bay,
+  this wealth, these shutters" into the list of nodes to place.
+- New bays, each checked in a Blender render and then in the PC renderer: 1.8 m window; window box;
+  balcony (stone slab on two scrolled corbels, iron railing, glazed door with tall shutters), in both
+  widths; small top-floor window; plain bay; plank door with stone jambs, lintel and barred
+  fanlight; arched doorway with stone arch and half-round fanlight; shopfront arch with glazed
+  doors and a step; boat-store arch (2 m wide round-headed opening in rough stone, heavy plank
+  doors with strap hinges). Ground-floor doors and arches sit 0.42 m back.
+- In the scene: a free-standing sample wall with every bay (views 32–35), and the two v1.10 kit
+  test houses now use the new pieces.
+- Checked against `facades/riomaggiore-shutters-worn-plaster.jpg`, `ochre-facade-green-shutters-doors.jpg`
+  and `maps-and-streetview/riomaggiore-harbour-boat-arches.png`: window proportions, shutter width
+  and the flat pale surrounds match; the real boat arches are wider and rougher than a 2.4 m bay
+  allows (see what I'd tune next).
+- Pictures: `godot/screenshots/kit/v1.12-*.jpg`.
+
+## Earlier run: v0.16 → v0.21 · Buildings that look built and sunlit (unattended overnight run)
 
 Adam's brief (27 Nov 2026, he is asleep: no questions, decisions recorded here with reasons):
 make the buildings look individually built and sun-lit rather than generated, **judged from the
@@ -28,7 +99,7 @@ once at the very end. After each stage: commit, merge to `main`, publish, screen
 | Revisit: corner windows restored, blank walls only facing inland | `v0.23 · Built and sunlit` | **done, published (final)** |
 | Wrap-up: browser suite, final sheets in `docs/progress/final/`, summary | | **done** (see "End of the run") |
 
-**The run is complete.** To carry on, read "End of the run: where it stands" below (it lists
+**That run is complete.** To carry on with the browser game, read "End of the run: where it stands" below (it lists
 what I'd tune next). Each stage's notes say what was changed and what was measured.
 
 ### How things are measured in this run

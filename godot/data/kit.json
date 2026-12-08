@@ -1395,5 +1395,148 @@
    }
   }
  ],
- "rules": {}
+ "rules": {
+  "about": "Hand-edited. Read by godot/scripts/facade.gd (the facade composer) and kit_house.gd. Chances are 0..1.",
+  "stretch": {
+   "max": 0.07,
+   "slack": 0.01,
+   "narrow_penalty": 0.06
+  },
+  "faces": {
+   "about": "What a wall looks onto. front walls get a door; quiet walls may have blind columns; party walls are plain.",
+   "piazza": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 1.0,
+    "box": 1.0
+   },
+   "lane": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 0.7,
+    "box": 1.0
+   },
+   "harbour": {
+    "front": true,
+    "column_chance": 1.0,
+    "balcony": 1.0,
+    "box": 0.6
+   },
+   "side": {
+    "front": false,
+    "column_chance": 0.6,
+    "balcony": 0.0,
+    "box": 0.5
+   },
+   "back": {
+    "front": false,
+    "column_chance": 0.7,
+    "balcony": 0.0,
+    "box": 0.3
+   },
+   "party": {
+    "front": false,
+    "column_chance": 0.0,
+    "balcony": 0.0,
+    "box": 0.0
+   }
+  },
+  "ground": {
+   "door_kinds": {
+    "poor": {
+     "door": 0.85,
+     "archdoor": 0.15
+    },
+    "middle": {
+     "door": 0.55,
+     "archdoor": 0.45
+    },
+    "rich": {
+     "door": 0.35,
+     "archdoor": 0.65
+    }
+   },
+   "shop_max": 2,
+   "boat_chance": 0.85,
+   "window_else_plain": {
+    "piazza": 0.9,
+    "lane": 0.8,
+    "harbour": 0.7,
+    "side": 0.5,
+    "back": 0.5
+   }
+  },
+  "upper": {
+   "small_top_from_floors": 4,
+   "balcony_first_floor": {
+    "poor": 0.2,
+    "middle": 0.6,
+    "rich": 0.9
+   },
+   "balcony_other_floor": {
+    "poor": 0.05,
+    "middle": 0.2,
+    "rich": 0.35
+   },
+   "balcony_second_same_floor": 0.08,
+   "balcony_stack": 0.6
+  },
+  "shutters": {
+   "about": "Per window: both leaves open, both closed, or one of each. Ground-floor windows are shut more often.",
+   "open": 0.6,
+   "closed": 0.26,
+   "half": 0.14,
+   "ground_open": 0.4,
+   "ground_closed": 0.48,
+   "ground_half": 0.12
+  },
+  "window_box": {
+   "poor": 0.08,
+   "middle": 0.28,
+   "rich": 0.45,
+   "ground": 0.0
+  },
+  "house": {
+   "about": "Decided once per house so every wall agrees.",
+   "quoins": {
+    "poor": 0.0,
+    "middle": 0.3,
+    "rich": 0.75
+   },
+   "string_course": {
+    "poor": 0.1,
+    "middle": 0.6,
+    "rich": 1.0
+   },
+   "plinth": {
+    "poor": 0.3,
+    "middle": 0.85,
+    "rich": 1.0
+   },
+   "cornice": {
+    "poor": "poor",
+    "middle": "middle",
+    "rich": "rich"
+   },
+   "wear": {
+    "poor": [
+     0.6,
+     0.9
+    ],
+    "middle": [
+     0.25,
+     0.5
+    ],
+    "rich": [
+     0.08,
+     0.22
+    ]
+   }
+  },
+  "wealth_bands": {
+   "about": "Share of household needs met.",
+   "poor_below": 0.3,
+   "rich_from": 0.8
+  }
+ }
 }
