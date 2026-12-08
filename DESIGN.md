@@ -368,3 +368,12 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **More slots**: Door, Stone, Terracotta, Plant, Flower, Wood, Cloth, Lamp. Each piece also
   carries a grey shade in its vertex colours, multiplied into the slot colour.
 - **Stretch works both ways** (0.93 to 1.07, with 1% slack). Walls are outer faces only.
+- **Corner pieces (v1.13)** at 90, 105, 120 and 135 degrees cover 0.3 m of each wall and carry
+  quoins and mitred plinth, string course and cornice. A four-sided plot always rounds to a
+  rectangle; plots with five or more sides can keep odd angles.
+- **Façade composer (v1.13, `godot/scripts/facade.gd`)** fills a wall by rule; the rules are
+  numbers in `kit.json` → `rules`. Each wall is told what it faces (piazza, lane, harbour, side,
+  back, party wall): every front gets a door; shops only where the building is a shop; boat-store
+  arches only on harbour fronts; balconies mostly on the first upper floor; party walls are blank.
+- **A kit house draws no walls or trim in code**, only the roof and chimney. Kit houses stand
+  straight (the v1.11 lean and sag is not applied to them yet).

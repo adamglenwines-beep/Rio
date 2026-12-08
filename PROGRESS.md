@@ -21,8 +21,8 @@ pushed by another chat after v1.10), so this run builds on v1.11 and its version
 |---|---|---|
 | 1. Kit data and piece script layout | | **done** |
 | 2. More bays | `v1.12 · Kit bays` | **done, published** |
-| 3. Corners and trim | | in progress |
-| 4. Façade composer, house A from the kit, kit street | | |
+| 3. Corners and trim | | **done** |
+| 4. Façade composer, house A from the kit, kit street | `v1.13 · Kit street` | **done, published** |
 | 5. Wealth versions | | |
 | 6. Small fixings by rule | | |
 | 7. Look upgrades | | |
@@ -74,6 +74,56 @@ pushed by another chat after v1.10), so this run builds on v1.11 and its version
   and the flat pale surrounds match; the real boat arches are wider and rougher than a 2.4 m bay
   allows (see what I'd tune next).
 - Pictures: `godot/screenshots/kit/v1.12-*.jpg`.
+
+### Step 3 · Corners and trim — done
+- `tools/kit/corners.py` makes a corner piece for each allowed angle (90, 105, 120, 135 degrees) in
+  ground and upper heights: eight files. Each covers 0.3 m of both walls and carries the plain
+  plaster corner, painted quoins (eight courses, long and short alternating), and its own mitred
+  length of plinth, string course and the three cornices, so the trim runs round the corner
+  without a gap. The game shows the nodes it wants.
+- `trim_2400` / `trim_1800` are the straight runs (string course; poor, middle and rich cornice,
+  the rich one with dentils). Bays carry their own plinth. All of them stretch with the bay.
+- A kit house draws no trim in code: walls, plinth, string course, cornice, quoins, surrounds,
+  shutters, balconies and doors are all kit pieces. Only the roof and chimney are still code.
+- Picture: `godot/screenshots/kit/v1.13-blender-corners.jpg`.
+
+### Step 4 · Façade composer, house A from the kit, kit street (v1.13) — done
+- `godot/scripts/facade.gd` is the composer. Given a wall (length, floors, what it faces, wealth,
+  seed) it picks the mix of 2.4 m and 1.8 m bays and one stretch for the whole wall, then decides
+  what goes in each bay. Its rules are numbers in `godot/data/kit.json` → `rules`, so they can be
+  tuned without touching code: at least one door on every front; shop arches only where the house
+  is marked as a shop; boat-store arches only on harbour fronts; balconies mostly on the first
+  upper floor and rarely two on a floor; small windows on the top floor of tall houses; window
+  boxes by wealth; about 60% of shutters open, a quarter closed, the rest one leaf each;
+  party walls blank; backs and sides plainer. Fronts come out symmetrical (the mix is mirrored).
+- `godot/scripts/kit_house.gd` builds a whole house from a footprint: walks the walls, asks the
+  composer for each, sets a corner piece at every corner on every floor, and puts the roof on.
+- **House A** (red, back left of the piazza) is now built entirely from the kit. Views 32–33 show
+  it beside a twin still drawn in code. The kit one is sharper (real mouldings, louvres you can see
+  through, a proper arched door with fanlight) but stands dead straight: v1.11's lean and sag is
+  lost on it, and its balcony has no pots yet (step 6).
+- **Kit street** (views 34–39), in the empty ground west of the comparison houses, beside the
+  quay: a narrow five-floor tower house, a rich four-floor merchant's house, a poor three-floor
+  fisherman's house, a rich five-sided house where the lane turns inland, a three-floor house with
+  a shop and a poor four-floor house up the lane. Widths 4.6 to 7.5 m.
+- **The non-square house:** its plot has corners of about 123, 90, 93, 132 and 101 degrees; the
+  code rounds them to 120, 90, 90, 135, 105 and adjusts the wall lengths by the least amount that
+  closes the shape again. A four-sided plot always rounds to a rectangle (four snapped angles
+  must add to 360), which is why the irregular house is five-sided.
+- **Roofs:** rectangles use the existing roof code. The five-sided house gets a new simple hip
+  roof (`KitHouse.roof_polygon`: every wall's roof plane rises at the same pitch and they are cut
+  against each other). It looks right from every view I checked. It only works for footprints with
+  no inward corners, which is all the kit allows for now.
+- **Wedges** (`godot/scripts/filler.gd`): the gap between the bend house and the lane houses gets
+  pale flags, two steps and a pot at the lane end and a raised bed with pots behind; the wedge
+  beside the open paving at the east end gets warm setts with a kerb. Chosen by what each touches.
+- Decisions: kit houses are separate small objects sharing meshes (one `MeshInstance3D` per
+  piece), not one merged mesh. About 970 pieces and 650,000 vertices for the six street houses (the louvred shutters are the heavy part); fine on the PC renderer, and
+  the browser build still runs. A whole town built this way needs MultiMeshes and lighter far-away versions of the pieces.
+- Checked against `maps-and-streetview/` harbour fronts and `facades/`: bay rhythm, shutter
+  proportions and the mix of closed and open shutters read right. Real fronts are taller (five to
+  seven floors), flatter and dirtier, with painted-on surrounds instead of raised ones.
+- Pictures: `godot/screenshots/kit/v1.13-*.jpg` (one from the browser renderer).
 
 ## Earlier run: v0.16 → v0.21 · Buildings that look built and sunlit (unattended overnight run)
 

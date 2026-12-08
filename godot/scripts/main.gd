@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.12 · Kit bays"
+const VERSION := "Borgo · Godot test v1.13 · Kit street"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -21,6 +21,10 @@ var HOUSES := [
 		"name": "A", "pos": Vector3(-9.25, 0, -13), "rot": 0.0, "w": 7.5, "d": 8.0, "floors": 3,
 		"tint": Color(0.80, 0.30, 0.22), "wear": 0.45, "trim": CREAM, "shutter": GREEN, "quoins": true, "seed": 11,
 		"sides": {"front": {"bays": 3, "gf": ["win", "door_arch", "win"], "balc": {1: [1]}}, "right": "blank"},
+		# v1.13: this house is now built entirely from the kit (its code-drawn twin stands by the kit test houses)
+		"kit": true, "wealth": "middle", "string_course": true, "plinth": true, "door": Color(0.20, 0.34, 0.24),
+		"faces": {"front": "piazza", "right": "party", "back": "back", "left": "side"},
+		"walls": {"front": {"ground": ["window", "archdoor", "window"], "balcony": {1: [1]}}},
 	},
 	{   # B: tall orange house beside the lane
 		"name": "B", "pos": Vector3(-2.5, 0, -13), "rot": 0.0, "w": 6.0, "d": 8.0, "floors": 4,
@@ -112,6 +116,31 @@ var KIT_HOUSES := [
 	{"name": "K2", "label": "Kit stretched 7%\n2.57 m bays", "pos": Vector3(-20.5, 0, -24), "w": 7.7, "kit": true},
 ]
 
+# Kit-only street (v1.13), west of everything else. Row along the harbour front (z = 4, facing
+# the sea), a five-sided house on the bend, then two houses up the lane that runs inland.
+# "plot" is the land as the lane leaves it; its corners are rounded to 90/105/120/135 degrees.
+var KIT_STREET := [
+	{"name": "S1", "label": "Narrow tower house\n5 floors, middle\n4.6 m: one 2.4 + one 1.8 bay", "pos": Vector3(-82.8, 0, 0.25), "w": 4.6, "d": 7.5,
+		"floors": 5, "wealth": "middle", "seed": 211, "tint": Color(0.80, 0.34, 0.27), "trim": CREAM, "shutter": GREEN,
+		"ground_tint": Color(0.80, 0.76, 0.69), "faces": {"front": "harbour", "right": "side", "back": "back", "left": "party"}},
+	{"name": "S2", "label": "Merchant's house\n4 floors, rich\n7.5 m: three 2.4 bays", "pos": Vector3(-88.85, 0, 0.0), "w": 7.5, "d": 8.0,
+		"floors": 4, "wealth": "rich", "seed": 223, "tint": Color(0.91, 0.80, 0.56), "trim": Color(0.93, 0.90, 0.82), "shutter": Color(0.20, 0.40, 0.30),
+		"quoins": true, "faces": {"front": "harbour", "right": "party", "back": "back", "left": "party"}},
+	{"name": "S3", "label": "Fisherman's house\n3 floors, poor\n6.0 m: three 1.8 bays", "pos": Vector3(-95.6, 0, 0.5), "w": 6.0, "d": 7.0,
+		"floors": 3, "wealth": "poor", "seed": 227, "tint": Color(0.84, 0.56, 0.50), "trim": Color(0.86, 0.80, 0.72), "shutter": Color(0.36, 0.46, 0.36),
+		"faces": {"front": "harbour", "right": "party", "back": "back", "left": "party"}},
+	{"name": "S4", "label": "Five-sided house on the bend\n4 floors, rich\ncorners 120, 90, 90, 135, 105 degrees", "pos": Vector3(-102.0, 0, -0.5),
+		"plot": [Vector2(-4.75, 0.27), Vector2(-2.0, 4.5), Vector2(3.4, 4.5), Vector2(3.4, -3.5), Vector2(-0.63, -3.75)], "keep": 1,
+		"floors": 4, "wealth": "rich", "seed": 229, "tint": Color(0.90, 0.67, 0.33), "trim": CREAM, "shutter": TEAL, "quoins": true,
+		"faces": ["lane", "harbour", "party", "back", "side"]},
+	{"name": "S5", "label": "House with a shop\n3 floors, middle\n6.9 m", "pos": Vector3(-106.02, 0, -6.50), "rot": -60.0, "w": 6.9, "d": 7.0,
+		"floors": 3, "wealth": "middle", "seed": 233, "tint": Color(0.88, 0.52, 0.30), "trim": CREAM, "shutter": GREEN, "shop": true,
+		"faces": {"front": "lane", "right": "side", "back": "back", "left": "party"}},
+	{"name": "S6", "label": "Poor house up the lane\n4 floors, poor\n5.2 m", "pos": Vector3(-109.04, 0, -11.74), "rot": -60.0, "w": 5.2, "d": 7.0,
+		"floors": 4, "wealth": "poor", "seed": 239, "tint": Color(0.74, 0.79, 0.66), "trim": Color(0.84, 0.82, 0.74), "shutter": BROWN,
+		"faces": {"front": "lane", "right": "party", "back": "back", "left": "side"}},
+]
+
 var VIEWS := [
 	{"name": "overview", "target": Vector3(0, 3.5, -6), "yaw": 0.0, "pitch": -30.0, "dist": 48.0, "fov": 40.0},
 	{"name": "piazza", "target": Vector3(-1, 4.2, -7), "yaw": 14.0, "pitch": -2.0, "dist": 19.0, "fov": 58.0},
@@ -144,6 +173,14 @@ var VIEWS := [
 	{"name": "kit-vs-drawn", "target": Vector3(-34.0, 4.8, -20.5), "yaw": -24.0, "pitch": -3.0, "dist": 15.0, "fov": 52.0},
 	{"name": "kit-close", "target": Vector3(-29.5, 4.9, -20.5), "yaw": 16.0, "pitch": 1.0, "dist": 6.5, "fov": 52.0},
 	{"name": "kit-side", "target": Vector3(-29.5, 4.5, -20.5), "yaw": -62.0, "pitch": -2.0, "dist": 9.0, "fov": 52.0},
+	{"name": "house-a-before-after", "target": Vector3(-69.5, 4.8, -21.5), "yaw": 0.0, "pitch": -4.0, "dist": 22.0, "fov": 50.0},
+	{"name": "house-a-kit-close", "target": Vector3(-74.0, 4.2, -21.5), "yaw": 22.0, "pitch": 1.0, "dist": 10.0, "fov": 50.0},
+	{"name": "kit-street", "target": Vector3(-94.0, 6.0, 0.0), "yaw": -6.0, "pitch": -7.0, "dist": 40.0, "fov": 50.0},
+	{"name": "kit-street-harbour", "target": Vector3(-90.0, 4.0, 4.0), "yaw": 16.0, "pitch": 2.0, "dist": 17.0, "fov": 52.0},
+	{"name": "kit-street-bend", "target": Vector3(-103.5, 5.5, 2.5), "yaw": -34.0, "pitch": -2.0, "dist": 21.0, "fov": 50.0},
+	{"name": "kit-street-lane", "target": Vector3(-107.5, 4.6, -6.5), "yaw": -66.0, "pitch": -1.0, "dist": 19.0, "fov": 52.0},
+	{"name": "kit-street-wedge", "target": Vector3(-105.6, 1.6, -2.0), "yaw": -36.0, "pitch": -14.0, "dist": 9.5, "fov": 52.0},
+	{"name": "kit-street-above", "target": Vector3(-97.0, 2.0, -3.0), "yaw": -24.0, "pitch": -48.0, "dist": 52.0, "fov": 44.0},
 	{"name": "kit-sampler", "target": Vector3(-89.5, 4.8, -52), "yaw": 0.0, "pitch": -3.0, "dist": 21.0, "fov": 50.0},
 	{"name": "kit-sampler-ground", "target": Vector3(-92.5, 1.9, -52), "yaw": -22.0, "pitch": -2.0, "dist": 8.5, "fov": 52.0},
 	{"name": "kit-sampler-upper", "target": Vector3(-96.0, 5.0, -52), "yaw": 20.0, "pitch": 4.0, "dist": 7.0, "fov": 52.0},
@@ -193,6 +230,9 @@ func _ready() -> void:
 	_ground()
 	var wall_shader: Shader = load("res://shaders/plaster.gdshader")
 	for spec in HOUSES:
+		if spec.get("kit", false):
+			_kit_house(spec, wall_shader).name = "House" + spec.name
+			continue
 		var wm := ShaderMaterial.new()
 		wm.shader = wall_shader
 		wm.set_shader_parameter("tint", spec.tint)
@@ -218,6 +258,7 @@ func _ready() -> void:
 	_churches(wall_shader)
 	_kit_houses(wall_shader)
 	_kit_sampler(wall_shader)
+	_kit_street(wall_shader)
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -784,9 +825,89 @@ func _kit_houses(wall_shader: Shader) -> void:
 			Kit.place_all(front, pls, km)
 		_label(k.label, k.pos + Vector3(0, House.height(spec) + 4.2, 0))
 		_apron(mb, k.pos + Vector3(0, 0, 3.5 + 2.2), Vector2(k.w + 1.2, 4.4))
+	# house A twice more for a before/after: as it was drawn in code, and built from the kit
+	var a_spec: Dictionary = HOUSES[0].duplicate(true)
+	a_spec.erase("kit")
+	a_spec["pos"] = Vector3(-65.0, 0, -25.5)
+	var awm := _house_wall_mat(wall_shader, a_spec)
+	var ami := House.build(a_spec, mats, awm)
+	ami.position = a_spec.pos
+	add_child(ami)
+	_reg_crook(ami, a_spec)
+	_label("House A drawn in code\n(before, v1.11)", a_spec.pos + Vector3(0, House.height(a_spec) + 4.2, 0))
+	_apron(mb, a_spec.pos + Vector3(0, 0, 4.0 + 2.2), Vector2(7.5 + 1.2, 4.4))
+	var k_spec: Dictionary = HOUSES[0].duplicate(true)
+	k_spec["pos"] = Vector3(-74.0, 0, -25.5)
+	k_spec["faces"] = {"front": "piazza", "right": "side", "back": "back", "left": "side"}
+	_kit_house(k_spec, wall_shader)
+	_label("House A from the kit\n(after, v1.13)", k_spec.pos + Vector3(0, House.height(k_spec) + 4.2, 0))
+	_apron(mb, k_spec.pos + Vector3(0, 0, 4.0 + 2.2), Vector2(7.5 + 1.2, 4.4))
 	var mi2 := MeshInstance3D.new()
 	mi2.mesh = mb.commit(mats)
 	add_child(mi2)
+
+
+## A house built entirely from kit pieces (scripts/kit_house.gd), placed in the scene.
+func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
+	var wm := _house_wall_mat(wall_shader, spec)
+	if spec.has("ground_tint"):
+		wm.set_shader_parameter("ground_tint", spec.ground_tint)
+		wm.set_shader_parameter("ground_h", House.GF - 0.1)
+	var km := _kit_mats(spec, wm)
+	var root := KitHouse.build(spec, mats, wm, km)
+	root.position = spec.pos
+	root.rotation_degrees.y = spec.get("rot", 0.0)
+	add_child(root)
+	return root
+
+
+## A short street built only from the kit (v1.13): four houses along the harbour front, one
+## five-sided house where the lane turns inland, and two more up the lane. See KIT_STREET.
+func _kit_street(wall_shader: Shader) -> void:
+	Kit.ready()
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9090
+	for spec in KIT_STREET:
+		if spec.has("plot"):
+			# a plot whose corners are not ones the kit has: round them to the nearest it does have
+			spec["footprint"] = KitHouse.snap_footprint(spec.plot, spec.get("keep", 0))
+		var root := _kit_house(spec, wall_shader)
+		root.name = "Street" + spec.name
+		var top := KitHouse.height(spec)
+		_label(spec.label, spec.pos + Vector3(0, top + 3.6, 0), 0.010)
+	# paving: the harbour front, and the lane running inland past the five-sided house
+	_apron(mb, Vector3(-92.2, 0, 7.4), Vector2(24.6, 6.6))
+	var d0 := Vector3(0.5, 0, 0.866)
+	var n0 := Vector3(-0.866, 0, 0.5)
+	var l0 := Vector3(-106.5, 0, -0.33) - d0 * 14.5
+	var l1 := Vector3(-106.5, 0, -0.33) + d0 * 5.4
+	mb.quad("cobble_warm", l0 + Vector3.UP * 0.02, l1 + Vector3.UP * 0.02, l1 + n0 * 3.4 + Vector3.UP * 0.02, l0 + n0 * 3.4 + Vector3.UP * 0.02, Vector3.UP)
+	mb.box("stone", (l0 + l1) * 0.5 + n0 * 3.4 + Vector3.UP * 0.015, Vector3(l0.distance_to(l1), 0.04, 0.3), Basis(d0, Vector3.UP, n0), Color(0.80, 0.76, 0.69))
+	# leftover wedges, filled by what they touch
+	var a := Vector3(-107.325, 0, -1.76)
+	var p0 := Vector3(-106.5, 0, -0.33)
+	var p4 := Vector3(-102.83, 0, -4.0)
+	var q := Vector3(-103.0, 0, -4.26)
+	Filler.wedge(mb, rng, [a, p0, p0.lerp(p4, 0.45), a.lerp(q, 0.45)], "lane")
+	Filler.wedge(mb, rng, [a.lerp(q, 0.45), p0.lerp(p4, 0.45), p4, q], "houses")
+	Filler.wedge(mb, rng, [Vector3(-80.5, 0, 4.0), Vector3(-76.6, 0, 4.0), Vector3(-80.5, 0, -3.5)], "piazza")
+	_label("Wedge between houses:\nsteps and wider lane in front, pots behind", Vector3(-108.3, 3.3, 0.3), 0.006)
+	_label("Wedge by open paving:\nsetts and a kerb", Vector3(-78.0, 1.9, 4.8), 0.007)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "KitStreetGround"
+	add_child(mi)
+	if OS.get_cmdline_user_args().has("--count"):
+		var n := 0
+		var tris := 0
+		for c in get_children():
+			if String(c.name).begins_with("Street"):
+				for m in c.find_children("*", "MeshInstance3D", true, false):
+					n += 1
+					for si in m.mesh.get_surface_count():
+						tris += m.mesh.surface_get_array_len(si)
+		print("Kit: street pieces ", n, " verts ", tris)
 
 
 func _apron(mb: MeshBuilder, c: Vector3, size: Vector2) -> void:
@@ -1159,7 +1280,7 @@ func _props(wall_shader: Shader) -> void:
 	Props.bench(mb, Vector3(4.4, 0, 3.9), deg_to_rad(200))
 	Props.bench(mb, Vector3(12.2, 0, -7.6), deg_to_rad(-90))
 
-	Props.lantern(mb, Vector3(-7.95, 3.0, -9.0), Z)
+	Props.lantern(mb, Vector3(-8.15, 2.5, -9.0), Z)
 	Props.lantern(mb, Vector3(-5.5 + 1.0, 3.0, -9.0), Z)
 	Props.lantern(mb, Vector3(3.7, 3.1, -10.2), -X)
 	Props.lantern(mb, Vector3(-13.0, 3.0, -1.5), X)
@@ -1214,7 +1335,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–35 every kit bay) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–43 every kit bay) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

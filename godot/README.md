@@ -112,3 +112,17 @@ It is slow (about a minute per view). `--views=` limits which preset views are s
   `trim_1800` (string course and three cornices).
 - Slots added: Door, Stone, Terracotta, Plant, Flower, Wood, Cloth, Lamp.
 - In the scene: a sample wall with every bay far to the left (views 32–35).
+
+## Building kit: corners, composer and a kit street (v1.13)
+- **Corner pieces** for 90, 105, 120 and 135 degree corners (`tools/kit/corners.py`), with quoins
+  and mitred plinth, string course and cornice. Straight trim runs in `trim_2400` / `trim_1800`.
+- **Façade composer** `scripts/facade.gd`: fills a wall of any length from about 4 m with 2.4 m
+  and 1.8 m bays (one stretch factor per wall, at most 7%), then chooses doors, arches, balconies,
+  window boxes and shutter states by the rules in `data/kit.json` → `rules`.
+- **Kit house** `scripts/kit_house.gd`: a whole house from a footprint, kit pieces only (roof and
+  chimney are still drawn in code). Rounds plot corners to the nearest allowed angle.
+- **House A** in the piazza is now a kit house. Views 32–33: the kit one beside a code-drawn twin.
+- **Kit street**: six kit houses by the quay, one five-sided. Views 34 (whole street), 35
+  (harbour fronts), 36 (the bend), 37 (up the lane), 38 (wedge between houses), 39 (from above).
+- `scripts/filler.gd` fills leftover wedges by what they touch.
+- Pictures in `screenshots/kit/v1.13-*.jpg`.
