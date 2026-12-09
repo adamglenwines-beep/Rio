@@ -343,12 +343,49 @@ static func _front_end(off: PackedVector2Array, cum: PackedFloat32Array, s0: flo
 	return -1.0
 
 
-func _house(a: Vector2, b: Vector2, back: Vector2, d: float) -> Dictionary:
+## A house plot: a four-sided shape with its front a..b on the lane edge, side walls running
+## back from a along na and from b along nb, and a back wall parallel to the front, d behind it.
+## The sides need not be square to the front: that is what lets neighbours share a wall round a
+## bend. Returns {} if a side would lean more than 60 degrees or the back would be under
+## back_min wide.
+func _shape(a: Vector2, b: Vector2, na: Vector2, nb: Vector2, d: float) -> Dictionary:
 	var w := a.distance_to(b)
 	var dir := (b - a) / w
-	return {"a": a, "b": b, "back": back, "dir": dir, "w": w, "d": d,
-		"c": (a + b) * 0.5 + back * (d * 0.5), "r": 0.5 * sqrt(w * w + d * d),
-		"poly": [a, b, b + back * d, a + back * d]}
+	var back := Vector2(-dir.y, dir.x)
+	if back.dot(na + nb) < 0.0:
+		back = -back
+	var ca := na.dot(back)
+	var cb := nb.dot(back)
+	if ca < 0.5 or cb < 0.5:
+		return {}
+	var ra := a + na * (d / ca)
+	var rb := b + nb * (d / cb)
+	if (rb - ra).dot(dir) < float(cfg.house.back_min):
+		return {}
+	var c := (a + b + ra + rb) * 0.25
+	var r := 0.0
+	for q in [a, b, ra, rb]:
+		r = maxf(r, c.distance_to(q))
+	return {"a": a, "b": b, "na": na, "nb": nb, "back": back, "dir": dir, "w": w, "d": d, "c": c, "r": r,
+		"poly": [a, b, rb, ra]}
+
+
+## The deepest a plot with these sides can be before its back wall gets narrower than back_min
+## (sides that close in on each other, as on the inside of a bend, limit the depth).
+func _depth_limit(a: Vector2, b: Vector2, na: Vector2, nb: Vector2) -> float:
+	var w := a.distance_to(b)
+	var dir := (b - a) / w
+	var back := Vector2(-dir.y, dir.x)
+	if back.dot(na + nb) < 0.0:
+		back = -back
+	var ca := na.dot(back)
+	var cb := nb.dot(back)
+	if ca < 0.5 or cb < 0.5:
+		return 0.0
+	var closing := na.dot(dir) / ca - nb.dot(dir) / cb         # metres of width lost per metre of depth
+	if closing <= 1e-4:
+		return INF
+	return (w - float(cfg.house.back_min)) / closing
 
 
 ## The direction a house runs back from a front a..b, on the given side of the lane.
@@ -358,29 +395,36 @@ static func _back(a: Vector2, b: Vector2, away: Vector2) -> Vector2:
 	return perp if perp.dot(away) > 0.0 else -perp
 
 
-## Does a house fit here: clear of every lane and of every house already placed?
-func _fits(a: Vector2, b: Vector2, back: Vector2, d: float, ignore := -1) -> bool:
-	var w := a.distance_to(b)
-	var dir := (b - a) / w
-	var nu := maxi(2, int(ceil((w - 0.3) / 0.5)))
+## Does a plot fit here: clear of every lane and of every house already placed?
+func _fits(h: Dictionary, ignore := -1) -> bool:
+	if h.is_empty():
+		return false
+	var poly: Array = h.poly
+	var a: Vector2 = poly[0]
+	var b: Vector2 = poly[1]
+	var rb: Vector2 = poly[2]
+	var ra: Vector2 = poly[3]
+	var d: float = h.d
+	var nu := maxi(2, int(ceil(maxf(a.distance_to(b), ra.distance_to(rb)) / 0.5)))
 	var nv := maxi(2, int(ceil((d - 0.7) / 0.5)))
-	for iu in nu + 1:
-		var u := 0.15 + (w - 0.3) * iu / nu
-		for iv in nv + 1:
-			var v := 0.6 + (d - 0.7) * iv / nv
-			if lane_at(a + dir * u + back * v) != 0:
+	for iv in nv + 1:
+		var v := (0.6 + (d - 0.7) * iv / nv) / d
+		var p0 := a.lerp(ra, v)
+		var p1 := b.lerp(rb, v)
+		for iu in nu + 1:
+			if lane_at(p0.lerp(p1, 0.03 + 0.94 * iu / nu)) != 0:
 				return false
-	var g := 0.1
-	var poly := [a + dir * g + back * g, b - dir * g + back * g, b - dir * g + back * (d - g), a + dir * g + back * (d - g)]
-	var c := (a + b) * 0.5 + back * (d * 0.5)
-	var r := 0.5 * sqrt(w * w + d * d)
+	var c: Vector2 = h.c
+	var small := []
+	for q in poly:
+		small.append((q as Vector2) + (c - q).normalized() * 0.12)
 	for i in houses.size():
 		if i == ignore:
 			continue
-		var h: Dictionary = houses[i]
-		if c.distance_to(h.c) > r + float(h.r):
+		var o: Dictionary = houses[i]
+		if c.distance_to(o.c) > float(h.r) + float(o.r):
 			continue
-		if _overlap(poly, h.poly):
+		if _overlap(small, o.poly):
 			return false
 	return true
 
@@ -470,7 +514,10 @@ static func _pick(weights: Dictionary, r: float) -> String:
 	return weights.keys()[0]
 
 
-## Line one side of one lane with houses.
+## Line one side of one lane with houses. Neighbours share their side walls: the wall between
+## two houses runs straight back from the lane (square to the lane there), so round a bend the
+## plots fan out with no gaps. The first and last house of a run get a side square to their own
+## front instead, so the exposed corner is a right angle.
 func _strip(pi: int, side: float) -> void:
 	var H: Dictionary = cfg.house
 	var ln: Dictionary = lines[pi]
@@ -497,15 +544,25 @@ func _strip(pi: int, side: float) -> void:
 	var last_end := -1.0
 	var last_tint := -1
 	var guard := 0
+	var mine := []                                       # the houses of this strip, in order
 	while s < total - w_min * 0.5 and guard < 4000:
 		guard += 1
 		var a := _at(off, cum, s)
+		var joined := last >= 0 and absf(last_end - s) < 0.01
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([roundi(a.x * 2.0), roundi(a.y * 2.0), pi, int(side)])
 		var w0 := rng.randf_range(float(H.width_from), float(H.width_to))
 		var d0 := rng.randf_range(float(H.depth_from), float(H.depth_to))
 		var placed := false
-		for w in [w0, w0 * 0.85, maxf(w0 * 0.7, w_min), w_min]:
+		# quick check first: if not even the smallest house fits here, none will
+		var widths := [w0, w0 * 0.85, maxf(w0 * 0.7, w_min), w_min]
+		var s_min := _front_end(off, cum, s, w_min)
+		if s_min > 0.0:
+			var b_min := _at(off, cum, s_min)
+			var bk := _back(a, b_min, away.call((s + s_min) * 0.5))
+			if not _fits(_shape(a, b_min, bk, bk, d_min)) and not (joined and _fits(_shape(a, b_min, houses[last].nb, bk, d_min))):
+				widths = []
+		for w in widths:
 			var s1 := _front_end(off, cum, s, w)
 			if s1 < 0.0:
 				continue
@@ -515,45 +572,59 @@ func _strip(pi: int, side: float) -> void:
 			var d: float = rule[0]
 			if d < d_min:
 				continue
-			for dd in [d, d - 0.3, d - 0.6, d * 0.85, d * 0.7, d_min]:
-				if dd > d + 1e-6 or dd < d_min - 1e-6:
-					continue
-				if _fits(a, b, back, dd):
-					var h := _house(a, b, back, dd)
-					h["kind"] = rule[1] if dd > d - 0.7 else "cut"
-					h["path"] = pi
-					h["side"] = side
-					h["s0"] = s
-					h["s1"] = s1
-					h["seed"] = rng.randi() % 100000
-					h["floors"] = int(_pick(H.floors, rng.randf()))
-					if w < 5.0 and h.floors < 4 and rng.randf() < 0.5:
-						h.floors += 1                       # narrow houses tend to be tall
-					if w * dd < 24.0:
-						h.floors = mini(h.floors, 3)        # a very small plot does not become a tower
-					h["wealth"] = _pick(H.wealth, rng.randf())
-					var tints: int = cfg.palette.tints.size()
-					var ti := rng.randi() % tints
-					if ti == last_tint:
-						ti = (ti + 1 + rng.randi() % (tints - 1)) % tints
-					last_tint = ti
-					h["tint"] = ti
-					h["trim"] = rng.randi() % int(cfg.palette.trims.size())
-					h["shutter"] = rng.randi() % int(cfg.palette.shutters.size())
-					houses.append(h)
-					last = houses.size() - 1
-					last_end = s1
-					s = s1
-					placed = true
+			# the left side follows the neighbour's wall if there is one; the right side is first
+			# tried running straight back from the lane, then square to this front
+			var lefts := [houses[last].nb, back] if joined else [back]
+			for na in lefts:
+				for nb in [away.call(s1), back]:
+					var lim := _depth_limit(a, b, na, nb)
+					for dd in [d, d - 0.3, d - 0.6, d * 0.85, d * 0.7, d_min]:
+						if dd > d + 1e-6 or dd < d_min - 1e-6 or dd > lim:
+							continue
+						var h := _shape(a, b, na, nb, dd)
+						if not _fits(h):
+							continue
+						h["kind"] = rule[1] if dd > d - 0.7 else "cut"
+						h["path"] = pi
+						h["side"] = side
+						h["s0"] = s
+						h["s1"] = s1
+						h["joined"] = joined and na == houses[last].nb
+						h["seed"] = rng.randi() % 100000
+						h["floors"] = int(_pick(H.floors, rng.randf()))
+						if w < 5.0 and h.floors < 4 and rng.randf() < 0.5:
+							h.floors += 1                       # narrow houses tend to be tall
+						if w * dd < 24.0:
+							h.floors = mini(h.floors, 3)        # a very small plot does not become a tower
+						h["wealth"] = _pick(H.wealth, rng.randf())
+						var tints: int = cfg.palette.tints.size()
+						var ti := rng.randi() % tints
+						if ti == last_tint:
+							ti = (ti + 1 + rng.randi() % (tints - 1)) % tints
+						last_tint = ti
+						h["tint"] = ti
+						h["trim"] = rng.randi() % int(cfg.palette.trims.size())
+						h["shutter"] = rng.randi() % int(cfg.palette.shutters.size())
+						houses.append(h)
+						mine.append(houses.size() - 1)
+						last = houses.size() - 1
+						last_end = s1
+						s = s1
+						placed = true
+						break
+					if placed:
+						break
+				if placed:
 					break
 			if placed:
 				break
 		if placed:
 			continue
 		# nothing fits here. If the house before ends right here, widen it into the leftover
-		if last >= 0 and absf(last_end - s) < 0.01:
+		if joined:
 			var h: Dictionary = houses[last]
-			var best := -1.0
+			var best := {}
+			var best_s1 := -1.0
 			var e := 0.4
 			while float(h.w) + e <= w_max:
 				var s1 := _front_end(off, cum, h.s0, float(h.w) + e)
@@ -564,82 +635,102 @@ func _strip(pi: int, side: float) -> void:
 					else:
 						break
 				var b := _at(off, cum, s1)
-				if not _fits(h.a, b, _back(h.a, b, away.call((float(h.s0) + s1) * 0.5)), h.d, last):
+				var nh := _shape(h.a, b, h.na, away.call(s1), h.d)
+				if not _fits(nh, last):
+					nh = _shape(h.a, b, h.na, _back(h.a, b, away.call((float(h.s0) + s1) * 0.5)), h.d)
+				if not _fits(nh, last):
 					break
-				best = s1
+				best = nh
+				best_s1 = s1
 				if s1 >= total:
 					break
 				e += 0.4
-			if best > 0.0:
-				var b2 := _at(off, cum, best)
-				var nh := _house(h.a, b2, _back(h.a, b2, away.call((float(h.s0) + best) * 0.5)), h.d)
-				for k in nh:
-					h[k] = nh[k]
-				h.s1 = best
+			if best_s1 > 0.0:
+				for k in best:
+					h[k] = best[k]
+				h.s1 = best_s1
 				last_end = -1.0
-				s = best
+				s = best_s1
 				continue
 		s += 0.4
-	# the gaps between neighbours along this side
-	var first := -1
-	for i in houses.size():
-		if houses[i].path == pi and houses[i].side == side:
-			if first < 0:
-				first = i
-			elif i > 0 and houses[i - 1].path == pi and houses[i - 1].side == side:
-				var h1: Dictionary = houses[i - 1]
-				var h2: Dictionary = houses[i]
-				var gap := (h1.b as Vector2).distance_to(h2.a)
-				var dmin := minf(h1.d, h2.d)
-				var r1: Vector2 = h1.b + h1.back * dmin
-				var r2: Vector2 = h2.a + h2.back * dmin
-				if maxf(gap, r1.distance_to(r2)) > 0.25 and float(h2.s0) - float(h1.s1) < float(H.gap_filled_up_to):
-					wedges.append([h1.b, h2.a, r2, r1])
+	# the last house of each run: square its open side off, if that still fits
+	for k in mine.size():
+		var h: Dictionary = houses[mine[k]]
+		var open_right: bool = k == mine.size() - 1 or not houses[mine[k + 1]].joined
+		if open_right:
+			var sq := _shape(h.a, h.b, h.na, h.back, h.d)
+			if _fits(sq, mine[k]):
+				for key in sq:
+					h[key] = sq[key]
+	# the gaps left between neighbours that do not share a wall
+	for k in range(1, mine.size()):
+		var h1: Dictionary = houses[mine[k - 1]]
+		var h2: Dictionary = houses[mine[k]]
+		if h2.joined or float(h2.s0) - float(h1.s1) >= float(H.gap_filled_up_to):
+			continue
+		wedges.append([h1.poly[1], h2.poly[0], h2.poly[3], h1.poly[2]])
 
 
-## What each wall of each house looks onto, for the façade composer:
-## lane / side / back / party (see kit.json -> rules.faces).
+## What each wall of each house looks onto, for the façade composer (lane / side / back / party,
+## see kit.json -> rules.faces), and the plot in the house's own coordinates: origin at the
+## middle of the front, x along the front, z out towards the lane.
 func _faces() -> void:
 	for i in houses.size():
 		var h: Dictionary = houses[i]
 		var n: Vector2 = -(h.back as Vector2)                 # the way the front faces
 		h["yaw"] = atan2(n.x, n.y)
 		var ax := Vector2(cos(h.yaw), -sin(h.yaw))            # the house's own "right", looking at its front
+		var m: Vector2 = ((h.a as Vector2) + h.b) * 0.5
+		h["m"] = m
+		var poly: Array = h.poly
 		var c: Vector2 = h.c
-		var faces := {"front": "lane"}
+		var faces := ["lane"]
 		var walls := {}
-		for name in ["right", "left", "back"]:
+		for e in [1, 2, 3]:
+			var p: Vector2 = poly[e]
+			var q: Vector2 = poly[(e + 1) % 4]
+			var out := Vector2(-(q - p).y, (q - p).x).normalized()
+			if out.dot((p + q) * 0.5 - c) < 0.0:
+				out = -out
 			var hits := 0
 			var lanes := 0
 			for f in [0.25, 0.5, 0.75]:
-				var q: Vector2
-				if name == "back":
-					q = c + h.back * (float(h.d) * 0.5) + ax * (float(h.w) * (f - 0.5))
-					if lane_at(q + h.back * 1.3) != 0:
-						lanes += 1
-					q += h.back * 0.9
-				else:
-					var sx := 1.0 if name == "right" else -1.0
-					q = c + ax * (sx * float(h.w) * 0.5) + n * (float(h.d) * (f - 0.5))
-					if lane_at(q + ax * (sx * 1.3)) != 0:
-						lanes += 1
-					q += ax * (sx * 0.9)
+				var at := p.lerp(q, f)
+				if lane_at(at + out * 1.3) != 0:
+					lanes += 1
+				var probe := at + out * 0.9
 				for j in houses.size():
-					if j != i and q.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, q):
+					if j != i and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
 						hits += 1
 						break
 			if hits >= 2:
-				faces[name] = "party"
+				faces.append("party")
 			elif lanes >= 2:
-				faces[name] = "lane"
-				if name != "back":
-					walls[name] = {"door": false}              # a second front, but one door is enough
+				faces.append("lane")
+				if e != 2:
+					walls[e] = {"door": false}                 # a second front, but one door is enough
 			else:
-				faces[name] = "back" if name == "back" else "side"
+				faces.append("back" if e == 2 else "side")
+		# walk the plot the way the kit wants it: front-left, front-right, back-right, back-left as
+		# seen from the lane. If a is on the right, flip.
+		var order := [0, 1, 2, 3]
+		if (h.a - m).dot(ax) > 0.0:
+			order = [1, 0, 3, 2]
+			faces = [faces[0], faces[3], faces[2], faces[1]]
+			var w2 := {}
+			for e in walls:
+				w2[4 - e] = walls[e]
+			walls = w2
+		var local := []
+		var key := ""
+		for k in order:
+			var q2: Vector2 = (poly[k] as Vector2) - m
+			local.append(Vector2(q2.dot(ax), q2.dot(n)))
+			key += "%.2f,%.2f;" % [poly[k].x, poly[k].y]
+		h["local"] = local
 		h["faces"] = faces
 		h["walls"] = walls
-		h["key"] = "%.2f,%.2f,%.3f,%.2f,%.2f,%d,%s%s%s,%d" % [c.x, c.y, h.yaw, h.w, h.d, h.floors,
-			faces.right.left(1), faces.back.left(1), faces.left.left(1), h.seed]
+		h["key"] = key + "%d,%s%s%s,%d" % [h.floors, faces[1].left(1), faces[2].left(1), faces[3].left(1), h.seed]
 
 
 ## The ground enclosed by lanes: flood the open ground in from the edge of the raster; whatever

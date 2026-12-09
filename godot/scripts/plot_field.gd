@@ -119,12 +119,22 @@ func _draw_plots() -> void:
 	var mb := MeshBuilder.new()
 	for h in plots.houses:
 		var col: Color = KIND_COLOURS.get(h.kind, Color.WHITE)
+		var q: Array = h.poly
+		var cc: Vector2 = h.c
+		var top := []
+		for k in 4:
+			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, 0.4))
+		mb.tri("flat", top[0], top[1], top[2], Vector3.UP, col)
+		mb.tri("flat", top[0], top[2], top[3], Vector3.UP, col)
+		for k in 4:
+			var t0: Vector3 = top[k]
+			var t1: Vector3 = top[(k + 1) % 4]
+			var nn := (t1 - t0).cross(Vector3.UP).normalized()
+			mb.quad("flat", t0, t1, Vector3(t1.x, 0, t1.z), Vector3(t0.x, 0, t0.z), nn, col.darkened(0.25))
+		# a dark bar along the front, so it is clear which way the house faces
 		var dir := _v3(h.dir)
 		var back := _v3(h.back)
-		var basis := Basis(dir, Vector3.UP, dir.cross(Vector3.UP))
-		mb.box("flat", _v3(h.c, 0.2), Vector3(float(h.w) - 0.16, 0.4, float(h.d) - 0.16), basis, col)
-		# a dark bar along the front, so it is clear which way the house faces
-		mb.box("flat", _v3((h.a + h.b) * 0.5, 0.42) + back * 0.35, Vector3(float(h.w) - 0.6, 0.08, 0.3), basis, col.darkened(0.55))
+		mb.box("flat", _v3((h.a + h.b) * 0.5, 0.42) + back * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), col.darkened(0.55))
 	plots_mi.mesh = mb.commit({"flat": flat_mat})
 	plots_mi.visible = not show_houses
 
@@ -147,7 +157,7 @@ func _sync_houses() -> void:
 			continue
 		var h: Dictionary = want[key]
 		var spec := {
-			"name": "P" + key, "pos": _v3(h.c), "rot": rad_to_deg(h.yaw), "w": h.w, "d": h.d,
+			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true,
 			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
 			"faces": h.faces, "walls": h.walls,

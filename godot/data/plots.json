@@ -1,5 +1,5 @@
 {
-  "about": "Path drawing and plot-filling test (v1.18). Every number the plot rules use. Lengths in metres.",
+  "about": "Path drawing and plot-filling test (v1.18, shared walls v1.19). Every number the plot rules use. Lengths in metres.",
   "lane": {
     "width": 3.0,
     "sample_step": 0.5,
@@ -13,6 +13,7 @@
     "width_from": 4.8,
     "width_to": 7.6,
     "depth_min": 4.2,
+    "back_min": 2.4,
     "depth_from": 6.6,
     "depth_to": 7.8,
     "floors": {"2": 0.1, "3": 0.45, "4": 0.35, "5": 0.1},

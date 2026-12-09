@@ -15,6 +15,11 @@ extends RefCounted
 ##   walls           optional per-wall settings, by index or name: {"ground": [...],
 ##                   "balcony": {1: [1]}, "door": false, "shop": true}
 ##   quoins, string_course, plinth, cornice   optional: override the per-house choices
+##   terrace         true for a house in a row that shares its side walls (v1.19). Its corners
+##                   can be any angle: a corner piece is used only where both walls are open to
+##                   view and the angle is one the kit has; elsewhere the two walls simply meet.
+##                   The roof has eaves on the `eaves` walls only (default front and back, [0, 2])
+##                   and a plain gable on the others, so it stops flush at the neighbours.
 
 const NAMES := ["front", "right", "back", "left"]
 const UP := Vector3.UP
@@ -153,6 +158,20 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	var faces = spec.get("faces", {})
 	var walls: Dictionary = spec.get("walls", {})
 	var info := {"walls": [], "quoins": quoins, "string": string, "plinth": plinth, "cornice": cornice}
+	var terrace: bool = spec.get("terrace", false)
+	var eaves: Array = spec.get("eaves", [0, 2]) if terrace else []
+	var face_of := func(i: int) -> String:
+		if faces is Array:
+			return faces[i] if i < faces.size() else "side"
+		return faces.get(NAMES[i], "lane" if i == 0 else "side") if n == 4 else "lane"
+	# which corners get a corner piece (corner i is where wall i starts)
+	var piece_at := []
+	for i in n:
+		var ok := true
+		if terrace:
+			var ang := corner_angle(pts, i)
+			ok = face_of.call(i) != "party" and face_of.call((i - 1 + n) % n) != "party" and absf(ang - float(snap_angle(ang))) <= 5.0
+		piece_at.append(ok)
 	for i in n:
 		var a: Vector2 = pts[i]
 		var b: Vector2 = pts[(i + 1) % n]
@@ -162,14 +181,10 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		wn.name = "Wall%d" % i
 		wn.transform = Transform3D(Basis(dir, UP, nrm), Vector3(a.x, 0, a.y))
 		root.add_child(wn)
-		var face := "lane"
-		if faces is Array:
-			face = faces[i] if i < faces.size() else "side"
-		elif n == 4:
-			face = faces.get(NAMES[i], "lane" if i == 0 else "side")
+		var face: String = face_of.call(i)
 		var run := {
 			"length": a.distance_to(b), "floors": floors, "faces": face, "wealth": wealth,
-			"seed": hash([int(spec.get("seed", 1)), i]), "leg0": leg, "leg1": leg,
+			"seed": hash([int(spec.get("seed", 1)), i]), "leg0": leg if piece_at[i] else 0.0, "leg1": leg if piece_at[(i + 1) % n] else 0.0,
 			"string": string, "plinth": plinth, "cornice": cornice, "shop": spec.get("shop", false) and i == 0,
 		}
 		var ov = walls.get(i, walls.get(NAMES[i] if (n == 4 and i < 4) else "", {}))
@@ -183,7 +198,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		# the corner piece at the end of this wall (it also starts the next wall)
 		var ci := (i + 1) % n
 		var theta := snap_angle(corner_angle(pts, ci))
-		for f in floors:
+		for f in (floors if piece_at[ci] else 0):
 			var level := "ground" if f == 0 else "upper"
 			var id := "corner_%d_%s" % [theta, level]
 			var cp: Dictionary = Kit.pieces[id]
@@ -208,12 +223,15 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		var eave_out: float = float(Kit.pieces.drainpipe.eave_out)
 		for i in n:
 			var w: Dictionary = info.walls[i]
-			if w.faces == "party":
+			if w.faces == "party" or (terrace and not eaves.has(i)):
 				continue
 			var ln: float = w.length
 			# the eave runs past each corner: by the overhang at a square corner, less at a blunt one
 			var e0: float = ov / tan(deg_to_rad(corner_angle(pts, i)) * 0.5)
 			var e1: float = ov / tan(deg_to_rad(corner_angle(pts, (i + 1) % n)) * 0.5)
+			if terrace:                                       # a terrace roof stops flush at each side
+				e0 = -0.05
+				e1 = -0.05
 			var gp := []
 			if D.get("gutter", true):
 				gp.append({"piece": "gutter", "node": "Gutter", "u": (ln + e1 - e0) * 0.5, "v": hgt + float(D.gutter_rise),
@@ -229,7 +247,26 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 
 	# roof (and chimney), drawn in code as before
 	var mb := MeshBuilder.new()
-	if n == 4 and not spec.has("footprint"):
+	if terrace:
+		var open_sides := []
+		for i in n:
+			open_sides.append(face_of.call(i) != "party")
+		roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"), eaves, open_sides)
+		if spec.get("chimney", true):
+			var cen := Vector2.ZERO
+			for q in pts:
+				cen += q
+			cen /= n
+			var cmb := MeshBuilder.new()
+			House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3)
+			var cmi := MeshInstance3D.new()
+			cmi.name = "Chimney"
+			var call := mats.duplicate()
+			call["wall"] = wall_mat
+			cmi.mesh = cmb.commit(call)
+			cmi.position = Vector3(cen.x, 0, cen.y)
+			root.add_child(cmi)
+	elif n == 4 and not spec.has("footprint"):
 		House._roof(mb, spec, spec.w, spec.d, hgt)
 		if spec.get("chimney", true):
 			House._chimney(mb, rng, spec.w, spec.d, hgt)
@@ -253,8 +290,17 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 ## Every eave rises at the same pitch; each roof plane is the part of the footprint that is
 ## nearer to its own eave than to any other (worked out by clipping). Gives the usual hip roof
 ## on a rectangle and a sensible one on a five- or six-sided house.
-static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pitch: float, rmat: String) -> void:
+##
+## With `eaves` given (a list of wall numbers), only those walls have eaves and roof planes; the
+## other walls get a gable: the roof runs to just past the wall and the wall is carried up to
+## meet it. That is the roof of a house in a row (v1.19). `open_sides` says which gables are
+## open to view (those get a little more overhang).
+static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pitch: float, rmat: String,
+		eaves: Array = [], open_sides: Array = []) -> void:
 	var n := pts.size()
+	var is_eave := []
+	for i in n:
+		is_eave.append(eaves.is_empty() or eaves.has(i))
 	var wood := Color(0.45, 0.33, 0.24)
 	var rcol := Color(0.80, 0.42, 0.27)
 	var nrm := []      # outward normal of each wall, in the ground plane
@@ -263,7 +309,7 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 		var d: Vector2 = (pts[(i + 1) % n] - pts[i]).normalized()
 		var nn := Vector2(-d.y, d.x)
 		nrm.append(nn)
-		eave.append(pts[i] + nn * ov)
+		eave.append(pts[i] + nn * (ov if is_eave[i] else (0.14 if (i < open_sides.size() and open_sides[i]) else 0.02)))
 	# the eave outline: where neighbouring eave lines cross
 	var out := []
 	for i in n:
@@ -274,6 +320,8 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 	for i in range(1, n - 1):
 		mb.tri("wood", _v3(out[0], y0), _v3(out[i], y0), _v3(out[i + 1], y0), -UP, wood.darkened(0.2))
 	for i in n:
+		if not is_eave[i]:
+			continue
 		var a: Vector2 = out[i]
 		var b: Vector2 = out[(i + 1) % n]
 		var dir := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
@@ -281,10 +329,43 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 	var y1 := y0 + 0.1
 	var tanp := tan(pitch)
 	var seen := {}
+	# gables: carry each wall without an eave up to the underside of the roof
 	for i in n:
+		if is_eave[i]:
+			continue
+		var ga: Vector2 = pts[i]
+		var gb: Vector2 = pts[(i + 1) % n]
+		var roof_h := func(q: Vector2) -> float:
+			var best := 1e9
+			for j in n:
+				if is_eave[j]:
+					best = minf(best, -(q - (eave[j] as Vector2)).dot(nrm[j]))
+			return y1 + best * tanp
+		# the roof line along this wall bends wherever the nearest eave changes
+		var ts := [0.0, 1.0]
+		for j in n:
+			for k in range(j + 1, n):
+				if not (is_eave[j] and is_eave[k]):
+					continue
+				var fa: float = -(ga - (eave[j] as Vector2)).dot(nrm[j]) + (ga - (eave[k] as Vector2)).dot(nrm[k])
+				var fb: float = -(gb - (eave[j] as Vector2)).dot(nrm[j]) + (gb - (eave[k] as Vector2)).dot(nrm[k])
+				if fa * fb < 0.0:
+					ts.append(fa / (fa - fb))
+		ts.sort()
+		var gn := Vector3(nrm[i].x, 0, nrm[i].y)
+		var base := _v3(ga, hgt - 0.02)
+		var prev := _v3(gb, hgt - 0.02)
+		for t_i in range(ts.size() - 1, -1, -1):
+			var q: Vector2 = ga.lerp(gb, ts[t_i])
+			var top := _v3(q, roof_h.call(q))
+			mb.tri("wall", base, prev, top, gn)
+			prev = top
+	for i in n:
+		if not is_eave[i]:
+			continue
 		var poly: Array = out.duplicate()
 		for j in n:
-			if j == i:
+			if j == i or not is_eave[j]:
 				continue
 			# keep the side where this eave is the nearer one
 			var A: Vector2 = nrm[j] - nrm[i]
