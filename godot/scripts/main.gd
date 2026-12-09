@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.16 · Painted walls"
+const VERSION := "Borgo · Godot test v1.17 · Slope test"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
@@ -274,6 +274,7 @@ func _ready() -> void:
 	_churches(wall_shader)
 	_kit_houses(wall_shader)
 	_kit_sampler(wall_shader)
+	_slope_test(wall_shader)
 	_kit_street(wall_shader)
 	_kit_wealth_row(wall_shader)
 	_prop_row()
@@ -675,8 +676,8 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.shader = wall_shader
 	wm.set_shader_parameter("tint", spec.tint)
 	wm.set_shader_parameter("wear", spec.get("wear", 0.35))
-	wm.set_shader_parameter("base_y", 0.0)
-	wm.set_shader_parameter("top_y", House.height(spec))
+	wm.set_shader_parameter("base_y", float(spec.get("base_y", 0.0)))
+	wm.set_shader_parameter("top_y", float(spec.get("base_y", 0.0)) + House.height(spec))
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
@@ -754,6 +755,181 @@ func _label(text: String, at: Vector3, px := 0.011) -> void:
 	lb.pixel_size = px
 	lb.position = at
 	add_child(lb)
+
+
+# ---------------------------------------------------------------- slope test (v1.17)
+# A separate hill west of the kit street with two lanes climbing it side by side: one stepped
+# (steep) and one ramped (gentle). Kit houses step up both sides of each lane. Every house has
+# a level floor set at its door, which sits at the uphill end of its front; the downhill end
+# stands on an exposed rubble-stone base. See godot/README.md "Slope test (v1.17)".
+const SLOPE_AT := Vector3(-148.0, 0, 0)      # foot of the hill, midway between the two lanes
+const SLOPE_STEPS_X := -158.0
+const SLOPE_RAMP_X := -138.0
+const SLOPE_STEEP := 0.32                    # metres up per metre along: the stepped lane
+const SLOPE_GENTLE := 0.13                   # the ramped lane
+const SLOPE_LEN := 30.0
+const SLOPE_LANE_W := 3.0
+const SLOPE_DEPTH := 7.0                     # house depth, back from the lane
+var SLOPE_ROWS := [
+	{"lane": "steps", "side": -1, "houses": [
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.84, 0.56, 0.50), "shutter": Color(0.36, 0.46, 0.36)},
+		{"w": 4.8, "floors": 4, "wealth": "middle", "tint": Color(0.90, 0.67, 0.33), "shutter": GREEN},
+		{"w": 7.2, "floors": 3, "wealth": "rich", "tint": Color(0.80, 0.34, 0.27), "shutter": Color(0.20, 0.40, 0.30)},
+		{"w": 6.0, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.80, 0.56), "shutter": TEAL}]},
+	{"lane": "steps", "side": 1, "houses": [
+		{"w": 7.2, "floors": 4, "wealth": "middle", "tint": Color(0.88, 0.52, 0.30), "shutter": GREEN},
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.74, 0.79, 0.66), "shutter": BROWN},
+		{"w": 4.8, "floors": 4, "wealth": "middle", "tint": Color(0.86, 0.46, 0.44), "shutter": BROWN},
+		{"w": 6.0, "floors": 3, "wealth": "middle", "tint": Color(0.92, 0.73, 0.38), "shutter": TEAL}]},
+	{"lane": "ramp", "side": -1, "houses": [
+		{"w": 7.2, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.60, 0.30), "shutter": GREEN},
+		{"w": 4.8, "floors": 4, "wealth": "poor", "tint": Color(0.84, 0.77, 0.68), "shutter": BROWN},
+		{"w": 6.0, "floors": 3, "wealth": "rich", "tint": Color(0.86, 0.42, 0.32), "shutter": Color(0.20, 0.40, 0.30)},
+		{"w": 6.0, "floors": 4, "wealth": "middle", "tint": Color(0.93, 0.76, 0.42), "shutter": TEAL}]},
+	{"lane": "ramp", "side": 1, "houses": [
+		{"w": 6.0, "floors": 4, "wealth": "middle", "tint": Color(0.80, 0.30, 0.22), "shutter": GREEN},
+		{"w": 7.2, "floors": 3, "wealth": "middle", "tint": Color(0.91, 0.80, 0.56), "shutter": Color(0.36, 0.46, 0.36)},
+		{"w": 6.0, "floors": 3, "wealth": "poor", "tint": Color(0.84, 0.56, 0.50), "shutter": BROWN},
+		{"w": 4.8, "floors": 3, "wealth": "rich", "tint": Color(0.88, 0.52, 0.30), "shutter": TEAL}]},
+]
+
+
+## How steep the hill is at x: steep around the stepped lane, gentle around the ramp.
+func _slope_grade(x: float) -> float:
+	return lerpf(SLOPE_STEEP, SLOPE_GENTLE, smoothstep(SLOPE_STEPS_X + 8.6, SLOPE_RAMP_X - 8.6, x))
+
+
+## Height of the hill at a point (0 on the flat in front of it).
+func _slope_h(x: float, z: float) -> float:
+	return _slope_grade(x) * maxf(0.0, SLOPE_AT.z - z)
+
+
+func _slope_test(wall_shader: Shader) -> void:
+	var mb := MeshBuilder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1717
+	var lm := mats.duplicate()
+	var rub := ShaderMaterial.new()                      # rubble stone for bases and retaining walls
+	rub.shader = load("res://shaders/plaster_tex.gdshader")
+	rub.set_shader_parameter("gain", 1.05)
+	rub.set_shader_parameter("tex_scale", 0.45)
+	rub.set_shader_parameter("top_y", 100.0)
+	rub.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+	rub.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+	rub.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+	_parallax(rub, "Bricks078", "")
+	lm["rubble"] = rub
+	var z0 := SLOPE_AT.z
+	var x_min := SLOPE_STEPS_X - 15.0
+	var x_max := SLOPE_RAMP_X + 15.0
+	var z_top := z0 - SLOPE_LEN - 10.0
+
+	# ---- the hill: a grid of dry grass and earth, with rubble walls where it is cut off
+	var step := 2.0
+	var x := x_min
+	while x < x_max - 0.01:
+		var z := z0
+		while z > z_top + 0.01:
+			var p00 := Vector3(x, _slope_h(x, z), z)
+			var p10 := Vector3(x + step, _slope_h(x + step, z), z)
+			var p11 := Vector3(x + step, _slope_h(x + step, z - step), z - step)
+			var p01 := Vector3(x, _slope_h(x, z - step), z - step)
+			var nrm := (p10 - p00).cross(p01 - p00).normalized()
+			if nrm.y < 0.0:
+				nrm = -nrm
+			var g := rng.randf()
+			var col := Color(0.58, 0.56, 0.36).lerp(Color(0.50, 0.44, 0.33), g * 0.6)
+			mb.quad("stone", p00, p10, p11, p01, nrm, col)
+			z -= step
+		x += step
+	for sx in [x_min, x_max]:                            # side walls
+		var top := _slope_h(sx, z_top)
+		var nx := Vector3(signf(sx - SLOPE_AT.x), 0, 0)
+		mb.tri("rubble", Vector3(sx, 0, z0), Vector3(sx, 0, z_top), Vector3(sx, top, z_top), nx)
+	mb.quad("rubble", Vector3(x_min, 0, z_top), Vector3(x_max, 0, z_top),
+		Vector3(x_max, _slope_h(x_max, z_top), z_top), Vector3(x_min, _slope_h(x_min, z_top), z_top), Vector3(0, 0, -1))
+
+	# ---- the stepped lane: one stone step every half metre
+	var hw := SLOPE_LANE_W * 0.5
+	var tread := 0.5
+	var k := 0
+	while (k + 1) * tread <= SLOPE_LEN + 0.01:
+		var zc := z0 - (k + 0.5) * tread
+		var top_y := SLOPE_STEEP * (k + 0.5) * tread
+		var shade := Color(0.76, 0.73, 0.67).darkened(rng.randf() * 0.08)
+		mb.box("stone", Vector3(SLOPE_STEPS_X, top_y - 0.25, zc), Vector3(SLOPE_LANE_W, 0.5, tread), Basis.IDENTITY, shade)
+		k += 1
+	# ---- the ramped lane: cobbles on the slope, with a pale stone band across every 3 m
+	var r0 := Vector3(SLOPE_RAMP_X - hw, 0.02, z0)
+	var r1 := Vector3(SLOPE_RAMP_X + hw, 0.02, z0)
+	var up := Vector3(0, SLOPE_GENTLE * SLOPE_LEN, -SLOPE_LEN)
+	var rn := Vector3(0, 1, SLOPE_GENTLE).normalized()
+	mb.quad("cobble_warm", r0, r1, r1 + up, r0 + up, rn)
+	var bz := 3.0
+	while bz < SLOPE_LEN:
+		var by := SLOPE_GENTLE * bz
+		mb.box("stone", Vector3(SLOPE_RAMP_X, by, z0 - bz), Vector3(SLOPE_LANE_W, 0.08, 0.3),
+			Basis(Vector3.RIGHT, rn, Vector3.RIGHT.cross(rn)), Color(0.80, 0.76, 0.69))
+		bz += 3.0
+	# ---- a terrace wall closing the top of each lane
+	for lx in [SLOPE_STEPS_X, SLOPE_RAMP_X]:
+		var ty := _slope_h(lx, z0 - SLOPE_LEN)
+		mb.box("rubble", Vector3(lx, ty + 0.6, z0 - SLOPE_LEN - 0.3), Vector3(SLOPE_LANE_W + 0.4, 1.6, 0.6))
+
+	# ---- the houses
+	var seed_n := 301
+	for row in SLOPE_ROWS:
+		var steps: bool = row.lane == "steps"
+		var lx: float = SLOPE_STEPS_X if steps else SLOPE_RAMP_X
+		var grade: float = SLOPE_STEEP if steps else SLOPE_GENTLE
+		var side: float = row.side                       # -1: west of the lane, +1: east of it
+		var za := z0 - 1.0                               # downhill end of the next house
+		var count: int = row.houses.size()
+		for i in count:
+			var h: Dictionary = row.houses[i]
+			var w: float = h.w
+			var zb := za - w                             # uphill end
+			var z_door := zb + 1.45                      # the door bay is the uphill one
+			var floor_y := grade * (z0 - z_door)
+			var cx := lx + side * (hw + SLOPE_DEPTH * 0.5)
+			var spec := {
+				"name": "Slope%d" % seed_n, "pos": Vector3(cx, floor_y, (za + zb) * 0.5), "rot": -90.0 * side,
+				"w": w, "d": SLOPE_DEPTH, "floors": h.floors, "wealth": h.wealth, "seed": seed_n,
+				"tint": h.tint, "trim": CREAM, "shutter": h.shutter, "base_y": floor_y,
+				"walls": {"front": {"door_at": "last" if side < 0.0 else "first", "ground_pots": false}},
+			}
+			# west of the lane the house's right-hand end is uphill; east of it, its left-hand end
+			var down := "side" if i == 0 else "party"
+			var uphill := "side" if i == count - 1 else "party"
+			spec["faces"] = {"front": "lane", "back": "back",
+				"right": uphill if side < 0.0 else down, "left": down if side < 0.0 else uphill}
+			_kit_house(spec, wall_shader).name = spec.name
+			seed_n += 2
+			# rubble base under the level floor, down into the hill at the downhill end
+			var low := minf(_slope_h(cx - SLOPE_DEPTH * 0.5, za), _slope_h(cx + SLOPE_DEPTH * 0.5, za)) - 0.4
+			var bh := floor_y - low
+			mb.box("rubble", Vector3(cx, floor_y - bh * 0.5 - 0.005, (za + zb) * 0.5), Vector3(SLOPE_DEPTH + 0.14, bh, w + 0.14))
+			# doorstep: a stone landing at floor level, and on the steep lane a step down from it
+			var dx := lx + side * (hw - 0.45)
+			mb.box("stone", Vector3(dx, floor_y - 0.3, z_door), Vector3(0.9, 0.6, 1.7), Basis.IDENTITY, Color(0.80, 0.77, 0.71))
+			if steps:
+				mb.box("stone", Vector3(dx, floor_y - 0.3 - 0.14, z_door + 1.05), Vector3(0.9, 0.6, 0.4), Basis.IDENTITY, Color(0.76, 0.73, 0.67))
+			za = zb
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(lm)
+	mi.name = "SlopeTest"
+	add_child(mi)
+
+	_label("Stepped lane\nrises 32 cm per metre (about 18 degrees)\none step every half metre", Vector3(SLOPE_STEPS_X, 21.0, z0 - 12.0))
+	_label("Ramped lane\nrises 13 cm per metre (about 7 degrees)\ncobbles, no steps", Vector3(SLOPE_RAMP_X, 17.0, z0 - 12.0))
+	VIEWS.append_array([
+		{"name": "slope-both", "target": Vector3(SLOPE_AT.x, 6.0, -12.0), "yaw": 0.0, "pitch": -12.0, "dist": 58.0, "fov": 46.0},
+		{"name": "slope-steps", "target": Vector3(SLOPE_STEPS_X, 4.5, -10.0), "yaw": 0.0, "pitch": 6.0, "dist": 17.0, "fov": 58.0},
+		{"name": "slope-ramp", "target": Vector3(SLOPE_RAMP_X, 3.0, -10.0), "yaw": 0.0, "pitch": 2.0, "dist": 17.0, "fov": 58.0},
+		{"name": "slope-steps-bases", "target": Vector3(SLOPE_STEPS_X - 1.0, 3.2, -9.0), "yaw": 52.0, "pitch": -4.0, "dist": 9.0, "fov": 55.0},
+		{"name": "slope-ramp-bases", "target": Vector3(SLOPE_RAMP_X - 1.0, 1.6, -9.0), "yaw": 52.0, "pitch": -4.0, "dist": 9.0, "fov": 55.0},
+		{"name": "slope-above", "target": Vector3(SLOPE_AT.x, 3.0, -14.0), "yaw": 28.0, "pitch": -38.0, "dist": 62.0, "fov": 44.0},
+	])
 
 
 ## Every bay of the kit on one free-standing wall (v1.12), laid out like tools/kit/preview.py.
@@ -1585,7 +1761,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

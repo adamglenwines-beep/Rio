@@ -128,7 +128,9 @@ static func compose(run: Dictionary) -> Dictionary:
 			for i in n:
 				if is_equal_approx(mix[i], NARROW):
 					narrow.append(i)
-			if narrow.size() == 1:
+			if run.has("door_at"):                           # slope test (v1.17): door at the uphill end
+				door_i = 0 if run.door_at == "first" else n - 1
+			elif narrow.size() == 1:
 				door_i = narrow[0]                           # the odd narrow bay is the door-and-stair bay
 			elif n % 2 == 1:
 				door_i = n / 2
