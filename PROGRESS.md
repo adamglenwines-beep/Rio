@@ -1855,3 +1855,20 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   for the base, cellar door, landing and an upper-floor door; (4) something in the back yards
   and courtyards; (5) speed of re-planning.
 - **Nobody has judged** any of v1.23 to v1.30 by eye on a PC, or how drawing feels on a slope.
+
+### Godot test v1.36 · Ground, wear and low plants (chat session, 10 Dec 2026)
+- Built on branch `ground-textures` while other builds ran, merged when they were done. Two
+  passes: ground textures first (Adam: "Ok to 1"), then height blending, a wear map and low
+  plants (Adam chose all three, low cover only, wear placement left to Claude).
+- Three CC0 ground sets blended into `field.gdshader`; height maps settle the edges between
+  ground kinds; `scripts/ground_cover.gd` paints trodden ground from lanes, houses, yards and
+  closed blocks and scatters tufts, weeds and low scrub off it; `data/ground.json`; panel button
+  "Ground plants: on/off"; `--noplants`, `--nowear`, `--plainground`.
+- Decided without asking: wear inside closed blocks at a lower level; plants thin out beyond
+  110 m of the town's middle; browser build gets about a third of the plants; no plant shadows.
+- **Got worse:** each refresh is 0.15 to 0.9 s slower in the cloud workspace; the painted green
+  rows on the terraces look flatter beside textured soil; plants float a little in low sun.
+  **Tune next:** leaf cards or a leaf texture for scrub, scrub shadows, wear that knows doors
+  and routes, real plants on the terraces. Details: "Ground textures, wear and low plants
+  (v1.36)" in `godot/README.md` and `claude/ground-textures-2026-12-10.md`.
+- **Nobody has judged** it on the PC renderer, or measured the frame rate with the plants on.

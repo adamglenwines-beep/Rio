@@ -1,4 +1,8 @@
-# Ground textures (branch `ground-textures`, 10 Dec 2026) — not merged, not published
+# Ground textures, wear and low plants — live as Godot v1.36 (10 Dec 2026)
+
+**Status (07:30, 10 Dec):** merged into `godot-v1` and `main` and published as "Borgo · Godot test v1.36 · Ground, wear and low plants", after Adam said the other build had finished. The sections below were written while it was still a separate branch (`ground-textures`); read "not merged" there as history. The other chats' branches `kit-plants` and `kit-textured` are still unmerged and were not touched.
+
+**Checked at publish:** the exported browser build was loaded in headless Chrome: it starts, shows the v1.36 label, the paths test shows the textured ground, plants and the "Ground plants" button, with no errors. Browser download is about 86.6 MB (was 83.4 MB). In the browser build the bare-earth patches look pinker than in the desktop screenshots, and the stone pattern visibly repeats close up (one copy every 4 m). Still not seen on the PC renderer.
 
 Built in a chat while other builds were running, so it sits on its own branch, off
 `godot-v1` at `cd927cc`. No version bump, no web export, nothing live. When it is merged, fold

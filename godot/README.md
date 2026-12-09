@@ -764,3 +764,31 @@ Two packs of props made in side chats are now in the game.
 2. Flat colours with baked shading, like the other props; plain up close.
 3. The stalls were placed by hand on the test piazza. Drawn towns get no market.
 4. The fruit display is heavy (every fruit is modelled).
+
+## Ground textures, wear and low plants (v1.36)
+The open ground of the paths test (flat, hillside, valley) was noise-painted colour. Now:
+- **Textures.** Three CC0 sets from `assets/textures`, copied to `textures/` at 1024 px:
+  `Ground063` (stony scrub) where the ground is green, `Ground081` (dry stony earth) where it
+  is dry, `Ground053` (red-brown soil) on worked terraces. Each keeps the colour and brightness
+  the ground had there and adds its stones, grit and some of its own hue. Drawn at two sizes
+  (4 m near, 23 m and turned far off) blended by camera distance, against tiling. `_c` is the
+  colour; `_nh` holds the normal map in red and green and the height map in blue.
+- **Height blending.** Where green and dry ground meet, the kind standing higher at that spot
+  wins, so stones stay proud of the earth round them.
+- **Wear.** `scripts/ground_cover.gd` paints a top-down map (1 m squares) of trodden ground:
+  beside lanes, round houses, in back yards, and more lightly inside closed blocks. The shader
+  turns it into pale packed earth. Repainted on every refresh, so it follows growth. It comes
+  from where lanes and houses are, not from people walking.
+- **Low plants.** Tufts of dry grass, leafy weeds and low scrub, built in code, in 32 m squares
+  that are not drawn beyond 120 m (90 m in the browser). None on worn ground, lanes, paving,
+  rock, sand or terrace walls. The browser build gets about a third as many. Panel button
+  "Ground plants: on/off".
+- Numbers: `data/ground.json`. Shaders: `shaders/field.gdshader`, `shaders/ground_plant.gdshader`.
+- Flags: `--noplants`, `--nowear`, `--plainground` (old ground, for comparison).
+- **These textures must keep mipmaps on** in their import settings: the shader reads each
+  set's average colour from the smallest mip. (Fixed numbers for the averages came out about
+  twice too dark in the browser renderer and washed the ground out.)
+- Pictures: `screenshots/ground/` (before and after pairs).
+- Rough: plants are plainly low-poly and cast no shadows; height blending only shows close up;
+  wear does not know where doors are; the green rows on terraces are still painted. Not seen
+  on the PC renderer; frame rate with the plants on a real PC is unmeasured.
