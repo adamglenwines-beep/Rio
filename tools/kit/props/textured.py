@@ -481,12 +481,352 @@ def display_focaccia_tex():
     return roots
 
 
+# ================================================================ linen
+
+WEAVE_TILE = 0.128                 # metres covered by one repeat of the weave texture
+WEAVE_PX = 512
+THREADS = 64                       # threads per repeat each way (2 mm pitch: coarse, so it reads)
+
+# cloth colours, multiplied into COLOR_0 together with the baked shading (linear values)
+LINEN_TINTS = {
+    "natural": (0.60, 0.47, 0.29),     # unbleached flax
+    "greige": (0.42, 0.36, 0.27),      # darker raw linen
+    "bleached": (0.86, 0.83, 0.74),
+    "indigo": (0.07, 0.13, 0.30),      # blue of Genoa
+}
+
+
+def linen_textures():
+    n, T = WEAVE_PX, THREADS
+    px = WEAVE_TILE / n
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    u, v = xx / n * T, yy / n * T
+    iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - iu, v - iv
+    rs = np.random.RandomState(5)
+    # every thread has its own thickness and tone; a few are slubs (thick, pale stretches)
+    warp_w = 1 + 0.18 * rs.randn(T); weft_w = 1 + 0.18 * rs.randn(T)
+    warp_t = 1 + 0.07 * rs.randn(T); weft_t = 1 + 0.07 * rs.randn(T)
+    along_warp = band_noise(n, n, WEAVE_TILE, WEAVE_TILE, 1.2, 8, 60, 51)     # varies along a thread
+    along_weft = band_noise(n, n, WEAVE_TILE, WEAVE_TILE, 1.2, 8, 60, 52)
+    ww = np.clip(warp_w[iu % T] * (1 + 0.22 * along_warp[:, (iu[0] * n // T) % n][:, :] * 0 + 0.22 * blur(along_warp, WEAVE_TILE, WEAVE_TILE * 0.05, 0.004)), 0.5, 1.8)
+    wf = np.clip(weft_w[iv % T] * (1 + 0.22 * blur(along_weft, WEAVE_TILE * 0.05, WEAVE_TILE, 0.004)), 0.5, 1.8)
+    hw = np.sin(math.pi * fu) ** (1 / ww) * (0.55 + 0.45 * np.sin(math.pi * fv))
+    hf = np.sin(math.pi * fv) ** (1 / wf) * (0.55 + 0.45 * np.sin(math.pi * fu))
+    top = (iu + iv) % 2 == 0
+    h = np.where(top, hw * ww, hf * wf)
+    tone = np.where(top, warp_t[iu % T], weft_t[iv % T])
+    # streaks: long uneven bands along both thread directions, the look of hand-spun linen
+    sx = band_noise(n, n, WEAVE_TILE, WEAVE_TILE * 14, 1.0, 20, 200, 53)
+    sy = band_noise(n, n, WEAVE_TILE * 14, WEAVE_TILE, 1.0, 20, 200, 54)
+    streak = 1 + 0.055 * sx + 0.055 * sy
+    val = (0.74 + 0.26 * np.clip(h, 0, 1.3) / 1.3) * tone * streak
+    base = np.clip(val[..., None] * srgb(1.0, 0.985, 0.95), 0, 1)
+    hm = (h * 0.00045 + 0.00012 * (sx + sy)).astype(np.float32)
+    nrm = normal_from_height(hm, px, px, 1.0)
+
+    # ticking: indigo stripes running along the cloth (they vary with u)
+    period = WEAVE_TILE / 4
+    d = np.abs(((xx * px) % period) - period / 2)
+    mask = (d < 0.0035).astype(np.float32) + ((d > 0.0055) & (d < 0.0068)).astype(np.float32)
+    mask = np.clip(mask * (0.86 + 0.14 * np.clip(h, 0, 1)), 0, 1)
+    stripe = lerp(base, base * srgb(0.20, 0.30, 0.56), mask[..., None])
+
+    # roll end (left 256 px) and the edges of folded cloth (right 256 px)
+    e = 256
+    yy, xx = np.mgrid[0:e, 0:e].astype(np.float32)
+    cx, cy = (xx - e / 2 + 0.5) / (e / 2), (yy - e / 2 + 0.5) / (e / 2)
+    r = np.hypot(cx, cy)
+    th = np.arctan2(cy, cx)
+    wob = band_noise(e, e, 1, 1, 1.5, 2, 12, 55)
+    turns = 11
+    ph = (r * (1 + 0.025 * wob)) * turns - th / TAU
+    f = ph - np.floor(ph)
+    gap = smooth(0.30, 0.05, f) * smooth(0.06, 0.12, r)
+    fray = band_noise(e, e, 1, 1, 0.5, 40, 120, 56)
+    endc = (0.93 - 0.50 * gap) * (1 + 0.035 * fray)
+    endc = np.where(r < 0.06, 0.45, endc)
+    end_img = np.zeros((e, 2 * e, 3), np.float32)
+    end_img[:, :e] = np.clip(endc[..., None] * srgb(1.0, 0.985, 0.95), 0, 1)
+    layers = 5
+    fl = (yy / e * layers) % 1.0
+    wob2 = band_noise(e, e, 1, 1, 1.6, 2, 14, 57)
+    fl = ((yy / e + 0.012 * wob2) * layers) % 1.0
+    lgap = smooth(0.20, 0.03, fl) + smooth(0.90, 1.0, fl) * 0.4
+    edge = (0.92 - 0.48 * np.clip(lgap, 0, 1)) * (1 + 0.035 * fray)
+    end_img[:, e:] = np.clip(edge[..., None] * srgb(1.0, 0.985, 0.95), 0, 1)
+
+    imgs = {"weave": to_image("linen_weave", base), "normal": to_image("linen_normal", nrm, False),
+            "stripe": to_image("linen_stripe", stripe), "end": to_image("linen_end", end_img)}
+    return {
+        "Linen": textured_material("Linen", imgs["weave"], imgs["normal"], rough=0.93),
+        "LinenStripe": textured_material("LinenStripe", imgs["stripe"], imgs["normal"], rough=0.93),
+        "LinenEnd": textured_material("LinenEnd", imgs["end"], rough=0.95),
+    }
+
+
+def _slot(kind, tint):
+    """Slot name carrying its tint, e.g. 'Linen@natural'. Folded back to the bare slot at the end."""
+    name = f"{kind}@{tint}"
+    C.COLOURS.setdefault(name, ((0.8, 0.75, 0.62), 0.93, {}))
+    return name
+
+
+def finish_cloth(ob, mats):
+    """After bake_ao: multiply the tint into COLOR_0, then fold 'Slot@tint' back to 'Slot'
+    (one material per texture, however many cloth colours there are)."""
+    me = ob.data
+    names = [m.name.split(".")[0] for m in me.materials]
+    tint_colours(ob, {nm: LINEN_TINTS[nm.split("@")[1]] for nm in names if "@" in nm})
+    bare = []
+    for nm in names:
+        b = nm.split("@")[0]
+        if b not in bare:
+            bare.append(b)
+    remap = [bare.index(nm.split("@")[0]) for nm in names]
+    idx = [remap[p.material_index] for p in me.polygons]
+    keep = {b: (mats.get(b) or me.materials[names.index(b)]) for b in bare}
+    me.materials.clear()
+    for b in bare:
+        me.materials.append(keep[b])
+    me.polygons.foreach_set("material_index", idx)
+    me.update()
+
+
+def _section(r, flat, ledge_at, segs=16):
+    """Cross-section of a rolled bolt in the YZ plane: a slightly squashed spiral whose radius
+    steps where the cloth ends (the ledge), with a flattened underside. Returns (y, z, theta)."""
+    pts = []
+    step = 0.0045
+    for k in range(segs + 1):
+        th = ledge_at + TAU * k / segs
+        rho = r - step / 2 + step * (1 - k / segs)      # thickest just after the ledge
+        y, z = 1.07 * rho * math.cos(th), 0.90 * rho * math.sin(th)
+        z = max(z, -flat * 0.90 * r)
+        pts.append((y, z, th))
+    return pts
+
+
+def bolt(p, m, rng, tint, kind="Linen", L=0.62, r=0.072, flat=0.8, ledge_at=None, ties=True):
+    """A bolt of linen rolled on itself, lying along X."""
+    ledge_at = rng.uniform(0.9, 2.2) if ledge_at is None else ledge_at
+    slot, end = _slot(kind, tint), _slot("LinenEnd", "bleached" if kind == "LinenStripe" else tint)
+    sec = _section(r, flat, ledge_at)
+    n = len(sec)
+    rings = 5
+    xs = [-L / 2 + L * i / (rings - 1) for i in range(rings)]
+    swell = [1 + rng.uniform(-0.025, 0.025) for _ in xs]
+    arc = [0.0]
+    for k in range(1, n):
+        arc.append(arc[-1] + math.dist(sec[k][:2], sec[k - 1][:2]))
+    v0 = rng.uniform(0, 1)
+    verts, uvs = [], []
+    for i, x in enumerate(xs):
+        for k, (y, z, th) in enumerate(sec):
+            verts.append((x, y * swell[i], z * swell[i] if z > -flat * 0.9 * r + 1e-6 else z))
+            uvs.append((x / WEAVE_TILE, v0 + arc[k] / WEAVE_TILE))
+    faces = [(i * n + k, (i + 1) * n + k, (i + 1) * n + k + 1, i * n + k + 1) for i in range(rings - 1) for k in range(n - 1)]
+    p.add(slot, verts, faces, m, True, uvs)
+    # the ledge: the cut end of the cloth, a small step along the roll
+    a, b = sec[0], sec[-1]
+    lv = [(x, q[0] * swell[i], q[1] * swell[i]) for i, x in enumerate(xs) for q in (b, a)]
+    lf = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(rings - 1)]
+    p.add(end, lv, lf, m, False, [(0.75, 0.5)] * len(lv))
+    # the ends: the spiral of cloth layers, pushed in or out a little as real rolls are
+    for e_, x in ((0, -L / 2), (1, L / 2)):
+        sgn = -1 if e_ == 0 else 1
+        tel = rng.uniform(-0.006, 0.010) * sgn
+        i = 0 if e_ == 0 else rings - 1
+        ring = [(x, q[0] * swell[i], q[1] * swell[i]) for q in sec[:-1]]
+        zc = sum(q[2] for q in ring) / len(ring)
+        mid = [(x + tel * 0.6, q[1] * 0.5, zc + (q[2] - zc) * 0.5) for q in ring]
+        vs = ring + mid + [(x + tel, 0, zc)]
+        k_ = len(ring)
+        rm = max(1.07 * r, 1e-6)
+        uv = [(0.25 + 0.238 * sgn * q[1] / rm, 0.5 + 0.476 * (q[2] - zc) / rm) for q in ring]
+        uv += [(0.25 + 0.119 * sgn * q[1] / rm, 0.5 + 0.238 * (q[2] - zc) / rm) for q in ring]
+        uv += [(0.25, 0.5)]
+        fs = [(j, (j + 1) % k_, k_ + (j + 1) % k_, k_ + j) for j in range(k_)]
+        fs += [(k_ + j, k_ + (j + 1) % k_, 2 * k_) for j in range(k_)]
+        if e_ == 1:
+            fs = [tuple(reversed(f)) for f in fs]
+        p.add(end, vs, fs, m, False, uv)
+    if ties:
+        for x in (-L * 0.3, L * 0.3):
+            path = [(x + 0.002 * math.sin(k), q[0] * 1.012, q[1] * 1.012 + 0.0005) for k, q in enumerate(sec[:-1:1])]
+            p.sweep("Rope", path[::1], radius=0.0035, segs=4, m=m, closed=True, caps=False)
+
+
+def _catmull(pts, per=6):
+    out = []
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = (Vector(q) for q in P[i - 1:i + 3])
+        for k in range(per):
+            t = k / per
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(Vector(pts[-1]))
+    return out
+
+
+def drape(p, m, rng, path_yz, tint, kind="Linen", width=0.52, cols=12, wave=0.022, thick=0.003):
+    """A length of cloth following path_yz (points in the YZ plane), hanging in soft folds that
+    grow with distance from where it leaves the roll. Two faces, 3 mm apart."""
+    slot = _slot(kind, tint)
+    path = _catmull([(0, y, z) for (y, z) in path_yz], per=4)
+    s = [0.0]
+    for i in range(1, len(path)):
+        s.append(s[-1] + (path[i] - path[i - 1]).length)
+    total = s[-1]
+    ph1, ph2 = rng.uniform(0, TAU), rng.uniform(0, TAU)
+    rows = []
+    for i, q in enumerate(path):
+        a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+        t = (b - a).normalized()
+        nrm = Vector((0, -t.z, t.y))
+        if nrm.z - 0.3 * nrm.y < 0:          # always the side facing up and away from the pile
+            nrm = -nrm
+        amp = wave * smooth(0.04, 0.45, s[i] / total) * (1 - 0.45 * smooth(0.86, 1.0, s[i] / total))
+        drift = 0.03 * math.sin(ph1 + 2.2 * s[i] / total) * smooth(0.1, 0.9, s[i] / total)
+        narrow = 1 - 0.13 * smooth(0.2, 1.0, s[i] / total)          # folds take up some width
+        row = []
+        for c in range(cols + 1):
+            fx = c / cols - 0.5
+            w = amp * (math.sin(fx * 10 + ph1 + s[i] * 3) * 0.65 + math.sin(fx * 19 + ph2 - s[i] * 5) * 0.35)
+            pt = q + nrm * (w + 1.0 * amp + 0.004) + Vector((fx * width * narrow + drift, 0, 0))   # folds only lift off the pile
+            pt.z = max(pt.z, 0.004 + (thick if nrm.z > 0 else 0.0))
+            row.append((pt, nrm))
+        rows.append(row)
+    nr, nc = len(rows), cols + 1
+    v0 = rng.uniform(0, 1)
+    for side in (0, 1):
+        verts = [tuple(pt - nrm * (thick if side else 0.0)) for row in rows for (pt, nrm) in row]
+        uvs = [((c / cols - 0.5) * width / WEAVE_TILE, v0 + s[i] / WEAVE_TILE) for i in range(nr) for c in range(nc)]
+        faces = [(i * nc + c, i * nc + c + 1, (i + 1) * nc + c + 1, (i + 1) * nc + c) for i in range(nr - 1) for c in range(nc - 1)]
+        vs_test = Vector(verts[nc]) - Vector(verts[0])
+        up = vs_test.cross(Vector(verts[1]) - Vector(verts[0]))       # normal of (0, 1, nc+1, nc) is -up
+        want_flip = (up.dot(rows[0][0][1]) > 0) != bool(side)
+        if want_flip:
+            faces = [tuple(reversed(f)) for f in faces]
+        p.add(slot, verts, faces, m, True, uvs)
+
+
+def folded(p, m, rng, tint, kind="Linen", w=0.36, d=0.27, h=0.032):
+    """One folded length of cloth: rounded fold at the front (-Y), layered edges on the other sides."""
+    slot, end = _slot(kind, tint), _slot("LinenEnd", "bleached" if kind == "LinenStripe" else tint)
+    nxs, nys, arc_n = 4, 3, 5
+    sag = [[rng.uniform(-0.002, 0.002) for _ in range(nxs + 1)] for _ in range(nys + 1 + 2 * arc_n)]
+    # profile in YZ: bottom back -> bottom front -> round the fold -> top front -> top back
+    prof = [(d / 2 - d * j / nys * (1 - h / 2 / d), 0.0) for j in range(nys + 1)]
+    yf = -d / 2 + h / 2
+    prof = [(d / 2 + (yf - d / 2) * j / nys, 0.0) for j in range(nys + 1)]
+    prof += [(yf - h / 2 * math.sin(math.pi * k / arc_n), h / 2 - h / 2 * math.cos(math.pi * k / arc_n)) for k in range(1, arc_n)]
+    prof += [(yf + (d / 2 - yf) * j / nys, h) for j in range(nys + 1)]
+    arc = [0.0]
+    for k in range(1, len(prof)):
+        arc.append(arc[-1] + math.dist(prof[k], prof[k - 1]))
+    verts, uvs = [], []
+    v0 = rng.uniform(0, 1)
+    for k, (y, z) in enumerate(prof):
+        for i in range(nxs + 1):
+            x = -w / 2 + w * i / nxs
+            lift = sag[k % len(sag)][i] if z > h * 0.9 else 0.0
+            verts.append((x, y, z + lift))
+            uvs.append((x / WEAVE_TILE, v0 + arc[k] / WEAVE_TILE))
+    n = nxs + 1
+    faces = [(k * n + i, (k + 1) * n + i, (k + 1) * n + i + 1, k * n + i + 1) for k in range(len(prof) - 1) for i in range(nxs)]
+    p.add(slot, verts, faces, m, True, uvs)
+    # layered edges: back, and the two sides (a fan over the profile)
+    p.add(end, [(-w / 2, d / 2, 0), (w / 2, d / 2, 0), (w / 2, d / 2, h), (-w / 2, d / 2, h)], [(1, 0, 3, 2)], m, False,
+          [(0.52, 0.02), (0.98, 0.02), (0.98, 0.98), (0.52, 0.98)])
+    for sx in (-1, 1):
+        vs = [(sx * w / 2, y, z) for (y, z) in prof]
+        uv = [(0.52 + 0.46 * (y + d / 2) / d, 0.02 + 0.96 * z / h) for (y, z) in prof]
+        k_ = len(prof)
+        fs = [(j, k_ - 1 - j, k_ - 2 - j, j + 1) for j in range(k_ // 2 - 1)]
+        if sx == 1:
+            fs = [tuple(reversed(f)) for f in fs]
+        p.add(end, vs, fs, m, False, uv)
+
+
+def linen_bolts_tex():
+    mats = linen_textures()
+    roots = []
+    R, PITCH, DZ = 0.072, 0.158, 0.108
+    plans = {0: [2], 1: [3, 2], 2: [4, 3, 2]}
+    looks = [("natural", "Linen"), ("bleached", "LinenStripe"), ("greige", "Linen"), ("bleached", "Linen"),
+             ("indigo", "Linen"), ("natural", "Linen"), ("bleached", "LinenStripe"), ("natural", "Linen"), ("greige", "Linen")]
+    for L, layers in plans.items():
+        rng = random.Random(90 + L)
+        root = node(f"Fill{L}")
+        p = Part(f"Fill{L}_linen")
+        yc = -0.17                                   # middle of the bolt pile; folded cloth sits behind it
+        bw = 0.76
+        y_lo, y_hi = yc - layers[0] * PITCH / 2 - 0.05, 0.50
+        prng = random.Random(3)
+        nplank = 5
+        for i in range(nplank):
+            p.tone = prng.uniform(0.9, 1.08)
+            a = y_lo + (y_hi - y_lo) * i / nplank
+            p.box("Wood", (-bw / 2 + prng.uniform(0, 0.01), a + 0.002, 0.05), (bw / 2 - prng.uniform(0, 0.01), a + (y_hi - y_lo) / nplank - 0.002, 0.08), bevel=0.004)
+        p.tone = None
+        for bx in (-0.27, 0.27):
+            p.box("Wood", (bx - 0.035, y_lo + 0.03, 0), (bx + 0.035, y_hi - 0.03, 0.05), bevel=0.004)
+
+        k = 0
+        front = []                                    # front-most bolt of each layer: (y, z centre)
+        for li, cnt in enumerate(layers):
+            for j in range(cnt):
+                y = yc + (j - (cnt - 1) / 2) * PITCH + rng.uniform(-0.006, 0.006)
+                flat = 0.8 if li == 0 else 0.93
+                z = 0.08 + flat * 0.9 * R + li * DZ + (0.0 if li == 0 else 0.004)
+                tint, kind = looks[k % len(looks)]
+                k += 1
+                top_front = (li == len(layers) - 1 and j == 0)
+                if top_front and L >= 1:
+                    tint, kind = "bleached", "LinenStripe"
+                if j == 0:
+                    front.append((y, z))
+                bolt(p, M((rng.uniform(-0.035, 0.035), y, z), (0, 0, rng.uniform(-2.5, 2.5))), rng, tint, kind,
+                     L=rng.uniform(0.58, 0.64), r=R * rng.uniform(0.96, 1.03), flat=flat,
+                     ledge_at=math.radians(100) if top_front and L >= 1 else None, ties=not (top_front and L >= 1))
+
+        if L >= 1:
+            # the top bolt left partly unrolled: cloth down the front of the pile, over the board edge
+            y_t, z_t = front[-1]
+            path = [(y_t + 0.012, z_t + 0.9 * R + 0.004), (y_t - 0.055, z_t + 0.055)]
+            for (yb, zb) in reversed(front[:-1]):
+                path.append((yb - 0.066, zb + 0.060))
+            path += [(y_lo - 0.014, 0.090), (y_lo - 0.040, 0.040), (y_lo - 0.075, 0.012), (y_lo - 0.12, 0.007)]
+            drape(p, M((-0.10, 0, 0)), rng, path, "bleached", "LinenStripe", width=0.34)
+
+        # folded lengths behind the pile
+        folds = [("natural", "Linen"), ("bleached", "Linen"), ("indigo", "Linen"), ("bleached", "LinenStripe"), ("greige", "Linen")]
+        for i in range((1, 3, 5)[L]):
+            tint, kind = folds[i]
+            folded(p, M((-0.15 + rng.uniform(-0.012, 0.012), 0.345 + rng.uniform(-0.01, 0.01), 0.08 + i * 0.0325),
+                        (0, 0, rng.uniform(-6, 6))), rng, tint, kind)
+        if L == 2:
+            for i in range(2):
+                tint, kind = (("greige", "Linen"), ("bleached", "Linen"))[i]
+                folded(p, M((0.22, 0.36, 0.08 + i * 0.0325), (0, 0, 90 + rng.uniform(-5, 5))), rng, tint, kind, w=0.25, d=0.24)
+
+        ob = p.finish(parent=root, name=f"Fill{L}_mesh")
+        bake_ao(ob, dist=0.16, rays=20, strength=0.9, floor=0.3)
+        finish_cloth(ob, mats)
+        roots.append(root)
+    return roots
+
+
 # ================================================================ run
 
 PIECES = [
     C.Piece("display_focaccia_tex", display_focaccia_tex,
             "Table display: focaccia genovese with painted textures. A slab in its baking tin, a slab cut "
             "into squares, stacked slabs. Fill0-2. Same footprint as market/display_focaccia."),
+    C.Piece("linen_bolts_tex", linen_bolts_tex,
+            "Ground stockpile: rolled bolts of linen tied with twine (natural, bleached, striped ticking, "
+            "indigo), one left partly unrolled over the pile, folded lengths behind. Fill0-2."),
 ]
 
 ABOUT = ("Borgo textured props. Made by tools/kit/props/textured.py in Blender. Same conventions as the other "

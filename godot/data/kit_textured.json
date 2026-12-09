@@ -53,6 +53,54 @@
       "tris": 5376
      }
     }
+   },
+   "linen_bolts_tex": {
+    "file": "kit/props/textured/linen_bolts_tex.glb",
+    "description": "Ground stockpile: rolled bolts of linen tied with twine (natural, bleached, striped ticking, indigo), one left partly unrolled over the pile, folded lengths behind. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "Rope",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.75,
+     "d": 1.16,
+     "h": 0.43,
+     "min_z": 0.0
+    },
+    "tris": 11926,
+    "file_kb": 1055,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.75,
+       "d": 0.87,
+       "h": 0.2,
+       "min_z": 0.0
+      },
+      "tris": 1394
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.75,
+       "d": 1.08,
+       "h": 0.33,
+       "min_z": 0.0
+      },
+      "tris": 3974
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.75,
+       "d": 1.16,
+       "h": 0.43,
+       "min_z": 0.0
+      },
+      "tris": 6558
+     }
+    }
    }
   }
  }

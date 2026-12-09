@@ -146,7 +146,7 @@ def focaccia(out, quick):
     for i in range(3):
         fills.append(load(os.path.join(P, "textured", "display_focaccia_tex.glb"), (-1.1 + i * 1.1, -3.0, 0.0), keep=f"Fill{i}"))
     res = (1100, 700) if quick else (1800, 1100)
-    cam = C.setup_render_scene(res=res, samples=24 if quick else 64)
+    cam = C.setup_render_scene(res=res, samples=24 if quick else 48)
     hook_ao()
     shot(cam, new, (0.25, -1.0, 0.85), os.path.join(out, "focaccia-new-close.jpg"), lens=60)
     if quick:
@@ -166,12 +166,12 @@ def linen(out, quick):
     for i in range(3):
         fills.append(load(os.path.join(P, "textured", "linen_bolts_tex.glb"), (-1.3 + i * 1.3, -3.5, 0.0), keep=f"Fill{i}"))
     res = (1100, 700) if quick else (1800, 1100)
-    cam = C.setup_render_scene(res=res, samples=24 if quick else 64)
+    cam = C.setup_render_scene(res=res, samples=24 if quick else 48)
     hook_ao()
     shot(cam, new, (0.55, -1.0, 0.6), os.path.join(out, "linen-new-close.jpg"), lens=60)
+    shot(cam, new, (-0.8, -0.5, 0.45), os.path.join(out, "linen-new-other-side.jpg"), lens=60)
     if quick:
         return
-    shot(cam, new, (-0.7, -0.7, 0.9), os.path.join(out, "linen-new-other-side.jpg"), lens=60)
     shot(cam, old, (0.55, -1.0, 0.6), os.path.join(out, "linen-old-close.jpg"), lens=60)
     shot(cam, sum(fills, []), (0.0, -1.0, 0.8), os.path.join(out, "linen-fills.jpg"), lens=70, margin=0.03)
     pr = person(0, 0.9)
