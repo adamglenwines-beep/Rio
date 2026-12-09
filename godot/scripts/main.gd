@@ -1061,6 +1061,15 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	fm.shader = load("res://shaders/field.gdshader")
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
+	# ground textures (data/ground.json); --plainground gives the old painted ground for comparison
+	var gcfg: Dictionary = JSON.parse_string(FileAccess.open("res://data/ground.json", FileAccess.READ).get_as_text())
+	for key in ["scrub", "dry", "soil"]:
+		var set_name: String = gcfg[key]
+		fm.set_shader_parameter(key + "_tex", _tex(set_name + "_c"))
+		fm.set_shader_parameter(key + "_nrm", _tex(set_name + "_n"))
+	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump"]:
+		fm.set_shader_parameter(key, float(gcfg[key]))
+	fm.set_shader_parameter("tex_amount", 0.0 if OS.get_cmdline_user_args().has("--plainground") else float(gcfg.amount))
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
 		PlotField.land = "hill"

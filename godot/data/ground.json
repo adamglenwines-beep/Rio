@@ -1,0 +1,14 @@
+{
+	"_about": "Ground textures on the path-drawing field, hillside and valley (shaders/field.gdshader). Sets are CC0, from assets/textures, copied to godot/textures at 1024 px. The textures need mipmaps switched on in their import settings: the shader reads each set's average colour from the smallest mip.",
+	"amount": 1.0,
+	"scrub": "Ground063",
+	"dry": "Ground081",
+	"soil": "Ground053",
+	"tile_near": 4.0,
+	"tile_far": 23.0,
+	"far_from": 20.0,
+	"far_to": 90.0,
+	"own_hue": 0.45,
+	"contrast": 1.0,
+	"bump": 0.7
+}
