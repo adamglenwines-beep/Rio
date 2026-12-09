@@ -1,6 +1,6 @@
 class_name PropKit
 extends RefCounted
-## The prop kit: reads data/kit_props.json and puts the Blender-made props (tools/kit/props/)
+## The prop kit: reads data/kit_props.json (plus kit_market.json and kit_goods.json) and puts the Blender-made props (tools/kit/props/)
 ## into the scene. Every copy of a prop shares the meshes of its .glb; materials are shared per
 ## slot name (Wood, Stone, HullPaint, ...) and can be recoloured per copy.
 
@@ -27,6 +27,15 @@ static func ready() -> void:
 		return
 	var f := FileAccess.open("res://data/kit_props.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text())
+	# The later packs keep their own lists (v1.35): the market pack and the goods props.
+	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json"]:
+		if not FileAccess.file_exists(extra):
+			continue
+		var more: Dictionary = JSON.parse_string(FileAccess.open(extra, FileAccess.READ).get_as_text())
+		for g in more.groups:
+			data.groups[g] = more.groups[g]
+		if more.has("placing"):
+			data["placing"] = more.placing
 	for g in data.groups:
 		for id in data.groups[g]:
 			var p: Dictionary = data.groups[g][id]

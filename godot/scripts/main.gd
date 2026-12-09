@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.34 · The town grows"
+const VERSION := "Borgo · Godot test v1.35 · Market on the piazza"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -304,6 +304,7 @@ func _ready() -> void:
 		_kit_wealth_row(wall_shader)
 		_prop_row()
 		_prop_dressing()
+		_market()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -1483,7 +1484,7 @@ func _prop_row() -> void:
 	root.name = "PropRow"
 	add_child(root)
 	var items := []      # [id, variant, width, depth, height]
-	for g in ["street", "resources", "harbour", "boat"]:
+	for g in ["street", "resources", "harbour", "boat", "goods"]:
 		for id in PropKit.ids(g):
 			var vs := PropKit.variants(id)
 			if id == "gozzo":
@@ -1524,6 +1525,47 @@ func _prop_row() -> void:
 	var mid := (PROP_ROW_AT.z - 22.0 + z) * 0.5
 	VIEWS.insert(VIEWS.size() - row_n, {"name": "props-all", "target": Vector3(PROP_ROW_AT.x, 0.5, mid), "yaw": 0.0, "pitch": -40.0, "dist": 44.0, "fov": 46.0})
 	_label("Prop kit: every piece", Vector3(PROP_ROW_AT.x, 6.5, PROP_ROW_AT.z - 24.0), 0.016)
+
+
+## A small market set up on the piazza (v1.35), from the market pack (tools/kit/props/market.py).
+## Stalls stand round the fountain and face it. Each stall lists what is laid out on its table.
+const MARKET_TABLE_Y := 0.84
+const MARKET := [
+	# [stall, position, turned (degrees; 0 = front towards the sea), variant, colours, [[display, variant], ...]]
+	["stall_canopy", Vector3(-6.4, 0, -2.4), 90.0, "", {},
+		[["display_vegetables", "Fill2"], ["display_fruit", "Fill2"]]],
+	["stall_canopy", Vector3(6.5, 0, -2.2), -90.0, "", {"CanopyA": Color(0.17, 0.38, 0.35), "CanopyB": Color(0.90, 0.86, 0.74)},
+		[["display_wine_oil", "Fill2"], ["display_pottery", "Fill1"]]],
+	["stall_fish", Vector3(-1.7, 0, 3.5), 180.0, "Fill2", {}, []],
+	["stall_table", Vector3(2.0, 0, 3.6), 180.0, "Cloth", {},
+		[["display_bread", "Fill2"], ["display_focaccia", "Fill1"]]],
+]
+
+func _market() -> void:
+	var root := Node3D.new()
+	root.name = "Market"
+	add_child(root)
+	for st in MARKET:
+		var at: Vector3 = st[1]
+		var turn := deg_to_rad(float(st[2]))
+		PropKit.add(root, st[0], at, st[2], st[3], st[4])
+		var shows: Array = st[5]
+		for i in shows.size():
+			var off := Vector3(-0.52 + 1.04 * i, MARKET_TABLE_Y + (0.008 if st[3] == "Cloth" else 0.0), 0.0)
+			PropKit.add(root, shows[i][0], at + off.rotated(Vector3.UP, turn), st[2], shows[i][1])
+	# the odds and ends: scales on the greengrocer's table, spare baskets, an umbrella over the fish, a hawker
+	PropKit.add(root, "scales", Vector3(-6.4, MARKET_TABLE_Y, -2.4) + Vector3(1.03, 0, -0.27).rotated(Vector3.UP, deg_to_rad(90.0)), 90.0)
+	PropKit.add(root, "basket_stack", Vector3(-7.1, 0, -4.4), 30.0)
+	PropKit.add(root, "basket_stack", Vector3(7.3, 0, -0.2), 200.0)
+	PropKit.add(root, "umbrella", Vector3(-1.7, 0, 4.35), 0.0, "", {"CanopyA": Color(0.80, 0.56, 0.16), "CanopyB": Color(0.92, 0.88, 0.76)})
+	PropKit.add(root, "hawker_cart", Vector3(-4.3, 0, -6.3), 150.0, "", {"CanopyA": Color(0.20, 0.33, 0.55), "CanopyB": Color(0.92, 0.88, 0.76)})
+	VIEWS.append_array([
+		{"name": "market", "target": Vector3(0.0, 1.0, -1.5), "yaw": 0.0, "pitch": -28.0, "dist": 21.0, "fov": 50.0},
+		{"name": "market-greengrocer", "target": Vector3(-6.0, 1.2, -2.4), "yaw": -70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
+		{"name": "market-fish-bread", "target": Vector3(0.2, 1.0, 3.2), "yaw": 180.0, "pitch": -18.0, "dist": 8.5, "fov": 50.0},
+		{"name": "market-wine-pots", "target": Vector3(6.2, 1.2, -2.2), "yaw": 70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
+		{"name": "market-from-lane", "target": Vector3(0.5, 1.4, -1.0), "yaw": 172.0, "pitch": -8.0, "dist": 15.0, "fov": 55.0},
+	])
 
 
 ## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,

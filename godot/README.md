@@ -742,3 +742,25 @@ time.
 5. The town always starts at the first point of the first lane drawn.
 6. Courtyards are paved and get their well before any house stands round them.
 
+
+## Market on the piazza (v1.35)
+Two packs of props made in side chats are now in the game.
+- **Market pack** (`tools/kit/props/market.py`, list in `data/kit_market.json`, notes in
+  `kit/props/market/README.md`): 13 pieces. Two stalls with striped canopies, a plain table,
+  a fishmonger's slab, an umbrella, six table displays (vegetables, fruit, bread, focaccia,
+  pottery, wine and oil) with three fill levels each, scales, baskets, a hawker's cart.
+- **A small market** stands round the fountain on the piazza: `MARKET` and `_market()` in
+  `scripts/main.gd`. Each stall lists what is laid out on its table; displays sit at the
+  table-top height (0.84 m), two per table. Canopy colours are set per stall.
+- **Goods props** (`tools/kit/props/goods.py`, list in `data/kit_goods.json`, notes in
+  `tools/kit/props/GOODS.md`): 17 pieces such as amphorae, firewood, a wine press and an
+  olive mill. They are in the labelled prop row only, after the boat.
+- `scripts/prop_kit.gd` now reads all three lists.
+- Views `market`, `market-greengrocer`, `market-fish-bread`, `market-wine-pots`,
+  `market-from-lane`. Pictures: `screenshots/kit-market/v1.35-market.jpg`.
+
+**Rough**
+1. Decoration only. Nothing in the game uses a market yet, and the fill levels are fixed.
+2. Flat colours with baked shading, like the other props; plain up close.
+3. The stalls were placed by hand on the test piazza. Drawn towns get no market.
+4. The fruit display is heavy (every fruit is modelled).
