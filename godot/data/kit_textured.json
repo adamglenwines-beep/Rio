@@ -1,0 +1,59 @@
+{
+ "about": "Borgo textured props. Made by tools/kit/props/textured.py in Blender. Same conventions as the other prop manifests (metres, pivot bottom-centre, pieces face +Z in Godot, 'AO' baked in COLOR_0, fill levels are child nodes), except that the slots listed under 'textured_slots' carry image textures (colour, normal, roughness) embedded in the .glb: the game must keep the material's textures and roughness, and must not repaint those slots with a flat colour.",
+ "textured_slots": [
+  "Focaccia",
+  "Linen",
+  "LinenStripe",
+  "LinenEnd"
+ ],
+ "groups": {
+  "textured": {
+   "display_focaccia_tex": {
+    "file": "kit/props/textured/display_focaccia_tex.glb",
+    "description": "Table display: focaccia genovese with painted textures. A slab in its baking tin, a slab cut into squares, stacked slabs. Fill0-2. Same footprint as market/display_focaccia.",
+    "slots": [
+     "Wood",
+     "Iron",
+     "Focaccia"
+    ],
+    "size_m": {
+     "w": 0.92,
+     "d": 0.66,
+     "h": 0.09,
+     "min_z": 0.0
+    },
+    "tris": 10918,
+    "file_kb": 1585,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.06,
+       "min_z": 0.0
+      },
+      "tris": 1470
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.06,
+       "min_z": 0.0
+      },
+      "tris": 4072
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.09,
+       "min_z": 0.0
+      },
+      "tris": 5376
+     }
+    }
+   }
+  }
+ }
+}
