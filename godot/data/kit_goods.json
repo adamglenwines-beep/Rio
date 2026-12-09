@@ -1,0 +1,984 @@
+{
+ "about": "Borgo goods props (branch kit-goods). Made by tools/kit/props/goods.py in Blender. Same conventions as kit_props.json: metres, pivot bottom-centre on the ground, pieces face +Z in Godot, material names are slots the game recolours, 'AO' is baked ambient occlusion in COLOR_0, variants and fill levels are child nodes (show one).",
+ "slots": {
+  "Wood": {
+   "preview_rgb": [
+    0.42,
+    0.3,
+    0.19
+   ],
+   "note": "standard kit slot"
+  },
+  "WoodPaint": {
+   "preview_rgb": [
+    0.22,
+    0.42,
+    0.3
+   ],
+   "note": "standard kit slot"
+  },
+  "Stone": {
+   "preview_rgb": [
+    0.56,
+    0.53,
+    0.49
+   ],
+   "note": "standard kit slot"
+  },
+  "Iron": {
+   "preview_rgb": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "note": "standard kit slot"
+  },
+  "Terracotta": {
+   "preview_rgb": [
+    0.66,
+    0.33,
+    0.2
+   ],
+   "note": "standard kit slot"
+  },
+  "Rope": {
+   "preview_rgb": [
+    0.62,
+    0.52,
+    0.36
+   ],
+   "note": "standard kit slot"
+  },
+  "Cloth": {
+   "preview_rgb": [
+    0.66,
+    0.57,
+    0.42
+   ],
+   "note": "standard kit slot"
+  },
+  "Wicker": {
+   "preview_rgb": [
+    0.6,
+    0.46,
+    0.27
+   ],
+   "note": "standard kit slot"
+  },
+  "Glass": {
+   "preview_rgb": [
+    0.1,
+    0.12,
+    0.13
+   ],
+   "note": "standard kit slot"
+  },
+  "LampGlow": {
+   "preview_rgb": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "note": "standard kit slot"
+  },
+  "HullPaint": {
+   "preview_rgb": [
+    0.86,
+    0.86,
+    0.83
+   ],
+   "note": "standard kit slot"
+  },
+  "HullTrim": {
+   "preview_rgb": [
+    0.1,
+    0.33,
+    0.62
+   ],
+   "note": "standard kit slot"
+  },
+  "Fish": {
+   "preview_rgb": [
+    0.55,
+    0.6,
+    0.64
+   ],
+   "note": "standard kit slot"
+  },
+  "Plant": {
+   "preview_rgb": [
+    0.17,
+    0.33,
+    0.12
+   ],
+   "note": "standard kit slot"
+  },
+  "Bark": {
+   "preview_rgb": [
+    0.27,
+    0.21,
+    0.15
+   ],
+   "note": "log bark (Wood is the cut end grain)"
+  },
+  "Fruit": {
+   "preview_rgb": [
+    0.25,
+    0.27,
+    0.12
+   ],
+   "note": "olives / lemons in baskets (preview colour differs per piece)"
+  },
+  "HullBottom": {
+   "preview_rgb": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "note": "antifouling below the boat's waterline"
+  },
+  "Net": {
+   "preview_rgb": [
+    0.55,
+    0.42,
+    0.3
+   ],
+   "note": "fishing net: small embedded RGBA mesh texture, alpha-clipped, double-sided"
+  },
+  "Cork": {
+   "preview_rgb": [
+    0.72,
+    0.52,
+    0.32
+   ],
+   "note": "cork net floats"
+  },
+  "Water": {
+   "preview_rgb": [
+    0.16,
+    0.27,
+    0.27
+   ],
+   "note": "still water surface in wells, fountains and troughs"
+  },
+  "Marble": {
+   "preview_rgb": [
+    0.85,
+    0.84,
+    0.8
+   ],
+   "note": "cafe table top"
+  },
+  "Soil": {
+   "preview_rgb": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "earth in planters"
+  },
+  "WaterMask": {
+   "preview_rgb": [
+    0.2,
+    0.5,
+    0.9
+   ],
+   "note": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat"
+  },
+  "Charcoal": {
+   "preview_rgb": [
+    0.045,
+    0.045,
+    0.05
+   ],
+   "note": "charcoal lumps and dust"
+  },
+  "Lime": {
+   "preview_rgb": [
+    0.9,
+    0.89,
+    0.85
+   ],
+   "note": "slaked lime / quicklime, chalky white"
+  },
+  "Clay": {
+   "preview_rgb": [
+    0.5,
+    0.36,
+    0.27
+   ],
+   "note": "raw dug clay"
+  },
+  "Salt": {
+   "preview_rgb": [
+    0.93,
+    0.93,
+    0.92
+   ],
+   "note": "coarse sea salt"
+  },
+  "Glaze": {
+   "preview_rgb": [
+    0.3,
+    0.2,
+    0.08
+   ],
+   "note": "dark glazed band and inside of oil jars"
+  },
+  "Oil": {
+   "preview_rgb": [
+    0.42,
+    0.4,
+    0.06
+   ],
+   "note": "olive oil surface in an open jar"
+  },
+  "Linen": {
+   "preview_rgb": [
+    0.8,
+    0.76,
+    0.66
+   ],
+   "note": "linen cloth (Cloth is sacking)"
+  },
+  "Bread": {
+   "preview_rgb": [
+    0.72,
+    0.5,
+    0.24
+   ],
+   "note": "baked crust"
+  },
+  "Veg": {
+   "preview_rgb": [
+    0.62,
+    0.12,
+    0.08
+   ],
+   "note": "second vegetable colour (tomatoes, onions); Plant is the green"
+  }
+ },
+ "groups": {
+  "goods": {
+   "amphora": {
+    "file": "kit/props/goods/amphora.glb",
+    "description": "Two-handled terracotta amphora, 0.73 m, flat foot so it stands.",
+    "slots": [
+     "Terracotta"
+    ],
+    "size_m": {
+     "w": 0.41,
+     "d": 0.4,
+     "h": 0.73,
+     "min_z": 0.0
+    },
+    "tris": 748,
+    "tris_unique": 748,
+    "ao_baked": true,
+    "node": "Amphora"
+   },
+   "amphora_group": {
+    "file": "kit/props/goods/amphora_group.glb",
+    "description": "Group of amphorae; every one is an instance of one shared mesh.",
+    "slots": [
+     "Terracotta"
+    ],
+    "size_m": {
+     "w": 1.49,
+     "d": 0.88,
+     "h": 0.73,
+     "min_z": 0.0
+    },
+    "tris": 7480,
+    "tris_unique": 748,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.4,
+       "d": 0.4,
+       "h": 0.73,
+       "min_z": 0.0
+      },
+      "tris": 748,
+      "children": [
+       "Fill0_amphora0"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.82,
+       "d": 0.82,
+       "h": 0.73,
+       "min_z": 0.0
+      },
+      "tris": 2244,
+      "children": [
+       "Fill1_amphora0",
+       "Fill1_amphora1",
+       "Fill1_amphora2"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.49,
+       "d": 0.82,
+       "h": 0.73,
+       "min_z": 0.0
+      },
+      "tris": 4488,
+      "children": [
+       "Fill2_amphora0",
+       "Fill2_amphora1",
+       "Fill2_amphora2",
+       "Fill2_amphora3",
+       "Fill2_amphora4",
+       "Fill2_amphora5"
+      ]
+     }
+    }
+   },
+   "oil_jar": {
+    "file": "kit/props/goods/oil_jar.glb",
+    "description": "Orcio: big-bellied olive oil jar 0.92 m, glazed shoulder, rope band. Closed has a wooden lid; Open shows the oil.",
+    "slots": [
+     "Terracotta",
+     "Glaze",
+     "Rope",
+     "Wood",
+     "Oil"
+    ],
+    "size_m": {
+     "w": 0.82,
+     "d": 0.82,
+     "h": 0.99,
+     "min_z": 0.0
+    },
+    "tris": 4336,
+    "tris_unique": 4336,
+    "ao_baked": true,
+    "variants": {
+     "Closed": {
+      "size_m": {
+       "w": 0.82,
+       "d": 0.82,
+       "h": 0.99,
+       "min_z": 0.0
+      },
+      "tris": 2228,
+      "children": [
+       "Closed_mesh"
+      ]
+     },
+     "Open": {
+      "size_m": {
+       "w": 0.82,
+       "d": 0.82,
+       "h": 0.93,
+       "min_z": 0.0
+      },
+      "tris": 2108,
+      "children": [
+       "Open_mesh"
+      ]
+     }
+    }
+   },
+   "pot_stack": {
+    "file": "kit/props/goods/pot_stack.glb",
+    "description": "Potter's stock: nested flowerpots, bowls and jugs.",
+    "slots": [
+     "Terracotta",
+     "Glaze"
+    ],
+    "size_m": {
+     "w": 1.25,
+     "d": 0.91,
+     "h": 0.42,
+     "min_z": -0.0
+    },
+    "tris": 13772,
+    "tris_unique": 13772,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.22,
+       "d": 0.22,
+       "h": 0.28,
+       "min_z": -0.0
+      },
+      "tris": 744,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.83,
+       "d": 0.6,
+       "h": 0.41,
+       "min_z": -0.0
+      },
+      "tris": 4912,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.25,
+       "d": 0.91,
+       "h": 0.42,
+       "min_z": -0.0
+      },
+      "tris": 8116,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "roof_tile_stack": {
+    "file": "kit/props/goods/roof_tile_stack.glb",
+    "description": "Curved clay roof tiles (coppi) nested in rows on two bearers.",
+    "slots": [
+     "Wood",
+     "Terracotta"
+    ],
+    "size_m": {
+     "w": 0.47,
+     "d": 1.08,
+     "h": 0.4,
+     "min_z": 0.0
+    },
+    "tris": 6656,
+    "tris_unique": 6656,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.46,
+       "d": 0.24,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 360,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.47,
+       "d": 0.66,
+       "h": 0.28,
+       "min_z": 0.0
+      },
+      "tris": 1448,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.47,
+       "d": 1.08,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 4848,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "charcoal_heap": {
+    "file": "kit/props/goods/charcoal_heap.glb",
+    "description": "Heap of charcoal; a sack beside the larger heaps.",
+    "slots": [
+     "Charcoal",
+     "Cloth",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 2.73,
+     "d": 2.23,
+     "h": 0.71,
+     "min_z": -0.06
+    },
+    "tris": 12184,
+    "tris_unique": 12184,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.1,
+       "d": 1.12,
+       "h": 0.28,
+       "min_z": -0.06
+      },
+      "tris": 1556,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 2.17,
+       "d": 1.8,
+       "h": 0.44,
+       "min_z": -0.03
+      },
+      "tris": 3972,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.73,
+       "d": 2.23,
+       "h": 0.68,
+       "min_z": -0.03
+      },
+      "tris": 6656,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "clay_heap": {
+    "file": "kit/props/goods/clay_heap.glb",
+    "description": "Heap of dug clay in lumps; a spade stuck in the larger heaps.",
+    "slots": [
+     "Clay",
+     "Wood",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 2.27,
+     "d": 2.6,
+     "h": 1.34,
+     "min_z": -0.03
+    },
+    "tris": 4372,
+    "tris_unique": 4372,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.16,
+       "d": 1.09,
+       "h": 0.21,
+       "min_z": -0.02
+      },
+      "tris": 764,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.86,
+       "d": 1.67,
+       "h": 1.27,
+       "min_z": -0.03
+      },
+      "tris": 1408,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 2.27,
+       "d": 2.6,
+       "h": 1.33,
+       "min_z": -0.02
+      },
+      "tris": 2200,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "lime_bin": {
+    "file": "kit/props/goods/lime_bin.glb",
+    "description": "Slaked lime in a three-sided plank bin 1.5 x 1.1 m, spilling out of the open front.",
+    "slots": [
+     "Wood",
+     "Lime"
+    ],
+    "size_m": {
+     "w": 1.63,
+     "d": 1.42,
+     "h": 0.58,
+     "min_z": 0.0
+    },
+    "tris": 2724,
+    "tris_unique": 2724,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.63,
+       "d": 1.22,
+       "h": 0.58,
+       "min_z": 0.0
+      },
+      "tris": 908,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.63,
+       "d": 1.32,
+       "h": 0.58,
+       "min_z": 0.0
+      },
+      "tris": 908,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.63,
+       "d": 1.42,
+       "h": 0.58,
+       "min_z": 0.0
+      },
+      "tris": 908,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "salt_tub": {
+    "file": "kit/props/goods/salt_tub.glb",
+    "description": "Coopered tub of coarse salt, 0.68 m across, with a wooden scoop.",
+    "slots": [
+     "Wood",
+     "Iron",
+     "Salt"
+    ],
+    "size_m": {
+     "w": 0.68,
+     "d": 0.68,
+     "h": 0.51,
+     "min_z": -0.05
+    },
+    "tris": 2826,
+    "tris_unique": 2826,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.68,
+       "d": 0.68,
+       "h": 0.49,
+       "min_z": -0.05
+      },
+      "tris": 942,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.68,
+       "d": 0.68,
+       "h": 0.43,
+       "min_z": 0.0
+      },
+      "tris": 942,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.68,
+       "d": 0.68,
+       "h": 0.45,
+       "min_z": 0.0
+      },
+      "tris": 942,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "firewood_stack": {
+    "file": "kit/props/goods/firewood_stack.glb",
+    "description": "Split firewood stacked on two rails between stakes.",
+    "slots": [
+     "Bark",
+     "Wood"
+    ],
+    "size_m": {
+     "w": 0.53,
+     "d": 1.82,
+     "h": 1.2,
+     "min_z": -0.0
+    },
+    "tris": 3552,
+    "tris_unique": 3552,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.52,
+       "d": 0.88,
+       "h": 0.46,
+       "min_z": -0.0
+      },
+      "tris": 324,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.52,
+       "d": 1.41,
+       "h": 0.78,
+       "min_z": -0.0
+      },
+      "tris": 1004,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.52,
+       "d": 1.82,
+       "h": 1.2,
+       "min_z": -0.0
+      },
+      "tris": 2224,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "linen_bolts": {
+    "file": "kit/props/goods/linen_bolts.glb",
+    "description": "Bolts of linen on a low board.",
+    "slots": [
+     "Wood",
+     "Linen"
+    ],
+    "size_m": {
+     "w": 0.72,
+     "d": 0.94,
+     "h": 0.57,
+     "min_z": 0.0
+    },
+    "tris": 2504,
+    "tris_unique": 2504,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.72,
+       "d": 0.52,
+       "h": 0.21,
+       "min_z": 0.0
+      },
+      "tris": 380,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.72,
+       "d": 0.73,
+       "h": 0.33,
+       "min_z": 0.0
+      },
+      "tris": 752,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.72,
+       "d": 0.94,
+       "h": 0.57,
+       "min_z": 0.0
+      },
+      "tris": 1372,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "grape_basket": {
+    "file": "kit/props/goods/grape_basket.glb",
+    "description": "Wicker basket of dark grapes with vine leaves.",
+    "slots": [
+     "Wicker",
+     "Fruit",
+     "Wood",
+     "Plant"
+    ],
+    "size_m": {
+     "w": 0.62,
+     "d": 0.56,
+     "h": 0.36,
+     "min_z": 0.0
+    },
+    "tris": 8684,
+    "tris_unique": 8684,
+    "ao_baked": true,
+    "node": "GrapeBasket"
+   },
+   "chestnut_basket": {
+    "file": "kit/props/goods/chestnut_basket.glb",
+    "description": "Wicker basket with an arched handle, heaped with chestnuts.",
+    "slots": [
+     "Wicker",
+     "Fruit"
+    ],
+    "size_m": {
+     "w": 0.5,
+     "d": 0.5,
+     "h": 0.45,
+     "min_z": 0.0
+    },
+    "tris": 7236,
+    "tris_unique": 7236,
+    "ao_baked": true,
+    "node": "ChestnutBasket"
+   },
+   "bread_board": {
+    "file": "kit/props/goods/bread_board.glb",
+    "description": "Baker's board with rounds of focaccia and loaves.",
+    "slots": [
+     "Wood",
+     "Bread"
+    ],
+    "size_m": {
+     "w": 1.16,
+     "d": 0.44,
+     "h": 0.22,
+     "min_z": 0.0
+    },
+    "tris": 2344,
+    "tris_unique": 2344,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.16,
+       "d": 0.44,
+       "h": 0.16,
+       "min_z": 0.0
+      },
+      "tris": 368,
+      "children": [
+       "Fill0_mesh"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.16,
+       "d": 0.44,
+       "h": 0.16,
+       "min_z": 0.0
+      },
+      "tris": 748,
+      "children": [
+       "Fill1_mesh"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.16,
+       "d": 0.44,
+       "h": 0.22,
+       "min_z": 0.0
+      },
+      "tris": 1228,
+      "children": [
+       "Fill2_mesh"
+      ]
+     }
+    }
+   },
+   "vegetable_crate": {
+    "file": "kit/props/goods/vegetable_crate.glb",
+    "description": "Market crate of cabbages, tomatoes and onions.",
+    "slots": [
+     "Wood",
+     "Plant",
+     "Veg"
+    ],
+    "size_m": {
+     "w": 0.6,
+     "d": 0.4,
+     "h": 0.37,
+     "min_z": 0.0
+    },
+    "tris": 1504,
+    "tris_unique": 1504,
+    "ao_baked": true,
+    "node": "VegCrate"
+   },
+   "wine_press": {
+    "file": "kit/props/goods/wine_press.glb",
+    "description": "Torchio (basket wine press) on a stone tray with a spout and tub, about 1.95 m tall.",
+    "slots": [
+     "Wood",
+     "Stone",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 1.57,
+     "d": 1.91,
+     "h": 1.95,
+     "min_z": 0.0
+    },
+    "tris": 3940,
+    "tris_unique": 3940,
+    "ao_baked": true,
+    "node": "WinePress"
+   },
+   "olive_mill": {
+    "file": "kit/props/goods/olive_mill.glb",
+    "description": "Frantoio: stone basin 2 m across with an edge-runner wheel on a push beam, and a stack of pressing mats.",
+    "slots": [
+     "Stone",
+     "Fruit",
+     "Wood",
+     "Iron",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 2.76,
+     "d": 2.82,
+     "h": 1.77,
+     "min_z": 0.0
+    },
+    "tris": 1428,
+    "tris_unique": 1428,
+    "ao_baked": true,
+    "node": "OliveMill"
+   }
+  }
+ }
+}
