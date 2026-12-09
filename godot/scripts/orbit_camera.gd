@@ -1,80 +1,200 @@
 extends Camera3D
-## Mouse orbit camera. Left-drag rotates, right-drag (or WASD/arrows) pans, wheel zooms.
-## Keys 1–4 jump to preset views.
+## City-builder camera (v1.21).
+##
+##   WASD / arrow keys   move over the ground          Q / E        turn left / right
+##   middle-drag         turn and tilt                 R / F        tilt up / down
+##   right-drag          move (drag the ground)        wheel        zoom towards the mouse pointer
+##   Alt + left-drag     turn and tilt (for a mouse with no middle button)
+##   keys 1-4            jump to a preset view
+## The left button is left alone, for drawing and selecting.
+##
+## The camera always turns round `target`, the spot on the ground in the middle of the screen.
+## It cannot go under the ground or look up from below: the tilt is kept between looking
+## almost straight down and TILT_FLATTEST, and the camera stays MIN_ABOVE above the ground.
+## Movement is eased: `target`, `yaw`, `pitch` and `dist` are where the camera is heading;
+## the cur_* values are where it is this frame.
+##
+## Buildings in the way are handled by scripts/view_fader.gd, not here.
 
-var target := Vector3(0, 3, -4)
+const TILT_STEEPEST := -88.0      # degrees: almost straight down
+const TILT_FLATTEST := -8.0       # degrees: the lowest the view can be laid
+const MIN_ABOVE := 1.6            # metres the camera stays above the ground
+const DIST_MIN := 4.0
+const DIST_MAX := 160.0
+const EASE := 14.0                # how quickly the camera catches up (bigger = snappier)
+
+var target := Vector3(0, 0, -4)
 var yaw := 0.0
 var pitch := -0.5
 var dist := 42.0
 var presets := []
+var ground := Callable()          # optional: func(x: float, z: float) -> float, the ground height there
+
+var cur_target := Vector3(0, 0, -4)
+var cur_yaw := 0.0
+var cur_pitch := -0.5
+var cur_dist := 42.0
+var _preset_view := true          # a preset is shown exactly as written until the player moves
 
 
 func _ready() -> void:
-	_apply()
+	_snap()
 
 
+func ground_h(x: float, z: float) -> float:
+	return float(ground.call(x, z)) if ground.is_valid() else 0.0
+
+
+## Jump straight to a view (no easing): the numbered buttons and the screenshot mode.
 func set_view(v: Dictionary) -> void:
 	target = v.target
 	yaw = deg_to_rad(v.yaw)
 	pitch = deg_to_rad(v.pitch)
 	dist = v.dist
 	fov = v.get("fov", 45.0)
+	_preset_view = true
+	_snap()
+
+
+func _snap() -> void:
+	cur_target = target
+	cur_yaw = yaw
+	cur_pitch = pitch
+	cur_dist = dist
+	_place()
+
+
+func _place() -> void:
+	var rot := Basis(Vector3.UP, cur_yaw) * Basis(Vector3.RIGHT, cur_pitch)
+	global_transform = Transform3D(rot, cur_target + rot * Vector3(0, 0, cur_dist))
+
+
+## Keep the view within its limits. (Also called by the + and - buttons.)
+func _apply() -> void:
+	dist = clampf(dist, DIST_MIN, DIST_MAX)
+	if _preset_view:
+		pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(8.0))
+		return
+	target.y = ground_h(target.x, target.z)
+	# never flatter than TILT_FLATTEST, and steep enough that the camera clears the ground it is over
+	var flattest := deg_to_rad(TILT_FLATTEST)
+	for i in 3:
+		pitch = clampf(pitch, deg_to_rad(TILT_STEEPEST), flattest)
+		var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+		var p := target + rot * Vector3(0, 0, dist)
+		var need := ground_h(p.x, p.z) + MIN_ABOVE - target.y
+		if p.y - target.y >= need - 0.01:
+			break
+		flattest = -asin(clampf(need / dist, 0.0, 0.999)) - 0.01
+
+
+## The first time the player moves after a preset view: put the turning point on the ground in
+## the middle of the screen, without moving the camera.
+func _take_over() -> void:
+	if not _preset_view:
+		return
+	_preset_view = false
+	var p := global_position
+	var f := -global_transform.basis.z
+	if f.y < -0.14:
+		var t := (p.y - ground_h(target.x, target.z)) / -f.y
+		for i in 2:
+			var hit := p + f * t
+			t = (p.y - ground_h(hit.x, hit.z)) / -f.y
+		target = p + f * t
+		dist = t
+		cur_target = target
+		cur_dist = dist
 	_apply()
 
 
-func _apply() -> void:
-	pitch = clampf(pitch, deg_to_rad(-88), deg_to_rad(8))
-	dist = clampf(dist, 2.0, 120.0)
-	var rot := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
-	global_transform = Transform3D(rot, target + rot * Vector3(0, 0, dist))
+## The spot on the ground under a screen position (null if that is sky).
+func ground_under(pos: Vector2):
+	var o := project_ray_origin(pos)
+	var d := project_ray_normal(pos)
+	if d.y > -0.02:
+		return null
+	var t := (o.y - cur_target.y) / -d.y
+	for i in 2:
+		var hit := o + d * t
+		t = (o.y - ground_h(hit.x, hit.z)) / -d.y
+	return o + d * t
+
+
+func _zoom(factor: float, at) -> void:
+	_take_over()
+	var d2 := clampf(dist * factor, DIST_MIN, DIST_MAX)
+	var f := d2 / dist
+	if at != null and absf(f - 1.0) > 1e-4:
+		var g: Vector3 = at
+		target = g + (target - g) * f                 # the spot under the pointer stays under the pointer
+	dist = d2
+	_apply()
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
-		if e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		var turning: bool = (e.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or ((e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and e.alt_pressed)
+		if turning:
+			_take_over()
 			yaw -= e.relative.x * 0.005
 			pitch -= e.relative.y * 0.005
 			_apply()
-		elif e.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE):
+		elif e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			_take_over()
 			var rot := Basis(Vector3.UP, yaw)
 			target += rot * Vector3(-e.relative.x, 0, -e.relative.y) * dist * 0.0012
 			_apply()
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
-			dist *= 0.9
-			_apply()
+			_zoom(0.88, ground_under(e.position))
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			dist *= 1.1
-			_apply()
+			_zoom(1.0 / 0.88, ground_under(e.position))
 	elif e is InputEventMagnifyGesture:
-		dist /= e.factor
-		_apply()
+		_zoom(1.0 / e.factor, ground_under(e.position))
 	elif e is InputEventPanGesture:
+		_take_over()
 		yaw -= e.delta.x * 0.02
 		pitch -= e.delta.y * 0.02
 		_apply()
-	elif e is InputEventKey and e.pressed:
+	elif e is InputEventKey and e.pressed and not e.echo:
 		var idx: int = e.keycode - KEY_1
-		if idx >= 0 and idx < presets.size():
+		if idx >= 0 and idx < presets.size() and idx < 9:
 			set_view(presets[idx])
 
 
 func _process(dt: float) -> void:
 	var mv := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		mv.z -= 1
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		mv.z += 1
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		mv.x -= 1
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		mv.x += 1
-	if Input.is_key_pressed(KEY_Q):
-		target.y -= dt * dist * 0.4
+	var turn := 0.0
+	var tilt := 0.0
+	if not (Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META)):
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+			mv.z -= 1
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+			mv.z += 1
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+			mv.x -= 1
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+			mv.x += 1
+		if Input.is_key_pressed(KEY_Q):
+			turn += 1
+		if Input.is_key_pressed(KEY_E):
+			turn -= 1
+		if Input.is_key_pressed(KEY_R):
+			tilt -= 1
+		if Input.is_key_pressed(KEY_F):
+			tilt += 1
+	if mv != Vector3.ZERO or turn != 0.0 or tilt != 0.0:
+		_take_over()
+		target += Basis(Vector3.UP, yaw) * mv.normalized() * dt * dist * 0.75
+		yaw += turn * dt * 1.5
+		pitch += tilt * dt * 0.9
 		_apply()
-	if Input.is_key_pressed(KEY_E):
-		target.y += dt * dist * 0.4
-		_apply()
-	if mv != Vector3.ZERO:
-		target += Basis(Vector3.UP, yaw) * mv * dt * dist * 0.6
-		_apply()
+	# ease towards where the camera is heading
+	var k := 1.0 - exp(-EASE * dt)
+	if cur_target.distance_to(target) > 0.001 or absf(cur_yaw - yaw) > 0.0002 or absf(cur_pitch - pitch) > 0.0002 or absf(cur_dist - dist) > 0.001:
+		cur_target = cur_target.lerp(target, k)
+		cur_yaw = lerpf(cur_yaw, yaw, k)
+		cur_pitch = lerpf(cur_pitch, pitch, k)
+		cur_dist = lerpf(cur_dist, dist, k)
+		_place()

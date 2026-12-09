@@ -4,8 +4,8 @@ extends Node3D
 ## works out, and turns mouse clicks and buttons into calls on it. All the rules are in
 ## plots.gd and data/plots.json; this file only draws and listens.
 ##
-## Mouse: a click (press and release without dragging) adds a point; dragging still turns the
-## camera. Double-click, right-click or Enter finishes the path; Backspace takes back the last
+## Mouse: a click (press and release without dragging) adds a point; the camera is turned with
+## the middle button or Q/E (v1.21). Double-click, right-click or Enter finishes the path; Backspace takes back the last
 ## point; Esc gives up the path being drawn.
 
 const KIND_COLOURS := {
@@ -15,6 +15,8 @@ const KIND_COLOURS := {
 	"edge": Color(0.40, 0.70, 0.36),        # deep block: round a courtyard
 	"cut": Color(0.78, 0.36, 0.40),         # had to be made shallower to fit
 	"wedge": Color(0.62, 0.42, 0.80),       # the wedge house in a sharp junction
+	"infill": Color(0.25, 0.72, 0.69),      # a new plot in a gap (v1.20)
+	"annex": Color(0.85, 0.85, 0.85),       # a piece added to the house beside it (drawn in a paler shade of that house)
 }
 
 var plots := Plots.new()
@@ -35,6 +37,7 @@ var status: Label
 var draw_btn: Button
 var delete_btn: Button
 var view_btn: Button
+var fill_btn: Button
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -120,6 +123,8 @@ func _draw_plots() -> void:
 	var mb := MeshBuilder.new()
 	for h in plots.houses:
 		var col: Color = KIND_COLOURS.get(h.kind, Color.WHITE)
+		if h.kind == "annex" and h.has("owner"):
+			col = (KIND_COLOURS.get(plots.houses[h.owner].kind, Color.WHITE) as Color).lightened(0.45)
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
 		var top := []
@@ -358,6 +363,10 @@ func _ui() -> void:
 		show_houses = not show_houses
 		view_btn.text = " Showing: houses " if show_houses else " Showing: plots only "
 		refresh())
+	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
+		Plots.fill_on = not Plots.fill_on
+		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
+		refresh())
 	var ex := Label.new()
 	ex.text = "Ready-made layouts"
 	box.add_child(ex)
@@ -375,12 +384,12 @@ func _status() -> void:
 	var t := ""
 	if tool == "draw":
 		if drawing.is_empty():
-			t = "Click the ground to start a path. Click on a lane to branch off it. Dragging still turns the camera."
+			t = "Click the ground to start a path. Click on a lane to branch off it."
 		else:
 			t = "%d point%s. Keep clicking; finish with Enter, a double-click or a right-click (Esc gives it up). Click the first point to close a loop, or an existing lane to join it." % [drawing.size(), "" if drawing.size() == 1 else "s"]
 	else:
 		t = "Click a lane to delete it."
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
 	if not show_houses:
-		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge]
+		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
 	status.text = t

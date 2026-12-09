@@ -39,6 +39,11 @@ var _nx := 0
 var _nz := 0
 var _lane := PackedInt32Array()
 var _mark := PackedByteArray()   # per cell: 1 = open ground reached from outside, 2 = enclosed by lanes
+var _buckets := {}               # Vector2i (4 m squares) -> PackedInt32Array of [line, segment, line, segment, ...]
+var _tips := []                  # the paved tip in front of each wedge house's nose (gap filling leaves these alone)
+var _lane_polys := []            # the lanes as short overlapping outlines: [Rect2, PackedVector2Array]
+static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
+const BUCKET := 4.0
 
 
 func _init() -> void:
@@ -249,8 +254,31 @@ func _raster() -> void:
 	_lane = PackedInt32Array()
 	_nx = 0
 	_nz = 0
+	_buckets = {}
+	_lane_polys = []
 	if lines.is_empty():
 		return
+	for li in lines.size():
+		var lp: PackedVector2Array = lines[li].pts
+		for si in lp.size() - 1:
+			var mid := (lp[si] + lp[si + 1]) * 0.5
+			var bk := Vector2i(int(floor(mid.x / BUCKET)), int(floor(mid.y / BUCKET)))
+			if not _buckets.has(bk):
+				_buckets[bk] = PackedInt32Array()
+			_buckets[bk].append(li)
+			_buckets[bk].append(si)
+		var at := 0
+		while at < lp.size() - 1:
+			var chunk := lp.slice(at, mini(at + 9, lp.size()))
+			if chunk.size() >= 2:
+				for op in Geometry2D.offset_polyline(chunk, half_w - 0.05, Geometry2D.JOIN_ROUND, Geometry2D.END_BUTT):
+					if Geometry2D.is_polygon_clockwise(op):
+						continue
+					var bb := Rect2(op[0], Vector2.ZERO)
+					for q in op:
+						bb = bb.expand(q)
+					_lane_polys.append([bb, op])
+			at += 7
 	var margin: float = float(cfg.blocks.probe_max) + 3.0
 	_ox = lo.x - margin
 	_oz = lo.y - margin
@@ -302,6 +330,7 @@ func generate() -> void:
 	lines.clear()
 	houses.clear()
 	wedges.clear()
+	_tips.clear()
 	yard_rows.clear()
 	blocks = 0
 	var step: float = cfg.lane.sample_step
@@ -313,6 +342,9 @@ func generate() -> void:
 	for pi in lines.size():
 		for side in [1.0, -1.0]:
 			_strip(pi, side)
+	if fill_on and cfg.has("fill"):
+		_stretch_backs()
+		_fill_pockets()
 	_faces()
 	_yards()
 	# a house on open-ended land that turns out to stand inside a closed block is an edge house
@@ -795,6 +827,7 @@ func _wedge_house(j: Vector2, t1: Vector2, t2: Vector2, theta: float, rng: Rando
 		"d": x_end - minf(p1, p2), "c": c, "r": r, "poly": poly, "kind": "wedge", "path": -1, "side": 0.0,
 		"s0": 0.0, "s1": 0.0, "joined": false, "eaves": true}
 	wedges.append([x, n1, n2, n2])                                # the tip left in front of the nose is paved
+	_tips.append([x, n1, n2])
 	h["seed"] = rng.randi() % 100000
 	h["floors"] = int(_pick(W.floors, rng.randf()))
 	h["wealth"] = _pick(W.wealth, rng.randf())
@@ -842,12 +875,18 @@ func _faces() -> void:
 				faces.append("party")
 			elif lanes >= 2:
 				faces.append("lane")
+				if fill_on and cfg.has("fill"):
+					_apron(p, q, out)
 				if e != 2 and not wedge:
 					walls[e] = {"door": false}                 # a second front, but one door is enough
 			else:
 				faces.append("back" if (e == 2 and cnt == 4) else "side")
 		if wedge:
 			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
+		if fill_on and cfg.has("fill"):
+			_apron(poly[0], poly[1], n)
+		if h.kind == "annex":
+			walls[0] = {"door": false}                           # an added piece is entered from its house
 		# walk the plot the way the kit wants it: front-left, front-right, then on round, as seen
 		# from the lane. If a is on the right, go round the other way.
 		var order := range(cnt)
@@ -875,6 +914,12 @@ func _faces() -> void:
 		# which walls carry eaves: front and back of an ordinary house; the nose and both long
 		# fronts of a wedge house
 		h["eaves"] = [0, 1, cnt - 1] if wedge else [0, 2]
+		if h.kind in ["infill", "annex"] or (not wedge and cnt != 4):
+			var ev := []                                         # an odd-shaped plot: eaves on every wall that is open
+			for k in cnt:
+				if faces[k] != "party":
+					ev.append(k)
+			h["eaves"] = ev if not ev.is_empty() else [0]
 		key += str(h.floors)
 		for k in range(1, cnt):
 			key += faces[k].left(1)
@@ -959,11 +1004,631 @@ func _yards() -> void:
 ## A short account for the screen: how many of what.
 func summary() -> Dictionary:
 	var out := {"paths": paths.size(), "houses": houses.size(), "blocks": blocks,
-		"strip": 0, "through": 0, "pair": 0, "edge": 0, "cut": 0, "wedge": 0, "length": 0.0}
+		"strip": 0, "through": 0, "pair": 0, "edge": 0, "cut": 0, "wedge": 0, "infill": 0, "annex": 0,
+		"stretched": 0, "length": 0.0}
 	for h in houses:
 		out[h.kind] += 1
+		if h.get("stretched", false):
+			out.stretched += 1
 	for ln in lines:
 		var cum: PackedFloat32Array = ln.cum
 		if cum.size() > 0:
 			out.length += cum[cum.size() - 1]
 	return out
+
+
+# ---------------------------------------------------------------- filling the gaps (v1.20)
+#
+# After the rows are laid out, land is still wasted wherever a simple plot (front, two side
+# walls, back parallel to the front) does not fit: behind houses between two lanes, in the nose
+# of a junction, inside tight loops. Three things take it up (numbers: plots.json -> fill):
+#   1. _stretch_backs   a house's back corners run on along its side walls when there is a lane
+#                       or another house close behind to meet, so backs can slant
+#   2. _fill_pockets    small hemmed-in leftovers become a piece added to the house beside them
+#                       ("annex": same colours, built as its own little block), larger ones on a
+#                       lane become a new plot ("infill"), thin ones are paved
+#   3. _apron           paving from every wall that faces a lane out to the lane itself
+
+## Distance from a spot to the nearest lane centre line (99 if none within about 4 m).
+func lane_dist(p: Vector2) -> float:
+	var best := 99.0
+	var bx := int(floor(p.x / BUCKET))
+	var bz := int(floor(p.y / BUCKET))
+	for dz in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var arr = _buckets.get(Vector2i(bx + dx, bz + dz))
+			if arr == null:
+				continue
+			var k := 0
+			while k < arr.size():
+				var lp: PackedVector2Array = lines[arr[k]].pts
+				var si: int = arr[k + 1]
+				best = minf(best, Geometry2D.get_closest_point_to_segment(p, lp[si], lp[si + 1]).distance_to(p))
+				k += 2
+	return best
+
+
+static func _area(poly: Array) -> float:
+	var a := 0.0
+	var n := poly.size()
+	for i in n:
+		a += (poly[i] as Vector2).cross(poly[(i + 1) % n])
+	return absf(a) * 0.5
+
+
+static func _centre(poly: Array) -> Vector2:
+	var c := Vector2.ZERO
+	for q in poly:
+		c += q
+	return c / poly.size()
+
+
+## Smallest corner angle (degrees) of a shape, or -1 if it is not convex.
+static func _min_corner(poly: Array) -> float:
+	var n := poly.size()
+	var sgn := 0.0
+	var best := 180.0
+	for i in n:
+		var a: Vector2 = poly[(i - 1 + n) % n]
+		var b: Vector2 = poly[i]
+		var c: Vector2 = poly[(i + 1) % n]
+		var cr := (b - a).cross(c - b)
+		if absf(cr) > 1e-6:
+			if sgn == 0.0:
+				sgn = signf(cr)
+			elif signf(cr) != sgn:
+				return -1.0
+		best = minf(best, absf(rad_to_deg((a - b).angle_to(c - b))))
+	return best
+
+
+## Is this shape clear of the lanes and of every other house? `ignore` is the house it belongs to.
+func _clear(poly: Array, ignore: int) -> bool:
+	var n := poly.size()
+	var c := _centre(poly)
+	var r := 0.0
+	var small := []
+	for q in poly:
+		r = maxf(r, c.distance_to(q))
+		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+	for e in n:
+		var p: Vector2 = small[e]
+		var q: Vector2 = small[(e + 1) % n]
+		var m := maxi(2, int(ceil(p.distance_to(q) / 0.5)))
+		for k in m + 1:
+			if lane_dist(p.lerp(q, float(k) / m)) < half_w - 0.06:
+				return false
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for q in small:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var gx := lo.x
+	while gx <= hi.x:
+		var gz := lo.y
+		while gz <= hi.y:
+			var g := Vector2(gx, gz)
+			if lane_at(g) != 0 and _inside(small, g) and lane_dist(g) < half_w - 0.3:
+				return false
+			gz += 0.75
+		gx += 0.75
+	for i in houses.size():
+		if i == ignore:
+			continue
+		var o: Dictionary = houses[i]
+		if c.distance_to(o.c) > r + float(o.r):
+			continue
+		if _overlap(small, o.poly):
+			return false
+	return true
+
+
+## How far a line running on from `o` in direction `u` goes before it meets a lane (within
+## reach_lane) or another house (within reach_house). 0 if it meets neither.
+func _ray_reach(o: Vector2, u: Vector2, ignore: int, reach_lane: float, reach_house: float) -> float:
+	var best := 0.0
+	var t := 0.1
+	while t <= reach_lane:
+		if lane_dist(o + u * t) < half_w:
+			var lo := maxf(t - 0.25, 0.0)
+			var hi := t
+			for k in 6:
+				var mid := (lo + hi) * 0.5
+				if lane_dist(o + u * mid) < half_w:
+					hi = mid
+				else:
+					lo = mid
+			best = lo
+			break
+		t += 0.25
+	var a := o + u * 0.1
+	var b := o + u * reach_house
+	for i in houses.size():
+		if i == ignore:
+			continue
+		var h: Dictionary = houses[i]
+		if o.distance_to(h.c) > float(h.r) + reach_house:
+			continue
+		var poly: Array = h.poly
+		for e in poly.size():
+			var x = Geometry2D.segment_intersects_segment(a, b, poly[e], poly[(e + 1) % poly.size()])
+			if x != null:
+				var d: float = o.distance_to(x)
+				if best == 0.0 or d < best:
+					best = d
+	return best
+
+
+func _set_shape(h: Dictionary, poly: Array) -> void:
+	h.poly = poly
+	var c := _centre(poly)
+	var r := 0.0
+	for q in poly:
+		r = maxf(r, c.distance_to(q))
+	h.c = c
+	h.r = r
+	var d := 0.0
+	for q in poly:
+		d = maxf(d, ((q as Vector2) - (h.a as Vector2)).dot(h.back))
+	h.d = d
+
+
+func _stretch_backs() -> void:
+	var F: Dictionary = cfg.fill
+	var reach_lane: float = F.reach_lane
+	var reach_house: float = F.reach_house
+	var min_corner: float = F.min_corner
+	var step := 0.25
+	var base := []
+	var dirs := []
+	var want := []
+	var grown := []
+	for i in houses.size():
+		var h: Dictionary = houses[i]
+		var poly: Array = h.poly
+		base.append(poly.duplicate())
+		grown.append([0.0, 0.0])
+		if h.kind == "wedge" or poly.size() != 4:
+			dirs.append([])
+			want.append([0.0, 0.0])
+			continue
+		var d2 := []
+		var w2 := []
+		for k in 2:
+			var f: Vector2 = poly[k]
+			var r: Vector2 = poly[3 - k]
+			var other: Vector2 = poly[2 + k]
+			var u := (r - f).normalized()
+			d2.append(u)
+			w2.append(_ray_reach(r + (other - r).normalized() * 0.08, u, i, reach_lane, reach_house))
+		dirs.append(d2)
+		want.append(w2)
+	for pass_i in int(reach_lane / step) + 3:
+		var any := false
+		for i in houses.size():
+			for k in 2:
+				if grown[i][k] >= want[i][k] - 1e-4:
+					continue
+				var g: Array = grown[i].duplicate()
+				g[k] = minf(want[i][k], g[k] + step)
+				var b0: Array = base[i]
+				var cand := [b0[0], b0[1], (b0[2] as Vector2) + (dirs[i][1] as Vector2) * g[1], (b0[3] as Vector2) + (dirs[i][0] as Vector2) * g[0]]
+				if _min_corner(cand) >= min_corner and _clear(cand, i):
+					grown[i] = g
+					_set_shape(houses[i], cand)
+					houses[i]["stretched"] = true
+					any = true
+				else:
+					want[i][k] = grown[i][k]
+		if not any:
+			break
+
+
+## Paving from a wall that faces a lane out to the lane. The part that would lie under the lane
+## is cut away, so the two surfaces never flicker against each other.
+func _apron(p: Vector2, q: Vector2, out: Vector2) -> void:
+	var depth: float = cfg.fill.apron
+	var quad := _ccw(PackedVector2Array([p, q, q + out * depth, p + out * depth]))
+	var bb := Rect2(quad[0], Vector2.ZERO)
+	for v in quad:
+		bb = bb.expand(v)
+	var pieces := [quad]
+	for lp in _lane_polys:
+		if not bb.intersects(lp[0]):
+			continue
+		var next := []
+		for piece in pieces:
+			for r in Geometry2D.clip_polygons(piece, lp[1]):
+				if not Geometry2D.is_polygon_clockwise(r):
+					next.append(r)
+		pieces = next
+		if pieces.is_empty():
+			return
+	for piece in pieces:
+		if _area(Array(piece)) < 0.03:
+			continue
+		var tri := Geometry2D.triangulate_polygon(piece)
+		for k in range(0, tri.size(), 3):
+			wedges.append([piece[tri[k]], piece[tri[k + 1]], piece[tri[k + 2]], piece[tri[k + 2]]])
+
+
+func _pave(poly: Array) -> void:
+	for k in range(1, poly.size() - 1):
+		wedges.append([poly[0], poly[k], poly[k + 1], poly[k + 1]])
+
+
+static func _ccw(poly: PackedVector2Array) -> PackedVector2Array:
+	if Geometry2D.is_polygon_clockwise(poly):
+		poly.reverse()
+	return poly
+
+
+## Drop corners that barely matter, so a leftover with a curved edge becomes a few straight walls.
+static func _simplify(poly: Array, small: float, max_corners: int, big: float) -> Array:
+	var p := []
+	for q in poly:
+		if p.is_empty() or (p[-1] as Vector2).distance_to(q) > 0.05:
+			p.append(q)
+	if p.size() > 1 and (p[0] as Vector2).distance_to(p[-1]) < 0.05:
+		p.pop_back()
+	while p.size() > 3:
+		var n := p.size()
+		var bi := -1
+		var ba := 1e9
+		for i in n:
+			var a := absf(((p[i] as Vector2) - (p[(i - 1 + n) % n] as Vector2)).cross((p[(i + 1) % n] as Vector2) - (p[i] as Vector2))) * 0.5
+			if a < ba:
+				ba = a
+				bi = i
+		if ba < small or (n > max_corners and ba < big):
+			p.remove_at(bi)
+		else:
+			break
+	return p
+
+
+## Cut the point off any corner sharper than `sharp` degrees, leaving an end wall `width` wide.
+## The cut-off tips are returned in `tips`.
+static func _blunt(poly: Array, sharp: float, width: float, tips: Array) -> Array:
+	var n := poly.size()
+	var out := []
+	for i in n:
+		var a: Vector2 = poly[(i - 1 + n) % n]
+		var b: Vector2 = poly[i]
+		var c: Vector2 = poly[(i + 1) % n]
+		var ang := absf((a - b).angle_to(c - b))
+		if rad_to_deg(ang) < sharp:
+			var l := (width * 0.5) / sin(ang * 0.5)
+			if l < a.distance_to(b) * 0.7 and l < c.distance_to(b) * 0.7:
+				var p1 := b + (a - b).normalized() * l
+				var p2 := b + (c - b).normalized() * l
+				out.append(p1)
+				out.append(p2)
+				tips.append([p1, b, p2])
+				continue
+		out.append(b)
+	return out
+
+
+func _fill_pockets() -> void:
+	if houses.is_empty() or _nx == 0:
+		return
+	var F: Dictionary = cfg.fill
+	var cell := _cell
+	var rc := int(ceil(float(F.close) / cell))
+	# a window of the lane raster round the houses, with room for the closing to work in
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for h in houses:
+		for q in h.poly:
+			lo = lo.min(q)
+			hi = hi.max(q)
+	var x0 := maxi(0, int(floor((lo.x - _ox) / cell)) - rc - 3)
+	var z0 := maxi(0, int(floor((lo.y - _oz) / cell)) - rc - 3)
+	var x1 := mini(_nx - 1, int(floor((hi.x - _ox) / cell)) + rc + 3)
+	var z1 := mini(_nz - 1, int(floor((hi.y - _oz) / cell)) + rc + 3)
+	var w := x1 - x0 + 1
+	var hgt := z1 - z0 + 1
+	if w < 3 or hgt < 3:
+		return
+	var occ := PackedByteArray()        # 0 open, 1 lane, 2 house
+	occ.resize(w * hgt)
+	for iz in hgt:
+		for ix in w:
+			if _lane[(iz + z0) * _nx + ix + x0] != 0:
+				occ[iz * w + ix] = 1
+	for h in houses:
+		var poly: Array = h.poly
+		var plo := Vector2(1e9, 1e9)
+		var phi := Vector2(-1e9, -1e9)
+		for q in poly:
+			plo = plo.min(q)
+			phi = phi.max(q)
+		for iz in range(maxi(0, int(floor((plo.y - _oz) / cell)) - z0), mini(hgt, int(floor((phi.y - _oz) / cell)) - z0 + 1)):
+			for ix in range(maxi(0, int(floor((plo.x - _ox) / cell)) - x0), mini(w, int(floor((phi.x - _ox) / cell)) - x0 + 1)):
+				if _inside(poly, Vector2(_ox + (ix + x0 + 0.5) * cell, _oz + (iz + z0 + 0.5) * cell)):
+					occ[iz * w + ix] = 2
+	# closing: grow everything built by `close`, then shrink it again; what is left over and
+	# was open ground is a gap narrower than twice that
+	var lim := int(round(float(F.close) / cell * 3.0))
+	var big := 30000
+	var d := PackedInt32Array()
+	d.resize(w * hgt)
+	for i in w * hgt:
+		d[i] = 0 if occ[i] != 0 else big
+	_chamfer(d, w, hgt)
+	var e := PackedInt32Array()
+	e.resize(w * hgt)
+	for i in w * hgt:
+		e[i] = big if d[i] <= lim else 0
+	_chamfer(e, w, hgt)
+	var pocket := PackedByteArray()
+	pocket.resize(w * hgt)
+	for i in w * hgt:
+		if occ[i] == 0 and e[i] > lim:
+			pocket[i] = 1
+	# each separate pocket
+	var stack := PackedInt32Array()
+	var first_new := houses.size()
+	for k0 in w * hgt:
+		if pocket[k0] != 1:
+			continue
+		var cells := PackedInt32Array()
+		var n_occ := 0
+		var n_free := 0
+		stack.append(k0)
+		pocket[k0] = 2
+		while stack.size() > 0:
+			var k := stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			cells.append(k)
+			var ix := k % w
+			var iz := k / w
+			for nb in [[ix - 1, iz], [ix + 1, iz], [ix, iz - 1], [ix, iz + 1]]:
+				if nb[0] < 0 or nb[1] < 0 or nb[0] >= w or nb[1] >= hgt:
+					n_free += 1
+					continue
+				var j: int = nb[1] * w + nb[0]
+				if pocket[j] == 1:
+					pocket[j] = 2
+					stack.append(j)
+				elif pocket[j] == 0:
+					if occ[j] != 0:
+						n_occ += 1
+					else:
+						n_free += 1
+		if cells.size() < 3 or float(n_occ) / maxf(1.0, n_occ + n_free) < float(F.hemmed):
+			continue
+		var pts := PackedVector2Array()
+		for k in cells:
+			var cx := _ox + (k % w + x0) * cell
+			var cz := _oz + (k / w + z0) * cell
+			pts.append(Vector2(cx, cz))
+			pts.append(Vector2(cx + cell, cz))
+			pts.append(Vector2(cx, cz + cell))
+			pts.append(Vector2(cx + cell, cz + cell))
+		var hull := Geometry2D.convex_hull(pts)
+		if hull.size() < 4:
+			continue
+		hull.resize(hull.size() - 1)
+		var grownh := Geometry2D.offset_polygon(_ccw(hull), cell * 0.75, Geometry2D.JOIN_MITER)
+		if grownh.is_empty():
+			continue
+		_pocket_pieces(_ccw(grownh[0]), first_new)
+
+
+## Two-pass distance transform (3 for a step sideways, 4 for a diagonal one).
+static func _chamfer(d: PackedInt32Array, w: int, h: int) -> void:
+	for iz in h:
+		for ix in w:
+			var i := iz * w + ix
+			var v := d[i]
+			if v == 0:
+				continue
+			if ix > 0:
+				v = mini(v, d[i - 1] + 3)
+			if iz > 0:
+				v = mini(v, d[i - w] + 3)
+				if ix > 0:
+					v = mini(v, d[i - w - 1] + 4)
+				if ix < w - 1:
+					v = mini(v, d[i - w + 1] + 4)
+			d[i] = v
+	for iz in range(h - 1, -1, -1):
+		for ix in range(w - 1, -1, -1):
+			var i := iz * w + ix
+			var v := d[i]
+			if v == 0:
+				continue
+			if ix < w - 1:
+				v = mini(v, d[i + 1] + 3)
+			if iz < h - 1:
+				v = mini(v, d[i + w] + 3)
+				if ix < w - 1:
+					v = mini(v, d[i + w + 1] + 4)
+				if ix > 0:
+					v = mini(v, d[i + w - 1] + 4)
+			d[i] = v
+
+
+## Cut the houses and lanes out of a pocket's outline, and decide what each piece left becomes.
+func _pocket_pieces(outline: PackedVector2Array, first_new: int) -> void:
+	var F: Dictionary = cfg.fill
+	var bb := Rect2(outline[0], Vector2.ZERO)
+	for q in outline:
+		bb = bb.expand(q)
+	var pieces := [outline]
+	var cutters := []
+	for i in houses.size():
+		var h: Dictionary = houses[i]
+		if bb.grow(float(h.r)).has_point(h.c):
+			cutters.append(_ccw(PackedVector2Array(h.poly)))
+	for lp in _lane_polys:
+		if bb.intersects(lp[0]):
+			cutters.append(lp[1])
+	for cut in cutters:
+		var next := []
+		for p in pieces:
+			for r in Geometry2D.clip_polygons(p, cut):
+				if not Geometry2D.is_polygon_clockwise(r):
+					next.append(r)
+		pieces = next
+		if pieces.is_empty():
+			return
+	for p in pieces:
+		var poly := _simplify(Array(p), 0.06, 99, 0.0)
+		if poly.size() < 3 or _area(poly) < 1.0:
+			continue
+		var parts := []
+		var hull := Geometry2D.convex_hull(PackedVector2Array(poly))
+		hull.resize(hull.size() - 1)
+		if _area(Array(hull)) - _area(poly) < maxf(0.5, _area(poly) * 0.08):
+			parts.append(Array(hull))
+		else:
+			for part in Geometry2D.decompose_polygon_in_convex(PackedVector2Array(poly)):
+				parts.append(Array(part))
+		for part in parts:
+			_pocket_part(_simplify(part, 0.2, 5, 1.2), first_new)
+
+
+func _pocket_part(poly: Array, first_new: int) -> void:
+	var F: Dictionary = cfg.fill
+	var n := poly.size()
+	if n < 3:
+		return
+	var area := _area(poly)
+	if area < 0.6:
+		return
+	var c := _centre(poly)
+	for tip in _tips:
+		if Geometry2D.point_is_inside_triangle(c, tip[0], tip[1], tip[2]):
+			return                                                    # the paved tip in front of a wedge house stays paved
+	var perim := 0.0
+	var lane_len := 0.0
+	var lane_edge := -1
+	var lane_best := 0.0
+	var open_edge := -1
+	var open_best := 0.0
+	var shared := {}
+	var fronts := {}
+	var closed_len := 0.0
+	for e in n:
+		var p: Vector2 = poly[e]
+		var q: Vector2 = poly[(e + 1) % n]
+		var ln := p.distance_to(q)
+		perim += ln
+		if ln < 0.05:
+			continue
+		var out := Vector2(-(q - p).y, (q - p).x).normalized()
+		if out.dot((p + q) * 0.5 - c) < 0.0:
+			out = -out
+		var m := maxi(2, int(ceil(ln / 0.5)))
+		var seg := ln / m
+		var e_lane := 0.0
+		var e_open := 0.0
+		for k in m:
+			var probe := p.lerp(q, (k + 0.5) / m) + out * 0.4
+			if lane_dist(probe) < half_w + 0.15:
+				e_lane += seg
+				continue
+			var hit := -1
+			for j in first_new:
+				var o: Dictionary = houses[j]
+				if probe.distance_to(o.c) < float(o.r) and _inside(o.poly, probe):
+					hit = j
+					break
+			if hit < 0:
+				e_open += seg
+				continue
+			shared[hit] = shared.get(hit, 0.0) + seg
+			var o2: Dictionary = houses[hit]
+			if Geometry2D.get_closest_point_to_segment(probe, o2.poly[0], o2.poly[1]).distance_to(probe) < 0.7:
+				fronts[hit] = fronts.get(hit, 0.0) + seg
+		lane_len += e_lane
+		closed_len += ln - e_open
+		if e_lane > lane_best:
+			lane_best = e_lane
+			lane_edge = e
+		if e_open > open_best:
+			open_best = e_open
+			open_edge = e
+	var owner := -1
+	var sh := 0.0
+	for j in shared:
+		if shared[j] > sh and houses[j].kind != "wedge":
+			sh = shared[j]
+			owner = j
+	var fat := 2.0 * area / perim                               # roughly the radius of the biggest circle inside
+	if closed_len / perim < 0.6:
+		return                                                    # mostly open land after all
+	var kind := ""
+	if lane_best >= float(F.plot_front) and area >= float(F.plot_area) and fat >= float(F.plot_fat):
+		kind = "infill"
+	elif owner >= 0 and sh >= float(F.annex_shared) and area >= float(F.annex_area) and fat >= float(F.annex_fat) \
+			and fronts.get(owner, 0.0) < sh * 0.5 and (lane_len > 0.3 or area < float(F.yard_area)):
+		kind = "annex"
+	if kind == "":
+		if lane_len > 0.3:
+			_pave(poly)
+		return
+	var tips := []
+	var shape := _blunt(poly, float(F.sharp), float(F.blunt_width), tips)
+	if _min_corner(shape) < float(F.sharp) - 0.5 or shape.size() < 3:
+		if lane_len > 0.3:
+			_pave(poly)
+		return
+	for t in tips:
+		_pave(t)
+	# the front: the wall with most lane along it, else the most open wall, else the longest
+	var fa: Vector2
+	var fb: Vector2
+	var pick := lane_edge if lane_edge >= 0 else open_edge
+	if pick >= 0:
+		fa = poly[pick]
+		fb = poly[(pick + 1) % n]
+	var m2 := shape.size()
+	var fi := 0
+	var best := 1e9
+	var longest := 0.0
+	for i in m2:
+		var p: Vector2 = shape[i]
+		var q: Vector2 = shape[(i + 1) % m2]
+		if pick >= 0:
+			var dd := Geometry2D.get_closest_point_to_segment((p + q) * 0.5, fa, fb).distance_to((p + q) * 0.5) - p.distance_to(q) * 0.01
+			if dd < best:
+				best = dd
+				fi = i
+		elif p.distance_to(q) > longest:
+			longest = p.distance_to(q)
+			fi = i
+	var ordered := []
+	for i in m2:
+		ordered.append(shape[(fi + i) % m2])
+	var a: Vector2 = ordered[0]
+	var b: Vector2 = ordered[1]
+	var dir := (b - a).normalized()
+	var back := Vector2(-dir.y, dir.x)
+	if back.dot(_centre(ordered) - (a + b) * 0.5) < 0.0:
+		back = -back
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([roundi(c.x * 2.0), roundi(c.y * 2.0), n])
+	var h := {"a": a, "b": b, "na": back, "nb": back, "back": back, "dir": dir, "w": a.distance_to(b), "d": 0.0,
+		"c": c, "r": 0.0, "poly": ordered, "kind": kind, "path": -1, "side": 0.0, "s0": 0.0, "s1": 0.0, "joined": false}
+	_set_shape(h, ordered)
+	h["seed"] = rng.randi() % 100000
+	if kind == "annex":
+		var o: Dictionary = houses[owner]
+		h["owner"] = owner
+		h["floors"] = int(o.floors) if area >= float(F.annex_full_height) else maxi(2, int(o.floors) - 1)
+		for key in ["wealth", "tint", "trim", "shutter"]:
+			h[key] = o[key]
+	else:
+		var H: Dictionary = cfg.house
+		h["floors"] = int(_pick(H.floors, rng.randf()))
+		if area < 24.0:
+			h.floors = mini(h.floors, 3)
+		h["wealth"] = _pick(H.wealth, rng.randf())
+		h["tint"] = rng.randi() % int(cfg.palette.tints.size())
+		h["trim"] = rng.randi() % int(cfg.palette.trims.size())
+		h["shutter"] = rng.randi() % int(cfg.palette.shutters.size())
+	houses.append(h)

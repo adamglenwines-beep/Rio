@@ -1693,3 +1693,27 @@ with new kit pieces (not code-built corners).
 - Got worse: nothing found. The town scene is unchanged.
 - Details and the list of what is still rough: "Shared walls and the wedge house (v1.19)" in
   `godot/README.md`. Pictures: `godot/screenshots/plots/v1.19-*.jpg`.
+
+## Godot test v1.20 · Filled gaps (9 Dec 2026)
+Third flat-ground run of step 3. Adam marked up 2D plans of the four layouts (wasted land at
+junctions, between converging lanes, inside loops; slivers on bends) and approved 2D sketches
+of a rough fill. This is that fill in the game.
+- `plots.gd`: `_stretch_backs`, `_fill_pockets`, `_pocket_pieces`, `_pocket_part`, `_apron`,
+  `lane_dist`; `plots.json -> fill`; two new plot kinds, `infill` and `annex`.
+- `plot_field.gd`: colours and counts for the new kinds, "Gap filling: on / off"; `--nofill`.
+- Checked by script and screenshots: all four layouts as plots and as houses, no script errors,
+  the pretend-mouse run gives the same answers as v1.19.
+- Got worse: rules take about two thirds longer. A house with an added piece shows two roofs.
+- Details and rough edges: "Filled gaps (v1.20)" in `godot/README.md`.
+
+## Godot test v1.21 · City-builder camera and see-through buildings (9 Dec 2026)
+Step 3a of the work order. Adam's choices by tick-box: city-builder controls, turn round the
+ground point, no going underground or inside buildings, see-through ghost, also for whatever
+hides the ground under the pointer.
+- `orbit_camera.gd` rewritten; new `view_fader.gd`; `main.gd` registers every kit and
+  code-built house with it and adds the "See-through buildings" button.
+- **Changed for the town scene too:** left-drag no longer turns the camera (middle-drag or Q/E
+  do); Q/E no longer raise and lower the view.
+- Checked by screenshots only (ghosting off / on / zoomed out / under a pretend pointer).
+  **Camera feel has not been judged by anyone.**
+- Details: "City-builder camera and see-through buildings (v1.21)" in `godot/README.md`.

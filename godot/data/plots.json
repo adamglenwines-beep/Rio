@@ -41,6 +41,25 @@
     "wealth": {"middle": 0.5, "rich": 0.5},
     "corner_angles": [90, 100, 105, 112.5, 120, 135]
   },
+  "fill": {
+    "about": "Gap filling (v1.20). reach_lane / reach_house: a house's back corners run on along its side walls when a lane / another house is within this distance behind, so backs can slant; min_corner: no corner of a stretched house may get sharper than this (degrees). close: leftover land narrower than twice this, and hemmed in on at least `hemmed` of its edge, counts as a pocket. A pocket piece on a lane with at least plot_front of frontage, plot_area of land and plot_fat of thickness becomes a new plot; otherwise one sharing annex_shared of wall with a house, with annex_area of land and annex_fat of thickness, is added to that house (at the house's full height from annex_full_height square metres, one floor lower below that); a pocket off the lane bigger than yard_area stays a yard; thin leftovers on a lane are paved. Corners sharper than `sharp` get their point cut off, leaving an end wall blunt_width wide. apron: paving reaches this far out from every wall that faces a lane.",
+    "reach_lane": 6.0,
+    "reach_house": 4.0,
+    "min_corner": 68,
+    "close": 2.6,
+    "hemmed": 0.8,
+    "plot_front": 2.5,
+    "plot_area": 16.0,
+    "plot_fat": 1.4,
+    "annex_shared": 1.5,
+    "annex_area": 2.5,
+    "annex_fat": 0.55,
+    "annex_full_height": 8.0,
+    "yard_area": 14.0,
+    "sharp": 35,
+    "blunt_width": 1.2,
+    "apron": 1.4
+  },
   "palette": {
     "tints": [[0.80, 0.34, 0.27], [0.91, 0.80, 0.56], [0.84, 0.56, 0.50], [0.90, 0.67, 0.33], [0.88, 0.52, 0.30],
               [0.74, 0.79, 0.66], [0.86, 0.60, 0.42], [0.93, 0.86, 0.70], [0.78, 0.45, 0.38], [0.85, 0.72, 0.52]],

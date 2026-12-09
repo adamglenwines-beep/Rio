@@ -327,3 +327,68 @@ sharp junctions get a building instead of bare ground. Working out the plots is 
 6. Lanes are assumed straight where they meet. If one curves hard right at the junction, the
    wedge house is skipped.
 7. Courtyards are still empty paving; lanes are still dark on the PC renderer; no moving points.
+
+## Filled gaps (v1.20)
+Third run of step 3, flat ground. Adam marked up 2D plans of the four ready-made layouts: too
+much land was wasted near junctions, behind houses between two lanes and inside tight loops,
+and slivers showed between house fronts and the curved lane edge. A rough fill was first tried
+in a scratch script as 2D sketches, which he approved; this is that fill inside the game.
+All of it is in `scripts/plots.gd` ("filling the gaps") with its numbers in `plots.json -> fill`.
+- **Stretched backs** (`_stretch_backs`): each back corner of a house runs on along its side
+  wall when there is a lane within 6 m or another house within 4 m behind it. Houses grow a
+  quarter metre at a time, taking turns, so two facing houses meet in the middle. The back wall
+  can end up slanted. No corner may get sharper than 68 degrees.
+- **Pockets** (`_fill_pockets`): what is still left over and narrower than about 5 m is found
+  on the half-metre raster (grow everything built by 2.6 m, shrink it again). Each pocket's
+  outline has the houses and lanes cut out of it exactly, and each piece then becomes:
+  a **new plot** ("infill", teal) if it has 2.5 m of lane frontage and 16 square metres;
+  a **piece added to the house beside it** ("annex", a paler shade of that house) if it shares
+  1.5 m of wall with it; **paving** if it is a thin strip on a lane; otherwise it stays a yard.
+  An annex is built as its own small block in the house's colours, at the house's height from
+  8 square metres and one floor lower below that, so the kit only ever sees convex shapes.
+  Corners sharper than 35 degrees get their point cut off (a 1.2 m end wall).
+- **Aprons** (`_apron`): paving runs 1.4 m out from every wall that faces a lane, cut away
+  where the lane already is. This is what fills the slivers on the inside of bends.
+- The paved tip in front of a wedge house is left alone.
+- "Gap filling: on / off" in the field's panel switches back to the v1.19 plots (`--nofill`).
+- Plots-only view: teal = new plot, pale = piece added to a house; the status line counts them
+  and the houses that were stretched.
+- Cost: the rules for the awkward layout went from about 190 ms to about 320 ms in the cloud
+  workspace.
+- Pictures: `screenshots/plots/v1.20-*.jpg`, `v1.19-vs-v1.20-*.jpg`.
+
+**What is rough**
+1. An annex has its own roof and walls, so from above a house with an added piece reads as
+   two roofs. A lower annex leaves a blank patch of the house wall above it.
+2. A window of the main house can end up facing into an annex that covers only part of a wall.
+3. Triangular and five-sided pieces have corners at angles the kit has no corner piece for;
+   there the two walls simply meet.
+4. House fronts are still straight, so on the inside of a tight loop paving, not the house,
+   closes the gap to the lane.
+5. Wedge houses are not stretched; a very sharp junction still has a long paved tip.
+6. A stretched house is found again from scratch after every change, like everything else.
+
+## City-builder camera and see-through buildings (v1.21)
+Adam's choices: city-builder controls; the camera should turn round what he is looking at on
+the ground, never go under the ground and not end up inside buildings; a blocking building
+becomes a see-through ghost; this also applies to whatever hides the ground under the mouse.
+- `scripts/orbit_camera.gd` (rewritten). WASD or arrows move, Q/E turn, R/F tilt, middle-drag
+  turns and tilts, right-drag moves, the wheel zooms towards the mouse pointer, Alt + left-drag
+  turns for a mouse with no middle button. The left button is free for drawing.
+- The turning point is always the spot on the ground in the middle of the screen. Tilt is kept
+  between almost straight down and 8 degrees; the camera stays 1.6 m above the ground; zoom is
+  4 to 160 m. Movement is eased. A numbered view is shown exactly as written until the first
+  move, which is why the walking views can still look level.
+- `scripts/view_fader.gd` (new). A building between the camera and the middle-of-screen spot
+  becomes a faint box with darker edges; the real building stops being drawn but still casts
+  its shadow. This applies only when zoomed in closer than 60 m, so an overview stays whole.
+  In the path-drawing field the same applies to whatever hides the ground under the pointer,
+  at any zoom. A building the camera is inside or within 1.2 m of is hidden altogether. The
+  building being looked at is never ghosted. Ghosts linger a quarter of a second.
+- Covered: every kit house and code-built house. Not covered yet: churches, harbour buildings,
+  the pier and props standing on the ground.
+- "See-through buildings: on / off" button; `--nofade`; `--mouse=x,y` gives a pretend pointer
+  position for screenshots.
+- The ghost is a switch, not a gradual fade.
+- Pictures: `screenshots/plots/v1.21-*.jpg`.
+- **Not judged by anyone:** how the camera feels. That needs Adam's mouse.

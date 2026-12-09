@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.19 · Shared walls and wedge house"
+const VERSION := "Borgo · Godot test v1.21 · Filled gaps and a city-builder camera"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -246,6 +246,7 @@ var shot_views := PackedStringArray()
 var lighting_full := false
 var walls_painted := true
 var cam: Camera3D
+var fader := ViewFader.new()
 
 
 func _ready() -> void:
@@ -290,6 +291,7 @@ func _ready() -> void:
 			mi.rotation_degrees.y = spec.rot
 			add_child(mi)
 			_reg_crook(mi, spec)
+			_see_through(mi, KitHouse.footprint(spec), House.height(spec))
 		_props(wall_shader)
 		_texture_houses()
 		_extra_buildings(wall_shader)
@@ -312,6 +314,19 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
+	fader.cam = cam
+	fader.cursor = plot_mode
+	add_child(fader)
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--nofade":
+			fader.enabled = false
+		if arg.begins_with("--mouse="):            # a pretend mouse position for screenshots: x,y in pixels
+			var mp := arg.trim_prefix("--mouse=").split(",")
+			fader.fixed_mouse = Vector2(float(mp[0]), float(mp[1]))
+		if arg.begins_with("--shots="):
+			fader.instant = true
+			if not "--mouse=" in " ".join(OS.get_cmdline_user_args()):
+				fader.cursor = false
 
 	cam.current = true
 	_ui()
@@ -1055,6 +1070,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.mats = mats
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.show_houses = not OS.get_cmdline_user_args().has("--flatplots")
+	if OS.get_cmdline_user_args().has("--nofill"):
+		Plots.fill_on = false
 	if example != "":
 		field.plots.load_example(example)
 	add_child(field)
@@ -1136,7 +1153,18 @@ func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
 	root.position = spec.pos
 	root.rotation_degrees.y = spec.get("rot", 0.0)
 	add_child(root)
+	_see_through(root, KitHouse.footprint(spec), KitHouse.height(spec))
 	return root
+
+
+## Tell the see-through-buildings helper (scripts/view_fader.gd) about a building: its node,
+## its outline in its own coordinates (x, z) and the height of its walls.
+func _see_through(node: Node3D, outline: Array, wall_h: float) -> void:
+	var world := PackedVector2Array()
+	for q in outline:
+		var w: Vector3 = node.transform * Vector3((q as Vector2).x, 0, (q as Vector2).y)
+		world.append(Vector2(w.x, w.z))
+	fader.add(node, world, node.position.y + wall_h, node.position.y)
 
 
 ## Three copies of one house, poor / middle / rich, side by side (v1.14). See WEALTH_ROW.
@@ -1820,7 +1848,8 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nClick: add a point to a path · Drag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views" if plot_mode else VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
+	var keys := "WASD: move · Q/E: turn · Middle-drag: turn and tilt · Right-drag: move · Wheel: zoom to the pointer"
+	label.text = VERSION + "\nClick: add a point to a path · " + keys + " · Buttons: views" if plot_mode else VERSION + "\n" + keys + " · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -1858,6 +1887,14 @@ func _ui() -> void:
 			cam.dist *= z[1]
 			cam._apply())
 		row.add_child(b2)
+	var fb := Button.new()
+	fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off "
+	fb.tooltip_text = "Buildings between the camera and what you are looking at turn into a faint ghost (v1.21)"
+	fb.focus_mode = Control.FOCUS_NONE
+	fb.pressed.connect(func():
+		fader.set_enabled(not fader.enabled)
+		fb.text = " See-through buildings: on " if fader.enabled else " See-through buildings: off ")
+	row.add_child(fb)
 	if full_renderer:
 		var lb := Button.new()
 		lb.text = " Lighting: new "
