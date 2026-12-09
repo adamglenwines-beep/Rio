@@ -4,9 +4,12 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.17 · Slope test"
+const VERSION := "Borgo · Godot test v1.18 · Paths and plots"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
+static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
+var field: PlotField
+var _testing := false
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 var crooks := []                 # one entry per bent house: where it stands and how it bends
 
@@ -202,6 +205,17 @@ var VIEWS := [
 	{"name": "kit-sampler-right", "target": Vector3(-85.5, 3.2, -52), "yaw": 24.0, "pitch": 2.0, "dist": 9.5, "fov": 52.0},
 ]
 
+# Views of the path-drawing field (v1.18).
+var PLOT_VIEWS := [
+	{"name": "field", "target": Vector3(0, 0, -4), "yaw": 0.0, "pitch": -50.0, "dist": 92.0, "fov": 42.0},
+	{"name": "field-top", "target": Vector3(0, 0, -8), "yaw": 0.0, "pitch": -88.0, "dist": 118.0, "fov": 42.0},
+	{"name": "field-east", "target": Vector3(4, 2, -8), "yaw": 62.0, "pitch": -24.0, "dist": 78.0, "fov": 42.0},
+	{"name": "field-west", "target": Vector3(-8, 2, -4), "yaw": -48.0, "pitch": -30.0, "dist": 70.0, "fov": 42.0},
+	{"name": "field-close", "target": Vector3(-6, 3, 6), "yaw": 24.0, "pitch": -14.0, "dist": 40.0, "fov": 46.0},
+	{"name": "field-street", "target": Vector3(0, 2.6, 8), "yaw": 80.0, "pitch": -3.0, "dist": 16.0, "fov": 60.0},
+]
+var views := []                  # the list in use: VIEWS in the town, PLOT_VIEWS in the field
+
 var mats := {}
 var env: Environment
 var sun: DirectionalLight3D
@@ -243,50 +257,62 @@ func _ready() -> void:
 			House.wonk = float(arg.trim_prefix("--crooked="))
 	_materials()
 	_environment()
-	_ground()
 	var wall_shader: Shader = load("res://shaders/plaster.gdshader")
-	for spec in HOUSES:
-		if spec.get("kit", false):
-			_kit_house(spec, wall_shader).name = "House" + spec.name
-			continue
-		var wm := ShaderMaterial.new()
-		wm.shader = wall_shader
-		wm.set_shader_parameter("tint", spec.tint)
-		wm.set_shader_parameter("wear", spec.get("wear", 0.35))
-		wm.set_shader_parameter("base_y", 0.0)
-		wm.set_shader_parameter("top_y", House.height(spec))
-		if spec.has("ground_tint"):
-			wm.set_shader_parameter("ground_tint", spec.ground_tint)
-			wm.set_shader_parameter("ground_h", House.GF - 0.1)
-		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
-		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
-		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		var mi := House.build(spec, mats, wm)
-		mi.name = "House" + spec.name
-		mi.position = spec.pos
-		mi.rotation_degrees.y = spec.rot
-		add_child(mi)
-		_reg_crook(mi, spec)
-	_props(wall_shader)
-	_texture_houses()
-	_extra_buildings(wall_shader)
-	_harbour()
-	_churches(wall_shader)
-	_kit_houses(wall_shader)
-	_kit_sampler(wall_shader)
-	_slope_test(wall_shader)
-	_kit_street(wall_shader)
-	_kit_wealth_row(wall_shader)
-	_prop_row()
-	_prop_dressing()
+	var example := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--plots"):
+			plot_mode = true
+			example = arg.trim_prefix("--plots").trim_prefix("=")
+	views = PLOT_VIEWS if plot_mode else VIEWS
+	if plot_mode:
+		_plot_field(wall_shader, example)
+	else:
+		_ground()
+		for spec in HOUSES:
+			if spec.get("kit", false):
+				_kit_house(spec, wall_shader).name = "House" + spec.name
+				continue
+			var wm := ShaderMaterial.new()
+			wm.shader = wall_shader
+			wm.set_shader_parameter("tint", spec.tint)
+			wm.set_shader_parameter("wear", spec.get("wear", 0.35))
+			wm.set_shader_parameter("base_y", 0.0)
+			wm.set_shader_parameter("top_y", House.height(spec))
+			if spec.has("ground_tint"):
+				wm.set_shader_parameter("ground_tint", spec.ground_tint)
+				wm.set_shader_parameter("ground_h", House.GF - 0.1)
+			wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+			wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+			wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+			var mi := House.build(spec, mats, wm)
+			mi.name = "House" + spec.name
+			mi.position = spec.pos
+			mi.rotation_degrees.y = spec.rot
+			add_child(mi)
+			_reg_crook(mi, spec)
+		_props(wall_shader)
+		_texture_houses()
+		_extra_buildings(wall_shader)
+		_harbour()
+		_churches(wall_shader)
+		_kit_houses(wall_shader)
+		_kit_sampler(wall_shader)
+		_slope_test(wall_shader)
+		_kit_street(wall_shader)
+		_kit_wealth_row(wall_shader)
+		_prop_row()
+		_prop_dressing()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
 	cam = Camera3D.new()
 	cam.set_script(load("res://scripts/orbit_camera.gd"))
-	cam.presets = VIEWS
+	cam.presets = views
 	add_child(cam)
-	cam.set_view(VIEWS[0])
+	cam.set_view(views[0])
+	if field:
+		field.cam = cam
+
 	cam.current = true
 	_ui()
 	if keep_time >= 0.0:     # coming back from a rebuild: same hour, same view
@@ -312,6 +338,13 @@ func _ready() -> void:
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
+			var c := arg.trim_prefix("--cam=").split(",")
+			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
+				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--clicktest" and field:
+			_click_test()
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
 
@@ -1003,6 +1036,30 @@ func _apply_kit_mats(node: Node, km: Dictionary) -> void:
 				mi.set_surface_override_material(i, km[m.resource_name])
 
 
+## The path-drawing test (v1.18): an empty flat field, and the PlotField node that draws lanes
+## and fills the plots beside them with kit houses. Rules: scripts/plots.gd, data/plots.json.
+func _plot_field(wall_shader: Shader, example: String) -> void:
+	Kit.ready()
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/field.gdshader")
+	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	mats["field"] = fm
+	var mb := MeshBuilder.new()
+	var s := 400.0
+	mb.quad("field", Vector3(-s, 0, s), Vector3(s, 0, s), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	mi.name = "Ground"
+	add_child(mi)
+	field = PlotField.new()
+	field.mats = mats
+	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
+	field.show_houses = not OS.get_cmdline_user_args().has("--flatplots")
+	if example != "":
+		field.plots.load_example(example)
+	add_child(field)
+
+
 ## Building-kit test: three copies of one house, see KIT_HOUSES.
 func _kit_houses(wall_shader: Shader) -> void:
 	Kit.ready()
@@ -1571,6 +1628,8 @@ func _apply_lighting(full: bool) -> void:
 	env.adjustment_color_correction = grade_tex if grade_on else null
 	base = {"sun": sun.light_energy, "fill": fill.light_energy, "bounce": bounce.light_energy,
 		"ambient": env.ambient_light_energy, "glow": env.glow_intensity, "fog": env.fog_density}
+	if plot_mode:
+		base.fog *= 0.4          # the field is looked at from further away than the town
 	_apply_time()
 
 
@@ -1761,7 +1820,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
+	label.text = VERSION + "\nClick: add a point to a path · Drag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views" if plot_mode else VERSION + "\nDrag: look around · Right-drag or WASD: move · Wheel: zoom · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -1774,12 +1833,22 @@ func _ui() -> void:
 	row.position = Vector2(14, 64)
 	row.custom_minimum_size = Vector2(620, 0)
 	layer.add_child(row)
-	for i in VIEWS.size():
+	var mode_b := Button.new()
+	mode_b.text = " ◀ Back to the town " if plot_mode else " Paths and plots test ▶ "
+	mode_b.tooltip_text = "Switch between the town scene and the empty field for drawing paths (v1.18). What you drew is kept."
+	mode_b.focus_mode = Control.FOCUS_NONE
+	mode_b.pressed.connect(func():
+		plot_mode = not plot_mode
+		keep_time = time_h
+		keep_view = (PLOT_VIEWS if plot_mode else VIEWS)[0]
+		get_tree().reload_current_scene())
+	row.add_child(mode_b)
+	for i in views.size():
 		var b := Button.new()
 		b.text = " %d " % (i + 1)
-		b.tooltip_text = VIEWS[i].name
+		b.tooltip_text = views[i].name
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func(): cam.set_view(VIEWS[i]))
+		b.pressed.connect(func(): cam.set_view(views[i]))
 		row.add_child(b)
 	for z in [["  +  ", 0.8], ["  −  ", 1.25]]:
 		var b2 := Button.new()
@@ -1884,13 +1953,77 @@ func _ui() -> void:
 	layer.name = "UI"
 
 
+## Check of the drawing tool without a person at the mouse (`-- --plots --clicktest`): sends
+## pretend mouse clicks at chosen spots on the ground and prints what the field made of them.
+func _click_test() -> void:
+	_testing = true
+	for i in 4:
+		await get_tree().process_frame
+	var click := func(world: Vector2, button := MOUSE_BUTTON_LEFT, double := false, drag := Vector2.ZERO) -> void:
+		var pos := cam.unproject_position(Vector3(world.x, 0, world.y))
+		var mv := InputEventMouseMotion.new()
+		mv.position = pos
+		Input.parse_input_event(mv)
+		for pressed in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = button
+			e.pressed = pressed
+			e.double_click = double and pressed
+			e.position = pos if pressed else pos + drag
+			Input.parse_input_event(e)
+			await get_tree().process_frame
+	var key := func(code: Key) -> void:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.pressed = true
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	var say := func(what: String) -> void:
+		print("Click test: ", what, " -> drawing ", field.drawing.size(), " points; ", field.plots.summary())
+	field.plots.clear()
+	field.refresh()
+	for q in [Vector2(-30, 10), Vector2(-10, 0), Vector2(15, 8)]:
+		await click.call(q)
+	await say.call("three clicks")
+	await click.call(Vector2(30, 30), MOUSE_BUTTON_LEFT, false, Vector2(80, 0))
+	await say.call("a drag (should add nothing)")
+	await key.call(KEY_BACKSPACE)
+	await say.call("Backspace (should leave two points)")
+	await click.call(Vector2(20, 6))
+	await click.call(Vector2(20, 6), MOUSE_BUTTON_LEFT, true)
+	await say.call("a click, then a double-click (should finish: 1 path)")
+	await click.call(Vector2(-10.5, 0.5))
+	await click.call(Vector2(-14, -20))
+	await click.call(Vector2(4, -28), MOUSE_BUTTON_RIGHT)
+	await say.call("branch off the lane, right-click to finish (2 paths)")
+	for q in [Vector2(-60, -10), Vector2(-40, -10), Vector2(-40, -30), Vector2(-60, -30), Vector2(-59.5, -10.5)]:
+		await click.call(q)
+	await say.call("four clicks and back to the first (3 paths, 1 closed block)")
+	await click.call(Vector2(-14, -20))
+	await click.call(Vector2(-40, -24))
+	await key.call(KEY_ESCAPE)
+	await say.call("two clicks then Esc (still 3 paths)")
+	field.set_tool("delete")
+	await click.call(Vector2(-50, -9.5))
+	await say.call("delete the loop (2 paths, no block)")
+	field.set_tool("draw")
+	_testing = false
+	if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+		get_tree().quit()
+
+
 ## Screenshot mode for checking the look: `godot --path godot -- --shots=/some/folder`
 func _shots(dir: String) -> void:
 	get_node("UI").visible = "--ui" in OS.get_cmdline_user_args()
+	if field:
+		field.get_node("PlotUI").visible = "--ui" in OS.get_cmdline_user_args()
+		field.preview_mi.visible = false
 	DirAccess.make_dir_recursive_absolute(dir)
 	for i in 6:
 		await get_tree().process_frame
-	for v in VIEWS:
+	while _testing:
+		await get_tree().process_frame
+	for v in views:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue
 		cam.set_view(v)

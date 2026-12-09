@@ -1661,3 +1661,22 @@ as well, then a stone breakwater based on the reference photos.
 - Not done: paving, quay, pier and breakwater edges are still straight; roof tiles follow the sag
   but tile rows are not individually uneven; silhouettes of trim are still machined.
 - Before/after: `godot/screenshots/v1.11/`.
+
+## Godot test v1.18 · Paths and plots (9 Dec 2026)
+Step 3 of the work order, flat ground, first run. Adam's choices: houses line any path at once
+and closed blocks fill in; click points joined by a smoothed lane; deep blocks a mix by size
+leaning to courtyards; houses appear instantly. He left to Claude: one 3 m lane width, a separate
+empty field with a switch button, add / undo point / delete path (no moving).
+- New `godot/scripts/plots.gd` (rules), `godot/scripts/plot_field.gd` (drawing and input),
+  `godot/data/plots.json` (numbers, palette, four ready-made layouts), `godot/shaders/field.gdshader`.
+  `main.gd`: `plot_mode`, `_plot_field()`, `PLOT_VIEWS`, `--plots`, `--flatplots`, `--cam`, `--clicktest`.
+- Checked by script, not by hand: the four layouts as plots and as houses, and a pretend-mouse
+  run through click, drag, Backspace, double-click, right-click, branching, closing a loop, Esc
+  and delete. **How drawing feels has not been judged by anyone yet**: that needs Adam's mouse.
+- The town scene is untouched apart from the new switch button.
+- Got worse: nothing in the town. In the field, the roof clashes between neighbours (already
+  known from the slope test) are now the most visible fault.
+- Rough edges and what the second run should take on: see "Paths and plots (v1.18)" in
+  `godot/README.md`. Planned for run two: tuning the size rule, junction and block corners,
+  the kit's angled corners on bends, and the leftover wedges.
+- Pictures: `godot/screenshots/plots/v1.18-*.jpg`.

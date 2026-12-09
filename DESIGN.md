@@ -396,6 +396,21 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 ## Work order (agreed with Adam, 9 Dec 2026, "for now")
 1. Walls pass (done as Godot v1.16, walls only, roofs later), then Adam's verdict on the building kit.
 2. Slope test: one sloped lane with a few kit houses stepping down it.
-3. Path drawing and plot-filling: flat ground first, then on the slope.
+3. Path drawing and plot-filling: flat ground first (first run done as Godot v1.18), then on the slope.
 4. Zoning: what each plot or floor is used for.
 5. Full terrain: cliffs, terraces, wild hillside.
+
+## Paths and plots (decided 9 Dec 2026, first built as Godot v1.18)
+- **What counts as buildable land:** both. Houses line any path as soon as it is drawn; when
+  paths close a loop, the block fills in.
+- **Drawing:** the player clicks points and the lane curves gently through them. One lane width
+  for now, 3 m. Add a path, take back the last point, delete a whole path; no dragging of paths yet.
+- **Deep blocks, by size, leaning towards courtyards:** a shallow block gets one row of houses
+  running right through; a medium block two rows back to back; a large block houses round the
+  edge and a shared courtyard. First thresholds (to be tuned by eye): through up to 10 m of land
+  between lanes, back to back up to 14 m, courtyard beyond.
+- **Filling:** every plot fills at once, for testing. Zoning (step 4) replaces this.
+- When a strip of houses later becomes part of a closed block the block is planned again, so
+  houses reshuffle. Fine for the test; in the real game people live in them, so this must change.
+- Rules and numbers: `godot/scripts/plots.gd`, `godot/data/plots.json`. The rules are kept apart
+  from drawing and input.

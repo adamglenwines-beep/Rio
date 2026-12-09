@@ -201,3 +201,67 @@ constants and `SLOPE_ROWS`). Views 65 (both lanes), 66–67 (each lane from abov
 7. The stepped lane is one even flight: no landings, no cobbled treads, no drain.
 8. Light: in the default afternoon light a 3 m lane between tall houses is dim and blue,
    with little warm light bouncing down from the sunlit walls above.
+
+## Paths and plots (v1.18)
+The first gameplay code: draw lanes with the mouse and the land beside them fills with kit
+houses. It lives in its own empty flat field, away from the town: the **"Paths and plots test"**
+button (top left) switches to it and "Back to the town" switches back. What was drawn is kept
+while you switch.
+
+**Using it**
+- **Click** the ground to add a point (press and release without moving; dragging still turns the
+  camera). The lane curves gently through the points. The white strip shows where it will go.
+- **Finish** with Enter, a double-click or a right-click. **Backspace** takes back the last
+  point, **Esc** gives up the path.
+- Click **on an existing lane** to branch off it or to end on it (a junction). Click the path's
+  **own first point** to close it into a loop. The marker turns yellow when a click will snap.
+- **Delete a path**, then click a lane. **Clear everything** empties the field.
+- **Showing: houses / plots only** swaps the houses for flat coloured plots, to judge the plot
+  shapes without the kit: tan = along an open lane, blue = one house right through a shallow
+  block, orange = two rows back to back, green = round a courtyard, red = cut shallower to fit.
+- Four **ready-made layouts** (one curved lane; three depths of block; a small village; awkward
+  shapes) show the same things the screenshots do.
+
+**How it works**
+- `scripts/plots.gd` (`Plots`) holds the rules and draws nothing: smoothing the clicked points
+  into a lane, finding house plots, the size rule, what each wall looks onto, and which ground is
+  enclosed. `scripts/plot_field.gd` (`PlotField`) draws the result and turns clicks, keys and
+  buttons into calls on it. Every number is in `data/plots.json`.
+- **Lanes** are 3 m wide. Bends are rounded by averaging 3 m of lane either side.
+- **House plots** are rectangles. The rules walk along each edge of each lane and try a house of
+  a random frontage (4.8 to 7.6 m); if it would stand on a lane or another house it is tried
+  shallower, then narrower, then a little further along. A leftover too small for a house (under
+  4 m) is taken up by widening the house before it (up to 9.6 m).
+- **The size rule** looks at how deep the land is behind the front before the next lane:
+  up to 10 m, one house runs right through and fronts both lanes; up to 14 m, two rows back to
+  back, half each; deeper, houses 6.6 to 7.8 m deep round the edge and a shared courtyard (at
+  least 4 m across) in the middle. With no lane behind within 24 m, a plain row.
+- **Closed blocks** are found by flooding the open ground in from outside; whatever the flood
+  cannot reach is enclosed, and gets yard paving. Gaps between neighbouring houses get paving too.
+- **Walls** facing another house are blank party walls; a wall on a second lane gets windows; the
+  back of a through house gets a second door.
+- Everything is planned again after each change. A house keeps its look as long as its plot does
+  not move, so only the part of the town near the change reshuffles.
+- For screenshots: `-- --plots=blocks` (or `curve`, `village`, `awkward`) starts in the field with
+  that layout; `--flatplots` shows plots only; `--cam=name,x,y,z,yaw,pitch,dist,fov` adds a view;
+  `--clicktest` sends pretend mouse clicks through the drawing tool and prints what happened;
+  `--timing` prints how long the rules and the houses took.
+- Pictures in `screenshots/plots/v1.18-*.jpg`.
+
+**What is rough (first version)**
+1. Roofs still do not know about neighbours (slope-test point 4), and with 60 to 110 houses
+   packed together it shows everywhere: hips run into taller walls and into each other.
+2. Houses are only ever rectangles. Round a bend they fan out and leave wedge gaps (paved grey);
+   the kit's angled corner pieces are not used yet.
+3. Inside bends and block corners produce some very small houses (about 4 m by 4.2 m), and
+   corners of blocks can leave a gap of up to about 4 m.
+4. Where two lanes meet at a sharp angle the thin wedge between them is left as bare ground.
+5. Courtyards are empty grey paving. Very deep blocks simply get a very large courtyard.
+6. Lanes are always smoothed, so a crisp right-angle corner needs two separate paths.
+7. No moving a point after it is placed, and no undo for a finished path except deleting it.
+8. Filling about 110 houses took about one second in the cloud workspace; in the browser expect
+   a visible pause. Frame rate with that many kit houses is not measured.
+9. On the PC renderer a 3 m lane between three- and four-storey houses is very dark in the
+   default afternoon light (slope-test point 8, now worse because both sides are built up):
+   compare `v1.18-blocks-lane.jpg` (browser renderer) with `v1.18-blocks-lane-pc-renderer.jpg`.
+   The Noon button helps; the real fix is a lighting job.

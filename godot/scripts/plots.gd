@@ -1,0 +1,730 @@
+class_name Plots
+extends RefCounted
+## Path and plot rules for the path-drawing test (v1.18). Rules only: nothing here draws
+## anything or reads the mouse (scripts/plot_field.gd does that). Numbers: data/plots.json.
+##
+## The player's paths are lists of clicked points. generate() turns them into:
+##   lines    each path's smoothed centre line, a point every half metre
+##   houses   rectangular house plots lining both sides of every lane
+##   yards    the ground enclosed by lanes (closed blocks), as rows of half-metre cells
+##   wedges   the small gaps between neighbouring houses along a lane
+##
+## How a house plot is found: walk along the edge of a lane; at each spot try a house of a
+## random frontage, as deep as the land behind allows (see "blocks" in plots.json: a shallow
+## block gets one house right through, a medium block two rows back to back, a deep block
+## houses round the edge and a courtyard). If it would stand on a lane or another house, try it
+## shallower, then narrower, then move along a little. A leftover too small for a house is
+## taken up by widening the house before it.
+##
+## All positions are Vector2(x, z) on flat ground.
+
+const ROUNDING := 3.0             # metres of lane either side that each bend is averaged over
+static var saved := []           # the paths, kept while the scene is reloaded or switched
+
+var cfg := {}
+var paths := []                  # {"id": int, "pts": Array of Vector2, "closed": bool}
+var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
+var houses := []
+var wedges := []                 # each: Array of 4 Vector2
+var yard_rows := []              # each: [x0, x1, z0, z1]
+var blocks := 0                  # how many separate enclosed blocks
+var half_w := 1.5
+var _next_id := 1
+
+# lane raster: which paths' lanes cover each half-metre cell (one bit per path)
+var _cell := 0.5
+var _ox := 0.0
+var _oz := 0.0
+var _nx := 0
+var _nz := 0
+var _lane := PackedInt32Array()
+var _mark := PackedByteArray()   # per cell: 1 = open ground reached from outside, 2 = enclosed by lanes
+
+
+func _init() -> void:
+	var f := FileAccess.open("res://data/plots.json", FileAccess.READ)
+	cfg = JSON.parse_string(f.get_as_text())
+	half_w = float(cfg.lane.width) * 0.5
+	for p in saved:
+		paths.append({"id": _next_id, "pts": (p.pts as Array).duplicate(), "closed": p.closed})
+		_next_id += 1
+
+
+# ---------------------------------------------------------------- editing the paths
+
+func add_path(pts: Array, closed := false) -> void:
+	if pts.size() < 2:
+		return
+	paths.append({"id": _next_id, "pts": pts.duplicate(), "closed": closed})
+	_next_id += 1
+	_save()
+
+
+func remove_path(index: int) -> void:
+	if index >= 0 and index < paths.size():
+		paths.remove_at(index)
+		_save()
+
+
+func clear() -> void:
+	paths.clear()
+	_save()
+
+
+func load_example(name: String) -> bool:
+	for ex in cfg.examples:
+		if ex.name == name:
+			paths.clear()
+			for p in ex.paths:
+				var pts := []
+				for q in p.pts:
+					pts.append(Vector2(q[0], q[1]))
+				paths.append({"id": _next_id, "pts": pts, "closed": p.get("closed", false)})
+				_next_id += 1
+			_save()
+			return true
+	return false
+
+
+func _save() -> void:
+	saved.clear()
+	for p in paths:
+		saved.append({"pts": (p.pts as Array).duplicate(), "closed": p.closed})
+
+
+## The nearest point on any lane's centre line: {"path": index, "point": Vector2, "dist": d}.
+## path is -1 if there are no lanes.
+func nearest(q: Vector2) -> Dictionary:
+	var best := {"path": -1, "point": q, "dist": 1e9}
+	for i in lines.size():
+		var pts: PackedVector2Array = lines[i].pts
+		for k in pts.size() - 1:
+			var c := Geometry2D.get_closest_point_to_segment(q, pts[k], pts[k + 1])
+			var d := c.distance_to(q)
+			if d < best.dist:
+				best = {"path": i, "point": c, "dist": d}
+	return best
+
+
+## Where a click really lands: on the start of the path being drawn (which closes it into a
+## loop), on the end or a corner of an existing path, on an existing lane, or where it was.
+## Returns {"point": Vector2, "kind": "close" / "end" / "lane" / "free"}.
+func snap(q: Vector2, drawing: Array) -> Dictionary:
+	var r: float = cfg.lane.snap_radius
+	if drawing.size() >= 3 and q.distance_to(drawing[0]) < r:
+		return {"point": drawing[0], "kind": "close"}
+	var best := r
+	var out := {"point": q, "kind": "free"}
+	for p in paths:
+		if p.closed:
+			continue
+		for c in [p.pts[0], p.pts[-1]]:
+			var d := q.distance_to(c)
+			if d < best:
+				best = d
+				out = {"point": c, "kind": "end"}
+	if out.kind == "end":
+		return out
+	var n := nearest(q)
+	if n.path >= 0 and n.dist < r:
+		return {"point": n.point, "kind": "lane"}
+	return out
+
+
+# ---------------------------------------------------------------- smoothing a path
+
+## A gently curving line through the clicked points (centripetal Catmull-Rom, which does not
+## loop or overshoot between unevenly spaced points), as a point every `step` metres.
+static func smooth(pts: Array, closed: bool, step: float) -> PackedVector2Array:
+	var p := []
+	for q in pts:
+		if p.is_empty() or (p[-1] as Vector2).distance_to(q) > 0.3:
+			p.append(q)
+	if closed and p.size() > 2 and (p[0] as Vector2).distance_to(p[-1]) < 0.3:
+		p.pop_back()
+	var n := p.size()
+	if n < 2:
+		return PackedVector2Array(p)
+	if n == 2:
+		closed = false
+	var dense := PackedVector2Array()
+	var spans := n if closed else n - 1
+	for i in spans:
+		var p1: Vector2 = p[i]
+		var p2: Vector2 = p[(i + 1) % n]
+		var p0: Vector2
+		var p3: Vector2
+		if closed:
+			p0 = p[(i - 1 + n) % n]
+			p3 = p[(i + 2) % n]
+		else:
+			p0 = p[i - 1] if i > 0 else p1 * 2.0 - p2
+			p3 = p[i + 2] if i + 2 < n else p2 * 2.0 - p1
+		var m := maxi(2, int(ceil(p1.distance_to(p2) / 0.25)))
+		for k in m:
+			dense.append(_cr(p0, p1, p2, p3, float(k) / m))
+	dense.append(p[0] if closed else p[n - 1])
+	var out := _resample(dense, step)
+	# round the bends off: each point becomes the average of the lane a few metres either side
+	# (the two ends of an open path stay exactly where they were clicked)
+	var m := out.size()
+	var k_max := int(round(ROUNDING / step))
+	if m < 5 or k_max < 1:
+		return out
+	var soft := PackedVector2Array()
+	for i in m:
+		var k := k_max if closed else mini(k_max, mini(i, m - 1 - i))
+		var sum := Vector2.ZERO
+		for j in range(i - k, i + k + 1):
+			sum += out[posmod(j, m - 1)] if closed else out[j]
+		soft.append(sum / (2 * k + 1))
+	if closed:
+		soft[m - 1] = soft[0]
+	return soft
+
+
+static func _cr(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
+	var t0 := 0.0
+	var t1 := t0 + maxf(sqrt(p0.distance_to(p1)), 1e-3)
+	var t2 := t1 + maxf(sqrt(p1.distance_to(p2)), 1e-3)
+	var t3 := t2 + maxf(sqrt(p2.distance_to(p3)), 1e-3)
+	var tt := lerpf(t1, t2, t)
+	var a1 := p0 * ((t1 - tt) / (t1 - t0)) + p1 * ((tt - t0) / (t1 - t0))
+	var a2 := p1 * ((t2 - tt) / (t2 - t1)) + p2 * ((tt - t1) / (t2 - t1))
+	var a3 := p2 * ((t3 - tt) / (t3 - t2)) + p3 * ((tt - t2) / (t3 - t2))
+	var b1 := a1 * ((t2 - tt) / (t2 - t0)) + a2 * ((tt - t0) / (t2 - t0))
+	var b2 := a2 * ((t3 - tt) / (t3 - t1)) + a3 * ((tt - t1) / (t3 - t1))
+	return b1 * ((t2 - tt) / (t2 - t1)) + b2 * ((tt - t1) / (t2 - t1))
+
+
+static func _resample(dense: PackedVector2Array, step: float) -> PackedVector2Array:
+	var total := 0.0
+	for i in dense.size() - 1:
+		total += dense[i].distance_to(dense[i + 1])
+	var count := maxi(1, int(round(total / step)))
+	var each := total / count
+	var out := PackedVector2Array()
+	out.append(dense[0])
+	var want := each
+	var run := 0.0
+	for i in dense.size() - 1:
+		var seg := dense[i].distance_to(dense[i + 1])
+		while want <= run + seg + 1e-6 and out.size() < count:
+			out.append(dense[i].lerp(dense[i + 1], (want - run) / maxf(seg, 1e-6)))
+			want += each
+		run += seg
+	out.append(dense[dense.size() - 1])
+	return out
+
+
+static func _line(pts: PackedVector2Array, closed: bool) -> Dictionary:
+	var n := pts.size()
+	var nrm := PackedVector2Array()
+	var cum := PackedFloat32Array()
+	var run := 0.0
+	for i in n:
+		var a := pts[maxi(i - 1, 0)]
+		var b := pts[mini(i + 1, n - 1)]
+		if closed and i == 0:
+			a = pts[n - 2]
+		if closed and i == n - 1:
+			b = pts[1]
+		var t := (b - a).normalized()
+		nrm.append(Vector2(-t.y, t.x))
+		if i > 0:
+			run += pts[i].distance_to(pts[i - 1])
+		cum.append(run)
+	return {"pts": pts, "nrm": nrm, "cum": cum, "closed": closed}
+
+
+# ---------------------------------------------------------------- the lane raster
+
+func _raster() -> void:
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for ln in lines:
+		for q in ln.pts:
+			lo = lo.min(q)
+			hi = hi.max(q)
+	_lane = PackedInt32Array()
+	_nx = 0
+	_nz = 0
+	if lines.is_empty():
+		return
+	var margin: float = float(cfg.blocks.probe_max) + 3.0
+	_ox = lo.x - margin
+	_oz = lo.y - margin
+	_nx = int(ceil((hi.x - lo.x + margin * 2.0) / _cell))
+	_nz = int(ceil((hi.y - lo.y + margin * 2.0) / _cell))
+	_lane.resize(_nx * _nz)
+	var reach := int(ceil(half_w / _cell)) + 1
+	var r2 := half_w * half_w
+	for pi in lines.size():
+		var bit := 1 << (pi % 30)
+		for q in lines[pi].pts:
+			var cx := int(floor((q.x - _ox) / _cell))
+			var cz := int(floor((q.y - _oz) / _cell))
+			for dz in range(-reach, reach + 1):
+				for dx in range(-reach, reach + 1):
+					var ix := cx + dx
+					var iz := cz + dz
+					if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
+						continue
+					var c := Vector2(_ox + (ix + 0.5) * _cell, _oz + (iz + 0.5) * _cell)
+					if c.distance_squared_to(q) <= r2:
+						_lane[iz * _nx + ix] |= bit
+
+
+## Which lanes cover this spot (0 = open ground). One bit per path.
+func lane_at(p: Vector2) -> int:
+	var ix := int(floor((p.x - _ox) / _cell))
+	var iz := int(floor((p.y - _oz) / _cell))
+	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
+		return 0
+	return _lane[iz * _nx + ix]
+
+
+func enclosed_at(p: Vector2) -> bool:
+	var ix := int(floor((p.x - _ox) / _cell))
+	var iz := int(floor((p.y - _oz) / _cell))
+	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz or _mark.size() == 0:
+		return false
+	return _mark[iz * _nx + ix] == 2
+
+
+func path_bit(index: int) -> int:
+	return 1 << (index % 30)
+
+
+# ---------------------------------------------------------------- everything from the paths
+
+func generate() -> void:
+	lines.clear()
+	houses.clear()
+	wedges.clear()
+	yard_rows.clear()
+	blocks = 0
+	var step: float = cfg.lane.sample_step
+	for p in paths:
+		var closed: bool = p.closed and p.pts.size() > 2
+		lines.append(_line(smooth(p.pts, closed, step), closed))
+	_raster()
+	for pi in lines.size():
+		for side in [1.0, -1.0]:
+			_strip(pi, side)
+	_faces()
+	_yards()
+	# a house on open-ended land that turns out to stand inside a closed block is an edge house
+	for h in houses:
+		if h.kind == "strip" and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
+			h.kind = "edge"
+
+
+static func _at(off: PackedVector2Array, cum: PackedFloat32Array, s: float) -> Vector2:
+	var i := cum.bsearch(s)
+	if i <= 0:
+		return off[0]
+	if i >= off.size():
+		return off[off.size() - 1]
+	var seg := cum[i] - cum[i - 1]
+	return off[i - 1].lerp(off[i], (s - cum[i - 1]) / maxf(seg, 1e-6))
+
+
+## How far along the lane edge a front of width w reaches when it starts at s0 (the front is
+## the straight line between the two points). -1 if the lane ends first.
+static func _front_end(off: PackedVector2Array, cum: PackedFloat32Array, s0: float, w: float) -> float:
+	var total := cum[cum.size() - 1]
+	var a := _at(off, cum, s0)
+	var s := s0 + w
+	while s <= total + 1e-4:
+		if _at(off, cum, s).distance_to(a) >= w:
+			return s
+		s += 0.1
+	return -1.0
+
+
+func _house(a: Vector2, b: Vector2, back: Vector2, d: float) -> Dictionary:
+	var w := a.distance_to(b)
+	var dir := (b - a) / w
+	return {"a": a, "b": b, "back": back, "dir": dir, "w": w, "d": d,
+		"c": (a + b) * 0.5 + back * (d * 0.5), "r": 0.5 * sqrt(w * w + d * d),
+		"poly": [a, b, b + back * d, a + back * d]}
+
+
+## The direction a house runs back from a front a..b, on the given side of the lane.
+static func _back(a: Vector2, b: Vector2, away: Vector2) -> Vector2:
+	var dir := (b - a).normalized()
+	var perp := Vector2(-dir.y, dir.x)
+	return perp if perp.dot(away) > 0.0 else -perp
+
+
+## Does a house fit here: clear of every lane and of every house already placed?
+func _fits(a: Vector2, b: Vector2, back: Vector2, d: float, ignore := -1) -> bool:
+	var w := a.distance_to(b)
+	var dir := (b - a) / w
+	var nu := maxi(2, int(ceil((w - 0.3) / 0.5)))
+	var nv := maxi(2, int(ceil((d - 0.7) / 0.5)))
+	for iu in nu + 1:
+		var u := 0.15 + (w - 0.3) * iu / nu
+		for iv in nv + 1:
+			var v := 0.6 + (d - 0.7) * iv / nv
+			if lane_at(a + dir * u + back * v) != 0:
+				return false
+	var g := 0.1
+	var poly := [a + dir * g + back * g, b - dir * g + back * g, b - dir * g + back * (d - g), a + dir * g + back * (d - g)]
+	var c := (a + b) * 0.5 + back * (d * 0.5)
+	var r := 0.5 * sqrt(w * w + d * d)
+	for i in houses.size():
+		if i == ignore:
+			continue
+		var h: Dictionary = houses[i]
+		if c.distance_to(h.c) > r + float(h.r):
+			continue
+		if _overlap(poly, h.poly):
+			return false
+	return true
+
+
+## Do two convex shapes overlap? (separating-axis test)
+static func _overlap(p: Array, q: Array) -> bool:
+	for poly in [p, q]:
+		var n: int = poly.size()
+		for i in n:
+			var e: Vector2 = (poly[(i + 1) % n] as Vector2) - (poly[i] as Vector2)
+			var ax := Vector2(-e.y, e.x)
+			var p0 := 1e9
+			var p1 := -1e9
+			var q0 := 1e9
+			var q1 := -1e9
+			for v in p:
+				var t := ax.dot(v)
+				p0 = minf(p0, t)
+				p1 = maxf(p1, t)
+			for v in q:
+				var t2 := ax.dot(v)
+				q0 = minf(q0, t2)
+				q1 = maxf(q1, t2)
+			if p1 <= q0 or q1 <= p0:
+				return false
+	return true
+
+
+static func _inside(poly: Array, q: Vector2) -> bool:
+	var sgn := 0.0
+	var n := poly.size()
+	for i in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		var cr := (b - a).cross(q - a)
+		if absf(cr) < 1e-9:
+			continue
+		if sgn == 0.0:
+			sgn = signf(cr)
+		elif signf(cr) != sgn:
+			return false
+	return true
+
+
+## How deep the land is behind a front before the next lane (INF if there is none in reach).
+func _depth_behind(a: Vector2, b: Vector2, back: Vector2) -> float:
+	var w := a.distance_to(b)
+	var dir := (b - a) / w
+	var best := INF
+	var far: float = cfg.blocks.probe_max
+	for u in [0.3, w * 0.5, w - 0.3]:
+		var t := 1.0
+		while t < minf(far, best):
+			if lane_at(a + dir * u + back * t) != 0:
+				t -= 0.5                                      # found within half a metre: now to 10 cm
+				while lane_at(a + dir * u + back * t) == 0:
+					t += 0.1
+				best = minf(best, t)
+				break
+			t += 0.5
+	return best - 0.1 if best < INF else INF
+
+
+## The size rule (plots.json -> blocks): [depth, kind] for land this deep behind the front.
+func _depth_rule(avail: float, own: float) -> Array:
+	var B: Dictionary = cfg.blocks
+	if avail == INF:
+		return [own, "strip"]
+	if avail < float(cfg.house.depth_min):
+		return [0.0, "none"]
+	if avail <= float(B.through_max):
+		return [avail, "through"]
+	if avail <= float(B.pair_max):
+		return [avail * 0.5, "pair"]
+	return [minf(own, (avail - float(B.yard_min)) * 0.5), "edge"]
+
+
+static func _pick(weights: Dictionary, r: float) -> String:
+	var total := 0.0
+	for k in weights:
+		total += float(weights[k])
+	r *= total
+	for k in weights:
+		r -= float(weights[k])
+		if r <= 0.0:
+			return k
+	return weights.keys()[0]
+
+
+## Line one side of one lane with houses.
+func _strip(pi: int, side: float) -> void:
+	var H: Dictionary = cfg.house
+	var ln: Dictionary = lines[pi]
+	var pts: PackedVector2Array = ln.pts
+	if pts.size() < 2:
+		return
+	var off := PackedVector2Array()
+	var cum := PackedFloat32Array()
+	var run := 0.0
+	for i in pts.size():
+		off.append(pts[i] + ln.nrm[i] * (side * half_w))
+		if i > 0:
+			run += off[i].distance_to(off[i - 1])
+		cum.append(run)
+	var total := run
+	var w_min: float = H.width_min
+	var w_max: float = H.width_max
+	var d_min: float = H.depth_min
+	var away := func(s: float) -> Vector2:
+		var i := clampi(cum.bsearch(s), 0, pts.size() - 1)
+		return ln.nrm[i] * side
+	var s := 0.0
+	var last := -1
+	var last_end := -1.0
+	var last_tint := -1
+	var guard := 0
+	while s < total - w_min * 0.5 and guard < 4000:
+		guard += 1
+		var a := _at(off, cum, s)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([roundi(a.x * 2.0), roundi(a.y * 2.0), pi, int(side)])
+		var w0 := rng.randf_range(float(H.width_from), float(H.width_to))
+		var d0 := rng.randf_range(float(H.depth_from), float(H.depth_to))
+		var placed := false
+		for w in [w0, w0 * 0.85, maxf(w0 * 0.7, w_min), w_min]:
+			var s1 := _front_end(off, cum, s, w)
+			if s1 < 0.0:
+				continue
+			var b := _at(off, cum, s1)
+			var back := _back(a, b, away.call((s + s1) * 0.5))
+			var rule := _depth_rule(_depth_behind(a, b, back), d0)
+			var d: float = rule[0]
+			if d < d_min:
+				continue
+			for dd in [d, d - 0.3, d - 0.6, d * 0.85, d * 0.7, d_min]:
+				if dd > d + 1e-6 or dd < d_min - 1e-6:
+					continue
+				if _fits(a, b, back, dd):
+					var h := _house(a, b, back, dd)
+					h["kind"] = rule[1] if dd > d - 0.7 else "cut"
+					h["path"] = pi
+					h["side"] = side
+					h["s0"] = s
+					h["s1"] = s1
+					h["seed"] = rng.randi() % 100000
+					h["floors"] = int(_pick(H.floors, rng.randf()))
+					if w < 5.0 and h.floors < 4 and rng.randf() < 0.5:
+						h.floors += 1                       # narrow houses tend to be tall
+					if w * dd < 24.0:
+						h.floors = mini(h.floors, 3)        # a very small plot does not become a tower
+					h["wealth"] = _pick(H.wealth, rng.randf())
+					var tints: int = cfg.palette.tints.size()
+					var ti := rng.randi() % tints
+					if ti == last_tint:
+						ti = (ti + 1 + rng.randi() % (tints - 1)) % tints
+					last_tint = ti
+					h["tint"] = ti
+					h["trim"] = rng.randi() % int(cfg.palette.trims.size())
+					h["shutter"] = rng.randi() % int(cfg.palette.shutters.size())
+					houses.append(h)
+					last = houses.size() - 1
+					last_end = s1
+					s = s1
+					placed = true
+					break
+			if placed:
+				break
+		if placed:
+			continue
+		# nothing fits here. If the house before ends right here, widen it into the leftover
+		if last >= 0 and absf(last_end - s) < 0.01:
+			var h: Dictionary = houses[last]
+			var best := -1.0
+			var e := 0.4
+			while float(h.w) + e <= w_max:
+				var s1 := _front_end(off, cum, h.s0, float(h.w) + e)
+				if s1 < 0.0:
+					# the lane ends: reach its very end if that is not too wide
+					if total > last_end + 0.05 and (h.a as Vector2).distance_to(off[off.size() - 1]) <= w_max:
+						s1 = total
+					else:
+						break
+				var b := _at(off, cum, s1)
+				if not _fits(h.a, b, _back(h.a, b, away.call((float(h.s0) + s1) * 0.5)), h.d, last):
+					break
+				best = s1
+				if s1 >= total:
+					break
+				e += 0.4
+			if best > 0.0:
+				var b2 := _at(off, cum, best)
+				var nh := _house(h.a, b2, _back(h.a, b2, away.call((float(h.s0) + best) * 0.5)), h.d)
+				for k in nh:
+					h[k] = nh[k]
+				h.s1 = best
+				last_end = -1.0
+				s = best
+				continue
+		s += 0.4
+	# the gaps between neighbours along this side
+	var first := -1
+	for i in houses.size():
+		if houses[i].path == pi and houses[i].side == side:
+			if first < 0:
+				first = i
+			elif i > 0 and houses[i - 1].path == pi and houses[i - 1].side == side:
+				var h1: Dictionary = houses[i - 1]
+				var h2: Dictionary = houses[i]
+				var gap := (h1.b as Vector2).distance_to(h2.a)
+				var dmin := minf(h1.d, h2.d)
+				var r1: Vector2 = h1.b + h1.back * dmin
+				var r2: Vector2 = h2.a + h2.back * dmin
+				if maxf(gap, r1.distance_to(r2)) > 0.25 and float(h2.s0) - float(h1.s1) < float(H.gap_filled_up_to):
+					wedges.append([h1.b, h2.a, r2, r1])
+
+
+## What each wall of each house looks onto, for the façade composer:
+## lane / side / back / party (see kit.json -> rules.faces).
+func _faces() -> void:
+	for i in houses.size():
+		var h: Dictionary = houses[i]
+		var n: Vector2 = -(h.back as Vector2)                 # the way the front faces
+		h["yaw"] = atan2(n.x, n.y)
+		var ax := Vector2(cos(h.yaw), -sin(h.yaw))            # the house's own "right", looking at its front
+		var c: Vector2 = h.c
+		var faces := {"front": "lane"}
+		var walls := {}
+		for name in ["right", "left", "back"]:
+			var hits := 0
+			var lanes := 0
+			for f in [0.25, 0.5, 0.75]:
+				var q: Vector2
+				if name == "back":
+					q = c + h.back * (float(h.d) * 0.5) + ax * (float(h.w) * (f - 0.5))
+					if lane_at(q + h.back * 1.3) != 0:
+						lanes += 1
+					q += h.back * 0.9
+				else:
+					var sx := 1.0 if name == "right" else -1.0
+					q = c + ax * (sx * float(h.w) * 0.5) + n * (float(h.d) * (f - 0.5))
+					if lane_at(q + ax * (sx * 1.3)) != 0:
+						lanes += 1
+					q += ax * (sx * 0.9)
+				for j in houses.size():
+					if j != i and q.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, q):
+						hits += 1
+						break
+			if hits >= 2:
+				faces[name] = "party"
+			elif lanes >= 2:
+				faces[name] = "lane"
+				if name != "back":
+					walls[name] = {"door": false}              # a second front, but one door is enough
+			else:
+				faces[name] = "back" if name == "back" else "side"
+		h["faces"] = faces
+		h["walls"] = walls
+		h["key"] = "%.2f,%.2f,%.3f,%.2f,%.2f,%d,%s%s%s,%d" % [c.x, c.y, h.yaw, h.w, h.d, h.floors,
+			faces.right.left(1), faces.back.left(1), faces.left.left(1), h.seed]
+
+
+## The ground enclosed by lanes: flood the open ground in from the edge of the raster; whatever
+## the flood cannot reach is inside a closed block.
+func _yards() -> void:
+	_mark = PackedByteArray()
+	if _nx == 0:
+		return
+	var size := _nx * _nz
+	var mark := PackedByteArray()
+	mark.resize(size)                                         # 0 unknown, 1 reached from outside, 2 enclosed
+	var stack := PackedInt32Array()
+	for ix in _nx:
+		stack.append(ix)
+		stack.append((_nz - 1) * _nx + ix)
+	for iz in _nz:
+		stack.append(iz * _nx)
+		stack.append(iz * _nx + _nx - 1)
+	while stack.size() > 0:
+		var k := stack[stack.size() - 1]
+		stack.resize(stack.size() - 1)
+		if mark[k] != 0 or _lane[k] != 0:
+			continue
+		mark[k] = 1
+		var ix := k % _nx
+		if ix > 0:
+			stack.append(k - 1)
+		if ix < _nx - 1:
+			stack.append(k + 1)
+		if k >= _nx:
+			stack.append(k - _nx)
+		if k < size - _nx:
+			stack.append(k + _nx)
+	# count the separate blocks (ignoring specks under 6 square metres)
+	for k0 in size:
+		if mark[k0] != 0 or _lane[k0] != 0:
+			continue
+		var cells := 0
+		stack.append(k0)
+		while stack.size() > 0:
+			var k := stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			if mark[k] != 0 or _lane[k] != 0:
+				continue
+			mark[k] = 2
+			cells += 1
+			var ix := k % _nx
+			if ix > 0:
+				stack.append(k - 1)
+			if ix < _nx - 1:
+				stack.append(k + 1)
+			if k >= _nx:
+				stack.append(k - _nx)
+			if k < size - _nx:
+				stack.append(k + _nx)
+		if cells * _cell * _cell >= 6.0:
+			blocks += 1
+	_mark = mark
+	# rows of enclosed cells, grown by one cell so the paving tucks under the lane's edge
+	for iz in _nz:
+		var start := -1
+		for ix in _nx + 1:
+			var on := false
+			if ix < _nx:
+				for dz in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						var jx: int = ix + dx
+						var jz: int = iz + dz
+						if jx >= 0 and jz >= 0 and jx < _nx and jz < _nz and mark[jz * _nx + jx] == 2:
+							on = true
+			if on and start < 0:
+				start = ix
+			elif not on and start >= 0:
+				yard_rows.append([_ox + start * _cell, _ox + ix * _cell, _oz + iz * _cell, _oz + (iz + 1) * _cell])
+				start = -1
+
+
+## A short account for the screen: how many of what.
+func summary() -> Dictionary:
+	var out := {"paths": paths.size(), "houses": houses.size(), "blocks": blocks,
+		"strip": 0, "through": 0, "pair": 0, "edge": 0, "cut": 0, "length": 0.0}
+	for h in houses:
+		out[h.kind] += 1
+	for ln in lines:
+		var cum: PackedFloat32Array = ln.cum
+		if cum.size() > 0:
+			out.length += cum[cum.size() - 1]
+	return out
