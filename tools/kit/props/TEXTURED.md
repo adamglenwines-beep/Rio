@@ -3,10 +3,20 @@
 Two pieces remade with image textures, as a test of whether food and cloth can reach the
 standard of the gozzo. New files only; nothing in the game uses them yet.
 
-| Piece | Replaces | Triangles (all three fills) | File |
+| Piece | Replaces | Triangles at Fill0 / 1 / 2 | File |
 | --- | --- | --- | --- |
-| `display_focaccia_tex` | `market/display_focaccia` | 10,918 | 1.6 MB |
-| `linen_bolts_tex` | `goods/linen_bolts` | 11,926 | 1.1 MB |
+| `display_focaccia_tex` | `market/display_focaccia` (348 / 780 / 1,428) | 818 / 1,974 / 2,598 | 1.4 MB |
+| `display_focaccia_tex_far` | distance version of the above | 252 / 464 / 714 | 136 KB |
+| `linen_bolts_tex` | `goods/linen_bolts` (380 / 752 / 1,372) | 886 / 2,206 / 3,542 | 0.8 MB |
+| `linen_bolts_tex_far` | distance version of the above | 158 / 420 / 620 | 148 KB |
+
+The first build was about twice as heavy (5,376 and 6,558 triangles at Fill2). The textures carry
+most of the look, so the meshes were thinned; `*-detail-levels-*.jpg` in the pictures folder show
+first build, thinned build and distance version side by side, close up and at game distance.
+
+`DETAIL` at the top of `textured.py` holds the mesh settings for "near" and "far". The far files
+have the same nodes and footprint, a quarter-size colour texture and no normal or roughness maps.
+Nothing swaps between near and far yet: the game would do it by distance (Godot's visibility range).
 
 Both keep the footprint, pivot and `Fill0`-`Fill2` nodes of the piece they replace, so they can
 be swapped in. List: `godot/data/kit_textured.json`. Pictures: `godot/screenshots/kit-textured/`.
@@ -51,4 +61,4 @@ on purpose: another build was running, and this branch only adds files.
 - Linen: better than expected. The rolls, spiral ends, ties and folded stack work; the stripes
   do a lot. The cloth hanging over the pile is the weak part: it has folds but still hangs
   stiffly, like card.
-- Cost: roughly ten times the file size and several times the triangles of the flat pieces.
+- Cost: about twice the triangles of the flat pieces, and far larger files (the textures).

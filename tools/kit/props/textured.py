@@ -26,6 +26,16 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 GROUP = "textured"
+
+# Mesh detail. The textures carry most of the look, so the meshes can be light. "near" is the
+# normal piece; "far" is a separate low-detail file for distance (same nodes, small textures).
+DETAIL = {
+    "near": dict(slab_step=0.026, slab_hidden=0.2, bevel=0.003, roll_segs=12, roll_rings=3, ties=True, tie_segs=3,
+                 cap_mid=True, drape_cols=8, drape_per=3, fold_nx=2, fold_ny=2, fold_arc=3, tex=1.0, maps=True),
+    "far": dict(slab_step=0.2, slab_hidden=0.2, bevel=0.0, roll_segs=7, roll_rings=2, ties=False, tie_segs=3,
+                cap_mid=False, drape_cols=3, drape_per=2, fold_nx=1, fold_ny=1, fold_arc=2, tex=0.25, maps=False),
+}
+Q = dict(DETAIL["near"])
 OUT_DIR = os.path.join(C.OUT_ROOT, GROUP)
 MANIFEST = os.path.join(C.GODOT, "data", "kit_textured.json")
 TEX_DIR = os.path.join(tempfile.gettempdir(), "kit_textured_tex")
@@ -82,6 +92,10 @@ def normal_from_height(hm, px_w, px_h, strength=1.0):
 def to_image(name, arr, colour=True):
     """arr: (h, w, 3) floats 0..1, row 0 at the bottom. Saved as PNG and loaded into Blender."""
     os.makedirs(TEX_DIR, exist_ok=True)
+    k = int(round(1 / Q["tex"]))
+    if k > 1:                                     # box-filter down for the distance version
+        h0, w0, _ = arr.shape
+        arr = arr[:h0 - h0 % k, :w0 - w0 % k].reshape(h0 // k, k, w0 // k, k, 3).mean((1, 3))
     h, w, _ = arr.shape
     img = bpy.data.images.new(name, w, h, alpha=False)
     rgba = np.ones((h, w, 4), dtype=np.float32)
@@ -104,6 +118,8 @@ def textured_material(name, albedo, normal=None, orm=None, rough=0.7, normal_str
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = albedo
     nt.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
+    if not Q["maps"]:
+        normal = orm = None
     if normal is not None:
         tn = nt.nodes.new("ShaderNodeTexImage")
         tn.image = normal
@@ -322,17 +338,18 @@ def focaccia_textures():
     alb[:h, :w] = np.clip(under, 0, 1)
     orm[:h, :w, 1] = 0.8
 
-    imgs = (to_image("focaccia_albedo", alb), to_image("focaccia_normal", nrm, False),
-            to_image("focaccia_orm", orm, False))
+    imgs = (to_image("focaccia_albedo", alb), to_image("focaccia_normal", nrm, False) if Q["maps"] else None,
+            to_image("focaccia_orm", orm, False) if Q["maps"] else None)
     return tiles, imgs
 
 
-def slab(p, m, tile, rect=None, step=0.016, rng=None, thick=1.0):
+def slab(p, m, tile, rect=None, step=None, rng=None, thick=1.0):
     """One piece of focaccia cut from a slab. rect = (x0, x1, y0, y1) in slab metres; sides on
     the slab's rim get the rounded crust, the other sides are straight cut faces.
     The piece is centred on its own middle, base at z = 0."""
     x0, x1, y0, y1 = rect or (0.0, FW, 0.0, FD)
     rng = rng or random.Random(0)
+    step = Q["slab_step"] if step is None else step
     eps = 1e-6
     cl, cr, cf, cb = x0 <= eps, x1 >= FW - eps, y0 <= eps, y1 >= FD - eps
     T = FT * thick
@@ -417,13 +434,13 @@ def board(p, rng, x0=-0.46, x1=0.46, y0=-0.33, y1=0.33, top=0.022, n=3):
     w = (y1 - y0) / n
     for i in range(n):
         p.tone = rng.uniform(0.9, 1.08)
-        p.box("Wood", (x0 + rng.uniform(0, 0.006), y0 + i * w + 0.0015, 0), (x1 - rng.uniform(0, 0.006), y0 + (i + 1) * w - 0.0015, top), bevel=0.003)
+        p.box("Wood", (x0 + rng.uniform(0, 0.006), y0 + i * w + 0.0015, 0), (x1 - rng.uniform(0, 0.006), y0 + (i + 1) * w - 0.0015, top), bevel=Q["bevel"])
     p.tone = None
 
 
 def display_focaccia_tex():
     tiles, imgs = focaccia_textures()
-    mat = textured_material("Focaccia", imgs[0], imgs[1], imgs[2])
+    mat = textured_material("Focaccia", imgs[0], imgs[1], imgs[2], rough=0.5)
     A, B = tiles
     z = 0.022
     roots = []
@@ -460,7 +477,7 @@ def display_focaccia_tex():
                 top = i == n - 1
                 slab(p, M((0.225 + rng.uniform(-0.008, 0.008), -0.16 + rng.uniform(-0.006, 0.006), z + FT * 0.9 * i),
                           (0, 0, rng.uniform(-5, 5))), B if (i % 2 == 0) == (n == 1) else A, rng=rng,
-                     step=0.016 if top else 0.045)
+                     step=None if top else Q["slab_hidden"])
 
         # back right: half a slab and loose squares
         if L == 2:
@@ -556,7 +573,7 @@ def linen_textures():
     edge = (0.92 - 0.48 * np.clip(lgap, 0, 1)) * (1 + 0.035 * fray)
     end_img[:, e:] = np.clip(edge[..., None] * srgb(1.0, 0.985, 0.95), 0, 1)
 
-    imgs = {"weave": to_image("linen_weave", base), "normal": to_image("linen_normal", nrm, False),
+    imgs = {"weave": to_image("linen_weave", base), "normal": to_image("linen_normal", nrm, False) if Q["maps"] else None,
             "stripe": to_image("linen_stripe", stripe), "end": to_image("linen_end", end_img)}
     return {
         "Linen": textured_material("Linen", imgs["weave"], imgs["normal"], rough=0.93),
@@ -593,9 +610,10 @@ def finish_cloth(ob, mats):
     me.update()
 
 
-def _section(r, flat, ledge_at, segs=16):
+def _section(r, flat, ledge_at, segs=None):
     """Cross-section of a rolled bolt in the YZ plane: a slightly squashed spiral whose radius
     steps where the cloth ends (the ledge), with a flattened underside. Returns (y, z, theta)."""
+    segs = segs or Q["roll_segs"]
     pts = []
     step = 0.0045
     for k in range(segs + 1):
@@ -613,7 +631,7 @@ def bolt(p, m, rng, tint, kind="Linen", L=0.62, r=0.072, flat=0.8, ledge_at=None
     slot, end = _slot(kind, tint), _slot("LinenEnd", "bleached" if kind == "LinenStripe" else tint)
     sec = _section(r, flat, ledge_at)
     n = len(sec)
-    rings = 5
+    rings = Q["roll_rings"]
     xs = [-L / 2 + L * i / (rings - 1) for i in range(rings)]
     swell = [1 + rng.uniform(-0.025, 0.025) for _ in xs]
     arc = [0.0]
@@ -646,15 +664,18 @@ def bolt(p, m, rng, tint, kind="Linen", L=0.62, r=0.072, flat=0.8, ledge_at=None
         uv = [(0.25 + 0.238 * sgn * q[1] / rm, 0.5 + 0.476 * (q[2] - zc) / rm) for q in ring]
         uv += [(0.25 + 0.119 * sgn * q[1] / rm, 0.5 + 0.238 * (q[2] - zc) / rm) for q in ring]
         uv += [(0.25, 0.5)]
-        fs = [(j, (j + 1) % k_, k_ + (j + 1) % k_, k_ + j) for j in range(k_)]
-        fs += [(k_ + j, k_ + (j + 1) % k_, 2 * k_) for j in range(k_)]
+        if Q["cap_mid"]:
+            fs = [(j, (j + 1) % k_, k_ + (j + 1) % k_, k_ + j) for j in range(k_)]
+            fs += [(k_ + j, k_ + (j + 1) % k_, 2 * k_) for j in range(k_)]
+        else:
+            fs = [(j, (j + 1) % k_, 2 * k_) for j in range(k_)]
         if e_ == 1:
             fs = [tuple(reversed(f)) for f in fs]
         p.add(end, vs, fs, m, False, uv)
-    if ties:
+    if ties and Q["ties"]:
         for x in (-L * 0.3, L * 0.3):
             path = [(x + 0.002 * math.sin(k), q[0] * 1.012, q[1] * 1.012 + 0.0005) for k, q in enumerate(sec[:-1:1])]
-            p.sweep("Rope", path[::1], radius=0.0035, segs=4, m=m, closed=True, caps=False)
+            p.sweep("Rope", path, radius=0.0038, segs=Q["tie_segs"], m=m, closed=True, caps=False)
 
 
 def _catmull(pts, per=6):
@@ -669,11 +690,12 @@ def _catmull(pts, per=6):
     return out
 
 
-def drape(p, m, rng, path_yz, tint, kind="Linen", width=0.52, cols=12, wave=0.022, thick=0.003):
+def drape(p, m, rng, path_yz, tint, kind="Linen", width=0.52, cols=None, wave=0.022, thick=0.003):
     """A length of cloth following path_yz (points in the YZ plane), hanging in soft folds that
     grow with distance from where it leaves the roll. Two faces, 3 mm apart."""
     slot = _slot(kind, tint)
-    path = _catmull([(0, y, z) for (y, z) in path_yz], per=4)
+    cols = cols or Q["drape_cols"]
+    path = _catmull([(0, y, z) for (y, z) in path_yz], per=Q["drape_per"])
     s = [0.0]
     for i in range(1, len(path)):
         s.append(s[-1] + (path[i] - path[i - 1]).length)
@@ -714,7 +736,7 @@ def drape(p, m, rng, path_yz, tint, kind="Linen", width=0.52, cols=12, wave=0.02
 def folded(p, m, rng, tint, kind="Linen", w=0.36, d=0.27, h=0.032):
     """One folded length of cloth: rounded fold at the front (-Y), layered edges on the other sides."""
     slot, end = _slot(kind, tint), _slot("LinenEnd", "bleached" if kind == "LinenStripe" else tint)
-    nxs, nys, arc_n = 4, 3, 5
+    nxs, nys, arc_n = Q["fold_nx"], Q["fold_ny"], Q["fold_arc"]
     sag = [[rng.uniform(-0.002, 0.002) for _ in range(nxs + 1)] for _ in range(nys + 1 + 2 * arc_n)]
     # profile in YZ: bottom back -> bottom front -> round the fold -> top front -> top back
     prof = [(d / 2 - d * j / nys * (1 - h / 2 / d), 0.0) for j in range(nys + 1)]
@@ -768,10 +790,10 @@ def linen_bolts_tex():
         for i in range(nplank):
             p.tone = prng.uniform(0.9, 1.08)
             a = y_lo + (y_hi - y_lo) * i / nplank
-            p.box("Wood", (-bw / 2 + prng.uniform(0, 0.01), a + 0.002, 0.05), (bw / 2 - prng.uniform(0, 0.01), a + (y_hi - y_lo) / nplank - 0.002, 0.08), bevel=0.004)
+            p.box("Wood", (-bw / 2 + prng.uniform(0, 0.01), a + 0.002, 0.05), (bw / 2 - prng.uniform(0, 0.01), a + (y_hi - y_lo) / nplank - 0.002, 0.08), bevel=Q["bevel"])
         p.tone = None
         for bx in (-0.27, 0.27):
-            p.box("Wood", (bx - 0.035, y_lo + 0.03, 0), (bx + 0.035, y_hi - 0.03, 0.05), bevel=0.004)
+            p.box("Wood", (bx - 0.035, y_lo + 0.03, 0), (bx + 0.035, y_hi - 0.03, 0.05), bevel=Q["bevel"])
 
         k = 0
         front = []                                    # front-most bolt of each layer: (y, z centre)
@@ -846,22 +868,29 @@ def build_all(only=None):
     for pc in PIECES:
         if only and pc.name not in only:
             continue
-        C.clear_scene()
-        roots = pc.build()
-        path = os.path.join(OUT_DIR, pc.name + ".glb")
-        export(roots, path)
-        bpy.context.view_layer.update()
-        ent = {
-            "file": os.path.relpath(path, C.GODOT).replace(os.sep, "/"),
-            "description": pc.desc,
-            "slots": C.slots_of(roots),
-            "size_m": C.describe(roots),
-            "tris": C.tri_count(roots),
-            "file_kb": round(os.path.getsize(path) / 1024),
-            "variants": {r.name: {"size_m": C.describe([r]), "tris": C.tri_count([r])} for r in roots},
-        }
-        data["groups"][GROUP][pc.name] = ent
-        print(f"wrote {GROUP}/{pc.name}.glb  tris={ent['tris']}  kb={ent['file_kb']}  size={ent['size_m']}")
+        for level, suffix in (("near", ""), ("far", "_far")):
+            Q.clear(); Q.update(DETAIL[level])
+            C.clear_scene()
+            roots = pc.build()
+            name = pc.name + suffix
+            path = os.path.join(OUT_DIR, name + ".glb")
+            export(roots, path)
+            bpy.context.view_layer.update()
+            ent = {
+                "file": os.path.relpath(path, C.GODOT).replace(os.sep, "/"),
+                "description": pc.desc if level == "near" else "Low-detail distance version of " + pc.name + " (same nodes and footprint).",
+                "slots": C.slots_of(roots),
+                "size_m": C.describe(roots),
+                "tris": C.tri_count(roots),
+                "file_kb": round(os.path.getsize(path) / 1024),
+                "variants": {r.name: {"size_m": C.describe([r]), "tris": C.tri_count([r])} for r in roots},
+            }
+            if level == "near":
+                ent["far"] = pc.name + "_far"
+            else:
+                ent["far_of"] = pc.name
+            data["groups"][GROUP][name] = ent
+            print(f"wrote {GROUP}/{name}.glb  tris={ent['tris']}  kb={ent['file_kb']}  " + str({k: v['tris'] for k, v in ent['variants'].items()}))
     with open(MANIFEST, "w") as f:
         json.dump(data, f, indent=1)
         f.write("\n")

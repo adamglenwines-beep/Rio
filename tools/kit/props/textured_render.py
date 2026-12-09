@@ -179,8 +179,27 @@ def linen(out, quick):
     shot(cam, new + old + [pr], (0.15, -1.0, 0.6), os.path.join(out, "linen-game-distance.jpg"), lens=50, margin=0.06)
 
 
+def lod(out, quick):
+    """Before the trim, after it, and the distance version, side by side: close, then far away."""
+    heavy = os.environ.get("KIT_HEAVY_DIR")            # optional: folder with the untrimmed .glb files
+    tex = os.path.join(P, "textured")
+    for name, z, gap, close_dir in (("display_focaccia_tex", 0.0, 1.1, (0.1, -1.0, 1.0)), ("linen_bolts_tex", 0.0, 1.5, (0.5, -1.0, 0.6))):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        cols = ([os.path.join(heavy, name + ".glb")] if heavy else []) + [os.path.join(tex, name + ".glb"), os.path.join(tex, name + "_far.glb")]
+        objs = []
+        for i, path in enumerate(cols):
+            objs += load(path, ((i - (len(cols) - 1) / 2) * gap, 0, z), keep="Fill2")
+        cam = C.setup_render_scene(res=(2000, 800), samples=32)
+        hook_ao()
+        short = name.split("_")[1] if name.startswith("display") else name.split("_")[0]
+        shot(cam, objs, close_dir, os.path.join(out, f"{short}-detail-levels-close.jpg"), lens=70, margin=0.03)
+        pr = person(0, 1.2)
+        bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 1800, 700
+        shot(cam, objs + [pr], (0.1, -1.0, 0.75), os.path.join(out, f"{short}-detail-levels-game-distance.jpg"), lens=35, margin=0.2)
+
+
 if __name__ == "__main__":
     which, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    {"focaccia": focaccia, "linen": linen}[which](out, "--quick" in sys.argv)
+    {"focaccia": focaccia, "linen": linen, "lod": lod}[which](out, "--quick" in sys.argv)

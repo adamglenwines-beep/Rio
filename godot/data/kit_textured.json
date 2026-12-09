@@ -22,8 +22,8 @@
      "h": 0.09,
      "min_z": 0.0
     },
-    "tris": 10918,
-    "file_kb": 1585,
+    "tris": 5390,
+    "file_kb": 1367,
     "variants": {
      "Fill0": {
       "size_m": {
@@ -32,7 +32,7 @@
        "h": 0.06,
        "min_z": 0.0
       },
-      "tris": 1470
+      "tris": 818
      },
      "Fill1": {
       "size_m": {
@@ -41,7 +41,7 @@
        "h": 0.06,
        "min_z": 0.0
       },
-      "tris": 4072
+      "tris": 1974
      },
      "Fill2": {
       "size_m": {
@@ -50,9 +50,10 @@
        "h": 0.09,
        "min_z": 0.0
       },
-      "tris": 5376
+      "tris": 2598
      }
-    }
+    },
+    "far": "display_focaccia_tex_far"
    },
    "linen_bolts_tex": {
     "file": "kit/props/textured/linen_bolts_tex.glb",
@@ -70,17 +71,17 @@
      "h": 0.43,
      "min_z": 0.0
     },
-    "tris": 11926,
-    "file_kb": 1055,
+    "tris": 6634,
+    "file_kb": 828,
     "variants": {
      "Fill0": {
       "size_m": {
        "w": 0.75,
-       "d": 0.87,
+       "d": 0.88,
        "h": 0.2,
        "min_z": 0.0
       },
-      "tris": 1394
+      "tris": 886
      },
      "Fill1": {
       "size_m": {
@@ -89,7 +90,7 @@
        "h": 0.33,
        "min_z": 0.0
       },
-      "tris": 3974
+      "tris": 2206
      },
      "Fill2": {
       "size_m": {
@@ -98,9 +99,105 @@
        "h": 0.43,
        "min_z": 0.0
       },
-      "tris": 6558
+      "tris": 3542
      }
-    }
+    },
+    "far": "linen_bolts_tex_far"
+   },
+   "display_focaccia_tex_far": {
+    "file": "kit/props/textured/display_focaccia_tex_far.glb",
+    "description": "Low-detail distance version of display_focaccia_tex (same nodes and footprint).",
+    "slots": [
+     "Wood",
+     "Iron",
+     "Focaccia"
+    ],
+    "size_m": {
+     "w": 0.92,
+     "d": 0.66,
+     "h": 0.09,
+     "min_z": 0.0
+    },
+    "tris": 1430,
+    "file_kb": 136,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.06,
+       "min_z": 0.0
+      },
+      "tris": 252
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.06,
+       "min_z": 0.0
+      },
+      "tris": 464
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.66,
+       "h": 0.09,
+       "min_z": 0.0
+      },
+      "tris": 714
+     }
+    },
+    "far_of": "display_focaccia_tex"
+   },
+   "linen_bolts_tex_far": {
+    "file": "kit/props/textured/linen_bolts_tex_far.glb",
+    "description": "Low-detail distance version of linen_bolts_tex (same nodes and footprint).",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.75,
+     "d": 1.16,
+     "h": 0.43,
+     "min_z": 0.0
+    },
+    "tris": 1198,
+    "file_kb": 148,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.75,
+       "d": 0.87,
+       "h": 0.2,
+       "min_z": 0.0
+      },
+      "tris": 158
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.75,
+       "d": 1.08,
+       "h": 0.33,
+       "min_z": 0.0
+      },
+      "tris": 420
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.75,
+       "d": 1.16,
+       "h": 0.43,
+       "min_z": 0.0
+      },
+      "tris": 620
+     }
+    },
+    "far_of": "linen_bolts_tex"
    }
   }
  }
