@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.30 · Valley by the sea (rough first run)"
+const VERSION := "Borgo · Godot test v1.31 · Terrace walls and cliffs"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1067,6 +1067,17 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		PlotField.hill = true
 		PlotField.land = "valley"
 	fm.set_shader_parameter("relief", 1.0 if PlotField.land == "valley" else 0.0)
+	if PlotField.hill:
+		var rub := ShaderMaterial.new()                      # rubble stone for house bases and retaining walls
+		rub.shader = load("res://shaders/plaster_tex.gdshader")
+		rub.set_shader_parameter("gain", 1.05)
+		rub.set_shader_parameter("tex_scale", 0.45)
+		rub.set_shader_parameter("top_y", 1000.0)
+		rub.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+		rub.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+		rub.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+		_parallax(rub, "Bricks078", "")
+		mats["rubble"] = rub
 	var mb := MeshBuilder.new()
 	var s := 400.0
 	if not PlotField.hill:
@@ -1093,17 +1104,6 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 					mb.quad("field", p01, p11, p10, p00, nrm)
 					z += st
 				x += st
-	if PlotField.hill:
-		var rub := ShaderMaterial.new()                      # rubble stone for house bases and retaining walls
-		rub.shader = load("res://shaders/plaster_tex.gdshader")
-		rub.set_shader_parameter("gain", 1.05)
-		rub.set_shader_parameter("tex_scale", 0.45)
-		rub.set_shader_parameter("top_y", 1000.0)
-		rub.set_shader_parameter("col_tex", _tex("Bricks078_c"))
-		rub.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
-		rub.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
-		_parallax(rub, "Bricks078", "")
-		mats["rubble"] = rub
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit(mats)
 	mi.name = "Ground"
@@ -1133,25 +1133,33 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 
 
 ## The ground of the fixed valley (v1.30) and its sea. A grid of one-metre squares where the
-## town can be (smooth, so terraces and cliffs keep their shape) and eight-metre squares
-## beyond. Built straight into arrays: 80,000 points are too many for MeshBuilder.
+## town can be and eight-metre squares beyond. Built straight into arrays: 80,000 points are
+## too many for MeshBuilder. Where the slopes are terraced (v1.31) each square is cut along
+## the terrace lines, so every strip is truly level and every wall is a clean stone face.
 func _valley_ground(mat: Material) -> void:
 	var am := ArrayMesh.new()
+	PlotField.valley_parts(0.0, 0.0)
+	var sea_depth: float = PlotField.V.sea_depth
+	var tst: float = PlotField.V.terrace_step
+	var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
 	for grid in [[140.0, 1.0, 0.0], [400.0, 8.0, -0.3]]:
 		var half: float = grid[0]
 		var st: float = grid[1]
 		var n := int(round(half * 2.0 / st)) + 1
 		var verts := PackedVector3Array()
 		var norms := PackedVector3Array()
+		var parts := PackedVector3Array()
 		var idx := PackedInt32Array()
 		verts.resize(n * n)
 		norms.resize(n * n)
+		parts.resize(n * n)
 		for iz in n:
 			for ix in n:
 				var x := -half + ix * st
 				var z := -half + iz * st
-				var h := PlotField.height(x, z)
-				verts[iz * n + ix] = Vector3(x, h + float(grid[2]), z)
+				var p := PlotField.valley_parts(x, z)
+				parts[iz * n + ix] = p
+				verts[iz * n + ix] = Vector3(x, PlotField.terraced(p.x, p.y) * p.z - (1.0 - p.z) * sea_depth + float(grid[2]), z)
 				var e := 0.5
 				norms[iz * n + ix] = Vector3(PlotField.height(x - e, z) - PlotField.height(x + e, z), 2.0 * e, PlotField.height(x, z - e) - PlotField.height(x, z + e)).normalized()
 		for iz in n - 1:
@@ -1159,6 +1167,13 @@ func _valley_ground(mat: Material) -> void:
 				if st > 1.0 and absf(-half + (ix + 0.5) * st) < 136.0 and absf(-half + (iz + 0.5) * st) < 136.0:
 					continue                                 # the fine grid covers the middle
 				var k := iz * n + ix
+				if st == 1.0 and (parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0):
+					var c := []
+					for kk in [k, k + 1, k + n + 1, k + n]:
+						c.append(Vector4(verts[kk].x, verts[kk].z, parts[kk].x / tst, parts[kk].y))
+					_terrace_tri([c[0], c[1], c[2]], tst, out)
+					_terrace_tri([c[0], c[2], c[3]], tst, out)
+					continue
 				idx.append_array([k, k + 1, k + n + 1, k, k + n + 1, k + n])
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
@@ -1167,10 +1182,25 @@ func _valley_ground(mat: Material) -> void:
 		arr[Mesh.ARRAY_INDEX] = idx
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
+	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()       # dry-stone terrace walls: darker and warmer than house bases
+	wall_mat.set_shader_parameter("tint", Vector3(0.96, 0.90, 0.78))
+	wall_mat.set_shader_parameter("gain", 0.9)
+	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
+		if out[surf[0]].size() == 0:
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = out[surf[0]]
+		arr[Mesh.ARRAY_NORMAL] = out[surf[1]]
+		if surf[2] != "":
+			arr[Mesh.ARRAY_COLOR] = out[surf[2]]
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, surf[3])
 	var g := MeshInstance3D.new()
 	g.mesh = am
 	g.name = "ValleyGround"
 	add_child(g)
+	_valley_boulders()
 	# the sea, at height 0
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
@@ -1184,6 +1214,87 @@ func _valley_ground(mat: Material) -> void:
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sea.name = "Sea"
 	add_child(sea)
+
+
+## One triangle of terraced ground (corners: x, z, height in terrace steps, terrace weight),
+## cut into its level strips and the wall faces between them.
+func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void:
+	var wf: float = PlotField.V.wall_from
+	var lo: float = min(tri[0].z, tri[1].z, tri[2].z)
+	var hi: float = max(tri[0].z, tri[1].z, tri[2].z)
+	for j in range(int(floor(lo)), int(floor(hi)) + 1):
+		for band in [[float(j), j + wf, false], [j + wf, j + 1.0, true]]:
+			var poly := _clip_k(_clip_k(tri, band[0], 1.0), band[1], -1.0)
+			if poly.size() < 3:
+				continue
+			var pts := []
+			var tw := 0.0
+			for q in poly:
+				pts.append(Vector3(q.x, PlotField.terraced(q.z * tst, q.w), q.y))
+				tw += q.w / poly.size()
+			var nrm := Vector3.ZERO
+			for i in range(1, pts.size() - 1):
+				nrm += (pts[i + 1] - pts[0]).cross(pts[i] - pts[0])
+			if nrm.length() < 1e-7:
+				continue
+			nrm = nrm.normalized()
+			var wall: bool = band[2] and tw > 0.5
+			for i in range(1, pts.size() - 1):
+				for t in [0, i, i + 1]:
+					if wall:
+						out.wv.append(pts[t])
+						out.wn.append(nrm)
+					else:
+						out.tv.append(pts[t])
+						out.tn.append(nrm)
+						out.tc.append(Color(0.0 if band[2] else poly[t].w, 0.0, 0.0))
+
+
+## The part of a polygon (corners as in _terrace_tri) on one side of a terrace line.
+func _clip_k(poly: Array, level: float, side: float) -> Array:
+	var res := []
+	for i in poly.size():
+		var a: Vector4 = poly[i]
+		var b: Vector4 = poly[(i + 1) % poly.size()]
+		var da := side * (a.z - level)
+		var db := side * (b.z - level)
+		if da >= 0.0:
+			res.append(a)
+		if (da > 0.0 and db < 0.0) or (da < 0.0 and db > 0.0):
+			var q := a.lerp(b, da / (da - db))
+			q.z = level
+			res.append(q)
+	return res
+
+
+## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
+func _valley_boulders() -> void:
+	var B: Dictionary = PlotField.V.boulders
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3131
+	var mb := MeshBuilder.new()
+	var x := -138.0
+	while x < 138.0:
+		x += float(B.every) * rng.randf_range(0.6, 1.4)
+		var z: float = float(PlotField.V.shore_z) - 12.0
+		while z < float(PlotField.V.shore_z) + 30.0 and PlotField.height(x, z) > 0.5:
+			z += 0.5
+		if PlotField.valley_parts(x, z - 14.0).x < float(B.above_height):
+			continue                                         # the beach and low shore stay clear
+		for i in rng.randi_range(1, 3):
+			var r := lerpf(float(B.size_from), float(B.size_to), pow(rng.randf(), 2.0))
+			var at := Vector2(x + rng.randf_range(-1.5, 1.5), z + rng.randf_range(0.2, 4.0))
+			var y := maxf(PlotField.height(at.x, at.y), -0.6)
+			var g := rng.randf_range(0.30, 0.46)
+			mb.rock("boulder", Vector3(at.x, y + r * 0.2, at.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
+				Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
+	var bm := StandardMaterial3D.new()
+	bm.vertex_color_use_as_albedo = true
+	bm.roughness = 0.95
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit({"boulder": bm})
+	mi.name = "Boulders"
+	add_child(mi)
 
 
 ## Building-kit test: three copies of one house, see KIT_HOUSES.

@@ -139,6 +139,14 @@ static func height(x: float, z: float) -> float:
 ## valley mouth runs down to a small beach. Every number is in plots.json -> valley.
 static var V := {}
 static func valley_height(x: float, z: float) -> float:
+	var p := valley_parts(x, z)
+	return terraced(p.x, p.y) * p.z - (1.0 - p.z) * float(V.sea_depth)
+
+
+## The valley in its parts: x = the smooth height before terraces, y = how much the ground is
+## terraced here (0 to 1), z = the coast (1 on land, falling to 0 out to sea, in ledges where
+## the land is high). main.gd builds the ground from these so terrace walls come out crisp.
+static func valley_parts(x: float, z: float) -> Vector3:
 	if V.is_empty():
 		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
 	var axis: float = float(V.wind) * sin(z / float(V.wind_length))
@@ -151,16 +159,28 @@ static func valley_height(x: float, z: float) -> float:
 	# the ridges stand higher where they reach the sea (headlands), which makes the cliffs
 	side *= 1.0 + float(V.headland) * smoothstep(float(V.shore_z) - 45.0, float(V.shore_z), z) * smoothstep(20.0, 48.0, d)
 	h += side
-	# farm terraces on the upper slopes: level strips with a steep wall between them
-	var tw := smoothstep(float(V.terraces_from), float(V.terraces_from) + 8.0, d) * smoothstep(float(V.shore_z) - 6.0, float(V.shore_z) - 18.0, z)
+	# farm terraces on the upper slopes
+	var tw := smoothstep(float(V.terraces_from), float(V.terraces_from) + 8.0, d) * smoothstep(float(V.shore_z) - 10.0, float(V.shore_z) - 22.0, z)
 	tw *= 1.0 - smoothstep(112.0, 134.0, maxf(absf(x), absf(z)))     # none far away, where the ground is drawn coarsely
-	if tw > 0.0:
-		var st: float = V.terrace_step
-		var k := h / st
-		h = lerpf(h, (floorf(k) + smoothstep(0.78, 1.0, k - floorf(k))) * st, tw)
-	# the coast: the land falls to the sea, steeply where it is high
-	var c := smoothstep(float(V.shore_z) + 16.0, float(V.shore_z) + 2.0, z + 6.0 * sin(x / 23.0))
-	return h * c - (1.0 - c) * float(V.sea_depth)
+	# the coast: the land falls to the sea; where it is high it falls in rock ledges (a cliff)
+	var zz := z + 6.0 * sin(x / 23.0) + float(V.coast_wiggle) * (sin(x / 7.3 + 1.0) + 0.5 * sin(x / 3.1 + 2.0))
+	var c := clampf((float(V.shore_z) + 2.0 + float(V.cliff_width) - zz) / float(V.cliff_width), 0.0, 1.0)
+	var n: float = V.cliff_ledges
+	var q := c * n
+	var ledged := (floorf(q) + smoothstep(0.0, float(V.ledge_riser), q - floorf(q))) / n
+	c = lerpf(smoothstep(0.0, 1.0, c), ledged, smoothstep(3.0, 10.0, h))
+	return Vector3(h, tw, c)
+
+
+## A smooth height made into terraces: level strips terrace_step apart, each held by a wall
+## that takes up the last (1 - wall_from) of the step. `tw` is how fully (0 to 1).
+static func terraced(h0: float, tw: float) -> float:
+	if tw <= 0.0:
+		return h0
+	var st: float = V.terrace_step
+	var k := h0 / st
+	var wf: float = V.wall_from
+	return lerpf(h0, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, tw)
 
 
 func _g3(p: Vector2, dy := 0.0) -> Vector3:

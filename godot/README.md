@@ -620,3 +620,37 @@ the town in the valley works, the cliffs do not yet (see below).
 5. Terraces are not land the game knows about; a lane drawn across them just runs over them.
 6. The ridges are low (about 20 m near the town), so it reads as dunes more than Liguria.
 7. Starting the valley takes a little longer (80,000 ground points are worked out at start).
+
+## Terrace walls and cliffs as real shapes (v1.31)
+Second run at the valley (step 5). Built after the overnight series, on Adam's "if there is
+anything else you can build, please do". One try was enough for the shape; two rounds of
+colour tuning.
+- **Terraces are cut, not bent.** Until now the terraces were ripples in one smooth sheet of
+  one-metre squares, so they broke up at a distance. Now every square on a terraced slope is
+  cut along the terrace lines (`main.gd`: `_terrace_tri`, `_clip_k`): each strip is truly
+  level, and each wall between strips is its own clean face in dry stone (the rubble
+  material, a little darker and warmer). The level strips are drawn as worked land: tilled
+  earth with low green.
+- **The rules see the same ground.** `PlotField.valley_height` is now made of
+  `valley_parts` (smooth height, how terraced, coast) and `terraced`; the ground mesh is
+  built from the same two functions, so houses, lanes and bases still meet the ground.
+- **Cliffs.** Where the land is high at the coast it now drops in a rock face about 4 m deep
+  instead of a 14 m slope (`cliff_width`, `cliff_ledges`, `ledge_riser`), and the coastline
+  wiggles (`coast_wiggle`). Rock is now coloured from the side it faces, in uneven beds, so
+  cliff faces are not smeared. The beach at the valley mouth is unchanged.
+- **Boulders** along the foot of the cliffs (`_valley_boulders`, `plots.json ->
+  valley.boulders`).
+- Pictures: `screenshots/plots/v1.31-valley.jpg`.
+
+**Rough**
+1. Terrace walls in shade are very dark, in full sun very pale; from far off a shaded
+   terraced slope reads as a dark slab.
+2. Where the slope is steepest the walls are as tall as the strips are deep, so there is
+   more wall than land.
+3. Terraces fade out near the valley floor in thin spikes, and they do not stop for the
+   town: a house built on them still sits on a base, and the strip runs into its wall.
+4. Cliff faces are plain sheets of rock: no overhangs, gullies or ledges (three ledges were
+   tried and came out as zigzags). Boulders are simple lumps, all one colour family.
+5. Nothing grows on the terraces yet (no vines, olives or sheds), and the sea has no surf
+   at the cliff foot.
+6. Start-up in the valley is a little slower (the ground is cut once, at load).

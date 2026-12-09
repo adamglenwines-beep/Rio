@@ -16,8 +16,17 @@
     "back_min": 2.4,
     "depth_from": 6.6,
     "depth_to": 7.8,
-    "floors": {"2": 0.1, "3": 0.45, "4": 0.35, "5": 0.1},
-    "wealth": {"poor": 0.3, "middle": 0.5, "rich": 0.2},
+    "floors": {
+      "2": 0.1,
+      "3": 0.45,
+      "4": 0.35,
+      "5": 0.1
+    },
+    "wealth": {
+      "poor": 0.3,
+      "middle": 0.5,
+      "rich": 0.2
+    },
     "gap_filled_up_to": 3.0
   },
   "blocks": {
@@ -37,9 +46,22 @@
     "front_to": 8.0,
     "front_max": 13.0,
     "rear_width": 5.0,
-    "floors": {"4": 0.6, "5": 0.4},
-    "wealth": {"middle": 0.5, "rich": 0.5},
-    "corner_angles": [90, 100, 105, 112.5, 120, 135]
+    "floors": {
+      "4": 0.6,
+      "5": 0.4
+    },
+    "wealth": {
+      "middle": 0.5,
+      "rich": 0.5
+    },
+    "corner_angles": [
+      90,
+      100,
+      105,
+      112.5,
+      120,
+      135
+    ]
   },
   "fill": {
     "about": "Gap filling (v1.20). reach_lane / reach_house: a house's back corners run on along its side walls when a lane / another house is within this distance behind, so backs can slant; min_corner: no corner of a stretched house may get sharper than this (degrees). close: leftover land narrower than twice this, and hemmed in on at least `hemmed` of its edge, counts as a pocket. A pocket piece on a lane with at least plot_front of frontage, plot_area of land and plot_fat of thickness becomes a new plot; otherwise one sharing annex_shared of wall with a house, with annex_area of land and annex_fat of thickness, is added to that house (at the house's full height from annex_full_height square metres, one floor lower below that); a pocket off the lane bigger than yard_area stays a yard; thin leftovers on a lane are paved. Corners sharper than `sharp` get their point cut off, leaving an end wall blunt_width wide. apron: paving reaches this far out from every wall that faces a lane.",
@@ -63,7 +85,7 @@
   "slope": {
     "about": "Plot rules that know about steepness (v1.27). The slope of the land is measured about 4 m behind the lane's edge, in metres up per metre along. Up to `gentle` nothing changes; from there to `steep` house fronts shrink towards width_scale of their flat-ground width and depths towards depth_scale; on moderate slopes a house has taller_chance of one more floor; from 0.7 of the way to `steep`, at most steep_floors_max floors. A front is kept short enough that the lane climbs no more than front_rise along it. Land steeper than too_steep gets no house.",
     "gentle": 0.08,
-    "steep": 0.30,
+    "steep": 0.3,
     "too_steep": 0.42,
     "width_scale": 0.72,
     "depth_scale": 0.8,
@@ -72,13 +94,13 @@
     "steep_floors_max": 3
   },
   "valley": {
-    "about": "The fixed valley by the sea (v1.30). The sea is to the south at height 0; shore_z is where the valley floor meets it. The valley floor winds (wind metres either side, one full swing every 6.3 x wind_length metres), is floor_half_width wide each side of its middle, stands floor_at_shore above the sea at the shore and climbs floor_grade per metre inland, more steeply (floor_steepens) beyond 60 m. The sides climb side_grade per metre at the foot and steepen by side_steepens, levelling off into ridges about `ridge` high, and stand `headland` times higher again where they reach the sea. From terraces_from metres out from the middle the slopes are cut into farm terraces terrace_step high. At the coast the land falls to sea_depth below the water within 14 m, which makes cliffs where it is high.",
+    "about": "The fixed valley by the sea (v1.30). The sea is to the south at height 0; shore_z is where the valley floor meets it. The valley floor winds (wind metres either side, one full swing every 6.3 x wind_length metres), is floor_half_width wide each side of its middle, stands floor_at_shore above the sea at the shore and climbs floor_grade per metre inland, more steeply (floor_steepens) beyond 60 m. The sides climb side_grade per metre at the foot and steepen by side_steepens, levelling off into ridges about `ridge` high, and stand `headland` times higher again where they reach the sea. From terraces_from metres out from the middle the slopes are cut into farm terraces terrace_step high. At the coast the land falls to sea_depth below the water within 14 m, which makes cliffs where it is high. v1.31: the terrace walls take up the last (1 - wall_from) of each step. The coast falls over cliff_width metres, in cliff_ledges rock ledges where the land is high (ledge_riser: the share of each ledge that is its steep face); coast_wiggle makes the coastline irregular. boulders: fallen rocks along the foot of the cliffs, one try every `every` metres where the land above is higher than above_height, from size_from to size_to across.",
     "shore_z": 58.0,
     "wind": 9.0,
     "wind_length": 38.0,
     "floor_half_width": 7.0,
     "floor_at_shore": 1.4,
-    "floor_grade": 0.10,
+    "floor_grade": 0.1,
     "floor_steepens": 0.0009,
     "side_grade": 0.2,
     "side_steepens": 0.006,
@@ -86,7 +108,18 @@
     "ridge": 70.0,
     "terraces_from": 27.0,
     "terrace_step": 2.4,
-    "sea_depth": 4.0
+    "sea_depth": 4.0,
+    "wall_from": 0.9,
+    "cliff_width": 10.0,
+    "cliff_ledges": 1,
+    "ledge_riser": 0.45,
+    "coast_wiggle": 2.5,
+    "boulders": {
+      "every": 2.2,
+      "above_height": 5.0,
+      "size_from": 0.5,
+      "size_to": 2.0
+    }
   },
   "hill": {
     "about": "Hillside (v1.22 on). dig_min: a wall counts as dug into the hill when the ground outside it is this far above the house floor. Behind such a wall a level back yard is cut, yard_depth deep (at least yard_min, less if a lane or house is in the way), held by a retaining wall that stands wall_over above the hill and at least wall_min above the yard, wall_thick thick. If the cut at the back of the yard would be higher than cut_max, or there is no room, there is no yard: the hill runs up to the wall and every floor whose foot is more than bury_from below the ground gets no windows there (measured a metre at a time along the wall, against a lane as well). door_reach: a wall on a second lane keeps a door only if that lane is within this of the floor near one end of the wall.",
@@ -137,54 +170,707 @@
     }
   },
   "palette": {
-    "tints": [[0.80, 0.34, 0.27], [0.91, 0.80, 0.56], [0.84, 0.56, 0.50], [0.90, 0.67, 0.33], [0.88, 0.52, 0.30],
-              [0.74, 0.79, 0.66], [0.86, 0.60, 0.42], [0.93, 0.86, 0.70], [0.78, 0.45, 0.38], [0.85, 0.72, 0.52]],
-    "trims": [[0.80, 0.75, 0.65], [0.93, 0.90, 0.82], [0.86, 0.80, 0.72], [0.84, 0.82, 0.74]],
-    "shutters": [[0.25, 0.47, 0.27], [0.20, 0.40, 0.30], [0.36, 0.46, 0.36], [0.22, 0.48, 0.50], [0.45, 0.31, 0.24]]
+    "tints": [
+      [
+        0.8,
+        0.34,
+        0.27
+      ],
+      [
+        0.91,
+        0.8,
+        0.56
+      ],
+      [
+        0.84,
+        0.56,
+        0.5
+      ],
+      [
+        0.9,
+        0.67,
+        0.33
+      ],
+      [
+        0.88,
+        0.52,
+        0.3
+      ],
+      [
+        0.74,
+        0.79,
+        0.66
+      ],
+      [
+        0.86,
+        0.6,
+        0.42
+      ],
+      [
+        0.93,
+        0.86,
+        0.7
+      ],
+      [
+        0.78,
+        0.45,
+        0.38
+      ],
+      [
+        0.85,
+        0.72,
+        0.52
+      ]
+    ],
+    "trims": [
+      [
+        0.8,
+        0.75,
+        0.65
+      ],
+      [
+        0.93,
+        0.9,
+        0.82
+      ],
+      [
+        0.86,
+        0.8,
+        0.72
+      ],
+      [
+        0.84,
+        0.82,
+        0.74
+      ]
+    ],
+    "shutters": [
+      [
+        0.25,
+        0.47,
+        0.27
+      ],
+      [
+        0.2,
+        0.4,
+        0.3
+      ],
+      [
+        0.36,
+        0.46,
+        0.36
+      ],
+      [
+        0.22,
+        0.48,
+        0.5
+      ],
+      [
+        0.45,
+        0.31,
+        0.24
+      ]
+    ]
   },
   "examples": [
-    {"name": "curve", "short": "One curved lane", "label": "One curved lane",
-      "paths": [{"pts": [[-44, 8], [-22, -6], [0, 5], [22, -7], [44, 3]]}]},
-    {"name": "blocks", "short": "Three depths of block", "label": "Shallow, medium and deep blocks",
+    {
+      "name": "curve",
+      "short": "One curved lane",
+      "label": "One curved lane",
       "paths": [
-        {"pts": [[-40, 22], [40, 22]]},
-        {"pts": [[-40, 10], [40, 10]]},
-        {"pts": [[-40, -6], [40, -6]]},
-        {"pts": [[-40, -42], [40, -42]]},
-        {"pts": [[-40, 22], [-40, -42]]},
-        {"pts": [[40, 22], [40, -42]]}]},
-    {"name": "village", "short": "Small village", "label": "Curved lanes, side lanes and a loop",
+        {
+          "pts": [
+            [
+              -44,
+              8
+            ],
+            [
+              -22,
+              -6
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              22,
+              -7
+            ],
+            [
+              44,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blocks",
+      "short": "Three depths of block",
+      "label": "Shallow, medium and deep blocks",
       "paths": [
-        {"pts": [[-52, 14], [-30, 6], [-6, 10], [18, 2], [46, 8]]},
-        {"pts": [[-30, 6], [-34, -12], [-24, -30]]},
-        {"pts": [[18, 2], [14, -16], [22, -34]]},
-        {"pts": [[-34, -12], [-12, -18], [14, -16]]},
-        {"pts": [[-6, 10], [-2, 26], [10, 38]]}]},
-    {"name": "awkward", "short": "Awkward shapes", "label": "Awkward: sharp junction, hairpin, round loop",
+        {
+          "pts": [
+            [
+              -40,
+              22
+            ],
+            [
+              40,
+              22
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -40,
+              10
+            ],
+            [
+              40,
+              10
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -40,
+              -6
+            ],
+            [
+              40,
+              -6
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -40,
+              -42
+            ],
+            [
+              40,
+              -42
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -40,
+              22
+            ],
+            [
+              -40,
+              -42
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              40,
+              22
+            ],
+            [
+              40,
+              -42
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "village",
+      "short": "Small village",
+      "label": "Curved lanes, side lanes and a loop",
       "paths": [
-        {"pts": [[-46, 14], [10, 14]]},
-        {"pts": [[-46, 14], [6, 0]]},
-        {"pts": [[-20, 14], [2, 34]]},
-        {"pts": [[-30, -12], [-12, -34], [-6, -14], [10, -36]]},
-        {"pts": [[30, -8], [44, -18], [36, -34], [20, -26]], "closed": true}]},
-    {"name": "hillside", "short": "Hill village (for the hillside)", "label": "Drawn for the hillside: a main lane up the valley, level lanes along the slope, stair lanes between them",
+        {
+          "pts": [
+            [
+              -52,
+              14
+            ],
+            [
+              -30,
+              6
+            ],
+            [
+              -6,
+              10
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              46,
+              8
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -30,
+              6
+            ],
+            [
+              -34,
+              -12
+            ],
+            [
+              -24,
+              -30
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              18,
+              2
+            ],
+            [
+              14,
+              -16
+            ],
+            [
+              22,
+              -34
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -34,
+              -12
+            ],
+            [
+              -12,
+              -18
+            ],
+            [
+              14,
+              -16
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -6,
+              10
+            ],
+            [
+              -2,
+              26
+            ],
+            [
+              10,
+              38
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "awkward",
+      "short": "Awkward shapes",
+      "label": "Awkward: sharp junction, hairpin, round loop",
       "paths": [
-        {"pts": [[0, 28], [2, 6], [-2, -14], [3, -34], [0, -52]]},
-        {"pts": [[-2, -14], [-16, -12], [-30, -3.5], [-42, 10]]},
-        {"pts": [[-2, -14], [14, -12], [28, -4], [40, 9]]},
-        {"pts": [[3, -34], [-20, -31], [-40, -21.5], [-56, -5]]},
-        {"pts": [[3, -34], [22, -31], [42, -21], [57, -5]]},
-        {"pts": [[-30, -3.5], [-36, -12], [-40, -21.5]]},
-        {"pts": [[28, -4], [36, -12], [42, -21]]}]},
-    {"name": "valley", "short": "Valley town (for the valley)", "label": "Drawn for the valley by the sea: a main lane up the valley floor from the beach, level lanes along both sides, stair lanes between them, a lane along the shore",
+        {
+          "pts": [
+            [
+              -46,
+              14
+            ],
+            [
+              10,
+              14
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -46,
+              14
+            ],
+            [
+              6,
+              0
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -20,
+              14
+            ],
+            [
+              2,
+              34
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -30,
+              -12
+            ],
+            [
+              -12,
+              -34
+            ],
+            [
+              -6,
+              -14
+            ],
+            [
+              10,
+              -36
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              30,
+              -8
+            ],
+            [
+              44,
+              -18
+            ],
+            [
+              36,
+              -34
+            ],
+            [
+              20,
+              -26
+            ]
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "name": "hillside",
+      "short": "Hill village (for the hillside)",
+      "label": "Drawn for the hillside: a main lane up the valley, level lanes along the slope, stair lanes between them",
       "paths": [
-        {"pts": [[9, 55], [7.8, 40], [4.5, 20], [0, 0], [-4.5, -20], [-7.8, -40], [-9, -62]]},
-        {"pts": [[0, 0], [10, 8], [19.5, 20], [28, 36]]},
-        {"pts": [[0, 0], [-9, 9], [-10.5, 20], [-12, 36]]},
-        {"pts": [[-7.8, -40], [2, -30], [10.5, -20], [21, 0]]},
-        {"pts": [[-7.8, -40], [-15, -30], [-19.5, -20], [-21, 0]]},
-        {"pts": [[21, 0], [21.5, 10], [19.5, 20]]},
-        {"pts": [[-21, 0], [-17, 10], [-10.5, 20]]},
-        {"pts": [[-8, 53], [9, 55], [24, 52]]}]}
+        {
+          "pts": [
+            [
+              0,
+              28
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              -2,
+              -14
+            ],
+            [
+              3,
+              -34
+            ],
+            [
+              0,
+              -52
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -2,
+              -14
+            ],
+            [
+              -16,
+              -12
+            ],
+            [
+              -30,
+              -3.5
+            ],
+            [
+              -42,
+              10
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -2,
+              -14
+            ],
+            [
+              14,
+              -12
+            ],
+            [
+              28,
+              -4
+            ],
+            [
+              40,
+              9
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3,
+              -34
+            ],
+            [
+              -20,
+              -31
+            ],
+            [
+              -40,
+              -21.5
+            ],
+            [
+              -56,
+              -5
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              3,
+              -34
+            ],
+            [
+              22,
+              -31
+            ],
+            [
+              42,
+              -21
+            ],
+            [
+              57,
+              -5
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -30,
+              -3.5
+            ],
+            [
+              -36,
+              -12
+            ],
+            [
+              -40,
+              -21.5
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              28,
+              -4
+            ],
+            [
+              36,
+              -12
+            ],
+            [
+              42,
+              -21
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "valley",
+      "short": "Valley town (for the valley)",
+      "label": "Drawn for the valley by the sea: a main lane up the valley floor from the beach, level lanes along both sides, stair lanes between them, a lane along the shore",
+      "paths": [
+        {
+          "pts": [
+            [
+              9,
+              55
+            ],
+            [
+              7.8,
+              40
+            ],
+            [
+              4.5,
+              20
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              -4.5,
+              -20
+            ],
+            [
+              -7.8,
+              -40
+            ],
+            [
+              -9,
+              -62
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              19.5,
+              20
+            ],
+            [
+              28,
+              36
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              -9,
+              9
+            ],
+            [
+              -10.5,
+              20
+            ],
+            [
+              -12,
+              36
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -7.8,
+              -40
+            ],
+            [
+              2,
+              -30
+            ],
+            [
+              10.5,
+              -20
+            ],
+            [
+              21,
+              0
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -7.8,
+              -40
+            ],
+            [
+              -15,
+              -30
+            ],
+            [
+              -19.5,
+              -20
+            ],
+            [
+              -21,
+              0
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              21,
+              0
+            ],
+            [
+              21.5,
+              10
+            ],
+            [
+              19.5,
+              20
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -21,
+              0
+            ],
+            [
+              -17,
+              10
+            ],
+            [
+              -10.5,
+              20
+            ]
+          ]
+        },
+        {
+          "pts": [
+            [
+              -8,
+              53
+            ],
+            [
+              9,
+              55
+            ],
+            [
+              24,
+              52
+            ]
+          ]
+        }
+      ]
+    }
   ]
 }

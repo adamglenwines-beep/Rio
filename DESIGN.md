@@ -405,7 +405,8 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
    and growth over time come next.
 5. Full terrain: cliffs, terraces, wild hillside. First run (Godot v1.30, 10 Dec 2026): one fixed
    valley by the sea as a third ground choice. The town in the valley works; cliffs and terrace
-   walls need to become their own pieces (see `godot/README.md`, v1.30).
+   walls need to become their own pieces (see `godot/README.md`, v1.30). Second run (v1.31):
+   terraces cut into level strips with dry-stone walls, rock-face cliffs, boulders.
 
 ## Paths and plots (decided 9 Dec 2026, first built as Godot v1.18)
 - **What counts as buildable land:** both. Houses line any path as soon as it is drawn; when

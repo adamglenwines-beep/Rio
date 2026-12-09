@@ -1805,6 +1805,17 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   `field.gdshader` (`relief`), `plots.json -> valley` and the `valley` example.
 - Details: "The valley by the sea: first full-terrain run (v1.30)" in `godot/README.md`.
 
+### Godot test v1.31 · Terrace walls and cliffs
+- After the overnight series, on Adam's go-ahead to keep building. Step 5, second run.
+- Terraces are now cut into level strips with dry-stone wall faces (the ground squares are
+  cut along the terrace lines once, at load); the coast drops in real rock faces with
+  boulders at the foot; rock is coloured in beds. One try for the shape.
+- `plot_field.gd` (`valley_parts`, `terraced`), `main.gd` (`_valley_ground`, `_terrace_tri`,
+  `_clip_k`, `_valley_boulders`), `field.gdshader`, `plots.json -> valley`.
+- **Got worse:** shaded terrace walls are very dark; valley start-up a little slower.
+  **Tune next:** wall lighting, things growing on the terraces, terraces giving way to the
+  town. Details: "Terrace walls and cliffs as real shapes (v1.31)" in `godot/README.md`.
+
 ### End of the overnight series: what got worse, what to tune next
 - **Got worse:** start-up and re-planning are slower on the hill (rules about 0.3 to 0.7 s,
   ground 0.4 to 0.75 s in the cloud workspace, against 0.3 s and 0.1 s at v1.22). Everything
