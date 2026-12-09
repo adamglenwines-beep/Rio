@@ -1,5 +1,5 @@
 {
- "_about": "Town colour palettes for the paths test (v1.37). 'default' is the one the game starts with; the Colours button steps through 'palettes' in order. tints are [r,g,b,weight]; accent is a rare odd-one-out wall colour; roof is the three tile colours; cobble is [tint, far colour]; sea is [shallow, deep]; sky is [top, horizon]; haze scales the fog (1 = unchanged). A palette may leave any of these out. Chosen as a starting point on 10 Dec 2026, not settled.",
+ "_about": "Town colour palettes for the paths test (v1.37). 'default' is the one the game starts with; the Colours button steps through 'palettes' in order. tints are [r,g,b,weight]; accent is a rare odd-one-out wall colour; roof is the three tile colours; cobble is [tint, far colour]; sea is [shallow, deep]; sky is [top, horizon]; haze scales the fog (1 = unchanged). A palette may leave any of these out. Seven palettes, chosen as a starting point on 10 Dec 2026, not settled.",
  "default": "sheila",
  "vary": {
   "hue": 0.012,
@@ -25,6 +25,57 @@
     [0.85, 0.64, 0.36, 2],
     [0.89, 0.71, 0.52, 2],
     [0.72, 0.5, 0.3, 1]
+   ],
+   "accent": {
+    "colour": [0.36, 0.62, 0.76],
+    "chance": 0.05
+   },
+   "shutters": [
+    [0.2, 0.42, 0.22],
+    [0.24, 0.48, 0.26],
+    [0.17, 0.36, 0.22],
+    [0.22, 0.44, 0.24],
+    [0.42, 0.3, 0.22]
+   ],
+   "trims": [
+    [0.8, 0.72, 0.66],
+    [0.85, 0.79, 0.72],
+    [0.78, 0.74, 0.7]
+   ],
+   "roof": [
+    [0.74, 0.38, 0.26],
+    [0.84, 0.52, 0.36],
+    [0.58, 0.29, 0.21]
+   ],
+   "cobble": [
+    [0.84, 0.82, 0.88],
+    [0.4, 0.38, 0.43]
+   ],
+   "sea": [
+    [0.07, 0.29, 0.42],
+    [0.03, 0.14, 0.33]
+   ],
+   "sky": [
+    [0.1, 0.5, 0.86],
+    [0.56, 0.8, 0.95]
+   ],
+   "haze": 0.3
+  },
+  {
+   "id": "sheila-few-pale",
+   "name": "Sheila, a few pale houses",
+   "note": "The Sheila colours with about one house in six cream or white, so the strong colours have quiet neighbours.",
+   "tints": [
+    [0.8, 0.4, 0.33, 3],
+    [0.83, 0.46, 0.31, 3],
+    [0.8, 0.42, 0.42, 2],
+    [0.87, 0.56, 0.46, 2],
+    [0.85, 0.64, 0.36, 2],
+    [0.89, 0.71, 0.52, 2],
+    [0.72, 0.5, 0.3, 1],
+    [0.93, 0.88, 0.78, 1.2],
+    [0.9, 0.82, 0.7, 1.0],
+    [0.94, 0.91, 0.85, 0.8]
    ],
    "accent": {
     "colour": [0.36, 0.62, 0.76],

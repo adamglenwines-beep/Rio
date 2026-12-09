@@ -1874,10 +1874,10 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
 - **Nobody has judged** it on the PC renderer, or measured the frame rate with the plants on.
 
 ### Godot test v1.37 · Colour palettes (chat session, 10 Dec 2026)
-- Six town palettes in `data/palettes.json`, picked by `scripts/palette.gd`; panel button
+- Seven town palettes in `data/palettes.json`, picked by `scripts/palette.gd`; panel button
   "Colours: …" steps through them live; starts on **Sheila**. Walls, shutters, trim, roofs,
   paving, sea, sky and haze change together. `--palette=id`, `--colours=N`.
-- Checked in the cloud workspace (browser renderer, valley town): stepping through all six and
+- Checked in the cloud workspace (browser renderer, valley town): stepping through all of them and
   back gives the same picture as starting fresh, and stepping to "Before (v1.36)" gives the
   same picture as starting in it. Only the moving water differs between runs.
 - Decided without asking: the blue house is a rare accent (about 1 in 20), not a weighted wall

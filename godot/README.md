@@ -794,13 +794,13 @@ The open ground of the paths test (flat, hillside, valley) was noise-painted col
   on the PC renderer; frame rate with the plants on a real PC is unmeasured.
 
 ## Colour palettes (v1.37)
-The town on the paths test now takes its colours from one of six palettes, and the panel
+The town on the paths test now takes its colours from one of seven palettes, and the panel
 button **Colours: …** steps through them while the game runs.
 - **Data:** `data/palettes.json`. Each palette may set house walls (with weights), a rare
   accent wall colour, shutters, trim, the three roof tile colours, paving, sea, sky and haze.
   `default` names the one the game starts with: **Sheila**.
-- **The six:** Sheila (measured from Sheila Alessandrini's stylised Cinque Terre scene),
-  Sheila softer, Sheila with pale houses, Historic earths (the limewash colours in
+- **The seven:** Sheila (measured from Sheila Alessandrini's stylised Cinque Terre scene),
+  Sheila with a few pale houses (about one in six), Sheila softer, Sheila with pale houses, Historic earths (the limewash colours in
   `claude/pigments-and-colour.md`), Bolder, and Before (v1.36) which puts everything back.
 - **How a house gets its colour:** the layout rules still give each house a colour slot, with
   neighbours in different slots (`scripts/plots.gd`, unchanged). `scripts/palette.gd` spreads
