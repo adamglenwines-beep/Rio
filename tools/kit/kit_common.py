@@ -37,13 +37,14 @@ DOOR_REVEAL = 0.42     # ground-floor doors and arches sit this far back
 MAX_STRETCH = 0.07
 CORNER_LEG = 0.30      # a corner piece covers this much of each wall
 CORNER_ANGLES = [90, 105, 120, 135]
+CORNER_ANGLES_SHARP = [100, 112.5]   # extra angles for the blunt nose of a wedge house (v1.19); file names drop the .5
 
 HEIGHTS = {"ground": GROUND_H, "upper": UPPER_H}
 
 DIMS = {
     "bay_widths": [BAY_W, BAY_N], "ground_h": GROUND_H, "upper_h": UPPER_H, "wall_t": WALL_T,
     "reveal_window": REVEAL, "reveal_door": DOOR_REVEAL, "max_stretch": MAX_STRETCH,
-    "corner_leg": CORNER_LEG, "corner_angles": CORNER_ANGLES,
+    "corner_leg": CORNER_LEG, "corner_angles": CORNER_ANGLES, "corner_angles_sharp": CORNER_ANGLES_SHARP,
 }
 
 # Material slots: name -> (preview colour, roughness, what the game puts there)

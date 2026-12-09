@@ -46,12 +46,18 @@ static func corner_angle(pts: Array, i: int) -> float:
 	return rad_to_deg((a - b).angle_to(c - b)) if (a - b).angle_to(c - b) > 0.0 else -rad_to_deg((a - b).angle_to(c - b))
 
 
-static func snap_angle(deg: float) -> int:
-	var best := 90
-	for a in Kit.data.dims.corner_angles:
-		if absf(deg - float(a)) < absf(deg - float(best)):
-			best = int(a)
-	return best
+## The nearest corner angle the kit has a piece for. With `sharp`, the extra angles made for
+## the nose of a wedge house (100 and 112.5) count too. The answer is the number in the piece's
+## name (112 for 112.5).
+static func snap_angle(deg: float, sharp := false) -> int:
+	var best := 90.0
+	var all: Array = Kit.data.dims.corner_angles
+	if sharp:
+		all = all + Kit.data.dims.get("corner_angles_sharp", [])
+	for a in all:
+		if absf(deg - float(a)) < absf(deg - best):
+			best = float(a)
+	return int(best)
 
 
 ## Round a plot's corners to the angles the kit has corner pieces for, and move its walls as
@@ -170,7 +176,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		var ok := true
 		if terrace:
 			var ang := corner_angle(pts, i)
-			ok = face_of.call(i) != "party" and face_of.call((i - 1 + n) % n) != "party" and absf(ang - float(snap_angle(ang))) <= 5.0
+			ok = face_of.call(i) != "party" and face_of.call((i - 1 + n) % n) != "party" and absf(ang - float(snap_angle(ang, true))) <= 5.0
 		piece_at.append(ok)
 	for i in n:
 		var a: Vector2 = pts[i]
@@ -197,7 +203,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 
 		# the corner piece at the end of this wall (it also starts the next wall)
 		var ci := (i + 1) % n
-		var theta := snap_angle(corner_angle(pts, ci))
+		var theta := snap_angle(corner_angle(pts, ci), terrace)
 		for f in (floors if piece_at[ci] else 0):
 			var level := "ground" if f == 0 else "upper"
 			var id := "corner_%d_%s" % [theta, level]

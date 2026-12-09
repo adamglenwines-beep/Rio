@@ -14,6 +14,7 @@ const KIND_COLOURS := {
 	"pair": Color(0.92, 0.55, 0.22),        # medium block: back to back
 	"edge": Color(0.40, 0.70, 0.36),        # deep block: round a courtyard
 	"cut": Color(0.78, 0.36, 0.40),         # had to be made shallower to fit
+	"wedge": Color(0.62, 0.42, 0.80),       # the wedge house in a sharp junction
 }
 
 var plots := Plots.new()
@@ -122,13 +123,14 @@ func _draw_plots() -> void:
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
 		var top := []
-		for k in 4:
+		var cnt := q.size()
+		for k in cnt:
 			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, 0.4))
-		mb.tri("flat", top[0], top[1], top[2], Vector3.UP, col)
-		mb.tri("flat", top[0], top[2], top[3], Vector3.UP, col)
-		for k in 4:
+		for k in range(1, cnt - 1):
+			mb.tri("flat", top[0], top[k], top[k + 1], Vector3.UP, col)
+		for k in cnt:
 			var t0: Vector3 = top[k]
-			var t1: Vector3 = top[(k + 1) % 4]
+			var t1: Vector3 = top[(k + 1) % cnt]
 			var nn := (t1 - t0).cross(Vector3.UP).normalized()
 			mb.quad("flat", t0, t1, Vector3(t1.x, 0, t1.z), Vector3(t0.x, 0, t0.z), nn, col.darkened(0.25))
 		# a dark bar along the front, so it is clear which way the house faces
@@ -157,7 +159,7 @@ func _sync_houses() -> void:
 			continue
 		var h: Dictionary = want[key]
 		var spec := {
-			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true,
+			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
 			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
 			"faces": h.faces, "walls": h.walls,
@@ -380,5 +382,5 @@ func _status() -> void:
 		t = "Click a lane to delete it."
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
 	if not show_houses:
-		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)" % [s.strip, s.through, s.pair, s.edge, s.cut]
+		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge]
 	status.text = t

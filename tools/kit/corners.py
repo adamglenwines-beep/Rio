@@ -109,9 +109,9 @@ def build_corner(theta, level):
 
 
 def register(add):
-    for theta in CORNER_ANGLES:
+    for theta in CORNER_ANGLES + CORNER_ANGLES_SHARP:
         for level in ("ground", "upper"):
-            add(f"corner_{theta}_{level}", build_corner, (theta, level), CORNER_LEG, level)
+            add(f"corner_{int(theta)}_{level}", build_corner, (theta, level), CORNER_LEG, level)
 
 
 # ---------------------------------------------------------------- preview

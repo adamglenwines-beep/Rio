@@ -309,6 +309,7 @@ func generate() -> void:
 		var closed: bool = p.closed and p.pts.size() > 2
 		lines.append(_line(smooth(p.pts, closed, step), closed))
 	_raster()
+	_wedge_houses()
 	for pi in lines.size():
 		for side in [1.0, -1.0]:
 			_strip(pi, side)
@@ -652,7 +653,7 @@ func _strip(pi: int, side: float) -> void:
 				last_end = -1.0
 				s = best_s1
 				continue
-		s += 0.4
+		s += 0.2
 	# the last house of each run: square its open side off, if that still fits
 	for k in mine.size():
 		var h: Dictionary = houses[mine[k]]
@@ -671,6 +672,138 @@ func _strip(pi: int, side: float) -> void:
 		wedges.append([h1.poly[1], h2.poly[0], h2.poly[3], h1.poly[2]])
 
 
+## Wedge houses: where two lanes meet at a sharp angle, the tip between them gets one house
+## with a blunt nose facing the junction, a long front on each lane, and square ends for the
+## rows behind to join (plots.json -> wedge). The two nose corners are chosen from the corner
+## pieces the kit has, so that together they make the angle between the lanes.
+func _wedge_houses() -> void:
+	var W: Dictionary = cfg.get("wedge", {})
+	if W.is_empty() or float(W.chance) <= 0.0:
+		return
+	var arm := 12                                              # samples (6 m) along each lane used for its direction
+	var seen := {}
+	for i in lines.size():
+		var ln: Dictionary = lines[i]
+		var pts: PackedVector2Array = ln.pts
+		if ln.closed or pts.size() <= arm:
+			continue
+		for at_end in [false, true]:
+			var j: Vector2 = pts[pts.size() - 1] if at_end else pts[0]
+			var tp: Vector2 = ((pts[pts.size() - 1 - arm] if at_end else pts[arm]) - j).normalized()
+			for q in lines.size():
+				if q == i:
+					continue
+				var qp: PackedVector2Array = lines[q].pts
+				var best := -1
+				var bd := 1.2
+				for m in qp.size():
+					var dd := qp[m].distance_to(j)
+					if dd < bd:
+						bd = dd
+						best = m
+				if best < 0:
+					continue
+				for sgn in [1, -1]:
+					var m2: int = best + sgn * arm
+					if m2 < 0 or m2 >= qp.size():
+						continue
+					var tq := (qp[m2] - qp[best]).normalized()
+					var theta := absf(tp.angle_to(tq))
+					if theta < deg_to_rad(float(W.angle_min)) or theta > deg_to_rad(float(W.angle_max)):
+						continue
+					var angs := [roundi(rad_to_deg(tp.angle()) / 4.0), roundi(rad_to_deg(tq.angle()) / 4.0)]
+					angs.sort()
+					var key := "%d,%d,%d,%d" % [roundi(j.x), roundi(j.y), angs[0], angs[1]]
+					if seen.has(key):
+						continue
+					seen[key] = true
+					var rng := RandomNumberGenerator.new()
+					rng.seed = hash([roundi(j.x * 2.0), roundi(j.y * 2.0), angs[0], angs[1]])
+					if rng.randf() > float(W.chance):
+						continue
+					_wedge_house(j, tp, tq, theta, rng)
+
+
+func _wedge_house(j: Vector2, t1: Vector2, t2: Vector2, theta: float, rng: RandomNumberGenerator) -> void:
+	var W: Dictionary = cfg.wedge
+	var half := theta * 0.5
+	var u := (t1 + t2).normalized()
+	var x := j + u * (half_w / sin(half))                       # where the two lane edges meet
+	# the two nose corners: kit angles that add up to 180 + the angle between the lanes
+	var want := 180.0 + rad_to_deg(theta)
+	var a1 := 0.0
+	var err := 1e9
+	for p in W.corner_angles:
+		for q in W.corner_angles:
+			var e := absf(float(p) + float(q) - want) + absf(float(p) - float(q)) * 0.01
+			if e < err:
+				err = e
+				a1 = minf(float(p), float(q))
+	if err > 5.0:
+		return
+	var b2 := want - a1
+	var nose: float = W.nose
+	var p1 := nose * sin(deg_to_rad(b2)) / sin(theta)
+	var p2 := nose * sin(deg_to_rad(a1)) / sin(theta)
+	var reach := maxf(p1, p2)
+	var x_end := maxf(reach + rng.randf_range(float(W.front_from), float(W.front_to)), float(W.rear_width) / (2.0 * sin(half)))
+	if x_end - reach > float(W.front_max):
+		return
+	var n1 := x + t1 * p1
+	var n2 := x + t2 * p2
+	var e1 := x + t1 * x_end
+	var e2 := x + t2 * x_end
+	var k := x + u * (x_end / cos(half))
+	var poly := [n1, n2, e2, k, e1]
+	var c := Vector2.ZERO
+	for q in poly:
+		c += q
+	c /= poly.size()
+	var r := 0.0
+	for q in poly:
+		r = maxf(r, c.distance_to(q))
+	# clear of the lanes (looking only at spots well inside the shape) and of other wedge houses
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for q in poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var gx := lo.x
+	while gx <= hi.x:
+		var gz := lo.y
+		while gz <= hi.y:
+			var g := Vector2(gx, gz)
+			if _inside(poly, g) and lane_at(g) != 0:
+				var edge := 1e9
+				for e in poly.size():
+					edge = minf(edge, Geometry2D.get_closest_point_to_segment(g, poly[e], poly[(e + 1) % poly.size()]).distance_to(g))
+				if edge > 0.7:
+					return
+			gz += 0.5
+		gx += 0.5
+	var small := []
+	for q in poly:
+		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+	for o in houses:
+		if c.distance_to(o.c) < r + float(o.r) and _overlap(small, o.poly):
+			return
+	var back := (k - (n1 + n2) * 0.5).normalized()
+	var front_n := Vector2(-(n2 - n1).y, (n2 - n1).x).normalized()
+	if front_n.dot(back) > 0.0:
+		front_n = -front_n
+	var h := {"a": n1, "b": n2, "na": back, "nb": back, "back": -front_n, "dir": (n2 - n1).normalized(), "w": nose,
+		"d": x_end - minf(p1, p2), "c": c, "r": r, "poly": poly, "kind": "wedge", "path": -1, "side": 0.0,
+		"s0": 0.0, "s1": 0.0, "joined": false, "eaves": true}
+	wedges.append([x, n1, n2, n2])                                # the tip left in front of the nose is paved
+	h["seed"] = rng.randi() % 100000
+	h["floors"] = int(_pick(W.floors, rng.randf()))
+	h["wealth"] = _pick(W.wealth, rng.randf())
+	h["tint"] = rng.randi() % int(cfg.palette.tints.size())
+	h["trim"] = rng.randi() % int(cfg.palette.trims.size())
+	h["shutter"] = rng.randi() % int(cfg.palette.shutters.size())
+	houses.append(h)
+
+
 ## What each wall of each house looks onto, for the façade composer (lane / side / back / party,
 ## see kit.json -> rules.faces), and the plot in the house's own coordinates: origin at the
 ## middle of the front, x along the front, z out towards the lane.
@@ -683,12 +816,14 @@ func _faces() -> void:
 		var m: Vector2 = ((h.a as Vector2) + h.b) * 0.5
 		h["m"] = m
 		var poly: Array = h.poly
+		var cnt := poly.size()
+		var wedge: bool = h.kind == "wedge"
 		var c: Vector2 = h.c
 		var faces := ["lane"]
 		var walls := {}
-		for e in [1, 2, 3]:
+		for e in range(1, cnt):
 			var p: Vector2 = poly[e]
-			var q: Vector2 = poly[(e + 1) % 4]
+			var q: Vector2 = poly[(e + 1) % cnt]
 			var out := Vector2(-(q - p).y, (q - p).x).normalized()
 			if out.dot((p + q) * 0.5 - c) < 0.0:
 				out = -out
@@ -707,19 +842,26 @@ func _faces() -> void:
 				faces.append("party")
 			elif lanes >= 2:
 				faces.append("lane")
-				if e != 2:
+				if e != 2 and not wedge:
 					walls[e] = {"door": false}                 # a second front, but one door is enough
 			else:
-				faces.append("back" if e == 2 else "side")
-		# walk the plot the way the kit wants it: front-left, front-right, back-right, back-left as
-		# seen from the lane. If a is on the right, flip.
-		var order := [0, 1, 2, 3]
+				faces.append("back" if (e == 2 and cnt == 4) else "side")
+		if wedge:
+			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
+		# walk the plot the way the kit wants it: front-left, front-right, then on round, as seen
+		# from the lane. If a is on the right, go round the other way.
+		var order := range(cnt)
 		if (h.a - m).dot(ax) > 0.0:
-			order = [1, 0, 3, 2]
-			faces = [faces[0], faces[3], faces[2], faces[1]]
+			order = [1, 0]
+			for k in range(cnt - 1, 1, -1):
+				order.append(k)
+			var f2 := [faces[0]]
+			for k in range(1, cnt):
+				f2.append(faces[cnt - k])
+			faces = f2
 			var w2 := {}
 			for e in walls:
-				w2[4 - e] = walls[e]
+				w2[(cnt - e) % cnt] = walls[e]
 			walls = w2
 		var local := []
 		var key := ""
@@ -730,7 +872,13 @@ func _faces() -> void:
 		h["local"] = local
 		h["faces"] = faces
 		h["walls"] = walls
-		h["key"] = key + "%d,%s%s%s,%d" % [h.floors, faces[1].left(1), faces[2].left(1), faces[3].left(1), h.seed]
+		# which walls carry eaves: front and back of an ordinary house; the nose and both long
+		# fronts of a wedge house
+		h["eaves"] = [0, 1, cnt - 1] if wedge else [0, 2]
+		key += str(h.floors)
+		for k in range(1, cnt):
+			key += faces[k].left(1)
+		h["key"] = key + "," + str(h.seed)
 
 
 ## The ground enclosed by lanes: flood the open ground in from the edge of the raster; whatever
@@ -811,7 +959,7 @@ func _yards() -> void:
 ## A short account for the screen: how many of what.
 func summary() -> Dictionary:
 	var out := {"paths": paths.size(), "houses": houses.size(), "blocks": blocks,
-		"strip": 0, "through": 0, "pair": 0, "edge": 0, "cut": 0, "length": 0.0}
+		"strip": 0, "through": 0, "pair": 0, "edge": 0, "cut": 0, "wedge": 0, "length": 0.0}
 	for h in houses:
 		out[h.kind] += 1
 	for ln in lines:

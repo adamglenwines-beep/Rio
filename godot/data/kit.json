@@ -17,6 +17,10 @@
    105,
    120,
    135
+  ],
+  "corner_angles_sharp": [
+   100,
+   112.5
   ]
  },
  "slots": {
@@ -273,6 +277,77 @@
    }
   },
   {
+   "id": "corner_100_ground",
+   "file": "res://kit/corner_100_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 100,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_100_upper",
+   "file": "res://kit/corner_100_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 100,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
    "id": "corner_105_ground",
    "file": "res://kit/corner_105_ground.glb",
    "width": 0.3,
@@ -330,6 +405,77 @@
    "tris": 414,
    "kind": "corner",
    "angle": 105,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_112_ground",
+   "file": "res://kit/corner_112_ground.glb",
+   "width": 0.3,
+   "height": 3.3,
+   "level": "ground",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "Plinth",
+    "String",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim",
+    "Stone"
+   ],
+   "tris": 494,
+   "kind": "corner",
+   "angle": 112.5,
+   "leg": 0.3,
+   "base": [
+    "Corner"
+   ],
+   "options": {
+    "quoins": "Quoins",
+    "plinth": "Plinth",
+    "string": "String"
+   },
+   "cornice": {
+    "poor": "CornicePoor",
+    "middle": "Cornice",
+    "rich": "CorniceRich"
+   }
+  },
+  {
+   "id": "corner_112_upper",
+   "file": "res://kit/corner_112_upper.glb",
+   "width": 0.3,
+   "height": 2.95,
+   "level": "upper",
+   "nodes": [
+    "Corner",
+    "Quoins",
+    "CornicePoor",
+    "Cornice",
+    "CorniceRich"
+   ],
+   "slots": [
+    "Plaster",
+    "Trim"
+   ],
+   "tris": 414,
+   "kind": "corner",
+   "angle": 112.5,
    "leg": 0.3,
    "base": [
     "Corner"

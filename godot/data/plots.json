@@ -27,6 +27,20 @@
     "yard_min": 4.0,
     "probe_max": 24.0
   },
+  "wedge": {
+    "about": "The wedge house in the sharp angle between two lanes, with a blunt nose facing the junction. chance: how many of the junctions that could have one get one (1 = all, 0 = none). angle_min/max: the angle between the lanes, degrees. nose: width of the end wall. front_from/to: length of each long front past the nose; no wedge house if it would need more than front_max. rear_width: the house runs back at least until it is this wide. corner_angles: the corner pieces the kit has (godot/data/kit.json -> dims), from which the two nose corners are chosen.",
+    "chance": 1.0,
+    "angle_min": 15,
+    "angle_max": 75,
+    "nose": 3.0,
+    "front_from": 5.5,
+    "front_to": 8.0,
+    "front_max": 13.0,
+    "rear_width": 5.0,
+    "floors": {"4": 0.6, "5": 0.4},
+    "wealth": {"middle": 0.5, "rich": 0.5},
+    "corner_angles": [90, 100, 105, 112.5, 120, 135]
+  },
   "palette": {
     "tints": [[0.80, 0.34, 0.27], [0.91, 0.80, 0.56], [0.84, 0.56, 0.50], [0.90, 0.67, 0.33], [0.88, 0.52, 0.30],
               [0.74, 0.79, 0.66], [0.86, 0.60, 0.42], [0.93, 0.86, 0.70], [0.78, 0.45, 0.38], [0.85, 0.72, 0.52]],
@@ -55,6 +69,7 @@
       "paths": [
         {"pts": [[-46, 14], [10, 14]]},
         {"pts": [[-46, 14], [6, 0]]},
+        {"pts": [[-20, 14], [2, 34]]},
         {"pts": [[-30, -12], [-12, -34], [-6, -14], [10, -36]]},
         {"pts": [[30, -8], [44, -18], [36, -34], [20, -26]], "closed": true}]}
   ]

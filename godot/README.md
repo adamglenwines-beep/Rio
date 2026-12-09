@@ -265,3 +265,65 @@ while you switch.
    default afternoon light (slope-test point 8, now worse because both sides are built up):
    compare `v1.18-blocks-lane.jpg` (browser renderer) with `v1.18-blocks-lane-pc-renderer.jpg`.
    The Noon button helps; the real fix is a lighting job.
+
+## Shared walls and the wedge house (v1.19)
+The second run of paths and plots, after Adam compared v1.18 with a real Riomaggiore street
+(houses there are irregular four-sided shapes that share their side walls) and asked for a
+Flatiron-style wedge house, used sparingly, made with new kit pieces.
+
+**Shared walls**
+- A house plot is no longer a rectangle. It is a four-sided shape: a straight front on the lane,
+  a back wall parallel to it, and two side walls that run straight back from the lane. Because
+  each side wall is shared with the neighbour, a row follows a bend with no gaps: plots are
+  wider at the back on the outside of a bend and narrower on the inside.
+- On the inside of a tight bend the sides close in on each other, so the house is made shallower
+  until its back wall is at least 2.4 m wide (`back_min`).
+- The first and last house of a row get a side square to their own front, so the exposed corner
+  is a right angle and takes the kit's 90 degree corner piece.
+- If a shared-wall plot will not fit, the old rectangle is still tried. Gaps only remain where a
+  row is broken, and those are still paved.
+
+**Terrace houses** (`KitHouse.build` with `"terrace": true`)
+- Kit bays go on the straight walls as before. A corner piece is used only where both walls are
+  open to view and the angle is one the kit has (within 5 degrees); at a shared wall the two
+  walls simply meet, at any angle.
+- The roof (`KitHouse.roof_polygon` with `eaves`) has eaves on the front and back only and a
+  plain gable at each side, flush with the shared wall, so neighbouring roofs no longer run into
+  each other. The side wall is carried up to the roof line.
+
+**The wedge house** (`Plots._wedge_houses`, numbers under `wedge` in `data/plots.json`)
+- Where two lanes meet at between 15 and 75 degrees, the tip between them gets one house: a
+  blunt nose 3 m wide facing the junction with a door and a balcony over it, a long front on
+  each lane, and square ends for the rows behind to join. Four or five storeys. The ground in
+  front of the nose is paved.
+- `chance` is the "sparingly" number: 1 means every junction that could have one gets one (the
+  setting for now, so they are easy to find), 0.3 would mean about one in three, 0 none.
+- The two nose corners are picked from the kit's corner angles so that together they make the
+  angle between the lanes. Two new corner angles were made for this, **100 and 112.5 degrees**
+  (`corner_100_*`, `corner_112_*`, built by `tools/kit/corners.py`; listed in `kit.json` as
+  `corner_angles_sharp` and used only by terrace houses, so the kit street is unchanged). With
+  them, any angle from 15 to 75 degrees is matched to within about 4 degrees.
+- No separate nose piece was needed: the nose is an ordinary 2.4 m bay with a door, and the
+  rules put a balcony on the first floor above it.
+- The roof has eaves on the nose and both long fronts (a hip over the nose) and gables at the back.
+- Plot colour in "plots only": purple.
+
+**Checked** with the four ready-made layouts (the "awkward" one now has a second sharp junction),
+as plots and as houses, and the pretend-mouse test. Pictures: `screenshots/plots/v1.19-*.jpg`
+(`v1.19-wedge-nose.jpg` is the wedge house from the junction).
+
+**Better than v1.18:** no wedge gaps along bends; far fewer tiny houses; roofs no longer clash;
+sharp junctions get a building instead of bare ground. Working out the plots is slightly faster.
+
+**Still rough**
+1. A taller house shows a blank side wall above its lower neighbour (slope-test point 5).
+2. Gable ends that are open to view (the end of a row) have few or no windows and no trim along
+   the roof edge.
+3. Where a row is broken (junction mouths, block corners) the corners are still not angled; the
+   kit's 105 to 135 degree corner pieces are used only on wedge noses so far.
+4. The inside of a tight loop is still a jumble of small houses.
+5. A wedge house at a very sharp junction (15 to 20 degrees) stands 8 to 12 m back from the
+   point, leaving a long thin paved tip.
+6. Lanes are assumed straight where they meet. If one curves hard right at the junction, the
+   wedge house is skipped.
+7. Courtyards are still empty paving; lanes are still dark on the PC renderer; no moving points.

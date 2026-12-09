@@ -396,7 +396,7 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 ## Work order (agreed with Adam, 9 Dec 2026, "for now")
 1. Walls pass (done as Godot v1.16, walls only, roofs later), then Adam's verdict on the building kit.
 2. Slope test: one sloped lane with a few kit houses stepping down it.
-3. Path drawing and plot-filling: flat ground first (first run done as Godot v1.18), then on the slope.
+3. Path drawing and plot-filling: flat ground first (Godot v1.18, then shared walls and the wedge house in v1.19), then on the slope.
 4. Zoning: what each plot or floor is used for.
 5. Full terrain: cliffs, terraces, wild hillside.
 
@@ -414,3 +414,9 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
   houses reshuffle. Fine for the test; in the real game people live in them, so this must change.
 - Rules and numbers: `godot/scripts/plots.gd`, `godot/data/plots.json`. The rules are kept apart
   from drawing and input.
+- **Shared walls (v1.19):** after comparing with a Riomaggiore aerial, plots are four-sided and
+  neighbours share their side walls, so a row follows a bend without gaps. Only front and back
+  walls show; odd angles fall on the hidden shared walls.
+- **Wedge house (v1.19):** a Flatiron-style house with a blunt nose in the tip of a sharp
+  junction is wanted, used sparingly, built with proper kit pieces (new corner angles), not
+  code-built corners. `wedge.chance` in `plots.json` is the "sparingly" number.

@@ -1680,3 +1680,16 @@ empty field with a switch button, add / undo point / delete path (no moving).
   `godot/README.md`. Planned for run two: tuning the size rule, junction and block corners,
   the kit's angled corners on bends, and the leftover wedges.
 - Pictures: `godot/screenshots/plots/v1.18-*.jpg`.
+
+## Godot test v1.19 · Shared walls and wedge house (9 Dec 2026)
+Second run of step 3. Adam marked up a v1.18 screenshot with four-sided plots sharing walls,
+set it beside a Riomaggiore aerial, and asked for a Flatiron-style wedge house used sparingly,
+with new kit pieces (not code-built corners).
+- Plots are four-sided and share side walls (`plots.gd`: `_shape`, `_depth_limit`, `_strip`).
+- Terrace houses: corner pieces only on open kit-angle corners; gable roofs that stop at the
+  neighbours (`kit_house.gd`: `terrace`, `eaves`, `roof_polygon`).
+- Wedge house at sharp junctions (`plots.gd`: `_wedge_houses`; `plots.json`: `wedge`).
+- New kit pieces: 100 and 112.5 degree corners (`tools/kit/corners.py`, `kit_common.py`).
+- Got worse: nothing found. The town scene is unchanged.
+- Details and the list of what is still rough: "Shared walls and the wedge house (v1.19)" in
+  `godot/README.md`. Pictures: `godot/screenshots/plots/v1.19-*.jpg`.
