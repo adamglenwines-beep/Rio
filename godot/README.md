@@ -712,3 +712,33 @@ house's ground floor and picks its use; this is that, in its simplest form.
    player's from Level 2 on; automatic ones should probably go once households exist.
 4. Choices are not saved when the game is closed.
 
+## The town grows (v1.34)
+"Homes grow" is the first pillar in `claude/game-framework.md`. Until now every plot was
+built to full height the moment a lane was drawn. With growth on, families arrive one at a
+time.
+- **"Growth: on/off"** (off by default, so earlier builds look the same). On: the town
+  starts with 4 families. **"Families arrive: slow / fast / paused"** and **"+ 10 families"**.
+- **Each family** takes the cheapest free place: a new small house on an empty plot (ground
+  floor plus one floor), or one more floor on a house that is not yet as tall as its plot
+  allows. Cost is distance from where the town began (the first point of the first lane)
+  plus 28 m for each floor already there, so the town spreads and the middle grows taller.
+  One family per upper floor, as the framework says.
+- **Rules** in the new `scripts/growth.gd` (no drawing), numbers in the new
+  `data/growth.json`. The same number of families always gives the same town.
+- **Plots not built yet** show as pale outlines on the ground.
+- **Uses, yard things, bases, steps** all follow what is built so far.
+- **Speed.** A growth step does not work the plan out again (`refresh(false)`), and on a
+  hillside the courtyard levelling and yard paving are kept between steps (they now follow
+  the plan, not what is built). A step takes about 0.1 s in the cloud workspace.
+- `--grow=N` for screenshots. Pictures: `screenshots/plots/v1.34-growth.jpg`.
+
+**Rough**
+1. Families arrive by the clock. Nothing attracts them or holds them back yet: no needs,
+   no water, no approval. That is the next real piece of the game.
+2. A house next to an empty plot shows a blank shared wall; on a hillside that wall has no
+   stone base under it until the neighbour is built.
+3. Each step still gives a small hitch (0.1 s); on "fast" it is noticeable.
+4. A new floor appears at once: no scaffolding, no building time.
+5. The town always starts at the first point of the first lane drawn.
+6. Courtyards are paved and get their well before any house stands round them.
+

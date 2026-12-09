@@ -1,0 +1,9 @@
+{
+  "about": "Growth over time (v1.34). Rules in scripts/growth.gd. With growth on, the planned plots are not all built at once: families arrive one at a time. Each family takes the cheapest free place: a new house on an empty plot (ground floor plus one floor), or one more floor on a house that is not yet as tall as its plot allows. The cost of a place is its distance from where the town began (the first point of the first lane), plus `spread` metres for every floor the house already has above its first, plus up to `jitter` metres of chance. A small `spread` builds the middle up tall before the town spreads; a large one spreads low houses out first. `start`: families already there when growth is switched on. `step`: how many the '+ families' button adds. `speeds`: seconds between families for each speed setting (0 = paused).",
+  "spread": 28.0,
+  "jitter": 14.0,
+  "start": 4,
+  "step": 10,
+  "speeds": {"paused": 0.0, "slow": 3.0, "fast": 0.6},
+  "speed_order": ["slow", "fast", "paused"]
+}

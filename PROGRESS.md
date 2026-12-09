@@ -1835,6 +1835,16 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   framework's real list of ground-floor uses. Details: "Choose a use by clicking a house
   (v1.33)" in `godot/README.md`.
 
+### Godot test v1.34 · The town grows
+- "Growth: on": families arrive one at a time and build a small house on a free plot or add
+  a floor; empty plots show as outlines. Off by default. One try, plus a speed fix
+  (hillside step from 0.55 s to 0.1 s by keeping courtyards and paving between steps).
+- New `scripts/growth.gd` and `data/growth.json`; `plot_field.gd` (`refresh(replan)`,
+  `_process`, `_draw_empty`, buttons); `--grow=N`.
+- **Got worse:** blank shared walls beside empty plots; a small hitch per family.
+  **Tune next:** make families arrive for a reason (needs, water). Details: "The town
+  grows (v1.34)" in `godot/README.md`.
+
 ### End of the overnight series: what got worse, what to tune next
 - **Got worse:** start-up and re-planning are slower on the hill (rules about 0.3 to 0.7 s,
   ground 0.4 to 0.75 s in the cloud workspace, against 0.3 s and 0.1 s at v1.22). Everything

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.33 · Choose a use by clicking"
+const VERSION := "Borgo · Godot test v1.34 · The town grows"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1125,6 +1125,13 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
 			Uses.choices.append({"at": Vector2(float(c[0]), float(c[1])), "use": c[2]})
+	for a in OS.get_cmdline_user_args():                 # --grow=N: growth on, N families, paused (v1.34)
+		if a.begins_with("--grow="):
+			Growth.on = true
+			Growth.families = int(a.trim_prefix("--grow="))
+			Growth.speed = "paused"
+		if a.begins_with("--growspeed="):                   # for timing checks: let it run
+			Growth.speed = a.trim_prefix("--growspeed=")
 	if OS.get_cmdline_user_args().has("--nolife"):
 		YardLife.on = false
 	if OS.get_cmdline_user_args().has("--nouses"):

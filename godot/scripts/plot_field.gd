@@ -68,6 +68,15 @@ var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
 var life_mi := MeshInstance3D.new()           # things in the yards built in code: pots, jars, washing (v1.32)
 var life_props := Node3D.new()                # and the ones from the prop kit
 var life_count := 0
+var _planned := []                           # every plot of the plan, untouched (v1.34)
+var _empty := []                             # the planned plots not built yet, while the town grows
+var empty_mi := MeshInstance3D.new()          # their outlines on the ground
+var grow_btn: Button
+var speed_btn: Button
+var _grow_t := 0.0
+var _replanned := true                       # did the last refresh work the plan out afresh?
+var _court_cut := PackedByteArray()          # the ground mask as the courtyards left it, kept between growth steps
+var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var life_btn: Button
 var _press := Vector2.ZERO
 var _press_button := 0
@@ -78,7 +87,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -93,11 +102,23 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- drawing what plots.gd worked out
 
-func refresh() -> void:
+## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
+## is kept and only what stands on it is worked out again.
+func refresh(replan := true) -> void:
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
-	plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
-	plots.generate()
+	_replanned = replan or _planned.is_empty()
+	if _replanned:
+		plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
+		plots.generate()
+		_planned = plots.houses
+	_empty = []
+	if Growth.on:
+		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO)
+		plots.houses = grown.houses
+		_empty = grown.empty
+	else:
+		plots.houses = _planned.duplicate(true)               # the later steps write on the houses; the plan stays clean
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
@@ -111,6 +132,7 @@ func refresh() -> void:
 	_draw_steps()
 	_draw_dressing()
 	_draw_life()
+	_draw_empty()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
@@ -337,7 +359,11 @@ func _uphill() -> void:
 	cut.resize(cells * cells)
 	dug = PackedByteArray()
 	dug.resize(cells * cells)
-	_courtyards()
+	if _replanned or _court_cut.size() != cut.size():       # courtyards follow the plan, not what is built so far
+		_courtyards()
+		_court_cut = cut.duplicate()
+	else:
+		cut = _court_cut.duplicate()
 	for h in plots.houses:
 		h["buried"] = {}
 		h["doors"] = {}
@@ -434,7 +460,7 @@ func _courtyards() -> void:
 	var oz: float = plots._oz
 	var built := PackedByteArray()
 	built.resize(nx * nz)
-	for h in plots.houses:
+	for h in _planned:
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
 		for q in h.poly:
@@ -908,6 +934,34 @@ func _draw_dressing() -> void:
 	dress_mi.mesh = mb.commit(mats)
 
 
+## While the town grows (v1.34): the plots nobody has built on yet, as pale outlines.
+func _draw_empty() -> void:
+	var mb := MeshBuilder.new()
+	var col := Color(1.0, 0.97, 0.88, 0.55)
+	for h in _empty:
+		var q: Array = h.poly
+		var cc: Vector2 = h.c
+		for k in q.size():
+			var a: Vector2 = (q[k] as Vector2) + (cc - q[k]).normalized() * 0.25
+			var b: Vector2 = (q[(k + 1) % q.size()] as Vector2) + (cc - q[(k + 1) % q.size()]).normalized() * 0.25
+			var n := Vector2(-(b - a).y, (b - a).x).normalized() * 0.07
+			mb.quad("preview", _g3(a - n, 0.1), _g3(a + n, 0.1), _g3(b + n, 0.1), _g3(b - n, 0.1), Vector3.UP, col)
+	empty_mi.mesh = mb.commit({"preview": preview_mat})
+	empty_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	empty_mi.visible = show_houses
+
+
+## A family arrives every so often while growth is on (growth.gd keeps the count).
+func _process(delta: float) -> void:
+	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
+		return
+	_grow_t += delta
+	if _grow_t >= Growth.interval():
+		_grow_t = 0.0
+		Growth.families += 1
+		refresh(false)
+
+
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
 ## height and drawn. Walls that look onto a lane or a neighbour get nothing.
 func _draw_life() -> void:
@@ -1097,20 +1151,23 @@ func _draw_lanes() -> void:
 
 
 func _draw_yards() -> void:
+	if _replanned:
+		var sb := MeshBuilder.new()
+		for r in plots.yard_rows:
+			if not hill:
+				sb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
+				continue
+			var x: float = r[0]                                 # on a hillside the paving follows the ground, a metre at a time
+			while x < float(r[1]) - 0.001:
+				var x2 := minf(x + 1.0, float(r[1]))
+				sb.quad("cobble", _g3(Vector2(x, r[2]), 0.03), _g3(Vector2(x2, r[2]), 0.03), _g3(Vector2(x2, r[3]), 0.03), _g3(Vector2(x, r[3]), 0.03), Vector3.UP)
+				x = x2
+		for w in plots.wedges:
+			sb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
+			if (w[2] as Vector2).distance_to(w[3]) > 0.001:
+				sb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
+		rows_mi.mesh = sb.commit(mats)
 	var mb := MeshBuilder.new()
-	for r in plots.yard_rows:
-		if not hill:
-			mb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
-			continue
-		var x: float = r[0]                                 # on a hillside the paving follows the ground, a metre at a time
-		while x < float(r[1]) - 0.001:
-			var x2 := minf(x + 1.0, float(r[1]))
-			mb.quad("cobble", _g3(Vector2(x, r[2]), 0.03), _g3(Vector2(x2, r[2]), 0.03), _g3(Vector2(x2, r[3]), 0.03), _g3(Vector2(x, r[3]), 0.03), Vector3.UP)
-			x = x2
-	for w in plots.wedges:
-		mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
-		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
-			mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 	if hill:
 		_draw_courts(mb)
 	_draw_backyards(mb)
@@ -1452,6 +1509,21 @@ func _ui() -> void:
 		show_houses = view == "houses"
 		view_btn.text = {"houses": " Showing: houses ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
 		refresh())
+	Growth.ready()
+	grow_btn = _button(box, " Growth: on " if Growth.on else " Growth: off ", "v1.34: with growth on, the town is not built all at once. Families arrive one at a time; each builds a small house on a free plot near the middle or adds a floor to a house that has room. Off = every plot built to its full height, as before.", func():
+		Growth.on = not Growth.on
+		if Growth.on:
+			Growth.families = int(Growth.cfg.start)
+		grow_btn.text = " Growth: on " if Growth.on else " Growth: off "
+		refresh(false))
+	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast families arrive while growth is on: slow, fast or paused", func():
+		var order: Array = Growth.cfg.speed_order
+		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
+		speed_btn.text = " Families arrive: %s " % Growth.speed)
+	_button(box, " + %d families " % int(Growth.cfg.step), "Growth: bring this many families at once", func():
+		if Growth.on:
+			Growth.families = mini(Growth.families + int(Growth.cfg.step), maxi(Growth.room, Growth.families))
+			refresh(false))
 	life_btn = _button(box, " Yard things: on " if YardLife.on else " Yard things: off ", "v1.32: pots, washing lines, woodpiles, barrels, benches and wells behind the houses, in courtyards and in back yards, chosen by what each house is used for.", func():
 		YardLife.on = not YardLife.on
 		life_btn.text = " Yard things: on " if YardLife.on else " Yard things: off "
@@ -1507,6 +1579,8 @@ func _status() -> void:
 			t += "\n%d use%s chosen by you" % [use_counts.get("chosen", 0), "" if use_counts.get("chosen", 0) == 1 else "s"]
 			if Uses.refused > 0:
 				t += " (%d more resting: no house there now, or it cannot take the use)" % Uses.refused
+	if Growth.on:
+		t += "\nGrowing: %d of %d families settled%s" % [Growth.settled, Growth.room, "" if Growth.settled < Growth.room else " (full: draw more lanes)"]
 	if view == "uses":
 		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"
 	elif not show_houses:

@@ -20,7 +20,7 @@ build nothing until he says go.
 
 ## Where things stand
 - **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ — label "Borgo · Godot test
-  v1.33 · Choose a use by clicking" (v1.31 onward were built after the overnight series, on
+  v1.34 · The town grows" (v1.31 onward were built after the overnight series, on
   Adam's "if there is anything else you can build, please do").
 - `main`, `godot-v1` and the session branch `ccr-52156898-f3f0j0` are at the same commit.
   Each version is its own pair of commits, so any can be rolled back to.
@@ -42,6 +42,7 @@ build nothing until he says go.
 | v1.31 | Terraces cut into level strips with dry-stone walls; rock-face cliffs; boulders | Better than v1.30. Shaded walls very dark; nothing grows on the terraces |
 | v1.32 | Things in the yards: pots, washing, log piles, barrels, benches, carts, wells, by use | Works. Ignores doors and windows; means nothing yet |
 | v1.33 | "Set a use" tool: click a house to make its ground floor a home, shop or workshop | Works (click test). No menu or highlight; three uses only |
+| v1.34 | Growth: families arrive one at a time, build small houses, add floors; empty plots outlined | Works. By the clock only; nothing drives it yet |
 
 Details and each build's rough list: `godot/README.md`. Decisions and what got worse:
 the end of `PROGRESS.md`.
