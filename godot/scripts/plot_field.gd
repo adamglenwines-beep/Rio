@@ -194,6 +194,22 @@ func lane_y_at(p: Vector2) -> float:
 	return lane_ys[ns[0]][ns[1]]
 
 
+## The height of one particular lane beside a spot (v1.26), so a house at a junction takes its
+## floor from the lane it stands on, not from a side lane that happens to be nearer.
+func _lane_y_on(li: int, p: Vector2) -> float:
+	if li < 0 or li >= lane_ys.size():
+		return lane_y_at(p)
+	var pts: PackedVector2Array = plots.lines[li].pts
+	var best := 0
+	var bd := 1e18
+	for k in pts.size():
+		var d := pts[k].distance_squared_to(p)
+		if d < bd:
+			bd = d
+			best = k
+	return lane_ys[li][best] if bd < 36.0 else lane_y_at(p)
+
+
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.
 func _pave_y(p: Vector2) -> float:
 	if not hill:
@@ -218,8 +234,9 @@ func _floors() -> void:
 		var w := a.distance_to(b)
 		var d_in := minf(1.45, w * 0.5)
 		var dir := (b - a) / maxf(w, 0.01)
-		var ya := lane_y_at(a + dir * d_in - (h.back as Vector2) * 0.5)
-		var yb := lane_y_at(b - dir * d_in - (h.back as Vector2) * 0.5)
+		var li: int = h.get("path", -1)
+		var ya := _lane_y_on(li, a + dir * d_in - (h.back as Vector2) * 0.5)
+		var yb := _lane_y_on(li, b - dir * d_in - (h.back as Vector2) * 0.5)
 		h.floor_y = maxf(ya, yb)
 		if absf(ya - yb) > 0.15 and h.kind != "wedge":
 			# which end is "first" for the kit: the left end as seen from the lane
@@ -251,10 +268,9 @@ func _uphill() -> void:
 	_courtyards()
 	for h in plots.houses:
 		h["buried"] = {}
+		h["doors"] = {}
 	if hill:
 		var H: Dictionary = plots.cfg.hill
-		var gh: float = Kit.dim("ground_h")
-		var uh: float = Kit.dim("upper_h")
 		for hi in plots.houses.size():
 			var h: Dictionary = plots.houses[hi]
 			var near := []
@@ -322,13 +338,7 @@ func _uphill() -> void:
 				if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
 					yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
 					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
-				else:
-					var under := 0
-					for f in int(h.floors) - 1:
-						if dig_max > (0.0 if f == 0 else gh + uh * (f - 1)) + float(H.bury_from):
-							under = f + 1
-					if under > 0:
-						h.buried[i] = under
+	_burial()
 	if mats.has("field"):
 		var img := Image.create_from_data(cells, cells, false, Image.FORMAT_R8, cut)
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
@@ -537,6 +547,54 @@ func _draw_courts(mb: MeshBuilder) -> void:
 						face = -dv
 				if not is_nan(lo):
 					mb.quad("rubble", _v3(e - t, lo), _v3(e + t, lo), _v3(e + t, hi), _v3(e - t, hi), Vector3(face.x, 0, face.y))
+
+
+## Which parts of which walls are below the ground or the lane outside them (v1.26), and where
+## the doors on second lanes go. Measured a metre at a time along every wall that is not shared:
+## a floor whose foot is more than bury_from below what is outside gets no openings there.
+## A wall on a second lane keeps its door only if the lane is within door_reach of the floor
+## near one end of it; the door then goes at that end.
+func _burial() -> void:
+	if not hill:
+		return
+	var H: Dictionary = plots.cfg.hill
+	var gh: float = Kit.dim("ground_h")
+	var uh: float = Kit.dim("upper_h")
+	for h in plots.houses:
+		var fy: float = h.floor_y
+		for i in (h.local as Array).size():
+			var w := _wall(h, i)
+			if w.face == "party" or w.len < 1.0:
+				continue
+			var steps := maxi(1, int(round(float(w.len))))
+			var segs := []
+			for k in steps:
+				var u0 := float(w.len) * k / steps
+				var u1 := float(w.len) * (k + 1) / steps
+				var at: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((u0 + u1) * 0.5) + (w.out as Vector2) * 0.45
+				var dig := _foot_y(at, w.face, fy) - fy
+				var under := 0
+				for f in int(h.floors) - 1:
+					if dig > (0.0 if f == 0 else gh + uh * (f - 1)) + float(H.bury_from):
+						under = f + 1
+				if under > 0:
+					if not segs.is_empty() and int(segs[-1][2]) == under and absf(float(segs[-1][1]) - u0) < 0.01:
+						segs[-1][1] = u1
+					else:
+						segs.append([u0, u1, under])
+			if not segs.is_empty():
+				h.buried[i] = segs
+			if i != 0 and w.face == "lane" and h.kind != "wedge":
+				var best := ""
+				var best_d: float = H.door_reach
+				for end in ["first", "last"]:
+					var u := minf(1.3, float(w.len) * 0.5)
+					var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * (u if end == "first" else float(w.len) - u) + (w.out as Vector2) * 0.9
+					var d := absf(_pave_y(at2) - fy)
+					if d < best_d:
+						best_d = d
+						best = end
+				h.doors[i] = best if best != "" else "none"
 
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
@@ -908,7 +966,7 @@ func _sync_houses() -> void:
 	var want := {}
 	for h in plots.houses:
 		if hill:
-			h.key = "%s@%.2f%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried)]
+			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -936,6 +994,13 @@ func _sync_houses() -> void:
 				walls[wi] = wd
 			if h.door_at != "":
 				walls[0]["door_at"] = h.door_at
+			for wi in h.buried:
+				walls[wi]["bury"] = h.buried[wi]
+			for wi in h.doors:
+				if h.doors[wi] == "none":
+					walls[wi]["door"] = false
+				elif not (walls[wi].has("door") and walls[wi].door == false):
+					walls[wi]["door_at"] = h.doors[wi]
 			spec.walls = walls
 		house_nodes[key] = build_house.call(spec)
 

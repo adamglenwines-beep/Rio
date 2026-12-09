@@ -193,15 +193,22 @@ static func compose(run: Dictionary) -> Dictionary:
 					kind = "balcony"
 			bay.upper.append(kind)
 
-	# hillside (v1.23): floors of this wall that are below the ground outside have no openings
-	var buried: int = mini(int(run.get("buried", 0)), floors)
-	if buried > 0:
-		for bay in bays:
+	# hillside (v1.23, per bay since v1.26): floors that are below the ground or the lane outside
+	# have no openings. "buried" is a count for the whole wall; "bury" lists stretches of it,
+	# each [from, to, floors] measured along the wall.
+	var bury_all: int = mini(int(run.get("buried", 0)), floors)
+	for bay in bays:
+		var under := bury_all
+		for seg in run.get("bury", []):
+			if float(bay.u) + float(bay.w) * 0.35 > float(seg[0]) and float(bay.u) - float(bay.w) * 0.35 < float(seg[1]):
+				under = maxi(under, mini(int(seg[2]), floors))
+		if under > 0:
 			bay.ground = "plain"
-			for f in range(1, buried):
+			for f in range(1, under):
 				bay.upper[f - 1] = "plain"
-		for f in buried:
-			balc.erase(f)
+			for f in under:
+				if balc.has(f) and bay.i in balc[f]:
+					(balc[f] as Array).erase(bay.i)
 
 	# a wall that is to carry a shrine needs one blank ground-floor bay
 	if run.get("shrine", false):

@@ -499,3 +499,25 @@ per build, each published under its own version so any can be rolled back.
 3. Courtyard edges are on the half-metre raster; next to a lane a narrow strip of grass can show.
 4. Landings are hard to tell from steps from above: both are pale stone or cobble.
 5. Working out the ground on the hill went from about 0.1 s to 0.4 s for the largest layout.
+
+## Hillside: houses on two lanes (v1.26)
+- **A house takes its floor from its own lane** (`PlotField._lane_y_on`). Before, a house near
+  a junction could take it from a side lane that happened to be nearer, and end up a storey
+  above its own door.
+- **Doors on a second lane** (`_burial`): a wall on a second lane keeps its door only if that
+  lane is within 45 cm of the floor near one end of the wall; the door goes at that end. If
+  not, there is no door there: a lane that is lower shows the stone base (with a cellar door
+  if tall enough), a lane that is higher hides the lower floors.
+- **Burial is now worked out bay by bay**, a metre at a time along every wall that is not
+  shared, against lanes as well as the hill. A wall that climbs with its lane has windows only
+  where they are above it.
+- **Fixed:** the "no windows on buried floors" rule described under v1.23 was never reaching
+  the houses (one line of code did not take). It works from this version.
+- The longest flight of doorsteps in the test layouts went from ten steps (a 2 m drop) to four.
+- Pictures: `screenshots/plots/v1.26-two-lanes.jpg`.
+
+**Rough**
+1. A house between two lanes at very different heights really wants a door on an upper floor
+   from the higher lane. The kit has no upper-floor door piece, so there is simply no door.
+2. Wedge houses still take their floor from the nearest lane at the nose, and their long
+   fronts can run well above one lane.

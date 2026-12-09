@@ -1764,3 +1764,12 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   `plots.json -> hill.court`, `hill.lane_steps`.
 - Got worse: ground set-up on the hill takes about four times longer (0.4 s on the largest layout).
 - Details and rough edges: "Hillside: level courtyards and landings (v1.25)" in `godot/README.md`.
+
+### Godot test v1.26 · Hillside: houses on two lanes
+- Floors from a house's own lane; second-lane doors only where the lane meets the floor;
+  burial worked out bay by bay, against lanes too.
+- **Found and fixed a mistake in v1.23:** buried floors were not actually losing their windows
+  (the setting was never passed to the house builder). It was caught because this build's
+  edits were applied with checks that stop if a line is not found; later edits keep that.
+- `plot_field.gd` (`_burial`, `_lane_y_on`), `facade.gd` (`bury`), `plots.json -> hill.door_reach`.
+- Details and rough edges: "Hillside: houses on two lanes (v1.26)" in `godot/README.md`.
