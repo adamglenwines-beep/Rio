@@ -811,3 +811,6 @@ button **Colours: …** steps through them while the game runs.
   before the pictures, which is how the live switch was checked.
 - **Only the paths test.** The piazza scene keeps its hand-set colours.
 - **Not settled.** The palettes are a starting point picked on 10 Dec 2026; Adam has not chosen.
+- **Also merged at v1.37:** the `kit-plants` and `kit-textured` asset packs, as files only.
+  They are excluded from the browser export (`exclude_filter` in `export_presets.cfg`) until
+  something in the game uses them; remove them from that filter then.

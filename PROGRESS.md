@@ -1885,3 +1885,9 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   is left alone.
 - **Nobody has judged** it on the PC renderer. Adam has not chosen a palette; Sheila is the
   default "for now". Details: "Colour palettes (v1.37)" in `godot/README.md`.
+- **Merged with it (10 Dec, Adam's go-ahead):** `kit-plants` (pot plants and balcony flowers, 17
+  files) and `kit-textured` (textured focaccia and linen). Files only: nothing in the game
+  places them yet, the plants still need far versions, and `prop_kit.gd` still repaints
+  textured slots flat. Both folders are **left out of the browser build** in
+  `godot/export_presets.cfg` (`exclude_filter`) because unused they added 17 MB to the
+  download (83 MB to 100 MB). Take them out of that filter when placement code uses them.
