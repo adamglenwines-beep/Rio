@@ -1,0 +1,943 @@
+{
+ "about": "Borgo market pack (branch kit-market). Made by tools/kit/props/market.py in Blender. Same conventions as kit_props.json: metres, pivot bottom-centre, pieces face +Z in Godot, material names are slots the game recolours, 'AO' vertex colour is baked ambient occlusion, variants and fill levels are child nodes (show one). size_m: w = x, d = depth, h = height.",
+ "slots": {
+  "Wood": {
+   "preview_rgb": [
+    0.42,
+    0.3,
+    0.19
+   ],
+   "note": "standard kit slot"
+  },
+  "WoodPaint": {
+   "preview_rgb": [
+    0.22,
+    0.42,
+    0.3
+   ],
+   "note": "standard kit slot"
+  },
+  "Stone": {
+   "preview_rgb": [
+    0.56,
+    0.53,
+    0.49
+   ],
+   "note": "standard kit slot"
+  },
+  "Iron": {
+   "preview_rgb": [
+    0.07,
+    0.07,
+    0.07
+   ],
+   "note": "standard kit slot"
+  },
+  "Terracotta": {
+   "preview_rgb": [
+    0.66,
+    0.33,
+    0.2
+   ],
+   "note": "standard kit slot"
+  },
+  "Rope": {
+   "preview_rgb": [
+    0.62,
+    0.52,
+    0.36
+   ],
+   "note": "standard kit slot"
+  },
+  "Cloth": {
+   "preview_rgb": [
+    0.66,
+    0.57,
+    0.42
+   ],
+   "note": "standard kit slot"
+  },
+  "Wicker": {
+   "preview_rgb": [
+    0.6,
+    0.46,
+    0.27
+   ],
+   "note": "standard kit slot"
+  },
+  "Glass": {
+   "preview_rgb": [
+    0.1,
+    0.12,
+    0.13
+   ],
+   "note": "standard kit slot"
+  },
+  "LampGlow": {
+   "preview_rgb": [
+    1.0,
+    0.78,
+    0.45
+   ],
+   "note": "standard kit slot"
+  },
+  "HullPaint": {
+   "preview_rgb": [
+    0.86,
+    0.86,
+    0.83
+   ],
+   "note": "standard kit slot"
+  },
+  "HullTrim": {
+   "preview_rgb": [
+    0.1,
+    0.33,
+    0.62
+   ],
+   "note": "standard kit slot"
+  },
+  "Fish": {
+   "preview_rgb": [
+    0.55,
+    0.6,
+    0.64
+   ],
+   "note": "standard kit slot"
+  },
+  "Plant": {
+   "preview_rgb": [
+    0.17,
+    0.33,
+    0.12
+   ],
+   "note": "standard kit slot"
+  },
+  "Bark": {
+   "preview_rgb": [
+    0.27,
+    0.21,
+    0.15
+   ],
+   "note": "log bark (Wood is the cut end grain)"
+  },
+  "Fruit": {
+   "preview_rgb": [
+    0.25,
+    0.27,
+    0.12
+   ],
+   "note": "olives / lemons in baskets (preview colour differs per piece)"
+  },
+  "HullBottom": {
+   "preview_rgb": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "note": "antifouling below the boat's waterline"
+  },
+  "Net": {
+   "preview_rgb": [
+    0.55,
+    0.42,
+    0.3
+   ],
+   "note": "fishing net: small embedded RGBA mesh texture, alpha-clipped, double-sided"
+  },
+  "Cork": {
+   "preview_rgb": [
+    0.72,
+    0.52,
+    0.32
+   ],
+   "note": "cork net floats"
+  },
+  "Water": {
+   "preview_rgb": [
+    0.16,
+    0.27,
+    0.27
+   ],
+   "note": "still water surface in wells, fountains and troughs"
+  },
+  "Marble": {
+   "preview_rgb": [
+    0.85,
+    0.84,
+    0.8
+   ],
+   "note": "cafe table top"
+  },
+  "Soil": {
+   "preview_rgb": [
+    0.2,
+    0.14,
+    0.1
+   ],
+   "note": "earth in planters"
+  },
+  "WaterMask": {
+   "preview_rgb": [
+    0.2,
+    0.5,
+    0.9
+   ],
+   "note": "boat only: flat cap at the waterline inside the hull. Not for display: draw it depth-only / into a mask so the sea is not drawn inside the boat"
+  },
+  "Flower": {
+   "preview_rgb": [
+    0.8,
+    0.1,
+    0.16
+   ],
+   "note": "flowers in planters (geranium red)"
+  },
+  "CanopyA": {
+   "preview_rgb": [
+    0.6,
+    0.16,
+    0.13
+   ],
+   "note": "canvas canopy, first stripe colour"
+  },
+  "CanopyB": {
+   "preview_rgb": [
+    0.9,
+    0.85,
+    0.72
+   ],
+   "note": "canvas canopy, second stripe colour"
+  },
+  "ProduceRed": {
+   "preview_rgb": [
+    0.74,
+    0.13,
+    0.08
+   ],
+   "note": "tomatoes, peppers"
+  },
+  "ProduceGreen": {
+   "preview_rgb": [
+    0.24,
+    0.42,
+    0.13
+   ],
+   "note": "courgettes, greens"
+  },
+  "ProduceYellow": {
+   "preview_rgb": [
+    0.88,
+    0.7,
+    0.1
+   ],
+   "note": "lemons, onions"
+  },
+  "ProducePurple": {
+   "preview_rgb": [
+    0.26,
+    0.1,
+    0.26
+   ],
+   "note": "aubergines, figs"
+  },
+  "ProduceOrange": {
+   "preview_rgb": [
+    0.9,
+    0.45,
+    0.08
+   ],
+   "note": "oranges, apricots"
+  },
+  "Bread": {
+   "preview_rgb": [
+    0.7,
+    0.47,
+    0.22
+   ],
+   "note": "loaves and focaccia"
+  },
+  "GlazeA": {
+   "preview_rgb": [
+    0.88,
+    0.84,
+    0.72
+   ],
+   "note": "glazed pottery, cream"
+  },
+  "GlazeB": {
+   "preview_rgb": [
+    0.14,
+    0.3,
+    0.55
+   ],
+   "note": "glazed pottery, blue"
+  },
+  "GlazeC": {
+   "preview_rgb": [
+    0.8,
+    0.58,
+    0.14
+   ],
+   "note": "glazed pottery, ochre"
+  },
+  "BottleGlass": {
+   "preview_rgb": [
+    0.07,
+    0.17,
+    0.09
+   ],
+   "note": "dark green wine bottles"
+  },
+  "Brass": {
+   "preview_rgb": [
+    0.72,
+    0.55,
+    0.22
+   ],
+   "note": "scale pans"
+  }
+ },
+ "groups": {
+  "market": {
+   "stall_canopy": {
+    "file": "kit/props/market/stall_canopy.glb",
+    "description": "Market stall: 2.4 x 0.9 m trestle table (top 0.84 m) under a striped canvas canopy on four posts, scalloped flap at the front. Stripes are slots CanopyA / CanopyB.",
+    "slots": [
+     "CanopyA",
+     "CanopyB",
+     "Wood"
+    ],
+    "size_m": {
+     "w": 2.76,
+     "d": 1.44,
+     "h": 2.51,
+     "min_z": 0.0
+    },
+    "tris": 1708,
+    "tris_unique": 1708,
+    "ao_baked": true,
+    "variants": {
+     "Stall": {
+      "size_m": {
+       "w": 2.76,
+       "d": 1.44,
+       "h": 2.51,
+       "min_z": 0.0
+      },
+      "tris": 1708,
+      "children": [
+       "Stall_canvas",
+       "Stall_frame"
+      ]
+     }
+    }
+   },
+   "stall_table": {
+    "file": "kit/props/market/stall_table.glb",
+    "description": "Plain trestle table 2.0 x 0.8 m, top 0.84 m. Plain / Cloth (a cloth thrown over it).",
+    "slots": [
+     "Wood",
+     "Cloth"
+    ],
+    "size_m": {
+     "w": 2.15,
+     "d": 0.95,
+     "h": 0.84,
+     "min_z": 0.01
+    },
+    "tris": 1744,
+    "tris_unique": 1248,
+    "ao_baked": true,
+    "variants": {
+     "Plain": {
+      "size_m": {
+       "w": 2.0,
+       "d": 0.79,
+       "h": 0.83,
+       "min_z": 0.01
+      },
+      "tris": 496,
+      "children": [
+       "Plain_table"
+      ]
+     },
+     "Cloth": {
+      "size_m": {
+       "w": 2.15,
+       "d": 0.95,
+       "h": 0.84,
+       "min_z": 0.01
+      },
+      "tris": 1248,
+      "children": [
+       "Cloth_cover",
+       "Cloth_table"
+      ]
+     }
+    }
+   },
+   "stall_fish": {
+    "file": "kit/props/market/stall_fish.glb",
+    "description": "Fishmonger's stand: marble slab 1.7 x 0.78 m tilted towards the front, timber lip, fish crates on a low shelf. Fill0-2 = how much fish is laid out.",
+    "slots": [
+     "Wood",
+     "Marble",
+     "Fish",
+     "Plant"
+    ],
+    "size_m": {
+     "w": 1.76,
+     "d": 0.84,
+     "h": 0.93,
+     "min_z": 0.0
+    },
+    "tris": 10926,
+    "tris_unique": 7462,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.76,
+       "d": 0.81,
+       "h": 0.93,
+       "min_z": 0.0
+      },
+      "tris": 1970,
+      "children": [
+       "Fill0_base",
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.76,
+       "d": 0.84,
+       "h": 0.93,
+       "min_z": 0.0
+      },
+      "tris": 3644,
+      "children": [
+       "Fill1_base",
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.76,
+       "d": 0.81,
+       "h": 0.93,
+       "min_z": 0.0
+      },
+      "tris": 5312,
+      "children": [
+       "Fill2_base",
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "umbrella": {
+    "file": "kit/props/market/umbrella.glb",
+    "description": "Market umbrella, 2.9 m across, eight striped canvas panels (CanopyA / CanopyB), wooden pole and ribs, stone foot.",
+    "slots": [
+     "CanopyA",
+     "CanopyB",
+     "Stone",
+     "Wood",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 2.9,
+     "d": 2.9,
+     "h": 2.75,
+     "min_z": 0.0
+    },
+    "tris": 1704,
+    "tris_unique": 1704,
+    "ao_baked": true,
+    "variants": {
+     "Umbrella": {
+      "size_m": {
+       "w": 2.9,
+       "d": 2.9,
+       "h": 2.75,
+       "min_z": 0.0
+      },
+      "tris": 1704,
+      "children": [
+       "Umbrella_canvas",
+       "Umbrella_frame"
+      ]
+     }
+    }
+   },
+   "display_vegetables": {
+    "file": "kit/props/market/display_vegetables.glb",
+    "description": "Table display: four trays (tomatoes, courgettes, aubergines, onions), back pair propped up. Fill0-2.",
+    "slots": [
+     "Wood",
+     "ProduceRed",
+     "ProduceGreen",
+     "ProducePurple",
+     "ProduceYellow"
+    ],
+    "size_m": {
+     "w": 0.95,
+     "d": 0.71,
+     "h": 0.22,
+     "min_z": -0.02
+    },
+    "tris": 10540,
+    "tris_unique": 8948,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.7,
+       "h": 0.18,
+       "min_z": -0.02
+      },
+      "tris": 1640,
+      "children": [
+       "Fill0_base",
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.93,
+       "d": 0.67,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 3724,
+      "children": [
+       "Fill1_base",
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.93,
+       "d": 0.68,
+       "h": 0.21,
+       "min_z": 0.0
+      },
+      "tris": 5176,
+      "children": [
+       "Fill2_base",
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "display_fruit": {
+    "file": "kit/props/market/display_fruit.glb",
+    "description": "Table display: three wicker baskets (lemons, oranges, figs). Fill0-2.",
+    "slots": [
+     "Wicker",
+     "ProduceYellow",
+     "ProduceOrange",
+     "ProducePurple",
+     "Plant"
+    ],
+    "size_m": {
+     "w": 1.03,
+     "d": 0.71,
+     "h": 0.31,
+     "min_z": -0.02
+    },
+    "tris": 23216,
+    "tris_unique": 12200,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 1.03,
+       "d": 0.71,
+       "h": 0.26,
+       "min_z": -0.02
+      },
+      "tris": 6236,
+      "children": [
+       "Fill0_base",
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 1.03,
+       "d": 0.71,
+       "h": 0.24,
+       "min_z": 0.0
+      },
+      "tris": 7844,
+      "children": [
+       "Fill1_base",
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 1.03,
+       "d": 0.71,
+       "h": 0.29,
+       "min_z": 0.0
+      },
+      "tris": 9136,
+      "children": [
+       "Fill2_base",
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "display_bread": {
+    "file": "kit/props/market/display_bread.glb",
+    "description": "Table display: bread board with round loaves, long loaves and a basket of rolls. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Wicker",
+     "Bread"
+    ],
+    "size_m": {
+     "w": 0.93,
+     "d": 0.66,
+     "h": 0.21,
+     "min_z": 0.0
+    },
+    "tris": 11080,
+    "tris_unique": 7096,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.93,
+       "d": 0.66,
+       "h": 0.17,
+       "min_z": 0.0
+      },
+      "tris": 2568,
+      "children": [
+       "Fill0_base",
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.93,
+       "d": 0.66,
+       "h": 0.17,
+       "min_z": 0.0
+      },
+      "tris": 3700,
+      "children": [
+       "Fill1_base",
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.93,
+       "d": 0.66,
+       "h": 0.21,
+       "min_z": 0.0
+      },
+      "tris": 4812,
+      "children": [
+       "Fill2_base",
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "display_focaccia": {
+    "file": "kit/props/market/display_focaccia.glb",
+    "description": "Table display: board with stacks of focaccia slabs. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Bread"
+    ],
+    "size_m": {
+     "w": 0.92,
+     "d": 0.65,
+     "h": 0.14,
+     "min_z": 0.0
+    },
+    "tris": 2556,
+    "tris_unique": 2292,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.65,
+       "h": 0.05,
+       "min_z": 0.0
+      },
+      "tris": 348,
+      "children": [
+       "Fill0_base",
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.65,
+       "h": 0.08,
+       "min_z": 0.0
+      },
+      "tris": 780,
+      "children": [
+       "Fill1_base",
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.65,
+       "h": 0.14,
+       "min_z": 0.0
+      },
+      "tris": 1428,
+      "children": [
+       "Fill2_base",
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "display_pottery": {
+    "file": "kit/props/market/display_pottery.glb",
+    "description": "Table display: oil jar, jugs, bowls, plates and flowerpots, terracotta and three glaze colours (GlazeA/B/C). Fill0-2.",
+    "slots": [
+     "Terracotta",
+     "GlazeB",
+     "GlazeA",
+     "GlazeC"
+    ],
+    "size_m": {
+     "w": 0.92,
+     "d": 0.68,
+     "h": 0.4,
+     "min_z": 0.0
+    },
+    "tris": 9272,
+    "tris_unique": 9272,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.72,
+       "d": 0.61,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 1142,
+      "children": [
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.89,
+       "d": 0.64,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 3016,
+      "children": [
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.92,
+       "d": 0.68,
+       "h": 0.4,
+       "min_z": 0.0
+      },
+      "tris": 5114,
+      "children": [
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "display_wine_oil": {
+    "file": "kit/props/market/display_wine_oil.glb",
+    "description": "Table display: wicker-covered demijohns, wine bottles, an oil jar, small cruets. Fill0-2.",
+    "slots": [
+     "Wicker",
+     "BottleGlass",
+     "Cork",
+     "Terracotta",
+     "GlazeA"
+    ],
+    "size_m": {
+     "w": 0.97,
+     "d": 0.66,
+     "h": 0.55,
+     "min_z": 0.0
+    },
+    "tris": 7658,
+    "tris_unique": 7658,
+    "ao_baked": true,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.65,
+       "d": 0.37,
+       "h": 0.55,
+       "min_z": 0.0
+      },
+      "tris": 936,
+      "children": [
+       "Fill0_goods"
+      ]
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.97,
+       "d": 0.66,
+       "h": 0.55,
+       "min_z": 0.0
+      },
+      "tris": 2472,
+      "children": [
+       "Fill1_goods"
+      ]
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.97,
+       "d": 0.66,
+       "h": 0.55,
+       "min_z": 0.0
+      },
+      "tris": 4250,
+      "children": [
+       "Fill2_goods"
+      ]
+     }
+    }
+   },
+   "scales": {
+    "file": "kit/props/market/scales.glb",
+    "description": "Balance scales for a table top: iron post and beam, two brass pans, a row of weights. 0.55 m high.",
+    "slots": [
+     "Wood",
+     "Iron",
+     "Brass"
+    ],
+    "size_m": {
+     "w": 0.61,
+     "d": 0.17,
+     "h": 0.56,
+     "min_z": 0.0
+    },
+    "tris": 700,
+    "tris_unique": 700,
+    "ao_baked": true,
+    "node": "Scales"
+   },
+   "basket_stack": {
+    "file": "kit/props/market/basket_stack.glb",
+    "description": "Three empty wicker baskets stacked, a fourth lying on its side. Stands on the ground.",
+    "slots": [
+     "Wicker"
+    ],
+    "size_m": {
+     "w": 1.0,
+     "d": 0.56,
+     "h": 0.46,
+     "min_z": 0.0
+    },
+    "tris": 7344,
+    "tris_unique": 7344,
+    "ao_baked": true,
+    "node": "BasketStack"
+   },
+   "hawker_cart": {
+    "file": "kit/props/market/hawker_cart.glb",
+    "description": "The street handcart rigged as a hawker's cart: small striped canopy on four poles, two trays of vegetables and two baskets of fruit. Shafts towards -Y.",
+    "slots": [
+     "Iron",
+     "Wood",
+     "CanopyA",
+     "CanopyB",
+     "ProduceRed",
+     "ProduceGreen",
+     "Wicker",
+     "ProduceYellow",
+     "ProduceOrange"
+    ],
+    "size_m": {
+     "w": 1.0,
+     "d": 2.13,
+     "h": 2.04,
+     "min_z": -0.0
+    },
+    "tris": 10884,
+    "tris_unique": 10884,
+    "ao_baked": true,
+    "variants": {
+     "Cart": {
+      "size_m": {
+       "w": 1.0,
+       "d": 2.13,
+       "h": 2.04,
+       "min_z": -0.0
+      },
+      "tris": 10884,
+      "children": [
+       "Cart_body",
+       "Cart_canopy",
+       "Cart_goods"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "placing": {
+  "table_top_m": {
+   "stall_canopy": 0.84,
+   "stall_table": 0.84
+  },
+  "fish_slab": "stall_fish carries its own fish; do not put displays on it",
+  "display_footprint_m": [
+   0.95,
+   0.7
+  ],
+  "displays_per_table": {
+   "stall_canopy": 2,
+   "stall_table": 2
+  },
+  "display_offsets_x_m": [
+   -0.52,
+   0.52
+  ],
+  "on_table": [
+   "display_vegetables",
+   "display_fruit",
+   "display_bread",
+   "display_focaccia",
+   "display_pottery",
+   "display_wine_oil",
+   "scales"
+  ],
+  "on_ground": [
+   "stall_canopy",
+   "stall_table",
+   "stall_fish",
+   "umbrella",
+   "basket_stack",
+   "hawker_cart"
+  ]
+ }
+}
