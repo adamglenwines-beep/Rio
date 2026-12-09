@@ -19,7 +19,10 @@ const KIND_COLOURS := {
 	"annex": Color(0.85, 0.85, 0.85),       # a piece added to the house beside it (drawn in a paler shade of that house)
 }
 
-static var hill := false                   # hillside ground (v1.22) or flat; kept while the scene is reloaded
+static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
+static var land := "flat"                  # flat / hill (the test hillside, v1.22) / valley (the fixed valley, v1.30)
+const LANDS := ["flat", "hill", "valley"]
+const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by the sea"}
 const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
 
 var plots := Plots.new()
@@ -121,11 +124,43 @@ func _v3(p: Vector2, y := 0.0) -> Vector3:
 static func height(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
+	if land == "valley":
+		return valley_height(x, z)
 	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
 	var rise := 0.0022 * t * t if t < 90.0 else 0.0022 * 8100.0 + 0.396 * (t - 90.0)
 	var ax := absf(x)                            # and to both sides, so the middle is a shallow valley
 	var side := 0.0020 * ax * ax if ax < 80.0 else 0.0020 * 6400.0 + 0.32 * (ax - 80.0)
 	return rise + side
+
+
+## The fixed valley (v1.30): a stream valley running down to the sea (the sea is to the south,
+## at height 0). A winding valley floor that climbs inland, sides that steepen into ridges,
+## farm terraces cut into the upper slopes, and cliffs where the ridges meet the sea; the
+## valley mouth runs down to a small beach. Every number is in plots.json -> valley.
+static var V := {}
+static func valley_height(x: float, z: float) -> float:
+	if V.is_empty():
+		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	var axis: float = float(V.wind) * sin(z / float(V.wind_length))
+	var d := absf(x - axis)
+	var inland: float = float(V.shore_z) - z
+	var h: float = float(V.floor_at_shore) + float(V.floor_grade) * maxf(inland, 0.0) + float(V.floor_steepens) * pow(maxf(inland - 60.0, 0.0), 2.0)
+	var s := maxf(d - float(V.floor_half_width), 0.0)
+	var side: float = float(V.side_grade) * s + float(V.side_steepens) * s * s
+	side = float(V.ridge) * (1.0 - exp(-side / float(V.ridge)))
+	# the ridges stand higher where they reach the sea (headlands), which makes the cliffs
+	side *= 1.0 + float(V.headland) * smoothstep(float(V.shore_z) - 45.0, float(V.shore_z), z) * smoothstep(20.0, 48.0, d)
+	h += side
+	# farm terraces on the upper slopes: level strips with a steep wall between them
+	var tw := smoothstep(float(V.terraces_from), float(V.terraces_from) + 8.0, d) * smoothstep(float(V.shore_z) - 6.0, float(V.shore_z) - 18.0, z)
+	tw *= 1.0 - smoothstep(112.0, 134.0, maxf(absf(x), absf(z)))     # none far away, where the ground is drawn coarsely
+	if tw > 0.0:
+		var st: float = V.terrace_step
+		var k := h / st
+		h = lerpf(h, (floorf(k) + smoothstep(0.78, 1.0, k - floorf(k))) * st, tw)
+	# the coast: the land falls to the sea, steeply where it is high
+	var c := smoothstep(float(V.shore_z) + 16.0, float(V.shore_z) + 2.0, z + 6.0 * sin(x / 23.0))
+	return h * c - (1.0 - c) * float(V.sea_depth)
 
 
 func _g3(p: Vector2, dy := 0.0) -> Vector3:
@@ -1282,8 +1317,9 @@ func _ui() -> void:
 			Plots.slope_on = not Plots.slope_on
 			slope_btn.text = " Steepness rules: on " if Plots.slope_on else " Steepness rules: off "
 			refresh())
-	_button(box, " Ground: hillside " if hill else " Ground: flat ", "v1.22, first run: the same paths and plots on a hillside. Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door, on a rubble base. What you drew is kept.", func():
-		hill = not hill
+	_button(box, " Ground: %s " % LAND_NAMES[land], "Switches the land: flat, the test hillside (v1.22), or the valley by the sea (v1.30: a valley running down to a beach, with cliffs, farm terraces and wild slopes). Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door. What you drew is kept.", func():
+		land = LANDS[(LANDS.find(land) + 1) % LANDS.size()]
+		hill = land != "flat"
 		if reload.is_valid():
 			reload.call())
 	var ex := Label.new()

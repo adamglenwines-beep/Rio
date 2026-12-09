@@ -396,12 +396,16 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 ## Work order (agreed with Adam, 9 Dec 2026, "for now")
 1. Walls pass (done as Godot v1.16, walls only, roofs later), then Adam's verdict on the building kit.
 2. Slope test: one sloped lane with a few kit houses stepping down it.
-3. Path drawing and plot-filling: flat ground first (Godot v1.18, then shared walls and the wedge house in v1.19), then on the slope.
+3. Path drawing and plot-filling: flat ground first (Godot v1.18, then shared walls and the wedge house in v1.19), then on the slope
+   (v1.22 first run; v1.23 to v1.28 back yards, bases and doorsteps, level courtyards, houses on two lanes,
+   steepness-aware plots, a layout drawn for the hill).
 4. Zoning: what each plot or floor is used for. First build (Godot v1.29, 10 Dec 2026): uses are
    chosen automatically (shops at junctions and on busy lanes, workshops at the edge), no zoning
    tool yet; rules in `godot/scripts/uses.gd`, content in `godot/data/uses.json`. Painting zones
    and growth over time come next.
-5. Full terrain: cliffs, terraces, wild hillside.
+5. Full terrain: cliffs, terraces, wild hillside. First run (Godot v1.30, 10 Dec 2026): one fixed
+   valley by the sea as a third ground choice. The town in the valley works; cliffs and terrace
+   walls need to become their own pieces (see `godot/README.md`, v1.30).
 
 ## Paths and plots (decided 9 Dec 2026, first built as Godot v1.18)
 - **What counts as buildable land:** both. Houses line any path as soon as it is drawn; when

@@ -587,3 +587,36 @@ with no zoning tool yet, so the look can be judged first.
    a 3 m lane and can overlap a neighbour's.
 4. Workshops look like boat stores because that is the only wide arch the kit has.
 5. Uses do nothing yet: no goods, no customers, no effect on wealth.
+
+## The valley by the sea: first full-terrain run (v1.30)
+Step 5 of the work order, first run. Adam's choice: one fixed valley. **This one is rough:**
+the town in the valley works, the cliffs do not yet (see below).
+- **"Ground" now cycles flat / hillside / valley by the sea** (`PlotField.land`; `--valley`
+  for screenshots). What was drawn is kept. The flat ground and the test hillside are unchanged.
+- **The valley** (`PlotField.valley_height`, numbers in `plots.json -> valley`): the sea is to
+  the south at height 0. A winding valley floor 14 m wide climbs inland from a small beach at
+  10 cm per metre; the sides steepen into ridges; from 27 m out the slopes are cut into farm
+  terraces 2.4 m high; at the coast the land drops below the water within 14 m.
+- **The ground** is built straight into arrays in `main.gd` (`_valley_ground`): one-metre
+  squares over the middle 280 m, eight-metre squares beyond, smooth-shaded. The sea is a flat
+  sheet with the town scene's water shader.
+- **`field.gdshader`** with `relief = 1`: steep ground turns to rock, the shore to sand, and
+  the slopes get patches of dark scrub.
+- **"Valley town (for the valley)"** layout (`--plots=valley`): a main lane up the valley floor
+  from the beach, level lanes along both sides, stair lanes between them and a lane along the
+  shore. All the hillside rules (v1.22 to v1.27) and the uses (v1.29) apply as they are.
+- Pictures: `screenshots/plots/v1.30-valley.jpg`.
+
+**What is wrong with it (three tries at the shape; the first is the one kept)**
+1. **No real cliffs.** Where the ridges meet the sea the land is a smooth pale slope, not a
+   rock face. Try 2 (steeper sides) and try 3 (higher headlands) both turned whole hillsides
+   into what looked like striped cloth, and were dropped.
+2. **Terraces break up at a distance.** Their walls are narrower than the one-metre squares
+   of the ground, so the edges are saw-toothed up close and shimmer from the sea.
+3. The cause of both: the ground is one smooth sheet. Cliffs and terrace walls need to be
+   their own pieces (real walls, rock faces), or a much finer ground. That is the next
+   terrain job, and it is a rebuild of this part, not a tweak.
+4. Nothing grows: no trees, vines or scrub bushes, only colour. No stream, no harbour works.
+5. Terraces are not land the game knows about; a lane drawn across them just runs over them.
+6. The ridges are low (about 20 m near the town), so it reads as dunes more than Liguria.
+7. Starting the valley takes a little longer (80,000 ground points are worked out at start).

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.29 · Uses: homes, shops, workshops"
+const VERSION := "Borgo · Godot test v1.30 · Valley by the sea (rough first run)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1062,10 +1062,17 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	mats["field"] = fm
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
+		PlotField.land = "hill"
+	if OS.get_cmdline_user_args().has("--valley"):
+		PlotField.hill = true
+		PlotField.land = "valley"
+	fm.set_shader_parameter("relief", 1.0 if PlotField.land == "valley" else 0.0)
 	var mb := MeshBuilder.new()
 	var s := 400.0
 	if not PlotField.hill:
 		mb.quad("field", Vector3(-s, 0, s), Vector3(s, 0, s), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
+	elif PlotField.land == "valley":
+		_valley_ground(fm)
 	else:
 		# the hillside (v1.22): a fine grid where the town is, a coarse one (set a little lower) beyond
 		for grid in [[140.0, 2.0, 0.0], [s, 8.0, -0.25]]:
@@ -1086,6 +1093,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 					mb.quad("field", p01, p11, p10, p00, nrm)
 					z += st
 				x += st
+	if PlotField.hill:
 		var rub := ShaderMaterial.new()                      # rubble stone for house bases and retaining walls
 		rub.shader = load("res://shaders/plaster_tex.gdshader")
 		rub.set_shader_parameter("gain", 1.05)
@@ -1122,6 +1130,60 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if example != "":
 		field.plots.load_example(example)
 	add_child(field)
+
+
+## The ground of the fixed valley (v1.30) and its sea. A grid of one-metre squares where the
+## town can be (smooth, so terraces and cliffs keep their shape) and eight-metre squares
+## beyond. Built straight into arrays: 80,000 points are too many for MeshBuilder.
+func _valley_ground(mat: Material) -> void:
+	var am := ArrayMesh.new()
+	for grid in [[140.0, 1.0, 0.0], [400.0, 8.0, -0.3]]:
+		var half: float = grid[0]
+		var st: float = grid[1]
+		var n := int(round(half * 2.0 / st)) + 1
+		var verts := PackedVector3Array()
+		var norms := PackedVector3Array()
+		var idx := PackedInt32Array()
+		verts.resize(n * n)
+		norms.resize(n * n)
+		for iz in n:
+			for ix in n:
+				var x := -half + ix * st
+				var z := -half + iz * st
+				var h := PlotField.height(x, z)
+				verts[iz * n + ix] = Vector3(x, h + float(grid[2]), z)
+				var e := 0.5
+				norms[iz * n + ix] = Vector3(PlotField.height(x - e, z) - PlotField.height(x + e, z), 2.0 * e, PlotField.height(x, z - e) - PlotField.height(x, z + e)).normalized()
+		for iz in n - 1:
+			for ix in n - 1:
+				if st > 1.0 and absf(-half + (ix + 0.5) * st) < 136.0 and absf(-half + (iz + 0.5) * st) < 136.0:
+					continue                                 # the fine grid covers the middle
+				var k := iz * n + ix
+				idx.append_array([k, k + 1, k + n + 1, k, k + n + 1, k + n])
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = norms
+		arr[Mesh.ARRAY_INDEX] = idx
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, mat)
+	var g := MeshInstance3D.new()
+	g.mesh = am
+	g.name = "ValleyGround"
+	add_child(g)
+	# the sea, at height 0
+	var water := ShaderMaterial.new()
+	water.shader = load("res://shaders/water.gdshader")
+	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	water.set_shader_parameter("shore_z", float(PlotField.V.get("shore_z", 58.0)) + 4.0)
+	var sea := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(1600, 1600)
+	sea.mesh = pm
+	sea.material_override = water
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sea.name = "Sea"
+	add_child(sea)
 
 
 ## Building-kit test: three copies of one house, see KIT_HOUSES.

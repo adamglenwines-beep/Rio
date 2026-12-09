@@ -1792,3 +1792,26 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
 - Decided by Claude: a fifth of plots are shops and a tenth workshops; the scoring weights;
   upper floors always homes; one household per home floor for the count.
 - Details and rough edges: "Uses: homes, shops and workshops (v1.29)" in `godot/README.md`.
+
+### Godot test v1.30 · Valley by the sea (rough first run)
+- Step 5 (full terrain), first run: a fixed valley as a third ground choice, with sea, beach,
+  terraces, rock and sand shading and a "Valley town" layout.
+- **Three tries at the valley's shape.** Try 1 is kept. Tries 2 and 3 (steeper sides, higher
+  headlands) looked worse and were dropped, as Adam's rule says. Cliffs are the part that
+  did not work.
+- Published all the same, because it is opt-in (the Ground button) and makes nothing else
+  worse; say the word and `main` goes back to v1.29.
+- `plot_field.gd` (`land`, `valley_height`), `main.gd` (`_valley_ground`, `--valley`),
+  `field.gdshader` (`relief`), `plots.json -> valley` and the `valley` example.
+- Details: "The valley by the sea: first full-terrain run (v1.30)" in `godot/README.md`.
+
+### End of the overnight series: what got worse, what to tune next
+- **Got worse:** start-up and re-planning are slower on the hill (rules about 0.3 to 0.7 s,
+  ground 0.4 to 0.75 s in the cloud workspace, against 0.3 s and 0.1 s at v1.22). Everything
+  added is drawn in code, not kit pieces (bases, cellar doors, steps, yard walls, awnings,
+  signs), so it is plainer than the houses it sits on. The valley's cliffs.
+- **Tune or fix next, in Claude's order:** (1) terrain as real pieces: cliff faces and terrace
+  walls; (2) a zoning tool and growth over time, so uses stop being automatic; (3) kit pieces
+  for the base, cellar door, landing and an upper-floor door; (4) something in the back yards
+  and courtyards; (5) speed of re-planning.
+- **Nobody has judged** any of v1.23 to v1.30 by eye on a PC, or how drawing feels on a slope.

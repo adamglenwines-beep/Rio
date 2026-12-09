@@ -71,6 +71,23 @@
     "taller_chance": 0.5,
     "steep_floors_max": 3
   },
+  "valley": {
+    "about": "The fixed valley by the sea (v1.30). The sea is to the south at height 0; shore_z is where the valley floor meets it. The valley floor winds (wind metres either side, one full swing every 6.3 x wind_length metres), is floor_half_width wide each side of its middle, stands floor_at_shore above the sea at the shore and climbs floor_grade per metre inland, more steeply (floor_steepens) beyond 60 m. The sides climb side_grade per metre at the foot and steepen by side_steepens, levelling off into ridges about `ridge` high, and stand `headland` times higher again where they reach the sea. From terraces_from metres out from the middle the slopes are cut into farm terraces terrace_step high. At the coast the land falls to sea_depth below the water within 14 m, which makes cliffs where it is high.",
+    "shore_z": 58.0,
+    "wind": 9.0,
+    "wind_length": 38.0,
+    "floor_half_width": 7.0,
+    "floor_at_shore": 1.4,
+    "floor_grade": 0.10,
+    "floor_steepens": 0.0009,
+    "side_grade": 0.2,
+    "side_steepens": 0.006,
+    "headland": 0.0,
+    "ridge": 70.0,
+    "terraces_from": 27.0,
+    "terrace_step": 2.4,
+    "sea_depth": 4.0
+  },
   "hill": {
     "about": "Hillside (v1.22 on). dig_min: a wall counts as dug into the hill when the ground outside it is this far above the house floor. Behind such a wall a level back yard is cut, yard_depth deep (at least yard_min, less if a lane or house is in the way), held by a retaining wall that stands wall_over above the hill and at least wall_min above the yard, wall_thick thick. If the cut at the back of the yard would be higher than cut_max, or there is no room, there is no yard: the hill runs up to the wall and every floor whose foot is more than bury_from below the ground gets no windows there (measured a metre at a time along the wall, against a lane as well). door_reach: a wall on a second lane keeps a door only if that lane is within this of the floor near one end of the wall.",
     "dig_min": 0.35,
@@ -158,6 +175,16 @@
         {"pts": [[3, -34], [-20, -31], [-40, -21.5], [-56, -5]]},
         {"pts": [[3, -34], [22, -31], [42, -21], [57, -5]]},
         {"pts": [[-30, -3.5], [-36, -12], [-40, -21.5]]},
-        {"pts": [[28, -4], [36, -12], [42, -21]]}]}
+        {"pts": [[28, -4], [36, -12], [42, -21]]}]},
+    {"name": "valley", "short": "Valley town (for the valley)", "label": "Drawn for the valley by the sea: a main lane up the valley floor from the beach, level lanes along both sides, stair lanes between them, a lane along the shore",
+      "paths": [
+        {"pts": [[9, 55], [7.8, 40], [4.5, 20], [0, 0], [-4.5, -20], [-7.8, -40], [-9, -62]]},
+        {"pts": [[0, 0], [10, 8], [19.5, 20], [28, 36]]},
+        {"pts": [[0, 0], [-9, 9], [-10.5, 20], [-12, 36]]},
+        {"pts": [[-7.8, -40], [2, -30], [10.5, -20], [21, 0]]},
+        {"pts": [[-7.8, -40], [-15, -30], [-19.5, -20], [-21, 0]]},
+        {"pts": [[21, 0], [21.5, 10], [19.5, 20]]},
+        {"pts": [[-21, 0], [-17, 10], [-10.5, 20]]},
+        {"pts": [[-8, 53], [9, 55], [24, 52]]}]}
   ]
 }
