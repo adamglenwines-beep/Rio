@@ -135,6 +135,12 @@ func refresh(replan := true) -> void:
 	_draw_empty()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
+		var lo := Vector2(1e9, 1e9)
+		var hi := Vector2(-1e9, -1e9)
+		for hh in plots.houses:
+			lo = lo.min(hh.m)
+			hi = hi.max(hh.m)
+		print("BOUNDS ", lo, hi, " n=", plots.houses.size())
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
 	_draw_preview()
 	_status()
@@ -1236,6 +1242,11 @@ func _sync_houses() -> void:
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
 			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop",
 		}
+		var tr := _trade_look(h)
+		if tr.has("tint"):
+			spec.tint = tr.tint
+		if tr.has("shutter"):
+			spec.shutter = tr.shutter
 		if h.use == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
@@ -1586,3 +1597,61 @@ func _status() -> void:
 	elif not show_houses:
 		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
 	status.text = t
+
+
+## SCRATCH (not in the game): trade colours for look tests. BORGO_TRADES = scheme name.
+static var _tr_stats := {}
+func _trade_look(h: Dictionary) -> Dictionary:
+	var scheme := OS.get_environment("BORGO_TRADES")
+	if scheme == "":
+		return {}
+	var where := OS.get_environment("BORGO_WHERE")       # wall | trim
+	var fam := {
+		"fishing": Color(0.36, 0.60, 0.80), "wine": Color(0.66, 0.36, 0.52), "olive": Color(0.60, 0.70, 0.46),
+		"shop": Color(0.93, 0.76, 0.36), "craft": Color(0.84, 0.47, 0.28), "lemon": Color(0.95, 0.88, 0.50),
+		"none": Color(0.92, 0.88, 0.79)}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(h.seed) * 7919 + 13
+	var m: Vector2 = h.m
+	var r := rng.randf()
+	var trade := "none"
+	var shore: float = OS.get_environment("BORGO_SHORE").to_float()      # z of the shore end of town
+	var top: float = OS.get_environment("BORGO_TOP").to_float()          # z of the inland end
+	var t: float = clampf((shore - m.y) / maxf(shore - top, 1.0), 0.0, 1.0)   # 0 at the sea, 1 inland
+	var side: float = clampf(absf(m.x - OS.get_environment("BORGO_MID").to_float()) / maxf(OS.get_environment("BORGO_HALF").to_float(), 1.0), 0.0, 1.0)
+	match scheme:
+		"terrain":
+			if t < 0.28:
+				trade = "fishing" if r < 0.85 else "none"
+			elif side < 0.35 and t < 0.7:
+				trade = "shop" if r < 0.6 else ("craft" if r < 0.85 else "none")
+			elif t > 0.72:
+				trade = "wine" if r < 0.55 else ("olive" if r < 0.85 else "none")
+			elif side > 0.6:
+				trade = "olive" if r < 0.45 else ("lemon" if r < 0.75 else "none")
+			else:
+				trade = "craft" if r < 0.45 else ("none" if r < 0.8 else "lemon")
+		"fishing":
+			trade = "fishing" if r < 0.68 else ("none" if r < 0.86 else ("shop" if r < 0.94 else "craft"))
+		"wine":
+			if t < 0.2:
+				trade = "fishing" if r < 0.5 else "none"
+			else:
+				trade = "wine" if r < 0.5 else ("olive" if r < 0.7 else ("none" if r < 0.88 else "shop"))
+		"mixed":
+			var names := ["fishing", "wine", "olive", "shop", "craft", "lemon", "none", "none"]
+			trade = names[rng.randi() % names.size()]
+		"early":
+			trade = "fishing" if (t < 0.3 and r < 0.6) else "none"
+	_tr_stats[trade] = int(_tr_stats.get(trade, 0)) + 1
+	var base: Color = fam[trade]
+	# every house its own shade of the family colour
+	var hue := fposmod(base.h + rng.randf_range(-0.05, 0.05), 1.0)
+	var sat := clampf(base.s * rng.randf_range(0.45, 1.2), 0.0, 1.0)
+	var val := clampf(base.v * rng.randf_range(0.80, 1.08), 0.0, 1.0)
+	var c := Color.from_hsv(hue, sat, val)
+	if where == "trim":
+		if trade == "none":
+			return {"shutter": Color(0.45, 0.33, 0.25)}
+		return {"shutter": Color.from_hsv(hue, clampf(base.s * 1.5, 0.0, 0.85), base.v * 0.62)}
+	return {"tint": c}
