@@ -27,6 +27,8 @@ const STEP_GRADE := 0.2                     # a lane steeper than this (metres u
 
 var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
+var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
+var panel_extra := Callable()               # supplied by main.gd: (box) adds its own buttons to the panel
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
@@ -136,6 +138,8 @@ func refresh(replan := true) -> void:
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
+	if after_refresh.is_valid():
+		after_refresh.call()
 	_draw_preview()
 	_status()
 
@@ -1546,6 +1550,8 @@ func _ui() -> void:
 		hill = land != "flat"
 		if reload.is_valid():
 			reload.call())
+	if panel_extra.is_valid():
+		panel_extra.call(box)
 	var ex := Label.new()
 	ex.text = "Ready-made layouts"
 	box.add_child(ex)

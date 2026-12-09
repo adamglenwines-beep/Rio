@@ -1,0 +1,366 @@
+class_name GroundCover
+extends Node3D
+## What lies on the open ground round the town (drawing only; no rules):
+##  - the wear map: a top-down picture of trodden ground beside lanes, round houses, in back
+##    yards and inside closed blocks. shaders/field.gdshader turns it into pale packed earth.
+##  - low plants: tufts of dry grass, leafy weeds and low scrub, scattered where the ground is
+##    open and not worn. No trees, vines or crops.
+## Rebuilt after every PlotField.refresh(). Numbers: data/ground.json -> wear, plants.
+
+const HALF := 140.0                    # the wear map covers +-HALF metres, like PlotField's cut map
+const CHUNK := 32.0                    # plants are grouped in squares this size so far ones can be skipped
+
+var field: PlotField
+var ground_mat: ShaderMaterial
+var cfg := {}
+static var on := true                  # plants shown; kept while the scene is reloaded or switched
+var count := 0                         # plants standing after the last build
+var ms := 0                            # how long the last build took
+var _wear := PackedByteArray()
+var _cells := 0
+var _cell := 1.0
+var _noise: Image
+var _meshes := {}                      # kind -> Array of ArrayMesh (a few shapes each)
+var _mat: ShaderMaterial
+var _holder := Node3D.new()
+var _cand := []                         # see _candidates
+var _cand_mid := Vector2.ZERO
+var _cand_land := ""
+
+
+func _ready() -> void:
+	name = "GroundCover"
+	add_child(_holder)
+	_noise = (load("res://textures/noise.png") as Texture2D).get_image()
+	if _noise.is_compressed():
+		_noise.decompress()
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://shaders/ground_plant.gdshader")
+	_mat.set_shader_parameter("sway", float(cfg.plants.sway))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	_meshes = {"tuft": [], "weed": [], "scrub": []}
+	for i in 3:
+		_meshes.tuft.append(_blades(rng, 13, 0.36, 0.016, 0.42, Color(0.27, 0.27, 0.15), Color(0.56, 0.51, 0.35)))
+		_meshes.weed.append(_blades(rng, 10, 0.15, 0.05, 1.0, Color(0.16, 0.21, 0.11), Color(0.31, 0.37, 0.21)))
+		_meshes.scrub.append(_dome(rng, 3))
+
+
+## The panel's on/off button for the plants.
+func add_button(box: Control) -> void:
+	var btn: Button
+	btn = field._button(box, " Ground plants: on " if on else " Ground plants: off ", "Tufts of dry grass, weeds and low scrub on the open ground. Turn off if the game runs slowly.", func():
+		on = not on
+		btn.text = " Ground plants: on " if on else " Ground plants: off "
+		rebuild())
+
+
+## Work everything out again from the town as it stands.
+func rebuild() -> void:
+	var t0 := Time.get_ticks_msec()
+	_paint_wear()
+	for c in _holder.get_children():
+		c.queue_free()
+	count = 0
+	if on:
+		_scatter()
+	ms = Time.get_ticks_msec() - t0
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Ground cover: %d plants, %d ms" % [count, ms])
+
+
+# ---------------------------------------------------------------- wear
+
+func _stamp(ix: int, iz: int, v: float) -> void:
+	if ix >= 0 and iz >= 0 and ix < _cells and iz < _cells:
+		var i := iz * _cells + ix
+		var b := int(clampf(v, 0.0, 1.0) * 255.0)
+		if b > _wear[i]:
+			_wear[i] = b
+
+
+## How worn the ground is at a spot, 0 to 1 (from the map; under a house it is 1).
+func wear_at(p: Vector2) -> float:
+	var ix := int((p.x + HALF) / _cell)
+	var iz := int((p.y + HALF) / _cell)
+	if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells:
+		return 0.0
+	return _wear[iz * _cells + ix] / 255.0
+
+
+func _paint_wear() -> void:
+	var W: Dictionary = cfg.wear
+	_cell = float(W.cell)
+	_cells = int(HALF * 2.0 / _cell)
+	_wear = PackedByteArray()
+	_wear.resize(_cells * _cells)
+	var plots := field.plots
+	# beside lanes: full at the lane edge, fading over lane_reach
+	var reach := float(W.lane_reach)
+	var r_out: float = plots.half_w + reach
+	var rc := int(ceil(r_out / _cell))
+	for line in plots.lines:
+		var pts: PackedVector2Array = line.pts
+		var last := Vector2(1e9, 1e9)
+		for p in pts:
+			if p.distance_to(last) < _cell * 0.9:
+				continue
+			last = p
+			var cx := int((p.x + HALF) / _cell)
+			var cz := int((p.y + HALF) / _cell)
+			for dz in range(-rc, rc + 1):
+				for dx in range(-rc, rc + 1):
+					var q := Vector2((cx + dx + 0.5) * _cell - HALF, (cz + dz + 0.5) * _cell - HALF)
+					var d := q.distance_to(p) - plots.half_w
+					_stamp(cx + dx, cz + dz, float(W.lane) * (1.0 - smoothstep(0.0, reach, d)))
+	# round houses, and under them
+	var hr := float(W.house_reach)
+	for h in plots.houses:
+		_stamp_poly(h.poly, hr, float(W.house), 1.0)
+	# back yards dug into the hill
+	for y in field.yards:
+		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
+	# inside closed blocks: the shared ground behind the houses
+	var inside := float(W.block)
+	if inside > 0.0 and plots._nx > 0:
+		var x0 := maxi(0, int((plots._ox + HALF) / _cell))
+		var z0 := maxi(0, int((plots._oz + HALF) / _cell))
+		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell + HALF) / _cell) + 1)
+		var z1 := mini(_cells, int((plots._oz + plots._nz * plots._cell + HALF) / _cell) + 1)
+		for iz in range(z0, z1):
+			for ix in range(x0, x1):
+				if plots.enclosed_at(Vector2((ix + 0.5) * _cell - HALF, (iz + 0.5) * _cell - HALF)):
+					_stamp(ix, iz, inside)
+	if ground_mat:
+		var img := Image.create_from_data(_cells, _cells, false, Image.FORMAT_R8, _wear)
+		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
+		ground_mat.set_shader_parameter("wear_half", HALF)
+
+
+## Wear inside a shape (`inner`) and fading over `reach` metres outside it (from `edge`).
+func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for q in poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var n := poly.size()
+	for iz in range(int((lo.y - reach + HALF) / _cell), int((hi.y + reach + HALF) / _cell) + 1):
+		for ix in range(int((lo.x - reach + HALF) / _cell), int((hi.x + reach + HALF) / _cell) + 1):
+			var p := Vector2((ix + 0.5) * _cell - HALF, (iz + 0.5) * _cell - HALF)
+			if Plots._inside(poly, p):
+				_stamp(ix, iz, inner)
+				continue
+			var d := 1e9
+			for i in n:
+				d = minf(d, Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % n]).distance_to(p))
+			if d < reach:
+				_stamp(ix, iz, edge * (1.0 - smoothstep(0.0, reach, d)))
+
+
+# ---------------------------------------------------------------- plants
+
+func _noise_at(u: float, v: float) -> float:
+	var w := _noise.get_width()
+	var h := _noise.get_height()
+	return _noise.get_pixel(posmod(int(floor(u * w)), w), posmod(int(floor(v * h)), h)).r
+
+
+## Every spot a plant could stand, worked out once for this land and this middle point: where
+## the ground suits it (not rock, sand or a terrace wall), which plant, how big, what colour.
+## The town does not come into it, so the same plants stay put as the town changes.
+func _candidates(mid: Vector2) -> void:
+	var P: Dictionary = cfg.plants
+	var scale_n := float(P.web_scale) if OS.has_feature("web") else 1.0
+	var step := 1.0 / sqrt(float(P.per_m2) * scale_n)        # one try per square of this size
+	var extent := float(P.extent)
+	var fade := float(P.fade)
+	var valley := PlotField.land == "valley"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	_cand = []
+	_cand_mid = mid
+	_cand_land = PlotField.land
+	var nx := int(2.0 * (extent + fade) / step)
+	for iz in nx:
+		for ix in nx:
+			var p := mid + Vector2((ix + rng.randf()) * step - extent - fade, (iz + rng.randf()) * step - extent - fade)
+			var k := rng.randf()
+			var k2 := rng.randf()
+			var dm := p.distance_to(mid)
+			if dm > extent and k2 > 1.0 - (dm - extent) / fade:
+				continue
+			if absf(p.x) >= HALF or absf(p.y) >= HALF:
+				continue
+			# what the ground is like here, from the same noise the ground shader uses
+			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly
+			var patch := _noise_at(p.x * 0.031 + 0.5, p.y * 0.031 + 0.2)      # the dark scrub patches of the valley
+			var dry := clampf(smoothstep(0.35, 0.65, _noise_at(p.x * 0.011, p.y * 0.011)) + smoothstep(0.55, 0.8, _noise_at(p.x * 0.09 + 0.37, p.y * 0.09 + 0.11)) * 0.6, 0.0, 1.0)
+			var kind := ""
+			if k < float(P.scrub) * (smoothstep(0.5, 0.68, patch) * 3.0 + 0.25) * (1.0 - 0.6 * dry):
+				kind = "scrub"
+			elif clump > 0.36 + 0.2 * k2:
+				kind = "tuft" if rng.randf() < 0.35 + 0.55 * dry else "weed"
+			if kind == "":
+				continue
+			var y := PlotField.height(p.x, p.y)
+			if PlotField.hill:
+				var gx := PlotField.height(p.x + 0.6, p.y) - PlotField.height(p.x - 0.6, p.y)
+				var gz := PlotField.height(p.x, p.y + 0.6) - PlotField.height(p.x, p.y - 0.6)
+				var s := Vector2(gx, gz).length() / 1.2
+				if 1.0 - 1.0 / sqrt(1.0 + s * s) > float(P.max_steep):      # rock or a terrace wall
+					continue
+				if valley:
+					if y < float(P.min_height):                              # sand and shore
+						continue
+					if PlotField.valley_parts(p.x, p.y).y > 0.5:             # a worked terrace: a few weeds only
+						if k2 > float(P.on_terraces):
+							continue
+						kind = "weed" if k < 0.6 else "tuft"
+			var size: float = lerpf(P.size[kind][0], P.size[kind][1], rng.randf() * rng.randf() if kind == "scrub" else rng.randf())
+			var col := Color(1, 1, 1)
+			if kind == "tuft":      # straw where it is dry, greener where it is not
+				col = Color(0.80, 0.86, 0.70).lerp(Color(1.0, 0.96, 0.86), dry) * (0.8 + 0.25 * rng.randf())
+			elif kind == "weed":
+				col = Color(0.95, 1.0, 0.9).lerp(Color(1.1, 1.0, 0.78), dry * 0.7) * (0.8 + 0.25 * rng.randf())
+			else:
+				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
+			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
+
+
+func _scatter() -> void:
+	var P: Dictionary = cfg.plants
+	var plots := field.plots
+	var mid := Vector2.ZERO                                   # the town's middle: plants thin out with distance from it
+	var m := 0
+	for line in plots.lines:
+		for p in line.pts:
+			mid += p
+			m += 1
+	if m > 0:
+		mid /= m
+	mid = mid.snapped(Vector2(CHUNK, CHUNK))
+	if _cand.is_empty() or mid != _cand_mid or PlotField.land != _cand_land:
+		_candidates(mid)
+	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
+	for cnd in _cand:
+		var p: Vector2 = cnd[0]
+		var wear := wear_at(p)
+		if wear > 0.12 + 0.5 * cnd[8]:
+			continue
+		if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
+			continue
+		var size: float = cnd[3] * (1.0 - 0.45 * wear)
+		var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
+		var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
+		groups[key].append(cnd[4])
+	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
+	for key in groups:
+		var arr: Array = groups[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = _meshes[key[2]][key[3]]
+		mm.instance_count = arr.size() / 2
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, arr[i * 2])
+			mm.set_instance_color(i, arr[i * 2 + 1])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = _mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)     # the far cut-off is measured from here
+		mi.visibility_range_end = range_end * (1.6 if key[2] == "scrub" else 1.0)
+		mi.visibility_range_end_margin = 12.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		_holder.add_child(mi)
+		count += mm.instance_count
+
+
+# ---------------------------------------------------------------- the three shapes, built here
+
+## A tuft: thin leaves leaning out from one point. UV.y is the height along the leaf (for the
+## wind); normals lean upwards so the tuft is lit softly, like the ground it stands on.
+func _blades(rng: RandomNumberGenerator, n: int, height: float, width: float, lean: float, base: Color, tip: Color) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	for i in n:
+		var a := TAU * (i + rng.randf() * 0.8) / n
+		var out := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-out.z, 0, out.x)
+		var h := height * (0.55 + 0.6 * rng.randf())
+		var l := lean * (0.4 + 0.8 * rng.randf())
+		var w := width * (0.7 + 0.6 * rng.randf())
+		var root := out * 0.03 * rng.randf()
+		var mid := root + out * l * h * 0.35 + Vector3.UP * h * 0.6
+		var top := root + out * l * h * 0.95 + Vector3.UP * h * (1.0 - 0.25 * l)
+		var shade := 0.85 + 0.3 * rng.randf()
+		var nn := (Vector3.UP * 1.6 + out * 0.6).normalized()
+		var cb := base * shade
+		var cm := base.lerp(tip, 0.6) * shade
+		var ct := tip * shade
+		for tri in [[root - side * w, root + side * w, mid + side * w * 0.7, cb, cb, cm, 0.0, 0.0, 0.6],
+				[root - side * w, mid + side * w * 0.7, mid - side * w * 0.7, cb, cm, cm, 0.0, 0.6, 0.6],
+				[mid - side * w * 0.7, mid + side * w * 0.7, top, cm, cm, ct, 0.6, 0.6, 1.0]]:
+			for k in 3:
+				v.append(tri[k])
+				nr.append(nn)
+				c.append(tri[3 + k])
+				uv.append(Vector2(0.5, tri[6 + k]))
+	return _mesh(v, nr, c, uv)
+
+
+## Low scrub: a few squashed, lumpy domes run together. Dark underneath, lighter on top.
+func _dome(rng: RandomNumberGenerator, lobes: int) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var rings := 4
+	var segs := 8
+	for lobe in lobes:
+		var ctr := Vector3(rng.randf_range(-0.28, 0.28), 0, rng.randf_range(-0.28, 0.28)) if lobe > 0 else Vector3.ZERO
+		var rad := 0.5 * (1.0 if lobe == 0 else rng.randf_range(0.55, 0.8))
+		var ht := rad * rng.randf_range(0.75, 1.05)
+		var grid := []
+		for r in rings + 1:
+			var row := []
+			var phi := (PI * 0.5) * float(r) / rings                # 0 = rim, PI/2 = top
+			for s in segs:
+				var th := TAU * float(s) / segs + (0.3 if r % 2 == 1 else 0.0)
+				var bump := 1.0 + rng.randf_range(-0.16, 0.16) if r < rings else 1.0
+				var dir := Vector3(cos(th) * cos(phi), sin(phi), sin(th) * cos(phi))
+				row.append([ctr + Vector3(dir.x * rad * bump, dir.y * ht * bump, dir.z * rad * bump), dir])
+			grid.append(row)
+		var leaf := Color(0.135, 0.175, 0.095) * rng.randf_range(0.85, 1.15)
+		for r in rings:
+			for s in segs:
+				var s1 := (s + 1) % segs
+				for tri in [[grid[r][s], grid[r + 1][s], grid[r][s1]], [grid[r][s1], grid[r + 1][s], grid[r + 1][s1]]]:
+					var fleck := rng.randf_range(0.82, 1.22)
+					for k in 3:
+						var p: Vector3 = tri[k][0]
+						var d: Vector3 = tri[k][1]
+						v.append(p)
+						nr.append((d + Vector3.UP * 0.7).normalized())
+						var up := clampf(p.y / ht, 0.0, 1.0)
+						c.append(leaf * lerpf(0.5, 1.25, up) * fleck)
+						uv.append(Vector2(0.5, up * 0.35))
+	return _mesh(v, nr, c, uv)
+
+
+func _mesh(v: PackedVector3Array, nr: PackedVector3Array, c: PackedColorArray, uv: PackedVector2Array) -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = c
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh

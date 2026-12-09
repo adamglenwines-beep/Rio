@@ -1063,13 +1063,16 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	mats["field"] = fm
 	# ground textures (data/ground.json); --plainground gives the old painted ground for comparison
 	var gcfg: Dictionary = JSON.parse_string(FileAccess.open("res://data/ground.json", FileAccess.READ).get_as_text())
+	var plain_ground := OS.get_cmdline_user_args().has("--plainground")
 	for key in ["scrub", "dry", "soil"]:
 		var set_name: String = gcfg[key]
 		fm.set_shader_parameter(key + "_tex", _tex(set_name + "_c"))
-		fm.set_shader_parameter(key + "_nrm", _tex(set_name + "_n"))
-	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump"]:
+		fm.set_shader_parameter(key + "_nh", _tex(set_name + "_nh"))
+	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump", "blend_height", "blend_depth"]:
 		fm.set_shader_parameter(key, float(gcfg[key]))
-	fm.set_shader_parameter("tex_amount", 0.0 if OS.get_cmdline_user_args().has("--plainground") else float(gcfg.amount))
+	fm.set_shader_parameter("tex_amount", 0.0 if plain_ground else float(gcfg.amount))
+	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
+	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
 		PlotField.land = "hill"
@@ -1120,6 +1123,16 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(mi)
 	field = PlotField.new()
 	field.mats = mats
+	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants, --nowear, --plainground
+	var cover := GroundCover.new()
+	cover.field = field
+	cover.ground_mat = fm
+	cover.cfg = gcfg
+	if not bool(gcfg.plants.on) or plain_ground or OS.get_cmdline_user_args().has("--noplants"):
+		GroundCover.on = false
+	add_child(cover)
+	field.after_refresh = cover.rebuild
+	field.panel_extra = cover.add_button
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.reload = func():
 		keep_time = time_h

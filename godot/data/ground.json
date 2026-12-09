@@ -1,5 +1,5 @@
 {
-	"_about": "Ground textures on the path-drawing field, hillside and valley (shaders/field.gdshader). Sets are CC0, from assets/textures, copied to godot/textures at 1024 px. The textures need mipmaps switched on in their import settings: the shader reads each set's average colour from the smallest mip.",
+	"_about": "Ground of the path-drawing field, hillside and valley: textures (shaders/field.gdshader), wear and low plants (scripts/ground_cover.gd). Sets are CC0, from assets/textures, copied to godot/textures at 1024 px (_c colour; _nh normal in red and green, height in blue). The textures need mipmaps switched on in their import settings: the shader reads each set's average colour from the smallest mip.",
 	"amount": 1.0,
 	"scrub": "Ground063",
 	"dry": "Ground081",
@@ -10,5 +10,52 @@
 	"far_to": 90.0,
 	"own_hue": 0.45,
 	"contrast": 1.0,
-	"bump": 0.7
+	"bump": 0.7,
+	"blend_height": 0.6,
+	"blend_depth": 0.2,
+	"wear": {
+		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. block: open ground inside a closed block. cell: size of one square of the map, metres.",
+		"amount": 1.0,
+		"cell": 1.0,
+		"lane": 1.0,
+		"lane_reach": 3.0,
+		"house": 0.85,
+		"house_reach": 2.5,
+		"yard": 1.0,
+		"block": 0.6,
+		"colour": [
+			0.74,
+			0.66,
+			0.52
+		]
+	},
+	"plants": {
+		"_about": "Low plants only: dry grass tufts, leafy weeds, low scrub. per_m2: tries per square metre (about a third become plants). scrub: share of tries that become scrub (more in the valley's dark patches). on_terraces: share kept on worked terraces. extent/fade: metres from the town's middle where plants are full, then thin out. web_scale: share of plants in the browser build. range_pc/range_web: metres beyond which a square of plants is not drawn. size: [smallest, largest] scale per kind. max_steep: no plants on ground steeper than this (0 flat, 1 cliff). min_height: none below this height in the valley (shore).",
+		"on": true,
+		"per_m2": 1.4,
+		"scrub": 0.05,
+		"on_terraces": 0.12,
+		"extent": 110.0,
+		"fade": 40.0,
+		"web_scale": 0.35,
+		"range_pc": 120.0,
+		"range_web": 90.0,
+		"size": {
+			"tuft": [
+				0.8,
+				1.6
+			],
+			"weed": [
+				0.8,
+				1.5
+			],
+			"scrub": [
+				0.7,
+				1.9
+			]
+		},
+		"max_steep": 0.1,
+		"min_height": 1.5,
+		"sway": 0.035
+	}
 }

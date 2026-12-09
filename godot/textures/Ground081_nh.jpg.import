@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1ufhygx2rdys"
-path="res://.godot/imported/Ground063_n.jpg-0bfc2e28154872785897b9323571a192.ctex"
+uid="uid://bq2eelgt4n8rs"
+path="res://.godot/imported/Ground081_nh.jpg-e215f95a2009a56f774f276c412e0a97.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/Ground063_n.jpg"
-dest_files=["res://.godot/imported/Ground063_n.jpg-0bfc2e28154872785897b9323571a192.ctex"]
+source_file="res://textures/Ground081_nh.jpg"
+dest_files=["res://.godot/imported/Ground081_nh.jpg-e215f95a2009a56f774f276c412e0a97.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

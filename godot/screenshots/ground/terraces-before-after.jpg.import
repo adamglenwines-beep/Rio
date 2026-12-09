@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be85kteicd7es"
-path="res://.godot/imported/Ground053_n.jpg-49e66dd1c9f045afeefe2c5fe10f89c1.ctex"
+uid="uid://cwmbjrxytht7y"
+path="res://.godot/imported/terraces-before-after.jpg-21c8879fd0db2a7262644e47673db75a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/Ground053_n.jpg"
-dest_files=["res://.godot/imported/Ground053_n.jpg-49e66dd1c9f045afeefe2c5fe10f89c1.ctex"]
+source_file="res://screenshots/ground/terraces-before-after.jpg"
+dest_files=["res://.godot/imported/terraces-before-after.jpg-21c8879fd0db2a7262644e47673db75a.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
