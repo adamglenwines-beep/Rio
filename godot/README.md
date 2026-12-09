@@ -542,3 +542,19 @@ per build, each published under its own version so any can be rolled back.
 1. Only rows along a lane follow these rules. Wedge houses and the pieces that fill gaps do not.
 2. The last house of a row can still be widened into a leftover, past the front-rise limit.
 3. The numbers are guesses; nobody has judged them.
+
+## Hillside: a layout drawn for the hill (v1.28)
+- A fifth ready-made layout, **"Hill village (for the hillside)"** (`--plots=hillside`): a main
+  lane climbing the valley floor, two pairs of lanes running level along the slope either
+  side of it, and a stair lane on each side joining the lower level lane to the upper one.
+  The level lanes were worked out from the hill's own formula so that they hardly climb.
+- Nothing else changed. This closes the hillside list from v1.22: all eight rough points have
+  had a first answer (v1.23 to v1.28).
+- Pictures: `screenshots/plots/v1.28-hill-village.jpg`.
+
+**Rough**
+1. In "plots only" on the hillside, the coloured slabs on the uphill side of a lane are mostly
+   hidden inside the hill, so the plan looks emptier than it is.
+2. This layout takes about 0.7 s for the rules and 0.75 s for the ground in the cloud
+   workspace, the slowest so far.
+3. Where the stair lanes meet the level lanes the junction houses are small and awkward.

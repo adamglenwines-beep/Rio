@@ -1780,3 +1780,8 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
 - `plots.gd` (`ground`, `slope_on`, in `_strip`), `plots.json -> slope`, button and `--noslope`.
 - Blocks layout on the hill: 112 houses without the rules, 133 with.
 - Details and rough edges: "Hillside: plot rules that know steepness (v1.27)" in `godot/README.md`.
+
+### Godot test v1.28 · Hillside: a layout drawn for the hill
+- New ready-made layout "Hill village" in `plots.json -> examples` (`--plots=hillside`).
+- Closes the hillside list (step 3b): each of the eight rough points of v1.22 has a first answer.
+- Details: "Hillside: a layout drawn for the hill (v1.28)" in `godot/README.md`.
