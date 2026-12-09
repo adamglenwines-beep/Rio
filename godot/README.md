@@ -558,3 +558,32 @@ per build, each published under its own version so any can be rolled back.
 2. This layout takes about 0.7 s for the rules and 0.75 s for the ground in the cloud
    workspace, the slowest so far.
 3. Where the stair lanes meet the level lanes the junction houses are small and awkward.
+
+## Uses: homes, shops and workshops (v1.29)
+Step 4 of the work order (zoning), first build. Adam's choice: uses are picked automatically,
+with no zoning tool yet, so the look can be judged first.
+- **Rules** in `scripts/uses.gd` (`Uses.assign`), content and numbers in `data/uses.json`.
+  The file draws nothing and knows only the plots and the lanes.
+- **Shops** (the best-scoring fifth of plots): a plot scores for being within 24 m of a
+  junction, for standing on a lane that many other lanes join, for being a wedge house, and a
+  little for being rich. **Workshops** (a tenth): far from the middle of the town, near a dead
+  end, and poor. Everything else is **homes**. Upper floors are always homes.
+- A shop or workshop needs a front at least 4.6 m wide, and on the hillside a lane that climbs
+  no more than 35 cm along the front (shop fronts need a level threshold).
+- **What shows it:** a shop's wide ground-floor bays become the kit's shop fronts (up to two),
+  each with a striped awning in the house's shutter colour, and one hanging sign. A workshop
+  gets one wide arched doorway (the kit's boat-store arch) with a sign board over it.
+- **"Showing"** now cycles houses / plots only / **uses** (sand = homes, red = shop, blue =
+  workshop). The status line counts homes, shops, workshops and roughly how many households
+  the homes hold (one per floor). "Uses: on / off" switches back to all homes.
+- For screenshots: `--uses` (the uses view), `--nouses`.
+- Pictures: `screenshots/plots/v1.29-uses.jpg`.
+
+**Rough**
+1. There is still no zoning tool and plots still fill at once: this build only decides and
+   shows uses. Painting zones and growth over time are the next zoning steps.
+2. A use belongs to a plot and reshuffles whenever the plots do.
+3. Awnings and signs are drawn in code and all alike; signs are blank. Awnings reach 1 m into
+   a 3 m lane and can overlap a neighbour's.
+4. Workshops look like boat stores because that is the only wide arch the kit has.
+5. Uses do nothing yet: no goods, no customers, no effect on wealth.

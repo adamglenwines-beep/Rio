@@ -1785,3 +1785,10 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
 - New ready-made layout "Hill village" in `plots.json -> examples` (`--plots=hillside`).
 - Closes the hillside list (step 3b): each of the eight rough points of v1.22 has a first answer.
 - Details: "Hillside: a layout drawn for the hill (v1.28)" in `godot/README.md`.
+
+### Godot test v1.29 · Uses: homes, shops, workshops
+- Step 4 (zoning), first build, automatic uses as Adam chose. New `scripts/uses.gd` and
+  `data/uses.json`; shop fronts, awnings, signs and workshop arches; a "uses" view.
+- Decided by Claude: a fifth of plots are shops and a tenth workshops; the scoring weights;
+  upper floors always homes; one household per home floor for the count.
+- Details and rough edges: "Uses: homes, shops and workshops (v1.29)" in `godot/README.md`.

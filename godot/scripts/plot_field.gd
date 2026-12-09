@@ -55,6 +55,10 @@ var delete_btn: Button
 var view_btn: Button
 var fill_btn: Button
 var slope_btn: Button
+var uses_btn: Button
+var use_counts := {}                        # how many plots have each use (v1.29)
+var view := "houses"                        # houses / plots / uses
+var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -64,7 +68,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -87,6 +91,7 @@ func refresh() -> void:
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
+	use_counts = Uses.assign(plots.houses, plots.lines)
 	_uphill()
 	_draw_lanes()
 	_draw_yards()
@@ -94,6 +99,7 @@ func refresh() -> void:
 	var t2 := Time.get_ticks_msec()
 	_sync_houses()
 	_draw_steps()
+	_draw_dressing()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
@@ -240,6 +246,7 @@ func _floors() -> void:
 		var ya := _lane_y_on(li, a + dir * d_in - (h.back as Vector2) * 0.5)
 		var yb := _lane_y_on(li, b - dir * d_in - (h.back as Vector2) * 0.5)
 		h.floor_y = maxf(ya, yb)
+		h["front_rise"] = absf(ya - yb)
 		if absf(ya - yb) > 0.15 and h.kind != "wedge":
 			# which end is "first" for the kit: the left end as seen from the lane
 			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
@@ -787,6 +794,57 @@ func _draw_bases() -> void:
 	bases_mi.mesh = mb.commit(mats)
 
 
+## What shows a plot's use from the lane (v1.29): a striped awning over each shop front and a
+## hanging sign; a sign board over a workshop arch.
+func _draw_dressing() -> void:
+	var mb := MeshBuilder.new()
+	if show_houses and Uses.on:
+		var P: Dictionary = plots.cfg.palette
+		var cream := Color(0.93, 0.90, 0.82)
+		for h in plots.houses:
+			if h.use == "home" or not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
+				continue
+			var info: Dictionary = house_nodes[h.key].get_meta("info")
+			if (info.walls as Array).is_empty():
+				continue
+			var w := _wall(h, 0)
+			var out: Vector2 = w.out
+			var dir: Vector2 = w.dir
+			var out3 := Vector3(out.x, 0, out.y)
+			var dir3 := Vector3(dir.x, 0, dir.y)
+			var basis := Basis(dir3, Vector3.UP, out3)
+			var fy: float = h.get("floor_y", 0.0)
+			var sc: Array = P.shutters[h.shutter]
+			var stripe := Color(sc[0], sc[1], sc[2]).lerp(Color(0.75, 0.2, 0.15), 0.35 if int(h.seed) % 3 == 0 else 0.0)
+			var first := true
+			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [h.use, h.m.x, fy + 2.0, h.m.y, rad_to_deg(atan2(out.x, out.y))])
+			for bay in info.walls[0].bays:
+				var at: Vector2 = (w.p as Vector2) + dir * float(bay.u)
+				if bay.ground == "shop":
+					var bw: float = float(bay.w) - 0.3
+					var n := 7
+					for k in n:
+						var u0 := -bw * 0.5 + bw * k / n
+						var u1 := -bw * 0.5 + bw * (k + 1) / n
+						var c := stripe if k % 2 == 0 else cream
+						var a0 := _v3(at + dir * u0 + out * 0.08, fy + 2.82)
+						var a1 := _v3(at + dir * u1 + out * 0.08, fy + 2.82)
+						var b0 := _v3(at + dir * u0 + out * 1.0, fy + 2.42)
+						var b1 := _v3(at + dir * u1 + out * 1.0, fy + 2.42)
+						mb.quad("cloth", a0, a1, b1, b0, (out3 * 0.4 + Vector3.UP).normalized(), c)
+						mb.quad("cloth", b0, b1, b1 + Vector3(0, -0.2, 0), b0 + Vector3(0, -0.2, 0), out3, c.darkened(0.08))
+					if first:                                 # one hanging sign per shop, by its first shop bay
+						var sp := _v3(at + dir * (float(bay.w) * 0.5) + out * 0.42, fy + 3.25)
+						mb.box("stone", sp + out3 * -0.2 + Vector3(0, 0.26, 0), Vector3(0.03, 0.03, 0.7), basis, Color(0.1, 0.1, 0.1))
+						mb.box("wood", sp, Vector3(0.05, 0.42, 0.6), basis, stripe.darkened(0.25))
+						mb.box("wood", sp, Vector3(0.07, 0.3, 0.46), basis, cream)
+						first = false
+				elif bay.ground == "boat" and h.use == "workshop":
+					mb.box("wood", _v3(at + out * 0.1, fy + 2.9), Vector3(1.5, 0.34, 0.05), basis, Color(0.30, 0.24, 0.18))
+					mb.box("wood", _v3(at + out * 0.115, fy + 2.9), Vector3(1.36, 0.22, 0.05), basis, cream.darkened(0.12))
+	dress_mi.mesh = mb.commit(mats)
+
+
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
@@ -938,6 +996,11 @@ func _draw_plots() -> void:
 		var col: Color = KIND_COLOURS.get(h.kind, Color.WHITE)
 		if h.kind == "annex" and h.has("owner"):
 			col = (KIND_COLOURS.get(plots.houses[h.owner].kind, Color.WHITE) as Color).lightened(0.45)
+		if view == "uses":                                   # coloured by use (v1.29)
+			var uc: Array = Uses.cfg.uses[plots.houses[h.owner].use if (h.kind == "annex" and h.has("owner")) else h.use].colour
+			col = Color(uc[0], uc[1], uc[2])
+			if h.kind == "annex":
+				col = col.lightened(0.3)
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
 		var top := []
@@ -969,6 +1032,7 @@ func _sync_houses() -> void:
 	for h in plots.houses:
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
+			h.key += h.use.left(1)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -984,12 +1048,18 @@ func _sync_houses() -> void:
 			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
 			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
-			"faces": h.faces, "walls": h.walls,
+			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop",
 		}
+		if h.use == "workshop":
+			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
+			var w0: Dictionary = ww.get(0, {})
+			w0["workshop"] = true
+			ww[0] = w0
+			spec.walls = ww
 		if hill:
 			spec.pos = _v3(h.m, h.floor_y)
 			spec["base_y"] = h.floor_y
-			var walls: Dictionary = (h.walls as Dictionary).duplicate(true)
+			var walls: Dictionary = (spec.walls as Dictionary).duplicate(true)
 			for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
 				var wd: Dictionary = walls.get(wi, {})
 				wd["ground_pots"] = false
@@ -1194,9 +1264,14 @@ func _ui() -> void:
 		drawing = []
 		plots.clear()
 		refresh())
-	view_btn = _button(box, " Showing: houses ", "Switch between the kit houses and flat coloured plots (to judge the plot shapes on their own)", func():
-		show_houses = not show_houses
-		view_btn.text = " Showing: houses " if show_houses else " Showing: plots only "
+	view_btn = _button(box, " Showing: houses ", "Switch between the kit houses, flat plots coloured by how they were laid out, and flat plots coloured by use", func():
+		view = {"houses": "plots", "plots": "uses", "uses": "houses"}[view]
+		show_houses = view == "houses"
+		view_btn.text = {"houses": " Showing: houses ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
+		refresh())
+	uses_btn = _button(box, " Uses: on " if Uses.on else " Uses: off ", "v1.29, first zoning build: each plot is given a use automatically. Shops gather at junctions and on busy lanes, workshops at the edge of the town and by dead ends, the rest are homes. Off = every plot is a home, as before.", func():
+		Uses.on = not Uses.on
+		uses_btn.text = " Uses: on " if Uses.on else " Uses: off "
 		refresh())
 	fill_btn = _button(box, " Gap filling: on " if Plots.fill_on else " Gap filling: off ", "v1.20: houses stretch back to meet a lane or a neighbour, leftover corners are added to the house beside them or become a new plot, and slivers are paved. Off = the v1.19 plots.", func():
 		Plots.fill_on = not Plots.fill_on
@@ -1234,6 +1309,10 @@ func _status() -> void:
 	else:
 		t = "Click a lane to delete it."
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
-	if not show_houses:
+	if not use_counts.is_empty():
+		t += "\n%d homes, %d shops, %d workshops\nroom for about %d households" % [use_counts.home, use_counts.shop, use_counts.workshop, use_counts.households]
+	if view == "uses":
+		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"
+	elif not show_houses:
 		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
 	status.text = t

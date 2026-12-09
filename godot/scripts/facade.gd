@@ -147,6 +147,9 @@ static func compose(run: Dictionary) -> Dictionary:
 			elif run.get("shop", false) and wide and shops < int(R.ground.shop_max):
 				bays[i].ground = "shop"
 				shops += 1
+			elif run.get("workshop", false) and wide and shops < 1:
+				bays[i].ground = "boat"                      # a workshop: one wide arched doorway (v1.29)
+				shops += 1
 			elif bays[i].column and rng.randf() < float(R.ground.window_else_plain.get(faces, 0.6)):
 				bays[i].ground = "window"
 			else:

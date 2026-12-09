@@ -1,0 +1,25 @@
+{
+  "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only.",
+  "uses": {
+    "home":     {"label": "Homes",     "colour": [0.86, 0.78, 0.60], "ground": ""},
+    "shop":     {"label": "Shops",     "colour": [0.86, 0.36, 0.30], "ground": "shop"},
+    "workshop": {"label": "Workshops", "colour": [0.36, 0.52, 0.74], "ground": "workshop"}
+  },
+  "shop": {
+    "share": 0.2,
+    "junction_reach": 24.0,
+    "min_front": 4.6,
+    "max_front_rise": 0.35,
+    "weights": {"junction": 1.0, "busy": 0.5, "wedge": 1.2, "jitter": 0.25,
+                "wealth": {"poor": -0.25, "middle": 0.0, "rich": 0.2}}
+  },
+  "workshop": {
+    "share": 0.1,
+    "dead_end_reach": 16.0,
+    "min_front": 4.6,
+    "max_front_rise": 0.35,
+    "weights": {"edge": 1.0, "dead_end": 0.6, "jitter": 0.25,
+                "wealth": {"poor": 0.3, "middle": 0.0, "rich": -0.4}}
+  },
+  "homes_per_floor": 1
+}
