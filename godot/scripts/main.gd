@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.32 · Things in the yards"
+const VERSION := "Borgo · Godot test v1.33 · Choose a use by clicking"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1121,6 +1121,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--uses"):         # plots coloured by use (v1.29)
 		field.show_houses = false
 		field.view = "uses"
+	for a in OS.get_cmdline_user_args():                 # --choose=x,z,use: a use picked by hand, for screenshots (v1.33)
+		if a.begins_with("--choose="):
+			var c := a.trim_prefix("--choose=").split(",")
+			Uses.choices.append({"at": Vector2(float(c[0]), float(c[1])), "use": c[2]})
 	if OS.get_cmdline_user_args().has("--nolife"):
 		YardLife.on = false
 	if OS.get_cmdline_user_args().has("--nouses"):
@@ -2265,6 +2269,14 @@ func _click_test() -> void:
 	field.set_tool("delete")
 	await click.call(Vector2(-50, -9.5))
 	await say.call("delete the loop (2 paths, no block)")
+	field.set_tool("use")                                  # the use tool (v1.33): three clicks on one house
+	var hh: Dictionary = field.plots.houses[0]
+	var spot: Vector2 = hh.c
+	var front: Vector2 = hh.m
+	for k in 3:
+		await click.call(spot)
+		var now = Uses.house_near(field.plots.houses, front)
+		print("Click test: use tool, click ", k + 1, " on the house at ", spot, " -> ", now.use if now != null else "?", "; ", field.note.replace("\n", " "), " (choices: ", Uses.choices.size(), ")")
 	field.set_tool("draw")
 	_testing = false
 	if not "--shots" in " ".join(OS.get_cmdline_user_args()):

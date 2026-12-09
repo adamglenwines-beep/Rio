@@ -9,6 +9,8 @@ extends RefCounted
 
 static var cfg := {}
 static var on := true            # uses on or off; kept while the scene is switched
+static var choices := []         # the player's own choices (v1.33): {"at": Vector2 (middle of the front), "use": String}
+static var refused := 0          # how many of those choices could not be kept at the last assign
 
 
 static func ready() -> void:
@@ -108,6 +110,19 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 			if h.use == "home":
 				h.use = "workshop"
 				want -= 1
+	# the player's own choices come last and win (v1.33). A choice belongs to the house whose
+	# front is nearest to where it was made; if the lanes change and no house is there any
+	# more, or the house can no longer take the use, the choice rests until one can.
+	refused = 0
+	out["chosen"] = 0
+	if on:
+		for c in choices:
+			var h = house_near(houses, c.at)
+			if h == null or can(h, c.use) != "":
+				refused += 1
+				continue
+			h.use = c.use
+			out.chosen += 1
 	for h in houses:
 		var floors: int = h.get("floors", 1)
 		var uses := []
@@ -119,3 +134,43 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 		out[h.use] += 1
 		out.households += (floors if h.use == "home" else floors - 1) * int(cfg.homes_per_floor)
 	return out
+
+
+## The house (not an added piece) whose front is nearest to `at`, within choice_reach metres.
+static func house_near(houses: Array, at: Vector2):
+	ready()
+	var best = null
+	var best_d: float = cfg.choice_reach
+	for h in houses:
+		if h.kind == "annex":
+			continue
+		var d := (h.m as Vector2).distance_to(at)
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
+
+
+## Can this house take this use? "" if it can, otherwise the reason in plain words.
+static func can(h: Dictionary, use: String) -> String:
+	ready()
+	if use == "home":
+		return ""
+	var R: Dictionary = cfg[use]
+	if float(h.w) < float(R.min_front):
+		return "its front is too narrow for a %s (%.1f m, needs %.1f m)" % [use, float(h.w), float(R.min_front)]
+	if float(h.get("front_rise", 0.0)) > float(R.max_front_rise):
+		return "the lane climbs too much along its front for a %s" % use
+	return ""
+
+
+## The player picks a use for a house (v1.33). Returns "" if done, otherwise why not.
+static func choose(houses: Array, h: Dictionary, use: String) -> String:
+	var why := can(h, use)
+	if why != "":
+		return why
+	for i in range(choices.size() - 1, -1, -1):
+		if house_near(houses, choices[i].at) == h:
+			choices.remove_at(i)
+	choices.append({"at": h.m, "use": use})
+	return ""

@@ -55,6 +55,9 @@ var flat_mat := StandardMaterial3D.new()
 var status: Label
 var draw_btn: Button
 var delete_btn: Button
+var use_btn: Button
+var note := ""                               # what the last click with the use tool did
+var _click_pos := Vector2.ZERO
 var view_btn: Button
 var fill_btn: Button
 var slope_btn: Button
@@ -1267,9 +1270,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			_double = e.double_click
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
+			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
-			elif _double:
+			elif _double and tool == "draw":
 				finish_path()
 			else:
 				_click()
@@ -1287,6 +1291,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _click() -> void:
+	if tool == "use":
+		_click_use()
+		return
 	if not _hover_ok:
 		return
 	if tool == "draw":
@@ -1310,6 +1317,49 @@ func _click() -> void:
 		if n.path >= 0 and n.dist < 3.0:
 			plots.remove_path(n.path)
 			refresh()
+
+
+## The use tool (v1.33): a click on a house gives its ground floor the next use in the list
+## (uses.json -> order). The rules (uses.gd) say whether the house can take it.
+func _click_use() -> void:
+	var h = house_under(_click_pos)
+	if h == null:
+		note = "No house there."
+		_status()
+		return
+	var order: Array = Uses.cfg.order
+	var at := order.find(h.use)
+	note = ""
+	for k in range(1, order.size() + 1):
+		var want: String = order[(at + k) % order.size()]
+		var why := Uses.choose(plots.houses, h, want)
+		if why == "":
+			note += "Now a %s." % want
+			break
+		note += "Not a %s: %s.\n" % [want, why]
+	refresh()
+
+
+## The house the mouse is on: the first house the line of sight enters, walls and roof
+## included, or failing that the house whose plot the ground point lies in.
+func house_under(pos: Vector2):
+	if cam != null:
+		var from := cam.project_ray_origin(pos)
+		var dir := cam.project_ray_normal(pos)
+		var t := 0.0
+		while t < 600.0:
+			var p := from + dir * t
+			if p.y < -8.0:
+				break
+			var q := Vector2(p.x, p.z)
+			for h in plots.houses:
+				if (h.c as Vector2).distance_squared_to(q) > 400.0:
+					continue
+				var fy: float = h.get("floor_y", 0.0)
+				if p.y <= fy + float(h.get("floors", 2)) * 3.0 + 1.0 and p.y >= float(h.get("low_y", 0.0)) - 0.5 and Plots._inside(h.poly, q):
+					return plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
+			t += 0.4
+	return null
 
 
 func finish_path() -> void:
@@ -1337,6 +1387,8 @@ func set_tool(t: String) -> void:
 	drawing = []
 	draw_btn.text = " ● Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " ● Delete a path " if tool == "delete" else " Delete a path "
+	use_btn.text = " ● Set a use " if tool == "use" else " Set a use "
+	note = ""
 	_draw_preview()
 	_status()
 
@@ -1386,6 +1438,11 @@ func _ui() -> void:
 	_button(box, " Finish path  (Enter) ", "End the path at its last point. A double-click or a right-click does the same.", finish_path)
 	_button(box, " Undo last point  (Backspace) ", "Take back the last point of the path being drawn", undo_point)
 	delete_btn = _button(box, " Delete a path ", "Then click a lane to remove it. The blocks beside it are planned again.", func(): set_tool("delete"))
+	use_btn = _button(box, " Set a use ", "v1.33: then click a house to change what its ground floor is used for: home, shop, workshop, in turn. Your choices win over the automatic ones and stay with the house.", func(): set_tool("use"))
+	_button(box, " Forget my uses ", "Drop every use you chose by hand; all uses are automatic again", func():
+		Uses.choices = []
+		note = ""
+		refresh())
 	_button(box, " Clear everything ", "Remove every path", func():
 		drawing = []
 		plots.clear()
@@ -1437,11 +1494,19 @@ func _status() -> void:
 			t = "Click the ground to start a path. Click on a lane to branch off it."
 		else:
 			t = "%d point%s. Keep clicking; finish with Enter, a double-click or a right-click (Esc gives it up). Click the first point to close a loop, or an existing lane to join it." % [drawing.size(), "" if drawing.size() == 1 else "s"]
+	elif tool == "use":
+		t = "Click a house to change the use of its ground floor (home, shop, workshop in turn)."
+		if note != "":
+			t += "\n" + note
 	else:
 		t = "Click a lane to delete it."
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
 	if not use_counts.is_empty():
 		t += "\n%d homes, %d shops, %d workshops\nroom for about %d households" % [use_counts.home, use_counts.shop, use_counts.workshop, use_counts.households]
+		if Uses.choices.size() > 0:
+			t += "\n%d use%s chosen by you" % [use_counts.get("chosen", 0), "" if use_counts.get("chosen", 0) == 1 else "s"]
+			if Uses.refused > 0:
+				t += " (%d more resting: no house there now, or it cannot take the use)" % Uses.refused
 	if view == "uses":
 		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"
 	elif not show_houses:

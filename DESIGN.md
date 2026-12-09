@@ -401,8 +401,8 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
    steepness-aware plots, a layout drawn for the hill).
 4. Zoning: what each plot or floor is used for. First build (Godot v1.29, 10 Dec 2026): uses are
    chosen automatically (shops at junctions and on busy lanes, workshops at the edge), no zoning
-   tool yet; rules in `godot/scripts/uses.gd`, content in `godot/data/uses.json`. Painting zones
-   and growth over time come next.
+   tool yet; rules in `godot/scripts/uses.gd`, content in `godot/data/uses.json`. First hand tool (v1.33): click a
+   house to choose its ground-floor use. Growth over time comes next.
 5. Full terrain: cliffs, terraces, wild hillside. First run (Godot v1.30, 10 Dec 2026): one fixed
    valley by the sea as a third ground choice. The town in the valley works; cliffs and terrace
    walls need to become their own pieces (see `godot/README.md`, v1.30). Second run (v1.31):

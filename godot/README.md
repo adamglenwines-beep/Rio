@@ -684,3 +684,31 @@ The backs of the houses were bare. Now they are lived in.
 4. Re-planning is about 0.1 to 0.2 s slower with things on.
 5. Wells are placed by room alone; one big courtyard can get two.
 
+## Choose a use by clicking a house (v1.33)
+The first hand tool for step 4 (zoning). `claude/game-framework.md` says the player clicks a
+house's ground floor and picks its use; this is that, in its simplest form.
+- **"Set a use"** button, then click a house: its ground floor becomes the next use in turn
+  (home, shop, workshop; `uses.json -> order`). The click finds the house under the mouse,
+  walls and roof included (`PlotField.house_under`), not the ground behind it.
+- **Your choice wins** over the automatic one and stays with the house: it is remembered by
+  where the house's front is (`Uses.choices`, `choice_reach` 3 m), so it survives re-planning
+  as long as a house still stands there. If the lanes change and no house is there, the
+  choice rests and comes back if one returns. The status line counts both.
+- **The rules can say no** (`Uses.can`): a front too narrow, or a lane that climbs too much
+  along it, cannot take a shop or workshop. The status line says why and moves on to the
+  next use.
+- **"Forget my uses"** makes everything automatic again.
+- The rules stay in `uses.gd` (no drawing); the mouse handling is in `plot_field.gd`.
+  `--choose=x,z,use` for screenshots. The click test (`--clicktest`) now also clicks a house
+  three times with the tool.
+- Pictures: `screenshots/plots/v1.33-set-use.jpg`.
+
+**Rough**
+1. Clicking cycles through the uses; there is no menu, and no highlight on the house the
+   mouse is over.
+2. Only three uses. The framework's bottega, cantina, boat store and named workshops are
+   not told apart, and a boat store is not limited to houses near the water.
+3. The automatic uses are still there underneath. The framework wants uses to be the
+   player's from Level 2 on; automatic ones should probably go once households exist.
+4. Choices are not saved when the game is closed.
+

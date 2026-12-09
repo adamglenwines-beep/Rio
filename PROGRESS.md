@@ -1825,6 +1825,16 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   clear; tie the piles to real stock once goods exist. Details: "Things in the yards
   (v1.32)" in `godot/README.md`.
 
+### Godot test v1.33 · Choose a use by clicking
+- First hand tool for zoning: "Set a use", click a house, its ground floor cycles home /
+  shop / workshop. Choices win over automatic uses, stay with the house through
+  re-planning, and the rules can refuse (front too narrow, lane too steep). One try.
+- `uses.gd` (`choices`, `can`, `choose`, `house_near`), `plot_field.gd` (`house_under`,
+  `_click_use`), `uses.json` (`order`, `choice_reach`), click test extended.
+- **Got worse:** nothing found. **Tune next:** a menu and a hover highlight; the
+  framework's real list of ground-floor uses. Details: "Choose a use by clicking a house
+  (v1.33)" in `godot/README.md`.
+
 ### End of the overnight series: what got worse, what to tune next
 - **Got worse:** start-up and re-planning are slower on the hill (rules about 0.3 to 0.7 s,
   ground 0.4 to 0.75 s in the cloud workspace, against 0.3 s and 0.1 s at v1.22). Everything
