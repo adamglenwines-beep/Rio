@@ -4,7 +4,10 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-## The current run: slope test, v1.17 (chat session, 9 Dec 2026)
+**Latest version: Godot v1.22 (9 Dec 2026). The newest entries are at the bottom of this file
+(v1.18 to v1.22), and Claude's handoff notes and work order are in the `claude/` folder.**
+
+## An earlier run: slope test, v1.17 (chat session, 9 Dec 2026)
 
 Step 2 of the work order in `DESIGN.md`. Adam chose: go on without a kit verdict yet, both a
 stepped and a ramped lane side by side, on a separate hill off to one side.
