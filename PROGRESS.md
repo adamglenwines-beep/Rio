@@ -1756,3 +1756,11 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
 - `plot_field.gd` (`_wall`, `_foot_y`, `_draw_bases`, `_draw_steps`), `plots.json -> hill.base`, `hill.steps`.
 - Checked by aimed close-up screenshots on the village and awkward layouts.
 - Details and rough edges: "Hillside: bases and doorsteps (v1.24)" in `godot/README.md`.
+
+### Godot test v1.25 · Hillside: level courtyards
+- Courtyards levelled (one level or straight terraces with walls); landings on stepped lanes.
+- First try (terraces following contours) looked saw-toothed and was replaced: attempt 2 of 3.
+- `plot_field.gd` (`_courtyards`, `court_at`, `_ground_y`, `_draw_courts`, landings in `_lane_heights`),
+  `plots.json -> hill.court`, `hill.lane_steps`.
+- Got worse: ground set-up on the hill takes about four times longer (0.4 s on the largest layout).
+- Details and rough edges: "Hillside: level courtyards and landings (v1.25)" in `godot/README.md`.

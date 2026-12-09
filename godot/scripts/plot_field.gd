@@ -29,7 +29,11 @@ var bases_mi := MeshInstance3D.new()
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
-var cut := PackedByteArray()                # top-down map of dug-out ground, CUT_CELL squares over +-CUT_HALF
+var cut := PackedByteArray()                # top-down map of ground that is not drawn, CUT_CELL squares over +-CUT_HALF
+var dug := PackedByteArray()                # the same map, back yards only
+var court := PackedFloat32Array()           # per square of the plots raster: the level of courtyard paving there, or NAN (v1.25)
+var court_draw := PackedFloat32Array()      # the same, spread one square under houses and lanes so no gap shows
+var courts := 0
 const CUT_HALF := 140.0
 const CUT_CELL := 0.25
 var mats := {}
@@ -242,6 +246,9 @@ func _uphill() -> void:
 	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
 	cut = PackedByteArray()
 	cut.resize(cells * cells)
+	dug = PackedByteArray()
+	dug.resize(cells * cells)
+	_courtyards()
 	for h in plots.houses:
 		h["buried"] = {}
 	if hill:
@@ -279,7 +286,7 @@ func _uphill() -> void:
 				for k in steps + 1:
 					var sd := length * k / steps
 					var at := p + dir * sd + out * 0.4
-					var dig := height(at.x, at.y) - fy
+					var dig := _ground_y(at) - fy
 					dig_max = maxf(dig_max, dig)
 					if dig > float(H.dig_min) * 0.5:
 						if s0 < 0.0:
@@ -311,7 +318,7 @@ func _uphill() -> void:
 				if depth >= float(H.yard_min):
 					for k in steps + 1:
 						var at2 := p + dir * lerpf(s0, s1, float(k) / steps) + out * depth
-						cut_h = maxf(cut_h, height(at2.x, at2.y) - fy)
+						cut_h = maxf(cut_h, _ground_y(at2) - fy)
 				if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
 					yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
 					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
@@ -328,6 +335,210 @@ func _uphill() -> void:
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_half", CUT_HALF)
 
 
+## Courtyards on a hillside (v1.25). The open ground inside a closed block is made level: one
+## level if the hill rises little across it, otherwise terraces a fixed height apart, each with
+## a rubble wall below it. Numbers: plots.json -> hill.court.
+func _courtyards() -> void:
+	court = PackedFloat32Array()
+	court_draw = PackedFloat32Array()
+	courts = 0
+	var nx: int = plots._nx
+	var nz: int = plots._nz
+	if not hill or nx == 0 or plots._mark.size() != nx * nz:
+		return
+	var C: Dictionary = plots.cfg.hill.court
+	var cell: float = plots._cell
+	var ox: float = plots._ox
+	var oz: float = plots._oz
+	var built := PackedByteArray()
+	built.resize(nx * nz)
+	for h in plots.houses:
+		var lo := Vector2(1e9, 1e9)
+		var hi := Vector2(-1e9, -1e9)
+		for q in h.poly:
+			lo = lo.min(q)
+			hi = hi.max(q)
+		for iz in range(maxi(0, int((lo.y - oz) / cell)), mini(nz, int((hi.y - oz) / cell) + 1)):
+			for ix in range(maxi(0, int((lo.x - ox) / cell)), mini(nx, int((hi.x - ox) / cell) + 1)):
+				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+					built[iz * nx + ix] = 1
+	court.resize(nx * nz)
+	court.fill(NAN)
+	var seen := PackedByteArray()
+	seen.resize(nx * nz)
+	var stack := PackedInt32Array()
+	for k0 in nx * nz:
+		if seen[k0] != 0 or plots._mark[k0] != 2 or built[k0] != 0:
+			continue
+		var cells := PackedInt32Array()
+		var hs := []
+		stack.append(k0)
+		while stack.size() > 0:
+			var k := stack[stack.size() - 1]
+			stack.resize(stack.size() - 1)
+			if seen[k] != 0 or plots._mark[k] != 2 or built[k] != 0:
+				continue
+			seen[k] = 1
+			cells.append(k)
+			var ix := k % nx
+			hs.append(height(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			if ix > 0:
+				stack.append(k - 1)
+			if ix < nx - 1:
+				stack.append(k + 1)
+			if k >= nx:
+				stack.append(k - nx)
+			if k < nx * nz - nx:
+				stack.append(k + nx)
+		if cells.size() * cell * cell < float(C.min_area):
+			continue
+		courts += 1
+		var sorted := hs.duplicate()
+		sorted.sort()
+		var h_min: float = sorted[0]
+		var h_max: float = sorted[sorted.size() - 1]
+		if h_max - h_min <= float(C.one_level_max):
+			for n in cells.size():
+				court[cells[n]] = sorted[sorted.size() / 2]
+			continue
+		# terraces: straight strips across the slope, along whichever of the map's two directions
+		# the hill climbs more steeply, each at the middle height of the ground it covers
+		var c_lo := Vector2i(1 << 30, 1 << 30)
+		var c_hi := Vector2i(-1, -1)
+		for k in cells:
+			c_lo = c_lo.min(Vector2i(k % nx, k / nx))
+			c_hi = c_hi.max(Vector2i(k % nx, k / nx))
+		var mid := Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell)
+		var gx := absf(height(mid.x + 2.0, mid.y) - height(mid.x - 2.0, mid.y)) / 4.0
+		var gz := absf(height(mid.x, mid.y + 2.0) - height(mid.x, mid.y - 2.0)) / 4.0
+		var along_z := gz >= gx
+		var width := clampf(float(C.terrace) / maxf(maxf(gx, gz), 0.01), float(C.strip_min), float(C.strip_max))
+		var per := maxi(1, int(round(width / cell)))
+		var strips := {}
+		for n in cells.size():
+			var k: int = cells[n]
+			var si := ((k / nx - c_lo.y) if along_z else (k % nx - c_lo.x)) / per
+			if not strips.has(si):
+				strips[si] = []
+			strips[si].append(hs[n])
+		for si in strips:
+			(strips[si] as Array).sort()
+		for n in cells.size():
+			var k: int = cells[n]
+			var si := ((k / nx - c_lo.y) if along_z else (k % nx - c_lo.x)) / per
+			var arr: Array = strips[si]
+			court[k] = arr[arr.size() / 2]
+	# spread one square under houses, and under lanes that are no lower, so no gap shows
+	court_draw = court.duplicate()
+	var cut_cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	for iz in nz:
+		for ix in nx:
+			var k := iz * nx + ix
+			var centre := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			var by_lane := false
+			if is_nan(court[k]):
+				var best := NAN
+				for d in [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]:
+					var jx: int = ix + d[0]
+					var jz: int = iz + d[1]
+					if jx >= 0 and jz >= 0 and jx < nx and jz < nz and not is_nan(court[jz * nx + jx]):
+						best = court[jz * nx + jx] if is_nan(best) else maxf(best, court[jz * nx + jx])
+				if not is_nan(best) and (built[k] != 0 or (plots._lane[k] != 0 and lane_y_at(centre) >= best - 0.03)):
+					court_draw[k] = best
+				continue
+			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
+				var jx: int = ix + d[0]
+				var jz: int = iz + d[1]
+				if jx >= 0 and jz >= 0 and jx < nx and jz < nz and plots._lane[jz * nx + jx] != 0:
+					by_lane = true
+			if by_lane:
+				continue
+			# the hill is not drawn where a courtyard is
+			for cz in range(maxi(0, int((centre.y - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.y + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
+				for cx in range(maxi(0, int((centre.x - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.x + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
+					cut[cz * cut_cells + cx] = 255
+
+
+## The level of the courtyard paving at a spot, or NAN where there is no courtyard.
+func court_at(p: Vector2) -> float:
+	if court.size() == 0:
+		return NAN
+	var ix := int(floor((p.x - plots._ox) / plots._cell))
+	var iz := int(floor((p.y - plots._oz) / plots._cell))
+	if ix < 0 or iz < 0 or ix >= plots._nx or iz >= plots._nz:
+		return NAN
+	return court[iz * plots._nx + ix]
+
+
+## The ground as built: the courtyard paving where there is a courtyard, the hill elsewhere.
+func _ground_y(p: Vector2) -> float:
+	var c := court_at(p)
+	return height(p.x, p.y) if is_nan(c) else c
+
+
+## Draw the levelled courtyards: paving, and a rubble wall wherever one level stands above the
+## next, above a lane, or below a lane.
+func _draw_courts(mb: MeshBuilder) -> void:
+	if court_draw.size() == 0:
+		return
+	var nx: int = plots._nx
+	var nz: int = plots._nz
+	var cell: float = plots._cell
+	var ox: float = plots._ox
+	var oz: float = plots._oz
+	for iz in nz:
+		var start := -1
+		var level := 0.0
+		for ix in nx + 1:
+			var v := NAN
+			if ix < nx:
+				v = court_draw[iz * nx + ix]
+				if not is_nan(v) and cut_at(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+					v = NAN
+			if start >= 0 and (is_nan(v) or absf(v - level) > 0.001):
+				var x0 := ox + start * cell
+				var x1 := ox + ix * cell
+				var z0 := oz + iz * cell
+				mb.quad("cobble", Vector3(x0, level + 0.03, z0), Vector3(x1, level + 0.03, z0), Vector3(x1, level + 0.03, z0 + cell), Vector3(x0, level + 0.03, z0 + cell), Vector3.UP)
+				start = -1
+			if start < 0 and not is_nan(v):
+				start = ix
+				level = v
+	for iz in nz:
+		for ix in nx:
+			var lv := court[iz * nx + ix]
+			if is_nan(lv):
+				continue
+			var c := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			if cut_at(c):
+				continue
+			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
+				var jx: int = ix + d[0]
+				var jz: int = iz + d[1]
+				if jx < 0 or jz < 0 or jx >= nx or jz >= nz:
+					continue
+				var dv := Vector2(d[0], d[1])
+				var e := c + dv * (cell * 0.5)
+				var t := Vector2(-dv.y, dv.x) * (cell * 0.5)
+				var other := court[jz * nx + jx]
+				var lo := NAN
+				var hi := lv + 0.03
+				var face := dv                                   # the way the wall faces
+				if not is_nan(other):
+					if other < lv - 0.02:
+						lo = other
+				elif plots._lane[jz * nx + jx] != 0:
+					var ly := lane_y_at(c + dv * cell)
+					if lv > ly + 0.05:
+						lo = ly - 0.3
+					elif lv < ly - 0.05:
+						lo = lv
+						hi = ly + 0.05
+						face = -dv
+				if not is_nan(lo):
+					mb.quad("rubble", _v3(e - t, lo), _v3(e + t, lo), _v3(e + t, hi), _v3(e - t, hi), Vector3(face.x, 0, face.y))
+
+
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
 func _cut_out(poly: Array) -> void:
 	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
@@ -340,14 +551,15 @@ func _cut_out(poly: Array) -> void:
 		for ix in range(maxi(0, int((lo.x + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.x + CUT_HALF) / CUT_CELL) + 1)):
 			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL - CUT_HALF, (iz + 0.5) * CUT_CELL - CUT_HALF)):
 				cut[iz * cells + ix] = 255
+				dug[iz * cells + ix] = 255
 
 
-## Has the ground been dug out at this spot?
+## Has a back yard been dug out at this spot?
 func cut_at(p: Vector2) -> bool:
 	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
 	var ix := int((p.x + CUT_HALF) / CUT_CELL)
 	var iz := int((p.y + CUT_HALF) / CUT_CELL)
-	return ix >= 0 and iz >= 0 and ix < cells and iz < cells and cut.size() > 0 and cut[iz * cells + ix] != 0
+	return ix >= 0 and iz >= 0 and ix < cells and iz < cells and dug.size() > 0 and dug[iz * cells + ix] != 0
 
 
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
@@ -375,18 +587,18 @@ func _draw_backyards(mb: MeshBuilder) -> void:
 			for k in segs:
 				var p0 := a.lerp(b, float(k) / segs)
 				var p1 := a.lerp(b, float(k + 1) / segs)
-				var t0 := maxf(height(p0.x, p0.y) + float(H.wall_over), y + float(H.wall_min))
-				var t1 := maxf(height(p1.x, p1.y) + float(H.wall_over), y + float(H.wall_min))
+				var t0 := maxf(_ground_y(p0) + float(H.wall_over), y + float(H.wall_min))
+				var t1 := maxf(_ground_y(p1) + float(H.wall_over), y + float(H.wall_min))
 				var o0 := p0 + nn * thick
 				var o1 := p1 + nn * thick
-				var bot := minf(y, minf(height(o0.x, o0.y), height(o1.x, o1.y))) - 0.3
+				var bot := minf(y, minf(_ground_y(o0), _ground_y(o1))) - 0.3
 				mb.quad("rubble", _v3(p0, y - 0.2), _v3(p1, y - 0.2), _v3(p1, t1), _v3(p0, t0), Vector3(-nn.x, 0, -nn.y))
 				mb.quad("rubble", _v3(o0, bot), _v3(o1, bot), _v3(o1, t1), _v3(o0, t0), Vector3(nn.x, 0, nn.y))
 				mb.quad("stone", _v3(p0, t0), _v3(p1, t1), _v3(o1, t1), _v3(o0, t0), Vector3.UP, cap)
 			# close the two ends of this stretch of wall
 			for end in [[a, 1.0], [b, -1.0]]:
 				var pe: Vector2 = end[0]
-				var te := maxf(height(pe.x, pe.y) + float(H.wall_over), y + float(H.wall_min))
+				var te := maxf(_ground_y(pe) + float(H.wall_over), y + float(H.wall_min))
 				var oe := pe + nn * thick
 				var along := (a - b).normalized() * float(end[1])
 				mb.quad("rubble", _v3(pe, y - 0.2), _v3(oe, y - 0.2), _v3(oe, te), _v3(pe, te), Vector3(along.x, 0, along.y))
@@ -413,7 +625,7 @@ func _wall(h: Dictionary, i: int) -> Dictionary:
 func _foot_y(at: Vector2, face: String, fy: float) -> float:
 	if cut_at(at):
 		return fy
-	return _pave_y(at) if face == "lane" else height(at.x, at.y)
+	return _pave_y(at) if face == "lane" else _ground_y(at)
 
 
 ## The base under each house (v1.24): rubble stone from the floor down into the ground, leaning
@@ -652,6 +864,8 @@ func _draw_yards() -> void:
 		mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
 		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
 			mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
+	if hill:
+		_draw_courts(mb)
 	_draw_backyards(mb)
 	yards_mi.mesh = mb.commit(mats)
 	_draw_bases()

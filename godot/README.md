@@ -476,3 +476,26 @@ per build, each published under its own version so any can be rolled back.
 3. A few doors are far above their lane (2 m in the worst case seen, a wedge house and the back
    doors of through houses): they get a long flight. Build v1.26 is meant to fix the cause.
 4. Landings stick 85 cm into a 3 m lane.
+
+## Hillside: level courtyards and landings (v1.25)
+- **Courtyards** (`PlotField._courtyards`, `_draw_courts`). The open ground inside a closed
+  block is levelled. If the hill rises no more than 1.6 m across it, it gets one level (the
+  middle height). Otherwise it is cut into straight terraces across the slope, about 1.4 m
+  apart in height and 2.5 to 12 m wide, each held by a rubble wall. A wall is also drawn where
+  a courtyard stands above or below a lane.
+- Houses round a courtyard treat its paving as their ground: the base, the back-yard rule and
+  the buried-floor rule from v1.23 all measure from it.
+- The first try followed the hill's contours and gave saw-toothed terrace edges; the straight
+  strips replaced it (both are in the picture).
+- **Landings on stepped lanes** (`_lane_heights`): a run of steps is broken into flights of
+  eight steps with a level landing 1.5 m long between them.
+- Numbers: `plots.json -> hill.court` and `hill.lane_steps`.
+- Pictures: `screenshots/plots/v1.25-courtyards.jpg`.
+
+**Rough**
+1. Terrace strips only run along the map's two directions (whichever the hill climbs more
+   steeply), so in a block that sits at an angle to the slope the walls are not square to it.
+2. There are no steps between terrace levels, and nothing in the courtyards yet.
+3. Courtyard edges are on the half-metre raster; next to a lane a narrow strip of grass can show.
+4. Landings are hard to tell from steps from above: both are pale stone or cobble.
+5. Working out the ground on the hill went from about 0.1 s to 0.4 s for the largest layout.

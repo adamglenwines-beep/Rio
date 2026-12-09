@@ -84,6 +84,19 @@
       "vent_from": 0.95,
       "vent_chance": 0.5
     },
+    "court": {
+      "about": "Courtyards on a slope (v1.25). The open ground inside a closed block, if at least min_area, is levelled: at one height when the hill rises no more than one_level_max across it, otherwise in straight terraces across the slope, about `terrace` apart in height and between strip_min and strip_max wide, each held by a rubble wall.",
+      "strip_min": 2.5,
+      "strip_max": 12.0,
+      "min_area": 10.0,
+      "one_level_max": 1.6,
+      "terrace": 1.4
+    },
+    "lane_steps": {
+      "about": "A stepped lane (v1.25) is broken into flights of `flight` steps (half a metre each) with a level landing `landing` half-metres long between them.",
+      "flight": 8,
+      "landing": 3
+    },
     "steps": {
       "about": "Doorsteps (v1.24). Where the lane is more than `from` below the floor at a door: a landing `landing` wide and `depth` deep at floor level, then steps along the wall with this riser and tread, at most max_steps.",
       "from": 0.08,
