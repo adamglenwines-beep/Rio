@@ -1,0 +1,24 @@
+# Borgo: things already measured about Godot (read before building)
+
+Facts found by testing, so no chat or Code run has to find them again or build around a problem that is not there. Add to this file when something new is measured; say how it was measured.
+
+## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)
+**Do not build hand-made "far" or low-detail copies of kit pieces.** Adam dropped that requirement for the plants pack on 10 Dec 2026.
+
+- When a `.glb` is imported, Godot builds reduced versions of every mesh automatically (its "mesh LOD") and swaps them in by how small the object is on screen. No setup is needed and nothing has to be placed differently.
+- **Measured on the plants pack** (17 files, 67 variants): 3 to 6 automatic levels per piece. The lowest level averages about 20% of the full triangle count: ivy 6%, pot clusters, urns, wall pots and succulents 13 to 14%, balcony, doorstep, sill and window-box sets 15 to 23%, flower pots, herbs and painted pots 28 to 32%, geraniums 35%.
+- **Measured on the textured props** (other chat, same day): lowest level about 420 triangles for the focaccia and about 700 for the linen, as low as their hand-made `_far` files.
+- **It works in the browser build too.** Tested with the browser-type renderer (Compatibility, OpenGL): `pot_cluster.glb` with all its variants drew 23,032 triangles at 2 m, 22,387 at 15 m, 14,088 at 40 m, 8,033 at 100 m and 5,481 at 250 m.
+- The `_far` files in `godot/kit/props/textured/` are unused. `prop_kit.gd` skips any piece whose name ends in `_far`.
+- How to re-measure: `RenderingServer.mesh_get_surface(mesh.get_rid(), surface)["lods"]` lists the levels; `RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)` gives triangles drawn in a frame.
+
+**What it does not solve (not measured, Claude's judgement):** a town with pots on every sill is thousands of separate objects, and fewer triangles does not mean fewer objects drawn. When plants are placed in numbers, give small pieces a distance cut-off (Godot's visibility range) and batch identical ones. Adam: "we'll tweak later".
+
+**Not checked:** how the reduced flowers look. Only their triangle counts were measured.
+
+## Other measured facts
+- **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
+- **A new script with a `class_name`** needs `godot --headless --path godot --import` once before it can be used.
+- **Headless Godot hangs with `--shots`.** Use `xvfb-run`, wrapped in `timeout`. A script error also leaves Godot running until the timeout.
+- **`ArrayMesh` has no `surface_get_lods` in scripts.** Use the `RenderingServer` call above.
+- **The live site cannot be reached from a cloud shell.** Rely on the "pages build and deployment" run for the commit (`gh run list`).

@@ -814,3 +814,17 @@ button **Colours: …** steps through them while the game runs.
 - **Also merged at v1.37:** the `kit-plants` and `kit-textured` asset packs, as files only.
   They are excluded from the browser export (`exclude_filter` in `export_presets.cfg`) until
   something in the game uses them; remove them from that filter then.
+
+## Plants and textured props on display (v1.38)
+- The pot plants and balcony flowers pack (`data/kit_plants.json`, 67 variants) and the two
+  textured props (`data/kit_textured.json`: focaccia, linen bolts) are now read by
+  `scripts/prop_kit.gd` and stand in their own labelled block of the prop display, beyond the
+  first block (view `props-plants`, then the last `props-row-N` views). **On display only:**
+  no house, balcony, yard or market stall uses them yet.
+- Textured slots (`textured_slots` in `kit_textured.json`) keep their own textures and
+  roughness; every other slot is still repainted flat as before.
+- Pieces whose name ends in `_far` are skipped: Godot makes its own reduced versions
+  (`claude/engine-facts.md`).
+- The plants' fit details are kept as `PropKit.data.placing_plants` for the placement code.
+- Both packs are now in the browser download (about 100 MB in all, up from 83 MB).
+

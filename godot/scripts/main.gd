@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.37 · Colour palettes"
+const VERSION := "Borgo · Godot test v1.38 · Plants and textured props on display"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1509,8 +1509,27 @@ func _prop_row() -> void:
 	var root := Node3D.new()
 	root.name = "PropRow"
 	add_child(root)
-	var items := []      # [id, variant, width, depth, height]
-	for g in ["street", "resources", "harbour", "boat", "goods"]:
+	var z0 := PROP_ROW_AT.z - 22.0
+	var rows := [0]
+	var z := _prop_block(root, ["street", "resources", "harbour", "boat", "goods"], z0, true, rows)
+	VIEWS.insert(VIEWS.size() - rows[0], {"name": "props-all", "target": Vector3(PROP_ROW_AT.x, 0.5, (z0 + z) * 0.5), "yaw": 0.0, "pitch": -40.0, "dist": 44.0, "fov": 46.0})
+	_label("Prop kit: every piece", Vector3(PROP_ROW_AT.x, 6.5, PROP_ROW_AT.z - 24.0), 0.016)
+	# v1.38: the plants pack and the textured props, on display only, in their own block beyond
+	# the first one (further from the town), so the longer list does not run into the churches.
+	var packs := ["plants", "textured"]
+	var length := _prop_block(root, packs, 0.0, false, [0])
+	var p0 := z0 - 8.0 - length
+	var before: int = rows[0]
+	var p1 := _prop_block(root, packs, p0, true, rows)
+	VIEWS.insert(VIEWS.size() - (rows[0] - before), {"name": "props-plants", "target": Vector3(PROP_ROW_AT.x, 0.5, (p0 + p1) * 0.5), "yaw": 0.0, "pitch": -40.0, "dist": 40.0, "fov": 46.0})
+	_label("Pot plants, balcony flowers and textured props (on display, not yet used)", Vector3(PROP_ROW_AT.x, 5.0, p0 - 2.0), 0.014)
+
+
+## One block of the prop display: every piece of the given groups, in labelled rows starting at
+## z and running towards the town. Returns where it ends. place = false only measures it.
+func _prop_block(root: Node3D, groups: Array, z: float, place: bool, rows: Array) -> float:
+	var items := []      # [id, variant, width, depth, height, group]
+	for g in groups:
 		for id in PropKit.ids(g):
 			var vs := PropKit.variants(id)
 			if id == "gozzo":
@@ -1522,9 +1541,7 @@ func _prop_row() -> void:
 				if id == "gozzo":
 					sz = Vector3(sz.z, sz.y, sz.x)     # shown side-on
 				items.append([id, v, sz.x, sz.z, sz.y, g])
-	var z := PROP_ROW_AT.z - 22.0
 	var i := 0
-	var row_n := 0
 	while i < items.size():
 		var j := i
 		var w := 0.0
@@ -1535,22 +1552,21 @@ func _prop_row() -> void:
 			j += 1
 		z += deep * 0.5
 		var x := PROP_ROW_AT.x - w * 0.5
-		for k in range(i, j):
-			var it: Array = items[k]
-			var at := Vector3(x + (it[2] + 0.9) * 0.5, 0, z)
-			PropKit.add(root, it[0], at, 90.0 if it[0] == "gozzo" else 0.0, it[1])
-			var text: String = String(it[0]).replace("_", " ")
-			if it[1] != "":
-				text += "\n" + it[1]
-			_label(text, at + Vector3(0, it[4] + 0.5, 0), 0.006)
-			x += it[2] + 0.9
-		row_n += 1
-		VIEWS.append({"name": "props-row-%d" % row_n, "target": Vector3(PROP_ROW_AT.x, 1.0, z), "yaw": 0.0, "pitch": -20.0, "dist": 18.0, "fov": 52.0})
+		if place:
+			for k in range(i, j):
+				var it: Array = items[k]
+				var at := Vector3(x + (it[2] + 0.9) * 0.5, 0, z)
+				PropKit.add(root, it[0], at, 90.0 if it[0] == "gozzo" else 0.0, it[1])
+				var text: String = String(it[0]).replace("_", " ")
+				if it[1] != "":
+					text += "\n" + it[1]
+				_label(text, at + Vector3(0, it[4] + 0.5, 0), 0.006)
+				x += it[2] + 0.9
+			rows[0] += 1
+			VIEWS.append({"name": "props-row-%d" % rows[0], "target": Vector3(PROP_ROW_AT.x, 1.0, z), "yaw": 0.0, "pitch": -20.0, "dist": 18.0, "fov": 52.0})
 		z += deep * 0.5 + 3.4
 		i = j
-	var mid := (PROP_ROW_AT.z - 22.0 + z) * 0.5
-	VIEWS.insert(VIEWS.size() - row_n, {"name": "props-all", "target": Vector3(PROP_ROW_AT.x, 0.5, mid), "yaw": 0.0, "pitch": -40.0, "dist": 44.0, "fov": 46.0})
-	_label("Prop kit: every piece", Vector3(PROP_ROW_AT.x, 6.5, PROP_ROW_AT.z - 24.0), 0.016)
+	return z
 
 
 ## A small market set up on the piazza (v1.35), from the market pack (tools/kit/props/market.py).

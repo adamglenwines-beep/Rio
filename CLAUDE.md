@@ -46,3 +46,10 @@ when a design decision changes.
     access. Rendering reads the simulation state and draws it (e.g. the sim says
     "needs 40% met"; the renderer decides that means peeling plaster).
   - Keep `DESIGN.md` current: it is the blueprint for any rebuild.
+
+## Measured facts about Godot (read `claude/engine-facts.md` before building)
+- `claude/engine-facts.md` lists things already found by testing. Read it before building
+  around a suspected engine limit, and add to it when you measure something new.
+- **Do not build hand-made "far" or low-detail copies of models.** Godot makes reduced
+  versions itself when it imports a `.glb` and swaps them in by distance, in the browser
+  build too (measured 10 Dec 2026). Details and numbers are in that file.

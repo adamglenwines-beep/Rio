@@ -1,6 +1,6 @@
 class_name PropKit
 extends RefCounted
-## The prop kit: reads data/kit_props.json (plus kit_market.json and kit_goods.json) and puts the Blender-made props (tools/kit/props/)
+## The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants and kit_textured) and puts the Blender-made props (tools/kit/props/)
 ## into the scene. Every copy of a prop shares the meshes of its .glb; materials are shared per
 ## slot name (Wood, Stone, HullPaint, ...) and can be recoloured per copy.
 
@@ -8,6 +8,7 @@ static var data := {}
 static var pieces := {}       # prop id -> its entry in kit_props.json (with "group" added)
 static var _scenes := {}      # prop id -> PackedScene
 static var _mats := {}        # slot + colour -> material
+static var textured := {}     # slots that carry their own image textures (kit_textured.json): keep them
 static var lamp_glow: Array[StandardMaterial3D] = []   # brightened at dusk by main.gd
 static var hull_profile := PackedFloat32Array()        # the gozzo's half-width along its length, at the waterline
 const PROFILE_STEP := 0.25
@@ -28,14 +29,20 @@ static func ready() -> void:
 	var f := FileAccess.open("res://data/kit_props.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text())
 	# The later packs keep their own lists (v1.35): the market pack and the goods props.
-	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json"]:
+	# The plants pack and the textured props (v1.38) are on display in the prop row only.
+	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json"]:
 		if not FileAccess.file_exists(extra):
 			continue
 		var more: Dictionary = JSON.parse_string(FileAccess.open(extra, FileAccess.READ).get_as_text())
 		for g in more.groups:
-			data.groups[g] = more.groups[g]
+			data.groups[g] = {}
+			for id in more.groups[g]:
+				if not String(id).ends_with("_far"):         # hand-made far versions are not used: Godot makes its own
+					data.groups[g][id] = more.groups[g][id]
 		if more.has("placing"):
-			data["placing"] = more.placing
+			data["placing_plants" if extra.ends_with("kit_plants.json") else "placing"] = more.placing
+		for slot in more.get("textured_slots", []):
+			textured[slot] = true
 	for g in data.groups:
 		for id in data.groups[g]:
 			var p: Dictionary = data.groups[g][id]
@@ -118,7 +125,8 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		return _mats[key]
 	var m: StandardMaterial3D = src.duplicate()
 	m.albedo_color = col
-	m.roughness = ROUGH.get(slot, maxf(src.roughness, 0.8))
+	if not textured.has(slot):                    # textured slots keep their own roughness map
+		m.roughness = ROUGH.get(slot, maxf(src.roughness, 0.8))
 	m.metallic = 0.0
 	if slot != "Net":
 		m.vertex_color_use_as_albedo = true      # the baked contact shading

@@ -1891,3 +1891,18 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   textured slots flat. Both folders are **left out of the browser build** in
   `godot/export_presets.cfg` (`exclude_filter`) because unused they added 17 MB to the
   download (83 MB to 100 MB). Take them out of that filter when placement code uses them.
+
+### Godot test v1.38 · Plants and textured props on display (chat session, 10 Dec 2026)
+- Adam asked for both packs to be in the browser download, "even if these are just sitting to
+  the side unused and on display". They are in their own block of the prop display (view
+  `props-plants`); `prop_kit.gd` reads both lists and keeps textured slots' own materials.
+  The export filter no longer leaves them out (download about 100 MB, was 83 MB).
+- **Far versions are not needed** (Adam, 10 Dec): Godot builds reduced meshes on import and
+  uses them by distance, measured in the browser-type renderer too. Written up in
+  `claude/engine-facts.md`, with a rule in `CLAUDE.md`.
+- First try put the new rows at the end of the existing display, where they ran into the
+  churches; moved to a separate block beyond the display's start.
+- **Still to do:** placement code (window boxes, balconies, doorsteps, yards, the market), with
+  a distance cut-off for small pieces. **Nobody has judged** the plants or the textured props
+  in the game's light on the PC renderer.
+
