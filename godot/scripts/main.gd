@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.36 · Ground, wear and low plants"
+const VERSION := "Borgo · Godot test v1.37 · Colour palettes"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -242,6 +242,7 @@ var parallax_mats: Array[ShaderMaterial] = []
 var parallax_mode := 2
 const PARALLAX_NAMES := ["off", "simple", "deep"]
 var water_mat: ShaderMaterial
+var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 var shot_views := PackedStringArray()
 var lighting_full := false
 var walls_painted := true
@@ -1133,6 +1134,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(cover)
 	field.after_refresh = cover.rebuild
 	field.panel_extra = cover.add_button
+	field.palette_changed = _palette_env
+	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.reload = func():
 		keep_time = time_h
@@ -1242,6 +1245,7 @@ func _valley_ground(mat: Material) -> void:
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water.set_shader_parameter("shore_z", float(PlotField.V.get("shore_z", 58.0)) + 4.0)
+	valley_water = water
 	var sea := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1600, 1600)
@@ -1906,6 +1910,7 @@ func _apply_time() -> void:
 		time_label.text = " %02d:%02d " % [hh, mm]
 	if time_slider and not is_equal_approx(time_slider.value, time_h):
 		time_slider.set_value_no_signal(time_h)
+	_palette_sky()
 
 
 func _rebuild() -> void:
@@ -2365,6 +2370,11 @@ func _shots(dir: String) -> void:
 		await get_tree().process_frame
 	while _testing:
 		await get_tree().process_frame
+	for a in OS.get_cmdline_user_args():                 # --colours=N: press the Colours button N times first (v1.37)
+		if a.begins_with("--colours=") and field:
+			for i in int(a.trim_prefix("--colours=")):
+				field.palette_btn.pressed.emit()
+				await get_tree().process_frame
 	for v in views:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue
@@ -2374,3 +2384,39 @@ func _shots(dir: String) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
 	get_tree().quit()
+
+
+## The active colour palette (v1.37, scripts/palette.gd, data/palettes.json) on the paths test:
+## roof tiles, paving and sea here; sky and haze in _palette_sky, which runs with the clock.
+func _palette_env() -> void:
+	if field == null:
+		return
+	var p := Palette.cur()
+	if p.has("roof"):
+		var rm: ShaderMaterial = mats["roof"]
+		rm.set_shader_parameter("tile_a", Palette.col(p.roof[0]))
+		rm.set_shader_parameter("tile_b", Palette.col(p.roof[1]))
+		rm.set_shader_parameter("tile_c", Palette.col(p.roof[2]))
+	if p.has("cobble"):
+		var cm: ShaderMaterial = mats["cobble"]
+		cm.set_shader_parameter("tint", Palette.col(p.cobble[0]))
+		cm.set_shader_parameter("calm_col", Palette.col(p.cobble[1]))
+	if p.has("sea") and valley_water:
+		valley_water.set_shader_parameter("shallow", Palette.col(p.sea[0]))
+		valley_water.set_shader_parameter("deep", Palette.col(p.sea[1]))
+	_apply_time()
+
+
+func _palette_sky() -> void:
+	if field == null:
+		return
+	var p := Palette.cur()
+	if p.has("sky") and sky_mat:
+		var day := float(sky_mat.get_shader_parameter("night"))
+		day = 1.0 - day
+		var top: Color = sky_mat.get_shader_parameter("top_col")
+		var hor: Color = sky_mat.get_shader_parameter("hor_col")
+		sky_mat.set_shader_parameter("top_col", top.lerp(Palette.col(p.sky[0]), day))
+		sky_mat.set_shader_parameter("hor_col", hor.lerp(Palette.col(p.sky[1]), day * 0.8))
+	if p.has("haze"):
+		env.fog_density *= float(p.haze)

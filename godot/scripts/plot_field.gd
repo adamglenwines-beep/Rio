@@ -28,6 +28,8 @@ const STEP_GRADE := 0.2                     # a lane steeper than this (metres u
 var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var after_refresh := Callable()             # supplied by main.gd: called when the town has been worked out again (ground cover)
+var palette_changed := Callable()           # supplied by main.gd: the palette was switched (roofs, paving, sea, sky)
+var palette_btn: Button
 var panel_extra := Callable()               # supplied by main.gd: (box) adds its own buttons to the panel
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
@@ -1214,6 +1216,16 @@ func _draw_plots() -> void:
 	plots_mi.visible = not show_houses
 
 
+## The palette changed: build every house again in its new colours (the plan is kept).
+func repaint() -> void:
+	for key in house_nodes.keys():
+		house_nodes[key].queue_free()
+	house_nodes.clear()
+	_sync_houses()
+	if palette_changed.is_valid():
+		palette_changed.call()
+
+
 func _sync_houses() -> void:
 	var P: Dictionary = plots.cfg.palette
 	var col := func(c: Array) -> Color:
@@ -1240,6 +1252,9 @@ func _sync_houses() -> void:
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
 			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop",
 		}
+		var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
+		for k in look:
+			spec[k] = look[k]
 		if h.use == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
@@ -1513,6 +1528,11 @@ func _ui() -> void:
 		show_houses = view == "houses"
 		view_btn.text = {"houses": " Showing: houses ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
 		refresh())
+	palette_btn = _button(box, " Colours: %s " % Palette.cur().name, "v1.37: the town's colour palette. Steps through the palettes in data/palettes.json: house walls, shutters and trim, roofs, paving, sea and haze change together. The layout is not touched.", func():
+		Palette.next()
+		palette_btn.text = " Colours: %s " % Palette.cur().name
+		palette_btn.tooltip_text = str(Palette.cur().note)
+		repaint())
 	Growth.ready()
 	grow_btn = _button(box, " Growth: on " if Growth.on else " Growth: off ", "v1.34: with growth on, the town is not built all at once. Families arrive one at a time; each builds a small house on a free plot near the middle or adds a floor to a house that has room. Off = every plot built to its full height, as before.", func():
 		Growth.on = not Growth.on

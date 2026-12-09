@@ -792,3 +792,22 @@ The open ground of the paths test (flat, hillside, valley) was noise-painted col
 - Rough: plants are plainly low-poly and cast no shadows; height blending only shows close up;
   wear does not know where doors are; the green rows on terraces are still painted. Not seen
   on the PC renderer; frame rate with the plants on a real PC is unmeasured.
+
+## Colour palettes (v1.37)
+The town on the paths test now takes its colours from one of six palettes, and the panel
+button **Colours: …** steps through them while the game runs.
+- **Data:** `data/palettes.json`. Each palette may set house walls (with weights), a rare
+  accent wall colour, shutters, trim, the three roof tile colours, paving, sea, sky and haze.
+  `default` names the one the game starts with: **Sheila**.
+- **The six:** Sheila (measured from Sheila Alessandrini's stylised Cinque Terre scene),
+  Sheila softer, Sheila with pale houses, Historic earths (the limewash colours in
+  `claude/pigments-and-colour.md`), Bolder, and Before (v1.36) which puts everything back.
+- **How a house gets its colour:** the layout rules still give each house a colour slot, with
+  neighbours in different slots (`scripts/plots.gd`, unchanged). `scripts/palette.gd` spreads
+  the active palette over those slots by weight, then varies hue, strength and brightness a
+  little per house. The accent (one blue house) replaces the slot colour for about 1 house in 20.
+- **Switching** rebuilds the houses in place; the plan, uses and growth are not touched.
+- `--palette=id` starts in a palette; `--colours=N` (with `--shots`) presses the button N times
+  before the pictures, which is how the live switch was checked.
+- **Only the paths test.** The piazza scene keeps its hand-set colours.
+- **Not settled.** The palettes are a starting point picked on 10 Dec 2026; Adam has not chosen.

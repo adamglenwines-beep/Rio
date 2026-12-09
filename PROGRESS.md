@@ -1872,3 +1872,16 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   and routes, real plants on the terraces. Details: "Ground textures, wear and low plants
   (v1.36)" in `godot/README.md` and `claude/ground-textures-2026-12-10.md`.
 - **Nobody has judged** it on the PC renderer, or measured the frame rate with the plants on.
+
+### Godot test v1.37 · Colour palettes (chat session, 10 Dec 2026)
+- Six town palettes in `data/palettes.json`, picked by `scripts/palette.gd`; panel button
+  "Colours: …" steps through them live; starts on **Sheila**. Walls, shutters, trim, roofs,
+  paving, sea, sky and haze change together. `--palette=id`, `--colours=N`.
+- Checked in the cloud workspace (browser renderer, valley town): stepping through all six and
+  back gives the same picture as starting fresh, and stepping to "Before (v1.36)" gives the
+  same picture as starting in it. Only the moving water differs between runs.
+- Decided without asking: the blue house is a rare accent (about 1 in 20), not a weighted wall
+  colour; sunset skies are mostly overridden by the palette's sky in daytime; the piazza scene
+  is left alone.
+- **Nobody has judged** it on the PC renderer. Adam has not chosen a palette; Sheila is the
+  default "for now". Details: "Colour palettes (v1.37)" in `godot/README.md`.
