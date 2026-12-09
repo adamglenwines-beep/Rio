@@ -452,3 +452,27 @@ per build, each published under its own version so any can be rolled back.
 3. The camera and the see-through test still use the uncut hill, so the pointer can sit
    slightly above a yard floor.
 4. The open hillside above the town is untouched: farm terraces belong to the full-terrain step.
+
+## Hillside: bases and doorsteps (v1.24)
+- **The base** under a house on a slope (`PlotField._draw_bases`) is no longer a plain box. It
+  leans outward towards its foot (9 cm per metre, 4 cm on a lane so the lane stays clear), and
+  a stone band runs along its top wherever more than 25 cm of base shows, so the house's plinth
+  no longer sits on it like a shelf.
+- **Cellar doors and vents:** on a wall that faces a lane, a plank cellar door with a stone
+  frame where at least 1.75 m of base shows (one per wall); where 0.95 to 1.75 m shows, small
+  barred vents.
+- **Doorsteps** (`_draw_steps`): every door gets a stone threshold. Where the lane is more
+  than 8 cm below the floor at a door, a stone landing at floor level and a flight of steps
+  along the wall, going down in whichever direction reaches the lane in fewer steps.
+- Numbers: `plots.json -> hill.base` and `hill.steps`.
+- With `--timing` the game prints where cellar doors and flights of steps went, to aim a
+  screenshot camera at them. For close-ups in a narrow lane leave the see-through buildings on.
+- Pictures: `screenshots/plots/v1.24-bases-and-doorsteps.jpg`.
+
+**Rough**
+1. All drawn in code, not kit pieces: the cellar door is a flat plank door with a frame, with
+   no arch and no depth. A kit base piece is still the proper answer.
+2. No rail on high landings. Steps can stand in front of a neighbour's door or vent.
+3. A few doors are far above their lane (2 m in the worst case seen, a wedge house and the back
+   doors of through houses): they get a long flight. Build v1.26 is meant to fix the cause.
+4. Landings stick 85 cm into a 3 m lane.

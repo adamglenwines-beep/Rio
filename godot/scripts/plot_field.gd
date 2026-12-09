@@ -26,6 +26,8 @@ var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
+var _dbg := []                              # where cellar doors and steps went (printed with --timing)
+var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
 var cut := PackedByteArray()                # top-down map of dug-out ground, CUT_CELL squares over +-CUT_HALF
 const CUT_HALF := 140.0
@@ -57,7 +59,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -73,6 +75,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------- drawing what plots.gd worked out
 
 func refresh() -> void:
+	_dbg = []
 	var t0 := Time.get_ticks_msec()
 	plots.generate()
 	var t1 := Time.get_ticks_msec()
@@ -84,7 +87,9 @@ func refresh() -> void:
 	_draw_plots()
 	var t2 := Time.get_ticks_msec()
 	_sync_houses()
+	_draw_steps()
 	if OS.get_cmdline_user_args().has("--timing"):
+		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
 	_draw_preview()
 	_status()
@@ -387,26 +392,191 @@ func _draw_backyards(mb: MeshBuilder) -> void:
 				mb.quad("rubble", _v3(pe, y - 0.2), _v3(oe, y - 0.2), _v3(oe, te), _v3(pe, te), Vector3(along.x, 0, along.y))
 
 
-## The rubble base under each house: its outline carried down from the floor into the ground.
+## A house wall in the world: its two ends, its direction, the way it faces and what it looks onto.
+func _wall(h: Dictionary, i: int) -> Dictionary:
+	var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+	var n: Vector2 = -(h.back as Vector2)
+	var local: Array = h.local
+	var cnt := local.size()
+	var p: Vector2 = (h.m as Vector2) + ax * local[i].x + n * local[i].y
+	var q: Vector2 = (h.m as Vector2) + ax * local[(i + 1) % cnt].x + n * local[(i + 1) % cnt].y
+	var length := p.distance_to(q)
+	var dir := (q - p) / maxf(length, 0.001)
+	var out := Vector2(-dir.y, dir.x)
+	if out.dot((p + q) * 0.5 - (h.c as Vector2)) < 0.0:
+		out = -out
+	return {"p": p, "q": q, "len": length, "dir": dir, "out": out, "face": h.faces[i]}
+
+
+## The ground a wall stands on at a spot just outside it: the lane or paving beside a lane,
+## a back yard's floor where one has been cut, the hill elsewhere.
+func _foot_y(at: Vector2, face: String, fy: float) -> float:
+	if cut_at(at):
+		return fy
+	return _pave_y(at) if face == "lane" else height(at.x, at.y)
+
+
+## The base under each house (v1.24): rubble stone from the floor down into the ground, leaning
+## outward a little towards its foot (a batter), with a stone band along its top where it shows.
+## A tall base on a lane gets a cellar door; a middling one gets small barred vents.
+## Numbers: plots.json -> hill.base.
 func _draw_bases() -> void:
 	var mb := MeshBuilder.new()
+	if not mats.has("hole"):
+		var hm := StandardMaterial3D.new()
+		hm.albedo_color = Color(0.05, 0.045, 0.04)
+		hm.roughness = 1.0
+		mats["hole"] = hm
 	if hill and show_houses:
+		var B: Dictionary = plots.cfg.hill.base
+		var band := Color(0.78, 0.75, 0.69)
 		for h in plots.houses:
-			var top: float = float(h.floor_y) - 0.004
-			var bot: float = float(h.low_y) - 0.4
-			if top - bot < 0.45:
-				continue
-			var poly: Array = h.poly
-			var c: Vector2 = h.c
-			var n := poly.size()
-			for k in n:
-				var p: Vector2 = (poly[k] as Vector2) + ((poly[k] as Vector2) - c).normalized() * 0.07
-				var q: Vector2 = (poly[(k + 1) % n] as Vector2) + ((poly[(k + 1) % n] as Vector2) - c).normalized() * 0.07
-				var out := Vector2(-(q - p).y, (q - p).x).normalized()
-				if out.dot((p + q) * 0.5 - c) < 0.0:
-					out = -out
-				mb.quad("rubble", _v3(p, bot), _v3(q, bot), _v3(q, top), _v3(p, top), Vector3(out.x, 0, out.y))
+			var fy: float = h.floor_y
+			var cnt: int = (h.local as Array).size()
+			var rng := RandomNumberGenerator.new()
+			rng.seed = int(h.seed) * 131 + 17
+			for i in cnt:
+				var w := _wall(h, i)
+				if w.len < 0.3:
+					continue
+				var out3 := Vector3(w.out.x, 0, w.out.y)
+				var lane: bool = w.face == "lane"
+				var lean: float = float(B.batter_lane) if lane else float(B.batter)
+				var segs := maxi(1, int(ceil(float(w.len) / 1.0)))
+				var hs := []                                      # how much base shows at each sample
+				var feet := []
+				for k in segs + 1:
+					var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / segs)
+					var g := _foot_y(at + (w.out as Vector2) * 0.45, w.face, fy)
+					hs.append(fy - g)
+					feet.append(g)
+				for k in segs:
+					var p0: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / segs)
+					var p1: Vector2 = (w.p as Vector2).lerp(w.q, float(k + 1) / segs)
+					var h0: float = maxf(0.0, hs[k])
+					var h1: float = maxf(0.0, hs[k + 1])
+					if w.face == "party":
+						h0 = 0.0
+						h1 = 0.0
+					if maxf(hs[k], hs[k + 1]) < -0.05 and w.face != "party":
+						continue                                  # the ground is above the floor here: nothing shows
+					var b0: float = minf(float(feet[k]), fy) - 0.4
+					var b1: float = minf(float(feet[k + 1]), fy) - 0.4
+					var o0: float = 0.07 + minf(float(B.batter_max), lean * (fy - b0))
+					var o1: float = 0.07 + minf(float(B.batter_max), lean * (fy - b1))
+					var top := fy - 0.004
+					mb.quad("rubble", _v3(p0 + (w.out as Vector2) * o0, b0), _v3(p1 + (w.out as Vector2) * o1, b1),
+						_v3(p1 + (w.out as Vector2) * 0.07, top), _v3(p0 + (w.out as Vector2) * 0.07, top), out3)
+					# the stone band along the top, where at least a little base shows
+					if maxf(h0, h1) > float(B.band_from):
+						var bw: float = B.band_out
+						var bh: float = B.band_h
+						var a0 := p0 + (w.out as Vector2) * (0.07 + bw)
+						var a1 := p1 + (w.out as Vector2) * (0.07 + bw)
+						mb.quad("stone", _v3(a0, top - bh), _v3(a1, top - bh), _v3(a1, top + 0.01), _v3(a0, top + 0.01), out3, band)
+						mb.quad("stone", _v3(p0, top + 0.01), _v3(p1, top + 0.01), _v3(a1, top + 0.01), _v3(a0, top + 0.01), Vector3.UP, band)
+						mb.quad("stone", _v3(p0, top - bh), _v3(p1, top - bh), _v3(a1, top - bh), _v3(a0, top - bh), Vector3.DOWN, band.darkened(0.3))
+				if not lane or w.len < 3.0:
+					continue
+				# openings in a base that faces a lane: one cellar door where it is tall enough,
+				# otherwise small vents
+				var dir3 := Vector3(w.dir.x, 0, w.dir.y)
+				var basis := Basis(dir3, Vector3.UP, out3)
+				var door_done := false
+				var k := 0
+				while k < segs:
+					var hh: float = minf(hs[k], hs[k + 1])
+					var u := (float(k) + 0.5) / segs * float(w.len)
+					var ctr: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
+					var gy: float = maxf(feet[k], feet[k + 1])
+					var off: float = 0.07 + minf(float(B.batter_max), lean * (fy - gy + 0.4)) + 0.02
+					if not door_done and hh >= float(B.door_from) and u > 1.0 and u < float(w.len) - 1.0:
+						var dw: float = B.door_w
+						var dh: float = minf(float(B.door_h), hh - 0.22)
+						var c3 := _v3(ctr + (w.out as Vector2) * off, gy)
+						mb.box("stone", c3 + Vector3(0, dh * 0.5 + 0.06, 0), Vector3(dw + 0.34, dh + 0.12, 0.10), basis, band)
+						mb.box("wood", c3 + Vector3(0, dh * 0.5, 0) + out3 * 0.03, Vector3(dw, dh, 0.08), basis, Color(0.36, 0.27, 0.19))
+						for pl in 4:                                # the gaps between planks
+							mb.box("hole", c3 + Vector3(0, dh * 0.5, 0) + out3 * 0.05 + dir3 * (dw * (pl + 1) / 5.0 - dw * 0.5), Vector3(0.012, dh - 0.04, 0.05), basis)
+						mb.box("hole", c3 + Vector3(0, dh * 0.55, 0) + out3 * 0.08 + dir3 * (dw * 0.32), Vector3(0.05, 0.12, 0.03), basis)
+						door_done = true
+						_dbg.append("cellar %.0f,%.1f,%.0f,%.0f" % [ctr.x, gy + 1.0, ctr.y, rad_to_deg(atan2(w.out.x, w.out.y))])
+						k += 3
+						continue
+					if hh >= float(B.vent_from) and hh < float(B.door_from) and u > 0.8 and u < float(w.len) - 0.8 and rng.randf() < float(B.vent_chance):
+						var c3v := _v3(ctr + (w.out as Vector2) * off, gy + hh * 0.5 + 0.05)
+						mb.box("stone", c3v, Vector3(0.74, 0.54, 0.10), basis, band)
+						mb.box("hole", c3v + out3 * 0.03, Vector3(0.52, 0.32, 0.08), basis)
+						for bar in 3:
+							mb.box("stone", c3v + out3 * 0.06 + dir3 * (-0.13 + 0.13 * bar), Vector3(0.025, 0.32, 0.03), basis, Color(0.16, 0.15, 0.14))
+						k += 3
+						continue
+					k += 1
 	bases_mi.mesh = mb.commit(mats)
+
+
+## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
+## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
+## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
+func _draw_steps() -> void:
+	var mb := MeshBuilder.new()
+	if hill and show_houses:
+		var T: Dictionary = plots.cfg.hill.steps
+		var col := Color(0.80, 0.77, 0.71)
+		for h in plots.houses:
+			if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
+				continue
+			var info: Dictionary = house_nodes[h.key].get_meta("info")
+			var fy: float = h.floor_y
+			for i in mini((info.walls as Array).size(), (h.local as Array).size()):
+				var w := _wall(h, i)
+				for bay in info.walls[i].bays:
+					if not (bay.ground in ["door", "archdoor"]):
+						continue
+					var out: Vector2 = w.out
+					var dir: Vector2 = w.dir
+					var at: Vector2 = (w.p as Vector2) + dir * float(bay.u)
+					var out3 := Vector3(out.x, 0, out.y)
+					var dir3 := Vector3(dir.x, 0, dir.y)
+					var basis := Basis(dir3, Vector3.UP, out3)
+					var deep: float = T.depth
+					var ly := _pave_y(at + out * (deep + 0.3))
+					var drop := fy - ly
+					if drop < float(T.from):
+						if drop > -0.12:
+							mb.box("stone", _v3(at + out * 0.3, fy - 0.03), Vector3(1.3, 0.1, 0.5), basis, col)
+						continue
+					# the landing, solid down into the lane
+					var lw: float = T.landing
+					mb.box("stone", _v3(at + out * (deep * 0.5 + 0.05), (fy + ly) * 0.5 - 0.16), Vector3(lw, drop + 0.3, deep), basis, col)
+					# which way to go down: try both ways along the wall, take the shorter flight
+					var best := []
+					for sgn: float in [1.0, -1.0]:
+						var flight := []
+						var top := fy
+						var ok := false
+						for sidx in int(T.max_steps):
+							top -= drop / ceilf(drop / float(T.riser)) if sidx == 0 else float(T.riser)
+							var u := lw * 0.5 + float(T.tread) * (sidx + 0.5)
+							var sp := at + dir * (sgn * u)
+							var g := _pave_y(sp + out * (deep + 0.3))
+							if top <= g + 0.03:
+								ok = true
+								break
+							flight.append([sp, top, g])
+						if ok and (best.is_empty() or flight.size() < (best[0] as Array).size()):
+							best = [flight]
+					if best.is_empty():
+						continue
+					var shade := 0
+					_dbg.append("steps%d %.0f,%.1f,%.0f,%.0f drop %.2f" % [(best[0] as Array).size(), at.x, fy, at.y, rad_to_deg(atan2(out.x, out.y)), drop])
+					for st in best[0]:
+						var sp2: Vector2 = st[0]
+						var top2: float = st[1]
+						var g2: float = st[2]
+						shade += 1
+						mb.box("stone", _v3(sp2 + out * (deep * 0.5 + 0.05), (top2 + g2) * 0.5 - 0.16), Vector3(float(T.tread), top2 - g2 + 0.3, deep), basis, col.darkened(0.04 * (shade % 3)))
+	steps_mi.mesh = mb.commit(mats)
 
 
 func _draw_lanes() -> void:

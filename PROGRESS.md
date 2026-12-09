@@ -1749,3 +1749,10 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   `field.gdshader` (`cut_tex`), `plots.json -> hill`.
 - Checked by screenshots on the village layout on the hill, and flat ground for errors.
 - Details and rough edges: "Hillside: the uphill side (v1.23)" in `godot/README.md`.
+
+### Godot test v1.24 · Hillside: bases and doorsteps
+- Battered rubble base with a stone band, cellar doors and vents on lane fronts, thresholds,
+  landings and side flights of steps at doors above the lane.
+- `plot_field.gd` (`_wall`, `_foot_y`, `_draw_bases`, `_draw_steps`), `plots.json -> hill.base`, `hill.steps`.
+- Checked by aimed close-up screenshots on the village and awkward layouts.
+- Details and rough edges: "Hillside: bases and doorsteps (v1.24)" in `godot/README.md`.
