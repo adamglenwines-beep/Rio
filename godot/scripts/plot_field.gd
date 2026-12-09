@@ -26,6 +26,10 @@ var plots := Plots.new()
 var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
+var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
+var cut := PackedByteArray()                # top-down map of dug-out ground, CUT_CELL squares over +-CUT_HALF
+const CUT_HALF := 140.0
+const CUT_CELL := 0.25
 var mats := {}
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
 var cam: Camera3D
@@ -74,6 +78,7 @@ func refresh() -> void:
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
+	_uphill()
 	_draw_lanes()
 	_draw_yards()
 	_draw_plots()
@@ -223,6 +228,165 @@ func _floors() -> void:
 		h.low_y = minf(low, height(h.c.x, h.c.y))
 
 
+## The uphill side of each house (v1.23). Where the hill stands above the floor against a wall
+## that is open (not a lane front, not shared), a level back yard is cut into the hill and held
+## by a retaining wall. Where there is no room, or the cut would be too high, the hill runs up
+## to the wall and the floors below the ground get no windows there. Numbers: plots.json -> hill.
+func _uphill() -> void:
+	yards = []
+	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	cut = PackedByteArray()
+	cut.resize(cells * cells)
+	for h in plots.houses:
+		h["buried"] = {}
+	if hill:
+		var H: Dictionary = plots.cfg.hill
+		var gh: float = Kit.dim("ground_h")
+		var uh: float = Kit.dim("upper_h")
+		for hi in plots.houses.size():
+			var h: Dictionary = plots.houses[hi]
+			var near := []
+			for j in plots.houses.size():
+				if j != hi and (plots.houses[j].c as Vector2).distance_to(h.c) < 30.0:
+					near.append(plots.houses[j])
+			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+			var n: Vector2 = -(h.back as Vector2)
+			var local: Array = h.local
+			var cnt := local.size()
+			var fy: float = h.floor_y
+			for i in cnt:
+				if not (h.faces[i] in ["side", "back"]):
+					continue
+				var p: Vector2 = (h.m as Vector2) + ax * local[i].x + n * local[i].y
+				var q: Vector2 = (h.m as Vector2) + ax * local[(i + 1) % cnt].x + n * local[(i + 1) % cnt].y
+				var length := p.distance_to(q)
+				if length < 1.0:
+					continue
+				var dir := (q - p) / length
+				var out := Vector2(-dir.y, dir.x)
+				if out.dot((p + q) * 0.5 - (h.c as Vector2)) < 0.0:
+					out = -out
+				# how far the hill stands above the floor along this wall, and over which part of it
+				var steps := maxi(2, int(ceil(length)))
+				var s0 := -1.0
+				var s1 := -1.0
+				var dig_max := -1e9
+				for k in steps + 1:
+					var sd := length * k / steps
+					var at := p + dir * sd + out * 0.4
+					var dig := height(at.x, at.y) - fy
+					dig_max = maxf(dig_max, dig)
+					if dig > float(H.dig_min) * 0.5:
+						if s0 < 0.0:
+							s0 = sd
+						s1 = sd
+				if dig_max < float(H.dig_min):
+					continue
+				# room for a yard: how far out from the wall the ground is free of lanes and houses
+				var free := 0.0
+				var d := 0.6
+				var blocked := s1 - s0 < 1.5
+				while not blocked and d <= float(H.yard_depth) + 0.45:
+					var m := maxi(2, int(ceil(s1 - s0)))
+					for k in m + 1:
+						var pt := p + dir * lerpf(s0 + 0.3, s1 - 0.3, float(k) / m) + out * d
+						if plots.lane_at(pt) != 0:
+							blocked = true
+						for o in near:
+							if Plots._inside(o.poly, pt):
+								blocked = true
+								break
+						if blocked:
+							break
+					if not blocked:
+						free = d
+					d += 0.4
+				var depth := minf(float(H.yard_depth), free - 0.3)
+				var cut_h := -1e9
+				if depth >= float(H.yard_min):
+					for k in steps + 1:
+						var at2 := p + dir * lerpf(s0, s1, float(k) / steps) + out * depth
+						cut_h = maxf(cut_h, height(at2.x, at2.y) - fy)
+				if depth >= float(H.yard_min) and cut_h <= float(H.cut_max):
+					yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
+					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
+				else:
+					var under := 0
+					for f in int(h.floors) - 1:
+						if dig_max > (0.0 if f == 0 else gh + uh * (f - 1)) + float(H.bury_from):
+							under = f + 1
+					if under > 0:
+						h.buried[i] = under
+	if mats.has("field"):
+		var img := Image.create_from_data(cells, cells, false, Image.FORMAT_R8, cut)
+		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
+		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_half", CUT_HALF)
+
+
+## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
+func _cut_out(poly: Array) -> void:
+	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for q in poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	for iz in range(maxi(0, int((lo.y + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.y + CUT_HALF) / CUT_CELL) + 1)):
+		for ix in range(maxi(0, int((lo.x + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.x + CUT_HALF) / CUT_CELL) + 1)):
+			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL - CUT_HALF, (iz + 0.5) * CUT_CELL - CUT_HALF)):
+				cut[iz * cells + ix] = 255
+
+
+## Has the ground been dug out at this spot?
+func cut_at(p: Vector2) -> bool:
+	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var ix := int((p.x + CUT_HALF) / CUT_CELL)
+	var iz := int((p.y + CUT_HALF) / CUT_CELL)
+	return ix >= 0 and iz >= 0 and ix < cells and iz < cells and cut.size() > 0 and cut[iz * cells + ix] != 0
+
+
+## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
+## the back and both ends, standing a little above the hill it holds.
+func _draw_backyards(mb: MeshBuilder) -> void:
+	if not hill or yards.is_empty():
+		return
+	var H: Dictionary = plots.cfg.hill
+	var thick: float = H.wall_thick
+	var cap := Color(0.74, 0.71, 0.65)
+	for yd in yards:
+		var q: Array = yd.poly
+		var y: float = yd.y
+		mb.quad("cobble", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
+		for e in [[3, 2, 0.0], [0, 3, 0.03], [1, 2, 0.03]]:
+			var a: Vector2 = q[e[0]]
+			var b: Vector2 = q[e[1]]
+			var nn := Vector2(-(b - a).y, (b - a).x).normalized()        # pointing away from the yard
+			if nn.dot((a + b) * 0.5 - mid) < 0.0:
+				nn = -nn
+			a -= nn * float(e[2])
+			b -= nn * float(e[2])
+			var segs := maxi(1, int(ceil(a.distance_to(b))))
+			for k in segs:
+				var p0 := a.lerp(b, float(k) / segs)
+				var p1 := a.lerp(b, float(k + 1) / segs)
+				var t0 := maxf(height(p0.x, p0.y) + float(H.wall_over), y + float(H.wall_min))
+				var t1 := maxf(height(p1.x, p1.y) + float(H.wall_over), y + float(H.wall_min))
+				var o0 := p0 + nn * thick
+				var o1 := p1 + nn * thick
+				var bot := minf(y, minf(height(o0.x, o0.y), height(o1.x, o1.y))) - 0.3
+				mb.quad("rubble", _v3(p0, y - 0.2), _v3(p1, y - 0.2), _v3(p1, t1), _v3(p0, t0), Vector3(-nn.x, 0, -nn.y))
+				mb.quad("rubble", _v3(o0, bot), _v3(o1, bot), _v3(o1, t1), _v3(o0, t0), Vector3(nn.x, 0, nn.y))
+				mb.quad("stone", _v3(p0, t0), _v3(p1, t1), _v3(o1, t1), _v3(o0, t0), Vector3.UP, cap)
+			# close the two ends of this stretch of wall
+			for end in [[a, 1.0], [b, -1.0]]:
+				var pe: Vector2 = end[0]
+				var te := maxf(height(pe.x, pe.y) + float(H.wall_over), y + float(H.wall_min))
+				var oe := pe + nn * thick
+				var along := (a - b).normalized() * float(end[1])
+				mb.quad("rubble", _v3(pe, y - 0.2), _v3(oe, y - 0.2), _v3(oe, te), _v3(pe, te), Vector3(along.x, 0, along.y))
+
+
 ## The rubble base under each house: its outline carried down from the floor into the ground.
 func _draw_bases() -> void:
 	var mb := MeshBuilder.new()
@@ -318,6 +482,7 @@ func _draw_yards() -> void:
 		mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
 		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
 			mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
+	_draw_backyards(mb)
 	yards_mi.mesh = mb.commit(mats)
 	_draw_bases()
 
@@ -359,7 +524,7 @@ func _sync_houses() -> void:
 	var want := {}
 	for h in plots.houses:
 		if hill:
-			h.key = "%s@%.2f%s" % [h.key, h.floor_y, h.door_at]
+			h.key = "%s@%.2f%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried)]
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:

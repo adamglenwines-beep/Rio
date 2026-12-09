@@ -426,3 +426,29 @@ field's panel switches; what was drawn is kept (`--hill` for screenshots).
 6. Steps are one even flight with no landings; the change between cobbles and steps is abrupt.
 7. The plot rules ignore steepness: the same houses are planned on a cliff as on a field.
 8. The four layouts were drawn for flat ground. Nothing here has been drawn for the hill.
+
+## Hillside: the uphill side (v1.23)
+Second hillside run, the first of an unattended overnight series (10 Dec 2026): one rough point
+per build, each published under its own version so any can be rolled back.
+- **Back yards cut into the hill** (`PlotField._uphill`, `_draw_backyards`). Where the hill
+  stands more than 35 cm above a house's floor against a wall that is open (not a lane front,
+  not a shared wall), a level yard 2.4 m deep is cut behind that wall at floor level, paved,
+  with a rubble retaining wall and stone cap along the back and both ends. The wall stands
+  45 cm above the hill and at least 90 cm above the yard. The yard is shallower if a lane or
+  another house is in the way (at least 1.4 m).
+- **Buried floors.** Where there is no room for a yard, or the cut at its back would be more
+  than 3.4 m high, the hill runs up to the wall and every floor whose foot is more than 60 cm
+  below the ground gets no openings on that wall (`"buried"` in a wall's options, read by
+  `facade.gd`).
+- **The ground is not drawn where it has been dug out:** `field.gdshader` reads a top-down map
+  (`cut_tex`, quarter-metre squares) that `PlotField` fills in.
+- Numbers: `plots.json -> hill`.
+- Pictures: `screenshots/plots/v1.23-uphill-before-after.jpg`.
+
+**Rough**
+1. The yards are empty paving; neighbours' yards sit side by side at different levels with a
+   wall between, which is right, but there are no steps, doors or pots.
+2. A back door is not added to a wall that now has a yard.
+3. The camera and the see-through test still use the uncut hill, so the pointer can sit
+   slightly above a yard floor.
+4. The open hillside above the town is untouched: farm terraces belong to the full-terrain step.

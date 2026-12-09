@@ -60,6 +60,17 @@
     "blunt_width": 1.2,
     "apron": 1.4
   },
+  "hill": {
+    "about": "Hillside (v1.22 on). dig_min: a wall counts as dug into the hill when the ground outside it is this far above the house floor. Behind such a wall a level back yard is cut, yard_depth deep (at least yard_min, less if a lane or house is in the way), held by a retaining wall that stands wall_over above the hill and at least wall_min above the yard, wall_thick thick. If the cut at the back of the yard would be higher than cut_max, or there is no room, there is no yard: the hill runs up to the wall and every floor whose foot is more than bury_from below the ground gets no windows on that wall.",
+    "dig_min": 0.35,
+    "yard_depth": 2.4,
+    "yard_min": 1.4,
+    "cut_max": 3.4,
+    "bury_from": 0.6,
+    "wall_over": 0.45,
+    "wall_min": 0.9,
+    "wall_thick": 0.36
+  },
   "palette": {
     "tints": [[0.80, 0.34, 0.27], [0.91, 0.80, 0.56], [0.84, 0.56, 0.50], [0.90, 0.67, 0.33], [0.88, 0.52, 0.30],
               [0.74, 0.79, 0.66], [0.86, 0.60, 0.42], [0.93, 0.86, 0.70], [0.78, 0.45, 0.38], [0.85, 0.72, 0.52]],

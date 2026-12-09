@@ -1,6 +1,10 @@
 shader_type spatial;
 // Open ground of the path-drawing test field: dry grass and bare earth, mottled with noise.
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+// Hillside (v1.23): a top-down map of ground that has been dug out (back yards cut into the
+// hill); the ground is not drawn there.
+uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
+uniform float cut_half = 140.0;
 varying vec3 wp;
 
 void vertex() {
@@ -8,6 +12,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (texture(cut_tex, wp.xz / (2.0 * cut_half) + 0.5).r > 0.5) {
+		discard;
+	}
 	float n1 = texture(noise_tex, wp.xz * 0.011).r;
 	float n2 = texture(noise_tex, wp.xz * 0.09 + vec2(0.37, 0.11)).r;
 	float n3 = texture(noise_tex, wp.xz * 0.8).r;

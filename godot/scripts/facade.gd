@@ -193,6 +193,16 @@ static func compose(run: Dictionary) -> Dictionary:
 					kind = "balcony"
 			bay.upper.append(kind)
 
+	# hillside (v1.23): floors of this wall that are below the ground outside have no openings
+	var buried: int = mini(int(run.get("buried", 0)), floors)
+	if buried > 0:
+		for bay in bays:
+			bay.ground = "plain"
+			for f in range(1, buried):
+				bay.upper[f - 1] = "plain"
+		for f in buried:
+			balc.erase(f)
+
 	# a wall that is to carry a shrine needs one blank ground-floor bay
 	if run.get("shrine", false):
 		var blank := false

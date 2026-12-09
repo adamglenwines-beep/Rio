@@ -4,8 +4,8 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-**Latest version: Godot v1.22 (9 Dec 2026). The newest entries are at the bottom of this file
-(v1.18 to v1.22), and Claude's handoff notes and work order are in the `claude/` folder.**
+**Latest version: see the last entry at the bottom of this file (an overnight series of builds
+started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
 ## An earlier run: slope test, v1.17 (chat session, 9 Dec 2026)
 
@@ -1734,3 +1734,18 @@ recommended choices; this is that job, to be reviewed with v1.20 and v1.21.
 - Checked by screenshots and the pretend-mouse run on the hillside. Flat ground and the town
   scene render as before.
 - Details and rough edges: "First run on a hillside (v1.22)" in `godot/README.md`.
+
+## Overnight series from v1.23 (10 Dec 2026)
+Adam reviewed v1.20 to v1.22 ("good enough for now") and asked for as much of the work order
+as possible overnight, as separate builds that can each be rolled back. His choices by
+tick-box: go as far as possible (hillside, then zoning, then full terrain); hillside problems
+in Claude's order; publish each build; three tries at a problem, then skip it and report;
+zoning first as automatic uses with no painting; terrain as one fixed valley.
+
+### Godot test v1.23 · Hillside: back yards
+- Level back yards cut into the hill behind uphill walls, with retaining walls; floors left
+  underground get no windows; the ground is not drawn where it is dug out.
+- `plot_field.gd` (`_uphill`, `_cut_out`, `_draw_backyards`), `facade.gd` (`buried`),
+  `field.gdshader` (`cut_tex`), `plots.json -> hill`.
+- Checked by screenshots on the village layout on the hill, and flat ground for errors.
+- Details and rough edges: "Hillside: the uphill side (v1.23)" in `godot/README.md`.
