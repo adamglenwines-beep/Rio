@@ -923,11 +923,11 @@ func _slope_test(wall_shader: Shader) -> void:
 	_label("Stepped lane\nrises 32 cm per metre (about 18 degrees)\none step every half metre", Vector3(SLOPE_STEPS_X, 21.0, z0 - 12.0))
 	_label("Ramped lane\nrises 13 cm per metre (about 7 degrees)\ncobbles, no steps", Vector3(SLOPE_RAMP_X, 17.0, z0 - 12.0))
 	VIEWS.append_array([
-		{"name": "slope-both", "target": Vector3(SLOPE_AT.x, 6.0, -12.0), "yaw": 0.0, "pitch": -12.0, "dist": 58.0, "fov": 46.0},
-		{"name": "slope-steps", "target": Vector3(SLOPE_STEPS_X, 4.5, -10.0), "yaw": 0.0, "pitch": 6.0, "dist": 17.0, "fov": 58.0},
-		{"name": "slope-ramp", "target": Vector3(SLOPE_RAMP_X, 3.0, -10.0), "yaw": 0.0, "pitch": 2.0, "dist": 17.0, "fov": 58.0},
-		{"name": "slope-steps-bases", "target": Vector3(SLOPE_STEPS_X - 1.0, 3.2, -9.0), "yaw": 52.0, "pitch": -4.0, "dist": 9.0, "fov": 55.0},
-		{"name": "slope-ramp-bases", "target": Vector3(SLOPE_RAMP_X - 1.0, 1.6, -9.0), "yaw": 52.0, "pitch": -4.0, "dist": 9.0, "fov": 55.0},
+		{"name": "slope-both", "target": Vector3(SLOPE_AT.x, 4.0, -14.0), "yaw": 0.0, "pitch": -30.0, "dist": 64.0, "fov": 46.0},
+		{"name": "slope-steps", "target": Vector3(SLOPE_STEPS_X, 5.0, -14.0), "yaw": 0.0, "pitch": -24.0, "dist": 30.0, "fov": 50.0},
+		{"name": "slope-ramp", "target": Vector3(SLOPE_RAMP_X, 2.5, -14.0), "yaw": 0.0, "pitch": -24.0, "dist": 30.0, "fov": 50.0},
+		{"name": "slope-steps-walk", "target": Vector3(SLOPE_STEPS_X, 3.4, -8.0), "yaw": 0.0, "pitch": 5.0, "dist": 7.5, "fov": 62.0},
+		{"name": "slope-ramp-walk", "target": Vector3(SLOPE_RAMP_X, 2.2, -8.0), "yaw": 0.0, "pitch": 5.0, "dist": 7.5, "fov": 62.0},
 		{"name": "slope-above", "target": Vector3(SLOPE_AT.x, 3.0, -14.0), "yaw": 28.0, "pitch": -38.0, "dist": 62.0, "fov": 44.0},
 	])
 

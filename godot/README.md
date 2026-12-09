@@ -173,3 +173,31 @@ Walls only; roofs unchanged.
   For screenshots: `--plainwalls`.
 - House tints in `main.gd` are unchanged; the muting happens in the shader.
 - Pictures in `screenshots/walls/v1.16-*.jpg` (before/after pairs, and the browser renderer).
+
+## Slope test (v1.17)
+A separate hill west of the kit street (`_slope_test()` in `main.gd`, numbers in the `SLOPE_*`
+constants and `SLOPE_ROWS`). Views 65 (both lanes), 66–67 (each lane from above), 68–69
+(walking up each lane), 70 (from above at an angle).
+- **Two lanes side by side:** stepped (rises 32 cm per metre, one step every half metre) and
+  ramped (13 cm per metre, cobbles with pale stone bands). Each is 3 m wide and 30 m long, with
+  four kit houses on each side stepping up the hill.
+- **How a house meets the slope:** its floor is level, at the height of the lane at its door.
+  The door is the uphill bay of the front (`"door_at": "first" / "last"`, new in `facade.gd`).
+  The rest of the front is above the lane, on a rubble-stone base that gets taller downhill
+  (about 1.5 m on the steep lane, 0.6 m on the ramp). A stone doorstep joins door and lane.
+- `"base_y"` in a house spec tells the wall shader where the foot of the wall is, so damp and
+  gradient start at the house's own floor.
+
+**What the kit is missing on slopes (the point of the test):**
+1. A proper base piece. The base is a plain rubble box: no cellar door, vent or small window,
+   no batter, and the plinth band sits on top of it like a shelf.
+2. Doorsteps: plain blocks. Needs a kit landing with side steps, and a rail on steep lanes.
+3. Ground floors assume flat ground, so shops and boat-store arches cannot be used on a slope,
+   and there is no half-buried ground floor (door at the downhill end).
+4. Roofs do not know about neighbours: a lower hip roof runs into the taller house beside it.
+   Needs roofs that stop at a party wall.
+5. The wall of the taller house that shows above its lower neighbour is blank.
+6. Nothing behind the houses: no terraces, retaining walls or back yards on the hillside.
+7. The stepped lane is one even flight: no landings, no cobbled treads, no drain.
+8. Light: in the default afternoon light a 3 m lane between tall houses is dim and blue,
+   with little warm light bouncing down from the sunlit walls above.

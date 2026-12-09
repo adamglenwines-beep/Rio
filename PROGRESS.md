@@ -4,7 +4,26 @@ So a new session can pick up with "Read PROGRESS.md and continue". Read `CLAUDE.
 `DESIGN.md` first. Decisions made without the user (they asked not to be asked) are
 recorded here with the reason.
 
-## The current run: painted walls, v1.16 (chat session, 9 Dec 2026)
+## The current run: slope test, v1.17 (chat session, 9 Dec 2026)
+
+Step 2 of the work order in `DESIGN.md`. Adam chose: go on without a kit verdict yet, both a
+stepped and a ramped lane side by side, on a separate hill off to one side.
+
+- **v1.17 · Slope test:** `_slope_test()` in `godot/scripts/main.gd`. A hill west of the kit
+  street with a stepped lane (32 cm up per metre) and a ramped lane (13 cm per metre), four kit
+  houses each side of each lane (16 houses), views 65–70. Details and the list of what the kit
+  is missing on slopes are in `godot/README.md` under "Slope test (v1.17)".
+- **Decided without asking:**
+  - Every house keeps a level floor, set at its door, and the door goes at the uphill end of
+    the front (`door_at` in `scripts/facade.gd`). So nothing is buried, and the downhill end
+    stands on an exposed rubble base. The other choice (door downhill, uphill rooms half
+    buried) needs kit pieces that do not exist yet.
+  - Lanes are 3 m wide between house fronts.
+  - The two gradients are guesses for "steep enough to need steps" and "comfortable ramp".
+- **Checked:** PC renderer at midday and at the default afternoon time; browser renderer.
+  Pictures in `godot/screenshots/slope/`.
+
+## Earlier run: painted walls, v1.16 (chat session, 9 Dec 2026)
 
 Adam asked for the wall painting from the Luca list (item 4), walls only: roofs are left as
 they were. He also set the work order that follows (see "Work order" in `DESIGN.md`).
