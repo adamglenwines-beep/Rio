@@ -42,6 +42,9 @@ var _mark := PackedByteArray()   # per cell: 1 = open ground reached from outsid
 var _buckets := {}               # Vector2i (4 m squares) -> PackedInt32Array of [line, segment, line, segment, ...]
 var _tips := []                  # the paved tip in front of each wedge house's nose (gap filling leaves these alone)
 var _lane_polys := []            # the lanes as short overlapping outlines: [Rect2, PackedVector2Array]
+var ground := Callable()         # (Vector2) -> height of the land there; not set on flat ground. Supplied by whoever knows the land (v1.27)
+static var slope_on := true      # steepness rules (v1.27) on or off; kept while the scene is switched
+var too_steep := 0               # how many spots along lanes were left empty for being too steep
 static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
 
@@ -327,6 +330,7 @@ func path_bit(index: int) -> int:
 # ---------------------------------------------------------------- everything from the paths
 
 func generate() -> void:
+	too_steep = 0
 	lines.clear()
 	houses.clear()
 	wedges.clear()
@@ -587,6 +591,28 @@ func _strip(pi: int, side: float) -> void:
 		var w0 := rng.randf_range(float(H.width_from), float(H.width_to))
 		var d0 := rng.randf_range(float(H.depth_from), float(H.depth_to))
 		var placed := false
+		# steepness (v1.27): steeper land gets narrower, shallower houses; a lane that climbs along
+		# the front keeps the front short; land that is too steep gets no house at all
+		var steep := 0.0
+		if ground.is_valid() and slope_on and cfg.has("slope"):
+			var S: Dictionary = cfg.slope
+			var out_v: Vector2 = away.call(s)
+			var c := a + out_v * 4.0
+			var gx: float = (float(ground.call(c + Vector2(2, 0))) - float(ground.call(c - Vector2(2, 0)))) / 4.0
+			var gz: float = (float(ground.call(c + Vector2(0, 2))) - float(ground.call(c - Vector2(0, 2)))) / 4.0
+			var grade := Vector2(gx, gz).length()
+			if grade > float(S.too_steep):
+				too_steep += 1
+				s += 0.5
+				continue
+			steep = clampf((grade - float(S.gentle)) / maxf(float(S.steep) - float(S.gentle), 0.001), 0.0, 1.0)
+			var tang := Vector2(-out_v.y, out_v.x)
+			var along := absf(float(ground.call(a + tang * 3.0)) - float(ground.call(a - tang * 3.0))) / 6.0
+			w0 *= lerpf(1.0, float(S.width_scale), steep)
+			if along > 0.02:
+				w0 = minf(w0, float(S.front_rise) / along)
+			w0 = maxf(w0, w_min)
+			d0 = maxf(d_min, d0 * lerpf(1.0, float(S.depth_scale), steep))
 		# quick check first: if not even the smallest house fits here, none will
 		var widths := [w0, w0 * 0.85, maxf(w0 * 0.7, w_min), w_min]
 		var s_min := _front_end(off, cum, s, w_min)
@@ -627,6 +653,11 @@ func _strip(pi: int, side: float) -> void:
 						h["floors"] = int(_pick(H.floors, rng.randf()))
 						if w < 5.0 and h.floors < 4 and rng.randf() < 0.5:
 							h.floors += 1                       # narrow houses tend to be tall
+						if steep > 0.25 and steep < 0.7 and h.floors < 5 and rng.randf() < float(cfg.slope.taller_chance):
+							h.floors += 1                       # moderate slopes suit tall narrow houses
+						elif steep >= 0.7:
+							h.floors = mini(h.floors, int(cfg.slope.steep_floors_max))   # steep slopes suit small ones
+						h["steep"] = steep
 						if w * dd < 24.0:
 							h.floors = mini(h.floors, 3)        # a very small plot does not become a tower
 						h["wealth"] = _pick(H.wealth, rng.randf())

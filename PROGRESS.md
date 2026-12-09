@@ -1773,3 +1773,10 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   edits were applied with checks that stop if a line is not found; later edits keep that.
 - `plot_field.gd` (`_burial`, `_lane_y_on`), `facade.gd` (`bury`), `plots.json -> hill.door_reach`.
 - Details and rough edges: "Hillside: houses on two lanes (v1.26)" in `godot/README.md`.
+
+### Godot test v1.27 · Hillside: steepness rules
+- Plot rules read the land's slope: narrower, shallower houses on steeper land, short fronts
+  where the lane climbs, nothing where it is too steep.
+- `plots.gd` (`ground`, `slope_on`, in `_strip`), `plots.json -> slope`, button and `--noslope`.
+- Blocks layout on the hill: 112 houses without the rules, 133 with.
+- Details and rough edges: "Hillside: plot rules that know steepness (v1.27)" in `godot/README.md`.

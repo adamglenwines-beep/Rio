@@ -521,3 +521,24 @@ per build, each published under its own version so any can be rolled back.
    from the higher lane. The kit has no upper-floor door piece, so there is simply no door.
 2. Wedge houses still take their floor from the nearest lane at the nose, and their long
    fronts can run well above one lane.
+
+## Hillside: plot rules that know steepness (v1.27)
+- `plots.gd` is told the shape of the land through one function (`Plots.ground`, set by
+  `PlotField`; not set on flat ground). It still draws nothing and knows nothing about Godot's
+  scene.
+- Where a house is about to be tried along a lane, the slope of the land 4 m behind the lane's
+  edge is measured. Up to 8 cm per metre nothing changes. From there to 30 cm per metre the
+  front shrinks towards 72% of its flat-ground width and the depth towards 80%. On moderate
+  slopes a house has an even chance of one more floor; on the steepest, at most three floors.
+- A front is kept short enough that the lane climbs no more than 1.3 m along it, so houses step
+  up a steep lane instead of standing on a tall base at one end.
+- Land steeper than 42 cm per metre gets no house. (Nothing on the test hill is that steep
+  where the layouts are; the full-terrain step will use it.)
+- "Steepness rules: on / off" button on the hillside; `--noslope` for screenshots.
+- Numbers: `plots.json -> slope`.
+- Pictures: `screenshots/plots/v1.27-steepness-rules.jpg`.
+
+**Rough**
+1. Only rows along a lane follow these rules. Wedge houses and the pieces that fill gaps do not.
+2. The last house of a row can still be widened into a leftover, past the front-rise limit.
+3. The numbers are guesses; nobody has judged them.

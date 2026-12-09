@@ -54,6 +54,7 @@ var draw_btn: Button
 var delete_btn: Button
 var view_btn: Button
 var fill_btn: Button
+var slope_btn: Button
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -81,6 +82,7 @@ func _ready() -> void:
 func refresh() -> void:
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
+	plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
 	plots.generate()
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
@@ -1200,6 +1202,11 @@ func _ui() -> void:
 		Plots.fill_on = not Plots.fill_on
 		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
 		refresh())
+	if hill:
+		slope_btn = _button(box, " Steepness rules: on " if Plots.slope_on else " Steepness rules: off ", "v1.27: on steeper land houses are narrower and shallower, a front is kept short where the lane climbs along it, and land that is too steep is left empty. Off = the same plots as on flat ground.", func():
+			Plots.slope_on = not Plots.slope_on
+			slope_btn.text = " Steepness rules: on " if Plots.slope_on else " Steepness rules: off "
+			refresh())
 	_button(box, " Ground: hillside " if hill else " Ground: flat ", "v1.22, first run: the same paths and plots on a hillside. Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door, on a rubble base. What you drew is kept.", func():
 		hill = not hill
 		if reload.is_valid():
