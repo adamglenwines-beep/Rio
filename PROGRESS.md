@@ -1816,6 +1816,15 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   **Tune next:** wall lighting, things growing on the terraces, terraces giving way to the
   town. Details: "Terrace walls and cliffs as real shapes (v1.31)" in `godot/README.md`.
 
+### Godot test v1.32 · Things in the yards
+- Pots, washing lines, log piles, barrels, benches, carts and wells behind the houses, in
+  courtyards and in hillside back yards, chosen by each house's use. One try.
+- New `scripts/yard_life.gd` (rules) and `data/yards.json` (content); `plot_field.gd`
+  (`_draw_life`, "Yard things" button); `--nolife`.
+- **Got worse:** re-planning 0.1 to 0.2 s slower. **Tune next:** keep doors and windows
+  clear; tie the piles to real stock once goods exist. Details: "Things in the yards
+  (v1.32)" in `godot/README.md`.
+
 ### End of the overnight series: what got worse, what to tune next
 - **Got worse:** start-up and re-planning are slower on the hill (rules about 0.3 to 0.7 s,
   ground 0.4 to 0.75 s in the cloud workspace, against 0.3 s and 0.1 s at v1.22). Everything

@@ -1,0 +1,25 @@
+{
+  "about": "Things in the yards (v1.32): what stands against the back and side walls of houses, in courtyards and in the back yards cut into the hill. Rules in scripts/yard_life.gd. `fill`: the chance that the next free stretch of wall gets a thing; `gap_from`/`gap_to`: bare wall left between things, metres; `from_corner`: nothing this close to a wall's end. `things`: each kind takes `along` metres of wall and needs `deep` metres of open, level ground in front of the wall; `weight` is how likely it is at a home, a shop and a workshop (0 = never); `prop` names a piece of the prop kit (data/kit_props.json), `turn` turns it (degrees), `variants` are the kit variants to pick from; kinds without `prop` are built in code (pots, jar, washing). `washing`: the line is hung `height` above the ground and runs out from the wall up to `reach` metres, to the wall opposite if there is one, otherwise to a pole. `well`: a courtyard gets a well where there is `clear` metres of open ground all round, wells at least `apart` metres from each other.",
+  "fill": 0.6,
+  "gap_from": 0.5,
+  "gap_to": 3.0,
+  "from_corner": 0.5,
+  "things": {
+    "pots":     {"along": 2.2, "deep": 0.9, "weight": {"home": 4.0, "shop": 2.0, "workshop": 0.5}},
+    "jar":      {"along": 1.0, "deep": 1.0, "weight": {"home": 1.0, "shop": 1.5, "workshop": 0.5}},
+    "washing":  {"along": 0.6, "deep": 2.6, "weight": {"home": 3.0, "shop": 1.0, "workshop": 0.5}},
+    "barrel":   {"along": 0.9, "deep": 0.9, "weight": {"home": 1.0, "shop": 1.5, "workshop": 1.5}, "prop": "barrel"},
+    "barrels":  {"along": 2.5, "deep": 1.5, "weight": {"home": 0.3, "shop": 1.5, "workshop": 1.5}, "prop": "barrel_group", "variants": ["Fill1", "Fill2"]},
+    "logs":     {"along": 2.9, "deep": 2.0, "weight": {"home": 2.0, "shop": 0.5, "workshop": 1.5}, "prop": "log_pile", "variants": ["Fill1", "Fill2"]},
+    "crates":   {"along": 2.1, "deep": 1.1, "weight": {"home": 0.2, "shop": 2.5, "workshop": 1.0}, "prop": "crate_stack", "variants": ["Fill0", "Fill1", "Fill2"]},
+    "sacks":    {"along": 2.0, "deep": 1.7, "weight": {"home": 0.2, "shop": 1.5, "workshop": 1.0}, "prop": "sack_pile", "variants": ["Fill0", "Fill1"]},
+    "cask":     {"along": 1.5, "deep": 1.2, "weight": {"home": 0.5, "shop": 1.0, "workshop": 0.5}, "prop": "wine_cask"},
+    "bench":    {"along": 1.9, "deep": 0.8, "weight": {"home": 1.5, "shop": 0.5, "workshop": 0.3}, "prop": "bench_stone"},
+    "planter":  {"along": 1.9, "deep": 0.7, "weight": {"home": 1.5, "shop": 0.5, "workshop": 0.0}, "prop": "planter"},
+    "planks":   {"along": 3.1, "deep": 1.6, "weight": {"home": 0.0, "shop": 0.0, "workshop": 3.0}, "prop": "plank_stack", "variants": ["Fill1", "Fill2"]},
+    "stone":    {"along": 2.2, "deep": 1.4, "weight": {"home": 0.0, "shop": 0.0, "workshop": 2.0}, "prop": "stone_stack", "variants": ["Fill1", "Fill2"]},
+    "cart":     {"along": 2.3, "deep": 1.3, "weight": {"home": 0.2, "shop": 1.0, "workshop": 2.0}, "prop": "handcart", "turn": 90, "variants": ["Empty", "Loaded"]}
+  },
+  "washing": {"height": 2.3, "reach": 5.5},
+  "well": {"clear": 2.6, "apart": 30.0}
+}

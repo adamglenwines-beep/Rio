@@ -654,3 +654,33 @@ colour tuning.
 5. Nothing grows on the terraces yet (no vines, olives or sheds), and the sea has no surf
    at the cliff foot.
 6. Start-up in the valley is a little slower (the ground is cut once, at load).
+
+## Things in the yards (v1.32)
+The backs of the houses were bare. Now they are lived in.
+- **What:** pots, oil jars, washing lines, log piles, barrels, crates, sacks, casks, stone
+  benches, planters, plank and stone stacks, handcarts, and a well in each courtyard that has
+  room for one. Homes get mostly pots, washing, logs and benches; shops get crates, sacks
+  and barrels; workshops get planks, stone and carts.
+- **Rules** are in the new `scripts/yard_life.gd` (no drawing, no scene access) and every
+  number and the whole list of things in the new `data/yards.json`: how much room each thing
+  needs, how likely it is for each use, how far apart wells stand. Add a line there to add a
+  thing.
+- **Where:** along every house wall that looks onto open ground (not a lane, not a
+  neighbour) where the ground in front is free and level: behind rows of houses, round
+  courtyards, and in the back yards cut into the hill. On a hillside nothing is put on the
+  raw slope. A washing line runs to the wall opposite if there is one, otherwise to a pole.
+- **Drawing** (`plot_field.gd`, `_draw_life`): pots, jars and washing are built in code
+  (`props.gd`); the rest are pieces of the prop kit made in Blender (`prop_kit.gd`).
+- **"Yard things: on/off"** button; `--nolife` for screenshots.
+- Pictures: `screenshots/plots/v1.32-yards.jpg`.
+
+**Rough**
+1. Things do not know about doors or windows in the wall behind them: a log pile can stand
+   in front of a back door, a washing line can cross a window.
+2. Things mean nothing yet: a log pile is not firewood in stock. When goods exist, the
+   piles should show what the household really has.
+3. Out on open ground behind a single row, washing poles stand in the field with no yard
+   wall or fence round them.
+4. Re-planning is about 0.1 to 0.2 s slower with things on.
+5. Wells are placed by room alone; one big courtyard can get two.
+

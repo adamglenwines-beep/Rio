@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.31 · Terrace walls and cliffs"
+const VERSION := "Borgo · Godot test v1.32 · Things in the yards"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1121,6 +1121,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--uses"):         # plots coloured by use (v1.29)
 		field.show_houses = false
 		field.view = "uses"
+	if OS.get_cmdline_user_args().has("--nolife"):
+		YardLife.on = false
 	if OS.get_cmdline_user_args().has("--nouses"):
 		Uses.on = false
 	if OS.get_cmdline_user_args().has("--noslope"):

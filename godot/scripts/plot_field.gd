@@ -62,6 +62,10 @@ var uses_btn: Button
 var use_counts := {}                        # how many plots have each use (v1.29)
 var view := "houses"                        # houses / plots / uses
 var dress_mi := MeshInstance3D.new()          # shop awnings and signs (v1.29)
+var life_mi := MeshInstance3D.new()           # things in the yards built in code: pots, jars, washing (v1.32)
+var life_props := Node3D.new()                # and the ones from the prop kit
+var life_count := 0
+var life_btn: Button
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -71,7 +75,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -103,6 +107,7 @@ func refresh() -> void:
 	_sync_houses()
 	_draw_steps()
 	_draw_dressing()
+	_draw_life()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
@@ -900,6 +905,72 @@ func _draw_dressing() -> void:
 	dress_mi.mesh = mb.commit(mats)
 
 
+## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
+## height and drawn. Walls that look onto a lane or a neighbour get nothing.
+func _draw_life() -> void:
+	for c in life_props.get_children():
+		c.queue_free()
+	var mb := MeshBuilder.new()
+	life_count = 0
+	if show_houses and YardLife.on:
+		var stretches := []
+		for h in plots.houses:
+			for i in (h.faces as Array).size():
+				if h.faces[i] == "lane" or h.faces[i] == "party":
+					continue
+				var w := _wall(h, i)
+				if float(w.len) < 2.0:
+					continue
+				stretches.append({"p": w.p, "dir": w.dir, "out": w.out, "len": w.len, "use": h.get("use", "home"), "seed": int(h.seed) * 7 + i})
+		var level_ok := Callable()
+		if hill:
+			level_ok = func(p: Vector2) -> bool: return cut_at(p) or not is_nan(court_at(p))
+		var things := YardLife.plan(plots, stretches, level_ok)
+		life_count = things.size()
+		var rng := RandomNumberGenerator.new()
+		var y_at := func(p: Vector2) -> float:
+			if not hill:
+				return 0.03
+			if cut_at(p):                                     # a back yard: its floor is the nearest house's floor
+				var best := 1e9
+				var fy := 0.0
+				for yd in yards:
+					var m: Vector2 = ((yd.poly[0] as Vector2) + yd.poly[2]) * 0.5
+					if m.distance_to(p) < best:
+						best = m.distance_to(p)
+						fy = yd.y
+				return fy + 0.02
+			return _ground_y(p) + 0.03
+		for t in things:
+			rng.seed = int(t.seed)
+			var at: Vector2 = t.at
+			var dir: Vector2 = t.dir
+			var out: Vector2 = t.out
+			var y: float = y_at.call(at + out * 0.5)
+			var dir3 := Vector3(dir.x, 0, dir.y)
+			var out3 := Vector3(out.x, 0, out.y)
+			if t.kind == "pots":
+				var half: float = float(t.along) * 0.5 - 0.2
+				Props.pot_row(mb, rng, _v3(at - dir * half + out * 0.3, y), _v3(at + dir * half + out * 0.3, y), rng.randi_range(3, 6), out3)
+			elif t.kind == "jar":
+				Props.jar(mb, _v3(at + out * 0.5, y), rng.randf_range(0.8, 1.05))
+				if rng.randf() < 0.5:
+					Props.pot(mb, rng, _v3(at + out * 0.4 + dir * 0.6, y), rng.randf_range(0.7, 1.2))
+			elif t.kind == "washing":
+				var hgt: float = YardLife.cfg.washing.height
+				var to: Vector2 = t.to
+				Props.washing_line(mb, rng, _v3(at + out * 0.05, y + hgt), _v3(to, y + hgt))
+				if t.pole:
+					mb.box("wood", _v3(to, y + hgt * 0.5 + 0.1), Vector3(0.09, hgt + 0.2, 0.09), Basis.IDENTITY, Color(0.36, 0.29, 0.22))
+			else:
+				var size := PropKit.size(t.prop, t.variant)
+				var deep := size.x if absf(float(t.turn)) > 45.0 else size.z
+				var c := at if t.kind == "well" else at + out * (0.15 + deep * 0.5)
+				PropKit.add(life_props, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
+			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [t.kind, at.x, y + 1.0, at.y, rad_to_deg(atan2(out.x, out.y))])
+	life_mi.mesh = mb.commit(mats)
+
+
 ## Doorsteps (v1.24). Every door gets a stone threshold. Where the lane is lower than the floor
 ## at the door, a landing at floor level and a flight of steps along the wall, climbing down in
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
@@ -1323,6 +1394,10 @@ func _ui() -> void:
 		view = {"houses": "plots", "plots": "uses", "uses": "houses"}[view]
 		show_houses = view == "houses"
 		view_btn.text = {"houses": " Showing: houses ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
+		refresh())
+	life_btn = _button(box, " Yard things: on " if YardLife.on else " Yard things: off ", "v1.32: pots, washing lines, woodpiles, barrels, benches and wells behind the houses, in courtyards and in back yards, chosen by what each house is used for.", func():
+		YardLife.on = not YardLife.on
+		life_btn.text = " Yard things: on " if YardLife.on else " Yard things: off "
 		refresh())
 	uses_btn = _button(box, " Uses: on " if Uses.on else " Uses: off ", "v1.29, first zoning build: each plot is given a use automatically. Shops gather at junctions and on busy lanes, workshops at the edge of the town and by dead ends, the rest are homes. Off = every plot is a home, as before.", func():
 		Uses.on = not Uses.on

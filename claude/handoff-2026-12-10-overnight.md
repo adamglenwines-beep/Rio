@@ -20,7 +20,7 @@ build nothing until he says go.
 
 ## Where things stand
 - **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ — label "Borgo · Godot test
-  v1.31 · Terrace walls and cliffs" (v1.31 onward were built after the overnight series, on
+  v1.32 · Things in the yards" (v1.31 onward were built after the overnight series, on
   Adam's "if there is anything else you can build, please do").
 - `main`, `godot-v1` and the session branch `ccr-52156898-f3f0j0` are at the same commit.
   Each version is its own pair of commits, so any can be rolled back to.
@@ -40,6 +40,7 @@ build nothing until he says go.
 | v1.29 | Uses: homes, shops, workshops chosen automatically; shop fronts, awnings, signs; a uses view | Works. Uses do nothing yet |
 | v1.30 | Valley by the sea | Rough. Town in the valley works; no real cliffs; terraces break up at a distance |
 | v1.31 | Terraces cut into level strips with dry-stone walls; rock-face cliffs; boulders | Better than v1.30. Shaded walls very dark; nothing grows on the terraces |
+| v1.32 | Things in the yards: pots, washing, log piles, barrels, benches, carts, wells, by use | Works. Ignores doors and windows; means nothing yet |
 
 Details and each build's rough list: `godot/README.md`. Decisions and what got worse:
 the end of `PROGRESS.md`.
