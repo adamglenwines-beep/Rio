@@ -392,3 +392,37 @@ becomes a see-through ghost; this also applies to whatever hides the ground unde
 - The ghost is a switch, not a gradual fade.
 - Pictures: `screenshots/plots/v1.21-*.jpg`.
 - **Not judged by anyone:** how the camera feels. That needs Adam's mouse.
+
+## First run on a hillside (v1.22)
+Step 3b of the work order, first run, done unattended with Claude's own choices (Adam asked
+for the next job on the list with the recommended choices). "Ground: flat / hillside" in the
+field's panel switches; what was drawn is kept (`--hill` for screenshots).
+- **The hill** (`PlotField.height`): rises to the north, steeper the further up (about 13 cm
+  per metre in the middle of the layouts, 28 at the top), and gently to both sides, so the
+  middle is a shallow valley. One fixed shape, not editable.
+- **The plots are still worked out on the map.** `plots.gd` knows nothing about height; the
+  hillside is applied in `plot_field.gd` afterwards (`_lane_heights`, `_floors`, `_draw_bases`).
+- **Lanes** are level from side to side, at the height of the highest ground under them, with
+  a rubble retaining wall on the low side. Height is evened out over a few metres. A joining
+  lane eases to the height of the lane it joins over 6 m. Where a lane rises more than 20 cm
+  per metre it becomes stone steps, one every half metre; otherwise cobbles.
+- **Houses** follow the v1.17 slope-test rule: a level floor at the height of the lane at the
+  door, the door at the uphill end of the front, and a rubble base from the floor down into the
+  ground on the downhill side. A piece added to a house shares that house's floor.
+- Paving follows the lane beside a lane and the ground elsewhere. Drawing, the preview, the
+  camera (turning point, height limit) and the see-through ghosts all follow the ground.
+- Pictures: `screenshots/plots/v1.22-*.jpg`.
+
+**What is rough (first run, expect several more)**
+1. The base is still the plain rubble box of v1.17 (no cellar door, batter or proper plinth),
+   and there are no doorsteps or landings.
+2. On the uphill side the ground simply runs into the back wall; ground-floor windows there
+   can be half buried. No half-buried ground floor, no terraces or retaining walls behind.
+3. A house that fronts two lanes takes its floor from the front one only, so its back door
+   can float above or sit below the other lane.
+4. Neighbours' floors step by whatever the lane does; window lines do not line up and a
+   taller wall shows blank above a lower roof (as on flat ground).
+5. Courtyard paving follows the raw ground, so a courtyard on a slope is a tilted sheet.
+6. Steps are one even flight with no landings; the change between cobbles and steps is abrupt.
+7. The plot rules ignore steepness: the same houses are planned on a cliff as on a field.
+8. The four layouts were drawn for flat ground. Nothing here has been drawn for the hill.

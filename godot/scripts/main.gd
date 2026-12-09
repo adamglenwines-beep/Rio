@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.21 · Filled gaps and a city-builder camera"
+const VERSION := "Borgo · Godot test v1.22 · Filled gaps, city-builder camera, first hillside"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -314,6 +314,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
+		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
 	fader.cam = cam
 	fader.cursor = plot_mode
 	add_child(fader)
@@ -1059,9 +1060,42 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	fm.shader = load("res://shaders/field.gdshader")
 	fm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mats["field"] = fm
+	if OS.get_cmdline_user_args().has("--hill"):
+		PlotField.hill = true
 	var mb := MeshBuilder.new()
 	var s := 400.0
-	mb.quad("field", Vector3(-s, 0, s), Vector3(s, 0, s), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
+	if not PlotField.hill:
+		mb.quad("field", Vector3(-s, 0, s), Vector3(s, 0, s), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
+	else:
+		# the hillside (v1.22): a fine grid where the town is, a coarse one (set a little lower) beyond
+		for grid in [[140.0, 2.0, 0.0], [s, 8.0, -0.25]]:
+			var half: float = grid[0]
+			var st: float = grid[1]
+			var x := -half
+			while x < half - 0.01:
+				var z := -half
+				while z < half - 0.01:
+					if st > 2.0 and absf(x + st * 0.5) < 136.0 and absf(z + st * 0.5) < 136.0:
+						z += st
+						continue
+					var p00 := Vector3(x, PlotField.height(x, z) + grid[2], z)
+					var p10 := Vector3(x + st, PlotField.height(x + st, z) + grid[2], z)
+					var p11 := Vector3(x + st, PlotField.height(x + st, z + st) + grid[2], z + st)
+					var p01 := Vector3(x, PlotField.height(x, z + st) + grid[2], z + st)
+					var nrm := (p01 - p00).cross(p10 - p00).normalized()
+					mb.quad("field", p01, p11, p10, p00, nrm)
+					z += st
+				x += st
+		var rub := ShaderMaterial.new()                      # rubble stone for house bases and retaining walls
+		rub.shader = load("res://shaders/plaster_tex.gdshader")
+		rub.set_shader_parameter("gain", 1.05)
+		rub.set_shader_parameter("tex_scale", 0.45)
+		rub.set_shader_parameter("top_y", 1000.0)
+		rub.set_shader_parameter("col_tex", _tex("Bricks078_c"))
+		rub.set_shader_parameter("nrm_tex", _tex("Bricks078_n"))
+		rub.set_shader_parameter("rgh_tex", _tex("Bricks078_r"))
+		_parallax(rub, "Bricks078", "")
+		mats["rubble"] = rub
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit(mats)
 	mi.name = "Ground"
@@ -1069,6 +1103,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field = PlotField.new()
 	field.mats = mats
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
+	field.reload = func():
+		keep_time = time_h
+		keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
+		get_tree().reload_current_scene()
 	field.show_houses = not OS.get_cmdline_user_args().has("--flatplots")
 	if OS.get_cmdline_user_args().has("--nofill"):
 		Plots.fill_on = false

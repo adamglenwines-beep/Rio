@@ -1717,3 +1717,17 @@ hides the ground under the pointer.
 - Checked by screenshots only (ghosting off / on / zoomed out / under a pretend pointer).
   **Camera feel has not been judged by anyone.**
 - Details: "City-builder camera and see-through buildings (v1.21)" in `godot/README.md`.
+
+## Godot test v1.22 · First run on a hillside (9 Dec 2026, overnight)
+Step 3b, first run. Adam went to bed after asking for the next job on the list with Claude's
+recommended choices; this is that job, to be reviewed with v1.20 and v1.21.
+- Choices made by Claude: one fixed hill shape with a flat/hillside switch; plots still planned
+  on the map and set on the ground afterwards; lanes level across with a retaining wall; steps
+  above 20 cm per metre; houses by the v1.17 slope-test rule (level floor at the door, door
+  uphill, rubble base).
+- `plot_field.gd`: `hill`, `height`, `_lane_heights`, `lane_y_at`, `_floors`, `_draw_bases`,
+  lanes and paving drawn on the ground. `plots.gd`: `nearest_sample`. `main.gd`: hillside
+  ground mesh, `--hill`, the camera's ground function.
+- Checked by screenshots and the pretend-mouse run on the hillside. Flat ground and the town
+  scene render as before.
+- Details and rough edges: "First run on a hillside (v1.22)" in `godot/README.md`.

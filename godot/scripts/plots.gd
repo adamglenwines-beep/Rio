@@ -1048,6 +1048,27 @@ func lane_dist(p: Vector2) -> float:
 	return best
 
 
+## The lane sample nearest a spot: [line, index, distance] ([-1, 0, 99] if none within about 6 m).
+func nearest_sample(p: Vector2) -> Array:
+	var best := [-1, 0, 99.0]
+	var bx := int(floor(p.x / BUCKET))
+	var bz := int(floor(p.y / BUCKET))
+	for dz in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var arr = _buckets.get(Vector2i(bx + dx, bz + dz))
+			if arr == null:
+				continue
+			var k := 0
+			while k < arr.size():
+				var lp: PackedVector2Array = lines[arr[k]].pts
+				var si: int = arr[k + 1]
+				var d := p.distance_to(lp[si])
+				if d < best[2]:
+					best = [arr[k], si, d]
+				k += 2
+	return best
+
+
 static func _area(poly: Array) -> float:
 	var a := 0.0
 	var n := poly.size()

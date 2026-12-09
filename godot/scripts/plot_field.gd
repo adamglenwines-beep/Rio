@@ -19,7 +19,13 @@ const KIND_COLOURS := {
 	"annex": Color(0.85, 0.85, 0.85),       # a piece added to the house beside it (drawn in a paler shade of that house)
 }
 
+static var hill := false                   # hillside ground (v1.22) or flat; kept while the scene is reloaded
+const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
+
 var plots := Plots.new()
+var reload := Callable()                    # supplied by main.gd: rebuild the scene (the ground changes with `hill`)
+var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
+var bases_mi := MeshInstance3D.new()
 var mats := {}
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
 var cam: Camera3D
@@ -47,7 +53,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -66,6 +72,8 @@ func refresh() -> void:
 	var t0 := Time.get_ticks_msec()
 	plots.generate()
 	var t1 := Time.get_ticks_msec()
+	_lane_heights()
+	_floors()
 	_draw_lanes()
 	_draw_yards()
 	_draw_plots()
@@ -81,41 +89,237 @@ func _v3(p: Vector2, y := 0.0) -> Vector3:
 	return Vector3(p.x, y, p.y)
 
 
+# ---------------------------------------------------------------- the hillside (v1.22)
+#
+# The plots are still worked out on the map (plots.gd knows nothing about height). Here the
+# result is set on the ground: lanes follow it, each house gets a level floor at the height of
+# the lane at its door, and a rubble base carries it down to the ground on the downhill side.
+
+## Height of the ground at a spot. Flat ground is 0 everywhere.
+static func height(x: float, z: float) -> float:
+	if not hill:
+		return 0.0
+	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
+	var rise := 0.0022 * t * t if t < 90.0 else 0.0022 * 8100.0 + 0.396 * (t - 90.0)
+	var ax := absf(x)                            # and to both sides, so the middle is a shallow valley
+	var side := 0.0020 * ax * ax if ax < 80.0 else 0.0020 * 6400.0 + 0.32 * (ax - 80.0)
+	return rise + side
+
+
+func _g3(p: Vector2, dy := 0.0) -> Vector3:
+	return Vector3(p.x, height(p.x, p.y) + dy, p.y)
+
+
+## The height of every lane's surface along its length. A lane is level from side to side, at
+## the height of the highest ground under it (so it never sinks into the hill; on the low side
+## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
+func _lane_heights() -> void:
+	lane_ys = []
+	var hw := plots.half_w
+	for ln in plots.lines:
+		var pts: PackedVector2Array = ln.pts
+		var nrm: PackedVector2Array = ln.nrm
+		var raw := PackedFloat32Array()
+		for i in pts.size():
+			var a := pts[i] - nrm[i] * hw
+			var b := pts[i] + nrm[i] * hw
+			raw.append(maxf(height(pts[i].x, pts[i].y), maxf(height(a.x, a.y), height(b.x, b.y))))
+		var ys := PackedFloat32Array()
+		var n := raw.size()
+		for i in n:
+			var sum := 0.0
+			var cnt := 0
+			for j in range(i - 3, i + 4):
+				var jj := posmod(j, n - 1) if ln.closed else j
+				if jj >= 0 and jj < n:
+					sum += raw[jj]
+					cnt += 1
+			ys.append(sum / cnt if hill else 0.0)
+		lane_ys.append(ys)
+	# where lanes meet, the joining lane takes the height of the lane it joins
+	if hill:
+		for li in plots.lines.size():
+			var pts: PackedVector2Array = plots.lines[li].pts
+			if plots.lines[li].closed or pts.size() < 8:
+				continue
+			for at_end in [false, true]:
+				var e := pts[pts.size() - 1] if at_end else pts[0]
+				var best := -1
+				var bi := 0
+				var bd := 1.6
+				for lj in plots.lines.size():
+					if lj == li:
+						continue
+					var q: PackedVector2Array = plots.lines[lj].pts
+					for k in q.size():
+						if q[k].distance_to(e) < bd:
+							bd = q[k].distance_to(e)
+							best = lj
+							bi = k
+				if best < 0:
+					continue
+				var want: float = lane_ys[best][bi]
+				var ys: PackedFloat32Array = lane_ys[li]
+				var n := ys.size()
+				var blend := mini(12, n - 1)                 # eased in over 6 m
+				for k in blend + 1:
+					var idx := (n - 1 - k) if at_end else k
+					var f := 1.0 - float(k) / blend
+					f = f * f * (3.0 - 2.0 * f)
+					ys[idx] = lerpf(ys[idx], want, f)
+				lane_ys[li] = ys
+
+
+## The lane surface height near a spot (the ground height if no lane is near).
+func lane_y_at(p: Vector2) -> float:
+	if not hill:
+		return 0.0
+	var ns := plots.nearest_sample(p)
+	if ns[0] < 0 or ns[0] >= lane_ys.size():
+		return height(p.x, p.y)
+	return lane_ys[ns[0]][ns[1]]
+
+
+## The paving height at a spot: lane level beside a lane, the ground elsewhere.
+func _pave_y(p: Vector2) -> float:
+	if not hill:
+		return 0.0
+	var ns := plots.nearest_sample(p)
+	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < 4.5:
+		return maxf(lane_ys[ns[0]][ns[1]], height(p.x, p.y))
+	return height(p.x, p.y)
+
+
+## Each house's floor height, and which end of its front the door goes (the uphill end).
+func _floors() -> void:
+	for h in plots.houses:
+		h["floor_y"] = 0.0
+		h["door_at"] = ""
+		h["low_y"] = 0.0
+	if not hill:
+		return
+	for h in plots.houses:
+		var a: Vector2 = h.a
+		var b: Vector2 = h.b
+		var w := a.distance_to(b)
+		var d_in := minf(1.45, w * 0.5)
+		var dir := (b - a) / maxf(w, 0.01)
+		var ya := lane_y_at(a + dir * d_in - (h.back as Vector2) * 0.5)
+		var yb := lane_y_at(b - dir * d_in - (h.back as Vector2) * 0.5)
+		h.floor_y = maxf(ya, yb)
+		if absf(ya - yb) > 0.15 and h.kind != "wedge":
+			# which end is "first" for the kit: the left end as seen from the lane
+			var ax := Vector2(cos(h.yaw), -sin(h.yaw))
+			var a_is_left: bool = (a - (h.m as Vector2)).dot(ax) < 0.0
+			var a_up := ya > yb
+			h.door_at = "first" if a_up == a_is_left else "last"
+	for h in plots.houses:
+		if h.kind == "annex" and h.has("owner"):
+			h.floor_y = plots.houses[h.owner].floor_y           # an added piece shares its house's floor
+			h.door_at = ""
+		var low := 1e9
+		for q in h.poly:
+			low = minf(low, height(q.x, q.y))
+		h.low_y = minf(low, height(h.c.x, h.c.y))
+
+
+## The rubble base under each house: its outline carried down from the floor into the ground.
+func _draw_bases() -> void:
+	var mb := MeshBuilder.new()
+	if hill and show_houses:
+		for h in plots.houses:
+			var top: float = float(h.floor_y) - 0.004
+			var bot: float = float(h.low_y) - 0.4
+			if top - bot < 0.45:
+				continue
+			var poly: Array = h.poly
+			var c: Vector2 = h.c
+			var n := poly.size()
+			for k in n:
+				var p: Vector2 = (poly[k] as Vector2) + ((poly[k] as Vector2) - c).normalized() * 0.07
+				var q: Vector2 = (poly[(k + 1) % n] as Vector2) + ((poly[(k + 1) % n] as Vector2) - c).normalized() * 0.07
+				var out := Vector2(-(q - p).y, (q - p).x).normalized()
+				if out.dot((p + q) * 0.5 - c) < 0.0:
+					out = -out
+				mb.quad("rubble", _v3(p, bot), _v3(q, bot), _v3(q, top), _v3(p, top), Vector3(out.x, 0, out.y))
+	bases_mi.mesh = mb.commit(mats)
+
+
 func _draw_lanes() -> void:
 	var mb := MeshBuilder.new()
 	var hw := plots.half_w
 	var pale := Color(0.80, 0.76, 0.69)
+	var tread_col := Color(0.76, 0.73, 0.67)
 	for pi in plots.lines.size():
 		var ln: Dictionary = plots.lines[pi]
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
+		var ys: PackedFloat32Array = lane_ys[pi]
 		var others := ~plots.path_bit(pi)
+		var prev_end := -1e9
 		for i in pts.size() - 1:
 			var a := pts[i]
 			var b := pts[i + 1]
 			var na := nrm[i]
 			var nb := nrm[i + 1]
-			mb.quad("cobble_warm", _v3(a - na * hw, 0.05), _v3(a + na * hw, 0.05), _v3(b + nb * hw, 0.05), _v3(b - nb * hw, 0.05), Vector3.UP)
-			# a pale stone band down each edge, left out where another lane joins
+			# the height at each end of this half-metre piece: sloping on a ramp, level on a step
+			var ya: float = ys[i]
+			var yb: float = ys[i + 1]
+			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE
+			if stepped:
+				ya = (ya + yb) * 0.5
+				yb = ya
+			var up := Vector3.UP
+			if not stepped and absf(yb - ya) > 0.0005:
+				var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
+				up = Vector3(na.x, 0, na.y).cross(along).normalized()
+				if up.y < 0.0:
+					up = -up
+			if stepped:
+				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
+			else:
+				mb.quad("cobble_warm", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
+			# the riser where this piece starts higher or lower than the last one ended
+			if prev_end > -1e8 and absf(prev_end - ya) > 0.01:
+				var lo := minf(prev_end, ya) + 0.05
+				var hi := maxf(prev_end, ya) + 0.05
+				var t := (b - a).normalized() * (1.0 if ya > prev_end else -1.0)
+				mb.quad("stone", _v3(a - na * hw, lo), _v3(a + na * hw, lo), _v3(a + na * hw, hi), _v3(a - na * hw, hi), Vector3(-t.x, 0, -t.y), tread_col.darkened(0.22))
+			prev_end = yb
 			for side: float in [1.0, -1.0]:
-				if plots.lane_at((a + b) * 0.5 + (na + nb) * (0.5 * side * (hw + 0.15))) & others != 0:
-					continue
 				var o0 := a + na * (side * hw)
 				var o1 := b + nb * (side * hw)
+				# on a hillside: a retaining wall from the lane's edge down into the ground
+				if hill:
+					var g0 := minf(height(o0.x, o0.y), height(o1.x, o1.y)) - 0.5
+					if minf(ya, yb) - g0 > 0.52:
+						mb.quad("rubble", _v3(o0, g0), _v3(o1, g0), _v3(o1, yb + 0.05), _v3(o0, ya + 0.05), Vector3(na.x * side, 0, na.y * side))
+				# a pale stone band down each edge, left out where another lane joins and on steps
+				if stepped or plots.lane_at((a + b) * 0.5 + (na + nb) * (0.5 * side * (hw + 0.15))) & others != 0:
+					continue
 				var i0 := a + na * (side * (hw - 0.26))
 				var i1 := b + nb * (side * (hw - 0.26))
-				mb.quad("stone", _v3(o0, 0.064), _v3(o1, 0.064), _v3(i1, 0.064), _v3(i0, 0.064), Vector3.UP, pale)
+				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
 	lanes_mi.mesh = mb.commit(mats)
 
 
 func _draw_yards() -> void:
 	var mb := MeshBuilder.new()
 	for r in plots.yard_rows:
-		mb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
+		if not hill:
+			mb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
+			continue
+		var x: float = r[0]                                 # on a hillside the paving follows the ground, a metre at a time
+		while x < float(r[1]) - 0.001:
+			var x2 := minf(x + 1.0, float(r[1]))
+			mb.quad("cobble", _g3(Vector2(x, r[2]), 0.03), _g3(Vector2(x2, r[2]), 0.03), _g3(Vector2(x2, r[3]), 0.03), _g3(Vector2(x, r[3]), 0.03), Vector3.UP)
+			x = x2
 	for w in plots.wedges:
-		mb.tri("cobble", _v3(w[0], 0.036), _v3(w[1], 0.036), _v3(w[2], 0.036), Vector3.UP)
-		mb.tri("cobble", _v3(w[0], 0.036), _v3(w[2], 0.036), _v3(w[3], 0.036), Vector3.UP)
+		mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
+		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
+			mb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 	yards_mi.mesh = mb.commit(mats)
+	_draw_bases()
 
 
 ## The plots as flat coloured slabs (shown when the houses are switched off).
@@ -129,19 +333,21 @@ func _draw_plots() -> void:
 		var cc: Vector2 = h.c
 		var top := []
 		var cnt := q.size()
+		var fy: float = h.get("floor_y", 0.0)
+		var low: float = minf(0.0, float(h.get("low_y", 0.0)) - 0.2) if not hill else float(h.get("low_y", 0.0)) - 0.2
 		for k in cnt:
-			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, 0.4))
+			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, fy + 0.4))
 		for k in range(1, cnt - 1):
 			mb.tri("flat", top[0], top[k], top[k + 1], Vector3.UP, col)
 		for k in cnt:
 			var t0: Vector3 = top[k]
 			var t1: Vector3 = top[(k + 1) % cnt]
 			var nn := (t1 - t0).cross(Vector3.UP).normalized()
-			mb.quad("flat", t0, t1, Vector3(t1.x, 0, t1.z), Vector3(t0.x, 0, t0.z), nn, col.darkened(0.25))
+			mb.quad("flat", t0, t1, Vector3(t1.x, low, t1.z), Vector3(t0.x, low, t0.z), nn, col.darkened(0.25))
 		# a dark bar along the front, so it is clear which way the house faces
 		var dir := _v3(h.dir)
 		var back := _v3(h.back)
-		mb.box("flat", _v3((h.a + h.b) * 0.5, 0.42) + back * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), col.darkened(0.55))
+		mb.box("flat", _v3((h.a + h.b) * 0.5, fy + 0.42) + back * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), col.darkened(0.55))
 	plots_mi.mesh = mb.commit({"flat": flat_mat})
 	plots_mi.visible = not show_houses
 
@@ -152,6 +358,8 @@ func _sync_houses() -> void:
 		return Color(c[0], c[1], c[2])
 	var want := {}
 	for h in plots.houses:
+		if hill:
+			h.key = "%s@%.2f%s" % [h.key, h.floor_y, h.door_at]
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -169,6 +377,17 @@ func _sync_houses() -> void:
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
 			"faces": h.faces, "walls": h.walls,
 		}
+		if hill:
+			spec.pos = _v3(h.m, h.floor_y)
+			spec["base_y"] = h.floor_y
+			var walls: Dictionary = (h.walls as Dictionary).duplicate(true)
+			for wi in (h.local as Array).size():                 # no pots standing on ground that is not there
+				var wd: Dictionary = walls.get(wi, {})
+				wd["ground_pots"] = false
+				walls[wi] = wd
+			if h.door_at != "":
+				walls[0]["door_at"] = h.door_at
+			spec.walls = walls
 		house_nodes[key] = build_house.call(spec)
 
 
@@ -176,11 +395,13 @@ func _ribbon(mb: MeshBuilder, pts: PackedVector2Array, half: float, y: float, co
 	for i in pts.size() - 1:
 		var t := (pts[i + 1] - pts[i]).normalized()
 		var n := Vector2(-t.y, t.x) * half
-		mb.quad("preview", _v3(pts[i] - n, y), _v3(pts[i] + n, y), _v3(pts[i + 1] + n, y), _v3(pts[i + 1] - n, y), Vector3.UP, col)
+		var y0 := height(pts[i].x, pts[i].y) + y
+		var y1 := height(pts[i + 1].x, pts[i + 1].y) + y
+		mb.quad("preview", _v3(pts[i] - n, y0), _v3(pts[i] + n, y0), _v3(pts[i + 1] + n, y1), _v3(pts[i + 1] - n, y1), Vector3.UP, col)
 
 
 func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void:
-	mb.box("preview", _v3(p, 0.14), Vector3(r, 0.06, r), Basis(Vector3.UP, PI / 4), col)
+	mb.box("preview", _g3(p, 0.14), Vector3(r, 0.06, r), Basis(Vector3.UP, PI / 4), col)
 
 
 ## The path being drawn, the spot under the mouse, and (in delete mode) the lane that a click
@@ -212,13 +433,11 @@ func _draw_preview() -> void:
 # ---------------------------------------------------------------- mouse and keys
 
 func _ground_under(pos: Vector2) -> bool:
-	var o := cam.project_ray_origin(pos)
-	var d := cam.project_ray_normal(pos)
-	if d.y > -0.02:
+	var g = cam.call("ground_under", pos)          # the camera knows the shape of the ground
+	if g == null:
 		_hover_ok = false
 		return false
-	var t := -o.y / d.y
-	var p := o + d * t
+	var p: Vector3 = g
 	_hover = Vector2(p.x, p.z)
 	_hover_ok = absf(p.x) < 380.0 and absf(p.z) < 380.0
 	return _hover_ok
@@ -367,6 +586,10 @@ func _ui() -> void:
 		Plots.fill_on = not Plots.fill_on
 		fill_btn.text = " Gap filling: on " if Plots.fill_on else " Gap filling: off "
 		refresh())
+	_button(box, " Ground: hillside " if hill else " Ground: flat ", "v1.22, first run: the same paths and plots on a hillside. Lanes follow the ground (steps where it is steep), each house has a level floor at the height of the lane at its door, on a rubble base. What you drew is kept.", func():
+		hill = not hill
+		if reload.is_valid():
+			reload.call())
 	var ex := Label.new()
 	ex.text = "Ready-made layouts"
 	box.add_child(ex)
