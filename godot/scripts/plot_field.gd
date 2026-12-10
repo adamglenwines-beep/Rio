@@ -1221,7 +1221,12 @@ func _draw_life() -> void:
 				var size := PropKit.size(t.prop, t.variant)
 				var deep := size.x if absf(float(t.turn)) > 45.0 else size.z
 				var c := at if t.kind == "well" else at + out * (0.15 + deep * 0.5)
-				PropKit.add(life_props, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
+				if YardLife.cfg.things.get(t.kind, {}).get("pivot", "") == "wall":      # plant groups (v1.46): made to stand against a wall, facing out
+					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(at + out * 0.04, y), HousePlants.colours(int(t.seed)), rad_to_deg(atan2(out.x, out.y)))
+				elif String(t.prop).begins_with("pot_") or String(t.prop).begins_with("urn_") or String(t.prop).begins_with("bowl_"):
+					HousePlants._put(life_props, "yard", t.prop, t.variant, _v3(c, y), HousePlants.colours(int(t.seed)), rng.randf() * 360.0)
+				else:
+					PropKit.add(life_props, t.prop, _v3(c, y), rad_to_deg(atan2(-dir.y, dir.x)) + float(t.turn), t.variant)
 			_dbg.append("%s %.0f,%.1f,%.0f,%.0f" % [t.kind, at.x, y + 1.0, at.y, rad_to_deg(atan2(out.x, out.y))])
 	life_mi.mesh = mb.commit(mats)
 
@@ -1303,6 +1308,16 @@ func _draw_steps() -> void:
 						continue
 					var shade := 0
 					_dbg.append("steps%d %.0f,%.1f,%.0f,%.0f drop %.2f" % [(best[0] as Array).size(), at.x, fy, at.y, rad_to_deg(atan2(out.x, out.y)), drop])
+					var flight: Array = best[0]
+					if flight.size() >= 3 and upf == 0:               # pots up the steps, on the wall side (v1.46)
+						var srng := RandomNumberGenerator.new()
+						srng.seed = hash([int(h.seed), i, int(bay.i), "steppots"])
+						if srng.randf() < float(HousePlants.cfg.step_pots[h.wealth]):
+							var last: Array = flight[-1]
+							var down: Vector2 = ((last[0] as Vector2) - at).normalized()
+							var foot: Vector2 = (last[0] as Vector2) + down * (float(T.tread) * 0.5) + out * 0.2
+							var variant: String = "Row3" if flight.size() < 5 else ("Row5" if srng.randf() < 0.5 else "Row5Mixed")
+							HousePlants._put(step_kit, "doorstep", "step_pots", variant, _v3(foot, float(last[2])), HousePlants.colours(int(h.seed)), rad_to_deg(atan2(-down.x, -down.y)))
 					for st in best[0]:
 						var sp2: Vector2 = st[0]
 						var top2: float = st[1]

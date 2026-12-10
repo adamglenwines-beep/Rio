@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.45 · Plants on the houses"
+const VERSION := "Borgo · Godot test v1.46 · Pots in yards and on the piazza"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1685,7 +1685,7 @@ const MARKET := [
 		[["display_wine_oil", "Fill2"], ["display_pottery", "Fill1"]]],
 	["stall_fish", Vector3(-1.7, 0, 3.5), 180.0, "Fill2", {}, []],
 	["stall_table", Vector3(2.0, 0, 3.6), 180.0, "Cloth", {},
-		[["display_bread", "Fill2"], ["display_focaccia", "Fill1"]]],
+		[["display_bread", "Fill2"], ["display_focaccia_tex", "Fill1"]]],     # v1.46: the textured focaccia
 ]
 
 func _market() -> void:
@@ -1702,6 +1702,7 @@ func _market() -> void:
 			PropKit.add(root, shows[i][0], at + off.rotated(Vector3.UP, turn), st[2], shows[i][1])
 	# the odds and ends: scales on the greengrocer's table, spare baskets, an umbrella over the fish, a hawker
 	PropKit.add(root, "scales", Vector3(-6.4, MARKET_TABLE_Y, -2.4) + Vector3(1.03, 0, -0.27).rotated(Vector3.UP, deg_to_rad(90.0)), 90.0)
+	PropKit.add(root, "linen_bolts_tex", Vector3(3.9, 0, 3.9), 168.0, "Fill2")      # v1.46: textured linen, by the bread table
 	PropKit.add(root, "basket_stack", Vector3(-7.1, 0, -4.4), 30.0)
 	PropKit.add(root, "basket_stack", Vector3(7.3, 0, -0.2), 200.0)
 	PropKit.add(root, "umbrella", Vector3(-1.7, 0, 4.35), 0.0, "", {"CanopyA": Color(0.80, 0.56, 0.16), "CanopyB": Color(0.92, 0.88, 0.76)})
@@ -1785,6 +1786,9 @@ func _prop_dressing() -> void:
 	PropKit.add(root, "planter", Vector3(-1.6, 0, 11.6), 0.0)
 	PropKit.add(root, "planter", Vector3(1.6, 0, 11.6), 0.0)
 	PropKit.add(root, "handcart", Vector3(10.2, 0, -1.4), 38.0, "Loaded")
+	HousePlants.ready()                                  # v1.46: pots round the piazza (data/plants.json -> town)
+	for tp in HousePlants.cfg.get("town", []):
+		HousePlants._put(root, "yard", tp[0], tp[1], Vector3(tp[2], 0.0, tp[3]), HousePlants.colours(int(tp[2] * 7.0 + tp[3] * 13.0)), tp[4])
 	PropKit.add(root, "trough", Vector3(-9.6, 0, 9.0), 90.0)
 
 	# --- by the olive press: baskets and casks at the door ---

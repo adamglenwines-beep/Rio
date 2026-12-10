@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.46 | Pots in yards and on the piazza | Pot groups, urns and potted trees in yards and on the piazza; textured focaccia and linen on the market |
 | v1.45 | Plants on the houses | Right pieces in the right places, but too few to change a street from a distance |
 | v1.44 | Palettes in the town | Works; the piazza now opens in Sheila, which replaces its hand-picked house colours |
 | v1.43 | Stone doorsteps and upper doors | Doorsteps much better; the upper-lane door works but no house in the test towns qualifies yet |
@@ -63,6 +64,19 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.46 · Pots in yards and on the piazza
+**See it:** the town scene (piazza seafront and the back row of houses; the bread table on the market). On the paths test, look into back yards and courtyards and at long flights of doorsteps.
+![v1.46 pots](godot/screenshots/review/v1.46-pots.jpg)
+*A back yard on the valley town (pots and a lemon tree against the wall); pot groups in front of the piazza's back row.*
+![v1.46 piazza and market](godot/screenshots/review/v1.46-piazza-market.jpg)
+*Urns and clipped bay trees along the seafront; the textured focaccia on the bread table and the bolts of linen beside it.*
+- **What changed:** yards and courtyards can now get ready-made pot groups, big flowering urns, potted lemon and bay trees, glazed pots and flower bowls, chosen by the same yard rules as the barrels and benches (so they keep clear of doors and need level ground). A flight of three or more doorsteps may get a row of pots up its wall side. Ten pieces are placed by hand round the piazza. On the market the focaccia is now the textured one and the textured linen stands by the bread table.
+- **Claude's read:** the pot groups are the best-looking thing in the plants pack and they suit the yards; a yard with one now looks like someone lives there. They are still thin on the ground: most yards get one plant thing or none, nothing like the crowd of pots in your favourite photo. The pots on the steps are small and I only found them by looking for them. On the piazza the urns and bay trees along the seafront look right; the two groups by the back row sit close to pots that were already there, so that corner is a little cluttered. The textured focaccia reads well on the table; the linen is fine but half hidden beside a bench. Nothing got worse in the fixed views.
+- **Numbers:** objects and triangles drawn, v1.45 then v1.46: courtyard view 12,603 and 3.77 million (v1.45 with plants was not measured for this view; without plants 12,572 and 3.62 million), now 13,070 and 3.85 million. Piazza 11,369 and 4.19 million, now 11,428 and 4.21 million. Market 12,351 and 4.68 million, now 12,423 and 4.71 million. Lane and overview unchanged. Re-planning 533, 636, 768 ms. Download about 101 MB. Click test passes; both renderers.
+- **Only you can judge:** how full the yards should be (`godot/data/yards.json`: `fill` and each thing's `weight`), and whether the hand-placed piazza pots are where you would put them (`godot/data/plants.json -> town`).
+- **Switch:** the **Plants** button and `--noplants` hide these too (the yard keeps its other things). Note that with plants off the yards are not exactly as v1.45, because the choice of things in each yard now includes the new kinds.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.45 · Plants on the houses
 **See it:** Paths and plots test, "Valley town", zoomed in on house fronts. Button **Plants: on / off**.

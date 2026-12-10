@@ -887,6 +887,18 @@ distance-to-shore map; the sheet of water itself is still flat.
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
 
+## Pots in yards and on the piazza (v1.46)
+- `data/yards.json` has new things from the plants pack: `potgroup` (`pot_cluster`), `urn`,
+  `pottree`, `painted`, `bowl`. A thing with `"pivot": "wall"` is stood with its back on the
+  wall, facing out. The code-drawn `pots` are now less likely.
+- `PlotField._draw_steps` puts `step_pots` up the wall side of a flight of three or more
+  doorsteps (`plants.json -> step_pots`, by wealth).
+- Town scene: `plants.json -> town` lists pieces placed by hand round the piazza.
+- Market: `display_focaccia_tex` in place of `display_focaccia`; `linen_bolts_tex` by the table.
+- All of it goes through `HousePlants._put`, so it has a visibility range, casts no shadow and
+  follows the Plants switch.
+- Pictures: `screenshots/review/v1.46-pots.jpg`, `v1.46-piazza-market.jpg`.
+
 ## Plants on the houses (v1.45)
 - `scripts/house_plants.gd` (`HousePlants.dress`), called at the end of `KitHouse.build`, reads
   the bays the facade chose and adds pieces from the plants pack with `PropKit.add`:

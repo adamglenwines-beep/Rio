@@ -2000,3 +2000,13 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
 - Decisions made without asking: plants cast no shadows (cheaper; they are small); a window
   with no plain box can still get a flowered one (`box_extra`); the hand-built piazza houses
   are left without plants.
+
+### F2 · Plants in yards and squares; textured props on the market (v1.46)
+- Yard rules got five plant things from the pack (data only, plus a "pivot: wall" option);
+  pots up long doorstep flights; ten hand-placed pieces on the piazza; textured focaccia and
+  linen on the market.
+- Decision made without asking: the piazza pieces are a hand list in data, not a rule, since
+  the piazza is a hand-built scene. Stair lanes (the lane steps themselves) got nothing: only
+  doorstep flights did.
+- `yards.json` and `plants.json` were rewritten by a script and so reformatted; content of the
+  old entries is unchanged apart from the `pots` weights.
