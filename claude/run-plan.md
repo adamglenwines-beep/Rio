@@ -175,13 +175,13 @@ At the very top keep a table of every version with a one-line state, so he can s
   identical ones; report objects and triangles drawn in the town views before and after.
   *Done when* a street looks lived-in and the counts are reported.
 
-- [in progress: run/F2] **F2 · Plants in yards and squares; textured props on the market.** Pot clusters, urns,
+- [x] v1.46 **F2 · Plants in yards and squares; textured props on the market.** Pot clusters, urns,
   potted trees and step pots in back yards, courtyards, on stair lanes and round the piazza,
   by rule (density, slope, clear of doors and routes), fitting in with the v1.32 yard things.
   Swap `display_focaccia_tex` and `linen_bolts_tex` in on the piazza market.
   *Done when* yards and the piazza are dressed and the market shows the textured pieces.
 
-- [ ] **T1 · Rock, pebble and dry-stone textures.** The valley's rock is colour worked out in
+- [in progress: run/T1] **T1 · Rock, pebble and dry-stone textures.** The valley's rock is colour worked out in
   code; `field.gdshader` has textures for scrub, dry earth and soil only. Put real textures on
   the cliffs and steep rock (`cliff_side`, `seaside_rock`, `rock_face_03`, `Rock034`,
   `Rock060`), boulders (`rocks_ground_06`), the beach (`ganges_river_pebbles`) and the terrace

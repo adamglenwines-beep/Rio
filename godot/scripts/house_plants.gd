@@ -24,8 +24,8 @@ static func show_all(tree: SceneTree) -> void:
 		(n as Node3D).visible = not on
 
 
-static func _put(parent: Node3D, kind: String, id: String, variant: String, at: Vector3, colours: Dictionary) -> void:
-	var n := PropKit.add(parent, id, at, 0.0, variant, colours)
+static func _put(parent: Node3D, kind: String, id: String, variant: String, at: Vector3, colours: Dictionary, yaw_deg := 0.0) -> void:
+	var n := PropKit.add(parent, id, at, yaw_deg, variant, colours)
 	if n == null:
 		return
 	n.add_to_group("house_plants")
