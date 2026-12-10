@@ -1,0 +1,39 @@
+{
+ "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing.",
+ "start": 100,
+ "costs": {
+  "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
+  "fountain": 30,
+  "shrine": 40,
+  "fish_stall": 25,
+  "market_stall": 25,
+  "wood_store": 20
+ },
+ "refund_share": 0.5,
+ "rent": {
+  "about": "On every rent day each family pays by its wealth band (richer pays more). every_seconds = seconds between rent days at the 'slow' speed; 'fast' shortens it by the same factor as arrivals; paused stops it.",
+  "every_seconds": 30.0,
+  "poor": 1,
+  "getting_by": 2,
+  "prosperous": 4
+ },
+ "goals": [
+  {
+   "name": "A foothold: house 5 families",
+   "families": 5,
+   "reward": 40
+  },
+  {
+   "name": "Fed and watered: 12 families with water and food",
+   "families": 12,
+   "needs": ["water", "food"],
+   "reward": 80
+  },
+  {
+   "name": "A prosperous village: 20 families, half of them prosperous",
+   "families": 20,
+   "prosperous_share": 0.5,
+   "reward": 0
+  }
+ ]
+}

@@ -1132,3 +1132,11 @@ The first trade. Brief: `claude/playable-plan.md`, chunk F1.
 - **Colours:** fishing houses red, plain homes cream or lime (`trades.json` `colours`). **Trade colours** under Test tools, or `--notradecolours`, gives the old palette.
 - **Flags:** `--playtest=fishing` runs the scripted game through fishing.
 - Picture: `screenshots/review/v1.59-fishing.jpg`.
+
+## Coin and goals (v1.60)
+The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1.
+- **Rules:** `scripts/coin.gd` (`class_name Coin`), data `data/coin.json`, tests `tests/coin_test.gd` (20 checks). `Coin.purse`; `cost()`, `cannot_afford()`, `pay()`, `refund()`; `rent(families)` and `tick(seconds, families)` (rent day every `rent.every_seconds`, by wealth band); `goal_state()`, `check_goals()` (pays the reward and moves to the next goal); `panel()` writes the text.
+- **Field:** `place_service()` refuses what the purse cannot pay and charges; `remove_service()` refunds `refund_share`; `_play_tick()` runs the rent clock at the same speed setting as arrivals (paused stops it); `_households_turn()` checks the goals; `coin_lines()` heads the bottom-left panel; `place_text()` puts the price on the Place button; `new_game()` resets.
+- A goal with `needs` counts the families that have all of those needs met; use needs every level has (water, food, fuel), because level-2 families no longer ask for `faith`.
+- **Flags:** `--playtest=clock` now runs 36 s and prints rent day.
+- Picture: `screenshots/review/v1.60-coin.jpg`.

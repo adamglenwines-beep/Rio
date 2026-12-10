@@ -94,6 +94,7 @@ var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
+var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
@@ -135,6 +136,8 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
+	if Coin.cfg.is_empty():
+		Coin.reset()                                           # the first game of this run starts with the purse (v1.60)
 	base_kit.name = "BaseKit"
 	add_child(base_kit)
 	step_kit.name = "StepKit"
@@ -390,8 +393,11 @@ func _households_turn() -> void:
 		trade = Trades.work(town, households)
 		town["supply"] = {"food": trade.fed}
 	var fams := households.step(town)
-	if Play.on:                                               # a family that moved up a level is looked at again with the same supply
-		pass
+	last_fams = fams
+	if Play.on:                                               # goals (v1.60)
+		var reached := Coin.check_goals(fams)
+		if not reached.is_empty():
+			note = "Goal reached: %s" % reached[-1]
 	fam_by_house = {}
 	for fam in fams:
 		if not fam_by_house.has(fam.house):
@@ -414,9 +420,9 @@ func _households_panel() -> void:
 	hh_panel.get_parent().visible = Households.on
 	if hh.is_empty() or (Play.on and int(hh.get("families", 0)) == 0):
 		if Play.on:
-			hh_panel.text = "Households\nNo families yet.\n\n" + arrivals_line()
+			hh_panel.text = coin_lines() + "\n\nHouseholds\nNo families yet.\n\n" + arrivals_line()
 		return
-	var t := "Households\n%d families in %d houses" % [hh.families, hh.houses]
+	var t := (coin_lines() + "\n\n" if Play.on else "") + "Households\n%d families in %d houses" % [hh.families, hh.houses]
 	var lv := PackedStringArray()
 	for l in hh.levels:
 		lv.append("level %d: %d" % [l, hh.levels[l]])
@@ -453,6 +459,11 @@ func place_service(kind: String, at: Vector2) -> String:
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
+	if Play.on:                                               # it costs coin (v1.60)
+		var poor := Coin.cannot_afford(kind)
+		if poor != "":
+			return poor
+		Coin.pay(kind)
 	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
 	_save_services()
 	if Households.on or (keep_clear and _stands_on_plan(sq)):
@@ -502,6 +513,8 @@ func remove_service(at: Vector2) -> bool:
 	if best < 0:
 		return false
 	var sq := service_square(services[best].at, float(Households.cfg.services.clear))
+	if Play.on:
+		Coin.refund(str(services[best].kind))                  # part of its price comes back (v1.60)
 	services.remove_at(best)
 	_save_services()
 	if Households.on or (keep_clear and _stands_on_plan(sq)):
@@ -1632,6 +1645,11 @@ func _process(delta: float) -> void:
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
 func _play_tick(delta: float) -> void:
+	var got := Coin.tick(delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)), last_fams)   # rent day (v1.60)
+	if got >= 0:
+		note = "Rent day: %d coin came in." % got
+		_households_panel()
+		_status()
 	var wait := Play.arrival_seconds(Play.families(), float(hh.get("wealth", 0.0)), Growth.speed)
 	if wait <= 0.0 or Play.room <= 0:
 		_grow_t = 0.0
@@ -1643,6 +1661,19 @@ func _play_tick(delta: float) -> void:
 		refresh(false)
 	elif int(_grow_t) != int(_grow_t - delta):
 		_households_panel()                                    # the countdown, once a second
+
+
+## Coin, rent and the goal, for the panel (v1.60).
+func coin_lines() -> String:
+	return Coin.panel(last_fams, float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)))
+
+
+## The words on the Place button: what it places and, in the game, what that costs.
+func place_text() -> String:
+	var t := str(Households.cfg.services[place_kind].name)
+	if Play.on:
+		t += " (%d coin)" % Coin.cost(place_kind)
+	return t
 
 
 ## What the game says about fish, for the panel.
@@ -1742,6 +1773,8 @@ func new_game() -> void:
 	saved_services = []
 	Uses.choices = []
 	Play.reset()
+	Coin.reset()
+	last_fams = []
 	households = Households.new()
 	hh = {}
 	close_picker()
@@ -2459,7 +2492,7 @@ func set_tool(t: String) -> void:
 	if tool != "use":
 		close_picker()
 	if place_btn:
-		place_btn.text = (" » Place: %s " if tool == "place" else " Place: %s ") % Households.cfg.services[place_kind].name
+		place_btn.text = (" » Place: %s " if tool == "place" else " Place: %s ") % place_text()
 	note = ""
 	_draw_preview()
 	_status()
@@ -2555,7 +2588,7 @@ func _ui() -> void:
 		Households.on = not Households.on
 		hh_btn.text = " Households: on " if Households.on else " Households: off "
 		refresh())
-	place_btn = _button(box, " Place: %s " % Households.cfg.services[place_kind].name, "v1.53: then click the ground to put one down. Click this button again to change what is placed: fountain (water), shrine (faith), market stall (food), wood store (fuel). A fountain can only go on a spring (the blue rings). 'Delete a path' also removes a placed thing.", func():
+	place_btn = _button(box, " Place: %s " % place_text(), "v1.53: then click the ground to put one down. Click this button again to change what is placed: fountain (water), shrine (faith), market stall (food), wood store (fuel). A fountain can only go on a spring (the blue rings). 'Delete a path' also removes a placed thing.", func():
 		var order: Array = service_order()
 		if not order.has(place_kind):
 			place_kind = order[0]
@@ -2671,7 +2704,7 @@ func how_to_play() -> String:
 	if approved == 0:
 		return "Next: press Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
 	if services.is_empty():
-		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Families come faster when their needs are in reach."
+		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Each costs coin (the price is on the Place button); rent comes in on rent day. Families come faster when their needs are in reach."
 	if (trade.get("boats", {}) as Dictionary).is_empty():
 		return "Next, food: press Choose a function, click a house near the shore and make it a fishing family. Then Place a fish stall; a plain home in reach of it gives the seller."
 	return "%d plots approved, %d with a house. The panel at the bottom left shows who is served and when the next family comes." % [approved, Play.homes.size()]
@@ -2694,7 +2727,7 @@ func _status() -> void:
 		if note != "":
 			t += "\n" + note
 	elif tool == "place":
-		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [Households.cfg.services[place_kind].name, Households.cfg.services[place_kind].serves]
+		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
 	else:

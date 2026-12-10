@@ -2191,3 +2191,48 @@ One published version per chunk: M1, V1, Z1, F1, C1. Notes per chunk below.
   - "Red": fishing houses are painted from a small set of reds; plain homes cream or lime so the red reads. A switch puts the old colours back.
   - Boats are props afloat near the shore, one per fishing family. They do not move out and back.
 - Checks: trade tests 28 pass, household tests 41 pass, play tests pass; scripted game (houses 12 m and 18 m from the sea made fishing, 2 boats, catch feeds 10, eaten at home 2, sold 7, left 1, 9 of 9 fed; a plot 60 m inland refused); click test 13 lines and brush test 4 lines as before; no script errors.
+
+### C1 · Coin and goals (v1.60)
+- New rules file `coin.gd` with tests (20 checks); costs, refunds, rent day, three goals, the panel, prices on the Place button.
+- Readings taken without asking:
+  - **Costs apply only to placed things.** Lanes and approving are free, as the plan lists only "costs for placed services".
+  - **Rent is paid on a rent day every 30 s** (not continuously), so the purse moves in steps you can see. It follows the arrivals speed setting; paused stops it.
+  - **Taking a thing away gives half its price back.**
+  - **The goal ladder is three goals**: 5 families; 12 families with water and food; 20 families, half prosperous. My first draft of the second goal asked for water and faith; I changed it because level-2 families stop asking for "faith" (they ask for a chapel), so the goal could never be reached once families moved up.
+  - After the last goal the game simply carries on.
+- Checks: coin tests 20 pass, trade 28, play 24, households 41; scripted game (100 coin + 40 for the first goal pays for fountain, shrine, fish stall and wood store with 25 left; second goal shows 9 of 12); clock test headless (families at 12, 24, 36 s; rent day at 30 s brought 2 coin).
+
+### End of the first playable run (10 Dec 2026)
+**Done, each published:** M1 v1.56 (rolling sea merged), V1 v1.57 (boxes view, clearances, function picker),
+Z1 v1.58 (approve plots, arrivals), F1 v1.59 (fishing and the fish stall), C1 v1.60 (coin and goals).
+Nothing is in progress; no half chunk is on `godot-v1` or `main`. The run branches `run/V1` .. `run/C1` are local only.
+
+**Dropped or not done, and why**
+- Nothing listed under "Later, agreed in principle" was built (woodcutter, store house, shops, bulk brush, door-to-door selling), as told.
+- The free market stall of v1.54 was left counting as food. So fishing is not yet *needed* for food. Not in the plan; Adam's call.
+- A buildable chapel: level-2 families ask for one and none can be placed. They sit at 4 of 5 needs, which still counts as prosperous.
+- Boats do not sail; nobody is seen at work; a new house just appears. Drawing these was not in the five chunks.
+- No whole game was played through by hand to the third goal: here a frame takes seconds, so the game was tested by scripts and by rule tests, not by playing.
+- PC-renderer pictures were retaken only for M1's water views. Later chunks were checked in the browser renderer only (the changes are rules and panels, not shaders).
+
+**What got worse**
+- The test field is further away: open the game, then **Game rules: off** and **Test tools**; or **Back to the town** for the piazza.
+- With the game on, plain homes are cream or lime only (so fishing red reads). The town is plainer than before. Switch: Trade colours under Test tools.
+- The bottom-left panel is tall and covers part of the view.
+- The picker panel can cover the house clicked when it is low on the screen.
+- Coin is probably too easy after the first few minutes (9 prosperous families bring 36 coin a rent day).
+- The browser download grew slightly (new scripts and data only).
+
+**What I would tune next** (all in `godot/data/`): rent against costs (`coin.json`); arrival pace (`play.json`); whether the free market stall should stop feeding people (`households.json`, need `food`); the 45 m shore limit and 220 m reaches (`trades.json`).
+
+**How to play from a blank valley**
+1. Open https://adamglenwines-beep.github.io/Rio/godot-web/ (hard refresh). The label at the top should read **v1.60 · Coin and goals**.
+2. Move with WASD, turn with Q/E, zoom with the wheel. The right-hand panel always says what to do next.
+3. **Draw paths** is already chosen: click three or four points on the ground starting near the beach and going inland, then press Enter. Plot outlines appear beside the lane.
+4. Press **Approve plots (brush)**, hold the left button and drag over the outlines. They turn green. (Shift-drag takes approval back.)
+5. Wait. A family arrives about every 12 seconds and builds a house. The bottom-left panel counts down.
+6. Press **Place** (click it again to change what it places; the price is on the button). Put a **fountain** on a blue ring (a spring), then a **shrine** near the houses. That is 70 of your 100 coin.
+7. Press **Choose a function**, click a house near the sea, choose **A fishing family**. It turns red and a boat appears.
+8. When the first goal (5 families) pays its 40 coin, place a **fish stall** and a **wood store**. Rent comes in every 30 seconds.
+9. Approve more plots, make another fishing family when more than five need feeding, and follow the goal at the top of the bottom-left panel.
+10. **B** switches to the boxes view. **Families arrive: slow / fast / paused** changes the pace. **New game** starts again.

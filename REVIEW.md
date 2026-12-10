@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.60 | Coin and goals | Placed things cost coin, families pay rent by how well off they are, three goals to aim at. **The first playable is complete with this version** |
 | v1.59 | Fishing and the fish stall | First trade: a house near the sea can be made a fishing family (red, a boat afloat); its catch feeds 5 families through a fish stall staffed from a plain home |
 | v1.58 | Approve plots; families arrive | **The game now opens as a game**: an empty valley; draw a lane, brush the plots you approve, and families arrive one by one, faster when their needs are in reach |
 | v1.57 | Boxes view, and room round what you place | New **Boxes view** (key B): every building a flat box coloured by function. Houses no longer build over a fountain or shrine. Clicking a house opens a list that shows what it is |
@@ -50,6 +51,16 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.60 · Coin and goals
+**See it:** open the game. The panel at the bottom left now starts with your coin, the rent, and the goal. The **Place** button shows each price. Try to place more than you can pay for: the panel on the right says what it costs and what you have.
+![v1.60 coin](godot/screenshots/review/v1.60-coin.jpg)
+*The same scripted game. Left: v1.59. Right: v1.60, with coin, rent and the second goal at the top of the bottom-left panel, and the price on the Place button.*
+- **What changed:** you start with 100 coin. A fountain costs 30, a shrine 40, a fish stall or market stall 25, a wood store 20; taking one away gives half back. Every 30 seconds is rent day: a poor family pays 1, one getting by 2, a prosperous one 4. Three goals in a row: house 5 families (pays 40); 12 families with water and food (pays 80); 20 families, half of them prosperous. Lanes and approving plots stay free. **New game** resets the purse and the goals.
+- **Claude's read:** in the scripted game the money forces an order: 100 coin does not buy all four services, and the first goal's 40 is what pays for the rest (25 left after a fountain, shrine, fish stall and wood store). After that I think it is too easy: nine prosperous families bring 36 coin every rent day and there is little left to spend it on. Reaching a goal is one line of text in the right-hand panel, easy to miss; no sound, nothing on the ground. After the third goal nothing follows. The bottom-left panel is now tall (it covers the lower left of the view at 1600 x 900). The clock test shows rent day arriving at 30 s; I have not seen a whole game played through to the third goal, only the rules tested piece by piece.
+- **Only you can judge:** every number (all in `godot/data/coin.json`); whether running short of coin is felt at all; whether the goals are the right ones; whether rent every 30 s is a pleasant beat or a nag.
+- **Switch:** none of its own. **Game rules: off** removes coin along with the rest of the game.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.59 · Fishing and the fish stall
 **See it:** open the game, draw a lane close to the beach, approve plots, wait for a few families. Click a house near the sea and choose **A fishing family**. Press **Place**, pick the fish stall and put it on a ring near the houses. The panel at the bottom left then says who is fed.

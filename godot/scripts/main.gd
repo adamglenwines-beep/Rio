@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.59 · Fishing and the fish stall"
+const VERSION := "Borgo · Godot test v1.60 · Coin and goals"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -520,8 +520,12 @@ func _play_test(stage: String) -> void:
 	if stage == "clock":                                   # let the game's own clock bring them, for half a minute
 		var t0 := Time.get_ticks_msec()
 		var seen := -1
-		while Time.get_ticks_msec() - t0 < 30000:
+		var days := 0
+		while Time.get_ticks_msec() - t0 < 36000:
 			await get_tree().process_frame
+			if Coin.rent_days != days:
+				days = Coin.rent_days
+				print("Play test: clock at %.0f s -> rent day %d brought %d coin, purse %d" % [(Time.get_ticks_msec() - t0) / 1000.0, days, Coin.last_rent, Coin.purse])
 			if Play.families() != seen:
 				seen = Play.families()
 				print("Play test: clock at %.0f s -> %d families" % [(Time.get_ticks_msec() - t0) / 1000.0, seen])

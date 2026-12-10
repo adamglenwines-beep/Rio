@@ -322,6 +322,26 @@ that light up at dusk). The houses' shapes and colours are unchanged.
 5. distance haze;
 6. interior-mapped windows.
 
+## The first playable (built 10 Dec 2026, Godot v1.56 to v1.60)
+The rules the game is played by today. Every number is a first guess, kept in `godot/data/`
+(`play.json`, `trades.json`, `coin.json`, `households.json`) for Adam to tune.
+- **You start with an empty valley by the sea and 100 coin.**
+- **Lanes are drawn by hand** and are free. Plots appear beside them as outlines.
+- **You approve plots with a brush.** Families build only on approved plots.
+- **Families arrive one at a time**, on a clock. The first few come regardless; after that the
+  pace follows how well the families already there have their needs met. A family stays in
+  the house it settled in.
+- **Needs are met by reach along the lanes**: water (fountain, only on a spring), faith
+  (shrine), fuel (wood store), food.
+- **Fishing is the first trade.** A house close to the sea can be made a fishing family: it is
+  painted red and has a boat. Its catch feeds five families: itself, and the rest through a
+  fish stall, which needs a seller from a plain home in reach and feeds only families in
+  reach of it.
+- **Placed things cost coin; families pay rent** on rent day, more the better off they are.
+- **A short ladder of goals** gives something to aim at and pays a reward.
+- **A boxes view** shows every building as a flat coloured box by function, for planning.
+- Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
+
 ## Open questions
 
 - Era, or era progression.

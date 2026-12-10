@@ -82,7 +82,7 @@ everything is free, unlimited and instant, so there are no decisions.
   on approved plots; families arrive on a clock scaled by how well needs are met.
 - [x] v1.59 **F1 · Fishing and the fish stall.** Rules first (data + script tests), then drawing:
   shore-only, red, boats, feeds 5, own supply, stall staffed from a plain home, strict reach.
-- [ ] **C1 · Coin and goals.** Costs for placed services, rent by band, a starting purse, the
+- [x] v1.60 **C1 · Coin and goals.** Costs for placed services, rent by band, a starting purse, the
   goal ladder, a small panel. Every number in data.
 
 All numbers are guesses to be tuned by Adam playing. Claude cannot judge how it feels.
