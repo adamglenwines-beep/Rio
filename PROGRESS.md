@@ -1906,3 +1906,20 @@ zoning first as automatic uses with no painting; terrain as one fixed valley.
   a distance cut-off for small pieces. **Nobody has judged** the plants or the textured props
   in the game's light on the PC renderer.
 
+
+
+## Long run from the run plan (10 Dec 2026, Claude Code, unattended)
+Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
+
+### R0 · Catch-up review sheet (no new version)
+- `REVIEW.md` created: a table of v1.23 to v1.38 and one short entry each, with a picture in
+  `godot/screenshots/review/` (existing pictures shrunk to 1600 px; a new palette picture for v1.37).
+- Fixed views: `tools/run/fixed_views.sh OUT [browser|pc] [valley|town|all]`. Eight valley views
+  (added with `--cam`, nothing changed in the game) and six existing town views. Baseline at
+  v1.38 in `godot/screenshots/review/fixed/v1.38/`.
+- Baseline timings (cloud workspace): flat village rules 365 / ground 23 / houses 543 / plants 383 ms;
+  hill village 533 / 653 / 707 / 467 ms; valley town 614 / 665 / 672 / 1241 ms.
+- Decisions made without asking: fourteen views, not ten (the town scene needed its own water
+  views); the review folder has a `.gdignore` so Godot does not import the pictures.
+- Seen and not fixed: in the valley lane view an earlier camera position looked through a hole
+  in the ground at a cut yard; the v1.38 "props-plants" view is too far away to show anything.
