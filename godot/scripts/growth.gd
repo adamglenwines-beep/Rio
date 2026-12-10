@@ -30,7 +30,8 @@ static func interval() -> float:
 ## `planned`: every plot of the plan. `origin`: where the town began. Returns
 ## {"houses": the plots built so far (copies, each with "floors" as built and "families"),
 ##  "empty": the plots not built yet (the plan's own entries, untouched)}.
-static func apply(planned: Array, origin: Vector2) -> Dictionary:
+## `cap` (optional): (plot) -> the most families that plot may hold now (household levels, v1.54).
+static func apply(planned: Array, origin: Vector2, cap := Callable()) -> Dictionary:
 	ready()
 	var slots := []
 	var rng := RandomNumberGenerator.new()
@@ -40,7 +41,10 @@ static func apply(planned: Array, origin: Vector2) -> Dictionary:
 			continue
 		rng.seed = int(h.seed) * 31 + 7
 		var cost := (h.m as Vector2).distance_to(origin) + float(cfg.jitter) * rng.randf()
-		for f in maxi(1, int(h.floors) - 1):
+		var most := maxi(1, int(h.floors) - 1)
+		if cap.is_valid():
+			most = mini(most, maxi(1, int(cap.call(h))))
+		for f in most:
 			slots.append([cost + f * float(cfg.spread), i])
 	slots.sort_custom(func(a, b): return a[0] < b[0])
 	room = slots.size()

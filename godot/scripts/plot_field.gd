@@ -88,6 +88,9 @@ var rows_mi := MeshInstance3D.new()           # paving that only changes with th
 var life_btn: Button
 var households := Households.new()           # the household rules (v1.52); they remember each family's level
 var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
+var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var hh_panel: Label
+var hh_btn: Button
 var services_node := Node3D.new()            # what the services look like (v1.53)
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
@@ -138,7 +141,10 @@ func refresh(replan := true) -> void:
 		_planned = plots.houses
 	_empty = []
 	if Growth.on:
-		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO)
+		var cap := Callable()
+		if Households.on:                                       # family floors follow household level (v1.54)
+			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
 		plots.houses = grown.houses
 		_empty = grown.empty
 	else:
@@ -146,6 +152,7 @@ func refresh(replan := true) -> void:
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
+	_households_turn()
 	use_counts = Uses.assign(plots.houses, plots.lines)
 	_uphill()
 	_draw_lanes()
@@ -191,6 +198,45 @@ static func house_id(h: Dictionary) -> String:
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
+## One turn of the households (v1.54, only with "Households: on"): families with every need
+## met move up a level, and each house takes the look of its families' average wealth.
+func _households_turn() -> void:
+	if not Households.on:
+		hh = {}
+		_households_panel()
+		return
+	var fams := households.step(households_town())
+	hh = Households.summary(fams)
+	var look: Dictionary = Households.cfg.shows.look
+	for h in plots.houses:
+		var own: Dictionary = plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
+		var id := house_id(own)
+		if hh.house_wealth.has(id):
+			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]
+	_households_panel()
+
+
+## The small panel: families, levels, bands, needs met.
+func _households_panel() -> void:
+	if hh_panel == null:
+		return
+	hh_panel.get_parent().visible = Households.on
+	if hh.is_empty():
+		return
+	var t := "Households\n%d families in %d houses" % [hh.families, hh.houses]
+	var lv := PackedStringArray()
+	for l in hh.levels:
+		lv.append("level %d: %d" % [l, hh.levels[l]])
+	t += "\n" + ", ".join(lv)
+	t += "\npoor %d, getting by %d, prosperous %d" % [hh.bands.poor, hh.bands.getting_by, hh.bands.prosperous]
+	t += "\nneeds met on average: %d%%" % int(round(hh.wealth * 100.0))
+	for need in hh.needs:
+		t += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
+	if Growth.on:
+		t += "\n" + ("Families are arriving." if Households.family_arrives(Growth.settled, hh.wealth) else "Nobody new comes: under %d%% of needs are met." % int(round(float(Households.cfg.shows.arrive_wealth) * 100.0)))
+	hh_panel.text = t
+
+
 ## The springs of this ground (data/households.json -> springs).
 func springs() -> Array:
 	Households.ready()
@@ -212,6 +258,8 @@ func place_service(kind: String, at: Vector2) -> String:
 			return "There is a house there."
 	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
 	services_changed()
+	if Households.on:
+		refresh(false)                                         # the houses' looks follow
 	return ""
 
 
@@ -240,6 +288,8 @@ func remove_service(at: Vector2) -> bool:
 		return false
 	services.remove_at(best)
 	services_changed()
+	if Households.on:
+		refresh(false)
 	return true
 
 
@@ -1331,6 +1381,8 @@ func _process(delta: float) -> void:
 	_grow_t += delta
 	if _grow_t >= Growth.interval():
 		_grow_t = 0.0
+		if Households.on and not Households.family_arrives(Growth.families, float(hh.get("wealth", 0.0))):
+			return                                              # nobody comes while needs go unmet (v1.54)
 		Growth.families += 1
 		refresh(false)
 
@@ -1644,6 +1696,8 @@ func _sync_houses() -> void:
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
 			h.key += h.use.left(1)
+		if Households.on:
+			h.key += "w" + (h.wealth as String).left(1)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -1958,6 +2012,10 @@ func _ui() -> void:
 		palette_btn.tooltip_text = str(Palette.cur().note)
 		repaint())
 	Households.ready()
+	hh_btn = _button(box, " Households: on " if Households.on else " Households: off ", "v1.54: with households on, each house looks as well off as its families are (worn or fresh plaster, shutters, plants), by how many of their needs are in reach; families with every need met move up a level. With Growth on too, new families only come while needs are being met, and a house gets a second family floor only at level 2. Off = wealth is random, as before.", func():
+		Households.on = not Households.on
+		hh_btn.text = " Households: on " if Households.on else " Households: off "
+		refresh())
 	place_btn = _button(box, " Place: %s " % Households.cfg.services[place_kind].name, "v1.53: then click the ground to put one down. Click this button again to change what is placed: fountain (water), shrine (faith), market stall (food), wood store (fuel). A fountain can only go on a spring (the blue rings). 'Delete a path' also removes a placed thing.", func():
 		var order: Array = Households.cfg.services.order
 		if tool == "place":
@@ -2016,6 +2074,22 @@ func _ui() -> void:
 	box.add_child(ex)
 	for e in plots.cfg.examples:
 		_button(box, " %s " % e.short, e.label + ". Replaces what is drawn.", func(): load_example(e.name))
+	var hp := PanelContainer.new()
+	hp.anchor_top = 1.0
+	hp.anchor_bottom = 1.0
+	hp.offset_left = 12
+	hp.offset_bottom = -58                                   # clear of the time-of-day bar
+	hp.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var hsb := StyleBoxFlat.new()
+	hsb.bg_color = Color(0.08, 0.08, 0.08, 0.72)
+	hsb.set_corner_radius_all(6)
+	hsb.set_content_margin_all(8)
+	hp.add_theme_stylebox_override("panel", hsb)
+	hp.visible = false
+	layer.add_child(hp)
+	hh_panel = Label.new()
+	hh_panel.add_theme_font_size_override("font_size", 13)
+	hp.add_child(hh_panel)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(236, 0)

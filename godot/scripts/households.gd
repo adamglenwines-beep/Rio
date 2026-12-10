@@ -16,6 +16,7 @@ extends RefCounted
 ##   services: [{"kind": "fountain", "at": Vector2, "y": float}]
 
 static var cfg := {}
+static var on := false                # G3: house looks and growth follow the households (off = as before)
 
 var levels := {}                      # "house id/floor" -> the level that family has reached
 var _p := PackedVector2Array()        # the lanes as points ...
@@ -268,6 +269,48 @@ func step(town: Dictionary) -> Array:
 		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and cfg.levels.has(str(int(fam.level) + 1)):
 			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
 	return evaluate(town)
+
+
+## The town in a few numbers, from the families evaluate() or step() returned:
+## {"families", "houses", "bands": {band: n}, "levels": {level: n}, "wealth": average 0..1,
+##  "needs": {need: [met, asked]}, "house_wealth": {house id: average wealth of its families},
+##  "house_level": {house id: highest level among its families}}.
+static func summary(fams: Array) -> Dictionary:
+	var out := {"families": fams.size(), "houses": 0, "bands": {"poor": 0, "getting_by": 0, "prosperous": 0}, "levels": {},
+		"wealth": 0.0, "needs": {}, "house_wealth": {}, "house_level": {}}
+	var count := {}
+	for fam in fams:
+		out.bands[fam.band] += 1
+		out.levels[fam.level] = out.levels.get(fam.level, 0) + 1
+		out.wealth += fam.wealth
+		for need in fam.needs:
+			var n: Array = out.needs.get(need, [0, 0])
+			n[1] += 1
+			if fam.needs[need].met:
+				n[0] += 1
+			out.needs[need] = n
+		out.house_wealth[fam.house] = out.house_wealth.get(fam.house, 0.0) + fam.wealth
+		out.house_level[fam.house] = maxi(out.house_level.get(fam.house, 1), fam.level)
+		count[fam.house] = count.get(fam.house, 0) + 1
+	for id in count:
+		out.house_wealth[id] /= count[id]
+	out.houses = count.size()
+	if fams.size() > 0:
+		out.wealth /= fams.size()
+	return out
+
+
+## How many floors of a house may hold families, by the level its families have reached.
+static func family_floors(level: int) -> int:
+	ready()
+	return int(cfg.levels[str(level)].family_floors)
+
+
+## Does another family come? (G3, with growth on.) The first few come anyway; after that only
+## while the families already there are doing well enough on average.
+static func family_arrives(families: int, average_wealth: float) -> bool:
+	ready()
+	return families < int(cfg.shows.free_families) or average_wealth >= float(cfg.shows.arrive_wealth) - 0.00001
 
 
 ## The families as lines of text, one each, and a line of totals.

@@ -237,7 +237,7 @@ production chains, no trade, no coin, no town levels. All numbers are guesses in
   A view that shows each house's reach to each service. *Done when* placing a fountain
   visibly changes which houses have water.
 
-- [ ] **G3 · Wealth shows, and growth has a reason.** Each house's wealth band comes from its
+- [x] v1.54 **G3 · Wealth shows, and growth has a reason.** Each house's wealth band comes from its
   households (not random) and drives the look it already has: plaster condition, shutters,
   and the amount of plants from F1. Growth (v1.34) is driven by how well the town meets
   needs, not by the clock; family floors follow household level (one at level 1, up to two at

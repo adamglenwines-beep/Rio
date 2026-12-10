@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.53 · Fountains, shrines and who they reach"
+const VERSION := "Borgo · Godot test v1.54 · Wealth shows, and growth has a reason"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -275,6 +275,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--bareopenings":
 			Kit.bare = true
+		if arg == "--householdson":              # v1.54: house looks and growth follow the households
+			Households.on = true
 		if arg == "--straight":
 			House.wonk = 0.0
 		if arg.begins_with("--crooked="):
@@ -408,9 +410,14 @@ func _ready() -> void:
 				var at := Vector2(float(b[1]), float(b[2]))
 				field.services.append({"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0})
 			field.services_changed()
+			if Households.on:
+				field.refresh(false)
 		if arg.begins_with("--reach=") and field:           # the reach view: all / water / food / fuel / faith
 			field.reach_view = arg.trim_prefix("--reach=")
 			field.services_changed()
+		if arg.begins_with("--turns=") and field:           # work the town out again this many times (households take a turn each)
+			for i in int(arg.trim_prefix("--turns=")):
+				field.refresh(false)
 		if arg == "--placetest" and field:                  # the place tool, tried by script (v1.53)
 			_place_test()
 	for arg in OS.get_cmdline_user_args():

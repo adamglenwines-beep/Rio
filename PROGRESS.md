@@ -2096,3 +2096,27 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
 - Checks: 31 script checks pass; `--placetest` on flat, hillside and valley; click test 11 lines, 0 errors;
   valley re-plan 582 / 697 / 830 ms; one fountain on the west spring gives 133 of 206 families water.
 - Not done: placed things do not survive a change of ground; houses do not avoid springs.
+
+### G3 · Wealth shows, and growth has a reason (v1.54)
+- Behind "Households: on" (off by default): house look from its families' average wealth; a households turn per
+  refresh; growth waits for needs (half met on average, first six free); one family floor at level 1, two at level 2;
+  a panel bottom left.
+- Readings taken without asking: floors-follow-level applies only while Growth is on; one look per house; the
+  arrival numbers are guesses in `households.json -> shows`.
+- Checks: 41 script checks pass; click test with households on 11 lines, 0 errors; fixed views (households off)
+  no errors; timings noisy this hour (rules step 535 to 940 ms across four runs of unchanged code).
+
+## End of the long run of 10 Dec 2026 (v1.47 to v1.54)
+Every chunk in `claude/run-plan.md` is ticked.
+- **Finished:** T1 v1.47 (real rock, pebbles, dry-stone walls) · T2 v1.48 (terrace walls of stones) · T3 v1.49
+  (vine rows) · T4 v1.50 (rock ledges) · S1 v1.51 (stains that know the windows) · G1 v1.52 (household rules) ·
+  G2 v1.53 (things to place, reach view) · G3 v1.54 (wealth shows, growth has a reason).
+- **In progress:** nothing. Branches `run/T1` .. `run/G3` are merged and kept locally only.
+- **Dropped parts, and why:** T2 separate wall end pieces (walls taper instead). T4 gullies and new fallen blocks
+  (pieces can only add rock), rounded crags and upright ribs (two tries looked wrong), higher far ridges (tried once,
+  a wall of bare rock; left in data, off). S1 rust below balcony slabs, lamps and pipe brackets (the browser renderer
+  allows per-object shader numbers for only 4,096 objects; rust is only at balcony railing ends). G1 level-2 goods
+  needs (wait for goods). G3 level-2 ground-floor uses, trades.
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ should say
+  "Borgo · Godot test v1.54 · Wealth shows, and growth has a reason".
+- **Read next:** `REVIEW.md` (one entry per version, with what only Adam can judge and a Verdict line each).
