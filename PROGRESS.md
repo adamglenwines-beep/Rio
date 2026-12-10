@@ -2237,3 +2237,26 @@ Nothing is in progress; no half chunk is on `godot-v1` or `main`. The run branch
 9. Approve more plots, make another fishing family when more than five need feeding, and follow the goal at the top of the bottom-left panel.
 10. **B** switches to the boxes view. **Families arrive: slow / fast / paused** changes the pace. **New game** starts again.
 - Regression at the end of the run: all 14 fixed views retaken in the browser renderer at v1.60 (old test scenes, game rules off). No script or shader errors; the lane and harbour views compared by eye with v1.56's and look the same. Not kept in the repo (nothing changed to show).
+
+## Dockhouse levels 1–5 on display (v1.61, chat session, 11 Dec 2026, just after midnight)
+- Built in a side chat on branch `kit-dockhouse` while the first-playable run was going, then merged
+  and published at Adam's request once that run had finished (v1.60 was live).
+- Five levels: landing store with a hand hoist; stone store with one jib crane; stone quay and
+  two-storey warehouse with two cranes; three-arch warehouse with a treadwheel crane; four-storey
+  Amsterdam-style merchant warehouse with a gable hoist (Adam's idea). Image textures from
+  `assets/textures` (CC0), baked contact shading.
+- Placed on display only, along the quay east of the breakwater, in the harbour test scene (not in
+  the playable valley). No gameplay.
+- What got worse: the browser download grows by about 9.5 MB. Tune next: wire it into the harbour
+  as a placeable building, join it to the `kit-harbour` dock pieces (same deck height), and the
+  numbers per level (still open in `claude/harbour-dockhouse.md`).
+
+## v1.62 · Harbour kit on display (chat session, 10–11 Dec 2026)
+- Built in a chat at Adam's go-ahead, published at 1am on 11 Dec as he asked. Details in `godot/README.md`
+  (v1.62) and the project note `claude/harbour-kit-2026-12-10.md`.
+- Decision made without Adam (he was away at publish time): v1.61 had put the dockhouses where this
+  display was first tried (east of the breakwater), so the dock went into the basin between the pier and
+  the breakwater and the shore pieces along the quay west of the moored gozzi.
+- Checked by Blender renders and browser-type (software) Godot screenshots only; not seen on Adam's PC.
+- Weak spots: bougainvillea reads as blobs; the pergola head is about 40k triangles; textures are copied
+  into each piece's file; quay wall pieces sit over the old code-drawn quay face.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.60 · Coin and goals"
+const VERSION := "Borgo · Godot test v1.62 · Harbour kit: wooden dock and shore pieces on display"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -177,6 +177,9 @@ var VIEWS := [
 	{"name": "breakwater", "target": Vector3(76, 0.5, 38), "yaw": -128.0, "pitch": -22.0, "dist": 44.0, "fov": 46.0},
 	{"name": "breakwater-walk", "target": Vector3(82.5, 1.6, 34), "yaw": 180.0, "pitch": -6.0, "dist": 17.0, "fov": 60.0},
 	{"name": "breakwater-rocks", "target": Vector3(84, 0.5, 30), "yaw": 118.0, "pitch": -9.0, "dist": 20.0, "fov": 52.0},
+	{"name": "dockhouse", "target": Vector3(132, 2.0, 18), "yaw": 180.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-sea", "target": Vector3(132, 2.0, 18), "yaw": 0.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-5", "target": Vector3(162.5, 6.0, 20), "yaw": 20.0, "pitch": -18.0, "dist": 34.0, "fov": 50.0},
 	{"name": "harbour-from-above", "target": Vector3(66, 0, 26), "yaw": 150.0, "pitch": -38.0, "dist": 78.0, "fov": 44.0},
 	{"name": "cobbles-close", "target": Vector3(3.5, 0.2, 5.0), "yaw": 28.0, "pitch": -13.0, "dist": 6.0, "fov": 55.0},
 	{"name": "stone-close", "target": Vector3(72.0, 1.5, -5.5), "yaw": 38.0, "pitch": -4.0, "dist": 5.5, "fov": 55.0},
@@ -348,6 +351,7 @@ func _ready() -> void:
 		_prop_row()
 		_harbour_kit()
 		_prop_dressing()
+		_dockhouse_row()
 		_market()
 	_shore_bake()
 
@@ -2136,12 +2140,13 @@ func _kit_street(wall_shader: Shader) -> void:
 		print("Kit: street pieces ", n, " verts ", tris)
 
 
-## v1.61: the harbour kit (Blender-made wooden dock and shore pieces, branch kit-harbour) put
-## together once in the sea east of the breakwater, on display only: nothing in the game uses it
+## v1.62: the harbour kit (Blender-made wooden dock and shore pieces, branch kit-harbour) put
+## together once: the dock in the harbour basin between the pier and the breakwater, the shore
+## pieces along the quay west of the moored gozzi, on display only: nothing in the game uses it
 ## yet. The dock is chained from its pieces as the game will do it: abutment at the quay face,
 ## walkway sections joined at join_out, pier head, and a pile shaft hung under every pile down
 ## to the sea bed.
-const HARBOUR_KIT_X := 102.0
+const HARBOUR_KIT_X := 72.0
 const HARBOUR_KIT_BED := -4.0
 
 func _harbour_kit() -> void:
@@ -2170,7 +2175,7 @@ func _harbour_kit() -> void:
 		_harbour_shafts(root, q, PropKit.pieces["dock_mooring_pile"].get("piles", []))
 	_label("Harbour kit: wooden dock\n(abutment, walkways A B C, rails, lamps, pier head with pergola)", Vector3(x, 6.5, (QUAY_Z + head_end) * 0.5), 0.012)
 	# shore pieces along the quay further east
-	var sx := 113.0
+	var sx := 6.0
 	PropKit.add(root, "slipway", Vector3(sx, 0, QUAY_Z + 0.05), 0.0)
 	PropKit.add(root, "gozzo", Vector3(sx, -3.0 * tan(deg_to_rad(16.7)) + 0.05, QUAY_Z + 3.0), 0.0, "Beached").rotation_degrees.x = 16.7
 	PropKit.add(root, "quay_steps_2400", Vector3(sx + 4.0, 0, QUAY_Z + 0.05), 0.0)
@@ -2183,8 +2188,8 @@ func _harbour_kit() -> void:
 	PropKit.add(root, "rocks_strata", Vector3(sx + 15.5, 0, QUAY_Z + 14.0), 60.0, "Large")
 	PropKit.add(root, "rocks_strata", Vector3(sx + 20.0, 0, QUAY_Z + 11.0), -20.0, "Medium")
 	_label("Harbour kit: shore pieces\n(slipway with a beached gozzo, water steps, quay wall A B C,\npebble beach, sea boulders and rocks)", Vector3(sx + 9.0, 6.0, QUAY_Z + 6.0), 0.011)
-	VIEWS.append({"name": "harbour-kit", "target": Vector3(x + 6.0, 0.5, QUAY_Z + 10.0), "yaw": 35.0, "pitch": -24.0, "dist": 42.0, "fov": 46.0})
-	VIEWS.append({"name": "harbour-kit-dock", "target": Vector3(x, 0.8, QUAY_Z + 12.0), "yaw": 55.0, "pitch": -14.0, "dist": 22.0, "fov": 50.0})
+	VIEWS.append({"name": "harbour-kit", "target": Vector3(40.0, 0.5, QUAY_Z + 10.0), "yaw": 0.0, "pitch": -30.0, "dist": 70.0, "fov": 46.0})
+	VIEWS.append({"name": "harbour-kit-dock", "target": Vector3(x, 0.8, QUAY_Z + 12.0), "yaw": -55.0, "pitch": -14.0, "dist": 22.0, "fov": 50.0})
 	VIEWS.append({"name": "harbour-kit-shore", "target": Vector3(sx + 9.0, -0.3, QUAY_Z + 5.0), "yaw": -20.0, "pitch": -16.0, "dist": 26.0, "fov": 50.0})
 
 
@@ -2306,6 +2311,23 @@ func _market() -> void:
 		{"name": "market-wine-pots", "target": Vector3(6.2, 1.2, -2.2), "yaw": 70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
 		{"name": "market-from-lane", "target": Vector3(0.5, 1.4, -1.0), "yaw": 172.0, "pitch": -8.0, "dist": 15.0, "fov": 55.0},
 	])
+
+
+## v1.61: the dockhouse (Adam's harbour idea, 10 Dec), levels 1 to 5, on display only, standing in
+## the sea along the quay east of the breakwater. Each one's landward edge sits on the quay edge
+## (its pivot is at sea level, so its deck lands level with the quay). No gameplay yet.
+const DOCKHOUSE_AT := [100.0, 110.0, 124.5, 142.5, 162.5]
+
+func _dockhouse_row() -> void:
+	var root := Node3D.new()
+	root.name = "DockhouseRow"
+	add_child(root)
+	var tops := [5.5, 7.5, 11.0, 12.0, 19.5]
+	for i in DOCKHOUSE_AT.size():
+		var x: float = DOCKHOUSE_AT[i]
+		PropKit.add(root, "dockhouse", Vector3(x, Pier.WATER_Y, QUAY_Z), 180.0, "Level%d" % (i + 1))
+		_label("Dockhouse level %d" % (i + 1), Vector3(x, tops[i] + 2.0, QUAY_Z + 3.0), 0.016)
+	_label("Dockhouse, levels 1 to 5 (on display, not yet used)", Vector3(131.0, 3.0, QUAY_Z - 9.0), 0.018)
 
 
 ## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,

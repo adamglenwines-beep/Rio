@@ -1140,3 +1140,35 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - A goal with `needs` counts the families that have all of those needs met; use needs every level has (water, food, fuel), because level-2 families no longer ask for `faith`.
 - **Flags:** `--playtest=clock` now runs 36 s and prints rent day.
 - Picture: `screenshots/review/v1.60-coin.jpg`.
+
+## Dockhouse levels 1–5 on display (v1.61)
+- Adam's harbour idea (10 Dec, notes in `claude/harbour-dockhouse.md`): the warehouse at the end of a
+  dock or pier. One kit piece, `kit/props/dockhouse/dockhouse.glb`, with child nodes `Level1`–`Level5`
+  (`data/kit_dockhouse.json`; made by `tools/kit/props/dockhouse.py`, notes `tools/kit/props/DOCKHOUSE.md`).
+- All five stand in the sea along the quay east of the breakwater (`_dockhouse_row()` in `main.gd`),
+  labelled, **display only**: nothing loads or unloads and the cranes do not move.
+- Pivot at sea level on the landward edge, so the decks land level with the quay; `prop_kit.gd` now
+  reads `kit_dockhouse.json` and keeps its textured slots.
+- Views `dockhouse` (from the sea), `dockhouse-sea` (from the quay), `dockhouse-5` (level 5 close up).
+- Pictures: `screenshots/review/v1.61-dockhouse.jpg`, `v1.61-dockhouse-5.jpg`, and the Blender renders
+  in `screenshots/kit-dockhouse/`.
+
+## Harbour kit on display (v1.62)
+- Adam asked for harbour and shore pieces, the wooden dock first with the "gozzo treatment" (10 Dec;
+  notes in the project note `claude/harbour-kit-2026-12-10.md`). Made in Blender by
+  `tools/kit/props/dock.py` and `shore.py` (previews: `dock_render.py`, `shore_render.py`; renders in
+  `screenshots/kit-harbour/`), list `data/kit_dock.json` (groups `dock` and `shore`).
+- **Dock pieces:** abutment, walkways 2.4 m and 4.8 m (variants A B C), head (Plain / Pergola), end cap,
+  rope rail (Start / Run), lamp, mooring pile, and `dock_pile_shaft`. Origin = deck top at the shore-side
+  joint; pieces chain along +Z at `join_out`; piles stop at y = -2.0 and a shaft is hung under each
+  listed pile point down to the sea bed, which is where depth costs timber (`timber_m3` etc. per piece).
+- **Shore pieces:** quay wall 2.4 m (A B C), quay corner, water steps, slipway (`slope_deg` and a rule
+  for resting a boat on it), big sea rocks and sea boulders (smooth, Adam 10 Dec), pebble beach.
+- Textured slots `Timber`, `QuayStone`, `Rock`, `Setts`, `Shingle` (library textures in `assets/textures`,
+  greyed where needed); `prop_kit.gd` now reads `kit_dock.json` too.
+- **Display only** (`_harbour_kit()` in `main.gd`): the dock in the basin between the pier and the
+  breakwater, the shore pieces along the quay west of the moored gozzi, with a gozzo hauled up the
+  slipway. Views `harbour-kit`, `harbour-kit-dock`, `harbour-kit-shore`.
+- The browser download grows by about 25 MB (each textured piece carries its own textures; Adam: keep
+  the size for now).
+- Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
