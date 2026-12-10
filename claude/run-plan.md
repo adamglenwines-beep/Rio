@@ -144,12 +144,12 @@ At the very top keep a table of every version with a one-line state, so he can s
   where objects meet the water. *Done when* a still looks alive, and a few frames a second
   apart show sensible movement.
 
-- [in progress: run/W3] **W3 · PC water pass.** On the PC renderer: reflections, depth and light on the water
+- [x] v1.41 (reflections of boats still faint; see REVIEW.md) **W3 · PC water pass.** On the PC renderer: reflections, depth and light on the water
   tuned in the PC stills, with the browser version kept working. Compare against the water in
   the reference photos and Sheila's scene. *Done when* the PC water views are clearly ahead
   of v1.38 side by side.
 
-- [ ] **H1 · Hillside kit pieces: bases.** Replace the code-drawn stone under hillside houses
+- [in progress: run/H1] **H1 · Hillside kit pieces: bases.** Replace the code-drawn stone under hillside houses
   (v1.24) with Blender-made kit pieces in the kit's conventions (`tools/kit/`, `kit.json`,
   slots, pivots): battered rubble base runs that tile and stretch with the bays, the stone
   band, cellar door, vent. Use the stone textures in the library. *Done when* the hillside
