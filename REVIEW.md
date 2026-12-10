@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.53 | Fountains, shrines and who they reach | You can place a fountain, shrine, market stall and wood store; markers over each house show what is in reach. Stand-ins; wealth does not show yet |
 | v1.52 | Household rules (nothing new to see) | Rules and tests only: families, needs, walking effort, wealth bands, levels 1 and 2. Nothing drawn differs |
 | v1.51 | Wall stains that know the windows | Stains now sit round the windows (sill streaks, fitted patches, flaking at foot, eaves and corners); subtle, and rust is only a start |
 | v1.50 | Rock ledges on the cliffs | Beds of rock ledges set into the cliffs; higher far ridges tried and dropped |
@@ -70,6 +71,23 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.53 · Fountains, shrines and who they reach
+**See it:** Paths and plots test, Ground: valley by the sea, draw the ready-made town. Press **Reach** until it says *water*: every house gets a small red marker. Press **Place: fountain** and click one of the blue rings on the ground (the springs). The markers of the houses it reaches turn blue.
+![v1.53 reach](godot/screenshots/review/v1.53-reach.jpg)
+*The water view. Left: no fountain, every house red. Right: one fountain on the spring at the left edge; 133 of 206 families now have water. The top of the town and the houses by the shore are too far to walk.*
+![v1.53 placed](godot/screenshots/review/v1.53-placed.jpg)
+*The four things placed by the edge of town: fountain, market stall, wood store (logs), shrine (by the terrace wall). The markers on the right are the "all" view: water, food, fuel, faith.*
+- **What changed:** a **Place** tool. Click the button, then the ground; click the button again to change what is placed: fountain (water), shrine (faith), market stall (food, and counts as a market), wood store (fuel). Each supplies without limit. **Delete a path** now also removes a placed thing. **Springs** are fixed spots on each ground, drawn as blue rings (four per ground); a fountain can only go on a spring, and a click within 9 m of one puts it there. The button **Fountains: on springs / anywhere** is the framework's setting that lifts the rule. Nothing can be placed inside a house or within 3 m of another placed thing. The **Reach** button cycles off / all / water / food / fuel / faith and puts a marker over each house per need: the need's colour if a service is in reach of that house's door (walking the lanes, climbing counted), small and red if not. The status text counts the families.
+- **Stand-ins, as asked:** the fountain is the street-prop basin, the stall is the market stall with vegetables and bread, the wood store is a log pile and a firewood stack, the shrine is the wall-shrine piece on a plain stone pillar. Each sits on a square stone pad so it stands level on a slope.
+- **Readings taken without asking:** "wells only on springs" is applied to the fountain, since that is the water building this chunk places (the framework lists "public fountain / well" as one thing needing a spring). Spring positions are my guesses at open ground near the valley town; on the flat and hillside grounds they are four arbitrary spots and may fall under houses you draw (then that spring cannot be used).
+- **Claude's read:** it does what the chunk asks: place a fountain and watch the houses change. The markers are plain coloured blocks floating over roofs, readable from above but crude, and from low angles they overlap. The stone pads look like paving slabs dropped on the hillside. Reach feels right in the valley: one spring cannot water the whole town, and the top of town is the hard part.
+- **What got worse:** nothing with the view off: the only new thing always drawn is the four blue spring rings. Re-planning the valley measured 582 / 697 / 830 ms, as before.
+- **Not done:** placed things are lost when you switch ground. Houses do not avoid springs. Nothing reacts to wealth yet (that is the next chunk), and the wealth bands in `--households` still count level-2 needs you cannot place (a chapel).
+- **Numbers:** script tests now 31 checks, all pass (six new ones for placing). The scripted place test (`--placetest`) passes on all three grounds; the click test still passes (11 lines, no errors). Working out reach for the valley town takes about 35 ms after each change.
+- **Only you can judge:** whether placing and the markers feel clear with a mouse, where the springs should be, and the reach numbers (`godot/data/households.json -> needs`).
+- **Switch:** the reach view is off until you press **Reach**; nothing is placed until you place it. `--services=kind:x:z,...` and `--reach=water` set them from the command line.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.52 · Household rules (nothing new to see)
 **See it:** there is nothing to see in the game; this build draws exactly what v1.51 drew. The rules can be read out as text (below).

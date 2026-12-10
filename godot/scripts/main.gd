@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.52 · Household rules (nothing new to see)"
+const VERSION := "Borgo · Godot test v1.53 · Fountains, shrines and who they reach"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -407,6 +407,12 @@ func _ready() -> void:
 				var b := part.split(":")
 				var at := Vector2(float(b[1]), float(b[2]))
 				field.services.append({"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0})
+			field.services_changed()
+		if arg.begins_with("--reach=") and field:           # the reach view: all / water / food / fuel / faith
+			field.reach_view = arg.trim_prefix("--reach=")
+			field.services_changed()
+		if arg == "--placetest" and field:                  # the place tool, tried by script (v1.53)
+			_place_test()
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
 			var t0 := Time.get_ticks_msec()
@@ -417,6 +423,27 @@ func _ready() -> void:
 			_click_test()
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
+
+
+## The place tool tried by script (--placetest): what a player's clicks would do.
+func _place_test() -> void:
+	var say := func(what: String, why: String) -> void:
+		print("Place test: %s -> %s; %s" % [what, "placed" if why == "" else why, field.reach_note.strip_edges().replace("\n", ", ")])
+	var sp: Array = field.springs()
+	var off: Vector2 = sp[0] + Vector2(40, 3)
+	say.call("fountain away from any spring", field.place_service("fountain", off))
+	say.call("fountain 4 m from the first spring", field.place_service("fountain", sp[0] + Vector2(4, 0)))
+	say.call("a second fountain on the same spring", field.place_service("fountain", sp[0] + Vector2(-2, 1)))
+	if field.plots.houses.size() > 0:
+		say.call("shrine inside a house", field.place_service("shrine", field.plots.houses[0].c))
+	say.call("shrine beside the fountain (too close)", field.place_service("shrine", sp[0] + Vector2(1.5, 0)))
+	say.call("shrine 6 m from the fountain", field.place_service("shrine", sp[0] + Vector2(6, 0)))
+	say.call("market stall", field.place_service("market_stall", sp[0] + Vector2(-6, 2)))
+	say.call("wood store", field.place_service("wood_store", sp[0] + Vector2(0, 7)))
+	PlotField.fountains_anywhere = true
+	say.call("fountain away from any spring, with 'anywhere' on", field.place_service("fountain", off))
+	PlotField.fountains_anywhere = false
+	print("Place test: remove the nearest thing to the first spring -> %s; %d left" % [str(field.remove_service(sp[0])), field.services.size()])
 
 
 ## Remember how a house was bent, so things fixed to its walls can be bent the same way.

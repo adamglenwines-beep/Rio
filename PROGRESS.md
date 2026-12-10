@@ -2087,3 +2087,12 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
 - One fault found by the tests: 32-bit rounding in the shortest-walk search (noted in engine-facts).
 - Valley trial with one of each service at the shore end: 206 families, 88 getting by, 118 prosperous, 80 ms.
 - Nothing drawn differs; fixed views not retaken (v1.51's stand).
+
+### G2 · Things to place (v1.53)
+- Place tool, four stand-in services, springs per ground, "Fountains: on springs / anywhere", reach view.
+- Readings taken without asking: the spring rule applies to the fountain; spring spots are guesses; a market
+  stall also counts as "a market in reach".
+- A fault on the way: the shrine's materials did not exist on flat ground (fixed with its own stone material).
+- Checks: 31 script checks pass; `--placetest` on flat, hillside and valley; click test 11 lines, 0 errors;
+  valley re-plan 582 / 697 / 830 ms; one fountain on the west spring gives 133 of 206 families water.
+- Not done: placed things do not survive a change of ground; houses do not avoid springs.

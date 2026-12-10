@@ -217,6 +217,50 @@ func evaluate(town: Dictionary) -> Array:
 	return out
 
 
+## Where a new service would go, and whether it may. `springs`: the ground's springs (Vector2).
+## Returns {"ok": bool, "at": Vector2 (moved onto the spring if it needs one), "why": String}.
+## Houses and lanes are the caller's business; this knows only springs and other services.
+static func place_check(kind: String, at: Vector2, springs: Array, services: Array, anywhere: bool) -> Dictionary:
+	ready()
+	if not cfg.services.has(kind):
+		return {"ok": false, "at": at, "why": "There is no such thing to place."}
+	var S: Dictionary = cfg.services[kind]
+	if S.needs_spring and not anywhere:
+		var best := -1
+		var bd := float(cfg.springs.snap)
+		for i in springs.size():
+			var d := at.distance_to(springs[i])
+			if d <= bd:
+				bd = d
+				best = i
+		if best < 0:
+			return {"ok": false, "at": at, "why": "A %s needs a spring: click on or near one of the blue rings." % S.name}
+		at = springs[best]
+		for s in services:
+			if (s.at as Vector2).distance_to(at) < 0.5:
+				return {"ok": false, "at": at, "why": "That spring is already in use."}
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < float(cfg.services.gap):
+			return {"ok": false, "at": at, "why": "Too close to the %s already there." % cfg.services[s.kind].name}
+	return {"ok": true, "at": at, "why": ""}
+
+
+## How many families have each need in reach: {need: [in reach, families]} for the needs given.
+static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -> Dictionary:
+	ready()
+	var out := {}
+	for need in needs:
+		var yes := 0
+		var all := 0
+		for h in fams_town.get("houses", []):
+			var n := int(h.get("home_floors", 1))
+			all += n
+			if eff[need][h.id] <= float(cfg.needs[need].reach):
+				yes += n
+		out[need] = [yes, all]
+	return out
+
+
 ## One turn: families with every need met move up a level (if there is one), then everyone is
 ## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
 func step(town: Dictionary) -> Array:

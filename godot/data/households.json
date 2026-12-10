@@ -1,5 +1,5 @@
 {
- "about": "Household rules, first slice (G1, v1.52). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
+ "about": "Household rules, first slice (G1 v1.52, G2 v1.53). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
  "effort": {
   "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off.",
   "climb": 8.0,
@@ -15,17 +15,286 @@
  },
  "needs": {
   "about": "Each need: which buildings serve it, and how much walking effort counts as in reach.",
-  "water": {"from": ["fountain", "well"], "reach": 140},
-  "food": {"from": ["market_stall", "market"], "reach": 220},
-  "fuel": {"from": ["wood_store"], "reach": 220},
-  "faith": {"from": ["shrine", "chapel", "church"], "reach": 180},
-  "chapel": {"from": ["chapel", "church"], "reach": 260},
-  "market": {"from": ["market", "market_stall"], "reach": 260}
+  "water": {
+   "from": [
+    "fountain",
+    "well"
+   ],
+   "reach": 140
+  },
+  "food": {
+   "from": [
+    "market_stall",
+    "market"
+   ],
+   "reach": 220
+  },
+  "fuel": {
+   "from": [
+    "wood_store"
+   ],
+   "reach": 220
+  },
+  "faith": {
+   "from": [
+    "shrine",
+    "chapel",
+    "church"
+   ],
+   "reach": 180
+  },
+  "chapel": {
+   "from": [
+    "chapel",
+    "church"
+   ],
+   "reach": 260
+  },
+  "market": {
+   "from": [
+    "market",
+    "market_stall"
+   ],
+   "reach": 260
+  }
  },
  "levels": {
   "about": "Needs per household level. 'later' lists the framework's needs that wait for goods; they are not counted yet. family_floors = how many floors of a house may hold families at this level (used from G3).",
-  "1": {"name": "Fisher or peasant family", "needs": ["water", "food", "fuel", "faith"], "family_floors": 1, "later": []},
-  "2": {"name": "Established family", "needs": ["water", "food", "fuel", "chapel", "market"], "family_floors": 2, "later": ["a second food, one of them bread", "pottery", "wine"]}
+  "1": {
+   "name": "Fisher or peasant family",
+   "needs": [
+    "water",
+    "food",
+    "fuel",
+    "faith"
+   ],
+   "family_floors": 1,
+   "later": []
+  },
+  "2": {
+   "name": "Established family",
+   "needs": [
+    "water",
+    "food",
+    "fuel",
+    "chapel",
+    "market"
+   ],
+   "family_floors": 2,
+   "later": [
+    "a second food, one of them bread",
+    "pottery",
+    "wine"
+   ]
+  }
  },
- "move_up_at": 1.0
+ "move_up_at": 1.0,
+ "services": {
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant.",
+  "order": [
+   "fountain",
+   "shrine",
+   "market_stall",
+   "wood_store"
+  ],
+  "gap": 3.0,
+  "pad": 1.6,
+  "fountain": {
+   "name": "fountain",
+   "serves": "water",
+   "needs_spring": true,
+   "props": [
+    {
+     "prop": "fountain_basin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "shrine": {
+   "name": "shrine",
+   "serves": "faith",
+   "needs_spring": false,
+   "props": [
+    {
+     "pillar": [
+      0.74,
+      1.15,
+      0.5
+     ]
+    },
+    {
+     "kit": "shrine",
+     "node": "Shrine",
+     "at": [
+      0,
+      0.55,
+      0.25
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "market_stall": {
+   "name": "market stall",
+   "serves": "food and a market",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_vegetables",
+     "at": [
+      -0.55,
+      0.84,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_bread",
+     "at": [
+      0.55,
+      0.84,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "wood_store": {
+   "name": "wood store",
+   "serves": "fuel",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "log_pile",
+     "at": [
+      0,
+      0,
+      -0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "firewood_stack",
+     "at": [
+      1.9,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
+  }
+ },
+ "springs": {
+  "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting).",
+  "snap": 9.0,
+  "anywhere": false,
+  "flat": [
+   [
+    14,
+    12
+   ],
+   [
+    -20,
+    -6
+   ],
+   [
+    6,
+    -30
+   ],
+   [
+    -34,
+    26
+   ]
+  ],
+  "hill": [
+   [
+    14,
+    12
+   ],
+   [
+    -20,
+    -6
+   ],
+   [
+    6,
+    -30
+   ],
+   [
+    -34,
+    26
+   ]
+  ],
+  "valley": [
+   [
+    -16,
+    40
+   ],
+   [
+    33,
+    -12
+   ],
+   [
+    -32,
+    -14
+   ],
+   [
+    10,
+    -40
+   ]
+  ]
+ },
+ "view": {
+  "about": "The reach view: a row of markers over each house, one per need, in the need's colour when a service is in reach and smaller and red when not.",
+  "needs": [
+   "water",
+   "food",
+   "fuel",
+   "faith"
+  ],
+  "colours": {
+   "water": [
+    0.25,
+    0.62,
+    1.0
+   ],
+   "food": [
+    1.0,
+    0.62,
+    0.15
+   ],
+   "fuel": [
+    0.62,
+    0.38,
+    0.2
+   ],
+   "faith": [
+    0.95,
+    0.92,
+    0.98
+   ]
+  },
+  "unmet": [
+   0.8,
+   0.12,
+   0.1
+  ],
+  "size": 1.3,
+  "above_roof": 3.2,
+  "unmet_size": 0.7
+ }
 }
