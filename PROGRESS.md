@@ -2130,3 +2130,21 @@ Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switch
 Not checked: no before/after pictures or timings were taken for this build; the game starts and
 runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
 new lighting, so with Lighting old the PC build shows the simpler water.
+
+## First playable run (10 Dec 2026, evening): `claude/playable-plan.md`
+One published version per chunk: M1, V1, Z1, F1, C1. Notes per chunk below.
+
+### M1 · Rolling sea in (v1.56)
+- Merged `godot-v1` (v1.55) into `waves`: no clashes at all (the plan expected some in `main.gd`).
+- Added what the waves chat left out on purpose: version label, `REVIEW.md`, `godot/README.md`, these notes.
+- Water views retaken against the coast as it is now (terraces and ledges are newer than the waves branch):
+  all fourteen fixed views in the browser renderer, seven water views in the PC renderer. No script or shader errors.
+- Timing, browser renderer, sea flat then rolling, same session: worst case 1.19 times slower (harbour from above,
+  853 to 1,014 ms), most views 1.03 to 1.05 times. Under the 1.5 limit, so **rolling stays the browser default**.
+  These are software-renderer times in the cloud workspace; they say nothing certain about Adam's PC.
+- Readings taken without asking: the default preset stays `middle` (the waves chat's last choice); `CREDITS.md`
+  and its rule kept as they are.
+- The exported build itself, loaded in a headless Chromium here (software drawing, 1280 x 720): it starts, shows
+  "v1.56 · The rolling sea", no console errors; pier view 970 and 926 ms a frame rolling, 875 ms flat (1.08 times).
+  First time the waves branch has been through the browser export.
+- Not done: no timing on a real graphics card (none here).
