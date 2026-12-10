@@ -1970,3 +1970,15 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   wall. Check where the camera is before chasing a fault.
 - Decisions made without asking: shared walls between houses get a plain flush piece; the old
   drawing code stays behind the switch (`--drawnbases`).
+
+### H2 · Hillside kit pieces: steps and doors (v1.43)
+- Doorsteps (landing, treads, threshold) are kit pieces; an upper-floor door piece and the rule
+  that places it on a second lane. Yard retaining walls dropped from this chunk (they follow the
+  ground a metre at a time; a rigid piece does not fit) and said so in REVIEW.md.
+- The upper-door rule fires nowhere in the valley or hillside test towns: second lanes there
+  are about a metre off the floor, never a storey. First version only tried the wall's two
+  ends; now it tries every half metre. Review picture made with `below` loosened to 2.4.
+- Decision made without asking: an upper door may be reached by up to 1.3 m of steps
+  (`hill.upper_door.below`), so it is not limited to lanes exactly level with a floor.
+- Sandbox note: a headless run never quits on its own here; wrap it in `timeout 60` and write
+  the output to a file (a pipe shows nothing when the run is killed).

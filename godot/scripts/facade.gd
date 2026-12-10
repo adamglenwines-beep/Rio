@@ -118,6 +118,7 @@ static func compose(run: Dictionary) -> Dictionary:
 
 	# ---- ground floor
 	var want_door: bool = run.get("door", F.front)
+	var up_door := -1
 	if run.has("ground"):
 		for i in n:
 			bays[i].ground = run.ground[i] if i < run.ground.size() else "window"
@@ -128,7 +129,12 @@ static func compose(run: Dictionary) -> Dictionary:
 			for i in n:
 				if is_equal_approx(mix[i], NARROW):
 					narrow.append(i)
-			if run.has("door_at"):                           # slope test (v1.17): door at the uphill end
+			if run.has("door_u"):                            # v1.43: the bay nearest a given spot along the wall
+				door_i = 0
+				for i in n:
+					if absf(float(bays[i].u) - float(run.door_u)) < absf(float(bays[door_i].u) - float(run.door_u)):
+						door_i = i
+			elif run.has("door_at"):                         # slope test (v1.17): door at the uphill end
 				door_i = 0 if run.door_at == "first" else n - 1
 			elif narrow.size() == 1:
 				door_i = narrow[0]                           # the odd narrow bay is the door-and-stair bay
@@ -136,7 +142,10 @@ static func compose(run: Dictionary) -> Dictionary:
 				door_i = n / 2
 			else:
 				door_i = n / 2 - (1 if rng.randf() < 0.5 else 0)
-			bays[door_i].ground = _pick(R.ground.door_kinds[wealth], rng)
+			if int(run.get("door_floor", 0)) > 0 and int(run.door_floor) < floors:
+				up_door = door_i                             # v1.43: the door is on an upper floor, off a higher lane
+			else:
+				bays[door_i].ground = _pick(R.ground.door_kinds[wealth], rng)
 		var shops := 0
 		for i in n:
 			if i == door_i:
@@ -212,6 +221,16 @@ static func compose(run: Dictionary) -> Dictionary:
 			for f in under:
 				if balc.has(f) and bay.i in balc[f]:
 					(balc[f] as Array).erase(bay.i)
+
+	if up_door >= 0:
+		var df: int = run.door_floor
+		bays[up_door].upper[df - 1] = "door"
+		bays[up_door]["door_floor"] = df
+		for f in [df, df + 1]:                               # no balcony on or just over the door
+			if balc.has(f) and up_door in balc[f]:
+				(balc[f] as Array).erase(up_door)
+				if f > df and f - 1 < (bays[up_door].upper as Array).size():
+					bays[up_door].upper[f - 1] = "window"
 
 	# a wall that is to carry a shrine needs one blank ground-floor bay
 	if run.get("shrine", false):

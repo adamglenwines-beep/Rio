@@ -887,6 +887,24 @@ distance-to-shore map; the sheet of water itself is still flat.
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
 
+## Stone doorsteps and upper doors (v1.43)
+- `steps` (made by `tools/kit/hillside.py`): `Landing`, `StepA..C`, `Threshold`. A stone slab on
+  a rubble body 3 m deep; the ground hides the rest. Sizes come from `plots.json -> hill.steps`.
+  `PlotField._draw_steps()` places them by the same rules as before, in batches.
+- `door_2400_upper`, `door_1800_upper` (`make_kit.py -> build_updoor`): a plank door for an
+  upper floor, with poor / middle / rich surrounds.
+- **Upper-lane doors.** `_burial()` now looks along a second-lane wall that has no door at floor
+  level for a place where the lane meets an upper floor (`hill.upper_door`: `above`, `below`).
+  It records `"u<metres along>@<floor>"` in `h.doors`; the house spec passes `door_u` and
+  `door_floor` to `Facade.compose`, which puts kind `door` in that bay's upper floor and marks
+  the bay `door_floor`, so the doorsteps know which floor to climb to.
+- `_kit_batches()` draws batches of kit pieces; a piece with more than one material gets a copy
+  of its mesh with the game's materials set on it.
+- Off: "Hillside stone: pieces / drawn" (now re-plans), `--drawnbases`, `hill.upper_door.on`.
+- Not done: yard retaining walls are still drawn by code.
+- In the two test towns no house meets the upper-door rule; see REVIEW.md.
+- Pictures: `screenshots/review/v1.43-steps.jpg`, `v1.43-upper-door.jpg`.
+
 ## Hillside stone as pieces (v1.42)
 The stone base under a house on a slope was drawn by code (`plot_field.gd`, v1.24). It is now
 kit pieces made by `tools/kit/hillside.py` (run `python make_kit.py --only base_`):

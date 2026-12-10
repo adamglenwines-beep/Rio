@@ -159,6 +159,12 @@
       "flight": 8,
       "landing": 3
     },
+    "upper_door": {
+      "about": "A door on an upper floor (v1.43). A wall on a second lane with no door at floor level gets a door on an upper floor where the lane is no more than `above` over that floor or `below` under it (doorsteps then climb to it). Off with the Hillside stone switch.",
+      "on": true,
+      "above": 0.45,
+      "below": 1.3
+    },
     "steps": {
       "about": "Doorsteps (v1.24). Where the lane is more than `from` below the floor at a door: a landing `landing` wide and `depth` deep at floor level, then steps along the wall with this riser and tread, at most max_steps.",
       "from": 0.08,

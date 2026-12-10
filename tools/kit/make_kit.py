@@ -332,6 +332,40 @@ def build_trim(width):
 
 # ---------------------------------------------------------------- the list of pieces
 
+def build_updoor(width):
+    """A plain plank door for an upper floor (v1.43): where a house stands between two lanes at
+    different heights, its door on the higher lane is a storey up."""
+    h = UPPER_H
+    narrow = width < 2.0
+    ow = 0.45 if narrow else 0.52
+    st = 0.15
+    head = 2.32
+    y = DOOR_REVEAL - 0.14          # upper walls are thinner: the door sits less deep
+    wall = Part("Wall")
+    out = outline_rect(ow, 0.0, head)
+    wall_front(wall, width, h, out)
+    reveals(wall, out, y + 0.05, mat="Plaster", shade=0.8)
+    interior(wall, out, WALL_T + 0.06)
+    step(wall, ow, y + 0.05, h=st)
+    plank_doors(wall, ow, st, head, y - 0.02)
+    objs = [wall.finish()]
+    s = Part("Surround")
+    stone_jambs(s, ow, st - 0.02, head)
+    s.box("Stone", (-ow - 0.23, -0.065, head), (ow + 0.23, 0.06, head + 0.2), bevel=0.014)
+    objs.append(s.finish())
+    s = Part("SurroundPoor")
+    s.box("Wood", (-ow - 0.16, -0.03, head), (ow + 0.16, 0.08, head + 0.16), bevel=0.012, shade=0.9)
+    objs.append(s.finish())
+    s = Part("SurroundRich")
+    stone_jambs(s, ow, st - 0.02, head, width=0.19, out=0.06)
+    s.box("Stone", (-ow - 0.25, -0.07, head), (ow + 0.25, 0.06, head + 0.18), bevel=0.012)
+    s.box("Stone", (-ow - 0.32, -0.13, head + 0.18), (ow + 0.32, 0.01, head + 0.25), bevel=0.014)
+    objs.append(s.finish())
+    meta = {"kind": "door", "base": ["Wall"], "wealth": WEALTH_NODES,
+            "opening": {"half_width": ow, "sill": 0.0, "head": head}}
+    return objs, meta
+
+
 def registry():
     reg = []
 
@@ -346,6 +380,7 @@ def registry():
         add(f"windowsmall_{mm}_upper", build_window, (w, "upper", True), w, "upper")
         add(f"balcony_{mm}_upper", build_balcony, (w,), w, "upper")
         add(f"door_{mm}_ground", build_door, (w,), w, "ground")
+        add(f"door_{mm}_upper", build_updoor, (w,), w, "upper")
         add(f"archdoor_{mm}_ground", build_archdoor, (w,), w, "ground")
         add(f"trim_{mm}", build_trim, (w,), w, "any")
     add("shop_2400_ground", build_shop, (), BAY_W, "ground")

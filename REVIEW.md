@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.43 | Stone doorsteps and upper doors | Doorsteps much better; the upper-lane door works but no house in the test towns qualifies yet |
 | v1.42 | Hillside stone as pieces | Cellar doors and vents now proper models; the plain stone wall looks much as before |
 | v1.41 | PC water | PC only: sea no longer navy and blotchy; reflections of boats still faint |
 | v1.40 | Surf, sea bed and waves | New: breaking lines, surf at rocks, pebbles in the shallows; movement needs your eye |
@@ -60,6 +61,19 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.43 · Stone doorsteps and upper doors
+**See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town". Look at any door that stands above its lane.
+![v1.43 steps](godot/screenshots/review/v1.43-steps.jpg)
+*A door above its lane: v1.42 (plain blocks), v1.43 (stone slabs on a rubble stair).*
+![v1.43 upper door](godot/screenshots/review/v1.43-upper-door.jpg)
+*A door on the first floor, off a higher lane. For this picture only I loosened the rule (steps up to 2.4 m instead of 1.3 m) so that a house would qualify.*
+- **What changed:** doorsteps are now pieces: a stone landing and stone treads on a rubble body, and a stone threshold where a door is level with its lane. There is a new door piece for upper floors, and a rule to use it: a house wall on a second lane that has no door at floor level gets one on an upper floor if the lane runs within 45 cm above that floor or up to 1.3 m below it (steps climb to it).
+- **Claude's read:** the doorsteps are a clear gain. The old ones were pale blocks that looked like placeholders; the new ones belong to the wall they stand against and are close to the stone stairs in `lanes-and-stairs/stepped-lane-between-houses.jpg`. Still made-by-code: every tread is the same width and perfectly square, and a long flight is a straight ramp of identical steps with no handrail or wall on the open side. The upper door is honest work with a weak result: the piece and the rule are in, but in both test towns no house meets the rule (second lanes sit about a metre above or below the floor, not a storey), so you will not find one in the published build unless you draw a layout that makes one. Yard retaining walls were on this chunk's list and are unchanged: they follow the ground metre by metre and a fixed piece does not bend to that; left for later.
+- **Numbers:** re-planning unchanged within noise (three runs: rules 576 to 854, ground 649 to 1048, houses 565 to 730 ms; the spread is the cloud machine). Download unchanged, about 101 MB. Click test passes. Town scene pictures identical to v1.42.
+- **Only you can judge:** whether the 1.3 m limit for an upper door is right (raise `below` in `plots.json -> hill.upper_door` and long stairs appear, as in the picture), and how the steps feel when lanes are narrow: they take 85 cm of lane.
+- **Switch:** the same button as v1.42, **Hillside stone: pieces / drawn**, and flag `--drawnbases`; it now re-plans the town, because upper doors are part of it. `hill.upper_door.on` turns the rule off alone.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.42 · Hillside stone as pieces
 **See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town". Go down into a lane where a house stands on a tall stone base and look for a low arched door.

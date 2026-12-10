@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.42 · Hillside stone as pieces"
+const VERSION := "Borgo · Godot test v1.43 · Stone doorsteps and upper doors"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2414,12 +2414,12 @@ func _ui() -> void:
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "
-		hb.tooltip_text = "The stone bases under houses on a slope (v1.42). Pieces = made in Blender: rubble runs, corner stones, a cellar door with a brick arch, barred vents. Drawn = the code-drawn stone of v1.24"
+		hb.tooltip_text = "The stone under and in front of houses on a slope (v1.42, v1.43). Pieces = made in Blender: rubble bases, corner stones, cellar doors, vents, doorsteps, and a door on the upper lane where a house stands between two lanes. Drawn = the code-drawn stone of v1.24, no upper doors"
 		hb.focus_mode = Control.FOCUS_NONE
 		hb.pressed.connect(func():
 			PlotField.kit_bases = not PlotField.kit_bases
 			if field:
-				field._draw_bases()
+				field.refresh()                              # doors on an upper lane are part of it, so plan again
 			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
 		row.add_child(hb)
 	if full_renderer:
