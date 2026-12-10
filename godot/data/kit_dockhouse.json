@@ -1,0 +1,113 @@
+{
+ "about": "Dockhouse, levels 1 to 5 (child nodes Level1..Level5; show one). Pivot: middle of the landward edge at SEA LEVEL; the pier head runs out to sea along -Z in Godot (+Y in Blender). Deck / quay top at 1.2 m above sea level; piles and quay walls reach -2.6 m. Slots listed under 'textured_slots' carry image textures (colour, normal) from assets/textures (CC0) embedded in the .glb: keep the imported material, do not repaint with a flat colour. 'AO' contact shading in COLOR_0.",
+ "textured_slots": [
+  "DockBark",
+  "DockCutStone",
+  "DockDeck",
+  "DockDoor",
+  "DockIron",
+  "DockPaving",
+  "DockPlaster",
+  "DockQuay",
+  "DockRoof",
+  "DockRope",
+  "DockRubble",
+  "DockSack",
+  "DockSlate",
+  "DockTimber"
+ ],
+ "texture_sources": {
+  "DockRubble": "stone_wall",
+  "DockQuay": "stone_wall_04",
+  "DockPaving": "Bricks111B",
+  "DockCutStone": "coral_fort_wall_02",
+  "DockPlaster": "red_plaster_weathered",
+  "DockDeck": "WoodFloor044",
+  "DockTimber": "Planks012",
+  "DockDoor": "PaintedWood009B",
+  "DockRoof": "RoofingTiles007",
+  "DockSlate": "RoofingTiles003",
+  "DockRope": "Rope001",
+  "DockIron": "Metal041B",
+  "DockBark": "Bark001",
+  "DockSack": "Fabric044"
+ },
+ "groups": {
+  "dockhouse": {
+   "dockhouse": {
+    "file": "kit/props/dockhouse/dockhouse.glb",
+    "description": "Warehouse at the end of a dock or pier, with its own pier head or quay; five levels.",
+    "slots": [
+     "DockDeck",
+     "DockTimber",
+     "DockIron",
+     "DockRope",
+     "DockRubble",
+     "DockInterior",
+     "DockDoor",
+     "DockSlate",
+     "DockCutStone",
+     "DockRoof",
+     "DockSack",
+     "DockQuay",
+     "DockPaving",
+     "DockPlaster",
+     "DockBark"
+    ],
+    "file_kb": 9470,
+    "levels": {
+     "Level1": {
+      "description": "Landing store: timber pier head 6 x 7 m, rubble-stone store with a slate lean-to roof, a hand hoist (block and tackle). Built from hand-carried materials.",
+      "size_m": {
+       "w": 6.67,
+       "d": 7.78,
+       "h": 7.24,
+       "min_z": -2.6
+      },
+      "tris": 5118
+     },
+     "Level2": {
+      "description": "Dockhouse: timber pier head 8 x 8.5 m, stone store 5.2 x 4 m with an arched loading door and a terracotta roof, one timber jib crane with a hand winch.",
+      "size_m": {
+       "w": 10.74,
+       "d": 8.89,
+       "h": 8.56,
+       "min_z": -2.6
+      },
+      "tris": 10878
+     },
+     "Level3": {
+      "description": "Stone quay head 10 x 10 m with steps to the water; two-storey warehouse 7.6 x 5.2 m (stone below, plaster above, loft door and hoist beam); two jib cranes.",
+      "size_m": {
+       "w": 13.97,
+       "d": 11.14,
+       "h": 11.83,
+       "min_z": -2.6
+      },
+      "tris": 14078
+     },
+     "Level4": {
+      "description": "Stone quay head 13 x 12.5 m; three-arch warehouse 10.8 x 6.4 m with quoins; two jib cranes and a treadwheel crane for heavy goods (cut stone, tree trunks); lantern posts.",
+      "size_m": {
+       "w": 17.84,
+       "d": 15.17,
+       "h": 12.7,
+       "min_z": -2.6
+      },
+      "tris": 24426
+     },
+     "Level5": {
+      "description": "Merchant warehouse in the Amsterdam manner: stone quay head 13 x 13.5 m; four storeys, gable to the sea, loading doors stacked up the front, hoist beam under a hood at the gable peak lifting into the upper floors, upper front leaning out slightly; jib cranes and treadwheel crane kept.",
+      "size_m": {
+       "w": 17.32,
+       "d": 15.72,
+       "h": 19.95,
+       "min_z": -2.6
+      },
+      "tris": 33364
+     }
+    }
+   }
+  }
+ }
+}
