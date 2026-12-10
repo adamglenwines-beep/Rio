@@ -1,5 +1,5 @@
 {
- "about": "Household rules, first slice (G1 v1.52, G2 v1.53). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
+ "about": "Household rules, first slice (G1 v1.52, G2 v1.53, G3 v1.54). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
  "effort": {
   "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off.",
   "climb": 8.0,
@@ -296,5 +296,15 @@
   "size": 1.3,
   "above_roof": 3.2,
   "unmet_size": 0.7
+ },
+ "shows": {
+  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless).",
+  "look": {
+   "poor": "poor",
+   "getting_by": "middle",
+   "prosperous": "rich"
+  },
+  "arrive_wealth": 0.5,
+  "free_families": 6
  }
 }

@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.54 | Wealth shows, and growth has a reason | Behind **Households: on**: houses look as well off as their families are, growth waits for needs to be met, and a panel counts families and bands. Off by default |
 | v1.53 | Fountains, shrines and who they reach | You can place a fountain, shrine, market stall and wood store; markers over each house show what is in reach. Stand-ins; wealth does not show yet |
 | v1.52 | Household rules (nothing new to see) | Rules and tests only: families, needs, walking effort, wealth bands, levels 1 and 2. Nothing drawn differs |
 | v1.51 | Wall stains that know the windows | Stains now sit round the windows (sill streaks, fitted patches, flaking at foot, eaves and corners); subtle, and rust is only a start |
@@ -71,6 +72,22 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.54 · Wealth shows, and growth has a reason
+**See it:** Paths and plots test, valley, the ready-made town. Press **Households: off** so it says *on*: with nothing placed, every house turns poor. Place a fountain on the spring at the left edge of town, then a shrine, a market stall and a wood store near it. The houses in reach freshen up; the top of the town stays worn. A panel at the bottom left counts the families.
+![v1.54 wealth](godot/screenshots/review/v1.54-wealth.jpg)
+*One town, households on, the four services at the west edge. Left: the houses near them (fresh plaster, louvred shutters, pediments, flowers). Right: the top of the town, too far to walk for water (worn plaster, bare brick, plank shutters).*
+![v1.54 growth](godot/screenshots/review/v1.54-growth.jpg)
+*Growth with households on, 70 families. Left: nothing placed. Everyone is poor, every house holds one family, and the panel says nobody new comes. Right: services placed. Most families have moved up to level 2, houses have a second family floor (70 families in 51 houses, taller), and families are arriving.*
+- **What changed (all behind the Households button, off by default):** (1) A house's wealth is no longer random: it is the average of its families' wealth (share of needs in reach), and that picks the look the kit already had: poor, middle or rich, which sets plaster wear and stains, shutters, window surrounds and the plants from v1.45. (2) Every time the town is worked out, the households take a turn: families with every need met move up to level 2. (3) With Growth on as well, a family arrives only while the families already there have at least half their needs met on average (the first six come anyway), and a house may hold one family at level 1 and two at level 2, so houses grow a second family floor only once the first family has moved up. (4) A small panel: families and houses, how many at each level, how many poor / getting by / prosperous, average needs met, each need's count, and whether families are arriving. (5) Placing or removing a service re-draws the houses whose look changed.
+- **Readings taken without asking:** "family floors follow household level" is applied while Growth is on; with Growth off the whole plan stands at full height as before, and only looks change. A house takes one look for all its floors (the average of its families). The arrival rule (half of needs met) and the six free families are my guesses, in `godot/data/households.json -> shows`.
+- **Claude's read:** this is the first time the town answers to what you place, and the contrast between a served street and an unserved one is clear close up. Three honest limits. From across the bay the difference is faint: it is mostly plaster wear and shutters, which do not carry at distance. Changes are instant: a house flips from worn to fresh the moment a fountain is placed, with no time passing. And since no chapel can be placed, level-2 families top out at 4 of 5 needs, which is exactly the edge of "prosperous": so a town is either poor or rich with little in between unless services are spread unevenly.
+- **What got worse:** with Households on, the automatic shops and workshops move, because that rule scores houses by wealth and wealth now means something else. Placing a service with Households on re-works the ground and the changed houses, which takes about a second in the valley on this machine. With Households off nothing differs from v1.53.
+- **Not done:** level 2 does not unlock ground-floor uses (the framework says it should); households do not have trades; a house's floors cannot differ in look; nothing costs anything.
+- **Numbers:** script tests 41 checks, all pass (ten new: summary, floors per level, the arrival rule, growth with a cap). Click test with Households on: 11 lines, no errors. A households turn for the valley town takes about 35 to 80 ms. Fixed views retaken with Households off: no errors. Timing this hour was noisy: re-planning the valley measured 535, 683, 827 and 940 ms for the rules step in four runs of unchanged rule code, and frame times moved by the same share, so I cannot claim a clean before/after; nothing new is drawn with Households off except four spring rings.
+- **Only you can judge:** whether the instant change feels right or should take time; whether "poor" should look this worn when it only means "no fountain yet"; the arrival threshold; and whether the panel says what you want to know.
+- **Switch:** the **Households: on / off** button (off by default) and `--householdson`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.53 · Fountains, shrines and who they reach
 **See it:** Paths and plots test, Ground: valley by the sea, draw the ready-made town. Press **Reach** until it says *water*: every house gets a small red marker. Press **Place: fountain** and click one of the blue rings on the ground (the springs). The markers of the houses it reaches turn blue.

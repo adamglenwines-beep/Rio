@@ -1071,3 +1071,13 @@ the browser build's water is the same as v1.40.
 - **Buttons:** Place: <thing>, Reach: off / all / water / food / fuel / faith, Fountains: on springs / anywhere. Delete also removes a placed thing.
 - **Flags:** `--services=fountain:-16:40,shrine:-22:36` (no checks), `--reach=water`, `--placetest` (prints what a series of clicks would do).
 - Pictures: `screenshots/review/v1.53-reach.jpg`, `v1.53-placed.jpg`.
+
+## Wealth shows, and growth has a reason (v1.54)
+- **Switch:** static `Households.on` (button **Households: on / off**, flag `--householdson`); off by default.
+- **Each refresh, when on:** `PlotField._households_turn()` runs `households.step(town)`, keeps `Households.summary()` in `PlotField.hh`, and writes each house's `wealth` (poor / middle / rich, from `data/households.json -> shows.look`) before uses are assigned and houses are built. The house key gains the wealth letter so a changed house is rebuilt.
+- **Growth:** `Growth.apply(planned, origin, cap)` takes an optional `cap` (plot -> most families); the field passes `Households.family_floors(level of the house)`. In `_process`, a family arrives only if `Households.family_arrives(families, average wealth)`.
+- **Panel:** `PlotField.hh_panel`, bottom left, filled by `_households_panel()`.
+- **Placing:** `place_service()` / `remove_service()` call `refresh(false)` when households are on.
+- **Flags for pictures:** `--turns=N` works the town out N more times (a households turn each); `--grow=N` as before.
+- Rules added to `households.gd`: `summary()`, `family_floors()`, `family_arrives()`.
+- Pictures: `screenshots/review/v1.54-wealth.jpg`, `v1.54-growth.jpg`.

@@ -150,6 +150,30 @@ func _init() -> void:
 	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed, false).ok, "a shrine on top of the fountain is refused")
 	ok(H.place_check("shrine", Vector2(16, 10), sp, placed, false).ok, "a shrine a few metres off is fine, and needs no spring")
 
+	# 12. the town in a few numbers, and what G3 hangs on them
+	hh = H.new()
+	town = {"lanes": [lane(0, 400)], "houses": [house("a", 10, 4.0, 0.0, 2), house("b", 390)],
+		"services": [svc("fountain", 12), svc("shrine", 14), svc("wood_store", 16), svc("market_stall", 18)]}
+	r = hh.step(town)
+	var sm: Dictionary = H.summary(r)
+	ok(sm.families == 3 and sm.houses == 2, "summary counts three families in two houses")
+	ok(sm.house_level["a"] == 2 and sm.house_level["b"] == 1, "house a's families moved up, house b's did not")
+	ok(is_equal_approx(sm.house_wealth["a"], 0.8) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families")
+	ok(sm.bands.prosperous == 2 and sm.bands.poor == 1, "two prosperous families, one poor")
+	ok(H.family_floors(1) == 1 and H.family_floors(2) == 2, "one family floor at level 1, two at level 2")
+	ok(H.family_arrives(2, 0.0), "the first few families come whatever the town is like")
+	ok(not H.family_arrives(50, 0.2) and H.family_arrives(50, 0.6), "later ones come only when needs are being met")
+	# growth with a cap: a tall plot holds one family until its household is level 2
+	var G = load("res://scripts/growth.gd")
+	G.families = 3
+	var plan := [{"kind": "strip", "seed": 1, "m": Vector2(0, 0), "floors": 4, "key": "p0"}]
+	var grown: Dictionary = G.apply(plan, Vector2.ZERO, func(_h): return 1)
+	ok(grown.houses.size() == 1 and grown.houses[0].families == 1 and grown.houses[0].floors == 2, "capped at one family: ground floor and one floor")
+	grown = G.apply(plan, Vector2.ZERO, func(_h): return 2)
+	ok(grown.houses[0].families == 2 and grown.houses[0].floors == 3, "at level 2 the house takes a second family floor")
+	grown = G.apply(plan, Vector2.ZERO)
+	ok(grown.houses[0].families == 3, "with no cap the plot fills as before")
+
 	# 10. the report has a line per family and a total
 	var text: String = H.report(r)
 	ok(text.count("\n") == r.size(), "report: one line per family and one of totals")
