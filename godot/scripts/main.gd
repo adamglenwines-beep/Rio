@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.38 · Plants and textured props on display"
+const VERSION := "Borgo · Godot test v1.39 · The shore edge"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -243,6 +243,10 @@ var parallax_mode := 2
 const PARALLAX_NAMES := ["off", "simple", "deep"]
 var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
+static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
+static var wcfg := {}                    # data/water.json
+var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
+var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
 var walls_painted := true
@@ -306,6 +310,7 @@ func _ready() -> void:
 		_prop_row()
 		_prop_dressing()
 		_market()
+	_shore_bake()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
 	_lamp_lights()
@@ -608,6 +613,7 @@ func _harbour() -> void:
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water.set_shader_parameter("shore_z", QUAY_Z)
 	water_mat = water
+	_water_numbers(water)
 	_apply_lighting(lighting_full)
 	var qw := ShaderMaterial.new()
 	qw.shader = load("res://shaders/plaster_tex.gdshader")
@@ -641,6 +647,7 @@ func _harbour() -> void:
 	foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	foam.albedo_color = Color(1, 1, 1, 0.55)
 	all["foam"] = foam
+	foam_mat = foam
 	var lg := _mat(true, 0.4)
 	lg.emission_enabled = true
 	lg.emission = Color(0.2, 0.9, 0.5)
@@ -1072,6 +1079,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump", "blend_height", "blend_depth"]:
 		fm.set_shader_parameter(key, float(gcfg[key]))
 	fm.set_shader_parameter("tex_amount", 0.0 if plain_ground else float(gcfg.amount))
+	field_mat = fm
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
 	if OS.get_cmdline_user_args().has("--hill"):
@@ -1246,6 +1254,7 @@ func _valley_ground(mat: Material) -> void:
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	water.set_shader_parameter("shore_z", float(PlotField.V.get("shore_z", 58.0)) + 4.0)
 	valley_water = water
+	_water_numbers(water)
 	var sea := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1600, 1600)
@@ -1254,6 +1263,57 @@ func _valley_ground(mat: Material) -> void:
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sea.name = "Sea"
 	add_child(sea)
+
+
+## The numbers of data/water.json, onto a water material (v1.39).
+func _water_numbers(m: ShaderMaterial) -> void:
+	if wcfg.is_empty():
+		wcfg = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
+		if not bool(wcfg.on) or OS.get_cmdline_user_args().has("--oldshore"):
+			shore_new = false
+	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
+		m.set_shader_parameter(key, float(wcfg[key]))
+	for key in ["lagoon_colour", "foam_colour"]:
+		m.set_shader_parameter(key, Color(wcfg[key][0], wcfg[key][1], wcfg[key][2]))
+	if m == water_mat:
+		for key in wcfg.town:
+			if key != "_about":
+				m.set_shader_parameter(key, float(wcfg.town[key]))
+
+
+## Work out where the water meets the land (scripts/shore_map.gd) for whichever sea is in the
+## scene, and hand the map to its water material. Run once the scene is built.
+func _shore_bake() -> void:
+	var sea := get_node_or_null("Sea")
+	if valley_water and sea:
+		var cell := float(wcfg.cell_valley)
+		var sz := float(PlotField.V.get("shore_z", 58.0))
+		var r := ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
+		valley_water.set_shader_parameter("shore_tex", r.tex)
+		valley_water.set_shader_parameter("shore_rect", r.rect)
+		if OS.get_cmdline_user_args().has("--timing"):
+			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
+	if water_mat:
+		var cell := float(wcfg.cell_town)
+		var r := ShoreMap.build(self, Pier.WATER_Y, Vector2(-116.0, QUAY_Z - 2.0), Vector2i(int(256.0 / cell), int(64.0 / cell)), cell, [], [water_mat, foam_mat])
+		water_mat.set_shader_parameter("shore_tex", r.tex)
+		water_mat.set_shader_parameter("shore_rect", r.rect)
+		if OS.get_cmdline_user_args().has("--timing"):
+			print("Shore map (town): ", r.lines, " lines, ", r.ms, " ms")
+	_shore_switch()
+
+
+## Turn the new shore on or off everywhere it shows.
+func _shore_switch() -> void:
+	for m in [water_mat, valley_water]:
+		if m:
+			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
+	if foam_mat:
+		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
+	if field_mat:
+		field_mat.set_shader_parameter("wet_height", float(wcfg.wet_height) if shore_new and not wcfg.is_empty() else 0.0)
+		if not wcfg.is_empty():
+			field_mat.set_shader_parameter("wet_dark", float(wcfg.wet_dark))
 
 
 ## One triangle of terraced ground (corners: x, z, height in terrace steps, terrace weight),
@@ -2305,6 +2365,15 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
 	row.add_child(pwb)
+	var sb := Button.new()
+	sb.text = " Shore: new " if shore_new else " Shore: old "
+	sb.tooltip_text = "The sea's edge (v1.39): pale shallows, foam where water meets land, damp sand. Old = the flat sheet of v1.38"
+	sb.focus_mode = Control.FOCUS_NONE
+	sb.pressed.connect(func():
+		shore_new = not shore_new
+		_shore_switch()
+		sb.text = " Shore: new " if shore_new else " Shore: old ")
+	row.add_child(sb)
 	layer.name = "UI"
 
 

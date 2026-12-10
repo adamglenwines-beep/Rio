@@ -1,0 +1,17 @@
+{
+	"_about": "The sea and its shore (v1.39, shaders/water.gdshader, scripts/shore_map.gd). on: the new shore look (off = the flat sheet of v1.38). The game makes a top-down map of how far every spot of water is from the nearest land or object standing in it; cell is the size of one square of that map in metres (valley, town), reach_x and reach_z how far it stretches. lagoon: metres from the shore over which the pale shallow colour gives way to the palette's shallow sea colour; deep_at: metres out where the palette's deep colour is reached. lagoon_colour is mixed into the palette's shallow colour by lagoon_mix right at the shore. foam_width: metres of broken white where water touches land; lap_reach: how far out the faint moving foam lines run; lap_amount: their strength (0 = none). wet_height: the sand is darker and damp up to this height above the water; wet_dark: how dark (1 = no change). town: numbers the harbour of the piazza scene uses instead.",
+	"on": true,
+	"cell_valley": 1.0,
+	"cell_town": 0.5,
+	"lagoon": 7.0,
+	"deep_at": 46.0,
+	"lagoon_colour": [0.30, 0.66, 0.62],
+	"lagoon_mix": 0.6,
+	"foam_width": 0.7,
+	"foam_colour": [0.90, 0.95, 0.95],
+	"lap_reach": 4.5,
+	"lap_amount": 0.45,
+	"town": {"_about": "The sheltered harbour of the piazza scene uses these in place of the numbers above: calmer, thinner foam.", "foam_width": 0.32, "lap_amount": 0.22, "lap_reach": 3.0, "lagoon": 5.5},
+	"wet_height": 0.6,
+	"wet_dark": 0.66
+}

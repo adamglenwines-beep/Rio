@@ -22,3 +22,5 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **Headless Godot hangs with `--shots`.** Use `xvfb-run`, wrapped in `timeout`. A script error also leaves Godot running until the timeout.
 - **`ArrayMesh` has no `surface_get_lods` in scripts.** Use the `RenderingServer` call above.
 - **The live site cannot be reached from a cloud shell.** Rely on the "pages build and deployment" run for the commit (`gh run list`).
+- **Half-float textures made in code are smoothed correctly by the browser renderer** (measured 10 Dec 2026, v1.39): the shore map is an `Image` in `FORMAT_RH` read with `filter_linear`, and the foam line comes out smooth in Compatibility and Forward+. Build it as `FORMAT_RF` from a `PackedFloat32Array`, then `convert(Image.FORMAT_RH)`.
+- **Walking every triangle of the valley ground in GDScript is affordable once**: about 160,000 triangles tested against the water level, plus a two-sweep distance spread over a 1024 x 128 map, took about 0.2 s in the cloud workspace.

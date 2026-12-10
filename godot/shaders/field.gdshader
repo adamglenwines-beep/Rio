@@ -8,6 +8,9 @@ uniform float cut_half = 140.0;
 // The valley (v1.30): with relief = 1, steep ground turns to rock, the shore to sand and
 // shingle, and the wild slopes get dark scrub.
 uniform float relief = 0.0;
+// Damp sand at the water's edge (v1.39, data/water.json): darker up to wet_height above the sea.
+uniform float wet_height = 0.0;
+uniform float wet_dark = 0.66;
 // Ground textures (numbers: data/ground.json). Three CC0 sets from the library: stony scrub
 // where the ground is green, dry stony earth where it is dry, red-brown soil on the worked
 // terraces. Each keeps the colour the ground already had here and adds its own stones, grit
@@ -133,6 +136,8 @@ void fragment() {
 		vec3 sand = vec3(0.70, 0.64, 0.52) * (0.85 + 0.3 * n3);
 		c = mix(c, sand, relief * smoothstep(1.3, 0.4, wp.y));
 		c = mix(c, c * 0.55, relief * smoothstep(0.25, -0.3, wp.y));
+		float wet = wet_height > 0.0 ? relief * smoothstep(wet_height * (0.75 + 0.5 * n3), wet_height * 0.35, wp.y) : 0.0;
+		c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), wet);
 	} else {
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);

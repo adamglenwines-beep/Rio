@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.39 | The shore edge | New: pale shallows and foam where water meets land; still a flat sheet, no waves yet |
 | v1.38 | Plants and textured props on display | On display only; placing them is chunks F1 and F2 |
 | v1.37 | Colour palettes | Seven palettes, Sheila is the default; your choice still open |
 | v1.36 | Ground textures, wear, low plants | Good close up; little change from far off |
@@ -56,6 +57,19 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.39 · The shore edge
+**See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town"; and the harbour in the piazza scene (views 16 to 23).
+![v1.39 valley](godot/screenshots/review/v1.39-valley.jpg)
+![v1.39 harbour](godot/screenshots/review/v1.39-harbour.jpg)
+*Before (v1.38), after. Browser renderer.*
+- **What changed:** the water now works out where the land is from the land's own shapes. Pale turquoise shallows fade to the palette's deep blue, there is a broken white line where water touches beach, rock, quay, pier legs and boats, and faint foam lines slide in near the shore. The sand is a little darker at the water's edge.
+- **Claude's read:** the valley gained most: the coast finally reads as a coast, and the boulders sit in the water instead of on it. The harbour is livelier and the breakwater's foam follows the rocks. What looks made-by-code: the foam is flat white paint on a flat sheet, with blobby edges close up (worst in the quay-wall view between the boats); nothing rises or breaks. The turquoise may be too strong against the Sheila walls. The damp sand hardly shows. Nothing got worse in the other fixed views.
+- **Numbers:** the shore map takes about 0.2 s at start (valley 193 ms, harbour 151 ms). Re-planning unchanged (valley: rules 646, ground 688, houses 635 ms). Download still about 100 MB. Click test and palette round-trip pass. Checked in both renderers.
+- **Compared against:** `style-target-v3/` was not opened for this chunk (colour tuning is in W3); judged against the v1.38 pictures only.
+- **Only you can judge:** how the foam lines look when moving (they drift slowly), whether the turquoise is too much, and frame rate on your PC.
+- **Switch:** button **Shore: new / old**; flag `--oldshore`. Numbers in `godot/data/water.json`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.38 · Plants and textured props on display
 **See it:** piazza scene, view "props-plants" (far end of the prop display).
