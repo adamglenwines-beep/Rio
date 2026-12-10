@@ -1982,3 +1982,12 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   (`hill.upper_door.below`), so it is not limited to lanes exactly level with a floor.
 - Sandbox note: a headless run never quits on its own here; wrap it in `timeout 60` and write
   the output to a file (a pipe shows nothing when the run is killed).
+
+### P1 · Palettes on the piazza scene (v1.44)
+- Colours button, `--palette` and `--colours=N` in the town scene. Checked: "before" palette
+  gives pictures identical to v1.43; seven presses equal a fresh start.
+- Decision made without asking: the town opens in the default palette (Sheila), as the paths
+  test does, so the piazza's hand-picked house colours are now only under "Before (v1.36)".
+  Flagged in REVIEW.md as Adam's call.
+- Decision: a press rebuilds the whole scene rather than recolouring in place; slower by a few
+  seconds but cannot drift.

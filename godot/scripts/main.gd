@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.43 · Stone doorsteps and upper doors"
+const VERSION := "Borgo · Godot test v1.44 · Palettes in the town"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -276,7 +276,9 @@ func _ready() -> void:
 		_plot_field(wall_shader, example)
 	else:
 		_ground()
-		for spec in HOUSES:
+		_pal_n = 0
+		for spec0 in HOUSES:
+			var spec: Dictionary = _pal(spec0)
 			if spec.get("kit", false):
 				_kit_house(spec, wall_shader).name = "House" + spec.name
 				continue
@@ -367,6 +369,19 @@ func _ready() -> void:
 			var c := arg.trim_prefix("--cam=").split(",")
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
+	if not plot_mode:
+		_palette_env()
+		# --colours=N in the town scene: press Colours N times, rebuilding each time, as a click would
+		if town_presses < 0:
+			town_presses = 0
+			for arg in OS.get_cmdline_user_args():
+				if arg.begins_with("--colours="):
+					town_presses = int(arg.trim_prefix("--colours="))
+		if town_presses > 0:
+			town_presses -= 1
+			Palette.next()
+			_rebuild.call_deferred()
+			return
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--clicktest" and field:
 			_click_test()
@@ -1486,6 +1501,8 @@ func _kit_houses(wall_shader: Shader) -> void:
 
 ## A house built entirely from kit pieces (scripts/kit_house.gd), placed in the scene.
 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D:
+	if not plot_mode:
+		spec = _pal(spec)
 	if not spec.has("wear"):
 		# how worn the plaster is follows wealth (kit.json -> rules.house.wear)
 		var band: Array = Kit.rules.house.wear[spec.get("wealth", "middle")]
@@ -2402,6 +2419,15 @@ func _ui() -> void:
 		_shore_switch()
 		sb.text = " Shore: new " if shore_new else " Shore: old ")
 	row.add_child(sb)
+	if not plot_mode:
+		var cb := Button.new()
+		cb.text = " Colours: %s " % Palette.cur().name
+		cb.tooltip_text = "The town's colour palette (v1.44 here; v1.37 on the paths test). Steps through the palettes in data/palettes.json: house walls, shutters, trims, roofs, paving, sea, sky. The scene is rebuilt each time. " + str(Palette.cur().get("note", ""))
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.pressed.connect(func():
+			Palette.next()
+			_rebuild())
+		row.add_child(cb)
 	var wvb := Button.new()
 	wvb.text = " Waves: on " if waves_on else " Waves: off "
 	wvb.tooltip_text = "Waves, surf and the pebbled sea bed (v1.40). Off = the still shore of v1.39. Needs Shore: new"
@@ -2544,11 +2570,29 @@ func _shots(dir: String) -> void:
 	get_tree().quit()
 
 
+## A town-scene house in the active palette's colours (v1.44). The paths test gives each house
+## a colour slot by its layout rules; here the houses are hand-placed, so they take slots in the
+## order they are built, which keeps neighbours apart. Houses with a photo wall (tint white)
+## and palettes without house colours ("Before") are left as they are.
+const PAL_SLOTS := 12
+var _pal_n := 0
+static var town_presses := -1
+
+func _pal(spec: Dictionary) -> Dictionary:
+	if spec.get("_pal", false) or not spec.has("tint") or spec.tint == Color(1, 1, 1) or not Palette.cur().has("tints"):
+		return spec
+	var s := spec.duplicate()
+	var look := Palette.look(_pal_n, PAL_SLOTS, int(spec.get("seed", 1)))
+	_pal_n += 1
+	for k in look:
+		s[k] = look[k]
+	s["_pal"] = true
+	return s
+
+
 ## The active colour palette (v1.37, scripts/palette.gd, data/palettes.json) on the paths test:
 ## roof tiles, paving and sea here; sky and haze in _palette_sky, which runs with the clock.
 func _palette_env() -> void:
-	if field == null:
-		return
 	var p := Palette.cur()
 	if p.has("roof"):
 		var rm: ShaderMaterial = mats["roof"]
@@ -2562,12 +2606,13 @@ func _palette_env() -> void:
 	if p.has("sea") and valley_water:
 		valley_water.set_shader_parameter("shallow", Palette.col(p.sea[0]))
 		valley_water.set_shader_parameter("deep", Palette.col(p.sea[1]))
+	if p.has("sea") and water_mat and p.has("tints"):       # the harbour too (v1.44); "Before" leaves it as it was
+		water_mat.set_shader_parameter("shallow", Palette.col(p.sea[0]))
+		water_mat.set_shader_parameter("deep", Palette.col(p.sea[1]))
 	_apply_time()
 
 
 func _palette_sky() -> void:
-	if field == null:
-		return
 	var p := Palette.cur()
 	if p.has("sky") and sky_mat:
 		var day := float(sky_mat.get_shader_parameter("night"))

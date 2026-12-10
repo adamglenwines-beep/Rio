@@ -160,11 +160,11 @@ At the very top keep a table of every version with a one-line state, so he can s
   lanes cannot have a door on its upper lane). *Done when* doors above the lane and
   second-lane doors use kit pieces.
 
-- [in progress: run/P1] **P1 · Palettes on the piazza scene.** The **Colours** button and `--palette` work in
+- [x] v1.44 **P1 · Palettes on the piazza scene.** The **Colours** button and `--palette` work in
   the town scene as they do on the paths test. Do not change any palette or the default.
   *Done when* stepping through all seven and back gives the same picture as starting fresh.
 
-- [ ] **F1 · Plants on the houses.** Place the plants pack (`data/kit_plants.json`, fit
+- [in progress: run/F1] **F1 · Plants on the houses.** Place the plants pack (`data/kit_plants.json`, fit
   details under `placing`; notes in `claude/plants-pack-2026-12-10.md` and
   `tools/kit/props/PLANTS.md`) by rule: flowered window boxes in place of the plain one, sill
   pots, balcony rail boxes and balcony pots, doorstep pots, wall pots. Amount follows the

@@ -887,6 +887,18 @@ distance-to-shore map; the sheet of water itself is still flat.
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
 
+## Palettes in the town (v1.44)
+- The town scene has a **Colours** button; `--palette=id` and `--colours=N` work there too.
+- Houses: `main.gd -> _pal(spec)` gives a hand-placed house the active palette's wall, trim and
+  shutter colours (`Palette.look`). Houses take colour slots in the order they are built.
+  Photo-walled houses (tint white), churches and the "other buildings" are left alone.
+- Roofs, paving, sea, sky and haze: `_palette_env()` and `_palette_sky()` now run in the town
+  scene as well (the harbour water takes the palette's sea colours).
+- A press rebuilds the scene (`_rebuild()`), so stepping right round the palettes cannot leave
+  anything behind. `--colours=N` presses N times that way before any pictures are taken.
+- A palette without house colours ("Before (v1.36)") leaves the town exactly as v1.43.
+- Pictures: `screenshots/review/v1.44-piazza.jpg`, `v1.44-market.jpg`.
+
 ## Stone doorsteps and upper doors (v1.43)
 - `steps` (made by `tools/kit/hillside.py`): `Landing`, `StepA..C`, `Threshold`. A stone slab on
   a rubble body 3 m deep; the ground hides the rest. Sizes come from `plots.json -> hill.steps`.

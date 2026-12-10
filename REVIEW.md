@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.44 | Palettes in the town | Works; the piazza now opens in Sheila, which replaces its hand-picked house colours |
 | v1.43 | Stone doorsteps and upper doors | Doorsteps much better; the upper-lane door works but no house in the test towns qualifies yet |
 | v1.42 | Hillside stone as pieces | Cellar doors and vents now proper models; the plain stone wall looks much as before |
 | v1.41 | PC water | PC only: sea no longer navy and blotchy; reflections of boats still faint |
@@ -61,6 +62,18 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.44 · Palettes in the town
+**See it:** the town scene (the game's opening view). Top row of buttons: **Colours**.
+![v1.44 piazza](godot/screenshots/review/v1.44-piazza.jpg)
+*The piazza: v1.43, v1.44 (opens in Sheila, the default palette).*
+![v1.44 market](godot/screenshots/review/v1.44-market.jpg)
+- **What changed:** the Colours button and `--palette=` now work in the town scene. House walls, trims and shutters, roof tiles, paving, the harbour water, sky and haze all follow the palette. No palette and no default was changed.
+- **Claude's read:** it does what the paths test does, and the town and the paths test now look like the same place. But it is a real change to the piazza you know: it used to open in its own hand-picked colours and now opens in Sheila. The houses lose the cream one and gain a strong blue one (Sheila's rare accent landed on the tall house in the middle), and the paving turns from warm brown to a cool grey-violet, which I find flatter against the warm houses than the old brown. **Before (v1.36)** on the button gives back the old piazza exactly. What only looks made-by-code: colours go to houses in the order they were built, not by any eye for which house should be which.
+- **Checks:** with `--palette=before` the piazza and market pictures are identical to v1.43 (difference 0). Pressing Colours seven times, back to Sheila, gives the same picture as a fresh start (0.13% difference, which is the sparkle of the lighting; water views differ only by the moving waves). Paths test pictures unchanged. Click test passes. Both renderers.
+- **Only you can judge:** whether the piazza should open in Sheila at all, or keep its own colours until you choose; and which house should be the blue one.
+- **Switch:** the **Colours** button itself (choose "Before (v1.36)"); flag `--palette=before`. The scene is rebuilt at each press, which takes a few seconds.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.43 · Stone doorsteps and upper doors
 **See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town". Look at any door that stands above its lane.
