@@ -2236,3 +2236,4 @@ Nothing is in progress; no half chunk is on `godot-v1` or `main`. The run branch
 8. When the first goal (5 families) pays its 40 coin, place a **fish stall** and a **wood store**. Rent comes in every 30 seconds.
 9. Approve more plots, make another fishing family when more than five need feeding, and follow the goal at the top of the bottom-left panel.
 10. **B** switches to the boxes view. **Families arrive: slow / fast / paused** changes the pace. **New game** starts again.
+- Regression at the end of the run: all 14 fixed views retaken in the browser renderer at v1.60 (old test scenes, game rules off). No script or shader errors; the lane and harbour views compared by eye with v1.56's and look the same. Not kept in the repo (nothing changed to show).
