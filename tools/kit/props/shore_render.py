@@ -35,18 +35,24 @@ def build():
     for k, v in enumerate(["A", "C"]):
         put(S.quay_wall()[0], (-10.8 + 4.8 * 0 - 0.0 + (0 if k == 0 else 6.0), 0, 0), keep=v)
     put(S.beach()[0], (-16.5, 0, 0))
-    put(S.rocks()[0], (2.0, -7.5, 0), 20, keep="Small")
-    put(S.rocks()[0], (9.0, -6.0, 0), -15, keep="Medium")
+    put(S.boulders()[0], (1.5, -6.5, 0), 20, keep="Small")
+    put(S.boulders()[0], (4.5, -7.5, 0), -40, keep="Medium")
+    put(S.boulders()[0], (8.0, -6.5, 0), 10, keep="Large")
     put(S.rocks()[0], (16.0, -4.0, 0), 60, keep="Large")
     # a gozzo hauled up the slipway
     try:
         bpy.ops.import_scene.gltf(filepath=os.path.join(C.GODOT, "kit/props/boat/gozzo.glb"))
         objs = list(bpy.context.selected_objects)
+        slope = math.atan(2.1 / 7.0)
+        d = 3.0
         for o in objs:
+            print("gozzo node", o.name, o.parent.name if o.parent else None)
             if o.parent is None:
-                o.location = Vector((-7.8, -2.6, -0.8))
-                o.rotation_euler = (math.radians(-17), 0, math.radians(90))
-            if o.name.startswith("Afloat") or o.name.endswith("watermask"):
+                # lie along the slipway: length along Y, bow (Blender -Y) down towards the sea
+                o.rotation_mode = "XYZ"
+                o.rotation_euler = (slope, 0, 0)
+                o.location = Vector((-7.8, -d, -d * math.tan(slope) + 0.05))
+            if "afloat" in o.name.lower() or "watermask" in o.name.lower():
                 for c in C._descendants(o):
                     c.hide_render = True
     except Exception as e:
@@ -58,7 +64,8 @@ VIEWS = {
     "quay": (Vector((1.5, -5.0, -0.2)), Vector((0.0, 0.0, -1.0)), 30),
     "steps": (Vector((3.0, -3.8, 1.4)), Vector((0.2, 0.4, -1.0)), 30),
     "slipway": (Vector((-4.0, -9.5, 2.5)), Vector((-7.8, -2.5, -0.6)), 30),
-    "rocks": (Vector((6.0, -20.0, 1.5)), Vector((10.0, -5.0, -0.3)), 28),
+    "slipway_side": (Vector((-16.0, -3.2, -0.3)), Vector((-7.8, -3.2, -0.8)), 35),
+    "rocks": (Vector((5.0, -19.0, 1.2)), Vector((8.5, -5.5, -0.6)), 28),
     "beach": (Vector((-12.0, -7.0, 2.0)), Vector((-16.5, 0.0, -0.4)), 30),
 }
 

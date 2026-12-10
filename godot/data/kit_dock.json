@@ -530,20 +530,20 @@
      "h": 3.61,
      "min_z": -3.6
     },
-    "tris": 11404,
-    "file_kb": 1985,
+    "tris": 11416,
+    "file_kb": 1986,
     "variants": {
      "A": {
-      "tris": 3848,
+      "tris": 3852,
       "size_m": {
-       "w": 2.4,
+       "w": 2.41,
        "d": 0.78,
        "h": 3.61,
        "min_z": -3.6
       }
      },
      "B": {
-      "tris": 3706,
+      "tris": 3710,
       "size_m": {
        "w": 2.53,
        "d": 0.78,
@@ -552,11 +552,11 @@
       }
      },
      "C": {
-      "tris": 3850,
+      "tris": 3854,
       "size_m": {
        "w": 2.45,
-       "d": 0.88,
-       "h": 3.61,
+       "d": 0.87,
+       "h": 3.6,
        "min_z": -3.6
       }
      }
@@ -576,12 +576,12 @@
      "Weed"
     ],
     "size_m": {
-     "w": 1.6,
-     "d": 0.78,
+     "w": 1.61,
+     "d": 0.79,
      "h": 3.83,
      "min_z": -3.82
     },
-    "tris": 3924,
+    "tris": 3926,
     "file_kb": 1420,
     "length_m": 1.2,
     "timber_m3": 0.0,
@@ -594,17 +594,16 @@
     "description": "Water steps let into the quay, with an iron handrail.",
     "slots": [
      "QuayStone",
-     "Iron",
      "Weed"
     ],
     "size_m": {
-     "w": 2.42,
+     "w": 2.41,
      "d": 1.39,
-     "h": 4.45,
-     "min_z": -3.59
+     "h": 3.61,
+     "min_z": -3.6
     },
-    "tris": 6316,
-    "file_kb": 1701,
+    "tris": 6132,
+    "file_kb": 1691,
     "length_m": 2.4,
     "tile_x_m": 2.4,
     "timber_m3": 0.0,
@@ -635,38 +634,44 @@
     "timber_m3": 0.187,
     "stone_m3": 0.0,
     "iron_pieces": 16,
+    "slope_deg": 16.7,
+    "boat_rest": {
+     "x": 0.0,
+     "skid_top_above_surface_m": 0.05,
+     "rule": "a hauled-up boat at distance d from the top lies along the slope: pitch it by slope_deg (bow down towards the sea) and set its keel on the skids at y = -d * tan(slope) + 0.05"
+    },
     "note": "Slipway 3.2 m wide running 7 m out from the quay edge, from quay height down to 0.9 m below the water line. Gozzo 'Beached' sits on its skids. Capstan to its right at the top."
    },
    "rocks_strata": {
     "file": "kit/props/shore/rocks_strata.glb",
-    "description": "Layered grey rocks rising from the sea bed. Variants Small, Medium, Large.",
+    "description": "Layered grey cliff rock rising from the sea bed: sharp ledges well above the splash zone, worn smooth near the water. Variants Small, Medium, Large.",
     "slots": [
      "Rock.001",
      "Weed"
     ],
     "size_m": {
-     "w": 9.38,
-     "d": 6.66,
+     "w": 9.4,
+     "d": 6.68,
      "h": 6.28,
      "min_z": -3.6
     },
     "tris": 25176,
-    "file_kb": 3756,
+    "file_kb": 3605,
     "variants": {
      "Small": {
       "tris": 1750,
       "size_m": {
-       "w": 1.96,
-       "d": 1.54,
-       "h": 2.87,
+       "w": 1.97,
+       "d": 1.55,
+       "h": 2.88,
        "min_z": -3.6
       }
      },
      "Medium": {
       "tris": 6156,
       "size_m": {
-       "w": 4.71,
-       "d": 3.42,
+       "w": 4.74,
+       "d": 3.66,
        "h": 4.34,
        "min_z": -3.6
       }
@@ -674,8 +679,8 @@
      "Large": {
       "tris": 17270,
       "size_m": {
-       "w": 9.38,
-       "d": 6.66,
+       "w": 9.4,
+       "d": 6.68,
        "h": 6.28,
        "min_z": -3.6
       }
@@ -728,6 +733,78 @@
     "stone_m3": 0.0,
     "iron_pieces": 0,
     "note": "Pebble beach strip 4.8 m wide (tiles along X), from 3.5 m inland at +0.3 down to 2 m below the water line 4.5 m out. Origin at the water's edge line, quay height."
+   },
+   "boulders_sea": {
+    "file": "kit/props/shore/boulders_sea.glb",
+    "description": "Rounded, wave-polished sea boulders. Variants Small, Medium, Large.",
+    "slots": [
+     "Rock.001",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 3.88,
+     "d": 3.12,
+     "h": 3.98,
+     "min_z": -3.6
+    },
+    "tris": 7336,
+    "file_kb": 1547,
+    "variants": {
+     "Small": {
+      "tris": 1024,
+      "size_m": {
+       "w": 1.14,
+       "d": 0.88,
+       "h": 1.04,
+       "min_z": -1.9
+      }
+     },
+     "Medium": {
+      "tris": 1560,
+      "size_m": {
+       "w": 2.15,
+       "d": 1.82,
+       "h": 2.26,
+       "min_z": -2.6
+      }
+     },
+     "Large": {
+      "tris": 4752,
+      "size_m": {
+       "w": 3.88,
+       "d": 3.12,
+       "h": 3.98,
+       "min_z": -3.6
+      }
+     }
+    },
+    "sizes": {
+     "Small": {
+      "footprint_m": [
+       1.0,
+       0.8
+      ],
+      "top_y": -0.85,
+      "bottom_y": -1.9
+     },
+     "Medium": {
+      "footprint_m": [
+       2.0,
+       1.6
+      ],
+      "top_y": -0.35,
+      "bottom_y": -2.6
+     },
+     "Large": {
+      "footprint_m": [
+       3.4,
+       2.6
+      ],
+      "top_y": 0.4,
+      "bottom_y": -3.6
+     }
+    },
+    "note": "Rounded sea boulders for the water's edge and the foot of a breakwater. Small and Medium sit in shallow water (bottom 1.9 and 2.6 m below the deck level); Large goes to the sea bed. Rotate, scale and cluster freely."
    }
   }
  }

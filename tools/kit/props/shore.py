@@ -211,13 +211,18 @@ def slipway():
     D.use_lib([ob], {"Setts": ("Setts", "cobblestone_floor_001", None, 1.2)}, uv=False)
     bake_ao(ob, ground=False, dist=0.12, rays=12, strength=0.8)
     return [ob], {"length_m": Ln, "width_m": Wd, **T.as_dict(),
+                  "slope_deg": round(math.degrees(math.atan(drop / Ln)), 1),
+                  "boat_rest": {"x": 0.0, "skid_top_above_surface_m": 0.05,
+                                "rule": "a hauled-up boat at distance d from the top lies along the slope: pitch it by "
+                                        "slope_deg (bow down towards the sea) and set its keel on the skids at "
+                                        "y = -d * tan(slope) + 0.05"},
                   "note": "Slipway 3.2 m wide running 7 m out from the quay edge, from quay height down to 0.9 m "
                           "below the water line. Gozzo 'Beached' sits on its skids. Capstan to its right at the top."}
 
 
 # ---------------------------------------------------------------- rocks
 
-def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True):
+def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True, smooth=False, ledge=1.0, round_=0.55, base=None, lumps=0.12):
     """Layered grey rock as one weathered mass: an irregular dome whose surface is cut into
     ledges along tilted bedding planes (the folded sandstone and shale at Riomaggiore), with
     harder pale beds standing proud and softer dark ones eroded back. size = (x, y, height of
@@ -226,7 +231,8 @@ def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True):
     rng = random.Random(seed)
     p = Part(name)
     sx, sy, top = size
-    h = top - BED
+    bot = BED if base is None else base
+    h = top - bot
     strike = math.radians(rng.uniform(0, 180))
     dipr = math.radians(dip)
     nrm = Vector((math.sin(dipr) * math.cos(strike), math.sin(dipr) * math.sin(strike), math.cos(dipr)))
@@ -243,29 +249,31 @@ def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True):
             t = j / rings
             # profile: steep sides, rounded top; the base flares a little on the sea bed
             el = t * math.pi / 2
-            rx = 0.5 * sx * (math.cos(el) ** 0.55) * (1 + 0.12 * (1 - t) ** 3)
-            ry = 0.5 * sy * (math.cos(el) ** 0.55) * (1 + 0.12 * (1 - t) ** 3)
-            z = BED + h * (math.sin(el) ** 0.8)
+            rx = 0.5 * sx * (math.cos(el) ** round_) * (1 + 0.12 * (1 - t) ** 3)
+            ry = 0.5 * sy * (math.cos(el) ** round_) * (1 + 0.12 * (1 - t) ** 3)
+            z = bot + h * (math.sin(el) ** 0.8)
             lean = Vector((0.18 * sx, -0.1 * sy, 0)) * (t ** 1.5)      # crest off-centre: one side steeper
             v = Vector((rx * math.cos(a), ry * math.sin(a), z)) + lean
             d = Vector((math.cos(a), math.sin(a), 0.6 * t))
             # big lumps
-            v += d * (0.12 * min(sx, sy) * C.noise.noise(v * (1.0 / max(1.0, min(sx, sy) * 0.4)) + off))
+            v += d * (lumps * min(sx, sy) * C.noise.noise(v * (1.0 / max(1.0, min(sx, sy) * 0.4)) + off))
             # bedding: ledges where each bed ends; hard beds stand out, soft beds are cut back
             s = v.dot(nrm) / layer
             k = int(math.floor(s))
             f = s - k
             bed = hard[k % 200]
-            cut = (0.0 if bed else 0.2) + 0.15 * (f ** 3)
+            # the sea wears ledges smooth: full ledges only well above the splash zone
+            wear = min(1.0, max(0.0, (v.z - (WATER + 0.3)) / 1.2))
+            cut = ((0.0 if bed else 0.2) + 0.15 * (f ** 3)) * ledge * (0.25 + 0.75 * wear)
             v -= d * cut * (1 + 0.5 * C.noise.noise(v * 3 + off))
             # small cracks across the beds
-            v -= d * 0.03 * max(0.0, C.noise.noise(v * 2.5 + off * 2) - 0.2)
+            v -= d * 0.03 * ledge * max(0.0, C.noise.noise(v * 2.5 + off * 2) - 0.2)
             if j == rings:
                 v = Vector((lean.x, lean.y, row[-1].z + 0.01)) if row else v
             row.append(v)
             tones.append((k, bed))
         rows.append(row)
-    p.grid("Rock", rows, smooth=False, flip=False)
+    p.grid("Rock", rows, smooth=smooth, flip=False)
     ob = p.finish(name=name)
     # colour by bed and wetness: hard beds pale, soft beds dark; below the splash line dark
     me = ob.data
@@ -286,8 +294,10 @@ def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True):
         tone = (1.25 if bed else 0.72) * (0.9 + 0.2 * (C.noise.noise(c * 0.7 + off) * 0.5 + 0.5))
         if c.z < WATER - 0.05:
             tone *= 0.5
-        elif c.z < WATER + 0.12 and f.normal.z < 0.6:
+        elif c.z < WATER + 0.08 - 0.12 * max(0.0, C.noise.noise(c * 2.2 + off)) and f.normal.z < 0.6 \
+                and C.noise.noise(c * 1.6 + off * 3) > -0.05:
             f.material_index = mats.index("Weed")
+            tone = 0.75 + 0.3 * (C.noise.noise(c * 4 + off) * 0.5 + 0.5)
         elif c.z < WATER + 0.45:
             tone *= 0.7 + 0.3 * (c.z - WATER) / 0.45
         f[tone_layer] = tone - 1.0
@@ -306,7 +316,7 @@ def strata_rock(name, size, seed, dip=58.0, layer=0.42, wet_line=True):
     bm.to_mesh(me)
     bm.free()
     bake_ao(ob, ground=False, dist=0.5, rays=12, strength=0.9)
-    D.use_lib([ob], {"Rock": ("Rock", "cliff_side", {"tint": (0.40, 0.40, 0.39), "keep": 0.12, "contrast": 1.2}, 2.6)}, uv=False)
+    D.use_lib([ob], {"Rock": ("Rock", "cliff_side", {"tint": (0.17, 0.17, 0.165), "keep": 0.06, "contrast": 0.9}, 2.6)}, uv=False)
     T.stone += sx * sy * h * 0.5
     return ob
 
@@ -323,6 +333,23 @@ def rocks():
     return roots, {"sizes": meta, "note": "Strata rocks rising from the sea bed (3.6 m down). Small breaks the "
                    "surface only as a reef just under the water; Medium and Large stand above it. Rotate and scale "
                    "freely; overlap them to build a rocky shore or a breakwater foot."}
+
+
+def boulders():
+    """Sea boulders: rounded and wave-polished, the bedding showing only as soft bands and
+    shallow grooves. Each one sits on the sea bed in its own hollow of rubble."""
+    roots, meta = [], {}
+    for vname, size, seed, base in (("Small", (1.0, 0.8, -0.85), 5, -1.9), ("Medium", (2.0, 1.6, -0.35), 13, -2.6),
+                                    ("Large", (3.4, 2.6, 0.4), 27, BED)):
+        ob = strata_rock(f"Boulder_{vname}", size, seed, dip=40.0, layer=0.3, smooth=True, ledge=0.12, round_=0.95,
+                         base=base, lumps=0.07)
+        n = node(vname)
+        ob.parent = n
+        roots.append(n)
+        meta[vname] = {"footprint_m": [size[0], size[1]], "top_y": size[2], "bottom_y": base}
+    return roots, {"sizes": meta, "note": "Rounded sea boulders for the water's edge and the foot of a breakwater. "
+                   "Small and Medium sit in shallow water (bottom 1.9 and 2.6 m below the deck level); Large goes to "
+                   "the sea bed. Rotate, scale and cluster freely."}
 
 
 # ---------------------------------------------------------------- pebble beach
@@ -380,7 +407,9 @@ PIECES = [
     ("quay_corner", quay_corner, "Outer corner of the quay with long quoin stones."),
     ("quay_steps_2400", quay_steps, "Water steps let into the quay, with an iron handrail."),
     ("slipway", slipway, "Stone slipway with timber skids, kerbs and a capstan, for hauling boats out."),
-    ("rocks_strata", rocks, "Layered grey rocks rising from the sea bed. Variants Small, Medium, Large."),
+    ("rocks_strata", rocks, "Layered grey cliff rock rising from the sea bed: sharp ledges well above the splash "
+     "zone, worn smooth near the water. Variants Small, Medium, Large."),
+    ("boulders_sea", boulders, "Rounded, wave-polished sea boulders. Variants Small, Medium, Large."),
     ("beach_pebble_4800", beach, "Pebble beach strip 4.8 m wide sloping into the sea."),
 ]
 
