@@ -1091,3 +1091,15 @@ Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switch
 Not checked: no before/after pictures or timings were taken for this build; the game starts and
 runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
 new lighting, so with Lighting old the PC build shows the simpler water.
+
+## The rolling sea (v1.56)
+The `waves` branch (built in a chat on 10 Dec, branched at v1.47) merged in. Full notes: `claude/waves-branch-2026-12-10.md`.
+- **What:** the sea's surface rises and falls (seven Gerstner waves summed in `shaders/water.gdshader`; numbers in `data/water.json -> rolling`). One shared sea worked out from world position. A grid that follows the camera replaces the flat sheets, in the valley and in the harbour.
+- **Script:** `scripts/sea.gd` (`class_name Sea`). `Sea.height_at(Vector2(x, z))` gives the water's height (same sums as the shader); `sea.add_float(node, half_length, half_width)` makes a node ride the water. The four kit gozzi in the harbour use it.
+- **Calm near land by rule:** the shore map of v1.39 gives the distance to land; waves fade to nothing at a beach (`calm_to`).
+- **Presets:** `rolling.presets` calm / middle / lively; `preset` is `middle`. Flag `--sea=name`.
+- **Switch:** button **Sea: rolling / flat**, flag `--flatsea` (flat = v1.47's water).
+- **Film mode:** `--film=view:frames` with Godot's `--write-movie` (see `main.gd`).
+- **Credits:** `CREDITS.md`, `data/credits.json`, `licences/`. Licence notices must stay (rule in `CREDITS.md`).
+- **Frame time, browser renderer, cloud workspace, sea flat then rolling:** from the sea 3,543 / 3,642 ms; beach 3,718 / 3,913; cliff foot 3,862 / 4,009; harbour from above 853 / 1,014; quay wall 1,585 / 1,792; pier 1,102 / 1,044; breakwater 1,150 / 1,167. Worst case 1.19 times, so rolling stays the browser default.
+- Pictures: `screenshots/review/v1.56-sea-valley.jpg`, `v1.56-sea-harbour.jpg`, `v1.56-sea-pc.jpg`; fixed views in `screenshots/review/fixed/v1.56/`.

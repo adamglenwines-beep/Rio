@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.56 | The rolling sea | The sea rises and falls, in the valley and the harbour; four harbour boats ride it. Movement needs your eye |
 | v1.55 | Adam's settings are the defaults | Defaults only; nothing new drawn |
 | v1.54 | Wealth shows, and growth has a reason | Behind **Households: on**: houses look as well off as their families are, growth waits for needs to be met, and a panel counts families and bands. Off by default |
 | v1.53 | Fountains, shrines and who they reach | You can place a fountain, shrine, market stall and wood store; markers over each house show what is in reach. Stand-ins; wealth does not show yet |
@@ -45,6 +46,21 @@ buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.56 · The rolling sea
+**See it:** it is on everywhere. The valley: Paths and plots test, Ground until it says *valley by the sea*. The harbour: the piazza scene, views 16 to 23. The button **Sea: rolling** switches to the flat sea of v1.47 and back.
+![v1.56 sea, valley](godot/screenshots/review/v1.56-sea-valley.jpg)
+*The valley beach, browser renderer. Left: flat sea (v1.47's water). Right: rolling sea.*
+![v1.56 sea, harbour](godot/screenshots/review/v1.56-sea-harbour.jpg)
+*The harbour from above, browser renderer. Left: flat. Right: rolling.*
+![v1.56 sea, PC](godot/screenshots/review/v1.56-sea-pc.jpg)
+*PC renderer (with your default, Lighting old): the valley beach and the pier.*
+- **What changed:** the rolling sea built in the chat of 10 Dec is merged in. The surface rises and falls in long waves, calm at any shore by rule; the colour runs in three zones out from the land with dark rock and weed shapes in the shallows; foam shows on the sharpest crests. The four kit boats in the harbour rise and tip with the water. The preset is *middle*.
+- **Claude's read:** in stills it is a clear step up from the flat sheet: the open water has shape and the shallows read as depth. Against the newer coast (terrace walls, rock ledges) nothing clashes; the foam line still follows the rocks. What looks made-by-code: from far out to sea the white crests at the bottom of the picture form a regular band; the dark shapes in the shallows are soft blobs, not rocks; the code-drawn boats by the pier and breakwater do not move while the four kit boats do. Nothing got worse in the other fixed views.
+- **Numbers:** frame time on this machine (no graphics card), browser renderer, flat then rolling: from the sea 3,543 / 3,642 ms; beach 3,718 / 3,913; cliff foot 3,862 / 4,009; harbour from above 853 / 1,014; quay wall 1,585 / 1,792. The worst case is 1.19 times slower. The exported browser build itself, opened in a browser here: pier view 875 ms flat, 926 to 970 ms rolling (1.08 times), no errors. Under the 1.5 limit you set, so rolling is the default in the browser too.
+- **Only you can judge:** the movement (speed, height, rhythm), which no still shows; the frame rate in your browser and on your PC with the sea rolling; which of calm / middle / lively you want (it is `preset` in `godot/data/water.json`).
+- **Switch:** button **Sea: rolling / flat**; flag `--flatsea`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.55 · Adam's settings are the defaults
 Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**

@@ -71,7 +71,7 @@ everything is free, unlimited and instant, so there are no decisions.
 - Door-to-door selling: maybe, leaning no.
 
 ## The checklist
-- [ ] **M1 · Rolling sea in.** Merge `godot-v1` into `waves` as `claude/waves-branch-2026-12-10.md`
+- [x] v1.56 **M1 · Rolling sea in.** Merge `godot-v1` into `waves` as `claude/waves-branch-2026-12-10.md`
   in the project describes (expect clashes in `main.gd` only), retake the water views in both
   renderers, add the review entry the waves chat left out, publish. Check frame time with the
   sea on and off in the browser build; if it is more than 1.5 times slower, make flat the
