@@ -76,7 +76,7 @@ everything is free, unlimited and instant, so there are no decisions.
   renderers, add the review entry the waves chat left out, publish. Check frame time with the
   sea on and off in the browser build; if it is more than 1.5 times slower, make flat the
   browser default and say so.
-- [ ] **V1 · Boxes view and clearances.** The 2D boxes view; houses keep clear of placed
+- [x] v1.57 **V1 · Boxes view and clearances.** The 2D boxes view; houses keep clear of placed
   services; the function picker shows its choice.
 - [ ] **Z1 · Approve plots; arrivals over time.** Brush over outlined plots; houses spawn only
   on approved plots; families arrive on a clock scaled by how well needs are met.

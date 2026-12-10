@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.57 | Boxes view, and room round what you place | New **Boxes view** (key B): every building a flat box coloured by function. Houses no longer build over a fountain or shrine. Clicking a house opens a list that shows what it is |
 | v1.56 | The rolling sea | The sea rises and falls, in the valley and the harbour; four harbour boats ride it. Movement needs your eye |
 | v1.55 | Adam's settings are the defaults | Defaults only; nothing new drawn |
 | v1.54 | Wealth shows, and growth has a reason | Behind **Households: on**: houses look as well off as their families are, growth waits for needs to be met, and a panel counts families and bands. Off by default |
@@ -46,6 +47,18 @@ buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.57 · Boxes view, and room round what you place
+**See it:** Paths and plots test, any ready-made layout. Press **Boxes view** at the top of the right-hand panel (or the **B** key). Press **Choose a function**, then click any box.
+![v1.57 boxes](godot/screenshots/review/v1.57-boxes.jpg)
+*The valley town with a house picked. Left: the houses. Right: the boxes view (sand homes, red shops, blue workshops; the four small boxes at the left edge are a fountain, shrine, market stall and wood store).*
+![v1.57 clear](godot/screenshots/review/v1.57-clear.jpg)
+*A shrine placed on an empty plot, then the town grown to full. Left: as in v1.54, a house is built over it. Right: now the plot stays empty.*
+- **What changed:** a boxes view that shows every building as a low flat box in the colour of its function, with a colour list in the panel. A plot with something placed on it is never built on, and nothing can be placed hard against a house. "Set a use" is now "Choose a function": a click opens a list that marks what the house is and greys what it cannot be, with the reason.
+- **Claude's read:** the boxes view does its job in stills: nothing hides anything and the functions read at a glance. It is plain, and on the hillside the boxes on the low side of a lane are tall slabs because they reach down to the ground. The picker says clearly what was chosen; its panel sits at the bottom middle and can cover the house you clicked when that house is low on the screen. The yellow outline on the picked house is thin. Nothing got worse that I can find.
+- **Only you can judge:** whether choosing and placing feel easier in the boxes view; whether you want the camera to snap to straight down in it (it does not); whether the see-through button should now go (it is still there, off).
+- **Switch:** **Boxes view** button or B. `--overlap` gives back houses that build over placed things.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.56 · The rolling sea
 **See it:** it is on everywhere. The valley: Paths and plots test, Ground until it says *valley by the sea*. The harbour: the piazza scene, views 16 to 23. The button **Sea: rolling** switches to the flat sea of v1.47 and back.

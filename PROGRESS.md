@@ -2148,3 +2148,13 @@ One published version per chunk: M1, V1, Z1, F1, C1. Notes per chunk below.
   "v1.56 · The rolling sea", no console errors; pier view 970 and 926 ms a frame rolling, 875 ms flat (1.08 times).
   First time the waves branch has been through the browser export.
 - Not done: no timing on a real graphics card (none here).
+
+### V1 · Boxes view and clearances (v1.57)
+- Boxes view (button, key B, `--boxes`); houses keep clear of placed things (`--overlap` = as before); the function
+  picker replaces "Set a use"; help text moved to the top of the panel.
+- Readings taken without asking: "2D boxes" = low flat boxes seen with the ordinary camera (it is not forced to look
+  straight down); the see-through button is kept (still off by default), since old and new must both work; a plot is
+  kept empty when a placed thing comes within 0.6 m of it, and the same margin is refused against a standing house.
+- Checks: click test (picker opens, each choice is marked, Esc closes), place test with growth (grown to full with six
+  things placed: 5 plots kept empty, 0 houses touching a placed thing), household tests 41 pass, no script errors.
+- Fixed views not retaken: nothing in them changes (no placed things, houses view). The full set is retaken at C1.
