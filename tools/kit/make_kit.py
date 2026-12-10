@@ -408,6 +408,11 @@ def registry():
         terrace.register(add)
     except ImportError:
         pass
+    try:
+        import rocks
+        rocks.register(add)
+    except ImportError:
+        pass
     return reg
 
 

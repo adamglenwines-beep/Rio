@@ -1034,3 +1034,15 @@ the browser build's water is the same as v1.40.
   switch in. `--timing` now prints "Frame time in <view>" (average of four frames).
 - Numbers: `data/ground.json -> vines`. Off: button "Vines: on / off", flag `--novines`.
 - Pictures: `screenshots/review/v1.49-vineyards.jpg`, `v1.49-rows.jpg`.
+
+## Rock ledges on the cliffs (v1.50)
+- Piece: `tools/kit/rocks.py` -> `crag` (LedgeA..C, about 84 triangles; RibA, RibB are built
+  but not placed). Build: `python3 tools/kit/make_kit.py --only crag`.
+- Placement: `main.gd -> _valley_crags()`: random spots on steep bare rock start a "bed", a run
+  of overlapping ledges along the cliff at one height (it walks along the slope and steps back
+  onto the height each time). `_crags_rehide()` hides ledges on built ground after re-planning.
+- Material: `shaders/rock.gdshader`, the rock part of the ground shader on its own, in world
+  space, so pieces and cliff match. It follows the "Rock: textured / painted" switch.
+- `far_ridges` (higher far ground, `main.gd -> _far_rise()`) exists but is off: tried, no better.
+- Numbers: `data/ground.json -> crags`, `far_ridges`. Off: button "Cliff rocks", flag `--nocrags`.
+- Pictures: `screenshots/review/v1.50-cliffs.jpg`, `v1.50-ledges.jpg`, `v1.50-dropped.jpg`.

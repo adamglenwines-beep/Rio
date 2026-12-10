@@ -2053,3 +2053,13 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   the vines, not removed; vines do not sway.
 - An edit script with a wrong "old" line stopped itself and changed nothing, as intended; the
   pictures taken straight after it were of the unchanged game and were thrown away.
+
+### T4 · Cliff shapes (v1.50)
+- Three tries, as allowed. 1: rounded crags (dropped: boulders stuck on a cliff; landed on
+  terrace walls). 2: ledges and ribs (ribs dropped: posts). 3: ledges in runs along one
+  height (kept: clearly better from the sea, the beach and the cliff foot).
+- Higher ridges: one try on the far ground only, dropped (a wall of bare rock behind the
+  town). Left in the code, off in `ground.json -> far_ridges`.
+- Not done: gullies, new fallen blocks. Pieces can only add rock; cutting into the cliff would
+  change the ground the rules see.
+- Decision made without asking: no ledges on farm terraces or trodden ground.
