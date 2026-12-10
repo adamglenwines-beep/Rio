@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.41 | PC water | PC only: sea no longer navy and blotchy; reflections of boats still faint |
 | v1.40 | Surf, sea bed and waves | New: breaking lines, surf at rocks, pebbles in the shallows; movement needs your eye |
 | v1.39 | The shore edge | New: pale shallows and foam where water meets land; still a flat sheet, no waves yet |
 | v1.38 | Plants and textured props on display | On display only; placing them is chunks F1 and F2 |
@@ -58,6 +59,18 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.41 · PC water
+**See it:** on your PC only (Godot, F5), with **Lighting: new**. The browser build looks the same as v1.40.
+![v1.41 PC valley](godot/screenshots/review/v1.41-pc-valley.jpg)
+![v1.41 PC harbour](godot/screenshots/review/v1.41-pc-harbour.jpg)
+*PC renderer: v1.40, v1.41.*
+- **What changed:** on the PC the sea used to be navy with hard-edged dark and pinkish patches. The cause was found by test: the water was mirroring the painted sky, clouds included. The mirror is now softer and weaker when you look down on the water, and the water's own colour is lifted, so the palette's sea colours show as they do in the browser. At very low angles the water is glossier.
+- **Claude's read:** side by side with v1.40 (and so v1.38) on the PC renderer this is clearly ahead: a clean vivid sea with shallows and foam in place of a dark blotchy sheet. Against the reference photos (`photos/riomaggiore-cliffs-surf.jpg`, `vernazza-aerial-harbour-breakwater.jpg`, `portofino-harbour-boats.jpg`) the real sea is greener and darker (emerald to deep teal) and the surf is heavier; ours is bluer and tidier, closer to a postcard. What did not work: reflections of boats, houses and the quay in the harbour. Three tunings; the one that made them clear brought the blotches back, so they are still faint. Soft cloud-shaped patches remain from some angles.
+- **Numbers:** no change to start-up, re-planning or download. Browser pictures identical to v1.40 apart from the moving water.
+- **Only you can judge:** everything here, really. I saw this one still at a time on a software renderer; your graphics card is the first real look. Check the harbour from a low camera for reflections, and the frame rate.
+- **Switch:** button **PC water: new / old**; flag `--nopcwater`. Numbers in `godot/data/water.json` under `pc`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.40 · Surf, sea bed and waves
 **See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town"; zoom in on the coast. Also the harbour in the piazza scene.

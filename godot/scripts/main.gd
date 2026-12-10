@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.40 · Surf, sea bed and waves"
+const VERSION := "Borgo · Godot test v1.41 · PC water"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -245,6 +245,7 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
+static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var field_mat: ShaderMaterial            # the open ground of the paths test
@@ -1274,6 +1275,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			shore_new = false
 		if not bool(wcfg.waves.on) or OS.get_cmdline_user_args().has("--nowaves"):
 			waves_on = false
+		if OS.get_cmdline_user_args().has("--nopcwater"):
+			pc_water = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
@@ -1312,12 +1315,25 @@ func _shore_bake() -> void:
 	_shore_switch()
 
 
+## The PC renderer's own water numbers (v1.41, water.json -> pc); off = the browser's.
+func _water_pc(on: bool) -> void:
+	if wcfg.is_empty():
+		return
+	for m in [water_mat, valley_water]:
+		if m:
+			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else 0.08)
+			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else 0.5)
+			m.set_shader_parameter("glow", float(wcfg.pc.glow) if on else 0.0)
+			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
+
+
 ## Turn the new shore on or off everywhere it shows.
 func _shore_switch() -> void:
 	for m in [water_mat, valley_water]:
 		if m:
 			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
 			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
+	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
 	if field_mat:
@@ -2075,7 +2091,7 @@ func _lighting_base(full: bool) -> void:
 	sun.light_angular_distance = 0.0
 	if water_mat:
 		water_mat.set_shader_parameter("ripple", 1.0)
-		water_mat.set_shader_parameter("gloss", 0.5)
+	_water_pc(full and pc_water)
 	fill.light_energy = 0.22
 	bounce.light_energy = 0.14
 	if not full:
@@ -2393,6 +2409,16 @@ func _ui() -> void:
 		_shore_switch()
 		wvb.text = " Waves: on " if waves_on else " Waves: off ")
 	row.add_child(wvb)
+	if full_renderer:
+		var pcb := Button.new()
+		pcb.text = " PC water: new " if pc_water else " PC water: old "
+		pcb.tooltip_text = "The PC renderer's water (v1.41): smoother reflected sky, the water's own colour lifted, a mirror at low angles. Old = v1.40"
+		pcb.focus_mode = Control.FOCUS_NONE
+		pcb.pressed.connect(func():
+			pc_water = not pc_water
+			_water_pc(lighting_full and pc_water)
+			pcb.text = " PC water: new " if pc_water else " PC water: old ")
+		row.add_child(pcb)
 	layer.name = "UI"
 
 
@@ -2479,6 +2505,15 @@ func _shots(dir: String) -> void:
 			for i in int(a.trim_prefix("--colours=")):
 				field.palette_btn.pressed.emit()
 				await get_tree().process_frame
+	for a in OS.get_cmdline_user_args():                 # tuning aids for pictures (v1.41): --water=name:value,... sets numbers
+		if a.begins_with("--water="):                    # on the water; --env=name:value,... sets numbers on the lighting
+			for kv in a.trim_prefix("--water=").split(","):
+				for m in [water_mat, valley_water]:
+					if m:
+						m.set_shader_parameter(kv.get_slice(":", 0), float(kv.get_slice(":", 1)))
+		if a.begins_with("--env="):
+			for kv in a.trim_prefix("--env=").split(","):
+				env.set(kv.get_slice(":", 0), str_to_var(kv.get_slice(":", 1)))
 	for v in views:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue

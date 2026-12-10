@@ -886,3 +886,29 @@ distance-to-shore map; the sheet of water itself is still flat.
 3. The pebbles are one picture laid flat; under the quay it suggests a shallower harbour than the
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
+
+## PC water (v1.41)
+Third chunk of the water work (run plan W3). Only the PC renderer with **Lighting: new** changes;
+the browser build's water is the same as v1.40.
+- **What was wrong.** On the PC the sea was navy with hard-edged dark and pinkish patches. Four
+  tests (reflections off, bounced light off, fog off, ripples off) showed the cause: the water was
+  a near-perfect mirror of the painted sky, clouds and all, and the water's own colour is dark, so
+  the mirrored sky drowned it.
+- **The fix** (`water.json -> pc`, set in `main.gd` `_water_pc`): the mirror is blurred (`rough`
+  0.25 where the browser has 0.08) and weaker when the water is looked down on (`gloss` 0.25),
+  and the water's own colour is added as light (`glow` 0.3) so the palette's sea colours show
+  as they do in the browser.
+- **Mirror at low angles** (`mirror`): seen nearly edge-on the water becomes glossier and more
+  mirror-like, so the PC's screen reflections can show houses, boats and the quay.
+- Button **PC water: new / old** (PC only); flag `--nopcwater`.
+- Tuning aids for pictures: `--water=name:value,...` sets numbers on the water material and
+  `--env=name:value,...` on the lighting, before the pictures are taken.
+- Pictures: `screenshots/review/v1.41-pc-valley.jpg`, `v1.41-pc-harbour.jpg`.
+
+**Rough**
+1. Reflections of boats and the quay are still faint in every fixed view. Three tunings: the
+   strongest made them clear but brought the hard-edged sky patches back, so the middle one was
+   kept. A proper answer is a mirrored second camera for the water (standard, costs a second
+   drawing of the scene); not attempted.
+2. Soft cloud-shaped patches remain on the open water from some angles.
+3. All of this was judged on a software renderer in the cloud workspace, one still at a time.

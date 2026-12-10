@@ -1947,3 +1947,15 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   waves are light, colour and foam only; the harbour is calmer than the open coast.
 - A slip to remember: an edit script chained after a failed command did not run, and the first
   "W2" pictures were really v1.39. Check the log for the new behaviour before judging pictures.
+
+### W3 · PC water pass (v1.41)
+- Found by four PC-renderer tests that the dark blotchy PC sea was the painted sky mirrored in
+  the water. Fixed with PC-only numbers (`water.json -> pc`): blurrier, weaker mirror from above,
+  the water's own colour added as light, glossier at low angles. Button "PC water: new / old",
+  flag `--nopcwater`. New picture aids `--water=` and `--env=`.
+- Reflections of boats and quay: three tries, the middle one kept; still faint. Dropped as a part
+  (three-tries rule). A mirrored camera for the water is the standard answer and was not tried.
+- Decision made without asking: the sea's colours were not moved towards the greener sea of the
+  photos, because the palettes' sea colours are Adam's.
+- The ground-plants timing read 1241, 1507 and 1810 ms on three runs with no change to that
+  code; the cloud workspace's speed varies, so single timings are only rough.
