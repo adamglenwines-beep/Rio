@@ -195,7 +195,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   faces. Terraces stop cleanly at the town: no strip running into a house wall, no thin spikes
   near the valley floor. *Done when* terraces look built close up and hold together from the sea.
 
-- [ ] **T3 · Low vine rows.** Rows of low vines on the worked terraces, in place of the
+- [x] v1.49 **T3 · Low vine rows.** Rows of low vines on the worked terraces, in place of the
   painted green rows. Vines only: no trees, no olives. Built so many rows are cheap to draw
   and thin out with distance. *Done when* the terraces read as vineyards from the town and
   from the sea.

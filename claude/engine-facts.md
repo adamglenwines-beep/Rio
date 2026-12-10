@@ -51,3 +51,17 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   texture file instead.
 - 3,924 pieces of about 400 triangles in 330 MultiMesh batches with a visibility range added
   0.3 to 0.4 million triangles to the widest views and no measurable re-planning time.
+
+## Repeated pieces: counting them and making them cheap (measured 10 Dec 2026, v1.49)
+- `RENDER_TOTAL_PRIMITIVES_IN_FRAME` does **not** multiply MultiMesh instances in the browser
+  renderer. 7,400 vine pieces and 3,900 wall pieces barely moved it while frame time rose by
+  half. Measure frame time instead: `--timing` prints "Frame time in <view>".
+- Godot's reduced versions (mesh LOD) **do** work for MultiMesh, chosen per batch, but at the
+  default they switch at about 1 pixel per edge, i.e. hundreds of metres for metre-sized
+  pieces. `GeometryInstance3D.lod_bias` below 1 switches sooner (0.1 = ten times sooner). On the
+  terrace walls that took frame time from +25% to about +5%.
+- Reduction deletes small separate lumps whole (a row of three leaf lumps became dots). A piece
+  that must survive reduction should be one connected skin. Pieces of under about 80 triangles
+  got no reduced versions at all.
+- A box with a bevel is about 44 triangles; five plain faces are 10. It matters at thousands
+  of copies.

@@ -1020,3 +1020,17 @@ the browser build's water is the same as v1.40.
 - Numbers: `data/ground.json -> terrace_walls` and `rock.wall.piece_*`. Off: button "Terrace
   walls: pieces / flat", flag `--flatterraces`.
 - Pictures: `screenshots/review/v1.48-walls.jpg`, `v1.48-far-and-shade.jpg`, `v1.48-close.jpg`.
+
+## Vine rows on the terraces (v1.49)
+- Piece: `tools/kit/terrace.py` -> `vine_row` (VineA..D: 2 m of row, 48 triangles: two stakes
+  and one continuous ragged band of leaf; the greens are in the mesh's vertex colours). Build:
+  `python3 tools/kit/make_kit.py --only vine`.
+- Placement: `scripts/terrace_walls.gd -> _vines()`, called for every stretch of terrace wall:
+  rows parallel to the wall on the level strip above it. Drawn with `ground_plant.gdshader`.
+  Hidden on built ground by `rehide()` like the wall pieces.
+- The ground shader's painted green on terraces is scaled by `painted_rows` (`vines.paint`)
+  while vines are on (`main.gd -> _vine_look()`).
+- Cost: `terrace_walls.lod_bias` and `vines.lod_bias` set how soon Godot's reduced versions
+  switch in. `--timing` now prints "Frame time in <view>" (average of four frames).
+- Numbers: `data/ground.json -> vines`. Off: button "Vines: on / off", flag `--novines`.
+- Pictures: `screenshots/review/v1.49-vineyards.jpg`, `v1.49-rows.jpg`.

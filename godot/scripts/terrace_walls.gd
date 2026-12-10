@@ -7,10 +7,14 @@ extends Node3D
 ## Pieces that would stand in a house, a yard or a lane are hidden again after every re-plan.
 
 static var on := true
+static var vines_on := true            # the vine rows (v1.49)
+var vcfg := {}                        # data/ground.json -> vines
+var _vine_holder := Node3D.new()
+var _vmany := {}
 var cfg := {}
 var mat: Material                     # the terrace wall material (main.gd -> terrace_mat)
 var cover: GroundCover                # for "is this spot built on"
-var count := {"runs": 0, "caps": 0, "steps": 0}
+var count := {"runs": 0, "caps": 0, "steps": 0, "vines": 0}
 var ms := 0
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
@@ -91,6 +95,33 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 				if done.has(e):
 					break
 			_lay(line, plen, tst, wf, cell, rng, many, runs, caps, step_len)
+	# ---- the vine rows: their own batches, material and distance
+	add_child(_vine_holder)
+	_vine_holder.name = "Vines"
+	if not _vmany.is_empty():
+		var vmat := ShaderMaterial.new()
+		vmat.shader = load("res://shaders/ground_plant.gdshader")
+		vmat.set_shader_parameter("sway", 0.0)
+		var vrange := float(vcfg.range_web if OS.has_feature("web") else vcfg.range_pc)
+		for key in _vmany:
+			var vmesh := Kit.mesh("vine_row", key.get_slice("/", 0))
+			if vmesh == null:
+				continue
+			var vmm := MultiMesh.new()
+			vmm.transform_format = MultiMesh.TRANSFORM_3D
+			vmm.mesh = vmesh
+			vmm.instance_count = _vmany[key].xf.size()
+			var vmi := MultiMeshInstance3D.new()
+			vmi.multimesh = vmm
+			vmi.material_override = vmat
+			vmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(vcfg.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			vmi.visibility_range_end = vrange
+			vmi.lod_bias = float(vcfg.lod_bias)
+			vmi.visibility_range_end_margin = float(vcfg.range_margin)
+			_vine_holder.add_child(vmi)
+			_batches.append({"mm": vmm, "xf": _vmany[key].xf, "at": _vmany[key].at})
+		_vmany = {}
+	_vine_holder.visible = vines_on
 	# ---- 3. one batch per piece and square of ground, so far ones are not drawn
 	var range_m := float(cfg.range_web if OS.has_feature("web") else cfg.range_pc)
 	for key in many:
@@ -106,14 +137,15 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 		mmi.multimesh = mm
 		mmi.material_override = mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if node == "Flight" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = range_m
+		mmi.visibility_range_end = float(cfg.cap_range) if node.begins_with("Cap") else range_m
+		mmi.lod_bias = float(cfg.lod_bias)
 		mmi.visibility_range_end_margin = float(cfg.range_margin)
 		add_child(mmi)
 		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at})
 	visible = on
 	rehide()
 	ms = Time.get_ticks_msec() - t0
-	print("Terrace walls: %d runs, %d caps, %d flights of steps in %d batches, %d ms" % [count.runs, count.caps, count.steps, _batches.size(), ms])
+	print("Terrace walls: %d runs, %d caps, %d flights of steps, %d stretches of vine row in %d batches, %d ms" % [count.runs, count.caps, count.steps, count.vines, _batches.size(), ms])
 
 
 func _corner(ix: int, iz: int, which: int, half: float) -> Vector2:
@@ -170,6 +202,8 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		var parts := PlotField.valley_parts(tm.x, tm.y)
 		if parts.y < float(cfg.min_tw) or parts.z < 0.999:
 			continue
+		if not vcfg.is_empty() and bool(vcfg.on) and Kit.has("vine_row"):
+			_vines(a, b, tm, dn, slope, tst, wf, cell, rng)
 		var w := (1.0 - wf) * tst / slope                      # how far the wall face runs out, on plan
 		var bm := tm + dn * w
 		var y_top := PlotField.height(tm.x, tm.y)
@@ -194,6 +228,35 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			var sb := Basis(bx, Vector3.UP * (hgt / tst), out)
 			_add(many, "Flight", cell, bm, Transform3D(sb, Vector3(bm.x, y_foot, bm.y) - bx * (step_len * 0.5)))
 			count.steps += 1
+
+
+## Vine rows on the level strip above one stretch of wall: lines parallel to the wall, `gap`
+## apart, kept clear of this wall's edge and of the foot of the next wall up.
+func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst: float, wf: float, cell: float, rng: RandomNumberGenerator) -> void:
+	var rows: Array = Kit.pieces["vine_row"].get("rows", ["VineA"])
+	var width := wf * tst / slope
+	var level := roundf(PlotField.valley_parts(tm.x, tm.y).x / tst)
+	var out := Vector3(dn.x, 0.0, dn.y)
+	var bx := Vector3.UP.cross(out)
+	var sx := a.distance_to(b) / 2.0 * float(vcfg.overlap)
+	var d := float(vcfg.from_edge)
+	while d <= width - float(vcfg.from_wall):
+		var at := tm - dn * d
+		d += float(vcfg.gap)
+		var pr := PlotField.valley_parts(at.x, at.y)
+		var k := pr.x / tst
+		if pr.y < float(vcfg.min_tw) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
+			continue
+		if rng.randf() < float(vcfg.missing):
+			continue
+		var grow := rng.randf_range(float(vcfg.size[0]), float(vcfg.size[1]))
+		var flip := -1.0 if rng.randf() < 0.5 else 1.0
+		var key := "%s/%d,%d" % [rows[rng.randi() % rows.size()], int(floor(at.x / cell)), int(floor(at.y / cell))]
+		if not _vmany.has(key):
+			_vmany[key] = {"xf": [], "at": PackedVector2Array()}
+		_vmany[key].xf.append(Transform3D(Basis(bx * sx * flip, Vector3.UP * grow, out * flip), Vector3(at.x, PlotField.height(at.x, at.y) - 0.02, at.y)))
+		_vmany[key].at.append(at)
+		count.vines += 1
 
 
 ## Hide the pieces that stand where the town now is (called after every re-plan).
