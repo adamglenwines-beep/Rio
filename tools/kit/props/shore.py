@@ -325,7 +325,7 @@ def rocks():
     roots = []
     meta = {}
     for vname, size, seed in (("Small", (1.8, 1.4, -0.75), 3), ("Medium", (4.2, 3.2, 0.7), 9), ("Large", (8.5, 5.8, 2.6), 21)):
-        ob = strata_rock(f"Rock_{vname}", size, seed)
+        ob = strata_rock(f"Rock_{vname}", size, seed, dip=40.0, layer=0.3, smooth=True, ledge=0.12, round_=0.95, lumps=0.07)
         n = node(vname)
         ob.parent = n
         roots.append(n)
@@ -407,8 +407,8 @@ PIECES = [
     ("quay_corner", quay_corner, "Outer corner of the quay with long quoin stones."),
     ("quay_steps_2400", quay_steps, "Water steps let into the quay, with an iron handrail."),
     ("slipway", slipway, "Stone slipway with timber skids, kerbs and a capstan, for hauling boats out."),
-    ("rocks_strata", rocks, "Layered grey cliff rock rising from the sea bed: sharp ledges well above the splash "
-     "zone, worn smooth near the water. Variants Small, Medium, Large."),
+    ("rocks_strata", rocks, "Big sea rocks rising from the sea bed, worn smooth all over like the sea boulders; "
+     "the layers show only as soft bands. Variants Small, Medium, Large."),
     ("boulders_sea", boulders, "Rounded, wave-polished sea boulders. Variants Small, Medium, Large."),
     ("beach_pebble_4800", beach, "Pebble beach strip 4.8 m wide sloping into the sea."),
 ]

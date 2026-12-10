@@ -644,44 +644,44 @@
    },
    "rocks_strata": {
     "file": "kit/props/shore/rocks_strata.glb",
-    "description": "Layered grey cliff rock rising from the sea bed: sharp ledges well above the splash zone, worn smooth near the water. Variants Small, Medium, Large.",
+    "description": "Big sea rocks rising from the sea bed, worn smooth all over like the sea boulders; the layers show only as soft bands. Variants Small, Medium, Large.",
     "slots": [
      "Rock.001",
      "Weed"
     ],
     "size_m": {
-     "w": 9.4,
-     "d": 6.68,
-     "h": 6.28,
+     "w": 9.46,
+     "d": 6.49,
+     "h": 6.24,
      "min_z": -3.6
     },
     "tris": 25176,
-    "file_kb": 3605,
+    "file_kb": 3604,
     "variants": {
      "Small": {
       "tris": 1750,
       "size_m": {
-       "w": 1.97,
-       "d": 1.55,
-       "h": 2.88,
+       "w": 1.98,
+       "d": 1.56,
+       "h": 2.86,
        "min_z": -3.6
       }
      },
      "Medium": {
       "tris": 6156,
       "size_m": {
-       "w": 4.74,
-       "d": 3.66,
-       "h": 4.34,
+       "w": 4.71,
+       "d": 3.68,
+       "h": 4.29,
        "min_z": -3.6
       }
      },
      "Large": {
       "tris": 17270,
       "size_m": {
-       "w": 9.4,
-       "d": 6.68,
-       "h": 6.28,
+       "w": 9.46,
+       "d": 6.49,
+       "h": 6.24,
        "min_z": -3.6
       }
      }
