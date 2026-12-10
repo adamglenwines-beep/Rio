@@ -28,6 +28,13 @@
 		"surf_period": 3.4,
 		"town": {"bed_amount": 0.4, "bed_reach": 2.5, "swell": 0.6, "break_amount": 0.3, "break_reach": 5.0, "surf": 0.6}
 	},
+	"pc": {
+		"_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
+		"rough": 0.25,
+		"gloss": 0.25,
+		"glow": 0.3,
+		"mirror": 1.0
+	},
 	"wet_height": 0.6,
 	"wet_dark": 0.66
 }

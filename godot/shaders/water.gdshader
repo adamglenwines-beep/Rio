@@ -7,6 +7,10 @@ uniform float shore_z = 14.0;
 uniform vec3 shallow : source_color = vec3(0.06, 0.27, 0.33);
 uniform float ripple = 1.0;
 uniform float gloss = 0.5;
+uniform float metal = 0.1;
+uniform float mirror = 0.0;         // v1.41: seen at a low angle the water turns to a clear mirror (PC reflections); 0 = off
+uniform float glow = 0.0;           // the water's own colour added as light (v1.41), so deep water is not dull on the PC
+uniform float rough = 0.08;         // how blurred the mirror is (v1.41): higher smooths the reflected sky
 uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 
 // The shore (v1.39). shore_tex is a top-down map of the distance, in metres, from each spot to
@@ -147,7 +151,10 @@ void fragment() {
 	vec3 wn = normalize(vec3(((n1.g - 0.5) * 0.55 + (n2.b - 0.5) * 0.4) * ripple - slope.x, 1.0, ((n1.b - 0.5) * 0.55 + (n2.r - 0.5) * 0.4) * ripple - slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
-	ROUGHNESS = mix(0.08, 0.7, foam);
-	SPECULAR = gloss * (1.0 - 0.7 * foam);
-	METALLIC = 0.1;
+	// at a low angle water mirrors what stands behind it; looked down on, it shows its own colour
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
+	ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);
+	SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
+	METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
+	EMISSION = col * glow * (1.0 - foam);
 }
