@@ -1063,3 +1063,11 @@ the browser build's water is the same as v1.40.
 - **Use:** `evaluate(town)` returns every family with its needs, wealth and band and changes nothing; `step(town)` first moves families at 100% up a level. Levels are remembered in `Households.levels` by house position and floor, and never go down.
 - **Tests:** `godot --headless --path godot -s tests/households_test.gd` (25 checks).
 - **Print:** `--households` in the paths test, with `--services=kind:x:z,...` for stand-ins.
+
+## Things to place, springs and the reach view (v1.53)
+- **Data:** `data/households.json` gained `services` (what can be placed, what each is drawn from, the gap between them), `springs` (snap distance and the spots per ground) and `view` (marker colours and size).
+- **Rules:** `Households.place_check(kind, at, springs, services, anywhere)` says whether and where a service may go (spring rule, one per spring, gap); `Households.reach_counts()` counts families per need. The house-overlap check is in `PlotField.place_service()`, which knows the plots.
+- **Field:** `PlotField.services` (list of `{kind, at, y}`), `place_service()`, `remove_service()`, `services_changed()` (redraws props, pads, spring rings, the reach view and the status text; also called at the end of every `refresh()`), `_draw_reach()`. Tool `"place"`; `place_kind`; `reach_view`; static `fountains_anywhere`.
+- **Buttons:** Place: <thing>, Reach: off / all / water / food / fuel / faith, Fountains: on springs / anywhere. Delete also removes a placed thing.
+- **Flags:** `--services=fountain:-16:40,shrine:-22:36` (no checks), `--reach=water`, `--placetest` (prints what a series of clicks would do).
+- Pictures: `screenshots/review/v1.53-reach.jpg`, `v1.53-placed.jpg`.

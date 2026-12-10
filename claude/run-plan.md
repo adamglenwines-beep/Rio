@@ -229,7 +229,7 @@ production chains, no trade, no coin, no town levels. All numbers are guesses in
   results. No change to what is drawn. *Done when* the tests pass and a `--households` print
   lists each family's needs and wealth.
 
-- [ ] **G2 · Things to place.** Simple stand-ins the player places with a click, using
+- [x] v1.53 **G2 · Things to place.** Simple stand-ins the player places with a click, using
   existing kit pieces where they exist (`shrine.glb`, the fountain and well props, a market
   stall, a wood store): fountain (water), shrine (faith), market stall (food), wood store
   (fuel). Each supplies without limit for now. Springs as fixed spots on each ground, with the

@@ -138,6 +138,18 @@ func _init() -> void:
 	r = hh.evaluate(town)
 	ok(fam(r, "ring").needs.water.met, "the short way round a loop counts: effort %s" % fam(r, "ring").needs.water.effort)
 
+	# 11. placing: a fountain needs a spring unless the setting says anywhere; things keep apart
+	var sp := [Vector2(10, 10), Vector2(80, 0)]
+	var pc: Dictionary = H.place_check("fountain", Vector2(40, 40), sp, [], false)
+	ok(not pc.ok, "a fountain far from every spring is refused")
+	pc = H.place_check("fountain", Vector2(13, 12), sp, [], false)
+	ok(pc.ok and pc.at == Vector2(10, 10), "a click near a spring puts the fountain on it")
+	var placed := [{"kind": "fountain", "at": Vector2(10, 10), "y": 0.0}]
+	ok(not H.place_check("fountain", Vector2(11, 10), sp, placed, false).ok, "a spring takes one fountain")
+	ok(H.place_check("fountain", Vector2(40, 40), sp, placed, true).ok, "with 'anywhere' on, a fountain can go off the springs")
+	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed, false).ok, "a shrine on top of the fountain is refused")
+	ok(H.place_check("shrine", Vector2(16, 10), sp, placed, false).ok, "a shrine a few metres off is fine, and needs no spring")
+
 	# 10. the report has a line per family and a total
 	var text: String = H.report(r)
 	ok(text.count("\n") == r.size(), "report: one line per family and one of totals")
