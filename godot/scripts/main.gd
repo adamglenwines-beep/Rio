@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.62 · Harbour kit: wooden dock and shore pieces on display"
+const VERSION := "v1.63 · Lateen boats: leudo, tartana, sailing gozzo"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2330,6 +2330,33 @@ func _dockhouse_row() -> void:
 	_label("Dockhouse, levels 1 to 5 (on display, not yet used)", Vector3(131.0, 3.0, QUAY_Z - 9.0), 0.018)
 
 
+## v1.63: the lateen boats (branch kit-boats, tools/kit/props/BOATS.md), on display in the
+## harbour: a leudo (15 m coastal trader) moored along the quay, a tartana (13.5 m fishing boat)
+## at anchor offshore, a sailing gozzo under sail, and one hauled out on the quay with its sail
+## furled. Nothing in the game uses them yet. The open sailing gozzo goes into the sea's boat
+## list so the water is cut out inside its hull, like the plain gozzi; the decked boats need not.
+func _lateen_boats(root: Node3D, wy: float, packed: Array[Vector4]) -> void:
+	var boats := [
+		["leudo", Vector3(22.0, wy, 17.6), 90.0, "Afloat", 7.6, 2.6],
+		["tartana", Vector3(30.0, wy, 44.0), 205.0, "Afloat", 6.8, 2.1],
+		["gozzo_vela", Vector3(44.0, wy, 60.0), 125.0, "Sailing", 3.3, 1.0],
+	]
+	for b in boats:
+		var n := PropKit.add(root, b[0], b[1], b[2], b[3])
+		if n == null:
+			continue
+		afloat_boats.append(n)
+		if b[0] == "gozzo_vela":
+			var yaw := deg_to_rad(b[2])
+			packed.append(Vector4(b[1].x, b[1].z, cos(yaw), sin(yaw)))
+	PropKit.add(root, "gozzo_vela", Vector3(56.5, 0, 9.0), 78.0, "Beached",
+		{"HullPaint": Color(0.86, 0.84, 0.78), "HullTrim": Color(0.16, 0.36, 0.30)})
+	VIEWS.append({"name": "boats-lateen", "target": Vector3(36.0, 2.0, 32.0), "yaw": 20.0, "pitch": -18.0, "dist": 62.0, "fov": 46.0})
+	VIEWS.append({"name": "boats-leudo", "target": Vector3(22.0, 2.5, 17.6), "yaw": 150.0, "pitch": -14.0, "dist": 24.0, "fov": 50.0})
+	VIEWS.append({"name": "boats-tartana", "target": Vector3(30.0, 3.0, 44.0), "yaw": 110.0, "pitch": -12.0, "dist": 28.0, "fov": 50.0})
+	VIEWS.append({"name": "boats-sailing", "target": Vector3(44.0, 2.0, 60.0), "yaw": 60.0, "pitch": -10.0, "dist": 16.0, "fov": 50.0})
+
+
 ## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,
 ## furniture on the piazza, a storage yard by the olive press. The older code-drawn props stay.
 func _prop_dressing() -> void:
@@ -2352,6 +2379,7 @@ func _prop_dressing() -> void:
 		afloat_boats.append(PropKit.add(root, "gozzo", b[0], b[1], "Afloat", b[2]))
 		var yaw := deg_to_rad(b[1])
 		packed.append(Vector4(b[0].x, b[0].z, cos(yaw), sin(yaw)))
+	_lateen_boats(root, wy, packed)
 	if water_mat:
 		water_mat.set_shader_parameter("boat_count", packed.size())
 		while packed.size() < 12:

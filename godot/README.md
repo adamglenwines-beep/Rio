@@ -1175,3 +1175,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Warning for the next build: `godot-web/index.pck` is now 99.4 MB, just under GitHub's 100 MiB limit
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
+
+## v1.63 · Lateen boats: leudo, tartana, sailing gozzo (11 Dec 2026)
+- Three new Blender boats from branch `kit-boats` (notes `tools/kit/props/BOATS.md`, list
+  `data/kit_boats.json`, read by `prop_kit.gd`), on display in the harbour; nothing in the game uses them yet:
+  a **leudo** (15.1 m coastal trader, barrels and sacks) moored along the quay west of the gozzi, a
+  **tartana** (13.5 m fishing boat, nets heaped aft) at anchor offshore, a **sailing gozzo** under sail
+  out on the water, and one sailing gozzo hauled out on the quay with its sail furled.
+- Each `.glb` has the nodes `Afloat` (sail furled), `Sailing` (sail set) and `Beached`. New material slot `Sail`.
+- The sailing gozzo is in the sea's boat list so the water is cut out inside its open hull; the
+  decked boats need no cut-out. All three afloat boats ride the waves like the gozzi.
+- Views `boats-lateen`, `boats-leudo`, `boats-tartana`, `boats-sailing`; pictures in
+  `screenshots/review/v1.63-boats-*.jpg`.
+- **Size: `godot-web/index.pck` is now 102.7 MB = 97.98 MiB, under GitHub's 100 MiB per-file limit with
+  about 2 MB to spare.** (The 99.4 MB noted for v1.62 was 94.8 MiB; the limit is in MiB.)

@@ -1,6 +1,6 @@
 class_name PropKit
 extends RefCounted
-## The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse and kit_dock) and puts the Blender-made props (tools/kit/props/)
+## The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
 ## into the scene. Every copy of a prop shares the meshes of its .glb; materials are shared per
 ## slot name (Wood, Stone, HullPaint, ...) and can be recoloured per copy.
 
@@ -30,7 +30,7 @@ static func ready() -> void:
 	data = JSON.parse_string(f.get_as_text())
 	# The later packs keep their own lists (v1.35): the market pack and the goods props.
 	# The plants pack and the textured props (v1.38) are on display in the prop row only.
-	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json", "res://data/kit_dockhouse.json", "res://data/kit_dock.json"]:
+	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json", "res://data/kit_dockhouse.json", "res://data/kit_dock.json", "res://data/kit_boats.json"]:
 		if not FileAccess.file_exists(extra):
 			continue
 		var more: Dictionary = JSON.parse_string(FileAccess.open(extra, FileAccess.READ).get_as_text())

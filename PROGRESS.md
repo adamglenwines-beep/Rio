@@ -7,6 +7,15 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Run: lateen boats, v1.63 (chat session, 10–11 Dec 2026)
+- Adam chose a leudo, a tartana and a gozzo with a lateen sail, with furled and set sails as
+  variants. Built in Blender on branch `kit-boats` (tools/kit/props/boats_sail.py), merged and placed
+  on display in the harbour once the other builds had finished.
+- Worse/limits: rigging lines are thin and will shimmer far off; one sail shape (starboard tack),
+  sails don't move; the browser download is 97.98 MiB of GitHub's 100 MiB per-file limit.
+- Next: deal with the download size before more assets (see the v1.63 README section), then sail
+  movement and boats that actually sail between towns.
+
 ## An earlier run: slope test, v1.17 (chat session, 9 Dec 2026)
 
 Step 2 of the work order in `DESIGN.md`. Adam chose: go on without a kit verdict yet, both a
