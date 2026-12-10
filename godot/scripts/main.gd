@@ -395,6 +395,8 @@ func _ready() -> void:
 			_click_test()
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
+		if arg.begins_with("--film="):
+			_film(arg.trim_prefix("--film="))
 
 
 ## Remember how a house was bent, so things fixed to its walls can be bent the same way.
@@ -2619,6 +2621,25 @@ func _click_test() -> void:
 	_testing = false
 	if not "--shots" in " ".join(OS.get_cmdline_user_args()):
 		get_tree().quit()
+
+
+## Film mode, for showing movement: `--film=view:frames` holds one view for that many frames
+## with the buttons hidden, then quits. Run it with Godot's own recorder, which draws every
+## frame however slow the machine is:
+##   godot --path godot --write-movie /tmp/clip.avi --fixed-fps 30 -- --cam=... --film=w-out:150
+func _film(spec: String) -> void:
+	get_node("UI").visible = false
+	if field:
+		field.get_node("PlotUI").visible = false
+		field.preview_mi.visible = false
+	while _testing:
+		await get_tree().process_frame
+	for v in views:
+		if v.name == spec.get_slice(":", 0):
+			cam.set_view(v)
+	for i in int(spec.get_slice(":", 1)) + 12:
+		await get_tree().process_frame
+	get_tree().quit()
 
 
 ## Screenshot mode for checking the look: `godot --path godot -- --shots=/some/folder`

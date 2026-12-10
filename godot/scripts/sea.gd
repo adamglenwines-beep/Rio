@@ -21,6 +21,8 @@ extends MeshInstance3D
 const MAX_WAVES := 8
 static var cfg := {}                 # data/water.json -> rolling
 static var _meshes := {}             # the grid, built once per set of mesh numbers
+static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
+static var _clock_frame := -1
 
 var mat: ShaderMaterial
 var rest_y := 0.0
@@ -44,7 +46,7 @@ static func numbers() -> Dictionary:
 
 ## The one clock every sea and every boat reads, in seconds.
 static func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return _clock
 
 
 ## m: the water material. y: the height of still water. town: use the sheltered-harbour numbers.
@@ -157,6 +159,9 @@ func height_at(p: Vector2, t := -1.0) -> float:
 func _process(_delta: float) -> void:
 	if mat == null:
 		return
+	if Engine.get_process_frames() != _clock_frame:      # once a frame, however many seas there are
+		_clock_frame = Engine.get_process_frames()
+		_clock += _delta
 	mat.set_shader_parameter("roll_time", now())
 	_follow_camera()
 	if floats.is_empty():
