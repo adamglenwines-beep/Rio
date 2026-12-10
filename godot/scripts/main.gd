@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.44 · Palettes in the town"
+const VERSION := "Borgo · Godot test v1.45 · Plants on the houses"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2419,6 +2419,16 @@ func _ui() -> void:
 		_shore_switch()
 		sb.text = " Shore: new " if shore_new else " Shore: old ")
 	row.add_child(sb)
+	HousePlants.ready()
+	var plb := Button.new()
+	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
+	plb.tooltip_text = "Plants on the houses (v1.45): flowered window boxes, pots on sills, balconies, doorsteps and walls. Off = the plain window boxes of before. Amounts: data/plants.json"
+	plb.focus_mode = Control.FOCUS_NONE
+	plb.pressed.connect(func():
+		HousePlants.on = not HousePlants.on
+		HousePlants.show_all(get_tree())
+		plb.text = " Plants: on " if HousePlants.on else " Plants: off ")
+	row.add_child(plb)
 	if not plot_mode:
 		var cb := Button.new()
 		cb.text = " Colours: %s " % Palette.cur().name
@@ -2561,6 +2571,8 @@ func _shots(dir: String) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
+		if OS.get_cmdline_user_args().has("--timing"):
+			print("Drawn in %s: %d objects, %d triangles, %d draw calls" % [v.name, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 		for a in OS.get_cmdline_user_args():             # --frames=N: N more pictures a second apart, to check movement (v1.40)
 			if a.begins_with("--frames="):
 				for k in int(a.trim_prefix("--frames=")):

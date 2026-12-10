@@ -1,0 +1,14 @@
+{
+  "about": "Plants on the houses (v1.45). Pieces: data/kit_plants.json. Chances are per place (per window, per balcony, per door, per gap between two bays), by the house's wealth band. box_flowers: a window that already has a window box gets a flowered one. box_extra: an upper window with no box gets a flowered one anyway. sill: pots on the sill of a window with no box and open shutters. rail / balcony: boxes hung on a balcony railing, pots on its floor. doorstep: pots either side of a door (on a slope only where the door is level with the lane). wall_pot: a pot in an iron ring on the wall between two ground-floor bays. range_m: beyond this distance from the camera the piece is not drawn. flowers / pots: colours a house may repaint its red-pink flowers and its glazed pots with.",
+  "on": true,
+  "wealth": {
+    "poor":   {"box_flowers": 1.0, "box_extra": 0.15, "sill": 0.08, "rail": 0.25, "balcony": 0.30, "doorstep": 0.35, "wall_pot": 0.06},
+    "middle": {"box_flowers": 1.0, "box_extra": 0.40, "sill": 0.20, "rail": 0.60, "balcony": 0.60, "doorstep": 0.65, "wall_pot": 0.15},
+    "rich":   {"box_flowers": 1.0, "box_extra": 0.60, "sill": 0.25, "rail": 0.85, "balcony": 0.80, "doorstep": 0.85, "wall_pot": 0.20}
+  },
+  "doorstep_sets": {"poor": ["Pair"], "middle": ["Pair", "Bay"], "rich": ["Pair", "Bay", "Jumble"]},
+  "range_m": {"box": 110, "sill": 70, "rail": 130, "balcony": 90, "doorstep": 90, "wall_pot": 70},
+  "range_margin_m": 6,
+  "flowers": [[0.82, 0.10, 0.09], [0.88, 0.22, 0.56], [0.86, 0.30, 0.12], [0.93, 0.90, 0.86], [0.62, 0.20, 0.66], [0.95, 0.70, 0.12]],
+  "pots": [[0.16, 0.36, 0.66], [0.90, 0.72, 0.18], [0.20, 0.50, 0.36], [0.90, 0.88, 0.82], [0.70, 0.22, 0.16], [0.14, 0.52, 0.56]]
+}

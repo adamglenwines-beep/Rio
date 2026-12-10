@@ -1991,3 +1991,12 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   Flagged in REVIEW.md as Adam's call.
 - Decision: a press rebuilds the whole scene rather than recolouring in place; slower by a few
   seconds but cannot drift.
+
+### F1 · Plants on the houses (v1.45)
+- Plants pack placed by rule on kit houses (window boxes, sills, balconies, doorsteps, wall
+  pots), amounts by wealth in `data/plants.json`, colours per house, visibility ranges.
+- Counts before and after are in REVIEW.md. Cost is small (under 10% triangles close in).
+- Honest result: correct but sparse; a street is not transformed. Amounts raised once.
+- Decisions made without asking: plants cast no shadows (cheaper; they are small); a window
+  with no plain box can still get a flowered one (`box_extra`); the hand-built piazza houses
+  are left without plants.

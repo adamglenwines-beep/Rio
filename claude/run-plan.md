@@ -164,7 +164,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   the town scene as they do on the paths test. Do not change any palette or the default.
   *Done when* stepping through all seven and back gives the same picture as starting fresh.
 
-- [in progress: run/F1] **F1 · Plants on the houses.** Place the plants pack (`data/kit_plants.json`, fit
+- [x] v1.45 (correct but sparse; see REVIEW.md) **F1 · Plants on the houses.** Place the plants pack (`data/kit_plants.json`, fit
   details under `placing`; notes in `claude/plants-pack-2026-12-10.md` and
   `tools/kit/props/PLANTS.md`) by rule: flowered window boxes in place of the plain one, sill
   pots, balcony rail boxes and balcony pots, doorstep pots, wall pots. Amount follows the
@@ -175,7 +175,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   identical ones; report objects and triangles drawn in the town views before and after.
   *Done when* a street looks lived-in and the counts are reported.
 
-- [ ] **F2 · Plants in yards and squares; textured props on the market.** Pot clusters, urns,
+- [in progress: run/F2] **F2 · Plants in yards and squares; textured props on the market.** Pot clusters, urns,
   potted trees and step pots in back yards, courtyards, on stair lanes and round the piazza,
   by rule (density, slope, clear of doors and routes), fitting in with the v1.32 yard things.
   Swap `display_focaccia_tex` and `linen_bolts_tex` in on the piazza market.
