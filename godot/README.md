@@ -828,3 +828,30 @@ button **Colours: …** steps through them while the game runs.
 - The plants' fit details are kept as `PropKit.data.placing_plants` for the placement code.
 - Both packs are now in the browser download (about 100 MB in all, up from 83 MB).
 
+
+## The shore edge (v1.39)
+First chunk of the water work (run plan W1). The sea used to be one flat sheet with a ruled edge.
+- **The water knows where the land is.** `scripts/shore_map.gd` (`ShoreMap.build`) looks at every
+  shape that crosses the water's surface (the ground, boulders, the quay, pier legs, breakwater
+  rocks, boat hulls), finds the line where each meets the water, and makes a top-down map of the
+  distance in metres from each spot to the nearest such line. It reads the meshes themselves, not
+  the valley's formula, so it follows any ground and any later terrain change. Built once when a
+  scene starts (`main.gd`, `_shore_bake`): about 0.2 s in the cloud workspace for either scene.
+- **`shaders/water.gdshader`** reads the map: a pale shallow colour at the shore, through the
+  palette's shallow sea colour, to its deep colour further out; a broken white line where water
+  touches land; faint foam lines sliding in close to shore. The palettes' two sea colours still
+  drive it. The harbour of the piazza scene uses calmer numbers (`water.json -> town`).
+- **Damp sand**: `field.gdshader` darkens the valley's shore up to `wet_height` above the sea.
+- The hand-laid white foam patches round the breakwater are hidden while the new shore is on.
+- Numbers: `data/water.json`. Button **Shore: new / old**; flag `--oldshore`.
+- Pictures: `screenshots/review/v1.39-valley.jpg`, `v1.39-harbour.jpg`; fixed views in
+  `screenshots/review/fixed/v1.39/`.
+
+**Rough**
+1. The foam and shallows are painted on a flat sheet: nothing moves up and down, no waves break.
+   That is the next chunk (W2).
+2. The map is made once at start. A house base that a drawn town puts in the water gets no foam
+   line, and boats do not drag their foam with them if they ever move.
+3. The damp band hardly shows, because the valley's shore is mostly rock-coloured slope, not sand.
+4. The map covers 1024 m of the valley's coast and the harbour from x = -116 to 140; beyond that
+   the water falls back to its deep colour.

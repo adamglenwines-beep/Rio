@@ -1923,3 +1923,15 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   views); the review folder has a `.gdignore` so Godot does not import the pictures.
 - Seen and not fixed: in the valley lane view an earlier camera position looked through a hole
   in the ground at a cut yard; the v1.38 "props-plants" view is too far away to show anything.
+
+### W1 · The shore edge (v1.39)
+- New `scripts/shore_map.gd`: finds where every mesh crosses the water's surface and makes a
+  distance-to-shore map; `water.gdshader` uses it for colour and foam; `field.gdshader` gets a
+  damp band. Numbers in the new `data/water.json`. Button "Shore: new / old", flag `--oldshore`.
+- Worked on the first try; one round of tuning to calm the harbour (its own numbers under `town`).
+- Decisions made without asking: distance from the shore stands in for depth (the valley's sea
+  bed falls away evenly, the harbour has no sea bed at all); the old hand-laid foam patches round
+  the breakwater are hidden while the new shore is on; the map is made once at start, not on
+  every re-plan.
+- Not done: foam round a house base that a drawn town puts in the water; any movement of the
+  surface (W2).
