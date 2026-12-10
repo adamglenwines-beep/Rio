@@ -46,6 +46,15 @@ paint-over as the target. Pictures: `godot/screenshots/waves/target-vs-game.jpg`
 - Not reached from the target: reflections of the buildings in the water, the hand-painted
   softness. The lively preset shows a faint criss-cross where waves meet at the top of the view.
 
+## Third pass: tartan fix, middle is the default
+A second critique named a tartan / criss-cross pattern and preferred the middle preset. Causes
+found in the shader: the two ripple layers were the same picture crossing at a fixed angle, and
+the lively preset's waves crossed at up to 70 degrees with their slopes exaggerated in the light.
+Fixed by turning and resizing the second ripple layer, letting ripple strength come and go in
+broad patches, weaker ripples, narrower wave directions, and a softer mirror. `preset` is now
+`middle`. Pictures: `tartan-fix.jpg`, `middle-default.jpg`. Adam wants the water as good as it
+can be within a fraction of Godot's limits.
+
 ## Credits (Adam, 10 Dec): licence notices must stay and show in the game's credits
 `CREDITS.md`, `godot/data/credits.json`, `godot/licences/`. Emil Jerkovic's godot-water-shader is
 MIT (licence file read directly). None of his code is in the game yet; adapting his lingering

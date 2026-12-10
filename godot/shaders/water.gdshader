@@ -174,9 +174,15 @@ void fragment() {
 		col += peak_glow * roll_shade * pale * smoothstep(0.35, 0.95, hsum) * rc;
 
 		// fine ripples, two layers drifting across each other; calmer where the sea is calm
+		// The second layer is the same picture turned by an odd angle and at a size that never lines
+		// up with the first, so the two do not weave into a tartan; and the strength comes and goes
+		// in broad patches, as wind does on real water.
 		vec2 r1 = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
-		vec2 r2 = texture(ripple_tex, uv / (ripple_tile * 0.37) + vec2(-t * 0.023, -t * 0.031)).gr - 0.5;
-		vec2 rip = (r1 + r2 * 0.7) * ripple_amount * (0.45 + 0.55 * rc);
+		vec2 u2 = vec2(uv.x * 0.9511 - uv.y * 0.3090, uv.x * 0.3090 + uv.y * 0.9511);      // turned 18 degrees
+		vec2 q2 = texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5;
+		vec2 r2 = vec2(q2.x * 0.9511 + q2.y * 0.3090, -q2.x * 0.3090 + q2.y * 0.9511);
+		float gust = mix(0.35, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, uv * 0.0067 + vec2(t * 0.0021, t * 0.0013)).b));
+		vec2 rip = (r1 + r2 * 0.6) * ripple_amount * gust * (0.45 + 0.55 * rc);
 		// a thread of light along the tops, broken by the ripples
 		col += vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
 
