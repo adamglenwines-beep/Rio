@@ -123,7 +123,7 @@ At the very top keep a table of every version with a one-line state, so he can s
 
 ### Stage 1: looks
 
-- [ ] **R0 · Catch-up review sheet.** Create `REVIEW.md` with an entry for each of v1.23 to
+- [in progress: run/R0] **R0 · Catch-up review sheet.** Create `REVIEW.md` with an entry for each of v1.23 to
   v1.38, using pictures already in `godot/screenshots/` where they show the build and new
   ones where they do not. Set up the fixed views and record the baseline pictures and timings.
   No change to the game. *Done when* Adam could go through sixteen builds in about fifteen minutes.
