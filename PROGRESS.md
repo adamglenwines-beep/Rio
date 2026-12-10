@@ -2078,3 +2078,12 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
 - Numbers in `godot/data/kit.json -> rules -> stains`. Switch: button and `--nostains`.
 - Checks: fixed views browser, no errors; stains off/on frame time within noise; click test 11 lines,
   0 errors; PC renderer close-ups fine.
+
+### G1 · Household rules (v1.52)
+- `godot/scripts/households.gd`, `godot/data/households.json`, `godot/tests/households_test.gd` (25 checks, all pass).
+- Readings taken without asking: a market stall counts as a market in reach for level 2; home floors
+  counted as growth counts them (floors above the ground floor, or the single floor); effort the same
+  both ways; level 2's goods needs listed as "later" and not counted.
+- One fault found by the tests: 32-bit rounding in the shortest-walk search (noted in engine-facts).
+- Valley trial with one of each service at the shore end: 206 families, 88 getting by, 118 prosperous, 80 ms.
+- Nothing drawn differs; fixed views not retaken (v1.51's stand).

@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.52 | Household rules (nothing new to see) | Rules and tests only: families, needs, walking effort, wealth bands, levels 1 and 2. Nothing drawn differs |
 | v1.51 | Wall stains that know the windows | Stains now sit round the windows (sill streaks, fitted patches, flaking at foot, eaves and corners); subtle, and rust is only a start |
 | v1.50 | Rock ledges on the cliffs | Beds of rock ledges set into the cliffs; higher far ridges tried and dropped |
 | v1.49 | Vine rows on the terraces | Rows of low vines along every worked terrace; the wall pieces of v1.48 made much cheaper to draw |
@@ -69,6 +70,24 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.52 · Household rules (nothing new to see)
+**See it:** there is nothing to see in the game; this build draws exactly what v1.51 drew. The rules can be read out as text (below).
+```
+Household 4.5,7.2 floor 1: level 2, 4 of 5 needs, wealth 80%, prosperous; water yes (58 of 140); food yes (79 of 220); fuel yes (40 of 220); chapel NO (none of 260); market yes (79 of 260)
+Household 6.0,38.1 floor 1: level 2, 4 of 5 needs, wealth 80%, prosperous; water yes (35 of 140); food yes (23 of 220); fuel yes (95 of 220); chapel NO (none of 260); market yes (23 of 260)
+Households: 206 families; 0 poor, 88 getting by, 118 prosperous
+```
+*The valley town with one stand-in fountain, shrine, market stall and wood store typed in on the command line. "58 of 140" is walking effort to the nearest fountain against the reach allowed.*
+- **What changed:** a new rules script (`godot/scripts/households.gd`) and data file (`godot/data/households.json`), following `claude/game-framework.md`. One family per home floor. Levels 1 and 2. Level 1 needs water, food, fuel and faith; level 2 needs water, food, fuel, a chapel and a market in reach (its pottery, wine and second food wait for goods and are listed in the data as "later", not counted). A need is met when a building that serves it is in reach. **Reach is walking effort along the lanes**: metres walked plus 8 for every metre climbed or dropped, with the walk from a door to its lane counted double. Wealth is the share of the level's needs met; under 30% is poor, 30 to 79% getting by, 80% and over prosperous. A family with every need met moves up a level on the next turn and is then judged by the harder list; nobody ever moves down.
+- **Tests:** `godot --headless --path godot -s tests/households_test.gd` sets up ten small towns and makes 25 checks: in and out of reach; the same distance uphill is out of reach; a fountain on a lane that does not join yours does not count however close; joining the lanes fixes it; a loop can be walked either way; one family per floor; the wealth shares and the exact band edges; moving up at 100%; never moving down; a house far from any lane is cut off. All pass.
+- **Readings taken without asking:** (1) a market stall counts as "a market in reach" for level 2, otherwise no family could ever be prosperous with the four things G2 will let you place (level 2 would stop at 3 of 5); the chapel still has nothing that serves it, so level 2 tops out at 80%, which is just prosperous. (2) Home floors are counted as growth already counts them: every floor above the ground floor, or the one floor of a one-floor house. (3) Effort is the same in both directions (a trip to the fountain goes there and back), so one number per metre of height.
+- **Claude's read:** the rules are small and do what the framework says. The numbers are guesses: on the valley town one fountain at the bottom leaves 88 of 206 families without water, which feels about right for "water is a real constraint", but that is one town.
+- **What got worse:** nothing is drawn differently. The download is unchanged.
+- **Numbers:** the whole valley town (206 families, six needs) is worked out in about 80 ms.
+- **Only you can judge:** whether climbing should cost 8 metres per metre, and the reach of each need (`godot/data/households.json`). They will be easier to judge in v1.53, when you can place a fountain and see who it reaches.
+- **Switch:** none needed; nothing uses the rules yet. `--households` prints the list in the paths test; `--services=fountain:0:30,shrine:5:20` adds stand-in services for the print.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.51 · Wall stains that know the windows
 **See it:** any house wall close up. The piazza scene has three test houses (poor, middle, rich) behind the main square; the valley lanes show it on ordinary houses.

@@ -1,0 +1,146 @@
+extends SceneTree
+## Tests for the household rules (scripts/households.gd). Run from the repo root:
+##   godot --headless --path godot -s tests/households_test.gd
+## Each test sets up a small town as plain data and checks what the rules make of it.
+
+const H := preload("res://scripts/households.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+## A straight lane from x0 to x1 at z, a point every metre; rise = metres climbed per metre along.
+func lane(x0: float, x1: float, z := 0.0, rise := 0.0, y0 := 0.0) -> Dictionary:
+	var pts := []
+	var ys := []
+	var n := int(absf(x1 - x0))
+	for i in n + 1:
+		pts.append(Vector2(lerpf(x0, x1, float(i) / n), z))
+		ys.append(y0 + rise * i)
+	return {"pts": pts, "ys": ys}
+
+
+func house(id: String, x: float, z := 4.0, y := 0.0, floors := 1) -> Dictionary:
+	return {"id": id, "at": Vector2(x, z), "y": y, "home_floors": floors}
+
+
+func svc(kind: String, x: float, z := -3.0, y := 0.0) -> Dictionary:
+	return {"kind": kind, "at": Vector2(x, z), "y": y}
+
+
+func fam(list: Array, id: String, floor := 0) -> Dictionary:
+	for f in list:
+		if f.house == id and f.floor == floor:
+			return f
+	return {}
+
+
+func _init() -> void:
+	H.ready()
+	var water_reach := float(H.cfg.needs.water.reach)
+
+	# 1. in reach and out of reach along a flat lane
+	var hh = H.new()
+	var town := {"lanes": [lane(0, 400)], "houses": [house("near", 20), house("far", 380)], "services": [svc("fountain", 10)]}
+	var r: Array = hh.evaluate(town)
+	ok(fam(r, "near").needs.water.met, "a house 10 m along from the fountain has water")
+	ok(not fam(r, "far").needs.water.met, "a house 370 m along does not")
+	ok(fam(r, "near").needs.water.effort < 40.0, "near effort is small: %s" % fam(r, "near").needs.water.effort)
+
+	# 2. climbing counts: the same metres, one of them uphill
+	hh = H.new()
+	var flat := lane(0, 60)
+	var steep := lane(0, 60, 40.0, 0.3)                       # 18 m of climb over 60 m
+	town = {"lanes": [flat, steep],
+		"houses": [house("level", 60, 4.0), house("up", 60, 44.0, 18.0)],
+		"services": [svc("fountain", 0, -3.0), svc("fountain", 0, 37.0)]}
+	r = hh.evaluate(town)
+	ok(fam(r, "level").needs.water.met, "60 m on the level is in reach")
+	ok(not fam(r, "up").needs.water.met, "60 m with 18 m of climb is not: effort %s against %s" % [fam(r, "up").needs.water.effort, water_reach])
+	ok(fam(r, "up").needs.water.effort > fam(r, "level").needs.water.effort + 100.0, "the climb costs much more than the walk")
+
+	# 3. reach follows the lanes, not a straight line
+	hh = H.new()
+	var a := lane(0, 30, 0.0)
+	var b := lane(0, 30, 12.0)                                # 12 m away, never joined
+	town = {"lanes": [a, b], "houses": [house("other_lane", 15, 15.0)], "services": [svc("fountain", 15, -3.0)]}
+	r = hh.evaluate(town)
+	ok(not fam(r, "other_lane").needs.water.met, "a fountain on a lane that does not join yours is out of reach, however close")
+	var link := {"pts": [], "ys": []}
+	for i in 13:
+		link.pts.append(Vector2(30.0, i))
+		link.ys.append(0.0)
+	town.lanes.append(link)
+	r = hh.evaluate(town)
+	ok(fam(r, "other_lane").needs.water.met, "join the two lanes and it is in reach")
+
+	# 4. one family per home floor
+	hh = H.new()
+	town = {"lanes": [lane(0, 50)], "houses": [house("tall", 10, 4.0, 0.0, 3), house("small", 30)], "services": []}
+	r = hh.evaluate(town)
+	ok(r.size() == 4, "three floors and one floor make four families, got %d" % r.size())
+
+	# 5. wealth is the share of needs met, and the bands
+	hh = H.new()
+	town = {"lanes": [lane(0, 50)], "houses": [house("h", 10)], "services": []}
+	r = hh.evaluate(town)
+	ok(fam(r, "h").wealth == 0.0 and fam(r, "h").band == "poor", "nothing in reach: 0%, poor")
+	town.services = [svc("fountain", 12)]
+	r = hh.evaluate(town)
+	ok(is_equal_approx(fam(r, "h").wealth, 0.25) and fam(r, "h").band == "poor", "one need of four: 25%, poor")
+	town.services.append(svc("shrine", 14))
+	r = hh.evaluate(town)
+	ok(is_equal_approx(fam(r, "h").wealth, 0.5) and fam(r, "h").band == "getting_by", "two of four: 50%, getting by")
+	town.services.append(svc("wood_store", 16))
+	r = hh.evaluate(town)
+	ok(is_equal_approx(fam(r, "h").wealth, 0.75) and fam(r, "h").band == "getting_by", "three of four: 75%, getting by")
+	ok(H.band_of(0.29) == "poor" and H.band_of(0.30) == "getting_by", "the poor band ends at 30%")
+	ok(H.band_of(0.79) == "getting_by" and H.band_of(0.80) == "prosperous", "prosperous starts at 80%")
+
+	# 6. every need met: the family moves up a level, and is judged by the new level's needs
+	ok(fam(r, "h").level == 1, "still level 1 with three needs met")
+	town.services.append(svc("market_stall", 18))
+	r = hh.evaluate(town)
+	ok(fam(r, "h").wealth == 1.0 and fam(r, "h").level == 1, "looking changes nothing: 100% at level 1")
+	r = hh.step(town)
+	ok(fam(r, "h").level == 2, "a turn at 100% moves the family up to level 2")
+	ok(fam(r, "h").of == 5 and fam(r, "h").met == 4, "level 2 has five needs here; the chapel is missing: %d of %d" % [fam(r, "h").met, fam(r, "h").of])
+	ok(fam(r, "h").band == "prosperous", "4 of 5 is 80%: prosperous")
+	r = hh.step(town)
+	ok(fam(r, "h").level == 2, "there is no level 3 yet: stays at 2")
+
+	# 7. households never drop a level; they just get poorer
+	town.services = []
+	r = hh.step(town)
+	ok(fam(r, "h").level == 2 and fam(r, "h").wealth == 0.0 and fam(r, "h").band == "poor", "services gone: still level 2, now poor")
+
+	# 8. a house cut off from every lane has nothing in reach
+	hh = H.new()
+	town = {"lanes": [lane(0, 50)], "houses": [house("lost", 10, 90.0)], "services": [svc("fountain", 10)]}
+	r = hh.evaluate(town)
+	ok(not fam(r, "lost").needs.water.met and is_inf(fam(r, "lost").needs.water.effort), "a house far from any lane is cut off")
+
+	# 9. a closed lane can be walked round either way
+	hh = H.new()
+	var ring := {"pts": [], "ys": [], "closed": true}
+	for i in 100:
+		var t := TAU * i / 100.0
+		ring.pts.append(Vector2(cos(t), sin(t)) * 60.0)
+		ring.ys.append(0.0)
+	town = {"lanes": [ring], "houses": [{"id": "ring", "at": Vector2(60, -30), "y": 0.0, "home_floors": 1}],
+		"services": [{"kind": "fountain", "at": Vector2(60, 30), "y": 0.0}]}
+	r = hh.evaluate(town)
+	ok(fam(r, "ring").needs.water.met, "the short way round a loop counts: effort %s" % fam(r, "ring").needs.water.effort)
+
+	# 10. the report has a line per family and a total
+	var text: String = H.report(r)
+	ok(text.count("\n") == r.size(), "report: one line per family and one of totals")
+
+	print("Household tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

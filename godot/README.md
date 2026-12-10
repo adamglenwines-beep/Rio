@@ -1055,3 +1055,11 @@ the browser build's water is the same as v1.40.
 - **Switches:** button **Stains: fitted / as before**, flag `--nostains` (global shader setting `wall_stains`). `--bareopenings` hides everything that is not wall plaster (check pictures only).
 - **Not done:** rust below balcony slabs, lamps and pipe brackets (the piece below cannot know what is above it); weather side against sheltered side.
 - Pictures: `screenshots/review/v1.51-check.jpg`, `v1.51-close.jpg`, `v1.51-valley.jpg`.
+
+## Household rules (v1.52)
+- **What:** `scripts/households.gd` (`class_name Households`), rules only, no drawing. Data: `data/households.json` (effort, bands, needs with what serves them and their reach, levels with their needs).
+- **How it is handed a town:** plain data, `{"lanes": [{"pts", "ys", "closed"}], "houses": [{"id", "at", "y", "home_floors"}], "services": [{"kind", "at", "y"}]}`. `PlotField.households_town()` makes it from the drawn town; `PlotField.services` is the list of placed services (empty until v1.53).
+- **Reach:** lane points become a graph (neighbours along a lane; points of different lanes within `effort.join` metres are joined). Effort of an edge = metres + `effort.climb` x height difference. `effort_map(kinds, services)` works outward from all services of a kind at once; a house's effort is its door-to-lane walk plus the lane point's number.
+- **Use:** `evaluate(town)` returns every family with its needs, wealth and band and changes nothing; `step(town)` first moves families at 100% up a level. Levels are remembered in `Households.levels` by house position and floor, and never go down.
+- **Tests:** `godot --headless --path godot -s tests/households_test.gd` (25 checks).
+- **Print:** `--households` in the paths test, with `--services=kind:x:z,...` for stand-ins.

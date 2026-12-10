@@ -86,6 +86,8 @@ var _replanned := true                       # did the last refresh work the pla
 var _court_cut := PackedByteArray()          # the ground mask as the courtyards left it, kept between growth steps
 var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var life_btn: Button
+var households := Households.new()           # the household rules (v1.52); they remember each family's level
+var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -152,6 +154,30 @@ func refresh(replan := true) -> void:
 		after_refresh.call()
 	_draw_preview()
 	_status()
+
+
+## The town as the household rules want it (scripts/households.gd): lanes with heights, the
+## houses that stand now with how many floors hold families, and the services.
+func households_town() -> Dictionary:
+	var lanes := []
+	for li in plots.lines.size():
+		var ys := []
+		if hill and li < lane_ys.size():
+			ys = Array(lane_ys[li])
+		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed})
+	var houses := []
+	for h in plots.houses:
+		if h.kind == "annex":
+			continue
+		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
+		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes})
+	return {"lanes": lanes, "houses": houses, "services": services}
+
+
+## A name for a house that stays the same while the town grows: where it stands.
+static func house_id(h: Dictionary) -> String:
+	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
 func _v3(p: Vector2, y := 0.0) -> Vector3:
