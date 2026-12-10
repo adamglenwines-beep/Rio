@@ -195,7 +195,45 @@ def build_vent():
     return [p.finish()], {"kind": "base_vent", "height": 2 * h + 0.24, "base": ["Vent"], "half_h": h + 0.13}
 
 
+# ---------------------------------------------------------------- doorsteps (v1.43)
+
+with open(os.path.join(ROOT, "godot", "data", "plots.json")) as _f:
+    T = json.load(_f)["hill"]["steps"]
+
+STEP_DROP = 3.0        # how far a landing or a step runs down into the ground
+STEP_IN = 0.05         # they start this far off the house wall
+
+
+def _step_block(name, wide, seed, slab=0.08):
+    """A stone slab on a rubble body: the top at z = 0, from the wall outwards. The slab
+    overhangs the body a little on the three open sides."""
+    p = Part(name)
+    rnd = random.Random(seed)
+    hw = wide / 2
+    y0, y1 = STEP_IN, STEP_IN + T["depth"]
+    nose = 0.025
+    tone = tuple(c * rnd.uniform(0.9, 1.0) for c in GREY)
+    p.box("Stone", (-hw, -y1 - nose, -slab), (hw, -y0, 0.0), bevel=0.012, shade=tone)
+    p.box("Rubble", (-hw + 0.004, -y1, -STEP_DROP), (hw - 0.004, -y0, -slab + 0.004), shade=0.95)
+    return p.finish()
+
+
+def build_steps():
+    """Landing: at floor level in front of a door that stands above its lane. StepA..C: one
+    tread of the flight that runs down along the wall from it. Threshold: the slab at a door
+    that is level with its lane."""
+    objs = [_step_block("Landing", T["landing"], 41, slab=0.10)]
+    for k, n in enumerate("ABC"):
+        objs.append(_step_block("Step" + n, T["tread"], 50 + k))
+    p = Part("Threshold")
+    p.box("Stone", (-0.65, -0.55, -0.08), (0.65, -0.05, 0.02), bevel=0.014, shade=tuple(c * 0.95 for c in GREY))
+    objs.append(p.finish())
+    return objs, {"kind": "steps", "height": STEP_DROP, "ao_wall": False, "landing": "Landing",
+                  "steps": ["StepA", "StepB", "StepC"], "threshold": "Threshold"}
+
+
 def register(add):
+    add("steps", build_steps, (), T["landing"], "any")
     add("base_2400", build_base, (), BASE_W, "any")
     add("base_quoins", build_quoins, (), 0.6, "any")
     add("base_door", build_door, (), B["door_w"] + 0.5, "any")

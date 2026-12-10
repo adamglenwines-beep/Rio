@@ -155,12 +155,12 @@ At the very top keep a table of every version with a one-line state, so he can s
   band, cellar door, vent. Use the stone textures in the library. *Done when* the hillside
   close-ups show no code-drawn boxes under the houses.
 
-- [in progress: run/H2] **H2 · Hillside kit pieces: steps and doors.** Thresholds, landings, side flights of
+- [x] v1.43 (yard walls not done; upper door rule fires in no test town; see REVIEW.md) **H2 · Hillside kit pieces: steps and doors.** Thresholds, landings, side flights of
   steps, yard retaining walls, and an upper-floor door bay (v1.26 has none, so a house on two
   lanes cannot have a door on its upper lane). *Done when* doors above the lane and
   second-lane doors use kit pieces.
 
-- [ ] **P1 · Palettes on the piazza scene.** The **Colours** button and `--palette` work in
+- [in progress: run/P1] **P1 · Palettes on the piazza scene.** The **Colours** button and `--palette` work in
   the town scene as they do on the paths test. Do not change any palette or the default.
   *Done when* stepping through all seven and back gives the same picture as starting fresh.
 

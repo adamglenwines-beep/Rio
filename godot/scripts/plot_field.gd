@@ -34,7 +34,9 @@ var panel_extra := Callable()               # supplied by main.gd: (box) adds it
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
 var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
-static var kit_bases := true                # false = the stone drawn in code (v1.24)
+static var kit_bases := true
+var _kit_copies := {}
+var step_kit := Node3D.new()                # false = the stone drawn in code (v1.24)
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
@@ -95,6 +97,8 @@ func _ready() -> void:
 	name = "Field"
 	base_kit.name = "BaseKit"
 	add_child(base_kit)
+	step_kit.name = "StepKit"
+	add_child(step_kit)
 	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -702,7 +706,28 @@ func _burial() -> void:
 					if d < best_d:
 						best_d = d
 						best = end
-				h.doors[i] = best if best != "" else "none"
+				# v1.43: no door at floor level, but the lane meets an upper floor: the door goes there
+				# anywhere along the wall, a metre at a time, clear of the corners
+				var up := 0
+				var up_u := 0.0
+				var UD: Dictionary = H.get("upper_door", {})
+				if best == "" and kit_bases and bool(UD.get("on", false)) and Kit.has("door_2400_upper") and w.len >= 2.4:
+					best_d = 99.0
+					for f in range(1, int(h.floors)):
+						var lvl := fy + gh + uh * (f - 1)
+						var u := 1.0
+						while u <= float(w.len) - 1.0:
+							var at2: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + (w.out as Vector2) * 0.9
+							var over := _pave_y(at2) - lvl               # the lane above (+) or below (-) that floor
+							if over <= float(UD.above) and over >= -float(UD.below) and absf(over) < best_d:
+								best_d = absf(over)
+								up = f
+								up_u = u
+							u += 0.5
+				h.doors[i] = best if best != "" else ("none" if up == 0 else "u%.2f@%d" % [up_u, up])
+				if up > 0:
+					var um: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * up_u
+					_dbg.append("updoor %.0f,%.1f,%.0f,%.0f floor %d" % [um.x, fy + gh + uh * (up - 1) + 1.0, um.y, rad_to_deg(atan2(w.out.x, w.out.y)), up])
 
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
@@ -903,6 +928,18 @@ func _draw_bases() -> void:
 ## that hang from the floor line into the ground, the dressed band along the top where base
 ## shows, corner stones where two open walls meet, and on lanes a cellar door or barred vents.
 ## The same measurements as the drawn version above, so the rules have not changed.
+## The materials for the hillside kit pieces, by slot name.
+func _kit_km() -> Dictionary:
+	if not mats.has("kit_stone"):                       # normally made with the first kit house
+		for pair in [["kit_stone", Color(0.72, 0.69, 0.63)], ["kit_iron", Color(0.07, 0.07, 0.07)], ["kit_interior", Color(0.04, 0.035, 0.03)], ["kit_wood", Color(0.42, 0.31, 0.22)]]:
+			var sm := StandardMaterial3D.new()
+			sm.vertex_color_use_as_albedo = true
+			sm.albedo_color = pair[1]
+			sm.roughness = 0.9
+			mats[pair[0]] = sm
+	return {"Rubble": mats["rubble"], "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
+
+
 func _kit_bases() -> void:
 	Kit.ready()
 	if not Kit.has("base_2400"):
@@ -912,14 +949,7 @@ func _kit_bases() -> void:
 	var pw: float = P.width
 	var drop: float = P.drop
 	var top_out: float = P.top_out
-	if not mats.has("kit_stone"):                       # normally made with the first kit house
-		for pair in [["kit_stone", Color(0.72, 0.69, 0.63)], ["kit_iron", Color(0.07, 0.07, 0.07)], ["kit_interior", Color(0.04, 0.035, 0.03)], ["kit_wood", Color(0.42, 0.31, 0.22)]]:
-			var sm := StandardMaterial3D.new()
-			sm.vertex_color_use_as_albedo = true
-			sm.albedo_color = pair[1]
-			sm.roughness = 0.9
-			mats[pair[0]] = sm
-	var km := {"Rubble": mats["rubble"], "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
+	var km := _kit_km()
 	var many := {}                                      # "piece/node" -> transforms; drawn as one batch each
 	var put := func(piece: String, node: String, xf: Transform3D) -> void:
 		var key := piece + "/" + node
@@ -1016,6 +1046,11 @@ func _kit_bases() -> void:
 				var plus := Vector2(x3.x, x3.z).dot(body) > 0.0
 				var node := ("LaneQuoin" if w.face == "lane" else "Quoin") + ("A" if plus else "B")
 				put.call("base_quoins", node, Transform3D(Basis(x3, Vector3.UP, out3), _v3(pair[1], fy - 0.004)))
+	_kit_batches(many, km, base_kit)
+
+
+## Draw many copies of kit pieces, one batch per kind. many: "piece/node" -> [Transform3D].
+func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 	for key in many:
 		var piece: String = key.get_slice("/", 0)
 		var node: String = key.get_slice("/", 1)
@@ -1033,7 +1068,17 @@ func _kit_bases() -> void:
 		var slot := mesh.surface_get_material(0).resource_name if mesh.surface_get_material(0) else ""
 		if km.has(slot):
 			mmi.material_override = km[slot]
-		base_kit.add_child(mmi)
+		if mesh.get_surface_count() > 1:                    # more than one material: a copy with ours set on it
+			if not _kit_copies.has(key):
+				var copy: Mesh = mesh.duplicate()
+				for si in copy.get_surface_count():
+					var sm2 := mesh.surface_get_material(si)
+					if sm2 and km.has(sm2.resource_name):
+						copy.surface_set_material(si, km[sm2.resource_name])
+				_kit_copies[key] = copy
+			mm.mesh = _kit_copies[key]
+			mmi.material_override = null
+		parent.add_child(mmi)
 
 
 ## What shows a plot's use from the lane (v1.29): a striped awning over each shop front and a
@@ -1186,19 +1231,33 @@ func _draw_life() -> void:
 ## whichever direction the lane comes up to meet it soonest. Numbers: plots.json -> hill.steps.
 func _draw_steps() -> void:
 	var mb := MeshBuilder.new()
+	for c in step_kit.get_children():
+		c.queue_free()
 	if hill and show_houses:
 		var T: Dictionary = plots.cfg.hill.steps
 		var col := Color(0.80, 0.77, 0.71)
+		var use_kit: bool = kit_bases and Kit.has("steps")
+		var SP: Dictionary = Kit.pieces.get("steps", {})
+		var many := {}
+		var gh: float = Kit.dim("ground_h")
+		var uh: float = Kit.dim("upper_h")
+		var put := func(node: String, at2: Vector2, top: float, out3: Vector3) -> void:
+			var key := "steps/" + node
+			if not many.has(key):
+				many[key] = []
+			many[key].append(Transform3D(Basis(Vector3.UP.cross(out3), Vector3.UP, out3), _v3(at2, top)))
 		for h in plots.houses:
 			if not house_nodes.has(h.key) or not (house_nodes[h.key] as Node).has_meta("info"):
 				continue
 			var info: Dictionary = house_nodes[h.key].get_meta("info")
-			var fy: float = h.floor_y
+			var fy0: float = h.floor_y
 			for i in mini((info.walls as Array).size(), (h.local as Array).size()):
 				var w := _wall(h, i)
 				for bay in info.walls[i].bays:
-					if not (bay.ground in ["door", "archdoor"]):
+					var upf: int = bay.get("door_floor", 0)
+					if not (bay.ground in ["door", "archdoor"]) and upf == 0:
 						continue
+					var fy := fy0 + (gh + uh * (upf - 1) if upf > 0 else 0.0)   # the floor this door is on
 					var out: Vector2 = w.out
 					var dir: Vector2 = w.dir
 					var at: Vector2 = (w.p as Vector2) + dir * float(bay.u)
@@ -1210,11 +1269,17 @@ func _draw_steps() -> void:
 					var drop := fy - ly
 					if drop < float(T.from):
 						if drop > -0.12:
-							mb.box("stone", _v3(at + out * 0.3, fy - 0.03), Vector3(1.3, 0.1, 0.5), basis, col)
+							if use_kit:
+								put.call(SP.threshold, at, fy, out3)
+							else:
+								mb.box("stone", _v3(at + out * 0.3, fy - 0.03), Vector3(1.3, 0.1, 0.5), basis, col)
 						continue
 					# the landing, solid down into the lane
 					var lw: float = T.landing
-					mb.box("stone", _v3(at + out * (deep * 0.5 + 0.05), (fy + ly) * 0.5 - 0.16), Vector3(lw, drop + 0.3, deep), basis, col)
+					if use_kit:
+						put.call(SP.landing, at, fy, out3)
+					else:
+						mb.box("stone", _v3(at + out * (deep * 0.5 + 0.05), (fy + ly) * 0.5 - 0.16), Vector3(lw, drop + 0.3, deep), basis, col)
 					# which way to go down: try both ways along the wall, take the shorter flight
 					var best := []
 					for sgn: float in [1.0, -1.0]:
@@ -1241,7 +1306,12 @@ func _draw_steps() -> void:
 						var top2: float = st[1]
 						var g2: float = st[2]
 						shade += 1
-						mb.box("stone", _v3(sp2 + out * (deep * 0.5 + 0.05), (top2 + g2) * 0.5 - 0.16), Vector3(float(T.tread), top2 - g2 + 0.3, deep), basis, col.darkened(0.04 * (shade % 3)))
+						if use_kit:
+							put.call(SP.steps[shade % (SP.steps as Array).size()], sp2, top2, out3)
+						else:
+							mb.box("stone", _v3(sp2 + out * (deep * 0.5 + 0.05), (top2 + g2) * 0.5 - 0.16), Vector3(float(T.tread), top2 - g2 + 0.3, deep), basis, col.darkened(0.04 * (shade % 3)))
+		if use_kit:
+			_kit_batches(many, _kit_km(), step_kit)
 	steps_mi.mesh = mb.commit(mats)
 
 
@@ -1423,6 +1493,11 @@ func _sync_houses() -> void:
 			for wi in h.doors:
 				if h.doors[wi] == "none":
 					walls[wi]["door"] = false
+				elif "@" in (h.doors[wi] as String):            # "u<metres along>@<floor>": a door on an upper floor (v1.43)
+					var dv: String = h.doors[wi]
+					walls[wi]["door_u"] = float(dv.get_slice("@", 0).substr(1))
+					walls[wi]["door_floor"] = int(dv.get_slice("@", 1))
+					walls[wi]["door"] = true
 				elif not (walls[wi].has("door") and walls[wi].door == false):
 					walls[wi]["door_at"] = h.doors[wi]
 			spec.walls = walls
