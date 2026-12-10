@@ -1140,3 +1140,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - A goal with `needs` counts the families that have all of those needs met; use needs every level has (water, food, fuel), because level-2 families no longer ask for `faith`.
 - **Flags:** `--playtest=clock` now runs 36 s and prints rent day.
 - Picture: `screenshots/review/v1.60-coin.jpg`.
+
+## Dockhouse levels 1–5 on display (v1.61)
+- Adam's harbour idea (10 Dec, notes in `claude/harbour-dockhouse.md`): the warehouse at the end of a
+  dock or pier. One kit piece, `kit/props/dockhouse/dockhouse.glb`, with child nodes `Level1`–`Level5`
+  (`data/kit_dockhouse.json`; made by `tools/kit/props/dockhouse.py`, notes `tools/kit/props/DOCKHOUSE.md`).
+- All five stand in the sea along the quay east of the breakwater (`_dockhouse_row()` in `main.gd`),
+  labelled, **display only**: nothing loads or unloads and the cranes do not move.
+- Pivot at sea level on the landward edge, so the decks land level with the quay; `prop_kit.gd` now
+  reads `kit_dockhouse.json` and keeps its textured slots.
+- Views `dockhouse` (from the sea), `dockhouse-sea` (from the quay), `dockhouse-5` (level 5 close up).
+- Pictures: `screenshots/review/v1.61-dockhouse.jpg`, `v1.61-dockhouse-5.jpg`, and the Blender renders
+  in `screenshots/kit-dockhouse/`.

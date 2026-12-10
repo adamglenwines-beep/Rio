@@ -1137,7 +1137,7 @@ def build(only=None):
     for name, fn, _ in LEVELS:
         if only and name not in only:
             continue
-        rng = random.Random(hash(name) % 1000 + 7)
+        rng = random.Random(sum(map(ord, name)) * 31 + 7)
         root = node(name)
         ob = fn(root, rng)
         print(name, "faces", len(ob.data.polygons), flush=True)
@@ -1185,6 +1185,9 @@ def main():
     }
     for (name, _, desc), r in zip([l for l in LEVELS if not only or l[0] in only], roots):
         ent["levels"][name] = {"description": desc, "size_m": C.describe([r]), "tris": C.tri_count([r])}
+    # prop_kit.gd reads child nodes as "variants" and the overall size as "size_m"
+    ent["variants"] = {k: {"size_m": v["size_m"], "tris": v["tris"]} for k, v in ent["levels"].items()}
+    ent["size_m"] = C.describe(roots)
     data = {"about": ABOUT, "textured_slots": sorted(TEX.keys()),
             "texture_sources": {s: TEX[s][0] for s in TEX}, "groups": {GROUP: {"dockhouse": ent}}}
     with open(MANIFEST, "w") as f:

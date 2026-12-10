@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.60 · Coin and goals"
+const VERSION := "Borgo · Godot test v1.61 · Dockhouse levels 1–5 on display"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -177,6 +177,9 @@ var VIEWS := [
 	{"name": "breakwater", "target": Vector3(76, 0.5, 38), "yaw": -128.0, "pitch": -22.0, "dist": 44.0, "fov": 46.0},
 	{"name": "breakwater-walk", "target": Vector3(82.5, 1.6, 34), "yaw": 180.0, "pitch": -6.0, "dist": 17.0, "fov": 60.0},
 	{"name": "breakwater-rocks", "target": Vector3(84, 0.5, 30), "yaw": 118.0, "pitch": -9.0, "dist": 20.0, "fov": 52.0},
+	{"name": "dockhouse", "target": Vector3(132, 2.0, 18), "yaw": 180.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-sea", "target": Vector3(132, 2.0, 18), "yaw": 0.0, "pitch": -30.0, "dist": 78.0, "fov": 46.0},
+	{"name": "dockhouse-5", "target": Vector3(162.5, 6.0, 20), "yaw": 20.0, "pitch": -18.0, "dist": 34.0, "fov": 50.0},
 	{"name": "harbour-from-above", "target": Vector3(66, 0, 26), "yaw": 150.0, "pitch": -38.0, "dist": 78.0, "fov": 44.0},
 	{"name": "cobbles-close", "target": Vector3(3.5, 0.2, 5.0), "yaw": 28.0, "pitch": -13.0, "dist": 6.0, "fov": 55.0},
 	{"name": "stone-close", "target": Vector3(72.0, 1.5, -5.5), "yaw": 38.0, "pitch": -4.0, "dist": 5.5, "fov": 55.0},
@@ -347,6 +350,7 @@ func _ready() -> void:
 		_kit_wealth_row(wall_shader)
 		_prop_row()
 		_prop_dressing()
+		_dockhouse_row()
 		_market()
 	_shore_bake()
 
@@ -2244,6 +2248,23 @@ func _market() -> void:
 		{"name": "market-wine-pots", "target": Vector3(6.2, 1.2, -2.2), "yaw": 70.0, "pitch": -12.0, "dist": 7.5, "fov": 50.0},
 		{"name": "market-from-lane", "target": Vector3(0.5, 1.4, -1.0), "yaw": 172.0, "pitch": -8.0, "dist": 15.0, "fov": 55.0},
 	])
+
+
+## v1.61: the dockhouse (Adam's harbour idea, 10 Dec), levels 1 to 5, on display only, standing in
+## the sea along the quay east of the breakwater. Each one's landward edge sits on the quay edge
+## (its pivot is at sea level, so its deck lands level with the quay). No gameplay yet.
+const DOCKHOUSE_AT := [100.0, 110.0, 124.5, 142.5, 162.5]
+
+func _dockhouse_row() -> void:
+	var root := Node3D.new()
+	root.name = "DockhouseRow"
+	add_child(root)
+	var tops := [5.5, 7.5, 11.0, 12.0, 19.5]
+	for i in DOCKHOUSE_AT.size():
+		var x: float = DOCKHOUSE_AT[i]
+		PropKit.add(root, "dockhouse", Vector3(x, Pier.WATER_Y, QUAY_Z), 180.0, "Level%d" % (i + 1))
+		_label("Dockhouse level %d" % (i + 1), Vector3(x, tops[i] + 2.0, QUAY_Z + 3.0), 0.016)
+	_label("Dockhouse, levels 1 to 5 (on display, not yet used)", Vector3(131.0, 3.0, QUAY_Z - 9.0), 0.018)
 
 
 ## The prop kit put to use (v1.15): gozzi afloat and one hauled out, fishing gear on the quay,
