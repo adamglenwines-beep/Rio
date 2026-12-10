@@ -346,6 +346,7 @@ func _ready() -> void:
 		_kit_street(wall_shader)
 		_kit_wealth_row(wall_shader)
 		_prop_row()
+		_harbour_kit()
 		_prop_dressing()
 		_market()
 	_shore_bake()
@@ -2133,6 +2134,67 @@ func _kit_street(wall_shader: Shader) -> void:
 					for si in m.mesh.get_surface_count():
 						tris += m.mesh.surface_get_array_len(si)
 		print("Kit: street pieces ", n, " verts ", tris)
+
+
+## v1.61: the harbour kit (Blender-made wooden dock and shore pieces, branch kit-harbour) put
+## together once in the sea east of the breakwater, on display only: nothing in the game uses it
+## yet. The dock is chained from its pieces as the game will do it: abutment at the quay face,
+## walkway sections joined at join_out, pier head, and a pile shaft hung under every pile down
+## to the sea bed.
+const HARBOUR_KIT_X := 102.0
+const HARBOUR_KIT_BED := -4.0
+
+func _harbour_kit() -> void:
+	var root := Node3D.new()
+	root.name = "HarbourKit"
+	add_child(root)
+	var z := QUAY_Z + 0.05
+	var x := HARBOUR_KIT_X
+	PropKit.add(root, "dock_abutment", Vector3(x, 0, z), 0.0)
+	var chain := [["dock_walk_2400", "A"], ["dock_walk_4800", "B"], ["dock_walk_2400", "C"], ["dock_walk_4800", "A"]]
+	for k in chain.size():
+		var id: String = chain[k][0]
+		var v: String = chain[k][1]
+		PropKit.add(root, id, Vector3(x, 0, z), 0.0, v)
+		var info: Dictionary = PropKit.pieces[id]
+		_harbour_shafts(root, Vector3(x, 0, z), info.variants[v].get("piles", []))
+		PropKit.add(root, "dock_rail_2400", Vector3(x, 0, z), 0.0, "Start" if k == 0 else "Run")
+		if k == 1 or k == 3:
+			PropKit.add(root, "dock_lamp", Vector3(x, 0, z + 1.2), 0.0)
+		z += float(info.length_m)
+	PropKit.add(root, "dock_head", Vector3(x, 0, z), 0.0, "Pergola")
+	_harbour_shafts(root, Vector3(x, 0, z), PropKit.pieces["dock_head"].get("piles", []))
+	var head_end := z + 4.8
+	for q in [Vector3(x + 4.5, 0, QUAY_Z + 6.0), Vector3(x - 4.2, 0, QUAY_Z + 11.0)]:
+		PropKit.add(root, "dock_mooring_pile", q, 0.0)
+		_harbour_shafts(root, q, PropKit.pieces["dock_mooring_pile"].get("piles", []))
+	_label("Harbour kit: wooden dock\n(abutment, walkways A B C, rails, lamps, pier head with pergola)", Vector3(x, 6.5, (QUAY_Z + head_end) * 0.5), 0.012)
+	# shore pieces along the quay further east
+	var sx := 113.0
+	PropKit.add(root, "slipway", Vector3(sx, 0, QUAY_Z + 0.05), 0.0)
+	PropKit.add(root, "gozzo", Vector3(sx, -3.0 * tan(deg_to_rad(16.7)) + 0.05, QUAY_Z + 3.0), 0.0, "Beached").rotation_degrees.x = 16.7
+	PropKit.add(root, "quay_steps_2400", Vector3(sx + 4.0, 0, QUAY_Z + 0.05), 0.0)
+	for k in 3:
+		PropKit.add(root, "quay_wall_2400", Vector3(sx + 6.4 + 2.4 * k, 0, QUAY_Z + 0.05), 0.0, ["A", "B", "C"][k])
+	PropKit.add(root, "beach_pebble_4800", Vector3(sx + 15.0, 0, QUAY_Z + 0.05), 0.0)
+	PropKit.add(root, "boulders_sea", Vector3(sx + 2.0, 0, QUAY_Z + 12.0), 30.0, "Small")
+	PropKit.add(root, "boulders_sea", Vector3(sx + 5.5, 0, QUAY_Z + 13.0), -50.0, "Medium")
+	PropKit.add(root, "boulders_sea", Vector3(sx + 9.5, 0, QUAY_Z + 12.0), 10.0, "Large")
+	PropKit.add(root, "rocks_strata", Vector3(sx + 15.5, 0, QUAY_Z + 14.0), 60.0, "Large")
+	PropKit.add(root, "rocks_strata", Vector3(sx + 20.0, 0, QUAY_Z + 11.0), -20.0, "Medium")
+	_label("Harbour kit: shore pieces\n(slipway with a beached gozzo, water steps, quay wall A B C,\npebble beach, sea boulders and rocks)", Vector3(sx + 9.0, 6.0, QUAY_Z + 6.0), 0.011)
+	VIEWS.append({"name": "harbour-kit", "target": Vector3(x + 6.0, 0.5, QUAY_Z + 10.0), "yaw": 35.0, "pitch": -24.0, "dist": 42.0, "fov": 46.0})
+	VIEWS.append({"name": "harbour-kit-dock", "target": Vector3(x, 0.8, QUAY_Z + 12.0), "yaw": 55.0, "pitch": -14.0, "dist": 22.0, "fov": 50.0})
+	VIEWS.append({"name": "harbour-kit-shore", "target": Vector3(sx + 9.0, -0.3, QUAY_Z + 5.0), "yaw": -20.0, "pitch": -16.0, "dist": 26.0, "fov": 50.0})
+
+
+## Hang a stretched pile shaft under every pile point of a dock piece, down to the sea bed.
+func _harbour_shafts(root: Node3D, origin: Vector3, piles: Array) -> void:
+	for p in piles:
+		var top := origin + Vector3(p[0], p[1], p[2])
+		var s := PropKit.add(root, "dock_pile_shaft", top, 0.0)
+		if s:
+			s.scale = Vector3(1.0, maxf(0.1, top.y - HARBOUR_KIT_BED), 1.0)
 
 
 ## Every prop of the prop kit (v1.15) set out in rows on empty ground, each with its name, so
