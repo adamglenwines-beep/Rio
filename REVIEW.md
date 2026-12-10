@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.55 | Adam's settings are the defaults | Defaults only; nothing new drawn |
 | v1.54 | Wealth shows, and growth has a reason | Behind **Households: on**: houses look as well off as their families are, growth waits for needs to be met, and a panel counts families and bands. Off by default |
 | v1.53 | Fountains, shrines and who they reach | You can place a fountain, shrine, market stall and wood store; markers over each house show what is in reach. Stand-ins; wealth does not show yet |
 | v1.52 | Household rules (nothing new to see) | Rules and tests only: families, needs, walking effort, wealth bands, levels 1 and 2. Nothing drawn differs |
@@ -44,6 +45,17 @@ buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.55 · Adam's settings are the defaults
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## The fixed views (set up 10 Dec 2026)
 

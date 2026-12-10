@@ -36,5 +36,5 @@ wall_paint={
 }
 wall_stains={
 "type": "float",
-"value": 1.0
+"value": 0.0
 }

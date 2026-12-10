@@ -11,7 +11,7 @@ const TRIM_W := 0.20     # width of stone surrounds
 const TRIM_OUT := 0.10   # how far surrounds stand proud of the wall
 const UP := Vector3.UP
 ## How crooked houses are built (v1.11): 0 = ruler-straight as before, 1 = normal.
-static var wonk := 1.0
+static var wonk := 0.0
 static var last_crook: Crook = null   # the bend used by the most recent build() (null if straight)
 
 const FLOWERS := [Color(0.86, 0.22, 0.45), Color(0.93, 0.36, 0.30), Color(0.78, 0.30, 0.72),

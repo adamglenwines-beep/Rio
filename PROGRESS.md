@@ -2120,3 +2120,13 @@ Every chunk in `claude/run-plan.md` is ticked.
 - **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ should say
   "Borgo · Godot test v1.54 · Wealth shows, and growth has a reason".
 - **Read next:** `REVIEW.md` (one entry per version, with what only Adam can judge and a Verdict line each).
+
+## v1.55 · Adam's settings are the defaults (10 Dec 2026, from a chat)
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.

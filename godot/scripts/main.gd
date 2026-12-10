@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.54 · Wealth shows, and growth has a reason"
+const VERSION := "Borgo · Godot test v1.55 · Adam's settings are the defaults"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -224,7 +224,7 @@ var bounce: DirectionalLight3D
 var full_renderer := false
 var grade_tex: GradientTexture1D
 var grade_on := true
-var tone_idx := 0
+var tone_idx := 2                 # v1.55: Filmic is the default (Adam, 10 Dec); --tone=0 is ACES
 const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
 const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
 var base := {}
@@ -264,8 +264,9 @@ var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
+const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_painted := true
-var walls_stained := true     # v1.51: stains placed round the windows (kit.json -> rules.stains)
+var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var cam: Camera3D
 var fader := ViewFader.new()
 
@@ -350,6 +351,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--nofade":
 			fader.enabled = false
+		if arg == "--fade":
+			fader.enabled = true
 		if arg.begins_with("--mouse="):            # a pretend mouse position for screenshots: x,y in pixels
 			var mp := arg.trim_prefix("--mouse=").split(",")
 			fader.fixed_mouse = Vector2(float(mp[0]), float(mp[1]))
@@ -379,12 +382,21 @@ func _ready() -> void:
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
 			_apply_lighting(false)
+		if arg == "--fulllight":
+			_apply_lighting(true)
+		if arg == "--stains":
+			walls_stained = true
+		if arg == "--paintedwalls":
+			walls_painted = true
 		if arg == "--nostains":
 			walls_stained = false
 			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
+	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
+	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
@@ -2252,7 +2264,7 @@ func _environment() -> void:
 	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
-	_apply_lighting(full_renderer)
+	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
 ## Sun height above the horizon at a given hour, from -1 (midnight) to 1 (overhead at noon).
@@ -2612,7 +2624,7 @@ func _ui() -> void:
 	row.add_child(fb)
 	if full_renderer:
 		var lb := Button.new()
-		lb.text = " Lighting: new "
+		lb.text = " Lighting: new " if lighting_full else " Lighting: old "
 		lb.tooltip_text = "Switch between the new full lighting and the original basic lighting"
 		lb.focus_mode = Control.FOCUS_NONE
 		lb.pressed.connect(func():
@@ -2677,7 +2689,7 @@ func _ui() -> void:
 		_rebuild())
 	row.add_child(wb)
 	var gb := Button.new()
-	gb.text = " Grade: on "
+	gb.text = " Grade: on " if grade_on else " Grade: off "
 	gb.tooltip_text = "Colour grade: slightly cooler shadows, slightly warmer highlights"
 	gb.focus_mode = Control.FOCUS_NONE
 	gb.pressed.connect(func():
@@ -2694,7 +2706,7 @@ func _ui() -> void:
 		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
 	row.add_child(pb)
 	var pwb := Button.new()
-	pwb.text = " Walls: painted "
+	pwb.text = " Walls: painted " if walls_painted else " Walls: plain "
 	pwb.tooltip_text = "Painted walls (v1.16): muted colour, gradient, repainted patches, rain streaks. Plain = the v1.15 look"
 	pwb.focus_mode = Control.FOCUS_NONE
 	pwb.pressed.connect(func():

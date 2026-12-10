@@ -1081,3 +1081,13 @@ the browser build's water is the same as v1.40.
 - **Flags for pictures:** `--turns=N` works the town out N more times (a households turn each); `--grow=N` as before.
 - Rules added to `households.gd`: `summary()`, `family_floors()`, `family_arrives()`.
 - Pictures: `screenshots/review/v1.54-wealth.jpg`, `v1.54-growth.jpg`.
+
+## Adam's settings are the defaults (v1.55)
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.
