@@ -1,0 +1,280 @@
+class_name Sea
+extends MeshInstance3D
+## The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
+##
+## The surface itself rises and falls: a handful of long waves (Gerstner waves, the usual way
+## games do a swell) are added together. Everything is worked out from where a spot is in the
+## world, never from this sheet's own corners, so every sea in the game is the same sea: two
+## islands a kilometre apart share one unbroken swell, and a later, bigger sea needs no change here.
+##
+## The same sums are done twice on purpose: in the shader (to draw) and in `height_at` below (so
+## the game can ask "how high is the water here, right now": boats ride on that answer).
+##
+## Waves die away near land by rule: the shore map (scripts/shore_map.gd) says how far each spot
+## is from the nearest land, and the waves are scaled down as that distance shrinks. Nothing is
+## placed by hand, so a new island or harbour is calm at its own edges without being told.
+##
+## The sheet is one grid, fine in the middle and coarser outwards, that slides along under the
+## camera in whole steps (so nothing swims) and grows when the camera pulls back. Waves too short
+## for the grid where they are drawn are left out of the shape there and kept in the light only.
+
+const MAX_WAVES := 8
+static var cfg := {}                 # data/water.json -> rolling
+static var _meshes := {}             # the grid, built once per set of mesh numbers
+
+var mat: ShaderMaterial
+var rest_y := 0.0
+var strength := 1.0                  # this sea's own share of the wave heights (a harbour is calmer)
+var shore_min := 0.0                 # how much of the waves is left right at the shore
+var calm_from := 2.0
+var calm_to := 34.0
+var shore_img: Image                 # the shore map, kept for height_at
+var shore_rect := Vector4(0, 0, 1, 1)
+var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
+var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
+var _zoom := 1.0
+
+
+static func numbers() -> Dictionary:
+	if cfg.is_empty():
+		var all: Dictionary = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
+		cfg = all.get("rolling", {})
+	return cfg
+
+
+## The one clock every sea and every boat reads, in seconds.
+static func now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## m: the water material. y: the height of still water. town: use the sheltered-harbour numbers.
+func setup(m: ShaderMaterial, y: float, town := false) -> void:
+	numbers()
+	mat = m
+	rest_y = y
+	var c := cfg.duplicate()
+	if town:
+		for key in cfg.get("town", {}):
+			c[key] = cfg.town[key]
+	strength = float(c.get("scale", 1.0))
+	shore_min = float(c.get("shore_min", 0.0))
+	calm_from = float(c.get("calm_from", 2.0))
+	calm_to = float(c.get("calm_to", 34.0))
+	var steep := float(c.get("steep", 0.7))
+	var speed := float(c.get("speed", 1.0))
+	waves.clear()
+	var list: Array = c.get("waves", [])
+	var n: int = min(list.size(), MAX_WAVES)
+	var total := 0.0
+	for i in n:
+		total += float(list[i][2]) * strength
+	total = maxf(total, 0.001)
+	for i in n:
+		var w: Array = list[i]
+		var ang := deg_to_rad(float(w[0]))
+		var length := float(w[1])
+		var height := float(w[2]) * strength
+		var k := TAU / length
+		# reach: how far the water slides forward and back, as a multiple of the height. It is
+		# what sharpens the crests. The sharpening is shared out by height (the big swell gets
+		# most of it), and adds up to `steep`, so the waves can never fold over one another.
+		var reach: float = steep / (k * total)
+		waves.append([Vector2(sin(ang), -cos(ang)), k, height, reach, sqrt(9.81 * k) * speed, float(i) * 1.7, length])
+	var a: Array[Vector4] = []
+	var b: Array[Vector4] = []
+	for w in waves:
+		a.append(Vector4(w[0].x, w[0].y, w[1], w[2]))
+		b.append(Vector4(w[3], w[4], w[5], w[6]))
+	while a.size() < MAX_WAVES:
+		a.append(Vector4(0, 1, 1, 0))
+		b.append(Vector4(0, 0, 0, 1.0e6))
+	mat.set_shader_parameter("roll_count", waves.size())
+	mat.set_shader_parameter("roll_a", a)
+	mat.set_shader_parameter("roll_b", b)
+	mat.set_shader_parameter("roll_total", maxf(total, 0.001))
+	mat.set_shader_parameter("roll_calm_from", calm_from)
+	mat.set_shader_parameter("roll_calm_to", calm_to)
+	mat.set_shader_parameter("roll_shore_min", shore_min)
+	mat.set_shader_parameter("roll_shade", float(c.get("shade", 1.0)))
+	mat.set_shader_parameter("roll_bump", float(c.get("bump", 1.0)))
+	mat.set_shader_parameter("whitecaps", float(c.get("whitecaps", 0.0)))
+	mat.set_shader_parameter("cap_at", float(c.get("cap_at", 0.5)))
+	mesh = _grid(cfg.get("mesh", {}))
+	material_override = mat
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	extra_cull_margin = 16000.0
+	position = Vector3(0, y, 0)
+
+
+## Hand over the shore map, so height_at can calm the waves near land as the shader does.
+func set_shore(img: Image, rect: Vector4) -> void:
+	shore_img = img
+	shore_rect = rect
+
+
+## Something that floats: it rises, falls and tips with the water under it.
+func add_float(node: Node3D, half_len: float, half_wid: float) -> void:
+	floats.append({"node": node, "base": node.transform, "half_len": half_len, "half_wid": half_wid})
+
+
+func rolling() -> bool:
+	return mat != null and float(mat.get_shader_parameter("roll_on")) > 0.5
+
+
+## How much of the waves is left at p (x, z): 1 in open water, shore_min at the land's edge.
+func calm_at(p: Vector2) -> float:
+	if shore_img == null:
+		return 1.0
+	var u := clampf((p.x - shore_rect.x) * shore_rect.z, 0.0, 1.0) * (shore_img.get_width() - 1)
+	var v := clampf((p.y - shore_rect.y) * shore_rect.w, 0.0, 1.0) * (shore_img.get_height() - 1)
+	var sd := shore_img.get_pixel(int(u), int(v)).r
+	return lerpf(shore_min, 1.0, smoothstep(calm_from, calm_to, sd))
+
+
+## Height of the water's surface at the spot (x, z) of the world, now (or at time t).
+## The waves slide the water sideways as well as lifting it, so the answer is found by stepping
+## back to the water that has been carried to this spot (two steps is plenty).
+func height_at(p: Vector2, t := -1.0) -> float:
+	if not rolling():
+		return rest_y
+	if t < 0.0:
+		t = now()
+	var q := p
+	var h := 0.0
+	for step in 3:
+		var calm := calm_at(q)
+		var off := Vector2.ZERO
+		h = 0.0
+		for w in waves:
+			var f: float = w[1] * w[0].dot(q) - w[4] * t + w[5]
+			var amp: float = w[2] * calm
+			off += w[0] * (w[3] * amp * cos(f))
+			h += amp * sin(f)
+		q = p - off
+	return rest_y + h
+
+
+func _process(_delta: float) -> void:
+	if mat == null:
+		return
+	mat.set_shader_parameter("roll_time", now())
+	_follow_camera()
+	if floats.is_empty():
+		return
+	var bob: Dictionary = cfg.get("bob", {})
+	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
+	var tip := float(bob.get("tip", 1.0))
+	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
+	for f in floats:
+		var node: Node3D = f.node
+		if not is_instance_valid(node):
+			continue
+		var base: Transform3D = f.base
+		if follow <= 0.0:
+			node.transform = base
+			continue
+		var c := Vector2(base.origin.x, base.origin.z)
+		var fw: Vector2 = Vector2(base.basis.z.x, base.basis.z.z).normalized() * float(f.half_len)
+		var sd: Vector2 = Vector2(base.basis.x.x, base.basis.x.z).normalized() * float(f.half_wid)
+		var h_bow := height_at(c + fw)
+		var h_stern := height_at(c - fw)
+		var h_right := height_at(c + sd)
+		var h_left := height_at(c - sd)
+		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow
+		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most)
+		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most)
+		var t := base
+		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
+		t.origin.y += lift
+		node.transform = t
+
+
+## Keep the fine middle of the grid under what the camera is looking at.
+func _follow_camera() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var from := cam.global_position
+	var dir := -cam.global_transform.basis.z
+	var focus := Vector3(from.x, rest_y, from.z)
+	var dist := absf(from.y - rest_y)
+	if dir.y < -0.02 and from.y > rest_y:
+		var t: float = minf((rest_y - from.y) / dir.y, 600.0)
+		focus = from + dir * t
+		dist = t
+	# further away, the same grid is stretched: bigger squares, wider cover, in doublings
+	var zoom: float = pow(2.0, floor(log(maxf(dist / float(cfg.get("mesh", {}).get("zoom_at", 70.0)), 1.0)) / log(2.0)))
+	zoom = minf(zoom, 8.0)
+	var snap := 8.0 * zoom
+	position = Vector3(snappedf(focus.x, snap), rest_y, snappedf(focus.z, snap))
+	if zoom != _zoom:
+		_zoom = zoom
+		scale = Vector3(zoom, 1.0, zoom)
+		mat.set_shader_parameter("roll_zoom", zoom)
+
+
+## One grid: squares of `cell` metres out to `inner`, then each one `grow` times the last, out
+## to `reach`. Every point carries the size of the squares round it (in UV.x), so the shader
+## knows which waves the grid can hold there.
+static func _grid(m: Dictionary) -> ArrayMesh:
+	var cell := float(m.get("cell", 1.0))
+	var inner := float(m.get("inner", 56.0))
+	var grow := float(m.get("grow", 1.07))
+	var reach := float(m.get("reach", 1500.0))
+	var key := "%s/%s/%s/%s" % [cell, inner, grow, reach]
+	if _meshes.has(key):
+		return _meshes[key]
+	var half := PackedFloat32Array([0.0])
+	var x := 0.0
+	var step := cell
+	while x < reach:
+		if x >= inner:
+			step *= grow
+		x += step
+		half.append(x)
+	var axis := PackedFloat32Array()
+	for i in range(half.size() - 1, 0, -1):
+		axis.append(-half[i])
+	axis.append_array(half)
+	var n := axis.size()
+	var gap := PackedFloat32Array()
+	gap.resize(n)
+	for i in n:
+		var a: float = axis[i] - axis[i - 1] if i > 0 else 0.0
+		var b: float = axis[i + 1] - axis[i] if i < n - 1 else 0.0
+		gap[i] = maxf(a, b)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	verts.resize(n * n)
+	norms.resize(n * n)
+	uvs.resize(n * n)
+	for iz in n:
+		for ix in n:
+			var k := iz * n + ix
+			verts[k] = Vector3(axis[ix], 0.0, axis[iz])
+			norms[k] = Vector3.UP
+			uvs[k] = Vector2(maxf(gap[ix], gap[iz]), 0.0)
+	var idx := PackedInt32Array()
+	idx.resize((n - 1) * (n - 1) * 6)
+	var o := 0
+	for iz in n - 1:
+		for ix in n - 1:
+			var p := iz * n + ix
+			idx[o] = p
+			idx[o + 1] = p + 1
+			idx[o + 2] = p + n
+			idx[o + 3] = p + 1
+			idx[o + 4] = p + n + 1
+			idx[o + 5] = p + n
+			o += 6
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_meshes[key] = am
+	return am

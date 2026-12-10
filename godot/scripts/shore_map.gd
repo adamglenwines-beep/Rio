@@ -105,7 +105,7 @@ static func build(root: Node, water_y: float, origin: Vector2, size: Vector2i, c
 			d[k] = minf(best, 1000.0)
 	var img := Image.create_from_data(w, h, false, Image.FORMAT_RF, d.to_byte_array())
 	img.convert(Image.FORMAT_RH)        # half floats: the browser renderer can smooth these
-	return {"tex": ImageTexture.create_from_image(img), "rect": Vector4(origin.x, origin.y, 1.0 / (w * cell), 1.0 / (h * cell)),
+	return {"tex": ImageTexture.create_from_image(img), "img": img, "rect": Vector4(origin.x, origin.y, 1.0 / (w * cell), 1.0 / (h * cell)),
 		"ms": Time.get_ticks_msec() - t0, "lines": segs}
 
 

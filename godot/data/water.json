@@ -28,6 +28,25 @@
 		"surf_period": 3.4,
 		"town": {"bed_amount": 0.4, "bed_reach": 2.5, "swell": 0.6, "break_amount": 0.3, "break_reach": 5.0, "surf": 0.6}
 	},
+	"rolling": {
+		"_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. on: off gives the flat sheet of v1.40. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true), so sun and sky pick the waves out from above. rough and gloss: in the browser, how blurred and how strong the mirrored sky is on the rolling sea (the flat sea uses 0.08 and 0.5; the PC has its own under pc). shade: how strongly crests lighten and troughs darken, so the shape reads from above (0 = light only). whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). mesh: the grid the sea is drawn on: squares of cell metres out to inner metres from what the camera looks at, then each grow times bigger, out to reach metres; zoom_at: camera distance at which the grid first doubles. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg. town: the sheltered harbour's own numbers: scale is its share of the wave heights, and a quay wall can take a little wave against it (shore_min).",
+		"on": true,
+		"waves": [[8, 41, 0.75], [-24, 27, 0.45], [31, 17, 0.28], [-48, 10.5, 0.15], [55, 6.4, 0.08], [-12, 3.9, 0.04], [20, 2.6, 0.022]],
+		"shade": 1.0,
+		"rough": 0.14,
+		"gloss": 0.22,
+		"bump": 2.5,
+		"steep": 0.8,
+		"speed": 0.85,
+		"calm_from": 1.5,
+		"calm_to": 36.0,
+		"shore_min": 0.0,
+		"whitecaps": 0.55,
+		"cap_at": 0.5,
+		"mesh": {"cell": 1.0, "inner": 56.0, "grow": 1.07, "reach": 1500.0, "zoom_at": 70.0},
+		"bob": {"follow": 1.0, "tip": 1.0, "max_tip_deg": 9.0},
+		"town": {"scale": 0.55, "shore_min": 0.14, "calm_from": 0.0, "calm_to": 30.0, "whitecaps": 0.3}
+	},
 	"pc": {
 		"_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
 		"rough": 0.25,

@@ -247,6 +247,10 @@ static var shore_new := true             # the shore look of v1.39 (data/water.j
 static var wcfg := {}                    # data/water.json
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
+static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
+var town_sea: Sea                        # the harbour's sea
+var valley_sea: Sea                      # the valley's sea on the paths test
+var afloat_boats: Array = []             # kit boats on the water, handed to the sea so they ride it
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var rock_on := true
@@ -656,7 +660,12 @@ func _harbour() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 808
 	var s := 400.0
-	mb.quad("water", Vector3(-s, Pier.WATER_Y, QUAY_Z - 0.5), Vector3(s, Pier.WATER_Y, QUAY_Z - 0.5), Vector3(s, Pier.WATER_Y, s), Vector3(-s, Pier.WATER_Y, s), Vector3.UP)
+	# the sea: one grid that follows the camera (scripts/sea.gd), not drawn inland of the quay
+	water.set_shader_parameter("clip_z", QUAY_Z - 0.5)
+	town_sea = Sea.new()
+	town_sea.name = "HarbourSea"
+	town_sea.setup(water, Pier.WATER_Y, true)
+	add_child(town_sea)
 	Pier.quay(mb, rng, -110.0, 130.0, QUAY_Z, 56.0)
 	Pier.build(mb, rng, 56.0, QUAY_Z)
 	var rock := _set_mat("rock_face_03", 0.22)
@@ -1285,13 +1294,10 @@ func _valley_ground(mat: Material) -> void:
 	water.set_shader_parameter("shore_z", float(PlotField.V.get("shore_z", 58.0)) + 4.0)
 	valley_water = water
 	_water_numbers(water)
-	var sea := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(1600, 1600)
-	sea.mesh = pm
-	sea.material_override = water
-	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sea := Sea.new()
 	sea.name = "Sea"
+	sea.setup(water, 0.0)
+	valley_sea = sea
 	add_child(sea)
 
 
@@ -1305,6 +1311,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			waves_on = false
 		if OS.get_cmdline_user_args().has("--nopcwater"):
 			pc_water = false
+		if not bool(wcfg.get("rolling", {}).get("on", true)) or OS.get_cmdline_user_args().has("--flatsea"):
+			rolling = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
@@ -1331,6 +1339,8 @@ func _shore_bake() -> void:
 		var r := ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
 		valley_water.set_shader_parameter("shore_tex", r.tex)
 		valley_water.set_shader_parameter("shore_rect", r.rect)
+		if valley_sea:
+			valley_sea.set_shore(r.img, r.rect)
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
 	if water_mat:
@@ -1338,6 +1348,12 @@ func _shore_bake() -> void:
 		var r := ShoreMap.build(self, Pier.WATER_Y, Vector2(-116.0, QUAY_Z - 2.0), Vector2i(int(256.0 / cell), int(64.0 / cell)), cell, [], [water_mat, foam_mat])
 		water_mat.set_shader_parameter("shore_tex", r.tex)
 		water_mat.set_shader_parameter("shore_rect", r.rect)
+		if town_sea:
+			town_sea.set_shore(r.img, r.rect)
+			for b in afloat_boats:
+				if is_instance_valid(b):
+					town_sea.add_float(b, 2.6, 0.9)
+			afloat_boats.clear()
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (town): ", r.lines, " lines, ", r.ms, " ms")
 	_shore_switch()
@@ -1349,8 +1365,12 @@ func _water_pc(on: bool) -> void:
 		return
 	for m in [water_mat, valley_water]:
 		if m:
-			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else 0.08)
-			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else 0.5)
+			# the rolling sea tilts the surface far more than the old ripples did, and a sharp mirror
+			# then shows the painted sky as hard-edged blots: it has its own, softer numbers
+			var roll: Dictionary = wcfg.get("rolling", {})
+			var soft: bool = shore_new and waves_on and rolling and roll.has("rough")
+			m.set_shader_parameter("rough", float(wcfg.pc.rough) if on else (float(roll.rough) if soft else 0.08))
+			m.set_shader_parameter("gloss", float(wcfg.pc.gloss) if on else (float(roll.gloss) if soft else 0.5))
 			m.set_shader_parameter("glow", float(wcfg.pc.glow) if on else 0.0)
 			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
 
@@ -1361,6 +1381,7 @@ func _shore_switch() -> void:
 		if m:
 			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
 			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
+			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
 	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
@@ -1774,7 +1795,7 @@ func _prop_dressing() -> void:
 	]
 	var packed: Array[Vector4] = []
 	for b in afloat:
-		PropKit.add(root, "gozzo", b[0], b[1], "Afloat", b[2])
+		afloat_boats.append(PropKit.add(root, "gozzo", b[0], b[1], "Afloat", b[2]))
 		var yaw := deg_to_rad(b[1])
 		packed.append(Vector4(b[0].x, b[0].z, cos(yaw), sin(yaw)))
 	if water_mat:
@@ -2490,6 +2511,15 @@ func _ui() -> void:
 		_shore_switch()
 		wvb.text = " Waves: on " if waves_on else " Waves: off ")
 	row.add_child(wvb)
+	var rlb := Button.new()
+	rlb.text = " Sea: rolling " if rolling else " Sea: flat "
+	rlb.tooltip_text = "The rolling sea: the surface itself rises and falls, calm near land, and boats ride it. Flat = the sheet of v1.40. Needs Shore: new and Waves: on. Numbers in data/water.json under rolling"
+	rlb.focus_mode = Control.FOCUS_NONE
+	rlb.pressed.connect(func():
+		rolling = not rolling
+		_shore_switch()
+		rlb.text = " Sea: rolling " if rolling else " Sea: flat ")
+	row.add_child(rlb)
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "

@@ -49,13 +49,64 @@ uniform int boat_count = 0;
 uniform vec4 boats[12];
 uniform float hull[29];
 
+// The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
+// falls: a few long waves added together, worked out from the spot's place in the world, so the
+// swell is the same everywhere and scripts/sea.gd can do the same sums for boats.
+// roll_a: direction x, direction z, 2 pi / length, height. roll_b: how far the water slides
+// sideways (times the height), speed of turning, head start, length.
+uniform float roll_on = 0.0;
+uniform int roll_count = 0;
+uniform vec4 roll_a[8];
+uniform vec4 roll_b[8];
+uniform float roll_total = 1.0;       // all the heights added up
+uniform float roll_time = 0.0;        // the sea's clock, set by scripts/sea.gd every frame
+uniform float roll_zoom = 1.0;        // how far the grid is stretched (it grows as the camera pulls back)
+uniform float roll_calm_from = 2.0;   // metres from land where the waves begin
+uniform float roll_calm_to = 34.0;    // metres from land where they are at full height
+uniform float roll_shore_min = 0.0;   // share of the waves left right at the land (a quay wall can take some; a beach none)
+uniform float roll_bump = 1.0;        // the slopes are exaggerated this much in the light only, so sun and sky pick the waves out
+uniform float roll_shade = 1.0;       // how strongly crests lighten and troughs darken, so the shape reads from above
+uniform float whitecaps = 0.0;        // foam on the sharpest crests (0 = none)
+uniform float cap_at = 0.5;           // how sharp a crest must be to whiten (lower = fewer)
+uniform float clip_z = -1.0e6;        // no sea is drawn inland of this line (the harbour's quay)
+
 varying vec3 wpos;
+varying vec2 rest;                    // where this bit of water sits when the sea is still
+
+// how much of the waves is left at a spot: none (or roll_shore_min) at the land, all in open water
+float roll_calm(vec2 p) {
+	if (shore_on < 0.5) {
+		return 1.0;
+	}
+	float sd = textureLod(shore_tex, (p - shore_rect.xy) * shore_rect.zw, 0.0).r;
+	return mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, sd));
+}
 
 void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rest = w.xz;
+	if (roll_on > 0.5) {
+		float calm = roll_calm(w.xz);
+		float sp = UV.x * roll_zoom;                    // size of the grid's squares here, in metres
+		vec3 off = vec3(0.0);
+		for (int i = 0; i < roll_count; i++) {
+			// a wave shorter than a few squares cannot be shaped by the grid: leave it to the light
+			float fit = smoothstep(4.0 * sp, 8.0 * sp, roll_b[i].w);
+			float f = roll_a[i].z * dot(roll_a[i].xy, w.xz) - roll_b[i].y * roll_time + roll_b[i].z;
+			float amp = roll_a[i].w * fit * calm;
+			off.xz += roll_a[i].xy * (roll_b[i].x * amp * cos(f));
+			off.y += amp * sin(f);
+		}
+		w += off;
+		VERTEX += vec3(off.x / roll_zoom, off.y, off.z / roll_zoom);
+	}
+	wpos = w;
 }
 
 void fragment() {
+	if (rest.y < clip_z) {
+		discard;
+	}
 	for (int i = 0; i < boat_count; i++) {
 		vec2 dv = wpos.xz - boats[i].xy;
 		float lx = dv.x * boats[i].z - dv.y * boats[i].w;
@@ -122,14 +173,40 @@ void fragment() {
 		}
 		calm = 1.0 - smoothstep(0.0, lagoon, sd);
 	}
-	col *= mix(0.88, 1.10, n1.r * 0.6 + n2.g * 0.4);
+	// the old mottling is halved on the rolling sea, where the waves themselves give the variety
+	col *= mix(1.0, mix(0.88, 1.10, n1.r * 0.6 + n2.g * 0.4), roll_on > 0.5 && waves_on > 0.5 ? 0.3 : 1.0);
 	vec2 slope = vec2(0.0);
+	float cap = 0.0;
 	if (waves_on > 0.5) {
+		float open = 1.0 - 0.75 * calm;
+		float hsum = 0.0;
+		if (roll_on > 0.5) {
+			// the rolling sea: the light follows the true shape of every wave, including the
+			// short ones the grid is too coarse to shape, so far-off water still shows its swell
+			float rc = roll_calm(rest);
+			// a wave smaller than a few dots of the screen would only sparkle: fade it out there
+			float px = max(length(dFdx(rest)), length(dFdy(rest)));
+			vec2 gs = vec2(0.0);
+			float den = 1.0;
+			float gh = 0.0;
+			for (int i = 0; i < roll_count; i++) {
+				float f = roll_a[i].z * dot(roll_a[i].xy, rest) - roll_b[i].y * roll_time + roll_b[i].z;
+				float amp = roll_a[i].w * rc * smoothstep(2.5 * px, 7.0 * px, roll_b[i].w);
+				gs += roll_a[i].xy * (roll_a[i].z * amp * cos(f));
+				den -= roll_a[i].z * roll_b[i].x * amp * sin(f);
+				gh += amp * sin(f);
+			}
+			slope = gs / max(den, 0.35) * roll_bump;
+			hsum = clamp(gh / roll_total * 2.2, -1.0, 1.0);
+			open = rc;
+			// foam where the crests are pinched sharpest, broken up so it is not a ruled line
+			float pinch = 1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den);
+			float brk = texture(noise_tex, rest * 0.21 + vec2(t * 0.012, -t * 0.016)).g * 0.55 + texture(noise_tex, rest * 0.63 + vec2(-t * 0.02, t * 0.01)).r * 0.45;
+			cap = smoothstep(0.42, 0.78, pinch * 1.25 - (brk - 0.5) * 0.9 - 0.25) * whitecaps * smoothstep(0.0, 0.5, hsum);
+		} else {
 		// swell: three trains of waves rolling towards the land, bent a little by the noise so
 		// no two crests are alike. Only their light and colour: the sheet itself stays flat.
 		vec2 wp2 = uv + (n1.rg - 0.5) * 5.0;
-		float open = 1.0 - 0.75 * calm;
-		float hsum = 0.0;
 		vec2 d1 = normalize(vec2(0.25, -1.0));
 		vec2 d2 = normalize(vec2(-0.45, -1.0));
 		vec2 d3 = normalize(vec2(0.8, -0.6));
@@ -138,15 +215,20 @@ void fragment() {
 		float a3 = dot(d3, wp2) * 1.7 + t * 1.7;
 		hsum = sin(a1) * 0.5 + sin(a2) * 0.3 + sin(a3) * 0.2;
 		slope = (d1 * cos(a1) * 0.26 + d2 * cos(a2) * 0.27 + d3 * cos(a3) * 0.34) * 0.22 * swell * open;
+		}
 		float top = smoothstep(0.25, 0.95, hsum) * open;
-		col += peak_glow * mix(shallow, lagoon_colour, 0.5) * top;
-		col *= 1.0 - 0.10 * smoothstep(-0.2, -0.9, hsum) * open;
+		float rs = roll_on > 0.5 ? roll_shade : 0.0;
+		col += peak_glow * (1.0 + 1.6 * rs) * mix(shallow, lagoon_colour, 0.5) * top;
+		col *= 1.0 - (0.10 + 0.13 * rs) * smoothstep(-0.1, -0.8, hsum) * open;
+		// the face of each wave turned away from the land is a touch darker, the near face lighter
+		col *= 1.0 + 0.35 * rs * clamp(slope.y, -0.6, 0.6);
 		// small glints of white on the highest tops, far fewer than the old flecks
 		col += vec3(0.09) * smoothstep(0.74, 0.82, n2.r * 0.6 + n1.b * 0.4) * smoothstep(0.3, 0.9, hsum) * open;
 	} else {
 		// pale flecks where ripples crest
 		col += vec3(0.10) * smoothstep(0.72, 0.80, n2.r * 0.6 + n1.b * 0.4) * (1.0 - 0.6 * calm);
 	}
+	foam = max(foam, cap);
 	col = mix(col, foam_colour, foam);
 	vec3 wn = normalize(vec3(((n1.g - 0.5) * 0.55 + (n2.b - 0.5) * 0.4) * ripple - slope.x, 1.0, ((n1.b - 0.5) * 0.55 + (n2.r - 0.5) * 0.4) * ripple - slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
