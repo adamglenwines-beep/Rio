@@ -1,0 +1,31 @@
+{
+ "about": "Household rules, first slice (G1, v1.52). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
+ "effort": {
+  "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off.",
+  "climb": 8.0,
+  "off_lane": 2.0,
+  "join": 3.5,
+  "max_off_lane": 30.0
+ },
+ "bands": {
+  "about": "Wealth = the share of the current level's needs met. A band starts at its number (framework: poor under 30%, getting by 30 to 79%, prosperous 80% and over).",
+  "poor": 0.0,
+  "getting_by": 0.3,
+  "prosperous": 0.8
+ },
+ "needs": {
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach.",
+  "water": {"from": ["fountain", "well"], "reach": 140},
+  "food": {"from": ["market_stall", "market"], "reach": 220},
+  "fuel": {"from": ["wood_store"], "reach": 220},
+  "faith": {"from": ["shrine", "chapel", "church"], "reach": 180},
+  "chapel": {"from": ["chapel", "church"], "reach": 260},
+  "market": {"from": ["market", "market_stall"], "reach": 260}
+ },
+ "levels": {
+  "about": "Needs per household level. 'later' lists the framework's needs that wait for goods; they are not counted yet. family_floors = how many floors of a house may hold families at this level (used from G3).",
+  "1": {"name": "Fisher or peasant family", "needs": ["water", "food", "fuel", "faith"], "family_floors": 1, "later": []},
+  "2": {"name": "Established family", "needs": ["water", "food", "fuel", "chapel", "market"], "family_floors": 2, "later": ["a second food, one of them bread", "pottery", "wine"]}
+ },
+ "move_up_at": 1.0
+}

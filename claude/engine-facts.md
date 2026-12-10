@@ -79,3 +79,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   explicit all-zero UV2 on code-built meshes so the question does not arise.
 - A texture can be read in the vertex stage (`textureLod(..., 0.0)`) at the object's origin
   (`MODEL_MATRIX[3]`) to get a stable random number per object, in both renderers.
+
+## GDScript numbers (10 Dec 2026, v1.52)
+- `PackedFloat32Array` stores 32-bit numbers, ordinary `float` variables are 64-bit. Comparing a
+  number with the copy of itself just stored in a `PackedFloat32Array` can fail (the copy is
+  rounded). It broke a shortest-path search; use `PackedFloat64Array` where values are compared.

@@ -220,7 +220,7 @@ Read `claude/game-framework.md` first; it is the design. `claude/handoff-2026-12
 lists how the uses and growth builds differ from it. This is a first slice: no goods, no
 production chains, no trade, no coin, no town levels. All numbers are guesses in data files.
 
-- [ ] **G1 · Household rules, no drawing.** A new rules script and data file: one family per
+- [x] v1.52 **G1 · Household rules, no drawing.** A new rules script and data file: one family per
   home floor; household levels 1 and 2 from the framework; needs for level 1 (water, food,
   fuel, faith) and as much of level 2 as needs no goods; "in reach" measured in climbing
   effort along lanes, not metres; wealth = the share of the current level's needs met; bands
