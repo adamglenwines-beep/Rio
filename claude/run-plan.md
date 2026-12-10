@@ -149,13 +149,13 @@ At the very top keep a table of every version with a one-line state, so he can s
   the reference photos and Sheila's scene. *Done when* the PC water views are clearly ahead
   of v1.38 side by side.
 
-- [in progress: run/H1] **H1 · Hillside kit pieces: bases.** Replace the code-drawn stone under hillside houses
+- [x] v1.42 (wall face itself little changed; see REVIEW.md) **H1 · Hillside kit pieces: bases.** Replace the code-drawn stone under hillside houses
   (v1.24) with Blender-made kit pieces in the kit's conventions (`tools/kit/`, `kit.json`,
   slots, pivots): battered rubble base runs that tile and stretch with the bays, the stone
   band, cellar door, vent. Use the stone textures in the library. *Done when* the hillside
   close-ups show no code-drawn boxes under the houses.
 
-- [ ] **H2 · Hillside kit pieces: steps and doors.** Thresholds, landings, side flights of
+- [in progress: run/H2] **H2 · Hillside kit pieces: steps and doors.** Thresholds, landings, side flights of
   steps, yard retaining walls, and an upper-floor door bay (v1.26 has none, so a house on two
   lanes cannot have a door on its upper lane). *Done when* doors above the lane and
   second-lane doors use kit pieces.

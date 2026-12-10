@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.41 · PC water"
+const VERSION := "Borgo · Godot test v1.42 · Hillside stone as pieces"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1084,6 +1084,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field_mat = fm
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
+	if OS.get_cmdline_user_args().has("--drawnbases"):
+		PlotField.kit_bases = false
 	if OS.get_cmdline_user_args().has("--hill"):
 		PlotField.hill = true
 		PlotField.land = "hill"
@@ -2409,6 +2411,17 @@ func _ui() -> void:
 		_shore_switch()
 		wvb.text = " Waves: on " if waves_on else " Waves: off ")
 	row.add_child(wvb)
+	if PlotField.hill:
+		var hb := Button.new()
+		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "
+		hb.tooltip_text = "The stone bases under houses on a slope (v1.42). Pieces = made in Blender: rubble runs, corner stones, a cellar door with a brick arch, barred vents. Drawn = the code-drawn stone of v1.24"
+		hb.focus_mode = Control.FOCUS_NONE
+		hb.pressed.connect(func():
+			PlotField.kit_bases = not PlotField.kit_bases
+			if field:
+				field._draw_bases()
+			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
+		row.add_child(hb)
 	if full_renderer:
 		var pcb := Button.new()
 		pcb.text = " PC water: new " if pc_water else " PC water: old "

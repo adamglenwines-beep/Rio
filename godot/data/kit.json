@@ -40,7 +40,8 @@
   "Wood": "bare weathered timber",
   "Cloth": "washing",
   "Lamp": "lamp glass (glows at dusk)",
-  "Copper": "gutters and drainpipes (weathered copper or zinc)"
+  "Copper": "gutters and drainpipes (weathered copper or zinc)",
+  "Rubble": "rubble stone under hillside houses (the game's textured stone, v1.42)"
  },
  "pieces": [
   {
@@ -246,6 +247,107 @@
     "sill": 0.05,
     "head": 2.35
    }
+  },
+  {
+   "id": "base_2400",
+   "file": "res://kit/base_2400.glb",
+   "width": 2.4,
+   "height": 5.0,
+   "level": "any",
+   "nodes": [
+    "RunA",
+    "RunB",
+    "RunC",
+    "LaneA",
+    "LaneB",
+    "LaneC",
+    "Party",
+    "Band"
+   ],
+   "slots": [
+    "Rubble",
+    "Stone"
+   ],
+   "tris": 4564,
+   "kind": "base",
+   "ao_wall": false,
+   "runs": [
+    "RunA",
+    "RunB",
+    "RunC"
+   ],
+   "lane_runs": [
+    "LaneA",
+    "LaneB",
+    "LaneC"
+   ],
+   "band": "Band",
+   "party": "Party",
+   "drop": 5.0,
+   "top_out": 0.07
+  },
+  {
+   "id": "base_door",
+   "file": "res://kit/base_door.glb",
+   "width": 1.5,
+   "height": 1.5499999999999998,
+   "level": "any",
+   "nodes": [
+    "Door"
+   ],
+   "slots": [
+    "Stone",
+    "Interior",
+    "Wood",
+    "Iron"
+   ],
+   "tris": 1013,
+   "kind": "base_door",
+   "base": [
+    "Door"
+   ],
+   "needs": 1.58
+  },
+  {
+   "id": "base_quoins",
+   "file": "res://kit/base_quoins.glb",
+   "width": 0.6,
+   "height": 5.0,
+   "level": "any",
+   "nodes": [
+    "QuoinA",
+    "QuoinB",
+    "LaneQuoinA",
+    "LaneQuoinB"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 1232,
+   "kind": "base_quoins",
+   "ao_wall": false,
+   "course": 0.34
+  },
+  {
+   "id": "base_vent",
+   "file": "res://kit/base_vent.glb",
+   "width": 0.8,
+   "height": 0.56,
+   "level": "any",
+   "nodes": [
+    "Vent"
+   ],
+   "slots": [
+    "Stone",
+    "Interior",
+    "Iron"
+   ],
+   "tris": 238,
+   "kind": "base_vent",
+   "base": [
+    "Vent"
+   ],
+   "half_h": 0.29000000000000004
   },
   {
    "id": "boat_2400_ground",

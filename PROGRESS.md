@@ -1959,3 +1959,14 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   photos, because the palettes' sea colours are Adam's.
 - The ground-plants timing read 1241, 1507 and 1810 ms on three runs with no change to that
   code; the cloud workspace's speed varies, so single timings are only rough.
+
+### H1 · Hillside kit pieces: bases (v1.42)
+- Four Blender pieces replace the code-drawn stone under hillside houses: wall runs with a top
+  course, corner stones, a cellar door with a brick arch, a barred vent. Same placing rules.
+- Three passes on the wall face. An uneven face came out as square patches (the stone picture is
+  laid by face direction); stones standing proud looked stuck on. Kept: a flat face with a few
+  low stones. So the wall looks about as it did; the door and vent are the visible gain.
+- A false alarm cost time: "floating stones" in a close-up were the camera sitting inside a
+  wall. Check where the camera is before chasing a fault.
+- Decisions made without asking: shared walls between houses get a plain flush piece; the old
+  drawing code stays behind the switch (`--drawnbases`).

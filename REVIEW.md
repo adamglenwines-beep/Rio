@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.42 | Hillside stone as pieces | Cellar doors and vents now proper models; the plain stone wall looks much as before |
 | v1.41 | PC water | PC only: sea no longer navy and blotchy; reflections of boats still faint |
 | v1.40 | Surf, sea bed and waves | New: breaking lines, surf at rocks, pebbles in the shallows; movement needs your eye |
 | v1.39 | The shore edge | New: pale shallows and foam where water meets land; still a flat sheet, no waves yet |
@@ -59,6 +60,19 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.42 · Hillside stone as pieces
+**See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town". Go down into a lane where a house stands on a tall stone base and look for a low arched door.
+![v1.42 cellar door](godot/screenshots/review/v1.42-cellar.jpg)
+*A cellar door on a lane: v1.41 (drawn by code), v1.42 (a model).*
+![v1.42 wall](godot/screenshots/review/v1.42-wall.jpg)
+*A plain stretch of base: v1.41, v1.42. Nearly the same; the stone course along the top is now in separate stones.*
+- **What changed:** the stone a hillside house stands on is now made of Blender pieces, like the rest of the house: stretches of rubble wall, a dressed stone course along the top, corner stones, a low cellar door with stone jambs and a brick arch, and a small barred vent with a stone frame. The rules for where they go (how tall a base must be for a door or a vent) are unchanged.
+- **Claude's read:** the cellar door is the gain. It was a flat brown rectangle in a white frame; it is now a recognisable Ligurian cellar door, close to the brick-arched openings in `lanes-and-stairs/stone-stairs-down-to-sea-brick-arch.jpg`. The vents are better in the same way but small. The wall itself has barely changed, and that is the honest part: my first two versions had an uneven face and stones standing proud, and both looked worse (the stone picture broke into patches; the stones looked stuck on), so the face is flat again with only a few low stones. Against `dry-stone-walls/wm-dry-stone-wall-face-riomaggiore.jpg` it is still a flat picture of a wall, not a wall. The corner stones are there but hard to pick out; they do not yet read as big dressed corners. Nothing got worse in the fixed views.
+- **Numbers:** re-planning the valley town: rules 573, ground 720, houses 709 ms (v1.38: 614, 665, 672), within the usual run-to-run spread. Download unchanged at about 101 MB (the four pieces are 0.3 MB). Checked in both renderers; click test passes. On the PC renderer the shaded lanes are very dark in my stills, with the old stone as much as the new, so I could not judge the door there; that darkness is older than this version and worth your look.
+- **Only you can judge:** whether the door's size and colours sit right in the lanes when you move through them, and whether you want the walls rougher (that needs a relief texture for the stone rather than more geometry).
+- **Switch:** button **Hillside stone: pieces / drawn** (shown on hill and valley ground); flag `--drawnbases`. Sizes in `godot/data/plots.json` under `hill.base`; the pieces are made by `tools/kit/hillside.py`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.41 · PC water
 **See it:** on your PC only (Godot, F5), with **Lighting: new**. The browser build looks the same as v1.40.
