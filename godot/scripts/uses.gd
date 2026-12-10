@@ -9,6 +9,7 @@ extends RefCounted
 
 static var cfg := {}
 static var on := true            # uses on or off; kept while the scene is switched
+static var auto := true          # shops and workshops chosen automatically; off in the game (v1.58): the player chooses
 static var choices := []         # the player's own choices (v1.33): {"at": Vector2 (middle of the front), "use": String}
 static var refused := 0          # how many of those choices could not be kept at the last assign
 
@@ -27,7 +28,7 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 	var out := {"home": 0, "shop": 0, "workshop": 0, "households": 0, "junctions": 0}
 	for h in houses:
 		h["use"] = "home"
-	if on and not houses.is_empty():
+	if on and auto and not houses.is_empty():
 		# where lanes meet, where they simply stop, and how many lanes join each lane
 		var junctions := []
 		var dead_ends := []

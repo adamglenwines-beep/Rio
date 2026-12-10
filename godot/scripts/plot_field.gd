@@ -103,6 +103,18 @@ var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
+var _usable := []                            # the plan without the plots a service stands on
+var _arrivals := 0                           # the game (v1.58): families due to arrive at the next refresh
+var brush_add := true                        # the approve brush: approve, or take back
+var approve_btn: Button
+var brush_btn: Button
+var play_btn: Button
+var more_btn: Button
+var forget_btn: Button
+var clear_btn: Button
+var head_lbl: Label
+var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
+static var saved_services := []              # placed things, kept while the scene is reloaded: {"land", "kind", "at"}
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
@@ -130,6 +142,13 @@ func _ready() -> void:
 	flat_mat.vertex_color_use_as_albedo = true
 	preview_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ui()
+	Play.ready()
+	for s in saved_services:
+		if s.land == land:
+			services.append({"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0})
+	if Play.on:
+		Households.on = true
+		Uses.auto = false
 	refresh()
 
 
@@ -147,7 +166,14 @@ func refresh(replan := true) -> void:
 		_planned = plots.houses
 	_empty = []
 	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
-	if Growth.on:
+	_usable = usable
+	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
+		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+		_arrivals = 0
+		plots.houses = settled.houses
+		_empty = settled.empty
+	elif Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
 			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
@@ -274,7 +300,9 @@ func _households_panel() -> void:
 	if hh_panel == null:
 		return
 	hh_panel.get_parent().visible = Households.on
-	if hh.is_empty():
+	if hh.is_empty() or (Play.on and int(hh.get("families", 0)) == 0):
+		if Play.on:
+			hh_panel.text = "Households\nNo families yet.\n\n" + arrivals_line()
 		return
 	var t := "Households\n%d families in %d houses" % [hh.families, hh.houses]
 	var lv := PackedStringArray()
@@ -285,7 +313,9 @@ func _households_panel() -> void:
 	t += "\nneeds met on average: %d%%" % int(round(hh.wealth * 100.0))
 	for need in hh.needs:
 		t += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
-	if Growth.on:
+	if Play.on:
+		t += "\n\n" + arrivals_line()
+	elif Growth.on:
 		t += "\n" + ("Families are arriving." if Households.family_arrives(Growth.settled, hh.wealth) else "Nobody new comes: under %d%% of needs are met." % int(round(float(Households.cfg.shows.arrive_wealth) * 100.0)))
 	hh_panel.text = t
 
@@ -311,11 +341,20 @@ func place_service(kind: String, at: Vector2) -> String:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
 	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
+	_save_services()
 	if Households.on or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
 	else:
 		services_changed()
 	return ""
+
+
+## Placed things are kept while the scene is reloaded (a change of lighting, crookedness or
+## colours rebuilds it), for the ground they were placed on.
+func _save_services() -> void:
+	saved_services = []
+	for s in services:
+		saved_services.append({"land": land, "kind": s.kind, "at": s.at})
 
 
 ## Does this square touch any plot of the plan (built or not)?
@@ -351,6 +390,7 @@ func remove_service(at: Vector2) -> bool:
 		return false
 	var sq := service_square(services[best].at, float(Households.cfg.services.clear))
 	services.remove_at(best)
+	_save_services()
 	if Households.on or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # a plot it stood on can be built again
 	else:
@@ -1425,10 +1465,19 @@ func _draw_dressing() -> void:
 ## While the town grows (v1.34): the plots nobody has built on yet, as pale outlines.
 func _draw_empty() -> void:
 	var mb := MeshBuilder.new()
-	var col := Color(1.0, 0.97, 0.88, 0.55)
+	var plain := Color(1.0, 0.97, 0.88, 0.55)
+	Play.ready()
+	var yes: Array = Play.cfg.approve.colour
 	for h in _empty:
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
+		var col := plain
+		if Play.on:
+			var own: Dictionary = _usable[int(h.owner)] if h.kind == "annex" and h.has("owner") and int(h.owner) < _usable.size() else h
+			if Play.is_approved(own):                        # approved, waiting for a family: filled
+				col = Color(yes[0], yes[1], yes[2], 0.95)
+				for k in range(1, q.size() - 1):
+					mb.tri("preview", _g3(q[0], 0.08), _g3(q[k], 0.08), _g3(q[k + 1], 0.08), Vector3.UP, Color(yes[0], yes[1], yes[2], float(yes[3])))
 		for k in q.size():
 			var a: Vector2 = (q[k] as Vector2) + (cc - q[k]).normalized() * 0.25
 			var b: Vector2 = (q[(k + 1) % q.size()] as Vector2) + (cc - q[(k + 1) % q.size()]).normalized() * 0.25
@@ -1441,6 +1490,9 @@ func _draw_empty() -> void:
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
+	if Play.on:
+		_play_tick(delta)
+		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
 	_grow_t += delta
@@ -1450,6 +1502,104 @@ func _process(delta: float) -> void:
 			return                                              # nobody comes while needs go unmet (v1.54)
 		Growth.families += 1
 		refresh(false)
+
+
+## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
+## The wait follows how well the families already there are served (play.gd).
+func _play_tick(delta: float) -> void:
+	var wait := Play.arrival_seconds(Play.families(), float(hh.get("wealth", 0.0)), Growth.speed)
+	if wait <= 0.0 or Play.room <= 0:
+		_grow_t = 0.0
+		return
+	_grow_t += delta
+	if _grow_t >= wait:
+		_grow_t = 0.0
+		_arrivals = 1
+		refresh(false)
+	elif int(_grow_t) != int(_grow_t - delta):
+		_households_panel()                                    # the countdown, once a second
+
+
+## What the game says about arrivals, for the panel.
+func arrivals_line() -> String:
+	var n := Play.families()
+	var wait := Play.arrival_seconds(n, float(hh.get("wealth", 0.0)), Growth.speed)
+	var t := ""
+	if Play.waiting > 0:
+		t = "%d famil%s waiting for a plot: approve more." % [Play.waiting, "y is" if Play.waiting == 1 else "ies are"]
+	elif plots.paths.is_empty():
+		t = "Nobody comes yet: draw a lane first."
+	elif Play.room <= 0:
+		t = "Nobody comes: no approved plot is free.\nApprove more plots with the brush."
+	elif wait <= 0.0:
+		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: too few needs are met."
+	else:
+		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - _grow_t))), Play.room, "" if Play.room == 1 else "s"]
+		if n >= int(Play.cfg.arrivals.first_families):
+			t += "\nThey come %s: needs met %d%%." % [pace_word(Play.arrival_rate(n, float(hh.get("wealth", 0.0)))), int(round(float(hh.get("wealth", 0.0)) * 100.0))]
+	return t
+
+
+static func pace_word(rate: float) -> String:
+	return "quickly" if rate >= 1.5 else ("steadily" if rate >= 0.75 else "slowly")
+
+
+## The approve brush (v1.58): approve, or take back, the outlined plots under the mouse.
+func _paint(shift: bool) -> void:
+	if not _hover_ok:
+		return
+	var add := brush_add != shift
+	var n := Play.brush(_usable, _hover, float(Play.cfg.approve.radius), add)
+	if n == 0:
+		return
+	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
+	if add and Play.waiting > 0:
+		refresh(false)                                         # a waiting family moves straight in
+	else:
+		Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
+		_draw_empty()
+		_households_panel()
+		_status()
+
+
+## Switch the game rules on or off (v1.58). On: houses only on approved plots as families
+## arrive, wealth from needs, no automatic shops. Off: the test field as it was.
+func set_play(on: bool) -> void:
+	Play.on = on
+	Households.on = on
+	Uses.auto = not on
+	if not on and tool == "approve":
+		set_tool("draw")
+	if play_btn:
+		play_btn.text = " Game rules: on " if Play.on else " Game rules: off "
+		hh_btn.text = " Households: on " if Households.on else " Households: off "
+		approve_btn.visible = Play.on
+		brush_btn.visible = Play.on
+		more_box.visible = not Play.on
+		more_btn.text = " Test tools - " if more_box.visible else " Test tools + "
+		_play_buttons()
+	refresh(false)
+
+
+## Buttons that only make sense in the test field are hidden while the game rules are on.
+func _play_buttons() -> void:
+	for b in [view_btn, hh_btn, forget_btn, clear_btn]:
+		b.visible = not Play.on
+	head_lbl.text = "Borgo: build a village" if Play.on else "Paths and plots"
+
+
+## A new game: no lanes, nothing placed, nobody living anywhere.
+func new_game() -> void:
+	drawing = []
+	plots.clear()
+	services = []
+	saved_services = []
+	Uses.choices = []
+	Play.reset()
+	households = Households.new()
+	hh = {}
+	close_picker()
+	refresh()
 
 
 ## Things in the yards (v1.32). yard_life.gd decides what stands where; here it is given a
@@ -1769,7 +1919,7 @@ func set_view(v: String) -> void:
 
 func _view_labels() -> void:
 	view_btn.text = {"houses": " Showing: houses ", "boxes": " Showing: boxes ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
-	boxes_btn.text = " ● Boxes view: on  (B) " if view == "boxes" else " Boxes view: off  (B) "
+	boxes_btn.text = " » Boxes view: on  (B) " if view == "boxes" else " Boxes view: off  (B) "
 
 
 ## The palette changed: build every house again in its new colours (the plan is kept).
@@ -1877,6 +2027,17 @@ func _draw_preview() -> void:
 			_ribbon(mb, Plots.smooth(pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
 		for p in drawing:
 			_dot(mb, p, 0.8, Color(0.15, 0.15, 0.15, 0.9))
+	elif tool == "approve" and _hover_ok:
+		var r := float(Play.cfg.approve.radius)
+		var ring := Color(0.45, 0.95, 0.45, 0.9) if brush_add else Color(0.95, 0.35, 0.25, 0.9)
+		for k in 24:
+			var a0 := TAU * k / 24.0
+			var a1 := TAU * (k + 1) / 24.0
+			var p0 := _hover + Vector2(cos(a0), sin(a0)) * r
+			var p1 := _hover + Vector2(cos(a1), sin(a1)) * r
+			var q0 := _hover + Vector2(cos(a0), sin(a0)) * (r - 0.3)
+			var q1 := _hover + Vector2(cos(a1), sin(a1)) * (r - 0.3)
+			mb.quad("preview", _g3(p0, 0.2), _g3(p1, 0.2), _g3(q1, 0.2), _g3(q0, 0.2), Vector3.UP, ring)
 	elif tool == "delete" and _hover_ok:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
@@ -1911,6 +2072,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			_ground_under(e.position)
+			_draw_preview()
+		elif tool == "approve" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
+			_ground_under(e.position)                         # dragging the brush over the plots
+			_paint(e.shift_pressed)
 			_draw_preview()
 	elif e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if e.pressed:
@@ -1947,6 +2112,9 @@ func _click() -> void:
 		_click_use()
 		return
 	if not _hover_ok:
+		return
+	if tool == "approve":
+		_paint(Input.is_key_pressed(KEY_SHIFT))
 		return
 	if tool == "place":
 		note = place_service(place_kind, _hover)
@@ -2049,10 +2217,10 @@ func _fill_picker() -> void:
 	for use in function_list():
 		var why := Uses.can(h, use)
 		var b := _button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use))
-		b.text = (" ●  %s   (chosen) " if use == h.use else " ○  %s ") % Uses.cfg.uses[use].pick
+		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
 		if why != "":
 			b.disabled = true
-			b.text = " ✕  %s: %s " % [Uses.cfg.uses[use].pick, why]
+			b.text = " x  %s: %s " % [Uses.cfg.uses[use].pick, why]
 	_button(picker_box, " Close  (Esc) ", "Close this list. The house keeps its function.", close_picker)
 	picker.visible = true
 
@@ -2108,13 +2276,15 @@ func cancel_path() -> void:
 func set_tool(t: String) -> void:
 	tool = t
 	drawing = []
-	draw_btn.text = " ● Draw paths " if tool == "draw" else " Draw paths "
-	delete_btn.text = " ● Delete a path " if tool == "delete" else " Delete a path "
-	use_btn.text = " ● Choose a function " if tool == "use" else " Choose a function "
+	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
+	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
+	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
+	if approve_btn:
+		approve_btn.text = " » Approve plots (brush) " if tool == "approve" else " Approve plots (brush) "
 	if tool != "use":
 		close_picker()
 	if place_btn:
-		place_btn.text = (" ● Place: %s " if tool == "place" else " Place: %s ") % Households.cfg.services[place_kind].name
+		place_btn.text = (" » Place: %s " if tool == "place" else " Place: %s ") % Households.cfg.services[place_kind].name
 	note = ""
 	_draw_preview()
 	_status()
@@ -2158,9 +2328,15 @@ func _ui() -> void:
 	layer.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
+	Growth.ready()
+	Play.ready()
 	var head := Label.new()
 	head.text = "Paths and plots"
+	head_lbl = head
 	box.add_child(head)
+	more_box = VBoxContainer.new()                           # test tools: created here, added to the panel lower down
+	play_btn = _button(box, " Game rules: on " if Play.on else " Game rules: off ", "v1.58, the first playable: with the game rules on, houses are built only on plots you approve, one family at a time as they arrive; how fast they come follows how well the families already there are served. Off = the test field as before (every plot built at once).", func(): set_play(not Play.on))
+	_button(box, " New game ", "Start again: removes every lane and placed thing, and every family.", new_game)
 	status = Label.new()                                    # what to do, and the counts: at the top, where it is always in view (v1.57)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(236, 0)
@@ -2168,16 +2344,23 @@ func _ui() -> void:
 	box.add_child(status)
 	boxes_btn = _button(box, " Boxes view: off  (B) ", "v1.57: every building as a low flat box in the colour of its function (see the list under the buttons), placed things as boxes too. Nothing gets in the way of the mouse, so choosing and placing are easiest here. Press again (or B) for the houses.", func():
 		set_view("houses" if view == "boxes" else "boxes"))
-	draw_btn = _button(box, " ● Draw paths ", "Click on the ground to add points; the lane curves gently through them", func(): set_tool("draw"))
+	draw_btn = _button(box, " » Draw paths ", "Click on the ground to add points; the lane curves gently through them", func(): set_tool("draw"))
 	_button(box, " Finish path  (Enter) ", "End the path at its last point. A double-click or a right-click does the same.", finish_path)
 	_button(box, " Undo last point  (Backspace) ", "Take back the last point of the path being drawn", undo_point)
 	delete_btn = _button(box, " Delete a path ", "Then click a lane to remove it. The blocks beside it are planned again.", func(): set_tool("delete"))
+	approve_btn = _button(box, " Approve plots (brush) ", "The game: then hold the left mouse button and drag over the outlined plots beside your lanes. Approved plots turn green; a family will build on each as they arrive. Hold Shift (or press 'Brush') to take approval back from a plot nobody lives on yet.", func(): set_tool("approve"))
+	brush_btn = _button(box, " Brush: approves ", "What the brush does: approve plots, or take approval back", func():
+		brush_add = not brush_add
+		brush_btn.text = " Brush: approves " if brush_add else " Brush: takes back "
+		_draw_preview())
+	approve_btn.visible = Play.on
+	brush_btn.visible = Play.on
 	use_btn = _button(box, " Choose a function ", "Then click a house: a list opens (bottom right of the view) showing what the house is now and what else it can be. Click a line to choose. Your choices win over the automatic ones and stay with the house. Easiest in the boxes view.", func(): set_tool("use"))
-	_button(box, " Forget my uses ", "Drop every use you chose by hand; all uses are automatic again", func():
+	forget_btn = _button(box, " Forget my uses ", "Drop every use you chose by hand; all uses are automatic again", func():
 		Uses.choices = []
 		note = ""
 		refresh())
-	_button(box, " Clear everything ", "Remove every path", func():
+	clear_btn = _button(box, " Clear everything ", "Remove every path", func():
 		drawing = []
 		plots.clear()
 		refresh())
@@ -2207,17 +2390,24 @@ func _ui() -> void:
 	anywhere_btn = _button(box, " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ", "The framework's setting: by default a fountain or well can only be built on a spring. Anywhere lifts the rule.", func():
 		fountains_anywhere = not fountains_anywhere
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
-	Growth.ready()
+	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
+		var order: Array = Growth.cfg.speed_order
+		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
+		speed_btn.text = " Families arrive: %s " % Growth.speed
+		_households_panel())
+	more_btn = _button(box, " Test tools + " if Play.on else " Test tools - ", "The switches and ready-made layouts used for testing the look of the town. Folded away while the game rules are on.", func():
+		more_box.visible = not more_box.visible
+		more_btn.text = " Test tools - " if more_box.visible else " Test tools + ")
+	box.add_child(more_box)
+	more_box.visible = not Play.on
+	box = more_box                                           # everything below goes into the fold
+	_play_buttons()
 	grow_btn = _button(box, " Growth: on " if Growth.on else " Growth: off ", "v1.34: with growth on, the town is not built all at once. Families arrive one at a time; each builds a small house on a free plot near the middle or adds a floor to a house that has room. Off = every plot built to its full height, as before.", func():
 		Growth.on = not Growth.on
 		if Growth.on:
 			Growth.families = int(Growth.cfg.start)
 		grow_btn.text = " Growth: on " if Growth.on else " Growth: off "
 		refresh(false))
-	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast families arrive while growth is on: slow, fast or paused", func():
-		var order: Array = Growth.cfg.speed_order
-		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
-		speed_btn.text = " Families arrive: %s " % Growth.speed)
 	_button(box, " + %d families " % int(Growth.cfg.step), "Growth: bring this many families at once", func():
 		if Growth.on:
 			Growth.families = mini(Growth.families + int(Growth.cfg.step), maxi(Growth.room, Growth.families))
@@ -2289,6 +2479,21 @@ func _ui() -> void:
 	_view_labels()
 
 
+## The next thing to do in the game, in a line or two.
+func how_to_play() -> String:
+	var approved := 0
+	for h in _usable:
+		if h.kind != "annex" and Play.is_approved(h):
+			approved += 1
+	if plots.paths.is_empty():
+		return "To start: Draw paths, click a few points on the ground near the shore, press Enter. Plots appear beside the lane as outlines."
+	if approved == 0:
+		return "Next: press Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
+	if services.is_empty():
+		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a market stall and a wood store near the houses. Families come faster when their needs are in reach."
+	return "%d plots approved, %d with a house. The panel at the bottom left shows who is served and when the next family comes." % [approved, Play.homes.size()]
+
+
 func _status() -> void:
 	var s := plots.summary()
 	var t := ""
@@ -2301,14 +2506,20 @@ func _status() -> void:
 		t = "Click a house: a list opens with what it is and what it can be. Click a line to choose."
 		if note != "":
 			t += "\n" + note
+	elif tool == "approve":
+		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them (they turn green)" if brush_add else "take approval back")
+		if note != "":
+			t += "\n" + note
 	elif tool == "place":
 		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [Households.cfg.services[place_kind].name, Households.cfg.services[place_kind].serves]
 		if note != "":
 			t += "\n" + note
 	else:
 		t = "Click a lane to delete it, or a placed thing to remove it."
+	if Play.on:
+		t += "\n\n" + how_to_play()
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
-	if not use_counts.is_empty():
+	if not use_counts.is_empty() and not Play.on:
 		t += "\n%d homes, %d shops, %d workshops\nroom for about %d households" % [use_counts.home, use_counts.shop, use_counts.workshop, use_counts.households]
 		if Uses.choices.size() > 0:
 			t += "\n%d use%s chosen by you" % [use_counts.get("chosen", 0), "" if use_counts.get("chosen", 0) == 1 else "s"]

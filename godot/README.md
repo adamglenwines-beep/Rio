@@ -1111,3 +1111,14 @@ The `waves` branch (built in a chat on 10 Dec, branched at v1.47) merged in. Ful
 - **Panel:** the help text and counts moved to the top of the right-hand panel (they were off the bottom of the screen).
 - **Flags for pictures:** `--pick=x,z` opens the picker on the nearest house. `--placetest` now also checks clearances (run it with `--grow=8`).
 - Pictures: `screenshots/review/v1.57-boxes.jpg`, `v1.57-clear.jpg`.
+
+## Approve plots; families arrive over time (v1.58)
+The first chunk of the playable that changes how the game is played. Brief: `claude/playable-plan.md`.
+- **The game opens in it.** Started with no flags (as the browser does), `main.gd` sets `Play.on`, the paths field and the valley, with no lanes. Any flag keeps the old test scenes; `--play` asks for the game. **Game rules: on / off** in the panel switches; **Back to the town** still opens the piazza scene.
+- **Rules:** `scripts/play.gd` (`class_name Play`), data `data/play.json`, tests `tests/play_test.gd` (24 checks). `Play.approved` (spots the player approved; a plot is approved when one lies inside it), `Play.homes` (plot id -> families), `Play.brush()`, `Play.settle()` (who lives where: families stay put, waiting and new ones take the cheapest free approved place, as `growth.gd` costs them), `Play.arrival_rate()` / `arrival_seconds()`.
+- **Field:** `PlotField.refresh()` calls `Play.settle()` in place of `Growth.apply()`; `_play_tick()` runs the clock; `_paint()` is the brush (tool `"approve"`: hold the left button and drag; Shift or the **Brush** button takes back); `_draw_empty()` fills approved plots green; `arrivals_line()` and `how_to_play()` give the panel its words; `set_play()`, `new_game()`.
+- **With the game on:** households are on (looks follow wealth), automatic shops and workshops are off (`Uses.auto`), the test buttons are folded under **Test tools**.
+- **Arrivals:** one family every `arrivals.seconds` (12) at first; from `first_families` (4) on, the pace runs from `rate_no_needs` (0.2) to `rate_all_needs` (2.0) times that with the share of needs met. **Families arrive: slow / fast / paused** multiplies it.
+- **Placed things survive a scene rebuild** now (`PlotField.saved_services`), for the same ground.
+- **Flags:** `--play`; `--playtest` (a scripted game: lane, brush, arrivals, services; stages `=lane`, `=approved`, `=arrived`, `=clock`); `--brushtest` (the brush driven by pretend mouse events).
+- Picture: `screenshots/review/v1.58-approve.jpg`.

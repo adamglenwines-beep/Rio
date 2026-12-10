@@ -4,13 +4,14 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.57 · Boxes view, and room round what you place"
+const VERSION := "Borgo · Godot test v1.58 · Approve plots; families arrive"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
 var field: PlotField
 var _testing := false
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
+static var _opened := false      # has the game been opened yet? (the first opening decides game or test scenes)
 var crooks := []                 # one entry per bent house: where it stands and how it bends
 
 # Limewash colours (brighter cousins of the pigment notes), trim, shutters.
@@ -294,6 +295,16 @@ func _ready() -> void:
 		if arg.begins_with("--plots"):
 			plot_mode = true
 			example = arg.trim_prefix("--plots").trim_prefix("=")
+	# v1.58, the first playable: started with no flags (as the browser does) the game opens on
+	# the empty valley with the game rules on. Any flag keeps the test scenes; --play asks for the game.
+	var opening := not _opened
+	if opening:
+		_opened = true
+		if OS.get_cmdline_user_args().is_empty() or OS.get_cmdline_user_args().has("--play"):
+			Play.on = true
+			plot_mode = true
+			PlotField.hill = true
+			PlotField.land = "valley"
 	views = PLOT_VIEWS if plot_mode else VIEWS
 	if plot_mode:
 		_plot_field(wall_shader, example)
@@ -367,6 +378,10 @@ func _ready() -> void:
 
 	cam.current = true
 	_ui()
+	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
+		Play.ready()
+		var pv: Array = Play.cfg.start_view
+		cam.set_view({"name": "play", "target": Vector3(pv[0], pv[1], pv[2]), "yaw": float(pv[3]), "pitch": float(pv[4]), "dist": float(pv[5]), "fov": float(pv[6])})
 	if keep_time >= 0.0:     # coming back from a rebuild: same hour, same view
 		_set_time(keep_time)
 		cam.set_view(keep_view)
@@ -449,6 +464,8 @@ func _ready() -> void:
 				field._status()
 		if arg == "--placetest" and field:                  # the place tool, tried by script (v1.53)
 			_place_test()
+		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
+			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
 			var t0 := Time.get_ticks_msec()
@@ -457,10 +474,137 @@ func _ready() -> void:
 			print("Households: worked out in %d ms" % (Time.get_ticks_msec() - t0))
 		if arg == "--clicktest" and field:
 			_click_test()
+		if arg == "--brushtest" and field:
+			_brush_test()
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
 		if arg.begins_with("--film="):
 			_film(arg.trim_prefix("--film="))
+
+
+## The game played by script (--play --playtest[=stage]): draws a lane up from the shore,
+## approves plots with the brush, lets families arrive, places the services, and prints what
+## happened at each step. `stage` stops it early for pictures: lane / approved / arrived.
+func _play_test(stage: String) -> void:
+	var say := func(what: String) -> void:
+		print("Play test: %s -> %d plots outlined, %d approved, %d houses, %d families, %d waiting, room %d; needs met %d%%; next family in %.0f s" % [what,
+			field._usable.filter(func(h): return h.kind != "annex").size(), field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size(),
+			field.plots.houses.filter(func(h): return h.kind != "annex").size(), Play.families(), Play.waiting, Play.room,
+			int(round(float(field.hh.get("wealth", 0.0)) * 100.0)), Play.arrival_seconds(Play.families(), float(field.hh.get("wealth", 0.0)), "slow")])
+	var arrive := func(n: int) -> void:
+		for i in n:
+			if Play.room > 0:
+				field._arrivals = 1
+				field.refresh(false)
+	Play.ready()
+	field.new_game()
+	say.call("a new game")
+	var T: Dictionary = Play.cfg.test
+	var lane := []
+	for q in T.lane:
+		lane.append(Vector2(q[0], q[1]))
+	field.plots.add_path(lane, false)
+	field.refresh()
+	say.call("one lane drawn")
+	if stage == "lane":
+		return
+	arrive.call(3)
+	say.call("three families try to arrive with nothing approved")
+	field._hover_ok = true
+	for q in T.brush:
+		field._hover = Vector2(q[0], q[1])
+		field._paint(false)
+	say.call("the brush dragged along the lower lane")
+	if stage == "approved":
+		return
+	if stage == "clock":                                   # let the game's own clock bring them, for half a minute
+		var t0 := Time.get_ticks_msec()
+		var seen := -1
+		while Time.get_ticks_msec() - t0 < 30000:
+			await get_tree().process_frame
+			if Play.families() != seen:
+				seen = Play.families()
+				print("Play test: clock at %.0f s -> %d families" % [(Time.get_ticks_msec() - t0) / 1000.0, seen])
+		get_tree().quit()
+		return
+	arrive.call(int(T.arrive_first))
+	say.call("%d families arrive" % int(T.arrive_first))
+	field._hover = Vector2(T.brush[0][0], T.brush[0][1])
+	field._paint(true)
+	say.call("Shift-brush on a plot with a house (nothing should change)")
+	for s in T.services:
+		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
+		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
+	field.refresh(false)
+	if stage == "arrived":
+		return
+	arrive.call(int(T.arrive_more))
+	say.call("%d more families arrive" % int(T.arrive_more))
+	print(Households.report(field.households.evaluate(field.households_town())).get_slice("\n", field.hh.get("families", 0)))
+
+
+## The approve brush driven by pretend mouse events (--play --brushtest): press, drag, release,
+## as a player would, then the same with Shift held to take approval back.
+func _brush_test() -> void:
+	_testing = true
+	for i in 4:
+		await get_tree().process_frame
+	Play.ready()
+	field.new_game()
+	var lane := []
+	for q in Play.cfg.test.lane:
+		lane.append(Vector2(q[0], q[1]))
+	field.plots.add_path(lane, false)
+	field.refresh()
+	var count := func() -> int:
+		return field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()
+	var drag := func(spots: Array, shift: bool) -> void:
+		for k in spots.size():
+			var w := Vector2(spots[k][0], spots[k][1])
+			var pos := cam.unproject_position(Vector3(w.x, PlotField.height(w.x, w.y), w.y))
+			if k == 0:
+				var mv := InputEventMouseMotion.new()
+				mv.position = pos
+				Input.parse_input_event(mv)
+				var dn := InputEventMouseButton.new()
+				dn.button_index = MOUSE_BUTTON_LEFT
+				dn.pressed = true
+				dn.position = pos
+				dn.shift_pressed = shift
+				Input.parse_input_event(dn)
+			else:
+				var mv2 := InputEventMouseMotion.new()
+				mv2.position = pos
+				mv2.button_mask = MOUSE_BUTTON_MASK_LEFT
+				mv2.shift_pressed = shift
+				Input.parse_input_event(mv2)
+			await get_tree().process_frame
+			if k == spots.size() - 1:
+				var up := InputEventMouseButton.new()
+				up.button_index = MOUSE_BUTTON_LEFT
+				up.pressed = false
+				up.position = pos
+				up.shift_pressed = shift
+				Input.parse_input_event(up)
+				await get_tree().process_frame
+	field.set_tool("draw")
+	await drag.call(Play.cfg.test.brush, false)
+	print("Brush test: a drag with the Draw tool -> %d approved (should be 0), %d paths (should be 1)" % [count.call(), field.plots.paths.size()])
+	field.cancel_path()
+	field.set_tool("approve")
+	await drag.call(Play.cfg.test.brush, false)
+	var n1: int = count.call()
+	print("Brush test: a drag with the brush along the lane -> %d plots approved; %s" % [n1, field.note])
+	await drag.call((Play.cfg.test.brush as Array).slice(0, 4), true)
+	print("Brush test: a Shift-drag over the first few -> %d approved (should be fewer than %d); %s" % [count.call(), n1, field.note])
+	field.brush_btn.pressed.emit()
+	await drag.call(Play.cfg.test.brush, false)
+	print("Brush test: brush set to 'takes back', a drag along the lane -> %d approved (should be 0)" % count.call())
+	field.brush_btn.pressed.emit()
+	field.set_tool("draw")
+	_testing = false
+	if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+		get_tree().quit()
 
 
 ## The place tool tried by script (--placetest): what a player's clicks would do.
@@ -2634,7 +2778,7 @@ func _ui() -> void:
 	add_child(layer)
 	var label := Label.new()
 	var keys := "WASD: move · Q/E: turn · Middle-drag: turn and tilt · Right-drag: move · Wheel: zoom to the pointer"
-	label.text = VERSION + "\nClick: add a point to a path · " + keys + " · Buttons: views" if plot_mode else VERSION + "\n" + keys + " · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
+	label.text = VERSION + "\n" + ("Build a village: draw a lane, approve plots, place a fountain. The panel on the right says what to do next. · " if Play.on else "Click: add a point to a path · ") + keys + " · Buttons: views" if plot_mode else VERSION + "\n" + keys + " · Buttons: views (6–8 texture houses, 9 other buildings, 10–13 churches, 14–15 harbour houses and press, 16–19 pier, 20–23 breakwater, 24–26 parallax close-ups, 28–31 building kit test, 32–33 house A before and after, 34–39 kit street, 40–42 small fixings, 43–45 poor / middle / rich, 46–49 every kit bay, 50–57 every prop, 58–64 props in the scene, 65–70 slope test) · Time of day: slider at the bottom"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -2648,7 +2792,7 @@ func _ui() -> void:
 	row.custom_minimum_size = Vector2(620, 0)
 	layer.add_child(row)
 	var mode_b := Button.new()
-	mode_b.text = " ◀ Back to the town " if plot_mode else " Paths and plots test ▶ "
+	mode_b.text = " < Back to the town " if plot_mode else " Paths and plots test > "
 	mode_b.tooltip_text = "Switch between the town scene and the empty field for drawing paths (v1.18). What you drew is kept."
 	mode_b.focus_mode = Control.FOCUS_NONE
 	mode_b.pressed.connect(func():

@@ -78,7 +78,7 @@ everything is free, unlimited and instant, so there are no decisions.
   browser default and say so.
 - [x] v1.57 **V1 · Boxes view and clearances.** The 2D boxes view; houses keep clear of placed
   services; the function picker shows its choice.
-- [ ] **Z1 · Approve plots; arrivals over time.** Brush over outlined plots; houses spawn only
+- [x] v1.58 **Z1 · Approve plots; arrivals over time.** Brush over outlined plots; houses spawn only
   on approved plots; families arrive on a clock scaled by how well needs are met.
 - [ ] **F1 · Fishing and the fish stall.** Rules first (data + script tests), then drawing:
   shore-only, red, boats, feeds 5, own supply, stall staffed from a plain home, strict reach.

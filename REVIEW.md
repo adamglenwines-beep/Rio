@@ -4,14 +4,16 @@ For Adam. Newest build first. Each entry has one picture, what changed, Claude's
 what only you can judge, how to switch it off, and a blank **Verdict** line for you.
 Live game: https://adamglenwines-beep.github.io/Rio/godot-web/
 
-**How to see things:** the game opens on the piazza scene. The button **Paths and plots test** opens the
-drawing field; there, **Ground** cycles flat / hillside / valley by the sea, and the layout
-buttons draw a ready-made town.
+**How to see things:** from v1.58 the game opens on the empty valley with the game rules on.
+**Back to the town** (top left) opens the piazza scene. For the old drawing field, press **Game rules: on**
+so it says *off* and open **Test tools**: there **Ground** cycles flat / hillside / valley by the sea, and the
+layout buttons draw a ready-made town.
 
 ## Every version at a glance
 
 | Version | Name | State |
 |---|---|---|
+| v1.58 | Approve plots; families arrive | **The game now opens as a game**: an empty valley; draw a lane, brush the plots you approve, and families arrive one by one, faster when their needs are in reach |
 | v1.57 | Boxes view, and room round what you place | New **Boxes view** (key B): every building a flat box coloured by function. Houses no longer build over a fountain or shrine. Clicking a house opens a list that shows what it is |
 | v1.56 | The rolling sea | The sea rises and falls, in the valley and the harbour; four harbour boats ride it. Movement needs your eye |
 | v1.55 | Adam's settings are the defaults | Defaults only; nothing new drawn |
@@ -47,6 +49,16 @@ buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.58 · Approve plots; families arrive
+**See it:** just open the game. Draw a lane near the shore (click a few points, Enter). Press **Approve plots (brush)**, hold the left button and drag over the outlines beside the lane. Wait: a family arrives about every 12 seconds and builds. Place a fountain on a blue ring, then a shrine, market stall and wood store, and watch the countdown at the bottom left shorten.
+![v1.58 approve](godot/screenshots/review/v1.58-approve.jpg)
+*Left: one lane, twelve plots brushed green, nobody yet. Right: nine families later, with a fountain, shrine, market stall and wood store placed.*
+- **What changed:** houses are built only on plots you have approved, and only as families arrive, one at a time. How fast they come follows how well the families already there are served. The panel on the right says what to do next; the one at the bottom left counts down to the next family and says why nobody is coming when nobody is. The test switches are folded away under **Test tools**.
+- **Claude's read:** this is the first build with decisions in it: where the lane goes, which plots, what to place first. The green plots read clearly. What I can see is weak: a new house simply appears (no building site, no sound); everything except the wait is still free; with all four services the families reach level 2 and then ask for a chapel, which cannot be built yet, so the panel shows "chapel: 0" for good (they still count as prosperous). The old test field is three clicks further away than it was.
+- **Only you can judge:** the pace (12 s a family at first, 6 to 60 s after; every number is in `godot/data/play.json`); whether the brush feels right under a real mouse (radius 4 m); whether an unserved town should stall completely instead of trickling; whether opening straight into the game is what you want.
+- **Switch:** **Game rules: on / off**. `--play` on the command line; any other flag opens the test scenes as before.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.57 · Boxes view, and room round what you place
 **See it:** Paths and plots test, any ready-made layout. Press **Boxes view** at the top of the right-hand panel (or the **B** key). Press **Choose a function**, then click any box.

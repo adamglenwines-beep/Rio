@@ -2158,3 +2158,24 @@ One published version per chunk: M1, V1, Z1, F1, C1. Notes per chunk below.
 - Checks: click test (picker opens, each choice is marked, Esc closes), place test with growth (grown to full with six
   things placed: 5 plots kept empty, 0 houses touching a placed thing), household tests 41 pass, no script errors.
 - Fixed views not retaken: nothing in them changes (no placed things, houses view). The full set is retaken at C1.
+
+### Z1 · Approve plots; arrivals over time (v1.58)
+- New rules file `play.gd` with tests; the brush; the arrival clock; the game is what opens when no flag is given.
+- Readings taken without asking:
+  - **The game opens on the empty valley with the game rules on.** "First playable" means little if it sits behind
+    three buttons. The test scenes are all still there (Back to the town; Game rules: off; Test tools).
+  - **Families stay where they settle.** Growth (v1.34) re-deals everyone whenever the count changes; in a game a
+    house must not jump when another plot is approved, so play keeps its own list of who lives where.
+  - "A clock scaled by how well needs are met": the first 4 families come every 12 s whatever; after that the pace
+    runs from a fifth of that speed (no needs met) to double (all met). Nobody ever stops coming entirely
+    (`stop_below` 0); set it above 0 to make an unserved town stall.
+  - A plot with a family on it cannot be un-approved. A family whose plot disappears waits and takes the next free place.
+  - Lanes and approving are free and instant.
+  - Level 2 (reached with all four needs met) asks for a chapel, which cannot be built yet, so level-2 families sit
+    at 4 of 5 needs = 80% = prosperous. Left as it is and said in REVIEW.md.
+- Found on the way: at 4 s a frame (this workspace's software drawing) Godot caps game time per frame, so the clock
+  crawls here; headless it runs true (a family at 12 s and 24 s). Not a fault on a real machine.
+- Checks: play tests 24 pass, household tests 41 pass; scripted game (21 plots outlined, 12 approved by the brush, 5 then
+  9 families, pace 60 s with nothing placed, 7 s with all four services); brush test with mouse events (11 approved by a
+  drag, Shift-drag takes back, a drag with the Draw tool approves nothing); click test 13 lines, no errors. A step that
+  adds a family takes about 50 ms here.
