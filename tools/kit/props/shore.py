@@ -424,8 +424,7 @@ def build_all(only=None):
         C.clear_scene()
         D._TEX.clear()
         roots, meta = fn()
-        path = os.path.join(OUT_DIR, name + ".glb")
-        D.export(roots, path)
+        path = D.export(roots, os.path.join(OUT_DIR, name + ".glb"))
         bpy.context.view_layer.update()
         ent = {"file": os.path.relpath(path, C.GODOT).replace(os.sep, "/"), "description": desc,
                "slots": C.slots_of(roots), "size_m": C.describe(roots), "tris": C.tri_count(roots),

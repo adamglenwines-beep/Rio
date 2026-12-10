@@ -227,7 +227,8 @@ def lib_material(slot, folder, grey=None):
         p = base + "_" + suffix + ".jpg"
         if not os.path.exists(p):
             return None
-        im = Image.open(p).convert("RGB").resize((LIB_SIZE, LIB_SIZE), Image.LANCZOS)
+        size = LIB_SIZE if colour else LIB_SIZE // 2        # normal and roughness maps at half size
+        im = Image.open(p).convert("RGB").resize((size, size), Image.LANCZOS)
         a = np.asarray(im, dtype=np.float32) / 255.0
         a = a[::-1].copy()                   # Blender pixels start at the bottom row
         if colour and grey is not None:
@@ -1012,13 +1013,18 @@ def export(roots, path):
     for r in roots:
         for o in C._descendants(r):
             o.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True,
+    # .gltf with its textures in one shared folder (godot/kit/props/harbour_tex), so every piece
+    # uses the same few texture files: Godot imports each image once instead of once per piece.
+    path = path[:-4] + ".gltf" if path.endswith(".glb") else path
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLTF_SEPARATE", use_selection=True,
+                              export_texture_dir="../harbour_tex",
                               export_apply=True, export_yup=True,
                               export_vertex_color="NAME", export_vertex_color_name="AO",
                               export_all_vertex_colors=False,
                               export_active_vertex_color_when_no_material=False,
                               export_image_format="JPEG", export_image_quality=88,
                               export_tangents=True)
+    return path
 
 
 def _godot_pts(pts):
@@ -1038,8 +1044,7 @@ def build_all(only=None):
         _TEX.clear()
         res = fn()
         roots, meta = res if isinstance(res, tuple) else (res, {})
-        path = os.path.join(OUT_DIR, name + ".glb")
-        export(roots, path)
+        path = export(roots, os.path.join(OUT_DIR, name + ".glb"))
         bpy.context.view_layer.update()
         ent = {"file": os.path.relpath(path, C.GODOT).replace(os.sep, "/"), "description": desc,
                "slots": C.slots_of(roots), "size_m": C.describe(roots), "tris": C.tri_count(roots),

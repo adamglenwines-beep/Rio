@@ -1169,6 +1169,9 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Display only** (`_harbour_kit()` in `main.gd`): the dock in the basin between the pier and the
   breakwater, the shore pieces along the quay west of the moored gozzi, with a gozzo hauled up the
   slipway. Views `harbour-kit`, `harbour-kit-dock`, `harbour-kit-shore`.
-- The browser download grows by about 25 MB (each textured piece carries its own textures; Adam: keep
-  the size for now).
+- Pieces are `.gltf` files whose textures sit once in `kit/props/harbour_tex/` and are shared, with
+  normal and roughness maps at 512 px (colour at 1024). Embedded in each `.glb`, Godot imported every
+  piece's own copy and `index.pck` reached 150 MB, over GitHub's 100 MB file limit; shared, it is 99.4 MB.
+- **Warning for the next build: `godot-web/index.pck` is now 99.4 MB, just under GitHub's 100 MiB limit
+  per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.

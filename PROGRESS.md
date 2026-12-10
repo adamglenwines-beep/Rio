@@ -2258,5 +2258,7 @@ Nothing is in progress; no half chunk is on `godot-v1` or `main`. The run branch
   display was first tried (east of the breakwater), so the dock went into the basin between the pier and
   the breakwater and the shore pieces along the quay west of the moored gozzi.
 - Checked by Blender renders and browser-type (software) Godot screenshots only; not seen on Adam's PC.
-- Weak spots: bougainvillea reads as blobs; the pergola head is about 40k triangles; textures are copied
-  into each piece's file; quay wall pieces sit over the old code-drawn quay face.
+- Size: textures embedded in each `.glb` made `index.pck` 150 MB, which GitHub refuses (100 MB per
+  file). The pieces were re-exported as `.gltf` sharing one texture folder, normal and roughness maps at
+  512 px: 99.4 MB. **The next build has almost no headroom.**
+- Weak spots: bougainvillea reads as blobs; the pergola head is about 40k triangles; quay wall pieces sit over the old code-drawn quay face.
