@@ -2038,3 +2038,18 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   the texture was recoloured in the file instead (`wall_stone_c.jpg`).
 - Cameras under the ground show house bases hanging below floors as "pillars in the sea":
   a false alarm, as in H1.
+
+### T3 · Low vine rows (v1.49)
+- Vine rows on every worked terrace, laid by the terrace wall script; "Vines" button, `--novines`.
+- Found while checking: the triangle counter in `--timing` does not multiply MultiMesh pieces,
+  so v1.48's wall pieces were much dearer than reported (about +25% frame time in wide views,
+  and vines on top made it +43 to +69%). Fixed in this version: `lod_bias` on the batches so
+  Godot's reduced versions are used, cheaper caps, and a vine piece of 48 triangles. Now +2 to
+  +20%. `--timing` prints a frame time per view from now on; use that, not triangles.
+- Two tries at the vine piece. First: three leafy lumps per 2 m (looked better close up, but
+  Godot's reduction deleted whole lumps and the rows turned to dots). Second, kept: one
+  continuous band, which holds as a row at any distance.
+- Decision made without asking: rows cast no shadows; the painted green is kept at 30% under
+  the vines, not removed; vines do not sway.
+- An edit script with a wrong "old" line stopped itself and changed nothing, as intended; the
+  pictures taken straight after it were of the unchanged game and were thrown away.

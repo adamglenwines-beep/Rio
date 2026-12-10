@@ -15,6 +15,7 @@ All face -Y in Blender (+Z in Godot). The step height comes from godot/data/plot
 valley.terrace_step. Re-run `python make_kit.py --only twall` after changing it.
 """
 import json
+import math
 import os
 import random
 
@@ -51,7 +52,7 @@ def _run(name, seed):
     total = sum(COURSES)
     z = 0.0
     # the dark of the joints: a plane just in front of the flat wall face
-    p.quad("Rubble", [(-W / 2, -0.004, 0.0), (W / 2, -0.004, 0.0), (W / 2, -0.004, H), (-W / 2, -0.004, H)], facing=(0, -1, 0), shade=0.5)
+    p.quad("Rubble", [(-W / 2, -0.004, 0.0), (W / 2, -0.004, 0.0), (W / 2, -0.004, H), (-W / 2, -0.004, H)], facing=(0, -1, 0), shade=0.7)
     for ci, ch in enumerate(COURSES):
         h = ch * H / total
         x = -W / 2 + (SHIFT if ci % 2 else 0.0)
@@ -83,7 +84,14 @@ def _cap(name, seed):
             w = end - x
         t = rnd.uniform(0.10, 0.15)
         out = rnd.uniform(0.07, 0.12)
-        p.box("Rubble", (x + GAP, -out, -0.03), (x + w - GAP, 0.42, t), bevel=0.018, shade=rnd.uniform(0.95, 1.12))
+        # five faces (no underside): caps are many, so each stone is kept to ten triangles
+        x0, x1, tone = x + GAP, x + w - GAP, rnd.uniform(0.95, 1.12)
+        c = [(x0, -out, -0.03), (x1, -out, -0.03), (x1, 0.42, -0.03), (x0, 0.42, -0.03)]
+        d = [(x0 + 0.012, -out + 0.012, t), (x1 - 0.012, -out + 0.012, t), (x1 - 0.012, 0.42, t), (x0 + 0.012, 0.42, t)]
+        p.quad("Rubble", d, facing=(0, 0, 1), shade=tone)
+        for i, fc in enumerate([(0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0)]):
+            j = (i + 1) % 4
+            p.quad("Rubble", [c[i], c[j], d[j], d[i]], facing=fc, shade=tone * 0.92)
         x += w
     return p.finish()
 
@@ -112,6 +120,91 @@ def build_steps():
     return [p.finish()], {"kind": "twall_steps", "height": H, "ao_wall": False, "length": round(n * TREAD, 3), "out": OUT}
 
 
+# ---------------------------------------------------------------- vine rows (v1.49)
+
+VINE_LEN = 2.0
+LEAF = [(0.20, 0.30, 0.11), (0.14, 0.23, 0.09), (0.27, 0.36, 0.14), (0.24, 0.32, 0.10)]
+STAKE = (0.30, 0.24, 0.18)
+
+
+def _lump(p, rnd, cx, cy, cz, lx, ly, lz):
+    """A low leafy mass: two uneven rings of five points and a point above and below. Twenty
+    triangles, each its own green, so it reads as foliage, not as a smooth shape."""
+    rings = []
+    for k, (zf, rf) in enumerate(((-0.25, 0.95), (0.3, 0.8))):
+        ring = []
+        for i in range(5):
+            a = (i + 0.5 * k + rnd.uniform(-0.18, 0.18)) * 2 * math.pi / 5
+            r = rf * rnd.uniform(0.8, 1.15)
+            ring.append((cx + math.cos(a) * lx * r, cy + math.sin(a) * ly * r, cz + lz * (zf + rnd.uniform(-0.12, 0.12))))
+        rings.append(ring)
+    top = (cx + rnd.uniform(-0.1, 0.1) * lx, cy, cz + lz * rnd.uniform(0.62, 0.8))
+    bot = (cx, cy, cz - lz * 0.6)
+    centre = Vector((cx, cy, cz))
+
+    def tri(a, b, c):
+        mid = (Vector(a) + Vector(b) + Vector(c)) / 3
+        up = max(0.0, min(1.0, (mid.z - cz) / lz + 0.5))
+        col = LEAF[rnd.randrange(len(LEAF))]
+        tone = (0.72 + 0.4 * up) * rnd.uniform(0.9, 1.1)      # darker underneath, lighter on top
+        p.poly("Leaf", [a, b, c], facing=tuple(mid - centre), shade=tuple(v * tone for v in col))
+
+    for i in range(5):
+        j = (i + 1) % 5
+        tri(bot, rings[0][i], rings[0][j])
+        tri(rings[0][i], rings[0][j], rings[1][i])
+        tri(rings[0][j], rings[1][j], rings[1][i])
+        tri(rings[1][i], rings[1][j], top)
+
+
+def _vine(name, seed):
+    """Two metres of a low vine row: stakes a metre apart and one ragged band of leaf along
+    them. The band is a single skin (five points round, five stations along), so it stays a row
+    at any distance, and it costs 48 triangles. It swells at each
+    vine and pinches between them; every triangle has its own green."""
+    p = Part(name)
+    rnd = random.Random(seed)
+    for x in (-0.5, 0.5):
+        h = rnd.uniform(0.9, 1.1)
+        tone = tuple(v * rnd.uniform(0.85, 1.05) for v in STAKE)      # two crossed strips; the game draws both sides
+        p.quad("Leaf", [(x - 0.03, 0.0, 0.0), (x + 0.03, 0.0, 0.0), (x + 0.03, 0.0, h), (x - 0.03, 0.0, h)], facing=(0, -1, 0), shade=tone)
+        p.quad("Leaf", [(x, -0.03, 0.0), (x, 0.03, 0.0), (x, 0.03, h), (x, -0.03, h)], facing=(1, 0, 0), shade=tone)
+    n_st = 4
+    rings = []
+    for k in range(n_st + 1):
+        x = -VINE_LEN / 2 + VINE_LEN * k / n_st
+        end = k in (0, n_st)                                   # the ends are the same in every variant, so stretches join
+        swell = 0.78 if end else (1.0 if k % 2 == 1 else 0.62) * rnd.uniform(0.85, 1.15)
+        cz = 0.60 if end else rnd.uniform(0.54, 0.68)
+        ring = []
+        for i in range(5):
+            a = (i + 0.5) * 2 * math.pi / 5 + (0.0 if end else rnd.uniform(-0.25, 0.25))
+            r = 1.0 if end else rnd.uniform(0.8, 1.2)
+            ring.append((x + (0.0 if end else rnd.uniform(-0.07, 0.07)), math.cos(a) * 0.30 * swell * r, cz + math.sin(a) * 0.42 * swell * r))
+        rings.append(ring)
+
+    def tri(a, b, c, mid_x):
+        m = (Vector(a) + Vector(b) + Vector(c)) / 3
+        up = max(0.0, min(1.0, (m.z - 0.6) / 0.42 + 0.5))
+        col = LEAF[rnd.randrange(len(LEAF))]
+        tone = (0.7 + 0.45 * up) * rnd.uniform(0.88, 1.12)
+        p.poly("Leaf", [a, b, c], facing=tuple(m - Vector((mid_x, 0.0, 0.6))), shade=tuple(v * tone for v in col))
+
+    for k in range(n_st):
+        mx = -VINE_LEN / 2 + VINE_LEN * (k + 0.5) / n_st
+        for i in range(5):
+            j = (i + 1) % 5
+            tri(rings[k][i], rings[k][j], rings[k + 1][i], mx)
+            tri(rings[k][j], rings[k + 1][j], rings[k + 1][i], mx)
+    return p.finish()
+
+
+def build_vines():
+    objs = [_vine("Vine" + n, 120 + k) for k, n in enumerate("ABCD")]
+    return objs, {"kind": "vine_row", "height": 1.2, "ao_wall": False, "rows": ["VineA", "VineB", "VineC", "VineD"]}
+
+
 def register(add):
+    add("vine_row", build_vines, (), VINE_LEN, "any")
     add("twall_2000", build_wall, (), W, "any")
     add("twall_steps", build_steps, (), 3.4, "any")

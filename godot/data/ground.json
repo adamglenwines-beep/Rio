@@ -29,7 +29,7 @@
 		"boulder": {"scale": 0.35, "gain": 1.45}
 	},
 	"terrace_walls": {
-		"_about": "Terrace walls built of kit pieces (v1.48, scripts/terrace_walls.gd, tools/kit/terrace.py). piece_len: metres per piece. overlap: pieces are this much longer than their slot, so bends do not open. min_tw: no wall where the terraces have faded below this (0 to 1). min_height: nor where the wall would be lower than this (m). cap_min: capping stones only on walls at least this high. sink: metres the foot is set into the ground. stand_out: metres the pieces stand in front of the flat face, so it never shows through. flat_gain: brightness of the flat faces while pieces are on (they show only far off and beside houses), set to match the built walls. steps_every: about one flight of steps per this many metres of wall; steps_max_run: none where the wall face lies back further than this (m). hide_wear: pieces on ground more trodden than this (houses, yards, lanes) are hidden. chunk_m: size of the squares the pieces are grouped in; range_pc / range_web: metres beyond which a square's pieces are not drawn (the flat face shows).",
+		"_about": "Terrace walls built of kit pieces (v1.48, scripts/terrace_walls.gd, tools/kit/terrace.py). piece_len: metres per piece. overlap: pieces are this much longer than their slot, so bends do not open. min_tw: no wall where the terraces have faded below this (0 to 1). min_height: nor where the wall would be lower than this (m). cap_min: capping stones only on walls at least this high. sink: metres the foot is set into the ground. stand_out: metres the pieces stand in front of the flat face, so it never shows through. flat_gain: brightness of the flat faces while pieces are on (they show only far off and beside houses), set to match the built walls. steps_every: about one flight of steps per this many metres of wall; steps_max_run: none where the wall face lies back further than this (m). hide_wear: pieces on ground more trodden than this (houses, yards, lanes) are hidden. chunk_m: size of the squares the pieces are grouped in; range_pc / range_web: metres beyond which a square's pieces are not drawn (the flat face shows). cap_range: the same for capping stones. lod_bias: how soon Godot swaps in its reduced versions of the pieces (1 = its default, which is hundreds of metres; 0.1 = ten times sooner; the furthest version of a wall stretch is a single flat face).",
 		"on": true,
 		"piece_len": 2.0,
 		"overlap": 1.03,
@@ -43,9 +43,28 @@
 		"steps_max_run": 1.0,
 		"hide_wear": 0.5,
 		"chunk_m": 28.0,
-		"range_pc": 220.0,
-		"range_web": 170.0,
+		"range_pc": 400.0,
+		"range_web": 400.0,
+		"cap_range": 120.0,
+		"lod_bias": 0.1,
 		"range_margin": 15.0
+	},
+	"vines": {
+		"_about": "Rows of low vines on the worked terraces (v1.49; piece vine_row from tools/kit/terrace.py, laid by scripts/terrace_walls.gd along each terrace, parallel to its wall). gap: metres between rows. from_edge: first row this far back from the wall's top edge; from_wall: last row at least this far from the foot of the next wall up. min_tw: only where the terraces are this fully formed (0 to 1). missing: share of 2 m stretches left out (gaps in rows). size: [smallest, largest] height scale. overlap: stretches are this much longer than their slot. paint: how much of the old painted green stays on the ground under the rows (0 to 1). shadows: whether rows cast shadows. lod_bias: how soon Godot swaps in its reduced versions (1 = its default; lower = sooner. The row is one skin, so reduced versions stay a row). range_pc / range_web: metres beyond which a square's rows are not drawn.",
+		"on": true,
+		"gap": 1.25,
+		"from_edge": 0.6,
+		"from_wall": 0.6,
+		"min_tw": 0.9,
+		"missing": 0.05,
+		"size": [0.85, 1.15],
+		"overlap": 1.0,
+		"paint": 0.3,
+		"shadows": false,
+		"lod_bias": 0.25,
+		"range_pc": 400.0,
+		"range_web": 320.0,
+		"range_margin": 20.0
 	},
 	"wear": {
 		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. block: open ground inside a closed block. cell: size of one square of the map, metres.",

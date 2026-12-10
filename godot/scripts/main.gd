@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.48 · Terrace walls built of stones"
+const VERSION := "Borgo · Godot test v1.49 · Vine rows on the terraces"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1178,6 +1178,9 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if terrace_grid.size() == 3 and bool(gcfg.terrace_walls.on):
 		terrace_walls = TerraceWalls.new()
 		terrace_walls.cfg = gcfg.terrace_walls
+		terrace_walls.vcfg = gcfg.vines
+		if OS.get_cmdline_user_args().has("--novines"):
+			TerraceWalls.vines_on = false
 		terrace_walls.mat = terrace_piece_mat
 		terrace_walls.cover = cover
 		if OS.get_cmdline_user_args().has("--flatterraces"):
@@ -1185,6 +1188,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		add_child(terrace_walls)
 		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
 		_rock_look()
+		_vine_look()
 		terrace_grid = []
 		field.after_refresh = func():
 			cover.rebuild()
@@ -1439,6 +1443,16 @@ func _clip_k(poly: Array, level: float, side: float) -> Array:
 			q.z = level
 			res.append(q)
 	return res
+
+
+## Vine rows on or off (v1.49): the rows themselves, and how much painted green stays under them.
+func _vine_look() -> void:
+	if terrace_walls == null:
+		return
+	var vines: bool = TerraceWalls.vines_on and bool(terrace_walls.vcfg.on)
+	terrace_walls._vine_holder.visible = vines
+	if field_mat != null:
+		field_mat.set_shader_parameter("painted_rows", float(terrace_walls.vcfg.paint) if vines else 1.0)
 
 
 ## Rock look on or off (v1.47): the ground shader's rock and pebbles, the terrace walls'
@@ -2546,6 +2560,16 @@ func _ui() -> void:
 			_rock_look()
 			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
 		row.add_child(twb)
+	if terrace_walls != null and bool(terrace_walls.vcfg.on):
+		var vnb := Button.new()
+		vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off "
+		vnb.tooltip_text = "Rows of low vines on the worked terraces (v1.49). Off = the painted green patches as before."
+		vnb.focus_mode = Control.FOCUS_NONE
+		vnb.pressed.connect(func():
+			TerraceWalls.vines_on = not TerraceWalls.vines_on
+			_vine_look()
+			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
+		row.add_child(vnb)
 	if PlotField.hill and PlotField.land == "valley":
 		var rkb := Button.new()
 		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
@@ -2671,6 +2695,12 @@ func _shots(dir: String) -> void:
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Drawn in %s: %d objects, %d triangles, %d draw calls" % [v.name, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
+			# how long a frame takes here (v1.49): the triangle count above does not multiply
+			# repeated pieces (MultiMesh), so this is the honest comparison between two builds
+			var f0 := Time.get_ticks_usec()
+			for i in 4:
+				await RenderingServer.frame_post_draw
+			print("Frame time in %s: %d ms" % [v.name, int((Time.get_ticks_usec() - f0) / 4000.0)])
 		for a in OS.get_cmdline_user_args():             # --frames=N: N more pictures a second apart, to check movement (v1.40)
 			if a.begins_with("--frames="):
 				for k in int(a.trim_prefix("--frames=")):
