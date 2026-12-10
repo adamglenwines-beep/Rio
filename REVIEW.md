@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.45 | Plants on the houses | Right pieces in the right places, but too few to change a street from a distance |
 | v1.44 | Palettes in the town | Works; the piazza now opens in Sheila, which replaces its hand-picked house colours |
 | v1.43 | Stone doorsteps and upper doors | Doorsteps much better; the upper-lane door works but no house in the test towns qualifies yet |
 | v1.42 | Hillside stone as pieces | Cellar doors and vents now proper models; the plain stone wall looks much as before |
@@ -62,6 +63,19 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.45 · Plants on the houses
+**See it:** Paths and plots test, "Valley town", zoomed in on house fronts. Button **Plants: on / off**.
+![v1.45 houses](godot/screenshots/review/v1.45-houses.jpg)
+*House fronts: plants off, plants on.*
+![v1.45 piazza](godot/screenshots/review/v1.45-piazza.jpg)
+*The piazza: off, on. Almost no difference (see below).*
+- **What changed:** kit houses now carry the plants pack by rule: flowered window boxes (in place of the plain box, and on more windows), pots on sills where the shutters are open, boxes hung on balcony railings, pots on balcony floors, pots by doors (on a slope only where the door is level with its lane), and the odd pot in an iron ring on the wall. How many follows wealth: poor few, rich many. Each house picks its own flower and pot colours.
+- **Claude's read:** every piece sits where it should and nothing blocks a door or window, so the rule works. But I would not yet call a street "lived-in". Close to a house the boxes and pots are charming; from the usual city-builder distance they are small dots of colour and the town looks almost the same. Against your favourite (`facades/FAVOURITE-courtyard-bougainvillea-colourful-pots.jpg`) this is far too tidy and too sparse: that photo is crowded with pots on the ground, and on the hillside most doors get no doorstep pots because they stand above the lane on steps. The piazza barely changes because its houses are mostly the older hand-built kind, which have no kit bays to hang plants on. The next chunk (pots in yards and squares, pots up the steps) should do more for the feel than this one.
+- **Numbers (objects and triangles drawn, plants off then on):** lane view 13,640 and 3.61 million, then 14,581 and 3.98 million. House front 8,890 and 2.87 million, then 9,487 and 3.12 million. Overview 23,321 and 4.75 million, then 23,367 and 4.87 million. Terraces 37,909 and 7.57 million, then 38,713 and 8.01 million. Piazza 11,414 and 4.17 million, then 11,369 and 4.19 million. So up to about 7% more objects and 10% more triangles close in, almost nothing far out, because each piece stops being drawn beyond 70 to 130 m. Identical plants share one mesh. Re-planning: rules 535, ground 650, houses 765 ms (in the usual range). Download still about 101 MB. Click test passes; both renderers.
+- **Only you can judge:** how many is right (every chance is in `godot/data/plants.json`; I raised them once already), the flower colours against Sheila's walls, and the frame rate in lanes on your PC.
+- **Switch:** button **Plants: on / off** (instant); flag `--noplants`. With plants off the pictures are identical to v1.44.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.44 · Palettes in the town
 **See it:** the town scene (the game's opening view). Top row of buttons: **Colours**.

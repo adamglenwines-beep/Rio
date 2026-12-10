@@ -265,6 +265,7 @@ static func compose(run: Dictionary) -> Dictionary:
 			var box_chance: float = float(R.window_box[wealth]) * float(F.box) if f > 0 else float(R.window_box.ground)
 			opts["box"] = kind in ["window", "windowsmall"] and rng.randf() < box_chance
 			bay["box%d" % f] = opts.box
+			bay["shut%d" % f] = opts.shut
 			pls.append_array(expand_bay(id, bay.u, v, s, opts))
 			if f == 0 and floors > 1 and run.get("string", true):
 				pls.append({"piece": trim, "node": Kit.pieces[trim].string, "u": bay.u, "v": gh, "sx": s})

@@ -887,6 +887,24 @@ distance-to-shore map; the sheet of water itself is still flat.
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
 
+## Plants on the houses (v1.45)
+- `scripts/house_plants.gd` (`HousePlants.dress`), called at the end of `KitHouse.build`, reads
+  the bays the facade chose and adds pieces from the plants pack with `PropKit.add`:
+  `windowbox_flowers`, `sill_pots`, `balcony_rail_boxes`, `balcony_pots`, `doorstep_pots`,
+  `wall_pot`. Fit comes from `kit_plants.json -> placing` and the window's own
+  `attach.window_box`. Rules and amounts by wealth: `data/plants.json`.
+- The facade now records each window's shutter state (`bay.shut<floor>`), since sill pots need
+  open shutters. Walls record `ground_pots`.
+- On a slope, doorstep pots are added by `PlotField._draw_steps` only for a door level with its
+  lane (`HousePlants.doorstep`, once per door).
+- Every plant node is in the group `house_plants`; the plain window boxes and old balcony pots
+  they replace are in `house_plain`. The switch shows one group or the other, with no rebuild.
+- Each piece has a visibility range (`plants.json -> range_m`) and casts no shadow.
+- `--timing` with `--shots` now prints objects, triangles and draw calls for each view.
+- Off: button "Plants: on / off", `--noplants`, `plants.json -> on`.
+- Not covered: the older hand-built houses in the piazza have no kit bays, so they get nothing.
+- Pictures: `screenshots/review/v1.45-houses.jpg`, `v1.45-piazza.jpg`.
+
 ## Palettes in the town (v1.44)
 - The town scene has a **Colours** button; `--palette=id` and `--colours=N` work there too.
 - Houses: `main.gd -> _pal(spec)` gives a hand-placed house the active palette's wall, trim and

@@ -199,7 +199,8 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		var res := Facade.compose(run)
 		Kit.place_all(wn, res.placements, km)
 		info.walls.append({"node": wn, "faces": face, "length": run.length, "bays": res.bays, "stretch": res.stretch,
-			"balconies": res.balconies, "dir": dir, "normal": nrm, "origin": Vector3(a.x, 0, a.y)})
+			"balconies": res.balconies, "dir": dir, "normal": nrm, "origin": Vector3(a.x, 0, a.y),
+			"ground_pots": run.get("ground_pots", true)})
 
 		# the corner piece at the end of this wall (it also starts the next wall)
 		var ci := (i + 1) % n
@@ -288,6 +289,8 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	root.add_child(roof)
 	root.set_meta("info", info)
+	if spec.get("plants", true):
+		HousePlants.dress(info, spec)
 	return root
 
 
