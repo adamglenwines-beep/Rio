@@ -1,1 +1,3 @@
 node_modules/
+# Python cache files made when the kit scripts run (not source)
+tools/kit/__pycache__/

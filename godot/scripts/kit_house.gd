@@ -163,6 +163,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 
 	var faces = spec.get("faces", {})
 	var walls: Dictionary = spec.get("walls", {})
+	var blank_mat: ShaderMaterial = null
 	var info := {"walls": [], "quoins": quoins, "string": string, "plinth": plinth, "cornice": cornice}
 	var terrace: bool = spec.get("terrace", false)
 	var eaves: Array = spec.get("eaves", [0, 2]) if terrace else []
@@ -197,7 +198,15 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 		for k in ov:
 			run[k] = ov[k]
 		var res := Facade.compose(run)
-		Kit.place_all(wn, res.placements, km)
+		var wkm := km
+		if not res.any_open:
+			# a wall with no window or door: the wall paint weathers it differently (v1.51)
+			if blank_mat == null:
+				blank_mat = wall_mat.duplicate()
+				blank_mat.set_shader_parameter("wall_kind", 0.0)
+			wkm = km.duplicate()
+			wkm["Plaster"] = blank_mat
+		Kit.place_all(wn, res.placements, wkm)
 		info.walls.append({"node": wn, "faces": face, "length": run.length, "bays": res.bays, "stretch": res.stretch,
 			"balconies": res.balconies, "dir": dir, "normal": nrm, "origin": Vector3(a.x, 0, a.y),
 			"ground_pots": run.get("ground_pots", true)})

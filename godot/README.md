@@ -1003,3 +1003,91 @@ the browser build's water is the same as v1.40.
 - Numbers: `data/ground.json -> rock`. Off: button "Rock: textured / painted", flag
   `--paintedrock`. Code: `main.gd -> _rock_look()`.
 - Pictures: `screenshots/review/v1.47-cliff-beach.jpg`, `v1.47-walls.jpg`, `v1.47-pebbles.jpg`.
+
+## Terrace walls built of stones (v1.48)
+- Pieces: `tools/kit/terrace.py` -> `twall_2000` (RunA..C: 2 m of wall, one terrace step tall;
+  CapA, CapB: capping stones) and `twall_steps` (Flight). Build: `python3 tools/kit/make_kit.py
+  --only twall`.
+- Placement: `scripts/terrace_walls.gd`. It finds the terrace lines on the 1 m ground grid
+  (where the smooth height crosses a whole number of terrace steps), chains them, and lays a
+  piece every 2 m: foot on the lower terrace, leaning back and squashed to reach the top edge
+  (the piece's "up" is sheared), so pieces fit whatever the slope. Drawing only: the ground and
+  its flat wall faces are untouched.
+- Batches: one MultiMesh per piece kind and 28 m square, not drawn beyond `range_web` /
+  `range_pc`. After every re-plan `rehide()` hides pieces on trodden ground (houses, yards, lanes).
+- Material: `main.gd -> terrace_piece_mat`, a plain rock surface (`textures/wall_stone_c.jpg`)
+  because the pieces are separate stones; flat faces keep `stone_wall`.
+- Numbers: `data/ground.json -> terrace_walls` and `rock.wall.piece_*`. Off: button "Terrace
+  walls: pieces / flat", flag `--flatterraces`.
+- Pictures: `screenshots/review/v1.48-walls.jpg`, `v1.48-far-and-shade.jpg`, `v1.48-close.jpg`.
+
+## Vine rows on the terraces (v1.49)
+- Piece: `tools/kit/terrace.py` -> `vine_row` (VineA..D: 2 m of row, 48 triangles: two stakes
+  and one continuous ragged band of leaf; the greens are in the mesh's vertex colours). Build:
+  `python3 tools/kit/make_kit.py --only vine`.
+- Placement: `scripts/terrace_walls.gd -> _vines()`, called for every stretch of terrace wall:
+  rows parallel to the wall on the level strip above it. Drawn with `ground_plant.gdshader`.
+  Hidden on built ground by `rehide()` like the wall pieces.
+- The ground shader's painted green on terraces is scaled by `painted_rows` (`vines.paint`)
+  while vines are on (`main.gd -> _vine_look()`).
+- Cost: `terrace_walls.lod_bias` and `vines.lod_bias` set how soon Godot's reduced versions
+  switch in. `--timing` now prints "Frame time in <view>" (average of four frames).
+- Numbers: `data/ground.json -> vines`. Off: button "Vines: on / off", flag `--novines`.
+- Pictures: `screenshots/review/v1.49-vineyards.jpg`, `v1.49-rows.jpg`.
+
+## Rock ledges on the cliffs (v1.50)
+- Piece: `tools/kit/rocks.py` -> `crag` (LedgeA..C, about 84 triangles; RibA, RibB are built
+  but not placed). Build: `python3 tools/kit/make_kit.py --only crag`.
+- Placement: `main.gd -> _valley_crags()`: random spots on steep bare rock start a "bed", a run
+  of overlapping ledges along the cliff at one height (it walks along the slope and steps back
+  onto the height each time). `_crags_rehide()` hides ledges on built ground after re-planning.
+- Material: `shaders/rock.gdshader`, the rock part of the ground shader on its own, in world
+  space, so pieces and cliff match. It follows the "Rock: textured / painted" switch.
+- `far_ridges` (higher far ground, `main.gd -> _far_rise()`) exists but is off: tried, no better.
+- Numbers: `data/ground.json -> crags`, `far_ridges`. Off: button "Cliff rocks", flag `--nocrags`.
+- Pictures: `screenshots/review/v1.50-cliffs.jpg`, `v1.50-ledges.jpg`, `v1.50-dropped.jpg`.
+
+## Wall stains that know the windows (v1.51)
+- **What:** the wall paint (`shaders/plaster.gdshader`) now knows where each bay's opening is: drip line and streaks from sill ends, repainted panels under sills and on the piers between openings (shared across the join between two bays), flaking at the foot, eaves, corners and edges of openings, rust below balcony railing fixings. Bare brick keeps clear of openings. The old window-blind rectangles stay only on blank walls.
+- **How the shader knows:** `tools/kit/make_kit.py` writes the opening into every plaster face of the wall pieces as two texture coordinates, in quarter metres: UV = (half width, sill), UV2 = (head, half width of the bay; 0.95 = a corner piece). The exporter flips the second number of each pair, so the script stores `1 - value`. `mesh_builder.gd` writes an all-zero UV2 on code-drawn meshes, meaning "knows nothing". Random numbers per piece and per join come from the noise texture at the piece's place in the world, read in the vertex stage.
+- **Blank walls:** `kit_house.gd` gives a wall with no opening a copy of the house's wall material with `wall_kind = 0` (`Facade.compose` now returns `any_open`).
+- **Numbers:** `data/kit.json -> rules -> stains`. All strengths are scaled by the house's `wear`, which follows wealth.
+- **Switches:** button **Stains: fitted / as before**, flag `--nostains` (global shader setting `wall_stains`). `--bareopenings` hides everything that is not wall plaster (check pictures only).
+- **Not done:** rust below balcony slabs, lamps and pipe brackets (the piece below cannot know what is above it); weather side against sheltered side.
+- Pictures: `screenshots/review/v1.51-check.jpg`, `v1.51-close.jpg`, `v1.51-valley.jpg`.
+
+## Household rules (v1.52)
+- **What:** `scripts/households.gd` (`class_name Households`), rules only, no drawing. Data: `data/households.json` (effort, bands, needs with what serves them and their reach, levels with their needs).
+- **How it is handed a town:** plain data, `{"lanes": [{"pts", "ys", "closed"}], "houses": [{"id", "at", "y", "home_floors"}], "services": [{"kind", "at", "y"}]}`. `PlotField.households_town()` makes it from the drawn town; `PlotField.services` is the list of placed services (empty until v1.53).
+- **Reach:** lane points become a graph (neighbours along a lane; points of different lanes within `effort.join` metres are joined). Effort of an edge = metres + `effort.climb` x height difference. `effort_map(kinds, services)` works outward from all services of a kind at once; a house's effort is its door-to-lane walk plus the lane point's number.
+- **Use:** `evaluate(town)` returns every family with its needs, wealth and band and changes nothing; `step(town)` first moves families at 100% up a level. Levels are remembered in `Households.levels` by house position and floor, and never go down.
+- **Tests:** `godot --headless --path godot -s tests/households_test.gd` (25 checks).
+- **Print:** `--households` in the paths test, with `--services=kind:x:z,...` for stand-ins.
+
+## Things to place, springs and the reach view (v1.53)
+- **Data:** `data/households.json` gained `services` (what can be placed, what each is drawn from, the gap between them), `springs` (snap distance and the spots per ground) and `view` (marker colours and size).
+- **Rules:** `Households.place_check(kind, at, springs, services, anywhere)` says whether and where a service may go (spring rule, one per spring, gap); `Households.reach_counts()` counts families per need. The house-overlap check is in `PlotField.place_service()`, which knows the plots.
+- **Field:** `PlotField.services` (list of `{kind, at, y}`), `place_service()`, `remove_service()`, `services_changed()` (redraws props, pads, spring rings, the reach view and the status text; also called at the end of every `refresh()`), `_draw_reach()`. Tool `"place"`; `place_kind`; `reach_view`; static `fountains_anywhere`.
+- **Buttons:** Place: <thing>, Reach: off / all / water / food / fuel / faith, Fountains: on springs / anywhere. Delete also removes a placed thing.
+- **Flags:** `--services=fountain:-16:40,shrine:-22:36` (no checks), `--reach=water`, `--placetest` (prints what a series of clicks would do).
+- Pictures: `screenshots/review/v1.53-reach.jpg`, `v1.53-placed.jpg`.
+
+## Wealth shows, and growth has a reason (v1.54)
+- **Switch:** static `Households.on` (button **Households: on / off**, flag `--householdson`); off by default.
+- **Each refresh, when on:** `PlotField._households_turn()` runs `households.step(town)`, keeps `Households.summary()` in `PlotField.hh`, and writes each house's `wealth` (poor / middle / rich, from `data/households.json -> shows.look`) before uses are assigned and houses are built. The house key gains the wealth letter so a changed house is rebuilt.
+- **Growth:** `Growth.apply(planned, origin, cap)` takes an optional `cap` (plot -> most families); the field passes `Households.family_floors(level of the house)`. In `_process`, a family arrives only if `Households.family_arrives(families, average wealth)`.
+- **Panel:** `PlotField.hh_panel`, bottom left, filled by `_households_panel()`.
+- **Placing:** `place_service()` / `remove_service()` call `refresh(false)` when households are on.
+- **Flags for pictures:** `--turns=N` works the town out N more times (a households turn each); `--grow=N` as before.
+- Rules added to `households.gd`: `summary()`, `family_floors()`, `family_arrives()`.
+- Pictures: `screenshots/review/v1.54-wealth.jpg`, `v1.54-growth.jpg`.
+
+## Adam's settings are the defaults (v1.55)
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.

@@ -54,6 +54,7 @@ uniform float pebble_amount = 0.8;
 uniform float pebble_tile = 1.6;
 uniform float pebble_contrast = 1.0;  // above 1 the stones stand out more
 uniform float pebble_tile_far = 9.0;
+uniform float painted_rows = 1.0;    // the painted green on worked terraces; less when real vine rows stand there (v1.49)
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
@@ -129,8 +130,9 @@ void fragment() {
 		vec3 soil = vec3(0.50, 0.41, 0.28) * (0.8 + 0.4 * n3);
 		float bush = smoothstep(0.55, 0.7, texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r);
 		float rows = smoothstep(0.42, 0.52, texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r);
-		c = mix(c, mix(soil, vec3(0.25, 0.38, 0.14) * (0.75 + 0.5 * n3), max(bush, rows * 0.8)), tilled * 0.9);
-		ground_w *= 1.0 - 0.6 * max(bush, rows * 0.8) * tilled;
+		float green = max(bush, rows * 0.8) * painted_rows;
+		c = mix(c, mix(soil, vec3(0.25, 0.38, 0.14) * (0.75 + 0.5 * n3), green), tilled * 0.9);
+		ground_w *= 1.0 - 0.6 * green * tilled;
 		ground_w *= 1.0 - 0.5 * relief * scrub * (1.0 - tilled) * (1.0 - worn);
 		// the textured ground goes on before rock and sand, which keep their painted look
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));

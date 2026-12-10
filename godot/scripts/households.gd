@@ -1,0 +1,330 @@
+class_name Households
+extends RefCounted
+## Household rules, first slice (G1, v1.52). Rules only: this file draws nothing and knows
+## nothing about the scene. Numbers are in data/households.json; the design is
+## claude/game-framework.md.
+##
+## A household is one family on one floor of a house. Each has a level (1 or 2 so far) and
+## the needs of that level. A need is met when a building that serves it is in reach, and
+## reach is walking effort along the lanes (climbing costs extra), not metres in a straight
+## line. Wealth = the share of the level's needs met; it sorts the family into a band (poor,
+## getting by, prosperous). A family with every need met moves up a level; it never moves down.
+##
+## The town is handed in as plain data, so this can be tested without a scene:
+##   lanes:    [{"pts": [Vector2, ...], "ys": [height at each point], "closed": bool}]
+##   houses:   [{"id": String, "at": Vector2, "y": float, "home_floors": int}]
+##   services: [{"kind": "fountain", "at": Vector2, "y": float}]
+
+static var cfg := {}
+static var on := false                # G3: house looks and growth follow the households (off = as before)
+
+var levels := {}                      # "house id/floor" -> the level that family has reached
+var _p := PackedVector2Array()        # the lanes as points ...
+var _y := PackedFloat32Array()        # ... their heights ...
+var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
+
+
+## Effort of walking between two spots: metres along, plus extra for every metre climbed or
+## dropped. The same both ways (a trip to the fountain goes there and back).
+static func effort(a: Vector2, ya: float, b: Vector2, yb: float, per_metre := 1.0) -> float:
+	ready()
+	return a.distance_to(b) * per_metre + absf(ya - yb) * float(cfg.effort.climb)
+
+
+static func band_of(wealth: float) -> String:
+	ready()
+	if wealth >= float(cfg.bands.prosperous) - 0.00001:
+		return "prosperous"
+	if wealth >= float(cfg.bands.getting_by) - 0.00001:
+		return "getting_by"
+	return "poor"
+
+
+## Take in the lanes: every point becomes a place one can stand, joined to the next point of
+## its lane and to points of other lanes that come close enough to count as a junction.
+func set_lanes(lanes: Array) -> void:
+	ready()
+	_p = PackedVector2Array()
+	_y = PackedFloat32Array()
+	_nb = []
+	var lane_of := PackedInt32Array()
+	for li in lanes.size():
+		var L: Dictionary = lanes[li]
+		var pts: Array = Array(L.pts)
+		var ys: Array = Array(L.get("ys", []))
+		var first := _p.size()
+		for i in pts.size():
+			_p.append(pts[i])
+			_y.append(float(ys[i]) if i < ys.size() else 0.0)
+			_nb.append([PackedInt32Array(), PackedFloat32Array()])
+			lane_of.append(li)
+			if i > 0:
+				_link(_p.size() - 2, _p.size() - 1)
+		if L.get("closed", false) and pts.size() > 2:
+			_link(first, _p.size() - 1)
+	# junctions: points of different lanes within `join` of each other
+	var join := float(cfg.effort.join)
+	var buckets := {}
+	for i in _p.size():
+		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
+		if not buckets.has(key):
+			buckets[key] = PackedInt32Array()
+		buckets[key].append(i)
+	for i in _p.size():
+		var c := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
+					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
+						_link(i, j)
+
+
+func _link(a: int, b: int) -> void:
+	var e := effort(_p[a], _y[a], _p[b], _y[b])
+	_nb[a][0].append(b)
+	_nb[a][1].append(e)
+	_nb[b][0].append(a)
+	_nb[b][1].append(e)
+
+
+## The nearest lane point to a spot off the lanes, and the effort of getting to it:
+## [point, effort], or [-1, INF] if no lane is near enough.
+func _attach(at: Vector2, y: float) -> Array:
+	var best := -1
+	var bd := float(cfg.effort.max_off_lane)
+	for i in _p.size():
+		var d := at.distance_to(_p[i])
+		if d < bd:
+			bd = d
+			best = i
+	if best < 0:
+		return [-1, INF]
+	return [best, effort(at, y, _p[best], _y[best], float(cfg.effort.off_lane))]
+
+
+## Least effort from every lane point to the nearest of the given services (INF = none can be
+## reached). Works outward from all of them at once.
+func effort_map(kinds: Array, services: Array) -> PackedFloat64Array:
+	var dist := PackedFloat64Array()                      # 64-bit: a 32-bit copy can round below the number just pushed
+	dist.resize(_p.size())
+	dist.fill(INF)
+	var heap := []                                           # [effort, point], smallest first
+	for s in services:
+		if not kinds.has(s.kind):
+			continue
+		var a := _attach(s.at, float(s.get("y", 0.0)))
+		if a[0] >= 0 and a[1] < dist[a[0]]:
+			dist[a[0]] = a[1]
+			_push(heap, [a[1], a[0]])
+	while not heap.is_empty():
+		var top: Array = _pop(heap)
+		var i: int = top[1]
+		if top[0] > dist[i]:
+			continue
+		var nb: PackedInt32Array = _nb[i][0]
+		var ne: PackedFloat32Array = _nb[i][1]
+		for k in nb.size():
+			var d: float = top[0] + ne[k]
+			if d < dist[nb[k]]:
+				dist[nb[k]] = d
+				_push(heap, [d, nb[k]])
+	return dist
+
+
+static func _push(h: Array, v: Array) -> void:
+	h.append(v)
+	var i := h.size() - 1
+	while i > 0:
+		var p := (i - 1) >> 1
+		if h[p][0] <= h[i][0]:
+			break
+		var t = h[p]
+		h[p] = h[i]
+		h[i] = t
+		i = p
+
+
+static func _pop(h: Array) -> Array:
+	var top: Array = h[0]
+	var last = h.pop_back()
+	if not h.is_empty():
+		h[0] = last
+		var i := 0
+		while true:
+			var l := i * 2 + 1
+			var r := l + 1
+			var m := i
+			if l < h.size() and h[l][0] < h[m][0]:
+				m = l
+			if r < h.size() and h[r][0] < h[m][0]:
+				m = r
+			if m == i:
+				break
+			var t = h[m]
+			h[m] = h[i]
+			h[i] = t
+			i = m
+	return top
+
+
+## Effort from each house's door to the nearest service for each need: {need: {house id: effort}}.
+func house_efforts(town: Dictionary) -> Dictionary:
+	ready()
+	set_lanes(town.get("lanes", []))
+	var at := {}
+	for h in town.get("houses", []):
+		at[h.id] = _attach(h.at, float(h.get("y", 0.0)))
+	var out := {}
+	for need in cfg.needs:
+		if need == "about":
+			continue
+		var dist := effort_map(cfg.needs[need].from, town.get("services", []))
+		var per := {}
+		for h in town.get("houses", []):
+			var a: Array = at[h.id]
+			per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+		out[need] = per
+	return out
+
+
+## Every family in the town as it stands: its level, each need, wealth and band. Changes nothing.
+## Each: {"house", "floor", "level", "needs": {need: {"met", "effort", "reach"}}, "met", "of",
+## "wealth", "band"}.
+func evaluate(town: Dictionary) -> Array:
+	var eff := house_efforts(town)
+	var out := []
+	for h in town.get("houses", []):
+		for f in int(h.get("home_floors", 1)):
+			var key := "%s/%d" % [h.id, f]
+			var level: int = levels.get(key, 1)
+			levels[key] = level
+			var L: Dictionary = cfg.levels[str(level)]
+			var needs := {}
+			var met := 0
+			for need in L.needs:
+				var e: float = eff[need][h.id]
+				var reach := float(cfg.needs[need].reach)
+				needs[need] = {"met": e <= reach, "effort": e, "reach": reach}
+				if e <= reach:
+					met += 1
+			var wealth := float(met) / maxf(1.0, float(L.needs.size()))
+			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": L.needs.size(),
+				"wealth": wealth, "band": band_of(wealth)})
+	return out
+
+
+## Where a new service would go, and whether it may. `springs`: the ground's springs (Vector2).
+## Returns {"ok": bool, "at": Vector2 (moved onto the spring if it needs one), "why": String}.
+## Houses and lanes are the caller's business; this knows only springs and other services.
+static func place_check(kind: String, at: Vector2, springs: Array, services: Array, anywhere: bool) -> Dictionary:
+	ready()
+	if not cfg.services.has(kind):
+		return {"ok": false, "at": at, "why": "There is no such thing to place."}
+	var S: Dictionary = cfg.services[kind]
+	if S.needs_spring and not anywhere:
+		var best := -1
+		var bd := float(cfg.springs.snap)
+		for i in springs.size():
+			var d := at.distance_to(springs[i])
+			if d <= bd:
+				bd = d
+				best = i
+		if best < 0:
+			return {"ok": false, "at": at, "why": "A %s needs a spring: click on or near one of the blue rings." % S.name}
+		at = springs[best]
+		for s in services:
+			if (s.at as Vector2).distance_to(at) < 0.5:
+				return {"ok": false, "at": at, "why": "That spring is already in use."}
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < float(cfg.services.gap):
+			return {"ok": false, "at": at, "why": "Too close to the %s already there." % cfg.services[s.kind].name}
+	return {"ok": true, "at": at, "why": ""}
+
+
+## How many families have each need in reach: {need: [in reach, families]} for the needs given.
+static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -> Dictionary:
+	ready()
+	var out := {}
+	for need in needs:
+		var yes := 0
+		var all := 0
+		for h in fams_town.get("houses", []):
+			var n := int(h.get("home_floors", 1))
+			all += n
+			if eff[need][h.id] <= float(cfg.needs[need].reach):
+				yes += n
+		out[need] = [yes, all]
+	return out
+
+
+## One turn: families with every need met move up a level (if there is one), then everyone is
+## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
+func step(town: Dictionary) -> Array:
+	for fam in evaluate(town):
+		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and cfg.levels.has(str(int(fam.level) + 1)):
+			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
+	return evaluate(town)
+
+
+## The town in a few numbers, from the families evaluate() or step() returned:
+## {"families", "houses", "bands": {band: n}, "levels": {level: n}, "wealth": average 0..1,
+##  "needs": {need: [met, asked]}, "house_wealth": {house id: average wealth of its families},
+##  "house_level": {house id: highest level among its families}}.
+static func summary(fams: Array) -> Dictionary:
+	var out := {"families": fams.size(), "houses": 0, "bands": {"poor": 0, "getting_by": 0, "prosperous": 0}, "levels": {},
+		"wealth": 0.0, "needs": {}, "house_wealth": {}, "house_level": {}}
+	var count := {}
+	for fam in fams:
+		out.bands[fam.band] += 1
+		out.levels[fam.level] = out.levels.get(fam.level, 0) + 1
+		out.wealth += fam.wealth
+		for need in fam.needs:
+			var n: Array = out.needs.get(need, [0, 0])
+			n[1] += 1
+			if fam.needs[need].met:
+				n[0] += 1
+			out.needs[need] = n
+		out.house_wealth[fam.house] = out.house_wealth.get(fam.house, 0.0) + fam.wealth
+		out.house_level[fam.house] = maxi(out.house_level.get(fam.house, 1), fam.level)
+		count[fam.house] = count.get(fam.house, 0) + 1
+	for id in count:
+		out.house_wealth[id] /= count[id]
+	out.houses = count.size()
+	if fams.size() > 0:
+		out.wealth /= fams.size()
+	return out
+
+
+## How many floors of a house may hold families, by the level its families have reached.
+static func family_floors(level: int) -> int:
+	ready()
+	return int(cfg.levels[str(level)].family_floors)
+
+
+## Does another family come? (G3, with growth on.) The first few come anyway; after that only
+## while the families already there are doing well enough on average.
+static func family_arrives(families: int, average_wealth: float) -> bool:
+	ready()
+	return families < int(cfg.shows.free_families) or average_wealth >= float(cfg.shows.arrive_wealth) - 0.00001
+
+
+## The families as lines of text, one each, and a line of totals.
+static func report(fams: Array) -> String:
+	var lines := PackedStringArray()
+	var bands := {"poor": 0, "getting_by": 0, "prosperous": 0}
+	for fam in fams:
+		var parts := PackedStringArray()
+		for need in fam.needs:
+			var n: Dictionary = fam.needs[need]
+			var e := "none" if is_inf(n.effort) else "%d" % int(round(n.effort))
+			parts.append("%s %s (%s of %d)" % [need, "yes" if n.met else "NO", e, int(n.reach)])
+		bands[fam.band] += 1
+		lines.append("Household %s floor %d: level %d, %d of %d needs, wealth %d%%, %s; %s" % [fam.house, int(fam.floor) + 1,
+			fam.level, fam.met, fam.of, int(round(fam.wealth * 100.0)), (fam.band as String).replace("_", " "), "; ".join(parts)])
+	lines.append("Households: %d families; %d poor, %d getting by, %d prosperous" % [fams.size(), bands.poor, bands.getting_by, bands.prosperous])
+	return "\n".join(lines)

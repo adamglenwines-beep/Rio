@@ -67,6 +67,8 @@ SLOTS = {
     "Lamp": ((1.0, 0.8, 0.5), 0.4, "lamp glass (glows at dusk)"),
     "Copper": ((0.36, 0.27, 0.20), 0.6, "gutters and drainpipes (weathered copper or zinc)"),
     "Rubble": ((0.62, 0.58, 0.52), 0.95, "rubble stone under hillside houses (the game's textured stone, v1.42)"),
+    "Rock": ((0.55, 0.50, 0.43), 0.96, "cliff rock pieces (v1.50); the game draws it with shaders/rock.gdshader"),
+    "Leaf": ((1.0, 1.0, 1.0), 1.0, "vine rows (v1.49): the colour is in the mesh; the game draws it with the ground plant shader"),
 }
 
 

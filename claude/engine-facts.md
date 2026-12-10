@@ -42,3 +42,45 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
   `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
   textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
+
+## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
+- A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
+  a sheared "up" (foot to top edge of a leaning wall). Draws correctly in both renderers.
+- A `tint` above 1 on `plaster_tex.gdshader` gave a clearly different colour in the PC renderer
+  than in the browser one (more orange). Keep multipliers at or below 1 and recolour the
+  texture file instead.
+- 3,924 pieces of about 400 triangles in 330 MultiMesh batches with a visibility range added
+  0.3 to 0.4 million triangles to the widest views and no measurable re-planning time.
+
+## Repeated pieces: counting them and making them cheap (measured 10 Dec 2026, v1.49)
+- `RENDER_TOTAL_PRIMITIVES_IN_FRAME` does **not** multiply MultiMesh instances in the browser
+  renderer. 7,400 vine pieces and 3,900 wall pieces barely moved it while frame time rose by
+  half. Measure frame time instead: `--timing` prints "Frame time in <view>".
+- Godot's reduced versions (mesh LOD) **do** work for MultiMesh, chosen per batch, but at the
+  default they switch at about 1 pixel per edge, i.e. hundreds of metres for metre-sized
+  pieces. `GeometryInstance3D.lod_bias` below 1 switches sooner (0.1 = ten times sooner). On the
+  terrace walls that took frame time from +25% to about +5%.
+- Reduction deletes small separate lumps whole (a row of three leaf lumps became dots). A piece
+  that must survive reduction should be one connected skin. Pieces of under about 80 triangles
+  got no reduced versions at all.
+- A box with a bevel is about 44 triangles; five plain faces are 10. It matters at thousands
+  of copies.
+
+## Per-object shader numbers and spare texture coordinates (measured 10 Dec 2026, v1.51)
+- **`instance uniform` (a shader number set per object with `set_instance_shader_parameter`)
+  works in the browser renderer but only for 4,096 objects** ("Too many instances using shader
+  instance variables ... Maximum items supported by this hardware is: 4096"). A town has far
+  more wall pieces. Do not build on it for anything placed per house piece.
+- What works instead: write the facts into the model. Blender UV layers come through the
+  `.glb` import as `UV` and `UV2` and can carry any two pairs of numbers per piece at no
+  running cost. **The glTF exporter flips the second number of each pair (v becomes 1 - v)**;
+  store `1 - value` in Blender to read `value` in Godot.
+- Not measured: what a shader reads as UV2 on a mesh that has none. `mesh_builder.gd` writes an
+  explicit all-zero UV2 on code-built meshes so the question does not arise.
+- A texture can be read in the vertex stage (`textureLod(..., 0.0)`) at the object's origin
+  (`MODEL_MATRIX[3]`) to get a stable random number per object, in both renderers.
+
+## GDScript numbers (10 Dec 2026, v1.52)
+- `PackedFloat32Array` stores 32-bit numbers, ordinary `float` variables are 64-bit. Comparing a
+  number with the copy of itself just stored in a `PackedFloat32Array` can fail (the copy is
+  rounded). It broke a shortest-path search; use `PackedFloat64Array` where values are compared.

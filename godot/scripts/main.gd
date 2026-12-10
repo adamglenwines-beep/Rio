@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.47 · Real rock, pebbles and dry-stone walls"
+const VERSION := "Borgo · Godot test v1.55 · Adam's settings are the defaults"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -224,7 +224,7 @@ var bounce: DirectionalLight3D
 var full_renderer := false
 var grade_tex: GradientTexture1D
 var grade_on := true
-var tone_idx := 0
+var tone_idx := 2                 # v1.55: Filmic is the default (Adam, 10 Dec); --tone=0 is ACES
 const TONES := [["ACES", Environment.TONE_MAPPER_ACES], ["AgX", Environment.TONE_MAPPER_AGX], ["Filmic", Environment.TONE_MAPPER_FILMIC]]
 const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 degrees up, from the west
 var base := {}
@@ -253,13 +253,24 @@ var valley_sea: Sea                      # the valley's sea on the paths test
 var afloat_boats: Array = []             # kit boats on the water, handed to the sea so they ride it
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
+var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
+var terrace_walls: TerraceWalls
+var terrace_piece_mat: ShaderMaterial    # the material of the wall pieces
+var crag_mat: ShaderMaterial             # cliff rock pieces (v1.50)
+var far_cfg := {}                        # data/ground.json -> far_ridges (v1.50)
+var far_ridges_on := true
+var crag_holder: Node3D
+static var crags_on := true
+var crag_xf := []                        # [MultiMesh, transforms, places] per shape, for hiding built-on ones
 var rock_on := true
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
+const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_painted := true
+var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var cam: Camera3D
 var fader := ViewFader.new()
 
@@ -267,6 +278,10 @@ var fader := ViewFader.new()
 func _ready() -> void:
 	Props.lamp_points.clear()
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--bareopenings":
+			Kit.bare = true
+		if arg == "--householdson":              # v1.54: house looks and growth follow the households
+			Households.on = true
 		if arg == "--straight":
 			House.wonk = 0.0
 		if arg.begins_with("--crooked="):
@@ -340,6 +355,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--nofade":
 			fader.enabled = false
+		if arg == "--fade":
+			fader.enabled = true
 		if arg.begins_with("--mouse="):            # a pretend mouse position for screenshots: x,y in pixels
 			var mp := arg.trim_prefix("--mouse=").split(",")
 			fader.fixed_mouse = Vector2(float(mp[0]), float(mp[1]))
@@ -369,9 +386,21 @@ func _ready() -> void:
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
 			_apply_lighting(false)
+		if arg == "--fulllight":
+			_apply_lighting(true)
+		if arg == "--stains":
+			walls_stained = true
+		if arg == "--paintedwalls":
+			walls_painted = true
+		if arg == "--nostains":
+			walls_stained = false
+			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
+	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
+	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--cam="):       # an extra view for screenshots: name,x,y,z,yaw,pitch,dist,fov
 			var c := arg.trim_prefix("--cam=").split(",")
@@ -391,12 +420,55 @@ func _ready() -> void:
 			_rebuild.call_deferred()
 			return
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--services=") and field:        # stand-in services for the households print: kind:x:z,kind:x:z
+			for part in arg.trim_prefix("--services=").split(","):
+				var b := part.split(":")
+				var at := Vector2(float(b[1]), float(b[2]))
+				field.services.append({"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0})
+			field.services_changed()
+			if Households.on:
+				field.refresh(false)
+		if arg.begins_with("--reach=") and field:           # the reach view: all / water / food / fuel / faith
+			field.reach_view = arg.trim_prefix("--reach=")
+			field.services_changed()
+		if arg.begins_with("--turns=") and field:           # work the town out again this many times (households take a turn each)
+			for i in int(arg.trim_prefix("--turns=")):
+				field.refresh(false)
+		if arg == "--placetest" and field:                  # the place tool, tried by script (v1.53)
+			_place_test()
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
+			var t0 := Time.get_ticks_msec()
+			var fams: Array = field.households.step(field.households_town())
+			print(Households.report(fams))
+			print("Households: worked out in %d ms" % (Time.get_ticks_msec() - t0))
 		if arg == "--clicktest" and field:
 			_click_test()
 		if arg.begins_with("--shots="):
 			_shots(arg.trim_prefix("--shots="))
 		if arg.begins_with("--film="):
 			_film(arg.trim_prefix("--film="))
+
+
+## The place tool tried by script (--placetest): what a player's clicks would do.
+func _place_test() -> void:
+	var say := func(what: String, why: String) -> void:
+		print("Place test: %s -> %s; %s" % [what, "placed" if why == "" else why, field.reach_note.strip_edges().replace("\n", ", ")])
+	var sp: Array = field.springs()
+	var off: Vector2 = sp[0] + Vector2(40, 3)
+	say.call("fountain away from any spring", field.place_service("fountain", off))
+	say.call("fountain 4 m from the first spring", field.place_service("fountain", sp[0] + Vector2(4, 0)))
+	say.call("a second fountain on the same spring", field.place_service("fountain", sp[0] + Vector2(-2, 1)))
+	if field.plots.houses.size() > 0:
+		say.call("shrine inside a house", field.place_service("shrine", field.plots.houses[0].c))
+	say.call("shrine beside the fountain (too close)", field.place_service("shrine", sp[0] + Vector2(1.5, 0)))
+	say.call("shrine 6 m from the fountain", field.place_service("shrine", sp[0] + Vector2(6, 0)))
+	say.call("market stall", field.place_service("market_stall", sp[0] + Vector2(-6, 2)))
+	say.call("wood store", field.place_service("wood_store", sp[0] + Vector2(0, 7)))
+	PlotField.fountains_anywhere = true
+	say.call("fountain away from any spring, with 'anywhere' on", field.place_service("fountain", off))
+	PlotField.fountains_anywhere = false
+	print("Place test: remove the nearest thing to the first spring -> %s; %d left" % [str(field.remove_service(sp[0])), field.services.size()])
 
 
 ## Remember how a house was bent, so things fixed to its walls can be bent the same way.
@@ -771,6 +843,11 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	Kit.ready()
+	var S: Dictionary = Kit.rules.get("stains", {})
+	if not S.is_empty():
+		wm.set_shader_parameter("stain_a", Vector4(float(S.sill_streaks), float(S.fitted_patches), float(S.rust), float(S.flaking)))
+		wm.set_shader_parameter("stain_b", Vector4(float(S.blank_wall), float(S.streak_length), float(S.brick_keeps_clear), 0.0))
 	return wm
 
 
@@ -1113,6 +1190,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	fm.set_shader_parameter("tex_amount", 0.0 if plain_ground else float(gcfg.amount))
 	# rock, pebbles and dry-stone walls (v1.47); --paintedrock gives the painted rock back
 	rock_cfg = gcfg.rock
+	far_cfg = gcfg.far_ridges
+	far_ridges_on = bool(far_cfg.on) and not OS.get_cmdline_user_args().has("--noridges")
 	rock_on = bool(rock_cfg.on) and not OS.get_cmdline_user_args().has("--paintedrock")
 	fm.set_shader_parameter("rock_tex", load("res://textures/rock_pebble.png"))
 	for key in ["rock_tile", "rock_tile_far", "rock_hue", "rock_contrast", "pebble_amount", "pebble_contrast", "pebble_tile", "pebble_tile_far"]:
@@ -1182,6 +1261,34 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		GroundCover.on = false
 	add_child(cover)
 	field.after_refresh = cover.rebuild
+	# crags set into the cliffs (v1.50); --nocrags
+	if PlotField.hill and PlotField.land == "valley" and bool(gcfg.crags.on):
+		if OS.get_cmdline_user_args().has("--nocrags"):
+			crags_on = false
+		_valley_crags(gcfg.crags, cover)
+		field.after_refresh = func():
+			cover.rebuild()
+			_crags_rehide(gcfg.crags, cover)
+	# terrace walls as pieces (v1.48, scripts/terrace_walls.gd); --flatterraces leaves the flat faces
+	if terrace_grid.size() == 3 and bool(gcfg.terrace_walls.on):
+		terrace_walls = TerraceWalls.new()
+		terrace_walls.cfg = gcfg.terrace_walls
+		terrace_walls.vcfg = gcfg.vines
+		if OS.get_cmdline_user_args().has("--novines"):
+			TerraceWalls.vines_on = false
+		terrace_walls.mat = terrace_piece_mat
+		terrace_walls.cover = cover
+		if OS.get_cmdline_user_args().has("--flatterraces"):
+			TerraceWalls.on = false
+		add_child(terrace_walls)
+		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
+		_rock_look()
+		_vine_look()
+		terrace_grid = []
+		field.after_refresh = func():
+			cover.rebuild()
+			terrace_walls.rehide()
+			_crags_rehide(gcfg.crags, cover)
 	field.panel_extra = cover.add_button
 	field.palette_changed = _palette_env
 	_palette_env.call_deferred()
@@ -1238,6 +1345,8 @@ func _valley_ground(mat: Material) -> void:
 		var norms := PackedVector3Array()
 		var parts := PackedVector3Array()
 		var idx := PackedInt32Array()
+		if st == 1.0:
+			terrace_grid = [parts, n, half]
 		verts.resize(n * n)
 		norms.resize(n * n)
 		parts.resize(n * n)
@@ -1247,9 +1356,12 @@ func _valley_ground(mat: Material) -> void:
 				var z := -half + iz * st
 				var p := PlotField.valley_parts(x, z)
 				parts[iz * n + ix] = p
-				verts[iz * n + ix] = Vector3(x, PlotField.terraced(p.x, p.y) * p.z - (1.0 - p.z) * sea_depth + float(grid[2]), z)
+				verts[iz * n + ix] = Vector3(x, PlotField.terraced(p.x, p.y) * p.z - (1.0 - p.z) * sea_depth + float(grid[2]) + (_far_rise(x, z) if st > 1.0 else 0.0), z)
 				var e := 0.5
 				norms[iz * n + ix] = Vector3(PlotField.height(x - e, z) - PlotField.height(x + e, z), 2.0 * e, PlotField.height(x, z - e) - PlotField.height(x, z + e)).normalized()
+				if st > 1.0 and far_ridges_on:
+					var e2 := 4.0
+					norms[iz * n + ix] = Vector3(PlotField.height(x - e2, z) + _far_rise(x - e2, z) - PlotField.height(x + e2, z) - _far_rise(x + e2, z), 2.0 * e2, PlotField.height(x, z - e2) + _far_rise(x, z - e2) - PlotField.height(x, z + e2) - _far_rise(x, z + e2)).normalized()
 		for iz in n - 1:
 			for ix in n - 1:
 				if st > 1.0 and absf(-half + (ix + 0.5) * st) < 136.0 and absf(-half + (iz + 0.5) * st) < 136.0:
@@ -1444,12 +1556,23 @@ func _clip_k(poly: Array, level: float, side: float) -> Array:
 	return res
 
 
-## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
+## Vine rows on or off (v1.49): the rows themselves, and how much painted green stays under them.
+func _vine_look() -> void:
+	if terrace_walls == null:
+		return
+	var vines: bool = TerraceWalls.vines_on and bool(terrace_walls.vcfg.on)
+	terrace_walls._vine_holder.visible = vines
+	if field_mat != null:
+		field_mat.set_shader_parameter("painted_rows", float(terrace_walls.vcfg.paint) if vines else 1.0)
+
+
 ## Rock look on or off (v1.47): the ground shader's rock and pebbles, the terrace walls'
 ## dry-stone texture and fill light, and the boulders' texture. Numbers: data/ground.json -> rock.
 func _rock_look() -> void:
 	if field_mat != null:
 		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+	if crag_mat != null:
+		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 	if terrace_mat != null:
 		var w: Dictionary = rock_cfg.wall
 		var old: ShaderMaterial = mats["rubble"]
@@ -1460,8 +1583,22 @@ func _rock_look() -> void:
 		terrace_mat.set_shader_parameter("tex_scale", float(w.scale) if rock_on else old.get_shader_parameter("tex_scale"))
 		var t: Array = w.tint
 		terrace_mat.set_shader_parameter("tint", Vector3(t[0], t[1], t[2]) if rock_on else Vector3(0.96, 0.90, 0.78))
-		terrace_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
+		var pieces_on := terrace_walls != null and TerraceWalls.on
+		terrace_mat.set_shader_parameter("gain", (float(w.gain) if rock_on else 0.9) * (float(terrace_walls.cfg.flat_gain) if pieces_on else 1.0))
 		terrace_mat.set_shader_parameter("fill", float(w.fill) if rock_on else 0.0)
+		# the wall pieces (v1.48) are separate stones, so they take a plain rock surface, not a
+		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
+		if terrace_piece_mat == null:
+			terrace_piece_mat = terrace_mat.duplicate()
+		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
+			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
+		terrace_piece_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
+		if rock_on:
+			var pm: Array = w.piece_tint
+			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
+			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
+			terrace_piece_mat.set_shader_parameter("tex_scale", float(w.piece_scale))
+			terrace_piece_mat.set_shader_parameter("tint", Vector3(t[0] * pm[0], t[1] * pm[1], t[2] * pm[2]))
 	if boulder_mat != null:
 		var b: Dictionary = rock_cfg.boulder
 		boulder_mat.albedo_texture = _tex("boulder_c") if rock_on else null
@@ -1471,6 +1608,130 @@ func _rock_look() -> void:
 		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
 
 
+## Crags set into the cliffs (v1.50): rock pieces from tools/kit/rocks.py, scattered where the
+## valley's ground is steep, turned to face out of the slope and part buried. Drawing only: the
+## ground the rules see is unchanged. Numbers: data/ground.json -> crags.
+func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
+	Kit.ready()
+	if not Kit.has("crag"):
+		return
+	var t0 := Time.get_ticks_msec()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(cfg.seed)
+	var ledges: Array = Kit.pieces["crag"].get("ledges", ["LedgeA"])
+	var starts := []                                    # Vector3 of each run's start, to keep runs apart
+	var many := {}
+	var shore: float = PlotField.V.shore_z
+	var count := 0
+	var runs := 0
+	for i in int(cfg.tries):
+		var p := Vector2(rng.randf_range(-138.0, 138.0), rng.randf_range(shore - float(cfg.inland), shore + float(cfg.seaward)))
+		var y0 := PlotField.height(p.x, p.y)
+		if y0 < float(cfg.min_height) or _crag_slope(p).y < float(cfg.min_steep) or PlotField.valley_parts(p.x, p.y).y > 0.02:
+			continue                                         # not in the sea, only on steep bare rock, not on farm terraces
+		var clash := false
+		for q in starts:
+			if absf(q.y - y0) < float(cfg.bed_gap) and Vector2(q.x, q.z).distance_to(p) < float(cfg.run_gap):
+				clash = true
+				break
+		if clash:
+			continue
+		starts.append(Vector3(p.x, y0, p.y))
+		runs += 1
+		# a bed of rock: ledges one after another along the cliff at this height, both ways
+		var size := lerpf(float(cfg.size[0]), float(cfg.size[1]), pow(rng.randf(), float(cfg.size_bias)))
+		var thick := size * rng.randf_range(float(cfg.thick[0]), float(cfg.thick[1]))
+		var each := int(round(rng.randf_range(float(cfg.run[0]), float(cfg.run[1])) * 0.5))
+		for way in [1.0, -1.0]:
+			var at := p
+			for k in each:
+				var sl := _crag_slope(at)
+				if sl.y < float(cfg.min_steep) or PlotField.valley_parts(at.x, at.y).y > 0.02:
+					break
+				var o := Vector2(sl.x, sl.z)
+				var zdir := Vector3(o.x, 0.0, o.y).rotated(Vector3.UP, rng.randf_range(-0.12, 0.12))
+				var xdir := Vector3.UP.cross(zdir).normalized()
+				var sx := size * rng.randf_range(0.85, 1.25)
+				var sz := size * rng.randf_range(0.8, 1.3)
+				var shape: String = ledges[rng.randi() % ledges.size()]
+				if k > 0 or way > 0.0:
+					if not many.has(shape):
+						many[shape] = {"xf": [], "at": PackedVector2Array()}
+					many[shape].xf.append(Transform3D(Basis(xdir * sx, Vector3.UP * thick * rng.randf_range(0.85, 1.15), zdir * sz),
+						Vector3(at.x, y0 + rng.randf_range(-0.1, 0.1) * thick, at.y) - zdir * (float(cfg.embed) * sz)))
+					many[shape].at.append(at)
+					count += 1
+				# on along the cliff, then back onto this height
+				at += Vector2(xdir.x, xdir.z) * (way * 3.0 * sx * float(cfg.lap))
+				for it in 3:
+					var g := _crag_slope(at)
+					var dy := PlotField.height(at.x, at.y) - y0
+					var grade := tan(acos(clampf(1.0 - g.y, 0.05, 1.0)))
+					at += Vector2(g.x, g.z) * clampf(dy / maxf(grade, 0.3), -2.0, 2.0)
+	crag_mat = ShaderMaterial.new()
+	crag_mat.shader = load("res://shaders/rock.gdshader")
+	crag_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	crag_mat.set_shader_parameter("rock_tex", load("res://textures/rock_pebble.png"))
+	for key in ["rock_tile", "rock_tile_far", "rock_hue", "rock_contrast"]:
+		crag_mat.set_shader_parameter(key, float(rock_cfg[key]))
+	for key in ["far_from", "far_to", "wet_height", "wet_dark"]:
+		if field_mat != null and field_mat.get_shader_parameter(key) != null:
+			crag_mat.set_shader_parameter(key, field_mat.get_shader_parameter(key))
+	crag_holder = Node3D.new()
+	crag_holder.name = "Crags"
+	add_child(crag_holder)
+	for shape in many:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Kit.mesh("crag", shape)
+		mm.instance_count = many[shape].xf.size()
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = crag_mat
+		crag_holder.add_child(mmi)
+		crag_xf.append([mm, many[shape].xf, many[shape].at])
+	crag_holder.visible = crags_on
+	_crags_rehide(cfg, cover)
+	_rock_look()
+	print("Cliff rocks: %d ledges in %d beds, %d ms" % [count, runs, Time.get_ticks_msec() - t0])
+
+
+## Higher ridges behind the valley (v1.50): extra height on the far ground only (beyond the
+## part the town can use), so the rules see the same land. Numbers: data/ground.json -> far_ridges.
+func _far_rise(x: float, z: float) -> float:
+	if not far_ridges_on or far_cfg.is_empty():
+		return 0.0
+	var r := maxf(absf(x), absf(z))
+	var a := smoothstep(float(far_cfg.from), float(far_cfg.to), r)
+	if a <= 0.0:
+		return 0.0
+	var shore: float = PlotField.V.shore_z
+	var inland := smoothstep(shore - float(far_cfg.coast_clear), shore - float(far_cfg.coast_clear) - 80.0, z)
+	var shape := 0.62 + 0.3 * sin(x * 0.021 + 1.3) * cos(z * 0.017 + 0.4) + 0.18 * sin(x * 0.05 + z * 0.043)
+	return float(far_cfg.height) * a * inland * shape
+
+
+## The ground's outward direction on plan (x, z) and its steepness (y: 0 flat, 1 a wall).
+func _crag_slope(p: Vector2) -> Vector3:
+	var e := 1.0
+	var n := Vector3(PlotField.height(p.x - e, p.y) - PlotField.height(p.x + e, p.y), 2.0 * e, PlotField.height(p.x, p.y - e) - PlotField.height(p.x, p.y + e)).normalized()
+	var o := Vector2(n.x, n.z)
+	if o.length() < 1e-4:
+		return Vector3(1.0, 0.0, 0.0)
+	o = o.normalized()
+	return Vector3(o.x, 1.0 - n.y, o.y)
+
+
+## Hide crags that stand where the town is built (after every re-plan).
+func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
+	for b in crag_xf:
+		var mm: MultiMesh = b[0]
+		for i in b[1].size():
+			var built: bool = cover != null and cover.wear_at(b[2][i]) > float(cfg.hide_wear)
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
+
+
+## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
 func _valley_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
@@ -2026,7 +2287,7 @@ func _environment() -> void:
 	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(moon)
 	moon.look_at_from_position(Vector3(-14, 22, 16), Vector3.ZERO)
-	_apply_lighting(full_renderer)
+	_apply_lighting(full_renderer and LIGHTING_NEW_BY_DEFAULT)
 
 
 ## Sun height above the horizon at a given hour, from -1 (midnight) to 1 (overhead at noon).
@@ -2386,7 +2647,7 @@ func _ui() -> void:
 	row.add_child(fb)
 	if full_renderer:
 		var lb := Button.new()
-		lb.text = " Lighting: new "
+		lb.text = " Lighting: new " if lighting_full else " Lighting: old "
 		lb.tooltip_text = "Switch between the new full lighting and the original basic lighting"
 		lb.focus_mode = Control.FOCUS_NONE
 		lb.pressed.connect(func():
@@ -2451,7 +2712,7 @@ func _ui() -> void:
 		_rebuild())
 	row.add_child(wb)
 	var gb := Button.new()
-	gb.text = " Grade: on "
+	gb.text = " Grade: on " if grade_on else " Grade: off "
 	gb.tooltip_text = "Colour grade: slightly cooler shadows, slightly warmer highlights"
 	gb.focus_mode = Control.FOCUS_NONE
 	gb.pressed.connect(func():
@@ -2468,7 +2729,7 @@ func _ui() -> void:
 		pb.text = " Parallax: %s " % PARALLAX_NAMES[parallax_mode])
 	row.add_child(pb)
 	var pwb := Button.new()
-	pwb.text = " Walls: painted "
+	pwb.text = " Walls: painted " if walls_painted else " Walls: plain "
 	pwb.tooltip_text = "Painted walls (v1.16): muted colour, gradient, repainted patches, rain streaks. Plain = the v1.15 look"
 	pwb.focus_mode = Control.FOCUS_NONE
 	pwb.pressed.connect(func():
@@ -2476,6 +2737,15 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
 	row.add_child(pwb)
+	var stb := Button.new()
+	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
+	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
+	stb.focus_mode = Control.FOCUS_NONE
+	stb.pressed.connect(func():
+		walls_stained = not walls_stained
+		RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
+		stb.text = " Stains: fitted " if walls_stained else " Stains: as before ")
+	row.add_child(stb)
 	var sb := Button.new()
 	sb.text = " Shore: new " if shore_new else " Shore: old "
 	sb.tooltip_text = "The sea's edge (v1.39): pale shallows, foam where water meets land, damp sand. Old = the flat sheet of v1.38"
@@ -2533,6 +2803,37 @@ func _ui() -> void:
 				field.refresh()                              # doors on an upper lane are part of it, so plan again
 			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
 		row.add_child(hb)
+	if terrace_walls != null:
+		var twb := Button.new()
+		twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat "
+		twb.tooltip_text = "Dry-stone terrace walls built of separate stones, with capping stones and steps (v1.48). Flat = the plain wall faces as before."
+		twb.focus_mode = Control.FOCUS_NONE
+		twb.pressed.connect(func():
+			TerraceWalls.on = not TerraceWalls.on
+			terrace_walls.visible = TerraceWalls.on
+			_rock_look()
+			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
+		row.add_child(twb)
+	if crag_holder != null:
+		var cgb := Button.new()
+		cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off "
+		cgb.tooltip_text = "Rock pieces set into the cliffs to break their smooth shape (v1.50)."
+		cgb.focus_mode = Control.FOCUS_NONE
+		cgb.pressed.connect(func():
+			crags_on = not crags_on
+			crag_holder.visible = crags_on
+			cgb.text = " Cliff rocks: on " if crags_on else " Cliff rocks: off ")
+		row.add_child(cgb)
+	if terrace_walls != null and bool(terrace_walls.vcfg.on):
+		var vnb := Button.new()
+		vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off "
+		vnb.tooltip_text = "Rows of low vines on the worked terraces (v1.49). Off = the painted green patches as before."
+		vnb.focus_mode = Control.FOCUS_NONE
+		vnb.pressed.connect(func():
+			TerraceWalls.vines_on = not TerraceWalls.vines_on
+			_vine_look()
+			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
+		row.add_child(vnb)
 	if PlotField.hill and PlotField.land == "valley":
 		var rkb := Button.new()
 		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
@@ -2677,6 +2978,12 @@ func _shots(dir: String) -> void:
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Drawn in %s: %d objects, %d triangles, %d draw calls" % [v.name, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
+			# how long a frame takes here (v1.49): the triangle count above does not multiply
+			# repeated pieces (MultiMesh), so this is the honest comparison between two builds
+			var f0 := Time.get_ticks_usec()
+			for i in 4:
+				await RenderingServer.frame_post_draw
+			print("Frame time in %s: %d ms" % [v.name, int((Time.get_ticks_usec() - f0) / 4000.0)])
 		for a in OS.get_cmdline_user_args():             # --frames=N: N more pictures a second apart, to check movement (v1.40)
 			if a.begins_with("--frames="):
 				for k in int(a.trim_prefix("--frames=")):

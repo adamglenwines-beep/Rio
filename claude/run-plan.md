@@ -190,23 +190,23 @@ At the very top keep a table of every version with a one-line state, so he can s
   go near-black. *Done when* the cliff, beach and terrace views are textured and no wall is
   a dark slab.
 
-- [ ] **T2 · Terrace walls as pieces.** Dry-stone wall pieces made in Blender (runs, ends, a
+- [x] v1.48 (no separate end pieces: walls taper to the ground) **T2 · Terrace walls as pieces.** Dry-stone wall pieces made in Blender (runs, ends, a
   capping course, steps up between terraces) placed along the terrace lines in place of flat
   faces. Terraces stop cleanly at the town: no strip running into a house wall, no thin spikes
   near the valley floor. *Done when* terraces look built close up and hold together from the sea.
 
-- [ ] **T3 · Low vine rows.** Rows of low vines on the worked terraces, in place of the
+- [x] v1.49 **T3 · Low vine rows.** Rows of low vines on the worked terraces, in place of the
   painted green rows. Vines only: no trees, no olives. Built so many rows are cheap to draw
   and thin out with distance. *Done when* the terraces read as vineyards from the town and
   from the sea.
 
-- [ ] **T4 · Cliff shapes (risky; up to three tries).** Rock pieces made in Blender (faces,
+- [x] v1.50 (ledges kept on the third try; gullies, fallen blocks and higher ridges not done) **T4 · Cliff shapes (risky; up to three tries).** Rock pieces made in Blender (faces,
   ledges, gullies, fallen blocks) set along the coast over the smooth ground, textured as in
   T1, and higher ridges so the valley stops reading as dunes. Keep a try only if it clearly
   beats the published cliffs in the fixed views; otherwise drop it and say so. The rules
   (houses, lanes) must still see the same ground.
 
-- [ ] **S1 · Staining.** First the check Adam asked for: render the same house front with its
+- [x] v1.51 (rust only where a balcony rail meets the wall, not below the slab) **S1 · Staining.** First the check Adam asked for: render the same house front with its
   windows, shutters and doors hidden, beside the normal one, and keep the pair in `REVIEW.md`
   (he noticed the blank back of a wall looks more weathered than its front). Then make the
   wall paint know where the openings are: streaks from sill ends, patches sized to fit between
@@ -220,7 +220,7 @@ Read `claude/game-framework.md` first; it is the design. `claude/handoff-2026-12
 lists how the uses and growth builds differ from it. This is a first slice: no goods, no
 production chains, no trade, no coin, no town levels. All numbers are guesses in data files.
 
-- [ ] **G1 · Household rules, no drawing.** A new rules script and data file: one family per
+- [x] v1.52 **G1 · Household rules, no drawing.** A new rules script and data file: one family per
   home floor; household levels 1 and 2 from the framework; needs for level 1 (water, food,
   fuel, faith) and as much of level 2 as needs no goods; "in reach" measured in climbing
   effort along lanes, not metres; wealth = the share of the current level's needs met; bands
@@ -229,7 +229,7 @@ production chains, no trade, no coin, no town levels. All numbers are guesses in
   results. No change to what is drawn. *Done when* the tests pass and a `--households` print
   lists each family's needs and wealth.
 
-- [ ] **G2 · Things to place.** Simple stand-ins the player places with a click, using
+- [x] v1.53 **G2 · Things to place.** Simple stand-ins the player places with a click, using
   existing kit pieces where they exist (`shrine.glb`, the fountain and well props, a market
   stall, a wood store): fountain (water), shrine (faith), market stall (food), wood store
   (fuel). Each supplies without limit for now. Springs as fixed spots on each ground, with the
@@ -237,7 +237,7 @@ production chains, no trade, no coin, no town levels. All numbers are guesses in
   A view that shows each house's reach to each service. *Done when* placing a fountain
   visibly changes which houses have water.
 
-- [ ] **G3 · Wealth shows, and growth has a reason.** Each house's wealth band comes from its
+- [x] v1.54 **G3 · Wealth shows, and growth has a reason.** Each house's wealth band comes from its
   households (not random) and drives the look it already has: plaster condition, shutters,
   and the amount of plants from F1. Growth (v1.34) is driven by how well the town meets
   needs, not by the clock; family floors follow household level (one at level 1, up to two at

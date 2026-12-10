@@ -23,7 +23,7 @@ const GHOST := Color(1.0, 0.96, 0.88, 0.13)
 const GHOST_EDGE := Color(0.25, 0.18, 0.12, 0.5)
 
 var cam: Camera3D
-var enabled := true
+var enabled := false               # v1.55: off by default (Adam, 10 Dec); the button or --fade turns it on
 var cursor := false
 var instant := false              # no lingering (screenshots)
 var fixed_mouse = null            # a pretend mouse position (screenshots)

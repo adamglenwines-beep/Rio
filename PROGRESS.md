@@ -2021,3 +2021,112 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   the cliffs keep the colours they had.
 - Tried and changed: wall stones at 0.4 copies per metre showed a grid from far off; 0.28 does not.
 - No normal map on the rock (it would need another texture); the relief is only in the colour.
+
+### T2 · Terrace walls as pieces (v1.48)
+- Stone wall pieces, caps and steps laid along the terrace lines (`terrace_walls.gd`); the
+  ground is unchanged. Off switch: "Terrace walls" button, `--flatterraces`.
+- Decision made without asking: no separate end pieces. Walls run on, getting lower, until
+  the terraces have faded to 12% and the wall would be under 25 cm; that tapers them into the
+  ground. The terrain's own fading of terraces near the valley floor is unchanged, because
+  changing it would move the ground under houses.
+- Decision made without asking: steps cut from one per 45 m to one per 130 m of wall; at 45 m
+  they showed from the sea as a rash of dots.
+- Three rounds on the look of the stones (too pale and regular; then joints showing the pale
+  wall behind; then joints too wide). Stopped at the third: still more regular than a real
+  dry-stone wall, said so in REVIEW.md.
+- A colour multiplier above 1 on the piece texture looked different in the two renderers, so
+  the texture was recoloured in the file instead (`wall_stone_c.jpg`).
+- Cameras under the ground show house bases hanging below floors as "pillars in the sea":
+  a false alarm, as in H1.
+
+### T3 · Low vine rows (v1.49)
+- Vine rows on every worked terrace, laid by the terrace wall script; "Vines" button, `--novines`.
+- Found while checking: the triangle counter in `--timing` does not multiply MultiMesh pieces,
+  so v1.48's wall pieces were much dearer than reported (about +25% frame time in wide views,
+  and vines on top made it +43 to +69%). Fixed in this version: `lod_bias` on the batches so
+  Godot's reduced versions are used, cheaper caps, and a vine piece of 48 triangles. Now +2 to
+  +20%. `--timing` prints a frame time per view from now on; use that, not triangles.
+- Two tries at the vine piece. First: three leafy lumps per 2 m (looked better close up, but
+  Godot's reduction deleted whole lumps and the rows turned to dots). Second, kept: one
+  continuous band, which holds as a row at any distance.
+- Decision made without asking: rows cast no shadows; the painted green is kept at 30% under
+  the vines, not removed; vines do not sway.
+- An edit script with a wrong "old" line stopped itself and changed nothing, as intended; the
+  pictures taken straight after it were of the unchanged game and were thrown away.
+
+### T4 · Cliff shapes (v1.50)
+- Three tries, as allowed. 1: rounded crags (dropped: boulders stuck on a cliff; landed on
+  terrace walls). 2: ledges and ribs (ribs dropped: posts). 3: ledges in runs along one
+  height (kept: clearly better from the sea, the beach and the cliff foot).
+- Higher ridges: one try on the far ground only, dropped (a wall of bare rock behind the
+  town). Left in the code, off in `ground.json -> far_ridges`.
+- Not done: gullies, new fallen blocks. Pieces can only add rock; cutting into the cliff would
+  change the ground the rules see.
+- Decision made without asking: no ledges on farm terraces or trodden ground.
+
+### S1 · Staining (v1.51)
+- Check first (Adam's instruction): `--bareopenings` hides everything but wall plaster. Pair kept in
+  `REVIEW.md`. Finding: weathering was blind to openings, shutters cover the piers, and sun flattens fronts.
+- Try 1, per-object shader numbers: dropped, the browser renderer caps them at 4,096 objects.
+- Try 2 (kept): opening position baked into the wall models as UV / UV2 by `make_kit.py`; 32 pieces
+  rebuilt, `kit.json` pieces unchanged. A fault on the way: the exporter flips v, so narrow bays read
+  as corners and whole walls flaked; found by drawing the zones as colours.
+- Readings taken without asking: "rust below iron" done only at balcony railing fixings (the piece
+  below a balcony cannot know about it without per-object numbers); "stronger on fronts than blank
+  walls" done by weakening general weathering on walls with no opening (`blank_wall` 0.65) and
+  adding the fitted stains only on walls with openings.
+- Numbers in `godot/data/kit.json -> rules -> stains`. Switch: button and `--nostains`.
+- Checks: fixed views browser, no errors; stains off/on frame time within noise; click test 11 lines,
+  0 errors; PC renderer close-ups fine.
+
+### G1 · Household rules (v1.52)
+- `godot/scripts/households.gd`, `godot/data/households.json`, `godot/tests/households_test.gd` (25 checks, all pass).
+- Readings taken without asking: a market stall counts as a market in reach for level 2; home floors
+  counted as growth counts them (floors above the ground floor, or the single floor); effort the same
+  both ways; level 2's goods needs listed as "later" and not counted.
+- One fault found by the tests: 32-bit rounding in the shortest-walk search (noted in engine-facts).
+- Valley trial with one of each service at the shore end: 206 families, 88 getting by, 118 prosperous, 80 ms.
+- Nothing drawn differs; fixed views not retaken (v1.51's stand).
+
+### G2 · Things to place (v1.53)
+- Place tool, four stand-in services, springs per ground, "Fountains: on springs / anywhere", reach view.
+- Readings taken without asking: the spring rule applies to the fountain; spring spots are guesses; a market
+  stall also counts as "a market in reach".
+- A fault on the way: the shrine's materials did not exist on flat ground (fixed with its own stone material).
+- Checks: 31 script checks pass; `--placetest` on flat, hillside and valley; click test 11 lines, 0 errors;
+  valley re-plan 582 / 697 / 830 ms; one fountain on the west spring gives 133 of 206 families water.
+- Not done: placed things do not survive a change of ground; houses do not avoid springs.
+
+### G3 · Wealth shows, and growth has a reason (v1.54)
+- Behind "Households: on" (off by default): house look from its families' average wealth; a households turn per
+  refresh; growth waits for needs (half met on average, first six free); one family floor at level 1, two at level 2;
+  a panel bottom left.
+- Readings taken without asking: floors-follow-level applies only while Growth is on; one look per house; the
+  arrival numbers are guesses in `households.json -> shows`.
+- Checks: 41 script checks pass; click test with households on 11 lines, 0 errors; fixed views (households off)
+  no errors; timings noisy this hour (rules step 535 to 940 ms across four runs of unchanged code).
+
+## End of the long run of 10 Dec 2026 (v1.47 to v1.54)
+Every chunk in `claude/run-plan.md` is ticked.
+- **Finished:** T1 v1.47 (real rock, pebbles, dry-stone walls) · T2 v1.48 (terrace walls of stones) · T3 v1.49
+  (vine rows) · T4 v1.50 (rock ledges) · S1 v1.51 (stains that know the windows) · G1 v1.52 (household rules) ·
+  G2 v1.53 (things to place, reach view) · G3 v1.54 (wealth shows, growth has a reason).
+- **In progress:** nothing. Branches `run/T1` .. `run/G3` are merged and kept locally only.
+- **Dropped parts, and why:** T2 separate wall end pieces (walls taper instead). T4 gullies and new fallen blocks
+  (pieces can only add rock), rounded crags and upright ribs (two tries looked wrong), higher far ridges (tried once,
+  a wall of bare rock; left in data, off). S1 rust below balcony slabs, lamps and pipe brackets (the browser renderer
+  allows per-object shader numbers for only 4,096 objects; rust is only at balcony railing ends). G1 level-2 goods
+  needs (wait for goods). G3 level-2 ground-floor uses, trades.
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ should say
+  "Borgo · Godot test v1.54 · Wealth shows, and growth has a reason".
+- **Read next:** `REVIEW.md` (one entry per version, with what only Adam can judge and a Verdict line each).
+
+## v1.55 · Adam's settings are the defaults (10 Dec 2026, from a chat)
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.

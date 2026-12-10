@@ -86,6 +86,21 @@ var _replanned := true                       # did the last refresh work the pla
 var _court_cut := PackedByteArray()          # the ground mask as the courtyards left it, kept between growth steps
 var rows_mi := MeshInstance3D.new()           # paving that only changes with the lanes: yard rows and junction wedges
 var life_btn: Button
+var households := Households.new()           # the household rules (v1.52); they remember each family's level
+var services := []                           # buildings that serve needs: {"kind", "at": Vector2, "y"} (placed from G2 on)
+var hh := {}                                 # the households in a few numbers (Households.summary), when they are on
+var hh_panel: Label
+var hh_btn: Button
+var services_node := Node3D.new()            # what the services look like (v1.53)
+var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
+var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
+var place_kind := "fountain"                 # what the place tool puts down
+var reach_view := "off"                      # off / all / one need
+var reach_note := ""                         # how many families have each need in reach
+var place_btn: Button
+var reach_btn: Button
+var anywhere_btn: Button
+static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -99,7 +114,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -126,7 +141,10 @@ func refresh(replan := true) -> void:
 		_planned = plots.houses
 	_empty = []
 	if Growth.on:
-		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO)
+		var cap := Callable()
+		if Households.on:                                       # family floors follow household level (v1.54)
+			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
 		plots.houses = grown.houses
 		_empty = grown.empty
 	else:
@@ -134,6 +152,7 @@ func refresh(replan := true) -> void:
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
+	_households_turn()
 	use_counts = Uses.assign(plots.houses, plots.lines)
 	_uphill()
 	_draw_lanes()
@@ -145,6 +164,7 @@ func refresh(replan := true) -> void:
 	_draw_dressing()
 	_draw_life()
 	_draw_empty()
+	services_changed()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
@@ -152,6 +172,211 @@ func refresh(replan := true) -> void:
 		after_refresh.call()
 	_draw_preview()
 	_status()
+
+
+## The town as the household rules want it (scripts/households.gd): lanes with heights, the
+## houses that stand now with how many floors hold families, and the services.
+func households_town() -> Dictionary:
+	var lanes := []
+	for li in plots.lines.size():
+		var ys := []
+		if hill and li < lane_ys.size():
+			ys = Array(lane_ys[li])
+		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed})
+	var houses := []
+	for h in plots.houses:
+		if h.kind == "annex":
+			continue
+		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
+		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes})
+	return {"lanes": lanes, "houses": houses, "services": services}
+
+
+## A name for a house that stays the same while the town grows: where it stands.
+static func house_id(h: Dictionary) -> String:
+	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
+
+
+## One turn of the households (v1.54, only with "Households: on"): families with every need
+## met move up a level, and each house takes the look of its families' average wealth.
+func _households_turn() -> void:
+	if not Households.on:
+		hh = {}
+		_households_panel()
+		return
+	var fams := households.step(households_town())
+	hh = Households.summary(fams)
+	var look: Dictionary = Households.cfg.shows.look
+	for h in plots.houses:
+		var own: Dictionary = plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
+		var id := house_id(own)
+		if hh.house_wealth.has(id):
+			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]
+	_households_panel()
+
+
+## The small panel: families, levels, bands, needs met.
+func _households_panel() -> void:
+	if hh_panel == null:
+		return
+	hh_panel.get_parent().visible = Households.on
+	if hh.is_empty():
+		return
+	var t := "Households\n%d families in %d houses" % [hh.families, hh.houses]
+	var lv := PackedStringArray()
+	for l in hh.levels:
+		lv.append("level %d: %d" % [l, hh.levels[l]])
+	t += "\n" + ", ".join(lv)
+	t += "\npoor %d, getting by %d, prosperous %d" % [hh.bands.poor, hh.bands.getting_by, hh.bands.prosperous]
+	t += "\nneeds met on average: %d%%" % int(round(hh.wealth * 100.0))
+	for need in hh.needs:
+		t += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
+	if Growth.on:
+		t += "\n" + ("Families are arriving." if Households.family_arrives(Growth.settled, hh.wealth) else "Nobody new comes: under %d%% of needs are met." % int(round(float(Households.cfg.shows.arrive_wealth) * 100.0)))
+	hh_panel.text = t
+
+
+## The springs of this ground (data/households.json -> springs).
+func springs() -> Array:
+	Households.ready()
+	var out := []
+	for q in Households.cfg.springs.get(land, []):
+		out.append(Vector2(q[0], q[1]))
+	return out
+
+
+## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
+## there. Returns "" or the reason it may not.
+func place_service(kind: String, at: Vector2) -> String:
+	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
+	if not chk.ok:
+		return chk.why
+	at = chk.at
+	for h in plots.houses:
+		if Plots._inside(h.poly, at):
+			return "There is a house there."
+	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
+	services_changed()
+	if Households.on:
+		refresh(false)                                         # the houses' looks follow
+	return ""
+
+
+## Materials for kit pieces used by services (the shrine): its stone; other slots keep the
+## model's own colours.
+func _service_km() -> Dictionary:
+	if not mats.has("service_stone"):
+		var sm := StandardMaterial3D.new()
+		sm.vertex_color_use_as_albedo = true
+		sm.albedo_color = Color(0.72, 0.69, 0.63)
+		sm.roughness = 0.9
+		mats["service_stone"] = sm
+	return {"Stone": mats["service_stone"]}
+
+
+## Take away the service nearest a spot, if one is within reach of the click. True if one went.
+func remove_service(at: Vector2) -> bool:
+	var best := -1
+	var bd := 3.0
+	for i in services.size():
+		var d: float = (services[i].at as Vector2).distance_to(at)
+		if d < bd:
+			bd = d
+			best = i
+	if best < 0:
+		return false
+	services.remove_at(best)
+	services_changed()
+	if Households.on:
+		refresh(false)
+	return true
+
+
+## Redraw the services, the springs and the reach view after anything about them changed.
+func services_changed() -> void:
+	Households.ready()
+	var C: Dictionary = Households.cfg
+	for c in services_node.get_children():
+		c.queue_free()
+	var mb := MeshBuilder.new()
+	var stone := Color(0.70, 0.67, 0.61)
+	for s in services:
+		var S: Dictionary = C.services[s.kind]
+		var root := Node3D.new()
+		root.name = s.kind
+		root.position = Vector3(s.at.x, s.y, s.at.y)
+		services_node.add_child(root)
+		var pad: float = float(C.services.pad)
+		mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		for pr in S.props:
+			if pr.has("pillar"):
+				var sz: Array = pr.pillar
+				mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), Basis.IDENTITY, stone)
+				continue
+			var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
+			if pr.has("kit"):
+				Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
+			else:
+				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), pr.get("variant", ""))
+	# springs: a blue ring where the land has water
+	var free := Color(0.25, 0.62, 1.0, 0.9)
+	for q in springs():
+		var used := false
+		for s in services:
+			used = used or (s.at as Vector2).distance_to(q) < 0.5
+		if used:
+			continue
+		var cen := Vector3(q.x, (height(q.x, q.y) if hill else 0.0) + 0.25, q.y)
+		for k in 16:
+			var a0 := TAU * k / 16.0
+			var a1 := TAU * (k + 1) / 16.0
+			var d0 := Vector3(cos(a0), 0, sin(a0))
+			var d1 := Vector3(cos(a1), 0, sin(a1))
+			mb.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
+		mb.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
+	var stone_mat: Material = mats.get("stone", flat_mat)
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "preview": preview_mat})
+	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_draw_reach()
+	_status()
+
+
+## The reach view: over each house a row of markers, one per need, bright when a service is in
+## reach of its door and smaller and red when not. Also counts the families for the status line.
+func _draw_reach() -> void:
+	Households.ready()
+	var V: Dictionary = Households.cfg.view
+	reach_note = ""
+	if reach_view == "off" and services.is_empty():
+		reach_mi.mesh = null
+		return
+	var town := households_town()
+	var eff := households.house_efforts(town)
+	var counts := Households.reach_counts(town, eff, V.needs)
+	for need in V.needs:
+		reach_note += "\n%s in reach: %d of %d families" % [need, counts[need][0], counts[need][1]]
+	if reach_view == "off":
+		reach_mi.mesh = null
+		return
+	var show: Array = V.needs if reach_view == "all" else [reach_view]
+	var mb := MeshBuilder.new()
+	var size: float = float(V.size)
+	var dark := Color(V.unmet[0], V.unmet[1], V.unmet[2])
+	for h in plots.houses:
+		if h.kind == "annex":
+			continue
+		var id := house_id(h)
+		var top: float = (float(h.get("floor_y", 0.0)) if hill else 0.0) + float(h.floors) * 3.0 + float(V.above_roof)
+		for k in show.size():
+			var need: String = show[k]
+			var yes: bool = eff[need][id] <= float(Households.cfg.needs[need].reach)
+			var c: Array = V.colours[need]
+			var at := Vector3(h.m.x + (k - (show.size() - 1) * 0.5) * size * 1.25, top, h.m.y)
+			var sz := size if yes else size * float(V.unmet_size)
+			mb.box("flat", at, Vector3(sz, sz, sz), Basis(Vector3.UP, PI / 4) * Basis(Vector3.RIGHT, PI / 4), Color(c[0], c[1], c[2]) if yes else dark)
+	reach_mi.mesh = mb.commit({"flat": flat_mat})
+	reach_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _v3(p: Vector2, y := 0.0) -> Vector3:
@@ -1156,6 +1381,8 @@ func _process(delta: float) -> void:
 	_grow_t += delta
 	if _grow_t >= Growth.interval():
 		_grow_t = 0.0
+		if Households.on and not Households.family_arrives(Growth.families, float(hh.get("wealth", 0.0))):
+			return                                              # nobody comes while needs go unmet (v1.54)
 		Growth.families += 1
 		refresh(false)
 
@@ -1469,6 +1696,8 @@ func _sync_houses() -> void:
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
 			h.key += h.use.left(1)
+		if Households.on:
+			h.key += "w" + (h.wealth as String).left(1)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -1611,6 +1840,14 @@ func _click() -> void:
 		return
 	if not _hover_ok:
 		return
+	if tool == "place":
+		note = place_service(place_kind, _hover)
+		if note == "":
+			note = "Placed a %s." % Households.cfg.services[place_kind].name
+		_status()
+		return
+	if tool == "delete" and remove_service(_hover):
+		return
 	if tool == "draw":
 		var sn := plots.snap(_hover, drawing)
 		if sn.kind == "close":
@@ -1703,6 +1940,8 @@ func set_tool(t: String) -> void:
 	draw_btn.text = " ● Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " ● Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " ● Set a use " if tool == "use" else " Set a use "
+	if place_btn:
+		place_btn.text = (" ● Place: %s " if tool == "place" else " Place: %s ") % Households.cfg.services[place_kind].name
 	note = ""
 	_draw_preview()
 	_status()
@@ -1772,6 +2011,25 @@ func _ui() -> void:
 		palette_btn.text = " Colours: %s " % Palette.cur().name
 		palette_btn.tooltip_text = str(Palette.cur().note)
 		repaint())
+	Households.ready()
+	hh_btn = _button(box, " Households: on " if Households.on else " Households: off ", "v1.54: with households on, each house looks as well off as its families are (worn or fresh plaster, shutters, plants), by how many of their needs are in reach; families with every need met move up a level. With Growth on too, new families only come while needs are being met, and a house gets a second family floor only at level 2. Off = wealth is random, as before.", func():
+		Households.on = not Households.on
+		hh_btn.text = " Households: on " if Households.on else " Households: off "
+		refresh())
+	place_btn = _button(box, " Place: %s " % Households.cfg.services[place_kind].name, "v1.53: then click the ground to put one down. Click this button again to change what is placed: fountain (water), shrine (faith), market stall (food), wood store (fuel). A fountain can only go on a spring (the blue rings). 'Delete a path' also removes a placed thing.", func():
+		var order: Array = Households.cfg.services.order
+		if tool == "place":
+			place_kind = order[(order.find(place_kind) + 1) % order.size()]
+		set_tool("place"))
+	reach_btn = _button(box, " Reach: %s " % reach_view, "v1.53: shows over each house which needs have a service in reach of its door, walking along the lanes (climbing counts extra): blue water, orange food, brown fuel, white faith. Small red markers are out of reach.", func():
+		var order: Array = ["off", "all"] + Array(Households.cfg.view.needs)
+		reach_view = order[(order.find(reach_view) + 1) % order.size()]
+		reach_btn.text = " Reach: %s " % reach_view
+		_draw_reach()
+		_status())
+	anywhere_btn = _button(box, " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ", "The framework's setting: by default a fountain or well can only be built on a spring. Anywhere lifts the rule.", func():
+		fountains_anywhere = not fountains_anywhere
+		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	Growth.ready()
 	grow_btn = _button(box, " Growth: on " if Growth.on else " Growth: off ", "v1.34: with growth on, the town is not built all at once. Families arrive one at a time; each builds a small house on a free plot near the middle or adds a floor to a house that has room. Off = every plot built to its full height, as before.", func():
 		Growth.on = not Growth.on
@@ -1816,6 +2074,22 @@ func _ui() -> void:
 	box.add_child(ex)
 	for e in plots.cfg.examples:
 		_button(box, " %s " % e.short, e.label + ". Replaces what is drawn.", func(): load_example(e.name))
+	var hp := PanelContainer.new()
+	hp.anchor_top = 1.0
+	hp.anchor_bottom = 1.0
+	hp.offset_left = 12
+	hp.offset_bottom = -58                                   # clear of the time-of-day bar
+	hp.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var hsb := StyleBoxFlat.new()
+	hsb.bg_color = Color(0.08, 0.08, 0.08, 0.72)
+	hsb.set_corner_radius_all(6)
+	hsb.set_content_margin_all(8)
+	hp.add_theme_stylebox_override("panel", hsb)
+	hp.visible = false
+	layer.add_child(hp)
+	hh_panel = Label.new()
+	hh_panel.add_theme_font_size_override("font_size", 13)
+	hp.add_child(hh_panel)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(236, 0)
@@ -1835,8 +2109,12 @@ func _status() -> void:
 		t = "Click a house to change the use of its ground floor (home, shop, workshop in turn)."
 		if note != "":
 			t += "\n" + note
+	elif tool == "place":
+		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [Households.cfg.services[place_kind].name, Households.cfg.services[place_kind].serves]
+		if note != "":
+			t += "\n" + note
 	else:
-		t = "Click a lane to delete it."
+		t = "Click a lane to delete it, or a placed thing to remove it."
 	t += "\n\n%d path%s, %d m of lane\n%d houses, %d closed block%s" % [s.paths, "" if s.paths == 1 else "s", int(round(s.length)), s.houses, s.blocks, "" if s.blocks == 1 else "s"]
 	if not use_counts.is_empty():
 		t += "\n%d homes, %d shops, %d workshops\nroom for about %d households" % [use_counts.home, use_counts.shop, use_counts.workshop, use_counts.households]
@@ -1846,6 +2124,8 @@ func _status() -> void:
 				t += " (%d more resting: no house there now, or it cannot take the use)" % Uses.refused
 	if Growth.on:
 		t += "\nGrowing: %d of %d families settled%s" % [Growth.settled, Growth.room, "" if Growth.settled < Growth.room else " (full: draw more lanes)"]
+	if reach_note != "":
+		t += "\n" + reach_note
 	if view == "uses":
 		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"
 	elif not show_houses:

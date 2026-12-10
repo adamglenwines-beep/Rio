@@ -12,6 +12,14 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.55 | Adam's settings are the defaults | Defaults only; nothing new drawn |
+| v1.54 | Wealth shows, and growth has a reason | Behind **Households: on**: houses look as well off as their families are, growth waits for needs to be met, and a panel counts families and bands. Off by default |
+| v1.53 | Fountains, shrines and who they reach | You can place a fountain, shrine, market stall and wood store; markers over each house show what is in reach. Stand-ins; wealth does not show yet |
+| v1.52 | Household rules (nothing new to see) | Rules and tests only: families, needs, walking effort, wealth bands, levels 1 and 2. Nothing drawn differs |
+| v1.51 | Wall stains that know the windows | Stains now sit round the windows (sill streaks, fitted patches, flaking at foot, eaves and corners); subtle, and rust is only a start |
+| v1.50 | Rock ledges on the cliffs | Beds of rock ledges set into the cliffs; higher far ridges tried and dropped |
+| v1.49 | Vine rows on the terraces | Rows of low vines along every worked terrace; the wall pieces of v1.48 made much cheaper to draw |
+| v1.48 | Terrace walls built of stones | Terrace walls are laid from stone pieces with capping stones and a few flights of steps; they taper out at their ends and stop at houses |
 | v1.47 | Real rock, pebbles and dry-stone walls | Valley cliffs, beach, boulders and terrace walls use real stone textures; shaded terrace walls no longer go black |
 | v1.46 | Pots in yards and on the piazza | Pot groups, urns and potted trees in yards and on the piazza; textured focaccia and linen on the market |
 | v1.45 | Plants on the houses | Right pieces in the right places, but too few to change a street from a distance |
@@ -37,6 +45,17 @@ buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.55 · Adam's settings are the defaults
+Adam's choices on 10 Dec, from his own panel. Changed defaults: **See-through buildings off**
+(`--fade` turns it on), **Lighting old** on the PC renderer (`--fulllight`), **Tone Filmic**
+(`--tone=0` ACES), **Crooked off** (`--crooked=1`), **Stains as before** (`--stains` for the fitted
+v1.51 stains). Unchanged: Grade on, Parallax deep, Walls painted, Shore new, Plants on, Colours
+Sheila, Waves on, Hillside stone pieces, PC water new. Every button still switches each one.
+Not checked: no before/after pictures or timings were taken for this build; the game starts and
+runs with no script errors in the browser renderer. Note: "PC water: new" only shows under the
+new lighting, so with Lighting old the PC build shows the simpler water.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## The fixed views (set up 10 Dec 2026)
 
@@ -65,6 +84,129 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.54 · Wealth shows, and growth has a reason
+**See it:** Paths and plots test, valley, the ready-made town. Press **Households: off** so it says *on*: with nothing placed, every house turns poor. Place a fountain on the spring at the left edge of town, then a shrine, a market stall and a wood store near it. The houses in reach freshen up; the top of the town stays worn. A panel at the bottom left counts the families.
+![v1.54 wealth](godot/screenshots/review/v1.54-wealth.jpg)
+*One town, households on, the four services at the west edge. Left: the houses near them (fresh plaster, louvred shutters, pediments, flowers). Right: the top of the town, too far to walk for water (worn plaster, bare brick, plank shutters).*
+![v1.54 growth](godot/screenshots/review/v1.54-growth.jpg)
+*Growth with households on, 70 families. Left: nothing placed. Everyone is poor, every house holds one family, and the panel says nobody new comes. Right: services placed. Most families have moved up to level 2, houses have a second family floor (70 families in 51 houses, taller), and families are arriving.*
+- **What changed (all behind the Households button, off by default):** (1) A house's wealth is no longer random: it is the average of its families' wealth (share of needs in reach), and that picks the look the kit already had: poor, middle or rich, which sets plaster wear and stains, shutters, window surrounds and the plants from v1.45. (2) Every time the town is worked out, the households take a turn: families with every need met move up to level 2. (3) With Growth on as well, a family arrives only while the families already there have at least half their needs met on average (the first six come anyway), and a house may hold one family at level 1 and two at level 2, so houses grow a second family floor only once the first family has moved up. (4) A small panel: families and houses, how many at each level, how many poor / getting by / prosperous, average needs met, each need's count, and whether families are arriving. (5) Placing or removing a service re-draws the houses whose look changed.
+- **Readings taken without asking:** "family floors follow household level" is applied while Growth is on; with Growth off the whole plan stands at full height as before, and only looks change. A house takes one look for all its floors (the average of its families). The arrival rule (half of needs met) and the six free families are my guesses, in `godot/data/households.json -> shows`.
+- **Claude's read:** this is the first time the town answers to what you place, and the contrast between a served street and an unserved one is clear close up. Three honest limits. From across the bay the difference is faint: it is mostly plaster wear and shutters, which do not carry at distance. Changes are instant: a house flips from worn to fresh the moment a fountain is placed, with no time passing. And since no chapel can be placed, level-2 families top out at 4 of 5 needs, which is exactly the edge of "prosperous": so a town is either poor or rich with little in between unless services are spread unevenly.
+- **What got worse:** with Households on, the automatic shops and workshops move, because that rule scores houses by wealth and wealth now means something else. Placing a service with Households on re-works the ground and the changed houses, which takes about a second in the valley on this machine. With Households off nothing differs from v1.53.
+- **Not done:** level 2 does not unlock ground-floor uses (the framework says it should); households do not have trades; a house's floors cannot differ in look; nothing costs anything.
+- **Numbers:** script tests 41 checks, all pass (ten new: summary, floors per level, the arrival rule, growth with a cap). Click test with Households on: 11 lines, no errors. A households turn for the valley town takes about 35 to 80 ms. Fixed views retaken with Households off: no errors. Timing this hour was noisy: re-planning the valley measured 535, 683, 827 and 940 ms for the rules step in four runs of unchanged rule code, and frame times moved by the same share, so I cannot claim a clean before/after; nothing new is drawn with Households off except four spring rings.
+- **Only you can judge:** whether the instant change feels right or should take time; whether "poor" should look this worn when it only means "no fountain yet"; the arrival threshold; and whether the panel says what you want to know.
+- **Switch:** the **Households: on / off** button (off by default) and `--householdson`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.53 · Fountains, shrines and who they reach
+**See it:** Paths and plots test, Ground: valley by the sea, draw the ready-made town. Press **Reach** until it says *water*: every house gets a small red marker. Press **Place: fountain** and click one of the blue rings on the ground (the springs). The markers of the houses it reaches turn blue.
+![v1.53 reach](godot/screenshots/review/v1.53-reach.jpg)
+*The water view. Left: no fountain, every house red. Right: one fountain on the spring at the left edge; 133 of 206 families now have water. The top of the town and the houses by the shore are too far to walk.*
+![v1.53 placed](godot/screenshots/review/v1.53-placed.jpg)
+*The four things placed by the edge of town: fountain, market stall, wood store (logs), shrine (by the terrace wall). The markers on the right are the "all" view: water, food, fuel, faith.*
+- **What changed:** a **Place** tool. Click the button, then the ground; click the button again to change what is placed: fountain (water), shrine (faith), market stall (food, and counts as a market), wood store (fuel). Each supplies without limit. **Delete a path** now also removes a placed thing. **Springs** are fixed spots on each ground, drawn as blue rings (four per ground); a fountain can only go on a spring, and a click within 9 m of one puts it there. The button **Fountains: on springs / anywhere** is the framework's setting that lifts the rule. Nothing can be placed inside a house or within 3 m of another placed thing. The **Reach** button cycles off / all / water / food / fuel / faith and puts a marker over each house per need: the need's colour if a service is in reach of that house's door (walking the lanes, climbing counted), small and red if not. The status text counts the families.
+- **Stand-ins, as asked:** the fountain is the street-prop basin, the stall is the market stall with vegetables and bread, the wood store is a log pile and a firewood stack, the shrine is the wall-shrine piece on a plain stone pillar. Each sits on a square stone pad so it stands level on a slope.
+- **Readings taken without asking:** "wells only on springs" is applied to the fountain, since that is the water building this chunk places (the framework lists "public fountain / well" as one thing needing a spring). Spring positions are my guesses at open ground near the valley town; on the flat and hillside grounds they are four arbitrary spots and may fall under houses you draw (then that spring cannot be used).
+- **Claude's read:** it does what the chunk asks: place a fountain and watch the houses change. The markers are plain coloured blocks floating over roofs, readable from above but crude, and from low angles they overlap. The stone pads look like paving slabs dropped on the hillside. Reach feels right in the valley: one spring cannot water the whole town, and the top of town is the hard part.
+- **What got worse:** nothing with the view off: the only new thing always drawn is the four blue spring rings. Re-planning the valley measured 582 / 697 / 830 ms, as before.
+- **Not done:** placed things are lost when you switch ground. Houses do not avoid springs. Nothing reacts to wealth yet (that is the next chunk), and the wealth bands in `--households` still count level-2 needs you cannot place (a chapel).
+- **Numbers:** script tests now 31 checks, all pass (six new ones for placing). The scripted place test (`--placetest`) passes on all three grounds; the click test still passes (11 lines, no errors). Working out reach for the valley town takes about 35 ms after each change.
+- **Only you can judge:** whether placing and the markers feel clear with a mouse, where the springs should be, and the reach numbers (`godot/data/households.json -> needs`).
+- **Switch:** the reach view is off until you press **Reach**; nothing is placed until you place it. `--services=kind:x:z,...` and `--reach=water` set them from the command line.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.52 · Household rules (nothing new to see)
+**See it:** there is nothing to see in the game; this build draws exactly what v1.51 drew. The rules can be read out as text (below).
+```
+Household 4.5,7.2 floor 1: level 2, 4 of 5 needs, wealth 80%, prosperous; water yes (58 of 140); food yes (79 of 220); fuel yes (40 of 220); chapel NO (none of 260); market yes (79 of 260)
+Household 6.0,38.1 floor 1: level 2, 4 of 5 needs, wealth 80%, prosperous; water yes (35 of 140); food yes (23 of 220); fuel yes (95 of 220); chapel NO (none of 260); market yes (23 of 260)
+Households: 206 families; 0 poor, 88 getting by, 118 prosperous
+```
+*The valley town with one stand-in fountain, shrine, market stall and wood store typed in on the command line. "58 of 140" is walking effort to the nearest fountain against the reach allowed.*
+- **What changed:** a new rules script (`godot/scripts/households.gd`) and data file (`godot/data/households.json`), following `claude/game-framework.md`. One family per home floor. Levels 1 and 2. Level 1 needs water, food, fuel and faith; level 2 needs water, food, fuel, a chapel and a market in reach (its pottery, wine and second food wait for goods and are listed in the data as "later", not counted). A need is met when a building that serves it is in reach. **Reach is walking effort along the lanes**: metres walked plus 8 for every metre climbed or dropped, with the walk from a door to its lane counted double. Wealth is the share of the level's needs met; under 30% is poor, 30 to 79% getting by, 80% and over prosperous. A family with every need met moves up a level on the next turn and is then judged by the harder list; nobody ever moves down.
+- **Tests:** `godot --headless --path godot -s tests/households_test.gd` sets up ten small towns and makes 25 checks: in and out of reach; the same distance uphill is out of reach; a fountain on a lane that does not join yours does not count however close; joining the lanes fixes it; a loop can be walked either way; one family per floor; the wealth shares and the exact band edges; moving up at 100%; never moving down; a house far from any lane is cut off. All pass.
+- **Readings taken without asking:** (1) a market stall counts as "a market in reach" for level 2, otherwise no family could ever be prosperous with the four things G2 will let you place (level 2 would stop at 3 of 5); the chapel still has nothing that serves it, so level 2 tops out at 80%, which is just prosperous. (2) Home floors are counted as growth already counts them: every floor above the ground floor, or the one floor of a one-floor house. (3) Effort is the same in both directions (a trip to the fountain goes there and back), so one number per metre of height.
+- **Claude's read:** the rules are small and do what the framework says. The numbers are guesses: on the valley town one fountain at the bottom leaves 88 of 206 families without water, which feels about right for "water is a real constraint", but that is one town.
+- **What got worse:** nothing is drawn differently. The download is unchanged.
+- **Numbers:** the whole valley town (206 families, six needs) is worked out in about 80 ms.
+- **Only you can judge:** whether climbing should cost 8 metres per metre, and the reach of each need (`godot/data/households.json`). They will be easier to judge in v1.53, when you can place a fountain and see who it reaches.
+- **Switch:** none needed; nothing uses the rules yet. `--households` prints the list in the paths test; `--services=fountain:0:30,shrine:5:20` adds stand-in services for the print.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.51 · Wall stains that know the windows
+**See it:** any house wall close up. The piazza scene has three test houses (poor, middle, rich) behind the main square; the valley lanes show it on ordinary houses.
+
+**First, the check you asked for (9 Dec): the same fronts with shutters, trim and fixings hidden.**
+![v1.51 check](godot/screenshots/review/v1.51-check.jpg)
+*v1.50, before any change. Top: the three test fronts, normal and with only wall and glass left. Bottom: their backs the same way, with a blank wall to the right.*
+- **What the check shows.** All three causes I suspected are real, in this order. (1) The weathering was placed blind: brick patches and repainted rectangles cut straight through window positions, so on a front they are chopped into scraps that read as noise, while on a blank wall they stay whole and read as weathering. (2) Shutters and surrounds cover it: open shutters hide most of the pier beside each window, which is where half the patches sat (the middle house's brick patch is half behind a shutter). (3) Light: these fronts face the sun, which flattens the stains; the backs are in shade, where the same stains show more. The blank wall on the right has the same weathering as the fronts and plainly looks older.
+
+![v1.51 close](godot/screenshots/review/v1.51-close.jpg)
+*v1.51: the poor and the middle test house.*
+![v1.51 valley](godot/screenshots/review/v1.51-valley.jpg)
+*Left v1.50, right v1.51. Top: a lane end in the valley. Bottom: a lane running to the sea.*
+- **What changed:** each wall piece now carries where its own window or door is, so the wall paint can work round it. New: a dark drip line under every sill and a streak running down from each sill end; repainted panels that fit (the panel under a sill, and the pier between two windows, carried across into the next bay); paint flaked to a paler coat at the foot, under the eaves, at corners and a little along the edges of openings; rust run down from where a balcony railing is fixed into the wall. Bare brick now keeps clear of windows and doors. The old repainted rectangles, which ignored windows, are gone from walls that have openings and stay (weaker) on blank walls; blank walls also get a little less rain streaking and brick. Everything scales with how worn the house is, which follows wealth: rich houses stay near clean, poor ones get all of it.
+- **How it was done, and one dead end:** the first try gave each wall piece its own numbers in the shader. The browser renderer allows that for only 4,096 objects, and a town has far more, so it was dropped. The kept way writes the window's position into the Blender models themselves (two spare texture coordinates), so it costs nothing while playing. 32 wall models were rebuilt; their shapes are unchanged.
+- **Claude's read:** the staining now makes sense where it sits, and the clearest gain is what is gone: no brick patch running under a window surround, no pale rectangle sliced by a shutter. What looks made-by-code: the fitted panels are clean rectangles of one tone, a little too tidy; the sill streaks are all the same soft shape; the flaking is one noise pattern. It is subtle. On rich and middle houses you have to look for it, and from across the bay nothing changes.
+- **Not done, and said plainly:** rust is only at the balcony railing ends. The classic rust run *below* a balcony slab is not there, because the wall piece below does not know a balcony is above it (that needed the per-piece numbers the browser cannot carry). No rust under lamps or drainpipe brackets either. Nothing here is tied to which way a wall faces (weather side or sheltered side).
+- **What got worse:** poor houses' blank walls are slightly less weathered than in v1.50 (on purpose: fronts stronger than blank walls), so a lane of blank poor walls is a touch plainer. The code-drawn test houses on the piazza are unchanged apart from flaking at foot and eaves.
+- **Numbers:** no extra objects or textures. Frame time on this machine, stains off then on, same session: from the sea 3,585 and 3,635 ms; lane 3,878 and 4,347; house front 3,660 and 3,747; overview 3,701 and 4,062 (run-to-run noise is about 8%, and a first, faulty version measured the same as off, so the cost is small). Re-planning the valley: 628 / 834 / 947 ms in a slow run, inside the usual range. Download unchanged at about 104 MB. Click test: 11 lines, no errors. PC renderer: looks the same as the browser, no errors.
+- **Only you can judge:** how strong each part should be (`godot/data/kit.json -> rules -> stains`: `sill_streaks`, `fitted_patches`, `rust`, `flaking`, `blank_wall`, `streak_length`, `brick_keeps_clear`), whether poor houses are now patchy enough, and whether the tidy rectangles under sills read as repairs or as mistakes.
+- **Switch:** the **Stains: fitted / as before** button and `--nostains`. (`--bareopenings` is the check view: walls and glass only.)
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.50 · Rock ledges on the cliffs
+**See it:** the paths test on the Valley land: the cliffs either side of the bay from the sea, and from the beach looking along them.
+![v1.50 cliffs](godot/screenshots/review/v1.50-cliffs.jpg)
+*Left v1.49, right v1.50. Top: from the sea. Bottom: along the east cliff from the water.*
+![v1.50 ledges](godot/screenshots/review/v1.50-ledges.jpg)
+*Left without, right with. Top: the west cliff face. Bottom: very close.*
+![v1.50 dropped tries](godot/screenshots/review/v1.50-dropped.jpg)
+*What was tried and dropped: rounded crags (read as boulders stuck on), upright ribs (read as posts), higher far ridges (a wall of bare rock behind the town).*
+- **What changed:** 617 level ledges of rock, in 107 "beds", are set into the steep bare rock of the cliffs. A bed is a line of overlapping ledges running along the cliff at one height, so the cliff face now steps in and out the way bedded rock does, and each ledge shades the rock below it. The ledges are pieces made in Blender (three shapes), drawn with a new rock material that paints exactly the same beds and texture as the cliff ground, so stone runs through from one to the other. Drawing only: houses and lanes see the same ground. None on farm terraces; hidden wherever the town is built.
+- **This was the risky chunk: three tries, as the plan allowed.** First, rounded crags cut into beds: they read as boulders glued to the cliff, and some landed on terrace walls. Second, level ledges plus upright ribs: the ledges were right but the ribs looked like posts. Third, ledges only, in runs along one height: kept, because in the from-the-sea, beach and cliff-foot views the cliffs clearly beat v1.49's smooth striped slopes.
+- **Not done, and said plainly:** no gullies (cuts into the cliff), since pieces can only add rock, not take ground away, and the rules must see the same ground. No new fallen blocks (the v1.31 boulders remain). **Higher ridges were tried once and dropped:** raising only the far ground gave a tall wall of rippled bare rock behind the town and looked no better; the code is kept but switched off in data (`far_ridges`).
+- **Claude's read:** from the sea and from the beach this is a real improvement: the cliffs have depth and shadow and read as rock. What looks made-by-code: the ledges are plainly slabs of similar shape, and in rows they can look like battlements, most of all on the PC renderer where the shadows are harder; very close they are big flat-faced blocks; the cliff's outline against the sky is still the smooth hill behind them, so the silhouette has not changed much. The valley behind the town still reads as dunes: that part of the chunk is not solved.
+- **What got worse:** nothing in the fixed views that I can see. A few ledges stand close to the first houses at the shore; they are hidden only where the ground is trodden.
+- **Numbers:** 617 ledges of about 84 triangles in three batches, made once at start in 0.3 s. Frame time on this machine, v1.49 then v1.50, two runs: from the sea 3,237 to 3,147 and 3,505 ms; cliff foot 3,482 to 3,505 and 3,844; beach 3,409 to 3,476 and 3,614. The second run was about 8% slower in every view, including views with no cliff in them, so I read the real cost as a few percent at most. Re-planning 570, 687, 827 ms. Download about 104 MB. Click test passes; both renderers checked.
+- **Only you can judge:** whether the ledges read as rock or as blocks to your eye, how many you want (`godot/data/ground.json -> crags`: `tries`, `run`, `size`, `thick`), and whether the cliffs should be left smooth near the town.
+- **Switch:** the **Cliff rocks: on / off** button and `--nocrags`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.49 · Vine rows on the terraces
+**See it:** the paths test on the Valley land: both sides of the valley from the sea, from above, and from the edge of the town looking up the terraces.
+![v1.49 vineyards](godot/screenshots/review/v1.49-vineyards.jpg)
+*Left without vines, right v1.49. Top: from the sea. Bottom: from above the town.*
+![v1.49 rows](godot/screenshots/review/v1.49-rows.jpg)
+*Top: across the terraces, without and with vines. Bottom: close up; the shaded side of the valley.*
+- **What changed:** every worked terrace now carries rows of low vines on stakes, running along the terrace parallel to its wall: one to four rows depending on how wide the strip is (rows 1.25 m apart, kept clear of the wall edge and of the next wall's foot), with a few gaps. 7,402 two-metre stretches in the test valley. The painted green patches on the terrace soil are turned down to 30% while the vines are on. Vines are hidden wherever the town is built, like the wall pieces. Vines only: no trees.
+- **Also changed, for v1.48's walls:** I found the wall pieces cost far more to draw than v1.48's review said (see the correction there). Godot's own reduced versions of the wall stretches now switch in ten times sooner (the furthest is a single flat face), and the capping stones went from 176 to 40 triangles each and are not drawn beyond 120 m. The walls look the same close up and at middle distance; far off they are flat stone again.
+- **Claude's read:** this is the chunk that changes the valley most. From the sea, from above and from the town the slopes now read as vineyards at a glance, and the stripes of green against the stone walls are what the Cinque Terre photos look like from a distance. Close up it is honest low-poly: each row is one faceted green band on sticks, with no leaves, no trunks and no grapes, so from a few metres it looks like a clipped hedge more than a vine. The green is a little bright and even in full sun. Rows cast no shadows (too costly), which flattens them slightly. On the PC renderer the vines come out paler and greyer than in the browser one. My first version (separate leafy lumps) looked better close up but fell apart into dots when reduced for distance, so I gave it up for one continuous band that holds at every distance.
+- **What got worse:** nothing in the fixed views. Frame time: see numbers.
+- **Numbers:** 7,402 vine stretches of 48 triangles; walls as v1.48. The honest measure is frame time on this machine's software renderer (new line in `--timing`; your graphics card will be far faster, but the ratios are a guide). No pieces and no vines, then v1.49: from the sea 2,692 to 3,237 ms (1.2 times); terraces view 3,269 to 3,673 (1.12); overview 3,035 to 3,338 (1.10); lane 3,659 to 3,738 (1.02). Before the fix the same views were 1.43 to 1.69 times. Re-planning 539, 643, 993 ms in the last run and 525, 701, 854 in the one before (v1.47: 538, 622, 731); the houses figure moves about between runs and nothing in this chunk touches it, but it is worth your eye. Download about 104 MB. Click test passes; both renderers checked.
+- **Only you can judge:** whether the vines are the right height, colour and spacing (`godot/data/ground.json -> vines`; colours are in `tools/kit/terrace.py`), whether hedge-like rows are good enough close up or need real leaves later, and the frame rate on your PC with the whole valley in view (compare with the **Vines** and **Terrace walls** buttons off).
+- **Switch:** the **Vines: on / off** button and `--novines`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.48 · Terrace walls built of stones
+**See it:** the paths test on the Valley land: the farm terraces up both sides of the valley, from the town's edge and from the sea.
+![v1.48 terrace walls](godot/screenshots/review/v1.48-walls.jpg)
+*Left v1.47 (flat faces with a wall texture), right v1.48 (stones). Top: from across the terraces. Bottom: nearer.*
+![v1.48 from the sea and in shade](godot/screenshots/review/v1.48-far-and-shade.jpg)
+*Left v1.47, right v1.48. Top: from the sea. Bottom: the shaded side of the valley.*
+![v1.48 close](godot/screenshots/review/v1.48-close.jpg)
+*Very close: separate stones with open joints.*
+- **What changed:** each terrace wall is now built from pieces made in Blender: 2 m stretches of separate stones in uneven courses (three patterns that lock into each other), a capping course of flat stones along the top, and here and there a flight of stone steps up the wall face (41 in the test valley). The pieces lean and squash to fit each wall exactly, so the ground itself is unchanged and houses and lanes see the same land as before. Where the terraces fade out near the valley floor the walls now taper down to nothing in stone, where before the wall face turned abruptly into ground. Pieces that would stand in a house, a yard or a lane are hidden again every time the town is re-planned. Beyond about 170 m (browser) the flat textured wall of v1.47 shows, toned to match.
+- **Claude's read:** honestly mixed. The walls now have real edges: caps catch the light, stones cast small shadows, the steps give scale, and from the sea the right-hand slope reads as built terraces, not a striped field. But at the middle distance the courses are too even and the stones too rectangular, so it leans towards blockwork; the v1.47 photo texture, flat as it was, had the more natural dry-stone pattern. Very close up the stones look like slabs set on a dark backing, not stones packed together. In shade the rock texture on the stones shows as repeated dark blotches. The flights of steps are plain blocks and from far off they read as dark notches. There are no separate end pieces: I let the walls taper to the ground instead, which looks tidy. I did not find terraces running into house walls in the test town (the pieces are hidden there by rule), so that part is untested by eye beyond the town edge.
+- **What got worse:** the pattern of the wall face, as above, is more regular than v1.47's. About 0.3 to 0.4 million more triangles in the wide views.
+- **Correction (found while building v1.49):** the triangle counts below are too low. The counter does not multiply repeated pieces, so the true cost of v1.48's walls was about 2.4 million extra triangles, and a frame took about 25% longer in the wide views on this machine. v1.49 fixes that (see its entry). If you compare frame rates, compare v1.47 with v1.49, not with v1.48.
+- **Numbers:** 3,924 wall stretches, 3,822 caps, 41 flights, in 330 batches; made once at start-up in about 0.4 s. Triangles drawn, v1.47 then v1.48: from the sea 4.02 to 4.34 million; terraces view 7.91 to 8.22 million; overview 4.82 to 5.25 million. Re-planning (rules, ground, houses) in three runs: 542, 715, 808 ms; 555, 742, 882 ms; 620, 677, 828 ms (v1.47: 538, 622, 731). That is up to about 1.2 times; runs on this machine vary by about that much, and the limit set for the run is 1.5 times. Download about 104 MB. Click test passes; both renderers checked.
+- **Only you can judge:** whether built stones or the v1.47 flat photo texture looks better to you at the distances you actually play at (the button below flips between them), how many flights of steps you want (`godot/data/ground.json -> terrace_walls -> steps_every`), and the frame rate on your PC when the whole valley is in view.
+- **Switch:** the **Terrace walls: pieces / flat** button and `--flatterraces`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.47 · Real rock, pebbles and dry-stone walls
 **See it:** the paths test on the valley land (the Valley land): the cliffs either side of the bay, the beach at the water's edge, the boulders in the surf, and the farm terraces up both sides.

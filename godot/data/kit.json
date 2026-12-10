@@ -41,7 +41,9 @@
   "Cloth": "washing",
   "Lamp": "lamp glass (glows at dusk)",
   "Copper": "gutters and drainpipes (weathered copper or zinc)",
-  "Rubble": "rubble stone under hillside houses (the game's textured stone, v1.42)"
+  "Rubble": "rubble stone under hillside houses (the game's textured stone, v1.42)",
+  "Rock": "cliff rock pieces (v1.50); the game draws it with shaders/rock.gdshader",
+  "Leaf": "vine rows (v1.49): the colour is in the mesh; the game draws it with the ground plant shader"
  },
  "pieces": [
   {
@@ -805,6 +807,35 @@
    }
   },
   {
+   "id": "crag",
+   "file": "res://kit/crag.glb",
+   "width": 3.0,
+   "height": 3.0,
+   "level": "any",
+   "nodes": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC",
+    "RibA",
+    "RibB"
+   ],
+   "slots": [
+    "Rock"
+   ],
+   "tris": 456,
+   "kind": "crag",
+   "ao_wall": false,
+   "ledges": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC"
+   ],
+   "ribs": [
+    "RibA",
+    "RibB"
+   ]
+  },
+  {
    "id": "door_1800_ground",
    "file": "res://kit/door_1800_ground.glb",
    "width": 1.8,
@@ -1459,6 +1490,78 @@
    "string": "String"
   },
   {
+   "id": "twall_2000",
+   "file": "res://kit/twall_2000.glb",
+   "width": 2.0,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "RunA",
+    "RunB",
+    "RunC",
+    "CapA",
+    "CapB"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 1356,
+   "kind": "twall",
+   "ao_wall": false,
+   "runs": [
+    "RunA",
+    "RunB",
+    "RunC"
+   ],
+   "caps": [
+    "CapA",
+    "CapB"
+   ]
+  },
+  {
+   "id": "twall_steps",
+   "file": "res://kit/twall_steps.glb",
+   "width": 3.4,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "Flight"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 616,
+   "kind": "twall_steps",
+   "ao_wall": false,
+   "length": 3.3,
+   "out": 0.68
+  },
+  {
+   "id": "vine_row",
+   "file": "res://kit/vine_row.glb",
+   "width": 2.0,
+   "height": 1.2,
+   "level": "any",
+   "nodes": [
+    "VineA",
+    "VineB",
+    "VineC",
+    "VineD"
+   ],
+   "slots": [
+    "Leaf"
+   ],
+   "tris": 192,
+   "kind": "vine_row",
+   "ao_wall": false,
+   "rows": [
+    "VineA",
+    "VineB",
+    "VineC",
+    "VineD"
+   ]
+  },
+  {
    "id": "walllamp",
    "file": "res://kit/walllamp.glb",
    "width": 0.3,
@@ -2022,6 +2125,16 @@
    "about": "Share of household needs met.",
    "poor_below": 0.3,
    "rich_from": 0.8
+  },
+  "stains": {
+   "about": "Wall stains that know where the openings are (v1.51). Each is a strength 0..1, scaled again by how worn the house is (rules.house.wear, so by wealth). sill_streaks = drip line under a sill and a streak from each end; fitted_patches = repainted panels under sills and on the piers between openings; rust = runs below a balcony; flaking = paint flaked to the paler coat at the foot, eaves, corners and edges of openings. blank_wall = how much of the general weathering a wall with no openings keeps. streak_length in metres. brick_keeps_clear = how strongly bare brick avoids windows and doors.",
+   "sill_streaks": 0.8,
+   "fitted_patches": 0.5,
+   "rust": 0.6,
+   "flaking": 0.7,
+   "blank_wall": 0.65,
+   "streak_length": 1.6,
+   "brick_keeps_clear": 0.2
   },
   "paint": {
    "about": "Shutter and door paint by wealth: fade = chalky and sun-bleached (0 fresh .. 1), wear = how much has worn through to bare wood, trim_dirt = how much darker the trim is.",
