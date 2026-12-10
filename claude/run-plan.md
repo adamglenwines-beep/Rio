@@ -136,7 +136,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   sea colours must still drive it. *Done when* the shore reads as a shore in the sea, beach
   and harbour views in both renderers.
 
-- [in progress: run/W2] **W2 · Surf, sea bed and movement.** Surf and foam at the cliff foot and round boulders,
+- [x] v1.40 **W2 · Surf, sea bed and movement.** Surf and foam at the cliff foot and round boulders,
   breakwater and pier legs; the sea bed showing through the shallows (`ganges_river_pebbles`
   is in the library); gentle wave movement and foam that drifts; small breaking waves on the
   beach if they can be made to look right. Ideas from the Sea of Thieves technical art talk
@@ -144,7 +144,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   where objects meet the water. *Done when* a still looks alive, and a few frames a second
   apart show sensible movement.
 
-- [ ] **W3 · PC water pass.** On the PC renderer: reflections, depth and light on the water
+- [in progress: run/W3] **W3 · PC water pass.** On the PC renderer: reflections, depth and light on the water
   tuned in the PC stills, with the browser version kept working. Compare against the water in
   the reference photos and Sheila's scene. *Done when* the PC water views are clearly ahead
   of v1.38 side by side.
