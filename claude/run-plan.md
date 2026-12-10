@@ -206,7 +206,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   beats the published cliffs in the fixed views; otherwise drop it and say so. The rules
   (houses, lanes) must still see the same ground.
 
-- [ ] **S1 · Staining.** First the check Adam asked for: render the same house front with its
+- [x] v1.51 (rust only where a balcony rail meets the wall, not below the slab) **S1 · Staining.** First the check Adam asked for: render the same house front with its
   windows, shutters and doors hidden, beside the normal one, and keep the pair in `REVIEW.md`
   (he noticed the blank back of a wall looks more weathered than its front). Then make the
   wall paint know where the openings are: streaks from sill ends, patches sized to fit between

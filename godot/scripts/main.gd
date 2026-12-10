@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.50 · Rock ledges on the cliffs"
+const VERSION := "Borgo · Godot test v1.51 · Wall stains that know the windows"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -265,6 +265,7 @@ var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
 var walls_painted := true
+var walls_stained := true     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var cam: Camera3D
 var fader := ViewFader.new()
 
@@ -272,6 +273,8 @@ var fader := ViewFader.new()
 func _ready() -> void:
 	Props.lamp_points.clear()
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--bareopenings":
+			Kit.bare = true
 		if arg == "--straight":
 			House.wonk = 0.0
 		if arg.begins_with("--crooked="):
@@ -374,6 +377,9 @@ func _ready() -> void:
 			_set_parallax(int(arg.trim_prefix("--parallax=")))
 		if arg == "--basic":
 			_apply_lighting(false)
+		if arg == "--nostains":
+			walls_stained = false
+			RenderingServer.global_shader_parameter_set("wall_stains", 0.0)
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
@@ -769,6 +775,11 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	Kit.ready()
+	var S: Dictionary = Kit.rules.get("stains", {})
+	if not S.is_empty():
+		wm.set_shader_parameter("stain_a", Vector4(float(S.sill_streaks), float(S.fitted_patches), float(S.rust), float(S.flaking)))
+		wm.set_shader_parameter("stain_b", Vector4(float(S.blank_wall), float(S.streak_length), float(S.brick_keeps_clear), 0.0))
 	return wm
 
 
@@ -2646,6 +2657,15 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
 	row.add_child(pwb)
+	var stb := Button.new()
+	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
+	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
+	stb.focus_mode = Control.FOCUS_NONE
+	stb.pressed.connect(func():
+		walls_stained = not walls_stained
+		RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
+		stb.text = " Stains: fitted " if walls_stained else " Stains: as before ")
+	row.add_child(stb)
 	var sb := Button.new()
 	sb.text = " Shore: new " if shore_new else " Shore: old "
 	sb.tooltip_text = "The sea's edge (v1.39): pale shallows, foam where water meets land, damp sand. Old = the flat sheet of v1.38"

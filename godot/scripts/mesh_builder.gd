@@ -303,6 +303,11 @@ func commit(mats: Dictionary) -> ArrayMesh:
 		arr[Mesh.ARRAY_NORMAL] = s.n
 		arr[Mesh.ARRAY_TEX_UV] = s.uv
 		arr[Mesh.ARRAY_COLOR] = s.c
+		# all zero: tells the wall paint this wall knows nothing about openings (v1.51). Written
+		# out so the shader never depends on what a mesh without these numbers reads as.
+		var uv2 := PackedVector2Array()
+		uv2.resize(s.v.size())
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		if mats.has(mat):
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mats[mat])

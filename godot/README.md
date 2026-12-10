@@ -1046,3 +1046,12 @@ the browser build's water is the same as v1.40.
 - `far_ridges` (higher far ground, `main.gd -> _far_rise()`) exists but is off: tried, no better.
 - Numbers: `data/ground.json -> crags`, `far_ridges`. Off: button "Cliff rocks", flag `--nocrags`.
 - Pictures: `screenshots/review/v1.50-cliffs.jpg`, `v1.50-ledges.jpg`, `v1.50-dropped.jpg`.
+
+## Wall stains that know the windows (v1.51)
+- **What:** the wall paint (`shaders/plaster.gdshader`) now knows where each bay's opening is: drip line and streaks from sill ends, repainted panels under sills and on the piers between openings (shared across the join between two bays), flaking at the foot, eaves, corners and edges of openings, rust below balcony railing fixings. Bare brick keeps clear of openings. The old window-blind rectangles stay only on blank walls.
+- **How the shader knows:** `tools/kit/make_kit.py` writes the opening into every plaster face of the wall pieces as two texture coordinates, in quarter metres: UV = (half width, sill), UV2 = (head, half width of the bay; 0.95 = a corner piece). The exporter flips the second number of each pair, so the script stores `1 - value`. `mesh_builder.gd` writes an all-zero UV2 on code-drawn meshes, meaning "knows nothing". Random numbers per piece and per join come from the noise texture at the piece's place in the world, read in the vertex stage.
+- **Blank walls:** `kit_house.gd` gives a wall with no opening a copy of the house's wall material with `wall_kind = 0` (`Facade.compose` now returns `any_open`).
+- **Numbers:** `data/kit.json -> rules -> stains`. All strengths are scaled by the house's `wear`, which follows wealth.
+- **Switches:** button **Stains: fitted / as before**, flag `--nostains` (global shader setting `wall_stains`). `--bareopenings` hides everything that is not wall plaster (check pictures only).
+- **Not done:** rust below balcony slabs, lamps and pipe brackets (the piece below cannot know what is above it); weather side against sheltered side.
+- Pictures: `screenshots/review/v1.51-check.jpg`, `v1.51-close.jpg`, `v1.51-valley.jpg`.

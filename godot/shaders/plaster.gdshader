@@ -7,6 +7,14 @@ shader_type spatial;
 // setting wall_paint (0 = plain v1.15 look, 1 = painted) switches every wall at once.
 
 global uniform float wall_paint;
+// v1.51 "stains that know the windows": 1 = on, 0 = the v1.50 look.
+global uniform float wall_stains;
+// Each kit wall piece carries where its opening is, written into the model's two spare
+// texture coordinates by tools/kit/make_kit.py (quarter metres; see `opening` below).
+// wall_kind: 1 = a wall with windows or doors, 0 = a blank wall (set per wall by kit_house.gd).
+uniform float wall_kind = 1.0;
+uniform vec4 stain_a = vec4(0.55, 0.5, 0.6, 0.7);   // sill streaks, fitted patches, rust, flaking
+uniform vec4 stain_b = vec4(0.65, 1.3, 0.12, 0.0);  // blank-wall share, streak length (m), keep-clear round openings
 
 uniform vec3 tint : source_color = vec3(0.88, 0.55, 0.43);
 uniform vec3 ground_tint : source_color = vec3(0.9, 0.86, 0.78);
@@ -20,10 +28,27 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 
 varying vec3 wpos;
 varying vec3 wnrm;
+varying vec3 lpos;      // place in the piece's own metres
+varying vec3 join_l;    // random numbers at the joins with the neighbouring bays: both
+varying vec3 join_r;    // neighbours read the same spot, so a patch can cross the join
+// In the piece's own metres, opening centred on x = 0, y up from the piece's floor: half width
+// of the opening, sill height, head height, half width of the bay. All 0 = a wall drawn in
+// code (knows nothing); w above 3 = a corner piece.
+varying flat vec4 opening;
+varying flat vec3 piece_rnd;   // random numbers for this piece
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	lpos = VERTEX;
+	opening = vec4(UV, UV2) * 4.0;
+	vec3 o = MODEL_MATRIX[3].xyz;
+	piece_rnd = textureLod(noise_tex, vec2(o.x * 0.61 + o.z, o.y + o.z * 0.47) * 0.211 + vec2(0.43, 0.09), 0.0).rgb;
+	vec3 ax = MODEL_MATRIX[0].xyz * opening.w;
+	vec3 jl = o - ax;
+	vec3 jr = o + ax;
+	join_l = textureLod(noise_tex, vec2(jl.x + jl.z * 0.73, jl.y * 0.61 + jl.z * 0.31) * 0.137 + vec2(0.21, 0.67), 0.0).rgb;
+	join_r = textureLod(noise_tex, vec2(jr.x + jr.z * 0.73, jr.y * 0.61 + jr.z * 0.31) * 0.137 + vec2(0.21, 0.67), 0.0).rgb;
 }
 
 vec3 sat(vec3 c, float k) {
@@ -33,7 +58,8 @@ vec3 sat(vec3 c, float k) {
 
 // The painted look. base = the house tint; uv = metres along and up the wall; h = height
 // above the foot; nz, nz2 = soft noise at two sizes; lum = fine plaster grain.
-vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum) {
+// rect_k = how strong the repainted rectangles are; rain_k = the same for rain streaks.
+vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum, float rect_k, float rain_k) {
 	float span = max(top_y - base_y, 1.0);
 	float t = clamp(h / span, 0.0, 1.0);
 	// muted pigment: less saturated and a little darker than the raw tint
@@ -60,7 +86,7 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum) {
 		* smoothstep(lo.y - e, lo.y + e, f.y) * smoothstep(hi.y + e, hi.y - e, f.y);
 	float on = step(0.50, fract(rnd.r * 7.3 + rnd.b * 3.1));
 	vec3 patch_col = mix(sat(pig, 1.10) * 1.04, mix(pig, chalk, 0.5), step(0.5, rnd.g));
-	col = mix(col, patch_col, box * on * 0.60);
+	col = mix(col, patch_col, box * on * 0.60 * rect_k);
 	// fine grain and mottling
 	col *= mix(0.90, 1.06, lum);
 	col *= mix(0.93, 1.05, nz2.r);
@@ -69,7 +95,7 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum) {
 	float st2 = texture(noise_tex, vec2(uv.x * 1.9 + 0.3, uv.y * 0.05)).g;
 	float streak = smoothstep(0.40, 0.60, st * 0.65 + st2 * 0.35);
 	float from_top = smoothstep(span * 0.62 + 2.0, 0.3, top_y - wpos.y);
-	col = mix(col, col * vec3(0.66, 0.66, 0.64), streak * from_top * (0.34 + wear * 0.40));
+	col = mix(col, col * vec3(0.66, 0.66, 0.64), streak * from_top * (0.34 + wear * 0.40) * rain_k);
 	// damp foot: darker, greyer, slightly green, with a ragged tide line and splash above it
 	float foot = smoothstep(1.7, 0.0, h + (nz2.r - 0.5) * 1.5);
 	col = mix(col, sat(col, 0.60) * vec3(0.62, 0.66, 0.58), foot * (0.60 + wear * 0.30));
@@ -115,6 +141,22 @@ void fragment() {
 	// plaster fallen away: brick shows, mostly low down and where worn
 	float low_bias = smoothstep(4.5, 0.3, h) * 0.16;
 	float m = nz.g * 0.55 + nz2.b * 0.45 + low_bias + (wear - 0.5) * 0.22;
+	// v1.51: what this piece of wall knows about itself
+	float st_on = wall_stains * step(an.y, 0.5);
+	float kit = step(0.01, opening.w);                    // a kit piece (it knows its opening)
+	float corner = step(3.0, opening.w);
+	float is_front = kit * wall_kind;                     // a wall with openings
+	float is_blank = kit * (1.0 - wall_kind);             // a kit wall with none
+	float on_face = step(abs(lpos.z), 0.02);              // the flat of the wall, not a reveal
+	float hw = opening.x;
+	float lx = lpos.x;
+	float ly = lpos.y;
+	float has_open = step(0.01, hw);
+	// bare brick keeps clear of windows and doors, and blank walls get a little less of it
+	float near_open = has_open * step(abs(lx), hw + 0.32) * step(opening.y - 0.32, ly) * step(ly, opening.z + 0.38);
+	m -= st_on * (near_open * stain_b.z + is_blank * (1.0 - stain_b.x) * 0.10);
+	float rect_k = mix(1.0, (1.0 - is_front) * mix(1.0, stain_b.x, is_blank), wall_stains);
+	float rain_k = mix(1.0, mix(1.0, stain_b.x, is_blank), wall_stains);
 	float patch_mask = smoothstep(0.685, 0.70, m);
 	float rim = smoothstep(0.655, 0.685, m) * (1.0 - patch_mask);
 	vec2 buv = vec2(uv.x, uv.y) * 0.55;
@@ -123,10 +165,58 @@ void fragment() {
 	col = mix(col, brick * 0.85, patch_mask * step(0.5, 1.0 - an.y));
 
 	if (wall_paint > 0.001) {
-		vec3 pc = painted(base, uv, h, nz, nz2, lum);
+		vec3 pc = painted(base, uv, h, nz, nz2, lum, rect_k, rain_k);
 		pc = mix(pc, pc * 1.10 + 0.03, rim * 0.6);
 		pc = mix(pc, brick * 0.80, patch_mask * step(0.5, 1.0 - an.y));
 		col = mix(col, pc, wall_paint);
+	}
+	if (st_on > 0.001) {
+		float wk = smoothstep(0.08, 0.75, wear);          // rich near clean, poor patchy
+		float keep = 1.0 - patch_mask;                    // nothing paints over bare brick
+		vec3 chalk = mix(col, vec3(0.90, 0.86, 0.76), 0.55);
+		float e = 0.03 + (nz2.b - 0.5) * 0.03;
+		float fx = is_front * on_face * st_on * keep;
+		// -- repainted patches that fit the wall: the panel under a sill, and the pier between
+		//    two openings (it carries on into the next bay)
+		float sill = opening.y;
+		float win = has_open * step(0.3, sill);
+		float apron_on = step(fract(piece_rnd.r * 5.3), 0.12 + 0.45 * wk) * win;
+		float ax0 = hw + 0.10 + (nz2.r - 0.5) * 0.04;
+		float apron = smoothstep(ax0 + e, ax0 - e, abs(lx)) * smoothstep(0.10 - e, 0.10 + e, ly) * smoothstep(sill + e, sill - e, ly);
+		vec3 fresh = sat(col, 1.12) * 1.06;
+		col = mix(col, mix(fresh, chalk, step(0.5, fract(piece_rnd.g * 9.1))), apron * apron_on * stain_a.y * fx);
+		vec3 jn = lx > 0.0 ? join_r : join_l;
+		float pier_on = step(0.56 - 0.16 * wk, jn.r) * (1.0 - corner);
+		float px0 = mix(opening.w - 0.5, hw + 0.20, has_open);
+		float py0 = mix(0.2, 1.0, jn.g);
+		float py1 = py0 + mix(0.9, 1.7, jn.b);
+		float pier = smoothstep(px0 - e, px0 + e, abs(lx)) * smoothstep(py0 - e, py0 + e, ly) * smoothstep(py1 + e, py1 - e, ly);
+		col = mix(col, mix(fresh, chalk, step(0.5, jn.b)), pier * pier_on * stain_a.y * fx);
+		// -- dirt washed off the sill: a drip line under it and a streak down from each end
+		vec3 dirt = col * vec3(0.52, 0.50, 0.46);
+		float dy = sill - ly;
+		float slen = stain_b.y * mix(0.45, 1.25, fract(piece_rnd.b * 7.0 + step(0.0, lx) * 0.37));
+		float sdx = abs(lx) - (hw + 0.10) + (nz2.g - 0.5) * 0.08;
+		float sw = 0.05 + 0.10 * clamp(dy / slen, 0.0, 1.0);
+		float streak = exp(-sdx * sdx / (sw * sw)) * smoothstep(-0.03, 0.05, dy) * smoothstep(slen, 0.0, dy);
+		float drip = step(abs(lx), hw + 0.12) * smoothstep(0.0, 0.03, dy) * smoothstep(0.38 + (nz2.r - 0.5) * 0.3, 0.03, dy) * 0.6;
+		col = mix(col, dirt, max(streak, drip) * win * stain_a.x * (0.35 + 0.65 * wk) * fx);
+		// -- rust run down the wall from where a balcony's railing is fixed into it
+		float is_balc = has_open * step(0.03, sill) * step(sill, 0.08);
+		float rdy = 1.05 - ly;
+		float rdx = abs(lx) - (opening.w - 0.12) + (nz2.g - 0.5) * 0.05;
+		float rw = 0.03 + 0.07 * clamp(rdy, 0.0, 1.0);
+		float rust = exp(-rdx * rdx / (rw * rw)) * smoothstep(-0.04, 0.03, rdy) * smoothstep(1.25, 0.2, rdy);
+		col = mix(col, mix(col, vec3(0.40, 0.20, 0.09), 0.8), rust * is_balc * stain_a.z * (0.35 + 0.65 * wk) * fx);
+		// -- paint flaking to the paler coat below: at the foot, under the eaves, at corners
+		//    and a little along the edges of openings
+		float edge_d = max(abs(lx) - hw, max(opening.y - ly, ly - opening.z));
+		float zone = max(max(smoothstep(1.3, 0.15, h), smoothstep(top_y - 1.5, top_y - 0.35, wpos.y) * 0.8),
+			max(corner, has_open * on_face * smoothstep(0.22, 0.04, edge_d) * 0.55));
+		float fn = texture(noise_tex, uv * 0.47 + vec2(0.13, 0.57)).r * 0.65 + texture(noise_tex, uv * 1.9 + vec2(0.71, 0.33)).g * 0.35;
+		float th = mix(0.80, 0.56, zone * wk);
+		float flake = smoothstep(th, th + 0.012, fn) * smoothstep(0.08, 0.30, zone * wk);
+		col = mix(col, mix(col, vec3(0.88, 0.84, 0.76), 0.45) * 1.02, flake * stain_a.w * st_on * keep);
 	}
 	ALBEDO = col * COLOR.rgb;
 	ROUGHNESS = 0.95;

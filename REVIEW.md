@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.51 | Wall stains that know the windows | Stains now sit round the windows (sill streaks, fitted patches, flaking at foot, eaves and corners); subtle, and rust is only a start |
 | v1.50 | Rock ledges on the cliffs | Beds of rock ledges set into the cliffs; higher far ridges tried and dropped |
 | v1.49 | Vine rows on the terraces | Rows of low vines along every worked terrace; the wall pieces of v1.48 made much cheaper to draw |
 | v1.48 | Terrace walls built of stones | Terrace walls are laid from stone pieces with capping stones and a few flights of steps; they taper out at their ends and stop at houses |
@@ -68,6 +69,28 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.51 · Wall stains that know the windows
+**See it:** any house wall close up. The piazza scene has three test houses (poor, middle, rich) behind the main square; the valley lanes show it on ordinary houses.
+
+**First, the check you asked for (9 Dec): the same fronts with shutters, trim and fixings hidden.**
+![v1.51 check](godot/screenshots/review/v1.51-check.jpg)
+*v1.50, before any change. Top: the three test fronts, normal and with only wall and glass left. Bottom: their backs the same way, with a blank wall to the right.*
+- **What the check shows.** All three causes I suspected are real, in this order. (1) The weathering was placed blind: brick patches and repainted rectangles cut straight through window positions, so on a front they are chopped into scraps that read as noise, while on a blank wall they stay whole and read as weathering. (2) Shutters and surrounds cover it: open shutters hide most of the pier beside each window, which is where half the patches sat (the middle house's brick patch is half behind a shutter). (3) Light: these fronts face the sun, which flattens the stains; the backs are in shade, where the same stains show more. The blank wall on the right has the same weathering as the fronts and plainly looks older.
+
+![v1.51 close](godot/screenshots/review/v1.51-close.jpg)
+*v1.51: the poor and the middle test house.*
+![v1.51 valley](godot/screenshots/review/v1.51-valley.jpg)
+*Left v1.50, right v1.51. Top: a lane end in the valley. Bottom: a lane running to the sea.*
+- **What changed:** each wall piece now carries where its own window or door is, so the wall paint can work round it. New: a dark drip line under every sill and a streak running down from each sill end; repainted panels that fit (the panel under a sill, and the pier between two windows, carried across into the next bay); paint flaked to a paler coat at the foot, under the eaves, at corners and a little along the edges of openings; rust run down from where a balcony railing is fixed into the wall. Bare brick now keeps clear of windows and doors. The old repainted rectangles, which ignored windows, are gone from walls that have openings and stay (weaker) on blank walls; blank walls also get a little less rain streaking and brick. Everything scales with how worn the house is, which follows wealth: rich houses stay near clean, poor ones get all of it.
+- **How it was done, and one dead end:** the first try gave each wall piece its own numbers in the shader. The browser renderer allows that for only 4,096 objects, and a town has far more, so it was dropped. The kept way writes the window's position into the Blender models themselves (two spare texture coordinates), so it costs nothing while playing. 32 wall models were rebuilt; their shapes are unchanged.
+- **Claude's read:** the staining now makes sense where it sits, and the clearest gain is what is gone: no brick patch running under a window surround, no pale rectangle sliced by a shutter. What looks made-by-code: the fitted panels are clean rectangles of one tone, a little too tidy; the sill streaks are all the same soft shape; the flaking is one noise pattern. It is subtle. On rich and middle houses you have to look for it, and from across the bay nothing changes.
+- **Not done, and said plainly:** rust is only at the balcony railing ends. The classic rust run *below* a balcony slab is not there, because the wall piece below does not know a balcony is above it (that needed the per-piece numbers the browser cannot carry). No rust under lamps or drainpipe brackets either. Nothing here is tied to which way a wall faces (weather side or sheltered side).
+- **What got worse:** poor houses' blank walls are slightly less weathered than in v1.50 (on purpose: fronts stronger than blank walls), so a lane of blank poor walls is a touch plainer. The code-drawn test houses on the piazza are unchanged apart from flaking at foot and eaves.
+- **Numbers:** no extra objects or textures. Frame time on this machine, stains off then on, same session: from the sea 3,585 and 3,635 ms; lane 3,878 and 4,347; house front 3,660 and 3,747; overview 3,701 and 4,062 (run-to-run noise is about 8%, and a first, faulty version measured the same as off, so the cost is small). Re-planning the valley: 628 / 834 / 947 ms in a slow run, inside the usual range. Download unchanged at about 104 MB. Click test: 11 lines, no errors. PC renderer: looks the same as the browser, no errors.
+- **Only you can judge:** how strong each part should be (`godot/data/kit.json -> rules -> stains`: `sill_streaks`, `fitted_patches`, `rust`, `flaking`, `blank_wall`, `streak_length`, `brick_keeps_clear`), whether poor houses are now patchy enough, and whether the tidy rectangles under sills read as repairs or as mistakes.
+- **Switch:** the **Stains: fitted / as before** button and `--nostains`. (`--bareopenings` is the check view: walls and glass only.)
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.50 · Rock ledges on the cliffs
 **See it:** the paths test on the Valley land: the cliffs either side of the bay from the sea, and from the beach looking along them.

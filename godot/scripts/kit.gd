@@ -8,6 +8,9 @@ static var data := {}
 static var pieces := {}      # piece id -> its entry in kit.json
 static var rules := {}
 static var _meshes := {}     # piece id -> {node name: Mesh}
+## Check picture only (--bareopenings): leave out everything that is not wall plaster, so the
+## windows, shutters, doors and trim do not hide the wall paint.
+static var bare := false
 
 
 static func ready() -> void:
@@ -52,6 +55,13 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 	if m == null:
 		push_warning("Kit: no node '%s' in piece '%s'" % [node, id])
 		return null
+	if bare:
+		var plaster := false
+		for i in m.get_surface_count():
+			var sm0 := m.surface_get_material(i)
+			plaster = plaster or (sm0 != null and sm0.resource_name == "Plaster")
+		if not plaster:
+			return null
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
 	mi.transform = xf
