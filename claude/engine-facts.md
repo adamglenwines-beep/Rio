@@ -31,3 +31,14 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - The rubble stone material lays its picture by the direction each face points. A wall modelled
   with small bumps (faces a few degrees apart) showed as square patches of mismatched stone.
   Keep faces that take such a material truly flat, or give the model its own texture coordinates.
+
+## Two grey or colour textures can share one file (v1.47, 10 Dec 2026)
+- The ground material was at nine textures. Rather than test the browser's limit, rock (colour)
+  and pebbles (grey, in the alpha) were packed into one PNG, read as `.rgb` and `.a`. Works in
+  both renderers. A PNG at 1024 px with alpha is about 2.5 MB.
+- A colour texture divided by its own average (`textureLod(tex, uv, 20.0)`, mipmaps on) varies
+  in colour as well as brightness. To keep the colour underneath, use the brightness of that
+  ratio for the light and dark, and mix in only a little of the colour swing.
+- New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
+  `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
+  textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.

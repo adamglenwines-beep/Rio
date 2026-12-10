@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.46 · Pots in yards and on the piazza"
+const VERSION := "Borgo · Godot test v1.47 · Real rock, pebbles and dry-stone walls"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -248,6 +248,10 @@ static var wcfg := {}                    # data/water.json
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
+var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
+var rock_on := true
+var terrace_mat: ShaderMaterial
+var boulder_mat: StandardMaterial3D
 var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
 var lighting_full := false
@@ -1096,6 +1100,13 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	for key in ["tile_near", "tile_far", "far_from", "far_to", "own_hue", "contrast", "bump", "blend_height", "blend_depth"]:
 		fm.set_shader_parameter(key, float(gcfg[key]))
 	fm.set_shader_parameter("tex_amount", 0.0 if plain_ground else float(gcfg.amount))
+	# rock, pebbles and dry-stone walls (v1.47); --paintedrock gives the painted rock back
+	rock_cfg = gcfg.rock
+	rock_on = bool(rock_cfg.on) and not OS.get_cmdline_user_args().has("--paintedrock")
+	fm.set_shader_parameter("rock_tex", load("res://textures/rock_pebble.png"))
+	for key in ["rock_tile", "rock_tile_far", "rock_hue", "rock_contrast", "pebble_amount", "pebble_contrast", "pebble_tile", "pebble_tile_far"]:
+		fm.set_shader_parameter(key, float(rock_cfg[key]))
+	fm.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 	field_mat = fm
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
@@ -1249,8 +1260,8 @@ func _valley_ground(mat: Material) -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		am.surface_set_material(am.get_surface_count() - 1, mat)
 	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()       # dry-stone terrace walls: darker and warmer than house bases
-	wall_mat.set_shader_parameter("tint", Vector3(0.96, 0.90, 0.78))
-	wall_mat.set_shader_parameter("gain", 0.9)
+	terrace_mat = wall_mat
+	_rock_look()
 	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
 		if out[surf[0]].size() == 0:
 			continue
@@ -1411,6 +1422,32 @@ func _clip_k(poly: Array, level: float, side: float) -> Array:
 
 
 ## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
+## Rock look on or off (v1.47): the ground shader's rock and pebbles, the terrace walls'
+## dry-stone texture and fill light, and the boulders' texture. Numbers: data/ground.json -> rock.
+func _rock_look() -> void:
+	if field_mat != null:
+		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+	if terrace_mat != null:
+		var w: Dictionary = rock_cfg.wall
+		var old: ShaderMaterial = mats["rubble"]
+		terrace_mat.set_shader_parameter("col_tex", _tex("stone_wall_c") if rock_on else old.get_shader_parameter("col_tex"))
+		terrace_mat.set_shader_parameter("nrm_tex", _tex("stone_wall_n") if rock_on else old.get_shader_parameter("nrm_tex"))
+		terrace_mat.set_shader_parameter("rgh_tex", null if rock_on else old.get_shader_parameter("rgh_tex"))
+		terrace_mat.set_shader_parameter("has_hgt", false if rock_on else old.get_shader_parameter("has_hgt"))
+		terrace_mat.set_shader_parameter("tex_scale", float(w.scale) if rock_on else old.get_shader_parameter("tex_scale"))
+		var t: Array = w.tint
+		terrace_mat.set_shader_parameter("tint", Vector3(t[0], t[1], t[2]) if rock_on else Vector3(0.96, 0.90, 0.78))
+		terrace_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
+		terrace_mat.set_shader_parameter("fill", float(w.fill) if rock_on else 0.0)
+	if boulder_mat != null:
+		var b: Dictionary = rock_cfg.boulder
+		boulder_mat.albedo_texture = _tex("boulder_c") if rock_on else null
+		boulder_mat.uv1_triplanar = rock_on
+		boulder_mat.uv1_world_triplanar = rock_on
+		boulder_mat.uv1_scale = Vector3.ONE * float(b.scale)
+		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
+
+
 func _valley_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
@@ -1434,6 +1471,8 @@ func _valley_boulders() -> void:
 	var bm := StandardMaterial3D.new()
 	bm.vertex_color_use_as_albedo = true
 	bm.roughness = 0.95
+	boulder_mat = bm
+	_rock_look()
 	var mi := MeshInstance3D.new()
 	mi.mesh = mb.commit({"boulder": bm})
 	mi.name = "Boulders"
@@ -2462,6 +2501,16 @@ func _ui() -> void:
 				field.refresh()                              # doors on an upper lane are part of it, so plan again
 			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
 		row.add_child(hb)
+	if PlotField.hill and PlotField.land == "valley":
+		var rkb := Button.new()
+		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
+		rkb.tooltip_text = "Rock, beach pebbles, boulders and dry-stone terrace walls (v1.47). Textured = real stone textures; painted = as before."
+		rkb.focus_mode = Control.FOCUS_NONE
+		rkb.pressed.connect(func():
+			rock_on = not rock_on
+			_rock_look()
+			rkb.text = " Rock: textured " if rock_on else " Rock: painted ")
+		row.add_child(rkb)
 	if full_renderer:
 		var pcb := Button.new()
 		pcb.text = " PC water: new " if pc_water else " PC water: old "

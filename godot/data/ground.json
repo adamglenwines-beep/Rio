@@ -13,6 +13,21 @@
 	"bump": 0.7,
 	"blend_height": 0.6,
 	"blend_depth": 0.2,
+	"rock": {
+		"_about": "Rock, pebbles and dry-stone walls in the valley (v1.47). textures/rock_pebble.png holds cliff rock (colour) and beach pebbles (alpha). amount: 0 to 1, how much of the textures shows. rock_tile / rock_tile_far: metres one copy covers close up and far off. rock_hue: share of the texture's own colour (the rest keeps the painted rock colours). pebble_*: the same for beach shingle. wall: terrace walls (texture stone_wall): scale = copies per metre, tint, gain = brightness, fill = own light as a share of colour so shaded walls are not black. boulder: copies per metre and brightness of the boulder texture.",
+		"on": true,
+		"amount": 1.0,
+		"rock_tile": 6.0,
+		"rock_tile_far": 31.0,
+		"rock_hue": 0.12,
+		"rock_contrast": 0.9,
+		"pebble_amount": 1.0,
+		"pebble_contrast": 1.8,
+		"pebble_tile": 1.6,
+		"pebble_tile_far": 9.0,
+		"wall": {"scale": 0.28, "tint": [0.98, 0.93, 0.83], "gain": 1.0, "fill": 0.22},
+		"boulder": {"scale": 0.35, "gain": 1.45}
+	},
 	"wear": {
 		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. block: open ground inside a closed block. cell: size of one square of the map, metres.",
 		"amount": 1.0,

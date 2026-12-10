@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.47 | Real rock, pebbles and dry-stone walls | Valley cliffs, beach, boulders and terrace walls use real stone textures; shaded terrace walls no longer go black |
 | v1.46 | Pots in yards and on the piazza | Pot groups, urns and potted trees in yards and on the piazza; textured focaccia and linen on the market |
 | v1.45 | Plants on the houses | Right pieces in the right places, but too few to change a street from a distance |
 | v1.44 | Palettes in the town | Works; the piazza now opens in Sheila, which replaces its hand-picked house colours |
@@ -64,6 +65,22 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.47 · Real rock, pebbles and dry-stone walls
+**See it:** the paths test on the valley land (the Valley land): the cliffs either side of the bay, the beach at the water's edge, the boulders in the surf, and the farm terraces up both sides.
+![v1.47 cliff and beach](godot/screenshots/review/v1.47-cliff-beach.jpg)
+*Left v1.46, right v1.47. Top: the east cliff close up. Bottom: the beach and a boulder.*
+![v1.47 terrace walls](godot/screenshots/review/v1.47-walls.jpg)
+*Left v1.46, right v1.47. Top: sunlit terrace walls. Bottom: the shaded side of the valley, which was a near-black slab.*
+![v1.47 pebbles](godot/screenshots/review/v1.47-pebbles.jpg)
+*The shingle at the water's edge, close up.*
+- **What changed:** steep ground in the valley now shows a real cliff-rock texture, looked up from the sides as well as from above so it does not smear down the faces, at two sizes (6 m close, 31 m far) so it does not visibly repeat. The old painted light and dark beds are kept underneath, so the cliffs keep their colour and their banding. The beach has real pebbles. The boulders have a rock texture. The terrace walls use a dry-stone texture with bigger stones, and carry a little light of their own so the shaded ones no longer go black.
+- **Claude's read:** the cliffs are the clear win: from the sea and from close up they now look like bedded rock, not a striped dune. The pebbles look good close up and vanish into plain sand colour from any distance, which is right. The terrace walls close up now read as dry stone, and the shaded side of the valley is readable. What still looks made-by-code: the cliff has no ledges, cracks or plants, so it is a smooth shape with rock painted on (T4 is about the shape); where the cliff eases into the beach the rock fades into sand in a soft smear; the boulders are still faceted lumps with a texture stretched round them, and on the PC renderer in full sun they are a touch pale. The far terraces are still a wide pale stepped field: that is T2 and T3, not this chunk. I used one cliff texture (`cliff_side`) and not the other four listed, because one more texture per kind would go past what the browser allows in one material.
+- **What got worse:** nothing I could find in the fixed views. The first try had a visible grid on the far terrace walls; bigger stones cured it.
+- **Numbers:** objects and triangles drawn are unchanged (no new models). Re-planning 538, 622, 731 ms (v1.46: 533, 636, 768). Download about 104 MB (3 MB of new textures). Click test passes; pictures checked in both renderers.
+- **Only you can judge:** the rock's colour (I muted the texture's own orange; `godot/data/ground.json -> rock -> rock_hue` brings it back), whether the wall stones are too big (`wall.scale`), how bright the shaded walls should be (`wall.fill`), and whether the frame rate on your PC is unchanged in the valley (the ground now reads six more texture samples per pixel on steep ground).
+- **Switch:** the **Rock: textured / painted** button (valley land only) and `--paintedrock`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.46 · Pots in yards and on the piazza
 **See it:** the town scene (piazza seafront and the back row of houses; the bread table on the market). On the paths test, look into back yards and courtyards and at long flights of doorsteps.
