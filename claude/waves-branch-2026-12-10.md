@@ -46,6 +46,12 @@ paint-over as the target. Pictures: `godot/screenshots/waves/target-vs-game.jpg`
 - Not reached from the target: reflections of the buildings in the water, the hand-painted
   softness. The lively preset shows a faint criss-cross where waves meet at the top of the view.
 
+## Credits (Adam, 10 Dec): licence notices must stay and show in the game's credits
+`CREDITS.md`, `godot/data/credits.json`, `godot/licences/`. Emil Jerkovic's godot-water-shader is
+MIT (licence file read directly). None of his code is in the game yet; adapting his lingering
+foam is agreed as a next step, and the rule for doing it is in `CREDITS.md`. The game has no
+credits screen yet: build one that reads `credits.json` in the same step as the first adapted code.
+
 ## Files
 - New: `godot/scripts/sea.gd`.
 - Changed: `godot/shaders/water.gdshader`, `godot/data/water.json`, `godot/scripts/main.gd`

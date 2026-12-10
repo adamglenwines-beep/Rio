@@ -1,0 +1,7 @@
+{
+	"_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game.",
+	"entries": [
+		{"kind": "code", "in_game": false, "what": "Sea foam that lingers behind the waves", "who": "Emil Jerkovic", "work": "godot-water-shader", "url": "https://github.com/emilje/godot-water-shader", "licence": "MIT", "notice": "Copyright 2026 Emil Jerkovic", "licence_file": "res://licences/emilje-godot-water-shader-LICENSE.txt"},
+		{"kind": "thanks", "in_game": true, "what": "The rolling sea", "who": "Emil Jerkovic (tutorials) and Antz (Endless Ocean demo)", "note": "Methods learned from; no code copied."}
+	]
+}

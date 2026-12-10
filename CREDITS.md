@@ -1,0 +1,30 @@
+# Credits and third-party notices
+
+Everything here must also appear in the game's own credits (Adam, 10 Dec 2026). The list the
+game reads is `godot/data/credits.json`; the full licence texts are in `godot/licences/`.
+Textures, models and other assets are listed in `ASSETS.md`.
+
+## Code adapted from other projects
+
+### Emil Jerkovic: godot-water-shader (MIT licence)
+- Source: https://github.com/emilje/godot-water-shader (read at commit `41816f5`, 26 Nov 2026).
+- Licence: MIT, copyright 2026 Emil Jerkovic. Full text, unchanged:
+  `godot/licences/emilje-godot-water-shader-LICENSE.txt`.
+- **State on 10 Dec 2026: none of his code is in the game yet.** The rolling sea
+  (`godot/scripts/sea.gd`, `godot/shaders/water.gdshader`) was written for Borgo using the same
+  well-known method (Gerstner waves) that his tutorials teach. Adam has agreed to adapting his
+  lingering-foam method next.
+- **Rule for whoever adapts it:** the MIT licence requires his copyright notice and the licence
+  text to stay with any copy or substantial part of his code. So: keep the licence file above;
+  put a comment naming him, the repository and the licence at the top of every file that holds
+  adapted code; list those files here; and keep his entry in `godot/data/credits.json` so the
+  in-game credits show it.
+- **Do not copy his image files** without checking each one. `textures/sea_foam.png` has no stated
+  source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
+  not need either.
+
+## Methods learned from, no code copied
+- Antz, "Endless Ocean with Buoyancy" (Godot forum, itch.io): no licence stated and no source
+  published, so nothing is copied; the ideas (one endless sea, boats floated by script, works in
+  every renderer) are common methods built afresh here.
+- Jerry Tessendorf, "Simulating Ocean Water" (SIGGRAPH course notes): the foam-where-waves-pinch idea.
