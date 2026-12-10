@@ -2126,6 +2126,16 @@
    "poor_below": 0.3,
    "rich_from": 0.8
   },
+  "stains": {
+   "about": "Wall stains that know where the openings are (v1.51). Each is a strength 0..1, scaled again by how worn the house is (rules.house.wear, so by wealth). sill_streaks = drip line under a sill and a streak from each end; fitted_patches = repainted panels under sills and on the piers between openings; rust = runs below a balcony; flaking = paint flaked to the paler coat at the foot, eaves, corners and edges of openings. blank_wall = how much of the general weathering a wall with no openings keeps. streak_length in metres. brick_keeps_clear = how strongly bare brick avoids windows and doors.",
+   "sill_streaks": 0.8,
+   "fitted_patches": 0.5,
+   "rust": 0.6,
+   "flaking": 0.7,
+   "blank_wall": 0.65,
+   "streak_length": 1.6,
+   "brick_keeps_clear": 0.2
+  },
   "paint": {
    "about": "Shutter and door paint by wealth: fade = chalky and sun-bleached (0 fresh .. 1), wear = how much has worn through to bare wood, trim_dirt = how much darker the trim is.",
    "poor": {

@@ -1,0 +1,2 @@
+Plots: rules 628 ms, ground 834 ms, houses 947 ms; { "paths": 8, "houses": 106, "blocks": 2, "strip": 38, "through": 2, "pair": 17, "edge": 16, "cut": 9, "wedge": 5, "infill": 1, "annex": 18, "stretched": 25, "length": 373.339067459106 } yard rows 210
+Ground cover: 9115 plants, 1237 ms

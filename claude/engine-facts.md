@@ -65,3 +65,17 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   got no reduced versions at all.
 - A box with a bevel is about 44 triangles; five plain faces are 10. It matters at thousands
   of copies.
+
+## Per-object shader numbers and spare texture coordinates (measured 10 Dec 2026, v1.51)
+- **`instance uniform` (a shader number set per object with `set_instance_shader_parameter`)
+  works in the browser renderer but only for 4,096 objects** ("Too many instances using shader
+  instance variables ... Maximum items supported by this hardware is: 4096"). A town has far
+  more wall pieces. Do not build on it for anything placed per house piece.
+- What works instead: write the facts into the model. Blender UV layers come through the
+  `.glb` import as `UV` and `UV2` and can carry any two pairs of numbers per piece at no
+  running cost. **The glTF exporter flips the second number of each pair (v becomes 1 - v)**;
+  store `1 - value` in Blender to read `value` in Godot.
+- Not measured: what a shader reads as UV2 on a mesh that has none. `mesh_builder.gd` writes an
+  explicit all-zero UV2 on code-built meshes so the question does not arise.
+- A texture can be read in the vertex stage (`textureLod(..., 0.0)`) at the object's origin
+  (`MODEL_MATRIX[3]`) to get a stable random number per object, in both renderers.

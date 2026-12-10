@@ -424,6 +424,27 @@ def build_piece(entry):
     # (shutters, trim, fixings, window boxes) are also shaded by the wall they hang on
     base = meta.get("base", [])
     bake_ao(objs, base, wall=not any(b in ("Wall", "Corner") for b in base) and meta.get("ao_wall", True))
+    # where the opening is, for the wall paint (v1.51): written on every plaster face as two
+    # texture coordinates, in quarter metres: (half width, sill), (head, half width of the bay).
+    # A corner piece says 0.95 for the last, a plain bay has a zero opening.
+    if entry["id"].split("_")[0] in STAIN_KINDS:
+        op = meta.get("opening", {})
+        bay = 0.95 if entry["id"].startswith("corner") else entry["width"] * 0.5 / 4.0
+        # the glTF exporter turns the second number upside down (1 - v), so store it that way round
+        uv_a = (op.get("half_width", 0.0) / 4.0, 1.0 - op.get("sill", 0.0) / 4.0)
+        uv_b = (op.get("head", 0.0) / 4.0, 1.0 - bay)
+        for o in objs:
+            names = [m.name for m in o.data.materials]
+            if "Plaster" not in names:
+                continue
+            la = o.data.uv_layers.new(name="UVMap")
+            lb = o.data.uv_layers.new(name="Stain")
+            for poly in o.data.polygons:
+                if names[poly.material_index] != "Plaster":
+                    continue
+                for li in poly.loop_indices:
+                    la.data[li].uv = uv_a
+                    lb.data[li].uv = uv_b
     out = {
         "id": entry["id"], "file": f"res://kit/{entry['id']}.glb", "width": round(entry["width"], 3),
         "height": HEIGHTS.get(level, meta.get("height", 0.0)), "level": level,
@@ -432,6 +453,9 @@ def build_piece(entry):
     for k, v in meta.items():
         out[k] = v
     return objs, out
+
+
+STAIN_KINDS = ("window", "windowsmall", "door", "archdoor", "balcony", "boat", "shop", "plain", "corner")
 
 
 def main():

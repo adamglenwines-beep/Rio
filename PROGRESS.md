@@ -2063,3 +2063,18 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
 - Not done: gullies, new fallen blocks. Pieces can only add rock; cutting into the cliff would
   change the ground the rules see.
 - Decision made without asking: no ledges on farm terraces or trodden ground.
+
+### S1 · Staining (v1.51)
+- Check first (Adam's instruction): `--bareopenings` hides everything but wall plaster. Pair kept in
+  `REVIEW.md`. Finding: weathering was blind to openings, shutters cover the piers, and sun flattens fronts.
+- Try 1, per-object shader numbers: dropped, the browser renderer caps them at 4,096 objects.
+- Try 2 (kept): opening position baked into the wall models as UV / UV2 by `make_kit.py`; 32 pieces
+  rebuilt, `kit.json` pieces unchanged. A fault on the way: the exporter flips v, so narrow bays read
+  as corners and whole walls flaked; found by drawing the zones as colours.
+- Readings taken without asking: "rust below iron" done only at balcony railing fixings (the piece
+  below a balcony cannot know about it without per-object numbers); "stronger on fronts than blank
+  walls" done by weakening general weathering on walls with no opening (`blank_wall` 0.65) and
+  adding the fitted stains only on walls with openings.
+- Numbers in `godot/data/kit.json -> rules -> stains`. Switch: button and `--nostains`.
+- Checks: fixed views browser, no errors; stains off/on frame time within noise; click test 11 lines,
+  0 errors; PC renderer close-ups fine.
