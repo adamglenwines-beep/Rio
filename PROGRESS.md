@@ -2179,3 +2179,15 @@ One published version per chunk: M1, V1, Z1, F1, C1. Notes per chunk below.
   9 families, pace 60 s with nothing placed, 7 s with all four services); brush test with mouse events (11 approved by a
   drag, Shift-drag takes back, a drag with the Draw tool approves nothing); click test 13 lines, no errors. A step that
   adds a family takes about 50 ms here.
+
+### F1 · Fishing and the fish stall (v1.59)
+- New rules file `trades.gd` with tests; fishing as a function a house can be given; the fish stall; boats afloat; trade colours.
+- Readings taken without asking:
+  - **"Shore-only" = within 45 m of the waterline**, measured from the house to the nearest point where the ground meets the sea.
+  - **"Feeds 5" counts the fishing family itself**: it eats one share ("own supply") and 4 go to the stall.
+  - **"Staffed from a plain home"**: a stall sells only if a family in a plain home (not a fishing one) is within 220 m by lane; the nearest such family is its seller. One family can staff one stall.
+  - **"Strict reach"**: a family is fed by a stall only if that stall is in its reach, has a seller and still has fish; first come, nearest first.
+  - **The free market stall of v1.54 still counts as food.** Taking it away was not in the plan and would change v1.58's game; said in REVIEW.md as a thing for Adam to decide.
+  - "Red": fishing houses are painted from a small set of reds; plain homes cream or lime so the red reads. A switch puts the old colours back.
+  - Boats are props afloat near the shore, one per fishing family. They do not move out and back.
+- Checks: trade tests 28 pass, household tests 41 pass, play tests pass; scripted game (houses 12 m and 18 m from the sea made fishing, 2 boats, catch feeds 10, eaten at home 2, sold 7, left 1, 9 of 9 fed; a plot 60 m inland refused); click test 13 lines and brush test 4 lines as before; no script errors.

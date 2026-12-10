@@ -1122,3 +1122,13 @@ The first chunk of the playable that changes how the game is played. Brief: `cla
 - **Placed things survive a scene rebuild** now (`PlotField.saved_services`), for the same ground.
 - **Flags:** `--play`; `--playtest` (a scripted game: lane, brush, arrivals, services; stages `=lane`, `=approved`, `=arrived`, `=clock`); `--brushtest` (the brush driven by pretend mouse events).
 - Picture: `screenshots/review/v1.58-approve.jpg`.
+
+## Fishing and the fish stall (v1.59)
+The first trade. Brief: `claude/playable-plan.md`, chunk F1.
+- **Rules:** `scripts/trades.gd` (`class_name Trades`), data `data/trades.json`, tests `tests/trades_test.gd` (28 checks). `Trades.can(trade, shore)` (a fishing house must be within `shore_within` 45 m of the sea); `Trades.work(town, households)` works out boats, catch (`feeds` 5 per family), what the fishers eat, what is carried to a stall within `carry_reach`, whether each stall has a seller (a family in a plain home within `staff_reach`), who is fed, and what is left. `Trades.colour(function, seed)` gives the wall colour.
+- **Households:** `Households.evaluate` takes an optional `town.supply` (need -> family -> source), so food can come from a family's own catch or from a staffed stall with stock, not only from being in reach of a service.
+- **Data:** `fishing` in `uses.json` (ground floor `workshop` arch); `fish_stall` in `households.json` (canopy, fish table that shows its stock, crate); `functions` and `services` lists in `play.json` say what the game offers.
+- **Field:** `PlotField.trade` holds the last `Trades.work` result; `_shore()` finds the waterline, `shore_dist()` / `shore_point()`; `_draw_boats()` floats one gozzo per fishing family (they ride the rolling sea through `sea.gd`'s floats); `fish_lines()` writes the panel lines; the picker shows each house's job and its distance to the sea.
+- **Colours:** fishing houses red, plain homes cream or lime (`trades.json` `colours`). **Trade colours** under Test tools, or `--notradecolours`, gives the old palette.
+- **Flags:** `--playtest=fishing` runs the scripted game through fishing.
+- Picture: `screenshots/review/v1.59-fishing.jpg`.

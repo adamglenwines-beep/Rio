@@ -34,7 +34,7 @@
  ],
  "start_view_about": "Where the camera looks when the game opens: target x, y, z, turn, tilt, distance, lens angle.",
  "test": {
-  "about": "What --playtest does (a scripted game for checking and for pictures): the lane it draws (x, z), where it drags the brush, how many families it lets arrive, and what it places (kind, x, z).",
+  "about": "What --playtest does (a scripted game for checking and for pictures): the lane it draws (x, z), where it drags the brush, how many families it lets arrive, and what it places (kind, x, z). fishing: spots whose nearest houses are made fishing houses.",
   "lane": [
    [
     2,
@@ -112,7 +112,7 @@
     54
    ],
    [
-    "market_stall",
+    "fish_stall",
     -16,
     50
    ],
@@ -122,6 +122,28 @@
     42
    ]
   ],
-  "arrive_more": 4
- }
+  "arrive_more": 4,
+  "fishing": [
+   [
+    0,
+    48
+   ],
+   [
+    6,
+    46
+   ]
+  ]
+ },
+ "functions": [
+  "home",
+  "fishing"
+ ],
+ "functions_about": "What the function picker offers while the game rules are on (uses.json has their words and colours).",
+ "services": [
+  "fountain",
+  "shrine",
+  "fish_stall",
+  "wood_store"
+ ],
+ "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field."
 }

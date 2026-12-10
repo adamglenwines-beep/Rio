@@ -104,6 +104,13 @@ static var fountains_anywhere := false       # the framework's setting: wells on
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
 var _usable := []                            # the plan without the plots a service stands on
+var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls)
+var fam_by_house := {}                       # house id -> its families, as the household rules last saw them
+var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
+var boats_node := Node3D.new()               # the fishing families' boats
+var _boats_sig := ""
+var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
+var colours_btn: Button
 var _arrivals := 0                           # the game (v1.58): families due to arrive at the next refresh
 var brush_add := true                        # the approve brush: approve, or take back
 var approve_btn: Button
@@ -132,7 +139,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi, boats_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -185,8 +192,17 @@ func refresh(replan := true) -> void:
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
-	_households_turn()
-	use_counts = Uses.assign(plots.houses, plots.lines)
+	if _replanned:
+		_shore = {}
+	if Play.on:                                               # the game: functions first, the families' day depends on them
+		for h in plots.houses:
+			if h.kind != "annex":
+				h["shore"] = shore_dist(h)
+		use_counts = Uses.assign(plots.houses, plots.lines)
+		_households_turn()
+	else:
+		_households_turn()
+		use_counts = Uses.assign(plots.houses, plots.lines)
 	_uphill()
 	_draw_lanes()
 	_draw_yards()
@@ -197,6 +213,7 @@ func refresh(replan := true) -> void:
 	_draw_dressing()
 	_draw_life()
 	_draw_empty()
+	_draw_boats()
 	services_changed()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
@@ -223,7 +240,7 @@ func households_town() -> Dictionary:
 			continue
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes})
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home")})
 	return {"lanes": lanes, "houses": houses, "services": services}
 
 
@@ -272,6 +289,89 @@ func _keep_clear(list: Array) -> Array:
 	return out
 
 
+## Metres from a house to the sea (INF if there is none within trades.json -> boats.search),
+## found by looking outward in rings for ground under the water. Kept per plan.
+func shore_dist(h: Dictionary) -> float:
+	var id := house_id(h)
+	if _shore.has(id):
+		return _shore[id]
+	var d := INF
+	if land == "valley":
+		var sp = shore_point(h.m)
+		if sp != null:
+			d = (sp as Vector2).distance_to(h.m)
+	_shore[id] = d
+	return d
+
+
+## The nearest spot of sea to a place, or null: the first ring (2 m apart) on which the ground
+## is under water.
+func shore_point(from: Vector2):
+	Trades.ready()
+	var r := 2.0
+	while r <= float(Trades.cfg.boats.search):
+		var n := int(maxf(12.0, r * 1.2))
+		var best = null
+		var low := 0.0
+		for k in n:
+			var a := TAU * k / n
+			var q := from + Vector2(cos(a), sin(a)) * r
+			var y := height(q.x, q.y)
+			if y < low:
+				low = y
+				best = q
+		if best != null:
+			return best
+		r += 2.0
+	return null
+
+
+## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
+## their house. Redrawn only when the boats change.
+func _draw_boats() -> void:
+	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
+	var sig := str(boats) + str(show_houses or view == "boxes")
+	if sig == _boats_sig:
+		return
+	_boats_sig = sig
+	for c in boats_node.get_children():
+		c.queue_free()
+	if boats.is_empty():
+		return
+	var B: Dictionary = Trades.cfg.boats
+	var taken := []
+	for h in plots.houses:
+		if h.kind == "annex" or not boats.has(house_id(h)):
+			continue
+		var sp = shore_point(h.m)
+		if sp == null:
+			continue
+		var out: Vector2 = ((sp as Vector2) - (h.m as Vector2)).normalized()
+		var side := Vector2(-out.y, out.x)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(h.seed) * 131 + 3
+		for k in int(boats[house_id(h)]):
+			var at: Vector2 = (sp as Vector2) + out * float(B.out)
+			var tries := 0
+			var shift := 0.0
+			while tries < 24:                                   # deep enough, and clear of the boats already there
+				var q: Vector2 = (sp as Vector2) + out * (float(B.out) + 2.0 * (tries / 8)) + side * shift
+				var ok := height(q.x, q.y) < -float(B.depth)
+				for t in taken:
+					ok = ok and (t as Vector2).distance_to(q) >= float(B.apart)
+				if ok:
+					at = q
+					break
+				tries += 1
+				shift = float(B.apart) * ((tries + 1) / 2) * (1.0 if tries % 2 == 1 else -1.0)
+			taken.append(at)
+			var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
+			var boat := PropKit.add(boats_node, "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
+				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+			if boat and float_boat.is_valid():
+				float_boat.call(boat)
+
+
 ## A name for a house that stays the same while the town grows: where it stands.
 static func house_id(h: Dictionary) -> String:
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
@@ -284,7 +384,19 @@ func _households_turn() -> void:
 		hh = {}
 		_households_panel()
 		return
-	var fams := households.step(households_town())
+	var town := households_town()
+	trade = {}
+	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
+		trade = Trades.work(town, households)
+		town["supply"] = {"food": trade.fed}
+	var fams := households.step(town)
+	if Play.on:                                               # a family that moved up a level is looked at again with the same supply
+		pass
+	fam_by_house = {}
+	for fam in fams:
+		if not fam_by_house.has(fam.house):
+			fam_by_house[fam.house] = []
+		fam_by_house[fam.house].append(fam)
 	hh = Households.summary(fams)
 	var look: Dictionary = Households.cfg.shows.look
 	for h in plots.houses:
@@ -314,6 +426,7 @@ func _households_panel() -> void:
 	for need in hh.needs:
 		t += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
 	if Play.on:
+		t += "\n" + fish_lines()
 		t += "\n\n" + arrivals_line()
 	elif Growth.on:
 		t += "\n" + ("Families are arriving." if Households.family_arrives(Growth.settled, hh.wealth) else "Nobody new comes: under %d%% of needs are met." % int(round(float(Households.cfg.shows.arrive_wealth) * 100.0)))
@@ -423,7 +536,14 @@ func services_changed() -> void:
 			if pr.has("kit"):
 				Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
 			else:
-				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), pr.get("variant", ""))
+				var variant: String = pr.get("variant", "")
+				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
+					var stock := 0
+					for st in trade.get("stalls", []):
+						if int(st.service) == services.find(s):
+							stock = int(st.stock)
+					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
+				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant)
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
@@ -460,7 +580,10 @@ func _draw_reach() -> void:
 	var eff := households.house_efforts(town)
 	var counts := Households.reach_counts(town, eff, V.needs)
 	for need in V.needs:
-		reach_note += "\n%s in reach: %d of %d families" % [need, counts[need][0], counts[need][1]]
+		if Play.on and need == "food":
+			reach_note += "\nfood (fish): %d of %d families fed" % [(trade.get("fed", {}) as Dictionary).size(), counts[need][1]]
+		else:
+			reach_note += "\n%s in reach: %d of %d families" % [need, counts[need][0], counts[need][1]]
 	if reach_view == "off":
 		reach_mi.mesh = null
 		return
@@ -476,6 +599,8 @@ func _draw_reach() -> void:
 		for k in show.size():
 			var need: String = show[k]
 			var yes: bool = eff[need][id] <= float(Households.cfg.needs[need].reach)
+			if Play.on and need == "food":                      # fed, not merely near a stall (v1.59)
+				yes = trade.get("fed", {}).has("%s/0" % id)
 			var c: Array = V.colours[need]
 			var at := Vector3(h.m.x + (k - (show.size() - 1) * 0.5) * size * 1.25, top, h.m.y)
 			var sz := size if yes else size * float(V.unmet_size)
@@ -1520,6 +1645,27 @@ func _play_tick(delta: float) -> void:
 		_households_panel()                                    # the countdown, once a second
 
 
+## What the game says about fish, for the panel.
+func fish_lines() -> String:
+	if trade.is_empty():
+		return ""
+	var boats := 0
+	for id in trade.boats:
+		boats += int(trade.boats[id])
+	var t := "\nFish: %d boat%s, catch feeds %d" % [boats, "" if boats == 1 else "s", int(trade.caught)]
+	if boats > 0:
+		t += "\n  eaten by the fishers %d, sold %d, left over %d" % [int(trade.eaten_at_home), int(trade.sold), int(trade.left) + int(trade.no_stall)]
+		if int(trade.no_stall) > 0:
+			t += "\n  %d has no fish stall in carrying reach" % int(trade.no_stall)
+	var k := 0
+	for st in trade.stalls:
+		k += 1
+		t += "\n  stall %d: %s, fish for %d, sold %d" % [k, "seller from a plain home" if st.seller != "" else "NO SELLER (needs a plain home in reach)", int(st.stock), int(st.sold)]
+	if boats == 0 and (trade.stalls as Array).is_empty():
+		t += "\n  Choose a function: make a house near the shore a fishing family."
+	return t
+
+
 ## What the game says about arrivals, for the panel.
 func arrivals_line() -> String:
 	var n := Play.families()
@@ -1943,6 +2089,8 @@ func _sync_houses() -> void:
 			h.key += h.use.left(1)
 		if Households.on:
 			h.key += "w" + (h.wealth as String).left(1)
+		if Play.on:
+			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -1963,7 +2111,11 @@ func _sync_houses() -> void:
 		var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
 		for k in look:
 			spec[k] = look[k]
-		if h.use == "workshop":
+		if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
+			var tc := Trades.colour(h.use, int(h.seed))
+			for k in tc:
+				spec[k] = tc[k]
+		if Uses.cfg.uses[h.use].ground == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
 			w0["workshop"] = true
@@ -2165,7 +2317,12 @@ func _click_use() -> void:
 
 ## The functions offered for a house, in order.
 func function_list() -> Array:
-	return Uses.cfg.order
+	return Play.cfg.functions if Play.on else Uses.cfg.order
+
+
+## What the Place button offers.
+func service_order() -> Array:
+	return Play.cfg.services if Play.on else Households.cfg.services.order
 
 
 ## The house being chosen for, as it stands now (null if it has gone).
@@ -2228,7 +2385,25 @@ func _fill_picker() -> void:
 ## What the picker says about a house under its heading.
 func house_lines(h: Dictionary) -> String:
 	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-	return "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
+	var t := "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
+	if not Play.on:
+		return t
+	var id := house_id(h)
+	if trade.get("jobs", {}).has(id):
+		t += "\nJob: %s" % trade.jobs[id]
+		if trade.get("boats", {}).has(id):
+			t += " (%d boat%s at the shore)" % [int(trade.boats[id]), "" if int(trade.boats[id]) == 1 else "s"]
+	else:
+		t += "\nJob: none (a plain home can give a market seller)"
+	if h.get("use", "home") == "home" and not is_inf(float(h.get("shore", INF))):
+		t += "\nThe sea is %d m away." % int(round(float(h.shore)))
+	for fam in fam_by_house.get(id, []):
+		var parts := PackedStringArray()
+		for need in fam.needs:
+			var n: Dictionary = fam.needs[need]
+			parts.append("%s %s%s" % [need, "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else ""])
+		t += "\nFamily %d, level %d, %s: %s" % [int(fam.floor) + 1, int(fam.level), (fam.band as String).replace("_", " "), ", ".join(parts)]
+	return t
 
 
 ## The house the mouse is on: the first house the line of sight enters, walls and roof
@@ -2335,6 +2510,10 @@ func _ui() -> void:
 	head_lbl = head
 	box.add_child(head)
 	more_box = VBoxContainer.new()                           # test tools: created here, added to the panel lower down
+	colours_btn = _button(more_box, " Trade colours: on " if Play.colours else " Trade colours: off ", "v1.59, with the game rules on: a house's function sets its wall colour (fishing families red, plain homes pale lime or cream, each house its own shade). Off = the town's palette colours.", func():
+		Play.colours = not Play.colours
+		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
+		refresh(false))
 	play_btn = _button(box, " Game rules: on " if Play.on else " Game rules: off ", "v1.58, the first playable: with the game rules on, houses are built only on plots you approve, one family at a time as they arrive; how fast they come follows how well the families already there are served. Off = the test field as before (every plot built at once).", func(): set_play(not Play.on))
 	_button(box, " New game ", "Start again: removes every lane and placed thing, and every family.", new_game)
 	status = Label.new()                                    # what to do, and the counts: at the top, where it is always in view (v1.57)
@@ -2377,8 +2556,10 @@ func _ui() -> void:
 		hh_btn.text = " Households: on " if Households.on else " Households: off "
 		refresh())
 	place_btn = _button(box, " Place: %s " % Households.cfg.services[place_kind].name, "v1.53: then click the ground to put one down. Click this button again to change what is placed: fountain (water), shrine (faith), market stall (food), wood store (fuel). A fountain can only go on a spring (the blue rings). 'Delete a path' also removes a placed thing.", func():
-		var order: Array = Households.cfg.services.order
-		if tool == "place":
+		var order: Array = service_order()
+		if not order.has(place_kind):
+			place_kind = order[0]
+		elif tool == "place":
 			place_kind = order[(order.find(place_kind) + 1) % order.size()]
 		set_tool("place"))
 	reach_btn = _button(box, " Reach: %s " % reach_view, "v1.53: shows over each house which needs have a service in reach of its door, walking along the lanes (climbing counts extra): blue water, orange food, brown fuel, white faith. Small red markers are out of reach.", func():
@@ -2490,7 +2671,9 @@ func how_to_play() -> String:
 	if approved == 0:
 		return "Next: press Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
 	if services.is_empty():
-		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a market stall and a wood store near the houses. Families come faster when their needs are in reach."
+		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Families come faster when their needs are in reach."
+	if (trade.get("boats", {}) as Dictionary).is_empty():
+		return "Next, food: press Choose a function, click a house near the shore and make it a fishing family. Then Place a fish stall; a plain home in reach of it gives the seller."
 	return "%d plots approved, %d with a house. The panel at the bottom left shows who is served and when the next family comes." % [approved, Play.homes.size()]
 
 
@@ -2531,9 +2714,9 @@ func _status() -> void:
 		t += "\n" + reach_note
 	if view == "boxes":
 		t += "\n\nBoxes"
-		for u in Uses.cfg.order:
+		for u in function_list():
 			t += "\n%s: %s" % [Uses.cfg.uses[u].colour_name, (Uses.cfg.uses[u].label as String).to_lower()]
-		for k in Households.cfg.services.order:
+		for k in service_order():
 			t += "\n%s: %s" % [Households.cfg.services[k].box_name, Households.cfg.services[k].name]
 		t += "\noutline: a plot with no house yet"
 	elif view == "uses":

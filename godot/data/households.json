@@ -25,7 +25,8 @@
   "food": {
    "from": [
     "market_stall",
-    "market"
+    "market",
+    "fish_stall"
    ],
    "reach": 220
   },
@@ -53,7 +54,8 @@
   "market": {
    "from": [
     "market",
-    "market_stall"
+    "market_stall",
+    "fish_stall"
    ],
    "reach": 260
   }
@@ -90,7 +92,7 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view.",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock).",
   "order": [
    "fountain",
    "shrine",
@@ -222,6 +224,51 @@
     0.2
    ],
    "box_name": "brown"
+  },
+  "fish_stall": {
+   "name": "fish stall",
+   "serves": "fish, if fishing families in reach bring a catch and a plain home in reach gives a seller",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "stall_fish",
+     "at": [
+      0,
+      0,
+      0.05
+     ],
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "fish_crate",
+     "at": [
+      1.15,
+      0,
+      0.35
+     ],
+     "yaw": 20
+    }
+   ],
+   "box": [
+    1.0,
+    0.62,
+    0.15
+   ],
+   "box_name": "orange"
   }
  },
  "springs": {

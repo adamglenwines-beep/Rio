@@ -80,7 +80,7 @@ everything is free, unlimited and instant, so there are no decisions.
   services; the function picker shows its choice.
 - [x] v1.58 **Z1 · Approve plots; arrivals over time.** Brush over outlined plots; houses spawn only
   on approved plots; families arrive on a clock scaled by how well needs are met.
-- [ ] **F1 · Fishing and the fish stall.** Rules first (data + script tests), then drawing:
+- [x] v1.59 **F1 · Fishing and the fish stall.** Rules first (data + script tests), then drawing:
   shore-only, red, boats, feeds 5, own supply, stall staffed from a plain home, strict reach.
 - [ ] **C1 · Coin and goals.** Costs for placed services, rent by band, a starting purse, the
   goal ladder, a small panel. Every number in data.

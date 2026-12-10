@@ -14,6 +14,8 @@ extends RefCounted
 ##   lanes:    [{"pts": [Vector2, ...], "ys": [height at each point], "closed": bool}]
 ##   houses:   [{"id": String, "at": Vector2, "y": float, "home_floors": int}]
 ##   services: [{"kind": "fountain", "at": Vector2, "y": float}]
+##   supply (optional, v1.59): {need: {"house id/floor": where it came from}}. A need listed here
+##   is met only for the families named (trades.gd works out who gets fish); reach alone is not enough.
 
 static var cfg := {}
 static var on := false                # G3: house looks and growth follow the households (off = as before)
@@ -197,6 +199,7 @@ func house_efforts(town: Dictionary) -> Dictionary:
 ## "wealth", "band"}.
 func evaluate(town: Dictionary) -> Array:
 	var eff := house_efforts(town)
+	var supply: Dictionary = town.get("supply", {})
 	var out := []
 	for h in town.get("houses", []):
 		for f in int(h.get("home_floors", 1)):
@@ -209,8 +212,14 @@ func evaluate(town: Dictionary) -> Array:
 			for need in L.needs:
 				var e: float = eff[need][h.id]
 				var reach := float(cfg.needs[need].reach)
-				needs[need] = {"met": e <= reach, "effort": e, "reach": reach}
-				if e <= reach:
+				var yes := e <= reach
+				var entry := {"met": yes, "effort": e, "reach": reach}
+				if supply.has(need):                             # goods: only those actually supplied (v1.59)
+					yes = supply[need].has(key)
+					entry.met = yes
+					entry["from"] = str(supply[need].get(key, ""))
+				needs[need] = entry
+				if yes:
 					met += 1
 			var wealth := float(met) / maxf(1.0, float(L.needs.size()))
 			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": L.needs.size(),

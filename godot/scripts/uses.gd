@@ -25,7 +25,7 @@ static func ready() -> void:
 ## Returns counts for the status line.
 static func assign(houses: Array, lines: Array) -> Dictionary:
 	ready()
-	var out := {"home": 0, "shop": 0, "workshop": 0, "households": 0, "junctions": 0}
+	var out := {"home": 0, "shop": 0, "workshop": 0, "fishing": 0, "households": 0, "junctions": 0}
 	for h in houses:
 		h["use"] = "home"
 	if on and auto and not houses.is_empty():
@@ -157,6 +157,9 @@ static func can(h: Dictionary, use: String) -> String:
 	ready()
 	if use == "home":
 		return ""
+	Trades.ready()
+	if Trades.cfg.trades.has(use):                           # a trade (v1.59): the land decides, not the house front
+		return Trades.can(use, float(h.get("shore", INF)))
 	var R: Dictionary = cfg[use]
 	if float(h.w) < float(R.min_front):
 		return "its front is too narrow for a %s (%.1f m, needs %.1f m)" % [use, float(h.w), float(R.min_front)]

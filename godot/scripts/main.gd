@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.58 · Approve plots; families arrive"
+const VERSION := "Borgo · Godot test v1.59 · Fishing and the fish stall"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -532,6 +532,18 @@ func _play_test(stage: String) -> void:
 	field._hover = Vector2(T.brush[0][0], T.brush[0][1])
 	field._paint(true)
 	say.call("Shift-brush on a plot with a house (nothing should change)")
+	for q in T.get("fishing", []):                         # the houses nearest these spots become fishing houses
+		var fh = null
+		for h in field.plots.houses:
+			if h.kind != "annex" and (fh == null or (h.m as Vector2).distance_to(Vector2(q[0], q[1])) < (fh.m as Vector2).distance_to(Vector2(q[0], q[1]))):
+				fh = h
+		if fh != null:
+			field.picked = fh.m
+			var whyf: String = field.choose_function("fishing")
+			say.call("house at %s, %d m from the sea, made a fishing family%s" % [fh.m, int(round(float(fh.get("shore", INF)))), "" if whyf == "" else " REFUSED: " + whyf])
+	field.close_picker()
+	if stage == "fishing":
+		return
 	for s in T.services:
 		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
 		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
@@ -540,7 +552,14 @@ func _play_test(stage: String) -> void:
 		return
 	arrive.call(int(T.arrive_more))
 	say.call("%d more families arrive" % int(T.arrive_more))
-	print(Households.report(field.households.evaluate(field.households_town())).get_slice("\n", field.hh.get("families", 0)))
+	print("Play test: ", field.fish_lines().strip_edges().replace("\n", " | "))
+	var far = null                                         # a house far up the lane cannot fish
+	for h in field._usable:
+		if h.kind != "annex" and (far == null or float((h.m as Vector2).y) < float((far.m as Vector2).y)):
+			far = h
+	if far != null:
+		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
+	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
 
 
 ## The approve brush driven by pretend mouse events (--play --brushtest): press, drag, release,
@@ -1468,6 +1487,11 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
+	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
+		if valley_sea:
+			valley_sea.add_float(boat, 2.6, 0.9)
+	if OS.get_cmdline_user_args().has("--notradecolours"):
+		Play.colours = false
 	field.reload = func():
 		keep_time = time_h
 		keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}

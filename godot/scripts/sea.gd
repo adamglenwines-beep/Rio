@@ -191,6 +191,9 @@ func _process(_delta: float) -> void:
 	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
 	var tip := float(bob.get("tip", 1.0))
 	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
+	for i in range(floats.size() - 1, -1, -1):               # boats that have gone (v1.59: fishing boats come and go)
+		if not is_instance_valid(floats[i].node):
+			floats.remove_at(i)
 	for f in floats:
 		var node: Node3D = f.node
 		if not is_instance_valid(node):

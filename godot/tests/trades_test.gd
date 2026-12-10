@@ -1,0 +1,144 @@
+extends SceneTree
+## Tests for the trade rules (scripts/trades.gd): fishing and the fish stall. Run from the repo root:
+##   godot --headless --path godot -s tests/trades_test.gd
+
+const T := preload("res://scripts/trades.gd")
+const H := preload("res://scripts/households.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func lane(x0: float, x1: float) -> Dictionary:
+	var pts := []
+	var ys := []
+	for i in int(absf(x1 - x0)) + 1:
+		pts.append(Vector2(x0 + i, 0.0))
+		ys.append(0.0)
+	return {"pts": pts, "ys": ys}
+
+
+func house(id: String, x: float, function := "home", floors := 1) -> Dictionary:
+	return {"id": id, "at": Vector2(x, 4.0), "y": 0.0, "home_floors": floors, "function": function}
+
+
+func svc(kind: String, x: float) -> Dictionary:
+	return {"kind": kind, "at": Vector2(x, -3.0), "y": 0.0}
+
+
+func fam(list: Array, id: String, floor := 0) -> Dictionary:
+	for f in list:
+		if f.house == id and f.floor == floor:
+			return f
+	return {}
+
+
+func _init() -> void:
+	T.ready()
+	H.ready()
+	var F: Dictionary = T.cfg.trades.fishing
+	var feeds := int(F.feeds)
+	var food_reach := float(H.cfg.needs.food.reach)
+	var hh = H.new()
+
+	# 1. who may fish: only near the shore
+	ok(T.can("fishing", float(F.shore_within) - 1.0) == "", "a house near the shore can fish")
+	ok(T.can("fishing", float(F.shore_within) + 1.0) != "", "a house far from the shore cannot")
+	ok(T.can("fishing", INF) != "", "no sea, no fishing")
+	ok(T.can("home", INF) == "", "any house can be a plain home")
+
+	# 2. a fishing family eats its own catch, with no stall anywhere
+	var town := {"lanes": [lane(0, 900)], "houses": [house("fish", 10, "fishing"), house("a", 20)], "services": []}
+	var w: Dictionary = T.work(town, hh)
+	ok(w.fed.has("fish/0") and not w.fed.has("a/0"), "the fishing family is fed by its own catch; the neighbour is not (nothing is sold house to house)")
+	ok(w.caught == feeds and w.no_stall == feeds - 1, "the rest of the catch has nowhere to go")
+	ok(int(w.boats.fish) == 1 and w.jobs.fish == str(F.job), "one boat, and the job shows")
+
+	# 3. a stall with no seller sells nothing
+	town.houses = [house("fish", 10, "fishing")]
+	town.services = [svc("fish_stall", 30)]
+	town.houses.append(house("f2", 14, "fishing"))
+	w = T.work(town, hh)
+	ok(w.stalls.size() == 1 and w.stalls[0].seller == "" and w.stalls[0].stock == 2 * (feeds - 1), "fish reaches the stall, but nobody is there to sell it")
+	ok(w.sold == 0, "no seller, no sales")
+
+	# 4. a plain home in reach staffs the stall; then it sells, nearest first, until the fish runs out
+	town.houses = [house("fish", 10, "fishing")]
+	for i in feeds + 1:
+		town.houses.append(house("h%d" % i, 30 + i * 8))
+	w = T.work(town, hh)
+	ok(w.stalls[0].seller == "h0", "the nearest plain home gives the seller")
+	ok(w.jobs.get("h0", "") == str(T.cfg.stalls.fish_stall.job), "that house's job is market seller")
+	ok(w.sold == feeds - 1 and w.left == 0, "one fishing family feeds %d: itself and %d more" % [feeds, feeds - 1])
+	var fed_far: bool = w.fed.has("h%d/0" % feeds) or w.fed.has("h%d/0" % (feeds - 1))
+	ok(not fed_far, "the furthest families go without when the fish runs out")
+	ok(w.fed.has("h0/0") and w.fed.has("h1/0"), "the nearest are served first")
+
+	# 5. each family floor in a fishing house is another fisher and another boat
+	town.houses[0] = house("fish", 10, "fishing", 2)
+	w = T.work(town, hh)
+	ok(int(w.boats.fish) == 2 and w.caught == 2 * feeds, "two family floors: two boats, twice the catch")
+	ok(w.fed.has("fish/0") and w.fed.has("fish/1"), "both fishing families eat their own catch")
+	ok(w.sold == mini(feeds + 1, 2 * (feeds - 1)), "and now there is enough for the whole lane")
+
+	# 6. reach is strict: a family beyond food reach of the stall is not fed, whatever the stock
+	town.houses = [house("fish", 10, "fishing", 2), house("seller", 30), house("far", 30 + int(food_reach) + 40)]
+	w = T.work(town, hh)
+	ok(w.fed.has("seller/0") and not w.fed.has("far/0"), "nobody walks across the map for fish")
+	ok(w.left > 0, "the fish they could not reach is left over")
+
+	# 7. carrying reach: a fishing house too far from any stall sells nothing
+	town.houses = [house("fish", 30 + int(float(F.carry_reach)) + 60, "fishing"), house("seller", 30), house("b", 40)]
+	w = T.work(town, hh)
+	ok(w.carried == 0 and w.no_stall == feeds - 1 and not w.fed.has("b/0"), "the catch is not carried further than carrying reach")
+
+	# 8. a seller comes only from a house with no function, and one house staffs one stall
+	town.houses = [house("fish", 10, "fishing"), house("f2", 20, "fishing")]
+	w = T.work(town, hh)
+	ok(w.stalls[0].seller == "", "a fishing house does not staff the stall")
+	town.houses.append(house("plain", 36))
+	town.services.append(svc("fish_stall", 44))
+	w = T.work(town, hh)
+	var sellers := 0
+	for st in w.stalls:
+		if st.seller != "":
+			sellers += 1
+	ok(sellers == 1, "one plain home staffs one stall, not two")
+
+	# 9. the households see it: food is met by supply, not by a stall merely standing near
+	town = {"lanes": [lane(0, 900)], "houses": [house("fish", 10, "fishing"), house("h0", 30), house("h1", 38)],
+		"services": [svc("fish_stall", 30), svc("fountain", 20), svc("shrine", 24), svc("wood_store", 28)]}
+	w = T.work(town, hh)
+	town["supply"] = {"food": w.fed}
+	var fams: Array = hh.evaluate(town)
+	ok(fam(fams, "fish").needs.food.met and fam(fams, "h0").needs.food.met and fam(fams, "h1").needs.food.met, "fishers, seller and neighbour all have food")
+	town.houses = [house("h0", 30), house("h1", 38)]
+	w = T.work(town, hh)
+	town["supply"] = {"food": w.fed}
+	fams = hh.evaluate(town)
+	ok(not fam(fams, "h0").needs.food.met, "a stall with no fish feeds nobody, though it stands in reach")
+	town.erase("supply")
+	fams = hh.evaluate(town)
+	ok(fam(fams, "h0").needs.food.met, "without the supply rules a stall in reach still counts (the old test towns)")
+
+	# 10. colours: every fishing house is a red, each a little different; plain homes are pale
+	var reds := 0
+	var differ := {}
+	for s in 40:
+		var c: Color = T.colour("fishing", s).tint
+		if c.r > c.g * 1.4 and c.r > c.b * 1.4:
+			reds += 1
+		differ[c.to_html()] = true
+		var p: Color = T.colour("home", s).tint
+	ok(reds == 40, "all fishing houses are red")
+	ok(differ.size() > 30, "and of differing shades")
+	ok(T.colour("shop", 3).is_empty(), "a function without a colour of its own leaves the palette alone")
+
+	print("Trade tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

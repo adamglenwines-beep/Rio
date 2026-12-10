@@ -1,0 +1,79 @@
+{
+ "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing.",
+ "trades": {
+  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked.",
+  "fishing": {
+   "name": "fishing family",
+   "job": "Fisher",
+   "good": "fish",
+   "feeds": 5,
+   "boats_per_family": 1,
+   "shore_within": 45.0,
+   "carry_reach": 220.0,
+   "own": "its own catch"
+  }
+ },
+ "stalls": {
+  "about": "Stalls that sell a good (one stall per good). A stall needs a seller: a family from a house with no function whose door is within staff_reach walking effort of it. job = what that house shows when clicked.",
+  "fish_stall": {
+   "good": "fish",
+   "job": "Market seller",
+   "staff_reach": 220.0
+  }
+ },
+ "goods": {
+  "about": "need = the household need the good meets (its reach in households.json is how far a family will walk to the stall). from = what the household panel says fed the family.",
+  "fish": {
+   "need": "food",
+   "from": "the fish stall"
+  }
+ },
+ "colours": {
+  "about": "Trade colours (Adam, 10 Dec): the function sets the wall colour, strongly. Each house takes one of its function's shades and is then nudged a little (vary: hue is a share of the colour wheel either way; sat and val are ranges the strength and brightness are multiplied by), so neighbours differ. home: pale lime or cream, and soft_share of plain homes take one of the `soft` colours instead. Switch: 'Trade colours' button, flag --notradecolours.",
+  "vary": {
+   "hue": 0.012,
+   "sat": [0.85, 1.08],
+   "val": [0.9, 1.04]
+  },
+  "fishing": {
+   "shades": [
+    [0.78, 0.24, 0.18],
+    [0.72, 0.20, 0.17],
+    [0.82, 0.30, 0.22],
+    [0.66, 0.19, 0.16],
+    [0.80, 0.27, 0.24]
+   ]
+  },
+  "home": {
+   "shades": [
+    [0.93, 0.89, 0.76],
+    [0.90, 0.86, 0.70],
+    [0.88, 0.90, 0.72],
+    [0.84, 0.88, 0.68],
+    [0.95, 0.92, 0.82]
+   ],
+   "soft_share": 0.15,
+   "soft": [
+    [0.93, 0.80, 0.62],
+    [0.90, 0.74, 0.70],
+    [0.74, 0.82, 0.86],
+    [0.94, 0.85, 0.55]
+   ]
+  }
+ },
+ "boats": {
+  "about": "The boats of the fishing families, shown on the water off the nearest shore to their house. out = metres from the water's edge; apart = metres between boats; search = how far from the house (metres) the shore is looked for; depth = the sea bed must be at least this far under the water where a boat floats. hulls = hull paint colours, trim = the rubbing strip.",
+  "out": 6.0,
+  "apart": 4.0,
+  "search": 70.0,
+  "depth": 0.35,
+  "hulls": [
+   [0.72, 0.26, 0.20],
+   [0.20, 0.42, 0.52],
+   [0.90, 0.86, 0.74],
+   [0.24, 0.44, 0.30],
+   [0.80, 0.62, 0.22]
+  ],
+  "trim": [0.92, 0.88, 0.78]
+ }
+}

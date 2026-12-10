@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.59 | Fishing and the fish stall | First trade: a house near the sea can be made a fishing family (red, a boat afloat); its catch feeds 5 families through a fish stall staffed from a plain home |
 | v1.58 | Approve plots; families arrive | **The game now opens as a game**: an empty valley; draw a lane, brush the plots you approve, and families arrive one by one, faster when their needs are in reach |
 | v1.57 | Boxes view, and room round what you place | New **Boxes view** (key B): every building a flat box coloured by function. Houses no longer build over a fountain or shrine. Clicking a house opens a list that shows what it is |
 | v1.56 | The rolling sea | The sea rises and falls, in the valley and the harbour; four harbour boats ride it. Movement needs your eye |
@@ -49,6 +50,16 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.59 · Fishing and the fish stall
+**See it:** open the game, draw a lane close to the beach, approve plots, wait for a few families. Click a house near the sea and choose **A fishing family**. Press **Place**, pick the fish stall and put it on a ring near the houses. The panel at the bottom left then says who is fed.
+![v1.59 fishing](godot/screenshots/review/v1.59-fishing.jpg)
+*Left: two fishing houses (red) at the foot of the lane, their two boats afloat, a fish stall by the lane. Right: the boxes view with a plain home picked; the list says its job (market seller), how far the sea is, and offers fishing.*
+- **What changed:** the first trade. A house within 45 m of the sea can be made a fishing family. It turns red, a boat appears off the nearest shore, and its catch feeds 5 families. The fishers eat their own fish; the rest goes to a fish stall, which works only if a family from a plain home is in reach to staff it, and feeds only the families in reach of it. Food now comes from fish (the old free market stall still counts as food and market, as before). Homes are painted cream and lime so the red stands out; **Trade colours** under Test tools puts the old colours back.
+- **Claude's read:** the rules do what the plan says in the scripted game (2 boats, catch for 10, 2 eaten at home, 7 sold, 1 left over; a plot 60 m inland is refused with the reason). In the still, the red houses read at once. Weak: the boats sit still on the water and never go out or come in; nobody is seen carrying fish or standing at the stall; a fishing house looks like any house painted red with a wide arch below (no nets, no gear); the cream-and-lime homes make the town plainer than v1.58's mixed colours, which is worse to look at unless you like the contrast. The free market stall still feeds everyone in reach, so fishing is not yet needed to win food: I left it because removing it was not in the plan.
+- **Only you can judge:** whether 5 fed per boat, 45 m from the sea and the 220 m reaches are right (all in `godot/data/trades.json`); whether the red-against-pale town is what you meant; whether the old market stall should stop counting as food now.
+- **Switch:** **Trade colours: on / off** under Test tools (`--notradecolours`). There is no switch for the fishing rules themselves; a town with no fishing house plays exactly as v1.58.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.58 · Approve plots; families arrive
 **See it:** just open the game. Draw a lane near the shore (click a few points, Enter). Press **Approve plots (brush)**, hold the left button and drag over the outlines beside the lane. Wait: a family arrives about every 12 seconds and builds. Place a fountain on a blue ring, then a shrine, market stall and wood store, and watch the countdown at the bottom left shorten.
