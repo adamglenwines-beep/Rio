@@ -128,7 +128,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   ones where they do not. Set up the fixed views and record the baseline pictures and timings.
   No change to the game. *Done when* Adam could go through sixteen builds in about fifteen minutes.
 
-- [in progress: run/W1] **W1 · The shore edge.** Today the sea is a flat sheet (`shaders/water.gdshader`) with a
+- [x] v1.39 **W1 · The shore edge.** Today the sea is a flat sheet (`shaders/water.gdshader`) with a
   fixed shore line and no foam. Make the water know where the land is, from the land's own
   height, so it follows any ground and survives later terrain changes: shallow-to-deep colour
   by depth, a soft foam line where water meets beach and rock, a wet darker band on the sand.
@@ -136,7 +136,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   sea colours must still drive it. *Done when* the shore reads as a shore in the sea, beach
   and harbour views in both renderers.
 
-- [ ] **W2 · Surf, sea bed and movement.** Surf and foam at the cliff foot and round boulders,
+- [in progress: run/W2] **W2 · Surf, sea bed and movement.** Surf and foam at the cliff foot and round boulders,
   breakwater and pier legs; the sea bed showing through the shallows (`ganges_river_pebbles`
   is in the library); gentle wave movement and foam that drifts; small breaking waves on the
   beach if they can be made to look right. Ideas from the Sea of Thieves technical art talk
