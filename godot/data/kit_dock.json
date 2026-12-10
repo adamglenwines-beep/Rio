@@ -1,0 +1,811 @@
+{
+ "about": "Borgo harbour kit: the wooden dock (tools/kit/props/dock.py, notes in DOCK.md). Metres. Origin = deck top at the centre of the shore-side joint; the dock runs along Godot +Z, and a piece joins the next at join_out. Water line at y = -1.2 (deck at 0). 'Timber' is TEXTURED (keep its material); other slots are flat colours the game may repaint. AO baked in COLOR_0. Variants are child nodes: show one. piles: points (x, y, z) where the modelled pile stops (y = -2.0); hang dock_pile_shaft there, scaled down to the sea bed. Costs: timber_m3, stone_m3, iron_pieces for the piece itself, plus dock_pile_shaft.timber_m3 per metre of extra depth per pile.",
+ "waterline_y": -1.2,
+ "pile_cut_y": -2.0,
+ "deck_width_m": 2.4,
+ "textured_slots": [
+  "Timber",
+  "QuayStone",
+  "Rock",
+  "Setts",
+  "Shingle"
+ ],
+ "slots": {
+  "Timber": "weathered timber: TEXTURED (colour, normal, roughness embedded). Keep its material.",
+  "TimberWet": "timber in the splash zone just above and at the water line (dark, wet)",
+  "Weed": "green-brown algae on piles and stone below the water line",
+  "Shell": "barnacles and small shells at the water line",
+  "QuayStone": "dressed stone of quays and landings: TEXTURED (assets/textures/rock_face_03, greyed). Wet stones are darkened in the baked colour.",
+  "Iron": "bolts, straps, cleats, rings",
+  "Rope": "rope",
+  "Plant": "leaves",
+  "Bloom": "bougainvillea flowers (magenta; the game may vary it)",
+  "Terracotta": "pots",
+  "LampGlow": "lantern glass (emissive)",
+  "Stone": "dry stone",
+  "StoneWet": "stone below the splash line",
+  "Rock": "bedrock: TEXTURED (assets/textures/cliff_side, greyed), layers lined up with the carved ledges; wet parts darkened in the baked colour",
+  "RockWet": "rock below the splash line",
+  "Shingle": "beach between the modelled pebbles: TEXTURED (assets/textures/ganges_river_pebbles)",
+  "Setts": "slipway surface: TEXTURED (assets/textures/cobblestone_floor_001)"
+ },
+ "groups": {
+  "dock": {
+   "dock_walk_2400": {
+    "file": "kit/props/dock/dock_walk_2400.glb",
+    "description": "Walkway section 2.4 m wide, 2.4 m long: loose-laid planks nailed to four stringers, edge boards, one pile row (paired clamp beams, X brace, bolts) at the far end. Variants A, B (a missing plank, a newer plank), C (two newer planks).",
+    "slots": [
+     "Timber",
+     "Iron",
+     "Weed",
+     "TimberWet",
+     "Shell"
+    ],
+    "size_m": {
+     "w": 3.12,
+     "d": 2.74,
+     "h": 2.01,
+     "min_z": -2.0
+    },
+    "tris": 8330,
+    "file_kb": 1269,
+    "variants": {
+     "A": {
+      "tris": 2786,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ]
+      ],
+      "timber_m3": 0.911,
+      "iron_pieces": 20
+     },
+     "B": {
+      "tris": 2718,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ]
+      ],
+      "timber_m3": 0.906,
+      "iron_pieces": 21
+     },
+     "C": {
+      "tris": 2826,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ]
+      ],
+      "timber_m3": 0.947,
+      "iron_pieces": 21
+     }
+    },
+    "length_m": 2.4,
+    "join_out": [
+     0,
+     0,
+     2.4
+    ]
+   },
+   "dock_abutment": {
+    "file": "kit/props/dock/dock_abutment.glb",
+    "description": "Stone shore landing where a dock starts: coursed stone, coping slabs, timber ledger that carries the stringers, iron ring, weed at the water line.",
+    "slots": [
+     "QuayStone",
+     "Timber",
+     "Iron",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 3.59,
+     "d": 1.69,
+     "h": 2.91,
+     "min_z": -2.9
+    },
+    "tris": 7126,
+    "file_kb": 1756,
+    "length_m": 0.0,
+    "piles": [],
+    "timber_m3": 0.058,
+    "stone_m3": 15.227,
+    "iron_pieces": 5,
+    "join_out": [
+     0,
+     0,
+     0
+    ],
+    "note": "Stands on the shore: its back (Godot -Z, 1.5 m) goes into the quay or rock; a walkway section joins at its origin. Stone goes 2.9 m below the deck; deeper water needs a taller one or rubble."
+   },
+   "dock_walk_4800": {
+    "file": "kit/props/dock/dock_walk_4800.glb",
+    "description": "Walkway section 2.4 m wide, 4.8 m long, pile rows at 2.4 and 4.8 m. Variants A, B, C.",
+    "slots": [
+     "Timber",
+     "Iron",
+     "Weed",
+     "TimberWet",
+     "Shell"
+    ],
+    "size_m": {
+     "w": 3.12,
+     "d": 5.1,
+     "h": 2.01,
+     "min_z": -2.0
+    },
+    "tris": 15764,
+    "file_kb": 2290,
+    "variants": {
+     "A": {
+      "tris": 5212,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        -1.36,
+        -2.0,
+        4.8
+       ],
+       [
+        1.36,
+        -2.0,
+        4.8
+       ]
+      ],
+      "timber_m3": 1.867,
+      "iron_pieces": 38
+     },
+     "B": {
+      "tris": 5114,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        -1.36,
+        -2.0,
+        4.8
+       ],
+       [
+        1.36,
+        -2.0,
+        4.8
+       ]
+      ],
+      "timber_m3": 1.819,
+      "iron_pieces": 39
+     },
+     "C": {
+      "tris": 5438,
+      "piles": [
+       [
+        -1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        1.36,
+        -2.0,
+        2.4
+       ],
+       [
+        -1.36,
+        -2.0,
+        4.8
+       ],
+       [
+        1.36,
+        -2.0,
+        4.8
+       ]
+      ],
+      "timber_m3": 1.856,
+      "iron_pieces": 39
+     }
+    },
+    "length_m": 4.8,
+    "join_out": [
+     0,
+     0,
+     4.8
+    ]
+   },
+   "dock_head": {
+    "file": "kit/props/dock/dock_head.glb",
+    "description": "Pier head 4.8 x 4.8 m with three pile rows, fender piles at the seaward corners, ladder, cleats. Variants Plain and Pergola (bougainvillea, string of lamps).",
+    "slots": [
+     "Timber",
+     "Iron",
+     "Weed",
+     "TimberWet",
+     "Shell",
+     "Rope",
+     "Terracotta",
+     "Plant",
+     "Bloom",
+     "LampGlow"
+    ],
+    "size_m": {
+     "w": 5.78,
+     "d": 5.29,
+     "h": 5.65,
+     "min_z": -2.3
+    },
+    "tris": 53578,
+    "file_kb": 3066,
+    "variants": {
+     "Plain": {
+      "tris": 13320
+     },
+     "Pergola": {
+      "tris": 40258
+     }
+    },
+    "length_m": 4.8,
+    "piles": [
+     [
+      -2.48,
+      -2.0,
+      0.35
+     ],
+     [
+      -0.8,
+      -2.0,
+      0.35
+     ],
+     [
+      0.8,
+      -2.0,
+      0.35
+     ],
+     [
+      2.48,
+      -2.0,
+      0.35
+     ],
+     [
+      -2.48,
+      -2.0,
+      2.4
+     ],
+     [
+      -0.8,
+      -2.0,
+      2.4
+     ],
+     [
+      0.8,
+      -2.0,
+      2.4
+     ],
+     [
+      2.48,
+      -2.0,
+      2.4
+     ],
+     [
+      -2.48,
+      -2.0,
+      4.65
+     ],
+     [
+      -0.8,
+      -2.0,
+      4.65
+     ],
+     [
+      0.8,
+      -2.0,
+      4.65
+     ],
+     [
+      2.48,
+      -2.0,
+      4.65
+     ],
+     [
+      -2.62,
+      -2.0,
+      4.92
+     ],
+     [
+      2.62,
+      -2.0,
+      4.92
+     ],
+     [
+      2.62,
+      -2.0,
+      2.0
+     ]
+    ],
+    "timber_m3": 5.79,
+    "stone_m3": 0.0,
+    "iron_pieces": 108,
+    "join_out": null,
+    "note": "End of the dock: 4.8 x 4.8 m. Fender piles at the seaward corners, ladder, cleats."
+   },
+   "dock_end_cap": {
+    "file": "kit/props/dock/dock_end_cap.glb",
+    "description": "End of a walkway without a head: end board, two tall mooring piles, ladder.",
+    "slots": [
+     "Timber",
+     "Weed",
+     "TimberWet",
+     "Shell",
+     "Iron",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 3.22,
+     "d": 0.9,
+     "h": 3.3,
+     "min_z": -2.3
+    },
+    "tris": 2040,
+    "file_kb": 336,
+    "length_m": 0.45,
+    "piles": [
+     [
+      -1.42,
+      -2.0,
+      0.3
+     ],
+     [
+      1.42,
+      -2.0,
+      0.3
+     ]
+    ],
+    "timber_m3": 0.593,
+    "stone_m3": 0.0,
+    "iron_pieces": 3,
+    "join_out": null,
+    "note": "Closes a walkway without a head: end board, two tall mooring piles, ladder, cleats. Place at the last joint."
+   },
+   "dock_rail_2400": {
+    "file": "kit/props/dock/dock_rail_2400.glb",
+    "description": "Rope rail on posts, left edge, 2.4 m. Variants Run and Start.",
+    "slots": [
+     "Timber",
+     "Iron",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.11,
+     "d": 2.5,
+     "h": 1.4,
+     "min_z": -0.3
+    },
+    "tris": 1172,
+    "file_kb": 190,
+    "variants": {
+     "Run": {
+      "tris": 548
+     },
+     "Start": {
+      "tris": 624
+     }
+    },
+    "length_m": 2.4,
+    "piles": [],
+    "timber_m3": 0.027,
+    "stone_m3": 0.0,
+    "iron_pieces": 4,
+    "join_out": [
+     0,
+     0,
+     2.4
+    ],
+    "note": "Rope rail along the left edge of a 2.4 m length. 'Start' has a post at both ends, 'Run' only at the far end (chain Start, Run, Run...). Rotate 180 for the right side."
+   },
+   "dock_lamp": {
+    "file": "kit/props/dock/dock_lamp.glb",
+    "description": "Timber lamp post with an iron lantern, bolted to the left edge.",
+    "slots": [
+     "Timber",
+     "Iron",
+     "LampGlow"
+    ],
+    "size_m": {
+     "w": 0.74,
+     "d": 0.24,
+     "h": 3.2,
+     "min_z": -0.3
+    },
+    "tris": 260,
+    "file_kb": 152,
+    "length_m": 0,
+    "piles": [],
+    "timber_m3": 0.046,
+    "stone_m3": 0.0,
+    "iron_pieces": 5,
+    "join_out": null,
+    "note": "Lamp post bolted to the left edge board at the piece origin (put it at a joint or mid-section). Light point: Godot (-0.65, 2.65, 0)."
+   },
+   "dock_mooring_pile": {
+    "file": "kit/props/dock/dock_mooring_pile.glb",
+    "description": "Free-standing mooring pile with a rope lashing.",
+    "slots": [
+     "Weed",
+     "TimberWet",
+     "Timber",
+     "Shell",
+     "Iron",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 0.4,
+     "d": 0.38,
+     "h": 2.43,
+     "min_z": -2.0
+    },
+    "tris": 740,
+    "file_kb": 203,
+    "length_m": 0,
+    "piles": [
+     [
+      0,
+      -2.0,
+      0
+     ]
+    ],
+    "timber_m3": 0.246,
+    "stone_m3": 0.0,
+    "iron_pieces": 1,
+    "join_out": null,
+    "note": "Free-standing mooring pile; origin at deck height (z 0), top 0.4 m above it."
+   },
+   "dock_pile_shaft": {
+    "file": "kit/props/dock/dock_pile_shaft.glb",
+    "description": "One metre of weedy pile; the game stretches it down to the sea bed.",
+    "slots": [
+     "Weed"
+    ],
+    "size_m": {
+     "w": 0.31,
+     "d": 0.3,
+     "h": 1.0,
+     "min_z": -1.0
+    },
+    "tris": 40,
+    "file_kb": 6,
+    "length_m": 0,
+    "piles": [],
+    "timber_m3": 0.071,
+    "stone_m3": 0.0,
+    "iron_pieces": 0,
+    "join_out": null,
+    "note": "One metre of pile below the modelled part. Origin at its top: put it at each pile point (x, PILE_CUT, z) and scale its height to (PILE_CUT - sea bed). Timber per metre of depth per pile: timber_m3 here."
+   }
+  },
+  "shore": {
+   "quay_wall_2400": {
+    "file": "kit/props/shore/quay_wall_2400.glb",
+    "description": "Stone quay face with coping, 2.4 m, tiles along X. Variants A, B (ring), C (drain).",
+    "slots": [
+     "QuayStone",
+     "Weed",
+     "Iron"
+    ],
+    "size_m": {
+     "w": 2.53,
+     "d": 0.88,
+     "h": 3.61,
+     "min_z": -3.6
+    },
+    "tris": 11416,
+    "file_kb": 1986,
+    "variants": {
+     "A": {
+      "tris": 3852,
+      "size_m": {
+       "w": 2.41,
+       "d": 0.78,
+       "h": 3.61,
+       "min_z": -3.6
+      }
+     },
+     "B": {
+      "tris": 3710,
+      "size_m": {
+       "w": 2.53,
+       "d": 0.78,
+       "h": 3.61,
+       "min_z": -3.6
+      }
+     },
+     "C": {
+      "tris": 3854,
+      "size_m": {
+       "w": 2.45,
+       "d": 0.87,
+       "h": 3.6,
+       "min_z": -3.6
+      }
+     }
+    },
+    "length_m": 2.4,
+    "tile_x_m": 2.4,
+    "timber_m3": 0.0,
+    "stone_m3": 15.724,
+    "iron_pieces": 1,
+    "note": "Quay face 2.4 m long, coping top at 0, face at the origin, stone down to 3.6 m below. Tile along X. Variants A plain, B iron ring, C drain spout."
+   },
+   "quay_corner": {
+    "file": "kit/props/shore/quay_corner.glb",
+    "description": "Outer corner of the quay with long quoin stones.",
+    "slots": [
+     "QuayStone",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 1.61,
+     "d": 0.79,
+     "h": 3.83,
+     "min_z": -3.82
+    },
+    "tris": 3926,
+    "file_kb": 1420,
+    "length_m": 1.2,
+    "timber_m3": 0.0,
+    "stone_m3": 2.63,
+    "iron_pieces": 0,
+    "note": "Outer corner: joins a quay_wall run ending at x = -0.6 (Godot) and turns the corner at x = +0.6; the next run continues rotated 90 degrees."
+   },
+   "quay_steps_2400": {
+    "file": "kit/props/shore/quay_steps_2400.glb",
+    "description": "Water steps let into the quay, with an iron handrail.",
+    "slots": [
+     "QuayStone",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 2.41,
+     "d": 1.39,
+     "h": 3.61,
+     "min_z": -3.6
+    },
+    "tris": 6132,
+    "file_kb": 1691,
+    "length_m": 2.4,
+    "tile_x_m": 2.4,
+    "timber_m3": 0.0,
+    "stone_m3": 3.495,
+    "iron_pieces": 0,
+    "note": "Water steps let into the quay, 2.4 m of frontage: the flight runs down along the face (towards Godot +X) to a landing below the water line. Tiles with quay_wall."
+   },
+   "slipway": {
+    "file": "kit/props/shore/slipway.glb",
+    "description": "Stone slipway with timber skids, kerbs and a capstan, for hauling boats out.",
+    "slots": [
+     "Setts.001",
+     "Timber",
+     "Iron",
+     "QuayStone",
+     "Rope"
+    ],
+    "size_m": {
+     "w": 5.05,
+     "d": 8.84,
+     "h": 3.31,
+     "min_z": -2.29
+    },
+    "tris": 1060,
+    "file_kb": 2127,
+    "length_m": 7.0,
+    "width_m": 3.2,
+    "timber_m3": 0.187,
+    "stone_m3": 0.0,
+    "iron_pieces": 16,
+    "slope_deg": 16.7,
+    "boat_rest": {
+     "x": 0.0,
+     "skid_top_above_surface_m": 0.05,
+     "rule": "a hauled-up boat at distance d from the top lies along the slope: pitch it by slope_deg (bow down towards the sea) and set its keel on the skids at y = -d * tan(slope) + 0.05"
+    },
+    "note": "Slipway 3.2 m wide running 7 m out from the quay edge, from quay height down to 0.9 m below the water line. Gozzo 'Beached' sits on its skids. Capstan to its right at the top."
+   },
+   "rocks_strata": {
+    "file": "kit/props/shore/rocks_strata.glb",
+    "description": "Big sea rocks rising from the sea bed, worn smooth all over like the sea boulders; the layers show only as soft bands. Variants Small, Medium, Large.",
+    "slots": [
+     "Rock.001",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 9.46,
+     "d": 6.49,
+     "h": 6.24,
+     "min_z": -3.6
+    },
+    "tris": 25176,
+    "file_kb": 3604,
+    "variants": {
+     "Small": {
+      "tris": 1750,
+      "size_m": {
+       "w": 1.98,
+       "d": 1.56,
+       "h": 2.86,
+       "min_z": -3.6
+      }
+     },
+     "Medium": {
+      "tris": 6156,
+      "size_m": {
+       "w": 4.71,
+       "d": 3.68,
+       "h": 4.29,
+       "min_z": -3.6
+      }
+     },
+     "Large": {
+      "tris": 17270,
+      "size_m": {
+       "w": 9.46,
+       "d": 6.49,
+       "h": 6.24,
+       "min_z": -3.6
+      }
+     }
+    },
+    "sizes": {
+     "Small": {
+      "footprint_m": [
+       1.8,
+       1.4
+      ],
+      "top_y": -0.75
+     },
+     "Medium": {
+      "footprint_m": [
+       4.2,
+       3.2
+      ],
+      "top_y": 0.7
+     },
+     "Large": {
+      "footprint_m": [
+       8.5,
+       5.8
+      ],
+      "top_y": 2.6
+     }
+    },
+    "note": "Strata rocks rising from the sea bed (3.6 m down). Small breaks the surface only as a reef just under the water; Medium and Large stand above it. Rotate and scale freely; overlap them to build a rocky shore or a breakwater foot."
+   },
+   "beach_pebble_4800": {
+    "file": "kit/props/shore/beach_pebble_4800.glb",
+    "description": "Pebble beach strip 4.8 m wide sloping into the sea.",
+    "slots": [
+     "Shingle.001",
+     "QuayStone",
+     "Weed",
+     "Timber"
+    ],
+    "size_m": {
+     "w": 4.8,
+     "d": 8.0,
+     "h": 2.07,
+     "min_z": -2.02
+    },
+    "tris": 12668,
+    "file_kb": 3040,
+    "tile_x_m": 4.8,
+    "timber_m3": 0.006,
+    "stone_m3": 0.0,
+    "iron_pieces": 0,
+    "note": "Pebble beach strip 4.8 m wide (tiles along X), from 3.5 m inland at +0.3 down to 2 m below the water line 4.5 m out. Origin at the water's edge line, quay height."
+   },
+   "boulders_sea": {
+    "file": "kit/props/shore/boulders_sea.glb",
+    "description": "Rounded, wave-polished sea boulders. Variants Small, Medium, Large.",
+    "slots": [
+     "Rock.001",
+     "Weed"
+    ],
+    "size_m": {
+     "w": 3.88,
+     "d": 3.12,
+     "h": 3.98,
+     "min_z": -3.6
+    },
+    "tris": 7336,
+    "file_kb": 1547,
+    "variants": {
+     "Small": {
+      "tris": 1024,
+      "size_m": {
+       "w": 1.14,
+       "d": 0.88,
+       "h": 1.04,
+       "min_z": -1.9
+      }
+     },
+     "Medium": {
+      "tris": 1560,
+      "size_m": {
+       "w": 2.15,
+       "d": 1.82,
+       "h": 2.26,
+       "min_z": -2.6
+      }
+     },
+     "Large": {
+      "tris": 4752,
+      "size_m": {
+       "w": 3.88,
+       "d": 3.12,
+       "h": 3.98,
+       "min_z": -3.6
+      }
+     }
+    },
+    "sizes": {
+     "Small": {
+      "footprint_m": [
+       1.0,
+       0.8
+      ],
+      "top_y": -0.85,
+      "bottom_y": -1.9
+     },
+     "Medium": {
+      "footprint_m": [
+       2.0,
+       1.6
+      ],
+      "top_y": -0.35,
+      "bottom_y": -2.6
+     },
+     "Large": {
+      "footprint_m": [
+       3.4,
+       2.6
+      ],
+      "top_y": 0.4,
+      "bottom_y": -3.6
+     }
+    },
+    "note": "Rounded sea boulders for the water's edge and the foot of a breakwater. Small and Medium sit in shallow water (bottom 1.9 and 2.6 m below the deck level); Large goes to the sea bed. Rotate, scale and cluster freely."
+   }
+  }
+ }
+}
