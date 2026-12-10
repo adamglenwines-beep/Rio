@@ -24,6 +24,21 @@ uniform vec3 foam_colour : source_color = vec3(0.90, 0.95, 0.95);
 uniform float lap_reach = 4.5;
 uniform float lap_amount = 0.55;
 
+// Waves, surf and the sea bed (v1.40, data/water.json -> waves).
+uniform float waves_on = 0.0;
+uniform sampler2D bed_tex : source_color, repeat_enable, filter_linear_mipmap;
+uniform float bed_amount = 0.6;       // how much of the pebbled sea bed shows at the very edge
+uniform float bed_reach = 4.0;        // metres out where it is lost in the water colour
+uniform float bed_tile = 3.0;         // metres one copy of the pebble picture covers
+uniform float swell = 1.0;            // strength of the open-water swell in the light
+uniform float peak_glow = 0.16;       // how much wave tops brighten
+uniform float break_reach = 9.0;      // metres from shore where waves start to break
+uniform float break_length = 6.5;     // metres between one breaking line and the next
+uniform float break_period = 5.5;     // seconds between them
+uniform float break_amount = 0.85;    // how white the breaking lines are
+uniform float surf = 1.3;             // how far the foam at the edge surges out (times foam_width)
+uniform float surf_period = 3.4;
+
 // Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw), using the
 // hull's half-width along its length at the waterline (29 samples, 0.25 m apart).
 uniform int boat_count = 0;
@@ -68,20 +83,68 @@ void fragment() {
 		col = mix(col, deep, smoothstep(lagoon * 0.7, deep_at, sdw));
 		// broken white where the water touches land
 		vec3 n4 = texture(noise_tex, uv * 1.3 + vec2(-t * 0.02, t * 0.016)).rgb;
-		float edge = sd + (n4.g - 0.5) * foam_width * 0.9 + (n3.g - 0.5) * foam_width * 0.8;
-		foam = (1.0 - smoothstep(foam_width * 0.4, foam_width, edge)) * 0.92;
-		// faint lines of foam sliding in towards the shore
-		float ph = sd * 1.25 + t * 0.32 + n1.g * 2.5;
-		float line = smoothstep(0.80, 0.97, sin(ph * 2.2) * 0.5 + 0.5);
-		line *= smoothstep(0.38, 0.62, n3.b * 0.5 + n4.b * 0.5);
-		foam = max(foam, line * lap_amount * (1.0 - smoothstep(lap_reach * 0.3, lap_reach, sd)) * smoothstep(0.0, 0.6, sd));
+		float fw = foam_width;
+		if (waves_on > 0.5) {
+			// the edge foam surges out and falls back, at its own moment along each stretch of shore
+			float beat = 0.5 + 0.5 * sin(t * 6.2832 / surf_period + n1.r * 9.0 + n2.g * 3.0);
+			fw *= 1.0 + surf * beat * beat;
+		}
+		float edge = sd + (n4.g - 0.5) * fw * 0.9 + (n3.g - 0.5) * fw * 0.8;
+		foam = (1.0 - smoothstep(fw * 0.4, fw, edge)) * 0.92;
+		if (waves_on > 0.5) {
+			// the pebbled sea bed through the shallows, shifted a little by the ripples
+			vec2 buv = (uv + (n2.rg - 0.5) * 0.25) / bed_tile;
+			vec3 bed = texture(bed_tex, buv).rgb;
+			float see = bed_amount * (1.0 - smoothstep(0.0, bed_reach, sdw));
+			col = mix(col, bed * 1.25 * mix(vec3(1.0), pale * 2.2, 0.35), see);
+			// breaking lines: each runs along the shore and travels in; white at its front,
+			// thinning to lace behind it
+			float ph = fract(sd / break_length + t / break_period + n1.g * 0.55 + n2.b * 0.2);
+			float behind = 1.0 - smoothstep(0.0, 0.30, ph);
+			float zone = smoothstep(0.15, 1.2, sd) * (1.0 - smoothstep(break_reach * 0.45, break_reach, sd));
+			float along = smoothstep(0.36, 0.62, texture(noise_tex, uv * 0.045 + vec2(t * 0.004, 0.0)).r);
+			float f = behind * zone * along * 0.9;
+			float lace = smoothstep(1.0 - f, 1.0 - f + 0.25, n4.r * 0.45 + n3.b * 0.55 + 0.06) * smoothstep(0.15, 0.4, f);
+			float front = (1.0 - smoothstep(0.03, 0.11, ph)) * zone * along;      // the crest itself: a clean white line
+			foam = max(foam, max(lace, front) * break_amount);
+			// a soft bright swelling just ahead of each line
+			col += peak_glow * 0.8 * pale * smoothstep(0.86, 1.0, ph) * zone * along;
+		} else {
+			// faint lines of foam sliding in towards the shore (v1.39)
+			float ph = sd * 1.25 + t * 0.32 + n1.g * 2.5;
+			float line = smoothstep(0.80, 0.97, sin(ph * 2.2) * 0.5 + 0.5);
+			line *= smoothstep(0.38, 0.62, n3.b * 0.5 + n4.b * 0.5);
+			foam = max(foam, line * lap_amount * (1.0 - smoothstep(lap_reach * 0.3, lap_reach, sd)) * smoothstep(0.0, 0.6, sd));
+		}
 		calm = 1.0 - smoothstep(0.0, lagoon, sd);
 	}
 	col *= mix(0.88, 1.10, n1.r * 0.6 + n2.g * 0.4);
-	// pale flecks where ripples crest
-	col += vec3(0.10) * smoothstep(0.72, 0.80, n2.r * 0.6 + n1.b * 0.4) * (1.0 - 0.6 * calm);
+	vec2 slope = vec2(0.0);
+	if (waves_on > 0.5) {
+		// swell: three trains of waves rolling towards the land, bent a little by the noise so
+		// no two crests are alike. Only their light and colour: the sheet itself stays flat.
+		vec2 wp2 = uv + (n1.rg - 0.5) * 5.0;
+		float open = 1.0 - 0.75 * calm;
+		float hsum = 0.0;
+		vec2 d1 = normalize(vec2(0.25, -1.0));
+		vec2 d2 = normalize(vec2(-0.45, -1.0));
+		vec2 d3 = normalize(vec2(0.8, -0.6));
+		float a1 = dot(d1, wp2) * 0.52 + t * 0.95;
+		float a2 = dot(d2, wp2) * 0.91 + t * 1.25;
+		float a3 = dot(d3, wp2) * 1.7 + t * 1.7;
+		hsum = sin(a1) * 0.5 + sin(a2) * 0.3 + sin(a3) * 0.2;
+		slope = (d1 * cos(a1) * 0.26 + d2 * cos(a2) * 0.27 + d3 * cos(a3) * 0.34) * 0.22 * swell * open;
+		float top = smoothstep(0.25, 0.95, hsum) * open;
+		col += peak_glow * mix(shallow, lagoon_colour, 0.5) * top;
+		col *= 1.0 - 0.10 * smoothstep(-0.2, -0.9, hsum) * open;
+		// small glints of white on the highest tops, far fewer than the old flecks
+		col += vec3(0.09) * smoothstep(0.74, 0.82, n2.r * 0.6 + n1.b * 0.4) * smoothstep(0.3, 0.9, hsum) * open;
+	} else {
+		// pale flecks where ripples crest
+		col += vec3(0.10) * smoothstep(0.72, 0.80, n2.r * 0.6 + n1.b * 0.4) * (1.0 - 0.6 * calm);
+	}
 	col = mix(col, foam_colour, foam);
-	vec3 wn = normalize(vec3(((n1.g - 0.5) * 0.55 + (n2.b - 0.5) * 0.4) * ripple, 1.0, ((n1.b - 0.5) * 0.55 + (n2.r - 0.5) * 0.4) * ripple));
+	vec3 wn = normalize(vec3(((n1.g - 0.5) * 0.55 + (n2.b - 0.5) * 0.4) * ripple - slope.x, 1.0, ((n1.b - 0.5) * 0.55 + (n2.r - 0.5) * 0.4) * ripple - slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
 	ROUGHNESS = mix(0.08, 0.7, foam);

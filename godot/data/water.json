@@ -12,6 +12,22 @@
 	"lap_reach": 4.5,
 	"lap_amount": 0.45,
 	"town": {"_about": "The sheltered harbour of the piazza scene uses these in place of the numbers above: calmer, thinner foam.", "foam_width": 0.32, "lap_amount": 0.22, "lap_reach": 3.0, "lagoon": 5.5},
+	"waves": {
+		"_about": "Waves, surf and the sea bed (v1.40). on: off gives the still shore of v1.39. bed_amount: how much of the pebbled sea bed shows at the water's edge (0 to 1), lost in the water colour by bed_reach metres out; bed_tile: metres one copy of the pebble picture covers. swell: strength of the open-water waves in the light; peak_glow: how much wave tops brighten. Breaking lines start break_reach metres from shore, break_length metres apart, one every break_period seconds, break_amount white. surf: how far the edge foam surges out, in foam widths, every surf_period seconds. town: the harbour's own numbers.",
+		"on": true,
+		"bed_amount": 0.75,
+		"bed_reach": 5.0,
+		"bed_tile": 3.0,
+		"swell": 1.0,
+		"peak_glow": 0.16,
+		"break_reach": 9.0,
+		"break_length": 6.5,
+		"break_period": 5.5,
+		"break_amount": 0.85,
+		"surf": 1.3,
+		"surf_period": 3.4,
+		"town": {"bed_amount": 0.4, "bed_reach": 2.5, "swell": 0.6, "break_amount": 0.3, "break_reach": 5.0, "surf": 0.6}
+	},
 	"wet_height": 0.6,
 	"wet_dark": 0.66
 }
