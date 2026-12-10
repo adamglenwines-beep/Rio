@@ -1,0 +1,205 @@
+# Borgo: review sheet
+
+For Adam. Newest build first. Each entry has one picture, what changed, Claude's honest read,
+what only you can judge, how to switch it off, and a blank **Verdict** line for you.
+Live game: https://adamglenwines-beep.github.io/Rio/godot-web/
+
+**How to see things:** the game opens on the piazza scene. The button **Paths and plots test** opens the
+drawing field; there, **Ground** cycles flat / hillside / valley by the sea, and the layout
+buttons draw a ready-made town.
+
+## Every version at a glance
+
+| Version | Name | State |
+|---|---|---|
+| v1.38 | Plants and textured props on display | On display only; placing them is chunks F1 and F2 |
+| v1.37 | Colour palettes | Seven palettes, Sheila is the default; your choice still open |
+| v1.36 | Ground textures, wear, low plants | Good close up; little change from far off |
+| v1.35 | Market on the piazza | Looks good; decoration only |
+| v1.34 | The town grows | Works; families arrive by the clock, off by default |
+| v1.33 | Choose a use by clicking | Works; no menu or highlight |
+| v1.32 | Things in the yards | Yards look lived in; things ignore doors and windows |
+| v1.31 | Terrace walls and cliffs as shapes | Terraces clean; cliffs still plain sheets, dark walls in shade |
+| v1.30 | The valley by the sea | Town in a valley works; landscape rough |
+| v1.29 | Homes, shops, workshops | Shop fronts and awnings read well; signs blank |
+| v1.28 | A layout drawn for the hill | Fine; a test layout, not a look |
+| v1.27 | Plot rules that know steepness | Subtle; numbers are guesses |
+| v1.26 | Houses on two lanes | Fixes tall doorsteps; no upper-floor doors yet |
+| v1.25 | Level courtyards and landings | Courtyards terraced; bare |
+| v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
+| v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## The fixed views (set up 10 Dec 2026)
+
+From now on every build is photographed from the same fourteen camera positions, before and
+after, so "did anything get worse" is judged side by side. Eight are of the valley town
+(from the sea, the beach, a cliff foot, the terraces, a lane, a house front, a courtyard, an
+overview) and six of the piazza scene (piazza, market, pier from the sea, harbour from above,
+breakwater rocks, quay wall). The v1.38 set is in `godot/screenshots/review/fixed/v1.38/`.
+They are taken with `tools/run/fixed_views.sh`.
+
+**Timings at v1.38** (cloud workspace, no graphics card; your PC will be several times faster):
+
+| Ground | Layout | Rules | Ground | Houses | Ground plants |
+|---|---|---|---|---|---|
+| Flat | Village | 365 ms | 23 ms | 543 ms | 383 ms |
+| Hillside | Hill village | 533 ms | 653 ms | 707 ms | 467 ms |
+| Valley | Valley town | 614 ms | 665 ms | 672 ms | 1241 ms |
+
+Re-planning (what happens when a lane changes) is rules + ground + houses. Start-up adds the
+ground plants. Browser download: about 100 MB.
+
+**Two things seen in the baseline pictures that are already wrong at v1.38** (not caused by
+anything new; noted so they are not blamed on a later chunk):
+- In the valley the sea meets the land in a hard line with no foam, and the cliff sides are
+  smooth striped slopes. Chunks W1, W2, T1 and T4 are about exactly this.
+- Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
+
+---
+
+## v1.38 · Plants and textured props on display
+**See it:** piazza scene, view "props-plants" (far end of the prop display).
+![v1.38](godot/screenshots/review/v1.38.jpg)
+- **What changed:** 67 pot plants, window boxes and balcony flowers, and two textured props (focaccia, linen), stand in a labelled display. No house uses them yet. (The picture is the pack's own test wall, not the game.)
+- **Claude's read:** the plants are the most colourful, most "Liguria" pieces made so far. In the game they are only a row of small things on bare paving; nothing to judge until F1 places them.
+- **Only you can judge:** whether the flower colours are too sweet next to the Sheila walls.
+- **Switch:** none needed (display only).
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.37 · Colour palettes
+**See it:** Paths and plots test, any layout, button **Colours: …**.
+![v1.37](godot/screenshots/review/v1.37.jpg)
+*Top: Sheila (default), Sheila with a few pale houses. Bottom: Historic earths, Before (v1.36).*
+- **What changed:** seven palettes for walls, shutters, roofs, paving, sea and sky; the button steps through them live.
+- **Claude's read:** Sheila is livelier than "Before"; the few-pale version breaks up the wall of red and orange, which helps. Historic earths is the calmest and most real, and the least like the style target. The sea colour changes with the palette but the land does not, so some palettes sit oddly on the same sand.
+- **Only you can judge:** which palette. This is your open decision; nothing in this run changes it.
+- **Switch:** the Colours button; `--palette=before` puts v1.36 back.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.36 · Ground textures, wear and low plants
+**See it:** Paths and plots test, any ground. Buttons **Ground plants: on/off**.
+![v1.36](godot/screenshots/review/v1.36.jpg)
+*Before, after.*
+- **What changed:** real stone-and-earth textures on open ground, pale trodden earth beside lanes and houses, tufts of grass and scrub.
+- **Claude's read:** close up it is a clear step up; the ground stopped looking painted. From the sea or the overview it changes almost nothing: the terraces and slopes are still flat bands of colour. Plants are plainly low-poly and cast no shadows.
+- **Only you can judge:** frame rate with plants on, on your PC.
+- **Switch:** Ground plants button; `--noplants`, `--nowear`, `--plainground`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.35 · Market on the piazza
+**See it:** piazza scene, views "market…".
+![v1.35](godot/screenshots/review/v1.35.jpg)
+- **What changed:** stalls, an umbrella, displays of bread, fruit, fish and pots, a cart, round the fountain.
+- **Claude's read:** one of the best-looking things in the game; the piazza now has a reason to exist. The pieces are flat-coloured and a little toy-like next to the textured houses. Placed by hand: drawn towns get no market.
+- **Only you can judge:** whether toy-like props suit the houses or should all be textured in time.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.34 · The town grows
+**See it:** Paths and plots test, **Growth: on**, then **+ 10 families**.
+![v1.34](godot/screenshots/review/v1.34.jpg)
+- **What changed:** families arrive one at a time; each takes a new small house or one more floor. Plots not yet built show as outlines.
+- **Claude's read:** it works and the town fills in a believable order, centre first. Floors pop into being with no building stage, and a house beside an empty plot shows a blank side wall. Arrival is by the clock; nothing draws families in yet (that is Stage 2).
+- **Only you can judge:** the small hitch each time a family arrives, and the pace.
+- **Switch:** Growth button (off by default); `--grow=N`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.33 · Choose a use by clicking a house
+**See it:** Paths and plots test, **Set a use**, click a house.
+![v1.33](godot/screenshots/review/v1.33.jpg)
+- **What changed:** a click turns a ground floor into home, shop or workshop in turn; your choice survives re-planning.
+- **Claude's read:** does what it says. It is bare: no menu, no highlight under the mouse, so it is easy to click the wrong house.
+- **Only you can judge:** how it feels with a mouse. This cannot be tested here at all.
+- **Switch:** **Forget my uses**.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.32 · Things in the yards
+**See it:** Paths and plots test, hillside or flat, look behind the rows. **Yard things: on/off**.
+![v1.32](godot/screenshots/review/v1.32.jpg)
+- **What changed:** washing lines, pots, log piles, barrels, benches, carts and wells behind houses and in courtyards, chosen by the house's use.
+- **Claude's read:** backs of houses stopped being dead. Things are sparse in big courtyards, and they do not know about doors or windows, so a log pile can block a back door. Washing poles out in an open field look odd.
+- **Only you can judge:** whether there is enough of it.
+- **Switch:** Yard things button; `--nolife`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.31 · Terrace walls and cliffs as real shapes
+**See it:** Paths and plots test, Ground: valley by the sea.
+![v1.31](godot/screenshots/review/v1.31.jpg)
+- **What changed:** terraces became truly level strips with a stone wall face each; the coast drops in a rock face with boulders at its foot.
+- **Claude's read:** the terraces no longer shimmer and hold together from the sea. But shaded walls go nearly black and sunlit ones nearly white, and the cliffs are still smooth sheets with stripes, with no rock shapes. This is the weakest-looking part of the game after the water.
+- **Only you can judge:** nothing special; the faults show in stills.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.30 · The valley by the sea
+**See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town".
+![v1.30](godot/screenshots/review/v1.30.jpg)
+- **What changed:** a third ground: a valley running down to a beach, sea, ridges, and a layout drawn for it.
+- **Claude's read:** the town sitting in a valley mouth is the first picture that looks like the game you want. The landscape round it is rough: low ridges that read as dunes, no real cliffs, a flat sea with a hard edge.
+- **Only you can judge:** whether this one fixed valley is the right shape to keep building on.
+- **Switch:** the Ground button.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.29 · Uses: homes, shops and workshops
+**See it:** Paths and plots test; **Showing** cycles houses / plots / uses. **Uses: on/off**.
+![v1.29](godot/screenshots/review/v1.29.jpg)
+- **What changed:** the best-placed fifth of houses become shops (shop fronts, striped awnings, a sign); a tenth at the edges become workshops (a wide arch).
+- **Claude's read:** shops gather at junctions, which looks right, and awnings add life to a lane. Awnings and signs are drawn in code and all alike, signs are blank, and workshops look like boat stores.
+- **Only you can judge:** the shares of shops and workshops (your open decision, untouched).
+- **Switch:** Uses button; `--nouses`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.28 · A layout drawn for the hill
+**See it:** Paths and plots test, Ground: hillside, layout "Hill village".
+![v1.28](godot/screenshots/review/v1.28.jpg)
+- **What changed:** a ready-made layout with lanes running level along the slope and stair lanes between them.
+- **Claude's read:** a good test town, and curved rows along a hill look right. Junction houses where stairs meet lanes are small and awkward.
+- **Only you can judge:** nothing; it is a test layout.
+- **Switch:** pick another layout.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.27 · Plot rules that know steepness
+**See it:** Paths and plots test, hillside. **Steepness rules: on/off**.
+![v1.27](godot/screenshots/review/v1.27.jpg)
+- **What changed:** on steeper land houses get narrower, shallower and sometimes taller, and step up a lane.
+- **Claude's read:** correct in principle and hard to see: the on and off pictures differ by a house or two. The numbers are guesses.
+- **Only you can judge:** the steepness numbers (your open decision, untouched).
+- **Switch:** Steepness rules button; `--noslope`.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.26 · Houses on two lanes
+**See it:** Paths and plots test, hillside, houses between an upper and a lower lane.
+![v1.26](godot/screenshots/review/v1.26.jpg)
+- **What changed:** a house takes its floor from its own lane; a door on a second lane stays only if that lane is near floor height; windows are left off where a wall is below ground.
+- **Claude's read:** it removed the worst sight (a door two metres up a long flight of steps). What is left is a house with no door at all on its upper lane, which reads as a blank wall. Chunk H2 adds the upper-floor door.
+- **Only you can judge:** nothing special.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.25 · Level courtyards and landings
+**See it:** Paths and plots test, hillside, layout with a closed block.
+![v1.25](godot/screenshots/review/v1.25.jpg)
+- **What changed:** ground inside a block is levelled, in terraces with stone walls where the hill is steep; long stair lanes get landings.
+- **Claude's read:** the straight terraces are tidy and believable. The courtyards are large grey paved sheets, with no steps between levels; v1.32 put a few things in them but they still look empty.
+- **Only you can judge:** nothing special.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.24 · Bases and doorsteps
+**See it:** Paths and plots test, hillside, close to a house on the downhill side of a lane.
+![v1.24](godot/screenshots/review/v1.24.jpg)
+- **What changed:** the stone base under a hillside house leans out and has a band on top; cellar doors and vents; thresholds, landings and steps at doors above the lane.
+- **Claude's read:** it fixed houses floating on boxes, and steps to doors look right from a distance. Close up it is the most made-by-code thing on the houses: flat plank doors, plain boxes for steps, no rails. Chunks H1 and H2 replace these with modelled pieces.
+- **Only you can judge:** nothing special.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
+
+## v1.23 · The uphill side
+**See it:** Paths and plots test, hillside, the uphill backs of houses.
+![v1.23](godot/screenshots/review/v1.23.jpg)
+*Before, after (top row); from above and the side walls (bottom).*
+- **What changed:** where the hill stands above a house's floor, a level back yard is cut in with a retaining wall; where there is no room, the hill runs up the wall and buried floors lose their windows.
+- **Claude's read:** houses now sit in the hill instead of the hill passing through them. Sound work; nothing looks wrong, though the yards themselves are plain.
+- **Only you can judge:** nothing special.
+- **Switch:** none.
+- **Verdict:** Keep / Tweak / Roll back:
