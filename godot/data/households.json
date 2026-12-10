@@ -90,7 +90,7 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant.",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.56) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view.",
   "order": [
    "fountain",
    "shrine",
@@ -99,6 +99,7 @@
   ],
   "gap": 3.0,
   "pad": 1.6,
+  "clear": 0.6,
   "fountain": {
    "name": "fountain",
    "serves": "water",
@@ -113,7 +114,13 @@
      ],
      "yaw": 0
     }
-   ]
+   ],
+   "box": [
+    0.25,
+    0.62,
+    1.0
+   ],
+   "box_name": "blue"
   },
   "shrine": {
    "name": "shrine",
@@ -137,7 +144,13 @@
      ],
      "yaw": 0
     }
-   ]
+   ],
+   "box": [
+    0.95,
+    0.92,
+    0.98
+   ],
+   "box_name": "white"
   },
   "market_stall": {
    "name": "market stall",
@@ -171,7 +184,13 @@
      ],
      "yaw": 0
     }
-   ]
+   ],
+   "box": [
+    1.0,
+    0.62,
+    0.15
+   ],
+   "box_name": "orange"
   },
   "wood_store": {
    "name": "wood store",
@@ -196,7 +215,13 @@
      ],
      "yaw": 0
     }
-   ]
+   ],
+   "box": [
+    0.62,
+    0.38,
+    0.2
+   ],
+   "box_name": "brown"
   }
  },
  "springs": {

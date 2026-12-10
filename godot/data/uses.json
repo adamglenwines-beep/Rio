@@ -1,5 +1,5 @@
 {
-  "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made.",
+  "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made. v1.56: a click on a house opens a picker instead of stepping through the uses; `pick` is the line in the picker, `now` completes 'This house is ...', `one` completes 'Not a ...', `tip` is the hover text, colour_name names the colour in the legend. boxes: the boxes view draws each house as a box `base` metres high plus per_floor for each storey; a placed service is `service` metres high.",
   "uses": {
     "home": {
       "label": "Homes",
@@ -8,7 +8,12 @@
         0.78,
         0.6
       ],
-      "ground": ""
+      "ground": "",
+      "pick": "A plain home",
+      "now": "a plain home",
+      "one": "home",
+      "tip": "Families live on every floor. No trade.",
+      "colour_name": "sand"
     },
     "shop": {
       "label": "Shops",
@@ -17,7 +22,12 @@
         0.36,
         0.3
       ],
-      "ground": "shop"
+      "ground": "shop",
+      "pick": "A shop on the ground floor",
+      "now": "a home over a shop",
+      "one": "shop",
+      "tip": "Shop fronts on the ground floor; families above.",
+      "colour_name": "red"
     },
     "workshop": {
       "label": "Workshops",
@@ -26,7 +36,12 @@
         0.52,
         0.74
       ],
-      "ground": "workshop"
+      "ground": "workshop",
+      "pick": "A workshop on the ground floor",
+      "now": "a home over a workshop",
+      "one": "workshop",
+      "tip": "A wide workshop arch on the ground floor; families above.",
+      "colour_name": "blue"
     }
   },
   "shop": {
@@ -68,5 +83,10 @@
     "home",
     "shop",
     "workshop"
-  ]
+  ],
+  "boxes": {
+    "base": 0.6,
+    "per_floor": 0.45,
+    "service": 1.4
+  }
 }

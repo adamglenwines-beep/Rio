@@ -1303,6 +1303,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--uses"):         # plots coloured by use (v1.29)
 		field.show_houses = false
 		field.view = "uses"
+	if OS.get_cmdline_user_args().has("--boxes"):        # the boxes view (v1.56)
+		field.show_houses = false
+		field.view = "boxes"
+	PlotField.keep_clear = not OS.get_cmdline_user_args().has("--overlap")   # v1.56: houses keep clear of placed services
 	for a in OS.get_cmdline_user_args():                 # --choose=x,z,use: a use picked by hand, for screenshots (v1.33)
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
@@ -2910,14 +2914,21 @@ func _click_test() -> void:
 	field.set_tool("delete")
 	await click.call(Vector2(-50, -9.5))
 	await say.call("delete the loop (2 paths, no block)")
-	field.set_tool("use")                                  # the use tool (v1.33): three clicks on one house
+	field.set_tool("use")                                  # the function tool: a click opens the picker (v1.56), then each line is chosen
 	var hh: Dictionary = field.plots.houses[0]
 	var spot: Vector2 = hh.c
-	var front: Vector2 = hh.m
-	for k in 3:
-		await click.call(spot)
-		var now = Uses.house_near(field.plots.houses, front)
-		print("Click test: use tool, click ", k + 1, " on the house at ", spot, " -> ", now.use if now != null else "?", "; ", field.note.replace("\n", " "), " (choices: ", Uses.choices.size(), ")")
+	await click.call(spot)
+	print("Click test: function tool, a click on the house at ", spot, " -> picker ", "open" if field.picker.visible else "CLOSED", " with ", field.picker_box.get_child_count() - 2, " functions; house picked: ", field.picked_house() != null)
+	for use in ["shop", "workshop", "home"]:
+		var why: String = field.choose_function(use)
+		var now = field.picked_house()
+		var marked := ""
+		for c in field.picker_box.get_children():
+			if c is Button and "chosen" in (c as Button).text:
+				marked = (c as Button).text.strip_edges()
+		print("Click test: picker, choose ", use, " -> ", now.use if now != null else "?", "; ", field.note.replace("\n", " "), " ", why, " picker marks: ", marked, " (choices: ", Uses.choices.size(), ")")
+	await key.call(KEY_ESCAPE)
+	print("Click test: Esc -> picker ", "open" if field.picker.visible else "closed")
 	field.set_tool("draw")
 	_testing = false
 	if not "--shots" in " ".join(OS.get_cmdline_user_args()):

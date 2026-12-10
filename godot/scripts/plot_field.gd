@@ -101,6 +101,12 @@ var place_btn: Button
 var reach_btn: Button
 var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
+static var keep_clear := true                # v1.56: no house is built where a placed service stands (--overlap = as before)
+var blocked := 0                             # how many plots are left empty for that reason
+var picked = null                            # the house whose function is being chosen (v1.56): its front middle, or null
+var picker: PanelContainer                   # the function picker
+var picker_box: VBoxContainer
+var boxes_btn: Button
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -140,15 +146,16 @@ func refresh(replan := true) -> void:
 		plots.generate()
 		_planned = plots.houses
 	_empty = []
+	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.56)
 	if Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
 			cap = func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
-		var grown := Growth.apply(_planned, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
+		var grown := Growth.apply(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, cap)
 		plots.houses = grown.houses
 		_empty = grown.empty
 	else:
-		plots.houses = _planned.duplicate(true)               # the later steps write on the houses; the plan stays clean
+		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
 	var t1 := Time.get_ticks_msec()
 	_lane_heights()
 	_floors()
@@ -170,6 +177,7 @@ func refresh(replan := true) -> void:
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
 	if after_refresh.is_valid():
 		after_refresh.call()
+	_fill_picker()
 	_draw_preview()
 	_status()
 
@@ -191,6 +199,51 @@ func households_town() -> Dictionary:
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes})
 	return {"lanes": lanes, "houses": houses, "services": services}
+
+
+## The square a placed service stands on, `extra` metres larger all round, as four corners.
+static func service_square(at: Vector2, extra := 0.0) -> Array:
+	Households.ready()
+	var r := float(Households.cfg.services.pad) + extra
+	return [at + Vector2(-r, -r), at + Vector2(r, -r), at + Vector2(r, r), at + Vector2(-r, r)]
+
+
+## Houses keep clear of placed services (v1.56): the plots without those a service stands on
+## (within services.clear metres) and without the pieces added to them; "owner" numbers are
+## moved to match. The list handed in is not changed.
+func _keep_clear(list: Array) -> Array:
+	blocked = 0
+	if services.is_empty() or not keep_clear:
+		return list
+	var squares := []
+	for s in services:
+		squares.append(service_square(s.at, float(Households.cfg.services.clear)))
+	var gone := {}
+	for i in list.size():
+		for sq in squares:
+			if Plots._overlap(list[i].poly, sq):
+				gone[i] = true
+				break
+	if gone.is_empty():
+		return list
+	for i in list.size():                                    # a piece added to a house that goes, goes too
+		if list[i].kind == "annex" and list[i].has("owner") and gone.has(int(list[i].owner)):
+			gone[i] = true
+	var place := {}
+	var out := []
+	for i in list.size():
+		if gone.has(i):
+			if list[i].kind != "annex":
+				blocked += 1
+			continue
+		place[i] = out.size()
+		out.append(list[i])
+	for k in out.size():
+		if out[k].kind == "annex" and out[k].has("owner"):
+			var c: Dictionary = (out[k] as Dictionary).duplicate(true)
+			c["owner"] = place[int(c.owner)]
+			out[k] = c
+	return out
 
 
 ## A name for a house that stays the same while the town grows: where it stands.
@@ -253,14 +306,24 @@ func place_service(kind: String, at: Vector2) -> String:
 	if not chk.ok:
 		return chk.why
 	at = chk.at
+	var sq := service_square(at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
-		if Plots._inside(h.poly, at):
-			return "There is a house there."
+		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
+			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
 	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
-	services_changed()
-	if Households.on:
-		refresh(false)                                         # the houses' looks follow
+	if Households.on or (keep_clear and _stands_on_plan(sq)):
+		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
+	else:
+		services_changed()
 	return ""
+
+
+## Does this square touch any plot of the plan (built or not)?
+func _stands_on_plan(sq: Array) -> bool:
+	for h in _planned:
+		if Plots._overlap(h.poly, sq):
+			return true
+	return false
 
 
 ## Materials for kit pieces used by services (the shrine): its stone; other slots keep the
@@ -286,10 +349,12 @@ func remove_service(at: Vector2) -> bool:
 			best = i
 	if best < 0:
 		return false
+	var sq := service_square(services[best].at, float(Households.cfg.services.clear))
 	services.remove_at(best)
-	services_changed()
-	if Households.on:
-		refresh(false)
+	if Households.on or (keep_clear and _stands_on_plan(sq)):
+		refresh(false)                                         # a plot it stood on can be built again
+	else:
+		services_changed()
 	return true
 
 
@@ -1371,7 +1436,7 @@ func _draw_empty() -> void:
 			mb.quad("preview", _g3(a - n, 0.1), _g3(a + n, 0.1), _g3(b + n, 0.1), _g3(b - n, 0.1), Vector3.UP, col)
 	empty_mi.mesh = mb.commit({"preview": preview_mat})
 	empty_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	empty_mi.visible = show_houses
+	empty_mi.visible = show_houses or view == "boxes"
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -1649,10 +1714,10 @@ func _draw_plots() -> void:
 		var col: Color = KIND_COLOURS.get(h.kind, Color.WHITE)
 		if h.kind == "annex" and h.has("owner"):
 			col = (KIND_COLOURS.get(plots.houses[h.owner].kind, Color.WHITE) as Color).lightened(0.45)
-		if view == "uses":                                   # coloured by use (v1.29)
-			var uc: Array = Uses.cfg.uses[plots.houses[h.owner].use if (h.kind == "annex" and h.has("owner")) else h.use].colour
-			col = Color(uc[0], uc[1], uc[2])
-			if h.kind == "annex":
+		var own: Dictionary = plots.houses[h.owner] if (h.kind == "annex" and h.has("owner")) else h
+		if view in ["uses", "boxes"]:                        # coloured by use (v1.29); boxes view (v1.56)
+			col = box_colour(own)
+			if h.kind == "annex" and view == "uses":
 				col = col.lightened(0.3)
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
@@ -1660,8 +1725,11 @@ func _draw_plots() -> void:
 		var cnt := q.size()
 		var fy: float = h.get("floor_y", 0.0)
 		var low: float = minf(0.0, float(h.get("low_y", 0.0)) - 0.2) if not hill else float(h.get("low_y", 0.0)) - 0.2
+		var up := 0.4
+		if view == "boxes":                                  # a low box, a little taller for each storey
+			up = float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(h.get("floors", 1))
 		for k in cnt:
-			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, fy + 0.4))
+			top.append(_v3((q[k] as Vector2) + (cc - q[k]).normalized() * 0.12, fy + up))
 		for k in range(1, cnt - 1):
 			mb.tri("flat", top[0], top[k], top[k + 1], Vector3.UP, col)
 		for k in cnt:
@@ -1672,9 +1740,36 @@ func _draw_plots() -> void:
 		# a dark bar along the front, so it is clear which way the house faces
 		var dir := _v3(h.dir)
 		var back := _v3(h.back)
-		mb.box("flat", _v3((h.a + h.b) * 0.5, fy + 0.42) + back * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), col.darkened(0.55))
+		mb.box("flat", _v3((h.a + h.b) * 0.5, fy + up + 0.02) + back * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), col.darkened(0.55))
+	if view == "boxes":                                      # placed services as boxes too, in their own colours
+		for sv in services:
+			var bc: Array = Households.cfg.services[sv.kind].get("box", [0.8, 0.8, 0.8])
+			var pad := float(Households.cfg.services.pad)
+			var hgt := float(Uses.cfg.boxes.service)
+			mb.box("flat", Vector3(sv.at.x, float(sv.y) + hgt * 0.5, sv.at.y), Vector3(pad * 2.0, hgt, pad * 2.0), Basis.IDENTITY, Color(bc[0], bc[1], bc[2]))
+			mb.box("flat", Vector3(sv.at.x, float(sv.y) + hgt + 0.04, sv.at.y), Vector3(pad * 1.2, 0.08, pad * 1.2), Basis(Vector3.UP, PI / 4), Color(bc[0], bc[1], bc[2]).darkened(0.45))
 	plots_mi.mesh = mb.commit({"flat": flat_mat})
 	plots_mi.visible = not show_houses
+	services_node.visible = view != "boxes"
+
+
+## The colour of a house in the boxes and uses views: its function's colour (data/uses.json).
+func box_colour(h: Dictionary) -> Color:
+	var uc: Array = Uses.cfg.uses[h.get("use", "home")].colour
+	return Color(uc[0], uc[1], uc[2])
+
+
+## Switch what is shown: houses / boxes (v1.56) / plots / uses.
+func set_view(v: String) -> void:
+	view = v
+	show_houses = view == "houses"
+	_view_labels()
+	refresh()
+
+
+func _view_labels() -> void:
+	view_btn.text = {"houses": " Showing: houses ", "boxes": " Showing: boxes ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
+	boxes_btn.text = " ● Boxes view: on  (B) " if view == "boxes" else " Boxes view: off  (B) "
 
 
 ## The palette changed: build every house again in its new colours (the plan is kept).
@@ -1786,6 +1881,16 @@ func _draw_preview() -> void:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
 			_ribbon(mb, plots.lines[n.path].pts, hw, 0.1, Color(0.95, 0.15, 0.1, 0.6))
+	var ph = picked_house()
+	if ph != null:                                           # the house whose function is being chosen: a bright outline
+		var q: Array = ph.poly
+		var lift: float = float(ph.get("floor_y", 0.0)) + (0.5 if show_houses else float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(ph.get("floors", 1)) + 0.1)
+		for k in q.size():
+			var a: Vector2 = q[k]
+			var b: Vector2 = q[(k + 1) % q.size()]
+			var n := Vector2(-(b - a).y, (b - a).x).normalized() * 0.22
+			mb.quad("preview", _v3(a - n, lift), _v3(a + n, lift), _v3(b + n, lift), _v3(b - n, lift), Vector3.UP, Color(1.0, 0.9, 0.2, 0.95))
+		mb.box("preview", _v3(ph.c, lift + float(ph.floors) * 3.0 + 4.0 if show_houses else lift + 1.2), Vector3(1.1, 1.1, 1.1), Basis(Vector3.UP, PI / 4) * Basis(Vector3.RIGHT, PI / 4), Color(1.0, 0.9, 0.2, 0.95))
 	preview_mi.mesh = mb.commit({"preview": preview_mat})
 
 
@@ -1829,6 +1934,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				undo_point()
 			KEY_ESCAPE:
 				cancel_path()
+				close_picker()
+			KEY_B:
+				set_view("houses" if view == "boxes" else "boxes")
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
@@ -1871,25 +1979,88 @@ func _click() -> void:
 			refresh()
 
 
-## The use tool (v1.33): a click on a house gives its ground floor the next use in the list
-## (uses.json -> order). The rules (uses.gd) say whether the house can take it.
+## The function tool (v1.33; a picker since v1.56): a click on a house opens a small list of
+## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		note = "No house there."
+		close_picker()
 		_status()
 		return
-	var order: Array = Uses.cfg.order
-	var at := order.find(h.use)
+	picked = h.m
 	note = ""
-	for k in range(1, order.size() + 1):
-		var want: String = order[(at + k) % order.size()]
-		var why := Uses.choose(plots.houses, h, want)
-		if why == "":
-			note += "Now a %s." % want
-			break
-		note += "Not a %s: %s.\n" % [want, why]
+	_fill_picker()
+	_draw_preview()
+	_status()
+
+
+## The functions offered for a house, in order.
+func function_list() -> Array:
+	return Uses.cfg.order
+
+
+## The house being chosen for, as it stands now (null if it has gone).
+func picked_house():
+	if picked == null:
+		return null
+	return Uses.house_near(plots.houses, picked)
+
+
+## Give the picked house a function (a click in the picker). Returns "" or why not.
+func choose_function(use: String) -> String:
+	var h = picked_house()
+	if h == null:
+		return "No house is chosen."
+	var why := Uses.choose(plots.houses, h, use)
+	if why != "":
+		note = "Not a %s: %s." % [Uses.cfg.uses[use].one, why]
+		_fill_picker()
+		_status()
+		return why
+	note = "This house is now %s." % Uses.cfg.uses[use].now
 	refresh()
+	return ""
+
+
+func close_picker() -> void:
+	picked = null
+	if picker:
+		picker.visible = false
+	_draw_preview()
+
+
+## Fill the picker for the picked house: one line per function, the present one marked, those
+## it cannot take greyed with the reason.
+func _fill_picker() -> void:
+	var h = picked_house()
+	if picker == null:
+		return
+	if h == null:
+		picker.visible = false
+		return
+	for c in picker_box.get_children():
+		picker_box.remove_child(c)
+		c.queue_free()
+	var head := Label.new()
+	head.text = "This house is: %s\n%s" % [(Uses.cfg.uses[h.use].now as String), house_lines(h)]
+	head.add_theme_font_size_override("font_size", 14)
+	picker_box.add_child(head)
+	for use in function_list():
+		var why := Uses.can(h, use)
+		var b := _button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use))
+		b.text = (" ●  %s   (chosen) " if use == h.use else " ○  %s ") % Uses.cfg.uses[use].pick
+		if why != "":
+			b.disabled = true
+			b.text = " ✕  %s: %s " % [Uses.cfg.uses[use].pick, why]
+	_button(picker_box, " Close  (Esc) ", "Close this list. The house keeps its function.", close_picker)
+	picker.visible = true
+
+
+## What the picker says about a house under its heading.
+func house_lines(h: Dictionary) -> String:
+	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+	return "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
 
 
 ## The house the mouse is on: the first house the line of sight enters, walls and roof
@@ -1939,7 +2110,9 @@ func set_tool(t: String) -> void:
 	drawing = []
 	draw_btn.text = " ● Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " ● Delete a path " if tool == "delete" else " Delete a path "
-	use_btn.text = " ● Set a use " if tool == "use" else " Set a use "
+	use_btn.text = " ● Choose a function " if tool == "use" else " Choose a function "
+	if tool != "use":
+		close_picker()
 	if place_btn:
 		place_btn.text = (" ● Place: %s " if tool == "place" else " Place: %s ") % Households.cfg.services[place_kind].name
 	note = ""
@@ -1988,11 +2161,13 @@ func _ui() -> void:
 	var head := Label.new()
 	head.text = "Paths and plots"
 	box.add_child(head)
+	boxes_btn = _button(box, " Boxes view: off  (B) ", "v1.56: every building as a low flat box in the colour of its function (see the list under the buttons), placed things as boxes too. Nothing gets in the way of the mouse, so choosing and placing are easiest here. Press again (or B) for the houses.", func():
+		set_view("houses" if view == "boxes" else "boxes"))
 	draw_btn = _button(box, " ● Draw paths ", "Click on the ground to add points; the lane curves gently through them", func(): set_tool("draw"))
 	_button(box, " Finish path  (Enter) ", "End the path at its last point. A double-click or a right-click does the same.", finish_path)
 	_button(box, " Undo last point  (Backspace) ", "Take back the last point of the path being drawn", undo_point)
 	delete_btn = _button(box, " Delete a path ", "Then click a lane to remove it. The blocks beside it are planned again.", func(): set_tool("delete"))
-	use_btn = _button(box, " Set a use ", "v1.33: then click a house to change what its ground floor is used for: home, shop, workshop, in turn. Your choices win over the automatic ones and stay with the house.", func(): set_tool("use"))
+	use_btn = _button(box, " Choose a function ", "Then click a house: a list opens (bottom right of the view) showing what the house is now and what else it can be. Click a line to choose. Your choices win over the automatic ones and stay with the house. Easiest in the boxes view.", func(): set_tool("use"))
 	_button(box, " Forget my uses ", "Drop every use you chose by hand; all uses are automatic again", func():
 		Uses.choices = []
 		note = ""
@@ -2002,10 +2177,7 @@ func _ui() -> void:
 		plots.clear()
 		refresh())
 	view_btn = _button(box, " Showing: houses ", "Switch between the kit houses, flat plots coloured by how they were laid out, and flat plots coloured by use", func():
-		view = {"houses": "plots", "plots": "uses", "uses": "houses"}[view]
-		show_houses = view == "houses"
-		view_btn.text = {"houses": " Showing: houses ", "plots": " Showing: plots only ", "uses": " Showing: uses "}[view]
-		refresh())
+		set_view({"houses": "plots", "boxes": "plots", "plots": "uses", "uses": "houses"}[view]))
 	palette_btn = _button(box, " Colours: %s " % Palette.cur().name, "v1.37: the town's colour palette. Steps through the palettes in data/palettes.json: house walls, shutters and trim, roofs, paving, sea and haze change together. The layout is not touched.", func():
 		Palette.next()
 		palette_btn.text = " Colours: %s " % Palette.cur().name
@@ -2087,9 +2259,29 @@ func _ui() -> void:
 	hp.add_theme_stylebox_override("panel", hsb)
 	hp.visible = false
 	layer.add_child(hp)
+	picker = PanelContainer.new()                           # the function picker (v1.56): bottom middle, clear of both panels
+	picker.anchor_left = 0.5
+	picker.anchor_right = 0.5
+	picker.anchor_top = 1.0
+	picker.anchor_bottom = 1.0
+	picker.offset_bottom = -64
+	picker.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	picker.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color(0.08, 0.08, 0.08, 0.86)
+	psb.border_color = Color(1.0, 0.9, 0.2, 0.9)
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(6)
+	psb.set_content_margin_all(10)
+	picker.add_theme_stylebox_override("panel", psb)
+	picker.visible = false
+	layer.add_child(picker)
+	picker_box = VBoxContainer.new()
+	picker.add_child(picker_box)
 	hh_panel = Label.new()
 	hh_panel.add_theme_font_size_override("font_size", 13)
 	hp.add_child(hh_panel)
+	_view_labels()
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(236, 0)
@@ -2106,7 +2298,7 @@ func _status() -> void:
 		else:
 			t = "%d point%s. Keep clicking; finish with Enter, a double-click or a right-click (Esc gives it up). Click the first point to close a loop, or an existing lane to join it." % [drawing.size(), "" if drawing.size() == 1 else "s"]
 	elif tool == "use":
-		t = "Click a house to change the use of its ground floor (home, shop, workshop in turn)."
+		t = "Click a house: a list opens with what it is and what it can be. Click a line to choose."
 		if note != "":
 			t += "\n" + note
 	elif tool == "place":
@@ -2126,7 +2318,14 @@ func _status() -> void:
 		t += "\nGrowing: %d of %d families settled%s" % [Growth.settled, Growth.room, "" if Growth.settled < Growth.room else " (full: draw more lanes)"]
 	if reach_note != "":
 		t += "\n" + reach_note
-	if view == "uses":
+	if view == "boxes":
+		t += "\n\nBoxes"
+		for u in Uses.cfg.order:
+			t += "\n%s: %s" % [Uses.cfg.uses[u].colour_name, (Uses.cfg.uses[u].label as String).to_lower()]
+		for k in Households.cfg.services.order:
+			t += "\n%s: %s" % [Households.cfg.services[k].box_name, Households.cfg.services[k].name]
+		t += "\noutline: a plot with no house yet"
+	elif view == "uses":
 		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"
 	elif not show_houses:
 		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
