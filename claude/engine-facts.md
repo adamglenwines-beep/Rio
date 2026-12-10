@@ -42,3 +42,12 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - New textures import uncompressed by default (four of them added 8.8 MB to the download). Set
   `compress/mode=1` and `compress/lossy_quality=0.85` in the `.import` file, as the other ground
   textures have, and `mipmaps/generate=true`; then import again. Same four: 2.7 MB.
+
+## Sheared MultiMesh pieces; colour multipliers above 1 (v1.48, 10 Dec 2026)
+- A MultiMesh instance can take any basis, not only turn and scale: the terrace wall pieces use
+  a sheared "up" (foot to top edge of a leaning wall). Draws correctly in both renderers.
+- A `tint` above 1 on `plaster_tex.gdshader` gave a clearly different colour in the PC renderer
+  than in the browser one (more orange). Keep multipliers at or below 1 and recolour the
+  texture file instead.
+- 3,924 pieces of about 400 triangles in 330 MultiMesh batches with a visibility range added
+  0.3 to 0.4 million triangles to the widest views and no measurable re-planning time.

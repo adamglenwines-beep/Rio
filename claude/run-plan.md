@@ -190,7 +190,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   go near-black. *Done when* the cliff, beach and terrace views are textured and no wall is
   a dark slab.
 
-- [ ] **T2 · Terrace walls as pieces.** Dry-stone wall pieces made in Blender (runs, ends, a
+- [x] v1.48 (no separate end pieces: walls taper to the ground) **T2 · Terrace walls as pieces.** Dry-stone wall pieces made in Blender (runs, ends, a
   capping course, steps up between terraces) placed along the terrace lines in place of flat
   faces. Terraces stop cleanly at the town: no strip running into a house wall, no thin spikes
   near the valley floor. *Done when* terraces look built close up and hold together from the sea.

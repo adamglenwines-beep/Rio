@@ -2021,3 +2021,20 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   the cliffs keep the colours they had.
 - Tried and changed: wall stones at 0.4 copies per metre showed a grid from far off; 0.28 does not.
 - No normal map on the rock (it would need another texture); the relief is only in the colour.
+
+### T2 · Terrace walls as pieces (v1.48)
+- Stone wall pieces, caps and steps laid along the terrace lines (`terrace_walls.gd`); the
+  ground is unchanged. Off switch: "Terrace walls" button, `--flatterraces`.
+- Decision made without asking: no separate end pieces. Walls run on, getting lower, until
+  the terraces have faded to 12% and the wall would be under 25 cm; that tapers them into the
+  ground. The terrain's own fading of terraces near the valley floor is unchanged, because
+  changing it would move the ground under houses.
+- Decision made without asking: steps cut from one per 45 m to one per 130 m of wall; at 45 m
+  they showed from the sea as a rash of dots.
+- Three rounds on the look of the stones (too pale and regular; then joints showing the pale
+  wall behind; then joints too wide). Stopped at the third: still more regular than a real
+  dry-stone wall, said so in REVIEW.md.
+- A colour multiplier above 1 on the piece texture looked different in the two renderers, so
+  the texture was recoloured in the file instead (`wall_stone_c.jpg`).
+- Cameras under the ground show house bases hanging below floors as "pillars in the sea":
+  a false alarm, as in H1.

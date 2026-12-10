@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.47 · Real rock, pebbles and dry-stone walls"
+const VERSION := "Borgo · Godot test v1.48 · Terrace walls built of stones"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -249,6 +249,9 @@ static var pc_water := true             # the PC water pass of v1.41 (reflection
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
+var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
+var terrace_walls: TerraceWalls
+var terrace_piece_mat: ShaderMaterial    # the material of the wall pieces
 var rock_on := true
 var terrace_mat: ShaderMaterial
 var boulder_mat: StandardMaterial3D
@@ -1171,6 +1174,21 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		GroundCover.on = false
 	add_child(cover)
 	field.after_refresh = cover.rebuild
+	# terrace walls as pieces (v1.48, scripts/terrace_walls.gd); --flatterraces leaves the flat faces
+	if terrace_grid.size() == 3 and bool(gcfg.terrace_walls.on):
+		terrace_walls = TerraceWalls.new()
+		terrace_walls.cfg = gcfg.terrace_walls
+		terrace_walls.mat = terrace_piece_mat
+		terrace_walls.cover = cover
+		if OS.get_cmdline_user_args().has("--flatterraces"):
+			TerraceWalls.on = false
+		add_child(terrace_walls)
+		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
+		_rock_look()
+		terrace_grid = []
+		field.after_refresh = func():
+			cover.rebuild()
+			terrace_walls.rehide()
 	field.panel_extra = cover.add_button
 	field.palette_changed = _palette_env
 	_palette_env.call_deferred()
@@ -1227,6 +1245,8 @@ func _valley_ground(mat: Material) -> void:
 		var norms := PackedVector3Array()
 		var parts := PackedVector3Array()
 		var idx := PackedInt32Array()
+		if st == 1.0:
+			terrace_grid = [parts, n, half]
 		verts.resize(n * n)
 		norms.resize(n * n)
 		parts.resize(n * n)
@@ -1421,7 +1441,6 @@ func _clip_k(poly: Array, level: float, side: float) -> Array:
 	return res
 
 
-## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
 ## Rock look on or off (v1.47): the ground shader's rock and pebbles, the terrace walls'
 ## dry-stone texture and fill light, and the boulders' texture. Numbers: data/ground.json -> rock.
 func _rock_look() -> void:
@@ -1437,8 +1456,22 @@ func _rock_look() -> void:
 		terrace_mat.set_shader_parameter("tex_scale", float(w.scale) if rock_on else old.get_shader_parameter("tex_scale"))
 		var t: Array = w.tint
 		terrace_mat.set_shader_parameter("tint", Vector3(t[0], t[1], t[2]) if rock_on else Vector3(0.96, 0.90, 0.78))
-		terrace_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
+		var pieces_on := terrace_walls != null and TerraceWalls.on
+		terrace_mat.set_shader_parameter("gain", (float(w.gain) if rock_on else 0.9) * (float(terrace_walls.cfg.flat_gain) if pieces_on else 1.0))
 		terrace_mat.set_shader_parameter("fill", float(w.fill) if rock_on else 0.0)
+		# the wall pieces (v1.48) are separate stones, so they take a plain rock surface, not a
+		# picture of a wall; toned to the wall's average colour so far walls (flat) match near ones
+		if terrace_piece_mat == null:
+			terrace_piece_mat = terrace_mat.duplicate()
+		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
+			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
+		terrace_piece_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
+		if rock_on:
+			var pm: Array = w.piece_tint
+			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
+			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
+			terrace_piece_mat.set_shader_parameter("tex_scale", float(w.piece_scale))
+			terrace_piece_mat.set_shader_parameter("tint", Vector3(t[0] * pm[0], t[1] * pm[1], t[2] * pm[2]))
 	if boulder_mat != null:
 		var b: Dictionary = rock_cfg.boulder
 		boulder_mat.albedo_texture = _tex("boulder_c") if rock_on else null
@@ -1448,6 +1481,7 @@ func _rock_look() -> void:
 		boulder_mat.albedo_color = Color(1, 1, 1) * float(b.gain) if rock_on else Color(1, 1, 1)
 
 
+## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.
 func _valley_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
@@ -2501,6 +2535,17 @@ func _ui() -> void:
 				field.refresh()                              # doors on an upper lane are part of it, so plan again
 			hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn ")
 		row.add_child(hb)
+	if terrace_walls != null:
+		var twb := Button.new()
+		twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat "
+		twb.tooltip_text = "Dry-stone terrace walls built of separate stones, with capping stones and steps (v1.48). Flat = the plain wall faces as before."
+		twb.focus_mode = Control.FOCUS_NONE
+		twb.pressed.connect(func():
+			TerraceWalls.on = not TerraceWalls.on
+			terrace_walls.visible = TerraceWalls.on
+			_rock_look()
+			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
+		row.add_child(twb)
 	if PlotField.hill and PlotField.land == "valley":
 		var rkb := Button.new()
 		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
