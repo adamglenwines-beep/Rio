@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "Borgo · Godot test v1.39 · The shore edge"
+const VERSION := "Borgo · Godot test v1.40 · Surf, sea bed and waves"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -245,6 +245,7 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
+static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the breakwater (hidden under the new shore)
 var field_mat: ShaderMaterial            # the open ground of the paths test
 var shot_views := PackedStringArray()
@@ -1271,14 +1272,22 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		wcfg = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
 		if not bool(wcfg.on) or OS.get_cmdline_user_args().has("--oldshore"):
 			shore_new = false
+		if not bool(wcfg.waves.on) or OS.get_cmdline_user_args().has("--nowaves"):
+			waves_on = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
 		m.set_shader_parameter(key, Color(wcfg[key][0], wcfg[key][1], wcfg[key][2]))
+	m.set_shader_parameter("bed_tex", load("res://textures/pebbles_c.jpg"))
+	for key in wcfg.waves:
+		if not key in ["_about", "on", "town"]:
+			m.set_shader_parameter(key, float(wcfg.waves[key]))
 	if m == water_mat:
 		for key in wcfg.town:
 			if key != "_about":
 				m.set_shader_parameter(key, float(wcfg.town[key]))
+		for key in wcfg.waves.town:
+			m.set_shader_parameter(key, float(wcfg.waves.town[key]))
 
 
 ## Work out where the water meets the land (scripts/shore_map.gd) for whichever sea is in the
@@ -1308,6 +1317,7 @@ func _shore_switch() -> void:
 	for m in [water_mat, valley_water]:
 		if m:
 			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
+			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
 	if field_mat:
@@ -2374,6 +2384,15 @@ func _ui() -> void:
 		_shore_switch()
 		sb.text = " Shore: new " if shore_new else " Shore: old ")
 	row.add_child(sb)
+	var wvb := Button.new()
+	wvb.text = " Waves: on " if waves_on else " Waves: off "
+	wvb.tooltip_text = "Waves, surf and the pebbled sea bed (v1.40). Off = the still shore of v1.39. Needs Shore: new"
+	wvb.focus_mode = Control.FOCUS_NONE
+	wvb.pressed.connect(func():
+		waves_on = not waves_on
+		_shore_switch()
+		wvb.text = " Waves: on " if waves_on else " Waves: off ")
+	row.add_child(wvb)
 	layer.name = "UI"
 
 
@@ -2468,6 +2487,12 @@ func _shots(dir: String) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(dir.path_join(v.name + ".png"))
+		for a in OS.get_cmdline_user_args():             # --frames=N: N more pictures a second apart, to check movement (v1.40)
+			if a.begins_with("--frames="):
+				for k in int(a.trim_prefix("--frames=")):
+					await get_tree().create_timer(1.0).timeout
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(dir.path_join("%s-f%d.png" % [v.name, k + 1]))
 	get_tree().quit()
 
 

@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.40 | Surf, sea bed and waves | New: breaking lines, surf at rocks, pebbles in the shallows; movement needs your eye |
 | v1.39 | The shore edge | New: pale shallows and foam where water meets land; still a flat sheet, no waves yet |
 | v1.38 | Plants and textured props on display | On display only; placing them is chunks F1 and F2 |
 | v1.37 | Colour palettes | Seven palettes, Sheila is the default; your choice still open |
@@ -57,6 +58,20 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.40 · Surf, sea bed and waves
+**See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town"; zoom in on the coast. Also the harbour in the piazza scene.
+![v1.40 surf](godot/screenshots/review/v1.40-surf.jpg)
+*Cliff foot: v1.39, v1.40.*
+![v1.40 movement](godot/screenshots/review/v1.40-movement.jpg)
+*The beach, two pictures a moment apart: the wave crests have moved in.*
+- **What changed:** lines of white now travel in to every shore and thin to lace behind; the foam at rocks and the cliff foot surges and falls back; river pebbles show through the shallows; the open water has a slow swell that brightens at the tops, in place of the old pale blobs.
+- **Claude's read:** in stills the coast now looks alive, and round the boulders it is the best the water has looked. The breaking crests are thin and tidy, more a calm day than surf. What looks made-by-code: the foam's lace is recognisably a noise pattern, the shallows are speckly where pebbles and lace overlap, and the water is still a flat sheet, so nothing rises or falls and boats sit dead still. In the harbour the pebbles under the quay look slightly odd beside floating boats. Nothing got worse in the other fixed views.
+- **Numbers:** no new start-up cost. Re-planning unchanged (valley: rules 564, ground 639, houses 723 ms). Download about 100 MB (the pebble picture is 0.3 MB). Checked in both renderers; click test passes.
+- **Compared against:** the v1.39 pictures; ideas from the Sea of Thieves talk in `claude/later-ideas.md`. Reference photos not yet used for water colour (W3).
+- **Only you can judge:** the movement itself. I could only compare stills a moment apart: the crests do travel towards the shore, but whether the speed and rhythm feel right, and whether the frame rate holds on your PC, needs your eyes.
+- **Switch:** button **Waves: on / off**; flag `--nowaves`. Numbers in `godot/data/water.json` under `waves`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.39 · The shore edge
 **See it:** Paths and plots test, Ground: valley by the sea, layout "Valley town"; and the harbour in the piazza scene (views 16 to 23).

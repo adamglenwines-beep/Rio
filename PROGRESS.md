@@ -1935,3 +1935,15 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   every re-plan.
 - Not done: foam round a house base that a drawn town puts in the water; any movement of the
   surface (W2).
+
+### W2 · Surf, sea bed and waves (v1.40)
+- All in `water.gdshader`: breaking lines that follow the shore map, surging edge foam, the
+  pebble picture through the shallows, an open-water swell in light and colour. Numbers in
+  `water.json -> waves`. Button "Waves: on / off", flag `--nowaves`. New `--frames=N` for
+  pictures a second apart.
+- Three tunings of the foam (try 1 solid blobs, try 2 speckle, try 3 kept).
+- Decisions made without asking: no moving geometry (the sea is one big flat sheet; real
+  rise and fall would need a finer mesh and would not change a city-builder view much) so the
+  waves are light, colour and foam only; the harbour is calmer than the open coast.
+- A slip to remember: an edit script chained after a failed command did not run, and the first
+  "W2" pictures were really v1.39. Check the log for the new behaviour before judging pictures.

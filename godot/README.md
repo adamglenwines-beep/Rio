@@ -855,3 +855,34 @@ First chunk of the water work (run plan W1). The sea used to be one flat sheet w
 3. The damp band hardly shows, because the valley's shore is mostly rock-coloured slope, not sand.
 4. The map covers 1024 m of the valley's coast and the harbour from x = -116 to 140; beyond that
    the water falls back to its deep colour.
+
+## Surf, sea bed and waves (v1.40)
+Second chunk of the water work (run plan W2). All in `shaders/water.gdshader`, on top of v1.39's
+distance-to-shore map; the sheet of water itself is still flat.
+- **Breaking lines.** Within `break_reach` of any shore, lines of white run along the shore and
+  travel in, one every `break_period` seconds: a clean crest at the front, thinning to lace behind,
+  broken up along the coast so they are not rings. Because they follow the shore map they wrap
+  round boulders, the breakwater and the pier.
+- **Surf.** The foam at the water's edge surges out and falls back (`surf`, `surf_period`), at a
+  different moment along each stretch.
+- **Sea bed.** The library's river-pebble picture (`textures/pebbles_c.jpg`, from
+  `assets/textures/ganges_river_pebbles`) shows through the shallows and is lost in the water
+  colour by `bed_reach` metres out. It shifts slightly with the ripples.
+- **Swell.** Three trains of waves roll towards the land in the open water. They change only the
+  light and the colour (tops brighter, troughs darker, a few glints), replacing the old pale
+  flecks. From the Sea of Thieves talk: colour that brightens at wave tops, foam where things
+  meet the water.
+- The harbour uses calmer numbers (`water.json -> waves.town`).
+- Numbers: `data/water.json -> waves`. Button **Waves: on / off**; flag `--nowaves` (gives v1.39).
+- `--frames=N` with `--shots` saves N more pictures of each view a second apart, to check movement.
+- Pictures: `screenshots/review/v1.40-surf.jpg`, `v1.40-movement.jpg`; fixed views in
+  `screenshots/review/fixed/v1.40/`.
+
+**Rough**
+1. The water does not rise and fall: boats do not bob, the waterline on the beach does not move.
+   A wave is a white line sliding over a flat sheet.
+2. Every shore gets the same waves: sheltered coves and exposed headlands alike (only the harbour
+   has its own numbers).
+3. The pebbles are one picture laid flat; under the quay it suggests a shallower harbour than the
+   boats need.
+4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
