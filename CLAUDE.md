@@ -23,9 +23,13 @@ when a design decision changes.
      (writes `godot-web/`).
   3. Commit on `godot-v1` and push, then push `godot-v1:main` (fast-forward only; if it is
      not a fast-forward, merge, never force).
-  4. Wait for the GitHub Pages deployment ("pages build and deployment" run) for that
-     commit to finish successfully (`gh run list`). The live site cannot be opened from a
-     cloud shell.
+  4. Wait for the "Publish website" run (`.github/workflows/pages.yml`) for that commit
+     to finish successfully (`gh run list`). It publishes only `godot-web/` and the old
+     browser game, not the whole repo (the repo is over Pages' 1 GB site limit; since 11
+     Dec 2026). The live site cannot be opened from a cloud shell.
+  - **Size limit:** `godot-web/index.pck` must stay under GitHub's 100 MiB per-file limit
+     (104,857,600 bytes). Check `ls -l godot-web/index.pck` before committing. At v1.63 it
+     is 97.98 MiB; most of it is textures stored lossless.
   5. Give the user the live link https://adamglenwines-beep.github.io/Rio/godot-web/ and
      the version label they should see (a hard refresh may be needed).
 - Add a section per version to `godot/README.md`, and the run's notes to `PROGRESS.md`.

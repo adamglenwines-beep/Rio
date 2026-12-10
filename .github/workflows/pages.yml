@@ -1,0 +1,64 @@
+# Publishes only what the website needs (since v1.63, 11 Dec 2026).
+# Before this, GitHub Pages published the whole repo (about 1.1 GB with the texture library,
+# screenshots and progress pictures), which is over the 1 GB Pages site limit, and deploys
+# began timing out. This workflow builds a small site instead:
+#   /godot-web/   the Godot game (the live link: https://adamglenwines-beep.github.io/Rio/godot-web/)
+#   /             the old browser game (index.html, src/, data/, the packed web textures)
+# Needs: repo Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out only the website files
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            godot-web
+            index.html
+            src
+            data
+            assets/textures/web
+            assets/hdri
+            .nojekyll
+          sparse-checkout-cone-mode: false
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp -r godot-web _site/
+          cp index.html _site/
+          cp -r src data _site/
+          mkdir -p _site/assets/textures
+          cp -r assets/textures/web _site/assets/textures/
+          if [ -d assets/hdri ]; then cp -r assets/hdri _site/assets/; fi
+          touch _site/.nojekyll
+          du -sh _site
+          ls -la _site/godot-web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
