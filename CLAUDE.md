@@ -3,17 +3,32 @@
 **Read `DESIGN.md` first**: it is the shared vision for this game. Keep it up to date
 when a design decision changes.
 
+## Which game the work is on (since 8 Dec 2026)
+- **All current work is the Godot version in `godot/`**, on branch `godot-v1`. Read
+  `godot/README.md` and the newest handoff in `claude/` (see `claude/README.md`).
+- The browser game (Three.js, `src/`, `index.html`) is kept for reference only. **Leave it
+  untouched** unless Adam asks for it by name. The "Code" section below was written for it;
+  its rules about data and about keeping game rules apart from drawing apply to Godot too.
+
 ## Workflow
-- Work on a **dev branch** during a round. Commit and push after each step, so any step
-  can be rolled back.
-- **At the end of every round, publish it — don't wait for approval:**
-  1. Bump the label in `src/version.js` (e.g. `v0.6 · Quarry`). It shows in the title
-     pill, top left of the game.
-  2. Merge the dev branch into `main` and push `main`.
-  3. Wait for the GitHub Pages deployment ("pages build and deployment" run) for that
-     commit to finish successfully.
-  4. Give the user the live link https://adamglenwines-beep.github.io/Rio/ and the
-     version label they should see (a hard refresh may be needed if they see the old one).
+- Commit and push after each step, so any step can be rolled back. Each published version
+  is its own commit or pair of commits.
+- Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
+  force-push and never overwrite someone else's commits; other sessions may be pushing.
+- **Publishing a Godot build — don't wait for approval:**
+  1. Bump the `VERSION` constant in `godot/scripts/main.gd` (e.g. `v1.38 · Plants and
+     textured props on display`). It shows in the label at the top of the game.
+     `src/version.js` is the old browser game's label; do not use it.
+  2. Rebuild the browser version: `godot --headless --path godot --export-release Web`
+     (writes `godot-web/`).
+  3. Commit on `godot-v1` and push, then push `godot-v1:main` (fast-forward only; if it is
+     not a fast-forward, merge, never force).
+  4. Wait for the GitHub Pages deployment ("pages build and deployment" run) for that
+     commit to finish successfully (`gh run list`). The live site cannot be opened from a
+     cloud shell.
+  5. Give the user the live link https://adamglenwines-beep.github.io/Rio/godot-web/ and
+     the version label they should see (a hard refresh may be needed).
+- Add a section per version to `godot/README.md`, and the run's notes to `PROGRESS.md`.
 - If the user dislikes a round, they can ask to roll `main` back to an earlier version.
 - **Never delete sections from `PROGRESS.md`.** When a run finishes, move its notes to an
   "Earlier runs" section (or to `docs/progress-archive/`); don't overwrite them.
