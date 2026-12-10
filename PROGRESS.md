@@ -2010,3 +2010,14 @@ Brief and checklist: `claude/run-plan.md`. Review sheet for Adam: `REVIEW.md`.
   doorstep flights did.
 - `yards.json` and `plants.json` were rewritten by a script and so reformatted; content of the
   old entries is unchanged apart from the `pots` weights.
+
+### T1 · Rock, pebble and dry-stone textures (v1.47)
+- Cliff rock and beach pebbles in the ground shader; dry-stone texture and a fill light on the
+  terrace walls; textured boulders. Off switch: "Rock" button, `--paintedrock`.
+- Decision made without asking: one cliff texture (`cliff_side`), not all five named in the
+  plan, and rock and pebbles packed into one file, to keep the ground material at ten textures
+  (the browser's limit per material is not measured; ten is what was already safe plus one).
+- Decision made without asking: the texture's own orange is mostly muted (`rock_hue` 0.12), so
+  the cliffs keep the colours they had.
+- Tried and changed: wall stones at 0.4 copies per metre showed a grid from far off; 0.28 does not.
+- No normal map on the rock (it would need another texture); the relief is only in the colour.

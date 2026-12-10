@@ -4,6 +4,7 @@ shader_type spatial;
 
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float gain = 1.0;
+uniform float fill = 0.0;             // own light, as a share of the colour: keeps shaded terrace walls from going black
 uniform float tex_scale = 0.35;
 uniform float base_y = 0.0;
 uniform float top_y = 9.0;
@@ -104,6 +105,7 @@ void fragment() {
 	vec3 wn = normalize(t_dir * nm.x + b_dir * nm.y + wnrm * max(nm.z, 0.2));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col * COLOR.rgb;
+	EMISSION = col * COLOR.rgb * fill;
 	ROUGHNESS = rough;
 	SPECULAR = 0.25;
 }

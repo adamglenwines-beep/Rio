@@ -40,6 +40,20 @@ uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
 uniform float wear_half = 140.0;
 uniform float wear_amount = 1.0;
 uniform vec3 wear_colour : source_color = vec3(0.64, 0.57, 0.45);
+// Rock and pebbles (v1.47, data/ground.json -> rock). One file holds both, to stay inside the
+// browser's limit on textures per material: cliff rock in the colour, beach pebbles (grey) in
+// the alpha. Rock is looked up from the three sides and mixed by which way the ground faces, so
+// it does not stretch on cliffs. Both are divided by their average, so the painted colours stay.
+uniform sampler2D rock_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float rock_amount = 0.0;     // 0 = the old painted rock and plain sand
+uniform float rock_tile = 6.0;       // metres one copy covers, close up
+uniform float rock_tile_far = 31.0;  // and from far off
+uniform float rock_hue = 0.3;        // how much of the rock texture's own colour shows
+uniform float rock_contrast = 1.0;
+uniform float pebble_amount = 0.8;
+uniform float pebble_tile = 1.6;
+uniform float pebble_contrast = 1.0;  // above 1 the stones stand out more
+uniform float pebble_tile_far = 9.0;
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
@@ -131,9 +145,29 @@ void fragment() {
 		float beds = mix(texture(noise_tex, wp.xy * vec2(0.035, 0.19)).r, texture(noise_tex, wp.zy * vec2(0.035, 0.19)).r, sidex);
 		float grain = mix(texture(noise_tex, wp.xy * 0.45).r, texture(noise_tex, wp.zy * 0.45).r, sidex);
 		vec3 rock = mix(vec3(0.57, 0.51, 0.43), vec3(0.37, 0.33, 0.30), smoothstep(0.35, 0.65, beds));
-		rock *= (0.78 + 0.44 * grain);
+		rock *= mix(0.78 + 0.44 * grain, 0.92 + 0.16 * grain, rock_amount);
+		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
+		if (rock_amount > 0.0) {
+			vec3 tw = an * an * an * an;
+			tw /= tw.x + tw.y + tw.z;
+			vec3 rn = texture(rock_tex, wp.zy / rock_tile).rgb * tw.x + texture(rock_tex, wp.xz / rock_tile).rgb * tw.y + texture(rock_tex, wp.xy / rock_tile).rgb * tw.z;
+			vec3 rf = texture(rock_tex, wp.zy / rock_tile_far + vec2(0.37, 0.61)).rgb * tw.x + texture(rock_tex, wp.xz / rock_tile_far + vec2(0.37, 0.61)).rgb * tw.y + texture(rock_tex, wp.xy / rock_tile_far + vec2(0.37, 0.61)).rgb * tw.z;
+			// close up the fine copy shows with the big one faintly under it; far off only the big one
+			vec3 rrel = mix(rn * mix(vec3(1.0), rf / rp_mean.rgb, 0.5), rf, far * 0.85) / rp_mean.rgb;
+			float lum_r = dot(rock, vec3(0.3, 0.55, 0.15));
+			// the light-and-dark of the texture in full, only some of its colour swings (rock_hue)
+			vec3 rvar = mix(vec3(dot(rrel, vec3(0.3, 0.55, 0.15))), rrel, rock_hue * 2.0);
+			vec3 tr = mix(rock * mix(vec3(1.0), rvar, rock_contrast), rp_mean.rgb * rrel * (lum_r / dot(rp_mean.rgb, vec3(0.3, 0.55, 0.15))), rock_hue);
+			rock = mix(rock, tr, rock_amount);
+		}
 		c = mix(c, rock, relief * smoothstep(0.13, 0.26, steep));
 		vec3 sand = vec3(0.70, 0.64, 0.52) * (0.85 + 0.3 * n3);
+		if (rock_amount > 0.0) {
+			// shingle: pebbles on the beach, strongest in a band above the wet sand
+			float pb = mix(texture(rock_tex, wp.xz / pebble_tile).a, texture(rock_tex, mat2(vec2(0.819, 0.574), vec2(-0.574, 0.819)) * wp.xz / pebble_tile_far).a, far * 0.75) / rp_mean.a;
+			float band = mix(0.6, 1.0, smoothstep(0.25, 0.75, n2));
+			sand *= mix(1.0, pow(pb, pebble_contrast), clamp(pebble_amount * band * rock_amount, 0.0, 1.0));
+		}
 		c = mix(c, sand, relief * smoothstep(1.3, 0.4, wp.y));
 		c = mix(c, c * 0.55, relief * smoothstep(0.25, -0.3, wp.y));
 		float wet = wet_height > 0.0 ? relief * smoothstep(wet_height * (0.75 + 0.5 * n3), wet_height * 0.35, wp.y) : 0.0;

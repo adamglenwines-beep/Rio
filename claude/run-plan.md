@@ -181,7 +181,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   Swap `display_focaccia_tex` and `linen_bolts_tex` in on the piazza market.
   *Done when* yards and the piazza are dressed and the market shows the textured pieces.
 
-- [in progress: run/T1] **T1 · Rock, pebble and dry-stone textures.** The valley's rock is colour worked out in
+- [x] v1.47 **T1 · Rock, pebble and dry-stone textures.** The valley's rock is colour worked out in
   code; `field.gdshader` has textures for scrub, dry earth and soil only. Put real textures on
   the cliffs and steep rock (`cliff_side`, `seaside_rock`, `rock_face_03`, `Rock034`,
   `Rock060`), boulders (`rocks_ground_06`), the beach (`ganges_river_pebbles`) and the terrace

@@ -990,3 +990,16 @@ the browser build's water is the same as v1.40.
    drawing of the scene); not attempted.
 2. Soft cloud-shaped patches remain on the open water from some angles.
 3. All of this was judged on a software renderer in the cloud workspace, one still at a time.
+
+## Real rock, pebbles and dry-stone walls (v1.47)
+- `shaders/field.gdshader`: steep ground takes a cliff texture, laid from the three sides and
+  mixed by which way the ground faces (no stretching), at two sizes; the painted beds stay
+  underneath for colour. The beach takes pebbles. Both live in one file,
+  `textures/rock_pebble.png` (rock in the colour, pebbles in the alpha), so the material stays
+  at ten textures.
+- Terrace walls: texture `stone_wall`, and `shaders/plaster_tex.gdshader` got a `fill` number
+  (own light as a share of the colour; 0 everywhere else) so shaded walls are not black.
+- Boulders: texture `boulder_c`, laid in world space, over their own colour.
+- Numbers: `data/ground.json -> rock`. Off: button "Rock: textured / painted", flag
+  `--paintedrock`. Code: `main.gd -> _rock_look()`.
+- Pictures: `screenshots/review/v1.47-cliff-beach.jpg`, `v1.47-walls.jpg`, `v1.47-pebbles.jpg`.
