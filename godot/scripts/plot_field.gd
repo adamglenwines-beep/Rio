@@ -101,9 +101,9 @@ var place_btn: Button
 var reach_btn: Button
 var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
-static var keep_clear := true                # v1.56: no house is built where a placed service stands (--overlap = as before)
+static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
-var picked = null                            # the house whose function is being chosen (v1.56): its front middle, or null
+var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
 var boxes_btn: Button
@@ -146,7 +146,7 @@ func refresh(replan := true) -> void:
 		plots.generate()
 		_planned = plots.houses
 	_empty = []
-	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.56)
+	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
 	if Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
@@ -208,7 +208,7 @@ static func service_square(at: Vector2, extra := 0.0) -> Array:
 	return [at + Vector2(-r, -r), at + Vector2(r, -r), at + Vector2(r, r), at + Vector2(-r, r)]
 
 
-## Houses keep clear of placed services (v1.56): the plots without those a service stands on
+## Houses keep clear of placed services (v1.57): the plots without those a service stands on
 ## (within services.clear metres) and without the pieces added to them; "owner" numbers are
 ## moved to match. The list handed in is not changed.
 func _keep_clear(list: Array) -> Array:
@@ -1715,7 +1715,7 @@ func _draw_plots() -> void:
 		if h.kind == "annex" and h.has("owner"):
 			col = (KIND_COLOURS.get(plots.houses[h.owner].kind, Color.WHITE) as Color).lightened(0.45)
 		var own: Dictionary = plots.houses[h.owner] if (h.kind == "annex" and h.has("owner")) else h
-		if view in ["uses", "boxes"]:                        # coloured by use (v1.29); boxes view (v1.56)
+		if view in ["uses", "boxes"]:                        # coloured by use (v1.29); boxes view (v1.57)
 			col = box_colour(own)
 			if h.kind == "annex" and view == "uses":
 				col = col.lightened(0.3)
@@ -1759,7 +1759,7 @@ func box_colour(h: Dictionary) -> Color:
 	return Color(uc[0], uc[1], uc[2])
 
 
-## Switch what is shown: houses / boxes (v1.56) / plots / uses.
+## Switch what is shown: houses / boxes (v1.57) / plots / uses.
 func set_view(v: String) -> void:
 	view = v
 	show_houses = view == "houses"
@@ -1979,7 +1979,7 @@ func _click() -> void:
 			refresh()
 
 
-## The function tool (v1.33; a picker since v1.56): a click on a house opens a small list of
+## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
 	var h = house_under(_click_pos)
@@ -2161,7 +2161,12 @@ func _ui() -> void:
 	var head := Label.new()
 	head.text = "Paths and plots"
 	box.add_child(head)
-	boxes_btn = _button(box, " Boxes view: off  (B) ", "v1.56: every building as a low flat box in the colour of its function (see the list under the buttons), placed things as boxes too. Nothing gets in the way of the mouse, so choosing and placing are easiest here. Press again (or B) for the houses.", func():
+	status = Label.new()                                    # what to do, and the counts: at the top, where it is always in view (v1.57)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size = Vector2(236, 0)
+	status.add_theme_font_size_override("font_size", 13)
+	box.add_child(status)
+	boxes_btn = _button(box, " Boxes view: off  (B) ", "v1.57: every building as a low flat box in the colour of its function (see the list under the buttons), placed things as boxes too. Nothing gets in the way of the mouse, so choosing and placing are easiest here. Press again (or B) for the houses.", func():
 		set_view("houses" if view == "boxes" else "boxes"))
 	draw_btn = _button(box, " ● Draw paths ", "Click on the ground to add points; the lane curves gently through them", func(): set_tool("draw"))
 	_button(box, " Finish path  (Enter) ", "End the path at its last point. A double-click or a right-click does the same.", finish_path)
@@ -2259,7 +2264,7 @@ func _ui() -> void:
 	hp.add_theme_stylebox_override("panel", hsb)
 	hp.visible = false
 	layer.add_child(hp)
-	picker = PanelContainer.new()                           # the function picker (v1.56): bottom middle, clear of both panels
+	picker = PanelContainer.new()                           # the function picker (v1.57): bottom middle, clear of both panels
 	picker.anchor_left = 0.5
 	picker.anchor_right = 0.5
 	picker.anchor_top = 1.0
@@ -2282,11 +2287,6 @@ func _ui() -> void:
 	hh_panel.add_theme_font_size_override("font_size", 13)
 	hp.add_child(hh_panel)
 	_view_labels()
-	status = Label.new()
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.custom_minimum_size = Vector2(236, 0)
-	status.add_theme_font_size_override("font_size", 13)
-	box.add_child(status)
 
 
 func _status() -> void:

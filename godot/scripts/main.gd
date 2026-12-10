@@ -434,6 +434,19 @@ func _ready() -> void:
 		if arg.begins_with("--turns=") and field:           # work the town out again this many times (households take a turn each)
 			for i in int(arg.trim_prefix("--turns=")):
 				field.refresh(false)
+		if arg.begins_with("--pick=") and field:            # open the function picker on the house nearest x,z (for pictures, v1.57)
+			var pk := arg.trim_prefix("--pick=").split(",")
+			var ph = Uses.house_near(field.plots.houses, Vector2(float(pk[0]), float(pk[1])))
+			if ph == null:
+				for h in field.plots.houses:
+					if h.kind != "annex" and (ph == null or (h.m as Vector2).distance_to(Vector2(float(pk[0]), float(pk[1]))) < (ph.m as Vector2).distance_to(Vector2(float(pk[0]), float(pk[1])))):
+						ph = h
+			if ph != null:
+				field.set_tool("use")
+				field.picked = ph.m
+				field._fill_picker()
+				field._draw_preview()
+				field._status()
 		if arg == "--placetest" and field:                  # the place tool, tried by script (v1.53)
 			_place_test()
 	for arg in OS.get_cmdline_user_args():
@@ -468,6 +481,24 @@ func _place_test() -> void:
 	PlotField.fountains_anywhere = true
 	say.call("fountain away from any spring, with 'anywhere' on", field.place_service("fountain", off))
 	PlotField.fountains_anywhere = false
+	if field.plots.houses.size() > 0:                     # v1.57: nothing is placed hard against a house
+		var hs: Dictionary = field.plots.houses[0]
+		say.call("wood store just outside a house wall (too close)", field.place_service("wood_store", (hs.a as Vector2) - (hs.back as Vector2) * 1.2))
+	if Growth.on and field._empty.size() > 0:             # and no house is built where a placed thing stands
+		var spot: Vector2 = field._empty[0].c
+		for e in field._empty:
+			if e.kind != "annex":
+				spot = e.c
+				break
+		say.call("shrine on an empty plot at %s" % spot, field.place_service("shrine", spot))
+		Growth.families += 400
+		field.refresh(false)
+		var clash := 0
+		for h in field.plots.houses:
+			for sv in field.services:
+				if Plots._overlap(h.poly, PlotField.service_square(sv.at)):
+					clash += 1
+		print("Place test: the town grown to full with %d things placed -> %d houses, %d plots kept empty for them, %d houses touching a placed thing" % [field.services.size(), field.plots.houses.size(), field.blocked, clash])
 	print("Place test: remove the nearest thing to the first spring -> %s; %d left" % [str(field.remove_service(sp[0])), field.services.size()])
 
 
@@ -1303,10 +1334,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--uses"):         # plots coloured by use (v1.29)
 		field.show_houses = false
 		field.view = "uses"
-	if OS.get_cmdline_user_args().has("--boxes"):        # the boxes view (v1.56)
+	if OS.get_cmdline_user_args().has("--boxes"):        # the boxes view (v1.57)
 		field.show_houses = false
 		field.view = "boxes"
-	PlotField.keep_clear = not OS.get_cmdline_user_args().has("--overlap")   # v1.56: houses keep clear of placed services
+	PlotField.keep_clear = not OS.get_cmdline_user_args().has("--overlap")   # v1.57: houses keep clear of placed services
 	for a in OS.get_cmdline_user_args():                 # --choose=x,z,use: a use picked by hand, for screenshots (v1.33)
 		if a.begins_with("--choose="):
 			var c := a.trim_prefix("--choose=").split(",")
@@ -2914,7 +2945,7 @@ func _click_test() -> void:
 	field.set_tool("delete")
 	await click.call(Vector2(-50, -9.5))
 	await say.call("delete the loop (2 paths, no block)")
-	field.set_tool("use")                                  # the function tool: a click opens the picker (v1.56), then each line is chosen
+	field.set_tool("use")                                  # the function tool: a click opens the picker (v1.57), then each line is chosen
 	var hh: Dictionary = field.plots.houses[0]
 	var spot: Vector2 = hh.c
 	await click.call(spot)
