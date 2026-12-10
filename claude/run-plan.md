@@ -200,7 +200,7 @@ At the very top keep a table of every version with a one-line state, so he can s
   and thin out with distance. *Done when* the terraces read as vineyards from the town and
   from the sea.
 
-- [ ] **T4 · Cliff shapes (risky; up to three tries).** Rock pieces made in Blender (faces,
+- [x] v1.50 (ledges kept on the third try; gullies, fallen blocks and higher ridges not done) **T4 · Cliff shapes (risky; up to three tries).** Rock pieces made in Blender (faces,
   ledges, gullies, fallen blocks) set along the coast over the smooth ground, textured as in
   T1, and higher ridges so the valley stops reading as dunes. Keep a try only if it clearly
   beats the published cliffs in the fixed views; otherwise drop it and say so. The rules

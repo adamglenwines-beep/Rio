@@ -42,6 +42,7 @@
   "Lamp": "lamp glass (glows at dusk)",
   "Copper": "gutters and drainpipes (weathered copper or zinc)",
   "Rubble": "rubble stone under hillside houses (the game's textured stone, v1.42)",
+  "Rock": "cliff rock pieces (v1.50); the game draws it with shaders/rock.gdshader",
   "Leaf": "vine rows (v1.49): the colour is in the mesh; the game draws it with the ground plant shader"
  },
  "pieces": [
@@ -804,6 +805,35 @@
     "middle": "Cornice",
     "rich": "CorniceRich"
    }
+  },
+  {
+   "id": "crag",
+   "file": "res://kit/crag.glb",
+   "width": 3.0,
+   "height": 3.0,
+   "level": "any",
+   "nodes": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC",
+    "RibA",
+    "RibB"
+   ],
+   "slots": [
+    "Rock"
+   ],
+   "tris": 456,
+   "kind": "crag",
+   "ao_wall": false,
+   "ledges": [
+    "LedgeA",
+    "LedgeB",
+    "LedgeC"
+   ],
+   "ribs": [
+    "RibA",
+    "RibB"
+   ]
   },
   {
    "id": "door_1800_ground",

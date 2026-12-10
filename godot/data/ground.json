@@ -49,6 +49,33 @@
 		"lod_bias": 0.1,
 		"range_margin": 15.0
 	},
+	"far_ridges": {
+		"_about": "Higher ridges behind the valley (v1.50). Extra height added only to the far ground, which is drawn but never built on, so houses and lanes see the same land. OFF: tried once in v1.50 and dropped, because the far slopes became a tall wall of bare rock behind the town and looked no better; kept here so it can be tried again with other numbers. from / to: metres from the middle over which the extra height comes in. height: metres at the highest. coast_clear: none within this many metres of the shore line (the cliffs keep their shape). Flag --noridges also turns it off (there is no button: the ground is made once at start).",
+		"on": false,
+		"from": 150.0,
+		"to": 330.0,
+		"height": 60.0,
+		"coast_clear": 20.0
+	},
+	"crags": {
+		"_about": "Rock ledges set into the valley's cliffs (v1.50; piece crag from tools/kit/rocks.py, placed by main.gd -> _valley_crags). tries: random spots tried along the coast band (inland / seaward metres either side of the shore line). A spot starts a bed of rock if the ground there is steeper than min_steep (0 flat, 1 a wall), higher than min_height and not farm terrace, and no other bed starts within run_gap metres at a height within bed_gap. A bed is a line of ledges along the cliff at one height: run = [fewest, most] ledges; lap: each ledge starts this share of a ledge length after the last (under 1 = they overlap). size: [smallest, largest] scale (a ledge is 3 m long, 1 m deep at 1); size_bias: above 1 makes big ones rarer; thick: [least, most] thickness as a multiple of size (0.6 m at 1). embed: share of its depth buried. hide_wear: hidden on ground more trodden than this.",
+		"on": true,
+		"seed": 5050,
+		"tries": 9000,
+		"inland": 52.0,
+		"seaward": 12.0,
+		"min_steep": 0.34,
+		"min_height": 1.5,
+		"run_gap": 7.0,
+		"bed_gap": 2.2,
+		"run": [3, 12],
+		"lap": 0.72,
+		"size": [1.0, 2.6],
+		"size_bias": 1.5,
+		"thick": [0.9, 2.2],
+		"embed": 0.4,
+		"hide_wear": 0.3
+	},
 	"vines": {
 		"_about": "Rows of low vines on the worked terraces (v1.49; piece vine_row from tools/kit/terrace.py, laid by scripts/terrace_walls.gd along each terrace, parallel to its wall). gap: metres between rows. from_edge: first row this far back from the wall's top edge; from_wall: last row at least this far from the foot of the next wall up. min_tw: only where the terraces are this fully formed (0 to 1). missing: share of 2 m stretches left out (gaps in rows). size: [smallest, largest] height scale. overlap: stretches are this much longer than their slot. paint: how much of the old painted green stays on the ground under the rows (0 to 1). shadows: whether rows cast shadows. lod_bias: how soon Godot swaps in its reduced versions (1 = its default; lower = sooner. The row is one skin, so reduced versions stay a row). range_pc / range_web: metres beyond which a square's rows are not drawn.",
 		"on": true,

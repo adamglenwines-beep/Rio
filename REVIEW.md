@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.50 | Rock ledges on the cliffs | Beds of rock ledges set into the cliffs; higher far ridges tried and dropped |
 | v1.49 | Vine rows on the terraces | Rows of low vines along every worked terrace; the wall pieces of v1.48 made much cheaper to draw |
 | v1.48 | Terrace walls built of stones | Terrace walls are laid from stone pieces with capping stones and a few flights of steps; they taper out at their ends and stop at houses |
 | v1.47 | Real rock, pebbles and dry-stone walls | Valley cliffs, beach, boulders and terrace walls use real stone textures; shaded terrace walls no longer go black |
@@ -67,6 +68,24 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.50 · Rock ledges on the cliffs
+**See it:** the paths test on the Valley land: the cliffs either side of the bay from the sea, and from the beach looking along them.
+![v1.50 cliffs](godot/screenshots/review/v1.50-cliffs.jpg)
+*Left v1.49, right v1.50. Top: from the sea. Bottom: along the east cliff from the water.*
+![v1.50 ledges](godot/screenshots/review/v1.50-ledges.jpg)
+*Left without, right with. Top: the west cliff face. Bottom: very close.*
+![v1.50 dropped tries](godot/screenshots/review/v1.50-dropped.jpg)
+*What was tried and dropped: rounded crags (read as boulders stuck on), upright ribs (read as posts), higher far ridges (a wall of bare rock behind the town).*
+- **What changed:** 617 level ledges of rock, in 107 "beds", are set into the steep bare rock of the cliffs. A bed is a line of overlapping ledges running along the cliff at one height, so the cliff face now steps in and out the way bedded rock does, and each ledge shades the rock below it. The ledges are pieces made in Blender (three shapes), drawn with a new rock material that paints exactly the same beds and texture as the cliff ground, so stone runs through from one to the other. Drawing only: houses and lanes see the same ground. None on farm terraces; hidden wherever the town is built.
+- **This was the risky chunk: three tries, as the plan allowed.** First, rounded crags cut into beds: they read as boulders glued to the cliff, and some landed on terrace walls. Second, level ledges plus upright ribs: the ledges were right but the ribs looked like posts. Third, ledges only, in runs along one height: kept, because in the from-the-sea, beach and cliff-foot views the cliffs clearly beat v1.49's smooth striped slopes.
+- **Not done, and said plainly:** no gullies (cuts into the cliff), since pieces can only add rock, not take ground away, and the rules must see the same ground. No new fallen blocks (the v1.31 boulders remain). **Higher ridges were tried once and dropped:** raising only the far ground gave a tall wall of rippled bare rock behind the town and looked no better; the code is kept but switched off in data (`far_ridges`).
+- **Claude's read:** from the sea and from the beach this is a real improvement: the cliffs have depth and shadow and read as rock. What looks made-by-code: the ledges are plainly slabs of similar shape, and in rows they can look like battlements, most of all on the PC renderer where the shadows are harder; very close they are big flat-faced blocks; the cliff's outline against the sky is still the smooth hill behind them, so the silhouette has not changed much. The valley behind the town still reads as dunes: that part of the chunk is not solved.
+- **What got worse:** nothing in the fixed views that I can see. A few ledges stand close to the first houses at the shore; they are hidden only where the ground is trodden.
+- **Numbers:** 617 ledges of about 84 triangles in three batches, made once at start in 0.3 s. Frame time on this machine, v1.49 then v1.50, two runs: from the sea 3,237 to 3,147 and 3,505 ms; cliff foot 3,482 to 3,505 and 3,844; beach 3,409 to 3,476 and 3,614. The second run was about 8% slower in every view, including views with no cliff in them, so I read the real cost as a few percent at most. Re-planning 570, 687, 827 ms. Download about 104 MB. Click test passes; both renderers checked.
+- **Only you can judge:** whether the ledges read as rock or as blocks to your eye, how many you want (`godot/data/ground.json -> crags`: `tries`, `run`, `size`, `thick`), and whether the cliffs should be left smooth near the town.
+- **Switch:** the **Cliff rocks: on / off** button and `--nocrags`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.49 · Vine rows on the terraces
 **See it:** the paths test on the Valley land: both sides of the valley from the sea, from above, and from the edge of the town looking up the terraces.
