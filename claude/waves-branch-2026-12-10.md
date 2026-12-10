@@ -27,6 +27,25 @@ for storms on the PC build; it cannot run in the browser.
 - **Switch:** button **Sea: rolling / flat**, flag `--flatsea`. Flat gives v1.47's water (checked:
   same picture apart from the moment in time).
 
+## Second pass, same evening: the clean look (target: ChatGPT paint-over)
+Adam shared a critique (too busy, no wave hierarchy, scattered white patches, wants depth zones
+and a calm harbour) and a ChatGPT paint-over of the town-and-beach view, and confirmed the
+paint-over as the target. Pictures: `godot/screenshots/waves/target-vs-game.jpg`,
+`variations-coast.jpg`, `variations-harbour.jpg`.
+- **The rolling sea has its own drawing path** in the shader; the flat sea's code is untouched
+  below it (the earlier rolling bits left inside the flat path are now unused and can go).
+- **Colour by distance from land in three zones** (turquoise, the palette's shallow, its deep made
+  richer), with wandering edges; **dark rock and weed shapes** through the shallows. The old
+  mottling and scattered flecks are gone. Palette colours are not changed, only how they are used.
+- **Fine ripples** (`textures/ripple_n.png`) and **foam as a net** (`textures/foam_lace.png`),
+  both made by script; a thread of light along wave tops.
+- **Waves aligned** (within about 15 degrees), longer and slower.
+- **Three presets** in `data/water.json` -> `rolling.presets`: `calm` (default), `middle`,
+  `lively`; flag `--sea=name`. Adam has not yet chosen between them.
+- **Film mode**: `--film=view:frames` with Godot's `--write-movie` (see `main.gd`).
+- Not reached from the target: reflections of the buildings in the water, the hand-painted
+  softness. The lively preset shows a faint criss-cross where waves meet at the top of the view.
+
 ## Files
 - New: `godot/scripts/sea.gd`.
 - Changed: `godot/shaders/water.gdshader`, `godot/data/water.json`, `godot/scripts/main.gd`

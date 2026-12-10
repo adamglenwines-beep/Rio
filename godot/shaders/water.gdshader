@@ -70,6 +70,21 @@ uniform float whitecaps = 0.0;        // foam on the sharpest crests (0 = none)
 uniform float cap_at = 0.5;           // how sharp a crest must be to whiten (lower = fewer)
 uniform float clip_z = -1.0e6;        // no sea is drawn inland of this line (the harbour's quay)
 
+// The look of the rolling sea (data/water.json -> rolling -> look): clean water coloured by
+// how far it is from land, fine ripples, and foam drawn as a net.
+uniform sampler2D ripple_tex : repeat_enable, filter_linear_mipmap;   // fine ripples (slopes in red and green)
+uniform sampler2D lace_tex : repeat_enable, filter_linear_mipmap;     // foam as a net of white lines
+uniform float zone_shallow = 16.0;    // metres from land where the turquoise shallows give way to the palette's shallow colour
+uniform float zone_wobble = 9.0;      // metres the zone edges wander, so they are not ruled lines
+uniform float deep_gain = 1.3;        // the palette's deep colour is made this much richer far out
+uniform float reef_amount = 0.5;      // dark shapes of rock and weed seen through the shallows
+uniform float reef_reach = 26.0;      // metres from land where they are lost
+uniform float ripple_amount = 0.35;   // strength of the fine ripples in the light
+uniform float ripple_tile = 7.0;      // metres one copy of the ripple picture covers
+uniform float lace_tile = 5.0;        // metres one copy of the foam net covers
+uniform float foam_spread = 3.5;      // the net of foam reaches this many foam widths out from the land
+uniform float crest_glint = 0.2;      // a thread of light along the wave tops
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
@@ -119,6 +134,83 @@ void fragment() {
 			}
 		}
 	}
+	if (roll_on > 0.5 && waves_on > 0.5 && shore_on > 0.5) {
+		// ---- the rolling sea ----
+		vec2 uv = wpos.xz;
+		float t = TIME;
+		float sd = texture(shore_tex, (uv - shore_rect.xy) * shore_rect.zw).r;
+		// colour by distance from land: turquoise shallows, the palette's shallow blue, then its
+		// deep blue. The edges of the zones wander so they do not follow the coast like contour lines.
+		vec3 w1 = texture(noise_tex, uv * 0.011 + vec2(0.37, 0.11)).rgb;
+		vec3 w2 = texture(noise_tex, uv * 0.047 + vec2(0.71, 0.53)).rgb;
+		float sdw = max(sd + ((w1.r - 0.5) * zone_wobble + (w2.g - 0.5) * zone_wobble * 0.4) * smoothstep(0.0, 8.0, sd), 0.0);
+		vec3 pale = mix(shallow, lagoon_colour, lagoon_mix);
+		vec3 col = mix(pale, shallow, smoothstep(zone_shallow * 0.15, zone_shallow, sdw));
+		col = mix(col, deep * deep_gain, smoothstep(zone_shallow * 0.8, deep_at, sdw));
+		// rock and weed on the sea floor, seen through the shallows
+		float rk = texture(noise_tex, uv * 0.043 + vec2(0.19, 0.83)).g * 0.6 + texture(noise_tex, uv * 0.127).b * 0.4;
+		float reef = smoothstep(0.55, 0.64, rk) * (1.0 - smoothstep(reef_reach * 0.45, reef_reach, sd)) * smoothstep(0.8, 3.5, sd);
+		col = mix(col, col * vec3(0.50, 0.74, 0.62), reef * reef_amount);
+		// the pebbled bed at the very edge
+		vec3 bed = texture(bed_tex, uv / bed_tile).rgb;
+		col = mix(col, bed * 1.25 * mix(vec3(1.0), pale * 2.2, 0.35), bed_amount * (1.0 - smoothstep(0.0, bed_reach, sdw)));
+
+		// the waves: their true slope for the light, their height for colour
+		float rc = roll_calm(rest);
+		float px = max(length(dFdx(rest)), length(dFdy(rest)));
+		vec2 gs = vec2(0.0);
+		float den = 1.0;
+		float gh = 0.0;
+		for (int i = 0; i < roll_count; i++) {
+			float f = roll_a[i].z * dot(roll_a[i].xy, rest) - roll_b[i].y * roll_time + roll_b[i].z;
+			float amp = roll_a[i].w * rc * smoothstep(2.5 * px, 7.0 * px, roll_b[i].w);
+			gs += roll_a[i].xy * (roll_a[i].z * amp * cos(f));
+			den -= roll_a[i].z * roll_b[i].x * amp * sin(f);
+			gh += amp * sin(f);
+		}
+		vec2 slope = gs / max(den, 0.35) * roll_bump;
+		float hsum = clamp(gh / roll_total * 2.2, -1.0, 1.0);
+		col *= 1.0 + roll_shade * (0.10 * smoothstep(0.1, 0.9, hsum) - 0.12 * smoothstep(-0.1, -0.8, hsum));
+		col += peak_glow * roll_shade * pale * smoothstep(0.35, 0.95, hsum) * rc;
+
+		// fine ripples, two layers drifting across each other; calmer where the sea is calm
+		vec2 r1 = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
+		vec2 r2 = texture(ripple_tex, uv / (ripple_tile * 0.37) + vec2(-t * 0.023, -t * 0.031)).gr - 0.5;
+		vec2 rip = (r1 + r2 * 0.7) * ripple_amount * (0.45 + 0.55 * rc);
+		// a thread of light along the tops, broken by the ripples
+		col += vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
+
+		// foam, drawn as a net: solid white at the land, opening into lace further out
+		float l1 = texture(lace_tex, uv / lace_tile + vec2(t * 0.012, -t * 0.008)).r;
+		float l2 = texture(lace_tex, uv / (lace_tile * 0.43) + vec2(-t * 0.016, -t * 0.011)).r;
+		float lace = clamp(l1 * 0.75 + l2 * 0.45, 0.0, 1.0);
+		vec3 n1 = texture(noise_tex, uv * 0.035 + vec2(t * 0.006, t * 0.004)).rgb;
+		vec3 n3 = texture(noise_tex, uv * 0.37 + vec2(t * 0.011, -t * 0.008)).rgb;
+		float beat = 0.5 + 0.5 * sin(t * 6.2832 / surf_period + n1.r * 9.0 + n3.g * 3.0);
+		float fw = foam_width * (1.0 + surf * beat * beat);
+		float edge = sd + (n3.g - 0.5) * fw * 0.8;
+		float amt = pow(1.0 - smoothstep(fw * 0.1, fw * foam_spread, edge), 1.6) * 0.86;
+		// breaking lines travelling in to the shore (as v1.40), now as lace too
+		float ph = fract(sd / break_length + t / break_period + n1.g * 0.55);
+		float zone = smoothstep(0.15, 1.2, sd) * (1.0 - smoothstep(break_reach * 0.45, break_reach, sd));
+		float along = smoothstep(0.36, 0.62, texture(noise_tex, uv * 0.045 + vec2(t * 0.004, 0.0)).r);
+		float brk = max(1.0 - smoothstep(0.03, 0.12, ph), (1.0 - smoothstep(0.0, 0.32, ph)) * 0.62) * zone * along * break_amount;
+		// and on the sharpest crests of the open sea
+		float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
+		amt = max(amt, max(brk, capf));
+		float foam = smoothstep(1.0 - amt - 0.14, 1.0 - amt + 0.14, lace) * smoothstep(0.0, 0.1, amt) * 0.95;
+		col = mix(col, foam_colour, foam);
+
+		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
+		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+		ALBEDO = col;
+		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
+		ROUGHNESS = mix(mix(rough, 0.02, fres), 0.7, foam);
+		SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
+		METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
+		EMISSION = col * glow * (1.0 - foam);
+	} else {
+	// ---- the flat sea of v1.40 and before ----
 	vec2 uv = wpos.xz;
 	float t = TIME;
 	vec3 n1 = texture(noise_tex, uv * 0.035 + vec2(t * 0.006, t * 0.004)).rgb;
@@ -239,4 +331,5 @@ void fragment() {
 	SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
 	METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
 	EMISSION = col * glow * (1.0 - foam);
+	}
 }

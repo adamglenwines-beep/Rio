@@ -21,6 +21,7 @@ extends MeshInstance3D
 const MAX_WAVES := 8
 static var cfg := {}                 # data/water.json -> rolling
 static var _meshes := {}             # the grid, built once per set of mesh numbers
+static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
 
@@ -55,9 +56,29 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	mat = m
 	rest_y = y
 	var c := cfg.duplicate()
+	# a preset is a named set of numbers laid over the ones above (calm, middle, lively)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--sea="):
+			preset = a.trim_prefix("--sea=")
+	if preset == "":
+		preset = str(cfg.get("preset", ""))
+	var look: Dictionary = cfg.get("look", {}).duplicate()
+	for key in cfg.get("presets", {}).get(preset, {}):
+		if key == "look":
+			look.merge(cfg.presets[preset].look, true)
+		else:
+			c[key] = cfg.presets[preset][key]
 	if town:
 		for key in cfg.get("town", {}):
-			c[key] = cfg.town[key]
+			if key == "look":
+				look.merge(cfg.town.look, true)
+			else:
+				c[key] = cfg.town[key]
+	for key in look:
+		if key != "_about":
+			m.set_shader_parameter(key, float(look[key]))
+	m.set_shader_parameter("ripple_tex", load("res://textures/ripple_n.png"))
+	m.set_shader_parameter("lace_tex", load("res://textures/foam_lace.png"))
 	strength = float(c.get("scale", 1.0))
 	shore_min = float(c.get("shore_min", 0.0))
 	calm_from = float(c.get("calm_from", 2.0))

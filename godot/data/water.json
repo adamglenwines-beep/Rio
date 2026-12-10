@@ -29,23 +29,30 @@
 		"town": {"bed_amount": 0.4, "bed_reach": 2.5, "swell": 0.6, "break_amount": 0.3, "break_reach": 5.0, "surf": 0.6}
 	},
 	"rolling": {
-		"_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. on: off gives the flat sheet of v1.40. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true), so sun and sky pick the waves out from above. rough and gloss: in the browser, how blurred and how strong the mirrored sky is on the rolling sea (the flat sea uses 0.08 and 0.5; the PC has its own under pc). shade: how strongly crests lighten and troughs darken, so the shape reads from above (0 = light only). whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). mesh: the grid the sea is drawn on: squares of cell metres out to inner metres from what the camera looks at, then each grow times bigger, out to reach metres; zoom_at: camera distance at which the grid first doubles. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg. town: the sheltered harbour's own numbers: scale is its share of the wave heights, and a quay wall can take a little wave against it (shore_min).",
+		"_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. on: off gives the flat sheet of v1.40. preset: which named sea is used (calm, middle, lively; flag --sea=name); a preset's numbers are laid over the ones here. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true). shade: how strongly crests lighten and troughs darken. rough and gloss: in the browser, how blurred and how strong the mirrored sky is. whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). look: the colour and surface of the rolling sea: zone_shallow: metres from land where turquoise gives way to the palette's shallow colour (the palette's deep colour is reached at deep_at, above); zone_wobble: metres the zone edges wander; deep_gain: the deep colour made richer; reef_amount and reef_reach: dark shapes of rock and weed through the shallows, and how far out; ripple_amount and ripple_tile: fine ripples and the metres one copy covers; lace_tile: metres one copy of the foam net covers; foam_spread: how many foam widths the net reaches out from land; crest_glint: a thread of light along wave tops. mesh: the grid the sea is drawn on. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg. town: the sheltered harbour's own numbers: scale is its share of the wave heights, and a quay wall can take a little wave against it (shore_min).",
 		"on": true,
-		"waves": [[8, 41, 0.75], [-24, 27, 0.45], [31, 17, 0.28], [-48, 10.5, 0.15], [55, 6.4, 0.08], [-12, 3.9, 0.04], [20, 2.6, 0.022]],
-		"shade": 1.0,
-		"rough": 0.14,
-		"gloss": 0.22,
-		"bump": 2.5,
-		"steep": 0.8,
-		"speed": 0.85,
+		"preset": "calm",
+		"waves": [[5, 46, 0.40], [-9, 30, 0.25], [13, 19.5, 0.14], [-15, 11.5, 0.075], [8, 6.6, 0.036], [-4, 3.9, 0.018]],
+		"steep": 0.7,
+		"speed": 0.7,
 		"calm_from": 1.5,
 		"calm_to": 36.0,
 		"shore_min": 0.0,
-		"whitecaps": 0.55,
+		"bump": 1.5,
+		"shade": 1.0,
+		"rough": 0.14,
+		"gloss": 0.22,
+		"whitecaps": 0.0,
 		"cap_at": 0.5,
+		"look": {"zone_shallow": 17.0, "zone_wobble": 9.0, "deep_gain": 1.3, "reef_amount": 0.5, "reef_reach": 26.0, "ripple_amount": 0.35, "ripple_tile": 7.0, "lace_tile": 5.0, "foam_spread": 3.5, "crest_glint": 0.2},
+		"presets": {
+			"calm": {},
+			"middle": {"waves": [[5, 44, 0.58], [-12, 28, 0.36], [16, 18, 0.21], [-20, 11, 0.11], [10, 6.4, 0.055], [-5, 3.9, 0.026]], "steep": 0.78, "speed": 0.78, "bump": 1.8, "whitecaps": 0.35},
+			"lively": {"waves": [[8, 41, 0.78], [-18, 27, 0.47], [24, 17, 0.29], [-32, 10.5, 0.15], [36, 6.4, 0.08], [-10, 3.9, 0.04]], "steep": 0.85, "speed": 0.85, "bump": 2.1, "whitecaps": 0.7, "look": {"crest_glint": 0.28}}
+		},
 		"mesh": {"cell": 1.0, "inner": 56.0, "grow": 1.07, "reach": 1500.0, "zoom_at": 70.0},
-		"bob": {"follow": 1.0, "tip": 1.0, "max_tip_deg": 9.0},
-		"town": {"scale": 0.55, "shore_min": 0.14, "calm_from": 0.0, "calm_to": 30.0, "whitecaps": 0.3}
+		"bob": {"follow": 1.0, "tip": 1.6, "max_tip_deg": 9.0},
+		"town": {"scale": 0.55, "shore_min": 0.3, "calm_from": 0.0, "calm_to": 30.0, "look": {"zone_shallow": 9.0, "zone_wobble": 4.0, "reef_reach": 9.0, "reef_amount": 0.35, "foam_spread": 2.6}}
 	},
 	"pc": {
 		"_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
