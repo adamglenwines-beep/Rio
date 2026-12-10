@@ -403,6 +403,11 @@ def registry():
         hillside.register(add)
     except ImportError:
         pass
+    try:
+        import terrace
+        terrace.register(add)
+    except ImportError:
+        pass
     return reg
 
 

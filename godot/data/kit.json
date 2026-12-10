@@ -1459,6 +1459,53 @@
    "string": "String"
   },
   {
+   "id": "twall_2000",
+   "file": "res://kit/twall_2000.glb",
+   "width": 2.0,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "RunA",
+    "RunB",
+    "RunC",
+    "CapA",
+    "CapB"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 1628,
+   "kind": "twall",
+   "ao_wall": false,
+   "runs": [
+    "RunA",
+    "RunB",
+    "RunC"
+   ],
+   "caps": [
+    "CapA",
+    "CapB"
+   ]
+  },
+  {
+   "id": "twall_steps",
+   "file": "res://kit/twall_steps.glb",
+   "width": 3.4,
+   "height": 2.4,
+   "level": "any",
+   "nodes": [
+    "Flight"
+   ],
+   "slots": [
+    "Rubble"
+   ],
+   "tris": 616,
+   "kind": "twall_steps",
+   "ao_wall": false,
+   "length": 3.3,
+   "out": 0.68
+  },
+  {
    "id": "walllamp",
    "file": "res://kit/walllamp.glb",
    "width": 0.3,

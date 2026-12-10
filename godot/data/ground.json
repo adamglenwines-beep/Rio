@@ -14,7 +14,7 @@
 	"blend_height": 0.6,
 	"blend_depth": 0.2,
 	"rock": {
-		"_about": "Rock, pebbles and dry-stone walls in the valley (v1.47). textures/rock_pebble.png holds cliff rock (colour) and beach pebbles (alpha). amount: 0 to 1, how much of the textures shows. rock_tile / rock_tile_far: metres one copy covers close up and far off. rock_hue: share of the texture's own colour (the rest keeps the painted rock colours). pebble_*: the same for beach shingle. wall: terrace walls (texture stone_wall): scale = copies per metre, tint, gain = brightness, fill = own light as a share of colour so shaded walls are not black. boulder: copies per metre and brightness of the boulder texture.",
+		"_about": "Rock, pebbles and dry-stone walls in the valley (v1.47). textures/rock_pebble.png holds cliff rock (colour) and beach pebbles (alpha). amount: 0 to 1, how much of the textures shows. rock_tile / rock_tile_far: metres one copy covers close up and far off. rock_hue: share of the texture's own colour (the rest keeps the painted rock colours). pebble_*: the same for beach shingle. wall: terrace walls (texture stone_wall): scale = copies per metre, tint, gain = brightness, fill = own light as a share of colour so shaded walls are not black; piece_tex, piece_nrm, piece_scale, piece_tint: the plain rock texture on the wall pieces (v1.48; wall_stone is rock_face_03 recoloured in the file to the average colour of stone_wall), its normal map, copies per metre, and a colour multiplier (keep at or below 1: above 1 the two renderers differ). boulder: copies per metre and brightness of the boulder texture.",
 		"on": true,
 		"amount": 1.0,
 		"rock_tile": 6.0,
@@ -25,8 +25,27 @@
 		"pebble_contrast": 1.8,
 		"pebble_tile": 1.6,
 		"pebble_tile_far": 9.0,
-		"wall": {"scale": 0.28, "tint": [0.98, 0.93, 0.83], "gain": 1.0, "fill": 0.22},
+		"wall": {"scale": 0.28, "tint": [0.98, 0.93, 0.83], "gain": 1.0, "fill": 0.22, "piece_tex": "wall_stone", "piece_nrm": "rock_face_03", "piece_scale": 0.5, "piece_tint": [1.0, 1.0, 1.0]},
 		"boulder": {"scale": 0.35, "gain": 1.45}
+	},
+	"terrace_walls": {
+		"_about": "Terrace walls built of kit pieces (v1.48, scripts/terrace_walls.gd, tools/kit/terrace.py). piece_len: metres per piece. overlap: pieces are this much longer than their slot, so bends do not open. min_tw: no wall where the terraces have faded below this (0 to 1). min_height: nor where the wall would be lower than this (m). cap_min: capping stones only on walls at least this high. sink: metres the foot is set into the ground. stand_out: metres the pieces stand in front of the flat face, so it never shows through. flat_gain: brightness of the flat faces while pieces are on (they show only far off and beside houses), set to match the built walls. steps_every: about one flight of steps per this many metres of wall; steps_max_run: none where the wall face lies back further than this (m). hide_wear: pieces on ground more trodden than this (houses, yards, lanes) are hidden. chunk_m: size of the squares the pieces are grouped in; range_pc / range_web: metres beyond which a square's pieces are not drawn (the flat face shows).",
+		"on": true,
+		"piece_len": 2.0,
+		"overlap": 1.03,
+		"min_tw": 0.12,
+		"min_height": 0.25,
+		"cap_min": 0.6,
+		"sink": 0.03,
+		"stand_out": 0.06,
+		"flat_gain": 0.84,
+		"steps_every": 130.0,
+		"steps_max_run": 1.0,
+		"hide_wear": 0.5,
+		"chunk_m": 28.0,
+		"range_pc": 220.0,
+		"range_web": 170.0,
+		"range_margin": 15.0
 	},
 	"wear": {
 		"_about": "Trodden ground, 0 to 1. lane: at a lane's edge, fading over lane_reach metres. house: at a house wall, fading over house_reach. yard: back yards dug into the hill. block: open ground inside a closed block. cell: size of one square of the map, metres.",

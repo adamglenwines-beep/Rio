@@ -1003,3 +1003,20 @@ the browser build's water is the same as v1.40.
 - Numbers: `data/ground.json -> rock`. Off: button "Rock: textured / painted", flag
   `--paintedrock`. Code: `main.gd -> _rock_look()`.
 - Pictures: `screenshots/review/v1.47-cliff-beach.jpg`, `v1.47-walls.jpg`, `v1.47-pebbles.jpg`.
+
+## Terrace walls built of stones (v1.48)
+- Pieces: `tools/kit/terrace.py` -> `twall_2000` (RunA..C: 2 m of wall, one terrace step tall;
+  CapA, CapB: capping stones) and `twall_steps` (Flight). Build: `python3 tools/kit/make_kit.py
+  --only twall`.
+- Placement: `scripts/terrace_walls.gd`. It finds the terrace lines on the 1 m ground grid
+  (where the smooth height crosses a whole number of terrace steps), chains them, and lays a
+  piece every 2 m: foot on the lower terrace, leaning back and squashed to reach the top edge
+  (the piece's "up" is sheared), so pieces fit whatever the slope. Drawing only: the ground and
+  its flat wall faces are untouched.
+- Batches: one MultiMesh per piece kind and 28 m square, not drawn beyond `range_web` /
+  `range_pc`. After every re-plan `rehide()` hides pieces on trodden ground (houses, yards, lanes).
+- Material: `main.gd -> terrace_piece_mat`, a plain rock surface (`textures/wall_stone_c.jpg`)
+  because the pieces are separate stones; flat faces keep `stone_wall`.
+- Numbers: `data/ground.json -> terrace_walls` and `rock.wall.piece_*`. Off: button "Terrace
+  walls: pieces / flat", flag `--flatterraces`.
+- Pictures: `screenshots/review/v1.48-walls.jpg`, `v1.48-far-and-shade.jpg`, `v1.48-close.jpg`.

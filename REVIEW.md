@@ -12,6 +12,7 @@ buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.48 | Terrace walls built of stones | Terrace walls are laid from stone pieces with capping stones and a few flights of steps; they taper out at their ends and stop at houses |
 | v1.47 | Real rock, pebbles and dry-stone walls | Valley cliffs, beach, boulders and terrace walls use real stone textures; shaded terrace walls no longer go black |
 | v1.46 | Pots in yards and on the piazza | Pot groups, urns and potted trees in yards and on the piazza; textured focaccia and linen on the market |
 | v1.45 | Plants on the houses | Right pieces in the right places, but too few to change a street from a distance |
@@ -65,6 +66,22 @@ anything new; noted so they are not blamed on a later chunk):
 - Sunlit terraces are near-blank pale sand with thin lines; shaded ones are a dark slab (T1 to T3).
 
 ---
+
+## v1.48 · Terrace walls built of stones
+**See it:** the paths test on the Valley land: the farm terraces up both sides of the valley, from the town's edge and from the sea.
+![v1.48 terrace walls](godot/screenshots/review/v1.48-walls.jpg)
+*Left v1.47 (flat faces with a wall texture), right v1.48 (stones). Top: from across the terraces. Bottom: nearer.*
+![v1.48 from the sea and in shade](godot/screenshots/review/v1.48-far-and-shade.jpg)
+*Left v1.47, right v1.48. Top: from the sea. Bottom: the shaded side of the valley.*
+![v1.48 close](godot/screenshots/review/v1.48-close.jpg)
+*Very close: separate stones with open joints.*
+- **What changed:** each terrace wall is now built from pieces made in Blender: 2 m stretches of separate stones in uneven courses (three patterns that lock into each other), a capping course of flat stones along the top, and here and there a flight of stone steps up the wall face (41 in the test valley). The pieces lean and squash to fit each wall exactly, so the ground itself is unchanged and houses and lanes see the same land as before. Where the terraces fade out near the valley floor the walls now taper down to nothing in stone, where before the wall face turned abruptly into ground. Pieces that would stand in a house, a yard or a lane are hidden again every time the town is re-planned. Beyond about 170 m (browser) the flat textured wall of v1.47 shows, toned to match.
+- **Claude's read:** honestly mixed. The walls now have real edges: caps catch the light, stones cast small shadows, the steps give scale, and from the sea the right-hand slope reads as built terraces, not a striped field. But at the middle distance the courses are too even and the stones too rectangular, so it leans towards blockwork; the v1.47 photo texture, flat as it was, had the more natural dry-stone pattern. Very close up the stones look like slabs set on a dark backing, not stones packed together. In shade the rock texture on the stones shows as repeated dark blotches. The flights of steps are plain blocks and from far off they read as dark notches. There are no separate end pieces: I let the walls taper to the ground instead, which looks tidy. I did not find terraces running into house walls in the test town (the pieces are hidden there by rule), so that part is untested by eye beyond the town edge.
+- **What got worse:** the pattern of the wall face, as above, is more regular than v1.47's. About 0.3 to 0.4 million more triangles in the wide views.
+- **Numbers:** 3,924 wall stretches, 3,822 caps, 41 flights, in 330 batches; made once at start-up in about 0.4 s. Triangles drawn, v1.47 then v1.48: from the sea 4.02 to 4.34 million; terraces view 7.91 to 8.22 million; overview 4.82 to 5.25 million. Re-planning (rules, ground, houses) in three runs: 542, 715, 808 ms; 555, 742, 882 ms; 620, 677, 828 ms (v1.47: 538, 622, 731). That is up to about 1.2 times; runs on this machine vary by about that much, and the limit set for the run is 1.5 times. Download about 104 MB. Click test passes; both renderers checked.
+- **Only you can judge:** whether built stones or the v1.47 flat photo texture looks better to you at the distances you actually play at (the button below flips between them), how many flights of steps you want (`godot/data/ground.json -> terrace_walls -> steps_every`), and the frame rate on your PC when the whole valley is in view.
+- **Switch:** the **Terrace walls: pieces / flat** button and `--flatterraces`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.47 · Real rock, pebbles and dry-stone walls
 **See it:** the paths test on the valley land (the Valley land): the cliffs either side of the bay, the beach at the water's edge, the boulders in the surf, and the farm terraces up both sides.
