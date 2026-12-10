@@ -887,6 +887,24 @@ distance-to-shore map; the sheet of water itself is still flat.
    boats need.
 4. Three tunings were needed (blobs, then speckle, then this); the foam lace is still plainly noise.
 
+## Hillside stone as pieces (v1.42)
+The stone base under a house on a slope was drawn by code (`plot_field.gd`, v1.24). It is now
+kit pieces made by `tools/kit/hillside.py` (run `python make_kit.py --only base_`):
+- `base_2400`: a run of rubble wall 2.4 m wide hanging 5 m below the floor line; the ground hides
+  what is not needed. Nodes `RunA..C` (open ground), `LaneA..C` (lean less, for a lane),
+  `Party` (flush and plain, between two houses) and `Band` (the dressed course on top).
+- `base_quoins`: corner stones, `QuoinA/B` and `LaneQuoinA/B`, alternate courses for each wall.
+- `base_door`: a low cellar door, stone jambs, brick arch, boarded leaves.
+- `base_vent`: a barred opening in a stone frame.
+- The pieces read the lean and sizes from `data/plots.json -> hill.base`, so the game's rules
+  and the models cannot drift apart. `PlotField._kit_bases()` places them; runs, band and corner
+  stones are drawn in batches (one MultiMesh per kind).
+- New slot name `Rubble` (filled with the game's rubble stone material).
+- Off: button "Hillside stone: pieces / drawn", flag `--drawnbases`. The old drawing code is kept.
+- Learnt: the rubble material lays its picture by the direction a face points. A wall face with
+  small bumps therefore shows as square patches; keep such faces truly flat.
+- Pictures: `screenshots/review/v1.42-cellar.jpg`, `v1.42-wall.jpg`.
+
 ## PC water (v1.41)
 Third chunk of the water work (run plan W3). Only the PC renderer with **Lighting: new** changes;
 the browser build's water is the same as v1.40.

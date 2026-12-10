@@ -33,6 +33,8 @@ var palette_btn: Button
 var panel_extra := Callable()               # supplied by main.gd: (box) adds its own buttons to the panel
 var lane_ys := []                           # per lane: the height of its surface at each sample (PackedFloat32Array)
 var bases_mi := MeshInstance3D.new()
+var base_kit := Node3D.new()                # the kit pieces under hillside houses (v1.42)
+static var kit_bases := true                # false = the stone drawn in code (v1.24)
 var _dbg := []                              # where cellar doors and steps went (printed with --timing)
 var steps_mi := MeshInstance3D.new()          # doorsteps and landings (v1.24)
 var yards := []                             # back yards cut into the hill (v1.23): {"poly": [4 Vector2], "y": float}
@@ -91,6 +93,8 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
+	base_kit.name = "BaseKit"
+	add_child(base_kit)
 	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -796,6 +800,12 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 ## Numbers: plots.json -> hill.base.
 func _draw_bases() -> void:
 	var mb := MeshBuilder.new()
+	for c in base_kit.get_children():
+		c.queue_free()
+	if kit_bases and hill and show_houses:
+		_kit_bases()
+		bases_mi.mesh = mb.commit(mats)
+		return
 	if not mats.has("hole"):
 		var hm := StandardMaterial3D.new()
 		hm.albedo_color = Color(0.05, 0.045, 0.04)
@@ -887,6 +897,143 @@ func _draw_bases() -> void:
 						continue
 					k += 1
 	bases_mi.mesh = mb.commit(mats)
+
+
+## The base under each house as kit pieces (v1.42, tools/kit/hillside.py): runs of battered rubble
+## that hang from the floor line into the ground, the dressed band along the top where base
+## shows, corner stones where two open walls meet, and on lanes a cellar door or barred vents.
+## The same measurements as the drawn version above, so the rules have not changed.
+func _kit_bases() -> void:
+	Kit.ready()
+	if not Kit.has("base_2400"):
+		return
+	var B: Dictionary = plots.cfg.hill.base
+	var P: Dictionary = Kit.pieces["base_2400"]
+	var pw: float = P.width
+	var drop: float = P.drop
+	var top_out: float = P.top_out
+	if not mats.has("kit_stone"):                       # normally made with the first kit house
+		for pair in [["kit_stone", Color(0.72, 0.69, 0.63)], ["kit_iron", Color(0.07, 0.07, 0.07)], ["kit_interior", Color(0.04, 0.035, 0.03)], ["kit_wood", Color(0.42, 0.31, 0.22)]]:
+			var sm := StandardMaterial3D.new()
+			sm.vertex_color_use_as_albedo = true
+			sm.albedo_color = pair[1]
+			sm.roughness = 0.9
+			mats[pair[0]] = sm
+	var km := {"Rubble": mats["rubble"], "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
+	var many := {}                                      # "piece/node" -> transforms; drawn as one batch each
+	var put := func(piece: String, node: String, xf: Transform3D) -> void:
+		var key := piece + "/" + node
+		if not many.has(key):
+			many[key] = []
+		many[key].append(xf)
+	for h in plots.houses:
+		var fy: float = h.floor_y
+		var cnt: int = (h.local as Array).size()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(h.seed) * 131 + 17
+		var walls := []
+		var shows := []                                 # per wall: base showing at its start and its end
+		for i in cnt:
+			var w := _wall(h, i)
+			walls.append(w)
+			shows.append([0.0, 0.0])
+			if w.len < 0.3:
+				continue
+			var out3 := Vector3(w.out.x, 0, w.out.y)
+			var x3 := Vector3.UP.cross(out3)            # the piece's own "along the wall"
+			var lane: bool = w.face == "lane"
+			var party: bool = w.face == "party"
+			var lean: float = float(B.batter_lane) if lane else float(B.batter)
+			var segs := maxi(1, int(ceil(float(w.len) / 1.0)))
+			var hs := []
+			var feet := []
+			for k in segs + 1:
+				var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / segs)
+				var g := _foot_y(at + (w.out as Vector2) * 0.45, w.face, fy)
+				hs.append(fy - g)
+				feet.append(g)
+			shows[i] = [0.0 if party else float(hs[0]), 0.0 if party else float(hs[segs])]
+			# the runs: as many as fit, all stretched alike, like bays
+			var n := maxi(1, int(round(float(w.len) / pw)))
+			var sx := float(w.len) / (n * pw)
+			for j in n:
+				var k0 := int(floor(float(j) / n * segs))
+				var k1 := mini(segs, int(ceil(float(j + 1) / n * segs)))
+				var most := -99.0
+				for k in range(k0, k1 + 1):
+					most = maxf(most, hs[k])
+				if most < -0.05 and not party:
+					continue                            # the ground stands above the floor all along here
+				var mid: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((j + 0.5) / n * float(w.len))
+				var xf := Transform3D(Basis(x3 * sx, Vector3.UP, out3), _v3(mid, fy - 0.004))
+				var names: Array = [P.party] if party else (P.lane_runs if lane else P.runs)
+				put.call("base_2400", names[rng.randi() % names.size()], xf)
+				if most > drop - 0.5:                   # a very tall base: a second run below the first
+					put.call("base_2400", names[rng.randi() % names.size()], xf.translated(Vector3(0, -drop, 0) + out3 * (0.0 if party else minf(float(B.batter_max), lean * drop))))
+				if most > float(B.band_from) and not party:
+					put.call("base_2400", P.band, xf)
+			if not lane or w.len < 3.0:
+				continue
+			# openings in a base that faces a lane: one cellar door where it is tall enough,
+			# otherwise small vents
+			var door_done := false
+			var k := 0
+			var basis := Basis(x3, Vector3.UP, out3)
+			while k < segs:
+				var hh: float = minf(hs[k], hs[k + 1])
+				var u := (float(k) + 0.5) / segs * float(w.len)
+				var ctr: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
+				var gy: float = maxf(feet[k], feet[k + 1])
+				if not door_done and hh >= float(B.door_from) and u > 1.0 and u < float(w.len) - 1.0:
+					var off: float = top_out + minf(float(B.batter_max), lean * (fy - gy))
+					Kit.add(base_kit, "base_door", "Door", Transform3D(basis, _v3(ctr + (w.out as Vector2) * off, gy)), km)
+					door_done = true
+					_dbg.append("cellar %.0f,%.1f,%.0f,%.0f" % [ctr.x, gy + 1.0, ctr.y, rad_to_deg(atan2(w.out.x, w.out.y))])
+					k += 3
+					continue
+				if hh >= float(B.vent_from) and hh < float(B.door_from) and u > 0.8 and u < float(w.len) - 0.8 and rng.randf() < float(B.vent_chance):
+					var vy: float = gy + hh * 0.5 + 0.05
+					var offv: float = top_out + minf(float(B.batter_max), lean * (fy - vy))
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis, _v3(ctr + (w.out as Vector2) * offv, vy)), km)
+					k += 3
+					continue
+				k += 1
+		# corner stones where two open walls meet at an outward corner and base shows
+		for i in cnt:
+			var a: Dictionary = walls[i]
+			var b: Dictionary = walls[(i + 1) % cnt]
+			if a.len < 0.3 or b.len < 0.3 or a.face == "party" or b.face == "party":
+				continue
+			if (a.out as Vector2).dot(b.dir) > -0.2:
+				continue                                # an inward corner, or nearly straight on
+			if maxf(shows[i][1], shows[(i + 1) % cnt][0]) < 0.3:
+				continue
+			for pair in [[a, a.q, -(a.dir as Vector2)], [b, b.p, b.dir]]:
+				var w: Dictionary = pair[0]
+				var out3 := Vector3(w.out.x, 0, w.out.y)
+				var x3 := Vector3.UP.cross(out3)
+				var body: Vector2 = pair[2]              # the way the wall runs from the corner
+				var plus := Vector2(x3.x, x3.z).dot(body) > 0.0
+				var node := ("LaneQuoin" if w.face == "lane" else "Quoin") + ("A" if plus else "B")
+				put.call("base_quoins", node, Transform3D(Basis(x3, Vector3.UP, out3), _v3(pair[1], fy - 0.004)))
+	for key in many:
+		var piece: String = key.get_slice("/", 0)
+		var node: String = key.get_slice("/", 1)
+		var mesh := Kit.mesh(piece, node)
+		if mesh == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = many[key].size()
+		for i in many[key].size():
+			mm.set_instance_transform(i, many[key][i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		var slot := mesh.surface_get_material(0).resource_name if mesh.surface_get_material(0) else ""
+		if km.has(slot):
+			mmi.material_override = km[slot]
+		base_kit.add_child(mmi)
 
 
 ## What shows a plot's use from the lane (v1.29): a striped awning over each shop front and a

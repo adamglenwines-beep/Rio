@@ -66,6 +66,7 @@ SLOTS = {
     "Cloth": ((0.92, 0.90, 0.86), 0.9, "washing"),
     "Lamp": ((1.0, 0.8, 0.5), 0.4, "lamp glass (glows at dusk)"),
     "Copper": ((0.36, 0.27, 0.20), 0.6, "gutters and drainpipes (weathered copper or zinc)"),
+    "Rubble": ((0.62, 0.58, 0.52), 0.95, "rubble stone under hillside houses (the game's textured stone, v1.42)"),
 }
 
 

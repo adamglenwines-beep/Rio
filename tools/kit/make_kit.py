@@ -363,6 +363,11 @@ def registry():
         fixings.register(add)
     except ImportError:
         pass
+    try:
+        import hillside
+        hillside.register(add)
+    except ImportError:
+        pass
     return reg
 
 

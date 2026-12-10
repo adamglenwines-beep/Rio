@@ -26,3 +26,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - **Walking every triangle of the valley ground in GDScript is affordable once**: about 160,000 triangles tested against the water level, plus a two-sweep distance spread over a 1024 x 128 map, took about 0.2 s in the cloud workspace.
 - **The PC renderer's water mirrors the painted sky strongly** (measured 10 Dec 2026, v1.41, software Vulkan stills). With roughness 0.08 and specular 0.5 the sea showed hard-edged dark and pink patches: the sky's clouds, mirrored. Turning off screen reflections, SDFGI, fog or the ripples did not remove them; roughness 0.25 with specular 0.25 did. Screen reflections of boats and the quay only became clear with metallic near 1, which brought the patches back.
 - **Chaining an edit script after a command that can fail (`a && python edit.py`) silently skips the edit.** Check the log for the new behaviour before judging pictures.
+
+## World-laid (triplanar) materials need flat faces (measured 10 Dec 2026, v1.42)
+- The rubble stone material lays its picture by the direction each face points. A wall modelled
+  with small bumps (faces a few degrees apart) showed as square patches of mismatched stone.
+  Keep faces that take such a material truly flat, or give the model its own texture coordinates.
