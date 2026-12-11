@@ -102,6 +102,27 @@ static func upkeep(kinds: Array) -> int:
 	return sum
 
 
+## What the town itself costs each rent day for its `n` families (F2): lanes, wells and the
+## watch cost more the bigger the town. per_family coin each, and every family past `crowd_from`
+## costs `crowd_extra` more; rounded down.
+static func upkeep_town(n: int) -> int:
+	ready()
+	var U: Dictionary = cfg.get("upkeep", {})
+	return int(floor(n * float(U.get("per_family", 0.0)) + maxi(0, n - int(U.get("crowd_from", 0))) * float(U.get("crowd_extra", 0.0))))
+
+
+## The hour of the day at this part of a rent day (F2). 0 = dawn; the working day runs to
+## `night_from`, where dusk falls; the rest is the night, which passes quickly. The sun, the
+## top bar's clock and the boats all read this.
+static func hour(phase: float) -> float:
+	ready()
+	var D: Dictionary = cfg.day
+	var nf := clampf(float(D.night_from), 0.05, 1.0)
+	if phase <= nf:
+		return lerpf(float(D.dawn_hour), float(D.dusk_hour), phase / nf)
+	return fposmod(lerpf(float(D.dusk_hour), float(D.dawn_hour) + 24.0, (phase - nf) / maxf(0.001, 1.0 - nf)), 24.0)
+
+
 ## Taking a service away gives part of its price back. Returns how much.
 static func refund(kind: String, tid := -1) -> int:
 	var back := int(floor(cost(kind) * float(cfg.refund_share)))
@@ -146,7 +167,7 @@ static func day_due(seconds: float) -> bool:
 static func rent_day(fams: Array, tid := -1) -> int:
 	var b := Towns.book(tid)
 	b.last_rent = rent(fams)
-	b.last_upkeep = upkeep(b.kept)
+	b.last_upkeep = upkeep(b.kept) + upkeep_town(fams.size())
 	b.purse = maxi(0, int(b.purse) + int(b.last_rent) - int(b.last_upkeep))
 	b.rent_days = int(b.rent_days) + 1
 	return int(b.last_rent)
@@ -199,7 +220,7 @@ static func panel(fams: Array, speed_factor := 1.0) -> String:
 	ready()
 	var goals: Array = goals_of()
 	var t := "Coin: %d" % purse
-	t += "\nRent: %d each rent day, upkeep %d" % [rent(fams), upkeep(kept)]
+	t += "\nRent: %d each rent day, upkeep %d (buildings %d, town %d)" % [rent(fams), upkeep(kept) + upkeep_town(fams.size()), upkeep(kept), upkeep_town(fams.size())]
 	if speed_factor > 0.0:
 		t += " (next in %d s)" % int(ceil(maxf(0.0, float(cfg.rent.every_seconds) - clock) / speed_factor))
 	else:

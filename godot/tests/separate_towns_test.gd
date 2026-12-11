@@ -65,7 +65,7 @@ func _init() -> void:
 	C.rent_day([fam("prosperous"), fam("prosperous"), fam("getting_by")], a)
 	C.rent_day([fam("poor")], b)
 	ok(int(T.book(a).last_rent) == 2 * int(C.cfg.rent.prosperous) + int(C.cfg.rent.getting_by) and int(T.book(b).last_rent) == int(C.cfg.rent.poor), "each town collects rent from its own families")
-	ok(int(T.book(a).last_upkeep) == C.upkeep(["shrine"]) and int(T.book(b).last_upkeep) == 0, "and pays upkeep for its own buildings")
+	ok(int(T.book(a).last_upkeep) == C.upkeep(["shrine"]) + C.upkeep_town(3) and int(T.book(b).last_upkeep) == C.upkeep_town(1), "and pays upkeep for its own buildings")
 	ok(int(T.book(a).purse) == 10 + int(T.book(a).last_rent) - int(T.book(a).last_upkeep) and int(T.book(b).purse) == 10 + int(T.book(b).last_rent), "each purse moves by its own sums")
 	ok(int(T.book(a).rent_days) == 1 and int(T.book(b).rent_days) == 1, "each book counts its rent days")
 	# --- separate goals

@@ -12,7 +12,7 @@
  },
  "arrivals": {
   "about": "Families arrive on a clock. seconds = the plain wait between two families. The first first_families come at that pace whatever the town is like. After that the pace follows the share of needs the families already there have met: rate_no_needs times the plain pace when none are met, rate_all_needs times when all are, a straight line between. Under stop_below nobody comes at all (0 = somebody always comes, slowly). speeds: what the 'Families arrive' button multiplies the pace by.",
-  "seconds": 12.0,
+  "seconds": 40.0,
   "first_families": 4,
   "rate_no_needs": 0.2,
   "rate_all_needs": 2.0,
@@ -477,7 +477,7 @@
  "building": {
   "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in.",
   "on": true,
-  "seconds": 16.0,
+  "seconds": 40.0,
   "footing": 0.2,
   "walls": 0.78,
   "floor_height": 3.0,

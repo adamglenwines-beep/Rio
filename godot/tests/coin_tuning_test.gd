@@ -99,7 +99,10 @@ func _init() -> void:
 	var per_day := float(C.cfg.rent.every_seconds) / float(P.cfg.arrivals.seconds)   # families a rent day at the plain pace
 	var due := 0.0
 	var day := 0
-	while day < 60 and day_goal3 < 0:
+	var after := int(C.cfg.tuning.days_after)                # F2: the game goes on past the third goal, with nothing left to buy
+	var purse_goal3 := 0
+	var most_day := 0
+	while day < 60 and (day_goal3 < 0 or day < day_goal3 + after):
 		day += 1
 		# buy what can be bought
 		while own.size() < order.size() and C.cannot_afford(order[own.size()]) == "":
@@ -126,12 +129,17 @@ func _init() -> void:
 			at_goal[g] = C.purse
 			if g == 2:
 				day_goal3 = day
+				purse_goal3 = C.purse
 		# the day ends: rent in, upkeep out, stone cut
 		C.kept = own
+		var was := C.purse
 		C.rent_day(f)
+		if day_goal3 > 0 and day > day_goal3:
+			most_day = maxi(most_day, C.purse - was)
 		if day >= 2:
 			T.day({"made": {"stone": int(T.cfg.trades.quarry.yield)}, "stores": [1] if own.has("store_house") else []})
-		top = maxi(top, C.purse)
+		if day_goal3 < 0 or day == day_goal3:
+			top = maxi(top, C.purse)
 		print("  day %2d: %2d families, rent %2d, upkeep %2d, purse %3d, stone %d, owns %d of %d, goal %d" % [day, n, C.last_rent, C.last_upkeep, C.purse, int(T.stock.get("stone", 0)), own.size(), order.size(), C.goal + 1])
 	print("Coin at the goals: ", at_goal, "; third goal on rent day ", day_goal3, "; most coin held ", top)
 	ok(day_goal3 > 0, "the plain game reaches the third goal")
@@ -142,5 +150,15 @@ func _init() -> void:
 		dearest = maxi(dearest, C.cost(k))
 	ok(int(at_goal.get(2, 9999)) <= dearest, "coin is not piling up at the third goal: %d in the purse, the dearest building costs %d" % [int(at_goal.get(2, 9999)), dearest])
 	ok(top <= dearest + int(C.cfg.goals[1].reward), "at no point before it was there more than one dear building's worth and a reward (%d)" % top)
+	# F2: past the third goal coin must stay tight: saving for the dearest building takes days
+	var slow_days := int(C.cfg.tuning.dear_building_days)
+	print("After the third goal: %d coin then, %d coin %d rent days later; the best day brought %d" % [purse_goal3, C.purse, after, most_day])
+	ok(most_day * slow_days <= dearest, "past the third goal the best day brings %d coin: the dearest building (%d) takes at least %d rent days to save for" % [most_day, dearest, slow_days])
+	ok(C.purse - purse_goal3 <= dearest * after / slow_days, "coin is not piling up after the third goal (%d more in %d days)" % [C.purse - purse_goal3, after])
+	ok(C.upkeep_town(0) == 0 and C.upkeep_town(40) > C.upkeep_town(20) * 2 - 1, "a bigger town costs more to run, and a crowded one more again")
+	ok(is_equal_approx(C.hour(0.0), float(C.cfg.day.dawn_hour)) and is_equal_approx(C.hour(float(C.cfg.day.night_from)), float(C.cfg.day.dusk_hour)), "the day runs from dawn to dusk")
+	ok(C.hour(0.5 * (1.0 + float(C.cfg.day.night_from))) < float(C.cfg.day.dawn_hour) or C.hour(0.5 * (1.0 + float(C.cfg.day.night_from))) > float(C.cfg.day.dusk_hour), "and then a short night")
+	ok(absf(C.hour(0.9999) - float(C.cfg.day.dawn_hour)) < 0.1, "which ends at dawn, so the sun does not jump at rent day")
+	ok(float(C.cfg.rent.every_seconds) >= 180.0 and float(C.cfg.rent.every_seconds) <= 240.0, "a day lasts three to four minutes (%d s)" % int(C.cfg.rent.every_seconds))
 	print("Coin tuning tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

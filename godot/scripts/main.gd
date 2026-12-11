@@ -234,6 +234,7 @@ const START_TIME := 15.4         # the scene opens mid-afternoon: sun about 30 d
 var base := {}
 var time_h := START_TIME
 var time_playing := false
+var sun_follows := false         # F2: the sun follows the game's day clock (coin.json day.sun_follows; --fixedsun turns it off)
 var moon: DirectionalLight3D
 var sky_mat: ShaderMaterial
 var lamp_lights: Array[OmniLight3D] = []
@@ -385,10 +386,14 @@ func _ready() -> void:
 				fader.cursor = false
 
 	cam.current = true
+	Coin.ready()
+	var args_f2 := " ".join(OS.get_cmdline_user_args())
+	# pictures keep the fixed afternoon sun unless they ask for the clock (--sunclock or --dayphase=)
+	sun_follows = bool(Coin.cfg.day.sun_follows) and not "--fixedsun" in args_f2 and (not "--shots=" in args_f2 or "--sunclock" in args_f2 or "--dayphase=" in args_f2)
 	_ui()
 	if field and field.game_ui:                              # the game's screen (U1) asks for the test switches when wanted
 		field.game_ui.clock_text = func() -> String: 
-			var hr: float = field.day_hour() if Play.on and bool(Trades.cfg.boats.sail.on) else time_h   # in the game the clock is the working day (C1)
+			var hr: float = field.day_hour() if Play.on else time_h   # in the game the clock is the day (C1, F2)
 			return "%02d:%02d" % [int(hr), int(fmod(hr, 1.0) * 60.0)]
 		field.game_ui.test_tools = func(on: bool) -> void:
 			var l := get_node_or_null("UI")
@@ -638,6 +643,18 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	for a in OS.get_cmdline_user_args():                   # --coindays=8: let the game's own clock run this many days and print the coin curve (F2)
+		if a.begins_with("--coindays="):
+			var day_s := float(Coin.cfg.rent.every_seconds)
+			print("Coin curve: a day is %d s at slow; the plain wait between families %d s; a house takes %d s to build" % [int(day_s), int(Play.cfg.arrivals.seconds), int(Play.cfg.building.seconds)])
+			for d in int(a.trim_prefix("--coindays=")):
+				var p_before := Coin.purse
+				var days_before := Coin.rent_days
+				var guard := 0
+				while Coin.rent_days == days_before and guard < 400:
+					guard += 1
+					field._play_tick(day_s / 60.0)
+				print("Coin curve: day %2d -> %2d families, needs met %3d%%, rent %2d, upkeep %2d, purse %3d -> %3d, stone %d" % [d + 1, Play.families(), int(round(float(field.hh.get("wealth", 0.0)) * 100.0)), Coin.last_rent, Coin.last_upkeep, p_before, Coin.purse, int(Trades.stock.get("stone", 0))])
 	var site_only := OS.get_cmdline_user_args().has("--town2=site")   # stop while it is still a site, for a picture
 	if (OS.get_cmdline_user_args().has("--town2") or site_only) and T.has("town2"):   # founding a second town (T2)
 		var T2: Dictionary = T.town2
@@ -3202,6 +3219,10 @@ func _set_time(h: float) -> void:
 func _process(delta: float) -> void:
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
+	elif sun_follows and Play.on and field:               # F2: in the game the sun follows the day clock
+		var h: float = Coin.hour(field.day_phase())
+		if absf(h - time_h) > 0.015:
+			_set_time(h)
 
 
 ## A real light at every lamp, switched on at dusk.
@@ -3521,6 +3542,15 @@ func _ui() -> void:
 		tb.focus_mode = Control.FOCUS_NONE
 		tb.pressed.connect(func(): _set_time(preset[1]))
 		trow.add_child(tb)
+	if Play.on:                                              # F2: the sun follows the game's clock unless this is off
+		var follow := CheckBox.new()
+		follow.text = "Sun follows the game clock"
+		follow.tooltip_text = "On: the sun moves with the game's day. Off: it stays where these buttons put it."
+		follow.focus_mode = Control.FOCUS_NONE
+		follow.button_pressed = sun_follows
+		follow.add_theme_color_override("font_color", Color(1, 1, 1))
+		follow.toggled.connect(func(on: bool): sun_follows = on)
+		trow.add_child(follow)
 	_apply_time()
 	if full_renderer:
 		var tb2 := Button.new()

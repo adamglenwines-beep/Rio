@@ -839,8 +839,7 @@ func day_phase() -> float:
 
 ## The hour the top bar shows in the game: dawn to dusk over one rent day (C1).
 func day_hour() -> float:
-	var S: Dictionary = Trades.cfg.boats.sail
-	return lerpf(float(S.dawn_hour), float(S.dusk_hour), day_phase())
+	return Coin.hour(day_phase())
 
 
 ## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
