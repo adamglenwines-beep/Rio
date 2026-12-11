@@ -169,6 +169,8 @@
   ],
   "gap": 3.0,
   "pad": 1.6,
+  "pad_material": "cobble",
+  "_pad_material_about": "G9: what the pad under a stall or shrine is drawn in (cobble = the piazza's cobbles; stone = the plain pale box of before).",
   "clear": 0.6,
   "fountain": {
    "name": "well",

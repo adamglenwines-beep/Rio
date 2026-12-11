@@ -416,7 +416,7 @@ func town_lines(tid: int) -> String:
 	var n := int(s.get("families", 0))
 	var t := "%s: %d famil%s. Purse %d coin, stone %d." % [str(b.name) if str(b.name) != "" else "This town", n, "y" if n == 1 else "ies", int(b.purse), int(b.stock.get("stone", 0))]
 	for need in s.get("needs", {}):
-		t += " %s %d of %d." % [str(need).capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
+		t += " %s %d of %d." % [str(need_words([need])[0]).trim_prefix("a ").capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
 	if int(b.food) > 0:
 		t += "\nFood they brought: enough for %d more family-days." % int(b.food)
 	if int(b.due) > 0:
@@ -1649,7 +1649,7 @@ func services_changed() -> void:
 			continue
 		var pad: float = float(C.services.pad)
 		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
-			mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+			mb.box(str(C.services.get("pad_material", "stone")), root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)   # G9: cobbled, not a white box
 		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
 			var tl := float(s.low) - 0.8
 			var tt := float(s.y) - 0.08
