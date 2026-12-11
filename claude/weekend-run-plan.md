@@ -67,7 +67,7 @@ spend a development point, and (from J3) found a town on another island by boat.
 ## The checklist
 
 ### Part 1: fixes from v1.75
-- [ ] **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
+- [in progress: run/F1] **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
   clock**. A family **keeps the town it joined**: founding a new town never takes over another
   town's houses (houses belong to the town whose lanes they were approved from; Claude's pick
   for how). Town 2 gets its own goal list. The top bar shows the town under the camera or the
