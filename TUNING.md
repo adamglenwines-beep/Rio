@@ -5,6 +5,24 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G6 · Approval (v1.85)
+
+All in `godot/data/approval.json`. Each town has its own score, 0 to 100.
+
+| What it does | Key | Now |
+|---|---|---|
+| Where a town starts | `base` | 50 |
+| **Points from needs met** (all met gives +30, none met -30) | `needs_weight`, `needs_middle` | 60; 0.5 |
+| Points for each extra kind of food that reaches a quarter of the families | `variety_each`, `variety_most`, `variety_share` | 5 each, up to 2 extra kinds; 0.25 |
+| Points for the best faith building: none, shrine, chapel, church | `faith` | -4, 0, 3, 6 |
+| Points when wine is served at the osteria | `osteria` | 4 |
+| Points lost for each family waiting for a plot | `waiting_each`, `waiting_most` | 2 each, 10 at most |
+| Points lost when the purse is empty and upkeep is more than rent | `broke` | 5 |
+| **Under this approval nobody new comes** | `stop_below` | 35 |
+| **How fast families come**, as a multiple of the plain pace, at 35% and at 100% | `rate_low`, `rate_high` | 0.25 and 2.0 (160 s down to 20 s between families) |
+| **Families leave** a town held very low (set `leaving` to false to switch it off) | `leaving`, `leave_below`, `leave_after_days`, `leave_each` | on; under 25% for 2 rent days running, 1 family a day |
+| Under this the top bar shows approval in red | `low` | 35 |
+
 ## G5 · Church ladder (v1.84)
 
 | What it does | File | Key | Now |

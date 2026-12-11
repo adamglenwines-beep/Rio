@@ -1401,3 +1401,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - A level-2 house whose needs are all met moves up to level 3 and then asks for a church. For now level 3 asks
   for nothing else new; v1.86 (G7) adds a third food, clothing and the osteria, and the cost of moving up.
 - `tests/households_test.gd` checks each step against each level.
+
+## v1.85 · Approval (12 Dec 2026, weekend run chunk G6)
+- Each town has an **approval** score, 0 to 100 (`scripts/approval.gd`, numbers in `data/approval.json`), shown in
+  the top bar; hovering it lists the parts: needs met, variety of food, the best faith building, wine at the
+  osteria, families waiting for a plot, a town that cannot pay its upkeep.
+- Approval sets the pace of arrivals: under 35% nobody new comes; from 35% to 100% families come from a quarter
+  of the plain pace to twice it. The first families of a town come at the plain pace whatever the score.
+- **Leaving is included, gently:** a town under 25% for two rent days running loses one family a day (a family
+  with no job first; the first families never leave). `leaving: false` switches it off.
+- `tests/approval_test.gd` covers the score, the pace and leaving.
