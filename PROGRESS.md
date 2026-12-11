@@ -2385,8 +2385,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 ## Weekend run (11 Dec 2026 on, Claude Code, unattended): `claude/weekend-run-plan.md`
 Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa installed as in `claude/run-plan.md`.
 `Rio-reference` is attached; it still has **no `islands/` folder** (no Giannutri or Palmaria map).
-**The plan text arrived cut off** in the middle of J6's "Done when" line. The plan file holds Adam's words up to
-there; J6's "Done when" and the "End of each session" section are Claude's fill-in and are marked as such in the file.
+**The plan text arrived cut off** in the middle of J6's "Done when" line. Adam sent the missing end later the same
+day (J6's "Done when" and the "End of each session" section); the plan file now holds his exact words and Claude's
+fill-in is gone.
 The Blender models for F4 were started straight away by a helper session on `run/F4-assets`, as the wells and icons
 were in the island run.
 
@@ -2413,3 +2414,28 @@ were in the island run.
   its own rent and upkeep.
 - **Weak:** the top bar is tighter (items narrowed from 152 to 136 px to fit the town button at 1280 wide); you
   cannot choose which town pays for a building other than by where you put it; later towns all share one goal list.
+
+### F2 · Time and coin → v1.77 · Time and coin
+- A day is 210 s at "slow" (`coin.json rent.every_seconds`); arrivals 40 s; a house builds in 40 s; the sun follows
+  the clock with a short night; a town costs 0.6 coin a family a day to run, more past 12 families.
+- **Readings taken without asking:**
+  - *3.5 minutes* for the day (the plan said about 3 to 4).
+  - *The sun follows the clock only in the game.* Picture runs (`--shots=`) keep the fixed sun unless `--sunclock` or
+    `--dayphase=` is given, so before/after pictures stay comparable.
+  - *Coin is held by a running cost per family* and not by lower rent, so a town that grows without supplying its
+    families loses coin. Nothing yet happens at zero coin except that nothing can be bought.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; scripted coin curve (`--coindays=10`): 63, 60, 53 …
+  4 over ten days (rent 47, costs 54); four frames of one day show the sun moving.
+- **Weak:** the scripted town loses 7 coin a day at the end, so "tight" may be too tight when needs are poorly met;
+  the first rent day is a long wait at slow speed.
+
+### F3 · Slimmer Build strip; plots kept free → v1.78 · Slim build strip
+- Build shows five group buttons; a group's cards open on a click and fold away once a card is picked.
+- A building on or touching an approved plot is refused with a warning; a second click on the same spot agrees.
+- **Readings taken without asking:** the five groups are Town and water, Food and market, Work and stores, Faith,
+  Harbour; unlisted cards go to Work and stores. "Warn before taking" = refuse once, then take on a second click
+  within 3 m (`play.json approve.take_again`). Plots with a house stay untouchable.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; `--plotcheck` in the scripted game: 28 approved plots
+  stay 28 when refused and when placed beside; 27 after agreeing.
+- **Weak:** one more click per building; group buttons have no pictures; no highlight on the plots a building would take.
+
