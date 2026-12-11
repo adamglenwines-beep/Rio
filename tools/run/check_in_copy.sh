@@ -1,0 +1,15 @@
+#!/bin/bash
+# The whole check batch (rule tests, the ten island views, the UI pictures at three sizes) run on
+# one commit in a SECOND checkout, so work can go on in the main one while it runs (the batch
+# takes 30 to 60 minutes with software drawing, and editing scripts under it spoils the pictures).
+#   tools/run/check_in_copy.sh COMMIT OUT_DIR        (run from the repo root; COPY=/path to move the copy)
+COPY=${COPY:-/home/user/Rio-check}; C=${1:?commit}; OUT=${2:?out dir}; mkdir -p "$OUT"
+if [ ! -d "$COPY" ]; then
+  git worktree add -q --detach "$COPY" "$C" && cp -r godot/.godot "$COPY/godot/"
+fi
+cd "$COPY" && git checkout -q --detach "$C" || exit 1
+timeout 1200 godot --headless --path godot --import > "$OUT/import.log" 2>&1
+bash tools/run/tests.sh > "$OUT/tests.txt" 2>&1; echo "tests exit $?" >> "$OUT/tests.txt"
+bash tools/run/island_views.sh "$OUT/views" browser > "$OUT/views.txt" 2>&1
+bash tools/run/ui_shots.sh "$OUT/ui" > "$OUT/ui.txt" 2>&1
+echo "check done: $(git log --oneline -1)" > "$OUT/done.txt"
