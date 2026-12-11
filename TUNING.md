@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G5 · Church ladder (v1.84)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Which building meets faith at each house level** | `households.json` | `needs.faith.from`, `needs.chapel.from`, `needs.church.from` | level 1: shrine, chapel or church; level 2: chapel or church; level 3: a church only |
+| The need each level asks for | `households.json` | `levels.1.needs`, `levels.2.needs`, `levels.3.needs` | faith; chapel; church |
+| How far a family walks to church | `households.json` | `needs.church.reach` | 300 effort (metres plus 8 for each metre climbed) |
+| Price of the two churches | `coin.json` | `costs.church_rustic`, `costs.church` | see the file; unchanged from v1.79 |
+
 ## G4 · Clothing, a placeholder chain (v1.83)
 Every name here is a **placeholder** for you to swap (linen, wool, anything): `trades.json` `placeholders` lists every
 key to rename and where.

@@ -498,20 +498,6 @@
      "from_stock": 5
     },
     {
-     "prop": "stall_fish",
-     "at": [
-      0,
-      0,
-      0.05
-     ],
-     "yaw": 0,
-     "variant_by_stock": [
-      "Fill0",
-      "Fill1",
-      "Fill2"
-     ]
-    },
-    {
      "prop": "lobster_pot",
      "at": [
       1.15,
@@ -580,24 +566,6 @@
      ]
     },
     {
-     "prop": "display_fruit",
-     "at": [
-      -0.52,
-      0.84,
-      0
-     ],
-     "yaw": 0
-    },
-    {
-     "prop": "display_fruit",
-     "at": [
-      0.52,
-      0.84,
-      0
-     ],
-     "yaw": 0
-    },
-    {
      "prop": "lemon_basket",
      "at": [
       1.25,
@@ -619,32 +587,6 @@
    "serves": "wine and simple food at the piazza, if winemakers in reach bring wine and a plain home in reach gives an innkeeper (level-3 families ask for it)",
    "needs_spring": false,
    "props": [
-    {
-     "hut": [
-      5.0,
-      3.0,
-      4.0,
-      1.2
-     ]
-    },
-    {
-     "prop": "wine_cask",
-     "at": [
-      2.0,
-      0,
-      2.3
-     ],
-     "yaw": 15
-    },
-    {
-     "prop": "cafe_set",
-     "at": [
-      -1.2,
-      0,
-      3.0
-     ],
-     "yaw": 0
-    },
     {
      "prop": "osteria",
      "at": [

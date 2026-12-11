@@ -1393,3 +1393,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   `clothing`) are only labels inside the game.
 - Clothing meets the need `clothing`, which no house asks for until level 3 (G7). J6's trade post can import fibre.
 
+## v1.84 · Church ladder (12 Dec 2026, weekend run chunk G5)
+- Faith climbs in three steps: a **shrine** meets it for level-1 families, a **chapel** for levels 1 and 2, a
+  **church** (the rustic church or the parish church, both placeable since v1.79) for every level.
+- `households.json` gained the need `church` and a level 3 that asks for it; the top bar's Faith number counts
+  each family against its own step (`ui.json need_groups.faith`).
+- Houses do not climb to level 3 in play until v1.86 (G7), which adds what else level 3 asks for; until then the
+  church already serves level-1 and level-2 families, so it can stand in for a chapel.
+- `tests/households_test.gd` checks each step against each level.
