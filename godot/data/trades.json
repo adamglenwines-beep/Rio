@@ -248,7 +248,38 @@
    0.92,
    0.88,
    0.78
-  ]
+  ],
+  "sail": {
+   "about": "C1: each fishing boat's day. A day is one rent day (coin.json rent.every_seconds); the numbers here are parts of it, 0 = dawn, 1 = dusk. The boat leaves its mooring at out_from, reaches its fishing spot at out_to, drifts there, starts home at back_from and is moored again by back_to. distance = metres from mooring to spot; distance_shares = shorter tries if the full distance is blocked; fan = bearings tried, in degrees off straight out to sea; the straight line to the spot must be at least clear_depth deep at every `step` metres, so boats keep to water and off the shore. drift = metres the boat wanders while fishing, drift_turn = how fast (radians a second). dawn_hour and dusk_hour = what the top bar's clock shows at 0 and 1. on=false or --nosail leaves the boats at their moorings. spread = each next boat fishes this share nearer in (three steps), so they do not all sit on one spot. dock_clear = metres a route keeps from a placed dock (and the dockhouse on its end).",
+   "on": true,
+   "out_from": 0.1,
+   "out_to": 0.32,
+   "back_from": 0.62,
+   "back_to": 0.84,
+   "distance": 55.0,
+   "distance_shares": [
+    1.0,
+    0.7,
+    0.45
+   ],
+   "fan": [
+    0,
+    25,
+    -25,
+    50,
+    -50,
+    75,
+    -75
+   ],
+   "clear_depth": 0.8,
+   "step": 2.0,
+   "drift": 1.5,
+   "drift_turn": 0.25,
+   "dawn_hour": 6.0,
+   "dusk_hour": 18.0,
+   "spread": 0.14,
+   "dock_clear": 4.0
+  }
  },
  "props": {
   "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall.",

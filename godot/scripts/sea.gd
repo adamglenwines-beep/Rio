@@ -140,6 +140,14 @@ func add_float(node: Node3D, half_len: float, half_wid: float) -> void:
 	floats.append({"node": node, "base": node.transform, "half_len": half_len, "half_wid": half_wid})
 
 
+## Move a floating thing: it rides the sea at its new place from the next frame (C1).
+func set_float_base(node: Node3D, base: Transform3D) -> void:
+	for f in floats:
+		if f.node == node:
+			f.base = base
+			return
+
+
 func rolling() -> bool:
 	return mat != null and float(mat.get_shader_parameter("roll_on")) > 0.5
 
