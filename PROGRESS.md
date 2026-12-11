@@ -2477,3 +2477,12 @@ were in the island run.
   overlap the house's own door or window. Two picture tries; the second came out as the wrong scene (the
   `--nostages` flag sent the game to the old piazza scene), so it was left.
 
+### G4 · Clothing (placeholder chain) → v1.83 · Clothing (placeholder chain)
+- Fibre gatherer, clothing workshop, clothing stall; `Trades.work` learned `uses` (a trade takes a stored good).
+  Every name is marked placeholder; `trades.json placeholders` lists what to rename.
+- **Readings taken without asking:** the raw material is called "fibre"; its field is one marked area on the east
+  shore north of the port; clothing meets a need `clothing` that only level-3 houses will ask for (G7).
+- **Found by the checks and fixed:** the top bar was 39 px too wide and the Functions strip 12 px too wide at 1600
+  (bar items 136 → 128 px; function brushes named without "Brush:"). The scripted game printed the goods before a
+  day had passed, so clothing read "enough for 0"; it now prints them again the day after (5 made, 4 sold).
+- **Weak:** no models for the gatherer, workshop or field: only a ring, a label and the stall.
