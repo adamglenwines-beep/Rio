@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.83 | Clothing (placeholder chain) | The first two-step chain, with **placeholder names** for you to swap: a **fibre gatherer** near the marked fibre field, a **clothing workshop** in any house, and a **clothing stall**. Nothing needs clothing yet; level-3 houses will |
 | v1.82 | Wine and the osteria | A house near worked vines can be made a **winemaker** (a cellar door with casks on its front). Wine is served at the **osteria**, a new Blender-made building that stands at the edge of the piazza facing the well. Nothing needs wine yet; level-3 houses will |
 | v1.81 | Lemons | **Lemon terraces** are marked on the sunny east slopes; a house near them can be made a **lemon grower**, feeding up to 6 families through a **lemon stall**. The lemon trees are placeholders, as asked: a brown stick with a green blob |
 | v1.80 | Shellfish | A second catch: a house near the sea and a marked shellfish spot can be made a **shellfish family**; it feeds 4 families through a **shellfish stall**. Shellfish counts as a food of its own, which matters for house levels later |
@@ -73,6 +74,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.83 · Clothing (placeholder chain)
+**See it:** open the game (hard refresh); the label reads **v1.83 · Clothing (placeholder chain)**. North of the port, on the east shore, a grey ring is marked **Fibre (placeholder)**. Press **Functions**, click a house within 60 m of it and choose **A fibre gatherer family**; make any other house **A clothing workshop**. Then **Build → Food and market → Clothing stall** on the piazza. Wait one day (the clock is in the top bar): the workshop needs yesterday's fibre. Click the stall to see what was made and sold.
+![v1.83 clothing stall](godot/screenshots/review/v1.83-clothing.jpg)
+*The clothing stall on the port's piazza (behind the shellfish stall): bolts of cloth on a trestle table. (New this version, so there is no "before".)*
+- **What changed:** (a) *Fibre:* a marked resource area; a gatherer family adds 3 fibre a day to the town's stock. (b) *Workshop:* a house function that uses 1 fibre a day and clothes 5 families; with no fibre it stands idle and its pop-up says so. This is the first trade that **uses up** a stored good. (c) *Clothing stall:* sells the clothing; a plain home in reach gives the seller. (d) *Renaming:* every name says "(placeholder)", and `trades.json` → `placeholders` lists each key and file to change to turn the chain into linen, wool or anything else. (e) *Screen fit:* the two new functions made the Functions strip too wide and the top bar 39 px too wide at 1600; the brush buttons lost the word "Brush:" and the top-bar items are 8 px narrower.
+- **Claude's read:** the chain works and is plainly a stand-in. The stall is the kit's canopy and table with cloth bolts, so it looks like the other stalls. The fibre field is only a ring and a label on scrub; there is no model for the gatherer or the workshop, so nothing on a house shows which family lives there except the pop-up.
+- **What got worse:** the Functions strip has ten buttons and lost its small pictures to fit; four stalls now crowd the piazza, each on a white pad that sticks out of the sloping paving (to tidy in G9).
+- **Only you can judge:** what the good should really be (the names are yours to swap); whether one workshop for 5 families is the right size.
+- **Checks:** all rule tests 0 failed; UI check 0 faults after the fit fix (3 faults before it); scripted game: on the first day the workshop is idle (no fibre yet), the day after it makes clothing for 5, keeps 1 and sells 4, with 3 fibre left in stock.
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** none; leave the two functions unused and nothing changes.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.82 · Wine and the osteria
 **See it:** open the game (hard refresh); the label reads **v1.82 · Wine and the osteria**. Press **Functions**, click a house within 70 m of a **Vines** mark and choose **Winemaker**. Then **Build → Food and market → Osteria** (90 coin and 4 stone) and click just outside the paved ring of the piazza: it turns to face the well. Click the osteria to see who drinks there.

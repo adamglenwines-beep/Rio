@@ -110,7 +110,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   is a level-3 need (G7). Blender models for the osteria and the winemaker's cellar door, gozzo
   treatment, references from `Rio-reference`. *Done when* wine flows from terraces to the
   osteria and tests cover it.
-- [ ] **G4 · Clothing (placeholder chain).** A placeholder good called **clothing** with a
+- [x] v1.83 **G4 · Clothing (placeholder chain).** A placeholder good called **clothing** with a
   placeholder chain: a raw material (placeholder name, for example "fibre", from a marked
   resource area or imported later by J6), a **workshop** house that makes clothing, and a
   clothing stall. Every name is in data and marked placeholder so Adam can swap it for linen,
