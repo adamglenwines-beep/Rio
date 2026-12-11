@@ -102,3 +102,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - `PackedFloat32Array` stores 32-bit numbers, ordinary `float` variables are 64-bit. Comparing a
   number with the copy of itself just stored in a `PackedFloat32Array` can fail (the copy is
   rounded). It broke a shortest-path search; use `PackedFloat64Array` where values are compared.
+
+## glTF import and vertex colour (12 Dec 2026, v1.79)
+- Godot's glTF importer leaves `vertex_color_use_as_albedo` **off** for the material on the first surface of each
+  mesh, and on for a material used on a later surface anywhere in the same file (measured by the helper session that
+  built `kit/props/buildings/`). Baked contact shading in vertex colours is lost on those surfaces unless the flag
+  is set after loading. `prop_kit.gd` (`_mat`) sets it on every material it hands out, so models loaded through
+  `PropKit.add` are fine; a model loaded another way needs the same line.

@@ -29,7 +29,9 @@
    "olive_press": "store_house",
    "shellfish_stall": "fish_stall",
    "lemon_stall": "fish_stall",
-   "osteria": "store_house"
+   "osteria": "store_house",
+   "church_rustic": "chapel",
+   "church": "chapel"
   },
   "jobs": {
    "home": "home",
@@ -200,7 +202,9 @@
    "name": "Faith",
    "kinds": [
     "shrine",
-    "chapel"
+    "chapel",
+    "church_rustic",
+    "church"
    ]
   },
   {

@@ -660,6 +660,32 @@ static func dock_length() -> float:
 func _draw_town_site(root: Node3D, s: Dictionary, mb: MeshBuilder) -> void:
 	var o := root.position
 	var r := float(Towns.cfg.piazza_radius)
+	if bool(Founding.cfg().get("kit", true)):                 # F4: the Blender-made site (stakes and rope, the shaft, stone, the coin chest)
+		PropKit.ready()
+		for k in 16:
+			var a0 := TAU * k / 16.0
+			var a1 := TAU * (k + 1) / 16.0
+			var q0: Vector2 = (s.at as Vector2) + Vector2.from_angle(a0) * r
+			var q1: Vector2 = (s.at as Vector2) + Vector2.from_angle(a1) * r
+			var dq := (q1 - q0).normalized()
+			var yaw := rad_to_deg(atan2(-dq.y, dq.x))
+			var y0s := (height(q0.x, q0.y) if hill else 0.0) - root.position.y
+			var y1s := (height(q1.x, q1.y) if hill else 0.0) - root.position.y
+			PropKit.add(root, "townsite_stake", Vector3(q0.x - o.x, y0s, q0.y - o.z), yaw, "Stake")
+			var rope := PropKit.add(root, "townsite_stake", Vector3(q0.x - o.x, y0s, q0.y - o.z), yaw, "Rope")
+			if rope:                                              # the rope runs to the next stake, up or down the slope with it
+				rope.scale = Vector3(q0.distance_to(q1) / 3.7, 1.0, 1.0)
+				rope.rotation.z = atan2(y1s - y0s, q0.distance_to(q1))
+		PropKit.add(root, "townsite_shaft", Vector3.ZERO, 0.0)
+		var want := maxi(1, int(Founding.cfg().stone))
+		var have_s := int(s.site.stone)
+		if have_s > 0:
+			var hp := Vector2(4.6, 2.4)
+			PropKit.add(root, "townsite_stone", Vector3(hp.x, (height(s.at.x + hp.x, s.at.y + hp.y) if hill else 0.0) - root.position.y, hp.y), 20.0, "Heap1" if have_s * 3 <= want else ("Heap2" if have_s * 3 <= want * 2 else "Heap3"))
+		if int(s.site.coin) > 0:
+			var cp := Vector2(-3.2, 3.4)
+			PropKit.add(root, "townsite_coin", Vector3(cp.x, (height(s.at.x + cp.x, s.at.y + cp.y) if hill else 0.0) - root.position.y, cp.y), -25.0)
+		return
 	var wood := Color(0.52, 0.38, 0.24)
 	var stone := Color(0.70, 0.67, 0.61)
 	for k in 16:                                              # stakes round the piazza to be
@@ -913,16 +939,132 @@ func _start_site(h: Dictionary, key: String, t := 0.0) -> Dictionary:
 			var dd := (q2 - p).normalized()
 			mr.box("wood", _v3((p + q2) * 0.5, y0 + top + 0.1), Vector3(p.distance_to(q2) + 0.4, 0.16, 0.12), Basis(Vector3.UP, atan2(-dd.y, dd.x)), polec.darkened(0.1))
 	var parts := []
-	for m in [mf, mw, mp, mr]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = m.commit(mats)
-		root.add_child(mi)
-		parts.append(mi)
-	(parts[1] as Node3D).position.y = y0
+	if bool(Bc.get("kit", true)):                             # F4: the Blender-made site pieces instead of the boxes above
+		parts = _kit_site(root, poly, mid, y0, top, h)
+	else:
+		for m in [mf, mw, mp, mr]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = m.commit(mats)
+			root.add_child(mi)
+			parts.append(mi)
+		(parts[1] as Node3D).position.y = y0
 	var site := {"id": house_id(h), "key": key, "t": t, "top": top, "root": root, "walls": parts[1], "poles": parts[2], "rafters": parts[3]}
+	if parts.size() > 4:
+		site["courses"] = parts[4]
+		site["lifts"] = parts[5]
+		site["wall_tops"] = parts[6]
+		site["y0"] = y0
 	sites.append(site)
 	_show_site(site)
 	return site
+
+
+## One run of a site-kit piece (each is 2.4 m long from its pivot along +X) from `a` to `b` at
+## height `y`, outer face towards `n`; the last piece is squeezed to fit.
+func _kit_run(parent: Node3D, id: String, a: Vector2, b: Vector2, n: Vector2, y: float, variant := "") -> void:
+	var d := (b - a).normalized()
+	if Vector2(-d.y, d.x).dot(n) < 0.0:                       # walk the other way so the piece's +Z is the outside
+		var sw := a
+		a = b
+		b = sw
+		d = -d
+	var length := a.distance_to(b)
+	var count := maxi(1, int(ceil(length / 2.4 - 0.05)))
+	for k in count:
+		var from := a + d * 2.4 * k
+		var piece := PropKit.add(parent, id, Vector3(from.x, y, from.y), rad_to_deg(atan2(-d.y, d.x)), variant)
+		if piece and k == count - 1:
+			piece.scale = Vector3(clampf((length - 2.4 * k) / 2.4, 0.05, 1.0), 1.0, 1.0)
+
+
+## The building site of one house from the Blender-made kit (F4; tools/kit/props/BUILDINGS.md):
+## a stone footing, wall courses a metre high that appear one by one, scaffolding on the two
+## longest walls, a ladder, roof timbers, and a few props by the front. Returns the parts in
+## the order _start_site keeps them: [footing, walls, poles, rafters, courses, lifts, wall tops].
+func _kit_site(root: Node3D, poly: Array, mid: Vector2, y0: float, top: float, h: Dictionary) -> Array:
+	PropKit.ready()
+	var foot := Node3D.new()
+	var walls := Node3D.new()
+	var poles := Node3D.new()
+	var rafters := Node3D.new()
+	for nd in [foot, walls, poles, rafters]:
+		root.add_child(nd)
+	var edges := []
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		var d := (b - a).normalized()
+		var n := Vector2(d.y, -d.x)
+		if n.dot((a + b) * 0.5 - mid) < 0.0:
+			n = -n
+		edges.append({"a": a - n * 0.22, "b": b - n * 0.22, "n": n, "len": a.distance_to(b)})   # the wall's centre line, just inside the plot's edge
+	for e in edges:
+		_kit_run(foot, "site_footing", e.a, e.b, e.n, y0)
+	var n_courses := maxi(1, int(ceil(top - 0.5)))
+	var courses := []
+	var tops := Node3D.new()
+	walls.add_child(tops)
+	for k in n_courses:
+		var course := Node3D.new()
+		walls.add_child(course)
+		for e in edges:
+			if k % 2 == 0:
+				_kit_run(course, "site_wall", e.a, e.b, e.n, y0 + 0.5 + k)
+			else:
+				_kit_run(course, "site_wall", e.b, e.a, -e.n, y0 + 0.5 + k)   # alternate courses run the other way, so the same stones do not line up
+		courses.append(course)
+	for e in edges:
+		_kit_run(tops, "site_wall_top", e.a, e.b, e.n, 0.0)
+	tops.position.y = y0 + 0.5
+	var by_len := edges.duplicate()
+	by_len.sort_custom(func(p, q): return float(p.len) > float(q.len))
+	var lifts := []
+	var lift := 0.0
+	while lift < top - 0.6:
+		var ln := Node3D.new()
+		poles.add_child(ln)
+		for e in by_len.slice(0, 2):
+			if float(e.len) < 2.4:
+				continue
+			var fa: Vector2 = (e.a as Vector2) + (e.n as Vector2) * 0.22
+			var fb: Vector2 = (e.b as Vector2) + (e.n as Vector2) * 0.22
+			var dd := (fb - fa).normalized()
+			if Vector2(-dd.y, dd.x).dot(e.n) < 0.0:
+				var sw := fa
+				fa = fb
+				fb = sw
+				dd = -dd
+			var bays := maxi(1, int(floor(float(e.len) / 2.4)))
+			var start := fa + dd * (float(e.len) - bays * 2.4) * 0.5
+			for k in bays:
+				PropKit.add(ln, "site_scaffold", Vector3(start.x + dd.x * 2.4 * k, y0 + lift, start.y + dd.y * 2.4 * k), rad_to_deg(atan2(-dd.y, dd.x)), "Bay")
+			PropKit.add(ln, "site_scaffold", Vector3(start.x + dd.x * 2.4 * (bays - 1), y0 + lift, start.y + dd.y * 2.4 * (bays - 1)), rad_to_deg(atan2(-dd.y, dd.x)), "End")
+		lifts.append(ln)
+		lift += 2.0
+	if not by_len.is_empty():                                 # a ladder against the third-longest wall (or the longest, on a small plot)
+		var e: Dictionary = by_len[mini(2, by_len.size() - 1)]
+		var at: Vector2 = ((e.a as Vector2) + (e.b as Vector2)) * 0.5 + (e.n as Vector2) * 0.24
+		PropKit.add(poles, "site_ladder", Vector3(at.x, y0, at.y), rad_to_deg(atan2((e.n as Vector2).x, (e.n as Vector2).y)))
+	if poly.size() == 4:                                      # roof timbers across the top, along the first wall
+		var p0: Vector2 = ((poly[0] as Vector2) + (poly[3] as Vector2)) * 0.5
+		var p1: Vector2 = ((poly[1] as Vector2) + (poly[2] as Vector2)) * 0.5
+		var span := ((poly[0] as Vector2).distance_to(poly[3]) + (poly[1] as Vector2).distance_to(poly[2])) * 0.5
+		var dr := (p1 - p0).normalized()
+		var count := maxi(1, int(ceil(p0.distance_to(p1) / 2.4 - 0.05)))
+		for k in count:
+			var from := p0 + dr * 2.4 * k
+			var piece := PropKit.add(rafters, "site_rafters", Vector3(from.x, y0 + 0.5 + n_courses + 0.38, from.y), rad_to_deg(atan2(-dr.y, dr.x)))
+			if piece:
+				piece.scale = Vector3(clampf((p0.distance_to(p1) - 2.4 * k) / 2.4, 0.05, 1.0) if k == count - 1 else 1.0, span / 6.0, span / 6.0)
+	var front: Dictionary = by_len[0] if not by_len.is_empty() else {}
+	if not front.is_empty():                                  # what the builders left by the longest wall
+		var kinds := ["StoneStack", "MortarTub", "TimberStack", "SandHeap", "Wheelbarrow", "TilePile"]
+		var seed := int(absf((h.m as Vector2).x * 13.0 + (h.m as Vector2).y * 7.0))
+		for k in 2:
+			var along := 0.25 + 0.5 * k
+			var at2: Vector2 = (front.a as Vector2).lerp(front.b, along) + (front.n as Vector2) * 1.9
+			PropKit.add(foot, "site_props", Vector3(at2.x, (height(at2.x, at2.y) if hill else 0.0), at2.y), float((seed * (k + 3)) % 360), kinds[(seed + k * 2) % kinds.size()])
+	return [foot, walls, poles, rafters, courses, lifts, tops]
 
 
 func _site_for(id: String):
@@ -937,6 +1079,18 @@ func _show_site(s: Dictionary) -> void:
 	var f := float(s.t) / maxf(0.1, float(Bc.seconds))
 	(s.walls as Node3D).visible = f > float(Bc.footing)
 	(s.poles as Node3D).visible = f > float(Bc.footing)
+	if s.has("courses"):                                      # F4: the kit's walls rise a course (one metre) at a time
+		var up := float(s.top) * clampf((f - float(Bc.footing)) / (float(Bc.walls) - float(Bc.footing)), 0.0, 1.0)
+		var shown := 0
+		for k in (s.courses as Array).size():
+			(s.courses[k] as Node3D).visible = float(k) < up
+			shown += 1 if float(k) < up else 0
+		(s.wall_tops as Node3D).position.y = float(s.y0) + 0.5 + shown
+		(s.wall_tops as Node3D).visible = shown > 0 and f <= float(Bc.walls)
+		for k in (s.lifts as Array).size():
+			(s.lifts[k] as Node3D).visible = up + 1.5 > 2.0 * k
+		(s.rafters as Node3D).visible = f > float(Bc.walls)
+		return
 	(s.walls as Node3D).scale.y = maxf(0.05, float(s.top) * clampf((f - float(Bc.footing)) / (float(Bc.walls) - float(Bc.footing)), 0.0, 1.0))
 	(s.rafters as Node3D).visible = f > float(Bc.walls)
 
@@ -1137,10 +1291,10 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
 	var own := service_keep(kind, at)
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
-		if Households.cfg.services[kind].has("building") or Households.cfg.services[s.kind].has("building"):
+		if whole_building(kind) or whole_building(str(s.kind)):
 			if Plots._overlap(own, service_keep(str(s.kind), s.at)):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
-	if Households.cfg.services[kind].has("building") and hill:   # and they want fairly level, dry ground
+	if whole_building(kind) and hill:                         # and they want fairly level, dry ground
 		var lo := 1e9
 		var hi := -1e9
 		for c in own + [at]:
@@ -1148,7 +1302,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			hi = maxf(hi, height(c.x, c.y))
 		if lo < float(Households.cfg.services.building_min_y):
 			return "Too close to the water for a %s." % Households.cfg.services[kind].name
-		if hi - lo > float(Households.cfg.services.building_drop):
+		if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
 			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
@@ -1161,6 +1315,12 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if hill and bool(Households.cfg.services[kind].get("terrace", false)):   # G7: a church stands on a built terrace, its door at ground level
+		var fz := float(Households.cfg.services[kind].half[1])
+		placed.y = height(at.x, at.y + fz)
+		placed["low"] = placed.y
+		for c in service_keep(kind, at):
+			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
 		var payer := Towns.active if later_well else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
@@ -1194,6 +1354,13 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 	else:
 		services_changed()
 	return ""
+
+
+## Is this placed thing a whole building with its own footprint (B1's piazza-scene buildings,
+## F4's Blender-made ones)? They keep clear of other placed things and want fairly level ground.
+static func whole_building(kind: String) -> bool:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return S.has("building") or bool(S.get("own_base", false))
 
 
 ## The approved plots with no house yet that a placed thing's kept-clear square would take (F3).
@@ -1401,7 +1568,14 @@ func services_changed() -> void:
 				building_hook.call(root, str(S.building))
 			continue
 		var pad: float = float(C.services.pad)
-		mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
+			mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
+			var tl := float(s.low) - 0.8
+			var tt := float(s.y) - 0.08
+			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
+		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
+			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
 		for pr in S.props:
 			if pr.has("hut"):                                   # a plain stone store with a tiled roof (A2 stand-in): [wide, wall height, deep, roof rise]
 				var hz: Array = pr.hut
