@@ -50,6 +50,8 @@ static func supplies(trade: String, near := {}) -> int:
 	var T: Dictionary = cfg.trades[trade]
 	if not T.has("feeds"):
 		return 0
+	if T.has("feeds_no_dock") and near.has("landing") and not bool(near.landing):
+		return int(T.feeds_no_dock)                          # beached boat, catch carried by hand (B1)
 	if not T.has("full_within"):
 		return int(T.feeds)
 	var d := float(near.get(T.near, INF))

@@ -487,9 +487,18 @@ func _fill_strip() -> void:
 				style_button(fb, t == "paint" and field.brush_use == fn)
 		elif t == "place":
 			Households.ready()
+			var holder: Container = strip_box
+			var n_cards: int = field.service_order().size()
+			if n_cards > int(cfg.icons.get("cards_per_row", 9)):   # more cards than fit in one row: two rows (B1)
+				var grid := GridContainer.new()
+				grid.columns = int(ceil(n_cards / 2.0))
+				grid.add_theme_constant_override("h_separation", 8)
+				grid.add_theme_constant_override("v_separation", 6)
+				strip_box.add_child(grid)
+				holder = grid
 			for k in field.service_order():
 				var s: Dictionary = Households.cfg.services[k]
-				var b := _button(strip_box, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
+				var b := _button(holder, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
 					field.place_kind = k
 					field.set_tool("place")
 					update())

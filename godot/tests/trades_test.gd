@@ -231,5 +231,20 @@ func _init() -> void:
 		T.day(qw)
 	ok(int(T.stock.stone) == 10 * 2 * int(Q.yield), "with a store house all the stone is kept")
 	T.reset()
+	# B1: no dock, the catch is carried by hand
+	var nd := int(F.feeds_no_dock)
+	ok(nd < feeds, "a beached boat lands less than one at a dock")
+	ok(T.supplies("fishing", {"landing": false}) == nd and T.supplies("fishing", {"landing": true}) == feeds, "a fishing family near a dock or slipway lands its whole catch")
+	ok(T.supplies("fishing", {}) == feeds, "where the game does not ask about landings nothing changes")
+	var beached := house("fish", 10, "fishing")
+	beached["near"] = {"landing": false}
+	var w4: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": [beached, house("a", 20), house("b", 24), house("c", 28), house("d", 32)], "services": [svc("fish_stall", 15)]}, hh)
+	ok(int(w4.caught) == nd and (w4.fed as Dictionary).size() == nd, "with no dock one family fewer is fed")
+	beached["near"] = {"landing": true}
+	w4 = T.work({"lanes": [lane(0, 900)], "houses": [beached, house("a", 20), house("b", 24), house("c", 28), house("d", 32)], "services": [svc("fish_stall", 15)]}, hh)
+	ok((w4.fed as Dictionary).size() == feeds, "with a dock all are fed again")
+	# a dockhouse works as a store house
+	w4 = T.work({"lanes": [lane(0, 900)], "houses": [beached, house("a", 20)], "services": [svc("fish_stall", 15), svc("dockhouse", 12)]}, hh)
+	ok((w4.stores as Array).size() == 1 and int(w4.stores[0].stock.get("fish", 0)) == feeds - 1, "a dockhouse takes the catch like a store house")
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

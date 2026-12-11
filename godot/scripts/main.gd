@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.72 · The function brush"
+const VERSION := "v1.73 · Harbour pieces"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -606,6 +606,19 @@ func _play_test(stage: String) -> void:
 			Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone(s[0])
 		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
 		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
+	for hp in T.get("harbour", []) + T.get("buildings", []):   # a dock and a dockhouse at the cove, and the piazza-scene buildings (B1)
+		if Coin.cannot_afford(hp[0]) != "":
+			print("Play test: (the script adds %s for the %s)" % [Coin.price(hp[0]), hp[0]])
+			Coin.purse += Coin.cost(hp[0])
+			Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone(hp[0])
+		var whyh: String = field.place_service(hp[0], Vector2(hp[1], hp[2]))
+		if whyh != "" and Households.cfg.services[hp[0]].has("building"):   # the script looks round for the nearest spot that will do
+			for ring in range(1, 14):
+				for k8 in 12:
+					if whyh != "":
+						whyh = field.place_service(hp[0], Vector2(hp[1], hp[2]) + Vector2.from_angle(TAU * k8 / 12.0) * 5.0 * ring)
+		var got = field.services[-1] if whyh == "" else {}
+		say.call("place %s%s%s" % [hp[0], "" if whyh == "" else " REFUSED: " + whyh, "" if whyh != "" else " at %s facing %s, ground %.1f" % [got.at, got.get("dir", "-"), float(got.get("y", 0.0))]])
 	field.refresh(false)
 	if stage == "arrived":
 		return
@@ -795,35 +808,42 @@ func _set_mat(set_name: String, scale: float, triplanar := true) -> StandardMate
 	return m
 
 
+## One of the EXTRA buildings as a mesh at its own origin (used by the piazza scene, and by the
+## game for the placeable buildings of B1: households.json services with `building`).
+func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D:
+	var wm := ShaderMaterial.new()
+	if spec.has("stone_wall"):
+		wm.shader = tex_shader
+		wm.set_shader_parameter("gain", 1.15)
+		wm.set_shader_parameter("tex_scale", 0.45)
+		wm.set_shader_parameter("top_y", House.height(spec))
+		wm.set_shader_parameter("col_tex", _tex(spec.stone_wall + "_c"))
+		wm.set_shader_parameter("nrm_tex", _tex(spec.stone_wall + "_n"))
+		_parallax(wm, spec.stone_wall, "")
+		wm.set_shader_parameter("rgh_tex", _tex(spec.stone_wall + "_r"))
+	else:
+		wm.shader = wall_shader
+		wm.set_shader_parameter("tint", spec.tint)
+		wm.set_shader_parameter("wear", spec.get("wear", 0.35))
+		wm.set_shader_parameter("top_y", House.height(spec))
+		if spec.has("ground_tint"):
+			wm.set_shader_parameter("ground_tint", spec.ground_tint)
+			wm.set_shader_parameter("ground_h", House.GF - 0.1)
+		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
+		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	var mi := House.build(spec, mats, wm)
+	mi.name = spec.name
+	return mi
+
+
 func _extra_buildings(wall_shader: Shader) -> void:
 	var tex_shader: Shader = load("res://shaders/plaster_tex.gdshader")
 	var mb := MeshBuilder.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	for spec in EXTRA:
-		var wm := ShaderMaterial.new()
-		if spec.has("stone_wall"):
-			wm.shader = tex_shader
-			wm.set_shader_parameter("gain", 1.15)
-			wm.set_shader_parameter("tex_scale", 0.45)
-			wm.set_shader_parameter("top_y", House.height(spec))
-			wm.set_shader_parameter("col_tex", _tex(spec.stone_wall + "_c"))
-			wm.set_shader_parameter("nrm_tex", _tex(spec.stone_wall + "_n"))
-			_parallax(wm, spec.stone_wall, "")
-			wm.set_shader_parameter("rgh_tex", _tex(spec.stone_wall + "_r"))
-		else:
-			wm.shader = wall_shader
-			wm.set_shader_parameter("tint", spec.tint)
-			wm.set_shader_parameter("wear", spec.get("wear", 0.35))
-			wm.set_shader_parameter("top_y", House.height(spec))
-			if spec.has("ground_tint"):
-				wm.set_shader_parameter("ground_tint", spec.ground_tint)
-				wm.set_shader_parameter("ground_h", House.GF - 0.1)
-			wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
-			wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
-			wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		var mi := House.build(spec, mats, wm)
-		mi.name = spec.name
+		var mi := _extra_one(spec, wall_shader, tex_shader)
 		mi.position = spec.pos
 		add_child(mi)
 		_reg_crook(mi, spec)
@@ -1549,6 +1569,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			Towns.look = clampi(int(a.trim_prefix("--welllook=")), 0, 5)
 	field = PlotField.new()
 	field.mats = mats
+	field.building_hook = func(root: Node3D, which: String) -> void:   # B1: a piazza-scene building placed in the game
+		for spec in EXTRA:
+			if str(spec.name) == which:
+				root.add_child(_extra_one(spec, wall_shader, load("res://shaders/plaster_tex.gdshader")))
 	field.paving_hook = func(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("parallax_mode", parallax_mode)
 		parallax_mats.append(m)

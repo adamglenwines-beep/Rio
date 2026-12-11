@@ -100,6 +100,7 @@ var _brush_set := 0                          # houses changed and skipped by the
 var _brush_skip := {}
 var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
+var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
@@ -167,7 +168,11 @@ func _ready() -> void:
 	Play.ready()
 	for s in saved_services:
 		if s.land == land:
-			services.append({"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])})
+			var back := {"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])}
+			for k in ["dir", "level"]:
+				if s.has(k):
+					back[k] = s[k]
+			services.append(back)
 	if Play.on:
 		Households.on = true
 		Uses.auto = false
@@ -256,7 +261,7 @@ func households_town() -> Dictionary:
 			continue
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": h.get("near", {})})
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h)})
 	return {"lanes": lanes, "houses": houses, "services": services}
 
 
@@ -271,6 +276,11 @@ static func service_square(at: Vector2, extra := 0.0) -> Array:
 static func service_keep(kind: String, at: Vector2, extra := 0.0) -> Array:
 	if Towns.is_well(kind):
 		return Towns.piazza(at, extra)
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	if S is Dictionary and S.has("half"):                       # a whole building (B1): its own footprint, [half wide, half deep]
+		var hx := float(S.half[0]) + extra
+		var hz := float(S.half[1]) + extra
+		return [at + Vector2(-hx, -hz), at + Vector2(hx, -hz), at + Vector2(hx, hz), at + Vector2(-hx, hz)]
 	return service_square(at, extra)
 
 
@@ -338,6 +348,112 @@ static func near_dists(at: Vector2) -> Dictionary:
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
 	return out
+
+
+static var harbour := {}                     # data/harbour.json (B1)
+
+static func harbour_cfg() -> Dictionary:
+	if harbour.is_empty():
+		harbour = JSON.parse_string(FileAccess.get_file_as_string("res://data/harbour.json"))
+	return harbour
+
+
+## A house's distances, with whether a dock or slipway is near enough to land its catch (B1).
+## On grounds other than the island the question is not asked.
+func _near_with_landing(h: Dictionary) -> Dictionary:
+	var out: Dictionary = (h.get("near", {}) as Dictionary).duplicate()
+	if land != "island":
+		return out
+	var ok := false
+	for s in services:
+		if str(s.kind) in ["dock", "slipway"] and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
+			ok = true
+	out["landing"] = ok
+	return out
+
+
+## The water's edge nearest a click, for harbour pieces (B1): {"ok", "at": Vector2 on the shore,
+## "dir": the way out to sea} or {"ok": false}. Looks along the slope both ways from the click.
+func shore_snap(at: Vector2) -> Dictionary:
+	var H := harbour_cfg()
+	var best := {"ok": false}
+	var bd := float(H.snap)
+	for k in 24:
+		var d := Vector2(cos(TAU * k / 24.0), sin(TAU * k / 24.0))
+		var prev := height(at.x, at.y)
+		var r := 0.5
+		while r <= float(H.snap):
+			var q := at + d * r
+			var y := height(q.x, q.y)
+			if (prev > 0.0) != (y > 0.0):
+				if r < bd:
+					bd = r
+					var t := prev / (prev - y) if absf(prev - y) > 1e-6 else 0.5
+					best = {"ok": true, "at": at + d * (r - 0.5 + 0.5 * t)}
+				break
+			prev = y
+			r += 0.5
+	if not best.ok:
+		return best
+	var p: Vector2 = best.at
+	var g := Vector2(height(p.x - 2.0, p.y) - height(p.x + 2.0, p.y), height(p.x, p.y - 2.0) - height(p.x, p.y + 2.0))
+	best["dir"] = g.normalized() if g.length() > 1e-5 else Vector2(1, 0)       # downhill = out to sea
+	return best
+
+
+## How long a dock is, shore to the end of its head (B1).
+static func dock_length() -> float:
+	var D: Dictionary = harbour_cfg().dock
+	var z := 0.0
+	for c in D.chain:
+		z += float(PropKit.pieces[c[0]].length_m)
+	return z + float(PropKit.pieces[D.head[0]].get("length_m", 4.8))
+
+
+## A harbour piece (B1): the kit pieces of a dock, a slipway or a dockhouse, facing the sea, all
+## at the same deck height above the water.
+func _draw_harbour(root: Node3D, s: Dictionary) -> void:
+	PropKit.ready()
+	var H := harbour_cfg()
+	var dir: Vector2 = s.get("dir", Vector2(1, 0))
+	var deck := float(H.deck_above_water)
+	root.position = Vector3(s.at.x, 0.0, s.at.y)
+	root.rotation.y = atan2(dir.x, dir.y)                     # the pieces run out along their own +Z
+	var what := str(Households.cfg.services[s.kind].harbour)
+	var shafts := func(origin: Vector3, piles: Array) -> void:
+		for p in piles:
+			var top := origin + Vector3(p[0], p[1], p[2])
+			var w: Vector3 = root.transform * top
+			var bed := maxf(height(w.x, w.z), float(H.bed_floor))
+			var sh := PropKit.add(root, "dock_pile_shaft", top, 0.0)
+			if sh:
+				sh.scale = Vector3(1.0, maxf(0.1, top.y - bed), 1.0)
+	if what == "dock":
+		var z := 0.0
+		PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
+		var k := 0
+		for c in H.dock.chain:
+			var info: Dictionary = PropKit.pieces[c[0]]
+			PropKit.add(root, c[0], Vector3(0, deck, z), 0.0, c[1])
+			shafts.call(Vector3(0, deck, z), info.variants[c[1]].get("piles", []))
+			if bool(H.dock.rails):
+				var steps := int(round(float(info.length_m) / 2.4))
+				for j in steps:
+					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run")
+			if (H.dock.lamp_at as Array).has(float(k)) or (H.dock.lamp_at as Array).has(k):
+				PropKit.add(root, "dock_lamp", Vector3(0, deck, z + 1.2), 0.0)
+			z += float(info.length_m)
+			k += 1
+		PropKit.add(root, H.dock.head[0], Vector3(0, deck, z), 0.0, H.dock.head[1])
+		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
+	elif what == "slipway":
+		PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
+		if bool(H.slipway.boat):
+			var boat := PropKit.add(root, "gozzo", Vector3(0, deck - 3.0 * tan(deg_to_rad(16.7)) + 0.05, 3.0), 0.0, "Beached")
+			if boat:
+				boat.rotation_degrees.x = 16.7
+	elif what == "dockhouse":
+		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
 
 
 ## Does fuel come from woodcutters on this ground (A1)? Only where there are woods.
@@ -502,9 +618,43 @@ func place_service(kind: String, at: Vector2) -> String:
 	if not chk.ok:
 		return chk.why
 	at = chk.at
+	var extra := {}
+	if bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
+		var snap := shore_snap(at)
+		if not snap.ok:
+			return "A %s stands at the water's edge: click on the shore." % str(Households.cfg.services[kind].name)
+		at = snap.at
+		extra = {"dir": snap.dir, "level": 1}
+		if kind == "dockhouse":                                # at the end of a dock, if one is clicked
+			for s in services:
+				if str(s.kind) == "dock":
+					var end: Vector2 = (s.at as Vector2) + (s.dir as Vector2) * dock_length()
+					if end.distance_to(chk.at) <= float(harbour_cfg().dockhouse.head_snap) or (s.at as Vector2).distance_to(at) < 3.0:
+						at = end
+						extra.dir = s.dir
+			if extra.dir == snap.dir:
+				at += (snap.dir as Vector2) * float(harbour_cfg().dockhouse.shore_out)
+		for s in services:
+			if (s.at as Vector2).distance_to(at) < float(Households.cfg.services.gap):
+				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
 	if town_why != "":
 		return town_why
+	var own := service_keep(kind, at)
+	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
+		if Households.cfg.services[kind].has("building") or Households.cfg.services[s.kind].has("building"):
+			if Plots._overlap(own, service_keep(str(s.kind), s.at)):
+				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
+	if Households.cfg.services[kind].has("building") and hill:   # and they want fairly level, dry ground
+		var lo := 1e9
+		var hi := -1e9
+		for c in own + [at]:
+			lo = minf(lo, height(c.x, c.y))
+			hi = maxf(hi, height(c.x, c.y))
+		if lo < float(Households.cfg.services.building_min_y):
+			return "Too close to the water for a %s." % Households.cfg.services[kind].name
+		if hi - lo > float(Households.cfg.services.building_drop):
+			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
@@ -516,7 +666,9 @@ func place_service(kind: String, at: Vector2) -> String:
 		if poor != "":
 			return poor
 		Coin.pay(kind)
-	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
+	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	placed.merge(extra)
+	services.append(placed)
 	_save_services()
 	if Households.on or Towns.is_well(kind) or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
@@ -530,7 +682,11 @@ func place_service(kind: String, at: Vector2) -> String:
 func _save_services() -> void:
 	saved_services = []
 	for s in services:
-		saved_services.append({"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])})
+		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
+		for k in ["dir", "level"]:
+			if s.has(k):
+				keep[k] = s[k]
+		saved_services.append(keep)
 
 
 ## Does this square touch any plot of the plan (built or not)?
@@ -669,6 +825,15 @@ func services_changed() -> void:
 		services_node.add_child(root)
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
+			continue
+		if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
+			_draw_harbour(root, s)
+			continue
+		if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
+			var hf: Array = S.half
+			mb.box("stone", root.position + Vector3(0, -1.5, 0), Vector3(float(hf[0]) * 2.0 + 0.3, 3.04, float(hf[1]) * 2.0 + 0.3), Basis.IDENTITY, stone)
+			if building_hook.is_valid():
+				building_hook.call(root, str(S.building))
 			continue
 		var pad: float = float(C.services.pad)
 		mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
@@ -2775,6 +2940,26 @@ func _fill_service_popup(s: Dictionary) -> void:
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), "supplied" if l.on else "NOT supplied"]
 		lb.name = "Supply_%d" % int(l.stall)
+	if s.kind == "dockhouse":                                  # raise it a level (B1)
+		var lv := int(s.get("level", 1))
+		var LV: Array = harbour_cfg().dockhouse.levels
+		var said := GameUI.style_label(Label.new(), "text")
+		said.text = "Level %d of %d." % [lv, LV.size()]
+		picker_box.add_child(said)
+		if lv < LV.size():
+			var c := int(LV[lv].coin)
+			var st := int(LV[lv].stone)
+			var can := (not Play.on) or (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
+			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes. Only the look changes for now.", func():
+				if Play.on:
+					Coin.purse -= c
+					Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+				s["level"] = lv + 1
+				_save_services()
+				services_changed()
+				_fill_service_popup(s)))
+			ub.name = "RaiseLevel"
+			ub.disabled = not can
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)

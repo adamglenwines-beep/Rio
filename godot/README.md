@@ -1260,6 +1260,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Chapel:** service `chapel` in `households.json` (stand-in drawn with the `hut` prop), in `play.json` `services`, card icon in `ui.json`.
 - **Test:** `tests/coin_tuning_test.gd` plays a plain game by sums and prints one line a rent day.
 
+## v1.73 · Harbour pieces (11 Dec 2026, island run chunk B1)
+- **Data:** `data/harbour.json` (snap distance, deck height, the dock's chain of pieces, dockhouse level prices, `landing_within`). Services `dock`, `slipway`, `dockhouse` in `households.json` carry `shore: true` and `harbour`; `boat_house_tall`, `boat_house`, `olive_press` carry `building` (a name in `main.gd` `EXTRA`) and `half` (footprint). `services.building_drop` and `building_min_y` limit where a building may stand. `trades.json` fishing `feeds_no_dock`; `stores.dockhouse`.
+- **Rules:** `Trades.supplies` reads `near.landing` (a dock or slipway within `landing_within`); `PlotField._near_with_landing` fills it. A dockhouse is a store (`Trades` stores step).
+- **Drawing:** `PlotField.shore_snap`, `_draw_harbour` (kit pieces from `kit_dock.json` and `kit_dockhouse.json`); `building_hook` lets `main.gd` build an `EXTRA` building with `_extra_one` on a stone footing.
+- **Screen:** build cards wrap to two rows over `ui.json` `icons.cards_per_row`. The three buildings borrow the home and store-house pictures.
+- **Scripted game:** `play.json` `test_island.harbour` and `.buildings`; for a building the script looks round for the nearest spot that is allowed.
+
 ## v1.72 · The function brush (11 Dec 2026, island run chunk A4)
 - **Rule:** `Uses.brush(houses, at, radius, use)` → `{set, skipped, why}`; uses `Uses.choose`, so each trade's ground rule applies.
 - **Game:** tool `paint` with `PlotField.brush_use`; `paint_use()` on drag, `end_stroke()` on release (one `refresh()`); the preview ring takes the function's colour. `GameUI` Functions strip: `One house` and `Brush_<function>` buttons (names from `uses.json` `brush`).

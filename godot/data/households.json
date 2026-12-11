@@ -92,14 +92,20 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea).",
   "order": [
    "fountain",
    "shrine",
    "market_stall",
    "wood_store",
    "store_house",
-   "chapel"
+   "chapel",
+   "dock",
+   "slipway",
+   "dockhouse",
+   "boat_house_tall",
+   "boat_house",
+   "olive_press"
   ],
   "gap": 3.0,
   "pad": 1.6,
@@ -357,7 +363,99 @@
     0.8
    ],
    "box_name": "pale gold"
-  }
+  },
+  "dock": {
+   "name": "dock",
+   "serves": "landing: fishing families in reach unload their whole catch",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "dock",
+   "props": [],
+   "box": [
+    0.45,
+    0.33,
+    0.22
+   ],
+   "box_name": "dark timber"
+  },
+  "slipway": {
+   "name": "slipway",
+   "serves": "landing: boats are hauled out and unloaded",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "slipway",
+   "props": [],
+   "box": [
+    0.6,
+    0.6,
+    0.58
+   ],
+   "box_name": "stone grey"
+  },
+  "dockhouse": {
+   "name": "dockhouse",
+   "serves": "storage at the water: works as a store house",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "dockhouse",
+   "props": [],
+   "box": [
+    0.5,
+    0.42,
+    0.36
+   ],
+   "box_name": "brown"
+  },
+  "boat_house_tall": {
+   "name": "tall boat house",
+   "serves": "for its looks: no rule yet",
+   "needs_spring": false,
+   "props": [],
+   "building": "Harbour1",
+   "half": [
+    2.8,
+    3.5
+   ],
+   "box": [
+    0.62,
+    0.5,
+    0.42
+   ]
+  },
+  "boat_house": {
+   "name": "boat house",
+   "serves": "for its looks: no rule yet",
+   "needs_spring": false,
+   "props": [],
+   "building": "Harbour2",
+   "half": [
+    2.8,
+    3.5
+   ],
+   "box": [
+    0.62,
+    0.5,
+    0.42
+   ]
+  },
+  "olive_press": {
+   "name": "olive press",
+   "serves": "for its looks: no rule yet",
+   "needs_spring": false,
+   "props": [],
+   "building": "Press",
+   "half": [
+    6.0,
+    3.5
+   ],
+   "box": [
+    0.62,
+    0.5,
+    0.42
+   ]
+  },
+  "building_drop": 2.4,
+  "building_min_y": 0.8
  },
  "springs": {
   "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting). island: the port cove (town A's well), Cala del Ceppo (town 2), and two inland.",

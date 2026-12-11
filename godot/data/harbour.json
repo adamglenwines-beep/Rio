@@ -1,0 +1,60 @@
+{
+ "about": "B1: harbour pieces placed in the game. snap = how far (metres) a click may be from the water's edge. deck_above_water = the deck height every piece shares, so docks, slipways and dockhouses meet level. dock.chain = the kit pieces of one dock from the shore out: [piece id, variant]; then dock.head. head_snap = a dockhouse clicked within this many metres of the far end of a dock is put on that end, at its deck height; otherwise it stands at the shore. dockhouse.levels = coin and stone to raise it to that level (level 1 is the price in coin.json); the look is the kit's Level1..Level5. landing_within = a fishing house within this many metres of a dock or slipway unloads its whole catch; others beach their boats and hand-carry (trades.json feeds_no_dock).",
+ "snap": 14.0,
+ "deck_above_water": 1.2,
+ "bed_floor": -4.0,
+ "dock": {
+  "chain": [
+   [
+    "dock_walk_2400",
+    "A"
+   ],
+   [
+    "dock_walk_4800",
+    "B"
+   ],
+   [
+    "dock_walk_4800",
+    "C"
+   ]
+  ],
+  "head": [
+   "dock_head",
+   "Plain"
+  ],
+  "rails": true,
+  "lamp_at": [
+   1
+  ]
+ },
+ "slipway": {
+  "boat": true
+ },
+ "dockhouse": {
+  "head_snap": 8.0,
+  "shore_out": 1.0,
+  "levels": [
+   {
+    "coin": 0,
+    "stone": 0
+   },
+   {
+    "coin": 80,
+    "stone": 6
+   },
+   {
+    "coin": 140,
+    "stone": 10
+   },
+   {
+    "coin": 220,
+    "stone": 16
+   },
+   {
+    "coin": 320,
+    "stone": 24
+   }
+  ]
+ },
+ "landing_within": 120.0
+}

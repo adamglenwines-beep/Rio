@@ -147,7 +147,13 @@
   "fish_stall",
   "wood_store",
   "store_house",
-  "chapel"
+  "chapel",
+  "dock",
+  "slipway",
+  "dockhouse",
+  "boat_house_tall",
+  "boat_house",
+  "olive_press"
  ],
  "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field.",
  "test_island": {
@@ -405,6 +411,40 @@
      -56
     ]
    ]
-  }
+  },
+  "harbour": [
+   [
+    "dock",
+    84,
+    -66
+   ],
+   [
+    "dockhouse",
+    84,
+    -66
+   ],
+   [
+    "slipway",
+    97,
+    -52
+   ]
+  ],
+  "buildings": [
+   [
+    "boat_house_tall",
+    90,
+    -60
+   ],
+   [
+    "boat_house",
+    80.8,
+    -40
+   ],
+   [
+    "olive_press",
+    66,
+    -66
+   ]
+  ]
  }
 }

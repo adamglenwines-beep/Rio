@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.73 | Harbour pieces | **Build** has six new cards: a dock, a slipway and a dockhouse that snap to the water's edge, and three buildings from the old piazza scene (two boat houses, the olive press). Until a dock or slipway is near, a fishing family hand-carries and feeds 4, not 5. Build cards are in two rows |
 | v1.72 | The function brush | Under **Functions** there is now a brush for each function: drag over a row of houses and each becomes a fishing, woodcutter or quarry family (or a plain home again), skipping houses whose ground does not allow it |
 | v1.71 | Needs that bite | A chapel can be built (120 coin and 6 stone), so established families can have their faith. Coin is tighter: smaller purse, lower rent, dearer buildings, and every building now costs upkeep each rent day |
 | v1.70 | The store house | A placeable store house (magazzino): producers in reach carry to it, and it supplies the stalls you switch on in its pop-up. Without one, stone is limited to a heap of 6. The building is a plain stand-in |
@@ -63,6 +64,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.73 · Harbour pieces
+**See it:** open the game (hard refresh); the label reads **v1.73 · Harbour pieces**. Press **Build**: the cards are now in two rows. Choose **Dock** and click the shore of the cove: it moves itself to the water's edge and runs straight out to sea. Choose **Dockhouse** and click near the dock's far end: it sits on the end of the dock. **Slipway** goes on the shore the same way. **Tall Boat House**, **Boat House** and **Olive Press** go on fairly level ground.
+![v1.73 harbour](godot/screenshots/review/v1.73-harbour.jpg)
+*Left: the cove at v1.72. Middle: v1.73 from the other side: the dock with the level-1 dockhouse on its end, the tall red boat house and the smaller one in the town, the olive press on the low ground in front. Right: the dockhouse's pop-up with its "Raise to level 2" button.*
+- **What changed:** (a) *Dock, slipway, dockhouse* (the v1.61 and v1.62 models) are placeable. A click within 14 m of the shore is moved to the water's edge and the piece faces out to sea; all decks stand 1.2 m above the water, so dock and dockhouse meet level. A dockhouse clicked near a dock's end sits on that end. (b) *Hand-carrying:* a fishing family with no dock or slipway within 120 m feeds 4 families; with one, 5 as before. (c) *The dockhouse works as a store house* (same rule as v1.70) and can be raised from level 1 to 5 in its pop-up for coin and stone; the levels change its look only. (d) *Three piazza-scene buildings are placeable:* the two harbour-front boat houses and the olive press. They have no rule; they are for looks. They refuse steep ground, the water's edge, houses and other placed things. (e) Build cards wrap to two rows when there are more than nine.
+- **Claude's read:** the dock and dockhouse look right in the cove and are the best-looking placed things in the game so far, because they are real models. The three scene buildings are less good: they always face south, they sit on a plain stone block where the ground slopes, and their blank side walls (made to stand in a row) show when they stand alone. Only three of the scene's buildings were done: the six houses round the piazza are ordinary houses, which the town already grows, and the church and parish church were left out to keep this chunk in bounds.
+- **What got worse:** the Build strip is twice as tall and covers more of the view. Placed buildings take approved plots near them (in the scripted game 26 plots are left, was 28). The per-level dockhouse prices are my guesses. Boats do not yet tie up at the dock (that is the next chunk).
+- **Only you can judge:** whether hand-carrying (4 against 5) is enough of a reason to build a dock; the prices; whether the scene buildings are worth having without a rule; whether you want to turn them by hand.
+- **Checks:** trade tests 68 checks (6 new: no dock, dock in reach, dock too far, slipway counts, dockhouse stores); all tests 245 checks, 0 failed; the scripted game places dock, dockhouse, slipway and the three buildings with no script errors; screen-edge check 0 faults at 1280x720, 1600x900 and 1920x1080; island views unchanged; browser build starts with 0 errors.
+- **Timings:** start-up 5.1 s; unchanged. Browser download: 56.8 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** none; do not build them. The numbers are in `godot/data/harbour.json`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.72 · The function brush
 **See it:** open the game (hard refresh); the label reads **v1.72 · The function brush**. With a few houses standing, press **Functions**. The strip now offers **One house** (the click-and-list way, as before) and **Brush: plain home / fishing / woodcutter / quarry**. Choose **Brush: fishing**, hold the left button and drag along the houses by the shore. The ring is the function's colour; when you let go a message says how many changed and how many were skipped and why.
