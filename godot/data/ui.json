@@ -9,7 +9,7 @@
   "cards_per_row": 9,
   "about": "U2: pictures rendered from the game's models (data/icons.json). on=false or --noicons gives the text-only screen back. bar: icon width in the top bar; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name. bar_short (G7): the width of a top-bar item that shows only its picture and number (stone, wood and the four needs); the word is in its hover panel.",
   "bar": 28,
-  "bar_item": 126,
+  "bar_item": 112,
   "card": 104,
   "card_text": 76,
   "job": 52,
