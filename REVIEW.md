@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.66 | New screen layout | The tall side panel is gone: numbers along the top, tools along the bottom, a goal card top left, and a pop-up beside the house you click. Fits a 1280x720 screen. The old controls are behind **Test tools** |
 | v1.65 | The island: Capraia | **The game now opens on an island**: Capraia, 210 m by 375 m, with a port cove, wild west cliffs, terraced east slopes, springs and marked resources. The first-playable steps work at the cove |
 | v1.64 | Smaller download (same game) | The browser download is half the size (51.6 MB, was 102.7 MB). Nothing in the game changes. Makes room for the island run |
 | v1.63 | Lateen boats | Leudo, tartana and sailing gozzo on display in the harbour scene (made in a chat; no entry below) |
@@ -56,6 +57,21 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.66 · New screen layout
+**See it:** open the game (hard refresh). The label, now in the top-left corner of the bar, reads **v1.66 · New screen layout**. Along the top: Coin, Families, Water, Food, Fuel, Faith; rest the mouse on any of them for the detail. Along the bottom: **Roads**, **Approve plots**, **Build**, **Functions**, **Boxes view**. Top left: the current goal. **Menu** (top right) has New game, how fast families arrive, the reach view and help. **Test tools** (top right) brings back every old switch.
+![v1.66 screen](godot/screenshots/review/v1.66-screen.jpg)
+*Both at 1280x720, the size where the old panel ran off the bottom. Left: v1.65. Right: v1.66 with **Build** chosen and the mouse resting on Food. (The pictures were taken just before the label was changed, so the right one still says v1.65.)*
+![v1.66 states](godot/screenshots/review/v1.66-screen-states.jpg)
+*Left: clicking a house with **Functions** chosen opens a pop-up beside it. Right: **Test tools** on, at 1920x1080: the old switches and the old panel come back on top.*
+- **What changed:** a new screen for the game, laid out the way Manor Lords does it. The top bar shows the numbers, with a problem in red (Faith above, because level-2 families want a chapel and there is none yet). Each bottom tool opens a small strip above it: Roads has Finish, Undo and Delete; Approve has the brush mode; Build has a card per building with its cost, red when you cannot afford it. A short message appears above the strip when a goal is reached. Clicking a placed fountain, shrine, stall or store with **Functions** chosen now opens a pop-up with **Take it away** (the coin comes back). Panels fade in; nothing else moves. Colours, sizes, names and help text are all in `godot/data/ui.json`.
+- **Claude's read:** much calmer than v1.65 and the island is finally visible. It is plain: text on dark plates, no icons yet (they come in the next build, U2). What still looks made by a programmer: the build cards are just two lines of text, the top bar buttons are all the same width whatever they hold, and the Test tools view is the old clutter laid over the new screen, with the day slider under the goal message.
+- **What got worse:** two clicks to reach things that used to be always on screen (reach view and arrival speed are now in **Menu**). The always-open households panel is gone from the game: the same facts are now in the hover panels, one need at a time, so you cannot see them all at once. The old keys (Enter, Backspace, B, Esc) still work.
+- **Only you can judge:** how it feels with a mouse; whether the hover panels open too fast or too slow (0.1 s, `hover_delay` in `ui.json`); whether the text is big enough on your laptop; whether Roads / Approve plots / Build / Functions are the right names; whether you miss the always-open panel.
+- **Checks:** a check in the game measures every panel, button and line of text against the screen edge in four states (start, build with a hover, house pop-up, test tools) at 1280x720, 1600x900 and 1920x1080: 0 faults. A new test checks text contrast against its plate (lowest ratio allowed 4.5 to 1) and that every need and tool has a name: 20 checks, 0 failed. The scripted game still passes through the new screen's code; the older rule tests 113 checks, 0 failed; island views without the screen are unchanged apart from the moving sea; the browser build opens here without errors.
+- **Timings:** unchanged from v1.65 (nothing in the world is drawn differently). Browser download: 53.4 MB (50.9 MiB), limit 100 MiB.
+- **Switch:** **Test tools** shows the old controls; `--testtools` on the command line starts with them open. There is no switch back to the old layout as the default.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.65 · The island: Capraia
 **See it:** open the game (hard refresh). The label reads **v1.65 · The island: Capraia**. You start above the port cove. Zoom right out with the wheel to see the whole island (the camera now goes much further out). The old valley is still there: **Test tools**, then **Ground** until it says *valley by the sea*.

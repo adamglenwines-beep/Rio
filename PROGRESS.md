@@ -2308,3 +2308,10 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
   houses) against the valley's 468 / 589 / 724.
 - **Worse:** signs are plain words and show through houses (they hide behind hills); ridge reads as two cones from some angles.
 - **Tune next:** the shape numbers in `tools/island/capraia_source.json`; resource spots in `capraia.json`.
+
+### U1 · UI layout → v1.66 · New screen layout
+- New `GameUI` (top bar, goal card, bottom tools, strip, message, pop-up beside the click), all numbers and words in `godot/data/ui.json`. Old controls kept behind **Test tools**.
+- Readings taken without asking: tool names Roads / Approve plots / Build / Functions; reach view and arrival speed moved into Menu; Faith on the top bar counts shrine and chapel together (the worse of the two), so it shows 0% in red once level-2 families want a chapel; the always-open households panel is hidden in the game (its facts are in the hover panels); a placed service can be taken away from its pop-up for a full refund.
+- Checks: screen-edge check 0 faults in 4 states at 3 sizes; UI test 20 checks 0 failed; rule tests 113 checks 0 failed; scripted game passes; island views unchanged (sea moves); browser build opens with 0 errors; download 53,385,936 bytes.
+- Not done / weak: no icons (U2); in Test tools the goal message can sit over the day slider; no key shortcuts for the new tools beyond the old keys.
+- The two asset packs for later chunks were made alongside by helper sessions and sit on their own branches until their chunks: wells (`run/W1-assets`) and icons (`run/U2-icons`).

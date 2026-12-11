@@ -127,6 +127,11 @@ var picked = null                            # the house whose function is being
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
 var boxes_btn: Button
+var game_ui: GameUI                          # the game's screen (U1): top bar, tool bar, goal card
+var old_panel: PanelContainer                # the right-hand panel of buttons: the test tools, once the game has its own screen
+var popup_at = null                          # where the pop-up's subject stands (Vector3), or null
+var popup_half := 4.0                        # and half its width in metres
+static var version_text := ""                # supplied by main.gd for the top bar
 var _press := Vector2.ZERO
 var _press_button := 0
 var _double := false
@@ -398,6 +403,8 @@ func _households_turn() -> void:
 		var reached := Coin.check_goals(fams)
 		if not reached.is_empty():
 			note = "Goal reached: %s" % reached[-1]
+			if game_ui:
+				game_ui.toast("Goal reached: %s" % reached[-1])
 	fam_by_house = {}
 	for fam in fams:
 		if not fam_by_house.has(fam.house):
@@ -417,7 +424,9 @@ func _households_turn() -> void:
 func _households_panel() -> void:
 	if hh_panel == null:
 		return
-	hh_panel.get_parent().visible = Households.on
+	hh_panel.get_parent().visible = Households.on and not Play.on    # in the game the top bar shows this (U1)
+	if game_ui:
+		game_ui.update.call_deferred()
 	if hh.is_empty() or (Play.on and int(hh.get("families", 0)) == 0):
 		if Play.on:
 			hh_panel.text = coin_lines() + "\n\nHouseholds\nNo families yet.\n\n" + arrivals_line()
@@ -1758,6 +1767,9 @@ func set_play(on: bool) -> void:
 		more_btn.text = " Test tools - " if more_box.visible else " Test tools + "
 		_play_buttons()
 	refresh(false)
+	if game_ui:
+		game_ui.set_test(game_ui.test_open)
+		game_ui.update()
 
 
 ## Buttons that only make sense in the test field are hidden while the game rules are on.
@@ -2339,7 +2351,18 @@ func _click() -> void:
 func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
-		note = "No house there."
+		var near = null                                       # a placed building under the click? (U1)
+		if _hover_ok:
+			for s in services:
+				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):
+					near = s
+		if near != null:
+			picked = null
+			note = ""
+			_fill_service_popup(near)
+			_status()
+			return
+		note = "No house or building there."
 		close_picker()
 		_status()
 		return
@@ -2385,6 +2408,7 @@ func choose_function(use: String) -> String:
 
 func close_picker() -> void:
 	picked = null
+	popup_at = null
 	if picker:
 		picker.visible = false
 	_draw_preview()
@@ -2402,18 +2426,61 @@ func _fill_picker() -> void:
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
 		c.queue_free()
-	var head := Label.new()
-	head.text = "This house is: %s\n%s" % [(Uses.cfg.uses[h.use].now as String), house_lines(h)]
-	head.add_theme_font_size_override("font_size", 14)
+	popup_at = Vector3(h.c.x, lane_y_at(h.m) + 3.0, h.c.y) if h.has("c") else _g3(h.m, 3.0)
+	popup_half = maxf(float(h.get("w", 8.0)), float(h.get("d", 8.0))) * 0.5 + 1.0
+	if Play.on:                                              # beside the house, wherever it is on the screen (GameUI moves it)
+		picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		picker.grow_horizontal = Control.GROW_DIRECTION_END
+		picker.grow_vertical = Control.GROW_DIRECTION_END
+	var title := GameUI.style_label(Label.new(), "heading")
+	title.text = (Uses.cfg.uses[h.use].now as String).capitalize()
+	picker_box.add_child(title)
+	var head := GameUI.style_label(Label.new(), "text")
+	head.text = house_lines(h)
 	picker_box.add_child(head)
+	var ask := GameUI.style_label(Label.new(), "quiet")
+	ask.text = "Its function"
+	picker_box.add_child(ask)
 	for use in function_list():
 		var why := Uses.can(h, use)
-		var b := _button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use))
+		var b := GameUI.style_button(_button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
 		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
 		if why != "":
 			b.disabled = true
 			b.text = " x  %s: %s " % [Uses.cfg.uses[use].pick, why]
-	_button(picker_box, " Close  (Esc) ", "Close this list. The house keeps its function.", close_picker)
+	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this list. The house keeps its function.", close_picker))
+	picker.visible = true
+
+
+## The pop-up for a placed building (U1): what it is, whom it serves, and a button to take it away.
+func _fill_service_popup(s: Dictionary) -> void:
+	if picker == null:
+		return
+	for c in picker_box.get_children():
+		picker_box.remove_child(c)
+		c.queue_free()
+	Households.ready()
+	var sc: Dictionary = Households.cfg.services[s.kind]
+	popup_at = Vector3(s.at.x, float(s.get("y", height(s.at.x, s.at.y))) + 2.0, s.at.y)
+	popup_half = 2.5
+	if Play.on:
+		picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		picker.grow_horizontal = Control.GROW_DIRECTION_END
+		picker.grow_vertical = Control.GROW_DIRECTION_END
+	var title := GameUI.style_label(Label.new(), "heading")
+	title.text = (sc.name as String).capitalize()
+	picker_box.add_child(title)
+	var body := GameUI.style_label(Label.new(), "text")
+	var n: Array = hh.get("needs", {}).get(str(sc.serves), [0, 0])
+	body.text = "Serves: %s\nIn the whole town %d of %d families have %s in reach." % [str(sc.serves), int(n[0]), int(n[1]), str(sc.serves)]
+	if s.kind == "fish_stall":
+		body.text += fish_lines()
+	picker_box.add_child(body)
+	if Play.on:
+		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
+			remove_service(s.at)
+			close_picker()))
+	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
 	picker.visible = true
 
 
@@ -2536,8 +2603,17 @@ func _ui() -> void:
 	sb.set_content_margin_all(10)
 	panel.add_theme_stylebox_override("panel", sb)
 	layer.add_child(panel)
+	old_panel = panel
+	panel.anchor_bottom = 1.0                                # never taller than the screen: it scrolls (the v1.60 panel ran off a laptop screen)
+	panel.offset_bottom = -12
+	if Play.on:
+		panel.offset_top = 56
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
-	panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	Growth.ready()
 	Play.ready()
 	var head := Label.new()
@@ -2678,13 +2754,7 @@ func _ui() -> void:
 	picker.offset_bottom = -64
 	picker.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	picker.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var psb := StyleBoxFlat.new()
-	psb.bg_color = Color(0.08, 0.08, 0.08, 0.86)
-	psb.border_color = Color(1.0, 0.9, 0.2, 0.9)
-	psb.set_border_width_all(2)
-	psb.set_corner_radius_all(6)
-	psb.set_content_margin_all(10)
-	picker.add_theme_stylebox_override("panel", psb)
+	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))
 	picker.visible = false
 	layer.add_child(picker)
 	picker_box = VBoxContainer.new()
@@ -2693,6 +2763,10 @@ func _ui() -> void:
 	hh_panel.add_theme_font_size_override("font_size", 13)
 	hp.add_child(hh_panel)
 	_view_labels()
+	game_ui = GameUI.new()
+	game_ui.field = self
+	game_ui.version_text = version_text
+	add_child(game_ui)
 
 
 ## The next thing to do in the game, in a line or two.
@@ -2702,17 +2776,37 @@ func how_to_play() -> String:
 		if h.kind != "annex" and Play.is_approved(h):
 			approved += 1
 	if plots.paths.is_empty():
-		return "To start: Draw paths, click a few points on the ground near the shore, press Enter. Plots appear beside the lane as outlines."
+		return "To start: with Roads chosen, click a few points on the ground near the shore, then press Enter. Plots appear beside the lane as outlines."
 	if approved == 0:
-		return "Next: press Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
+		return "Next: choose Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
 	if services.is_empty():
-		return "Next: Place a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Each costs coin (the price is on the Place button); rent comes in on rent day. Families come faster when their needs are in reach."
+		return "Next: choose Build and put a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Each costs coin; rent comes in on rent day."
 	if (trade.get("boats", {}) as Dictionary).is_empty():
-		return "Next, food: press Choose a function, click a house near the shore and make it a fishing family. Then Place a fish stall; a plain home in reach of it gives the seller."
-	return "%d plots approved, %d with a house. The panel at the bottom left shows who is served and when the next family comes." % [approved, Play.homes.size()]
+		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
+	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]
+
+
+## The line that goes with the chosen tool, for the game's tool bar (U1).
+func tool_hint() -> String:
+	var t := ""
+	if tool == "draw":
+		t = "Click the ground to start a path; click a lane to branch off it." if drawing.is_empty() else "%d point%s. Enter, a double-click or a right-click finishes; Esc gives it up." % [drawing.size(), "" if drawing.size() == 1 else "s"]
+	elif tool == "use":
+		t = "Click a house or a placed building to see it. For a house, choose its function from the list."
+	elif tool == "approve":
+		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
+	elif tool == "place":
+		t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
+	else:
+		t = "Click a lane to delete it, or a placed thing to take it away."
+	if note != "":
+		t += "\n" + note
+	return t
 
 
 func _status() -> void:
+	if game_ui:
+		game_ui.update.call_deferred()
 	var s := plots.summary()
 	var t := ""
 	if tool == "draw":
