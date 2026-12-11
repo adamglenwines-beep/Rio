@@ -1,28 +1,29 @@
 {
- "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing.",
- "start": 100,
+ "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal.",
+ "start": 70,
  "costs": {
   "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
   "fountain": 30,
-  "shrine": 40,
-  "fish_stall": 25,
-  "market_stall": 25,
-  "wood_store": 20,
-  "store_house": 45
+  "shrine": 35,
+  "fish_stall": 30,
+  "market_stall": 30,
+  "wood_store": 30,
+  "store_house": 60,
+  "chapel": 120
  },
  "refund_share": 0.5,
  "rent": {
   "about": "On every rent day each family pays by its wealth band (richer pays more). every_seconds = seconds between rent days at the 'slow' speed; 'fast' shortens it by the same factor as arrivals; paused stops it.",
   "every_seconds": 30.0,
-  "poor": 1,
-  "getting_by": 2,
-  "prosperous": 4
+  "poor": 0,
+  "getting_by": 1,
+  "prosperous": 2
  },
  "goals": [
   {
    "name": "A foothold: house 5 families",
    "families": 5,
-   "reward": 40
+   "reward": 30
   },
   {
    "name": "Fed and watered: 12 families with water and food",
@@ -31,7 +32,7 @@
     "water",
     "food"
    ],
-   "reward": 80
+   "reward": 60
   },
   {
    "name": "A prosperous village: 20 families, half of them prosperous",
@@ -39,5 +40,19 @@
    "prosperous_share": 0.5,
    "reward": 0
   }
- ]
+ ],
+ "stone_costs": {
+  "about": "Stone needed as well as coin.",
+  "chapel": 6
+ },
+ "upkeep": {
+  "about": "Coin each placed thing costs every rent day.",
+  "fountain": 1,
+  "shrine": 1,
+  "fish_stall": 2,
+  "market_stall": 2,
+  "wood_store": 2,
+  "store_house": 3,
+  "chapel": 4
+ }
 }

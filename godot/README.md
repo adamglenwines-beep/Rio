@@ -1254,3 +1254,8 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Rules:** `trades.json` `stores` (`store_house.supply_reach`, `loose_stone`). `Trades.work` builds `out.stores` ([{service, stock, passed, links: [{stall, effort, on}], carriers}]); producers prefer a store in carry reach; step 2b shares each store's goods among its switched-on stalls. A service dict may carry `off`: the positions of stalls the player switched off for that store (kept in `saved_services`).
 - **Game:** service `store_house` in `households.json` (prop kind `hut`, drawn by code in `services_changed`), cost in `coin.json`, card icon in `ui.json`. `_fill_service_popup` lists the store's stalls with switches (`Supply_<n>` buttons). `--pick=x,z` opens a placed thing's pop-up when one stands there.
 - **Scripted game:** places a store house; the script adds the coin when the purse is short and says so.
+
+## v1.71 · Needs that bite (11 Dec 2026, island run chunk A3)
+- **Coin:** `coin.json` gains `stone_costs` and `upkeep`. `Coin.cost_stone`, `Coin.price` ("120 coin + 6 stone"), `Coin.upkeep(kinds)`, `Coin.rent_day(fams)` (rent in, upkeep out, never below 0); `Coin.kept` = kinds of the placed things, set by the game before each tick. `cannot_afford` / `pay` also look at the stone in `Trades.stock`.
+- **Chapel:** service `chapel` in `households.json` (stand-in drawn with the `hut` prop), in `play.json` `services`, card icon in `ui.json`.
+- **Test:** `tests/coin_tuning_test.gd` plays a plain game by sums and prints one line a rent day.
