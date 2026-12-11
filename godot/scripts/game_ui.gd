@@ -609,6 +609,9 @@ func _process(delta: float) -> void:
 			var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
 			hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)
 	_place_popup()
+	var pk: PanelContainer = field.picker                  # G8: the goal card steps aside while a pop-up lies over it
+	if goal_card != null:
+		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
 
 
 ## The pop-up for the clicked house or building stands beside it: to its right if there is
