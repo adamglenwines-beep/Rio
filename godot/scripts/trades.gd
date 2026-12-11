@@ -240,6 +240,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if fishers == 0:
 				continue
 		var each := supplies(fn, h.get("near", {}))
+		if each > 0:
+			each += int(town.get("yields", {}).get(fn, 0))      # G8: the town's perks
 		var G: Dictionary = out.goods[T.good]
 		var need_of := str(cfg.goods[T.good].need)
 		if T.has("boats_per_family"):

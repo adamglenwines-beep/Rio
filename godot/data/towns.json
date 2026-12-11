@@ -145,5 +145,120 @@
   ],
   "from": 12.5,
   "to": 19.0
+ },
+ "town_levels": {
+  "about": "G8: a town's level, Manor Lords-style (claude/town-levels.md). Each level asks for a number of families, some of them at house level 2 or 3 (a family at a higher level counts for the lower ones), and a landmark: any one of `kinds` standing in the town. A town never drops a level. Each new level gives points_per_level development points to spend on perks (below). The well is drawn at the look of the town's level. on=false: no levels; the well's look follows look_families as before. Not from the draft: piazza size (the piazza is a fixed round one for now).",
+  "on": true,
+  "points_per_level": 1,
+  "levels": [
+   {
+    "name": "Landing"
+   },
+   {
+    "name": "Hamlet",
+    "families": 5,
+    "landmark": {
+     "name": "a shrine",
+     "kinds": [
+      "shrine",
+      "chapel",
+      "church_rustic",
+      "church"
+     ]
+    }
+   },
+   {
+    "name": "Village",
+    "families": 12,
+    "level2": 4,
+    "landmark": {
+     "name": "a chapel",
+     "kinds": [
+      "chapel",
+      "church_rustic",
+      "church"
+     ]
+    }
+   },
+   {
+    "name": "Parish",
+    "families": 25,
+    "level2": 10,
+    "level3": 5,
+    "landmark": {
+     "name": "a church",
+     "kinds": [
+      "church_rustic",
+      "church"
+     ]
+    }
+   },
+   {
+    "name": "Borgo",
+    "families": 40,
+    "level3": 15,
+    "landmark": {
+     "name": "a harbour (a dock)",
+     "kinds": [
+      "dock"
+     ]
+    }
+   }
+  ]
+ },
+ "perks": {
+  "about": "G8: what a development point buys; each town chooses its own, one point each. effects: a key ending in _factor multiplies a number; yield:<trade> adds families fed by each house of that trade; less:<good> takes that much off what a new home or a bigger home costs; anything else adds. Keys read by the game: stone_cost_factor (stone a placed building costs), town_upkeep_factor (the town's running cost per family), arrival_wait_factor (the wait between new families).",
+  "list": [
+   {
+    "id": "stonemasons",
+    "name": "Stonemasons",
+    "text": "Placed buildings cost a quarter less stone.",
+    "effects": {
+     "stone_cost_factor": 0.75
+    }
+   },
+   {
+    "id": "good_nets",
+    "name": "Good nets",
+    "text": "Each fishing and shellfish family feeds one more family.",
+    "effects": {
+     "yield:fishing": 1,
+     "yield:shellfish": 1
+    }
+   },
+   {
+    "id": "tended_terraces",
+    "name": "Tended terraces",
+    "text": "Each lemon grower and winemaker supplies one more family.",
+    "effects": {
+     "yield:lemon_grower": 1,
+     "yield:winemaker": 1
+    }
+   },
+   {
+    "id": "seasoned_timber",
+    "name": "Seasoned timber",
+    "text": "A new home, and a home moving up a level, takes one wood less.",
+    "effects": {
+     "less:wood": 1
+    }
+   },
+   {
+    "id": "word_abroad",
+    "name": "Word abroad",
+    "text": "New families arrive a fifth sooner.",
+    "effects": {
+     "arrival_wait_factor": 0.8
+    }
+   },
+   {
+    "id": "thrifty_council",
+    "name": "Thrifty council",
+    "text": "The town costs a quarter less to run.",
+    "effects": {
+     "town_upkeep_factor": 0.75
+    }
+   }
+  ]
  }
 }

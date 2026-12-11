@@ -28,7 +28,7 @@ static func reset_books() -> void:
 static func _blank(id: int) -> Dictionary:
 	return {"id": id, "name": "", "at": Vector2.ZERO, "placed": false, "founded": true, "from": -1,
 		"purse": 0, "stock": {}, "goal": 0, "goals": "goals", "last_rent": 0, "last_upkeep": 0, "kept": [], "rent_days": 0,
-		"grow_t": 0.0, "due": 0, "food": 0, "moved": 0}
+		"grow_t": 0.0, "due": 0, "food": 0, "moved": 0, "level": 1, "points": 0, "perks": []}
 
 
 ## The book of town `id` (-1 or an unknown number = the active town's).
@@ -291,3 +291,133 @@ static func piazza(at: Vector2, extra := 0.0) -> Array:
 	for k in 12:
 		out.append(at + Vector2(cos(TAU * k / 12.0), sin(TAU * k / 12.0)) * r)
 	return out
+
+
+# ---- G8: town levels, development points and perks (towns.json town_levels, perks) ----
+
+## The level (1 to 5) a town with these families and buildings has earned. `counts` =
+## {"families": n, "l2": families at house level 2 or more, "l3": at level 3}; `kinds` =
+## {building kind: true} for what stands in the town. Each level also needs every level below.
+static func level_for(counts: Dictionary, kinds: Dictionary) -> int:
+	ready()
+	var L: Array = cfg.town_levels.levels
+	var lv := 1
+	for i in range(1, L.size()):
+		if not level_missing(i + 1, counts, kinds).is_empty():
+			break
+		lv = i + 1
+	return lv
+
+
+## What is still missing for `level`, as plain lines (empty = everything is there).
+static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> Array:
+	ready()
+	var L: Array = cfg.town_levels.levels
+	if level < 2 or level > L.size():
+		return []
+	var W: Dictionary = L[level - 1]
+	var out := []
+	for k in [["families", "families", "famil%s"], ["l2", "level2", "famil%s at house level 2 or more"], ["l3", "level3", "famil%s at house level 3"]]:
+		var want := int(W.get(k[1], 0))
+		var have := int(counts.get(k[0], 0))
+		if have < want:
+			out.append("%d %s (now %d)" % [want, str(k[2]) % ("y" if want == 1 else "ies"), have])
+	if W.has("landmark"):
+		var found := false
+		for kind in W.landmark.kinds:
+			found = found or kinds.has(kind)
+		if not found:
+			out.append(str(W.landmark.name))
+	return out
+
+
+## Raise a town's book to the level it has earned (a town never drops a level). Each new level
+## gives one development point. Returns the levels gained.
+static func raise(b: Dictionary, counts: Dictionary, kinds: Dictionary) -> int:
+	ready()
+	if not bool(cfg.town_levels.on):
+		return 0
+	var lv := level_for(counts, kinds)
+	var gained := maxi(0, lv - int(b.get("level", 1)))
+	if gained > 0:
+		b["level"] = lv
+		b["points"] = int(b.get("points", 0)) + gained * int(cfg.town_levels.points_per_level)
+	return gained
+
+
+static func level_name(level: int) -> String:
+	ready()
+	return str(cfg.town_levels.levels[clampi(level, 1, (cfg.town_levels.levels as Array).size()) - 1].name)
+
+
+static func perk(id: String) -> Dictionary:
+	ready()
+	for p in cfg.perks.list:
+		if str(p.id) == id:
+			return p
+	return {}
+
+
+## Spend one development point of this book on a perk. "" or why not.
+static func take_perk(b: Dictionary, id: String) -> String:
+	if perk(id).is_empty():
+		return "There is no such perk."
+	if (b.get("perks", []) as Array).has(id):
+		return "This town already has that."
+	if int(b.get("points", 0)) < 1:
+		return "No development point to spend: the town earns one with each new level."
+	b["points"] = int(b.points) - 1
+	(b.perks as Array).append(id)
+	return ""
+
+
+## A number the town's perks change. Keys ending in "_factor" multiply (start 1.0); every other
+## key adds up (start 0.0). `tid` -1 = the active town.
+static func effect(key: String, tid := -1) -> float:
+	ready()
+	var factor := key.ends_with("_factor")
+	var v := 1.0 if factor else 0.0
+	if not cfg.has("perks"):
+		return v
+	for id in book(tid).get("perks", []):
+		var e: Dictionary = perk(str(id)).get("effects", {})
+		if e.has(key):
+			v = v * float(e[key]) if factor else v + float(e[key])
+	return v
+
+
+## Extra families each trade's house supplies in this town: {trade: add} (perk keys "yield:<trade>").
+static func yields(tid := -1) -> Dictionary:
+	ready()
+	var out := {}
+	for id in book(tid).get("perks", []):
+		var e: Dictionary = perk(str(id)).get("effects", {})
+		for k in e:
+			if str(k).begins_with("yield:"):
+				out[str(k).trim_prefix("yield:")] = int(out.get(str(k).trim_prefix("yield:"), 0)) + int(e[k])
+	return out
+
+
+## A cost in goods with this town's perks taken off (perk keys "less:<good>"; never below 0).
+static func trim(cost: Dictionary, tid := -1) -> Dictionary:
+	var out := cost.duplicate()
+	for g in cost:
+		out[g] = maxi(0, int(cost[g]) - int(effect("less:" + str(g), tid)))
+	return out
+
+
+## The lines of the town panel: level, what the next one needs, perks held and open.
+static func level_lines(b: Dictionary, counts: Dictionary, kinds: Dictionary) -> String:
+	ready()
+	var lv := int(b.get("level", 1))
+	var n := (cfg.town_levels.levels as Array).size()
+	var t := "Town level %d of %d: %s." % [lv, n, level_name(lv)]
+	if lv < n:
+		var miss := level_missing(lv + 1, counts, kinds)
+		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + "; ".join(PackedStringArray(miss))]
+	var held := PackedStringArray()
+	for id in b.get("perks", []):
+		held.append(str(perk(str(id)).get("name", id)))
+	t += "\nPerks: %s. Development points to spend: %d." % [", ".join(held) if not held.is_empty() else "none yet", int(b.get("points", 0))]
+	return t
+

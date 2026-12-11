@@ -60,7 +60,7 @@ static func cost(kind: String) -> int:
 ## Stone a thing costs on top of its coin (A3; the town's stock is in Trades.stock).
 static func cost_stone(kind: String) -> int:
 	ready()
-	return int(cfg.get("stone_costs", {}).get(kind, 0))
+	return int(ceil(int(cfg.get("stone_costs", {}).get(kind, 0)) * Towns.effect("stone_cost_factor")))   # G8: the active town's perks
 
 
 ## "30 coin" or "120 coin + 6 stone".
@@ -167,7 +167,7 @@ static func day_due(seconds: float) -> bool:
 static func rent_day(fams: Array, tid := -1) -> int:
 	var b := Towns.book(tid)
 	b.last_rent = rent(fams)
-	b.last_upkeep = upkeep(b.kept) + upkeep_town(fams.size())
+	b.last_upkeep = upkeep(b.kept) + int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor", tid)))
 	b.purse = maxi(0, int(b.purse) + int(b.last_rent) - int(b.last_upkeep))
 	b.rent_days = int(b.rent_days) + 1
 	return int(b.last_rent)
@@ -220,7 +220,7 @@ static func panel(fams: Array, speed_factor := 1.0) -> String:
 	ready()
 	var goals: Array = goals_of()
 	var t := "Coin: %d" % purse
-	t += "\nRent: %d each rent day, upkeep %d (buildings %d, town %d)" % [rent(fams), upkeep(kept) + upkeep_town(fams.size()), upkeep(kept), upkeep_town(fams.size())]
+	t += "\nRent: %d each rent day, upkeep %d (buildings %d, town %d)" % [rent(fams), upkeep(kept) + int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor"))), upkeep(kept), int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor")))]
 	if speed_factor > 0.0:
 		t += " (next in %d s)" % int(ceil(maxf(0.0, float(cfg.rent.every_seconds) - clock) / speed_factor))
 	else:
