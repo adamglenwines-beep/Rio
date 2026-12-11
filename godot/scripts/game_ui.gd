@@ -431,7 +431,7 @@ func update() -> void:
 	pace_btn.text = "Families arrive: %s" % Growth.speed
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
-		style_button(tool_buttons[id], (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete"))
+		style_button(tool_buttons[id], (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
 	_fill_strip()
 	_fill_goal()
 
@@ -457,7 +457,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0))
+	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0))
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_box.get_children():
@@ -473,6 +473,18 @@ func _fill_strip() -> void:
 			_button(strip_box, "Brush: approves" if field.brush_add else "Brush: takes back", "What the brush does: approve plots, or take approval back. Shift does the opposite while held.", func():
 				field.brush_btn.pressed.emit()
 				update())
+		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
+			style_button(_button(strip_box, "One house", "Click a house to see who lives there and choose its function from a list.", func():
+				field.set_tool("use")
+				update()), t == "use")
+			for fn in field.function_list():
+				var fb := _button(strip_box, "Brush: %s" % str(Uses.cfg.uses[fn].get("brush", fn)), "Drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), str(Uses.cfg.uses[fn].get("tip", ""))], func():
+					field.brush_use = fn
+					field.set_tool("paint")
+					update())
+				fb.name = "Brush_" + fn
+				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
+				style_button(fb, t == "paint" and field.brush_use == fn)
 		elif t == "place":
 			Households.ready()
 			for k in field.service_order():

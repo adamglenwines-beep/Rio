@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.71 · Needs that bite"
+const VERSION := "v1.72 · The function brush"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -622,6 +622,27 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	for a in OS.get_cmdline_user_args():                   # --fnbrush=fishing: drag the function brush along the lane (A4)
+		if a.begins_with("--fnbrush="):
+			field.brush_use = a.trim_prefix("--fnbrush=")
+			field.set_tool("paint")
+			field._hover_ok = true
+			var before := {}
+			for h in field.plots.houses:
+				if h.kind != "annex":
+					before[str(h.get("use", "home"))] = int(before.get(str(h.get("use", "home")), 0)) + 1
+			for li in field.plots.lines:
+				for q in li.pts:
+					field._hover = q
+					field.paint_use()
+			var said: String = field.end_stroke()
+			var after := {}
+			for h in field.plots.houses:
+				if h.kind != "annex":
+					after[str(h.get("use", "home"))] = int(after.get(str(h.get("use", "home")), 0)) + 1
+			print("Play test: the %s brush dragged along every lane -> %s Before %s, after %s" % [field.brush_use, said, before, after])
+			field.brush_use = a.trim_prefix("--fnbrush=")
+			field.set_tool("paint")
 
 
 ## The approve brush driven by pretend mouse events (--play --brushtest): press, drag, release,

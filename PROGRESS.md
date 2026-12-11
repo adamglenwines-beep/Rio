@@ -2348,3 +2348,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Measured by sums: purse 9 after day 1, 14 at the third goal, at most 81; third goal on rent day 6. After the third goal coin piles up again.
 - Stand-in: the chapel is drawn by code.
 - Checks: all tests 228 / 0 failed; scripted game; UI check 0 faults; views unchanged.
+
+### A4 · Bulk function brush → v1.72 · The function brush
+- `Uses.brush` rule, `paint` tool, strip buttons, tests (11 checks).
+- Readings taken without asking: same radius as the approve brush; a stroke replaces existing functions without asking; the town is re-planned once on release; a plain-home brush is included.
+- Weak: no undo; brush buttons have no pictures.
+- Checks: all tests 239 / 0 failed; scripted game with `--fnbrush=fishing`; UI check 0 faults; views unchanged.

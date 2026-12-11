@@ -168,6 +168,29 @@ static func can(h: Dictionary, use: String) -> String:
 	return ""
 
 
+## The function brush (A4): every house within `radius` of `at` (or under it) takes `use`, if
+## it can. Returns {"set": houses changed, "skipped": houses that cannot take it,
+## "why": the first reason met}. Houses that already have the use are left alone.
+static func brush(houses: Array, at: Vector2, radius: float, use: String) -> Dictionary:
+	var out := {"set": 0, "skipped": 0, "why": ""}
+	for h in houses:
+		if h.kind == "annex":
+			continue
+		if (h.m as Vector2).distance_to(at) > radius and not Plots._inside(h.poly, at):
+			continue
+		if str(h.get("use", "home")) == use:
+			continue
+		var why := choose(houses, h, use)
+		if why != "":
+			out.skipped += 1
+			if out.why == "":
+				out.why = why
+			continue
+		h.use = use
+		out.set += 1
+	return out
+
+
 ## The player picks a use for a house (v1.33). Returns "" if done, otherwise why not.
 static func choose(houses: Array, h: Dictionary, use: String) -> String:
 	var why := can(h, use)
