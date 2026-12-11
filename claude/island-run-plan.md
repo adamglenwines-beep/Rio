@@ -219,7 +219,7 @@ browser download under 100 MiB so it loads in a sensible time.
   go in a town's piazza, and all five looks show in the review pictures.
 
 ### Stage 3: second playable slice (A)
-- [ ] **A1 · Woodcutter and quarry.** Two new house functions, picked like fishing:
+- [in progress: run/A1] **A1 · Woodcutter and quarry.** Two new house functions, picked like fishing:
   - **Woodcutter:** only on plots near a woods area; supplies fuel to **10 families**, fewer
     with distance from the woods; colour green.
   - **Quarry family:** only on plots near a stone spot; produces stone; colour a stone grey or
