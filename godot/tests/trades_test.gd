@@ -140,5 +140,54 @@ func _init() -> void:
 	ok(differ.size() > 30, "and of differing shades")
 	ok(T.colour("shop", 3).is_empty(), "a function without a colour of its own leaves the palette alone")
 
+	# A1: woodcutters, the wood store, quarry families
+	var W: Dictionary = T.cfg.trades.woodcutter
+	var Q: Dictionary = T.cfg.trades.quarry
+	ok(T.can("woodcutter", INF, {"woods": float(W.near_within) - 1.0}) == "", "a house near the woods can be a woodcutter's")
+	ok(T.can("woodcutter", INF, {"woods": float(W.near_within) + 1.0}) != "", "a house far from the woods cannot")
+	ok(T.can("woodcutter", 5.0, {}) != "", "no woods on the ground, no woodcutter")
+	ok(T.can("quarry", INF, {"stone": float(Q.near_within) - 1.0}) == "" and T.can("quarry", INF, {"stone": float(Q.near_within) + 1.0}) != "", "a quarry family only near a stone spot")
+	ok(T.can("fishing", float(F.shore_within) - 1.0, {}) == "", "fishing does not ask for woods or stone")
+	ok(T.supplies("woodcutter", {"woods": 0.0}) == int(W.feeds), "a woodcutter in the woods warms the full number")
+	ok(T.supplies("woodcutter", {"woods": float(W.near_within)}) == int(W.least), "at the far limit it warms the least")
+	var mid := T.supplies("woodcutter", {"woods": (float(W.full_within) + float(W.near_within)) * 0.5})
+	ok(mid < int(W.feeds) and mid > int(W.least), "half way it is in between")
+	var wc := house("wc", 10, "woodcutter")
+	wc["near"] = {"woods": 0.0}
+	var town2 := {"lanes": [lane(0, 900)], "houses": [wc, house("a", 20), house("b", 30)], "services": []}
+	var w2: Dictionary = T.work(town2, hh)
+	ok(w2.supplied.fuel.has("wc/0") and not w2.supplied.fuel.has("a/0"), "with no wood store only the woodcutter is warm")
+	ok(int(w2.goods.wood.no_stall) == int(W.feeds) - 1, "the rest of its wood has nowhere to go")
+	town2.services = [svc("wood_store", 15)]
+	w2 = T.work(town2, hh)
+	ok(w2.supplied.fuel.has("a/0") and w2.supplied.fuel.has("b/0"), "with a wood store the neighbours are warm, and it needs no seller")
+	ok(int(w2.goods.wood.sold) == 2 and int(w2.goods.wood.left) == int(W.feeds) - 3, "the store holds what was not taken")
+	ok(not w2.fed.has("a/0"), "wood is not food")
+	var many := [wc]
+	for i in int(W.feeds) + 3:
+		many.append(house("n%d" % i, 20 + i * 2))
+	w2 = T.work({"lanes": [lane(0, 900)], "houses": many, "services": [svc("wood_store", 15)]}, hh)
+	ok((w2.supplied.fuel as Dictionary).size() == int(W.feeds), "one woodcutter family warms no more than its number")
+	var far_wc := house("wc", 10, "woodcutter")
+	far_wc["near"] = {"woods": float(W.near_within)}
+	w2 = T.work({"lanes": [lane(0, 900)], "houses": [far_wc] + many.slice(1), "services": [svc("wood_store", 15)]}, hh)
+	ok((w2.supplied.fuel as Dictionary).size() == int(W.least), "a woodcutter far from the woods warms fewer")
+	# a town with fish and wood side by side: the two do not mix
+	var both := {"lanes": [lane(0, 900)], "houses": [house("fish", 10, "fishing"), wc, house("a", 20), house("b", 24)], "services": [svc("fish_stall", 15), svc("wood_store", 18)]}
+	w2 = T.work(both, hh)
+	ok(w2.fed.has("fish/0") and w2.fed.has("wc/0") and w2.supplied.fuel.has("fish/0"), "the fisher buys wood and the woodcutter buys fish")
+	ok(w2.caught == feeds and int(w2.goods.wood.caught) == int(W.feeds), "fish and wood are counted apart")
+	# quarry
+	var q := house("q", 10, "quarry", 2)
+	w2 = T.work({"lanes": [lane(0, 900)], "houses": [q, house("a", 20)], "services": []}, hh)
+	ok(int(w2.made.get("stone", 0)) == 2 * int(Q.yield), "each quarry family cuts its stone")
+	ok(w2.jobs.get("q", "") == str(Q.job), "the quarry house shows its job")
+	T.reset()
+	T.day(w2)
+	T.day(w2)
+	ok(int(T.stock.get("stone", 0)) == 4 * int(Q.yield), "stone adds up in the town's stock day by day")
+	T.reset()
+	ok(T.stock.is_empty(), "a new game starts with no stone")
+	ok(T.colour("woodcutter", 3).has("tint") and T.colour("quarry", 3).has("tint"), "both new trades have wall colours")
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

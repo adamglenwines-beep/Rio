@@ -2329,3 +2329,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Left for T2: later wells costing stone and coin; strict per-town markets beyond stall placement.
 - Checks: town tests 47 / 0 failed; all tests 180 / 0 failed; scripted game on island and valley; UI check 0 faults; browser build 0 errors; download 56,729,500 bytes.
 - Note: the run paused here for a while because a command was cancelled from the app; work resumed when Adam said to carry on.
+
+### A1 · Woodcutter and quarry → v1.69 · Woodcutters and quarries
+- Rules generalised in `trades.gd`; tests 28 → 50 checks.
+- Readings taken without asking: woodcutter within 80 m of the woods' edge, 10 families at up to 20 m falling to 4; quarry within 60 m, 2 stone per family per rent day; quarry colour ochre; the wood store needs no seller; the valley keeps the free wood store because it has no woods.
+- Worse: fuel is short at the port cove (woods are about 60 m away), so the start is harder.
+- Checks: all tests 202 / 0 failed; scripted game; UI check 0 faults; views unchanged; browser build 0 errors.

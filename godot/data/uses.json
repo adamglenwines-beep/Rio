@@ -1,106 +1,134 @@
 {
-  "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made. v1.57: a click on a house opens a picker instead of stepping through the uses; `pick` is the line in the picker, `now` completes 'This house is ...', `one` completes 'Not a ...', `tip` is the hover text, colour_name names the colour in the legend. boxes: the boxes view draws each house as a box `base` metres high plus per_floor for each storey; a placed service is `service` metres high. v1.59: `fishing` is a trade (rules and numbers in trades.json): the ground floor becomes a boat store (the wide arch), the family above fishes.",
-  "uses": {
-    "home": {
-      "label": "Homes",
-      "colour": [
-        0.9,
-        0.88,
-        0.72
-      ],
-      "ground": "",
-      "pick": "A plain home",
-      "now": "a plain home",
-      "one": "home",
-      "tip": "Families live on every floor. No trade.",
-      "colour_name": "cream"
-    },
-    "shop": {
-      "label": "Shops",
-      "colour": [
-        0.86,
-        0.36,
-        0.3
-      ],
-      "ground": "shop",
-      "pick": "A shop on the ground floor",
-      "now": "a home over a shop",
-      "one": "shop",
-      "tip": "Shop fronts on the ground floor; families above.",
-      "colour_name": "red"
-    },
-    "workshop": {
-      "label": "Workshops",
-      "colour": [
-        0.36,
-        0.52,
-        0.74
-      ],
-      "ground": "workshop",
-      "pick": "A workshop on the ground floor",
-      "now": "a home over a workshop",
-      "one": "workshop",
-      "tip": "A wide workshop arch on the ground floor; families above.",
-      "colour_name": "steel blue"
-    },
-    "fishing": {
-      "label": "Fishing families",
-      "colour": [
-        0.8,
-        0.2,
-        0.16
-      ],
-      "ground": "workshop",
-      "pick": "A fishing family (boat store below, home above)",
-      "now": "a fishing family's house",
-      "one": "fishing house",
-      "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Feeds five families, itself included. Only near the shore.",
-      "colour_name": "red"
-    }
+ "about": "What each plot is used for (v1.29, first zoning build: uses are chosen automatically, there is no zoning tool yet). `uses` lists the kinds: label, the colour of the plot in the 'uses' view, and what the ground floor of the front becomes (`ground`: nothing, shop fronts, or a wide workshop arch). Upper floors are always homes. `shop` and `workshop` hold the rules for choosing: every plot gets a score and the best `share` of plots take the use. Shops score for being near a junction (within junction_reach metres), for standing on a lane that many other lanes join (busy), for being a wedge house, and for wealth. Workshops score for being far from the middle of the town (edge), near a dead end (within dead_end_reach) and for being poor. min_front: the front must be at least this wide. max_front_rise: on a hillside the lane may climb no more than this along the front, because shop fronts and arches need a level threshold. homes_per_floor: households counted per floor used as homes, for the status line only. v1.33: the player can choose a house's use by clicking it; choice_reach: a choice stays with the house whose front is within this many metres of where it was made. v1.57: a click on a house opens a picker instead of stepping through the uses; `pick` is the line in the picker, `now` completes 'This house is ...', `one` completes 'Not a ...', `tip` is the hover text, colour_name names the colour in the legend. boxes: the boxes view draws each house as a box `base` metres high plus per_floor for each storey; a placed service is `service` metres high. v1.59: `fishing` is a trade (rules and numbers in trades.json): the ground floor becomes a boat store (the wide arch), the family above fishes.",
+ "uses": {
+  "home": {
+   "label": "Homes",
+   "colour": [
+    0.9,
+    0.88,
+    0.72
+   ],
+   "ground": "",
+   "pick": "A plain home",
+   "now": "a plain home",
+   "one": "home",
+   "tip": "Families live on every floor. No trade.",
+   "colour_name": "cream"
   },
   "shop": {
-    "share": 0.2,
-    "junction_reach": 24.0,
-    "min_front": 4.6,
-    "max_front_rise": 0.35,
-    "weights": {
-      "junction": 1.0,
-      "busy": 0.5,
-      "wedge": 1.2,
-      "jitter": 0.25,
-      "wealth": {
-        "poor": -0.25,
-        "middle": 0.0,
-        "rich": 0.2
-      }
-    }
+   "label": "Shops",
+   "colour": [
+    0.86,
+    0.36,
+    0.3
+   ],
+   "ground": "shop",
+   "pick": "A shop on the ground floor",
+   "now": "a home over a shop",
+   "one": "shop",
+   "tip": "Shop fronts on the ground floor; families above.",
+   "colour_name": "red"
   },
   "workshop": {
-    "share": 0.1,
-    "dead_end_reach": 16.0,
-    "min_front": 4.6,
-    "max_front_rise": 0.35,
-    "weights": {
-      "edge": 1.0,
-      "dead_end": 0.6,
-      "jitter": 0.25,
-      "wealth": {
-        "poor": 0.3,
-        "middle": 0.0,
-        "rich": -0.4
-      }
-    }
+   "label": "Workshops",
+   "colour": [
+    0.36,
+    0.52,
+    0.74
+   ],
+   "ground": "workshop",
+   "pick": "A workshop on the ground floor",
+   "now": "a home over a workshop",
+   "one": "workshop",
+   "tip": "A wide workshop arch on the ground floor; families above.",
+   "colour_name": "steel blue"
   },
-  "homes_per_floor": 1,
-  "choice_reach": 3.0,
-  "order": [
-    "home",
-    "shop",
-    "workshop"
-  ],
-  "boxes": {
-    "base": 0.6,
-    "per_floor": 0.45,
-    "service": 1.4
+  "fishing": {
+   "label": "Fishing families",
+   "colour": [
+    0.8,
+    0.2,
+    0.16
+   ],
+   "ground": "workshop",
+   "pick": "A fishing family (boat store below, home above)",
+   "now": "a fishing family's house",
+   "one": "fishing house",
+   "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Feeds five families, itself included. Only near the shore.",
+   "colour_name": "red"
+  },
+  "woodcutter": {
+   "label": "Woodcutter families",
+   "colour": [
+    0.3,
+    0.55,
+    0.28
+   ],
+   "ground": "workshop",
+   "pick": "A woodcutter family (wood store below, home above)",
+   "now": "a woodcutter family's house",
+   "one": "woodcutter's house",
+   "tip": "Cuts wood in the woods and carries it to the wood store. Warms ten families, itself included, fewer the further the house is from the woods. Only near woods.",
+   "colour_name": "green"
+  },
+  "quarry": {
+   "label": "Quarry families",
+   "colour": [
+    0.84,
+    0.6,
+    0.2
+   ],
+   "ground": "workshop",
+   "pick": "A quarry family (stone yard below, home above)",
+   "now": "a quarry family's house",
+   "one": "quarry house",
+   "tip": "Cuts stone at the stone spot: two blocks for the town every rent day. Only near a stone spot.",
+   "colour_name": "ochre"
   }
+ },
+ "shop": {
+  "share": 0.2,
+  "junction_reach": 24.0,
+  "min_front": 4.6,
+  "max_front_rise": 0.35,
+  "weights": {
+   "junction": 1.0,
+   "busy": 0.5,
+   "wedge": 1.2,
+   "jitter": 0.25,
+   "wealth": {
+    "poor": -0.25,
+    "middle": 0.0,
+    "rich": 0.2
+   }
+  }
+ },
+ "workshop": {
+  "share": 0.1,
+  "dead_end_reach": 16.0,
+  "min_front": 4.6,
+  "max_front_rise": 0.35,
+  "weights": {
+   "edge": 1.0,
+   "dead_end": 0.6,
+   "jitter": 0.25,
+   "wealth": {
+    "poor": 0.3,
+    "middle": 0.0,
+    "rich": -0.4
+   }
+  }
+ },
+ "homes_per_floor": 1,
+ "choice_reach": 3.0,
+ "order": [
+  "home",
+  "shop",
+  "workshop"
+ ],
+ "boxes": {
+  "base": 0.6,
+  "per_floor": 0.45,
+  "service": 1.4
+ }
 }

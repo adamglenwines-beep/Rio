@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.68 · The well founds a town"
+const VERSION := "v1.69 · Woodcutters and quarries"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -576,6 +576,16 @@ func _play_test(stage: String) -> void:
 			field.picked = fh.m
 			var whyf: String = field.choose_function("fishing")
 			say.call("house at %s, %d m from the sea, made a fishing family%s" % [fh.m, int(round(float(fh.get("shore", INF)))), "" if whyf == "" else " REFUSED: " + whyf])
+	for tr in T.get("trades", {}):                         # woodcutter and quarry (A1): the plain home nearest each spot
+		for q in T.trades[tr]:
+			var th = null
+			for h in field.plots.houses:
+				if h.kind != "annex" and h.get("use", "home") == "home" and (th == null or (h.m as Vector2).distance_to(Vector2(q[0], q[1])) < (th.m as Vector2).distance_to(Vector2(q[0], q[1]))):
+					th = h
+			if th != null:
+				field.picked = th.m
+				var whyt: String = field.choose_function(tr)
+				say.call("house at %s made a %s family (woods %d m, stone %d m)%s" % [th.m, tr, int(th.get("near", {}).get("woods", -1)), int(th.get("near", {}).get("stone", -1)), "" if whyt == "" else " REFUSED: " + whyt])
 	field.close_picker()
 	if stage == "fishing":
 		return
@@ -590,6 +600,9 @@ func _play_test(stage: String) -> void:
 	arrive.call(int(T.arrive_more))
 	say.call("%d more families arrive" % int(T.arrive_more))
 	print("Play test: ", field.fish_lines().strip_edges().replace("\n", " | "))
+	print("Play test: ", field.wood_lines().replace("\n", " | "))
+	Trades.day(field.trade)
+	print("Play test: after one rent day -> ", field.stone_lines().replace("\n", " | "))
 	var far = null                                         # a house far up the lane cannot fish
 	for h in field._usable:
 		if h.kind != "annex" and (far == null or float((h.m as Vector2).y) < float((far.m as Vector2).y)):

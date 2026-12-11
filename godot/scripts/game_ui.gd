@@ -175,7 +175,7 @@ func _top_bar() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
-	for id in ["coin", "families"] + Array(cfg.needs):
+	for id in ["coin", "stone", "families"] + Array(cfg.needs):
 		var b := style_button(Button.new())
 		b.name = "Bar_" + id
 		b.custom_minimum_size = Vector2(118, 0)
@@ -383,6 +383,8 @@ func detail(id: String) -> String:
 		for k in field.service_order():
 			t += "\n  %s: %d" % [str(Households.cfg.services[k].name), Coin.cost(k)]
 		return t
+	if id == "stone":
+		return field.stone_lines()
 	if id == "families":
 		if hh.is_empty() or int(hh.get("families", 0)) == 0:
 			return "Families\nNo families yet.\n\n" + field.arrivals_line()
@@ -399,6 +401,8 @@ func detail(id: String) -> String:
 	t2 += "\n" + str(cfg.need_help[id])
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
+	if id == "fuel" and field.wood_lines() != "":
+		t2 += "\n" + field.wood_lines()
 	return t2
 
 
@@ -414,6 +418,7 @@ func update() -> void:
 	Coin.ready()
 	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
 	(bar_items.families as Button).text = "Families  %d" % Play.families()
+	(bar_items.stone as Button).text = "Stone  %d" % int(Trades.stock.get("stone", 0))
 	for need in cfg.needs:
 		var share := _need_share(need)
 		var b: Button = bar_items[need]
