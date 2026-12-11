@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.81 | Lemons | **Lemon terraces** are marked on the sunny east slopes; a house near them can be made a **lemon grower**, feeding up to 6 families through a **lemon stall**. The lemon trees are placeholders, as asked: a brown stick with a green blob |
 | v1.80 | Shellfish | A second catch: a house near the sea and a marked shellfish spot can be made a **shellfish family**; it feeds 4 families through a **shellfish stall**. Shellfish counts as a food of its own, which matters for house levels later |
 | v1.79 | Blender buildings | The store house, the chapel, building sites and the staked-out site of a new town are now Blender-made models, not boxes drawn by code. Two churches (a rustic one and a larger one) can be placed from **Build → Faith**; they stand on a built terrace on sloping ground |
 | v1.78 | Slim build strip | **Build** now shows one slim row of five group buttons (Town and water, Food and market, Work and stores, Faith, Harbour); a click opens only that group's cards, and once you have picked a card the cards fold away. A placed building never takes an approved plot without asking first |
@@ -71,6 +72,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.81 · Lemons
+**See it:** open the game (hard refresh); the label reads **v1.81 · Lemons**. Above the port cove, a yellow ring marked **Lemons** holds rows of small stick-and-blob trees. Press **Functions**, click a house within 70 m of the ring and choose **Lemon grower**; then **Build → Food and market → Lemon Stall** on the piazza.
+![v1.81 lemons](godot/screenshots/review/v1.81-lemons.jpg)
+*The lemon terraces above the port, from far and near: the yellow ring is the resource; the green blobs on brown sticks are the PLACEHOLDER lemon trees. (New this version, so there is no "before".)*
+- **What changed:** (a) *A third food.* A lemon grower feeds 6 families if the house is within 20 m of the terraces, falling to 3 at 70 m. Lemons go through their own stall and count apart from fish and shellfish. (b) *Two lemon terraces on Capraia*, above the port and above Cala del Ceppo. (c) *Placeholder trees:* 45 of them, named `PLACEHOLDER_LemonTree...` in the scene and `placeholder_lemon_trees` in the data, so they are easy to find and replace. They are the only trees in the game.
+- **Claude's read:** the rule works and the terraces read as "something grows here". The trees are exactly what was asked for and look it: toy trees. They sit among the old vine rows on the same terraces, which is muddled (vines and lemons on one terrace); the vine rows should be cleared from a lemon terrace. The lemon grower's house is marked only by a basket at the door.
+- **What got worse:** the scripted town now houses 9 families before jobs are given (it was 5), so later versions' test numbers shift; nothing in the game itself.
+- **Only you can judge:** whether the placeholders are tolerable until real trees; whether lemons should count as a full food (they feed as many as fish do); where on the island the terraces should be.
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 15 pictures at three sizes; scripted game: one lemon grower, lemons for 5, 1 kept at home, 4 sold at the stall; 13 families all fed.
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** `islands/capraia.json` `placeholder_lemon_trees.on` = false (or `--nolemontrees`) removes the trees.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.80 · Shellfish
 **See it:** open the game (hard refresh); the label reads **v1.80 · Shellfish**. Three coves have a marked **Shellfish** spot (one is the port cove). Press **Functions**, click a house near the shore and the spot, and choose **Shellfish**. Then **Build → Food and market → Shellfish Stall** on the piazza. Hover **Food** on the top bar for the count.

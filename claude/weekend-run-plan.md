@@ -99,7 +99,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   pick for numbers), its own colour, and a shellfish stall. Shellfish is a separate food from
   fish. Built on the "kinds of catch" room left in the data. *Done when* a shellfish family
   feeds families through its stall and tests cover it.
-- [ ] **G2 · Lemons.** **Lemon terraces** as a resource on sunny east slopes. A **lemon grower**
+- [x] v1.81 **G2 · Lemons.** **Lemon terraces** as a resource on sunny east slopes. A **lemon grower**
   function on plots near them, its own colour, and a lemon stall. Lemon trees are
   **placeholders**: a plain brown stick with a small blob of green is enough (Adam: "just a brown
   line pretending to be a tree"); clearly named as placeholders. *Done when* lemons reach a stall

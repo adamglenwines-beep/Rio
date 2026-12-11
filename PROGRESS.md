@@ -2459,3 +2459,11 @@ were in the island run.
 - **Checks:** rule tests 0 failed; UI 0 faults; scripted game: 9 families, 9 with fish, 4 with shellfish, 4 with both.
 - **Weak:** the two stalls look alike from above; beds are only a word on the map. Browser download 60.3 MB.
 
+### G2 · Lemons → v1.81 · Lemons
+- Lemon terraces (two on Capraia), the lemon grower function, the lemon stall, 45 placeholder stick-and-blob trees.
+- **Readings taken without asking:** a grower feeds 6 near the terraces, 3 at 70 m; lemons are a full food.
+- **Found by the scripted game and fixed:** the lemon stall's spot was off the piazza (refused), and no plain home was
+  left for a grower; the script now houses 9 families first.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: lemons for 5, 4 sold.
+- **Weak:** placeholder trees stand among vine rows on the same terraces.
+
