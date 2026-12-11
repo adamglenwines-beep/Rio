@@ -2385,8 +2385,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 ## Weekend run (11 Dec 2026 on, Claude Code, unattended): `claude/weekend-run-plan.md`
 Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa installed as in `claude/run-plan.md`.
 `Rio-reference` is attached; it still has **no `islands/` folder** (no Giannutri or Palmaria map).
-**The plan text arrived cut off** in the middle of J6's "Done when" line. The plan file holds Adam's words up to
-there; J6's "Done when" and the "End of each session" section are Claude's fill-in and are marked as such in the file.
+**The plan text arrived cut off** in the middle of J6's "Done when" line. Adam sent the missing end later the same
+day (J6's "Done when" and the "End of each session" section); the plan file now holds his exact words and Claude's
+fill-in is gone.
 The Blender models for F4 were started straight away by a helper session on `run/F4-assets`, as the wells and icons
 were in the island run.
 
