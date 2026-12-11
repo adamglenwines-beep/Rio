@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## F4 · Blender versions of code-drawn buildings (v1.79)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Building sites drawn with the Blender pieces (false = the plain boxes) | `play.json` | `building.kit` | true |
+| The staked-out town site drawn with the Blender pieces | `towns.json` | `founding.kit` | true |
+| Ground a store house, chapel, rustic church, church keeps (half width, half depth) | `households.json` | `services.<kind>.half` | 3 x 3; 3.2 x 5; 6.4 x 10; 7.2 x 11.6 m |
+| Fall of ground a whole building accepts across its footprint | `households.json` | `services.building_drop` | 2.4 m |
+| The same for the two churches, which stand on a built terrace | `households.json` | `services.church_rustic.drop`, `services.church.drop` | 6 m |
+| Lowest ground a whole building may stand on | `households.json` | `services.building_min_y` | 0.8 m above the sea |
+| Price of the rustic church and the church | `coin.json` | `costs`, `stone_costs`, `upkeep` | 200 coin + 10 stone, upkeep 6; 360 + 18, upkeep 9 |
+
 ## F3 · Slimmer Build strip; plots kept free (v1.78)
 | What it does | File | Key | Now |
 |---|---|---|---|
