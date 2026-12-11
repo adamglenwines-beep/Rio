@@ -1,7 +1,7 @@
 {
  "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing. A1 (island run): woodcutter and quarry families.",
  "trades": {
-  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day.",
+  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day. B1: feeds_no_dock = what a fishing family's catch feeds when no dock or slipway is within harbour.json landing_within metres of its house (the boat is beached and the catch carried by hand); only counted where the game passes the town's landings.",
   "fishing": {
    "name": "fishing family",
    "job": "Fisher",
@@ -10,7 +10,8 @@
    "boats_per_family": 1,
    "shore_within": 45.0,
    "carry_reach": 220.0,
-   "own": "its own catch"
+   "own": "its own catch",
+   "feeds_no_dock": 4
   },
   "woodcutter": {
    "name": "woodcutter family",
@@ -267,6 +268,9 @@
   "store_house": {
    "supply_reach": 320.0
   },
-  "loose_stone": 6
+  "loose_stone": 6,
+  "dockhouse": {
+   "supply_reach": 320.0
+  }
  }
 }
