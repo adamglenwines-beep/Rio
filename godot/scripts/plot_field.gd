@@ -1294,7 +1294,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			hi = maxf(hi, height(c.x, c.y))
 		if lo < float(Households.cfg.services.building_min_y):
 			return "Too close to the water for a %s." % Households.cfg.services[kind].name
-		if hi - lo > float(Households.cfg.services.building_drop):
+		if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
 			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
@@ -1307,6 +1307,12 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if hill and bool(Households.cfg.services[kind].get("terrace", false)):   # G7: a church stands on a built terrace, its door at ground level
+		var fz := float(Households.cfg.services[kind].half[1])
+		placed.y = height(at.x, at.y + fz)
+		placed["low"] = placed.y
+		for c in service_keep(kind, at):
+			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
 		var payer := Towns.active if later_well else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
@@ -1556,6 +1562,10 @@ func services_changed() -> void:
 		var pad: float = float(C.services.pad)
 		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
 			mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
+			var tl := float(s.low) - 0.8
+			var tt := float(s.y) - 0.08
+			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
 		for pr in S.props:
