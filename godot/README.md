@@ -1350,3 +1350,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   houses keep the heights the plots give them and add a storey per level. Ground-floor uses and terrace extensions
   by level are not in.
 
+## v1.87 · Town levels and perks (12 Dec 2026, weekend run chunk G8)
+- **A town has a level, 1 to 5**: Landing, Hamlet, Village, Parish, Borgo (`towns.json town_levels`, from the draft in
+  `claude/town-levels.md`). A level asks for a number of families, some of them at house level 2 or 3, and a
+  landmark (shrine, chapel, church, dock). Rules: `Towns.level_for`, `level_missing`, `raise`. A town never drops.
+- **Each new level gives one development point**, spent on one of six perks (`towns.json perks`). Perks belong to
+  the town that took them. Rules: `Towns.take_perk`, `effect`, `yields`, `trim`. Where they bite: `Coin.cost_stone`
+  and `Coin.rent_day` (stone cost, running cost), `Trades.work` (`town.yields`), the arrival wait and the cost of a
+  home or an upgrade in `plot_field.gd`.
+- **The well's look is the town's level** (`plot_field._well_looks`), replacing the stand-in rule by family count
+  (which is kept for when `town_levels.on` is false and for the old test switch).
+- **The panel is the well's pop-up** (Functions, click the well): the level, what the next one still needs, the perks
+  held, and a button for each perk while there is a point to spend. A message appears when a town gains a level.
+- Scripted game: `--play --island --playtest --levels --townlevel` prints lines starting `Town level:`.
+- **Not from the draft:** piazza size is not a requirement (the piazza is a fixed round one); levels do not unlock
+  buildings; the draft's Landing starts with a fishing house and a mooring, here it is simply the start.
+- Tests: `tests/town_levels_test.gd` (35 checks).
+

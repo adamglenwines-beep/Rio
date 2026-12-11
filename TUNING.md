@@ -5,6 +5,14 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G8 · Town levels, development points and perks (v1.87)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **What each town level asks for** (families; of them at house level 2 or more; at level 3; a landmark) | `towns.json` | `town_levels.levels` | Landing: start. Hamlet: 5 families, a shrine. Village: 12, 4 at level 2, a chapel. Parish: 25, 10 at level 2, 5 at level 3, a church. Borgo: 40, 15 at level 3, a dock |
+| Development points a new level gives | `towns.json` | `town_levels.points_per_level` | 1 |
+| Town levels on (false = the well's look goes by family count as before) | `towns.json` | `town_levels.on` | true |
+| **The perks and what each does** | `towns.json` | `perks.list` | Stonemasons (building stone x0.75), Good nets (+1 family per fishing and shellfish house), Tended terraces (+1 per lemon grower and winemaker), Seasoned timber (1 wood less per home and per upgrade), Word abroad (arrival wait x0.8), Thrifty council (town running cost x0.75) |
+
 ## G7 · Houses cost materials; house levels 2 and 3 (v1.86)
 | What it does | File | Key | Now |
 |---|---|---|---|
