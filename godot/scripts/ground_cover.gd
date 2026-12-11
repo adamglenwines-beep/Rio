@@ -7,7 +7,7 @@ extends Node3D
 ##    open and not worn. No trees, vines or crops.
 ## Rebuilt after every PlotField.refresh(). Numbers: data/ground.json -> wear, plants.
 
-const HALF := 140.0                    # the wear map covers +-HALF metres, like PlotField's cut map
+# the wear map covers +-PlotField.CUT_HALF metres, like PlotField's cut map
 const CHUNK := 32.0                    # plants are grouped in squares this size so far ones can be skipped
 
 var field: PlotField
@@ -81,8 +81,8 @@ func _stamp(ix: int, iz: int, v: float) -> void:
 
 ## How worn the ground is at a spot, 0 to 1 (from the map; under a house it is 1).
 func wear_at(p: Vector2) -> float:
-	var ix := int((p.x + HALF) / _cell)
-	var iz := int((p.y + HALF) / _cell)
+	var ix := int((p.x + PlotField.CUT_HALF) / _cell)
+	var iz := int((p.y + PlotField.CUT_HALF) / _cell)
 	if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells:
 		return 0.0
 	return _wear[iz * _cells + ix] / 255.0
@@ -91,7 +91,7 @@ func wear_at(p: Vector2) -> float:
 func _paint_wear() -> void:
 	var W: Dictionary = cfg.wear
 	_cell = float(W.cell)
-	_cells = int(HALF * 2.0 / _cell)
+	_cells = int(PlotField.CUT_HALF * 2.0 / _cell)
 	_wear = PackedByteArray()
 	_wear.resize(_cells * _cells)
 	var plots := field.plots
@@ -106,11 +106,11 @@ func _paint_wear() -> void:
 			if p.distance_to(last) < _cell * 0.9:
 				continue
 			last = p
-			var cx := int((p.x + HALF) / _cell)
-			var cz := int((p.y + HALF) / _cell)
+			var cx := int((p.x + PlotField.CUT_HALF) / _cell)
+			var cz := int((p.y + PlotField.CUT_HALF) / _cell)
 			for dz in range(-rc, rc + 1):
 				for dx in range(-rc, rc + 1):
-					var q := Vector2((cx + dx + 0.5) * _cell - HALF, (cz + dz + 0.5) * _cell - HALF)
+					var q := Vector2((cx + dx + 0.5) * _cell - PlotField.CUT_HALF, (cz + dz + 0.5) * _cell - PlotField.CUT_HALF)
 					var d := q.distance_to(p) - plots.half_w
 					_stamp(cx + dx, cz + dz, float(W.lane) * (1.0 - smoothstep(0.0, reach, d)))
 	# round houses, and under them
@@ -123,18 +123,18 @@ func _paint_wear() -> void:
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0:
-		var x0 := maxi(0, int((plots._ox + HALF) / _cell))
-		var z0 := maxi(0, int((plots._oz + HALF) / _cell))
-		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell + HALF) / _cell) + 1)
-		var z1 := mini(_cells, int((plots._oz + plots._nz * plots._cell + HALF) / _cell) + 1)
+		var x0 := maxi(0, int((plots._ox + PlotField.CUT_HALF) / _cell))
+		var z0 := maxi(0, int((plots._oz + PlotField.CUT_HALF) / _cell))
+		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
+		var z1 := mini(_cells, int((plots._oz + plots._nz * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
 		for iz in range(z0, z1):
 			for ix in range(x0, x1):
-				if plots.enclosed_at(Vector2((ix + 0.5) * _cell - HALF, (iz + 0.5) * _cell - HALF)):
+				if plots.enclosed_at(Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)):
 					_stamp(ix, iz, inside)
 	if ground_mat:
 		var img := Image.create_from_data(_cells, _cells, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
-		ground_mat.set_shader_parameter("wear_half", HALF)
+		ground_mat.set_shader_parameter("wear_half", PlotField.CUT_HALF)
 
 
 ## Wear inside a shape (`inner`) and fading over `reach` metres outside it (from `edge`).
@@ -145,9 +145,9 @@ func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
-	for iz in range(int((lo.y - reach + HALF) / _cell), int((hi.y + reach + HALF) / _cell) + 1):
-		for ix in range(int((lo.x - reach + HALF) / _cell), int((hi.x + reach + HALF) / _cell) + 1):
-			var p := Vector2((ix + 0.5) * _cell - HALF, (iz + 0.5) * _cell - HALF)
+	for iz in range(int((lo.y - reach + PlotField.CUT_HALF) / _cell), int((hi.y + reach + PlotField.CUT_HALF) / _cell) + 1):
+		for ix in range(int((lo.x - reach + PlotField.CUT_HALF) / _cell), int((hi.x + reach + PlotField.CUT_HALF) / _cell) + 1):
+			var p := Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)
 			if Plots._inside(poly, p):
 				_stamp(ix, iz, inner)
 				continue
@@ -175,7 +175,7 @@ func _candidates(mid: Vector2) -> void:
 	var step := 1.0 / sqrt(float(P.per_m2) * scale_n)        # one try per square of this size
 	var extent := float(P.extent)
 	var fade := float(P.fade)
-	var valley := PlotField.land == "valley"
+	var valley := PlotField.land == "valley" or PlotField.land == "island"
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	_cand = []
@@ -190,7 +190,7 @@ func _candidates(mid: Vector2) -> void:
 			var dm := p.distance_to(mid)
 			if dm > extent and k2 > 1.0 - (dm - extent) / fade:
 				continue
-			if absf(p.x) >= HALF or absf(p.y) >= HALF:
+			if absf(p.x) >= PlotField.CUT_HALF or absf(p.y) >= PlotField.CUT_HALF:
 				continue
 			# what the ground is like here, from the same noise the ground shader uses
 			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly

@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.65 | The island: Capraia | **The game now opens on an island**: Capraia, 210 m by 375 m, with a port cove, wild west cliffs, terraced east slopes, springs and marked resources. The first-playable steps work at the cove |
 | v1.64 | Smaller download (same game) | The browser download is half the size (51.6 MB, was 102.7 MB). Nothing in the game changes. Makes room for the island run |
 | v1.63 | Lateen boats | Leudo, tartana and sailing gozzo on display in the harbour scene (made in a chat; no entry below) |
 | v1.62 | Harbour kit on display | Dock, slipway and shore pieces on display in the harbour scene (made in a chat; no entry below) |
@@ -55,6 +56,21 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.65 · The island: Capraia
+**See it:** open the game (hard refresh). The label reads **v1.65 · The island: Capraia**. You start above the port cove. Zoom right out with the wheel to see the whole island (the camera now goes much further out). The old valley is still there: **Test tools**, then **Ground** until it says *valley by the sea*.
+![v1.65 island start](godot/screenshots/review/v1.65-island-start.jpg)
+*Both from the real browser build. Left: v1.64 opens on the valley. Right: v1.65 opens at the port cove of the island; the blue ring is the spring, the blue arcs on the sea are fishing grounds.*
+![v1.65 island views](godot/screenshots/review/v1.65-island-views.jpg)
+*Six of the ten new fixed views, with the ready-made test town at the cove: from straight above (north up); from the south-east sea; the town and the slope behind it; the west cliffs; the port cove; the quarry rock above the town.*
+- **What changed:** Island 1 is built from your outline (the real elevation data I could reach was not usable: it showed a sliver 740 m wide). It is a fixed file, made once by a tool and only read by the game. A ridge about 70 m high runs down the west of the middle; the west coast is cliffs; the east slopes down in valleys to coves with beaches at the port cove and Cala del Ceppo. Terraces with vines sit on the east slopes, clear of the two town sites. Four springs (port cove, Cala del Ceppo, two inland). Resources, each with a small sign: two **stone** spots (rock knolls you can see), two **woods** (a green tint, no trees), three **fishing grounds** (rings on the sea), two **vine slopes**. The ground is drawn in 34 tiles with a simpler copy for far away. Lanes, plots, houses, hillside stone, terraces, cliffs, beach, foam and the rolling sea all work on it unchanged. A ready-made town for testing: Test tools, **Island town**.
+- **Claude's read:** it reads as Capraia from above and the east coast town looks right at home: houses with stone bases down to the water, terraces behind, the ridge above. The west cliffs came out better than I expected. What looks made-by-code: the ridge is two smooth cones from some angles (real Capraia is a long broken ridge); the cliff ledges are very regular bands; the low east ground between the coves is a rather even green-brown slope with little happening on it; the signs are plain words (the icons are chunk U2); they hide behind hills but still show through houses. The east shore is a low rock step nearly everywhere, so a "shore lane" has houses standing right over the sea: I like it, but you may want a wider foreshore.
+- **What got worse:** the opening view is busier (signs and rings). The far tiles soften the terraces when you are zoomed right out past 560 m (only the outer part of the zoom range). The download grew 1.8 MB (the island file).
+- **Only you can judge:** whether it feels like Capraia and like a place to build; whether the island is the right size once you are playing; the heights (all exaggerated: `tools/island/capraia_source.json`, then run the tool); where I put stone, woods, fishing and springs (`godot/data/islands/capraia.json`, `households.json` → springs.island); frame rate on your PC with the whole island in view; how the longer zoom feels.
+- **Timings (browser renderer, this cloud machine):** start-up with a 90-house town 5.1 s on the island against 8.6 s on the valley; re-planning that town: rules 379 ms, ground 510 ms, houses 699 ms (valley town of 106 houses: 468, 589, 724). Building the island ground itself takes 0.7 s. All inside the 1.5 times limit.
+- **Checks:** the scripted game (lane, approve, families, fishing, fish stall, services) passes at the port cove; rule tests 113 checks, 0 failed; the 14 old fixed views are unchanged; the browser build opens here without errors.
+- **Switch:** `--valley` on the command line, or Test tools → **Ground**, gives the valley back. `--nomarks` hides the signs.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.64 · Smaller download (same game)
 **See it:** open the game (hard refresh). The label reads **v1.64 · Smaller download (same game)**. It should look exactly as v1.63 did and load in about half the time.

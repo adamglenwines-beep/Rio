@@ -342,6 +342,25 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
+## The island (agreed 11 Dec 2026, built as Godot v1.65)
+The plan and its rules are in `claude/island-run-plan.md`.
+- **The game's map is an island**, not the test valley. Island 1 is **Capraia** (Tuscan Archipelago), from
+  Adam's map, north up, at about 1/21 scale: roughly 210 m east to west by 375 m north to south. The valley
+  stays under Test tools as a ground to test on.
+- **Islands are pre-made**, as in Anno: the ground is a fixed file (`godot/data/islands/capraia.bin`), made
+  once by `tools/island/make_island.py` from an outline and a description, and never worked out again in the
+  game. Islands 2 and 3 will be made the same way from Adam's maps.
+- **Shape:** a ridge down the middle, nearer the west. The west coast is high, rocky and wild; nothing is
+  built there. The east side slopes down to coves. Heights are exaggerated on purpose (ridge about 70 m).
+- **Town A** is at the port cove (Porto Vecchio) on the east coast and runs along the coast from it.
+  **Town 2's site** is Cala del Ceppo, about 140 m south. Villages stay separate: strict reach, no shared
+  markets.
+- **Springs** are fixed spots (one at each town site, two inland). A well can only go on a spring.
+- **Resources are places on the map**, as in Manor Lords: stone (rock knolls on the east side of the ridge),
+  woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
+  leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
+  be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
+
 ## Open questions
 
 - Era, or era progression.

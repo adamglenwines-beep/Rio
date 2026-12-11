@@ -16,6 +16,18 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 
 **Not checked:** how the reduced flowers look. Only their triangle counts were measured.
 
+## The island ground (measured 11 Dec 2026, v1.65)
+- A 385 x 385 grid read from a file and built into 34 tile meshes in GDScript takes about 0.7 s (120,000 triangles,
+  terraces cut). Normals come from the grid itself, not from extra height calls.
+- **Godot's visibility range swaps near and far ground tiles without holes** if the far copy sits about 0.35 m lower.
+  With every tile on its far copy (`--coarse=60`) the terraces soften but nothing breaks.
+- **`Label3D` with the depth test on is cut in half by nearby ground** (letters doubled). `no_depth_test = true` and a
+  short `visibility_range_end` is what the signs use.
+- **A script error makes a picture run hang until its timeout.** Before a long run:
+  `godot --headless --path godot --check-only --script scripts/main.gd`.
+- The public elevation tiles (AWS terrarium, zoom 13) can be reached from the cloud workspace, but for Capraia they
+  hold a sliver 740 m wide and 224 m high: not usable.
+
 ## Other measured facts
 - **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
   v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
