@@ -533,10 +533,10 @@ func _ready() -> void:
 ## happened at each step. `stage` stops it early for pictures: lane / approved / arrived.
 func _play_test(stage: String) -> void:
 	var say := func(what: String) -> void:
-		print("Play test: %s -> %d plots outlined, %d approved, %d houses, %d families, %d waiting, room %d; needs met %d%%; next family in %.0f s" % [what,
+		print("Play test: %s -> %d plots outlined, %d approved, %d houses, %d families, %d waiting, room %d; needs met %d%%; approval %d%%; next family in %.0f s" % [what,
 			field._usable.filter(func(h): return h.kind != "annex").size(), field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size(),
 			field.plots.houses.filter(func(h): return h.kind != "annex").size(), Play.families(), Play.waiting, Play.room,
-			int(round(float(field.hh.get("wealth", 0.0)) * 100.0)), Play.arrival_seconds(Play.families(), float(field.hh.get("wealth", 0.0)), "slow")])
+			int(round(float(field.hh.get("wealth", 0.0)) * 100.0)), int(field.shown_approval().score), Approval.arrival_seconds(Play.families(), float(field.shown_approval().score), "slow")])
 	var arrive := func(n: int) -> void:
 		for i in n:
 			if int(Play.room_by.get(Towns.active, 0)) > 0:

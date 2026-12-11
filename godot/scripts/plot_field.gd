@@ -111,6 +111,8 @@ var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
+var approval_by := {}                        # G6: town id -> Approval.score() result
+var left_note := ""
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
 var _usable := []                            # the plan without the plots a service stands on
 var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls); F1: every town's day put together
@@ -1183,6 +1185,9 @@ func _households_turn() -> void:
 		fams_by[ft].append(fam)
 	for tid in Towns.ids(false):
 		town_sum[tid] = Households.summary(fams_by.get(tid, []))
+		if Play.on:                                            # G6: each town's own approval
+			approval_by[tid] = Approval.score(approval_facts(tid))
+			Towns.book(tid)["approval"] = int(approval_by[tid].score)
 	if _well_looks() != well_looks:                           # a town grew into its next well (W1)
 		services_changed.call_deferred()
 	if Play.on:                                               # goals (v1.60); each town has its own list (F1)
@@ -2717,9 +2722,17 @@ func _play_tick(delta: float) -> void:
 			Coin.rent_day(fams_by.get(tid, []), tid)
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
+			var going := Approval.day(b, float(approval_by.get(tid, {}).get("score", 50)), Play.families(tid))   # G6: very low approval, days running
+			for k in going:
+				if family_leaves(tid):
+					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
 		var ab := Towns.book()
 		note = "Rent day%s: %d coin came in, %d went on upkeep." % [(" in " + str(ab.name)) if Towns.ids().size() > 1 else "", int(ab.last_rent), int(ab.last_upkeep)]
 		var told := sites_day()
+		if left_note != "":
+			told = left_note
+			left_note = ""
+			refresh(false)
 		if told != "":
 			note = told
 			if game_ui:
@@ -2734,7 +2747,7 @@ func _play_tick(delta: float) -> void:
 	var second := false
 	for tid in Towns.ids():
 		var b := Towns.book(tid)
-		var wait := Play.arrival_seconds(Play.families(tid), float(town_sum.get(tid, {}).get("wealth", 0.0)), Growth.speed)
+		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed)   # G6: approval sets the pace
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
 			b.grow_t = 0.0
 			continue
@@ -2910,11 +2923,55 @@ func other_food_lines() -> String:
 	return t
 
 
+## What a town's approval is worked out from (G6; Approval.score has the rule).
+func approval_facts(tid: int) -> Dictionary:
+	Approval.ready()
+	var sum: Dictionary = town_sum.get(tid, {})
+	var n := int(sum.get("families", 0))
+	var w: Dictionary = trade_by.get(tid, {})
+	var foods := 0
+	for g in w.get("had", {}):
+		if str(Trades.cfg.goods[g].get("need", "")) == "food" and n > 0 and (w.had[g] as Dictionary).size() >= float(Approval.cfg.variety_share) * n:
+			foods += 1
+	var step := 0
+	for s in services:
+		if int(s.get("town", 0)) != tid or s.has("site"):
+			continue
+		step = maxi(step, 3 if str(s.kind) in ["church", "church_rustic"] else (2 if str(s.kind) == "chapel" else (1 if str(s.kind) == "shrine" else 0)))
+	var b := Towns.book(tid)
+	return {"families": n, "wealth": float(sum.get("wealth", 0.0)), "foods": foods, "faith_step": step,
+		"osteria": int(w.get("goods", {}).get("wine", {}).get("sold", 0)) > 0, "waiting": int(Play.waiting_by.get(tid, 0)),
+		"broke": int(b.purse) == 0 and int(b.last_upkeep) > int(b.last_rent) and int(b.rent_days) > 0}
+
+
+## The shown town's approval, 0 to 100.
+func shown_approval() -> Dictionary:
+	return approval_by.get(Towns.active if Towns.on else 0, {"score": 50, "parts": []})
+
+
+## A family leaves a town whose approval has stayed very low (G6): one with no job first, the
+## furthest from the well. Returns true if one went.
+func family_leaves(tid: int) -> bool:
+	var from := jobless_homes(tid)
+	if from.is_empty():
+		for h in plots.houses:
+			if h.kind != "annex" and int(h.get("town", 0)) == tid and int(Play.homes.get(Play.plot_id(h), 0)) > 0:
+				from.append(Play.plot_id(h))
+	if from.is_empty():
+		return false
+	var id: String = from[0]
+	Play.homes[id] = int(Play.homes[id]) - 1
+	if int(Play.homes[id]) <= 0:
+		Play.homes.erase(id)
+		Play.home_town.erase(id)
+	return true
+
+
 ## What the game says about arrivals, for the panel.
 func arrivals_line() -> String:
 	var n := Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var wealth := float(shown().get("wealth", 0.0))
-	var wait := Play.arrival_seconds(n, wealth, Growth.speed)
+	var wait := Approval.arrival_seconds(n, float(shown_approval().score), Growth.speed)
 	var t := ""
 	if shown_waiting() > 0:
 		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
@@ -2923,11 +2980,11 @@ func arrivals_line() -> String:
 	elif shown_room() <= 0:
 		t = "Nobody comes: no approved plot is free.\nApprove more plots with the brush."
 	elif wait <= 0.0:
-		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: too few needs are met."
+		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
 	else:
 		t = "Next family in about %d s (%d place%s free)" % [int(ceil(maxf(0.0, wait - float(Towns.book().grow_t)))), shown_room(), "" if shown_room() == 1 else "s"]
 		if n >= int(Play.cfg.arrivals.first_families):
-			t += "\nThey come %s: needs met %d%%." % [pace_word(Play.arrival_rate(n, wealth)), int(round(wealth * 100.0))]
+			t += "\nThey come %s: approval %d%%." % [pace_word(Approval.rate(n, float(shown_approval().score))), int(shown_approval().score)]
 	return t
 
 

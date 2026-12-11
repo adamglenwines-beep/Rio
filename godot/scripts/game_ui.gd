@@ -186,7 +186,7 @@ func _top_bar() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
-	for id in ["coin", "stone", "families"] + Array(cfg.needs):
+	for id in ["coin", "stone", "families", "approval"] + Array(cfg.needs):
 		var b := style_button(Button.new())
 		b.name = "Bar_" + id
 		b.custom_minimum_size = Vector2(118, 0)
@@ -406,6 +406,8 @@ func detail(id: String) -> String:
 		return t
 	if id == "stone":
 		return field.stone_lines()
+	if id == "approval":                                    # G6
+		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	if id == "families":
 		if hh.is_empty() or int(hh.get("families", 0)) == 0:
 			return "Families%s\nNo families yet.\n\n" % _of_town() + field.arrivals_line()
@@ -447,6 +449,11 @@ func update() -> void:
 	town_btn.text = (str(tb.name) if str(tb.name) != "" else "The town") + ("  ›" if many else "")
 	town_btn.disabled = not many
 	(bar_items.stone as Button).text = "Stone  %d" % int(Trades.stock.get("stone", 0))
+	Approval.ready()
+	var ap := int(field.shown_approval().score)                # G6
+	(bar_items.approval as Button).text = "Approval  %d%%" % ap
+	(bar_items.approval as Button).add_theme_color_override("font_color", col("problem" if ap < int(Approval.cfg.low) else "text"))
+	(bar_items.approval as Button).add_theme_color_override("font_hover_color", col("problem" if ap < int(Approval.cfg.low) else "text"))
 	for need in cfg.needs:
 		var share := _need_share(need)
 		var b: Button = bar_items[need]

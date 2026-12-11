@@ -1,0 +1,22 @@
+{
+ "about": "G6: approval, each town's own score from 0 to 100 (rules in scripts/approval.gd; Manor Lords is the model). base = where a town starts. needs: (share of needs met - needs_middle) x needs_weight points, so with the numbers here every need met gives +30 and none met -30. variety: each kind of food past the first that reaches at least variety_share of the families gives variety_each points, up to variety_most extra kinds. faith = points for the best step the town has: [none, shrine, chapel, church]. osteria = points when wine is being served. waiting_each = points lost for each family waiting for a plot, up to waiting_most. broke = points lost when the purse is empty and upkeep is more than rent. Arrivals: under stop_below nobody new comes; from there to 100 the pace climbs from rate_low to rate_high times the plain pace (play.json arrivals.seconds); the first families (play.json arrivals.first_families) come at the plain pace regardless. Leaving (Claude's pick: included, gently): under leave_below for leave_after_days rent days running, leave_each families leave each rent day (a family with no job first; the first families never leave). leaving=false switches it off. low = under this the top bar shows approval in the problem colour.",
+ "base": 50,
+ "needs_middle": 0.5,
+ "needs_weight": 60,
+ "variety_share": 0.25,
+ "variety_each": 5,
+ "variety_most": 2,
+ "faith": [-4, 0, 3, 6],
+ "osteria": 4,
+ "waiting_each": 2,
+ "waiting_most": 10,
+ "broke": 5,
+ "stop_below": 35,
+ "rate_low": 0.25,
+ "rate_high": 2.0,
+ "leaving": true,
+ "leave_below": 25,
+ "leave_after_days": 2,
+ "leave_each": 1,
+ "low": 35
+}
