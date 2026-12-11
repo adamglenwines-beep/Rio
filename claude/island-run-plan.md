@@ -227,7 +227,7 @@ browser download under 100 MiB so it loads in a sensible time.
   The wood store stops supplying fuel without limit; fuel now comes from woodcutters. Stone is a
   new good that the town stores (see A2). Rules first, with tests; then drawing. *Done when*
   tests pass and the review pictures show both functions working.
-- [ ] **A2 · The store house (magazzino).** A placeable building. Producers (fishing,
+- [in progress: run/A2] **A2 · The store house (magazzino).** A placeable building. Producers (fishing,
   woodcutter, quarry) deliver to the nearest store in reach; stalls draw from a store. **The
   player chooses which stall(s) a store supplies.** Shown in the pop-up info. Without a store,
   producers carry straight to the stall as now. *Done when* a town with a store feeds stalls you
