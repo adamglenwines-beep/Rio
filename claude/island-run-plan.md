@@ -152,7 +152,7 @@ browser download under 100 MiB so it loads in a sensible time.
 ## The checklist
 
 ### Stage 0: room to grow
-- [in progress: run/S0] **S0 · Download size.** Make room for this run's models. In order: (1) switch the
+- [x] v1.64 (lossy textures were enough: 102.7 MB → 51.6 MB; step 3 not needed) **S0 · Download size.** Make room for this run's models. In order: (1) switch the
   imported textures from lossless to lossy (WebP or the compressed import Godot offers for the
   web) on a test branch first, and compare the fixed views side by side; keep it only if nothing
   visibly worsens; (2) leave unused texture folders out of the export (`exclude_filter`);
