@@ -2349,6 +2349,12 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Stand-in: the chapel is drawn by code.
 - Checks: all tests 228 / 0 failed; scripted game; UI check 0 faults; views unchanged.
 
+### B1 · Harbour pieces in the game → v1.73 · Harbour pieces
+- Dock, slipway, dockhouse placeable and snapped to the shore; dockhouse on a dock's end; levels 1 to 5 by a pop-up button; three piazza-scene buildings placeable; two-row build cards.
+- Readings taken without asking: "hand-carry until there is a dock" = a fishing family feeds 4, not 5, with no dock or slipway within 120 m; the dockhouse is a store house; levels change the look only; level prices guessed (`claude/harbour-dockhouse.md` leaves them open); of the piazza scene only the two boat houses and the olive press were made placeable (its houses are ordinary houses; churches left out), with no rule, facing south.
+- Weak: scene buildings cannot be turned and sit on a plain block on slopes; Build strip is tall; boats do not use the dock yet.
+- Checks: all tests 0 failed (trades 68); scripted game places all six; UI check 0 faults at three sizes; views unchanged.
+
 ### A4 · Bulk function brush → v1.72 · The function brush
 - `Uses.brush` rule, `paint` tool, strip buttons, tests (11 checks).
 - Readings taken without asking: same radius as the approve brush; a stroke replaces existing functions without asking; the town is re-planned once on release; a plain-home brush is included.
