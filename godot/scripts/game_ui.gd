@@ -38,6 +38,37 @@ var clock_lbl: Label
 var _tick := 0.0
 
 
+static var icon_list := {}
+static var icons_off := false
+
+## The picture called `name` (data/icons.json, top_bar or build_cards), or null when icons are off.
+static func icon(name: String) -> Texture2D:
+	ready()
+	if icons_off or not bool(cfg.icons.on):
+		return null
+	if icon_list.is_empty():
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/icons.json"))
+		for set_name in ["top_bar", "build_cards"]:
+			for k in d[set_name]:
+				icon_list[k] = str(d[set_name][k].file)
+	if not icon_list.has(name) or not ResourceLoader.exists(icon_list[name]):
+		return null
+	return load(icon_list[name])
+
+
+## Put a picture on a button: beside the text (top = false) or above it (a card).
+static func set_icon(b: Button, name: String, width: int, top := false) -> void:
+	var t := icon(name)
+	if t == null:
+		return
+	b.icon = t
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", width)
+	if top:
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+
+
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui.json"))
@@ -148,6 +179,10 @@ func _top_bar() -> void:
 		var b := style_button(Button.new())
 		b.name = "Bar_" + id
 		b.custom_minimum_size = Vector2(118, 0)
+		if icon(id) != null:
+			set_icon(b, id, int(cfg.icons.bar))
+			b.custom_minimum_size = Vector2(float(cfg.icons.bar_item), 0)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.mouse_entered.connect(func():
 			_hover_id = id
 			_hover_t = 0.0)
@@ -305,6 +340,7 @@ func toast(text: String) -> void:
 		return
 	toast_label.text = text
 	toast_panel.visible = true
+
 	_toast_t = float(cfg.toast_seconds)
 
 
@@ -441,6 +477,9 @@ func _fill_strip() -> void:
 					field.set_tool("place")
 					update())
 				b.custom_minimum_size = Vector2(120, 52)
+				if icon(str(cfg.icons.cards.get(k, ""))) != null:
+					set_icon(b, str(cfg.icons.cards[k]), int(cfg.icons.card), true)
+					b.custom_minimum_size = Vector2(float(cfg.icons.card) + 24.0, float(cfg.icons.card) * 0.75 + float(cfg.icons.card_text))
 				b.name = "Card_" + k
 				style_button(b, k == field.place_kind)
 				if Coin.cannot_afford(k) != "":
@@ -458,6 +497,8 @@ func _process(delta: float) -> void:
 		_tick = 0.0
 		update()
 	if _toast_t > 0.0:
+		if strip and strip.visible:                      # sit just above the strip, however tall it is
+			toast_panel.offset_bottom = strip.position.y - get_viewport().get_visible_rect().size.y - 10.0
 		_toast_t -= delta
 		if _toast_t <= 0.0:
 			toast_panel.visible = false

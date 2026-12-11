@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.67 | Icons and build cards | Small pictures rendered from the game's own models: on the top bar numbers, on each build card with its cost, and beside each house function. 21 icons made; 12 in use so far |
 | v1.66 | New screen layout | The tall side panel is gone: numbers along the top, tools along the bottom, a goal card top left, and a pop-up beside the house you click. Fits a 1280x720 screen. The old controls are behind **Test tools** |
 | v1.65 | The island: Capraia | **The game now opens on an island**: Capraia, 210 m by 375 m, with a port cove, wild west cliffs, terraced east slopes, springs and marked resources. The first-playable steps work at the cove |
 | v1.64 | Smaller download (same game) | The browser download is half the size (51.6 MB, was 102.7 MB). Nothing in the game changes. Makes room for the island run |
@@ -57,6 +58,23 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.67 · Icons and build cards
+**See it:** open the game (hard refresh); the label reads **v1.67 · Icons and build cards**. Look along the top bar, then press **Build** at the bottom for the cards. With **Functions** chosen, click a house: each function has a small picture.
+![v1.67 screen](godot/screenshots/review/v1.67-icons-screen.jpg)
+*Left: v1.66. Right: v1.67, both at 1280x720 with Build chosen.*
+![v1.67 close](godot/screenshots/review/v1.67-icons-close.jpg)
+*The top bar and the build cards at full size, cut from the same picture.*
+![v1.67 all icons](godot/screenshots/review/v1.67-icons-all.jpg)
+*The full set side by side. Top row: the top-bar set. Below: build cards and house jobs. Stone, wood, chapel, store house, dock, slipway, dockhouse, woodcutter and quarry are ready for later builds and not in the game yet.*
+- **What changed:** 21 icons rendered in Blender on one plain plate. Where a model exists in the kit it is used (fish stall, shrine niche, gozzo, dock pieces, dockhouse, stone blocks, log pile); the rest are new small models with textures from the library, made only for the pictures (coins, family, bucket, fish, firewood bundle, cross, wood store, chapel, store house, pink house, chopping block, pickaxe). Similar ones differ by shape and direction: fuel is an upright tied bundle, wood is long logs lying flat; stone is a stepped stack seen from the other side. The build cards are now a picture with name and cost under it. The goal message now sits above the cards instead of over them.
+- **Claude's read:** the build cards are the clear win: you can tell the four apart without reading. On the top bar the icons come out about 20 pixels high, which is small; coin, water, fish and the cross read, **families** (three peg figures) and **fuel** are harder to make out at that size. The well on the Fountain card is the old stand-in well, not one of the five new ones (those go in with the next build). Kit pieces are flat colour and the new models are textured, so the set is not perfectly of one family. Stone and quarry look like putty. The cross for faith could be read as a grave.
+- **What got worse:** the build strip is taller (it covers more of the shore while Build is open). Top-bar items are wider. Download up 0.5 MB.
+- **Only you can judge:** whether any two icons look alike to you at a glance; whether the top-bar icons are too small on your screen (`icons.bar` in `godot/data/ui.json`; the bar height limits them); whether peg-figure families and the cross are the right pictures.
+- **Checks:** screen-edge check 0 faults in four states at the three sizes; rule and UI tests 133 checks, 0 failed; browser build opens here without errors. Icons were looked at in the real screen at 1280x720 and 1920x1080.
+- **Timings:** unchanged (nothing in the world is drawn differently). Browser download: 53.9 MB (51.4 MiB), limit 100 MiB.
+- **Switch:** `"on": false` under `icons` in `godot/data/ui.json`, or `--noicons` on the command line, gives the text-only screen back. There is no button for it in the game.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.66 · New screen layout
 **See it:** open the game (hard refresh). The label, now in the top-left corner of the bar, reads **v1.66 · New screen layout**. Along the top: Coin, Families, Water, Food, Fuel, Faith; rest the mouse on any of them for the detail. Along the bottom: **Roads**, **Approve plots**, **Build**, **Functions**, **Boxes view**. Top left: the current goal. **Menu** (top right) has New game, how fast families arrive, the reach view and help. **Test tools** (top right) brings back every old switch.
