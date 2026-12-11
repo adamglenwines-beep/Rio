@@ -67,7 +67,7 @@ spend a development point, and (from J3) found a town on another island by boat.
 ## The checklist
 
 ### Part 1: fixes from v1.75
-- [in progress: run/F1] **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
+- [x] v1.76 **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
   clock**. A family **keeps the town it joined**: founding a new town never takes over another
   town's houses (houses belong to the town whose lanes they were approved from; Claude's pick
   for how). Town 2 gets its own goal list. The top bar shows the town under the camera or the
@@ -204,21 +204,11 @@ spend a development point, and (from J3) found a town on another island by boat.
   trading-post style: set goods to import or export, at prices in data; a trading ship comes and
   goes off the edge of the map. Imports can feed the placeholder clothing chain (G4) and bring
   goods the islands lack (for example grain); exports sell wine, lemons and fish. Coin goes to
-  that town's purse. *Done when* a scripted
+  that town's purse. *Done when* a scripted trade buys and sells and the coin and stock change.
 
-> **Note from Claude (11 Dec 2026):** Adam's message was cut off at this point, in the middle of
-> J6's "Done when" line, so the rest of his plan never arrived. Everything above this note is
-> his text, word for word. The two items below are Claude's fill-in, taken from the shape of the
-> earlier plans, so the run has something to work to. Adam: replace them with your own text if
-> they differ.
->
-> - **J6 "Done when" (Claude's reading):** a scripted game places a trade post, exports a good
->   and imports another, the trading ship's visit shows in a few frames, and that town's purse
->   changes by the prices in data.
-
-## End of each session (Claude's fill-in; as `claude/island-run-plan.md`)
-Final message, and the same in `PROGRESS.md`: which chunks were finished (with versions), which
-is in progress and on which branch, what was skipped and why, what got worse, the browser
+## End of each session
+Final message, and the same in `PROGRESS.md`: which chunks were finished (with versions),
+which is in progress and on which branch, what was skipped and why, what got worse, the browser
 download size, the live link https://adamglenwines-beep.github.io/Rio/godot-web/ with the label
-Adam should see, how to play the new game step by step from a new game, the numbers in
-`TUNING.md` most worth his eye first, and a pointer to `REVIEW.md`.
+Adam should see, how to play the new things step by step, and pointers to `REVIEW.md` and
+`TUNING.md`.

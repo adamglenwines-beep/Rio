@@ -191,7 +191,7 @@ func house_efforts(town: Dictionary) -> Dictionary:
 			towns[int(h.get("town", -1))] = true
 		for tn in towns:
 			var mine: Array = town.get("services", [])
-			if towns.size() > 1:
+			if towns.size() > 1 or tn != -1:                       # F1: a house with a town is served by that town's buildings only
 				mine = mine.filter(func(s): return int(s.get("town", -1)) == tn)
 			var dist := effort_map(cfg.needs[need].from, mine)
 			for h in town.get("houses", []):

@@ -35,6 +35,7 @@ var toast_panel: PanelContainer
 var toast_label: Label
 var _toast_t := 0.0
 var clock_lbl: Label
+var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
 
 
@@ -172,6 +173,13 @@ func _top_bar() -> void:
 	ver.text = version_text
 	ver.name = "Version"
 	row.add_child(ver)
+	town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click.", func():
+		field.show_town(Towns.next_active(), true))
+	town_btn.name = "Bar_town"
+	town_btn.custom_minimum_size = Vector2(float(cfg.sizes.get("town_button", 150)), 0)
+	town_btn.clip_text = true
+	town_btn.add_theme_color_override("font_color", col("heading"))
+	town_btn.add_theme_color_override("font_hover_color", col("heading"))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
@@ -365,19 +373,24 @@ func _need_share(need: String) -> float:
 func _need_count(need: String) -> Array:
 	var out := [0, 0]
 	for k in cfg.need_groups.get(need, [need]):
-		var n: Array = field.hh.get("needs", {}).get(k, [0, 0])
+		var n: Array = field.shown().get("needs", {}).get(k, [0, 0])
 		out[0] += int(n[0])
 		out[1] += int(n[1])
 	return out
+
+
+## " of Porto Vecchio" once there is more than one town.
+func _of_town() -> String:
+	return (" of " + str(Towns.book().name)) if Towns.books.size() > 1 and str(Towns.book().name) != "" else ""
 
 
 ## What a hover panel says.
 func detail(id: String) -> String:
 	Coin.ready()
 	Households.ready()
-	var hh: Dictionary = field.hh
+	var hh: Dictionary = field.shown()
 	if id == "coin":
-		var t: String = "Coin\nIn the purse: %d\n%s" % [Coin.purse, field.coin_lines().split("\n")[1]]
+		var t: String = "Coin%s\nIn the purse: %d\n%s" % [_of_town(), Coin.purse, field.coin_lines().split("\n")[1]]
 		t += "\nRent by family: poor %d, getting by %d, prosperous %d" % [int(Coin.cfg.rent.poor), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]
 		t += "\n\nCosts"
 		for k in field.service_order():
@@ -387,14 +400,14 @@ func detail(id: String) -> String:
 		return field.stone_lines()
 	if id == "families":
 		if hh.is_empty() or int(hh.get("families", 0)) == 0:
-			return "Families\nNo families yet.\n\n" + field.arrivals_line()
+			return "Families%s\nNo families yet.\n\n" % _of_town() + field.arrivals_line()
 		var lv := PackedStringArray()
 		for l in hh.levels:
 			lv.append("level %d: %d" % [l, hh.levels[l]])
 		var nl := ""
 		for need in hh.needs:
 			nl += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
-		return "Families\n%d families in %d houses\n%s\npoor %d, getting by %d, prosperous %d\nneeds met on average: %d%%%s\n\n%s" % [hh.families, hh.houses, ", ".join(lv),
+		return "Families%s\n%d families in %d houses\n%s\npoor %d, getting by %d, prosperous %d\nneeds met on average: %d%%%s\n\n%s" % [_of_town(), hh.families, hh.houses, ", ".join(lv),
 			hh.bands.poor, hh.bands.getting_by, hh.bands.prosperous, int(round(hh.wealth * 100.0)), nl, field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
@@ -417,7 +430,12 @@ func update() -> void:
 		return
 	Coin.ready()
 	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
-	(bar_items.families as Button).text = "Families  %d" % Play.families()
+	(bar_items.families as Button).text = "Families  %d" % Play.families(Towns.active if Towns.books.size() > 1 else -1)
+	var tb := Towns.book()
+	var many := Towns.ids().size() > 1
+	town_btn.visible = bool(tb.placed)
+	town_btn.text = (str(tb.name) if str(tb.name) != "" else "The town") + ("  ›" if many else "")
+	town_btn.disabled = not many
 	(bar_items.stone as Button).text = "Stone  %d" % int(Trades.stock.get("stone", 0))
 	for need in cfg.needs:
 		var share := _need_share(need)
@@ -437,14 +455,15 @@ func update() -> void:
 
 
 func _fill_goal() -> void:
-	var goals: Array = Coin.cfg.goals
+	var goals: Array = Coin.goals_of()
+	var whose := (str(Towns.book().name) + ": ") if Towns.books.size() > 1 else ""
 	if Coin.goal >= goals.size():
-		goal_head.text = "Every goal reached"
+		goal_head.text = whose + "every goal reached"
 		goal_body.text = "The village is yours to grow."
 	else:
 		var g: Dictionary = goals[Coin.goal]
-		var st := Coin.goal_state(g, field.last_fams)
-		goal_head.text = "Goal %d of %d" % [Coin.goal + 1, goals.size()]
+		var st := Coin.goal_state(g, field.shown_fams())
+		goal_head.text = "%sgoal %d of %d" % [whose, Coin.goal + 1, goals.size()] if whose != "" else "Goal %d of %d" % [Coin.goal + 1, goals.size()]
 		var t := str(g.name)
 		for p in st.parts:
 			t += "\n%s %d of %d %s" % ["✓" if p.done else "·", int(p.have), int(p.want), str(p.text)]

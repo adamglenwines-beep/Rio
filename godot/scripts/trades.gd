@@ -59,21 +59,66 @@ static func supplies(trade: String, near := {}) -> int:
 	return int(round(lerpf(float(T.feeds), float(T.least), t)))
 
 
-## Stored goods (stone), added to every rent day (A1).
-static var stock := {}
+## Stored goods (stone), added to every rent day (A1). F1: each town has its own stock, kept
+## in its book (towns.gd); this name is the ACTIVE town's.
+static var stock: Dictionary:
+	get: return Towns.book().stock
+	set(v): Towns.book().stock = v
 
 
 static func reset() -> void:
-	stock = {}
+	for id in Towns.ids(false):
+		Towns.book(id).stock = {}
 
 
-## The end of a day: what the trades made goes into the town's stock.
-static func day(w: Dictionary) -> void:
+## The end of a day in one town: what its trades made goes into its stock. `w` = that town's
+## own day (work() is run town by town).
+static func day(w: Dictionary, tid := -1) -> void:
 	ready()
+	var st: Dictionary = Towns.book(tid).stock
 	for g in w.get("made", {}):
-		stock[g] = int(stock.get(g, 0)) + int(w.made[g])
+		st[g] = int(st.get(g, 0)) + int(w.made[g])
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
-			stock[g] = mini(int(stock[g]), int(cfg.stores.loose_stone))
+			st[g] = mini(int(st[g]), int(cfg.stores.loose_stone))
+
+
+## Several towns' days put together for drawing and for the whole-island lists (F1). Each
+## entry of `parts` is [work() result, that town's services as places in the full list].
+## Stall and store "service" numbers are turned back into places in the full list.
+static func merge(parts: Array) -> Dictionary:
+	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "stores": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}}
+	for part in parts:
+		var w: Dictionary = part[0]
+		var idx: Array = part[1]
+		for k in ["jobs", "boats", "made"]:
+			for id in w[k]:
+				out[k][id] = (int(out[k].get(id, 0)) + int(w[k][id])) if k == "made" else w[k][id]
+		for need in w.supplied:
+			if not out.supplied.has(need):
+				out.supplied[need] = {}
+			out.supplied[need].merge(w.supplied[need])
+		for g in w.goods:
+			if not out.goods.has(g):
+				out.goods[g] = w.goods[g].duplicate()
+			else:
+				for k in w.goods[g]:
+					out.goods[g][k] = int(out.goods[g].get(k, 0)) + int(w.goods[g][k])
+		for k in ["caught", "eaten_at_home", "carried", "no_stall", "sold", "left"]:
+			out[k] = int(out[k]) + int(w[k])
+		var base: int = out.stalls.size()
+		for st in w.stalls:
+			var c: Dictionary = st.duplicate()
+			c.service = idx[int(st.service)]
+			out.stalls.append(c)
+		for st in w.get("stores", []):
+			var c2: Dictionary = st.duplicate(true)
+			c2.service = idx[int(st.service)]
+			for l in c2.links:
+				l.stall = int(l.stall) + base
+			out.stores.append(c2)
+	out.fed = out.supplied.get("food", {})
+	return out
 
 
 ## One day's work, calculated (nobody is shown walking). `hh`: the household rules object,

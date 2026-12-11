@@ -12,11 +12,27 @@ extends RefCounted
 static var cfg := {}
 static var on := false               # the game rules; off = the test field as before
 static var approved := []            # spots (Vector2) the player approved: a plot is approved when one lies in it
+static var approved_town := []       # F1: for each of those spots, the town (id) the plot was approved for; it never changes
 static var homes := {}               # plot id -> how many families live there
-static var waiting := 0              # families who lost their house and have no place yet
-static var room := 0                 # free places on approved plots after the last settle
+static var home_town := {}           # F1: plot id -> the town its families belong to
+static var waiting_by := {}          # F1: town id -> families who lost their house and have no place yet
+static var room_by := {}             # F1: town id -> free places on that town's approved plots after the last settle
 static var arrived := 0              # families that have ever come
-static var origins := []             # T2: the wells of towns founded later; a plot's cost is its distance to the nearest of these or the first town's start
+static var origins := {}             # F1: town id -> where that town fills from (its well); a town not listed fills from the first town's start
+static var waiting: int:             # all towns together
+	get:
+		var n := 0
+		for t in waiting_by:
+			n += int(waiting_by[t])
+		return n
+	set(v): waiting_by = {0: v}
+static var room: int:
+	get:
+		var n := 0
+		for t in room_by:
+			n += int(room_by[t])
+		return n
+	set(v): room_by = {0: v}
 static var blocked := Callable()     # T2: (plot) -> true if nobody may settle there yet (it lies by a town still being founded)
 static var colours := true           # trade colours (v1.59): the function sets the wall colour
 
@@ -29,9 +45,12 @@ static func ready() -> void:
 ## A new game: nobody lives anywhere and nothing is approved.
 static func reset() -> void:
 	approved = []
+	approved_town = []
 	homes = {}
-	waiting = 0
-	room = 0
+	home_town = {}
+	waiting_by = {}
+	room_by = {}
+	origins = {}
 	arrived = 0
 
 
@@ -47,17 +66,28 @@ static func is_approved(h: Dictionary) -> bool:
 	return false
 
 
-static func families() -> int:
+## The town (id) a plot was approved for; 0 if it is not approved or nothing was recorded.
+static func plot_town(h: Dictionary) -> int:
+	for i in approved.size():
+		if Plots._inside(h.poly, approved[i]):
+			return int(approved_town[i]) if i < approved_town.size() else 0
+	return 0
+
+
+## Families housed: in every town, or (tid >= 0) in one.
+static func families(tid := -1) -> int:
 	var n := 0
 	for id in homes:
-		n += int(homes[id])
+		if tid < 0 or int(home_town.get(id, 0)) == tid:
+			n += int(homes[id])
 	return n
 
 
 ## The brush: approve (or take back) every plot whose middle is within `radius` of `at`, or that
 ## `at` lies in. Added pieces follow their house and are skipped here. A plot with a family in
 ## it cannot be taken back. Returns how many plots changed.
-static func brush(planned: Array, at: Vector2, radius: float, add: bool) -> int:
+## F1: `town_for` (optional): (plot) -> the town it is approved for; without it, town 0.
+static func brush(planned: Array, at: Vector2, radius: float, add: bool, town_for := Callable()) -> int:
 	var n := 0
 	for h in planned:
 		if h.kind == "annex":
@@ -67,22 +97,26 @@ static func brush(planned: Array, at: Vector2, radius: float, add: bool) -> int:
 		if add:
 			if not is_approved(h):
 				approved.append(h.c)
+				approved_town.append(int(town_for.call(h)) if town_for.is_valid() else 0)
 				n += 1
 		elif is_approved(h) and not homes.has(plot_id(h)):
 			for i in range(approved.size() - 1, -1, -1):
 				if Plots._inside(h.poly, approved[i]):
 					approved.remove_at(i)
+					if i < approved_town.size():
+						approved_town.remove_at(i)
 			n += 1
 	return n
 
 
-## Who lives where now. `planned`: the plots that may be built on. `origin`: where the town
-## began (new families settle near it first, as in growth.gd, with its numbers). `cap`
+## Who lives where now. `planned`: the plots that may be built on. `origin`: where the first
+## town began (new families settle near it first, as in growth.gd, with its numbers). `cap`
 ## (optional): (plot) -> the most families that plot may hold now. `arrivals`: new families
-## coming this time. Families already housed stay put; waiting and new ones take the cheapest
-## free places on approved plots; those who find none wait. Returns what Growth.apply returns:
-## {"houses": the plots built (copies, with "floors" as built and "families"), "empty": the rest}.
-static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals := 0) -> Dictionary:
+## coming this time: a number (they come to town 0) or {town id: families} (F1). Families
+## already housed stay put; waiting and new ones take the cheapest free places on their own
+## town's approved plots; those who find none wait. Returns what Growth.apply returns:
+## {"houses": the plots built (copies, with "floors" as built, "families" and "town"), "empty": the rest}.
+static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals = 0) -> Dictionary:
 	ready()
 	Growth.ready()
 	var by_id := {}
@@ -91,34 +125,43 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 			by_id[plot_id(planned[i])] = i
 	for id in homes.keys():                                  # a plot that has gone: its families wait
 		if not by_id.has(id):
-			waiting += int(homes[id])
+			var t0 := int(home_town.get(id, 0))
+			waiting_by[t0] = int(waiting_by.get(t0, 0)) + int(homes[id])
 			homes.erase(id)
-	var slots := []
+			home_town.erase(id)
+	var slots := {}                                          # town id -> [[cost, plot]]
 	var rng := RandomNumberGenerator.new()
 	for i in planned.size():
 		var h: Dictionary = planned[i]
 		if h.kind == "annex" or not is_approved(h) or (blocked.is_valid() and bool(blocked.call(h))):
 			continue
 		rng.seed = int(h.seed) * 31 + 7
-		var near := (h.m as Vector2).distance_to(origin)
-		for o in origins:
-			near = minf(near, (h.m as Vector2).distance_to(o))
-		var cost := near + float(Growth.cfg.jitter) * rng.randf()
+		var t := plot_town(h)
+		var from: Vector2 = origins.get(t, origin)
+		var cost := (h.m as Vector2).distance_to(from) + float(Growth.cfg.jitter) * rng.randf()
 		var most := maxi(1, int(h.floors) - 1)
 		if cap.is_valid():
 			most = mini(most, maxi(1, int(cap.call(h))))
+		if not slots.has(t):
+			slots[t] = []
 		for f in range(int(homes.get(plot_id(h), 0)), most):
-			slots.append([cost + f * float(Growth.cfg.spread), i])
-	slots.sort_custom(func(a, b): return a[0] < b[0])
-	arrived += arrivals
-	waiting += arrivals
-	var k := 0
-	while waiting > 0 and k < slots.size():
-		var id := plot_id(planned[slots[k][1]])
-		homes[id] = int(homes.get(id, 0)) + 1
-		waiting -= 1
-		k += 1
-	room = slots.size() - k
+			slots[t].append([cost + f * float(Growth.cfg.spread), i])
+	var coming: Dictionary = arrivals if arrivals is Dictionary else {0: int(arrivals)}
+	for t in coming:
+		arrived += int(coming[t])
+		waiting_by[t] = int(waiting_by.get(t, 0)) + int(coming[t])
+	room_by = {}
+	for t in slots:
+		var list: Array = slots[t]
+		list.sort_custom(func(a, b): return a[0] < b[0])
+		var k := 0
+		while int(waiting_by.get(t, 0)) > 0 and k < list.size():
+			var id := plot_id(planned[list[k][1]])
+			homes[id] = int(homes.get(id, 0)) + 1
+			home_town[id] = t
+			waiting_by[t] = int(waiting_by[t]) - 1
+			k += 1
+		room_by[t] = list.size() - k
 	var houses := []
 	var empty := []
 	var place := {}
@@ -132,6 +175,7 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 			continue
 		var c: Dictionary = h.duplicate(true)
 		c["families"] = n
+		c["town"] = int(home_town.get(plot_id(h), 0))
 		c["floors"] = 1 + n
 		c["key"] = "%sg%d" % [h.key, c.floors]
 		place[i] = houses.size()

@@ -7,6 +7,137 @@ static var cfg := {}
 static var on := true
 static var look := 0                    # 0 = the look follows the families; 1 to 5 = shown as that look (Test tools)
 
+## F1: every town keeps its own book: purse, stock, goals, arrival clock, settlers and the food
+## they brought. A book is a plain Dictionary, found by the town's number (its id). The id is
+## written on the town's well ("town") and on every house and placed thing that belongs to it.
+## `active` is the town the top bar shows. Book 0 always exists: it is the first town (and the
+## only one on test grounds with no wells).
+static var books := {}
+static var active := 0
+static var _next := 1
+
+
+## Start again: one empty book, number 0, for the first town.
+static func reset_books() -> void:
+	books = {}
+	_next = 1
+	active = 0
+	books[0] = _blank(0)
+
+
+static func _blank(id: int) -> Dictionary:
+	return {"id": id, "name": "", "at": Vector2.ZERO, "placed": false, "founded": true, "from": -1,
+		"purse": 0, "stock": {}, "goal": 0, "goals": "goals", "last_rent": 0, "last_upkeep": 0, "kept": [], "rent_days": 0,
+		"grow_t": 0.0, "due": 0, "food": 0, "moved": 0}
+
+
+## The book of town `id` (-1 or an unknown number = the active town's).
+static func book(id := -1) -> Dictionary:
+	if books.is_empty():
+		reset_books()
+	if id < 0 or not books.has(id):
+		id = active if books.has(active) else 0
+	return books[id]
+
+
+## A well has been placed at `at`: the book it gets. The first well takes book 0 (the first
+## town, with the starting purse already in it); every later one gets a new, empty book, not
+## founded yet if it starts as a construction site. `from` = the town that founds it.
+static func open_book(at: Vector2, name: String, founded: bool, from := -1) -> int:
+	if books.is_empty():
+		reset_books()
+	var b: Dictionary = books[0]
+	if bool(b.placed):
+		b = _blank(_next)
+		_next += 1
+		b.goals = "goals_later"
+		books[int(b.id)] = b
+	b.placed = true
+	b.at = at
+	b.name = name
+	b.founded = founded
+	b.from = from
+	return int(b.id)
+
+
+## A well was taken away again: its book goes (book 0 is only emptied of its place).
+static func close_book(id: int) -> void:
+	if id == 0 or not books.has(id):
+		if books.has(0):
+			books[0].placed = false
+		return
+	books.erase(id)
+	if active == id:
+		active = 0
+
+
+## The towns' numbers, in order. `founded_only` leaves out towns still being founded.
+static func ids(founded_only := true) -> Array:
+	if books.is_empty():
+		reset_books()
+	var out := []
+	for id in books:
+		if not founded_only or bool(books[id].founded):
+			out.append(id)
+	out.sort()
+	return out
+
+
+## The next town after the active one, for the top bar's switch.
+static func next_active() -> int:
+	var l := ids()
+	var i := l.find(active)
+	active = int(l[(i + 1) % l.size()]) if not l.is_empty() else 0
+	return active
+
+
+## A name for a town founded at `at`: the nearest named place within `name_within` metres
+## (`places`: [{"at": Vector2, "label": String}]), or "Town N".
+static func name_for(at: Vector2, places: Array, n: int) -> String:
+	ready()
+	var best := ""
+	var bd := float(cfg.get("name_within", 40.0))
+	for p in places:
+		var d := (p.at as Vector2).distance_to(at)
+		if d < bd:
+			bd = d
+			best = str(p.label)
+	return best if best != "" else "Town %d" % n
+
+
+## The town (id) of the well nearest `at` in a straight line, among the wells given by
+## `services`; `with_sites` counts towns still being founded too. -1 when there is none.
+static func nearest_id(at: Vector2, services: Array, with_sites := false) -> int:
+	ready()
+	var best := -1
+	var bd := INF
+	for s in services:
+		if str(s.kind) != str(cfg.well) or (s.has("site") and not with_sites):
+			continue
+		var d := (s.at as Vector2).distance_to(at)
+		if d < bd:
+			bd = d
+			best = int(s.get("town", 0))
+	return best
+
+
+## The well of town `id` in `services` (its place in that list), or -1.
+static func well_of(id: int, services: Array) -> int:
+	ready()
+	for i in services.size():
+		if str(services[i].kind) == str(cfg.well) and int(services[i].get("town", 0)) == id:
+			return i
+	return -1
+
+
+## The look of every well from each town's own count of families (F1): {well's place in
+## services: 1 to 5}. `counts`: {town id: families}.
+static func looks_by(services: Array, counts: Dictionary) -> Dictionary:
+	var out := {}
+	for i in wells(services):
+		out[i] = look_for(int(counts.get(int(services[i].get("town", 0)), 0)))
+	return out
+
 
 static func ready() -> void:
 	if cfg.is_empty():

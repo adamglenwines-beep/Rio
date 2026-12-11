@@ -1,5 +1,5 @@
 {
- "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal.",
+ "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal. F1: each town has its own purse and its own goals. `goals` is the first town's list; `goals_later` is the list every town founded later works through.",
  "start": 70,
  "costs": {
   "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
@@ -67,5 +67,27 @@
   "boat_house_tall": 0,
   "boat_house": 0,
   "olive_press": 0
- }
+ },
+ "goals_later": [
+  {
+   "name": "New roots: house 4 families",
+   "families": 4,
+   "reward": 20
+  },
+  {
+   "name": "Standing on its own: 8 families with water and food",
+   "families": 8,
+   "needs": [
+    "water",
+    "food"
+   ],
+   "reward": 40
+  },
+  {
+   "name": "A second village: 14 families, half of them prosperous",
+   "families": 14,
+   "prosperous_share": 0.5,
+   "reward": 0
+  }
+ ]
 }

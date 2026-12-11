@@ -9,13 +9,28 @@ extends RefCounted
 ## something to aim at; reaching one pays a reward and shows the next.
 
 static var cfg := {}
-static var purse := 0
-static var goal := 0                 # which goal is being worked towards (cfg.goals.size() = all reached)
-static var last_rent := 0            # what the last rent day brought in
-static var last_upkeep := 0          # what the placed buildings cost on the last rent day (A3)
-static var kept := []                # the kinds of the placed buildings, for upkeep (set by the game before each tick)
-static var rent_days := 0
-static var clock := 0.0              # seconds since the last rent day
+## F1: the purse, the goal and the rent figures belong to a town (its book, towns.gd). The
+## names below read and write the ACTIVE town's book, so one-town code and the tests read as
+## before; the game passes a town's number to the functions that take `tid`.
+static var purse: int:
+	get: return int(Towns.book().purse)
+	set(v): Towns.book().purse = v
+static var goal: int:                # which goal is being worked towards (the list's size = all reached)
+	get: return int(Towns.book().goal)
+	set(v): Towns.book().goal = v
+static var last_rent: int:           # what the last rent day brought in
+	get: return int(Towns.book().last_rent)
+	set(v): Towns.book().last_rent = v
+static var last_upkeep: int:         # what the placed buildings cost on the last rent day (A3)
+	get: return int(Towns.book().last_upkeep)
+	set(v): Towns.book().last_upkeep = v
+static var kept: Array:              # the kinds of the town's placed buildings, for upkeep (set by the game before each rent day)
+	get: return Towns.book().kept
+	set(v): Towns.book().kept = v
+static var rent_days: int:
+	get: return int(Towns.book().rent_days)
+	set(v): Towns.book().rent_days = v
+static var clock := 0.0              # seconds since the last rent day (one clock for the whole island: the day)
 
 
 static func ready() -> void:
@@ -26,13 +41,15 @@ static func ready() -> void:
 ## A new game: the starting purse, the first goal.
 static func reset() -> void:
 	ready()
+	Towns.reset_books()
 	purse = int(cfg.start)
-	goal = 0
-	last_rent = 0
-	last_upkeep = 0
-	kept = []
-	rent_days = 0
 	clock = 0.0
+
+
+## The goals of a town: the first town's list, or the list for towns founded later.
+static func goals_of(tid := -1) -> Array:
+	ready()
+	return cfg.get(str(Towns.book(tid).get("goals", "goals")), cfg.goals)
 
 
 static func cost(kind: String) -> int:
@@ -55,21 +72,24 @@ static func price(kind: String) -> String:
 
 
 ## Why this cannot be bought, or "".
-static func cannot_afford(kind: String) -> String:
-	if cost(kind) > purse:
-		return "It costs %d coin and you have %d. Rent comes in on rent day." % [cost(kind), purse]
-	if cost_stone(kind) > int(Trades.stock.get("stone", 0)):
-		return "It needs %d stone and the town has %d. Quarry families cut stone every rent day." % [cost_stone(kind), int(Trades.stock.get("stone", 0))]
+static func cannot_afford(kind: String, tid := -1) -> String:
+	var b := Towns.book(tid)
+	var whose := "you have" if Towns.books.size() < 2 else "%s has" % (str(b.name) if str(b.name) != "" else "this town")
+	if cost(kind) > int(b.purse):
+		return "It costs %d coin and %s %d. Rent comes in on rent day." % [cost(kind), whose, int(b.purse)]
+	if cost_stone(kind) > int(b.stock.get("stone", 0)):
+		return "It needs %d stone and the town has %d. Quarry families cut stone every rent day." % [cost_stone(kind), int(b.stock.get("stone", 0))]
 	return ""
 
 
-## Pay for a service. False (and nothing paid) if the purse is too light.
-static func pay(kind: String) -> bool:
-	if cannot_afford(kind) != "":
+## Pay for a service from a town's purse and stock. False (and nothing paid) if it cannot.
+static func pay(kind: String, tid := -1) -> bool:
+	if cannot_afford(kind, tid) != "":
 		return false
-	purse -= cost(kind)
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) - cost(kind)
 	if cost_stone(kind) > 0:
-		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - cost_stone(kind)
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
 	return true
 
 
@@ -83,9 +103,10 @@ static func upkeep(kinds: Array) -> int:
 
 
 ## Taking a service away gives part of its price back. Returns how much.
-static func refund(kind: String) -> int:
+static func refund(kind: String, tid := -1) -> int:
 	var back := int(floor(cost(kind) * float(cfg.refund_share)))
-	purse += back
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + back
 	return back
 
 
@@ -109,13 +130,26 @@ static func tick(seconds: float, fams: Array) -> int:
 	return rent_day(fams)
 
 
-## One rent day: rent comes in, upkeep goes out (the purse never goes below nothing).
-static func rent_day(fams: Array) -> int:
-	last_rent = rent(fams)
-	last_upkeep = upkeep(kept)
-	purse = maxi(0, purse + last_rent - last_upkeep)
-	rent_days += 1
-	return last_rent
+## Has a rent day come? Time passes for the whole island (F1): the game then calls rent_day
+## for each town with that town's families.
+static func day_due(seconds: float) -> bool:
+	ready()
+	clock += seconds
+	if clock < float(cfg.rent.every_seconds):
+		return false
+	clock = 0.0
+	return true
+
+
+## One rent day in one town: rent comes in from its families, upkeep goes out for its
+## buildings (book.kept); the purse never goes below nothing.
+static func rent_day(fams: Array, tid := -1) -> int:
+	var b := Towns.book(tid)
+	b.last_rent = rent(fams)
+	b.last_upkeep = upkeep(b.kept)
+	b.purse = maxi(0, int(b.purse) + int(b.last_rent) - int(b.last_upkeep))
+	b.rent_days = int(b.rent_days) + 1
+	return int(b.last_rent)
 
 
 ## How one goal stands: {"name", "parts": [{"text", "have", "want", "done"}], "done"}.
@@ -148,33 +182,36 @@ static func goal_state(g: Dictionary, fams: Array) -> Dictionary:
 
 ## Look at the goal being worked towards; if it is reached, pay its reward and move to the
 ## next (and so on, if that one is reached already). Returns the names of the goals just reached.
-static func check_goals(fams: Array) -> Array:
+static func check_goals(fams: Array, tid := -1) -> Array:
 	ready()
 	var reached := []
-	while goal < cfg.goals.size() and goal_state(cfg.goals[goal], fams).done:
-		purse += int(cfg.goals[goal].get("reward", 0))
-		reached.append(str(cfg.goals[goal].name))
-		goal += 1
+	var b := Towns.book(tid)
+	var list := goals_of(tid)
+	while int(b.goal) < list.size() and goal_state(list[int(b.goal)], fams).done:
+		b.purse = int(b.purse) + int(list[int(b.goal)].get("reward", 0))
+		reached.append(str(list[int(b.goal)].name))
+		b.goal = int(b.goal) + 1
 	return reached
 
 
 ## The small panel's text: purse, rent, and the goal with how far along it is.
 static func panel(fams: Array, speed_factor := 1.0) -> String:
 	ready()
+	var goals: Array = goals_of()
 	var t := "Coin: %d" % purse
 	t += "\nRent: %d each rent day, upkeep %d" % [rent(fams), upkeep(kept)]
 	if speed_factor > 0.0:
 		t += " (next in %d s)" % int(ceil(maxf(0.0, float(cfg.rent.every_seconds) - clock) / speed_factor))
 	else:
 		t += " (paused)"
-	if goal >= cfg.goals.size():
+	if goal >= goals.size():
 		t += "\n\nEvery goal reached. The village is yours to grow."
 		return t
-	var st := goal_state(cfg.goals[goal], fams)
-	t += "\n\nGoal %d of %d: %s" % [goal + 1, cfg.goals.size(), st.name]
+	var st := goal_state(goals[goal], fams)
+	t += "\n\nGoal %d of %d: %s" % [goal + 1, goals.size(), st.name]
 	for p in st.parts:
 		t += "\n  %s %d of %d %s" % ["done:" if p.done else "-", mini(int(p.have), int(p.want)) if p.done else int(p.have), int(p.want), p.text]
-	var rw := int(cfg.goals[goal].get("reward", 0))
+	var rw := int(goals[goal].get("reward", 0))
 	if rw > 0:
 		t += "\n  reward: %d coin" % rw
 	return t
