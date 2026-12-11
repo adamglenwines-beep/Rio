@@ -118,6 +118,11 @@ var _shore := {}                             # house id -> metres to the sea (wo
 var trade_props: Node3D                      # log piles and stone stacks by the trades' doors (A1)
 var boats_node := Node3D.new()               # the fishing families' boats
 var _boats_sig := ""
+var move_boat := Callable()                  # supplied by main.gd: (node, transform) moves a boat that rides the sea (C1)
+var sites_node := Node3D.new()               # building sites: new houses going up in stages (C1)
+var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
+var _built := {}                             # house ids that have been drawn once (they do not go up in stages again)
+var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
 var colours_btn: Button
 var _arrivals := 0                           # the game (v1.58): families due to arrive at the next refresh
@@ -155,7 +160,7 @@ func _ready() -> void:
 	add_child(base_kit)
 	step_kit.name = "StepKit"
 	add_child(step_kit)
-	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi, boats_node]:
+	for mi in [yards_mi, lanes_mi, plots_mi, preview_mi, bases_mi, steps_mi, dress_mi, life_mi, life_props, empty_mi, rows_mi, services_node, springs_mi, reach_mi, boats_node, sites_node]:
 		add_child(mi)
 	preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	preview_mat.vertex_color_use_as_albedo = true
@@ -488,7 +493,7 @@ func shore_point(from: Vector2):
 func _draw_boats() -> void:
 	_draw_trade_props()
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var sig := str(boats) + str(show_houses or view == "boxes")
+	var sig := str(boats) + str(show_houses or view == "boxes") + str(services.size())
 	if sig == _boats_sig:
 		return
 	_boats_sig = sig
@@ -526,8 +531,174 @@ func _draw_boats() -> void:
 			var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
 			var boat := PropKit.add(boats_node, "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
 				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+			if boat:                                            # its day (C1): mooring, fishing spot, and the way between
+				var S: Dictionary = B.sail
+				var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear))
+				var plan := BoatRoutes.plan(at, out, deep, S, boats_node.get_child_count() - 1)
+				boat.set_meta("t0", boat.transform)
+				boat.set_meta("home", at)
+				boat.set_meta("spot", plan.spot)
+				boat.set_meta("sails", plan.ok)
 			if boat and float_boat.is_valid():
 				float_boat.call(boat)
+
+
+## True if p is within `keep` metres of a placed dock (boats sail round it, C1).
+func _by_dock(p: Vector2, keep: float) -> bool:
+	for s in services:
+		if str(s.kind) == "dock":
+			var a: Vector2 = s.at
+			var b: Vector2 = a + (s.get("dir", Vector2(1, 0)) as Vector2) * (dock_length() + 6.0)
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < keep:
+				return true
+	return false
+
+
+static var _flags := {}
+## True if the game was started with this flag (after "--").
+static func flag(name: String) -> bool:
+	if not _flags.has(name):
+		_flags[name] = OS.get_cmdline_user_args().has(name)
+	return _flags[name]
+
+
+## How far through the day it is, 0 (dawn) to 1 (dusk): the day is one rent day (C1).
+func day_phase() -> float:
+	Coin.ready()
+	return clampf(Coin.clock / maxf(1.0, float(Coin.cfg.rent.every_seconds)), 0.0, 1.0)
+
+
+## The hour the top bar shows in the game: dawn to dusk over one rent day (C1).
+func day_hour() -> float:
+	var S: Dictionary = Trades.cfg.boats.sail
+	return lerpf(float(S.dawn_hour), float(S.dusk_hour), day_phase())
+
+
+## Move every fishing boat to where it is at this time of day (C1; BoatRoutes has the rule).
+func _sail_boats() -> void:
+	var S: Dictionary = Trades.cfg.boats.sail
+	if not bool(S.on) or flag("--nosail"):
+		return
+	var phase := day_phase()
+	var secs := Coin.clock
+	for boat in boats_node.get_children():
+		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
+			continue
+		var t0: Transform3D = boat.get_meta("t0")
+		var yaw0 := t0.basis.get_euler().y
+		var w := BoatRoutes.at(phase, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs)
+		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
+		if move_boat.is_valid():
+			move_boat.call(boat, t)
+		else:
+			boat.transform = t
+
+
+func stages_on() -> bool:
+	return Play.on and bool(Play.cfg.building.on) and not flag("--nostages")
+
+
+## Start a building site on this house's plot (C1): the finished house is hidden until it is done.
+func _start_site(h: Dictionary, key: String, t := 0.0) -> Dictionary:
+	var Bc: Dictionary = Play.cfg.building
+	var poly: Array = h.poly
+	var y0: float = float(h.get("floor_y", 0.0)) if hill else 0.0
+	var top := float(h.floors) * float(Bc.floor_height)
+	var mid := Vector2.ZERO
+	for q in poly:
+		mid += q / float(poly.size())
+	var wallc := Color(Bc.wall[0], Bc.wall[1], Bc.wall[2])
+	var footc := Color(Bc.footing_colour[0], Bc.footing_colour[1], Bc.footing_colour[2])
+	var polec := Color(Bc.pole[0], Bc.pole[1], Bc.pole[2])
+	var root := Node3D.new()
+	root.name = "Site"
+	sites_node.add_child(root)
+	var mf := MeshBuilder.new()
+	var mw := MeshBuilder.new()
+	var mp := MeshBuilder.new()
+	var mr := MeshBuilder.new()
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		var d := (b - a).normalized()
+		var n := Vector2(d.y, -d.x)
+		if n.dot((a + b) * 0.5 - mid) < 0.0:
+			n = -n
+		var bas := Basis(Vector3.UP, atan2(-d.y, d.x))
+		mf.box("stone", _v3((a + b) * 0.5, y0 - 0.6), Vector3(a.distance_to(b) + 0.5, 1.8, 0.55), bas, footc)
+		var n3 := Vector3(n.x, 0, n.y)                          # bare walls, one metre high: the node is stretched as they rise
+		mw.box("stone", _v3((a + b) * 0.5, 0.5), Vector3(a.distance_to(b) + 0.36, 1.0, 0.36), bas, wallc)
+		var pa := a + (n - d) * 0.7                            # scaffolding: a pole at each corner, planks every two metres up
+		mp.box("wood", _v3(pa, y0 + (top + 1.0) * 0.5 - 0.4), Vector3(0.12, top + 1.8, 0.12), Basis.IDENTITY, polec)
+		var lift := 2.0
+		while lift < top + 0.5:
+			mp.box("wood", _v3((a + b) * 0.5 + n * 0.7, y0 + lift), Vector3(a.distance_to(b) + 1.4, 0.06, 0.5), bas, polec.lightened(0.15))
+			lift += 2.0
+		if n3 == Vector3.ZERO:
+			continue
+	if poly.size() == 4:                                      # roof timbers across the top
+		var across := maxi(2, int((poly[0] as Vector2).distance_to(poly[1]) / 0.9))
+		for k in across + 1:
+			var p: Vector2 = (poly[0] as Vector2).lerp(poly[1], float(k) / across)
+			var q2: Vector2 = (poly[3] as Vector2).lerp(poly[2], float(k) / across)
+			var dd := (q2 - p).normalized()
+			mr.box("wood", _v3((p + q2) * 0.5, y0 + top + 0.1), Vector3(p.distance_to(q2) + 0.4, 0.16, 0.12), Basis(Vector3.UP, atan2(-dd.y, dd.x)), polec.darkened(0.1))
+	var parts := []
+	for m in [mf, mw, mp, mr]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = m.commit(mats)
+		root.add_child(mi)
+		parts.append(mi)
+	(parts[1] as Node3D).position.y = y0
+	var site := {"id": house_id(h), "key": key, "t": t, "top": top, "root": root, "walls": parts[1], "poles": parts[2], "rafters": parts[3]}
+	sites.append(site)
+	_show_site(site)
+	return site
+
+
+func _site_for(id: String):
+	for s in sites:
+		if s.id == id:
+			return s
+	return null
+
+
+func _show_site(s: Dictionary) -> void:
+	var Bc: Dictionary = Play.cfg.building
+	var f := float(s.t) / maxf(0.1, float(Bc.seconds))
+	(s.walls as Node3D).visible = f > float(Bc.footing)
+	(s.poles as Node3D).visible = f > float(Bc.footing)
+	(s.walls as Node3D).scale.y = maxf(0.05, float(s.top) * clampf((f - float(Bc.footing)) / (float(Bc.walls) - float(Bc.footing)), 0.0, 1.0))
+	(s.rafters as Node3D).visible = f > float(Bc.walls)
+
+
+## The building sites move on; a finished one gives way to its house (C1).
+func _build_sites(delta: float) -> void:
+	for i in range(sites.size() - 1, -1, -1):
+		var s: Dictionary = sites[i]
+		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
+		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
+			(s.root as Node).queue_free()
+			if house_nodes.has(s.key):
+				(house_nodes[s.key] as Node3D).visible = true
+			sites.remove_at(i)
+		else:
+			_show_site(s)
+			if house_nodes.has(s.key):
+				(house_nodes[s.key] as Node3D).visible = false
+
+
+## For pictures (--stagedemo): the three newest houses shown part built, at three stages.
+func stage_demo() -> void:
+	var last := []
+	for h in plots.houses:
+		if h.kind != "annex" and house_nodes.has(h.key):
+			last.append(h)
+	var marks := [0.1, 0.5, 0.9]
+	for k in mini(3, last.size()):
+		var h: Dictionary = last[last.size() - 1 - k]
+		_start_site(h, h.key, float(marks[k]) * float(Play.cfg.building.seconds))
+		(house_nodes[h.key] as Node3D).visible = false
 
 
 ## A name for a house that stays the same while the town grows: where it stands.
@@ -1960,6 +2131,8 @@ func _draw_empty() -> void:
 func _process(delta: float) -> void:
 	if Play.on:
 		_play_tick(delta)
+		_sail_boats()
+		_build_sites(delta)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
@@ -1990,7 +2163,9 @@ func _play_tick(delta: float) -> void:
 	if _grow_t >= wait:
 		_grow_t = 0.0
 		_arrivals = 1
+		_arrive_refresh = true
 		refresh(false)
+		_arrive_refresh = false
 	elif int(_grow_t) != int(_grow_t - delta):
 		_households_panel()                                    # the countdown, once a second
 
@@ -2608,6 +2783,15 @@ func _sync_houses() -> void:
 					walls[wi]["door_at"] = h.doors[wi]
 			spec.walls = walls
 		house_nodes[key] = build_house.call(spec)
+		if stages_on():                                        # a new family's house goes up in stages (C1)
+			var hid := house_id(h)
+			var site = _site_for(hid)
+			if site == null and _arrive_refresh and not _built.has(hid):
+				site = _start_site(h, key)
+			if site != null:
+				site.key = key
+				(house_nodes[key] as Node3D).visible = false
+		_built[house_id(h)] = true
 
 
 func _ribbon(mb: MeshBuilder, pts: PackedVector2Array, half: float, y: float, col: Color) -> void:

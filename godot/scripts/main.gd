@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.73 · Harbour pieces"
+const VERSION := "v1.74 · Boats and building sites"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -385,7 +385,9 @@ func _ready() -> void:
 	cam.current = true
 	_ui()
 	if field and field.game_ui:                              # the game's screen (U1) asks for the test switches when wanted
-		field.game_ui.clock_text = func() -> String: return "%02d:%02d" % [int(time_h), int(fmod(time_h, 1.0) * 60.0)]
+		field.game_ui.clock_text = func() -> String: 
+			var hr: float = field.day_hour() if Play.on and bool(Trades.cfg.boats.sail.on) else time_h   # in the game the clock is the working day (C1)
+			return "%02d:%02d" % [int(hr), int(fmod(hr, 1.0) * 60.0)]
 		field.game_ui.test_tools = func(on: bool) -> void:
 			var l := get_node_or_null("UI")
 			if l:
@@ -635,6 +637,11 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	for a in OS.get_cmdline_user_args():                   # --dayphase=0.2: the part of the day, for pictures; --stagedemo: three houses part built (C1)
+		if a.begins_with("--dayphase="):
+			Coin.clock = float(a.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if a == "--stagedemo":
+			field.stage_demo()
 	for a in OS.get_cmdline_user_args():                   # --fnbrush=fishing: drag the function brush along the lane (A4)
 		if a.begins_with("--fnbrush="):
 			field.brush_use = a.trim_prefix("--fnbrush=")
@@ -1620,6 +1627,10 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
 		if valley_sea:
 			valley_sea.add_float(boat, 2.6, 0.9)
+	field.move_boat = func(boat: Node3D, t: Transform3D) -> void:   # and sail on it (C1)
+		boat.transform = t
+		if valley_sea:
+			valley_sea.set_float_base(boat, t)
 	if OS.get_cmdline_user_args().has("--notradecolours"):
 		Play.colours = false
 	field.reload = func():

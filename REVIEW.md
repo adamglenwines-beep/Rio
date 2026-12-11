@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.74 | Boats and building sites | Each fishing boat sails out in the morning, drifts at its fishing spot and sails home in the afternoon; the top bar's clock now shows the working day (one rent day, 06:00 to 18:00). A new family's house goes up in stages: footing, bare walls in scaffolding, roof timbers, finished house |
 | v1.73 | Harbour pieces | **Build** has six new cards: a dock, a slipway and a dockhouse that snap to the water's edge, and three buildings from the old piazza scene (two boat houses, the olive press). Until a dock or slipway is near, a fishing family hand-carries and feeds 4, not 5. Build cards are in two rows |
 | v1.72 | The function brush | Under **Functions** there is now a brush for each function: drag over a row of houses and each becomes a fishing, woodcutter or quarry family (or a plain home again), skipping houses whose ground does not allow it |
 | v1.71 | Needs that bite | A chapel can be built (120 coin and 6 stone), so established families can have their faith. Coin is tighter: smaller purse, lower rent, dearer buildings, and every building now costs upkeep each rent day |
@@ -64,6 +65,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.74 · Boats and building sites
+**See it:** open the game (hard refresh); the label reads **v1.74 · Boats and building sites**. Make a few houses fishing families (**Functions**, **Brush: fishing**). Watch the clock at the top right: from about 07:00 the boats leave their moorings, by 10:00 they are at their fishing spots, from about 13:30 they come home. Approve a plot and wait for a family: the house starts as a stone footing, the walls rise inside scaffolding, roof timbers go on, then the finished house appears (16 seconds at slow speed).
+![v1.74 boats](godot/screenshots/review/v1.74-boats.jpg)
+*Top row: three frames about a second apart, boats leaving the cove in the morning (clock 07:52, 08:43, 09:34). Bottom left: the afternoon, boats back at their moorings. Bottom right: a house part built, in scaffolding with its roof timbers on, beside finished ones.*
+- **What changed:** (a) *Boats.* Each fishing family's boat has a mooring and a fishing spot about 55 m out. The straight line between them must be deep water all the way and 4 m clear of a dock, so boats keep off the shore; several bearings are tried and each boat takes a different one. Boats ride the rolling sea wherever they are. (b) *The clock.* In the game the top-bar clock used to stand still; it now shows the working day, 06:00 to 18:00 over one rent day (30 seconds at slow speed), and rent comes in at dusk. Fast speed and pause apply to boats and building alike. (c) *Building in stages* for a house built because a family arrived. Nothing about the rules changed: the family counts from the moment it arrives.
+- **Claude's read:** the boats are the first thing in the game that moves with purpose and the cove looks alive for it. Weak points: a day is 30 seconds, so boats move fast (about 7 m a second at slow speed); they turn on the spot when they leave; they do not tie up at the dock or land a catch, they go back to the open mooring they had; the catch does not depend on the boat being out. The sun does not move with the clock (the light stays as you set it), so "morning" and "afternoon" are only the clock's word. The building site is drawn by code (plain stone-coloured walls, wooden poles and planks): readable from the usual height, crude close up; yard walls, steps and plants of the new house appear at once, before the house.
+- **What got worse:** the clock at the top no longer shows the sun's hour while the game rules are on. A boat with no clear way out (shut in by a dock or shallows) stays moored all day without saying why.
+- **Only you can judge:** whether the day is too short for the boats to look right; whether the sun should follow the day (it would bring dusk and night into play); whether 16 seconds of building is too long or too short.
+- **Checks:** new boat-route tests, 19 checks (a spot in open sea, round a headland, none in a pond, different boats different spots, the four parts of the day, no jumps, home by the end); all tests 264 checks, 0 failed; frames a second apart show boats leaving and returned; scripted game with no script errors; screen-edge check 0 faults at three sizes; island views unchanged; browser build starts with 0 errors.
+- **Timings:** start-up 5.0 s. Browser download: 56.8 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** `godot/data/trades.json` `boats.sail.on` (or `--nosail`) leaves boats moored and gives the old clock back; `godot/data/play.json` `building.on` (or `--nostages`) makes houses pop in as before.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.73 · Harbour pieces
 **See it:** open the game (hard refresh); the label reads **v1.73 · Harbour pieces**. Press **Build**: the cards are now in two rows. Choose **Dock** and click the shore of the cove: it moves itself to the water's edge and runs straight out to sea. Choose **Dockhouse** and click near the dock's far end: it sits on the end of the dock. **Slipway** goes on the shore the same way. **Tall Boat House**, **Boat House** and **Olive Press** go on fairly level ground.
