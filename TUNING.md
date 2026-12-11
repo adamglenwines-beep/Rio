@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G2 · Lemons (v1.81)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one lemon grower feeds a day**, beside the terraces and at the far end of its reach | `trades.json` | `trades.lemon_grower.feeds`, `least` | 6; 3 |
+| How near the lemon terraces the house must be; within this it gets the full yield | `trades.json` | `trades.lemon_grower.near_within`, `full_within` | 70 m; 20 m |
+| Price and upkeep of the lemon stall | `coin.json` | `costs.lemon_stall`, `upkeep.lemon_stall` | 30 coin; 2 a day |
+| Where the lemon terraces are on Capraia | `islands/capraia.json` | resources of kind `lemons` | two, on the east slopes: above the port and above Cala del Ceppo |
+| **PLACEHOLDER lemon trees** (a brown stick and a green blob): how many, how big | `islands/capraia.json` | `placeholder_lemon_trees` | see the file; `on` = false removes them |
+
 ## G1 · Shellfish (v1.80)
 | What it does | File | Key | Now |
 |---|---|---|---|

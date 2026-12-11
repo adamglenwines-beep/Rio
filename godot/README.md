@@ -1360,3 +1360,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   `data/kit_buildings2.json`), one tray from 1 in stock and a second from 5.
 - Three shellfish beds are marked on Capraia. Tests: `trades_test.gd` (shellfish made, sold, counted apart from fish).
 
+## v1.81 · Lemons (12 Dec 2026, weekend run chunk G2)
+- **Lemon terraces** are a marked resource on the sunny east slopes (two on Capraia). A house within 70 m can be made
+  a **lemon grower** family (`trades.json`): it feeds 6 families beside the terraces, down to 3 at 70 m, through a
+  **lemon stall** (Build → Food and market). Lemons are a third food, counted apart from fish and shellfish.
+- **The lemon trees are PLACEHOLDERS**, as asked: a plain brown stick with a small green blob, drawn by
+  `_placeholder_lemon_trees()` in `main.gd` as two batches named `PLACEHOLDER_LemonTreeSticks` and
+  `PLACEHOLDER_LemonTreeBlobs`. Their numbers are in the `placeholder_lemon_trees` block of the data;
+  `--nolemontrees` leaves them out. They are the only trees in the game.
+- The stall's fruit baskets fill with its stock (the market pack's `display_fruit`, Fill0 to Fill2).
+
