@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G3 · Wine and the osteria (v1.82)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one winemaker supplies with wine a day**, beside the vines and at the far end of its reach | `trades.json` | `trades.winemaker.feeds`, `least` | 8; 4 |
+| How near the vine terraces the house must be; within this it gets the full yield | `trades.json` | `trades.winemaker.near_within`, `full_within` | 70 m; 20 m |
+| Price and upkeep of the osteria | `coin.json` | `costs.osteria`, `stone_costs.osteria`, `upkeep.osteria` | 90 coin + 4 stone; see file |
+| How far from the well the osteria may stand (it fronts the piazza, just outside the paving) | `towns.json` | `fronting.from`, `fronting.to` | 12.5 to 19 m |
+| How far a family walks to the osteria | `households.json` | `needs.osteria.reach` | 260 (walking effort) |
+| Where the cellar door stands on a winemaker's house front | `trades.json` | `props.winemaker.along`, `out` | 2.3 m from the corner, 3 cm off the wall |
+
 ## G2 · Lemons (v1.81)
 | What it does | File | Key | Now |
 |---|---|---|---|
