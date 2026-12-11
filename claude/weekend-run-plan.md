@@ -67,20 +67,20 @@ spend a development point, and (from J3) found a town on another island by boat.
 ## The checklist
 
 ### Part 1: fixes from v1.75
-- [in progress: run/F1] **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
+- [x] v1.76 **F1 · Towns truly separate.** Each town has its **own stock, purse, goals and arrival
   clock**. A family **keeps the town it joined**: founding a new town never takes over another
   town's houses (houses belong to the town whose lanes they were approved from; Claude's pick
   for how). Town 2 gets its own goal list. The top bar shows the town under the camera or the
   one last clicked, with a way to switch. Founding still takes its stone and coin from the
   founding town and carries it along the lane. *Done when* tests show two towns with separate
   purses, stocks, arrivals and goals, and founding town 2 leaves every town-1 house in town 1.
-- [ ] **F2 · Time and coin.** Day length becomes a number in data and much slower than 30
+- [x] v1.77 **F2 · Time and coin.** Day length becomes a number in data and much slower than 30
   seconds (Claude's pick, about 3 to 4 minutes, with the speed buttons still working). The sun
   follows the day clock again in the game. Boats keep a believable pace. Coin rebalanced so it
   stays tight past the third goal (v1.71's tuning did not hold; look at the scripted game's coin
   curve and say what changed). *Done when* the scripted game shows coin no longer piling up,
   and a few frames show the sun moving with the clock.
-- [ ] **F3 · Slimmer Build strip; plots kept free.** The Build strip becomes **one slim row of
+- [x] v1.78 **F3 · Slimmer Build strip; plots kept free.** The Build strip becomes **one slim row of
   category buttons** (for example: Town and water, Food and market, Work and stores, Faith,
   Harbour; Claude's pick for the groups). Clicking one opens only that group's cards. Once a card
   is picked for placing, the strip shrinks out of the way. Placed buildings go **only on free
@@ -204,21 +204,11 @@ spend a development point, and (from J3) found a town on another island by boat.
   trading-post style: set goods to import or export, at prices in data; a trading ship comes and
   goes off the edge of the map. Imports can feed the placeholder clothing chain (G4) and bring
   goods the islands lack (for example grain); exports sell wine, lemons and fish. Coin goes to
-  that town's purse. *Done when* a scripted
+  that town's purse. *Done when* a scripted trade buys and sells and the coin and stock change.
 
-> **Note from Claude (11 Dec 2026):** Adam's message was cut off at this point, in the middle of
-> J6's "Done when" line, so the rest of his plan never arrived. Everything above this note is
-> his text, word for word. The two items below are Claude's fill-in, taken from the shape of the
-> earlier plans, so the run has something to work to. Adam: replace them with your own text if
-> they differ.
->
-> - **J6 "Done when" (Claude's reading):** a scripted game places a trade post, exports a good
->   and imports another, the trading ship's visit shows in a few frames, and that town's purse
->   changes by the prices in data.
-
-## End of each session (Claude's fill-in; as `claude/island-run-plan.md`)
-Final message, and the same in `PROGRESS.md`: which chunks were finished (with versions), which
-is in progress and on which branch, what was skipped and why, what got worse, the browser
+## End of each session
+Final message, and the same in `PROGRESS.md`: which chunks were finished (with versions),
+which is in progress and on which branch, what was skipped and why, what got worse, the browser
 download size, the live link https://adamglenwines-beep.github.io/Rio/godot-web/ with the label
-Adam should see, how to play the new game step by step from a new game, the numbers in
-`TUNING.md` most worth his eye first, and a pointer to `REVIEW.md`.
+Adam should see, how to play the new things step by step, and pointers to `REVIEW.md` and
+`TUNING.md`.

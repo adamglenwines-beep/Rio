@@ -102,7 +102,7 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5).",
   "order": [
    "fountain",
    "shrine",
@@ -481,18 +481,24 @@
      "yaw": 0
     },
     {
-     "prop": "stall_fish",
+     "prop": "display_shellfish",
      "at": [
-      0,
-      0,
-      0.05
+      -0.55,
+      0.84,
+      0.0
      ],
      "yaw": 0,
-     "variant_by_stock": [
-      "Fill0",
-      "Fill1",
-      "Fill2"
-     ]
+     "from_stock": 1
+    },
+    {
+     "prop": "display_shellfish",
+     "at": [
+      0.55,
+      0.84,
+      0.0
+     ],
+     "yaw": 180,
+     "from_stock": 5
     },
     {
      "prop": "lobster_pot",
@@ -541,7 +547,12 @@
       0.84,
       0
      ],
-     "yaw": 0
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     },
     {
      "prop": "display_fruit",
@@ -550,7 +561,12 @@
       0.84,
       0
      ],
-     "yaw": 0
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     },
     {
      "prop": "lemon_basket",
