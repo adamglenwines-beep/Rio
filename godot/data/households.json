@@ -541,7 +541,12 @@
       0.84,
       0
      ],
-     "yaw": 0
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     },
     {
      "prop": "display_fruit",
@@ -550,7 +555,12 @@
       0.84,
       0
      ],
-     "yaw": 0
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     },
     {
      "prop": "lemon_basket",
