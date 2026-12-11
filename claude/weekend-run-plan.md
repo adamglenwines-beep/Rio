@@ -104,7 +104,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   **placeholders**: a plain brown stick with a small blob of green is enough (Adam: "just a brown
   line pretending to be a tree"); clearly named as placeholders. *Done when* lemons reach a stall
   and the terraces show their placeholder trees.
-- [ ] **G3 · Wine.** Grapes from the worked vine terraces go to a **winemaker** house (its
+- [x] v1.82 **G3 · Wine.** Grapes from the worked vine terraces go to a **winemaker** house (its
   ground floor is the cellar; its own colour). Wine goes to an **osteria**, a placeable building
   in the piazza (historically, an osteria was a place serving wine and simple food). The osteria
   is a level-3 need (G7). Blender models for the osteria and the winemaker's cellar door, gozzo

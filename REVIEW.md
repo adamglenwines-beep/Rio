@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.82 | Wine and the osteria | A house near worked vines can be made a **winemaker** (a cellar door with casks on its front). Wine is served at the **osteria**, a new Blender-made building that stands at the edge of the piazza facing the well. Nothing needs wine yet; level-3 houses will |
 | v1.81 | Lemons | **Lemon terraces** are marked on the sunny east slopes; a house near them can be made a **lemon grower**, feeding up to 6 families through a **lemon stall**. The lemon trees are placeholders, as asked: a brown stick with a green blob |
 | v1.80 | Shellfish | A second catch: a house near the sea and a marked shellfish spot can be made a **shellfish family**; it feeds 4 families through a **shellfish stall**. Shellfish counts as a food of its own, which matters for house levels later |
 | v1.79 | Blender buildings | The store house, the chapel, building sites and the staked-out site of a new town are now Blender-made models, not boxes drawn by code. Two churches (a rustic one and a larger one) can be placed from **Build → Faith**; they stand on a built terrace on sloping ground |
@@ -72,6 +73,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.82 · Wine and the osteria
+**See it:** open the game (hard refresh); the label reads **v1.82 · Wine and the osteria**. Press **Functions**, click a house within 70 m of a **Vines** mark and choose **Winemaker**. Then **Build → Food and market → Osteria** (90 coin and 4 stone) and click just outside the paved ring of the piazza: it turns to face the well. Click the osteria to see who drinks there.
+![v1.82 osteria](godot/screenshots/review/v1.82-osteria.jpg)
+*The osteria at the edge of the port's piazza, from the front and from behind: ochre plaster, a vine pergola over the terrace, its sign, a cask by the door. (New this version, so there is no "before".)*
+- **What changed:** (a) *Winemaker:* a house function near vine terraces; it supplies wine for 8 families beside the vines, 4 at the far end of its reach. (b) *The osteria* sells the wine. It is the first building that **fronts** the piazza: it must stand between 12.5 and 19 m from the well, outside the paving, and it faces the well by itself. A plain home in reach gives the innkeeper. (c) *A need of its own:* wine meets the need "osteria", which no house asks for until level 3 (G7). (d) *Two Blender models* from the helper session: the osteria and a cellar door with casks, demijohns and bottles.
+- **Claude's read:** the osteria is the best-looking new building so far and sits naturally by the piazza; the pergola and terrace read well from the game camera. **Not properly seen:** the cellar door. In the pictures the winemaker's house was still a building site, and the door stood correctly against its wall, looking out; on a finished house it may overlap the house's own door or a ground-floor window, because it is laid over the wall and does not replace anything. Treat it as unchecked.
+- **What got worse:** the osteria keeps a 6 m square clear, and with its terrace it reaches a little onto the paving. With the stalls, the piazza edge is filling up.
+- **Only you can judge:** the osteria's colour and size beside your houses; whether it should stand right on the piazza edge like this; the cellar door on a finished winemaker's house (please look at one).
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 15 pictures at three sizes; scripted game: one winemaker made wine for 5, kept 1, sold 4 at the osteria (placed at the second spot tried, 15 m from the well).
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** none; `trades.json` `props.winemaker` can be set back to the plain cask (`{"prop": "wine_cask", "along": 1.1, "out": 0.6}`).
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.81 · Lemons
 **See it:** open the game (hard refresh); the label reads **v1.81 · Lemons**. Above the port cove, a yellow ring marked **Lemons** holds rows of small stick-and-blob trees. Press **Functions**, click a house within 70 m of the ring and choose **Lemon grower**; then **Build → Food and market → Lemon Stall** on the piazza.

@@ -2467,3 +2467,13 @@ were in the island run.
 - **Checks:** rule tests 0 failed; UI 0 faults; scripted game: lemons for 5, 4 sold.
 - **Weak:** placeholder trees stand among vine rows on the same terraces.
 
+### G3 · Wine and the osteria → v1.82 · Wine and the osteria
+- Winemaker function, wine, the osteria (fronts the piazza and faces the well), Blender models for the osteria and
+  the cellar door from the helper session's second pack (`run/G3-assets`, `tools/kit/props/BUILDINGS2.md`).
+- **Readings taken without asking:** "in the piazza" = at its edge, 12.5 to 19 m from the well, facing it; wine
+  meets a need called `osteria` that only level-3 houses ask for; a winemaker supplies 8 families.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: wine for 5, 4 sold at the osteria.
+- **Weak / unchecked:** the cellar door was only seen against a house still being built; on a finished front it may
+  overlap the house's own door or window. Two picture tries; the second came out as the wrong scene (the
+  `--nostages` flag sent the game to the old piazza scene), so it was left.
+
