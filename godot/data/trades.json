@@ -542,7 +542,7 @@
   }
  },
  "props": {
-  "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall.",
+  "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall. G3: face=true turns the piece to look straight out from the wall (the winemaker's cellar door, a Blender model with casks and demijohns beside it; it needs about 4.6 m of wall).",
   "woodcutter": {
    "prop": "log_pile",
    "along": 1.1,
@@ -564,9 +564,10 @@
    "out": 0.55
   },
   "winemaker": {
-   "prop": "wine_cask",
-   "along": 1.1,
-   "out": 0.6
+   "prop": "cellar_door",
+   "along": 2.3,
+   "out": 0.03,
+   "face": true
   },
   "fibre_gatherer": {
    "prop": "sack_pile",

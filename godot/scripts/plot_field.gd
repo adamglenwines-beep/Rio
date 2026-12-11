@@ -1687,11 +1687,13 @@ func services_changed() -> void:
 				Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
 			else:
 				var variant: String = pr.get("variant", "")
+				var stock := 0
+				for st in trade.get("stalls", []):
+					if int(st.service) == services.find(s):
+						stock = int(st.stock)
+				if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
+					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
-					var stock := 0
-					for st in trade.get("stalls", []):
-						if int(st.service) == services.find(s):
-							stock = int(st.stock)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
 				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant)
 	# springs: a blue ring where the land has water
@@ -2944,6 +2946,9 @@ func _draw_trade_props() -> void:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
+		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
+			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
+			continue
 		PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(along.x, along.y)) + 90.0)
 
 

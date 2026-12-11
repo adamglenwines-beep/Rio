@@ -525,7 +525,7 @@ func _fill_strip() -> void:
 				field.set_tool("use")
 				update()), t == "use")
 			for fn in field.function_list():
-				var fb := _button(strip_box, "Brush: %s" % str(Uses.cfg.uses[fn].get("brush", fn)), "Drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), str(Uses.cfg.uses[fn].get("tip", ""))], func():
+				var fb := _button(strip_box, str(Uses.cfg.uses[fn].get("brush", fn)).capitalize(), "Brush: drag over houses to make each %s. %s" % [str(Uses.cfg.uses[fn].now), str(Uses.cfg.uses[fn].get("tip", ""))], func():
 					field.brush_use = fn
 					field.set_tool("paint")
 					update())
