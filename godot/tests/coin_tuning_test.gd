@@ -37,7 +37,8 @@ func fams(n: int, own: Array, levels: Array) -> Array:
 	var out := []
 	for i in n:
 		var have := {"water": own.has("fountain"), "food": own.has("fish_stall"), "fuel": own.has("wood_store"),
-			"faith": own.has("shrine") or own.has("chapel"), "chapel": own.has("chapel"), "market": own.has("fish_stall"), "church": own.has("church") or own.has("church_rustic")}
+			"faith": own.has("shrine") or own.has("chapel"), "chapel": own.has("chapel"), "market": own.has("fish_stall"), "church": own.has("church") or own.has("church_rustic"),
+			"food2": own.has("fish_stall") and own.has("shellfish_stall")}
 		var L: Dictionary = H.cfg.levels[str(levels[i])]
 		var needs := {}
 		var met := 0
@@ -88,7 +89,7 @@ func _init() -> void:
 	C.reset()
 	T.reset()
 	ok(C.cannot_afford("fountain") == "", "the first well can be paid for from the starting purse")
-	var order := ["fountain", "fish_stall", "wood_store", "shrine", "store_house", "chapel"]
+	var order := ["fountain", "fish_stall", "wood_store", "shrine", "shellfish_stall", "store_house", "chapel"]   # G7: a second food before the chapel
 	var own := []
 	var n := 0
 	var levels := []

@@ -21,6 +21,7 @@ static var cfg := {}
 static var on := false                # G3: house looks and growth follow the households (off = as before)
 
 var levels := {}                      # "house id/floor" -> the level that family has reached
+var pay_upgrade := Callable()         # G7: asked before a family moves up; see step()
 var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
@@ -282,11 +283,21 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 
 ## One turn: families with every need met move up a level (if there is one), then everyone is
 ## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
+## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
+## level's materials from the town's stock; if it says no, the family stays as it is for now.
 func step(town: Dictionary) -> Array:
 	for fam in evaluate(town):
 		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and cfg.levels.has(str(int(fam.level) + 1)):
+			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
+				continue
 			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
 	return evaluate(town)
+
+
+## What moving a family up to `level` costs in stored goods (G7): {"stone": n, "wood": n}.
+static func upgrade_cost(level: int) -> Dictionary:
+	ready()
+	return cfg.levels.get(str(level), {}).get("upgrade", {})
 
 
 ## The town in a few numbers, from the families evaluate() or step() returned:

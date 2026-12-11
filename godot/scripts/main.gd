@@ -540,6 +540,11 @@ func _play_test(stage: String) -> void:
 	var arrive := func(n: int) -> void:
 		for i in n:
 			if int(Play.room_by.get(Towns.active, 0)) > 0:
+				var hc := Play.home_cost(Play.families(Towns.active))   # G7: a home costs materials; the script does not wait for the quarry
+				if Play.home_short(hc, Towns.book().stock) != "":
+					print("Play test: (the script adds %s for the next home: %s)" % [str(hc), Play.home_short(hc, Towns.book().stock)])
+					for g in hc:
+						Towns.book().stock[g] = int(Towns.book().stock.get(g, 0)) + int(hc[g])
 				field.arrive({Towns.active: 1})
 	Play.ready()
 	field.new_game()
@@ -667,6 +672,38 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	if OS.get_cmdline_user_args().has("--levels"):         # G7: homes from carried materials, and houses moving up to level 3
+		var lv_line := func(what: String) -> void:
+			var st: Dictionary = Towns.book().stock
+			print("Levels: %s -> %d families, by level %s; stone %d, wood %d; needs %s" % [what, Play.families(), str(field.hh.get("levels", {})), int(st.get("stone", 0)), int(st.get("wood", 0)), str(field.hh.get("needs", {}))])
+		lv_line.call("as the script left it")
+		Towns.book().stock["stone"] = 0
+		Towns.book().stock["wood"] = 0
+		field.refresh(false)
+		var before_f := Play.families()
+		field.arrive({Towns.active: 1})
+		print("Levels: a family arrives with no stone or wood in stock -> families %d -> %d; the game says: %s" % [before_f, Play.families(), field.arrivals_line().replace("\n", " | ")])
+		for d in 3:                                           # three days of quarrying and woodcutting
+			Trades.day(field.trade_by.get(Towns.active, field.trade), Towns.active)
+		field.refresh(false)
+		lv_line.call("after three days of quarry and woodcutter work")
+		before_f = Play.families()
+		field.arrive({Towns.active: 1})
+		print("Levels: a family arrives now -> families %d -> %d; jobless families to carry: %d, so the house goes up at %.2f of the plain speed" % [before_f, Play.families(), field.jobless_homes(Towns.active).size(), Play.carry_speed(field.jobless_homes(Towns.active).size())])
+		lv_line.call("its home was paid for from the stock")
+		if field.upgrade_short.has(Towns.active):
+			print("Levels: ", field.upgrade_short[Towns.active])
+		Towns.book().stock["stone"] = 60                      # plenty of materials: everyone who can moves up
+		Towns.book().stock["wood"] = 60
+		Towns.book().stock["fibre"] = 12
+		for k in 4:
+			field.refresh(false)
+		lv_line.call("with plenty of stone, wood and fibre in stock")
+		var tall := 0
+		for h in field.plots.houses:
+			if h.kind != "annex" and int(h.get("level", 1)) >= 3:
+				tall += 1
+		print("Levels: houses at level 3: %d; an example pop-up: %s" % [tall, field.house_lines(field.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("level", 1)) >= 2)[0]).replace("\n", " | ") if field.plots.houses.any(func(h): return h.kind != "annex" and int(h.get("level", 1)) >= 2) else "none at level 2 or more"])
 	if OS.get_cmdline_user_args().has("--plotcheck"):      # F3: a store house beside approved plots leaves them alone; on top of them it warns first
 		var count := func() -> int: return field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()
 		Coin.purse += 3 * Coin.cost("store_house")

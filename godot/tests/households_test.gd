@@ -110,8 +110,8 @@ func _init() -> void:
 	ok(fam(r, "h").wealth == 1.0 and fam(r, "h").level == 1, "looking changes nothing: 100% at level 1")
 	r = hh.step(town)
 	ok(fam(r, "h").level == 2, "a turn at 100% moves the family up to level 2")
-	ok(fam(r, "h").of == 5 and fam(r, "h").met == 4, "level 2 has five needs here; the chapel is missing: %d of %d" % [fam(r, "h").met, fam(r, "h").of])
-	ok(fam(r, "h").band == "prosperous", "4 of 5 is 80%: prosperous")
+	ok(fam(r, "h").of == 5 and fam(r, "h").met == 3, "level 2 has five needs (G7); a second kind of food and the chapel are missing: %d of %d" % [fam(r, "h").met, fam(r, "h").of])
+	ok(fam(r, "h").band == "getting_by", "3 of 5 is 60%: getting by")
 	r = hh.step(town)
 	ok(fam(r, "h").level == 2, "there is no level 3 yet: stays at 2")
 
@@ -158,8 +158,8 @@ func _init() -> void:
 	var sm: Dictionary = H.summary(r)
 	ok(sm.families == 3 and sm.houses == 2, "summary counts three families in two houses")
 	ok(sm.house_level["a"] == 2 and sm.house_level["b"] == 1, "house a's families moved up, house b's did not")
-	ok(is_equal_approx(sm.house_wealth["a"], 0.8) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families")
-	ok(sm.bands.prosperous == 2 and sm.bands.poor == 1, "two prosperous families, one poor")
+	ok(is_equal_approx(sm.house_wealth["a"], 0.6) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families")
+	ok(sm.bands.getting_by == 2 and sm.bands.poor == 1, "two families getting by (level 2 wants more), one poor")
 	ok(H.family_floors(1) == 1 and H.family_floors(2) == 2, "one family floor at level 1, two at level 2")
 	ok(H.family_arrives(2, 0.0), "the first few families come whatever the town is like")
 	ok(not H.family_arrives(50, 0.2) and H.family_arrives(50, 0.6), "later ones come only when needs are being met")
@@ -196,5 +196,32 @@ func _init() -> void:
 		hl.levels["x/0"] = int(step[1])
 		var ev3: Array = hl.evaluate({"lanes": [ladder_lane], "houses": [{"id": "x", "at": Vector2(20, 4), "y": 0.0, "home_floors": 1, "function": "home"}], "services": [{"kind": step[0], "at": Vector2(30, -3), "y": 0.0}]})
 		ok(bool(ev3[0].needs[step[2]].met) == bool(step[3]), "a %s %s a level-%d family's faith" % [str(step[0]).replace("_", " "), "meets" if step[3] else "does not meet", int(step[1])])
+	# G7: levels 2 and 3, kinds of food, and paying for the bigger home
+	ok(H.cfg.levels["1"].needs == ["water", "food", "fuel", "faith"], "level 1: water, food, fuel, a shrine")
+	ok(H.cfg.levels["2"].needs == ["water", "food", "food2", "fuel", "chapel"], "level 2: water, two foods, fuel, a chapel")
+	ok(H.cfg.levels["3"].needs == ["water", "food", "food2", "food3", "fuel", "church", "clothing", "osteria"], "level 3: a third food, clothing, a church and the osteria as well")
+	ok(not H.upgrade_cost(2).is_empty() and int(H.upgrade_cost(3).stone) > int(H.upgrade_cost(2).stone) and H.upgrade_cost(1).is_empty(), "moving up costs materials, more for level 3")
+	var hu = H.new()
+	var tu := {"lanes": [ladder_lane], "houses": [{"id": "x", "at": Vector2(20, 4), "y": 0.0, "home_floors": 1, "function": "home"}],
+		"services": [{"kind": "fountain", "at": Vector2(22, -3), "y": 0.0}, {"kind": "church", "at": Vector2(30, -3), "y": 0.0}, {"kind": "wood_store", "at": Vector2(26, -3), "y": 0.0}],
+		"supply": {"food": {"x/0": "fish"}}}
+	var asked := []
+	hu.pay_upgrade = func(f: Dictionary, lv: int) -> bool:
+		asked.append(lv)
+		return false
+	var ru: Array = hu.step(tu)
+	ok(ru[0].level == 1 and asked == [2], "with every need met the town is asked to pay for level 2; if it cannot, the family waits")
+	hu.pay_upgrade = func(_f: Dictionary, _lv: int) -> bool: return true
+	ru = hu.step(tu)
+	ok(ru[0].level == 2 and not bool(ru[0].needs.food2.met), "paid for, it moves up; at level 2 one kind of food is not enough")
+	tu.supply["food2"] = {"x/0": "2 kinds of food"}
+	ru = hu.step(tu)
+	ok(ru[0].level == 3, "with two kinds of food (and the church standing in for a chapel) it moves up again")
+	ok(ru[0].of == 8 and ru[0].met == 5, "level 3 asks for eight things; a third food, clothing and the osteria are missing (%d of %d)" % [ru[0].met, ru[0].of])
+	tu.supply["food3"] = {"x/0": "3 kinds"}
+	tu.supply["clothing"] = {"x/0": "the clothing stall"}
+	tu.supply["osteria"] = {"x/0": "the osteria"}
+	ru = hu.step(tu)
+	ok(ru[0].level == 3 and ru[0].wealth == 1.0 and H.family_floors(3) > H.family_floors(2), "all eight met at level 3: the top")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

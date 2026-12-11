@@ -111,6 +111,9 @@ var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
+var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
+var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
+var upgrades_today := {}                     # G7: town id -> families moved up since the last rent day
 var approval_by := {}                        # G6: town id -> Approval.score() result
 var left_note := ""
 var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
@@ -229,6 +232,13 @@ func refresh(replan := true) -> void:
 			_settler_stage = true
 		plots.houses = settled.houses
 		_empty = settled.empty
+		var per := int(Play.cfg.levels_show.storey_per_level)   # G7: a house gains a storey with each level its families reach
+		if per > 0:
+			for h in plots.houses:
+				if h.kind != "annex":
+					var lv := int(hh.get("house_level", {}).get(house_id(h), 1))
+					h["level"] = lv
+					h.floors = mini(int(h.floors) + (lv - 1) * per, maxi(int(h.floors), int(Play.cfg.levels_show.max_floors)))
 	elif Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
@@ -1101,7 +1111,10 @@ func _show_site(s: Dictionary) -> void:
 func _build_sites(delta: float) -> void:
 	for i in range(sites.size() - 1, -1, -1):
 		var s: Dictionary = sites[i]
-		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
+		var carry := 1.0                                        # G7: families with no job carry the materials; fewer hands, slower building
+		if Towns.on and not Play.home_cost(Play.families(int(house_town.get(s.id, 0))) - 1).is_empty():
+			carry = Play.carry_speed(jobless_homes(int(house_town.get(s.id, 0))).size())
+		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
@@ -1173,6 +1186,21 @@ func _households_turn() -> void:
 		for need in trade.supplied:                            # G3 on: every other need a good meets (wine at the osteria)
 			if need != "food" and need != "fuel":
 				town["supply"][need] = trade.supplied[need]
+		var kinds := {}                                        # G7: how many kinds of food each family had today
+		for g in trade.get("had", {}):
+			if str(Trades.cfg.goods[g].get("need", "")) == "food":
+				for fk in trade.had[g]:
+					kinds[fk] = int(kinds.get(fk, 0)) + 1
+		for fk in trade.fed:                                   # food the settlers brought is one kind
+			if not kinds.has(fk):
+				kinds[fk] = 1
+		for want in [2, 3]:
+			var got := {}
+			for fk in kinds:
+				if int(kinds[fk]) >= want:
+					got[fk] = "%d kinds of food" % int(kinds[fk])
+			town["supply"]["food%d" % want] = got
+		households.pay_upgrade = _pay_upgrade
 	var fams := households.step(town)
 	last_fams = fams
 	fams_by = {}
@@ -2764,6 +2792,23 @@ func _play_tick(delta: float) -> void:
 
 ## Families arrive now: {town id: how many} (the clock, or a scripted game).
 func arrive(coming: Dictionary) -> void:
+	if Towns.on:                                              # G7: each new home costs the town stone and wood
+		var can := {}
+		for tid in coming:
+			var n := 0
+			for k in int(coming[tid]):
+				var cost := Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + n)
+				if not Play.pay_goods(cost, Towns.book(tid).stock):
+					home_short[tid] = Play.home_short(cost, Towns.book(tid).stock)
+					break
+				home_short.erase(tid)
+				n += 1
+			if n > 0:
+				can[tid] = n
+		coming = can
+		if coming.is_empty():
+			_status()
+			return
 	_arrivals = coming
 	_arrive_refresh = true
 	refresh(false)
@@ -2923,6 +2968,22 @@ func other_food_lines() -> String:
 	return t
 
 
+## A family is ready to move up a level (G7): its town pays the level's materials from its
+## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
+func _pay_upgrade(fam: Dictionary, level: int) -> bool:
+	var tid := int(house_town.get(fam.house, 0))
+	var cost := Households.upgrade_cost(level)
+	if cost.is_empty() or not Towns.on:
+		return true
+	var b := Towns.book(tid)
+	if Play.pay_goods(cost, b.stock):
+		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
+		upgrade_short.erase(tid)
+		return true
+	upgrade_short[tid] = "A family is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	return false
+
+
 ## What a town's approval is worked out from (G6; Approval.score has the rule).
 func approval_facts(tid: int) -> Dictionary:
 	Approval.ready()
@@ -2979,6 +3040,8 @@ func arrivals_line() -> String:
 		t = "Nobody comes yet: draw a lane first."
 	elif shown_room() <= 0:
 		t = "Nobody comes: no approved plot is free.\nApprove more plots with the brush."
+	elif home_short.has(Towns.active if Towns.on else 0):
+		t = "Nobody can be housed: %s. Quarry families cut stone and woodcutters cut wood each rent day." % str(home_short[Towns.active if Towns.on else 0])
 	elif wait <= 0.0:
 		t = "Nobody comes: arrivals are paused." if Growth.speed == "paused" else "Nobody comes: approval is %d%%, under the %d%% families look for." % [int(shown_approval().score), int(Approval.cfg.stop_below)]
 	else:
@@ -3919,9 +3982,24 @@ func house_lines(h: Dictionary) -> String:
 		var parts := PackedStringArray()
 		for need in fam.needs:
 			var n: Dictionary = fam.needs[need]
-			parts.append("%s %s%s" % [need, "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else ""])
+			parts.append("%s %s%s" % [str(need_words([need])[0]), "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else ""])
 		t += "\nFamily %d, level %d, %s: %s" % [int(fam.floor) + 1, int(fam.level), (fam.band as String).replace("_", " "), ", ".join(parts)]
+	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
+	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
+	if Households.cfg.levels.has(str(top_level + 1)):
+		var up := Households.upgrade_cost(top_level + 1)
+		var costs := PackedStringArray()
+		for g in up:
+			costs.append("%d %s" % [int(up[g]), g])
+		t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
+		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.cfg.levels[str(top_level + 1)].needs)))]
 	return t
+
+
+## Needs in plain words ("food2" -> "two kinds of food").
+static func need_words(needs: Array) -> Array:
+	var W := {"food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
+	return needs.map(func(n): return str(W.get(n, n)))
 
 
 ## The house the mouse is on: the first house the line of sight enters, walls and roof

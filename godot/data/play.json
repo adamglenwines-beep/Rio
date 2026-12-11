@@ -366,7 +366,7 @@
     10.0
    ]
   ],
-  "arrive_first": 5,
+  "arrive_first": 14,
   "services": [
    [
     "fountain",
@@ -409,17 +409,22 @@
     -50
    ],
    [
+    "osteria",
+    56,
+    -75
+   ],
+   [
     "chapel",
     54,
     -56
    ],
    [
-    "osteria",
-    56,
-    -75
+    "church_rustic",
+    44,
+    -48
    ]
   ],
-  "arrive_more": 4,
+  "arrive_more": 6,
   "fishing": [
    [
     88,
@@ -559,5 +564,21 @@
    0.24
   ],
   "kit": true
+ },
+ "home_cost": {
+  "about": "G7: a home for each new family costs the town these stored goods (taken from its stock when the family arrives; with too little, nobody new can be housed). free_families = a town's first families build for nothing, so a town can get its first quarry and woodcutter. The materials are carried to the site by families with no job (plain homes that are not a stall's seller): with carriers_wanted of them the house goes up at the plain speed (building.seconds), with fewer it is slower, never under no_carrier_speed. on=false: homes cost nothing.",
+  "on": true,
+  "goods": {
+   "stone": 1,
+   "wood": 2
+  },
+  "free_families": 6,
+  "carriers_wanted": 2,
+  "no_carrier_speed": 0.35
+ },
+ "levels_show": {
+  "about": "G7: a house gains storey_per_level storeys for each level its families reach past the first, up to max_floors (0 = houses keep their height).",
+  "storey_per_level": 1,
+  "max_floors": 5
  }
 }

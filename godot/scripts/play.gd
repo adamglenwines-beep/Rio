@@ -74,6 +74,46 @@ static func plot_town(h: Dictionary) -> int:
 	return 0
 
 
+## What a home for one more family costs the town in stored goods (G7): {} while the town has
+## fewer than home_cost.free_families (the first settlers build with what they find).
+static func home_cost(n_families: int) -> Dictionary:
+	ready()
+	var C: Dictionary = cfg.home_cost
+	if not bool(C.on) or n_families < int(C.free_families):
+		return {}
+	return C.goods
+
+
+## Why the town cannot build that home, or "" if it can. `stock`: the town's stored goods.
+static func home_short(cost: Dictionary, stock: Dictionary) -> String:
+	var lacks := PackedStringArray()
+	for g in cost:
+		if int(stock.get(g, 0)) < int(cost[g]):
+			lacks.append("%d %s (the town has %d)" % [int(cost[g]), g, int(stock.get(g, 0))])
+	return "" if lacks.is_empty() else "a home needs " + " and ".join(lacks)
+
+
+## Take a home's materials out of the stock. False (and nothing taken) if they are not there.
+static func pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
+	for g in cost:
+		if int(stock.get(g, 0)) < int(cost[g]):
+			return false
+	for g in cost:
+		stock[g] = int(stock[g]) - int(cost[g])
+	return true
+
+
+## How fast a house goes up, as a share of the plain speed (G7): the materials are carried to
+## the site by families with no job. With carriers_wanted of them it is the plain speed; with
+## fewer it is slower, never under no_carrier_speed (the family carries for itself).
+static func carry_speed(jobless: int) -> float:
+	ready()
+	var C: Dictionary = cfg.home_cost
+	if not bool(C.on):
+		return 1.0
+	return clampf(float(jobless) / maxf(1.0, float(C.carriers_wanted)), float(C.no_carrier_speed), 1.0)
+
+
 ## Take one plot's approval back (F3: a building placed on it with the player's say-so).
 static func unapprove(h: Dictionary) -> void:
 	for i in range(approved.size() - 1, -1, -1):
