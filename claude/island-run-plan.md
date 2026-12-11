@@ -253,7 +253,7 @@ browser download under 100 MiB so it loads in a sensible time.
   be built at the cove and the review pictures show them in the island town.
 
 ### Stage 5: movement without people (C)
-- [ ] **C1 · Boats and building in stages.** (a) Each fishing family's boat sails out in the
+- [in progress: run/C1] **C1 · Boats and building in stages.** (a) Each fishing family's boat sails out in the
   morning and back in the afternoon (the day clock already exists), on simple routes that keep
   to water and avoid the shore; boats at sea ride the rolling sea. (b) A new house goes up in
   stages (foundation, walls, roof) over its arrival time, instead of popping in. No people on
