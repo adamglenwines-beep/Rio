@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.85 | Approval | Each town has an **approval** score in the top bar (hover it for the parts). It sets how fast families arrive: none under 35%, up to twice the plain pace at 100%. A town held under 25% for two days loses a family a day |
 | v1.84 | Church ladder | Faith climbs in three steps: a **shrine** for level-1 families, a **chapel** for level 2, a **church** for level 3. A higher step also serves the lower ones. Level-2 houses with every need met now move up to level 3 |
 | v1.83 | Clothing (placeholder chain) | The first two-step chain, with **placeholder names** for you to swap: a **fibre gatherer** near the marked fibre field, a **clothing workshop** in any house, and a **clothing stall**. Nothing needs clothing yet; level-3 houses will |
 | v1.82 | Wine and the osteria | A house near worked vines can be made a **winemaker** (a cellar door with casks on its front). Wine is served at the **osteria**, a new Blender-made building that stands at the edge of the piazza facing the well. Nothing needs wine yet; level-3 houses will |
@@ -75,6 +76,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.85 · Approval
+**See it:** open the game (hard refresh); the label reads **v1.85 · Approval**. The top bar has a new number, **Approval**, after Families. Hover it: the panel lists what adds and takes points, and how long until the next family. Build a food stall or a shrine and watch the number and the wait change; take the well away and watch arrivals stop.
+![v1.85 approval](godot/screenshots/review/v1.85-approval.jpg)
+*The top bar with Approval between Families and the needs (the scripted game's town, 95%).*
+- **What changed:** (a) *The score:* each town starts at 50. Needs met move it by up to 30 either way; each extra kind of food that reaches a quarter of the families adds 5 (up to two extra kinds); the best faith building adds 0, 3 or 6 (and having none takes 4); wine at the osteria adds 4; each family waiting for a plot takes 2 (10 at most); a town that cannot pay its upkeep loses 5. (b) *Arrivals:* under 35% nobody new comes; from 35% to 100% families come from a quarter of the plain pace to twice it. A town's first families come at the plain pace whatever the score, so a new town can get going. (c) *Leaving (my pick: included, gently):* under 25% for two rent days running, one family leaves each day, a family with no job first; the first families never leave. One switch turns it off.
+- **Claude's read:** it gives every earlier piece (food variety, the church ladder, the osteria) a reason to exist before level 3 needs them, which is how Manor Lords uses it. The numbers are a first guess: in the scripted game the town sits at 31% right after 14 families land with nothing built (arrivals stop), and reaches 95% once everything is placed, so the swing is large and fast.
+- **What got worse:** the top bar is now full at 1280 wide; one more number will not fit without shortening the names (done in v1.86). When arrivals are stopped the scripted game's line reads "next family in 0 s", which means "nobody is coming"; the hover panel in the game says it in words.
+- **Only you can judge:** whether families should leave at all; whether 35% is the right point for arrivals to stop; whether the score should move more slowly (it jumps the moment a building is placed).
+- **Checks:** all rule tests 0 failed (approval tests: score, pace, leaving); UI check 0 faults in 15 pictures at three sizes; scripted game: 31% and no arrivals after 14 families land; 35% → a family every 160 s; with the shrine 55% → 51 s; all stalls, chapel, church and osteria 91% → 23 s; 95% → 21 s.
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** `approval.json` `leaving: false` stops families leaving. To take approval out of arrivals set `stop_below` 0, `rate_low` 1 and `rate_high` 1.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.84 · Church ladder
 **See it:** open the game (hard refresh); the label reads **v1.84 · Church ladder**. Build a shrine, then a chapel, then **Build → Faith → Rustic church** (200 coin and 10 stone) or **Church**. Hover **Faith** in the top bar: it counts each family against its own step. Click a house: its pop-up says which step that family asks for.

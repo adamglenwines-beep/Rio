@@ -120,7 +120,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   placeable, gozzo treatment. Each step meets faith at a house level (shrine: level 1, chapel:
   level 2, church: level 3; Claude's pick, as in Manor Lords where level 3 needs an upgraded
   church). *Done when* each step serves its level and tests cover it.
-- [ ] **G6 · Approval.** Each town has an **approval** score from how well its needs are met
+- [x] v1.85 **G6 · Approval.** Each town has an **approval** score from how well its needs are met
   (and anything else Manor Lords uses that fits; Claude's pick, noted). Approval sets how fast
   families arrive; very low approval can make families leave (Claude's pick whether to include
   leaving; note it). Shown in the top bar with a hover breakdown. *Done when* the scripted game

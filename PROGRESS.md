@@ -2496,3 +2496,12 @@ were in the island run.
   stall entries (osteria, lemon and shellfish props) over the published ones; found by comparing every data file
   against the published branch (`jdiff.py` in the scratchpad) and put back before anything was published. Every
   later merge is compared the same way.
+
+### G6 · Approval → v1.85 · Approval
+- Approval per town from needs met, food variety, faith building, osteria, families waiting, unpaid upkeep. It
+  sets the pace of arrivals; a town held very low loses families.
+- **Picks made without asking:** leaving is included (under 25% for 2 rent days, 1 family a day, never the first
+  families; `leaving: false` switches it off); the score has no memory (it follows the town at once).
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: arrivals stop at 31%, 160 s at 35%, 21 s at 95%.
+- **Weak:** numbers are a first guess; the score jumps the moment something is placed. The house pop-up still
+  covers the lower half of the goal card (older fault, for G9).
