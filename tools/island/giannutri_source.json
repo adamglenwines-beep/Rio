@@ -1,0 +1,432 @@
+{
+	"_about": "What Island 2 (Giannutri) is built from (tools/island/make_island2.py, a copy of make_island.py; see the top of that file for what the copy adds). Outline: the trace of Adam's map given in claude/weekend-run-plan.md (J2), metres, x east, z south, centred; unchanged (no map picture was in Rio-reference to check it against). About 180 m by 235 m. Heights are exaggerated as for Capraia but kept low (Claude's pick). ridge: the crescent's spine from the north-east arm round the west to the south lobe, with its height at each point; the outer side (north, west, south) is the cliff side ('west'), the bay side is the gentle side ('east'). coves: spalmatoio is the main landing, maestra the north-west one. flats: gently sloping building ground behind each landing. Everything except the outline is Claude's guess.",
+	"name": "giannutri",
+	"scale": 1.0,
+	"half": 120,
+	"cell": 1.0,
+	"sea_depth": 4.0,
+	"contour": 5,
+	"outline": [
+		[
+			35,
+			-117
+		],
+		[
+			40,
+			-101
+		],
+		[
+			51,
+			-92
+		],
+		[
+			67,
+			-86
+		],
+		[
+			73,
+			-70
+		],
+		[
+			64,
+			-56
+		],
+		[
+			76,
+			-52
+		],
+		[
+			85,
+			-47
+		],
+		[
+			89,
+			-29
+		],
+		[
+			83,
+			-18
+		],
+		[
+			74,
+			-22
+		],
+		[
+			68,
+			-38
+		],
+		[
+			51,
+			-45
+		],
+		[
+			40,
+			-48
+		],
+		[
+			30,
+			-50
+		],
+		[
+			24,
+			-41
+		],
+		[
+			12,
+			-39
+		],
+		[
+			8,
+			-29
+		],
+		[
+			-3,
+			-18
+		],
+		[
+			-10,
+			-11
+		],
+		[
+			-15,
+			-4
+		],
+		[
+			-17,
+			14
+		],
+		[
+			-21,
+			32
+		],
+		[
+			-28,
+			39
+		],
+		[
+			-10,
+			41
+		],
+		[
+			19,
+			47
+		],
+		[
+			33,
+			56
+		],
+		[
+			48,
+			61
+		],
+		[
+			51,
+			79
+		],
+		[
+			46,
+			93
+		],
+		[
+			37,
+			111
+		],
+		[
+			30,
+			117
+		],
+		[
+			21,
+			111
+		],
+		[
+			4,
+			104
+		],
+		[
+			-13,
+			101
+		],
+		[
+			-21,
+			93
+		],
+		[
+			-31,
+			79
+		],
+		[
+			-42,
+			61
+		],
+		[
+			-58,
+			50
+		],
+		[
+			-57,
+			32
+		],
+		[
+			-53,
+			7
+		],
+		[
+			-58,
+			-11
+		],
+		[
+			-74,
+			-18
+		],
+		[
+			-89,
+			-22
+		],
+		[
+			-82,
+			-31
+		],
+		[
+			-67,
+			-39
+		],
+		[
+			-60,
+			-47
+		],
+		[
+			-60,
+			-61
+		],
+		[
+			-51,
+			-74
+		],
+		[
+			-35,
+			-77
+		],
+		[
+			-10,
+			-74
+		],
+		[
+			8,
+			-83
+		],
+		[
+			26,
+			-93
+		],
+		[
+			33,
+			-108
+		]
+	],
+	"ridge": [
+		[
+			74,
+			-62,
+			4
+		],
+		[
+			52,
+			-80,
+			6
+		],
+		[
+			20,
+			-84,
+			7.5
+		],
+		[
+			-20,
+			-70,
+			8.5
+		],
+		[
+			-44,
+			-56,
+			9
+		],
+		[
+			-43,
+			-24,
+			9
+		],
+		[
+			-39,
+			5,
+			10
+		],
+		[
+			-40,
+			28,
+			11
+		],
+		[
+			-41,
+			46,
+			14
+		],
+		[
+			-26,
+			68,
+			22
+		],
+		[
+			-3,
+			82,
+			24
+		],
+		[
+			18,
+			92,
+			15
+		],
+		[
+			30,
+			105,
+			6
+		]
+	],
+	"coves": [
+		{
+			"name": "spalmatoio",
+			"site": true,
+			"at": [
+				15,
+				-36
+			],
+			"valley_to": [
+				-20,
+				-62
+			],
+			"radius": 20,
+			"depth": 0.3,
+			"width": 24
+		},
+		{
+			"name": "maestra",
+			"site": true,
+			"at": [
+				-65,
+				-39
+			],
+			"valley_to": [
+				-40,
+				-42
+			],
+			"radius": 13,
+			"depth": 0.55,
+			"width": 12,
+			"both_sides": true
+		},
+		{
+			"name": "south_bay",
+			"at": [
+				-12,
+				42
+			],
+			"valley_to": [
+				-20,
+				62
+			],
+			"radius": 9,
+			"depth": 0.2,
+			"width": 12
+		}
+	],
+	"flats": [
+		{
+			"at": [
+				5,
+				-58
+			],
+			"radius": 52,
+			"base": 0.5,
+			"grade": 0.075,
+			"from": [
+				15,
+				-36
+			]
+		},
+		{
+			"at": [
+				-55,
+				-41
+			],
+			"radius": 20,
+			"base": 0.5,
+			"grade": 0.09,
+			"from": [
+				-65,
+				-39
+			]
+		}
+	],
+	"west": {
+		"cliff": 0.5,
+		"cliff_width": 5.0,
+		"power": 0.85
+	},
+	"east": {
+		"power": 1.6,
+		"shore_step": 1.4,
+		"shore_step_width": 4.0,
+		"crest_blend": 7.0,
+		"crest_round": 1.5
+	},
+	"noise": {
+		"seed": 23,
+		"amount": 0.1,
+		"rock": 0.5
+	},
+	"terraces": {
+		"from_height": 6.0,
+		"to_height": 20.0,
+		"coast_clear": 10.0,
+		"town_line": [
+			[
+				-45,
+				-50
+			],
+			[
+				-10,
+				-60
+			],
+			[
+				25,
+				-62
+			],
+			[
+				55,
+				-66
+			]
+		],
+		"town_clear": 34.0,
+		"site_clear": 30.0,
+		"clear": [
+			[
+				2,
+				90,
+				12
+			],
+			[
+				-14,
+				72,
+				14
+			]
+		],
+		"_clear_about": "clear: no terraces within r metres of these spots (x, z, r): the stone and woods of data/islands/giannutri.json"
+	},
+	"knolls": [
+		[
+			2,
+			90,
+			6,
+			3.0
+		]
+	]
+}
