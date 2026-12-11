@@ -298,5 +298,27 @@ func _init() -> void:
 		if g != "about" and str(T.cfg.goods[g].need) == "food":
 			foods += 1
 	ok(foods == 3, "there are three foods now: fish, shellfish, lemons")
+	# G3: wine, from the winemaker's cellar to the osteria
+	var V: Dictionary = T.cfg.trades.winemaker
+	ok(T.can("winemaker", INF, {"vines": 5.0}) == "" and T.can("winemaker", INF, {}) != "" and T.can("winemaker", INF, {"vines": float(V.near_within) + 1.0}) != "", "a winemaker must live near the vine terraces")
+	ok(str(T.cfg.goods.wine.need) == "osteria" and H.cfg.needs.has("osteria") and str(T.cfg.stalls.osteria.good) == "wine", "wine is not a food: it meets the osteria need, at the osteria")
+	var wine_house := house("wm", 10, "winemaker")
+	wine_house["near"] = {"vines": 0.0}
+	var tv := {"lanes": [lane(0, 900)], "houses": [wine_house, house("a", 20), house("b", 28), house("c", 36)], "services": [svc("osteria", 30)]}
+	var wv: Dictionary = T.work(tv, hh)
+	ok(int(wv.goods.wine.caught) == int(V.feeds) and wv.supplied.osteria.has("wm/0") and wv.jobs.wm == str(V.job), "the winemaker has wine from its own cellar")
+	ok(int(wv.goods.wine.sold) == 3 and wv.supplied.osteria.has("c/0") and not wv.fed.has("c/0"), "wine flows to the osteria and is served there; it feeds nobody")
+	var keeper := ""
+	for st in wv.stalls:
+		if str(st.kind) == "osteria":
+			keeper = str(st.seller)
+	ok(keeper != "" and wv.jobs[keeper] == str(T.cfg.stalls.osteria.job), "a plain home gives the innkeeper")
+	tv.services = [svc("fish_stall", 30)]
+	wv = T.work(tv, hh)
+	ok(int(wv.goods.wine.sold) == 0 and wv.supplied.osteria.size() == 1, "with no osteria only the winemaker drinks")
+	var town_v := {"lanes": [lane(0, 900)], "houses": [wine_house, house("a", 20)], "services": [svc("osteria", 30)]}
+	wv = T.work(town_v, hh)
+	town_v["supply"] = {"osteria": wv.supplied.osteria}
+	ok(hh.evaluate(town_v).size() == 2, "households still add up with the new need about")
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

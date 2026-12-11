@@ -17,7 +17,8 @@
   "boat_house": 40,
   "olive_press": 60,
   "shellfish_stall": 30,
-  "lemon_stall": 30
+  "lemon_stall": 30,
+  "osteria": 90
  },
  "refund_share": 0.5,
  "rent": {
@@ -52,7 +53,8 @@
  "stone_costs": {
   "about": "Stone needed as well as coin.",
   "chapel": 6,
-  "dockhouse": 4
+  "dockhouse": 4,
+  "osteria": 4
  },
  "upkeep": {
   "about": "Coin each placed thing costs every rent day. F2: per_family = what the town itself costs for each family (lanes, wells, the watch); every family past crowd_from costs crowd_extra more, so a big town is dearer to run for its size.",
@@ -73,7 +75,8 @@
   "crowd_from": 12,
   "crowd_extra": 0.7,
   "shellfish_stall": 2,
-  "lemon_stall": 2
+  "lemon_stall": 2,
+  "osteria": 3
  },
  "goals_later": [
   {

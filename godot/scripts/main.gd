@@ -651,6 +651,7 @@ func _play_test(stage: String) -> void:
 		if field.trade.had.get("shellfish", {}).has(fk):
 			both += 1
 	print("Play test: families fed %d; with fish %d, with shellfish %d, with both %d" % [field.trade.fed.size(), field.trade.get("had", {}).get("fish", {}).size(), field.trade.get("had", {}).get("shellfish", {}).size(), both])
+	print("Play test: ", field.other_goods_lines().replace("\n", " | "))
 	print("Play test: ", field.wood_lines().replace("\n", " | "))
 	Trades.day(field.trade)
 	print("Play test: after one rent day -> ", field.stone_lines().replace("\n", " | "))

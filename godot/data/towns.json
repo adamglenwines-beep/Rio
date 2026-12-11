@@ -135,5 +135,13 @@
    "edge": 0.0
   }
  ],
- "name_within": 40.0
+ "name_within": 40.0,
+ "fronting": {
+  "about": "G3: buildings that front a piazza (the osteria): they stand just outside the paved ring, between `from` and `to` metres from the well, and face it. They belong to that town.",
+  "kinds": [
+   "osteria"
+  ],
+  "from": 12.5,
+  "to": 19.0
+ }
 }

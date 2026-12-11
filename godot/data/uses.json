@@ -118,6 +118,21 @@
    "tip": "Tends the lemon terraces and carries the fruit to the lemon stall. Feeds six families, itself included, fewer the further the house is from the terraces. Only near lemon terraces.",
    "colour_name": "lemon yellow",
    "brush": "lemon grower"
+  },
+  "winemaker": {
+   "label": "Winemakers",
+   "colour": [
+    0.52,
+    0.2,
+    0.36
+   ],
+   "ground": "workshop",
+   "pick": "A winemaker family (cellar below, home above)",
+   "now": "a winemaker's house",
+   "one": "winemaker's house",
+   "tip": "Works the vine terraces and makes wine in the cellar on the ground floor; carries it to the osteria. Wine for eight families, itself included, fewer the further the house is from the vines. Only near vine terraces.",
+   "colour_name": "wine red",
+   "brush": "winemaker"
   }
  },
  "shop": {

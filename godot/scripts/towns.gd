@@ -203,6 +203,37 @@ static func stall_check(kind: String, at: Vector2, services: Array, pad: float) 
 	return ""
 
 
+## Does this kind front a piazza (G3: the osteria)? Such a building stands just outside the
+## paved ring, facing the well (towns.json fronting).
+static func fronts(kind: String) -> bool:
+	ready()
+	return on and (cfg.get("fronting", {}).get("kinds", []) as Array).has(kind)
+
+
+## The well (its place in `services`) whose piazza a fronting building at `at` would face, or -1.
+static func front_town(at: Vector2, services: Array) -> int:
+	var F: Dictionary = cfg.get("fronting", {})
+	var best := -1
+	var bd := INF
+	for i in wells(services):
+		var d := (services[i].at as Vector2).distance_to(at)
+		if d >= float(F.from) and d <= float(F.to) and d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## May a fronting building go here? "" or the reason not.
+static func front_check(kind: String, at: Vector2, services: Array) -> String:
+	if not fronts(kind):
+		return ""
+	if wells(services).is_empty():
+		return "Place a well first: this stands at the edge of a town's piazza."
+	if front_town(at, services) < 0:
+		return "This fronts a piazza: click just outside the paved ground round a well (%d to %d m from it)." % [int(cfg.fronting.from), int(cfg.fronting.to)]
+	return ""
+
+
 ## May this placed thing be taken away? A well with stalls in its piazza may not.
 static func remove_check(index: int, services: Array) -> String:
 	if index < 0 or index >= services.size() or not is_well(str(services[index].kind)):
@@ -210,6 +241,8 @@ static func remove_check(index: int, services: Array) -> String:
 	for s in services:
 		if is_stall(str(s.kind)) and town_at(s.at, services) == index:
 			return "Take the stalls in its piazza away first."
+		if fronts(str(s.kind)) and front_town(s.at, services) == index:
+			return "Take the %s on its piazza away first." % str(s.kind).replace("_", " ")
 	return ""
 
 

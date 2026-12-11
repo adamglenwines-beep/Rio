@@ -76,5 +76,16 @@ func _init() -> void:
 	T.on = false
 	ok(T.stall_check("fish_stall", Vector2(40, -40), sv, 1.6) == "", "with towns off a stall may stand anywhere")
 	T.on = true
+	# G3: the osteria fronts a piazza
+	var one_well := [{"kind": "fountain", "at": Vector2(66, -66), "y": 0.0}]
+	var mid := (float(T.cfg.fronting.from) + float(T.cfg.fronting.to)) * 0.5
+	ok(T.fronts("osteria") and not T.fronts("fish_stall") and not T.is_stall("osteria"), "the osteria fronts the piazza; it is not a stall in it")
+	ok(T.front_check("osteria", Vector2(66, -66 + mid), none) != "", "no well, no osteria")
+	ok(T.front_check("osteria", Vector2(66, -66 + mid), one_well) == "" and T.front_town(Vector2(66, -66 + mid), one_well) == 0, "just outside the paved ring it may stand, and it belongs to that well")
+	ok(T.front_check("osteria", Vector2(66, -66 + float(T.cfg.piazza_radius) * 0.5), one_well) != "", "not in the middle of the piazza")
+	ok(T.front_check("osteria", Vector2(66, -66 + float(T.cfg.fronting.to) + 4.0), one_well) != "", "and not far from it")
+	ok(float(T.cfg.fronting.from) >= float(T.cfg.piazza_radius) + float(H.cfg.services.osteria.half[1]), "its footprint stays off the paving")
+	one_well.append({"kind": "osteria", "at": Vector2(66, -66 + mid), "y": 0.0})
+	ok(T.remove_check(0, one_well) != "", "a well with an osteria on its piazza cannot be taken away first")
 	print("Town tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

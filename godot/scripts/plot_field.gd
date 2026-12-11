@@ -1014,6 +1014,9 @@ func _households_turn() -> void:
 		town["supply"] = {"food": trade.fed}
 		if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
 			town["supply"]["fuel"] = trade.supplied.get("fuel", {})
+		for need in trade.supplied:                            # G3 on: every other need a good meets (wine at the osteria)
+			if need != "food" and need != "fuel":
+				town["supply"][need] = trade.supplied[need]
 	var fams := households.step(town)
 	last_fams = fams
 	fams_by = {}
@@ -1125,8 +1128,13 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			if (s.at as Vector2).distance_to(at) < float(Households.cfg.services.gap):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
+	if town_why == "":
+		town_why = Towns.front_check(kind, at, services)       # the osteria fronts a piazza (G3)
 	if town_why != "":
 		return town_why
+	if Towns.fronts(kind):                                    # and faces its well
+		var fw: Dictionary = services[Towns.front_town(at, services)]
+		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
 	var own := service_keep(kind, at)
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if Households.cfg.services[kind].has("building") or Households.cfg.services[s.kind].has("building"):
@@ -1156,8 +1164,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
 		var payer := Towns.active if later_well else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
-		if Towns.is_stall(kind):
-			var tw := Towns.town_at(at, services)
+		if Towns.is_stall(kind) or Towns.fronts(kind):
+			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
 			if tw >= 0:
 				payer = int(services[tw].get("town", 0))
 		if not bool(Towns.book(payer).founded):
@@ -2705,6 +2713,15 @@ func good_lines(good: String) -> String:
 			t += "\n  %d has no %s in carrying reach" % [int(G.no_stall), str(W.place)]
 	for k in stalls.size():
 		t += "\n  stall %d: %s, %s for %d, sold %d" % [k + 1, "seller from a plain home" if stalls[k].seller != "" else "NO SELLER (needs a plain home in reach)", str(W.name), int(stalls[k].stock), int(stalls[k].sold)]
+	return t
+
+
+## Wine and the other goods that are not food (G3 on), one after another.
+func other_goods_lines() -> String:
+	var t := ""
+	for g in Trades.cfg.goods:
+		if g != "about" and str(Trades.cfg.goods[g].get("need", "")) != "food" and Trades.cfg.goods[g].has("maker") and good_lines(g) != "":
+			t += ("\n" if t != "" else "") + good_lines(g)
 	return t
 
 

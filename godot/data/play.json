@@ -141,7 +141,8 @@
   "shellfish",
   "lemon_grower",
   "woodcutter",
-  "quarry"
+  "quarry",
+  "winemaker"
  ],
  "functions_about": "What the function picker offers while the game rules are on (uses.json has their words and colours).",
  "services": [
@@ -150,6 +151,7 @@
   "fish_stall",
   "shellfish_stall",
   "lemon_stall",
+  "osteria",
   "wood_store",
   "store_house",
   "chapel",
@@ -400,6 +402,11 @@
     "chapel",
     54,
     -56
+   ],
+   [
+    "osteria",
+    56,
+    -75
    ]
   ],
   "arrive_more": 4,
@@ -430,6 +437,12 @@
     [
      90,
      -20
+    ]
+   ],
+   "winemaker": [
+    [
+     76,
+     -62
     ]
    ]
   },
