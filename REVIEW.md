@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.84 | Church ladder | Faith climbs in three steps: a **shrine** for level-1 families, a **chapel** for level 2, a **church** for level 3. A higher step also serves the lower ones. Level-2 houses with every need met now move up to level 3 |
 | v1.83 | Clothing (placeholder chain) | The first two-step chain, with **placeholder names** for you to swap: a **fibre gatherer** near the marked fibre field, a **clothing workshop** in any house, and a **clothing stall**. Nothing needs clothing yet; level-3 houses will |
 | v1.82 | Wine and the osteria | A house near worked vines can be made a **winemaker** (a cellar door with casks on its front). Wine is served at the **osteria**, a new Blender-made building that stands at the edge of the piazza facing the well. Nothing needs wine yet; level-3 houses will |
 | v1.81 | Lemons | **Lemon terraces** are marked on the sunny east slopes; a house near them can be made a **lemon grower**, feeding up to 6 families through a **lemon stall**. The lemon trees are placeholders, as asked: a brown stick with a green blob |
@@ -74,6 +75,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.84 · Church ladder
+**See it:** open the game (hard refresh); the label reads **v1.84 · Church ladder**. Build a shrine, then a chapel, then **Build → Faith → Rustic church** (200 coin and 10 stone) or **Church**. Hover **Faith** in the top bar: it counts each family against its own step. Click a house: its pop-up says which step that family asks for.
+![v1.84 ladder](godot/screenshots/review/v1.84-ladder.jpg)
+*The port from above the piazza: the shrine (small, pale, at the piazza's far edge), and up the slope the chapel and the rustic church side by side. (The rules are what is new; the buildings are those of v1.79.)*
+- **What changed:** (a) *Three steps:* a shrine meets faith only for level-1 families; a chapel for levels 1 and 2; a church for every level. (b) *Level 3:* a level-2 house whose needs are all met moves up to level 3 ("Prosperous family") and asks for a church. For now level 3 asks for nothing else new and moving up costs nothing; v1.86 adds both. (c) *Top bar:* Faith counts shrine, chapel and church together, each family against its own step.
+- **Claude's read:** the rule is simple and reads clearly in the pop-ups. In the scripted game the church was placed by the script on a terrace up the slope, next to the chapel; a player would rarely put them side by side.
+- **What got worse:** families reach level 3 quickly now, because only the church stands in the way; a town that had no church loses its Faith score for those families until one is built.
+- **Only you can judge:** whether shrine / chapel / church at levels 1 / 2 / 3 is the ladder you want (it follows Manor Lords, where the top house level needs the upgraded church); church prices.
+- **Checks:** all rule tests 0 failed (household tests check each building against each level); UI check 0 faults; scripted game: 18 families, faith met for 4 of 4 level-1 families (shrine), 1 of 1 level-2 (chapel), 13 of 13 level-3 (church).
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** none. To undo the ladder in data: add `"shrine"` and `"chapel"` to `households.json` `needs.church.from`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.83 · Clothing (placeholder chain)
 **See it:** open the game (hard refresh); the label reads **v1.83 · Clothing (placeholder chain)**. North of the port, on the east shore, a grey ring is marked **Fibre (placeholder)**. Press **Functions**, click a house within 60 m of it and choose **A fibre gatherer family**; make any other house **A clothing workshop**. Then **Build → Food and market → Clothing stall** on the piazza. Wait one day (the clock is in the top bar): the workshop needs yesterday's fibre. Click the stall to see what was made and sold.

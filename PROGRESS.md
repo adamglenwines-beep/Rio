@@ -2486,3 +2486,13 @@ were in the island run.
   (bar items 136 → 128 px; function brushes named without "Brush:"). The scripted game printed the goods before a
   day had passed, so clothing read "enough for 0"; it now prints them again the day after (5 made, 4 sold).
 - **Weak:** no models for the gatherer, workshop or field: only a ring, a label and the stall.
+
+### G5 · Church ladder → v1.84 · Church ladder
+- Shrine, chapel, church meet faith at house levels 1, 2, 3; a higher step serves the lower ones. Level 3 exists
+  from here (it asks for a church); G7 adds its other needs and the cost of moving up.
+- **Readings taken without asking:** both churches (rustic and parish) count as "church"; reach 300 effort.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: faith 4/4, chapel 1/1, church 13/13.
+- **A mistake caught on the way:** joining this branch with v1.83 the data-merge helper kept this branch's older
+  stall entries (osteria, lemon and shellfish props) over the published ones; found by comparing every data file
+  against the published branch (`jdiff.py` in the scratchpad) and put back before anything was published. Every
+  later merge is compared the same way.
