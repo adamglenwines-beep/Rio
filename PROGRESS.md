@@ -2381,3 +2381,35 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Readings taken without asking: same radius as the approve brush; a stroke replaces existing functions without asking; the town is re-planned once on release; a plain-home brush is included.
 - Weak: no undo; brush buttons have no pictures.
 - Checks: all tests 239 / 0 failed; scripted game with `--fnbrush=fishing`; UI check 0 faults; views unchanged.
+
+## Weekend run (11 Dec 2026 on, Claude Code, unattended): `claude/weekend-run-plan.md`
+Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa installed as in `claude/run-plan.md`.
+`Rio-reference` is attached; it still has **no `islands/` folder** (no Giannutri or Palmaria map).
+**The plan text arrived cut off** in the middle of J6's "Done when" line. The plan file holds Adam's words up to
+there; J6's "Done when" and the "End of each session" section are Claude's fill-in and are marked as such in the file.
+The Blender models for F4 were started straight away by a helper session on `run/F4-assets`, as the wells and icons
+were in the island run.
+
+### F1 · Towns truly separate → v1.76 · Towns truly separate
+- Each town now has its own book: purse, stone stock, goals, rent and upkeep, arrival clock, settlers and their food.
+- **Readings taken without asking:**
+  - *Belonging:* a plot belongs to the town whose well is the least walk away along the lanes at the moment it is
+    approved (else the nearest well), and never changes. A placed building belongs to, and is paid for by, the town
+    it is nearest by lane; a stall belongs to its piazza's town.
+  - *The founding town* is the town shown in the top bar when the new well is placed. It pays for the well, sends the
+    stone and coin, and gives the settlers.
+  - *A new town's purse* starts with 20 coin once founded (`founding.start_purse`), counted as part of the 50 carried.
+  - *Goals for later towns:* one shared list, `goals_later` (4 families; 8 with water and food; 14 with half prosperous).
+  - *Top bar:* a town button left of the numbers. It follows the camera (the town whose well is nearest the middle
+    of the view), follows a click on a house or building, and a click on the button goes to the next town and moves
+    the camera there.
+  - *The day* (rent day, and from F2 the sun) is one clock for the whole island; each town does its own sums on it.
+  - *A town's well cannot be removed* while families live there or its buildings stand. Removing a site gives back
+    what was carried.
+  - Each town's shrine, wood store and so on serve only that town's families, even with a lane between the towns.
+- **Checks:** all rule tests pass (new: `separate_towns_test.gd`, 32 checks; founding 31); scripted game with
+  `--town2`: Porto Vecchio 9 families → 6 after three settlers leave, Cala del Ceppo 3 → 7; separate purses (5 and 20
+  at founding), stone (4 and 0) and goals; of the first town's houses none changed town; a rent day gives each town
+  its own rent and upkeep.
+- **Weak:** the top bar is tighter (items narrowed from 152 to 136 px to fit the town button at 1280 wide); you
+  cannot choose which town pays for a building other than by where you put it; later towns all share one goal list.

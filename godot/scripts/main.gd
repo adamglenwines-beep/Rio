@@ -366,6 +366,8 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
+		field.jump_to = func(at: Vector2) -> void:              # the top bar's town switch moves the camera to that town's well (F1)
+			cam.target = Vector3(at.x, PlotField.height(at.x, at.y), at.y)
 	fader.cam = cam
 	fader.cursor = plot_mode
 	add_child(fader)
@@ -529,9 +531,8 @@ func _play_test(stage: String) -> void:
 			int(round(float(field.hh.get("wealth", 0.0)) * 100.0)), Play.arrival_seconds(Play.families(), float(field.hh.get("wealth", 0.0)), "slow")])
 	var arrive := func(n: int) -> void:
 		for i in n:
-			if Play.room > 0:
-				field._arrivals = 1
-				field.refresh(false)
+			if int(Play.room_by.get(Towns.active, 0)) > 0:
+				field.arrive({Towns.active: 1})
 	Play.ready()
 	field.new_game()
 	say.call("a new game")
@@ -641,12 +642,16 @@ func _play_test(stage: String) -> void:
 	if (OS.get_cmdline_user_args().has("--town2") or site_only) and T.has("town2"):   # founding a second town (T2)
 		var T2: Dictionary = T.town2
 		var counts := func() -> String:
-			var f := Towns.families(field.services, field.last_fams)
 			var parts := PackedStringArray()
-			for w in f:
-				parts.append("town at %s: %d" % [field.services[w].at, int(f[w])])
-			return ", ".join(parts)
-		print("Town 2: before -> ", counts.call(), "; jobless in the first town: ", field.jobless_homes(Towns.wells(field.services)[0]).size())
+			for tid in Towns.ids(false):
+				var bk := Towns.book(tid)
+				parts.append("%s: %d families, purse %d, stone %d, goal %d of %d" % [str(bk.name), Play.families(tid), int(bk.purse), int(bk.stock.get("stone", 0)), int(bk.goal) + 1, Coin.goals_of(tid).size()])
+			return "; ".join(parts)
+		var town1_houses := {}                                # F1: every house of the first town, to check none changes town
+		for h in field.plots.houses:
+			if h.kind != "annex":
+				town1_houses[PlotField.house_id(h)] = int(h.get("town", 0))
+		print("Town 2: before -> ", counts.call(), "; jobless in the first town: ", field.jobless_homes(0).size())
 		if Coin.cannot_afford("fountain") != "":
 			print("Town 2: (the script adds %d coin for the well)" % Coin.cost("fountain"))
 			Coin.purse += Coin.cost("fountain")
@@ -669,7 +674,9 @@ func _play_test(stage: String) -> void:
 				Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + int(Founding.cfg().stone_per_day)
 				Coin.purse += int(Founding.cfg().coin_per_day)
 			print("Town 2: day %d -> %s" % [days2, field.sites_day()])
-		print("Town 2: founded: %s after %d days with a lane; settlers due %d; food brought %d family-days" % [str(not site.has("site")), days2, Founding.due, Founding.food])
+		var nb := Towns.book(int(site.town))
+		print("Town 2: founded: %s after %d days with a lane; settlers due %d; food brought %d family-days" % [str(not site.has("site")), days2, int(nb.due), int(nb.food)])
+		print("Town 2: after founding -> ", counts.call())
 		if site_only:
 			field.services_changed()
 			field.picked = site.at
@@ -688,13 +695,27 @@ func _play_test(stage: String) -> void:
 		field.refresh(false)
 		for i in 4:                                           # settlers move as plots have room
 			field.refresh(false)
-		print("Town 2: plots approved round the new well -> ", counts.call(), "; moved ", Founding.moved, ", still due ", Founding.due)
+		print("Town 2: plots approved round the new well -> ", counts.call(), "; moved ", int(nb.moved), ", still due ", int(nb.due))
 		if not site_only:
+			field.show_town(int(site.town))
 			arrive.call(int(T2.arrive))
-		print("Town 2: %d more families arrive -> %s" % [int(T2.arrive), counts.call()])
-		var nw: int = Towns.town_of(site.at, field.services)
-		print("Town 2: the new town's own numbers -> ", field.town_lines(nw).replace("\n", " | "))
-		print("Town 2: the first town's own numbers -> ", field.town_lines(Towns.wells(field.services)[0]).replace("\n", " | "))
+			field.show_town(0)
+			arrive.call(2)
+		print("Town 2: %d more families arrive there and 2 in the first town -> %s" % [int(T2.arrive), counts.call()])
+		var changed := 0                                       # F1: no house of the first town may have changed town
+		var still := 0
+		for h in field.plots.houses:
+			if h.kind != "annex" and town1_houses.has(PlotField.house_id(h)):
+				still += 1
+				if int(h.get("town", 0)) != int(town1_houses[PlotField.house_id(h)]):
+					changed += 1
+		print("Town 2: of the first town's %d houses before, %d still stand and %d changed town (0 wanted)" % [town1_houses.size(), still, changed])
+		var p0 := int(Towns.book(0).purse)
+		var p1 := int(nb.purse)
+		field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)   # one rent day: each town's own rent and upkeep
+		print("Town 2: a rent day -> %s: rent %d, upkeep %d, purse %d -> %d; %s: rent %d, upkeep %d, purse %d -> %d" % [str(Towns.book(0).name), int(Towns.book(0).last_rent), int(Towns.book(0).last_upkeep), p0, int(Towns.book(0).purse), str(nb.name), int(nb.last_rent), int(nb.last_upkeep), p1, int(nb.purse)])
+		print("Town 2: the new town's own numbers -> ", field.town_lines(int(site.town)).replace("\n", " | "))
+		print("Town 2: the first town's own numbers -> ", field.town_lines(0).replace("\n", " | "))
 	for a in OS.get_cmdline_user_args():                   # --dayphase=0.2: the part of the day, for pictures; --stagedemo: three houses part built (C1)
 		if a.begins_with("--dayphase="):
 			Coin.clock = float(a.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
