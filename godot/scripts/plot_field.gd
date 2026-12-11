@@ -95,6 +95,8 @@ var services_node := Node3D.new()            # what the services look like (v1.5
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
+var well_looks := {}                         # the look each town's well is drawn at (W1)
+var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
 var reach_note := ""                         # how many families have each need in reach
@@ -259,6 +261,13 @@ static func service_square(at: Vector2, extra := 0.0) -> Array:
 	return [at + Vector2(-r, -r), at + Vector2(r, -r), at + Vector2(r, r), at + Vector2(-r, r)]
 
 
+## The ground a placed thing keeps free of houses: its square, or for a town's well the whole piazza (W1).
+static func service_keep(kind: String, at: Vector2, extra := 0.0) -> Array:
+	if Towns.is_well(kind):
+		return Towns.piazza(at, extra)
+	return service_square(at, extra)
+
+
 ## Houses keep clear of placed services (v1.57): the plots without those a service stands on
 ## (within services.clear metres) and without the pieces added to them; "owner" numbers are
 ## moved to match. The list handed in is not changed.
@@ -268,7 +277,7 @@ func _keep_clear(list: Array) -> Array:
 		return list
 	var squares := []
 	for s in services:
-		squares.append(service_square(s.at, float(Households.cfg.services.clear)))
+		squares.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear)))
 	var gone := {}
 	for i in list.size():
 		for sq in squares:
@@ -399,6 +408,8 @@ func _households_turn() -> void:
 		town["supply"] = {"food": trade.fed}
 	var fams := households.step(town)
 	last_fams = fams
+	if Towns.looks(services, fams) != well_looks:             # a town grew into its next well (W1)
+		services_changed.call_deferred()
 	if Play.on:                                               # goals (v1.60)
 		var reached := Coin.check_goals(fams)
 		if not reached.is_empty():
@@ -464,9 +475,14 @@ func place_service(kind: String, at: Vector2) -> String:
 	if not chk.ok:
 		return chk.why
 	at = chk.at
-	var sq := service_square(at, float(Households.cfg.services.clear) if keep_clear else 0.0)
+	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
+	if town_why != "":
+		return town_why
+	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
+			if Towns.is_well(kind):
+				return "Houses stand too close to this spring: the piazza needs %.0f m clear all round the well." % float(Towns.cfg.piazza_radius)
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
 	if Play.on:                                               # it costs coin (v1.60)
 		var poor := Coin.cannot_afford(kind)
@@ -475,7 +491,7 @@ func place_service(kind: String, at: Vector2) -> String:
 		Coin.pay(kind)
 	services.append({"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0})
 	_save_services()
-	if Households.on or (keep_clear and _stands_on_plan(sq)):
+	if Households.on or Towns.is_well(kind) or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
 	else:
 		services_changed()
@@ -521,16 +537,92 @@ func remove_service(at: Vector2) -> bool:
 			best = i
 	if best < 0:
 		return false
-	var sq := service_square(services[best].at, float(Households.cfg.services.clear))
+	var town_why := Towns.remove_check(best, services)
+	if town_why != "":
+		note = town_why
+		if game_ui:
+			game_ui.toast(town_why)
+		return false
+	var sq := service_keep(str(services[best].kind), services[best].at, float(Households.cfg.services.clear))
 	if Play.on:
 		Coin.refund(str(services[best].kind))                  # part of its price comes back (v1.60)
 	services.remove_at(best)
 	_save_services()
-	if Households.on or (keep_clear and _stands_on_plan(sq)):
+	if Households.on or Towns.on or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # a plot it stood on can be built again
 	else:
 		services_changed()
 	return true
+
+
+## The paving of a town's piazza for one look (W1): the town paving shader with that look's
+## textures. `apron` = the copy for the well model's own apron, which keeps its baked shading.
+func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial:
+	var key := "piazza_%d_%s" % [lvl, "a" if apron else "p"]
+	if not mats.has(key):
+		var L: Dictionary = Towns.cfg.levels[lvl - 1]
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/ground.gdshader")
+		m.set_shader_parameter("col_tex", load(L.c))
+		m.set_shader_parameter("nrm_tex", load(L.n))
+		m.set_shader_parameter("hgt_tex", load(L.h))
+		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		m.set_shader_parameter("tex_scale", 1.0 / float(L.tile_m))
+		m.set_shader_parameter("tint", Color(L.tint[0], L.tint[1], L.tint[2]))
+		m.set_shader_parameter("calm_col", Color(L.calm[0], L.calm[1], L.calm[2]))
+		m.set_shader_parameter("contrast", float(L.contrast))
+		m.set_shader_parameter("parallax_depth", float(L.depth))
+		m.set_shader_parameter("vertex_shade", 1.0)
+		if paving_hook.is_valid():
+			paving_hook.call(m)                                 # main.gd sets the parallax mode and keeps it in step
+		mats[key] = m
+	return mats[key]
+
+
+## A town's well at its look, and the piazza laid on the ground round it (W1).
+func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
+	var L: Dictionary = Towns.cfg.levels[lvl - 1]
+	var scn: PackedScene = load(L.model)
+	var inst := scn.instantiate()
+	root.add_child(inst)
+	var todo: Array = [inst]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+			var mi := n as MeshInstance3D
+			for i in mi.mesh.get_surface_count():
+				var m := mi.mesh.surface_get_material(i)
+				if m and m.resource_name.begins_with("Paving_"):
+					mi.set_surface_override_material(i, _paving_mat(lvl, true))
+	# the piazza: rings from under the apron out to the rim, lying on the ground
+	var pm := MeshBuilder.new()
+	var r_out := float(Towns.cfg.piazza_radius)
+	var r_in := 2.6
+	var rings := 8
+	var segs := 40
+	var edge := float(L.edge)
+	var at: Vector2 = s.at
+	var pt := func(k: int, j: int) -> Vector3:
+		var a := TAU * (k % segs) / segs
+		var t := float(j) / rings
+		var r := lerpf(r_in, r_out, t)
+		if j == rings and edge > 0.0:                          # a worn, uneven rim for the early looks
+			r += edge * (sin(a * 3.0 + at.x) * 0.5 + sin(a * 7.0 + at.y * 1.7) * 0.3 + sin(a * 13.0) * 0.2) - edge * 0.5
+		var p := at + Vector2(cos(a), sin(a)) * r
+		var y := (height(p.x, p.y) if hill else 0.0) + (0.065 if j > 0 else 0.0)
+		if j == rings:
+			y -= 0.08                                           # the rim tucks into the ground
+		return Vector3(p.x, y, p.y) - root.position
+	for j in rings:
+		for k in segs:
+			var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
+			pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
+	var pmi := MeshInstance3D.new()
+	pmi.name = "Piazza"
+	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false)})
+	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(pmi)
 
 
 ## Redraw the services, the springs and the reach view after anything about them changed.
@@ -541,12 +633,16 @@ func services_changed() -> void:
 		c.queue_free()
 	var mb := MeshBuilder.new()
 	var stone := Color(0.70, 0.67, 0.61)
+	well_looks = Towns.looks(services, last_fams)
 	for s in services:
 		var S: Dictionary = C.services[s.kind]
 		var root := Node3D.new()
 		root.name = s.kind
 		root.position = Vector3(s.at.x, s.y, s.at.y)
 		services_node.add_child(root)
+		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
+			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
+			continue
 		var pad: float = float(C.services.pad)
 		mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
 		for pr in S.props:
@@ -2684,6 +2780,13 @@ func _ui() -> void:
 	anywhere_btn = _button(box, " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ", "The framework's setting: by default a fountain or well can only be built on a spring. Anywhere lifts the rule.", func():
 		fountains_anywhere = not fountains_anywhere
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
+	var look_text := func() -> String:
+		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
+	var look_btn: Button
+	look_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
+		Towns.look = (Towns.look + 1) % 6
+		look_btn.text = look_text.call()
+		services_changed())
 	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
 		var order: Array = Growth.cfg.speed_order
 		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
@@ -2777,12 +2880,16 @@ func how_to_play() -> String:
 	for h in _usable:
 		if h.kind != "annex" and Play.is_approved(h):
 			approved += 1
+	if Towns.on and Towns.wells(services).is_empty() and plots.paths.is_empty():
+		return "To start: choose Build and put the well on the blue ring by the cove (a spring). It founds your town. Then choose Roads and click a few points to draw a lane from the piazza along the shore; press Enter to finish."
 	if plots.paths.is_empty():
 		return "To start: with Roads chosen, click a few points on the ground near the shore, then press Enter. Plots appear beside the lane as outlines."
 	if approved == 0:
 		return "Next: choose Approve plots and drag over the outlines beside your lane. Families build only on approved plots."
-	if services.is_empty():
-		return "Next: choose Build and put a fountain on a blue ring (a spring), then a shrine, a fish stall and a wood store near the houses. Each costs coin; rent comes in on rent day."
+	if Towns.on and Towns.wells(services).is_empty():
+		return "Next: choose Build and put the well on the blue ring (a spring). The well founds your town: it brings water, and the piazza round it is the market place."
+	if services.size() < 2:
+		return "Next: Build a shrine and a wood store near the houses, and a fish stall on the piazza round the well. Each costs coin; rent comes in on rent day."
 	if (trade.get("boats", {}) as Dictionary).is_empty():
 		return "Next, food: choose Functions, click a house near the shore and make it a fishing family. Then Build a fish stall; a plain home in reach of it gives the seller."
 	return "%d plots approved, %d with a house. Hover over the numbers at the top to see who is served and when the next family comes." % [approved, Play.homes.size()]

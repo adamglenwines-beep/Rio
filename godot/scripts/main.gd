@@ -456,7 +456,7 @@ func _ready() -> void:
 				var at := Vector2(float(b[1]), float(b[2]))
 				field.services.append({"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0})
 			field.services_changed()
-			if Households.on:
+			if Households.on or Towns.on:
 				field.refresh(false)
 		if arg.begins_with("--reach=") and field:           # the reach view: all / water / food / fuel / faith
 			field.reach_view = arg.trim_prefix("--reach=")
@@ -529,6 +529,11 @@ func _play_test(stage: String) -> void:
 	var lane := []
 	for q in T.lane:
 		lane.append(Vector2(q[0], q[1]))
+	var founded := false
+	if Towns.on and stage != "lane":                       # the well first: it founds the town (W1)
+		var why0: String = field.place_service(T.services[0][0], Vector2(T.services[0][1], T.services[0][2]))
+		say.call("place the well%s" % ("" if why0 == "" else " REFUSED: " + why0))
+		founded = why0 == ""
 	field.plots.add_path(lane, false)
 	field.refresh()
 	say.call("one lane drawn")
@@ -575,6 +580,8 @@ func _play_test(stage: String) -> void:
 	if stage == "fishing":
 		return
 	for s in T.services:
+		if founded and s == T.services[0]:
+			continue
 		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
 		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
 	field.refresh(false)
@@ -1488,8 +1495,17 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(mi)
 	PlotField.version_text = VERSION
 	GameUI.icons_off = OS.get_cmdline_user_args().has("--noicons")
+	Towns.ready()
+	if OS.get_cmdline_user_args().has("--notowns"):
+		Towns.on = false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--welllook="):
+			Towns.look = clampi(int(a.trim_prefix("--welllook=")), 0, 5)
 	field = PlotField.new()
 	field.mats = mats
+	field.paving_hook = func(m: ShaderMaterial) -> void:
+		m.set_shader_parameter("parallax_mode", parallax_mode)
+		parallax_mats.append(m)
 	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants, --nowear, --plainground
 	var cover := GroundCover.new()
 	cover.field = field
