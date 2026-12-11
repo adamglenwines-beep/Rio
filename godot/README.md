@@ -1295,3 +1295,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Screen:** `GameUI.town_btn` (`Bar_town`) shows the town and switches to the next (`PlotField.show_town(tid, jump)`; `main.gd` supplies `jump_to`). `PlotField._follow_camera` changes the shown town when the middle of the view comes nearer another well; a click on a house or building shows its town. `PlotField.shown()`, `shown_fams()`, `shown_trade()` feed the bar and hover panels.
 - **Data:** `coin.json` `goals_later`; `towns.json` `name_within`, `founding.start_purse`; `islands/capraia.json` `sites.*.town_name`.
 - **Tests:** `tests/separate_towns_test.gd` (32 checks); `founding_test.gd` updated to the book form. Scripted game: `--playtest --town2` now prints each town's purse, stone and goal, checks no first-town house changed town, and runs a rent day in both.
+
+## v1.77 · Time and coin (11 Dec 2026, weekend run chunk F2)
+- **A day is 210 seconds at "slow"** (three and a half minutes; it was 30). One number, `coin.json`
+  `rent.every_seconds`, is the day for everything: rent day, the top bar's clock, the boats and now the sun.
+  "Fast" is still 4 times quicker, "paused" stops it.
+- **The sun follows the day clock in the game.** `Coin.hour(phase)` gives the hour for a part of the day: the
+  working day runs 07:00 to 18:12 over the first 88% of the day, then a quick night (25 s at slow) that ends at
+  dawn exactly as rent comes in, so the sun never jumps. `main.gd` moves the sun when the hour has moved by
+  about a minute. Pictures (`--shots`) keep the fixed afternoon sun unless `--sunclock` or `--dayphase=0.4` is
+  given; `--fixedsun` or `day.sun_follows` false turns it off in the game; the test tools have a tick box.
+- **Boats** sail by parts of the day, so with the longer day a gozzo takes about 46 s for its 55 m run out
+  (about 1.2 m a second, a rowing pace); it was under 7 s.
+- **Families and houses** are slower to match: 40 s between families at the plain pace (20 s when every need is
+  met), 40 s for a house to go up.
+- **Coin:** a town now costs coin to run: 0.6 coin a family each day, and 0.7 more for each family past 12
+  (`Coin.upkeep_town`). It is taken with the buildings' upkeep on rent day and shown apart in the coin hover.
+- `tests/coin_tuning_test.gd` now plays 8 more days after the third goal and fails if the best of them brings
+  more than a fifth of the dearest building's price.
+- The scripted game takes `--coindays=N`: it lets the game's own clock run N days and prints the coin curve.
+

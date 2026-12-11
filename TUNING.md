@@ -5,6 +5,21 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## F2 · Time and coin (v1.77)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Seconds in a day at "slow"** (rent day, sun, clock, boats; "fast" is 4 times quicker) | `coin.json` | `rent.every_seconds` | 210 (was 30) |
+| Hours the sun and the clock run through in the working day | `coin.json` | `day.dawn_hour`, `day.dusk_hour` | 07:00 to 18:12 |
+| The part of the day that is working day; the rest is a quick night | `coin.json` | `day.night_from` | 0.88 (night lasts 25 s at slow) |
+| The sun follows the game clock | `coin.json` | `day.sun_follows` | true |
+| Plain wait between two families at "slow" | `play.json` | `arrivals.seconds` | 40 s (was 12) |
+| How long a house takes to go up | `play.json` | `building.seconds` | 40 s (was 16) |
+| Rent each family pays a day, by wealth band | `coin.json` | `rent.poor`, `getting_by`, `prosperous` | 0, 1, 2 (unchanged) |
+| **What the town costs to run, per family a day** | `coin.json` | `upkeep.per_family` | 0.6 |
+| Families past this number each cost extra | `coin.json` | `upkeep.crowd_from`, `upkeep.crowd_extra` | 12, 0.7 |
+| What the tuning test holds the numbers to: days it must take to save for the dearest building once the third goal is reached | `coin.json` | `tuning.dear_building_days` | 5 |
+| When boats leave, fish and come home (parts of the day) | `trades.json` | `boats.sail.out_from`, `out_to`, `back_from`, `back_to` | 0.10, 0.32, 0.62, 0.84 |
+
 ## F1 · Towns truly separate (v1.76)
 | What it does | File | Key | Now |
 |---|---|---|---|
