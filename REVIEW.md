@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.77 | Time and coin | A day now lasts three and a half minutes at "slow" (it was 30 seconds). The sun moves with the game's clock again, with a short night. Coin no longer piles up after the third goal: a growing town costs more to run |
 | v1.76 | Towns truly separate | Each town now has its own purse, stone, goals, rent and upkeep, and its own arrivals. A town button at the left of the top bar says whose numbers you are looking at; it follows the camera, and a click goes to the next town. A plot keeps the town it was approved for |
 | v1.75 | A second town | A well placed on another spring starts as a construction site wanting 8 stone and 50 coin. Carriers bring them from the first town each rent day, but only along a lane. When founded, up to 3 families with no job move over with some food, and the new town grows with its own well, market and needs, not sharing the first town's |
 | v1.74 | Boats and building sites | Each fishing boat sails out in the morning, drifts at its fishing spot and sails home in the afternoon; the top bar's clock now shows the working day (one rent day, 06:00 to 18:00). A new family's house goes up in stages: footing, bare walls in scaffolding, roof timbers, finished house |
@@ -67,6 +68,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.77 · Time and coin
+**See it:** open the game (hard refresh); the label reads **v1.77 · Time and coin**. Just play: the clock at the right of the top bar runs from 07:00 to about 18:00 and the light follows it; a short night follows and the next day starts with rent. **Menu → Families arrive: fast** still runs everything four times quicker. Hover **Coin** to see what the town costs to run.
+![v1.77 time](godot/screenshots/review/v1.77-time.jpg)
+*The same town at four moments of one day, read off the game's clock (top right of each): 07:42, 12:47, 17:30, and the short night at 01:09 with windows lit.*
+- **What changed:** (a) *The day is a number in data* (`coin.json` `rent.every_seconds`: 210 seconds at slow, was 30). Rent day, the clock, the fishing boats and now the sun all run on it. A family arrives about every 40 seconds at best (was 12) and a house takes 40 seconds to build (was 16), so a day brings about five families, not two and a half. (b) *The sun follows the clock* in the game, with a 25-second night at the end of each day. Screenshot runs keep the fixed afternoon sun so pictures stay comparable. (c) *Coin:* a town now costs something to run for every family (0.6 coin a day each, and 0.7 more for each family past the twelfth), on top of the buildings' upkeep.
+- **What changed in the coin curve:** in v1.71's tuning the scripted town kept gaining coin after the third goal, because rent grew with every family and costs stayed flat. Now the scripted island game (34 families, every building placed, needs 73% met) goes 5 → 63 on day 1 (the goal rewards), then 60, 53, 46 … down to 4 on day 10: rent 47 a day against 54 in costs. The plain tuning game (a well-supplied town) holds level: 34 coin at the third goal, 36 eight days later.
+- **Claude's read:** the pace feels like a builder now and not a stopwatch, and the sun moving makes the island feel alive; the night is short enough not to be in the way. The coin is no longer piling up, but in the scripted game it is **losing** 7 a day, which is the other side of tight: a town with every building and a quarter of needs unmet slowly runs dry. Nothing happens yet when the purse reaches zero except that you cannot build, so this is pressure without a penalty.
+- **What got worse:** waiting. Until the first rent day (three and a half minutes) the purse does not move, so a new game has a quiet start; "fast" helps. The boats take a long time to come and go at this length of day, which looks right but means you see them less often. Dawn and dusk light is flatter on the terraces than the fixed afternoon sun was.
+- **Only you can judge:** whether 3.5 minutes is the right day; whether the night should be longer, or skipped; whether losing coin slowly in a badly supplied town feels fair; the moving shadows on your PC (here they were only seen in still frames).
+- **Checks:** all rule tests 0 failed (coin tuning 21 checks: third goal on day 3, purse 34 then 36 eight days on, best day 24 coin); UI check 0 faults in all 12 pictures at 1280x720, 1600x900, 1920x1080; four frames of one day (above). Island views not re-run: nothing drawn changed with the fixed sun.
+- **Switch:** `coin.json` `day.sun_follows` = false, or **Test tools → Sun follows the clock**, gives the fixed afternoon sun back. `rent.every_seconds` = 30 gives the old day. `upkeep.per_family` = 0 removes the running cost.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.76 · Towns truly separate
 **See it:** open the game (hard refresh); the label reads **v1.76 · Towns truly separate**. Play as before until a second town is founded (v1.75's steps below). The button at the left of the top bar names the town whose numbers the bar shows. Move the camera to the other town and the button, the numbers and the goal card change to that town; or click the button to jump to the next town. Hover **Coin** to see that town's own rent and upkeep.

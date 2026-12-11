@@ -2414,3 +2414,18 @@ were in the island run.
   its own rent and upkeep.
 - **Weak:** the top bar is tighter (items narrowed from 152 to 136 px to fit the town button at 1280 wide); you
   cannot choose which town pays for a building other than by where you put it; later towns all share one goal list.
+
+### F2 · Time and coin → v1.77 · Time and coin
+- A day is 210 s at "slow" (`coin.json rent.every_seconds`); arrivals 40 s; a house builds in 40 s; the sun follows
+  the clock with a short night; a town costs 0.6 coin a family a day to run, more past 12 families.
+- **Readings taken without asking:**
+  - *3.5 minutes* for the day (the plan said about 3 to 4).
+  - *The sun follows the clock only in the game.* Picture runs (`--shots=`) keep the fixed sun unless `--sunclock` or
+    `--dayphase=` is given, so before/after pictures stay comparable.
+  - *Coin is held by a running cost per family* and not by lower rent, so a town that grows without supplying its
+    families loses coin. Nothing yet happens at zero coin except that nothing can be bought.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; scripted coin curve (`--coindays=10`): 63, 60, 53 …
+  4 over ten days (rent 47, costs 54); four frames of one day show the sun moving.
+- **Weak:** the scripted town loses 7 coin a day at the end, so "tight" may be too tight when needs are poorly met;
+  the first rent day is a long wait at slow speed.
+
