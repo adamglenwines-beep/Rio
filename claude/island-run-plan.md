@@ -170,7 +170,7 @@ browser download under 100 MiB so it loads in a sensible time.
   valley if it does not hold together. *Done when* a new game starts on the island, Adam's
   first-playable steps (draw a lane, approve plots, families arrive, fishing, stall, coin) work
   at the port cove, and the overview reads as Capraia.
-- [ ] **U1 · UI layout (Manor Lords as the starting point).** Replace the tall side panel:
+- [in progress: run/U1] **U1 · UI layout (Manor Lords as the starting point).** Replace the tall side panel:
   - **Top bar:** short numbers only: coin, families, and water, food, fuel and faith met. Each
     opens a detail panel on hover (progressive disclosure).
   - **Bottom tool bar:** Roads (draw paths), Approve plots, Build (place things), Functions
