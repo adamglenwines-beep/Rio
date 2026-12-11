@@ -2349,6 +2349,21 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Stand-in: the chapel is drawn by code.
 - Checks: all tests 228 / 0 failed; scripted game; UI check 0 faults; views unchanged.
 
+### Final report of the island run (11 Dec 2026)
+- **Finished, all twelve chunks:** S0 v1.64 · I1 v1.65 · U1 v1.66 · U2 v1.67 · W1 v1.68 · A1 v1.69 · A2 v1.70 · A3 v1.71 · A4 v1.72 · B1 v1.73 · C1 v1.74 · T2 v1.75. Nothing is in progress; no branch holds unfinished work.
+- **Left out, and why:** B1: of the piazza scene only the two boat houses and the olive press became placeable (its houses are ordinary houses the town already grows; the two churches were left to keep the chunk in bounds); they cannot be turned. T2: no second goal list (the new town's numbers are in its well's pop-up); one arrival clock for the island, not one per town; stone and coin stay one stock and one purse. C1: boats do not tie up at the dock; the sun does not follow the working-day clock.
+- **What got worse:** the Build strip is two rows tall and hides more of the view; the top-bar clock no longer shows the sun's hour in the game; placed buildings take nearby approved plots; with two towns a family at the far end of the first town's lane can come to belong to the new town; store house, chapel, building sites and the town site are drawn by code and look it close up; coin still piles up after goal 3.
+- **Browser download:** 56.8 MB (54.2 MiB), limit 100 MiB.
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ should read **v1.75 · A second town**.
+- **How to play, from a new game on the island:** (1) Build, Well, click the spring at the port cove (north-east): the piazza appears. (2) Roads: click along the shore to draw a lane, Enter to finish. (3) Approve plots: drag over the outlined plots; families arrive one by one and their houses go up in stages. (4) Functions, Brush: fishing, drag over houses near the shore; their boats sail out each morning. (5) Build, Fish Stall, click inside the piazza. (6) Functions: make a woodcutter family near the woods and a quarry family near the stone; Build a Wood Store, a Store House, a Shrine, later a Chapel (needs stone). (7) Build a Dock and a Dockhouse at the cove: fishing families then feed 5, not 4. (8) For the second town: Build, Well, click the Cala del Ceppo spring (east coast, half way down); draw a lane to it; wait for the carriers (two rent days at least); approve plots by the new well.
+- **Review sheet:** `REVIEW.md`, newest first, one entry per version with a blank Verdict line.
+
+### T2 · Founding town 2 at Cala del Ceppo → v1.75 · A second town
+- Founding rules and tests (28 checks); site, carriers by rent day, lane check, settlers, food brought, towns not linked.
+- Readings taken without asking: the site wants 8 stone and 50 coin on top of the well's 30; carriers are a daily amount, not people on screen; "town A's store" = the island's one stone stock and purse; "own goal panel" = the town's own numbers in its well's pop-up (no second goal list); one arrival clock for the island, new families go to the free plot nearest its own town's well; belonging = nearest founded well (W1's rule).
+- Weak: site drawn by code; belonging by nearest well can take over far-end houses of the old town; stock and purse are shared.
+- Checks: all tests 0 failed; `--town2` scripted game: 9 families -> 6 and 3 -> then 7 and 6; UI check 0 faults; views unchanged.
+
 ### C1 · Boats and building in stages → v1.74 · Boats and building sites
 - Boat routes rule and tests (19 checks); boats move by the day; building sites for houses built on arrival.
 - Readings taken without asking: "the day clock" = the rent day (the only clock that runs in the game; the sun's clock stands still there), shown as 06:00 to 18:00 on the top bar; the sun is left alone; routes are one straight deep-water line per boat, chosen from a fan of bearings; stages are for show only.

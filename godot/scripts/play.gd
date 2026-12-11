@@ -16,6 +16,8 @@ static var homes := {}               # plot id -> how many families live there
 static var waiting := 0              # families who lost their house and have no place yet
 static var room := 0                 # free places on approved plots after the last settle
 static var arrived := 0              # families that have ever come
+static var origins := []             # T2: the wells of towns founded later; a plot's cost is its distance to the nearest of these or the first town's start
+static var blocked := Callable()     # T2: (plot) -> true if nobody may settle there yet (it lies by a town still being founded)
 static var colours := true           # trade colours (v1.59): the function sets the wall colour
 
 
@@ -95,10 +97,13 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 	var rng := RandomNumberGenerator.new()
 	for i in planned.size():
 		var h: Dictionary = planned[i]
-		if h.kind == "annex" or not is_approved(h):
+		if h.kind == "annex" or not is_approved(h) or (blocked.is_valid() and bool(blocked.call(h))):
 			continue
 		rng.seed = int(h.seed) * 31 + 7
-		var cost := (h.m as Vector2).distance_to(origin) + float(Growth.cfg.jitter) * rng.randf()
+		var near := (h.m as Vector2).distance_to(origin)
+		for o in origins:
+			near = minf(near, (h.m as Vector2).distance_to(o))
+		var cost := near + float(Growth.cfg.jitter) * rng.randf()
 		var most := maxi(1, int(h.floors) - 1)
 		if cap.is_valid():
 			most = mini(most, maxi(1, int(cap.call(h))))

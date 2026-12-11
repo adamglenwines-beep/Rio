@@ -6,6 +6,8 @@
   "piazza_radius": 9.5,
   "well_keep": 3.4,
   "look_families": [0, 5, 10, 18, 28],
+  "founding": {"about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before.",
+    "on": true, "stone": 8, "coin": 50, "stone_per_day": 4, "coin_per_day": 25, "settlers": 3, "food_family_days": 18},
   "levels": [
     {"name": "a basic well on beaten earth", "model": "res://kit/props/wells/well_1.glb",
      "c": "res://kit/props/wells/tex/Paving_Earth_c.jpg", "n": "res://kit/props/wells/tex/Paving_Earth_n.jpg", "h": "res://kit/props/wells/tex/Paving_Earth_h.jpg",

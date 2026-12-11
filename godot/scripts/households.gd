@@ -185,11 +185,20 @@ func house_efforts(town: Dictionary) -> Dictionary:
 	for need in cfg.needs:
 		if need == "about":
 			continue
-		var dist := effort_map(cfg.needs[need].from, town.get("services", []))
 		var per := {}
+		var towns := {}                                          # T2: towns are not linked; no "town" on the houses = one town
 		for h in town.get("houses", []):
-			var a: Array = at[h.id]
-			per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+			towns[int(h.get("town", -1))] = true
+		for tn in towns:
+			var mine: Array = town.get("services", [])
+			if towns.size() > 1:
+				mine = mine.filter(func(s): return int(s.get("town", -1)) == tn)
+			var dist := effort_map(cfg.needs[need].from, mine)
+			for h in town.get("houses", []):
+				if int(h.get("town", -1)) != tn:
+					continue
+				var a: Array = at[h.id]
+				per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
 		out[need] = per
 	return out
 

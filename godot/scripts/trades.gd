@@ -113,7 +113,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var per := {}
 		for h in houses:
 			var a: Array = at[h.id]
-			per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+			per[h.id] = INF if a[0] < 0 or int(h.get("town", -1)) != int(s.get("town", -1)) else a[1] + dist[a[0]]   # T2: towns are not linked
 		efforts.append(per)
 		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
@@ -128,13 +128,13 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var per := {}
 		for h in houses:
 			var a: Array = at[h.id]
-			per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+			per[h.id] = INF if a[0] < 0 or int(h.get("town", -1)) != int(s.get("town", -1)) else a[1] + dist[a[0]]   # T2: towns are not linked
 		store_eff.append(per)
 		var links := []
 		for k in stalls.size():
 			var sv: Dictionary = services[stalls[k].service]
 			var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
-			var e: float = INF if a2[0] < 0 else float(a2[1]) + dist[a2[0]]
+			var e: float = INF if a2[0] < 0 or int(sv.get("town", -1)) != int(s.get("town", -1)) else float(a2[1]) + dist[a2[0]]
 			if e <= float(cfg.stores[s.kind].supply_reach):
 				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
 		stores.append({"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0})

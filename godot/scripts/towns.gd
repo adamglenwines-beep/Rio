@@ -29,7 +29,7 @@ static func wells(services: Array) -> Array:
 	ready()
 	var out := []
 	for i in services.size():
-		if is_well(str(services[i].kind)):
+		if is_well(str(services[i].kind)) and not services[i].has("site"):   # a site is not a town yet (T2)
 			out.append(i)
 	return out
 
