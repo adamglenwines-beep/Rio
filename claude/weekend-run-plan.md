@@ -74,7 +74,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   one last clicked, with a way to switch. Founding still takes its stone and coin from the
   founding town and carries it along the lane. *Done when* tests show two towns with separate
   purses, stocks, arrivals and goals, and founding town 2 leaves every town-1 house in town 1.
-- [ ] **F2 · Time and coin.** Day length becomes a number in data and much slower than 30
+- [x] v1.77 **F2 · Time and coin.** Day length becomes a number in data and much slower than 30
   seconds (Claude's pick, about 3 to 4 minutes, with the speed buttons still working). The sun
   follows the day clock again in the game. Boats keep a believable pace. Coin rebalanced so it
   stays tight past the third goal (v1.71's tuning did not hold; look at the scripted game's coin
