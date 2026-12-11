@@ -261,7 +261,7 @@ browser download under 100 MiB so it loads in a sensible time.
   being built.
 
 ### Stage 6: town 2
-- [ ] **T2 · Founding town 2 at Cala del Ceppo.** Place a well on the Cala del Ceppo spring. It
+- [in progress: run/T2] **T2 · Founding town 2 at Cala del Ceppo.** Place a well on the Cala del Ceppo spring. It
   becomes a **construction site** that asks for its materials (**stone and coin**). Carriers
   bring the stone from town A's store along a lane; if no lane connects, the site says so, and
   the player draws one. When the materials are in, the town is founded: the well and piazza
