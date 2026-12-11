@@ -2439,3 +2439,23 @@ were in the island run.
   stay 28 when refused and when placed beside; 27 after agreeing.
 - **Weak:** one more click per building; group buttons have no pictures; no highlight on the plots a building would take.
 
+### F4 · Blender versions of code-drawn buildings → v1.79 · Blender buildings
+- A helper session built fifteen models on `run/F4-assets` (store house, chapel, two churches, seven site pieces,
+  four town-site pieces; notes in `tools/kit/props/BUILDINGS.md`). Wired in: building sites, the town site, the store
+  house and chapel as whole buildings with their own base, two placeable churches.
+- **Readings taken without asking:** the churches accept a 6 m fall and stand on a code-drawn stone terrace with the
+  door at ground level, because no ground near the cove is level enough for a 20 m church (found by the scripted
+  game: 190 refusals for steepness, 101 for being too near the water). Churches follow the helper's brief for size,
+  not the old code-built church.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; pictures of every new piece in the game.
+- **Weak:** the church terrace is a plain slab and reads as made by code; placed buildings do not clear old terrace
+  walls under them; sites are grey rubble whatever the house's colour. Browser download 59.2 MB (56.5 MiB).
+
+### G1 · Shellfish → v1.80 · Shellfish
+- Shellfish trade, good and stall; three beds on Capraia; foods are counted apart per family (`had`) and shared out
+  in two rounds. The stall shows the Blender tray from the second model pack (`run/G3-assets`, merged here).
+- **Readings taken without asking:** a shellfish family feeds 4; it must be within 45 m of the sea and of a bed;
+  beds at the port cove, Cala del Ceppo and the west side.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: 9 families, 9 with fish, 4 with shellfish, 4 with both.
+- **Weak:** the two stalls look alike from above; beds are only a word on the map. Browser download 60.3 MB.
+
