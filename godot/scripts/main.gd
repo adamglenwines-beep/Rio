@@ -660,6 +660,8 @@ func _play_test(stage: String) -> void:
 	print("Play test: ", field.wood_lines().replace("\n", " | "))
 	Trades.day(field.trade)
 	print("Play test: after one rent day -> ", field.stone_lines().replace("\n", " | "))
+	field.refresh(false)                                   # G4: the day's fibre is in stock now, so the workshop has work
+	print("Play test: the day after -> ", field.other_goods_lines().replace("\n", " | "))
 	var far = null                                         # a house far up the lane cannot fish
 	for h in field._usable:
 		if h.kind != "annex" and (far == null or float((h.m as Vector2).y) < float((far.m as Vector2).y)):
