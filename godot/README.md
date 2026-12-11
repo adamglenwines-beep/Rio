@@ -1412,7 +1412,7 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   with no job first; the first families never leave). `leaving: false` switches it off.
 - `tests/approval_test.gd` covers the score, the pace and leaving.
 
-## v1.86 · Homes from stone and wood; house levels (12 Dec 2026, weekend run chunk G7)
+## v1.86 · House levels: homes from stone and wood (12 Dec 2026, weekend run chunk G7)
 - **A new home costs the town stone and wood** (`play.json home_cost`: 1 stone and 2 wood; the first 6 families of a
   town build for nothing). The goods come out of the town's own stock when the family arrives. With too little, nobody
   new is housed and the Families and Wood panels say what is missing. Rules in `Play.home_cost`, `home_short`,
