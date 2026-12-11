@@ -232,7 +232,7 @@ browser download under 100 MiB so it loads in a sensible time.
   player chooses which stall(s) a store supplies.** Shown in the pop-up info. Without a store,
   producers carry straight to the stall as now. *Done when* a town with a store feeds stalls you
   pick, and tests cover it.
-- [ ] **A3 · Needs that bite.** (a) The free market stall stops counting as food: food comes
+- [in progress: run/A3] **A3 · Needs that bite.** (a) The free market stall stops counting as food: food comes
   only from fish (fishing is now needed). (b) A placeable **chapel**, so level-2 families can
   meet faith at their level (v1.60 asked for one and none could be placed). (c) Coin tuning:
   v1.60 was too easy after a few minutes; costs, rent and the starting purse rebalanced in
