@@ -163,7 +163,7 @@ func _ready() -> void:
 	Play.ready()
 	for s in saved_services:
 		if s.land == land:
-			services.append({"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0})
+			services.append({"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])})
 	if Play.on:
 		Households.on = true
 		Uses.auto = false
@@ -526,7 +526,7 @@ func place_service(kind: String, at: Vector2) -> String:
 func _save_services() -> void:
 	saved_services = []
 	for s in services:
-		saved_services.append({"land": land, "kind": s.kind, "at": s.at})
+		saved_services.append({"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])})
 
 
 ## Does this square touch any plot of the plan (built or not)?
@@ -669,6 +669,27 @@ func services_changed() -> void:
 		var pad: float = float(C.services.pad)
 		mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
 		for pr in S.props:
+			if pr.has("hut"):                                   # a plain stone store with a tiled roof (A2 stand-in): [wide, wall height, deep, roof rise]
+				var hz: Array = pr.hut
+				var hw := float(hz[0]) * 0.5
+				var hd := float(hz[2]) * 0.5
+				var wh := float(hz[1])
+				var rr := float(hz[3])
+				var o := root.position
+				var wall := Color(0.80, 0.74, 0.64)
+				mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), Basis.IDENTITY, wall)
+				mb.box("stone", o + Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), Basis.IDENTITY, Color(0.20, 0.14, 0.10))
+				for sx in [-1.0, 1.0]:                             # gable ends
+					mb.tri("stone", o + Vector3(sx * hw, wh, -hd), o + Vector3(sx * hw, wh, hd), o + Vector3(sx * hw, wh + rr, 0), Vector3(sx, 0, 0), wall)
+				var ov := 0.25
+				for sz2 in [-1.0, 1.0]:                            # two roof slopes, ridge along x
+					var nrm := Vector3(0, hd, sz2 * rr).normalized()
+					var e0 := o + Vector3(-hw - ov, wh - rr * ov / hd, sz2 * (hd + ov))
+					var e1 := o + Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
+					var r0 := o + Vector3(-hw - ov, wh + rr, 0)
+					var r1 := o + Vector3(hw + ov, wh + rr, 0)
+					mb.quad("hut_roof", e0, e1, r1, r0, nrm, Color(0.78, 0.42, 0.27))
+				continue
 			if pr.has("pillar"):
 				var sz: Array = pr.pillar
 				mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), Basis.IDENTITY, stone)
@@ -702,7 +723,15 @@ func services_changed() -> void:
 			mb.quad("preview", cen + d0 * 1.5, cen + d1 * 1.5, cen + d1 * 1.05, cen + d0 * 1.05, Vector3.UP, free)
 		mb.box("preview", cen, Vector3(0.5, 0.12, 0.5), Basis(Vector3.UP, PI / 4), free)
 	var stone_mat: Material = mats.get("stone", flat_mat)
-	springs_mi.mesh = mb.commit({"stone": stone_mat, "preview": preview_mat})
+	if not mats.has("hut_roof"):
+		var hr := StandardMaterial3D.new()
+		hr.vertex_color_use_as_albedo = true
+		hr.roughness = 0.9
+		hr.cull_mode = BaseMaterial3D.CULL_DISABLED
+		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
+			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
+		mats["hut_roof"] = hr
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "preview": preview_mat, "hut_roof": mats["hut_roof"]})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_draw_reach()
 	_status()
@@ -1829,7 +1858,9 @@ func stone_lines() -> String:
 	var t := "Stone\nIn the town's stock: %d\nCut every rent day: %d" % [int(Trades.stock.get("stone", 0)), per]
 	if per == 0:
 		t += "\nChoose Functions and make a house near a stone spot a quarry family."
-	t += "\nStone will be needed for the store house, the chapel and a second town's well."
+	if (trade.get("stores", []) as Array).is_empty():
+		t += "\nWith no store house the town keeps only a heap of %d." % int(Trades.cfg.stores.loose_stone)
+	t += "\nStone will be needed for the chapel and a second town's well."
 	return t
 
 
@@ -2651,7 +2682,42 @@ func _fill_service_popup(s: Dictionary) -> void:
 	body.text = "Serves: %s\nIn the whole town %d of %d families have %s in reach." % [str(sc.serves), int(n[0]), int(n[1]), str(sc.serves)]
 	if s.kind == "fish_stall":
 		body.text += fish_lines()
+	if s.kind == "wood_store" and wood_lines() != "":
+		body.text += "\n" + wood_lines()
+	var store_links := []
+	if Trades.cfg.get("stores", {}).has(s.kind):                # a store house (A2): what it holds and which stalls it supplies
+		body.text = "Producers in reach carry their goods here, and it passes them to the stalls you choose below."
+		var mine := {}
+		for st in trade.get("stores", []):
+			if int(st.service) == services.find(s):
+				mine = st
+		if mine.is_empty():
+			body.text += "\nNothing has come in yet."
+		else:
+			var held := PackedStringArray()
+			for g in mine.stock:
+				held.append("%s for %d families (%d passed on)" % [g, int(mine.stock[g]), int(mine.passed.get(g, 0))])
+			body.text += "\nBrought by %d producer famil%s: %s" % [int(mine.carriers), "y" if int(mine.carriers) == 1 else "ies", ", ".join(held) if not held.is_empty() else "nothing yet"]
+			store_links = mine.links
+		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
+		if store_links.is_empty():
+			body.text += "\nNo stall is within its reach."
 	picker_box.add_child(body)
+	for l in store_links:                                      # one switch per stall in reach
+		var sv: Dictionary = services[trade.stalls[l.stall].service]
+		var lb := GameUI.style_button(_button(picker_box, "", "Press to switch this stall's supply from this store on or off.", func():
+			var off: Array = s.get("off", [])
+			if off.has(sv.at):
+				off.erase(sv.at)
+			else:
+				off.append(sv.at)
+			s["off"] = off
+			_save_services()
+			refresh(false)
+			_fill_service_popup(s)), bool(l.on))
+		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), "supplied" if l.on else "NOT supplied"]
+		lb.name = "Supply_%d" % int(l.stall)
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)

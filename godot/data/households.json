@@ -92,12 +92,13 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model).",
   "order": [
    "fountain",
    "shrine",
    "market_stall",
-   "wood_store"
+   "wood_store",
+   "store_house"
   ],
   "gap": 3.0,
   "pad": 1.6,
@@ -269,6 +270,54 @@
     0.15
    ],
    "box_name": "orange"
+  },
+  "store_house": {
+   "name": "store house",
+   "serves": "storage: producers fill it, and it supplies the stalls you choose",
+   "needs_spring": false,
+   "props": [
+    {
+     "hut": [
+      2.6,
+      2.2,
+      2.2,
+      0.9
+     ]
+    },
+    {
+     "prop": "amphora_group",
+     "at": [
+      1.25,
+      0,
+      0.75
+     ],
+     "yaw": 20
+    },
+    {
+     "prop": "vegetable_crate",
+     "at": [
+      -1.2,
+      0,
+      0.9
+     ],
+     "yaw": -15
+    },
+    {
+     "prop": "firewood_stack",
+     "at": [
+      0.0,
+      0,
+      1.25
+     ],
+     "yaw": 90
+    }
+   ],
+   "box": [
+    0.55,
+    0.5,
+    0.62
+   ],
+   "box_name": "slate"
   }
  },
  "springs": {

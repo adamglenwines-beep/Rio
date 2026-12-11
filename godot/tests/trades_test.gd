@@ -185,9 +185,51 @@ func _init() -> void:
 	T.reset()
 	T.day(w2)
 	T.day(w2)
-	ok(int(T.stock.get("stone", 0)) == 4 * int(Q.yield), "stone adds up in the town's stock day by day")
+	ok(int(T.stock.get("stone", 0)) == mini(4 * int(Q.yield), int(T.cfg.stores.loose_stone)), "stone adds up in the town's stock day by day (up to the loose heap)")
 	T.reset()
 	ok(T.stock.is_empty(), "a new game starts with no stone")
 	ok(T.colour("woodcutter", 3).has("tint") and T.colour("quarry", 3).has("tint"), "both new trades have wall colours")
+	# A2: the store house
+	var SR := float(T.cfg.stores.store_house.supply_reach)
+	var fisher := house("fish", 10, "fishing")
+	var base := [fisher, house("a", 20), house("b", 24), house("c", 28), house("d", 32)]
+	var no_store: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15)]}, hh)
+	ok((no_store.stores as Array).is_empty() and int(no_store.stalls[0].stock) == feeds - 1, "with no store the catch goes straight to the stall, as before")
+	var with_store: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), svc("store_house", 12)]}, hh)
+	ok(int(with_store.stores[0].stock.get("fish", 0)) == feeds - 1, "with a store in reach the catch goes to the store")
+	ok(int(with_store.stalls[0].stock) == feeds - 1 and int(with_store.stalls[0].get("from_store", 0)) == feeds - 1, "the store passes it on to the stall")
+	ok((with_store.fed as Dictionary).size() == (no_store.fed as Dictionary).size(), "the same families are fed either way")
+	# the player switches a stall off
+	var store_off := svc("store_house", 12)
+	store_off["off"] = [Vector2(15, -3.0)]
+	var w3: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), store_off]}, hh)
+	ok(int(w3.stalls[0].stock) == 0 and int(w3.goods.fish.in_store) == feeds - 1, "a stall switched off gets nothing; the fish stays in the store")
+	ok((w3.fed as Dictionary).size() == 1, "then only the fisher eats")
+	# two stalls: shared evenly, or all to the one chosen
+	var two := [svc("fish_stall", 15), svc("fish_stall", 40), svc("store_house", 12)]
+	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": two}, hh)
+	ok(int(w3.stalls[0].stock) + int(w3.stalls[1].stock) == feeds - 1 and absi(int(w3.stalls[0].stock) - int(w3.stalls[1].stock)) <= 1, "two stalls share the store's fish evenly")
+	var pick := svc("store_house", 12)
+	pick["off"] = [Vector2(15, -3.0)]
+	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15), svc("fish_stall", 40), pick]}, hh)
+	ok(int(w3.stalls[0].stock) == 0 and int(w3.stalls[1].stock) == feeds - 1, "with one switched off the other gets it all")
+	# a stall beyond the store's reach is not offered
+	w3 = T.work({"lanes": [lane(0, 900)], "houses": base, "services": [svc("fish_stall", 15 + SR + 40.0), svc("store_house", 12)]}, hh)
+	ok((w3.stores[0].links as Array).is_empty() and int(w3.goods.fish.in_store) == feeds - 1, "a stall out of the store's reach is not supplied")
+	# a store carries wood too, to the wood store
+	w3 = T.work({"lanes": [lane(0, 900)], "houses": [wc, house("a", 20)], "services": [svc("wood_store", 18), svc("store_house", 12)]}, hh)
+	ok(int(w3.stores[0].stock.get("wood", 0)) == int(W.feeds) - 1 and w3.supplied.fuel.has("a/0"), "wood goes through the store house to the wood store")
+	# stone: only a heap without a store
+	var qw: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": [house("q", 10, "quarry", 2)], "services": []}, hh)
+	T.reset()
+	for i in 10:
+		T.day(qw)
+	ok(int(T.stock.stone) == int(T.cfg.stores.loose_stone), "with no store house only a heap of stone is kept")
+	qw = T.work({"lanes": [lane(0, 900)], "houses": [house("q", 10, "quarry", 2)], "services": [svc("store_house", 12)]}, hh)
+	T.reset()
+	for i in 10:
+		T.day(qw)
+	ok(int(T.stock.stone) == 10 * 2 * int(Q.yield), "with a store house all the stone is kept")
+	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

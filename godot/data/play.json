@@ -145,7 +145,8 @@
   "fountain",
   "shrine",
   "fish_stall",
-  "wood_store"
+  "wood_store",
+  "store_house"
  ],
  "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field.",
  "test_island": {
@@ -367,6 +368,11 @@
     "wood_store",
     56,
     -62
+   ],
+   [
+    "store_house",
+    58,
+    -50
    ]
   ],
   "arrive_more": 4,
