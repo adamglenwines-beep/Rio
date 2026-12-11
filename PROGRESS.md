@@ -2349,6 +2349,12 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Stand-in: the chapel is drawn by code.
 - Checks: all tests 228 / 0 failed; scripted game; UI check 0 faults; views unchanged.
 
+### C1 · Boats and building in stages → v1.74 · Boats and building sites
+- Boat routes rule and tests (19 checks); boats move by the day; building sites for houses built on arrival.
+- Readings taken without asking: "the day clock" = the rent day (the only clock that runs in the game; the sun's clock stands still there), shown as 06:00 to 18:00 on the top bar; the sun is left alone; routes are one straight deep-water line per boat, chosen from a fan of bearings; stages are for show only.
+- Weak: boats do not use the dock; fast because the day is 30 s; site drawn by code; the house's yard and steps appear before the house.
+- Checks: all tests 0 failed; frames a second apart; UI check 0 faults; views unchanged.
+
 ### B1 · Harbour pieces in the game → v1.73 · Harbour pieces
 - Dock, slipway, dockhouse placeable and snapped to the shore; dockhouse on a dock's end; levels 1 to 5 by a pop-up button; three piazza-scene buildings placeable; two-row build cards.
 - Readings taken without asking: "hand-carry until there is a dock" = a fishing family feeds 4, not 5, with no dock or slipway within 120 m; the dockhouse is a store house; levels change the look only; level prices guessed (`claude/harbour-dockhouse.md` leaves them open); of the piazza scene only the two boat houses and the olive press were made placeable (its houses are ordinary houses; churches left out), with no rule, facing south.

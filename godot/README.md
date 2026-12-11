@@ -1260,6 +1260,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Chapel:** service `chapel` in `households.json` (stand-in drawn with the `hut` prop), in `play.json` `services`, card icon in `ui.json`.
 - **Test:** `tests/coin_tuning_test.gd` plays a plain game by sums and prints one line a rent day.
 
+## v1.74 · Boats and building sites (11 Dec 2026, island run chunk C1)
+- **Rules:** `scripts/boat_routes.gd` (`BoatRoutes.plan`, `clear`, `state`, `at`): where a boat is at each part of the day; no drawing. Numbers in `trades.json` `boats.sail`. Tests: `tests/boat_routes_test.gd`.
+- **Drawing:** `PlotField._draw_boats` gives each boat a mooring and a spot; `_sail_boats` moves them every frame by `day_phase()` (`Coin.clock` over the rent day); `Sea.set_float_base` lets a moved boat keep riding the sea. `_start_site`, `_show_site`, `_build_sites` draw a building site over a house built on a family's arrival (`play.json` `building`); the finished house is hidden until the site is done.
+- **Clock:** with the game rules on the top bar shows `PlotField.day_hour()`.
+- **Flags:** `--nosail`, `--nostages`, `--dayphase=0..1` (sets the part of the day for pictures), `--stagedemo` (three houses part built), with `--frames=N` for pictures a second apart.
+
 ## v1.73 · Harbour pieces (11 Dec 2026, island run chunk B1)
 - **Data:** `data/harbour.json` (snap distance, deck height, the dock's chain of pieces, dockhouse level prices, `landing_within`). Services `dock`, `slipway`, `dockhouse` in `households.json` carry `shore: true` and `harbour`; `boat_house_tall`, `boat_house`, `olive_press` carry `building` (a name in `main.gd` `EXTRA`) and `half` (footprint). `services.building_drop` and `building_min_y` limit where a building may stand. `trades.json` fishing `feeds_no_dock`; `stores.dockhouse`.
 - **Rules:** `Trades.supplies` reads `near.landing` (a dock or slipway within `landing_within`); `PlotField._near_with_landing` fills it. A dockhouse is a store (`Trades` stores step).
