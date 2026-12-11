@@ -1,0 +1,85 @@
+extends SceneTree
+## Tests for town levels, development points and perks (scripts/towns.gd, G8). Run from the repo root:
+##   godot --headless --path godot -s tests/town_levels_test.gd
+
+const T := preload("res://scripts/towns.gd")
+const C := preload("res://scripts/coin.gd")
+const R := preload("res://scripts/trades.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func _init() -> void:
+	T.ready()
+	C.ready()
+	var L: Array = T.cfg.town_levels.levels
+	ok(L.size() == 5 and (T.cfg.levels as Array).size() == 5, "five town levels, one for each look of the well")
+	ok(T.level_name(1) == "Landing" and T.level_name(5) == "Borgo", "from Landing to Borgo")
+	# the ladder
+	var shrine := {"shrine": true}
+	ok(T.level_for({"families": 0}, {}) == 1, "a new town is a Landing")
+	ok(T.level_for({"families": int(L[1].families)}, {}) == 1, "enough families but no shrine: still a Landing")
+	ok(T.level_for({"families": int(L[1].families) - 1}, shrine) == 1, "a shrine but too few families: still a Landing")
+	ok(T.level_for({"families": int(L[1].families)}, shrine) == 2, "families and a shrine make a Hamlet")
+	var chapel := {"shrine": true, "chapel": true}
+	ok(T.level_for({"families": int(L[2].families), "l2": int(L[2].level2) - 1}, chapel) == 2, "a Village needs families at house level 2")
+	ok(T.level_for({"families": int(L[2].families), "l2": int(L[2].level2)}, chapel) == 3, "with them, and a chapel, it is a Village")
+	ok(T.level_for({"families": int(L[2].families), "l2": int(L[2].level2)}, {"church": true}) == 3, "a church counts as the chapel and the shrine")
+	var all := {"shrine": true, "chapel": true, "church_rustic": true, "dock": true}
+	ok(T.level_for({"families": int(L[3].families), "l2": int(L[3].level2), "l3": int(L[3].level3)}, all) == 4, "a Parish")
+	ok(T.level_for({"families": int(L[4].families), "l2": int(L[4].families), "l3": int(L[4].level3)}, all) == 5, "a Borgo")
+	ok(T.level_for({"families": 100, "l2": 100, "l3": 100}, {"dock": true, "church": true}) == 5, "a church and a dock carry a big town all the way")
+	ok(T.level_for({"families": 100, "l2": 0, "l3": 0}, all) == 2, "a level cannot be skipped: no level-2 families, no Village")
+	var miss: Array = T.level_missing(3, {"families": 6, "l2": 1}, shrine)
+	ok(miss.size() == 3, "what is missing is listed: families, level-2 families, a chapel (%s)" % str(miss))
+	# points and perks
+	T.reset_books()
+	var b: Dictionary = T.book(0)
+	ok(int(b.level) == 1 and int(b.points) == 0 and (b.perks as Array).is_empty(), "a new book: level 1, no points, no perks")
+	ok(T.raise(b, {"families": int(L[1].families)}, shrine) == 1 and int(b.level) == 2 and int(b.points) == 1, "a new level gives one development point")
+	ok(T.raise(b, {"families": int(L[1].families)}, shrine) == 0 and int(b.points) == 1, "the same level again gives nothing")
+	ok(T.raise(b, {"families": 1}, {}) == 0 and int(b.level) == 2, "a town never drops a level")
+	ok(T.raise(b, {"families": int(L[3].families), "l2": int(L[3].level2), "l3": int(L[3].level3)}, all) == 2 and int(b.points) == 3, "two levels at once give two points")
+	ok(T.take_perk(b, "no_such") != "", "an unknown perk is refused")
+	var stone0 := C.cost_stone("chapel")
+	ok(T.take_perk(b, "stonemasons") == "" and int(b.points) == 2, "a perk costs a point")
+	ok(T.take_perk(b, "stonemasons") != "" and int(b.points) == 2, "the same perk twice is refused")
+	ok(C.cost_stone("chapel") == int(ceil(stone0 * 0.75)) and C.cost_stone("chapel") < stone0, "stonemasons: the chapel's stone %d -> %d" % [stone0, C.cost_stone("chapel")])
+	ok(T.yields(0).is_empty(), "no yield perk yet")
+	ok(T.take_perk(b, "good_nets") == "" and int(T.yields(0).get("fishing", 0)) == 1 and int(T.yields(0).get("shellfish", 0)) == 1, "good nets: one more family fed by each fishing and shellfish house")
+	ok(T.take_perk(b, "seasoned_timber") == "" and int(b.points) == 0, "the last point is spent")
+	ok(T.take_perk(b, "word_abroad") != "", "no points, no perk")
+	var trimmed: Dictionary = T.trim({"stone": 1, "wood": 2}, 0)
+	ok(int(trimmed.wood) == 1 and int(trimmed.stone) == 1, "seasoned timber: a home's wood 2 -> 1")
+	ok(int(T.trim({"wood": 0}, 0).wood) == 0, "a cost never goes below nothing")
+	ok(is_equal_approx(T.effect("arrival_wait_factor", 0), 1.0) and is_equal_approx(T.effect("town_upkeep_factor", 0), 1.0), "perks not taken change nothing")
+	# perks are a town's own
+	var id2 := T.open_book(Vector2(0, 0), "First", true)
+	var id3 := T.open_book(Vector2(50, 50), "Second", true)
+	ok(id3 != id2 and (T.book(id3).perks as Array).is_empty() and T.yields(id3).is_empty(), "a second town starts with no perks of its own")
+	T.active = id3
+	ok(C.cost_stone("chapel") == stone0, "and pays the full stone")
+	T.active = 0
+	# upkeep and the yield in a day's work
+	T.book(0).points = 1
+	var n := 20
+	var up0 := C.upkeep_town(n)
+	T.book(0).kept = []
+	C.rent_day([], 0)
+	ok(T.take_perk(T.book(0), "thrifty_council") == "", "thrifty council taken")
+	var fams := []
+	for i in n:
+		fams.append({"band": "poor"})
+	C.rent_day(fams, 0)
+	ok(int(T.book(0).last_upkeep) == int(floor(up0 * 0.75)), "thrifty council: running %d families costs %d, not %d" % [n, int(T.book(0).last_upkeep), up0])
+	var txt := T.level_lines(T.book(0), {"families": 30, "l2": 12, "l3": 6}, all)
+	ok(txt.contains("Parish") and txt.contains("Borgo") and txt.contains("Stonemasons"), "the panel names the level, the next one and the perks held")
+	print("Town level tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

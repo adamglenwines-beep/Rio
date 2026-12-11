@@ -752,6 +752,21 @@ func _play_test(stage: String) -> void:
 					ex = h
 		print("Levels: houses at level 3: %d (%s)" % [tall, "PASS" if tall > 0 else "FAIL"])
 		print("Levels: the pop-up of the highest house: ", field.house_lines(ex).replace("\n", " | "))
+	if OS.get_cmdline_user_args().has("--townlevel"):      # G8: the town's level, a development point spent, the well's look
+		for l in field.level_log:
+			print("Town level: ", l)
+		var tb := Towns.book()
+		var wi := Towns.well_of(Towns.active, field.services)
+		print("Town level: now -> ", Towns.level_lines(tb, field.town_counts(Towns.active), field.town_kinds(Towns.active)).replace("\n", " | "))
+		print("Town level: the well is drawn at look %d of 5 (%s)" % [int(field.well_looks.get(wi, 0)), str(Towns.cfg.levels[int(field.well_looks.get(wi, 1)) - 1].name)])
+		var fish0 := int(field.trade_by.get(Towns.active, field.trade).get("caught", 0))
+		var pts0 := int(tb.points)
+		var whyp: String = field.take_perk(Towns.active, "good_nets")
+		print("Town level: a point spent on Good nets -> %s; points %d -> %d; the fishing catch feeds %d -> %d" % ["taken" if whyp == "" else "REFUSED: " + whyp, pts0, int(tb.points), fish0, int(field.trade_by.get(Towns.active, field.trade).get("caught", 0))])
+		var st0 := Coin.cost_stone("chapel")
+		var whys: String = field.take_perk(Towns.active, "stonemasons")
+		print("Town level: a second perk, Stonemasons -> %s; a chapel's stone %d -> %d" % ["taken" if whys == "" else "refused: " + whys, st0, Coin.cost_stone("chapel")])
+		print("Town level: ", "PASS" if field.level_log.size() > 0 and whyp == "" and int(field.well_looks.get(wi, 0)) == int(tb.level) and int(tb.level) > 1 else "FAIL")
 	if OS.get_cmdline_user_args().has("--plotcheck"):      # F3: a store house beside approved plots leaves them alone; on top of them it warns first
 		var count := func() -> int: return field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()
 		Coin.purse += 3 * Coin.cost("store_house")

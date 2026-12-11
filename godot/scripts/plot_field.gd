@@ -113,6 +113,7 @@ static var keep_clear := true                # v1.57: no house is built where a 
 var blocked := 0                             # how many plots are left empty for that reason
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
 var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
+var level_log: Array = []                    # G8: each town level reached, in words (for the scripted game)
 var upgrades_today := {}                     # G7: town id -> families moved up since the last rent day
 var approval_by := {}                        # G6: town id -> Approval.score() result
 var left_note := ""
@@ -1165,7 +1166,7 @@ func _households_turn() -> void:
 				if int(town.services[si].get("town", 0)) == tid:
 					idx.append(si)
 					svs.append(town.services[si])
-			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}}, households)
+			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}}, households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -1216,6 +1217,13 @@ func _households_turn() -> void:
 		if Play.on:                                            # G6: each town's own approval
 			approval_by[tid] = Approval.score(approval_facts(tid))
 			Towns.book(tid)["approval"] = int(approval_by[tid].score)
+	if Play.on:                                               # G8: a town's level, from its families and buildings
+		for tid in Towns.ids():
+			if Towns.raise(Towns.book(tid), town_counts(tid), town_kinds(tid)) > 0:
+				level_log.append("%s reached level %d (%s) with %s; the well's look goes to %d" % [str(Towns.book(tid).name), int(Towns.book(tid).level), Towns.level_name(int(Towns.book(tid).level)), str(town_counts(tid)), int(Towns.book(tid).level)])
+				note = "%s is now a %s (town level %d). It has a development point to spend: click its well." % [str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "The town", Towns.level_name(int(Towns.book(tid).level)), int(Towns.book(tid).level)]
+				if game_ui:
+					game_ui.toast(note)
 	if _well_looks() != well_looks:                           # a town grew into its next well (W1)
 		services_changed.call_deferred()
 	if Play.on:                                               # goals (v1.60); each town has its own list (F1)
@@ -1240,8 +1248,47 @@ func _households_turn() -> void:
 	_households_panel()
 
 
-## The look of each town's well, from its own families (F1): {place in services: 1 to 5}.
+## G8: what a town's level is counted from: its families, and those at house level 2 and 3 or more.
+func town_counts(tid: int) -> Dictionary:
+	var out := {"families": 0, "l2": 0, "l3": 0}
+	for fam in fams_by.get(tid, []):
+		out.families += 1
+		if int(fam.level) >= 2:
+			out.l2 += 1
+		if int(fam.level) >= 3:
+			out.l3 += 1
+	return out
+
+
+## G8: a town spends a development point on a perk. "" or why not.
+func take_perk(tid: int, id: String) -> String:
+	var why := Towns.take_perk(Towns.book(tid), id)
+	if why == "":
+		_save_services()
+		refresh(false)
+		if game_ui:
+			game_ui.toast("%s now has %s: %s" % [str(Towns.book(tid).name), str(Towns.perk(id).name), str(Towns.perk(id).text)])
+	return why
+
+
+## G8: the kinds of building standing in a town: {kind: true}.
+func town_kinds(tid: int) -> Dictionary:
+	var out := {}
+	for s in services:
+		if int(s.get("town", 0)) == tid and not s.has("site"):
+			out[str(s.kind)] = true
+	return out
+
+
+## The look of each town's well: its town level (G8), or by its families where levels are off
+## or the game rules are (F1): {place in services: 1 to 5}.
 func _well_looks() -> Dictionary:
+	Towns.ready()
+	if Play.on and bool(Towns.cfg.town_levels.on) and Towns.look <= 0:
+		var by_level := {}
+		for i in Towns.wells(services):
+			by_level[i] = clampi(int(Towns.book(int(services[i].get("town", 0))).get("level", 1)), 1, (Towns.cfg.levels as Array).size())
+		return by_level
 	var counts := {}
 	for tid in fams_by:
 		counts[tid] = (fams_by[tid] as Array).size()
@@ -2785,7 +2832,7 @@ func _play_tick(delta: float) -> void:
 	var second := false
 	for tid in Towns.ids():
 		var b := Towns.book(tid)
-		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed)   # G6: approval sets the pace
+		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
 			b.grow_t = 0.0
 			continue
@@ -2807,7 +2854,7 @@ func arrive(coming: Dictionary) -> void:
 		for tid in coming:
 			var n := 0
 			for k in int(coming[tid]):
-				var cost := Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + n)
+				var cost := Towns.trim(Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + n), tid)
 				if not Play.pay_goods(cost, Towns.book(tid).stock):
 					home_short[tid] = Play.home_short(cost, Towns.book(tid).stock)
 					break
@@ -2982,7 +3029,7 @@ func other_food_lines() -> String:
 ## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
-	var cost := Households.upgrade_cost(level)
+	var cost := Towns.trim(Households.upgrade_cost(level), tid)   # G8: the town's perks
 	if cost.is_empty() or not Towns.on:
 		return true
 	var b := Towns.book(tid)
@@ -3042,7 +3089,7 @@ func family_leaves(tid: int) -> bool:
 func arrivals_line() -> String:
 	var n := Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var wealth := float(shown().get("wealth", 0.0))
-	var wait := Approval.arrival_seconds(n, float(shown_approval().score), Growth.speed)
+	var wait := Approval.arrival_seconds(n, float(shown_approval().score), Growth.speed) * Towns.effect("arrival_wait_factor")
 	var t := ""
 	if shown_waiting() > 0:
 		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
@@ -3898,6 +3945,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
 	elif Towns.is_well(str(s.kind)) and Play.on:                # each town's own numbers (T2)
 		body.text = town_lines(int(s.get("town", 0)))
+		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
+			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
 	if s.kind == "fish_stall":
 		body.text += fish_lines()
 	elif Trades.cfg.stalls.has(s.kind) and Trades.cfg.goods[Trades.cfg.stalls[s.kind].good].has("maker"):   # the other foods' stalls (G1)
@@ -3958,6 +4007,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and bool(Towns.cfg.town_levels.on):   # G8: spend a development point
+		var tb := Towns.book(int(s.get("town", 0)))
+		for pk in Towns.cfg.perks.list:
+			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
+			if not held and int(tb.get("points", 0)) < 1:
+				continue
+			var pb := GameUI.style_button(_button(picker_box, " %s %s: %s " % ["✓" if held else "Take", str(pk.name), str(pk.text)], "A perk costs one development point. A town earns a point with each new level.", func():
+				take_perk(int(s.get("town", 0)), str(pk.id))
+				_fill_service_popup(s)), held)
+			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			pb.disabled = held
+			pb.name = "Perk_" + str(pk.id)
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)
