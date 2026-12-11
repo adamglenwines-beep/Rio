@@ -2271,3 +2271,21 @@ Nothing is in progress; no half chunk is on `godot-v1` or `main`. The run branch
   file). The pieces were re-exported as `.gltf` sharing one texture folder, normal and roughness maps at
   512 px: 99.4 MB. **The next build has almost no headroom.**
 - Weak spots: bougainvillea reads as blobs; the pergola head is about 40k triangles; quay wall pieces sit over the old code-drawn quay face.
+
+## Island run (11 Dec 2026, Claude Code, unattended): `claude/island-run-plan.md`
+Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa installed as in `claude/run-plan.md`.
+`Rio-reference` is attached, but it has **no `islands/` folder**, so the island is built from the outline in the plan.
+
+### S0 · Download size → v1.64 · Smaller download (same game)
+- Baseline at v1.63: `index.pck` 102,736,556 bytes. Of that, about 69 MB was imported textures and 32 MB imported models.
+- Step 1, lossy textures (WebP, quality 0.85) on the 95 textures outside `screenshots/`: 51,733,932 bytes (saved 51.0 MB).
+  All 14 fixed views retaken and compared; no visible difference (numbers in `REVIEW.md`). Kept.
+- Step 2, `exclude_filter`: the unused `_far` textured props and `tests/`: 51,566,464 bytes (saved 0.2 MB). I checked
+  the texture folder for unused sets; nearly all are loaded by name from code or data, so nothing else was left out.
+- Step 3 (export inside the workflow) not needed; not done. `godot-web/` is still committed, as before.
+- Reading taken: the plan says "no change to the game" but a new build is published, so it has a version number
+  (v1.64) for Adam to check the live label against.
+- New: `tools/run/tests.sh`, `tools/run/web_check.cjs` (the export opened in headless Chromium; it starts, no errors).
+- Rule tests: coin 20, households 41, play 24, trades 28 checks; 0 failed.
+- Timings (valley, browser renderer): rules 453 ms, ground 535 ms, houses 750 ms, ground cover 1021 ms, terrace
+  walls 429 ms. Frame time 2.9 to 4.0 s a view here (software drawing). These are the baseline for the island.

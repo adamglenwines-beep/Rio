@@ -1189,3 +1189,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   `screenshots/review/v1.63-boats-*.jpg`.
 - **Size: `godot-web/index.pck` is now 102.7 MB = 97.98 MiB, under GitHub's 100 MiB per-file limit with
   about 2 MB to spare.** (The 99.4 MB noted for v1.62 was 94.8 MiB; the limit is in MiB.)
+
+## v1.64 · Smaller download (same game) (11 Dec 2026, island run chunk S0)
+- **Textures import lossy.** Every texture outside `screenshots/` (95 files: `textures/`, and the extracted
+  textures of the dockhouse, harbour kit, boats and textured props) now has `compress/mode=1` (lossy WebP) and
+  `compress/lossy_quality=0.85` in its `.import` file. Before, all 95 were lossless (`mode=0`); 11 ground textures already were lossy.
+- **Left out of the export** (`exclude_filter` in `export_presets.cfg`): `kit/props/textured/*_far*` (unused, see
+  `claude/engine-facts.md`) and `tests/*`.
+- **Size:** `godot-web/index.pck` 102,736,556 → 51,566,464 bytes. `index.wasm` is 39.5 MB and does not change.
+- **New checking tools:** `tools/run/tests.sh` runs every rule test; `node tools/run/web_check.cjs OUT.png [seconds] [w] [h]`
+  serves `godot-web/` and opens it in headless Chromium (software WebGL; allow about 200 s) and saves a picture.
+- **Any new texture** must get the same two import lines, or it goes in lossless.

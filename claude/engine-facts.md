@@ -17,6 +17,12 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 **Not checked:** how the reduced flowers look. Only their triangle counts were measured.
 
 ## Other measured facts
+- **Lossy textures halve the browser download and cannot be told apart in the fixed views** (measured 11 Dec 2026,
+  v1.64). 95 textures at `compress/mode=1`, `compress/lossy_quality=0.85`: imported textures 69 MB → 12 MB,
+  `index.pck` 102.7 MB → 51.6 MB. Mean pixel difference under 1/255 on views with no moving water. Imported models
+  (`.scn`) are the other 32 MB. **Every new texture needs those two lines in its `.import` file.**
+- **The browser build can be run here.** Headless Chromium with software WebGL opens `godot-web/` in about 2 to 3
+  minutes: `node tools/run/web_check.cjs out.png 200`. So "does the export start" no longer has to be taken on trust.
 - **Unused assets still go into the browser download.** The export takes every resource in the project. On 10 Dec the plants and textured packs added about 17 MB (83 MB to 100 MB). Adam chose to include them anyway. `exclude_filter` in `godot/export_presets.cfg` is where to leave a folder out.
 - **A new script with a `class_name`** needs `godot --headless --path godot --import` once before it can be used.
 - **Headless Godot hangs with `--shots`.** Use `xvfb-run`, wrapped in `timeout`. A script error also leaves Godot running until the timeout.
