@@ -1315,3 +1315,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   more than a fifth of the dearest building's price.
 - The scripted game takes `--coindays=N`: it lets the game's own clock run N days and prints the coin curve.
 
+## v1.78 · A slimmer Build strip (11 Dec 2026, weekend run chunk F3)
+- **Build is one slim row of groups** (`ui.json` `build_groups`): Town and water, Food and market, Work and
+  stores, Faith, Harbour. Clicking a group opens only its cards, above the row; clicking it again closes them.
+  Picking a card closes the cards, so while you place there is only the slim row and the hint line.
+  `GameUI.build_groups()` gives the groups with this game's placeable things; a thing no group names goes to the
+  group marked `rest`.
+- **Approved plots are never taken silently.** `PlotField.place_service` now looks for approved plots with no
+  house yet under the building's kept-clear square (`approved_under`). If there are any, nothing is placed and the
+  hint says how many plots it would take. A second click within 3 m of the same spot agrees: the building goes up
+  and those plots lose their approval (`Play.unapprove`). Plots that are only outlined, not approved, are taken
+  as before; a plot with a house was already refused.
+- Pictures: `--group=work` opens a group's cards; `--plotcheck` (with `--playtest`) tries a store house on an
+  approved plot, beside it, and on it again with the player's say-so, and prints the approved count each time.
+

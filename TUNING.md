@@ -5,6 +5,14 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## F3 · Slimmer Build strip; plots kept free (v1.78)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| The Build groups and what is in each | `ui.json` | `build_groups` | Town and water; Food and market; Work and stores; Faith; Harbour |
+| Size of a group's button | `ui.json` | `sizes.group_button`, `sizes.group_height` | 150 by 34 px |
+| A second click this near a refused spot agrees to give up the approved plots in the way | `play.json` | `approve.take_again` | 3 m |
+| Clear ground a placed thing keeps round it (a plot touching it is "in the way") | `households.json` | `services.clear` | as before |
+
 ## F2 · Time and coin (v1.77)
 | What it does | File | Key | Now |
 |---|---|---|---|
