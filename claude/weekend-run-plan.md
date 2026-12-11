@@ -115,7 +115,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   resource area or imported later by J6), a **workshop** house that makes clothing, and a
   clothing stall. Every name is in data and marked placeholder so Adam can swap it for linen,
   wool or anything else. *Done when* clothing reaches a stall and the chain is easy to rename.
-- [ ] **G5 · Church ladder.** Faith grows in three steps: **shrine, chapel, church**. The church
+- [x] v1.84 **G5 · Church ladder.** Faith grows in three steps: **shrine, chapel, church**. The church
   is new: use the old piazza scene's churches (rustic level 1 and the current one) as the model,
   placeable, gozzo treatment. Each step meets faith at a house level (shrine: level 1, chapel:
   level 2, church: level 3; Claude's pick, as in Manor Lords where level 3 needs an upgraded
