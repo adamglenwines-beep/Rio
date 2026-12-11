@@ -595,6 +595,15 @@ func _play_test(stage: String) -> void:
 			field.picked = fh.m
 			var whyf: String = field.choose_function("fishing")
 			say.call("house at %s, %d m from the sea, made a fishing family%s" % [fh.m, int(round(float(fh.get("shore", INF)))), "" if whyf == "" else " REFUSED: " + whyf])
+	for q in T.get("shellfish", []):                       # a shellfish family by the cove's beds (G1)
+		var sh = null
+		for h in field.plots.houses:
+			if h.kind != "annex" and h.get("use", "home") == "home" and (sh == null or (h.m as Vector2).distance_to(Vector2(q[0], q[1])) < (sh.m as Vector2).distance_to(Vector2(q[0], q[1]))):
+				sh = h
+		if sh != null:
+			field.picked = sh.m
+			var whys: String = field.choose_function("shellfish")
+			say.call("house at %s made a shellfish family (sea %d m, shellfish beds %d m)%s" % [sh.m, int(round(float(sh.get("shore", INF)))), int(sh.get("near", {}).get("shellfish", -1)), "" if whys == "" else " REFUSED: " + whys])
 	for tr in T.get("trades", {}):                         # woodcutter and quarry (A1): the plain home nearest each spot
 		for q in T.trades[tr]:
 			var th = null
@@ -636,6 +645,12 @@ func _play_test(stage: String) -> void:
 	arrive.call(int(T.arrive_more))
 	say.call("%d more families arrive" % int(T.arrive_more))
 	print("Play test: ", field.fish_lines().strip_edges().replace("\n", " | "))
+	print("Play test: ", field.other_food_lines().replace("\n", " | "))
+	var both := 0                                          # G1: families that had both foods today
+	for fk in field.trade.get("had", {}).get("fish", {}):
+		if field.trade.had.get("shellfish", {}).has(fk):
+			both += 1
+	print("Play test: families fed %d; with fish %d, with shellfish %d, with both %d" % [field.trade.fed.size(), field.trade.get("had", {}).get("fish", {}).size(), field.trade.get("had", {}).get("shellfish", {}).size(), both])
 	print("Play test: ", field.wood_lines().replace("\n", " | "))
 	Trades.day(field.trade)
 	print("Play test: after one rent day -> ", field.stone_lines().replace("\n", " | "))

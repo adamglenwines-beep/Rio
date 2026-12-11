@@ -246,5 +246,37 @@ func _init() -> void:
 	# a dockhouse works as a store house
 	w4 = T.work({"lanes": [lane(0, 900)], "houses": [beached, house("a", 20)], "services": [svc("fish_stall", 15), svc("dockhouse", 12)]}, hh)
 	ok((w4.stores as Array).size() == 1 and int(w4.stores[0].stock.get("fish", 0)) == feeds - 1, "a dockhouse takes the catch like a store house")
+	# G1: shellfish, a second food
+	var S: Dictionary = T.cfg.trades.shellfish
+	var sfeeds := int(S.feeds)
+	ok(T.can("shellfish", 10.0, {"shellfish": 5.0}) == "", "a house by the shore and by the beds can gather shellfish")
+	ok(T.can("shellfish", 10.0, {}) != "" and T.can("shellfish", 10.0, {"shellfish": float(S.near_within) + 1.0}) != "", "not without shellfish beds near")
+	ok(T.can("shellfish", float(S.shore_within) + 1.0, {"shellfish": 5.0}) != "", "and not far from the shore")
+	ok(str(T.cfg.goods.shellfish.need) == "food" and str(T.cfg.stalls.shellfish_stall.good) == "shellfish", "shellfish is a food with its own stall")
+	var tw := {"lanes": [lane(0, 900)], "houses": [house("sh", 10, "shellfish"), house("a", 20), house("b", 28), house("c", 36), house("d", 44), house("e", 52)], "services": [svc("shellfish_stall", 30)]}
+	var ws: Dictionary = T.work(tw, hh)
+	ok(ws.fed.has("sh/0") and ws.jobs.sh == str(S.job) and not ws.boats.has("sh"), "a shellfish family feeds itself and has no boat")
+	ok(int(ws.goods.shellfish.caught) == sfeeds and int(ws.goods.shellfish.sold) == sfeeds - 1, "its stall, staffed from a plain home, sells the rest (%d)" % int(ws.goods.shellfish.sold))
+	ok(ws.fed.size() == sfeeds and int(ws.caught) == 0, "that feeds %d families, and none of it counts as fish" % sfeeds)
+	ok(str(ws.fed.get("b/0", "")) == str(T.cfg.goods.shellfish.from), "the panel says where the food came from")
+	# a fish stall does not sell shellfish and the other way round
+	tw.services = [svc("fish_stall", 30)]
+	ws = T.work(tw, hh)
+	ok(ws.fed.size() == 1 and int(ws.goods.shellfish.no_stall) == sfeeds - 1, "a fish stall takes no shellfish")
+	# both foods: the hungry are served first, then what is left gives a second food
+	tw.houses = [house("sh", 10, "shellfish"), house("fi", 14, "fishing"), house("a", 20), house("b", 28), house("c", 36), house("d", 44), house("e", 52), house("f", 60), house("g", 68), house("h", 76)]
+	tw.services = [svc("shellfish_stall", 30), svc("fish_stall", 40)]
+	ws = T.work(tw, hh)
+	var with_both := 0
+	for fk in ws.had.fish:
+		if ws.had.shellfish.has(fk):
+			with_both += 1
+	ok(ws.fed.size() == mini(10, 2 + (sfeeds - 1) + (feeds - 1)), "with both stalls every family that can be reached is fed (%d of 10)" % ws.fed.size())
+	ok(int(ws.goods.fish.sold) + int(ws.goods.shellfish.sold) == (sfeeds - 1) + (feeds - 1), "everything carried is sold: nothing is held back while someone could eat it")
+	ok(with_both == 0 and ws.had.fish.size() + ws.had.shellfish.size() == 2 + (sfeeds - 1) + (feeds - 1), "while food is short nobody has two foods (%d families had both)" % with_both)
+	# plenty of both: families get both foods
+	tw.houses = [house("sh", 10, "shellfish"), house("s2", 12, "shellfish"), house("fi", 14, "fishing"), house("f2", 16, "fishing"), house("a", 20), house("b", 28), house("c", 36)]
+	ws = T.work(tw, hh)
+	ok(ws.had.fish.has("c/0") and ws.had.shellfish.has("c/0"), "with plenty of both, a family has fish and shellfish the same day")
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

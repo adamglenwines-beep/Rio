@@ -138,6 +138,7 @@
  "functions": [
   "home",
   "fishing",
+  "shellfish",
   "woodcutter",
   "quarry"
  ],
@@ -146,6 +147,7 @@
   "fountain",
   "shrine",
   "fish_stall",
+  "shellfish_stall",
   "wood_store",
   "store_house",
   "chapel",
@@ -373,6 +375,11 @@
     -68.5
    ],
    [
+    "shellfish_stall",
+    70.5,
+    -68.5
+   ],
+   [
     "wood_store",
     56,
     -62
@@ -473,7 +480,13 @@
    ],
    "brush_last": 60,
    "arrive": 4
-  }
+  },
+  "shellfish": [
+   [
+    86,
+    -62
+   ]
+  ]
  },
  "building": {
   "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in.",

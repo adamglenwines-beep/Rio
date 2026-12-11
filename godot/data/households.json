@@ -26,7 +26,8 @@
    "from": [
     "market_stall",
     "market",
-    "fish_stall"
+    "fish_stall",
+    "shellfish_stall"
    ],
    "reach": 220
   },
@@ -55,7 +56,8 @@
    "from": [
     "market",
     "market_stall",
-    "fish_stall"
+    "fish_stall",
+    "shellfish_stall"
    ],
    "reach": 260
   }
@@ -455,7 +457,61 @@
    ]
   },
   "building_drop": 2.4,
-  "building_min_y": 0.8
+  "building_min_y": 0.8,
+  "shellfish_stall": {
+   "name": "shellfish stall",
+   "serves": "shellfish (a second food), if shellfish families in reach bring their gathering and a plain home in reach gives a seller",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "stall_fish",
+     "at": [
+      0,
+      0,
+      0.05
+     ],
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "lobster_pot",
+     "at": [
+      1.15,
+      0,
+      0.35
+     ],
+     "yaw": 20
+    },
+    {
+     "prop": "basket_stack",
+     "at": [
+      -1.2,
+      0,
+      0.3
+     ],
+     "yaw": -15
+    }
+   ],
+   "box": [
+    0.2,
+    0.6,
+    0.62
+   ],
+   "box_name": "teal"
+  }
  },
  "springs": {
   "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting). island: the port cove (town A's well), Cala del Ceppo (town 2), and two inland.",

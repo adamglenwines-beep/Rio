@@ -87,7 +87,7 @@ static func day(w: Dictionary, tid := -1) -> void:
 ## Stall and store "service" numbers are turned back into places in the full list.
 static func merge(parts: Array) -> Dictionary:
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "stores": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}}
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}}
 	for part in parts:
 		var w: Dictionary = part[0]
 		var idx: Array = part[1]
@@ -98,6 +98,10 @@ static func merge(parts: Array) -> Dictionary:
 			if not out.supplied.has(need):
 				out.supplied[need] = {}
 			out.supplied[need].merge(w.supplied[need])
+		for g in w.get("had", {}):
+			if not out.had.has(g):
+				out.had[g] = {}
+			out.had[g].merge(w.had[g])
 		for g in w.goods:
 			if not out.goods.has(g):
 				out.goods[g] = w.goods[g].duplicate()
@@ -131,7 +135,9 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	ready()
 	Households.ready()
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}}
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}}
+	# G1: `had` = {good: {"house id/floor": where from}}: every good a family got today. Two goods
+	# can meet one need (fish and shellfish are both food); `supplied` keeps the first.
 	# A1: `supplied` = {need: {"house id/floor": where from}} for every good; `goods` = the same
 	# counts as the fish ones, per good; `made` = {stored good: made today}. "fed" and the counts
 	# at the top stay as they were: they are the fish.
@@ -139,6 +145,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if g == "about":
 			continue
 		out.goods[g] = {"caught": 0, "own": 0, "carried": 0, "no_stall": 0, "sold": 0, "left": 0, "makers": 0, "in_store": 0}
+		out.had[g] = {}
 		if not out.supplied.has(cfg.goods[g].need):
 			out.supplied[cfg.goods[g].need] = {}
 	var houses: Array = town.get("houses", [])
@@ -224,7 +231,9 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		G.caught += fishers * each
 		G.own += fishers
 		for f in fishers:
-			out.supplied[need_of]["%s/%d" % [h.id, f]] = str(T.own)
+			out.had[T.good]["%s/%d" % [h.id, f]] = str(T.own)
+			if not out.supplied[need_of].has("%s/%d" % [h.id, f]):
+				out.supplied[need_of]["%s/%d" % [h.id, f]] = str(T.own)
 		var spare := fishers * (each - 1)
 		var to := -1
 		var td := float(T.carry_reach)
@@ -285,14 +294,20 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if a[1] != b[1]:
 			return a[1] < b[1]
 		return a[2] < b[2])
-	for p in pairs:
-		var st: Dictionary = stalls[p[1]]
-		var got: Dictionary = out.supplied[cfg.goods[st.good].need]
-		if got.has(p[2]) or st.sold >= st.stock:
-			continue
-		got[p[2]] = str(cfg.goods[st.good].from)
-		st.sold += 1
-		out.goods[st.good].sold += 1
+	# first everyone who has nothing yet for that need; then (G1) what is left goes to families
+	# in reach who have not had this good today, so a second food adds variety without leaving
+	# anyone hungry
+	for turn in 2:
+		for p in pairs:
+			var st: Dictionary = stalls[p[1]]
+			var got: Dictionary = out.supplied[cfg.goods[st.good].need]
+			if st.sold >= st.stock or out.had[st.good].has(p[2]) or (turn == 0 and got.has(p[2])):
+				continue
+			out.had[st.good][p[2]] = str(cfg.goods[st.good].from)
+			if not got.has(p[2]):
+				got[p[2]] = str(cfg.goods[st.good].from)
+			st.sold += 1
+			out.goods[st.good].sold += 1
 	for st in stalls:
 		out.goods[st.good].left += st.stock - st.sold
 	out.stalls = stalls

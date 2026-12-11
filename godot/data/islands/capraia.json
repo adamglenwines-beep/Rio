@@ -136,6 +136,33 @@
     10
    ],
    "radius": 28
+  },
+  {
+   "kind": "shellfish",
+   "name": "Shellfish beds",
+   "at": [
+    72,
+    -86
+   ],
+   "radius": 10
+  },
+  {
+   "kind": "shellfish",
+   "name": "Shellfish beds",
+   "at": [
+    68,
+    66
+   ],
+   "radius": 10
+  },
+  {
+   "kind": "shellfish",
+   "name": "Shellfish beds",
+   "at": [
+    -82,
+    4
+   ],
+   "radius": 10
   }
  ],
  "marks": {
@@ -168,6 +195,11 @@
     0.2,
     0.6,
     0.9
+   ],
+   "shellfish": [
+    0.2,
+    0.6,
+    0.62
    ]
   },
   "letters": {
@@ -175,7 +207,8 @@
    "woods": "Woods",
    "fishing": "Fish",
    "vines": "Vines",
-   "spring": "Spring"
+   "spring": "Spring",
+   "shellfish": "Shellfish"
   },
   "woods_tint": [
    0.14,

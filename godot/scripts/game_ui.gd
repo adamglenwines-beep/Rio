@@ -422,6 +422,8 @@ func detail(id: String) -> String:
 	t2 += "\n" + str(cfg.need_help[id])
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
+		if field.other_food_lines() != "":
+			t2 += "\n" + field.other_food_lines()
 	if id == "fuel" and field.wood_lines() != "":
 		t2 += "\n" + field.wood_lines()
 	return t2

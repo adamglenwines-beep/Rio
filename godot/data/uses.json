@@ -88,6 +88,21 @@
    "tip": "Cuts stone at the stone spot: two blocks for the town every rent day. Only near a stone spot.",
    "colour_name": "ochre",
    "brush": "quarry"
+  },
+  "shellfish": {
+   "label": "Shellfish families",
+   "colour": [
+    0.2,
+    0.6,
+    0.62
+   ],
+   "ground": "workshop",
+   "pick": "A shellfish family (baskets below, home above)",
+   "now": "a shellfish family's house",
+   "one": "shellfish house",
+   "tip": "Gathers mussels and scallops in the cove and carries them to the shellfish stall. Feeds four families, itself included. Only near the shore, by a shellfish spot.",
+   "colour_name": "teal",
+   "brush": "shellfish"
   }
  },
  "shop": {

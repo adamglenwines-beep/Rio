@@ -1,137 +1,138 @@
 {
-  "about": "W1: the well is the heart of every town. Placing a well (the service named in `well`) founds a town: the well, a piazza `piazza_radius` metres round it, and that town's market place. Houses keep out of the piazza. The things in `stalls` can only be placed inside a town's piazza, at least `well_keep` metres plus their own pad from the well, and belong to that town. A well cannot be taken away while stalls stand in its piazza. A family belongs to the town whose well is nearest its house. The well's look (1 to 5) follows the families of its town: `look_families` gives the least families for looks 1 to 5 (a stand-in until town levels are built). on=false (or --notowns) gives the old free-standing fountain and stalls back. `levels`: for each look the model, and the piazza paving: colour, normal and height textures, tile_m (metres per repeat, matching the model's apron), tint, calm (the colour it melts to far away), contrast, depth (parallax, metres), edge (metres the piazza's rim wanders in and out; 0 = a true circle). F1: every town keeps its own book (purse, stock, goals, arrival clock). A plot belongs for good to the town it was approved for: the town whose well is the least walking effort away along the lanes at that moment (else the nearest well). A placed thing belongs to, and is paid for by, the town it is nearest by lane; a stall to its piazza's town; a new town's well is paid for and supplied by the town shown in the top bar. name_within: a town takes the name of a named place of the island within this many metres of its well (data/islands/*.json -> sites, town_name), else 'Town N'.",
+ "about": "W1: the well is the heart of every town. Placing a well (the service named in `well`) founds a town: the well, a piazza `piazza_radius` metres round it, and that town's market place. Houses keep out of the piazza. The things in `stalls` can only be placed inside a town's piazza, at least `well_keep` metres plus their own pad from the well, and belong to that town. A well cannot be taken away while stalls stand in its piazza. A family belongs to the town whose well is nearest its house. The well's look (1 to 5) follows the families of its town: `look_families` gives the least families for looks 1 to 5 (a stand-in until town levels are built). on=false (or --notowns) gives the old free-standing fountain and stalls back. `levels`: for each look the model, and the piazza paving: colour, normal and height textures, tile_m (metres per repeat, matching the model's apron), tint, calm (the colour it melts to far away), contrast, depth (parallax, metres), edge (metres the piazza's rim wanders in and out; 0 = a true circle). F1: every town keeps its own book (purse, stock, goals, arrival clock). A plot belongs for good to the town it was approved for: the town whose well is the least walking effort away along the lanes at that moment (else the nearest well). A placed thing belongs to, and is paid for by, the town it is nearest by lane; a stall to its piazza's town; a new town's well is paid for and supplied by the town shown in the top bar. name_within: a town takes the name of a named place of the island within this many metres of its well (data/islands/*.json -> sites, town_name), else 'Town N'.",
+ "on": true,
+ "well": "fountain",
+ "stalls": [
+  "fish_stall",
+  "market_stall",
+  "shellfish_stall"
+ ],
+ "piazza_radius": 9.5,
+ "well_keep": 3.4,
+ "look_families": [
+  0,
+  5,
+  10,
+  18,
+  28
+ ],
+ "founding": {
+  "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there).",
   "on": true,
-  "well": "fountain",
-  "stalls": [
-    "fish_stall",
-    "market_stall"
-  ],
-  "piazza_radius": 9.5,
-  "well_keep": 3.4,
-  "look_families": [
-    0,
-    5,
-    10,
-    18,
-    28
-  ],
-  "founding": {
-    "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there).",
-    "on": true,
-    "stone": 8,
-    "coin": 50,
-    "stone_per_day": 4,
-    "coin_per_day": 25,
-    "settlers": 3,
-    "food_family_days": 18,
-    "start_purse": 20
+  "stone": 8,
+  "coin": 50,
+  "stone_per_day": 4,
+  "coin_per_day": 25,
+  "settlers": 3,
+  "food_family_days": 18,
+  "start_purse": 20
+ },
+ "levels": [
+  {
+   "name": "a basic well on beaten earth",
+   "model": "res://kit/props/wells/well_1.glb",
+   "c": "res://kit/props/wells/tex/Paving_Earth_c.jpg",
+   "n": "res://kit/props/wells/tex/Paving_Earth_n.jpg",
+   "h": "res://kit/props/wells/tex/Paving_Earth_h.jpg",
+   "tile_m": 3.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "calm": [
+    0.68,
+    0.58,
+    0.45
+   ],
+   "contrast": 0.8,
+   "depth": 0.02,
+   "edge": 0.9
   },
-  "levels": [
-    {
-      "name": "a basic well on beaten earth",
-      "model": "res://kit/props/wells/well_1.glb",
-      "c": "res://kit/props/wells/tex/Paving_Earth_c.jpg",
-      "n": "res://kit/props/wells/tex/Paving_Earth_n.jpg",
-      "h": "res://kit/props/wells/tex/Paving_Earth_h.jpg",
-      "tile_m": 3.0,
-      "tint": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "calm": [
-        0.68,
-        0.58,
-        0.45
-      ],
-      "contrast": 0.8,
-      "depth": 0.02,
-      "edge": 0.9
-    },
-    {
-      "name": "a stone well-head with rough paving",
-      "model": "res://kit/props/wells/well_2.glb",
-      "c": "res://textures/stone_wall_c.jpg",
-      "n": "res://textures/stone_wall_n.jpg",
-      "h": "res://kit/props/wells/tex/Paving_Rough_h.jpg",
-      "tile_m": 3.2,
-      "tint": [
-        0.9,
-        0.9,
-        0.9
-      ],
-      "calm": [
-        0.56,
-        0.55,
-        0.46
-      ],
-      "contrast": 0.8,
-      "depth": 0.05,
-      "edge": 0.6
-    },
-    {
-      "name": "a small fountain on stone paving",
-      "model": "res://kit/props/wells/well_3.glb",
-      "c": "res://kit/props/wells/tex/Paving_Flags_c.jpg",
-      "n": "res://kit/props/wells/tex/Paving_Flags_n.jpg",
-      "h": "res://kit/props/wells/tex/Paving_Flags_h.jpg",
-      "tile_m": 3.2,
-      "tint": [
-        0.86,
-        0.86,
-        0.88
-      ],
-      "calm": [
-        0.6,
-        0.54,
-        0.44
-      ],
-      "contrast": 0.8,
-      "depth": 0.03,
-      "edge": 0.0
-    },
-    {
-      "name": "a carved fountain on cobbles",
-      "model": "res://kit/props/wells/well_4.glb",
-      "c": "res://textures/cobble.jpg",
-      "n": "res://textures/cobble_n.jpg",
-      "h": "res://textures/cobble_h.jpg",
-      "tile_m": 3.333,
-      "tint": [
-        1.1,
-        1.02,
-        0.9
-      ],
-      "calm": [
-        0.58,
-        0.53,
-        0.45
-      ],
-      "contrast": 0.75,
-      "depth": 0.05,
-      "edge": 0.0
-    },
-    {
-      "name": "an ornate fountain on marble",
-      "model": "res://kit/props/wells/well_5.glb",
-      "c": "res://kit/props/wells/tex/Paving_Marble_c.jpg",
-      "n": "res://kit/props/wells/tex/Paving_Marble_n.jpg",
-      "h": "res://kit/props/wells/tex/Paving_Marble_h.jpg",
-      "tile_m": 2.0,
-      "tint": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "calm": [
-        0.72,
-        0.66,
-        0.6
-      ],
-      "contrast": 0.8,
-      "depth": 0.01,
-      "edge": 0.0
-    }
-  ],
-  "name_within": 40.0
+  {
+   "name": "a stone well-head with rough paving",
+   "model": "res://kit/props/wells/well_2.glb",
+   "c": "res://textures/stone_wall_c.jpg",
+   "n": "res://textures/stone_wall_n.jpg",
+   "h": "res://kit/props/wells/tex/Paving_Rough_h.jpg",
+   "tile_m": 3.2,
+   "tint": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "calm": [
+    0.56,
+    0.55,
+    0.46
+   ],
+   "contrast": 0.8,
+   "depth": 0.05,
+   "edge": 0.6
+  },
+  {
+   "name": "a small fountain on stone paving",
+   "model": "res://kit/props/wells/well_3.glb",
+   "c": "res://kit/props/wells/tex/Paving_Flags_c.jpg",
+   "n": "res://kit/props/wells/tex/Paving_Flags_n.jpg",
+   "h": "res://kit/props/wells/tex/Paving_Flags_h.jpg",
+   "tile_m": 3.2,
+   "tint": [
+    0.86,
+    0.86,
+    0.88
+   ],
+   "calm": [
+    0.6,
+    0.54,
+    0.44
+   ],
+   "contrast": 0.8,
+   "depth": 0.03,
+   "edge": 0.0
+  },
+  {
+   "name": "a carved fountain on cobbles",
+   "model": "res://kit/props/wells/well_4.glb",
+   "c": "res://textures/cobble.jpg",
+   "n": "res://textures/cobble_n.jpg",
+   "h": "res://textures/cobble_h.jpg",
+   "tile_m": 3.333,
+   "tint": [
+    1.1,
+    1.02,
+    0.9
+   ],
+   "calm": [
+    0.58,
+    0.53,
+    0.45
+   ],
+   "contrast": 0.75,
+   "depth": 0.05,
+   "edge": 0.0
+  },
+  {
+   "name": "an ornate fountain on marble",
+   "model": "res://kit/props/wells/well_5.glb",
+   "c": "res://kit/props/wells/tex/Paving_Marble_c.jpg",
+   "n": "res://kit/props/wells/tex/Paving_Marble_n.jpg",
+   "h": "res://kit/props/wells/tex/Paving_Marble_h.jpg",
+   "tile_m": 2.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "calm": [
+    0.72,
+    0.66,
+    0.6
+   ],
+   "contrast": 0.8,
+   "depth": 0.01,
+   "edge": 0.0
+  }
+ ],
+ "name_within": 40.0
 }

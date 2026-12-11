@@ -26,13 +26,15 @@
    "market_stall": "fish_stall",
    "boat_house_tall": "home",
    "boat_house": "home",
-   "olive_press": "store_house"
+   "olive_press": "store_house",
+   "shellfish_stall": "fish_stall"
   },
   "jobs": {
    "home": "home",
    "fishing": "fishing",
    "woodcutter": "woodcutter",
-   "quarry": "quarry"
+   "quarry": "quarry",
+   "shellfish": "fishing"
   }
  },
  "sizes": {
@@ -128,7 +130,7 @@
  },
  "need_help": {
   "water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
-  "food": "Food is fish: make a house near the shore a fishing family, and place a fish stall. A plain home near the stall gives its seller.",
+  "food": "Food is fish or shellfish: make a house near the shore a fishing family (or, by a shellfish spot, a shellfish family), and place the stall for its catch. A plain home near each stall gives its seller.",
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
   "faith": "Faith needs a shrine within reach; a level-2 family wants a chapel."
  },
@@ -173,6 +175,7 @@
    "name": "Food and market",
    "kinds": [
     "fish_stall",
+    "shellfish_stall",
     "market_stall"
    ]
   },

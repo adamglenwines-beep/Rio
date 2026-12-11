@@ -2684,6 +2684,39 @@ func fish_lines() -> String:
 	return t
 
 
+## A food other than fish, for the panels (G1): who makes it, what it feeds, its stalls.
+## "" when the town has neither makers nor a stall for it. Words from trades.json goods.
+func good_lines(good: String) -> String:
+	var trade := shown_trade()
+	if trade.is_empty() or not trade.get("goods", {}).has(good):
+		return ""
+	var G: Dictionary = trade.goods[good]
+	var W: Dictionary = Trades.cfg.goods[good]
+	var stalls := []
+	for st in trade.stalls:
+		if str(st.get("good", "")) == good:
+			stalls.append(st)
+	if int(G.makers) == 0 and stalls.is_empty():
+		return ""
+	var t := "%s: %d %s%s, enough for %d" % [str(W.name).capitalize(), int(G.makers), str(W.maker), "y" if int(G.makers) == 1 else "ies", int(G.caught)]
+	if int(G.makers) > 0:
+		t += "\n  %s %d, sold %d, left over %d" % [str(W.verb), int(G.own), int(G.sold), int(G.left) + int(G.no_stall)]
+		if int(G.no_stall) > 0:
+			t += "\n  %d has no %s in carrying reach" % [int(G.no_stall), str(W.place)]
+	for k in stalls.size():
+		t += "\n  stall %d: %s, %s for %d, sold %d" % [k + 1, "seller from a plain home" if stalls[k].seller != "" else "NO SELLER (needs a plain home in reach)", str(W.name), int(stalls[k].stock), int(stalls[k].sold)]
+	return t
+
+
+## Every food but fish, one after another (G1 on).
+func other_food_lines() -> String:
+	var t := ""
+	for g in Trades.cfg.goods:
+		if g != "about" and g != "fish" and str(Trades.cfg.goods[g].get("need", "")) == "food" and good_lines(g) != "":
+			t += ("\n" if t != "" else "") + good_lines(g)
+	return t
+
+
 ## What the game says about arrivals, for the panel.
 func arrivals_line() -> String:
 	var n := Play.families(Towns.active if Towns.books.size() > 1 else -1)
@@ -3544,6 +3577,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = town_lines(int(s.get("town", 0)))
 	if s.kind == "fish_stall":
 		body.text += fish_lines()
+	elif Trades.cfg.stalls.has(s.kind) and Trades.cfg.goods[Trades.cfg.stalls[s.kind].good].has("maker"):   # the other foods' stalls (G1)
+		body.text += "\n" + good_lines(str(Trades.cfg.stalls[s.kind].good))
 	if s.kind == "wood_store" and wood_lines() != "":
 		body.text += "\n" + wood_lines()
 	var store_links := []
