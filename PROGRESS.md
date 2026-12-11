@@ -2289,3 +2289,22 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Rule tests: coin 20, households 41, play 24, trades 28 checks; 0 failed.
 - Timings (valley, browser renderer): rules 453 ms, ground 535 ms, houses 750 ms, ground cover 1021 ms, terrace
   walls 429 ms. Frame time 2.9 to 4.0 s a view here (software drawing). These are the baseline for the island.
+
+### I1 · Island 1 → v1.65 · The island: Capraia
+- **Real elevation data:** one try, as the plan allows. The AWS terrarium tiles could be reached but hold only a sliver
+  for Capraia. Built from the plan's outline instead (there is no `islands/` folder in `Rio-reference`).
+- **First try held together**; the three tries were not needed. Tuning rounds: (1) raw shape; (2) rounder crest, spurs,
+  steeper west cliffs; (3) rounded ridge top (it was two sharp pyramids), rock knolls at the stone spots, terraces
+  cleared from stone, woods, town A and Cala del Ceppo.
+- **Readings taken:** the island keeps the plan's coordinates (centre of the island is 0,0), so every number in the plan
+  can be used as written. Heights: ridge about 74 m at its highest. Town A's ground climbs about 1 in 6 behind a shore
+  lane 3 m above the sea. Woods = a ground tint and a sign. Vines get a sign but no ring (you can see them).
+  Springs: port cove [66,-66], Cala del Ceppo [57,60], inland [20,-64] and [10,34].
+- **Far ground:** tiles with far copies by visibility range (Godot's own tool). Set to 560 m so the terraces stay sharp
+  in normal play; the island has fewer ground triangles than the valley had (120,000 against about 160,000).
+- **Checks:** scripted game at the cove passes; 113 rule checks pass; 14 old views unchanged; ten island views are the
+  new baseline (`tools/run/island_views.sh`); browser build opens in headless Chromium.
+- **Timings:** start-up 5.1 s island / 8.6 s valley (both with a town); re-plan 379 / 510 / 699 ms (rules / ground /
+  houses) against the valley's 468 / 589 / 724.
+- **Worse:** signs are plain words and show through houses (they hide behind hills); ridge reads as two cones from some angles.
+- **Tune next:** the shape numbers in `tools/island/capraia_source.json`; resource spots in `capraia.json`.

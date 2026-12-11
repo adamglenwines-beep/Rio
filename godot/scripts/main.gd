@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.64 · Smaller download (same game)"
+const VERSION := "v1.65 · The island: Capraia"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -307,7 +307,8 @@ func _ready() -> void:
 			Play.on = true
 			plot_mode = true
 			PlotField.hill = true
-			PlotField.land = "valley"
+			# the game's map is the island (I1); --valley keeps the test valley, as does a missing island file
+			PlotField.land = "island" if Island.ready() and not OS.get_cmdline_user_args().has("--valley") else "valley"
 	views = PLOT_VIEWS if plot_mode else VIEWS
 	if plot_mode:
 		_plot_field(wall_shader, example)
@@ -385,7 +386,7 @@ func _ready() -> void:
 	_ui()
 	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
-		var pv: Array = Play.cfg.start_view
+		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
 		cam.set_view({"name": "play", "target": Vector3(pv[0], pv[1], pv[2]), "yaw": float(pv[3]), "pitch": float(pv[4]), "dist": float(pv[5]), "fov": float(pv[6])})
 	if keep_time >= 0.0:     # coming back from a rebuild: same hour, same view
 		_set_time(keep_time)
@@ -439,6 +440,8 @@ func _ready() -> void:
 			Palette.next()
 			_rebuild.call_deferred()
 			return
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Start-up: ", Time.get_ticks_msec(), " ms from the engine starting to the scene being built")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--services=") and field:        # stand-in services for the households print: kind:x:z,kind:x:z
 			for part in arg.trim_prefix("--services=").split(","):
@@ -504,7 +507,7 @@ func _play_test(stage: String) -> void:
 	Play.ready()
 	field.new_game()
 	say.call("a new game")
-	var T: Dictionary = Play.cfg.test
+	var T: Dictionary = Play.cfg.test_island if PlotField.land == "island" else Play.cfg.test
 	var lane := []
 	for q in T.lane:
 		lane.append(Vector2(q[0], q[1]))
@@ -1411,7 +1414,17 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--valley"):
 		PlotField.hill = true
 		PlotField.land = "valley"
-	fm.set_shader_parameter("relief", 1.0 if PlotField.land == "valley" else 0.0)
+	if OS.get_cmdline_user_args().has("--island") and Island.ready():
+		PlotField.hill = true
+		PlotField.land = "island"
+	var on_island := PlotField.hill and PlotField.land == "island"
+	PlotField.CUT_HALF = Island.half if on_island else 140.0
+	(func():                                             # the camera is made after the ground
+		if cam:
+			cam.set("dist_max", float(Island.cfg.camera_far) if on_island else 160.0)
+			if on_island:
+				cam.far = maxf(cam.far, 4000.0)).call_deferred()
+	fm.set_shader_parameter("relief", 1.0 if PlotField.land == "valley" or on_island else 0.0)
 	if PlotField.hill:
 		var rub := ShaderMaterial.new()                      # rubble stone for house bases and retaining walls
 		rub.shader = load("res://shaders/plaster_tex.gdshader")
@@ -1429,6 +1442,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		mb.quad("field", Vector3(-s, 0, s), Vector3(s, 0, s), Vector3(s, 0, -s), Vector3(-s, 0, -s), Vector3.UP)
 	elif PlotField.land == "valley":
 		_valley_ground(fm)
+	elif on_island:
+		_island_ground(fm)
 	else:
 		# the hillside (v1.22): a fine grid where the town is, a coarse one (set a little lower) beyond
 		for grid in [[140.0, 2.0, 0.0], [s, 8.0, -0.25]]:
@@ -1465,7 +1480,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(cover)
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags
-	if PlotField.hill and PlotField.land == "valley" and bool(gcfg.crags.on):
+	if PlotField.hill and (PlotField.land == "valley" or on_island) and bool(gcfg.crags.on):
 		if OS.get_cmdline_user_args().has("--nocrags"):
 			crags_on = false
 		_valley_crags(gcfg.crags, cover)
@@ -1627,6 +1642,293 @@ func _valley_ground(mat: Material) -> void:
 	add_child(sea)
 
 
+## The ground of the pre-made island (I1, scripts/island.gd) and its sea. Drawn in square tiles
+## so only the ones in view are drawn; each tile has a coarse copy for far away, swapped by
+## Godot's visibility range (data/islands/*.json -> ground). Terraces are cut as in the valley.
+func _island_ground(mat: Material) -> void:
+	var t0 := Time.get_ticks_msec()
+	Island.ready()
+	PlotField.valley_parts(0.0, 0.0)
+	var G: Dictionary = Island.cfg.ground
+	var n := Island.n
+	var half := Island.half
+	var tst: float = PlotField.V.terrace_step
+	var depth := float(Island.cfg.sea_depth)
+	var parts := PackedVector3Array()
+	var hf := PackedFloat32Array()                          # the finished height at every point
+	parts.resize(n * n)
+	hf.resize(n * n)
+	for k in n * n:
+		var p := Vector3(Island.h[k], Island.tw[k], 1.0)
+		parts[k] = p
+		hf[k] = PlotField.terraced(p.x, p.y)
+	terrace_grid = [parts, n, half]
+	var wall_mat: ShaderMaterial = mats["rubble"].duplicate()
+	terrace_mat = wall_mat
+	_rock_look()
+	var near := Node3D.new()
+	near.name = "IslandGround"
+	add_child(near)
+	var far := Node3D.new()
+	far.name = "IslandFar"
+	add_child(far)
+	var tile := int(G.tile)
+	var cc := int(G.coarse_cell)
+	var beyond := float(G.coarse_beyond)
+	for a in OS.get_cmdline_user_args():                    # --coarse=N: swap to the far copies from N metres (for checking them)
+		if a.begins_with("--coarse="):
+			beyond = float(a.trim_prefix("--coarse="))
+	var tris := 0
+	var tz := 0
+	while tz < n - 1:
+		var tx := 0
+		while tx < n - 1:
+			var x1 := mini(tx + tile, n - 1)
+			var z1 := mini(tz + tile, n - 1)
+			var w := x1 - tx + 1
+			var verts := PackedVector3Array()
+			var norms := PackedVector3Array()
+			var idx := PackedInt32Array()
+			var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
+			var land := false
+			for iz in range(tz, z1 + 1):
+				for ix in range(tx, x1 + 1):
+					var k := iz * n + ix
+					verts.append(Vector3(-half + ix, hf[k], -half + iz))
+					var xl := hf[k - 1] if ix > 0 else hf[k]
+					var xr := hf[k + 1] if ix < n - 1 else hf[k]
+					var zu := hf[k - n] if iz > 0 else hf[k]
+					var zd := hf[k + n] if iz < n - 1 else hf[k]
+					norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
+					if hf[k] > -depth + 0.02:
+						land = true
+			if not land:                                     # open sea: the one big sea bed below covers it
+				tx += tile
+				continue
+			for iz in range(tz, z1):
+				for ix in range(tx, x1):
+					var k := iz * n + ix
+					if hf[k] <= -depth + 0.02 and hf[k + 1] <= -depth + 0.02 and hf[k + n] <= -depth + 0.02 and hf[k + n + 1] <= -depth + 0.02:
+						continue
+					if parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0:
+						var c := []
+						for kk in [k, k + 1, k + n + 1, k + n]:
+							c.append(Vector4(-half + (kk % n), -half + (kk / n), parts[kk].x / tst, parts[kk].y))
+						_terrace_tri([c[0], c[1], c[2]], tst, out)
+						_terrace_tri([c[0], c[2], c[3]], tst, out)
+						continue
+					var v := (iz - tz) * w + (ix - tx)
+					idx.append_array([v, v + 1, v + w + 1, v, v + w + 1, v + w])
+			var am := ArrayMesh.new()
+			if idx.size() > 0:
+				var arr := []
+				arr.resize(Mesh.ARRAY_MAX)
+				arr[Mesh.ARRAY_VERTEX] = verts
+				arr[Mesh.ARRAY_NORMAL] = norms
+				arr[Mesh.ARRAY_INDEX] = idx
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				am.surface_set_material(am.get_surface_count() - 1, mat)
+				tris += idx.size() / 3
+			for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
+				if out[surf[0]].size() == 0:
+					continue
+				var arr := []
+				arr.resize(Mesh.ARRAY_MAX)
+				arr[Mesh.ARRAY_VERTEX] = out[surf[0]]
+				arr[Mesh.ARRAY_NORMAL] = out[surf[1]]
+				if surf[2] != "":
+					arr[Mesh.ARRAY_COLOR] = out[surf[2]]
+				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+				am.surface_set_material(am.get_surface_count() - 1, surf[3])
+				tris += out[surf[0]].size() / 3
+			if am.get_surface_count() > 0:
+				var g := MeshInstance3D.new()
+				g.mesh = am
+				g.visibility_range_end = beyond
+				g.visibility_range_end_margin = 12.0
+				near.add_child(g)
+				# the far copy: big squares, set a little lower so no gap shows beside a near tile
+				var cv := PackedVector3Array()
+				var cn := PackedVector3Array()
+				var ci := PackedInt32Array()
+				var cw := (x1 - tx) / cc + 1
+				var ch := (z1 - tz) / cc + 1
+				for jz in ch:
+					for jx in cw:
+						var k := mini(tz + jz * cc, n - 1) * n + mini(tx + jx * cc, n - 1)
+						cv.append(Vector3(-half + (k % n), hf[k] - float(G.coarse_drop), -half + (k / n)))
+						var a := hf[maxi(k - cc, 0)]
+						var b := hf[mini(k + cc, n * n - 1)]
+						var u := hf[maxi(k - cc * n, 0)]
+						var d := hf[mini(k + cc * n, n * n - 1)]
+						cn.append(Vector3(a - b, 2.0 * cc, u - d).normalized())
+				for jz in ch - 1:
+					for jx in cw - 1:
+						var v := jz * cw + jx
+						ci.append_array([v, v + 1, v + cw + 1, v, v + cw + 1, v + cw])
+				var arr2 := []
+				arr2.resize(Mesh.ARRAY_MAX)
+				arr2[Mesh.ARRAY_VERTEX] = cv
+				arr2[Mesh.ARRAY_NORMAL] = cn
+				arr2[Mesh.ARRAY_INDEX] = ci
+				var cm := ArrayMesh.new()
+				cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
+				cm.surface_set_material(0, mat)
+				var f := MeshInstance3D.new()
+				f.mesh = cm
+				f.visibility_range_begin = beyond
+				f.visibility_range_begin_margin = 12.0
+				far.add_child(f)
+			tx += tile
+		tz += tile
+	# one flat sea bed under everything, out to the horizon
+	var bed := MeshBuilder.new()
+	var s := 1400.0
+	bed.quad("field", Vector3(-s, -depth - 0.05, s), Vector3(s, -depth - 0.05, s), Vector3(s, -depth - 0.05, -s), Vector3(-s, -depth - 0.05, -s), Vector3.UP)
+	var bi := MeshInstance3D.new()
+	bi.mesh = bed.commit({"field": mat})
+	bi.name = "IslandSeaBed"
+	add_child(bi)
+	_island_boulders()
+	_island_marks()
+	var water := ShaderMaterial.new()
+	water.shader = load("res://shaders/water.gdshader")
+	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	water.set_shader_parameter("shore_z", 100000.0)          # the old straight shore line: nowhere near
+	valley_water = water
+	_water_numbers(water)
+	var sea := Sea.new()
+	sea.name = "Sea"
+	sea.setup(water, 0.0)
+	valley_sea = sea
+	add_child(sea)
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", Time.get_ticks_msec() - t0, " ms")
+
+
+## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
+func _island_boulders() -> void:
+	var B: Dictionary = PlotField.V.boulders
+	var I: Dictionary = Island.cfg.boulders
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3131
+	var mb := MeshBuilder.new()
+	for i in int(I.tries):
+		var p := Vector2(rng.randf_range(-Island.half, Island.half), rng.randf_range(-Island.half, Island.half))
+		var c := Island.coast(p.x, p.y)
+		if c > 0.5 or c < -5.0:
+			continue                                         # only in the water's edge
+		var inl := p - Island.seaward(p.x, p.y) * 12.0
+		if PlotField.height(inl.x, inl.y) < float(I.above_height):
+			continue                                         # beaches and the low shore stay clear
+		var r := lerpf(float(B.size_from), float(B.size_to), pow(rng.randf(), 2.0))
+		var y := maxf(PlotField.height(p.x, p.y), -0.6)
+		var g := rng.randf_range(0.30, 0.46)
+		mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
+			Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
+	var bm := StandardMaterial3D.new()
+	bm.vertex_color_use_as_albedo = true
+	bm.roughness = 0.95
+	boulder_mat = bm
+	_rock_look()
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit({"boulder": bm})
+	mi.name = "Boulders"
+	add_child(mi)
+
+
+## Signs over the island's resources and springs (I1): a word on a coloured disc that always
+## faces the camera, and a tint on the ground for woods (trees are parked). --nomarks hides them.
+func _island_marks() -> void:
+	var M: Dictionary = Island.cfg.marks
+	if not bool(M.on) or OS.get_cmdline_user_args().has("--nomarks"):
+		return
+	var root := Node3D.new()
+	root.name = "IslandMarks"
+	add_child(root)
+	var list := Island.resources()
+	Households.ready()
+	for q in Households.cfg.springs.get("island", []):
+		list.append({"kind": "spring", "at": Vector2(q[0], q[1]), "radius": 0.0})
+	var mb := MeshBuilder.new()
+	var tint := StandardMaterial3D.new()
+	tint.albedo_color = Color(M.woods_tint[0], M.woods_tint[1], M.woods_tint[2], M.woods_tint[3])
+	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring_mats := {"tint": tint}
+	for r in list:
+		var at: Vector2 = r.at
+		var y := maxf(PlotField.height(at.x, at.y), 0.0)
+		var col := Color(M.colours[r.kind][0], M.colours[r.kind][1], M.colours[r.kind][2])
+		var lbl := Label3D.new()
+		lbl.text = str(M.letters[r.kind])
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl.fixed_size = true
+		lbl.pixel_size = 0.0011
+		lbl.font_size = int(M.get("font", 20))
+		lbl.outline_size = 7
+		lbl.modulate = Color(1, 1, 1)
+		lbl.no_depth_test = true                            # with the depth test on, the ground cut letters in half
+		lbl.outline_modulate = col.darkened(0.45)
+		lbl.position = Vector3(at.x, y + float(M.height), at.y)
+		lbl.visibility_range_end = float(M.show_within)
+		root.add_child(lbl)
+		if float(r.radius) > 0.0 and r.kind != "woods" and r.kind != "vines":      # a thin ring on the ground (or the water) round the place
+			var segs2 := 48
+			for isg in segs2:
+				var q2 := []
+				for c in [[0.0, isg], [0.7, isg], [0.7, isg + 1], [0.0, isg + 1]]:
+					var a2: float = TAU * float(c[1]) / segs2
+					var p2: Vector2 = at + Vector2(cos(a2), sin(a2)) * (float(r.radius) - float(c[0]))
+					q2.append(Vector3(p2.x, maxf(PlotField.height(p2.x, p2.y), 0.0) + 0.25, p2.y))
+				mb.quad(r.kind, q2[0], q2[1], q2[2], q2[3], Vector3.UP)
+			if not ring_mats.has(r.kind):
+				var rm := StandardMaterial3D.new()
+				rm.albedo_color = Color(col.r, col.g, col.b, 0.7)
+				rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				ring_mats[r.kind] = rm
+		if r.kind == "woods":                                # the wooded ground: a tint draped over the slope
+			var rad := float(r.radius)
+			var rings := 6
+			var segs := 28
+			for ir in rings:
+				for isg in segs:
+					var q := []
+					for c in [[ir, isg], [ir + 1, isg], [ir + 1, isg + 1], [ir, isg + 1]]:
+						var rr: float = rad * c[0] / rings
+						var a: float = TAU * c[1] / segs
+						var p := at + Vector2(cos(a), sin(a)) * rr * (0.85 + 0.15 * sin(a * 3.0 + at.x))
+						q.append(Vector3(p.x, PlotField.height(p.x, p.y) + 0.12, p.y))
+					mb.quad("tint", q[0], q[1], q[2], q[3], Vector3.UP)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(ring_mats)
+	mi.name = "WoodsTint"
+	root.add_child(mi)
+	# a sign hides when the ground stands between it and the camera (checked four times a second)
+	var tick := Timer.new()
+	tick.wait_time = 0.25
+	tick.autostart = true
+	root.add_child(tick)
+	var look := func() -> void:
+		if cam == null:
+			return
+		var from := cam.global_position
+		for c in root.get_children():
+			var l := c as Label3D
+			if l == null:
+				continue
+			var seen := true
+			for i in range(1, 12):
+				var p := from.lerp(l.position, i / 12.0)
+				if PlotField.height(p.x, p.z) > p.y + 0.5:
+					seen = false
+					break
+			l.visible = seen
+	tick.timeout.connect(look)
+	look.call_deferred()
+
+
 ## The numbers of data/water.json, onto a water material (v1.39).
 func _water_numbers(m: ShaderMaterial) -> void:
 	if wcfg.is_empty():
@@ -1662,7 +1964,12 @@ func _shore_bake() -> void:
 	if valley_water and sea:
 		var cell := float(wcfg.cell_valley)
 		var sz := float(PlotField.V.get("shore_z", 58.0))
-		var r := ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
+		var r: Dictionary
+		if PlotField.land == "island":                      # the whole island, with a margin of sea
+			var side := Island.half * 2.0 + 64.0
+			r = ShoreMap.build(self, 0.0, Vector2(-side * 0.5, -side * 0.5), Vector2i(int(side / cell), int(side / cell)), cell, [sea, field, get_node_or_null("IslandFar")])
+		else:
+			r = ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
 		valley_water.set_shader_parameter("shore_tex", r.tex)
 		valley_water.set_shader_parameter("shore_rect", r.rect)
 		if valley_sea:
@@ -1836,8 +2143,13 @@ func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
 	var shore: float = PlotField.V.shore_z
 	var count := 0
 	var runs := 0
-	for i in int(cfg.tries):
+	var isle := PlotField.land == "island"                 # the island: cliffs anywhere on it, not along one shore line
+	for i in (int(Island.cfg.crags.tries) if isle else int(cfg.tries)):
 		var p := Vector2(rng.randf_range(-138.0, 138.0), rng.randf_range(shore - float(cfg.inland), shore + float(cfg.seaward)))
+		if isle:
+			p = Vector2(rng.randf_range(-Island.half, Island.half), rng.randf_range(-Island.half, Island.half))
+			if Island.coast(p.x, p.y) < 0.0:
+				continue
 		var y0 := PlotField.height(p.x, p.y)
 		if y0 < float(cfg.min_height) or _crag_slope(p).y < float(cfg.min_steep) or PlotField.valley_parts(p.x, p.y).y > 0.02:
 			continue                                         # not in the sea, only on steep bare rock, not on farm terraces
@@ -1911,7 +2223,7 @@ func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
 ## Higher ridges behind the valley (v1.50): extra height on the far ground only (beyond the
 ## part the town can use), so the rules see the same land. Numbers: data/ground.json -> far_ridges.
 func _far_rise(x: float, z: float) -> float:
-	if not far_ridges_on or far_cfg.is_empty():
+	if not far_ridges_on or far_cfg.is_empty() or PlotField.land == "island":
 		return 0.0
 	var r := maxf(absf(x), absf(z))
 	var a := smoothstep(float(far_cfg.from), float(far_cfg.to), r)
@@ -3153,7 +3465,7 @@ func _ui() -> void:
 			_vine_look()
 			vnb.text = " Vines: on " if TerraceWalls.vines_on else " Vines: off ")
 		row.add_child(vnb)
-	if PlotField.hill and PlotField.land == "valley":
+	if PlotField.hill and (PlotField.land == "valley" or PlotField.land == "island"):
 		var rkb := Button.new()
 		rkb.text = " Rock: textured " if rock_on else " Rock: painted "
 		rkb.tooltip_text = "Rock, beach pebbles, boulders and dry-stone terrace walls (v1.47). Textured = real stone textures; painted = as before."

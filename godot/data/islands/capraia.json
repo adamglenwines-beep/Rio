@@ -1,0 +1,34 @@
+{
+	"_about": "Island 1: Capraia (island-run-plan.md, I1). The ground itself is the fixed file capraia.bin, made once by tools/island/make_island.py from tools/island/capraia_source.json; it is not worked out again each game. Here: what the game needs to know about it. half and cell must match the file (the grid covers +-half metres, one point every cell metres). x is east, z is south, north is up. start_view: where a new game looks (target x, y, z, yaw, pitch, distance, field of view). ground: the island is drawn in square tiles (tile metres across); beyond coarse_beyond metres from the camera a tile is drawn with coarse_cell squares and no terrace walls. sites: named places. resources: what Claude placed for Adam to review; each has a kind (stone, woods, fishing, vines), a spot, a radius in metres, and for fishing the kinds of catch (room for more later). Springs are in households.json -> springs.island, with the other grounds'. marks: the signs that stand over resources and springs (height above the ground, size, from how far they show).",
+	"name": "Capraia",
+	"file": "capraia.bin",
+	"half": 192,
+	"cell": 1.0,
+	"sea_depth": 4.0,
+	"start_view": [78, 2, -54, 72, -36, 100, 44],
+	"camera_far": 620,
+	"ground": {"tile": 48, "coarse_cell": 4.0, "coarse_beyond": 560.0, "coarse_drop": 0.35},
+	"crags": {"tries": 26000},
+	"boulders": {"tries": 5200, "above_height": 6.0},
+	"sites": {
+		"port_cove": {"at": [74, -78], "label": "Porto Vecchio (port cove)"},
+		"cala_del_ceppo": {"at": [61, 64], "label": "Cala del Ceppo"}
+	},
+	"resources": [
+		{"kind": "stone", "name": "Quarry rock", "at": [26, -38], "radius": 14},
+		{"kind": "stone", "name": "Quarry rock", "at": [10, 86], "radius": 12},
+		{"kind": "woods", "name": "Woods", "at": [-4, -84], "radius": 24},
+		{"kind": "woods", "name": "Woods", "at": [-10, 22], "radius": 22},
+		{"kind": "fishing", "name": "Fishing ground", "at": [104, -92], "radius": 26, "catch": ["fish"]},
+		{"kind": "fishing", "name": "Fishing ground", "at": [124, -8], "radius": 26, "catch": ["fish"]},
+		{"kind": "fishing", "name": "Fishing ground", "at": [86, 84], "radius": 24, "catch": ["fish"]},
+		{"kind": "vines", "name": "Vine slopes", "at": [38, -118], "radius": 24},
+		{"kind": "vines", "name": "Vine slopes", "at": [34, 10], "radius": 28}
+	],
+	"marks": {
+		"on": true, "height": 7.0, "size": 5.0, "show_within": 320.0,
+		"colours": {"stone": [0.62, 0.6, 0.56], "woods": [0.25, 0.45, 0.22], "fishing": [0.2, 0.45, 0.7], "vines": [0.5, 0.3, 0.55], "spring": [0.2, 0.6, 0.9]},
+		"letters": {"stone": "Stone", "woods": "Woods", "fishing": "Fish", "vines": "Vines", "spring": "Spring"},
+		"woods_tint": [0.14, 0.28, 0.1, 0.5], "font": 20
+	}
+}

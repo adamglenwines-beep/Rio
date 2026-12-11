@@ -21,8 +21,8 @@ const KIND_COLOURS := {
 
 static var hill := false                   # is there any relief (hillside or valley)? kept while the scene is reloaded
 static var land := "flat"                  # flat / hill (the test hillside, v1.22) / valley (the fixed valley, v1.30)
-const LANDS := ["flat", "hill", "valley"]
-const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by the sea"}
+const LANDS := ["flat", "hill", "valley", "island"]
+const LAND_NAMES := {"flat": "flat", "hill": "hillside", "valley": "valley by the sea", "island": "island (Capraia)"}
 const STEP_GRADE := 0.2                     # a lane steeper than this (metres up per metre along) is built as steps
 
 var plots := Plots.new()
@@ -45,7 +45,7 @@ var dug := PackedByteArray()                # the same map, back yards only
 var court := PackedFloat32Array()           # per square of the plots raster: the level of courtyard paving there, or NAN (v1.25)
 var court_draw := PackedFloat32Array()      # the same, spread one square under houses and lanes so no gap shows
 var courts := 0
-const CUT_HALF := 140.0
+static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
 const CUT_CELL := 0.25
 var mats := {}
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
@@ -299,7 +299,7 @@ func shore_dist(h: Dictionary) -> float:
 	if _shore.has(id):
 		return _shore[id]
 	var d := INF
-	if land == "valley":
+	if land == "valley" or land == "island":
 		var sp = shore_point(h.m)
 		if sp != null:
 			d = (sp as Vector2).distance_to(h.m)
@@ -636,7 +636,7 @@ func _v3(p: Vector2, y := 0.0) -> Vector3:
 static func height(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
-	if land == "valley":
+	if land == "valley" or land == "island":
 		return valley_height(x, z)
 	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
 	var rise := 0.0022 * t * t if t < 90.0 else 0.0022 * 8100.0 + 0.396 * (t - 90.0)
@@ -661,6 +661,8 @@ static func valley_height(x: float, z: float) -> float:
 static func valley_parts(x: float, z: float) -> Vector3:
 	if V.is_empty():
 		V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	if land == "island":                           # the pre-made island: read from its file (scripts/island.gd)
+		return Island.parts(x, z)
 	var axis: float = float(V.wind) * sin(z / float(V.wind_length))
 	var d := absf(x - axis)
 	var inland: float = float(V.shore_z) - z

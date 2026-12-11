@@ -1200,3 +1200,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **New checking tools:** `tools/run/tests.sh` runs every rule test; `node tools/run/web_check.cjs OUT.png [seconds] [w] [h]`
   serves `godot-web/` and opens it in headless Chromium (software WebGL; allow about 200 s) and saves a picture.
 - **Any new texture** must get the same two import lines, or it goes in lossless.
+
+## v1.65 · The island: Capraia (11 Dec 2026, island run chunk I1)
+- **Ground file:** `data/islands/capraia.bin` = three float32 grids of 385 x 385 points (1 m apart, +-192 m): height
+  before terraces (under 0 at sea), how terraced (0 to 1), metres to the coast (+ on land). Made by
+  `python3 tools/island/make_island.py tools/island/capraia_source.json` (needs numpy, scipy, Pillow), which also
+  writes the map picture `docs/progress/island-capraia-map.png`. Change the source numbers and run it again to
+  reshape the island; `scale` there is the one number for its size.
+- **`scripts/island.gd`** (`class_name Island`): reads the file; `parts(x, z)`, `coast(x, z)`, `seaward(x, z)`,
+  `resources(kind)`. `data/islands/capraia.json`: start view, tiles, crag and boulder tries, sites, resources, signs.
+- **A fourth ground, `island`** (`PlotField.LANDS`). `PlotField.valley_parts` hands over to `Island.parts`, so
+  everything written for the valley (terraces, walls, vines, crags, ground cover, shore map, sea) runs on the island.
+  `PlotField.CUT_HALF` is now a variable (192 on the island, 140 elsewhere); `ground_cover.gd` uses it too.
+- **`main.gd`:** `_island_ground` (48 m tiles; each has a far copy of 4 m squares swapped in beyond 560 m by Godot's
+  visibility range; open-sea tiles are skipped; one flat sea bed), `_island_boulders`, `_island_marks` (signs, rings,
+  woods tint). Crags are tried all over the island. The camera's furthest zoom is `camera_far` (620 m).
+- **The game opens on the island** (no flags, or `--play`). `--valley` keeps the valley; `--island` picks the island in
+  the test field. Springs: `households.json` → `springs.island`. Scripted game on the island: `play.json` → `test_island`.
+- **Ready-made town:** layout `island_town` in `plots.json` (Test tools → Island town).
+- **Flags:** `--island`, `--nomarks`, `--coarse=N` (far tiles from N metres, to check them). `--timing` now also
+  prints `Start-up:` and `Island ground:`.
+- **Fixed views:** `tools/run/island_views.sh OUT [browser|pc]` (ten views, with the test town and four services).
+  Others: `tools/run/shot.sh OUT flags...` (any pictures), `tools/run/sheet.py` (contact sheet).

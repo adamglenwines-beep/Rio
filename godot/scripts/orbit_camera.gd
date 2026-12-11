@@ -20,7 +20,7 @@ const TILT_STEEPEST := -88.0      # degrees: almost straight down
 const TILT_FLATTEST := -8.0       # degrees: the lowest the view can be laid
 const MIN_ABOVE := 1.6            # metres the camera stays above the ground
 const DIST_MIN := 4.0
-const DIST_MAX := 160.0
+var dist_max := 160.0                 # the island raises this (main.gd)
 const EASE := 14.0                # how quickly the camera catches up (bigger = snappier)
 
 var target := Vector3(0, 0, -4)
@@ -71,7 +71,7 @@ func _place() -> void:
 
 ## Keep the view within its limits. (Also called by the + and - buttons.)
 func _apply() -> void:
-	dist = clampf(dist, DIST_MIN, DIST_MAX)
+	dist = clampf(dist, DIST_MIN, dist_max)
 	if _preset_view:
 		pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(8.0))
 		return
@@ -123,7 +123,7 @@ func ground_under(pos: Vector2):
 
 func _zoom(factor: float, at) -> void:
 	_take_over()
-	var d2 := clampf(dist * factor, DIST_MIN, DIST_MAX)
+	var d2 := clampf(dist * factor, DIST_MIN, dist_max)
 	var f := d2 / dist
 	if at != null and absf(f - 1.0) > 1e-4:
 		var g: Vector3 = at

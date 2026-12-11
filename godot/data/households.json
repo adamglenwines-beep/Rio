@@ -272,7 +272,7 @@
   }
  },
  "springs": {
-  "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting).",
+  "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting). island: the port cove (town A's well), Cala del Ceppo (town 2), and two inland.",
   "snap": 9.0,
   "anywhere": false,
   "flat": [
@@ -327,6 +327,24 @@
    [
     10,
     -40
+   ]
+  ],
+  "island": [
+   [
+    66,
+    -66
+   ],
+   [
+    57,
+    60
+   ],
+   [
+    20,
+    -64
+   ],
+   [
+    10,
+    34
    ]
   ]
  },

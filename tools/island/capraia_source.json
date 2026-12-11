@@ -1,0 +1,390 @@
+{
+	"_about": "What Island 1 (Capraia) is built from (tools/island/make_island.py). Adam's outline of 11 Dec 2026 in metres (x east, z south, centred, clockwise from the northern cape). `scale` multiplies the outline (1 = about 210 m by 375 m, a third of the area of a 1/12-scale Capraia); raise it for a bigger island and run the tool again. Heights are exaggerated on purpose (Claude's pick): the real summit would be about 21 m at this scale. ridge: the line of the ridge with its height at each point. coves: beaches, each with the line of the valley running up from it. west: how much of the ridge height the west cliffs reach at once (cliff) and within how many metres (cliff_width). east: the east slope's curve (power above 1 = gentle at the bottom, steeper up top) and the low rocky step at the shore. terraces: where the east slopes are cut into farm terraces (between two heights, clear of the town and Cala del Ceppo). knolls: rock outcrops with steep sides (x, z, radius, height) where the stone resource is, so the quarry rock shows without a sign. east.crest_round: above 1 rounds the top of the ridge.",
+	"name": "capraia",
+	"scale": 1.0,
+	"half": 192,
+	"cell": 1.0,
+	"sea_depth": 4.0,
+	"outline": [
+		[
+			29,
+			-188
+		],
+		[
+			41,
+			-169
+		],
+		[
+			50,
+			-158
+		],
+		[
+			68,
+			-146
+		],
+		[
+			73,
+			-130
+		],
+		[
+			64,
+			-111
+		],
+		[
+			60,
+			-92
+		],
+		[
+			68,
+			-79
+		],
+		[
+			80,
+			-83
+		],
+		[
+			84,
+			-72
+		],
+		[
+			95,
+			-71
+		],
+		[
+			102,
+			-62
+		],
+		[
+			102,
+			-40
+		],
+		[
+			105,
+			-20
+		],
+		[
+			99,
+			-2
+		],
+		[
+			102,
+			20
+		],
+		[
+			93,
+			39
+		],
+		[
+			84,
+			54
+		],
+		[
+			62,
+			59
+		],
+		[
+			60,
+			69
+		],
+		[
+			51,
+			81
+		],
+		[
+			39,
+			91
+		],
+		[
+			32,
+			102
+		],
+		[
+			18,
+			114
+		],
+		[
+			3,
+			130
+		],
+		[
+			-11,
+			143
+		],
+		[
+			-21,
+			164
+		],
+		[
+			-28,
+			188
+		],
+		[
+			-39,
+			182
+		],
+		[
+			-45,
+			160
+		],
+		[
+			-60,
+			148
+		],
+		[
+			-77,
+			140
+		],
+		[
+			-93,
+			113
+		],
+		[
+			-105,
+			85
+		],
+		[
+			-102,
+			72
+		],
+		[
+			-93,
+			62
+		],
+		[
+			-83,
+			43
+		],
+		[
+			-80,
+			20
+		],
+		[
+			-77,
+			-3
+		],
+		[
+			-74,
+			-27
+		],
+		[
+			-68,
+			-59
+		],
+		[
+			-72,
+			-83
+		],
+		[
+			-60,
+			-111
+		],
+		[
+			-36,
+			-136
+		],
+		[
+			-2,
+			-158
+		],
+		[
+			14,
+			-169
+		],
+		[
+			3,
+			-176
+		],
+		[
+			7,
+			-184
+		]
+	],
+	"ridge": [
+		[
+			14,
+			-172,
+			10
+		],
+		[
+			-12,
+			-150,
+			24
+		],
+		[
+			-37,
+			-130,
+			40
+		],
+		[
+			-46,
+			-49,
+			66
+		],
+		[
+			-48,
+			-20,
+			62
+		],
+		[
+			-34,
+			60,
+			48
+		],
+		[
+			-18,
+			118,
+			34
+		],
+		[
+			-30,
+			168,
+			12
+		]
+	],
+	"coves": [
+		{
+			"name": "port",
+			"at": [
+				74,
+				-78
+			],
+			"valley_to": [
+				-38,
+				-74
+			],
+			"radius": 24,
+			"depth": 0.5,
+			"width": 26
+		},
+		{
+			"name": "ceppo",
+			"at": [
+				61,
+				64
+			],
+			"valley_to": [
+				-30,
+				48
+			],
+			"radius": 22,
+			"depth": 0.45,
+			"width": 22
+		},
+		{
+			"name": "mid",
+			"at": [
+				103,
+				-22
+			],
+			"valley_to": [
+				-44,
+				-12
+			],
+			"radius": 0,
+			"depth": 0.25,
+			"width": 18
+		},
+		{
+			"name": "north",
+			"at": [
+				66,
+				-122
+			],
+			"valley_to": [
+				-30,
+				-118
+			],
+			"radius": 12,
+			"depth": 0.35,
+			"width": 18
+		}
+	],
+	"west": {
+		"cliff": 0.55,
+		"cliff_width": 6.0,
+		"power": 0.85
+	},
+	"east": {
+		"power": 1.8,
+		"shore_step": 2.6,
+		"shore_step_width": 4.0,
+		"crest_blend": 10.0,
+		"crest_round": 1.5
+	},
+	"noise": {
+		"seed": 11,
+		"amount": 0.13,
+		"rock": 0.9
+	},
+	"terraces": {
+		"from_height": 7.0,
+		"to_height": 36.0,
+		"coast_clear": 16.0,
+		"town_line": [
+			[
+				70,
+				-84
+			],
+			[
+				92,
+				-66
+			],
+			[
+				100,
+				-40
+			],
+			[
+				101,
+				-10
+			],
+			[
+				98,
+				20
+			]
+		],
+		"town_clear": 40.0,
+		"site_clear": 38.0,
+		"clear": [
+			[
+				26,
+				-38,
+				20
+			],
+			[
+				10,
+				86,
+				16
+			],
+			[
+				-4,
+				-84,
+				28
+			],
+			[
+				-10,
+				22,
+				26
+			]
+		],
+		"_clear_about": "clear: no terraces within r metres of these spots (x, z, r): the stone and woods of data/islands/capraia.json"
+	},
+	"spurs": {
+		"_about": "spurs: ribs of higher ground running down the east slope between the valleys",
+		"amount": 0.22,
+		"spacing": 62.0
+	},
+	"knolls": [
+		[
+			26,
+			-38,
+			11,
+			5.5
+		],
+		[
+			10,
+			86,
+			9,
+			5.0
+		]
+	]
+}

@@ -163,7 +163,7 @@ browser download under 100 MiB so it loads in a sensible time.
   the site still publishes.
 
 ### Stage 1: the island and the UI
-- [in progress: run/I1] **I1 · Island 1.** Build Capraia as above, save it as a fixed ground, and make it the
+- [x] v1.65 (built from the outline; real elevation data was not usable) **I1 · Island 1.** Build Capraia as above, save it as a fixed ground, and make it the
   game's map (a new game opens on the island, at the port cove). Springs, resource spots and
   their icons as data. Plots, lanes, terraces, cliffs, beach, foam and the rolling sea all work
   on it. Set up the new fixed views and baseline timings. Up to three tries; fall back to the

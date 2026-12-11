@@ -10,6 +10,10 @@ when a design decision changes.
   untouched** unless Adam asks for it by name. The "Code" section below was written for it;
   its rules about data and about keeping game rules apart from drawing apply to Godot too.
 
+- **The game's map is the island (Capraia) since v1.65** (11 Dec 2026). The current brief is
+  `claude/island-run-plan.md`. The island's ground is a fixed file made by
+  `tools/island/make_island.py`; the valley is kept as a test ground.
+
 ## Workflow
 - Commit and push after each step, so any step can be rolled back. Each published version
   is its own commit or pair of commits.
