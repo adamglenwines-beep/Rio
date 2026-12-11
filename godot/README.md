@@ -1382,3 +1382,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   `tools/kit/props/BUILDINGS2.md`): ochre plaster, a vine pergola over a terrace in front, its own stone base.
 - `Trades.work` now supplies needs other than food from goods (`supplied`), and `other_goods_lines` words them.
 
+## v1.83 · Clothing, a placeholder chain (12 Dec 2026, weekend run chunk G4)
+- The first two-step chain. A **fibre gatherer** family near the marked fibre field adds 3 **fibre** a day to the
+  town's stock; a **clothing workshop** family (any house) uses 1 fibre a day to make **clothing** for 5 families,
+  sold at a **clothing stall**. With no fibre in stock the workshop stands idle and its pop-up says so.
+- `Trades.work` gained `uses` (a trade takes a stored good from the town's stock), `used` and `idle`;
+  `Trades.day` takes what was used off the stock.
+- **Everything is marked placeholder**: the names say "(placeholder)", each data entry has `"placeholder": true`, and
+  `trades.json placeholders` lists every key and file to change to rename the chain. The keys themselves (`fibre`,
+  `clothing`) are only labels inside the game.
+- Clothing meets the need `clothing`, which no house asks for until level 3 (G7). J6's trade post can import fibre.
+

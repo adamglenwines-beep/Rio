@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G4 · Clothing, a placeholder chain (v1.83)
+Every name here is a **placeholder** for you to swap (linen, wool, anything): `trades.json` `placeholders` lists every
+key to rename and where.
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Fibre a gatherer family adds to the town's stock a day | `trades.json` | `trades.fibre_gatherer.yield` | 3 |
+| How near the fibre field the gatherer's house must be | `trades.json` | `trades.fibre_gatherer.near_within` | 60 m |
+| **Families one workshop clothes a day**, and the fibre it uses for it | `trades.json` | `trades.clothing_workshop.feeds`, `uses.each` | 5; 1 fibre a day |
+| Price and upkeep of the clothing stall | `coin.json` | `costs.clothing_stall`, `upkeep.clothing_stall` | 30 coin; 2 a day |
+| Where the fibre field is on Capraia | `islands/capraia.json` | resource of kind `fibre` | one, on the east shore north of the port |
+
 ## G3 · Wine and the osteria (v1.82)
 | What it does | File | Key | Now |
 |---|---|---|---|
