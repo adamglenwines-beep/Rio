@@ -33,5 +33,27 @@ func _init() -> void:
 	if (cfg.tools as Array).size() != 5:
 		failed += 1
 		print("FAIL: the tool bar should have five tools")
+	# F3: the Build groups. Every placeable thing of the game is in one group and only one
+	var play: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json"))
+	var hh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
+	var seen := {}
+	var rest := 0
+	for g in cfg.build_groups:
+		rest += 1 if bool(g.get("rest", false)) else 0
+		for k in g.kinds:
+			seen[k] = int(seen.get(k, 0)) + 1
+			checks += 1
+			if not hh.services.has(k):
+				failed += 1
+				print("FAIL: the Build group %s names %s, which is not a placeable thing" % [g.name, k])
+	for k in play.services:
+		checks += 1
+		if int(seen.get(k, 0)) != 1 and not (rest == 1 and not seen.has(k)):
+			failed += 1
+			print("FAIL: %s is in %d Build groups (one wanted)" % [k, int(seen.get(k, 0))])
+	checks += 1
+	if rest != 1 or (cfg.build_groups as Array).size() > 6:
+		failed += 1
+		print("FAIL: the Build strip wants one group marked rest and at most six groups (one slim row)")
 	print("UI tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
