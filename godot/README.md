@@ -1259,3 +1259,9 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Coin:** `coin.json` gains `stone_costs` and `upkeep`. `Coin.cost_stone`, `Coin.price` ("120 coin + 6 stone"), `Coin.upkeep(kinds)`, `Coin.rent_day(fams)` (rent in, upkeep out, never below 0); `Coin.kept` = kinds of the placed things, set by the game before each tick. `cannot_afford` / `pay` also look at the stone in `Trades.stock`.
 - **Chapel:** service `chapel` in `households.json` (stand-in drawn with the `hut` prop), in `play.json` `services`, card icon in `ui.json`.
 - **Test:** `tests/coin_tuning_test.gd` plays a plain game by sums and prints one line a rent day.
+
+## v1.72 · The function brush (11 Dec 2026, island run chunk A4)
+- **Rule:** `Uses.brush(houses, at, radius, use)` → `{set, skipped, why}`; uses `Uses.choose`, so each trade's ground rule applies.
+- **Game:** tool `paint` with `PlotField.brush_use`; `paint_use()` on drag, `end_stroke()` on release (one `refresh()`); the preview ring takes the function's colour. `GameUI` Functions strip: `One house` and `Brush_<function>` buttons (names from `uses.json` `brush`).
+- **Flag:** `--fnbrush=<function>` with `--playtest` drags the brush along every lane at the end of the scripted game.
+- **Tests:** `tests/brush_test.gd`.

@@ -95,6 +95,10 @@ var services_node := Node3D.new()            # what the services look like (v1.5
 var springs_mi := MeshInstance3D.new()       # the springs: blue rings on the ground
 var reach_mi := MeshInstance3D.new()         # the reach view: markers over the houses
 var last_fams := []                          # the families as last worked out, for rent and goals (v1.60)
+var brush_use := "fishing"                   # what the function brush gives (A4)
+var _brush_set := 0                          # houses changed and skipped by the stroke under way
+var _brush_skip := {}
+var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
@@ -1955,6 +1959,47 @@ func _paint(shift: bool) -> void:
 		_status()
 
 
+## The function brush (A4): houses under the brush take `brush_use` if their ground allows it.
+## The town is worked out again when the stroke ends (end_stroke), not at every step.
+func paint_use() -> void:
+	if not _hover_ok:
+		return
+	var r := Uses.brush(plots.houses, _hover, float(Play.cfg.approve.radius), brush_use)
+	_brush_set += int(r.set)
+	if int(r.skipped) > 0:
+		_brush_why = str(r.why)
+		for h in plots.houses:                                 # count each skipped house once a stroke
+			if h.kind != "annex" and ((h.m as Vector2).distance_to(_hover) <= float(Play.cfg.approve.radius) or Plots._inside(h.poly, _hover)) and Uses.can(h, brush_use) != "":
+				_brush_skip[house_id(h)] = true
+	if _brush_set > 0 or not _brush_skip.is_empty():
+		note = stroke_text()
+		_status()
+
+
+func stroke_text() -> String:
+	var t := "%d house%s changed to: %s" % [_brush_set, "" if _brush_set == 1 else "s", str(Uses.cfg.uses[brush_use].label).to_lower()]
+	if not _brush_skip.is_empty():
+		t += "; %d skipped (%s)" % [_brush_skip.size(), _brush_why]
+	return t + "."
+
+
+## The stroke is over: the houses' new functions take effect. Returns what it did.
+func end_stroke() -> String:
+	if _brush_set == 0 and _brush_skip.is_empty():
+		return ""
+	var t := stroke_text()
+	var changed := _brush_set > 0
+	_brush_set = 0
+	_brush_skip = {}
+	if changed:
+		refresh()
+	note = t
+	if game_ui:
+		game_ui.toast(t)
+	_status()
+	return t
+
+
 ## Switch the game rules on or off (v1.58). On: houses only on approved plots as families
 ## arrive, wealth from needs, no automatic shops. Off: the test field as it was.
 func set_play(on: bool) -> void:
@@ -2432,9 +2477,12 @@ func _draw_preview() -> void:
 			_ribbon(mb, Plots.smooth(pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
 		for p in drawing:
 			_dot(mb, p, 0.8, Color(0.15, 0.15, 0.15, 0.9))
-	elif tool == "approve" and _hover_ok:
+	elif (tool == "approve" or tool == "paint") and _hover_ok:
 		var r := float(Play.cfg.approve.radius)
 		var ring := Color(0.45, 0.95, 0.45, 0.9) if brush_add else Color(0.95, 0.35, 0.25, 0.9)
+		if tool == "paint":                                    # the ring takes the function's colour
+			var fc: Array = Uses.cfg.uses[brush_use].colour
+			ring = Color(fc[0], fc[1], fc[2], 0.95)
 		for k in 24:
 			var a0 := TAU * k / 24.0
 			var a1 := TAU * (k + 1) / 24.0
@@ -2482,11 +2530,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)                         # dragging the brush over the plots
 			_paint(e.shift_pressed)
 			_draw_preview()
+		elif tool == "paint" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
+			_ground_under(e.position)                         # dragging the function brush over the houses (A4)
+			paint_use()
+			_draw_preview()
 	elif e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if e.pressed:
 			_press = e.position
 			_press_button = e.button_index
 			_double = e.double_click
+		elif tool == "paint" and e.button_index == MOUSE_BUTTON_LEFT:
+			_ground_under(e.position)                         # the end of a stroke (or a single click)
+			paint_use()
+			end_stroke()
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
@@ -2810,6 +2866,8 @@ func set_tool(t: String) -> void:
 		approve_btn.text = " » Approve plots (brush) " if tool == "approve" else " Approve plots (brush) "
 	if tool != "use":
 		close_picker()
+	_brush_set = 0
+	_brush_skip = {}
 	if place_btn:
 		place_btn.text = (" » Place: %s " if tool == "place" else " Place: %s ") % place_text()
 	note = ""
@@ -3054,6 +3112,8 @@ func tool_hint() -> String:
 		t = "Click the ground to start a path; click a lane to branch off it." if drawing.is_empty() else "%d point%s. Enter, a double-click or a right-click finishes; Esc gives it up." % [drawing.size(), "" if drawing.size() == 1 else "s"]
 	elif tool == "use":
 		t = "Click a house or a placed building to see it. For a house, choose its function from the list."
+	elif tool == "paint":
+		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
 	elif tool == "place":

@@ -13,7 +13,8 @@
    "now": "a plain home",
    "one": "home",
    "tip": "Families live on every floor. No trade.",
-   "colour_name": "cream"
+   "colour_name": "cream",
+   "brush": "plain home"
   },
   "shop": {
    "label": "Shops",
@@ -55,7 +56,8 @@
    "now": "a fishing family's house",
    "one": "fishing house",
    "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Feeds five families, itself included. Only near the shore.",
-   "colour_name": "red"
+   "colour_name": "red",
+   "brush": "fishing"
   },
   "woodcutter": {
    "label": "Woodcutter families",
@@ -69,7 +71,8 @@
    "now": "a woodcutter family's house",
    "one": "woodcutter's house",
    "tip": "Cuts wood in the woods and carries it to the wood store. Warms ten families, itself included, fewer the further the house is from the woods. Only near woods.",
-   "colour_name": "green"
+   "colour_name": "green",
+   "brush": "woodcutter"
   },
   "quarry": {
    "label": "Quarry families",
@@ -83,7 +86,8 @@
    "now": "a quarry family's house",
    "one": "quarry house",
    "tip": "Cuts stone at the stone spot: two blocks for the town every rent day. Only near a stone spot.",
-   "colour_name": "ochre"
+   "colour_name": "ochre",
+   "brush": "quarry"
   }
  },
  "shop": {

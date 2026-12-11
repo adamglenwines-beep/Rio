@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.72 | The function brush | Under **Functions** there is now a brush for each function: drag over a row of houses and each becomes a fishing, woodcutter or quarry family (or a plain home again), skipping houses whose ground does not allow it |
 | v1.71 | Needs that bite | A chapel can be built (120 coin and 6 stone), so established families can have their faith. Coin is tighter: smaller purse, lower rent, dearer buildings, and every building now costs upkeep each rent day |
 | v1.70 | The store house | A placeable store house (magazzino): producers in reach carry to it, and it supplies the stalls you switch on in its pop-up. Without one, stone is limited to a heap of 6. The building is a plain stand-in |
 | v1.69 | Woodcutters and quarries | Two new house functions: a woodcutter family (green; warms up to 10 families through the wood store, fewer far from the woods) and a quarry family (ochre; cuts stone for the town). The wood store no longer gives fuel for nothing on the island. Stone is counted on the top bar |
@@ -62,6 +63,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.72 · The function brush
+**See it:** open the game (hard refresh); the label reads **v1.72 · The function brush**. With a few houses standing, press **Functions**. The strip now offers **One house** (the click-and-list way, as before) and **Brush: plain home / fishing / woodcutter / quarry**. Choose **Brush: fishing**, hold the left button and drag along the houses by the shore. The ring is the function's colour; when you let go a message says how many changed and how many were skipped and why.
+![v1.72 brush](godot/screenshots/review/v1.72-brush.jpg)
+*Left: the port-cove town before the stroke (v1.69 picture): mixed functions, one boat. Right: v1.72 after the fishing brush was dragged along every lane by the script: all nine houses are red fishing houses, each with its boat, and the message says seven changed. (Fuel has dropped to 0% because the woodcutter became a fisher too: the brush does what you tell it.)*
+- **What changed:** a brush for functions, working like the approve brush and the same size. Each house under it takes the function if its ground allows (fishing near the shore, woodcutter near woods, quarry near stone); others are skipped and counted, with the first reason shown. Houses that already have the function are left alone. The town is worked out again once, when you let go, not at every step. **Brush: plain home** clears functions.
+- **Claude's read:** it does the job in the scripted game and the rule tests. Things I could not try: the feel of the drag with a real mouse; whether the pause when you let go (the town is re-planned, about a second and a half here for a small town) is annoying. The brush buttons are text only; the small job pictures did not show on them and I left that. The brush is the approve brush's size (one number, `approve.radius` in `play.json`), which may be too wide for picking single houses out of a row; use **One house** for that.
+- **What got worse:** the Functions strip is wider (five buttons). It is easy to wipe out a woodcutter or the stall's seller with one careless stroke; there is no undo.
+- **Only you can judge:** the mouse feel; the brush size; whether a stroke should ask before replacing an existing trade.
+- **Checks:** new brush tests, 11 checks (a row near the shore all become fishing, far ones skipped, each trade's own ground, a later stroke replaces, plain home clears); all tests 239 checks, 0 failed; in the scripted game the fishing brush along the lanes turned 7 of 9 houses (the other 2 already fished); screen-edge check 0 faults at the three sizes; island views unchanged; browser build opens here without errors.
+- **Timings:** start-up 5.1 s; unchanged. Browser download: 56.7 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** none in the game; the old way (**One house**) is still there and is what **Functions** opens on.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.71 · Needs that bite
 **See it:** open the game (hard refresh); the label reads **v1.71 · Needs that bite**. You start with 70 coin, not 100. Rest the mouse on **Coin**: it lists rent, upkeep and every price. **Build** has a **Chapel** card: 120 coin + 6 stone, so you need a quarry family first.
