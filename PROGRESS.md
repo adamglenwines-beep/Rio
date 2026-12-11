@@ -2321,3 +2321,11 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Readings taken without asking: icons kept lossless (small, and sharper); families shown as three figures, faith as a cross; the Fountain card shows the old stand-in well until W1.
 - Weak: top-bar icons are about 20 px high (the bar height limits them); families and fuel are hard to read that small; stone and quarry are untextured kit blocks.
 - Checks: screen-edge check 0 faults; tests 133 checks 0 failed; browser build 0 errors; download 53,915,744 bytes.
+
+### W1 · The well town centre → v1.68 · The well founds a town
+- Rules in `towns.gd` / `towns.json`; five well models from a helper session (`run/W1-assets`); piazza drawn by code with parallax paving.
+- Readings taken without asking: piazza radius 9.5 m; look by families 0 / 5 / 10 / 18 / 28; a family belongs to its nearest well; only stalls are tied to the piazza (shrine and wood store may stand anywhere); a well with stalls cannot be removed; the service keeps its old id `fountain` in data so saved numbers and tests still hold; the first well costs 30 coin from the starting 100.
+- Weak: the piazza is a disc laid on the ground (not levelled, no kerb, does not join lanes); looks 1 to 3 have no photo reference.
+- Left for T2: later wells costing stone and coin; strict per-town markets beyond stall placement.
+- Checks: town tests 47 / 0 failed; all tests 180 / 0 failed; scripted game on island and valley; UI check 0 faults; browser build 0 errors; download 56,729,500 bytes.
+- Note: the run paused here for a while because a command was cancelled from the app; work resumed when Adam said to carry on.

@@ -24,7 +24,7 @@ CAMS="
 --cam=i-overview,0,10,0,0,-52,440,44
 "
 VIEWS_ALL=i-from-se,i-port-cove,i-shore-lane,i-piazza,i-slope-behind,i-coast-path,i-ceppo,i-west-cliffs,i-quarry,i-overview
-timeout $T xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot $R --resolution 1600x900 -- --plots=island_town --island --timing --services=fountain:66:-66,shrine:62:-54,fish_stall:60:-72,wood_store:56:-62 $CAMS --views=${VIEWS:-$VIEWS_ALL} "$@" --shots="$OUT" > "$OUT/log-island.txt" 2>&1
+timeout $T xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot $R --resolution 1600x900 -- --plots=island_town --island --timing --services=fountain:66:-66,shrine:62:-54,fish_stall:60.5:-68.5,wood_store:56:-62 $CAMS --views=${VIEWS:-$VIEWS_ALL} "$@" --shots="$OUT" > "$OUT/log-island.txt" 2>&1
 grep -E '^Start-up|^Plots: rules|^Ground cover|^Island ground|^Cliff rocks|^Terrace walls|^Shore map|^Frame time' "$OUT/log-island.txt" | awk '!seen[$1$2]++ || /Frame/' | cut -c1-200 > "$OUT/timing-island.txt"
 grep -E 'SCRIPT ERROR|ERROR: .*gdshader|Parse Error' "$OUT/log-island.txt" | head -10
 ls "$OUT" | grep -c png

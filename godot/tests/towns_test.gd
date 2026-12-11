@@ -1,0 +1,80 @@
+extends SceneTree
+## Tests for towns (scripts/towns.gd, W1). Run from the repo root:
+##   godot --headless --path godot -s tests/towns_test.gd
+
+const T := preload("res://scripts/towns.gd")
+const H := preload("res://scripts/households.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func _init() -> void:
+	T.ready()
+	H.ready()
+	T.on = true
+	T.look = 0
+	var springs := [Vector2(66, -66), Vector2(57, 60)]
+	var none := []
+	# wells only on springs
+	ok(not H.place_check("fountain", Vector2(0, 0), springs, none, false).ok, "a well away from any spring is refused")
+	var chk := H.place_check("fountain", Vector2(64, -64), springs, none, false)
+	ok(chk.ok and (chk.at as Vector2).distance_to(springs[0]) < 0.01, "a well near a spring goes onto the spring")
+	# no well, no stall
+	ok(T.stall_check("fish_stall", Vector2(60, -68), none, 1.6) != "", "a stall with no well is refused")
+	var sv := [{"kind": "fountain", "at": springs[0]}]
+	ok(T.wells(sv) == [0], "the placed well founds one town")
+	ok(T.stall_check("fish_stall", Vector2(60.5, -68.5), sv, 1.6) == "", "a stall in the piazza is allowed")
+	ok(T.stall_check("fish_stall", Vector2(40, -40), sv, 1.6) != "", "a stall outside the piazza is refused")
+	ok(T.stall_check("fish_stall", Vector2(67, -66), sv, 1.6) != "", "a stall on top of the well is refused")
+	ok(T.stall_check("fish_stall", Vector2(66, -66 + float(T.cfg.piazza_radius) - 0.2), sv, 1.6) != "", "a stall hanging over the piazza's edge is refused")
+	ok(T.stall_check("shrine", Vector2(40, -40), sv, 1.6) == "", "a shrine may stand outside the piazza")
+	ok(T.stall_check("wood_store", Vector2(40, -40), sv, 1.6) == "", "a wood store may stand outside the piazza")
+	# two towns stay apart
+	sv.append({"kind": "fish_stall", "at": Vector2(60.5, -68.5)})
+	sv.append({"kind": "fountain", "at": springs[1]})
+	ok(T.wells(sv) == [0, 2], "a second well founds a second town")
+	ok(T.town_at(Vector2(60.5, -68.5), sv) == 0, "the stall belongs to the first town")
+	ok(T.town_at(Vector2(57, 66), sv) == 2, "a spot by the second well is in the second town's piazza")
+	ok(T.town_at(Vector2(60, 0), sv) == -1, "ground between the towns is in no piazza")
+	ok(T.town_of(Vector2(70, -30), sv) == 0 and T.town_of(Vector2(60, 30), sv) == 2, "a house belongs to the town of its nearest well")
+	ok(T.remove_check(0, sv) != "", "a well with a stall in its piazza cannot be taken away")
+	ok(T.remove_check(2, sv) == "", "a well with an empty piazza can be taken away")
+	ok(T.remove_check(1, sv) == "", "a stall can be taken away")
+	# families and looks
+	var fams := []
+	for i in 12:
+		fams.append({"house": "%.1f,%.1f" % [70.0 + i, -40.0]})
+	for i in 3:
+		fams.append({"house": "%.1f,%.1f" % [55.0 + i, 50.0]})
+	var f := T.families(sv, fams)
+	ok(int(f[0]) == 12 and int(f[2]) == 3, "families are counted for their own town only")
+	var L: Array = T.cfg.look_families
+	ok(L.size() == 5 and (T.cfg.levels as Array).size() == 5, "five looks, five thresholds")
+	ok(T.look_for(0) == 1 and T.look_for(int(L[1]) - 1) == 1 and T.look_for(int(L[1])) == 2, "look 2 starts at its threshold")
+	ok(T.look_for(int(L[4])) == 5 and T.look_for(1000) == 5, "look 5 at the top threshold and beyond")
+	var lk := T.looks(sv, fams)
+	ok(int(lk[0]) == T.look_for(12) and int(lk[2]) == 1, "each town's well takes its own look")
+	T.look = 4
+	ok(T.look_for(0) == 4, "the test switch shows a chosen look")
+	T.look = 0
+	for lv in T.cfg.levels:
+		for k in ["model", "c", "n", "h"]:
+			ok(FileAccess.file_exists(str(lv[k])) or ResourceLoader.exists(str(lv[k])), "file for %s: %s" % [lv.name, lv[k]])
+	ok(T.piazza(Vector2.ZERO).size() == 12, "the piazza outline has twelve corners")
+	var inside := true
+	for k in 24:
+		var p := Vector2(cos(TAU * k / 24.0), sin(TAU * k / 24.0)) * float(T.cfg.piazza_radius) * 0.999
+		inside = inside and Geometry2D.is_point_in_polygon(p, PackedVector2Array(T.piazza(Vector2.ZERO)))
+	ok(inside, "the outline holds the whole round piazza")
+	T.on = false
+	ok(T.stall_check("fish_stall", Vector2(40, -40), sv, 1.6) == "", "with towns off a stall may stand anywhere")
+	T.on = true
+	print("Town tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

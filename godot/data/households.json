@@ -103,7 +103,7 @@
   "pad": 1.6,
   "clear": 0.6,
   "fountain": {
-   "name": "fountain",
+   "name": "well",
    "serves": "water",
    "needs_spring": true,
    "props": [

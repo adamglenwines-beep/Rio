@@ -1236,3 +1236,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **In the game:** `GameUI.icon(name)` and `GameUI.set_icon(button, name, width, top)`. `data/ui.json` `icons`: `on`, sizes (`bar`, `bar_item`, `card`, `card_text`, `job`), and which picture goes with which placeable thing (`cards`) and house function (`jobs`).
 - **Import:** the icons are stored lossless (they are 1.25 MB in all and UI pictures show lossy marks); this is the one exception to the lossy rule for new textures.
 - **Flag:** `--noicons`.
+
+## v1.68 · The well founds a town (11 Dec 2026, island run chunk W1)
+- **Rules:** `scripts/towns.gd` (class `Towns`, no drawing), numbers in `data/towns.json`. The service named there as `well` (still `fountain` in `households.json`, shown as "well") founds a town. `Towns.stall_check` (stalls only on a piazza), `remove_check`, `town_at`, `town_of`, `families`, `look_for`, `looks`, `piazza` (the keep-out outline).
+- **Placing:** `PlotField.place_service` asks `Towns.stall_check`; `service_keep` gives the ground kept free of houses (the piazza for a well); `ground_cover.gd` wears the piazza bare.
+- **Drawing:** `PlotField._draw_well` instances `kit/props/wells/well_N.glb`, swaps the apron surface (material name `Paving_*`) for the piazza paving material, and lays the piazza as rings on the ground. `_paving_mat` builds the paving from `shaders/ground.gdshader` (new uniform `vertex_shade` multiplies baked vertex shading in); `paving_hook` lets `main.gd` keep the parallax mode in step.
+- **Models:** five wells with their notes in `tools/kit/props/WELLS.md`, built by `tools/kit/props/wells.py`, manifest `data/kit_wells.json`, renders in `screenshots/wells/`.
+- **Flags:** `--notowns`, `--welllook=0..5`. Test tools: **Well look**.
+- **Tests:** `tests/towns_test.gd`. The scripted game (`--playtest`) now places the well first.

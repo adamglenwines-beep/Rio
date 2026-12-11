@@ -13,6 +13,7 @@ uniform float calm_start = 22.0;
 uniform float calm_end = 85.0;
 uniform sampler2D hgt_tex : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform int parallax_mode = 0;
+uniform float vertex_shade = 0.0;      // 1 = multiply the mesh's baked shading (vertex colour) in (W1 piazzas)
 uniform float parallax_depth = 0.05;   // metres between sett tops and joints
 
 varying vec3 wpos;
@@ -72,6 +73,7 @@ void fragment() {
 	float m2 = texture(noise_tex, wpos.xz * 0.047 + vec2(0.37, 0.11)).g;
 	col *= mix(0.90, 1.08, m1 * 0.65 + m2 * 0.35);
 	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, m2) * 0.5);
+	col *= mix(vec3(1.0), COLOR.rgb, vertex_shade);
 	ALBEDO = col;
 	NORMAL_MAP = texture(nrm_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = 0.7 * detail;
