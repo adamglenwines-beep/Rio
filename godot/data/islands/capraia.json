@@ -163,6 +163,24 @@
     4
    ],
    "radius": 10
+  },
+  {
+   "kind": "lemons",
+   "name": "Lemon terraces",
+   "at": [
+    56,
+    -16
+   ],
+   "radius": 12
+  },
+  {
+   "kind": "lemons",
+   "name": "Lemon terraces",
+   "at": [
+    44,
+    46
+   ],
+   "radius": 11
   }
  ],
  "marks": {
@@ -200,6 +218,11 @@
     0.2,
     0.6,
     0.62
+   ],
+   "lemons": [
+    0.85,
+    0.75,
+    0.2
    ]
   },
   "letters": {
@@ -208,7 +231,8 @@
    "fishing": "Fish",
    "vines": "Vines",
    "spring": "Spring",
-   "shellfish": "Shellfish"
+   "shellfish": "Shellfish",
+   "lemons": "Lemons"
   },
   "woods_tint": [
    0.14,
@@ -217,5 +241,32 @@
    0.5
   ],
   "font": 20
+ },
+ "placeholder_lemon_trees": {
+  "about": "G2: PLACEHOLDER lemon trees (Adam: 'just a brown line pretending to be a tree'): a brown stick with a small green blob, on a loose grid over every 'lemons' resource. To be replaced by real trees later. on=false or --nolemontrees hides them. spacing = metres between trees; jitter = how far each is nudged; trunk = stick height and thickness; blob = the green ball's width; colours are red, green, blue.",
+  "on": true,
+  "spacing": 4.2,
+  "jitter": 0.9,
+  "trunk": [
+   1.5,
+   0.12
+  ],
+  "blob": 1.1,
+  "trunk_colour": [
+   0.36,
+   0.24,
+   0.14
+  ],
+  "blob_colour": [
+   0.25,
+   0.45,
+   0.18
+  ],
+  "fruit_colour": [
+   0.95,
+   0.85,
+   0.2
+  ],
+  "min_height": 0.8
  }
 }

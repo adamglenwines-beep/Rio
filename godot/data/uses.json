@@ -103,6 +103,21 @@
    "tip": "Gathers mussels and scallops in the cove and carries them to the shellfish stall. Feeds four families, itself included. Only near the shore, by a shellfish spot.",
    "colour_name": "teal",
    "brush": "shellfish"
+  },
+  "lemon_grower": {
+   "label": "Lemon growers",
+   "colour": [
+    0.93,
+    0.82,
+    0.3
+   ],
+   "ground": "workshop",
+   "pick": "A lemon grower family (fruit store below, home above)",
+   "now": "a lemon grower's house",
+   "one": "lemon grower's house",
+   "tip": "Tends the lemon terraces and carries the fruit to the lemon stall. Feeds six families, itself included, fewer the further the house is from the terraces. Only near lemon terraces.",
+   "colour_name": "lemon yellow",
+   "brush": "lemon grower"
   }
  },
  "shop": {

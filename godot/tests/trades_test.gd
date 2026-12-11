@@ -278,5 +278,25 @@ func _init() -> void:
 	tw.houses = [house("sh", 10, "shellfish"), house("s2", 12, "shellfish"), house("fi", 14, "fishing"), house("f2", 16, "fishing"), house("a", 20), house("b", 28), house("c", 36)]
 	ws = T.work(tw, hh)
 	ok(ws.had.fish.has("c/0") and ws.had.shellfish.has("c/0"), "with plenty of both, a family has fish and shellfish the same day")
+	# G2: lemons, a third food, from growers near the lemon terraces
+	var L: Dictionary = T.cfg.trades.lemon_grower
+	ok(T.can("lemon_grower", INF, {"lemons": 5.0}) == "" and T.can("lemon_grower", INF, {}) != "", "a lemon grower needs lemon terraces, not the sea")
+	ok(T.can("lemon_grower", INF, {"lemons": float(L.near_within) + 1.0}) != "", "and must live near them")
+	ok(T.supplies("lemon_grower", {"lemons": float(L.full_within)}) == int(L.feeds) and T.supplies("lemon_grower", {"lemons": float(L.near_within)}) == int(L.least), "a grower far from the terraces brings less (%d down to %d)" % [int(L.feeds), int(L.least)])
+	var lemon_house := house("le", 10, "lemon_grower")
+	lemon_house["near"] = {"lemons": 0.0}
+	var tl := {"lanes": [lane(0, 900)], "houses": [lemon_house, house("a", 20), house("b", 28), house("c", 36)], "services": [svc("lemon_stall", 30)]}
+	var wl: Dictionary = T.work(tl, hh)
+	ok(int(wl.goods.lemons.caught) == int(L.feeds) and wl.had.lemons.has("le/0"), "the grower keeps its own lemons")
+	ok(int(wl.goods.lemons.sold) == 3 and str(wl.fed.get("c/0", "")) == str(T.cfg.goods.lemons.from), "lemons reach the lemon stall and are sold there")
+	ok(int(wl.goods.lemons.left) == int(L.feeds) - 4 and wl.jobs.le == str(L.job), "what nobody wanted is left on the stall")
+	tl.services = [svc("fish_stall", 30), svc("shellfish_stall", 34)]
+	wl = T.work(tl, hh)
+	ok(int(wl.goods.lemons.sold) == 0 and int(wl.goods.lemons.no_stall) == int(L.feeds) - 1, "no other stall sells lemons")
+	var foods := 0
+	for g in T.cfg.goods:
+		if g != "about" and str(T.cfg.goods[g].need) == "food":
+			foods += 1
+	ok(foods == 3, "there are three foods now: fish, shellfish, lemons")
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

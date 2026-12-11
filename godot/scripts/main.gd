@@ -2045,6 +2045,7 @@ func _island_ground(mat: Material) -> void:
 	add_child(bi)
 	_island_boulders()
 	_island_marks()
+	_placeholder_lemon_trees()
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
@@ -2089,6 +2090,60 @@ func _island_boulders() -> void:
 	mi.mesh = mb.commit({"boulder": bm})
 	mi.name = "Boulders"
 	add_child(mi)
+
+
+## PLACEHOLDER lemon trees (G2): a brown stick and a small green blob on each lemon terrace.
+## Named as placeholders in the scene tree and in data (islands/*.json placeholder_lemon_trees).
+func _placeholder_lemon_trees() -> void:
+	var L: Dictionary = Island.cfg.get("placeholder_lemon_trees", {})
+	if L.is_empty() or not bool(L.on) or OS.get_cmdline_user_args().has("--nolemontrees"):
+		return
+	var spots := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var sp := float(L.spacing)
+	for r in Island.resources("lemons"):
+		var c: Vector2 = r.at
+		var rad := float(r.radius)
+		var x := -rad
+		while x <= rad:
+			var z := -rad
+			while z <= rad:
+				var p := c + Vector2(x + rng.randf_range(-1.0, 1.0) * float(L.jitter), z + rng.randf_range(-1.0, 1.0) * float(L.jitter))
+				if p.distance_to(c) <= rad and PlotField.height(p.x, p.y) >= float(L.min_height):
+					spots.append(Vector3(p.x, PlotField.height(p.x, p.y), p.y))
+				z += sp
+			x += sp
+	if spots.is_empty():
+		return
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = float(L.trunk[1]) * 0.7
+	trunk.bottom_radius = float(L.trunk[1])
+	trunk.height = float(L.trunk[0])
+	trunk.radial_segments = 5
+	trunk.rings = 1
+	var blob := SphereMesh.new()
+	blob.radius = float(L.blob) * 0.5
+	blob.height = float(L.blob) * 0.85
+	blob.radial_segments = 8
+	blob.rings = 4
+	var parts := [["PLACEHOLDER_LemonTreeSticks", trunk, L.trunk_colour, float(L.trunk[0]) * 0.5], ["PLACEHOLDER_LemonTreeBlobs", blob, L.blob_colour, float(L.trunk[0]) + float(L.blob) * 0.2]]
+	for part in parts:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(part[2][0], part[2][1], part[2][2])
+		mat.roughness = 1.0
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part[1]
+		mm.instance_count = spots.size()
+		for i in spots.size():
+			mm.set_instance_transform(i, Transform3D(Basis(), (spots[i] as Vector3) + Vector3(0, float(part[3]), 0)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.name = str(part[0])
+		add_child(mmi)
+	print("PLACEHOLDER lemon trees: %d sticks with blobs on %d lemon terraces" % [spots.size(), Island.resources("lemons").size()])
 
 
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always

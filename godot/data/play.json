@@ -139,6 +139,7 @@
   "home",
   "fishing",
   "shellfish",
+  "lemon_grower",
   "woodcutter",
   "quarry"
  ],
@@ -148,6 +149,7 @@
   "shrine",
   "fish_stall",
   "shellfish_stall",
+  "lemon_stall",
   "wood_store",
   "store_house",
   "chapel",
@@ -380,6 +382,11 @@
     -68.5
    ],
    [
+    "lemon_stall",
+    66,
+    -74
+   ],
+   [
     "wood_store",
     56,
     -62
@@ -417,6 +424,12 @@
     [
      78,
      -56
+    ]
+   ],
+   "lemon_grower": [
+    [
+     90,
+     -20
     ]
    ]
   },

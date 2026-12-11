@@ -16,7 +16,8 @@
   "boat_house_tall": 50,
   "boat_house": 40,
   "olive_press": 60,
-  "shellfish_stall": 30
+  "shellfish_stall": 30,
+  "lemon_stall": 30
  },
  "refund_share": 0.5,
  "rent": {
@@ -71,7 +72,8 @@
   "per_family": 0.6,
   "crowd_from": 12,
   "crowd_extra": 0.7,
-  "shellfish_stall": 2
+  "shellfish_stall": 2,
+  "lemon_stall": 2
  },
  "goals_later": [
   {

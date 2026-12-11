@@ -27,7 +27,8 @@
     "market_stall",
     "market",
     "fish_stall",
-    "shellfish_stall"
+    "shellfish_stall",
+    "lemon_stall"
    ],
    "reach": 220
   },
@@ -57,7 +58,8 @@
     "market",
     "market_stall",
     "fish_stall",
-    "shellfish_stall"
+    "shellfish_stall",
+    "lemon_stall"
    ],
    "reach": 260
   }
@@ -511,6 +513,55 @@
     0.62
    ],
    "box_name": "teal"
+  },
+  "lemon_stall": {
+   "name": "lemon stall",
+   "serves": "lemons (another food), if lemon growers in reach bring fruit and a plain home in reach gives a seller",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_fruit",
+     "at": [
+      -0.52,
+      0.84,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_fruit",
+     "at": [
+      0.52,
+      0.84,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "lemon_basket",
+     "at": [
+      1.25,
+      0,
+      0.35
+     ],
+     "yaw": 20
+    }
+   ],
+   "box": [
+    0.93,
+    0.82,
+    0.3
+   ],
+   "box_name": "yellow"
   }
  },
  "springs": {
