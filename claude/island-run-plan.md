@@ -244,7 +244,7 @@ browser download under 100 MiB so it loads in a sensible time.
   near the shore makes them all fishing families and skips those that cannot be.
 
 ### Stage 4: harbour (B)
-- [ ] **B1 · Harbour pieces in the game.** Make the dockhouse levels 1 to 5 (v1.61), the dock
+- [in progress: run/B1] **B1 · Harbour pieces in the game.** Make the dockhouse levels 1 to 5 (v1.61), the dock
   pieces and the slipway (v1.62 harbour kit) placeable at the port cove, snapped to the shore and
   to each other (same deck height). Boats beach and families hand-carry goods until there is a
   dock. Per-level numbers stay in data (`claude/harbour-dockhouse.md` holds the open ones).
