@@ -1244,3 +1244,8 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Models:** five wells with their notes in `tools/kit/props/WELLS.md`, built by `tools/kit/props/wells.py`, manifest `data/kit_wells.json`, renders in `screenshots/wells/`.
 - **Flags:** `--notowns`, `--welllook=0..5`. Test tools: **Well look**.
 - **Tests:** `tests/towns_test.gd`. The scripted game (`--playtest`) now places the well first.
+
+## v1.69 · Woodcutters and quarries (11 Dec 2026, island run chunk A1)
+- **Rules:** `scripts/trades.gd` is now general over goods. `Trades.can(trade, shore, near)`; `near` = metres to the edge of the nearest woods / stone area (`PlotField.near_dists`, from the island's resources). `Trades.supplies(trade, near)` = families one family of the trade supplies. `Trades.work` returns, besides the old fish fields, `supplied` ({need: {family: from}}), `goods` (counts per good) and `made` (stored goods per day). `Trades.stock`, `Trades.day(work)`, `Trades.reset()` keep the town's stone.
+- **Data:** `trades.json` (`woodcutter`, `quarry`, `wood_store` as a stall for `wood`, colours, door props), `uses.json` (the two functions), `play.json` (`functions`, and `test_island.trades` for the scripted game).
+- **Game:** fuel comes from `supplied.fuel` only where the ground has woods (`PlotField.wood_rules()`); stone joins the stock on rent day; **Stone** on the top bar; `wood_lines()` / `stone_lines()` feed the hover panels; `_draw_trade_props()` puts a log pile or stone stack by the door.

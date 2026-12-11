@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.69 | Woodcutters and quarries | Two new house functions: a woodcutter family (green; warms up to 10 families through the wood store, fewer far from the woods) and a quarry family (ochre; cuts stone for the town). The wood store no longer gives fuel for nothing on the island. Stone is counted on the top bar |
 | v1.68 | The well founds a town | Placing a well on a spring now makes the town's heart: the well, a round piazza, and the market place. Stalls can only go on a piazza. Five well looks, from a windlass on earth to a tiered fountain on marble, by number of families |
 | v1.67 | Icons and build cards | Small pictures rendered from the game's own models: on the top bar numbers, on each build card with its cost, and beside each house function. 21 icons made; 12 in use so far |
 | v1.66 | New screen layout | The tall side panel is gone: numbers along the top, tools along the bottom, a goal card top left, and a pop-up beside the house you click. Fits a 1280x720 screen. The old controls are behind **Test tools** |
@@ -59,6 +60,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.69 · Woodcutters and quarries
+**See it:** open the game (hard refresh); the label reads **v1.69 · Woodcutters and quarries**. Play to the first houses, choose **Functions**, click a house: the list now offers **A woodcutter family** and **A quarry family**, each greyed out with the reason if the house is too far from the woods or the stone (the signs on the island show where they are). Rest the mouse on **Fuel** and **Stone** at the top.
+![v1.69 trades](godot/screenshots/review/v1.69-trades.jpg)
+*The scripted game at the port cove. Left: the green house is the woodcutter's, the red one a fishing family's; the Fuel panel says who is warm and why. Right: the same town in Boxes view: green woodcutter, ochre quarry, red fishing, cream plain homes; the Stone panel shows the stock. (There is no "before" picture: v1.68 had neither function.)*
+- **What changed:** *Woodcutter:* only within 80 m of the edge of a woods area. One family warms 10 families (itself included) when it lives within 20 m of the woods, falling evenly to 4 at 80 m. It burns its own wood and carries the rest to the nearest wood store in reach. Everyone else is warm only if a wood store in reach of their door still has wood; the store needs no seller. *Quarry family:* only within 60 m of a stone spot; cuts 2 stone every rent day into the town's stock, shown as **Stone** on the top bar. Nothing spends stone yet. A log pile or a stack of blocks stands by the door of each. On grounds with no woods (the valley test ground) the wood store works as before. All numbers are in `godot/data/trades.json`.
+- **Claude's read:** the rules do what the brief says and the house pop-up tells you the distances, so the refusals make sense. But at the port cove the houses are about 60 m from the nearest woods, so one woodcutter warms only 6 and **fuel is now the first thing to run short** (67% in the picture, where v1.68 showed 100%). That is the point of the chunk, but it makes the start harder. The log pile and stone stack are small and easy to miss; the wall colour carries the meaning. The ochre is close to some of the old yellow house colours when Trade colours is off.
+- **What got worse:** the start is harder (fuel must be earned). The top bar has one more item and is getting full at 1280 wide. The quarry does nothing useful yet beyond counting.
+- **Only you can judge:** the numbers (10 falling to 4; 80 m and 60 m; 2 stone a day); whether green and ochre read well beside red and cream on your screen; whether woods so far from the cove is right, or the woods (or the first spring) should move: both are in `godot/data/islands/capraia.json`.
+- **Checks:** trade tests grew from 28 to 50 checks (who may take each trade, wood falling with distance, the store's stock, fish and wood kept apart, stone adding up); all tests 202 checks, 0 failed; scripted game passes with one woodcutter and one quarry family; screen-edge check 0 faults at the three sizes; island views unchanged; browser build opens here without errors.
+- **Timings:** start-up 5.2 s, re-planning 379 / 543 / 671 ms (as before). Browser download: 56.7 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** take `woodcutter` and `quarry` out of `functions` in `godot/data/play.json` to hide them; remove `wood_store` from `stalls` in `trades.json` to make the wood store free again.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.68 · The well founds a town
 **See it:** open the game (hard refresh); the label reads **v1.68 · The well founds a town**. Press **Build**, choose **Well**, click the blue ring by the cove. A round piazza appears with the well in the middle. Now try to put a **Fish Stall** on the grass: it is refused; put it on the piazza. To see all five looks at once: **Test tools**, then press **Well look** in the right-hand panel to step through them.

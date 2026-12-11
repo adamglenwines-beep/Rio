@@ -110,6 +110,7 @@ var _usable := []                            # the plan without the plots a serv
 var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls)
 var fam_by_house := {}                       # house id -> its families, as the household rules last saw them
 var _shore := {}                             # house id -> metres to the sea (worked out once per plan)
+var trade_props: Node3D                      # log piles and stone stacks by the trades' doors (A1)
 var boats_node := Node3D.new()               # the fishing families' boats
 var _boats_sig := ""
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
@@ -208,6 +209,7 @@ func refresh(replan := true) -> void:
 		for h in plots.houses:
 			if h.kind != "annex":
 				h["shore"] = shore_dist(h)
+				h["near"] = near_dists(h.m)
 		use_counts = Uses.assign(plots.houses, plots.lines)
 		_households_turn()
 	else:
@@ -250,7 +252,7 @@ func households_town() -> Dictionary:
 			continue
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home")})
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": h.get("near", {})})
 	return {"lanes": lanes, "houses": houses, "services": services}
 
 
@@ -321,6 +323,24 @@ func shore_dist(h: Dictionary) -> float:
 	return d
 
 
+## Metres from a spot to the edge of the nearest area of each island resource the trades ask
+## for (A1): {"woods": m, "stone": m}; 0 inside the area. {} on grounds with no such areas.
+static func near_dists(at: Vector2) -> Dictionary:
+	var out := {}
+	if land != "island":
+		return out
+	for r in Island.resources():
+		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
+		if not out.has(r.kind) or d < float(out[r.kind]):
+			out[r.kind] = d
+	return out
+
+
+## Does fuel come from woodcutters on this ground (A1)? Only where there are woods.
+static func wood_rules() -> bool:
+	return land == "island" and not Island.resources("woods").is_empty()
+
+
 ## The nearest spot of sea to a place, or null: the first ring (2 m apart) on which the ground
 ## is under water.
 func shore_point(from: Vector2):
@@ -346,6 +366,7 @@ func shore_point(from: Vector2):
 ## The fishing families' boats (v1.59): one per fishing family, afloat off the nearest shore to
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
+	_draw_trade_props()
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var sig := str(boats) + str(show_houses or view == "boxes")
 	if sig == _boats_sig:
@@ -406,6 +427,8 @@ func _households_turn() -> void:
 	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
 		trade = Trades.work(town, households)
 		town["supply"] = {"food": trade.fed}
+		if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
+			town["supply"]["fuel"] = trade.supplied.get("fuel", {})
 	var fams := households.step(town)
 	last_fams = fams
 	if Towns.looks(services, fams) != well_looks:             # a town grew into its next well (W1)
@@ -719,6 +742,8 @@ func _draw_reach() -> void:
 			var yes: bool = eff[need][id] <= float(Households.cfg.needs[need].reach)
 			if Play.on and need == "food":                      # fed, not merely near a stall (v1.59)
 				yes = trade.get("fed", {}).has("%s/0" % id)
+			if Play.on and need == "fuel" and wood_rules():
+				yes = trade.get("supplied", {}).get("fuel", {}).has("%s/0" % id)
 			var c: Array = V.colours[need]
 			var at := Vector3(h.m.x + (k - (show.size() - 1) * 0.5) * size * 1.25, top, h.m.y)
 			var sz := size if yes else size * float(V.unmet_size)
@@ -1754,6 +1779,7 @@ func _process(delta: float) -> void:
 func _play_tick(delta: float) -> void:
 	var got := Coin.tick(delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)), last_fams)   # rent day (v1.60)
 	if got >= 0:
+		Trades.day(trade)                                       # the quarries' stone goes into the town's stock (A1)
 		note = "Rent day: %d coin came in." % got
 		_households_panel()
 		_status()
@@ -1783,6 +1809,55 @@ func place_text() -> String:
 	return t
 
 
+## What the game says about wood and stone, for the hover panels (A1).
+func wood_lines() -> String:
+	if trade.is_empty() or not trade.has("goods") or not wood_rules():
+		return ""
+	var W: Dictionary = trade.goods.get("wood", {})
+	var t := "Wood: %d woodcutter famil%s, wood for %d families" % [int(W.makers), "y" if int(W.makers) == 1 else "ies", int(W.caught)]
+	if int(W.makers) > 0:
+		t += "\n  burnt at home %d, taken from the store %d, left over %d" % [int(W.own), int(W.sold), int(W.left) + int(W.no_stall)]
+		if int(W.no_stall) > 0:
+			t += "\n  wood for %d has no wood store in carrying reach" % int(W.no_stall)
+	else:
+		t += "\n  Choose Functions and make a house near the woods a woodcutter family; build a wood store for them to fill."
+	return t
+
+
+func stone_lines() -> String:
+	var per := int(trade.get("made", {}).get("stone", 0))
+	var t := "Stone\nIn the town's stock: %d\nCut every rent day: %d" % [int(Trades.stock.get("stone", 0)), per]
+	if per == 0:
+		t += "\nChoose Functions and make a house near a stone spot a quarry family."
+	t += "\nStone will be needed for the store house, the chapel and a second town's well."
+	return t
+
+
+## Log piles and stone stacks by the doors of woodcutters and quarry families (A1).
+func _draw_trade_props() -> void:
+	if trade_props == null:
+		trade_props = Node3D.new()
+		trade_props.name = "TradeProps"
+		add_child(trade_props)
+	for c in trade_props.get_children():
+		c.queue_free()
+	trade_props.visible = show_houses and view != "boxes"
+	if not Play.on:
+		return
+	var P: Dictionary = Trades.cfg.get("props", {})
+	for h in plots.houses:
+		var use := str(h.get("use", "home"))
+		if h.kind == "annex" or not P.has(use):
+			continue
+		var along: Vector2 = ((h.b as Vector2) - (h.a as Vector2)).normalized()
+		var outv := Vector2(-along.y, along.x)
+		if outv.dot((h.m as Vector2) - (h.a as Vector2)) > 0.0:
+			outv = -outv                                        # away from the house, towards the lane
+		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
+		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
+		PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(along.x, along.y)) + 90.0)
+
+
 ## What the game says about fish, for the panel.
 func fish_lines() -> String:
 	if trade.is_empty():
@@ -1797,9 +1872,11 @@ func fish_lines() -> String:
 			t += "\n  %d has no fish stall in carrying reach" % int(trade.no_stall)
 	var k := 0
 	for st in trade.stalls:
+		if str(st.get("good", "fish")) != "fish":
+			continue
 		k += 1
 		t += "\n  stall %d: %s, fish for %d, sold %d" % [k, "seller from a plain home" if st.seller != "" else "NO SELLER (needs a plain home in reach)", int(st.stock), int(st.sold)]
-	if boats == 0 and (trade.stalls as Array).is_empty():
+	if boats == 0 and k == 0:
 		t += "\n  Choose a function: make a house near the shore a fishing family."
 	return t
 
@@ -1884,6 +1961,7 @@ func new_game() -> void:
 	Uses.choices = []
 	Play.reset()
 	Coin.reset()
+	Trades.reset()
 	last_fams = []
 	households = Households.new()
 	hh = {}
@@ -2597,6 +2675,13 @@ func house_lines(h: Dictionary) -> String:
 		t += "\nJob: none (a plain home can give a market seller)"
 	if h.get("use", "home") == "home" and not is_inf(float(h.get("shore", INF))):
 		t += "\nThe sea is %d m away." % int(round(float(h.shore)))
+	var nr: Dictionary = h.get("near", {})
+	if nr.has("woods") or nr.has("stone"):
+		t += "\nWoods %d m away, stone %d m away." % [int(round(float(nr.get("woods", 0.0)))), int(round(float(nr.get("stone", 0.0))))]
+	if h.get("use", "home") == "woodcutter":
+		t += "\nIts wood warms %d families." % (Trades.supplies("woodcutter", nr) * homes)
+	if h.get("use", "home") == "quarry":
+		t += "\nIt cuts %d stone every rent day." % (int(Trades.cfg.trades.quarry.yield) * homes)
 	for fam in fam_by_house.get(id, []):
 		var parts := PackedStringArray()
 		for need in fam.needs:

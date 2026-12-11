@@ -132,7 +132,7 @@ static func assign(houses: Array, lines: Array) -> Dictionary:
 		h["uses"] = uses
 		if h.kind == "annex":
 			continue
-		out[h.use] += 1
+		out[h.use] = int(out.get(h.use, 0)) + 1
 		out.households += (floors if h.use == "home" else floors - 1) * int(cfg.homes_per_floor)
 	return out
 
@@ -159,7 +159,7 @@ static func can(h: Dictionary, use: String) -> String:
 		return ""
 	Trades.ready()
 	if Trades.cfg.trades.has(use):                           # a trade (v1.59): the land decides, not the house front
-		return Trades.can(use, float(h.get("shore", INF)))
+		return Trades.can(use, float(h.get("shore", INF)), h.get("near", {}))
 	var R: Dictionary = cfg[use]
 	if float(h.w) < float(R.min_front):
 		return "its front is too narrow for a %s (%.1f m, needs %.1f m)" % [use, float(h.w), float(R.min_front)]

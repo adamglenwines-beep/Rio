@@ -1,7 +1,7 @@
 {
- "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing.",
+ "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing. A1 (island run): woodcutter and quarry families.",
  "trades": {
-  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked.",
+  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day.",
   "fishing": {
    "name": "fishing family",
    "job": "Fisher",
@@ -11,53 +11,202 @@
    "shore_within": 45.0,
    "carry_reach": 220.0,
    "own": "its own catch"
+  },
+  "woodcutter": {
+   "name": "woodcutter family",
+   "job": "Woodcutter",
+   "good": "wood",
+   "feeds": 10,
+   "least": 4,
+   "near": "woods",
+   "near_name": "woods",
+   "near_within": 80.0,
+   "full_within": 20.0,
+   "carry_reach": 220.0,
+   "own": "its own wood"
+  },
+  "quarry": {
+   "name": "quarry family",
+   "job": "Quarryman",
+   "makes": "stone",
+   "yield": 2,
+   "near": "stone",
+   "near_name": "a stone spot",
+   "near_within": 60.0
   }
  },
  "stalls": {
-  "about": "Stalls that sell a good (one stall per good). A stall needs a seller: a family from a house with no function whose door is within staff_reach walking effort of it. job = what that house shows when clicked.",
+  "about": "Stalls that sell a good (one stall per good). A stall needs a seller: a family from a house with no function whose door is within staff_reach walking effort of it. job = what that house shows when clicked. A1: a stall with no staff_reach needs no seller (the wood store: families fetch their own).",
   "fish_stall": {
    "good": "fish",
    "job": "Market seller",
    "staff_reach": 220.0
+  },
+  "wood_store": {
+   "good": "wood"
   }
  },
  "goods": {
-  "about": "need = the household need the good meets (its reach in households.json is how far a family will walk to the stall). from = what the household panel says fed the family.",
+  "about": "need = the household need the good meets (its reach in households.json is how far a family will walk to the stall). from = what the household panel says fed the family. A1: wood meets fuel on grounds that have woods (the island); on other grounds the wood store supplies fuel without limit as before.",
   "fish": {
    "need": "food",
    "from": "the fish stall"
+  },
+  "wood": {
+   "need": "fuel",
+   "from": "the wood store"
   }
  },
  "colours": {
   "about": "Trade colours (Adam, 10 Dec): the function sets the wall colour, strongly. Each house takes one of its function's shades and is then nudged a little (vary: hue is a share of the colour wheel either way; sat and val are ranges the strength and brightness are multiplied by), so neighbours differ. home: pale lime or cream, and soft_share of plain homes take one of the `soft` colours instead. Switch: 'Trade colours' button, flag --notradecolours.",
   "vary": {
    "hue": 0.012,
-   "sat": [0.85, 1.08],
-   "val": [0.9, 1.04]
+   "sat": [
+    0.85,
+    1.08
+   ],
+   "val": [
+    0.9,
+    1.04
+   ]
   },
   "fishing": {
    "shades": [
-    [0.78, 0.24, 0.18],
-    [0.72, 0.20, 0.17],
-    [0.82, 0.30, 0.22],
-    [0.66, 0.19, 0.16],
-    [0.80, 0.27, 0.24]
+    [
+     0.78,
+     0.24,
+     0.18
+    ],
+    [
+     0.72,
+     0.2,
+     0.17
+    ],
+    [
+     0.82,
+     0.3,
+     0.22
+    ],
+    [
+     0.66,
+     0.19,
+     0.16
+    ],
+    [
+     0.8,
+     0.27,
+     0.24
+    ]
    ]
   },
   "home": {
    "shades": [
-    [0.93, 0.89, 0.76],
-    [0.90, 0.86, 0.70],
-    [0.88, 0.90, 0.72],
-    [0.84, 0.88, 0.68],
-    [0.95, 0.92, 0.82]
+    [
+     0.93,
+     0.89,
+     0.76
+    ],
+    [
+     0.9,
+     0.86,
+     0.7
+    ],
+    [
+     0.88,
+     0.9,
+     0.72
+    ],
+    [
+     0.84,
+     0.88,
+     0.68
+    ],
+    [
+     0.95,
+     0.92,
+     0.82
+    ]
    ],
    "soft_share": 0.15,
    "soft": [
-    [0.93, 0.80, 0.62],
-    [0.90, 0.74, 0.70],
-    [0.74, 0.82, 0.86],
-    [0.94, 0.85, 0.55]
+    [
+     0.93,
+     0.8,
+     0.62
+    ],
+    [
+     0.9,
+     0.74,
+     0.7
+    ],
+    [
+     0.74,
+     0.82,
+     0.86
+    ],
+    [
+     0.94,
+     0.85,
+     0.55
+    ]
+   ]
+  },
+  "woodcutter": {
+   "shades": [
+    [
+     0.36,
+     0.55,
+     0.3
+    ],
+    [
+     0.3,
+     0.5,
+     0.28
+    ],
+    [
+     0.42,
+     0.6,
+     0.34
+    ],
+    [
+     0.33,
+     0.48,
+     0.24
+    ],
+    [
+     0.4,
+     0.56,
+     0.38
+    ]
+   ]
+  },
+  "quarry": {
+   "shades": [
+    [
+     0.82,
+     0.6,
+     0.24
+    ],
+    [
+     0.78,
+     0.55,
+     0.2
+    ],
+    [
+     0.86,
+     0.66,
+     0.3
+    ],
+    [
+     0.74,
+     0.52,
+     0.22
+    ],
+    [
+     0.84,
+     0.62,
+     0.18
+    ]
    ]
   }
  },
@@ -68,12 +217,49 @@
   "search": 70.0,
   "depth": 0.35,
   "hulls": [
-   [0.72, 0.26, 0.20],
-   [0.20, 0.42, 0.52],
-   [0.90, 0.86, 0.74],
-   [0.24, 0.44, 0.30],
-   [0.80, 0.62, 0.22]
+   [
+    0.72,
+    0.26,
+    0.2
+   ],
+   [
+    0.2,
+    0.42,
+    0.52
+   ],
+   [
+    0.9,
+    0.86,
+    0.74
+   ],
+   [
+    0.24,
+    0.44,
+    0.3
+   ],
+   [
+    0.8,
+    0.62,
+    0.22
+   ]
   ],
-  "trim": [0.92, 0.88, 0.78]
+  "trim": [
+   0.92,
+   0.88,
+   0.78
+  ]
+ },
+ "props": {
+  "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall.",
+  "woodcutter": {
+   "prop": "log_pile",
+   "along": 1.1,
+   "out": 0.55
+  },
+  "quarry": {
+   "prop": "stone_stack",
+   "along": 1.1,
+   "out": 0.55
+  }
  }
 }
