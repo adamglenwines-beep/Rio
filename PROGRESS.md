@@ -2451,3 +2451,11 @@ were in the island run.
 - **Weak:** the church terrace is a plain slab and reads as made by code; placed buildings do not clear old terrace
   walls under them; sites are grey rubble whatever the house's colour. Browser download 59.2 MB (56.5 MiB).
 
+### G1 · Shellfish → v1.80 · Shellfish
+- Shellfish trade, good and stall; three beds on Capraia; foods are counted apart per family (`had`) and shared out
+  in two rounds. The stall shows the Blender tray from the second model pack (`run/G3-assets`, merged here).
+- **Readings taken without asking:** a shellfish family feeds 4; it must be within 45 m of the sea and of a bed;
+  beds at the port cove, Cala del Ceppo and the west side.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: 9 families, 9 with fish, 4 with shellfish, 4 with both.
+- **Weak:** the two stalls look alike from above; beds are only a word on the map. Browser download 60.3 MB.
+

@@ -94,7 +94,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   in the review pictures.
 
 ### Part 2: B · Manor Lords depth
-- [ ] **G1 · Shellfish.** A second catch from the coves: a **shellfish family** function on
+- [x] v1.80 **G1 · Shellfish.** A second catch from the coves: a **shellfish family** function on
   shore plots near a shellfish spot (mussels and scallops; spots placed in the coves; Claude's
   pick for numbers), its own colour, and a shellfish stall. Shellfish is a separate food from
   fish. Built on the "kinds of catch" room left in the data. *Done when* a shellfish family

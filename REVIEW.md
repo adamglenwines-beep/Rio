@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.80 | Shellfish | A second catch: a house near the sea and a marked shellfish spot can be made a **shellfish family**; it feeds 4 families through a **shellfish stall**. Shellfish counts as a food of its own, which matters for house levels later |
 | v1.79 | Blender buildings | The store house, the chapel, building sites and the staked-out site of a new town are now Blender-made models, not boxes drawn by code. Two churches (a rustic one and a larger one) can be placed from **Build → Faith**; they stand on a built terrace on sloping ground |
 | v1.78 | Slim build strip | **Build** now shows one slim row of five group buttons (Town and water, Food and market, Work and stores, Faith, Harbour); a click opens only that group's cards, and once you have picked a card the cards fold away. A placed building never takes an approved plot without asking first |
 | v1.77 | Time and coin | A day now lasts three and a half minutes at "slow" (it was 30 seconds). The sun moves with the game's clock again, with a short night. Coin no longer piles up after the third goal: a growing town costs more to run |
@@ -70,6 +71,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.80 · Shellfish
+**See it:** open the game (hard refresh); the label reads **v1.80 · Shellfish**. Three coves have a marked **Shellfish** spot (one is the port cove). Press **Functions**, click a house near the shore and the spot, and choose **Shellfish**. Then **Build → Food and market → Shellfish Stall** on the piazza. Hover **Food** on the top bar for the count.
+![v1.80 shellfish](godot/screenshots/review/v1.80-shellfish.jpg)
+*The shellfish stall on the piazza from both sides: a tray of mussels and scallops on the table, a lobster pot and baskets beside it. (New this version, so there is no "before".)*
+- **What changed:** (a) *A new trade and food.* A shellfish family must live within 45 m of the sea and of a shellfish spot; it feeds 4 families (a fishing family feeds 5). Its house is teal in the boxes view and has a lobster pot by the door. (b) *Two foods, counted apart.* The game now remembers which foods each family had that day. Food is shared out in two rounds: first every family in reach gets one food, then what is left goes round as a second kind. Nothing uses "two kinds" yet; house levels will (G7). (c) *The stall's display* is a Blender-made tray; a second tray appears when the stall holds 5 or more.
+- **Claude's read:** it works as a second, smaller fishery and the rules are well covered by tests. The tray is small on the big table and hard to tell from the fish slab at the usual camera height; the stall's striped canopy is the same as the fish stall's, so the two stalls look alike from above. The shellfish spots are only words on the map ("Shellfish"), with nothing drawn in the water.
+- **What got worse:** nothing measured. The piazza is getting full: two stalls now, and more are coming.
+- **Only you can judge:** whether 4 families per shellfish house is right beside fish at 5; whether the stall needs its own canopy colour; whether the beds should show in the water (buoys, poles).
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 15 pictures at three sizes; scripted game: one shellfish family 18 m from the sea and 24 m from the beds gathered for 4, ate 1 at home, sold 3 at the stall; of 9 families, 9 had fish, 4 had shellfish, 4 had both.
+- **Timings:** browser download 60.3 MB (57.5 MiB; was 59.2 MB: the second model pack, with the osteria and trade post for later chunks, came in with this version), limit 100 MiB.
+- **Switch:** none; do not build the stall and nothing changes.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.79 · Blender buildings
 **See it:** open the game (hard refresh); the label reads **v1.79 · Blender buildings**. Approve plots and let families arrive: each new house now goes up as a real building site. **Build → Work and stores → Store House** and **Build → Faith → Chapel** place the new models; **Faith** also has a **Rustic Church** (200 coin and 10 stone) and a **Church** (360 and 18). For the town site, place a well on a second spring as in v1.75.
