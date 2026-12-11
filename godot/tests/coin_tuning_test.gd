@@ -37,13 +37,13 @@ func fams(n: int, own: Array, levels: Array) -> Array:
 	var out := []
 	for i in n:
 		var have := {"water": own.has("fountain"), "food": own.has("fish_stall"), "fuel": own.has("wood_store"),
-			"faith": own.has("shrine") or own.has("chapel"), "chapel": own.has("chapel"), "market": own.has("fish_stall")}
+			"faith": own.has("shrine") or own.has("chapel"), "chapel": own.has("chapel"), "market": own.has("fish_stall"), "church": own.has("church") or own.has("church_rustic")}
 		var L: Dictionary = H.cfg.levels[str(levels[i])]
 		var needs := {}
 		var met := 0
 		for need in L.needs:
-			needs[need] = {"met": have[need]}
-			met += 1 if have[need] else 0
+			needs[need] = {"met": bool(have.get(need, false))}
+			met += 1 if bool(have.get(need, false)) else 0
 		var wealth := float(met) / float(L.needs.size())
 		if wealth >= float(H.cfg.move_up_at) and H.cfg.levels.has(str(int(levels[i]) + 1)):
 			levels[i] = int(levels[i]) + 1                     # moves up for the next day

@@ -127,7 +127,8 @@
   ],
   "faith": [
    "faith",
-   "chapel"
+   "chapel",
+   "church"
   ]
  },
  "_need_groups_about": "Which of the households' needs each top-bar number counts (a level-2 family wants a chapel where a level-1 family wants a shrine: both are faith).",
@@ -141,7 +142,7 @@
   "water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
   "food": "Food is fish, shellfish or lemons: give a house the function (fishing near the shore, shellfish by the beds, lemon grower near the lemon terraces) and place the stall for what it brings. A plain home near each stall gives its seller.",
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
-  "faith": "Faith needs a shrine within reach; a level-2 family wants a chapel."
+  "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
  "tools": [
   {

@@ -178,5 +178,23 @@ func _init() -> void:
 	var text: String = H.report(r)
 	ok(text.count("\n") == r.size(), "report: one line per family and one of totals")
 
+	# G5: the church ladder: shrine for level 1, chapel for level 2, church for level 3
+	var NN: Dictionary = H.cfg.needs
+	ok((NN.faith.from as Array).has("shrine") and not (NN.chapel.from as Array).has("shrine") and not (NN.church.from as Array).has("shrine"), "a shrine serves level 1 only")
+	ok((NN.faith.from as Array).has("chapel") and (NN.chapel.from as Array).has("chapel") and not (NN.church.from as Array).has("chapel"), "a chapel serves levels 1 and 2")
+	var all_three := true
+	for ck in ["church_rustic", "church"]:
+		all_three = all_three and (NN.faith.from as Array).has(ck) and (NN.chapel.from as Array).has(ck) and (NN.church.from as Array).has(ck)
+	ok(all_three, "a church serves every level")
+	ok((H.cfg.levels["1"].needs as Array).has("faith") and (H.cfg.levels["2"].needs as Array).has("chapel") and (H.cfg.levels["3"].needs as Array).has("church"), "each level asks for its own step")
+	var ladder_lane := {"pts": [], "ys": []}
+	for i in 61:
+		ladder_lane.pts.append(Vector2(float(i), 0.0))
+		ladder_lane.ys.append(0.0)
+	for step in [["shrine", 1, "faith", true], ["shrine", 2, "chapel", false], ["chapel", 2, "chapel", true], ["chapel", 3, "church", false], ["church_rustic", 3, "church", true], ["church", 3, "church", true], ["church", 1, "faith", true]]:
+		var hl = H.new()
+		hl.levels["x/0"] = int(step[1])
+		var ev3: Array = hl.evaluate({"lanes": [ladder_lane], "houses": [{"id": "x", "at": Vector2(20, 4), "y": 0.0, "home_floors": 1, "function": "home"}], "services": [{"kind": step[0], "at": Vector2(30, -3), "y": 0.0}]})
+		ok(bool(ev3[0].needs[step[2]].met) == bool(step[3]), "a %s %s a level-%d family's faith" % [str(step[0]).replace("_", " "), "meets" if step[3] else "does not meet", int(step[1])])
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

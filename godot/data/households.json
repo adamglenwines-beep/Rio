@@ -14,7 +14,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring.",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church).",
   "water": {
    "from": [
     "fountain",
@@ -76,10 +76,17 @@
     "clothing_stall"
    ],
    "reach": 220
+  },
+  "church": {
+   "from": [
+    "church_rustic",
+    "church"
+   ],
+   "reach": 300
   }
  },
  "levels": {
-  "about": "Needs per household level. 'later' lists the framework's needs that wait for goods; they are not counted yet. family_floors = how many floors of a house may hold families at this level (used from G3).",
+  "about": "Needs per household level. 'later' lists the framework's needs that wait for goods; they are not counted yet. family_floors = how many floors of a house may hold families at this level (used from G3). G5: level 3 asks for a church where level 2 asks for a chapel.",
   "1": {
    "name": "Fisher or peasant family",
    "needs": [
@@ -105,6 +112,20 @@
     "a second food, one of them bread",
     "pottery",
     "wine"
+   ]
+  },
+  "3": {
+   "name": "Prosperous family",
+   "needs": [
+    "water",
+    "food",
+    "fuel",
+    "church",
+    "market"
+   ],
+   "family_floors": 2,
+   "later": [
+    "G7 adds: a third food, clothing, the osteria"
    ]
   }
  },
@@ -152,7 +173,7 @@
   },
   "shrine": {
    "name": "shrine",
-   "serves": "faith",
+   "serves": "faith, for level-1 families (the first step of three: shrine, chapel, church)",
    "needs_spring": false,
    "props": [
     {
@@ -325,7 +346,7 @@
   },
   "chapel": {
    "name": "chapel",
-   "serves": "faith, for every family (established families ask for a chapel, not a shrine)",
+   "serves": "faith, for level-1 and level-2 families (the second step: a level-2 family asks for a chapel, not a shrine)",
    "needs_spring": false,
    "props": [
     {
@@ -631,7 +652,7 @@
   },
   "church_rustic": {
    "name": "rustic church",
-   "serves": "faith for every family; counts as a church",
+   "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The plainer of the two churches",
    "needs_spring": false,
    "props": [
     {
@@ -658,7 +679,7 @@
   },
   "church": {
    "name": "church",
-   "serves": "faith for every family; the parish church",
+   "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The parish church",
    "needs_spring": false,
    "props": [
     {
