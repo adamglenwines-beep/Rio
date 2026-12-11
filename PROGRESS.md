@@ -2341,3 +2341,10 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Readings taken without asking: a store supplies every stall in its reach unless switched off (rather than none until chosen); shared evenly; cost 45 coin; not tied to the piazza; stone capped at 6 without a store; nothing is carried over from day to day.
 - Stand-in: the building is drawn by code (box, tiled roof, door), not a Blender model. Said so in REVIEW.
 - Checks: all tests 214 / 0 failed; scripted game; UI check 0 faults; views unchanged; browser build checked at publish.
+
+### A3 · Needs that bite → v1.71 · Needs that bite
+- Chapel (120 coin + 6 stone), upkeep per building, lower rent and purse, dearer buildings; coin tuning test.
+- Readings taken without asking: "(a) market stall stops counting as food" was already true in the game since v1.59 (food = what trades supply); I left `households.json` food sources alone so the v1.52 household tests still pass, and added a test for the game rule. Upkeep is my addition: without a running cost coin cannot stay tight. The chapel costs stone so the quarry has a use.
+- Measured by sums: purse 9 after day 1, 14 at the third goal, at most 81; third goal on rent day 6. After the third goal coin piles up again.
+- Stand-in: the chapel is drawn by code.
+- Checks: all tests 228 / 0 failed; scripted game; UI check 0 faults; views unchanged.

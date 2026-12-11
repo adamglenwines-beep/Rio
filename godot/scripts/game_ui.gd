@@ -381,7 +381,7 @@ func detail(id: String) -> String:
 		t += "\nRent by family: poor %d, getting by %d, prosperous %d" % [int(Coin.cfg.rent.poor), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]
 		t += "\n\nCosts"
 		for k in field.service_order():
-			t += "\n  %s: %d" % [str(Households.cfg.services[k].name), Coin.cost(k)]
+			t += "\n  %s: %s, upkeep %d" % [str(Households.cfg.services[k].name), Coin.price(k), Coin.upkeep([k])]
 		return t
 	if id == "stone":
 		return field.stone_lines()
@@ -457,7 +457,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse)
+	var key := t + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0))
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_box.get_children():
@@ -477,7 +477,7 @@ func _fill_strip() -> void:
 			Households.ready()
 			for k in field.service_order():
 				var s: Dictionary = Households.cfg.services[k]
-				var b := _button(strip_box, "%s\n%d coin" % [(s.name as String).capitalize(), Coin.cost(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
+				var b := _button(strip_box, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
 					field.place_kind = k
 					field.set_tool("place")
 					update())

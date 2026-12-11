@@ -1806,10 +1806,11 @@ func _process(delta: float) -> void:
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
 func _play_tick(delta: float) -> void:
+	Coin.kept = services.map(func(s): return str(s.kind))
 	var got := Coin.tick(delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)), last_fams)   # rent day (v1.60)
 	if got >= 0:
 		Trades.day(trade)                                       # the quarries' stone goes into the town's stock (A1)
-		note = "Rent day: %d coin came in." % got
+		note = "Rent day: %d coin came in, %d went on upkeep." % [got, Coin.last_upkeep]
 		_households_panel()
 		_status()
 	var wait := Play.arrival_seconds(Play.families(), float(hh.get("wealth", 0.0)), Growth.speed)
@@ -1834,7 +1835,7 @@ func coin_lines() -> String:
 func place_text() -> String:
 	var t := str(Households.cfg.services[place_kind].name)
 	if Play.on:
-		t += " (%d coin)" % Coin.cost(place_kind)
+		t += " (%s)" % Coin.price(place_kind)
 	return t
 
 

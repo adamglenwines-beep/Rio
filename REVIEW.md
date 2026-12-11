@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.71 | Needs that bite | A chapel can be built (120 coin and 6 stone), so established families can have their faith. Coin is tighter: smaller purse, lower rent, dearer buildings, and every building now costs upkeep each rent day |
 | v1.70 | The store house | A placeable store house (magazzino): producers in reach carry to it, and it supplies the stalls you switch on in its pop-up. Without one, stone is limited to a heap of 6. The building is a plain stand-in |
 | v1.69 | Woodcutters and quarries | Two new house functions: a woodcutter family (green; warms up to 10 families through the wood store, fewer far from the woods) and a quarry family (ochre; cuts stone for the town). The wood store no longer gives fuel for nothing on the island. Stone is counted on the top bar |
 | v1.68 | The well founds a town | Placing a well on a spring now makes the town's heart: the well, a round piazza, and the market place. Stalls can only go on a piazza. Five well looks, from a windlass on earth to a tiered fountain on marble, by number of families |
@@ -61,6 +62,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.71 · Needs that bite
+**See it:** open the game (hard refresh); the label reads **v1.71 · Needs that bite**. You start with 70 coin, not 100. Rest the mouse on **Coin**: it lists rent, upkeep and every price. **Build** has a **Chapel** card: 120 coin + 6 stone, so you need a quarry family first.
+![v1.71 needs](godot/screenshots/review/v1.71-needs.jpg)
+*Left: v1.70. Right: v1.71 with Build open and the mouse on Coin: the costs with upkeep, the Chapel card, Faith at 100% (it was 22%) because the chapel (the taller pale hut) now stands.*
+- **What changed:** (a) *Food is fish.* In the game a market stall never fed anyone since v1.59 (food is what the trades supply), and it is not offered in Build; a new test pins that down. Nothing else gives food. (b) *Chapel:* placeable, serves faith for every family in reach, including established (level 2) families who ask for a chapel and not a shrine. It costs 120 coin and 6 stone: the first use for stone. (c) *Coin:* start 70 (was 100); rent poor 0 / getting by 1 / prosperous 2 (was 1 / 2 / 4); well 30, shrine 35, fish stall 30, wood store 30, store house 60; goal rewards 30 and 60 (were 40 and 80); and **upkeep**, new: each building costs 1 to 4 coin every rent day. All in `godot/data/coin.json`; every number is a guess.
+- **Claude's read:** by sums (a test plays a plain game through), coin is now tight up to the third goal: the purse is 9 after the first rent day, 14 at the third goal, never above 81, where v1.60's numbers ran into the hundreds. What I cannot tell is how it feels. Two things to know: the plain game still reaches the third goal on the sixth rent day (three minutes at slow speed), because how fast families come is not a coin matter and I did not touch it; and after the third goal coin does pile up again (about 30 a rent day with 20 families), since nothing dear is left to buy but the chapel. **The chapel is a stand-in drawn by code** (a pale hut with a stub of a tower), not a Blender model.
+- **What got worse:** you cannot buy well, fish stall and wood store all at once at the start any more; one of them waits for the first rents. With upkeep, a town that loses its families can sit at 0 coin (it never goes below).
+- **Only you can judge:** all of it, by playing: is it tight in a good way or an annoying way; is three minutes to the third goal too fast (the pace is `arrivals` in `godot/data/play.json`); is 6 stone for a chapel right.
+- **Checks:** new coin tuning test, 14 checks, 0 failed (it prints the purse day by day); all tests 228 checks, 0 failed; the scripted game places the chapel (the script adds the coin and stone and says so) and faith goes to 100%; screen-edge check 0 faults at the three sizes; island views unchanged; browser build opens here without errors.
+- **Timings:** start-up 5.4 s, re-planning 384 / 576 / 717 ms (within the usual spread). Browser download: 56.7 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** the old numbers are in the v1.70 `coin.json` (start 100; rent 1 / 2 / 4; no `upkeep`, no `stone_costs`); setting every `upkeep` to 0 switches upkeep off.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.70 · The store house
 **See it:** open the game (hard refresh); the label reads **v1.70 · The store house**. **Build** now has a **Store House** card (45 coin). Place one near the lane, then choose **Functions** and click it: the pop-up says what came in and lists every stall in its reach with a switch, *supplied* or *NOT supplied*.

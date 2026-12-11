@@ -12,6 +12,8 @@ static var cfg := {}
 static var purse := 0
 static var goal := 0                 # which goal is being worked towards (cfg.goals.size() = all reached)
 static var last_rent := 0            # what the last rent day brought in
+static var last_upkeep := 0          # what the placed buildings cost on the last rent day (A3)
+static var kept := []                # the kinds of the placed buildings, for upkeep (set by the game before each tick)
 static var rent_days := 0
 static var clock := 0.0              # seconds since the last rent day
 
@@ -27,6 +29,8 @@ static func reset() -> void:
 	purse = int(cfg.start)
 	goal = 0
 	last_rent = 0
+	last_upkeep = 0
+	kept = []
 	rent_days = 0
 	clock = 0.0
 
@@ -36,19 +40,46 @@ static func cost(kind: String) -> int:
 	return int(cfg.costs.get(kind, 0))
 
 
+## Stone a thing costs on top of its coin (A3; the town's stock is in Trades.stock).
+static func cost_stone(kind: String) -> int:
+	ready()
+	return int(cfg.get("stone_costs", {}).get(kind, 0))
+
+
+## "30 coin" or "120 coin + 6 stone".
+static func price(kind: String) -> String:
+	var t := "%d coin" % cost(kind)
+	if cost_stone(kind) > 0:
+		t += " + %d stone" % cost_stone(kind)
+	return t
+
+
 ## Why this cannot be bought, or "".
 static func cannot_afford(kind: String) -> String:
 	if cost(kind) > purse:
 		return "It costs %d coin and you have %d. Rent comes in on rent day." % [cost(kind), purse]
+	if cost_stone(kind) > int(Trades.stock.get("stone", 0)):
+		return "It needs %d stone and the town has %d. Quarry families cut stone every rent day." % [cost_stone(kind), int(Trades.stock.get("stone", 0))]
 	return ""
 
 
 ## Pay for a service. False (and nothing paid) if the purse is too light.
 static func pay(kind: String) -> bool:
-	if cost(kind) > purse:
+	if cannot_afford(kind) != "":
 		return false
 	purse -= cost(kind)
+	if cost_stone(kind) > 0:
+		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - cost_stone(kind)
 	return true
+
+
+## What the placed buildings cost each rent day (A3). `kinds`: their kinds.
+static func upkeep(kinds: Array) -> int:
+	ready()
+	var sum := 0
+	for k in kinds:
+		sum += int(cfg.get("upkeep", {}).get(k, 0))
+	return sum
 
 
 ## Taking a service away gives part of its price back. Returns how much.
@@ -75,8 +106,14 @@ static func tick(seconds: float, fams: Array) -> int:
 	if clock < float(cfg.rent.every_seconds):
 		return -1
 	clock = 0.0
+	return rent_day(fams)
+
+
+## One rent day: rent comes in, upkeep goes out (the purse never goes below nothing).
+static func rent_day(fams: Array) -> int:
 	last_rent = rent(fams)
-	purse += last_rent
+	last_upkeep = upkeep(kept)
+	purse = maxi(0, purse + last_rent - last_upkeep)
 	rent_days += 1
 	return last_rent
 
@@ -125,7 +162,7 @@ static func check_goals(fams: Array) -> Array:
 static func panel(fams: Array, speed_factor := 1.0) -> String:
 	ready()
 	var t := "Coin: %d" % purse
-	t += "\nRent: %d each rent day" % rent(fams)
+	t += "\nRent: %d each rent day, upkeep %d" % [rent(fams), upkeep(kept)]
 	if speed_factor > 0.0:
 		t += " (next in %d s)" % int(ceil(maxf(0.0, float(cfg.rent.every_seconds) - clock) / speed_factor))
 	else:

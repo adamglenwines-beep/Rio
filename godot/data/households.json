@@ -14,7 +14,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach.",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests.",
   "water": {
    "from": [
     "fountain",
@@ -98,7 +98,8 @@
    "shrine",
    "market_stall",
    "wood_store",
-   "store_house"
+   "store_house",
+   "chapel"
   ],
   "gap": 3.0,
   "pad": 1.6,
@@ -318,6 +319,44 @@
     0.62
    ],
    "box_name": "slate"
+  },
+  "chapel": {
+   "name": "chapel",
+   "serves": "faith, for every family (established families ask for a chapel, not a shrine)",
+   "needs_spring": false,
+   "props": [
+    {
+     "hut": [
+      2.8,
+      3.2,
+      3.0,
+      1.3
+     ]
+    },
+    {
+     "pillar": [
+      0.5,
+      5.4,
+      0.5
+     ]
+    },
+    {
+     "kit": "shrine",
+     "node": "Shrine",
+     "at": [
+      0,
+      2.2,
+      1.56
+     ],
+     "yaw": 0
+    }
+   ],
+   "box": [
+    0.98,
+    0.95,
+    0.8
+   ],
+   "box_name": "pale gold"
   }
  },
  "springs": {
