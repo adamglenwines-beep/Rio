@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.78 | Slim build strip | **Build** now shows one slim row of five group buttons (Town and water, Food and market, Work and stores, Faith, Harbour); a click opens only that group's cards, and once you have picked a card the cards fold away. A placed building never takes an approved plot without asking first |
 | v1.77 | Time and coin | A day now lasts three and a half minutes at "slow" (it was 30 seconds). The sun moves with the game's clock again, with a short night. Coin no longer piles up after the third goal: a growing town costs more to run |
 | v1.76 | Towns truly separate | Each town now has its own purse, stone, goals, rent and upkeep, and its own arrivals. A town button at the left of the top bar says whose numbers you are looking at; it follows the camera, and a click goes to the next town. A plot keeps the town it was approved for |
 | v1.75 | A second town | A well placed on another spring starts as a construction site wanting 8 stone and 50 coin. Carriers bring them from the first town each rent day, but only along a lane. When founded, up to 3 families with no job move over with some food, and the new town grows with its own well, market and needs, not sharing the first town's |
@@ -68,6 +69,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.78 · Slim build strip
+**See it:** open the game (hard refresh); the label reads **v1.78 · Slim build strip**. Press **Build**: one row of five group buttons appears. Click a group to open its cards, click a card, and the cards fold away so you can see the ground while you place. Click the group again to get the cards back. To see the plot rule: approve some plots, pick **Store House** and click on an approved plot. The game refuses and says what it would take; click the same spot again to agree.
+![v1.78 strip](godot/screenshots/review/v1.78-strip.jpg)
+*The bottom of the screen at 1280x720. Left: v1.77, twelve cards in two rows. Middle: v1.78 with the "Work and stores" group open. Right: v1.78 while placing, the cards folded away.*
+- **What changed:** (a) *Groups.* The Build cards are sorted into five groups (`ui.json` `build_groups`); anything not listed lands in "Work and stores", so a new building can never go missing. (b) *Out of the way.* Picking a card folds the cards; the strip is then one row of buttons and one line of help. (c) *Plots kept free.* A building placed on, or touching, an approved plot is refused with a warning that names how many plots it would take. A second click on the same spot (within 3 m) agrees, and those plots lose their approval. Plots with a house on them still cannot be built over at all.
+- **Claude's read:** the screen is much calmer while placing; before, a third of the view was cards. The groups will matter more as the weekend's chunks add stalls and churches. Weak points: it takes one more click to reach a card; the group buttons are plain text with no pictures; when a group is open and no card is picked yet, the help line still talks about the last thing you placed (the well, at first). The warning for taking a plot is only the red line of text, with no highlight on the plots that would go.
+- **What got worse:** one extra click per building. You can no longer see every building's cost at a glance; you have to open each group.
+- **Only you can judge:** whether these five groups are the right ones and in the right order; whether the cards should stay open after a pick (a switch would be easy); whether "click the same spot again" is a clear enough way to agree.
+- **Checks:** all rule tests 0 failed (UI tests 46 checks, with the groups: every card is in exactly one group, the strip is one row tall when folded). UI check 0 faults in all pictures at 1280x720, 1600x900 and 1920x1080 (five pictures a size now: a group open, placing, the house pop-up, a new game, test tools). Scripted game (`--plotcheck`): a store house on an approved plot was refused, 28 approved plots stayed 28; on free ground 6 m away it was placed, still 28; the same first spot clicked again and agreed: placed, 28 became 27.
+- **Timings:** nothing drawn in the world changed. Browser download unchanged (56.8 MB).
+- **Switch:** none for the groups (put every card in one group in `ui.json` `build_groups` to get one long row back). `play.json` `approve.take_again` = 0 makes the warning final, so a plot can never be given up by building.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.77 · Time and coin
 **See it:** open the game (hard refresh); the label reads **v1.77 · Time and coin**. Just play: the clock at the right of the top bar runs from 07:00 to about 18:00 and the light follows it; a short night follows and the next day starts with rent. **Menu → Families arrive: fast** still runs everything four times quicker. Hover **Coin** to see what the town costs to run.

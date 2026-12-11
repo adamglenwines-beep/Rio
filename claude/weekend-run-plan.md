@@ -80,7 +80,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   stays tight past the third goal (v1.71's tuning did not hold; look at the scripted game's coin
   curve and say what changed). *Done when* the scripted game shows coin no longer piling up,
   and a few frames show the sun moving with the clock.
-- [ ] **F3 · Slimmer Build strip; plots kept free.** The Build strip becomes **one slim row of
+- [x] v1.78 **F3 · Slimmer Build strip; plots kept free.** The Build strip becomes **one slim row of
   category buttons** (for example: Town and water, Food and market, Work and stores, Faith,
   Harbour; Claude's pick for the groups). Clicking one opens only that group's cards. Once a card
   is picked for placing, the strip shrinks out of the way. Placed buildings go **only on free

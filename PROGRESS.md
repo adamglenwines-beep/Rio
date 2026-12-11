@@ -2429,3 +2429,13 @@ were in the island run.
 - **Weak:** the scripted town loses 7 coin a day at the end, so "tight" may be too tight when needs are poorly met;
   the first rent day is a long wait at slow speed.
 
+### F3 · Slimmer Build strip; plots kept free → v1.78 · Slim build strip
+- Build shows five group buttons; a group's cards open on a click and fold away once a card is picked.
+- A building on or touching an approved plot is refused with a warning; a second click on the same spot agrees.
+- **Readings taken without asking:** the five groups are Town and water, Food and market, Work and stores, Faith,
+  Harbour; unlisted cards go to Work and stores. "Warn before taking" = refuse once, then take on a second click
+  within 3 m (`play.json approve.take_again`). Plots with a house stay untouchable.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; `--plotcheck` in the scripted game: 28 approved plots
+  stay 28 when refused and when placed beside; 27 after agreeing.
+- **Weak:** one more click per building; group buttons have no pictures; no highlight on the plots a building would take.
+
