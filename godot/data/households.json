@@ -42,14 +42,16 @@
    "from": [
     "shrine",
     "chapel",
-    "church"
+    "church",
+    "church_rustic"
    ],
    "reach": 180
   },
   "chapel": {
    "from": [
     "chapel",
-    "church"
+    "church",
+    "church_rustic"
    ],
    "reach": 260
   },
@@ -108,7 +110,7 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses.",
   "order": [
    "fountain",
    "shrine",
@@ -300,39 +302,13 @@
    "needs_spring": false,
    "props": [
     {
-     "hut": [
-      2.6,
-      2.2,
-      2.2,
-      0.9
-     ]
-    },
-    {
-     "prop": "amphora_group",
+     "prop": "store_house",
      "at": [
-      1.25,
       0,
-      0.75
-     ],
-     "yaw": 20
-    },
-    {
-     "prop": "vegetable_crate",
-     "at": [
-      -1.2,
       0,
-      0.9
+      0
      ],
-     "yaw": -15
-    },
-    {
-     "prop": "firewood_stack",
-     "at": [
-      0.0,
-      0,
-      1.25
-     ],
-     "yaw": 90
+     "yaw": 0
     }
    ],
    "box": [
@@ -340,7 +316,12 @@
     0.5,
     0.62
    ],
-   "box_name": "slate"
+   "box_name": "slate",
+   "own_base": true,
+   "half": [
+    3.0,
+    3.0
+   ]
   },
   "chapel": {
    "name": "chapel",
@@ -348,27 +329,11 @@
    "needs_spring": false,
    "props": [
     {
-     "hut": [
-      2.8,
-      3.2,
-      3.0,
-      1.3
-     ]
-    },
-    {
-     "pillar": [
-      0.5,
-      5.4,
-      0.5
-     ]
-    },
-    {
-     "kit": "shrine",
-     "node": "Shrine",
+     "prop": "chapel",
      "at": [
       0,
-      2.2,
-      1.56
+      0,
+      0
      ],
      "yaw": 0
     }
@@ -378,7 +343,12 @@
     0.95,
     0.8
    ],
-   "box_name": "pale gold"
+   "box_name": "pale gold",
+   "own_base": true,
+   "half": [
+    3.2,
+    5.0
+   ]
   },
   "dock": {
    "name": "dock",
@@ -658,6 +628,60 @@
     0.72
    ],
    "box_name": "blue"
+  },
+  "church_rustic": {
+   "name": "rustic church",
+   "serves": "faith for every family; counts as a church",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "church_rustic",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "own_base": true,
+   "half": [
+    6.4,
+    10.0
+   ],
+   "box": [
+    0.86,
+    0.82,
+    0.72
+   ],
+   "box_name": "stone grey"
+  },
+  "church": {
+   "name": "church",
+   "serves": "faith for every family; the parish church",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "church",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "own_base": true,
+   "half": [
+    7.2,
+    11.6
+   ],
+   "box": [
+    0.93,
+    0.8,
+    0.78
+   ],
+   "box_name": "rose"
   }
  },
  "springs": {
