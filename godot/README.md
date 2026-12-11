@@ -1222,3 +1222,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   prints `Start-up:` and `Island ground:`.
 - **Fixed views:** `tools/run/island_views.sh OUT [browser|pc]` (ten views, with the test town and four services).
   Others: `tools/run/shot.sh OUT flags...` (any pictures), `tools/run/sheet.py` (contact sheet).
+
+## v1.66 · New screen layout (11 Dec 2026, island run chunk U1)
+- **What:** the game's screen is now `scripts/game_ui.gd` (class `GameUI`, a CanvasLayer above the old one), built by code from `data/ui.json` (colours, sizes, names, help text, need groups, tools).
+- **Layout:** top bar (version, Coin, Families, Water, Food, Fuel, Faith with hover detail, clock, Menu, Test tools); goal card top left; tool bar bottom centre (Roads, Approve plots, Build, Functions, Boxes view) with a strip above it for the chosen tool; a message line above the strip; the house and service pop-up is placed beside what was clicked (`PlotField.popup_at`).
+- **Old controls:** still built by `main.gd` `_ui()` and `plot_field.gd` `_ui()`, hidden in the game until **Test tools** is pressed (`GameUI.set_test`). With game rules off they show as before.
+- **New in the rules' UI:** clicking a placed service with Functions chosen opens a pop-up with "Take it away" (refunds the coin).
+- **Flags:** `--testtools` (start with test tools open), `--tool=draw|approve|place|use`, `--hover=coin|families|water|food|fuel|faith` (for pictures), `--uicheck` (prints `UI check at W x H: N parts looked at, F faults`), `--ui` with `--shots` keeps the screen in pictures.
+- **Checks:** `tools/run/ui_shots.sh OUT` takes four states at three window sizes; `tests/ui_test.gd` checks contrast and data. Because the project stretches a 1600x900 canvas, the screen is laid out the same at every window size and only scales.

@@ -1,0 +1,544 @@
+class_name GameUI
+extends CanvasLayer
+## The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
+## Input and drawing only: it asks PlotField for what to show and calls its functions; no game
+## rule lives here.
+
+static var cfg := {}
+var field: PlotField
+var version_text := ""
+var clock_text := Callable()            # supplied by main.gd: the hour as words
+var test_tools := Callable()            # supplied by main.gd: (on) shows or hides its test switches
+var test_open := false
+var hidden := false                     # pictures without the screen (--shots without --ui)
+var bar_items := {}                     # id -> {"button", "value"}
+var hover_panel: PanelContainer
+var hover_label: Label
+var _hover_id := ""
+var _hover_t := 0.0
+var tool_bar: PanelContainer
+var tool_buttons := {}
+var strip: PanelContainer               # the row above the tool bar: what goes with the chosen tool
+var strip_box: HBoxContainer
+var strip_hint: Label
+var _strip_for := ""
+var goal_card: PanelContainer
+var goal_head: Label
+var goal_body: Label
+var goal_next: Label
+var menu: PanelContainer
+var menu_btn: Button
+var pace_btn: Button
+var reach_btn: Button
+var test_btn: Button
+var toast_panel: PanelContainer
+var toast_label: Label
+var _toast_t := 0.0
+var clock_lbl: Label
+var _tick := 0.0
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui.json"))
+
+
+static func col(name: String, alpha := 1.0) -> Color:
+	ready()
+	var c: Array = cfg.colours[name]
+	return Color(c[0], c[1], c[2], alpha)
+
+
+## How strongly two colours differ, by the usual rule (1 = the same, 21 = black on white).
+static func contrast(a: Color, b: Color) -> float:
+	var lum := func(c: Color) -> float:
+		var f := func(v: float) -> float:
+			return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+		return 0.2126 * f.call(c.r) + 0.7152 * f.call(c.g) + 0.0722 * f.call(c.b)
+	var la: float = lum.call(a)
+	var lb: float = lum.call(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func panel_style(border := false) -> StyleBoxFlat:
+	ready()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = col("panel", float(cfg.colours.panel_alpha))
+	sb.set_corner_radius_all(5)
+	sb.set_content_margin_all(10)
+	if border:
+		sb.border_color = col("accent")
+		sb.set_border_width_all(1)
+	return sb
+
+
+static func style_label(l: Label, kind := "text") -> Label:
+	ready()
+	l.add_theme_color_override("font_color", col(kind if kind != "big" else "heading"))
+	l.add_theme_font_size_override("font_size", int(cfg.sizes[kind if cfg.sizes.has(kind) else "text"]))
+	return l
+
+
+static func style_button(b: Button, chosen := false) -> Button:
+	ready()
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = col("raised_hover" if state == "hover" or state == "pressed" else "raised")
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+		sb.content_margin_top = 6
+		sb.content_margin_bottom = 6
+		if chosen:
+			sb.border_color = col("accent")
+			sb.set_border_width_all(2)
+		b.add_theme_stylebox_override(state, sb)
+	b.add_theme_color_override("font_color", col("text"))
+	b.add_theme_color_override("font_hover_color", col("text"))
+	b.add_theme_color_override("font_pressed_color", col("heading"))
+	b.add_theme_color_override("font_disabled_color", col("quiet"))
+	b.add_theme_font_size_override("font_size", int(cfg.sizes.text))
+	b.focus_mode = Control.FOCUS_NONE
+	return b
+
+
+func _button(parent: Control, text: String, tip: String, action: Callable) -> Button:
+	var b := style_button(Button.new())
+	b.text = text
+	b.tooltip_text = tip
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+
+func _ready() -> void:
+	ready()
+	name = "GameUI"
+	layer = 2
+	_top_bar()
+	_goal_card()
+	_tool_bar()
+	_hover()
+	_toast()
+	update()
+
+
+func _top_bar() -> void:
+	var bar := PanelContainer.new()
+	bar.name = "TopBar"
+	bar.anchor_right = 1.0
+	bar.custom_minimum_size = Vector2(0, float(cfg.sizes.bar_height))
+	var sb := panel_style()
+	sb.set_corner_radius_all(0)
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	bar.add_theme_stylebox_override("panel", sb)
+	add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	bar.add_child(row)
+	var ver := style_label(Label.new(), "quiet")
+	ver.text = version_text
+	ver.name = "Version"
+	row.add_child(ver)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(sp)
+	for id in ["coin", "families"] + Array(cfg.needs):
+		var b := style_button(Button.new())
+		b.name = "Bar_" + id
+		b.custom_minimum_size = Vector2(118, 0)
+		b.mouse_entered.connect(func():
+			_hover_id = id
+			_hover_t = 0.0)
+		b.mouse_exited.connect(func():
+			if _hover_id == id:
+				_hover_id = ""
+				hover_panel.visible = false)
+		row.add_child(b)
+		bar_items[id] = b
+	var sp2 := Control.new()
+	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(sp2)
+	clock_lbl = style_label(Label.new(), "quiet")
+	row.add_child(clock_lbl)
+	menu_btn = _button(row, "Menu", "New game, how fast families arrive, the reach view, the keys.", func():
+		menu.visible = not menu.visible)
+	test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
+		set_test(not test_open))
+	# the menu drops from the top right
+	menu = PanelContainer.new()
+	menu.name = "Menu"
+	menu.anchor_left = 1.0
+	menu.anchor_right = 1.0
+	menu.offset_top = float(cfg.sizes.bar_height) + 6
+	menu.offset_right = -12
+	menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	menu.add_theme_stylebox_override("panel", panel_style())
+	menu.visible = false
+	add_child(menu)
+	var mb := VBoxContainer.new()
+	menu.add_child(mb)
+	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
+		menu.visible = false
+		field.new_game())
+	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
+		field.speed_btn.pressed.emit()
+		update())
+	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
+		field.reach_btn.pressed.emit()
+		update())
+	var help := style_label(Label.new(), "quiet")
+	help.text = str(cfg.help)
+	mb.add_child(help)
+
+
+func _goal_card() -> void:
+	goal_card = PanelContainer.new()
+	goal_card.name = "GoalCard"
+	goal_card.offset_left = 12
+	goal_card.offset_top = float(cfg.sizes.bar_height) + 10
+	goal_card.custom_minimum_size = Vector2(float(cfg.sizes.card_width), 0)
+	goal_card.add_theme_stylebox_override("panel", panel_style())
+	add_child(goal_card)
+	var box := VBoxContainer.new()
+	goal_card.add_child(box)
+	goal_head = style_label(Label.new(), "heading")
+	box.add_child(goal_head)
+	goal_body = style_label(Label.new(), "text")
+	box.add_child(goal_body)
+	goal_next = style_label(Label.new(), "quiet")
+	goal_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	goal_next.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
+	box.add_child(goal_next)
+	for l in [goal_head, goal_body]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
+
+
+func _tool_bar() -> void:
+	tool_bar = PanelContainer.new()
+	tool_bar.name = "ToolBar"
+	tool_bar.anchor_left = 0.5
+	tool_bar.anchor_right = 0.5
+	tool_bar.anchor_top = 1.0
+	tool_bar.anchor_bottom = 1.0
+	tool_bar.offset_bottom = -10
+	tool_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	tool_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tool_bar.add_theme_stylebox_override("panel", panel_style())
+	add_child(tool_bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	tool_bar.add_child(row)
+	for t in cfg.tools:
+		var b := _button(row, str(t.name), str(t.tip), func():
+			if t.id == "boxes":
+				field.set_view("houses" if field.view == "boxes" else "boxes")
+			else:
+				field.set_tool(t.id)
+			update())
+		b.custom_minimum_size = Vector2(128, 40)
+		tool_buttons[t.id] = b
+	strip = PanelContainer.new()
+	strip.name = "ToolStrip"
+	strip.anchor_left = 0.5
+	strip.anchor_right = 0.5
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_bottom = -76
+	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	strip.add_theme_stylebox_override("panel", panel_style())
+	add_child(strip)
+	var sv := VBoxContainer.new()
+	strip.add_child(sv)
+	strip_box = HBoxContainer.new()
+	strip_box.add_theme_constant_override("separation", 8)
+	strip_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	sv.add_child(strip_box)
+	strip_hint = style_label(Label.new(), "quiet")
+	strip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	strip_hint.custom_minimum_size = Vector2(620, 0)
+	sv.add_child(strip_hint)
+	# the bar fades in (data: fade_in)
+	for p in [tool_bar, strip]:
+		p.modulate.a = 0.0
+		create_tween().tween_property(p, "modulate:a", 1.0, float(cfg.fade_in))
+
+
+func _hover() -> void:
+	hover_panel = PanelContainer.new()
+	hover_panel.name = "HoverPanel"
+	hover_panel.add_theme_stylebox_override("panel", panel_style(true))
+	hover_panel.visible = false
+	hover_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hover_panel)
+	hover_label = style_label(Label.new(), "text")
+	hover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hover_label.custom_minimum_size = Vector2(float(cfg.sizes.popup_width), 0)
+	hover_panel.add_child(hover_label)
+
+
+func _toast() -> void:
+	toast_panel = PanelContainer.new()
+	toast_panel.name = "Toast"
+	toast_panel.anchor_left = 0.5
+	toast_panel.anchor_right = 0.5
+	toast_panel.anchor_top = 1.0
+	toast_panel.anchor_bottom = 1.0
+	toast_panel.offset_bottom = -196
+	toast_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	toast_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	toast_panel.add_theme_stylebox_override("panel", panel_style(true))
+	toast_panel.visible = false
+	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(toast_panel)
+	toast_label = style_label(Label.new(), "heading")
+	toast_panel.add_child(toast_label)
+
+
+## A short message in the middle of the screen, under the top bar, for a few seconds.
+func toast(text: String) -> void:
+	if toast_label == null:
+		return
+	toast_label.text = text
+	toast_panel.visible = true
+	_toast_t = float(cfg.toast_seconds)
+
+
+## Show or hide the test switches: the old right-hand panel and main.gd's rows of buttons.
+func set_test(on: bool) -> void:
+	test_open = on
+	if test_btn:
+		style_button(test_btn, on)
+	if field and field.old_panel:
+		field.old_panel.visible = on or not Play.on
+	if test_tools.is_valid():
+		test_tools.call((on or not Play.on) and not hidden)
+
+
+## The share of families with a need met, or -1 with no families.
+func _need_share(need: String) -> float:
+	var n := _need_count(need)
+	return float(n[0]) / float(n[1]) if int(n[1]) > 0 else -1.0
+
+
+## [families with it, families who want it] for a top-bar need (it may count several needs).
+func _need_count(need: String) -> Array:
+	var out := [0, 0]
+	for k in cfg.need_groups.get(need, [need]):
+		var n: Array = field.hh.get("needs", {}).get(k, [0, 0])
+		out[0] += int(n[0])
+		out[1] += int(n[1])
+	return out
+
+
+## What a hover panel says.
+func detail(id: String) -> String:
+	Coin.ready()
+	Households.ready()
+	var hh: Dictionary = field.hh
+	if id == "coin":
+		var t: String = "Coin\nIn the purse: %d\n%s" % [Coin.purse, field.coin_lines().split("\n")[1]]
+		t += "\nRent by family: poor %d, getting by %d, prosperous %d" % [int(Coin.cfg.rent.poor), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]
+		t += "\n\nCosts"
+		for k in field.service_order():
+			t += "\n  %s: %d" % [str(Households.cfg.services[k].name), Coin.cost(k)]
+		return t
+	if id == "families":
+		if hh.is_empty() or int(hh.get("families", 0)) == 0:
+			return "Families\nNo families yet.\n\n" + field.arrivals_line()
+		var lv := PackedStringArray()
+		for l in hh.levels:
+			lv.append("level %d: %d" % [l, hh.levels[l]])
+		var nl := ""
+		for need in hh.needs:
+			nl += "\n  %s: %d of %d" % [need, hh.needs[need][0], hh.needs[need][1]]
+		return "Families\n%d families in %d houses\n%s\npoor %d, getting by %d, prosperous %d\nneeds met on average: %d%%%s\n\n%s" % [hh.families, hh.houses, ", ".join(lv),
+			hh.bands.poor, hh.bands.getting_by, hh.bands.prosperous, int(round(hh.wealth * 100.0)), nl, field.arrivals_line()]
+	var n := _need_count(id)
+	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
+	t2 += "\n" + str(cfg.need_help[id])
+	if id == "food":
+		t2 += "\n" + field.fish_lines().strip_edges()
+	return t2
+
+
+## Bring every number and word up to date. Cheap; called after each change and twice a second.
+func update() -> void:
+	if field == null or tool_bar == null:
+		return
+	visible = Play.on and not hidden
+	if field.old_panel:
+		field.old_panel.visible = test_open or not Play.on
+	if not Play.on:
+		return
+	Coin.ready()
+	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
+	(bar_items.families as Button).text = "Families  %d" % Play.families()
+	for need in cfg.needs:
+		var share := _need_share(need)
+		var b: Button = bar_items[need]
+		b.text = "%s  %s" % [str(cfg.need_names[need]), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0))]
+		var low := share >= 0.0 and share < float(cfg.low_need)
+		b.add_theme_color_override("font_color", col("problem" if low else "text"))
+		b.add_theme_color_override("font_hover_color", col("problem" if low else "text"))
+	if clock_text.is_valid():
+		clock_lbl.text = str(clock_text.call())
+	pace_btn.text = "Families arrive: %s" % Growth.speed
+	reach_btn.text = "Reach view: %s" % field.reach_view
+	for id in tool_buttons:
+		style_button(tool_buttons[id], (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete"))
+	_fill_strip()
+	_fill_goal()
+
+
+func _fill_goal() -> void:
+	var goals: Array = Coin.cfg.goals
+	if Coin.goal >= goals.size():
+		goal_head.text = "Every goal reached"
+		goal_body.text = "The village is yours to grow."
+	else:
+		var g: Dictionary = goals[Coin.goal]
+		var st := Coin.goal_state(g, field.last_fams)
+		goal_head.text = "Goal %d of %d" % [Coin.goal + 1, goals.size()]
+		var t := str(g.name)
+		for p in st.parts:
+			t += "\n%s %d of %d %s" % ["✓" if p.done else "·", int(p.have), int(p.want), str(p.text)]
+		if int(g.get("reward", 0)) > 0:
+			t += "\nReward: %d coin" % int(g.reward)
+		goal_body.text = t
+	goal_next.text = field.how_to_play()
+
+
+## The row above the tool bar: the buttons and the hint that go with the chosen tool.
+func _fill_strip() -> void:
+	var t: String = field.tool
+	var key := t + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse)
+	if key != _strip_for:
+		_strip_for = key
+		for c in strip_box.get_children():
+			strip_box.remove_child(c)
+			c.queue_free()
+		if t == "draw" or t == "delete":
+			_button(strip_box, "Finish path (Enter)", "End the path at its last point. A double-click or a right-click does the same.", field.finish_path)
+			_button(strip_box, "Undo point (Backspace)", "Take back the last point of the path being drawn.", field.undo_point)
+			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
+				field.set_tool("draw" if field.tool == "delete" else "delete")
+				update()), t == "delete")
+		elif t == "approve":
+			_button(strip_box, "Brush: approves" if field.brush_add else "Brush: takes back", "What the brush does: approve plots, or take approval back. Shift does the opposite while held.", func():
+				field.brush_btn.pressed.emit()
+				update())
+		elif t == "place":
+			Households.ready()
+			for k in field.service_order():
+				var s: Dictionary = Households.cfg.services[k]
+				var b := _button(strip_box, "%s\n%d coin" % [(s.name as String).capitalize(), Coin.cost(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
+					field.place_kind = k
+					field.set_tool("place")
+					update())
+				b.custom_minimum_size = Vector2(120, 52)
+				b.name = "Card_" + k
+				style_button(b, k == field.place_kind)
+				if Coin.cannot_afford(k) != "":
+					b.add_theme_color_override("font_color", col("problem"))
+					b.tooltip_text = Coin.cannot_afford(k)
+	strip_hint.text = field.tool_hint()
+	strip_box.visible = strip_box.get_child_count() > 0
+
+
+func _process(delta: float) -> void:
+	if not visible or field == null:
+		return
+	_tick += delta
+	if _tick > 0.5:
+		_tick = 0.0
+		update()
+	if _toast_t > 0.0:
+		_toast_t -= delta
+		if _toast_t <= 0.0:
+			toast_panel.visible = false
+	# hover panels appear after a short wait, under the item, kept on screen
+	if _hover_id != "":
+		_hover_t += delta
+		if _hover_t >= float(cfg.hover_delay):
+			hover_label.text = detail(_hover_id)
+			hover_panel.visible = true
+			hover_panel.reset_size()
+			var b: Button = bar_items[_hover_id]
+			var view := get_viewport().get_visible_rect().size
+			var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
+			hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)
+	_place_popup()
+
+
+## The pop-up for the clicked house or building stands beside it: to its right if there is
+## room, else to its left, always on screen and never over the thing itself.
+func _place_popup() -> void:
+	var p: PanelContainer = field.picker
+	if p == null or not p.visible or field.cam == null or field.popup_at == null:
+		return
+	var view := get_viewport().get_visible_rect().size
+	var at: Vector3 = field.popup_at
+	var mid: Vector2 = field.cam.unproject_position(at)
+	var half := 60.0                                       # how wide the thing is on screen, roughly
+	var edge: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
+	half = maxf(absf(edge.x - mid.x), 24.0)
+	p.reset_size()
+	var top := float(cfg.sizes.bar_height) + 8.0
+	var bottom := view.y - 150.0
+	var x := mid.x + half + 16.0
+	if x + p.size.x > view.x - 8.0:
+		x = mid.x - half - 16.0 - p.size.x
+	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
+	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
+	p.position = Vector2(x, y)
+
+
+## Check the screen as it stands: is every visible part inside the window, and is any text cut
+## off? Prints one line per fault and a summary. (--uicheck)
+func check(root: Node) -> int:
+	var view := get_viewport().get_visible_rect()
+	var faults := 0
+	var seen := 0
+	var stack: Array = [root]
+	while stack.size() > 0:
+		var n: Node = stack.pop_back()
+		var c := n as Control
+		if c != null and not c.is_visible_in_tree():
+			continue
+		for ch in n.get_children():
+			stack.append(ch)
+		if c == null or c.size.x <= 0.0:
+			continue
+		if c.get_parent() is ScrollContainer or (c.get_parent() and c.get_parent().get_parent() is ScrollContainer):
+			continue                                        # inside a scrolling list: may be taller than it
+		seen += 1
+		var r := c.get_global_rect()
+		if r.position.x < -0.5 or r.position.y < -0.5 or r.end.x > view.size.x + 0.5 or r.end.y > view.size.y + 0.5:
+			if _in_scroll(c):
+				continue
+			faults += 1
+			print("UI check: off the screen: ", c.get_path(), " ", r)
+		var l := c as Label
+		if l != null and (l.get_minimum_size().x > l.size.x + 0.5 or l.get_minimum_size().y > l.size.y + 0.5):
+			faults += 1
+			print("UI check: text cut off: ", l.get_path(), " '", l.text.left(40), "'")
+		var b := c as Button
+		if b != null and b.get_minimum_size().x > b.size.x + 0.5:
+			faults += 1
+			print("UI check: button text cut off: ", b.get_path(), " '", b.text.left(40), "'")
+	print("UI check at %d x %d: %d parts looked at, %d faults" % [int(view.size.x), int(view.size.y), seen, faults])
+	return faults
+
+
+func _in_scroll(c: Node) -> bool:
+	var p := c.get_parent()
+	while p != null:
+		if p is ScrollContainer:
+			return true
+		p = p.get_parent()
+	return false

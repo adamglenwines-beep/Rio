@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.65 · The island: Capraia"
+const VERSION := "v1.66 · New screen layout"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -384,6 +384,13 @@ func _ready() -> void:
 
 	cam.current = true
 	_ui()
+	if field and field.game_ui:                              # the game's screen (U1) asks for the test switches when wanted
+		field.game_ui.clock_text = func() -> String: return "%02d:%02d" % [int(time_h), int(fmod(time_h, 1.0) * 60.0)]
+		field.game_ui.test_tools = func(on: bool) -> void:
+			var l := get_node_or_null("UI")
+			if l:
+				l.visible = on
+		field.game_ui.set_test(OS.get_cmdline_user_args().has("--testtools"))
 	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
 		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
@@ -480,6 +487,17 @@ func _ready() -> void:
 			var fams: Array = field.households.step(field.households_town())
 			print(Households.report(fams))
 			print("Households: worked out in %d ms" % (Time.get_ticks_msec() - t0))
+		if arg.begins_with("--tool=") and field:            # choose a tool, for pictures (U1)
+			field.set_tool(arg.trim_prefix("--tool="))
+		if arg.begins_with("--hover=") and field and field.game_ui:   # open a top-bar hover panel, for pictures
+			field.game_ui._hover_id = arg.trim_prefix("--hover=")
+		if arg == "--uicheck" and field and field.game_ui:   # is anything off the screen or cut off? (U1)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			field.game_ui.update()
+			await get_tree().process_frame
+			field.game_ui.check(field.game_ui)
+			field.game_ui.check(field.get_node("PlotUI"))
 		if arg == "--clicktest" and field:
 			_click_test()
 		if arg == "--brushtest" and field:
@@ -1468,6 +1486,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	mi.mesh = mb.commit(mats)
 	mi.name = "Ground"
 	add_child(mi)
+	PlotField.version_text = VERSION
 	field = PlotField.new()
 	field.mats = mats
 	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants, --nowear, --plainground
@@ -3243,6 +3262,9 @@ func _ui() -> void:
 	row.position = Vector2(14, 64)
 	row.custom_minimum_size = Vector2(620, 0)
 	layer.add_child(row)
+	if Play.on:                                              # the game's own screen (U1): these are test switches, beside the goal card
+		label.visible = false
+		row.position = Vector2(346, 56)
 	var mode_b := Button.new()
 	mode_b.text = " < Back to the town " if plot_mode else " Paths and plots test > "
 	mode_b.tooltip_text = "Switch between the town scene and the empty field for drawing paths (v1.18). What you drew is kept."
@@ -3292,6 +3314,9 @@ func _ui() -> void:
 	trow.offset_left = 14
 	trow.offset_top = -52
 	trow.offset_bottom = -14
+	if Play.on:                                              # above the game's tool bar
+		trow.offset_top = -232
+		trow.offset_bottom = -194
 	layer.add_child(trow)
 	var play := Button.new()
 	play.text = " Play day "
@@ -3583,10 +3608,15 @@ func _film(spec: String) -> void:
 
 ## Screenshot mode for checking the look: `godot --path godot -- --shots=/some/folder`
 func _shots(dir: String) -> void:
-	get_node("UI").visible = "--ui" in OS.get_cmdline_user_args()
+	var with_ui := "--ui" in OS.get_cmdline_user_args()
+	get_node("UI").visible = with_ui
 	if field:
-		field.get_node("PlotUI").visible = "--ui" in OS.get_cmdline_user_args()
+		field.get_node("PlotUI").visible = with_ui
 		field.preview_mi.visible = false
+		if field.game_ui:                                    # the game's screen: only in pictures that ask for it
+			field.game_ui.hidden = not with_ui
+			field.game_ui.set_test(field.game_ui.test_open)
+			field.game_ui.update()
 	DirAccess.make_dir_recursive_absolute(dir)
 	for i in 6:
 		await get_tree().process_frame
