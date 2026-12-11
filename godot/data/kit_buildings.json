@@ -1,0 +1,1254 @@
+{
+ "about": "Buildings pack: Blender-built models that replace things the game used to draw with code (plain boxes). Four buildings (the store house, a chapel, two parish churches), a building-site kit whose pieces are laid along the walls of a house going up (site_*), and the town founding site (townsite_*). Nothing in the game uses them yet. Metres; +Y up; fronts face +Z in Godot. Each entry says where its pivot is. 'size_m': w = x, d = depth (Godot z), h = height; 'aabb_godot' is the box Godot reports for the file. The four buildings each stand on a plain stone base that goes 1.2 m below the ground, so no gap shows on sloping ground. Files with 'variants' hold several child nodes: for site_props and townsite_stone show the one wanted; for site_scaffold and townsite_stake use both nodes together (see their notes). Run pieces are 2.4 m long from their pivot along +X: repeat them along a wall and scale the last one in X to fit. Material names are exact (no .001). Textures are separate shared .jpg files, not inside the .glb: only the roof slate and the terracotta tile are new (kit/props/buildings/tex/); the rest are reused from kit/props/dockhouse/, kit/props/harbour_tex/, kit/props/wells/tex/ and textures/, so do not delete or rename those. Several materials share one texture and differ only in a colour factor ('material_factors'). Keep the imported materials: do not repaint with flat colours. Contact shading is baked into the vertex colour (COLOR_0), to be multiplied into the albedo. 'Paving_Flags' is the flat stone apron in front of each building's door: its UVs are flat and world-scale (u = x / tile_m + 0.5, v = -z / tile_m + 0.5 in Godot axes), so the game's parallax paving shader can be swapped in on that surface; 'paving_height_maps' gives the height map.",
+ "textured_slots": [
+  "BldCloth",
+  "BldCoppo",
+  "BldDoorGreen",
+  "BldEarth",
+  "BldFieldstone",
+  "BldFieldstoneGrey",
+  "BldIron",
+  "BldMarble",
+  "BldMortar",
+  "BldPlasterCream",
+  "BldPlasterOchre",
+  "BldPlasterRose",
+  "BldPlasterWhite",
+  "BldPlinth",
+  "BldRope",
+  "BldRubble",
+  "BldSack",
+  "BldSand",
+  "BldSlate",
+  "BldStone",
+  "BldStoneDark",
+  "BldTimber",
+  "BldTimberDark",
+  "Paving_Flags"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlinth": "stone_wall",
+  "BldPlasterOchre": "Plaster003",
+  "BldPlasterCream": "Plaster003",
+  "BldPlasterRose": "Plaster003",
+  "BldPlasterWhite": "Plaster003",
+  "BldMortar": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldFieldstone": "rock_face_03",
+  "BldFieldstoneGrey": "rock_face_03",
+  "BldStoneDark": "rock_face_03",
+  "BldMarble": "Marble007",
+  "BldSlate": "Rock060",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldDoorGreen": "PaintedWood009B",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldSack": "Fabric044",
+  "BldCloth": "Fabric044",
+  "BldEarth": "Ground067",
+  "BldSand": "Ground067",
+  "BldBronze": "flat colour (bell bronze)",
+  "BldGlass": "flat colour (dark window glass)",
+  "BldDark": "flat colour (dark inside)",
+  "Paving_Flags": "Bricks111B"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlinth": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterOchre": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldPlasterCream": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldPlasterRose": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldPlasterWhite": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldMortar": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldFieldstone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldFieldstoneGrey": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldStoneDark": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldMarble": {
+   "c": "kit/props/wells/tex/WellMarble_c.jpg",
+   "n": "kit/props/wells/tex/WellMarble_n.jpg",
+   "r": "kit/props/wells/tex/WellMarble_r.jpg"
+  },
+  "BldSlate": {
+   "c": "kit/props/buildings/tex/BldSlate_c.jpg",
+   "n": "kit/props/buildings/tex/BldSlate_n.jpg"
+  },
+  "BldCoppo": {
+   "c": "kit/props/buildings/tex/BldCoppo_c.jpg",
+   "n": "kit/props/buildings/tex/BldCoppo_n.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldDoorGreen": {
+   "c": "kit/props/dockhouse/dockhouse_DockDoor_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockDoor_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldSack": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldCloth": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldEarth": {
+   "c": "kit/props/wells/tex/Paving_Earth_c.jpg",
+   "n": "kit/props/wells/tex/Paving_Earth_n.jpg",
+   "r": "kit/props/wells/tex/Paving_Earth_r.jpg"
+  },
+  "BldSand": {
+   "c": "kit/props/wells/tex/Paving_Earth_c.jpg",
+   "n": "kit/props/wells/tex/Paving_Earth_n.jpg",
+   "r": "kit/props/wells/tex/Paving_Earth_r.jpg"
+  },
+  "BldBronze": {},
+  "BldGlass": {},
+  "BldDark": {},
+  "Paving_Flags": {
+   "c": "kit/props/wells/tex/Paving_Flags_c.jpg",
+   "n": "kit/props/wells/tex/Paving_Flags_n.jpg",
+   "r": "kit/props/wells/tex/Paving_Flags_r.jpg"
+  }
+ },
+ "material_factors": {
+  "BldPlinth": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "BldPlasterOchre": [
+   0.88,
+   0.64,
+   0.36
+  ],
+  "BldPlasterCream": [
+   0.96,
+   0.8,
+   0.58
+  ],
+  "BldPlasterRose": [
+   0.9,
+   0.62,
+   0.5
+  ],
+  "BldPlasterWhite": [
+   1.0,
+   0.96,
+   0.88
+  ],
+  "BldMortar": [
+   0.66,
+   0.65,
+   0.62
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldFieldstone": [
+   0.66,
+   0.57,
+   0.45
+  ],
+  "BldFieldstoneGrey": [
+   0.56,
+   0.54,
+   0.5
+  ],
+  "BldStoneDark": [
+   0.3,
+   0.33,
+   0.35
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldDoorGreen": [
+   0.8,
+   0.86,
+   0.78
+  ],
+  "BldCloth": [
+   0.78,
+   0.2,
+   0.14
+  ],
+  "BldEarth": [
+   0.72,
+   0.64,
+   0.55
+  ],
+  "BldSand": [
+   1.0,
+   0.9,
+   0.68
+  ],
+  "BldBronze": [
+   0.42,
+   0.3,
+   0.13
+  ],
+  "BldGlass": [
+   0.045,
+   0.07,
+   0.12
+  ],
+  "BldDark": [
+   0.016,
+   0.014,
+   0.012
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlinth": 2.4,
+  "BldPlasterOchre": 3.0,
+  "BldPlasterCream": 3.0,
+  "BldPlasterRose": 3.0,
+  "BldPlasterWhite": 3.0,
+  "BldMortar": 1.5,
+  "BldStone": 1.5,
+  "BldFieldstone": 0.9,
+  "BldFieldstoneGrey": 0.9,
+  "BldStoneDark": 1.5,
+  "BldMarble": 1.4,
+  "BldSlate": 1.3,
+  "BldCoppo": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldDoorGreen": 1.6,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldSack": 0.9,
+  "BldCloth": 0.6,
+  "BldEarth": 2.0,
+  "BldSand": 1.2,
+  "Paving_Flags": 3.2
+ },
+ "paving_height_maps": {
+  "Paving_Flags": "kit/props/wells/tex/Paving_Flags_h.jpg"
+ },
+ "new_textures": [
+  "kit/props/buildings/tex/BldSlate_c.jpg",
+  "kit/props/buildings/tex/BldSlate_n.jpg",
+  "kit/props/buildings/tex/BldCoppo_c.jpg",
+  "kit/props/buildings/tex/BldCoppo_n.jpg"
+ ],
+ "groups": {
+  "buildings": {
+   "store_house": {
+    "file": "kit/props/buildings/store_house.glb",
+    "description": "The magazzino (store house): rubble-stone store with ochre plaster still on part of the walls, dressed corner stones, a wide green plank double door under a shallow stone arch, a small barred window with one shutter, a low roof of half-round terracotta tiles (coppi) with rafter ends under the eave, a stone threshold, and a barrel, sacks and crates beside the door.",
+    "pivot": "centre of the footprint at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 5.87,
+     "d": 5.82,
+     "h": 4.76,
+     "min_y": -1.2,
+     "max_y": 3.56,
+     "aabb_godot": {
+      "min": [
+       -2.95,
+       -1.2,
+       -2.67
+      ],
+      "max": [
+       2.92,
+       3.56,
+       3.15
+      ]
+     }
+    },
+    "tris": 9792,
+    "file_kb": 742,
+    "materials": [
+     "BldPlinth",
+     "BldRubble",
+     "BldPlasterOchre",
+     "BldStone",
+     "BldDark",
+     "BldDoorGreen",
+     "BldIron",
+     "BldTimber",
+     "BldCoppo",
+     "Paving_Flags",
+     "BldSack"
+    ],
+    "plinth": "plain stone base from y = -1.2 to 0 under the whole footprint",
+    "apron": {
+     "material": "Paving_Flags",
+     "what": "threshold slab in front of the door",
+     "top_y_m": 0.07,
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg"
+    },
+    "node": "store_house.001"
+   },
+   "chapel": {
+    "file": "kit/props/buildings/chapel.glb",
+    "description": "Small Ligurian chapel (oratory): pale plastered gable front with corner pilasters, a round-arched plank door in a stone surround, a round window above it, a bell-cote with one bronze bell and an iron cross on the gable, slate roof with a terracotta ridge, one small arched window in each side wall, two stone steps.",
+    "pivot": "centre of the footprint at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 6.23,
+     "d": 9.94,
+     "h": 8.62,
+     "min_y": -1.2,
+     "max_y": 7.42,
+     "aabb_godot": {
+      "min": [
+       -3.11,
+       -1.2,
+       -3.99
+      ],
+      "max": [
+       3.11,
+       7.42,
+       5.95
+      ]
+     }
+    },
+    "tris": 6773,
+    "file_kb": 507,
+    "materials": [
+     "BldPlinth",
+     "BldPlasterCream",
+     "BldPlasterWhite",
+     "BldStone",
+     "BldDark",
+     "BldTimberDark",
+     "BldIron",
+     "BldGlass",
+     "Paving_Flags",
+     "BldSlate",
+     "BldBronze",
+     "BldRubble",
+     "BldTimber",
+     "BldCoppo"
+    ],
+    "plinth": "plain stone base from y = -1.2 to 0 under the whole footprint",
+    "apron": {
+     "material": "Paving_Flags",
+     "what": "paved apron in front of the steps",
+     "top_y_m": 0.04,
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg"
+    },
+    "node": "chapel.001"
+   },
+   "church_rustic": {
+    "file": "kit/props/buildings/church_rustic.glb",
+    "description": "Rustic parish church: plain rubble-stone gable front with dressed corner stones, an arched plank door, a wheel (rose) window and patches of old limewash; nave 8 x 14 m with buttresses, arched windows and what is left of the plaster; a many-sided apse behind; a low square bell tower (about 11 m) on the right with one bell; slate roofs with terracotta ridge and hip tiles.",
+    "pivot": "centre of the NAVE footprint (8 x 14 m) at ground level; the tower stands outside it on +X",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 12.36,
+     "d": 19.75,
+     "h": 12.65,
+     "min_y": -1.2,
+     "max_y": 11.45,
+     "aabb_godot": {
+      "min": [
+       -4.64,
+       -1.2,
+       -9.75
+      ],
+      "max": [
+       7.72,
+       11.45,
+       10.0
+      ]
+     }
+    },
+    "tris": 14477,
+    "file_kb": 1024,
+    "materials": [
+     "BldPlinth",
+     "BldRubble",
+     "BldStone",
+     "BldDark",
+     "BldTimberDark",
+     "BldIron",
+     "BldGlass",
+     "Paving_Flags",
+     "BldPlasterCream",
+     "BldSlate",
+     "BldTimber",
+     "BldCoppo",
+     "BldBronze"
+    ],
+    "plinth": "plain stone base from y = -1.2 to 0 under the nave and the tower (not under the apse or the steps)",
+    "apron": {
+     "material": "Paving_Flags",
+     "what": "paved apron in front of the steps",
+     "top_y_m": 0.04,
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg"
+    },
+    "node": "church_rustic.001"
+   },
+   "church": {
+    "file": "kit/props/buildings/church.glb",
+    "description": "Parish church in the Ligurian Gothic manner: front banded in white marble and dark stone, plastered gable with a row of hanging blocks under the coping, a rose window with stone tracery, an arched portal with striped arch stones, marble columns, panelled doors and three steps; rose-plastered nave 9.6 x 16 m with pilaster strips and tall arched windows; many-sided apse; a bell tower about 18 m tall with a banded belfry, paired openings on every side, corner pinnacles and a small slate cap.",
+    "pivot": "centre of the NAVE footprint (9.6 x 16 m) at ground level; the tower stands outside it on +X",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 14.17,
+     "d": 23.05,
+     "h": 20.17,
+     "min_y": -1.2,
+     "max_y": 18.97,
+     "aabb_godot": {
+      "min": [
+       -5.17,
+       -1.2,
+       -11.35
+      ],
+      "max": [
+       9.0,
+       18.97,
+       11.7
+      ]
+     }
+    },
+    "tris": 19341,
+    "file_kb": 1391,
+    "materials": [
+     "BldPlinth",
+     "BldPlasterRose",
+     "BldMarble",
+     "BldStoneDark",
+     "BldStone",
+     "BldGlass",
+     "BldDark",
+     "BldTimberDark",
+     "BldIron",
+     "BldBronze",
+     "Paving_Flags",
+     "BldSlate",
+     "BldTimber",
+     "BldCoppo"
+    ],
+    "plinth": "plain stone base from y = -1.2 to 0 under the nave and the tower (not under the apse or the steps)",
+    "apron": {
+     "material": "Paving_Flags",
+     "what": "paved apron in front of the steps",
+     "top_y_m": 0.04,
+     "tile_m": 3.2,
+     "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg"
+    },
+    "node": "church.001"
+   },
+   "site_footing": {
+    "file": "kit/props/buildings/site_footing.glb",
+    "description": "Building site: a 2.4 m run of rough stone footing, 0.55 m thick: two courses of big stones showing 0.5 m above the ground, plain stone going 1.2 m below it.",
+    "pivot": "start of the run, on the wall's centre line, at ground level; the run goes along +X; the outer face looks to +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.4,
+     "d": 0.61,
+     "h": 1.7,
+     "min_y": -1.2,
+     "max_y": 0.5,
+     "aabb_godot": {
+      "min": [
+       0.0,
+       -1.2,
+       -0.31
+      ],
+      "max": [
+       2.4,
+       0.5,
+       0.31
+      ]
+     }
+    },
+    "tris": 408,
+    "file_kb": 35,
+    "materials": [
+     "BldPlinth",
+     "BldFieldstone"
+    ],
+    "run_length_m": 2.4,
+    "scale_axis": "x (scale the last piece of a wall to fit)",
+    "node": "site_footing.001"
+   },
+   "site_wall": {
+    "file": "kit/props/buildings/site_wall.glb",
+    "description": "Building site: a 2.4 m run of bare rubble-stone wall, exactly 1.0 m high and 0.4 m thick, with an uneven top course of separate stones and a few stones standing proud of each face. Both faces are finished.",
+    "pivot": "start of the run, on the wall's centre line, at its foot; the run goes along +X; the outer face looks to +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.4,
+     "d": 0.48,
+     "h": 1.0,
+     "min_y": 0.0,
+     "max_y": 1.0,
+     "aabb_godot": {
+      "min": [
+       0.0,
+       0.0,
+       -0.24
+      ],
+      "max": [
+       2.4,
+       1.0,
+       0.24
+      ]
+     }
+    },
+    "tris": 804,
+    "file_kb": 68,
+    "materials": [
+     "BldRubble",
+     "BldFieldstone"
+    ],
+    "run_length_m": 2.4,
+    "notes": "Stand the first one on the footing at y = 0.5.",
+    "stack_step_m": 1.0,
+    "scale_axis": "x for the last piece; stack copies 1.0 m apart in Y as the wall rises (stretching in Y also works but stretches the stones)",
+    "node": "site_wall.001"
+   },
+   "site_wall_top": {
+    "file": "kit/props/buildings/site_wall_top.glb",
+    "description": "Building site: a 2.4 m run of ragged, unfinished top course, 0.4 m high, to sit on the highest site_wall.",
+    "pivot": "start of the run, on the wall's centre line, at its foot; the run goes along +X",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.4,
+     "d": 0.47,
+     "h": 0.38,
+     "min_y": 0.0,
+     "max_y": 0.38,
+     "aabb_godot": {
+      "min": [
+       0.0,
+       0.0,
+       -0.24
+      ],
+      "max": [
+       2.4,
+       0.38,
+       0.23
+      ]
+     }
+    },
+    "tris": 496,
+    "file_kb": 42,
+    "materials": [
+     "BldRubble",
+     "BldFieldstone"
+    ],
+    "run_length_m": 2.4,
+    "scale_axis": "x",
+    "node": "site_wall_top.001"
+   },
+   "site_scaffold": {
+    "file": "kit/props/buildings/site_scaffold.glb",
+    "description": "Building site: scaffolding of chestnut poles lashed with rope. 'Bay' is one bay 2.4 m long, 2.0 m high and 0.8 m deep: the pair of standing poles at its start, two ledgers, a guard pole at 1.0 m, two cross pieces that run into the wall, a deck of three planks with its top at 2.0 m, a diagonal brace. 'End' is the pair of standing poles that closes the last bay.",
+    "pivot": "start of the bay at ground level, on the line of the WALL FACE the scaffold stands against; the bay goes along +X and stands out to +Z (from z = 0 to 0.8); the cross pieces reach 0.28 m back into the wall (-Z)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.68,
+     "d": 1.19,
+     "h": 2.0,
+     "min_y": 0.0,
+     "max_y": 2.0,
+     "aabb_godot": {
+      "min": [
+       -0.14,
+       0.0,
+       -0.28
+      ],
+      "max": [
+       2.54,
+       2.0,
+       0.91
+      ]
+     }
+    },
+    "tris": 1732,
+    "file_kb": 133,
+    "materials": [
+     "BldTimber",
+     "BldRope"
+    ],
+    "run_length_m": 2.4,
+    "notes": "Use both nodes together (they are not alternatives): one Bay per 2.4 m, then one End at the far end of the run. Stack a second set at y = 2.0 for a higher wall; the guard pole of the upper bay is then the rail of the deck below.",
+    "stack_step_m": 2.0,
+    "scale_axis": "x for the last bay",
+    "variants": {
+     "Bay": {
+      "node": "Bay",
+      "description": "one bay with the poles at its start",
+      "size_m": {
+       "w": 2.68,
+       "d": 1.19,
+       "h": 2.0,
+       "min_y": 0.0,
+       "max_y": 2.0,
+       "aabb_godot": {
+        "min": [
+         -0.14,
+         0.0,
+         -0.28
+        ],
+        "max": [
+         2.54,
+         2.0,
+         0.91
+        ]
+       }
+      },
+      "tris": 1172,
+      "materials": [
+       "BldTimber",
+       "BldRope"
+      ]
+     },
+     "End": {
+      "node": "End",
+      "description": "closing pair of poles for the end of a run",
+      "size_m": {
+       "w": 0.19,
+       "d": 0.84,
+       "h": 2.0,
+       "min_y": 0.0,
+       "max_y": 2.0,
+       "aabb_godot": {
+        "min": [
+         -0.09,
+         0.0,
+         0.04
+        ],
+        "max": [
+         0.1,
+         2.0,
+         0.88
+        ]
+       }
+      },
+      "tris": 560,
+      "materials": [
+       "BldRope",
+       "BldTimber"
+      ]
+     }
+    }
+   },
+   "site_ladder": {
+    "file": "kit/props/buildings/site_ladder.glb",
+    "description": "Building site: a 4 m pole ladder leaning at about 73 degrees, 12 rungs.",
+    "pivot": "on the ground under the top of the ladder: x = middle of the ladder, z = 0 is the wall face it leans on; the foot stands 1.2 m out on +Z, the top reaches y = 3.83",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 0.56,
+     "d": 1.22,
+     "h": 3.85,
+     "min_y": -0.01,
+     "max_y": 3.84,
+     "aabb_godot": {
+      "min": [
+       -0.28,
+       -0.01,
+       0.02
+      ],
+      "max": [
+       0.28,
+       3.84,
+       1.24
+      ]
+     }
+    },
+    "tris": 288,
+    "file_kb": 22,
+    "materials": [
+     "BldTimber"
+    ],
+    "node": "site_ladder.001"
+   },
+   "site_rafters": {
+    "file": "kit/props/buildings/site_rafters.glb",
+    "description": "Building site: a 2.4 m run of roof timbers over a 6 m span, 30 degree pitch: two wall plates, a ridge piece, four pairs of rafters 0.6 m apart, two collar ties, and the first four roofing laths on the +Z side.",
+    "pivot": "start of the run (x = 0), middle of the span (z = 0), at eave level (y = 0 is the top of the walls); the run goes along +X, the span lies along Z from -3 to +3, the ridge is 1.73 m above the pivot",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.4,
+     "d": 6.62,
+     "h": 2.0,
+     "min_y": -0.12,
+     "max_y": 1.88,
+     "aabb_godot": {
+      "min": [
+       0.0,
+       -0.12,
+       -3.31
+      ],
+      "max": [
+       2.4,
+       1.88,
+       3.31
+      ]
+     }
+    },
+    "tris": 620,
+    "file_kb": 52,
+    "materials": [
+     "BldTimber"
+    ],
+    "run_length_m": 2.4,
+    "scale_axis": "x for the last piece; z for other spans (scale z by span / 6; scale y by the same number to keep the pitch)",
+    "node": "site_rafters.001"
+   },
+   "site_props": {
+    "file": "kit/props/buildings/site_props.glb",
+    "description": "Building site: loose things to stand about. Each child node is one prop with its own pivot.",
+    "pivot": "each child: its own centre at ground level (all six share the file's origin; move each where it is wanted)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.19,
+     "d": 1.94,
+     "h": 1.29,
+     "min_y": -0.03,
+     "max_y": 1.26,
+     "aabb_godot": {
+      "min": [
+       -1.59,
+       -0.03,
+       -0.96
+      ],
+      "max": [
+       1.6,
+       1.26,
+       0.99
+      ]
+     }
+    },
+    "tris": 3094,
+    "file_kb": 241,
+    "materials": [
+     "BldTimber",
+     "BldIron",
+     "BldMortar",
+     "BldStone",
+     "BldSand",
+     "BldCoppo"
+    ],
+    "notes": "A wheelbarrow was made rather than a carrying basket (gerla).",
+    "variants": {
+     "MortarTub": {
+      "node": "MortarTub",
+      "description": "staved wooden tub of mortar with a hoe leaning in it",
+      "size_m": {
+       "w": 1.76,
+       "d": 0.93,
+       "h": 0.77,
+       "min_y": -0.03,
+       "max_y": 0.74,
+       "aabb_godot": {
+        "min": [
+         -0.96,
+         -0.03,
+         -0.46
+        ],
+        "max": [
+         0.8,
+         0.74,
+         0.46
+        ]
+       }
+      },
+      "tris": 428,
+      "materials": [
+       "BldTimber",
+       "BldIron",
+       "BldMortar"
+      ]
+     },
+     "StoneStack": {
+      "node": "StoneStack",
+      "description": "stack of 14 dressed stone blocks in three layers",
+      "size_m": {
+       "w": 1.71,
+       "d": 0.8,
+       "h": 0.72,
+       "min_y": 0.0,
+       "max_y": 0.72,
+       "aabb_godot": {
+        "min": [
+         -0.81,
+         0.0,
+         -0.4
+        ],
+        "max": [
+         0.9,
+         0.72,
+         0.4
+        ]
+       }
+      },
+      "tris": 704,
+      "materials": [
+       "BldTimber",
+       "BldStone"
+      ]
+     },
+     "TimberStack": {
+      "node": "TimberStack",
+      "description": "sawn beams 3 m long stacked on bearers, with four poles beside them",
+      "size_m": {
+       "w": 3.19,
+       "d": 1.31,
+       "h": 0.54,
+       "min_y": 0.0,
+       "max_y": 0.54,
+       "aabb_godot": {
+        "min": [
+         -1.59,
+         0.0,
+         -0.89
+        ],
+        "max": [
+         1.6,
+         0.54,
+         0.42
+        ]
+       }
+      },
+      "tris": 760,
+      "materials": [
+       "BldTimber"
+      ]
+     },
+     "SandHeap": {
+      "node": "SandHeap",
+      "description": "heap of sand with a shovel stuck in it",
+      "size_m": {
+       "w": 1.95,
+       "d": 1.8,
+       "h": 1.29,
+       "min_y": -0.03,
+       "max_y": 1.26,
+       "aabb_godot": {
+        "min": [
+         -0.98,
+         -0.03,
+         -0.88
+        ],
+        "max": [
+         0.97,
+         1.26,
+         0.92
+        ]
+       }
+      },
+      "tris": 172,
+      "materials": [
+       "BldSand",
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "Wheelbarrow": {
+      "node": "Wheelbarrow",
+      "description": "wooden wheelbarrow with an iron-tyred wheel, half full of sand",
+      "size_m": {
+       "w": 0.77,
+       "d": 1.94,
+       "h": 0.8,
+       "min_y": -0.0,
+       "max_y": 0.8,
+       "aabb_godot": {
+        "min": [
+         -0.38,
+         -0.0,
+         -0.96
+        ],
+        "max": [
+         0.38,
+         0.8,
+         0.99
+        ]
+       }
+      },
+      "tris": 472,
+      "materials": [
+       "BldTimber",
+       "BldIron",
+       "BldSand"
+      ]
+     },
+     "TilePile": {
+      "node": "TilePile",
+      "description": "roof tiles (coppi) stacked in four piles, three lying loose",
+      "size_m": {
+       "w": 1.18,
+       "d": 0.8,
+       "h": 0.36,
+       "min_y": 0.0,
+       "max_y": 0.36,
+       "aabb_godot": {
+        "min": [
+         -0.61,
+         0.0,
+         -0.38
+        ],
+        "max": [
+         0.58,
+         0.36,
+         0.43
+        ]
+       }
+      },
+      "tris": 558,
+      "materials": [
+       "BldTimber",
+       "BldCoppo"
+      ]
+     }
+    }
+   },
+   "townsite_stake": {
+    "file": "kit/props/buildings/townsite_stake.glb",
+    "description": "Town founding site: a wooden stake about 0.9 m tall with a red rag tied on, and the rope to the next stake.",
+    "pivot": "foot of the stake at ground level; the rope leaves the stake along +X",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.79,
+     "d": 0.13,
+     "h": 0.92,
+     "min_y": -0.02,
+     "max_y": 0.9,
+     "aabb_godot": {
+      "min": [
+       -0.09,
+       -0.02,
+       -0.03
+      ],
+      "max": [
+       3.7,
+       0.9,
+       0.1
+      ]
+     }
+    },
+    "tris": 401,
+    "file_kb": 30,
+    "materials": [
+     "BldRope",
+     "BldTimber",
+     "BldCloth"
+    ],
+    "notes": "Use both nodes: 16 stakes in a ring of radius 9.5 m; turn each so its +X points at the next stake (the rope is 3.7 m long, the distance between neighbours).",
+    "variants": {
+     "Stake": {
+      "node": "Stake",
+      "description": "the stake with its rag",
+      "size_m": {
+       "w": 0.39,
+       "d": 0.13,
+       "h": 0.92,
+       "min_y": -0.02,
+       "max_y": 0.9,
+       "aabb_godot": {
+        "min": [
+         -0.09,
+         -0.02,
+         -0.03
+        ],
+        "max": [
+         0.31,
+         0.9,
+         0.1
+        ]
+       }
+      },
+      "tris": 235,
+      "materials": [
+       "BldRope",
+       "BldTimber",
+       "BldCloth"
+      ]
+     },
+     "Rope": {
+      "node": "Rope",
+      "description": "3.7 m of sagging rope from this stake to the next, tied at 0.74 m",
+      "size_m": {
+       "w": 3.7,
+       "d": 0.02,
+       "h": 0.22,
+       "min_y": 0.53,
+       "max_y": 0.75,
+       "aabb_godot": {
+        "min": [
+         -0.0,
+         0.53,
+         -0.01
+        ],
+        "max": [
+         3.7,
+         0.75,
+         0.01
+        ]
+       }
+      },
+      "tris": 166,
+      "materials": [
+       "BldRope"
+      ]
+     }
+    }
+   },
+   "townsite_shaft": {
+    "file": "kit/props/buildings/townsite_shaft.glb",
+    "description": "Town founding site: the well shaft begun. A ring of rough stones round a dark hole 1.7 m across with a second course started, a heap of spoil with a shovel, loose stones and planks, and a timber tripod about 3.2 m high with a pulley, a rope tied off to one leg and a bucket hanging over the hole.",
+    "pivot": "centre of the hole at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 6.48,
+     "d": 3.96,
+     "h": 3.28,
+     "min_y": -0.04,
+     "max_y": 3.25,
+     "aabb_godot": {
+      "min": [
+       -3.57,
+       -0.04,
+       -1.96
+      ],
+      "max": [
+       2.92,
+       3.25,
+       2.0
+      ]
+     }
+    },
+    "tris": 4854,
+    "file_kb": 319,
+    "materials": [
+     "BldDark",
+     "BldEarth",
+     "BldFieldstone",
+     "BldTimber",
+     "BldIron",
+     "BldRope"
+    ],
+    "notes": "The hole is a dark disc 5 cm above the ground inside the ring (the game's ground would hide a real hole).",
+    "node": "townsite_shaft.001"
+   },
+   "townsite_stone": {
+    "file": "kit/props/buildings/townsite_stone.glb",
+    "description": "Town founding site: delivered building stone in three sizes of heap; show one, bigger as more arrives.",
+    "pivot": "centre of the heap at ground level (the three heaps share one centre)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.73,
+     "d": 2.1,
+     "h": 0.83,
+     "min_y": -0.05,
+     "max_y": 0.78,
+     "aabb_godot": {
+      "min": [
+       -1.25,
+       -0.05,
+       -0.97
+      ],
+      "max": [
+       1.48,
+       0.78,
+       1.13
+      ]
+     }
+    },
+    "tris": 2860,
+    "file_kb": 238,
+    "materials": [
+     "BldFieldstone",
+     "BldFieldstoneGrey"
+    ],
+    "variants": {
+     "Heap1": {
+      "node": "Heap1",
+      "description": "7 stones",
+      "size_m": {
+       "w": 1.0,
+       "d": 0.73,
+       "h": 0.63,
+       "min_y": -0.04,
+       "max_y": 0.59,
+       "aabb_godot": {
+        "min": [
+         -0.41,
+         -0.04,
+         -0.28
+        ],
+        "max": [
+         0.59,
+         0.59,
+         0.46
+        ]
+       }
+      },
+      "tris": 308,
+      "materials": [
+       "BldFieldstone",
+       "BldFieldstoneGrey"
+      ]
+     },
+     "Heap2": {
+      "node": "Heap2",
+      "description": "18 stones",
+      "size_m": {
+       "w": 1.44,
+       "d": 1.62,
+       "h": 0.75,
+       "min_y": -0.04,
+       "max_y": 0.71,
+       "aabb_godot": {
+        "min": [
+         -0.93,
+         -0.04,
+         -0.8
+        ],
+        "max": [
+         0.51,
+         0.71,
+         0.83
+        ]
+       }
+      },
+      "tris": 792,
+      "materials": [
+       "BldFieldstoneGrey",
+       "BldFieldstone"
+      ]
+     },
+     "Heap3": {
+      "node": "Heap3",
+      "description": "40 stones",
+      "size_m": {
+       "w": 2.73,
+       "d": 2.1,
+       "h": 0.83,
+       "min_y": -0.05,
+       "max_y": 0.78,
+       "aabb_godot": {
+        "min": [
+         -1.25,
+         -0.05,
+         -0.97
+        ],
+        "max": [
+         1.48,
+         0.78,
+         1.13
+        ]
+       }
+      },
+      "tris": 1760,
+      "materials": [
+       "BldFieldstone",
+       "BldFieldstoneGrey"
+      ]
+     }
+    }
+   },
+   "townsite_coin": {
+    "file": "kit/props/buildings/townsite_coin.glb",
+    "description": "Town founding site: a small iron-bound chest (the town's coin), 0.64 x 0.4 m, with a curved lid, three iron bands, a lock and ring handles.",
+    "pivot": "centre of the chest at ground level; the lock faces +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 0.71,
+     "d": 0.43,
+     "h": 0.41,
+     "min_y": 0.0,
+     "max_y": 0.41,
+     "aabb_godot": {
+      "min": [
+       -0.35,
+       0.0,
+       -0.21
+      ],
+      "max": [
+       0.35,
+       0.41,
+       0.22
+      ]
+     }
+    },
+    "tris": 704,
+    "file_kb": 55,
+    "materials": [
+     "BldDark",
+     "BldTimberDark",
+     "BldIron"
+    ],
+    "node": "townsite_coin.001"
+   }
+  }
+ }
+}
