@@ -1398,6 +1398,6 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   **church** (the rustic church or the parish church, both placeable since v1.79) for every level.
 - `households.json` gained the need `church` and a level 3 that asks for it; the top bar's Faith number counts
   each family against its own step (`ui.json need_groups.faith`).
-- Houses do not climb to level 3 in play until v1.86 (G7), which adds what else level 3 asks for; until then the
-  church already serves level-1 and level-2 families, so it can stand in for a chapel.
+- A level-2 house whose needs are all met moves up to level 3 and then asks for a church. For now level 3 asks
+  for nothing else new; v1.86 (G7) adds a third food, clothing and the osteria, and the cost of moving up.
 - `tests/households_test.gd` checks each step against each level.
