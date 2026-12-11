@@ -1260,6 +1260,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **Chapel:** service `chapel` in `households.json` (stand-in drawn with the `hut` prop), in `play.json` `services`, card icon in `ui.json`.
 - **Test:** `tests/coin_tuning_test.gd` plays a plain game by sums and prints one line a rent day.
 
+## v1.75 · A second town (11 Dec 2026, island run chunk T2)
+- **Rules:** `scripts/founding.gd` (`Founding`: `new_site`, `wants`, `deliver`, `done`, `settlers`, `found`, `move`, `eat`); numbers in `towns.json` `founding`. `Towns.wells` skips a service that has `site`. `Play.origins` and `Play.blocked` make later towns fill from their own wells and keep families off a site's plots. Tests: `tests/founding_test.gd`.
+- **Separate towns:** `PlotField.households_town` marks houses and services with `town` when there are two wells; `Households.house_efforts` and `Trades.work` then let a family use only its own town's services.
+- **Game:** `PlotField.place_service` gives a later well a `site`; `sites_day` (each rent day) carries and founds; `site_connected` asks the lane graph; `jobless_homes`, `_move_settlers`; `_draw_town_site`; `town_lines` for the well's pop-up.
+- **Scripted game:** `--town2` (and `--town2=site` to stop while it is a site); `play.json` `test_island.town2`.
+
 ## v1.74 · Boats and building sites (11 Dec 2026, island run chunk C1)
 - **Rules:** `scripts/boat_routes.gd` (`BoatRoutes.plan`, `clear`, `state`, `at`): where a boat is at each part of the day; no drawing. Numbers in `trades.json` `boats.sail`. Tests: `tests/boat_routes_test.gd`.
 - **Drawing:** `PlotField._draw_boats` gives each boat a mooring and a spot; `_sail_boats` moves them every frame by `day_phase()` (`Coin.clock` over the rent day); `Sea.set_float_base` lets a moved boat keep riding the sea. `_start_site`, `_show_site`, `_build_sites` draw a building site over a house built on a family's arrival (`play.json` `building`); the finished house is hidden until the site is done.
