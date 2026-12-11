@@ -188,7 +188,7 @@ browser download under 100 MiB so it loads in a sensible time.
   - Every hotkey and existing feature still reachable.
   *Done when* nothing runs off the screen at 1280x720, 1600x900 and 1920x1080, every v1.60
   action can be done from the new UI, and the contrast check passes.
-- [in progress: run/U2] **U2 · Icons and build cards.** Icons for coin, families, water, food (fish), fuel,
+- [x] v1.67 **U2 · Icons and build cards.** Icons for coin, families, water, food (fish), fuel,
   faith, stone, wood and each placeable thing, **rendered from our own Blender models** (fish
   crates, wood stack, stone blocks, fountain, shrine) on a plain background. Similar icons must
   differ by **shape and direction**, not just colour. The build menu shows a rendered picture of

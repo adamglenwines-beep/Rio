@@ -4,7 +4,8 @@
 	"hover_delay": 0.1,
 	"toast_seconds": 7.0,
 	"low_need": 0.5,
-	"sizes": {"text": 15, "quiet": 13, "heading": 17, "bar_height": 44, "card_width": 320, "popup_width": 340},
+	"icons": {"on": true, "about": "U2: pictures rendered from the game's models (data/icons.json). on=false or --noicons gives the text-only screen back. bar: icon width in the top bar; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name.", "bar": 28, "bar_item": 152, "card": 116, "card_text": 76, "job": 52, "cards": {"fountain": "well", "shrine": "shrine", "fish_stall": "fish_stall", "wood_store": "wood_store", "market_stall": "fish_stall"}, "jobs": {"home": "home", "fishing": "fishing"}},
+  "sizes": {"text": 15, "quiet": 13, "heading": 17, "bar_height": 44, "card_width": 320, "popup_width": 340},
 	"colours": {
 		"panel": [0.17, 0.16, 0.145],
 		"panel_alpha": 0.94,

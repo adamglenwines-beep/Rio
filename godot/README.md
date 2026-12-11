@@ -1230,3 +1230,9 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - **New in the rules' UI:** clicking a placed service with Functions chosen opens a pop-up with "Take it away" (refunds the coin).
 - **Flags:** `--testtools` (start with test tools open), `--tool=draw|approve|place|use`, `--hover=coin|families|water|food|fuel|faith` (for pictures), `--uicheck` (prints `UI check at W x H: N parts looked at, F faults`), `--ui` with `--shots` keeps the screen in pictures.
 - **Checks:** `tools/run/ui_shots.sh OUT` takes four states at three window sizes; `tests/ui_test.gd` checks contrast and data. Because the project stretches a 1600x900 canvas, the screen is laid out the same at every window size and only scales.
+
+## v1.67 · Icons and build cards (11 Dec 2026, island run chunk U2)
+- **Icons:** `ui/icons/*.png` (8 top-bar icons 96x96, 13 cards 256x192), listed in `data/icons.json`; rendered by `tools/kit/props/icons.py` (models for icon-only things in `icon_models.py`; notes in `tools/kit/props/ICONS.md`; contact sheets in `screenshots/icons/`). `ui/icons/master/` holds see-through masters and is skipped by Godot (`.gdignore`).
+- **In the game:** `GameUI.icon(name)` and `GameUI.set_icon(button, name, width, top)`. `data/ui.json` `icons`: `on`, sizes (`bar`, `bar_item`, `card`, `card_text`, `job`), and which picture goes with which placeable thing (`cards`) and house function (`jobs`).
+- **Import:** the icons are stored lossless (they are 1.25 MB in all and UI pictures show lossy marks); this is the one exception to the lossy rule for new textures.
+- **Flag:** `--noicons`.

@@ -2315,3 +2315,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Checks: screen-edge check 0 faults in 4 states at 3 sizes; UI test 20 checks 0 failed; rule tests 113 checks 0 failed; scripted game passes; island views unchanged (sea moves); browser build opens with 0 errors; download 53,385,936 bytes.
 - Not done / weak: no icons (U2); in Test tools the goal message can sit over the day slider; no key shortcuts for the new tools beyond the old keys.
 - The two asset packs for later chunks were made alongside by helper sessions and sit on their own branches until their chunks: wells (`run/W1-assets`) and icons (`run/U2-icons`).
+
+### U2 · Icons and build cards → v1.67 · Icons and build cards
+- 21 icons rendered from the kit's models and a few icon-only models (made by a helper session on `run/U2-icons`, merged into `run/U2`). Top bar, build cards and the house pop-up use them; sizes and the picture-to-thing map are in `godot/data/ui.json`.
+- Readings taken without asking: icons kept lossless (small, and sharper); families shown as three figures, faith as a cross; the Fountain card shows the old stand-in well until W1.
+- Weak: top-bar icons are about 20 px high (the bar height limits them); families and fuel are hard to read that small; stone and quarry are untextured kit blocks.
+- Checks: screen-edge check 0 faults; tests 133 checks 0 failed; browser build 0 errors; download 53,915,744 bytes.

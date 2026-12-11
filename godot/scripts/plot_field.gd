@@ -2445,6 +2445,8 @@ func _fill_picker() -> void:
 		var why := Uses.can(h, use)
 		var b := GameUI.style_button(_button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
 		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		GameUI.set_icon(b, str(GameUI.cfg.icons.jobs.get(use, "")), int(GameUI.cfg.icons.job))
 		if why != "":
 			b.disabled = true
 			b.text = " x  %s: %s " % [Uses.cfg.uses[use].pick, why]
