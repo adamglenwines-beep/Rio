@@ -27,7 +27,9 @@
    "boat_house_tall": "home",
    "boat_house": "home",
    "olive_press": "store_house",
-   "shellfish_stall": "fish_stall"
+   "shellfish_stall": "fish_stall",
+   "church_rustic": "chapel",
+   "church": "chapel"
   },
   "jobs": {
    "home": "home",
@@ -194,7 +196,9 @@
    "name": "Faith",
    "kinds": [
     "shrine",
-    "chapel"
+    "chapel",
+    "church_rustic",
+    "church"
    ]
   },
   {

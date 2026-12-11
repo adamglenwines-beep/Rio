@@ -1329,3 +1329,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Pictures: `--group=work` opens a group's cards; `--plotcheck` (with `--playtest`) tries a store house on an
   approved plot, beside it, and on it again with the player's say-so, and prints the approved count each time.
 
+## v1.79 · Blender buildings (12 Dec 2026, weekend run chunk F4)
+- The store house, the chapel, the stages of a building site and the staked-out site of a new town are now
+  Blender-made models in `godot/kit/props/buildings/` (list: `data/kit_buildings.json`; how they were made and how to
+  place each piece: `tools/kit/props/BUILDINGS.md`; script `tools/kit/props/buildings.py`). `prop_kit.gd` reads the
+  list like the other kits.
+- **Building sites** (`plot_field.gd _kit_site`): footing pieces along each wall, wall courses 1 m high added as the
+  walls rise, scaffolding with a ladder on the front, roof timbers, and builders' props. `play.json building.kit` =
+  false gives the code-drawn boxes back.
+- **Town site** (`_draw_town_site`): sixteen stakes with rope round the ring, the well shaft, a stone heap that grows
+  in three steps with the stone carried, and a coin chest once coin has come. `towns.json founding.kit` = false gives
+  the old one back.
+- **Two churches are placeable**: the rustic church and the church (Build → Faith). They are whole buildings with
+  their own stone base (`own_base`), kept clear of houses by `half`. No rule uses them yet beyond what a chapel does
+  (G5 makes the church a level-3 need).
+- **A church stands on a terrace.** A 20 m church found no ground level enough near the cove, so the churches accept
+  a 6 m fall (`drop`), are set with the door end at ground level, and get a plain code-drawn stone terrace under the
+  low side (`terrace`). The terrace is the one code-drawn part left.
+- Measured while wiring (also in `claude/engine-facts.md`): Godot's glTF import leaves "vertex colour as albedo" off
+  for the material on a mesh's first surface; `prop_kit.gd` sets it on every material after loading.
+
