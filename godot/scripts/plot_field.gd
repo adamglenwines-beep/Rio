@@ -111,6 +111,7 @@ var anywhere_btn: Button
 static var fountains_anywhere := false       # the framework's setting: wells only on springs unless this is on
 static var keep_clear := true                # v1.57: no house is built where a placed service stands (--overlap = as before)
 var blocked := 0                             # how many plots are left empty for that reason
+var _take_warn := {}                         # F3: the last "that would take approved plots" warning: {"kind", "at"}
 var _usable := []                            # the plan without the plots a service stands on
 var trade := {}                              # the game (v1.59): what Trades.work made of the town (who is fed, jobs, boats, stalls); F1: every town's day put together
 var trade_by := {}                           # F1: town id -> that town's own day (Trades.work is run town by town)
@@ -1096,7 +1097,10 @@ func springs() -> Array:
 
 ## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
 ## there. Returns "" or the reason it may not.
-func place_service(kind: String, at: Vector2) -> String:
+## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
+## the way lose their approval. Without it nothing is placed where it would take one.
+func place_service(kind: String, at: Vector2, take_plots := false) -> String:
+	var clicked := at
 	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
 	if not chk.ok:
 		return chk.why
@@ -1144,6 +1148,10 @@ func place_service(kind: String, at: Vector2) -> String:
 			if Towns.is_well(kind):
 				return "Houses stand too close to this spring: the piazza needs %.0f m clear all round the well." % float(Towns.cfg.piazza_radius)
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
+	var taken := approved_under(sq) if Play.on else []        # F3: approved plots are never taken silently
+	if not taken.is_empty() and not take_plots:
+		_take_warn = {"kind": kind, "at": clicked}
+		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
@@ -1168,6 +1176,9 @@ func place_service(kind: String, at: Vector2) -> String:
 			elif not later_well:
 				show_town(0)
 	placed.merge(extra)
+	for h in taken:                                           # the player agreed: these plots lose their approval
+		Play.unapprove(h)
+	_take_warn = {}
 	services.append(placed)
 	_save_services()
 	if Households.on or Towns.is_well(kind) or (keep_clear and _stands_on_plan(sq)):
@@ -1175,6 +1186,15 @@ func place_service(kind: String, at: Vector2) -> String:
 	else:
 		services_changed()
 	return ""
+
+
+## The approved plots with no house yet that a placed thing's kept-clear square would take (F3).
+func approved_under(sq: Array) -> Array:
+	var out := []
+	for h in _usable:
+		if h.kind != "annex" and Play.is_approved(h) and Plots._overlap(h.poly, sq):
+			out.append(h)
+	return out
 
 
 ## The named places of this ground, for naming towns (F1): [{"at", "label"}].
@@ -3343,7 +3363,8 @@ func _click() -> void:
 		_paint(Input.is_key_pressed(KEY_SHIFT))
 		return
 	if tool == "place":
-		note = place_service(place_kind, _hover)
+		var again: bool = not _take_warn.is_empty() and str(_take_warn.kind) == place_kind and (_take_warn.at as Vector2).distance_to(_hover) <= float(Play.cfg.approve.take_again)
+		note = place_service(place_kind, _hover, again)       # a second click on the same spot agrees to give the plots up (F3)
 		if note == "":
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()

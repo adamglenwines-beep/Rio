@@ -506,6 +506,9 @@ func _ready() -> void:
 			print("Households: worked out in %d ms" % (Time.get_ticks_msec() - t0))
 		if arg.begins_with("--tool=") and field:            # choose a tool, for pictures (U1)
 			field.set_tool(arg.trim_prefix("--tool="))
+		if arg.begins_with("--group=") and field and field.game_ui:   # open a Build group's cards, for pictures (F3)
+			field.game_ui.build_group = arg.trim_prefix("--group=")
+			field.game_ui.cards_open = true
 		if arg.begins_with("--hover=") and field and field.game_ui:   # open a top-bar hover panel, for pictures
 			field.game_ui._hover_id = arg.trim_prefix("--hover=")
 		if arg == "--uicheck" and field and field.game_ui:   # is anything off the screen or cut off? (U1)
@@ -643,6 +646,29 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	if OS.get_cmdline_user_args().has("--plotcheck"):      # F3: a store house beside approved plots leaves them alone; on top of them it warns first
+		var count := func() -> int: return field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()
+		Coin.purse += 3 * Coin.cost("store_house")
+		var free_plot = null                                  # an approved plot with no house yet
+		for h in field._usable:
+			if h.kind != "annex" and Play.is_approved(h) and not Play.homes.has(Play.plot_id(h)):
+				free_plot = h
+		if free_plot == null:
+			print("Plot check: no approved plot without a house to try")
+		else:
+			var n0: int = count.call()
+			var why_on: String = field.place_service("store_house", free_plot.c)
+			print("Plot check: a store house on an approved plot -> %s; approved plots %d -> %d (no change wanted)" % ["PLACED WITHOUT WARNING" if why_on == "" else why_on, n0, count.call()])
+			var beside := ""
+			var spot := Vector2.ZERO
+			for ring in range(2, 16):                            # the nearest spot beside it that will do
+				for k8 in 16:
+					if beside != "ok":
+						spot = (free_plot.c as Vector2) + Vector2.from_angle(TAU * k8 / 16.0) * 3.0 * ring
+						beside = "ok" if field.place_service("store_house", spot) == "" else "no"
+			print("Plot check: a store house on free ground %.0f m from that plot -> %s; approved plots %d -> %d (no change wanted)" % [spot.distance_to(free_plot.c), "placed" if beside == "ok" else "no free spot found", n0, count.call()])
+			var why_sure: String = field.place_service("store_house", free_plot.c, true)
+			print("Plot check: the same spot again, agreeing to give the plot up -> %s; approved plots %d -> %d" % ["placed" if why_sure == "" else why_sure, n0, count.call()])
 	for a in OS.get_cmdline_user_args():                   # --coindays=8: let the game's own clock run this many days and print the coin curve (F2)
 		if a.begins_with("--coindays="):
 			var day_s := float(Coin.cfg.rent.every_seconds)

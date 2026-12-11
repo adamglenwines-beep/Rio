@@ -74,6 +74,15 @@ static func plot_town(h: Dictionary) -> int:
 	return 0
 
 
+## Take one plot's approval back (F3: a building placed on it with the player's say-so).
+static func unapprove(h: Dictionary) -> void:
+	for i in range(approved.size() - 1, -1, -1):
+		if Plots._inside(h.poly, approved[i]):
+			approved.remove_at(i)
+			if i < approved_town.size():
+				approved_town.remove_at(i)
+
+
 ## Families housed: in every town, or (tid >= 0) in one.
 static func families(tid := -1) -> int:
 	var n := 0

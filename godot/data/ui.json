@@ -1,40 +1,210 @@
 {
-	"_about": "The game's screen layout (island-run-plan.md, U1; scripts/game_ui.gd). Manor Lords is the starting point: short numbers in a top bar, each opening a detail panel on hover; a tool bar at the bottom; a pop-up beside the clicked house; a small goal card; the test switches in a menu of their own, hidden until asked for. fade_in: seconds the bottom bar takes to fade in. hover_delay: seconds before a hover panel appears. colours (red, green, blue, each 0 to 1): panel = the background of every panel; raised = buttons and bar items; text = ordinary words; quiet = detail; heading = stronger headings (ochre); problem = the one soft red, only for things that are wrong; problem_plate = the dark red behind a problem number; accent = the outline of the chosen tool. min_contrast: tests/ui_test.gd checks every text colour against every background it is used on (the usual 4.5 to 1 for words, 3 to 1 for big headings). low_need: a need met for less than this share of families shows in the problem colour.",
-	"fade_in": 0.33,
-	"hover_delay": 0.1,
-	"toast_seconds": 7.0,
-	"low_need": 0.5,
-	"icons": {"on": true, "cards_per_row": 9, "about": "U2: pictures rendered from the game's models (data/icons.json). on=false or --noicons gives the text-only screen back. bar: icon width in the top bar; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name.", "bar": 28, "bar_item": 136, "card": 104, "card_text": 76, "job": 52, "cards": {"fountain": "well", "shrine": "shrine", "fish_stall": "fish_stall", "wood_store": "wood_store", "store_house": "store_house", "chapel": "chapel", "dock": "dock", "slipway": "slipway", "dockhouse": "dockhouse", "market_stall": "fish_stall", "boat_house_tall": "home", "boat_house": "home", "olive_press": "store_house"}, "jobs": {"home": "home", "fishing": "fishing", "woodcutter": "woodcutter", "quarry": "quarry"}},
-  "sizes": {"text": 15, "quiet": 13, "heading": 17, "bar_height": 44, "town_button": 150, "card_width": 320, "popup_width": 340},
-	"colours": {
-		"panel": [0.17, 0.16, 0.145],
-		"panel_alpha": 0.94,
-		"raised": [0.26, 0.245, 0.215],
-		"raised_hover": [0.3, 0.28, 0.245],
-		"text": [0.93, 0.91, 0.86],
-		"quiet": [0.8, 0.77, 0.71],
-		"heading": [0.91, 0.78, 0.5],
-		"problem": [0.98, 0.68, 0.62],
-		"problem_plate": [0.42, 0.14, 0.13],
-		"accent": [0.86, 0.68, 0.32]
-	},
-	"min_contrast": {"text": 4.5, "heading": 3.0},
-	"needs": ["water", "food", "fuel", "faith"],
-	"need_groups": {"water": ["water"], "food": ["food"], "fuel": ["fuel"], "faith": ["faith", "chapel"]},
-	"_need_groups_about": "Which of the households' needs each top-bar number counts (a level-2 family wants a chapel where a level-1 family wants a shrine: both are faith).",
-	"need_names": {"water": "Water", "food": "Food", "fuel": "Fuel", "faith": "Faith"},
-	"need_help": {
-		"water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
-		"food": "Food is fish: make a house near the shore a fishing family, and place a fish stall. A plain home near the stall gives its seller.",
-		"fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
-		"faith": "Faith needs a shrine within reach; a level-2 family wants a chapel."
-	},
-	"tools": [
-		{"id": "draw", "name": "Roads", "tip": "Draw paths: click points on the ground, Enter to finish. Plots appear beside the lane."},
-		{"id": "approve", "name": "Approve plots", "tip": "Drag over the outlined plots to approve them. Families build only on approved plots."},
-		{"id": "place", "name": "Build", "tip": "Place a building. Each costs coin."},
-		{"id": "use", "name": "Functions", "tip": "Click a house to see who lives there and to choose its function."},
-		{"id": "boxes", "name": "Boxes view (B)", "tip": "Every building as a flat box in the colour of its function."}
-	],
-	"help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up."
+ "_about": "The game's screen layout (island-run-plan.md, U1; scripts/game_ui.gd). Manor Lords is the starting point: short numbers in a top bar, each opening a detail panel on hover; a tool bar at the bottom; a pop-up beside the clicked house; a small goal card; the test switches in a menu of their own, hidden until asked for. fade_in: seconds the bottom bar takes to fade in. hover_delay: seconds before a hover panel appears. colours (red, green, blue, each 0 to 1): panel = the background of every panel; raised = buttons and bar items; text = ordinary words; quiet = detail; heading = stronger headings (ochre); problem = the one soft red, only for things that are wrong; problem_plate = the dark red behind a problem number; accent = the outline of the chosen tool. min_contrast: tests/ui_test.gd checks every text colour against every background it is used on (the usual 4.5 to 1 for words, 3 to 1 for big headings). low_need: a need met for less than this share of families shows in the problem colour.",
+ "fade_in": 0.33,
+ "hover_delay": 0.1,
+ "toast_seconds": 7.0,
+ "low_need": 0.5,
+ "icons": {
+  "on": true,
+  "cards_per_row": 9,
+  "about": "U2: pictures rendered from the game's models (data/icons.json). on=false or --noicons gives the text-only screen back. bar: icon width in the top bar; card: picture width on a build card; job: width in the house pop-up. cards and jobs map a placeable thing or a house function to a picture name.",
+  "bar": 28,
+  "bar_item": 136,
+  "card": 104,
+  "card_text": 76,
+  "job": 52,
+  "cards": {
+   "fountain": "well",
+   "shrine": "shrine",
+   "fish_stall": "fish_stall",
+   "wood_store": "wood_store",
+   "store_house": "store_house",
+   "chapel": "chapel",
+   "dock": "dock",
+   "slipway": "slipway",
+   "dockhouse": "dockhouse",
+   "market_stall": "fish_stall",
+   "boat_house_tall": "home",
+   "boat_house": "home",
+   "olive_press": "store_house"
+  },
+  "jobs": {
+   "home": "home",
+   "fishing": "fishing",
+   "woodcutter": "woodcutter",
+   "quarry": "quarry"
+  }
+ },
+ "sizes": {
+  "text": 15,
+  "quiet": 13,
+  "heading": 17,
+  "bar_height": 44,
+  "town_button": 150,
+  "card_width": 320,
+  "popup_width": 340,
+  "group_button": 150,
+  "group_height": 34
+ },
+ "colours": {
+  "panel": [
+   0.17,
+   0.16,
+   0.145
+  ],
+  "panel_alpha": 0.94,
+  "raised": [
+   0.26,
+   0.245,
+   0.215
+  ],
+  "raised_hover": [
+   0.3,
+   0.28,
+   0.245
+  ],
+  "text": [
+   0.93,
+   0.91,
+   0.86
+  ],
+  "quiet": [
+   0.8,
+   0.77,
+   0.71
+  ],
+  "heading": [
+   0.91,
+   0.78,
+   0.5
+  ],
+  "problem": [
+   0.98,
+   0.68,
+   0.62
+  ],
+  "problem_plate": [
+   0.42,
+   0.14,
+   0.13
+  ],
+  "accent": [
+   0.86,
+   0.68,
+   0.32
+  ]
+ },
+ "min_contrast": {
+  "text": 4.5,
+  "heading": 3.0
+ },
+ "needs": [
+  "water",
+  "food",
+  "fuel",
+  "faith"
+ ],
+ "need_groups": {
+  "water": [
+   "water"
+  ],
+  "food": [
+   "food"
+  ],
+  "fuel": [
+   "fuel"
+  ],
+  "faith": [
+   "faith",
+   "chapel"
+  ]
+ },
+ "_need_groups_about": "Which of the households' needs each top-bar number counts (a level-2 family wants a chapel where a level-1 family wants a shrine: both are faith).",
+ "need_names": {
+  "water": "Water",
+  "food": "Food",
+  "fuel": "Fuel",
+  "faith": "Faith"
+ },
+ "need_help": {
+  "water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
+  "food": "Food is fish: make a house near the shore a fishing family, and place a fish stall. A plain home near the stall gives its seller.",
+  "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
+  "faith": "Faith needs a shrine within reach; a level-2 family wants a chapel."
+ },
+ "tools": [
+  {
+   "id": "draw",
+   "name": "Roads",
+   "tip": "Draw paths: click points on the ground, Enter to finish. Plots appear beside the lane."
+  },
+  {
+   "id": "approve",
+   "name": "Approve plots",
+   "tip": "Drag over the outlined plots to approve them. Families build only on approved plots."
+  },
+  {
+   "id": "place",
+   "name": "Build",
+   "tip": "Place a building. Each costs coin."
+  },
+  {
+   "id": "use",
+   "name": "Functions",
+   "tip": "Click a house to see who lives there and to choose its function."
+  },
+  {
+   "id": "boxes",
+   "name": "Boxes view (B)",
+   "tip": "Every building as a flat box in the colour of its function."
+  }
+ ],
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up.",
+ "build_groups": [
+  {
+   "id": "town",
+   "name": "Town and water",
+   "kinds": [
+    "fountain"
+   ]
+  },
+  {
+   "id": "food",
+   "name": "Food and market",
+   "kinds": [
+    "fish_stall",
+    "market_stall"
+   ]
+  },
+  {
+   "id": "work",
+   "name": "Work and stores",
+   "kinds": [
+    "wood_store",
+    "store_house",
+    "olive_press"
+   ],
+   "rest": true
+  },
+  {
+   "id": "faith",
+   "name": "Faith",
+   "kinds": [
+    "shrine",
+    "chapel"
+   ]
+  },
+  {
+   "id": "harbour",
+   "name": "Harbour",
+   "kinds": [
+    "dock",
+    "slipway",
+    "dockhouse",
+    "boat_house_tall",
+    "boat_house"
+   ]
+  }
+ ],
+ "_build_groups_about": "F3: the Build strip is one slim row of these groups; clicking one opens only its cards, and picking a card closes them again so the ground is clear for placing. kinds = the placeable things in the group; a thing no group names goes to the one marked rest. sizes.group_button and group_height = the size of a group's button."
 }

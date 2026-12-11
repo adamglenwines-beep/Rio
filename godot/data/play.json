@@ -1,14 +1,15 @@
 {
  "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",
  "approve": {
-  "about": "The brush that approves plots. radius = metres round the mouse: every outlined plot whose middle is inside it is approved (or taken back, with Shift held or the brush set to 'take back'). colour = approved plots waiting for a family: red, green, blue and how solid the fill is.",
+  "about": "The brush that approves plots. radius = metres round the mouse: every outlined plot whose middle is inside it is approved (or taken back, with Shift held or the brush set to 'take back'). colour = approved plots waiting for a family: red, green, blue and how solid the fill is. F3: take_again = a second click within this many metres of a refused spot agrees to give up the approved plots a building would take.",
   "radius": 4.0,
   "colour": [
    0.35,
    0.85,
    0.35,
    0.28
-  ]
+  ],
+  "take_again": 3.0
  },
  "arrivals": {
   "about": "Families arrive on a clock. seconds = the plain wait between two families. The first first_families come at that pace whatever the town is like. After that the pace follows the share of needs the families already there have met: rate_no_needs times the plain pace when none are met, rate_all_needs times when all are, a straight line between. Under stop_below nobody comes at all (0 = somebody always comes, slowly). speeds: what the 'Families arrive' button multiplies the pace by.",

@@ -22,6 +22,9 @@ var strip: PanelContainer               # the row above the tool bar: what goes 
 var strip_box: HBoxContainer
 var strip_hint: Label
 var _strip_for := ""
+var strip_cards: HBoxContainer          # F3: the cards of the open Build group, above the slim row
+var build_group := ""                   # F3: which Build group is chosen ("" = none yet)
+var cards_open := false                 # F3: its cards are showing (they close once one is picked)
 var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
@@ -296,6 +299,11 @@ func _tool_bar() -> void:
 	add_child(strip)
 	var sv := VBoxContainer.new()
 	strip.add_child(sv)
+	strip_cards = HBoxContainer.new()                        # F3: only the open group's cards
+	strip_cards.add_theme_constant_override("separation", 8)
+	strip_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	strip_cards.visible = false
+	sv.add_child(strip_cards)
 	strip_box = HBoxContainer.new()
 	strip_box.add_theme_constant_override("separation", 8)
 	strip_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -476,9 +484,12 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0))
+	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
+		for c in strip_cards.get_children():
+			strip_cards.remove_child(c)
+			c.queue_free()
 		for c in strip_box.get_children():
 			strip_box.remove_child(c)
 			c.queue_free()
@@ -504,34 +515,56 @@ func _fill_strip() -> void:
 				fb.name = "Brush_" + fn
 				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
 				style_button(fb, t == "paint" and field.brush_use == fn)
-		elif t == "place":
+		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
-			var holder: Container = strip_box
-			var n_cards: int = field.service_order().size()
-			if n_cards > int(cfg.icons.get("cards_per_row", 9)):   # more cards than fit in one row: two rows (B1)
-				var grid := GridContainer.new()
-				grid.columns = int(ceil(n_cards / 2.0))
-				grid.add_theme_constant_override("h_separation", 8)
-				grid.add_theme_constant_override("v_separation", 6)
-				strip_box.add_child(grid)
-				holder = grid
-			for k in field.service_order():
-				var s: Dictionary = Households.cfg.services[k]
-				var b := _button(holder, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
-					field.place_kind = k
-					field.set_tool("place")
+			for g in build_groups():
+				var gb := _button(strip_box, str(g.name), "%s: %s" % [str(g.name), ", ".join(PackedStringArray((g.kinds as Array).map(func(k): return str(Households.cfg.services[k].name))))], func():
+					cards_open = not (cards_open and build_group == str(g.id))
+					build_group = str(g.id)
 					update())
-				b.custom_minimum_size = Vector2(120, 52)
-				if icon(str(cfg.icons.cards.get(k, ""))) != null:
-					set_icon(b, str(cfg.icons.cards[k]), int(cfg.icons.card), true)
-					b.custom_minimum_size = Vector2(float(cfg.icons.card) + 24.0, float(cfg.icons.card) * 0.75 + float(cfg.icons.card_text))
-				b.name = "Card_" + k
-				style_button(b, k == field.place_kind)
-				if Coin.cannot_afford(k) != "":
-					b.add_theme_color_override("font_color", col("problem"))
-					b.tooltip_text = Coin.cannot_afford(k)
+				gb.name = "Group_" + str(g.id)
+				gb.custom_minimum_size = Vector2(float(cfg.sizes.group_button), float(cfg.sizes.group_height))
+				style_button(gb, build_group == str(g.id))
+				if cards_open and build_group == str(g.id):
+					for k in g.kinds:
+						var s: Dictionary = Households.cfg.services[k]
+						var b := _button(strip_cards, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
+							field.place_kind = k
+							field.set_tool("place")
+							cards_open = false                        # the strip shrinks out of the way for placing
+							update())
+						b.custom_minimum_size = Vector2(120, 52)
+						if icon(str(cfg.icons.cards.get(k, ""))) != null:
+							set_icon(b, str(cfg.icons.cards[k]), int(cfg.icons.card), true)
+							b.custom_minimum_size = Vector2(float(cfg.icons.card) + 24.0, float(cfg.icons.card) * 0.75 + float(cfg.icons.card_text))
+						b.name = "Card_" + k
+						style_button(b, k == field.place_kind)
+						if Coin.cannot_afford(k) != "":
+							b.add_theme_color_override("font_color", col("problem"))
+							b.tooltip_text = Coin.cannot_afford(k)
+	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint()
 	strip_box.visible = strip_box.get_child_count() > 0
+
+
+## The Build groups (F3; data: ui.json build_groups), each with the placeable things of this
+## game that belong to it, in the game's order. A thing no group names goes to the group
+## marked "rest". Groups with nothing in them are left out.
+func build_groups() -> Array:
+	var order: Array = field.service_order()
+	var named := {}
+	for g in cfg.build_groups:
+		for k in g.kinds:
+			named[k] = true
+	var out := []
+	for g in cfg.build_groups:
+		var kinds := []
+		for k in order:
+			if (g.kinds as Array).has(k) or (bool(g.get("rest", false)) and not named.has(k)):
+				kinds.append(k)
+		if not kinds.is_empty():
+			out.append({"id": str(g.id), "name": str(g.name), "kinds": kinds})
+	return out
 
 
 func _process(delta: float) -> void:
