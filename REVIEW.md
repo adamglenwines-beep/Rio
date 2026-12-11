@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.68 | The well founds a town | Placing a well on a spring now makes the town's heart: the well, a round piazza, and the market place. Stalls can only go on a piazza. Five well looks, from a windlass on earth to a tiered fountain on marble, by number of families |
 | v1.67 | Icons and build cards | Small pictures rendered from the game's own models: on the top bar numbers, on each build card with its cost, and beside each house function. 21 icons made; 12 in use so far |
 | v1.66 | New screen layout | The tall side panel is gone: numbers along the top, tools along the bottom, a goal card top left, and a pop-up beside the house you click. Fits a 1280x720 screen. The old controls are behind **Test tools** |
 | v1.65 | The island: Capraia | **The game now opens on an island**: Capraia, 210 m by 375 m, with a port cove, wild west cliffs, terraced east slopes, springs and marked resources. The first-playable steps work at the cove |
@@ -58,6 +59,22 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.68 · The well founds a town
+**See it:** open the game (hard refresh); the label reads **v1.68 · The well founds a town**. Press **Build**, choose **Well**, click the blue ring by the cove. A round piazza appears with the well in the middle. Now try to put a **Fish Stall** on the grass: it is refused; put it on the piazza. To see all five looks at once: **Test tools**, then press **Well look** in the right-hand panel to step through them.
+![v1.68 piazza](godot/screenshots/review/v1.68-piazza.jpg)
+*The fixed piazza view with the ready-made test town. Left: v1.65, the old stand-in fountain on its little slab, houses right up to it. Right: v1.68, look 1 (a windlass well on beaten earth) with the fish stall on the piazza; the houses that stood there are gone.*
+![v1.68 well looks](godot/screenshots/review/v1.68-well-looks.jpg)
+*The five looks in the same spot, from the game (browser renderer): 1 basic well on beaten earth; 2 stone well-head with iron overthrow on rough paving; 3 small fountain on stone flags; 4 carved octagonal fountain on cobbles; 5 tiered fountain on chequered marble.*
+- **What changed:** the well is a new thing with rules behind it. One placement makes the well, a piazza 9.5 m in radius, and that town's market place. Wells go only on springs (as before). Houses keep out of the piazza; plants do not grow on it. A fish stall can only stand on a piazza, not right against the well and not hanging over the rim, and it belongs to that town. A well cannot be taken away while a stall stands on its piazza. Each family belongs to the town of its nearest well, and the well's look follows that town's families: 0, 5, 10, 18 and 28 families for looks 1 to 5 (a stand-in until town levels exist; `godot/data/towns.json`). The five wells were made in Blender with textures from the library, joints as real geometry and baked contact shading; the piazza paving uses the town paving shader with the v1.7 parallax, matched to each well's own apron. The game's hints now say to place the well first. Water reach is measured from the well, as before.
+- **Claude's read:** looks 2 and 5 are the best models; all five are clearly different from the game camera. The piazza itself is the weak part: it is a plain disc laid on the ground. It follows slopes instead of being levelled, it has no kerb or edge stones (looks 3 to 5 end in a hard circle), it does not join the lanes, and at 9.5 m it is big for a well that is 1.2 m across, so the middle looks empty until stalls stand on it. The well's own apron is flat, so on sloping ground there will be a small step between apron and piazza (the port cove is nearly flat). Reference: only the piazza fountain in your video stills was a real photo source (look 5 and look 4's cobbles); looks 1 to 3 are from general knowledge of Italian village wells, since the reference folder has no photo of a simple well.
+- **What got worse:** you must place the well before the first houses near the spring, or it is refused for houses standing too close (the message says so). The old order (houses first, fountain later) only works if you leave the spring clear. The download grew 2.8 MB.
+- **Only you can judge:** whether the piazza is the right size; whether the family numbers for each look feel right in play; whether a first well on bare earth is the start you want; how the paving colours sit against the lanes and the houses.
+- **Not done:** later wells costing stone and coin (that is chunk T2); a market stall for anything but fish; the piazza in the boxes view (the well shows as its old blue box).
+- **Checks:** new town tests 47 checks, 0 failed (wells only on springs, stalls only on a piazza, two towns stay apart, families counted per town, look thresholds); all tests 180 checks, 0 failed; the scripted game passes on the island and on the valley with the well placed first; screen-edge check 0 faults at the three sizes; the other island views are unchanged apart from the piazza and the moving sea; browser build opens here without errors.
+- **Timings (browser renderer, this machine):** start-up 5.1 s, re-planning the 90-house town 385 / 516 / 687 ms: the same as v1.65. Browser download: 56.7 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** `"on": false` in `godot/data/towns.json`, or `--notowns`, gives the old free-standing fountain and stalls back. **Well look** in Test tools (or `--welllook=1` to `5`) shows a chosen look.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.67 · Icons and build cards
 **See it:** open the game (hard refresh); the label reads **v1.67 · Icons and build cards**. Look along the top bar, then press **Build** at the bottom for the cards. With **Functions** chosen, click a house: each function has a small picture.

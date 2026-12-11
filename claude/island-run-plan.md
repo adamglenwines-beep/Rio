@@ -196,7 +196,7 @@ browser download under 100 MiB so it loads in a sensible time.
   can be mistaken for another at a glance (show the full set side by side in `REVIEW.md`).
 
 ### Stage 2: the heart of the town
-- [in progress: run/W1] **W1 · The well town centre.** The well becomes the heart of every town. **Placing a well
+- [x] v1.68 **W1 · The well town centre.** The well becomes the heart of every town. **Placing a well
   founds a town:** it makes the well, a piazza around it, and the market place for that town's
   stalls, all in one placement. **Wells only on springs.** Each town has its own market; stalls
   belong to the town whose piazza they stand in. The look grows with the town, from a basic well
