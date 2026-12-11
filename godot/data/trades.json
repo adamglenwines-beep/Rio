@@ -261,5 +261,12 @@
    "along": 1.1,
    "out": 0.55
   }
+ },
+ "stores": {
+  "about": "A2: the store house (magazzino). A producer (fishing, woodcutter) carries its spare to the nearest store house within its carry_reach instead of straight to a stall; with no store in reach it carries to the stall as before. A store passes what it holds to the stalls for that good within supply_reach walking effort of it, shared evenly, except stalls the player has switched off in the store's pop-up. Goods with no stall to go to stay in the store. loose_stone: with no store house anywhere the town can keep only this much stone (a heap by the quarry); with one, any amount.",
+  "store_house": {
+   "supply_reach": 320.0
+  },
+  "loose_stone": 6
  }
 }

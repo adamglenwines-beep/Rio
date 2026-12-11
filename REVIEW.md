@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.70 | The store house | A placeable store house (magazzino): producers in reach carry to it, and it supplies the stalls you switch on in its pop-up. Without one, stone is limited to a heap of 6. The building is a plain stand-in |
 | v1.69 | Woodcutters and quarries | Two new house functions: a woodcutter family (green; warms up to 10 families through the wood store, fewer far from the woods) and a quarry family (ochre; cuts stone for the town). The wood store no longer gives fuel for nothing on the island. Stone is counted on the top bar |
 | v1.68 | The well founds a town | Placing a well on a spring now makes the town's heart: the well, a round piazza, and the market place. Stalls can only go on a piazza. Five well looks, from a windlass on earth to a tiered fountain on marble, by number of families |
 | v1.67 | Icons and build cards | Small pictures rendered from the game's own models: on the top bar numbers, on each build card with its cost, and beside each house function. 21 icons made; 12 in use so far |
@@ -60,6 +61,20 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.70 · The store house
+**See it:** open the game (hard refresh); the label reads **v1.70 · The store house**. **Build** now has a **Store House** card (45 coin). Place one near the lane, then choose **Functions** and click it: the pop-up says what came in and lists every stall in its reach with a switch, *supplied* or *NOT supplied*.
+![v1.70 store house](godot/screenshots/review/v1.70-store-house.jpg)
+*Left: v1.69, the port-cove town with no store. Right: v1.70 from the other side of the piazza: the small hut with the red roof is the store house, and its pop-up shows wood and fish brought by three producer families and passed on to the fish stall and the wood store.*
+- **What changed:** a store house can be placed anywhere (it is not tied to the piazza). A fishing or woodcutter family carries its spare to the nearest store house within its carrying reach instead of straight to a stall; with no store in reach it carries to the stall as before. A store passes each good to the stalls for that good within its own reach (320 of walking effort), shared evenly; you switch single stalls off and on in the pop-up, and goods with no stall to go to stay in the store. Stone: with no store house the town keeps only a heap of 6; with one, all of it. Numbers in `godot/data/trades.json` under `stores`.
+- **Claude's read:** the rules and the pop-up work, and the choice is remembered. But in a one-well town the store changes little you can feel: the same families end up fed. It starts to matter with two stalls, or producers far from the stall, or stone. **The building is a stand-in drawn by code** (a pale box with a tiled roof and a door); it is not a Blender model and it looks it. The pale slabs under the shrine, stall and wood store are the old plinths and look just as plain next to the new well.
+- **What got worse:** one more card in Build; one more thing to explain. Goods held back in a store are not sold, so switching every stall off starves the town (the pop-up says where the goods are).
+- **Only you can judge:** whether choosing stalls per store is the control you wanted, or whether it should be per good; the reach; the heap of 6 stone; whether the store house should be tied to the piazza.
+- **Not done:** a proper store house model; showing stock on the building; a store does not hold goods from one day to the next (each day is worked out fresh, as fish always was).
+- **Checks:** trade tests 50 → 62 checks (store takes the catch, passes it on, switched-off stall gets none, two stalls share, out-of-reach stall not offered, wood goes through too, the stone heap); all tests 214 checks, 0 failed; scripted game passes with a store house placed; screen-edge check 0 faults at the three sizes; island views unchanged; browser build opens here without errors.
+- **Timings:** start-up 5.2 s, re-planning 366 / 506 / 692 ms (as before). Browser download: 56.7 MB (54.1 MiB), limit 100 MiB.
+- **Switch:** take `store_house` out of `services` in `godot/data/play.json` to remove the card; delete `loose_stone`'s limit by setting it very high.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.69 · Woodcutters and quarries
 **See it:** open the game (hard refresh); the label reads **v1.69 · Woodcutters and quarries**. Play to the first houses, choose **Functions**, click a house: the list now offers **A woodcutter family** and **A quarry family**, each greyed out with the reason if the house is too far from the woods or the stone (the signs on the island show where they are). Rest the mouse on **Fuel** and **Stone** at the top.

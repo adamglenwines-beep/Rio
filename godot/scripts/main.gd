@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.69 · Woodcutters and quarries"
+const VERSION := "v1.70 · The store house"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -466,6 +466,14 @@ func _ready() -> void:
 				field.refresh(false)
 		if arg.begins_with("--pick=") and field:            # open the function picker on the house nearest x,z (for pictures, v1.57)
 			var pk := arg.trim_prefix("--pick=").split(",")
+			var psv = null
+			for sv in field.services:                            # a placed thing right there: its pop-up instead (A2)
+				if (sv.at as Vector2).distance_to(Vector2(float(pk[0]), float(pk[1]))) < 2.0:
+					psv = sv
+			if psv != null:
+				field.set_tool("use")
+				field._fill_service_popup(psv)
+				continue
 			var ph = Uses.house_near(field.plots.houses, Vector2(float(pk[0]), float(pk[1])))
 			if ph == null:
 				for h in field.plots.houses:
@@ -592,6 +600,9 @@ func _play_test(stage: String) -> void:
 	for s in T.services:
 		if founded and s == T.services[0]:
 			continue
+		if Coin.cannot_afford(s[0]) != "":                     # the script does not wait for rent days
+			print("Play test: (the script adds %d coin for the %s)" % [Coin.cost(s[0]), s[0]])
+			Coin.purse += Coin.cost(s[0])
 		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
 		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
 	field.refresh(false)

@@ -2335,3 +2335,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 - Readings taken without asking: woodcutter within 80 m of the woods' edge, 10 families at up to 20 m falling to 4; quarry within 60 m, 2 stone per family per rent day; quarry colour ochre; the wood store needs no seller; the valley keeps the free wood store because it has no woods.
 - Worse: fuel is short at the port cove (woods are about 60 m away), so the start is harder.
 - Checks: all tests 202 / 0 failed; scripted game; UI check 0 faults; views unchanged; browser build 0 errors.
+
+### A2 · The store house → v1.70 · The store house
+- Store rules in `trades.gd`; pop-up switches per stall; tests 50 → 62.
+- Readings taken without asking: a store supplies every stall in its reach unless switched off (rather than none until chosen); shared evenly; cost 45 coin; not tied to the piazza; stone capped at 6 without a store; nothing is carried over from day to day.
+- Stand-in: the building is drawn by code (box, tiled roof, door), not a Blender model. Said so in REVIEW.
+- Checks: all tests 214 / 0 failed; scripted game; UI check 0 faults; views unchanged; browser build checked at publish.

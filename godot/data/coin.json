@@ -7,7 +7,8 @@
   "shrine": 40,
   "fish_stall": 25,
   "market_stall": 25,
-  "wood_store": 20
+  "wood_store": 20,
+  "store_house": 45
  },
  "refund_share": 0.5,
  "rent": {
@@ -26,7 +27,10 @@
   {
    "name": "Fed and watered: 12 families with water and food",
    "families": 12,
-   "needs": ["water", "food"],
+   "needs": [
+    "water",
+    "food"
+   ],
    "reward": 80
   },
   {

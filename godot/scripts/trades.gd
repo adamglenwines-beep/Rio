@@ -67,8 +67,11 @@ static func reset() -> void:
 
 ## The end of a day: what the trades made goes into the town's stock.
 static func day(w: Dictionary) -> void:
+	ready()
 	for g in w.get("made", {}):
 		stock[g] = int(stock.get(g, 0)) + int(w.made[g])
+		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
+			stock[g] = mini(int(stock[g]), int(cfg.stores.loose_stone))
 
 
 ## One day's work, calculated (nobody is shown walking). `hh`: the household rules object,
@@ -88,7 +91,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	for g in cfg.goods:
 		if g == "about":
 			continue
-		out.goods[g] = {"caught": 0, "own": 0, "carried": 0, "no_stall": 0, "sold": 0, "left": 0, "makers": 0}
+		out.goods[g] = {"caught": 0, "own": 0, "carried": 0, "no_stall": 0, "sold": 0, "left": 0, "makers": 0, "in_store": 0}
 		if not out.supplied.has(cfg.goods[g].need):
 			out.supplied[cfg.goods[g].need] = {}
 	var houses: Array = town.get("houses", [])
@@ -112,6 +115,27 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		efforts.append(per)
 		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
+	# the store houses (A2), and the effort from every door and every stall to each of them
+	var stores := []
+	var store_eff := []
+	for si in services.size():
+		var s: Dictionary = services[si]
+		if not cfg.get("stores", {}).has(s.kind):
+			continue
+		var dist := hh.effort_map([s.kind], [s])
+		var per := {}
+		for h in houses:
+			var a: Array = at[h.id]
+			per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+		store_eff.append(per)
+		var links := []
+		for k in stalls.size():
+			var sv: Dictionary = services[stalls[k].service]
+			var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
+			var e: float = INF if a2[0] < 0 else float(a2[1]) + dist[a2[0]]
+			if e <= float(cfg.stores[s.kind].supply_reach):
+				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
+		stores.append({"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0})
 	# 1. sellers: each stall takes the nearest house with no function within staffing reach;
 	#    a house gives one seller, to one stall
 	var busy := {}
@@ -161,12 +185,40 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if stalls[k].good == T.good and efforts[k][h.id] <= td:
 				td = efforts[k][h.id]
 				to = k
-		if to < 0:
+		var store := -1                                      # a store house in reach takes it first (A2)
+		var sd := float(T.carry_reach)
+		for k in stores.size():
+			if store_eff[k][h.id] <= sd:
+				sd = store_eff[k][h.id]
+				store = k
+		if store >= 0:
+			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
+			stores[store].carriers += 1
+			G.carried += spare
+		elif to < 0:
 			G.no_stall += spare
 		else:
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
 			G.carried += spare
+	# 2b. each store passes what it holds to the stalls it supplies, shared evenly (A2)
+	for st in stores:
+		for good in st.stock:
+			var to_stalls := []
+			for l in st.links:
+				if l.on and stalls[l.stall].good == good:
+					to_stalls.append(l)
+			to_stalls.sort_custom(func(a, b): return a.effort < b.effort)
+			var n := int(st.stock[good])
+			if to_stalls.is_empty():
+				out.goods[good].in_store = int(out.goods[good].get("in_store", 0)) + n
+				continue
+			for i in to_stalls.size():
+				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
+				stalls[to_stalls[i].stall].stock += share
+				stalls[to_stalls[i].stall]["from_store"] = int(stalls[to_stalls[i].stall].get("from_store", 0)) + share
+			st.passed[good] = n
+	out["stores"] = stores
 	# 3. sales: every other family buys at a staffed stall in reach of its door, the nearest served first
 	var pairs := []
 	for k in stalls.size():
