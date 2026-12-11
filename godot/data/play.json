@@ -445,7 +445,34 @@
     66,
     -66
    ]
-  ]
+  ],
+  "town2": {
+   "about": "T2 (--town2): after the usual script, a well on the Cala del Ceppo spring, a day with no lane, then this lane from the end of the first one, days until the town is founded, the brush along the lane's last `brush_last` metres, and `arrive` more families.",
+   "well": [
+    57,
+    60
+   ],
+   "lane": [
+    [
+     92,
+     12
+    ],
+    [
+     88,
+     30
+    ],
+    [
+     78,
+     46
+    ],
+    [
+     64,
+     56
+    ]
+   ],
+   "brush_last": 60,
+   "arrive": 4
+  }
  },
  "building": {
   "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in.",

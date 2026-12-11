@@ -122,6 +122,8 @@ var move_boat := Callable()                  # supplied by main.gd: (node, trans
 var sites_node := Node3D.new()               # building sites: new houses going up in stages (C1)
 var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
 var _built := {}                             # house ids that have been drawn once (they do not go up in stages again)
+var _settler_stage := false
+var _stock_fed := 0                           # families fed today from the settlers' own food (T2)
 var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
 var colours_btn: Button
@@ -201,8 +203,17 @@ func refresh(replan := true) -> void:
 	_usable = usable
 	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
 		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
+		Play.origins = []                                       # T2: later towns fill from their own wells; sites take nobody
+		var ws := Towns.wells(services) if Towns.on else []
+		for wi in range(1, ws.size()):
+			Play.origins.append(services[ws[wi]].at)
+		Play.blocked = _by_site
+		var was_arrive := _arrive_refresh
+		_move_settlers(usable)
 		var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
 		_arrivals = 0
+		if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
+			_settler_stage = true
 		plots.houses = settled.houses
 		_empty = settled.empty
 	elif Growth.on:
@@ -267,7 +278,145 @@ func households_town() -> Dictionary:
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h)})
-	return {"lanes": lanes, "houses": houses, "services": services}
+	var svs := []                                            # T2: a site serves nobody; with two towns everything is marked with its town
+	var many := Towns.on and Towns.wells(services).size() > 1
+	for s in services:
+		var c: Dictionary = s
+		if s.has("site") or many:
+			c = s.duplicate()
+		if s.has("site"):
+			c.kind = "site"
+		if many:
+			c["town"] = Towns.town_of(s.at, services)
+		svs.append(c)
+	if many:
+		for h in houses:
+			h["town"] = Towns.town_of(h.at, services)
+	return {"lanes": lanes, "houses": houses, "services": svs}
+
+
+## One town's own numbers, for its well's pop-up (T2): families and each need.
+func town_lines(well: int) -> String:
+	var n := 0
+	var met := {}
+	for fam in last_fams:
+		var q := str(fam.house).split(",")
+		if q.size() != 2 or Towns.town_of(Vector2(float(q[0]), float(q[1])), services) != well:
+			continue
+		n += 1
+		for need in fam.needs:
+			if not met.has(need):
+				met[need] = 0
+			if bool(fam.needs[need].met):
+				met[need] += 1
+	var t := "This town: %d famil%s." % [n, "y" if n == 1 else "ies"]
+	for need in met:
+		t += " %s %d of %d." % [str(need).capitalize(), int(met[need]), n]
+	if Founding.food > 0 and well == Towns.town_of(Founding.due_at, services):
+		t += "\nFood they brought: enough for %d more family-days." % Founding.food
+	if Founding.due > 0 and well == Towns.town_of(Founding.due_at, services):
+		t += "\n%d settler famil%s still to come: approve plots round this well." % [Founding.due, "y" if Founding.due == 1 else "ies"]
+	return t
+
+
+## Is this site joined to the old town's well by lanes (T2)? Carriers walk the lanes.
+func site_connected(s: Dictionary) -> bool:
+	var w := Towns.town_of(s.at, services)
+	if w < 0:
+		return false
+	var town := households_town()
+	households.set_lanes(town.lanes)
+	var dist := households.effort_map([str(services[w].kind)], [services[w]])
+	var a: Array = households._attach(s.at, float(s.get("y", 0.0)))
+	return a[0] >= 0 and dist[a[0]] < INF
+
+
+## The families of the old town with no job: plain homes that are not a stall's seller (T2).
+## Returns plot ids, the furthest from the old well first.
+func jobless_homes(old_well: int) -> Array:
+	var sellers := {}
+	for st in trade.get("stalls", []):
+		sellers[str(st.seller)] = true
+	var out := []
+	for h in plots.houses:
+		if h.kind == "annex" or str(h.get("use", "")) != "home" or sellers.has(house_id(h)):
+			continue
+		if Towns.town_of(h.m, services) != old_well or int(Play.homes.get(Play.plot_id(h), 0)) <= 0:
+			continue
+		for k in int(Play.homes[Play.plot_id(h)]):
+			out.append([-(h.m as Vector2).distance_to(services[old_well].at), Play.plot_id(h)])
+	out.sort_custom(func(a, b): return a[0] < b[0])
+	return out.map(func(e): return e[1])
+
+
+## One day at every construction site (T2): carriers bring stone and coin; a finished site
+## becomes a town. Returns what happened, in words ("" = nothing).
+func sites_day() -> String:
+	var said := ""
+	for s in services:
+		if not s.has("site"):
+			continue
+		var conn := site_connected(s)
+		var got := Founding.deliver(s.site, int(Trades.stock.get("stone", 0)), Coin.purse, conn)
+		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - int(got.stone)
+		Coin.purse -= int(got.coin)
+		if not conn:
+			said = "The new town's site is waiting: no lane joins it to the town. Draw one with Roads."
+		elif Founding.done(s.site):
+			var old := Towns.town_of(s.at, services)
+			var free := jobless_homes(old).size()
+			s.erase("site")
+			Founding.found(s.at, free)
+			said = "A new town is founded! %d famil%s with no job will move there: approve plots round its well." % [Founding.due, "y" if Founding.due == 1 else "ies"]
+			services_changed()
+			refresh(false)
+		else:
+			var w := Founding.wants(s.site)
+			said = "Carriers took %d stone and %d coin to the new town's site; it still wants %d stone and %d coin." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
+	return said
+
+
+## Settlers move to the new town while it has approved plots with room (T2). `usable`: the plots.
+func _move_settlers(usable: Array) -> void:
+	if Founding.due <= 0 or _replanned:
+		return
+	var new_well := Towns.town_of(Founding.due_at, services)
+	var old_well := -1
+	for w in Towns.wells(services):
+		if w != new_well and (old_well < 0 or (services[w].at as Vector2).distance_to(Founding.due_at) < (services[old_well].at as Vector2).distance_to(Founding.due_at)):
+			old_well = w
+	if new_well < 0 or old_well < 0:
+		return
+	var from := jobless_homes(old_well)
+	var slots := []
+	for h in usable:
+		if h.kind == "annex" or not Play.is_approved(h) or Towns.town_of(h.m, services) != new_well:
+			continue
+		var most := maxi(1, Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
+		for f in range(int(Play.homes.get(Play.plot_id(h), 0)), mini(most, maxi(1, int(h.floors) - 1))):
+			slots.append([(h.m as Vector2).distance_to(Founding.due_at) + f * 6.0, Play.plot_id(h)])
+	slots.sort_custom(func(a, b): return a[0] < b[0])
+	var k := 0
+	while Founding.due > 0 and k < slots.size() and k < from.size():
+		if Founding.move(Play.homes, from[k], slots[k][1]):
+			note = "A family moved from the old town to the new one (%d moved, %d still to come)." % [Founding.moved, Founding.due]
+			_arrive_refresh = true                                # their new house goes up in stages
+		k += 1
+	if from.is_empty() and Founding.due > 0:                   # nobody is free to go after all
+		Founding.due = 0
+
+
+## Plots that lie by a site still being founded: nobody settles there yet (T2).
+func _by_site(h: Dictionary) -> bool:
+	var bd := INF
+	var site := false
+	for s in services:
+		if Towns.cfg.well == str(s.kind):
+			var d := (s.at as Vector2).distance_to(h.m)
+			if d < bd:
+				bd = d
+				site = s.has("site")
+	return site
 
 
 ## The square a placed service stands on, `extra` metres larger all round, as four corners.
@@ -413,6 +562,36 @@ static func dock_length() -> float:
 	for c in D.chain:
 		z += float(PropKit.pieces[c[0]].length_m)
 	return z + float(PropKit.pieces[D.head[0]].get("length_m", 4.8))
+
+
+## A town's construction site (T2): the piazza staked out, the well-shaft begun under a wooden
+## tripod, and the stone that has been carried there in a heap. Drawn by code.
+func _draw_town_site(root: Node3D, s: Dictionary, mb: MeshBuilder) -> void:
+	var o := root.position
+	var r := float(Towns.cfg.piazza_radius)
+	var wood := Color(0.52, 0.38, 0.24)
+	var stone := Color(0.70, 0.67, 0.61)
+	for k in 16:                                              # stakes round the piazza to be
+		var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(TAU * k / 16.0) * r
+		mb.box("wood", _g3(q, 0.45), Vector3(0.1, 0.9, 0.1), Basis.IDENTITY, wood)
+	for k in 10:                                              # the well-shaft: a ring of rough blocks
+		var a := TAU * k / 10.0
+		mb.box("stone", o + Vector3(cos(a) * 1.1, 0.2, sin(a) * 1.1), Vector3(0.55, 0.5, 0.4), Basis(Vector3.UP, -a + PI / 2), stone.darkened(0.05 * (k % 3)))
+	for k in 3:                                               # tripod with a bucket rope
+		var a2 := TAU * k / 3.0 + 0.4
+		var foot := Vector3(cos(a2) * 1.7, 0.0, sin(a2) * 1.7)
+		var top := Vector3(0, 3.2, 0)
+		var dirv := (top - foot).normalized()
+		var bas := Basis(Quaternion(Vector3.UP, dirv))
+		mb.box("wood", o + (foot + top) * 0.5, Vector3(0.12, foot.distance_to(top), 0.12), bas, wood)
+	mb.box("wood", o + Vector3(0, 2.0, 0), Vector3(0.03, 2.4, 0.03), Basis.IDENTITY, Color(0.75, 0.68, 0.5))
+	var have := int(s.site.stone)                              # the stone carried so far, stacked beside it
+	for k in have:
+		var col := k % 4
+		var row := k / 4
+		mb.box("stone", o + Vector3(3.2 + col * 0.62, 0.2 + row * 0.42, 1.5 + (row % 2) * 0.15), Vector3(0.58, 0.4, 0.5), Basis(Vector3.UP, 0.08 * ((k * 7) % 5 - 2)), stone.lightened(0.04 * (k % 3)))
+	for k in 4:                                               # planks and a barrow's worth of timber
+		mb.box("wood", o + Vector3(-3.4, 0.08 + k * 0.09, -1.0 + k * 0.12), Vector3(2.6, 0.07, 0.28), Basis(Vector3.UP, 0.5 + 0.06 * k), wood.lightened(0.1))
 
 
 ## A harbour piece (B1): the kit pieces of a dock, a slipway or a dockhouse, facing the sea, all
@@ -717,6 +896,17 @@ func _households_turn() -> void:
 	trade = {}
 	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
 		trade = Trades.work(town, households)
+		_stock_fed = 0
+		if Founding.food > 0 and Towns.on:                     # T2: the new town's families eat what they brought
+			var nw := Towns.town_of(Founding.due_at, services)
+			for h in town.houses:
+				if int(h.get("town", -1)) != nw:
+					continue
+				for f in int(h.get("home_floors", 1)):
+					var fk := "%s/%d" % [h.id, f]
+					if not trade.fed.has(fk) and _stock_fed < Founding.food:
+						trade.fed[fk] = "the food they brought"
+						_stock_fed += 1
 		town["supply"] = {"food": trade.fed}
 		if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
 			town["supply"]["fuel"] = trade.supplied.get("fuel", {})
@@ -838,6 +1028,8 @@ func place_service(kind: String, at: Vector2) -> String:
 			return poor
 		Coin.pay(kind)
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if Play.on and Towns.is_well(kind) and bool(Founding.cfg().on) and not Towns.wells(services).is_empty():
+		placed["site"] = Founding.new_site()                    # a second town starts as a construction site (T2)
 	placed.merge(extra)
 	services.append(placed)
 	_save_services()
@@ -994,6 +1186,9 @@ func services_changed() -> void:
 		root.name = s.kind
 		root.position = Vector3(s.at.x, s.y, s.at.y)
 		services_node.add_child(root)
+		if s.has("site"):                                      # a town being founded (T2)
+			_draw_town_site(root, s, mb)
+			continue
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
 			continue
@@ -2153,6 +2348,12 @@ func _play_tick(delta: float) -> void:
 	if got >= 0:
 		Trades.day(trade)                                       # the quarries' stone goes into the town's stock (A1)
 		note = "Rent day: %d coin came in, %d went on upkeep." % [got, Coin.last_upkeep]
+		Founding.eat(_stock_fed)                               # the settlers' own food goes down (T2)
+		var told := sites_day()
+		if told != "":
+			note = told
+			if game_ui:
+				game_ui.toast(told)
 		_households_panel()
 		_status()
 	var wait := Play.arrival_seconds(Play.families(), float(hh.get("wealth", 0.0)), Growth.speed)
@@ -2377,6 +2578,7 @@ func new_game() -> void:
 	saved_services = []
 	Uses.choices = []
 	Play.reset()
+	Founding.reset()
 	Coin.reset()
 	Trades.reset()
 	last_fams = []
@@ -2792,6 +2994,9 @@ func _sync_houses() -> void:
 				site.key = key
 				(house_nodes[key] as Node3D).visible = false
 		_built[house_id(h)] = true
+	if _settler_stage:
+		_settler_stage = false
+		_arrive_refresh = false
 
 
 func _ribbon(mb: MeshBuilder, pts: PackedVector2Array, half: float, y: float, col: Color) -> void:
@@ -3086,6 +3291,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 	var body := GameUI.style_label(Label.new(), "text")
 	var n: Array = hh.get("needs", {}).get(str(sc.serves), [0, 0])
 	body.text = "Serves: %s\nIn the whole town %d of %d families have %s in reach." % [str(sc.serves), int(n[0]), int(n[1]), str(sc.serves)]
+	if s.has("site"):                                          # a town being founded (T2)
+		var w := Founding.wants(s.site)
+		var F: Dictionary = Founding.cfg()
+		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone), int(s.site.coin), int(F.coin)]
+		body.text += "\nEach rent day carriers bring up to %d stone and %d coin from the old town along the lanes." % [int(F.stone_per_day), int(F.coin_per_day)]
+		if not site_connected(s):
+			body.text += "\nNO LANE joins this site to the town, so nothing can be carried. Draw one with Roads."
+		elif int(w.stone) > 0 and int(Trades.stock.get("stone", 0)) == 0:
+			body.text += "\nThe old town has no stone to send: it needs quarry families."
+		body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
+	elif Towns.is_well(str(s.kind)) and Towns.wells(services).size() > 1:   # each town's own numbers (T2)
+		body.text += "\n" + town_lines(services.find(s))
 	if s.kind == "fish_stall":
 		body.text += fish_lines()
 	if s.kind == "wood_store" and wood_lines() != "":

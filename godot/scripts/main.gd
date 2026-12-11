@@ -637,6 +637,64 @@ func _play_test(stage: String) -> void:
 	if far != null:
 		print("Play test: the plot furthest inland is %.0f m from the sea -> fishing there: %s" % [field.shore_dist(far), "allowed" if Trades.can("fishing", field.shore_dist(far)) == "" else Trades.can("fishing", field.shore_dist(far))])
 	print("Households: %d families; needs %s" % [int(field.hh.get("families", 0)), str(field.hh.get("needs", {}))])
+	var site_only := OS.get_cmdline_user_args().has("--town2=site")   # stop while it is still a site, for a picture
+	if (OS.get_cmdline_user_args().has("--town2") or site_only) and T.has("town2"):   # founding a second town (T2)
+		var T2: Dictionary = T.town2
+		var counts := func() -> String:
+			var f := Towns.families(field.services, field.last_fams)
+			var parts := PackedStringArray()
+			for w in f:
+				parts.append("town at %s: %d" % [field.services[w].at, int(f[w])])
+			return ", ".join(parts)
+		print("Town 2: before -> ", counts.call(), "; jobless in the first town: ", field.jobless_homes(Towns.wells(field.services)[0]).size())
+		if Coin.cannot_afford("fountain") != "":
+			print("Town 2: (the script adds %d coin for the well)" % Coin.cost("fountain"))
+			Coin.purse += Coin.cost("fountain")
+		var why2: String = field.place_service("fountain", Vector2(T2.well[0], T2.well[1]))
+		var site: Dictionary = field.services[-1]
+		print("Town 2: well placed on the Cala del Ceppo spring%s -> %s" % ["" if why2 == "" else " REFUSED: " + why2, "a construction site" if site.has("site") else "NOT a site"])
+		print("Town 2: a day with no lane -> ", field.sites_day(), " Site holds ", site.get("site", {}))
+		var lane2 := []
+		for q in T2.lane:
+			lane2.append(Vector2(q[0], q[1]))
+		field.plots.add_path(lane2, false)
+		field.refresh()
+		print("Town 2: a lane drawn to the site -> joined: ", field.site_connected(site))
+		var days2 := 0
+		while site.has("site") and days2 < (1 if site_only else 12):
+			days2 += 1
+			var w2 := Founding.wants(site.site)
+			if int(Trades.stock.get("stone", 0)) < mini(int(w2.stone), int(Founding.cfg().stone_per_day)) or Coin.purse < mini(int(w2.coin), int(Founding.cfg().coin_per_day)):
+				print("Town 2: (the script tops up the old town's stone and coin: it does not wait for the quarry or for rent)")
+				Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + int(Founding.cfg().stone_per_day)
+				Coin.purse += int(Founding.cfg().coin_per_day)
+			print("Town 2: day %d -> %s" % [days2, field.sites_day()])
+		print("Town 2: founded: %s after %d days with a lane; settlers due %d; food brought %d family-days" % [str(not site.has("site")), days2, Founding.due, Founding.food])
+		if site_only:
+			field.services_changed()
+			field.picked = site.at
+		var run := 0.0 if not site_only else 1e9
+		for i in range(lane2.size() - 1, 0, -1):               # the brush along both sides of the lane's end
+			var a2: Vector2 = lane2[i]
+			var b2: Vector2 = lane2[i - 1]
+			var n2 := (b2 - a2).normalized().orthogonal()
+			var along := 0.0
+			while along < a2.distance_to(b2) and run < float(T2.brush_last):
+				for side in [-1.0, 1.0]:
+					field._hover = a2.lerp(b2, along / a2.distance_to(b2)) + n2 * side * 6.5
+					field._paint(false)
+				along += 4.0
+				run += 4.0
+		field.refresh(false)
+		for i in 4:                                           # settlers move as plots have room
+			field.refresh(false)
+		print("Town 2: plots approved round the new well -> ", counts.call(), "; moved ", Founding.moved, ", still due ", Founding.due)
+		if not site_only:
+			arrive.call(int(T2.arrive))
+		print("Town 2: %d more families arrive -> %s" % [int(T2.arrive), counts.call()])
+		var nw: int = Towns.town_of(site.at, field.services)
+		print("Town 2: the new town's own numbers -> ", field.town_lines(nw).replace("\n", " | "))
+		print("Town 2: the first town's own numbers -> ", field.town_lines(Towns.wells(field.services)[0]).replace("\n", " | "))
 	for a in OS.get_cmdline_user_args():                   # --dayphase=0.2: the part of the day, for pictures; --stagedemo: three houses part built (C1)
 		if a.begins_with("--dayphase="):
 			Coin.clock = float(a.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
