@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.86 | House levels | A new home costs the town **1 stone and 2 wood**, carried by families without work. Houses have **three levels**: a family moves up when its level's needs are met and the town can pay the bigger home; each level adds a storey. Wood is in the top bar |
 | v1.85 | Approval | Each town has an **approval** score in the top bar (hover it for the parts). It sets how fast families arrive: none under 35%, up to twice the plain pace at 100%. A town held under 25% for two days loses a family a day |
 | v1.84 | Church ladder | Faith climbs in three steps: a **shrine** for level-1 families, a **chapel** for level 2, a **church** for level 3. A higher step also serves the lower ones. Level-2 houses with every need met now move up to level 3 |
 | v1.83 | Clothing (placeholder chain) | The first two-step chain, with **placeholder names** for you to swap: a **fibre gatherer** near the marked fibre field, a **clothing workshop** in any house, and a **clothing stall**. Nothing needs clothing yet; level-3 houses will |
@@ -76,6 +77,20 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.86 · House levels
+**See it:** open the game (hard refresh); the label reads **v1.86 · House levels**. The top bar has **Wood** beside Stone. Found a town, make one house a **quarry** family and one a **woodcutter**: from the seventh family on, each new home takes 1 stone and 2 wood from the stock (hover **Families** when nobody comes: it says what is missing). Click a house: the pop-up starts "Level 1 of 3 house" and lists what moving up costs and what the next level asks for. Give level-1 families a shrine and a second kind of food and they move up; the house gains a storey.
+![v1.86 levels](godot/screenshots/review/v1.86-levels.jpg)
+*The port at the end of the scripted game: 30 families, 12 of them at level 3. Houses that moved up have gained storeys (the green and yellow houses in the middle are four floors).*
+- **What changed:** (a) *Homes cost materials:* 1 stone and 2 wood from the town's stock; a town's first 6 families build for nothing so it can get started. (b) *Carriers:* families without work carry the materials; with fewer than 2 of them a building site goes up at about a third of the speed. (c) *Wood is stock:* a woodcutter family adds 2 wood a day on top of the fuel it sells. (d) *Three levels:* level 1 asks for water, food, fuel and a shrine; level 2 for two kinds of food and a chapel; level 3 for three kinds of food, a church, clothing and wine at the osteria. Moving up costs 2 stone + 2 wood, then 4 + 4. (e) *It shows:* a storey per level, and the pop-up says the level. (f) *Top bar:* stone, wood and the four needs are picture and number only so the bar fits; the version label is shorter for the same reason.
+- **Where it differs from Manor Lords and from `claude/game-framework.md`:** a family moves up when the needs of its **current** level are met (in Manor Lords the plot must already have the next level's needs). The framework's bread, pottery, olive oil, market hall and piazza are not in; "better plaster" by level is not in either: only the extra storey shows the level.
+- **Claude's read:** the loop now has a real middle: stone and wood matter from the seventh family on, and each new good has a customer. **The weak point is level 3:** in the scripted game 12 families reach it, but only 4 of those 12 get a third kind of food, 8 clothing and 9 wine, so most level-3 families read "getting by". Each extra kind of food costs a whole portion, so three foods for everyone needs about three times the food makers; a town of 30 does not have the houses for that.
+- **What got worse:** towns grow more slowly (by design); a town with no quarry or woodcutter stops at 6 families, and only the Families hover says why. Houses of four and five floors stand beside two-floor ones, which makes the street line jumpier than before.
+- **Only you can judge:** the cost of a home and of moving up; whether a storey per level looks right on your houses or the street gets too tall; whether a second or third kind of food should cost a full portion each.
+- **Checks:** all rule tests 0 failed; UI check 0 faults after the bar fix (4 faults before it: the long label pushed the bar 125 px too wide); scripted game (`--levels`): with no stone or wood an arriving family is refused and told why; after supplies, 30 families, 12 at level 3, 4 at level 2, 9 houses at level 3 (PASS).
+- **Timings:** browser download 60.3 MB (57.5 MiB); limit 100 MiB.
+- **Switch:** `play.json` `home_cost.on: false` makes homes free again; `levels_show.storey_per_level: 0` keeps houses at their height.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.85 · Approval
 **See it:** open the game (hard refresh); the label reads **v1.85 · Approval**. The top bar has a new number, **Approval**, after Families. Hover it: the panel lists what adds and takes points, and how long until the next family. Build a food stall or a shrine and watch the number and the wait change; take the well away and watch arrivals stop.

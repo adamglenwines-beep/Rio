@@ -125,7 +125,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   families arrive; very low approval can make families leave (Claude's pick whether to include
   leaving; note it). Shown in the top bar with a hover breakdown. *Done when* the scripted game
   shows arrivals speeding up and slowing down with approval.
-- [ ] **G7 · Houses cost materials; house levels 2 and 3.** New houses cost **stone and wood**
+- [x] v1.86 **G7 · Houses cost materials; house levels 2 and 3.** New houses cost **stone and wood**
   from the town's store, carried by **jobless families** to the building site (as the T2 founding
   does). The woodcutter's wood serves as both fuel and building timber (Claude's pick). Houses
   **level up** when their needs are met, Manor Lords-style, with an upgrade cost in materials:

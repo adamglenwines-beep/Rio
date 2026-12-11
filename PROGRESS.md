@@ -2505,3 +2505,15 @@ were in the island run.
 - **Checks:** rule tests 0 failed; UI 0 faults; scripted game: arrivals stop at 31%, 160 s at 35%, 21 s at 95%.
 - **Weak:** numbers are a first guess; the score jumps the moment something is placed. The house pop-up still
   covers the lower half of the goal card (older fault, for G9).
+
+### G7 · Houses cost materials; house levels 2 and 3 → v1.86 · House levels
+- Homes cost 1 stone + 2 wood (first 6 free), carried by families without work; three house levels with upgrade
+  costs; a storey per level; Wood in the top bar; `--levels` scripted game.
+- **Picks made without asking:** the woodcutter's wood is both fuel and timber (2 wood a day to the stock);
+  a family moves up when its current level's needs are met; level 2 no longer asks for a market.
+- **Found by the checks and fixed:** a 20 m church found no ground flat enough near the cove (churches now stand
+  on a built terrace); the church was out of walking reach (the script draws a lane to it); the top bar was 125 px
+  too wide with the long version label (label shortened, bar items 126 → 112 px).
+- **Checks:** rule tests 0 failed; UI 0 faults; `--levels`: 12 families at level 3 in 9 houses (PASS).
+- **Weak:** at level 3 only 4 of 12 families get a third food, 8 clothing, 9 wine. "Better plaster" by level is
+  not done. Differences from the framework are listed in `godot/README.md` under v1.86.
