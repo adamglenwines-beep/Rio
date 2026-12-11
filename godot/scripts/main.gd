@@ -693,17 +693,60 @@ func _play_test(stage: String) -> void:
 		lv_line.call("its home was paid for from the stock")
 		if field.upgrade_short.has(Towns.active):
 			print("Levels: ", field.upgrade_short[Towns.active])
-		Towns.book().stock["stone"] = 60                      # plenty of materials: everyone who can moves up
-		Towns.book().stock["wood"] = 60
-		Towns.book().stock["fibre"] = 12
-		for k in 4:
+		# The town as the script left it is too thinly supplied for level 3, so the script now plays on as a player would:
+		# a church, more families, more makers of each good, then some days.
+		if not field.services.any(func(s): return str(s.kind).begins_with("church")):
+			var tally := {}
+			var whyc := "not tried"
+			var c0 := Vector2(T.get("church_near", [50, -52])[0], T.get("church_near", [50, -52])[1])
+			for ring in range(0, 30):
+				for k8 in (1 if ring == 0 else 16):
+					if whyc != "":
+						if Coin.cannot_afford("church_rustic") != "":
+							Coin.purse += Coin.cost("church_rustic")
+							Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone("church_rustic")
+						whyc = field.place_service("church_rustic", c0 + Vector2.from_angle(TAU * k8 / 16.0) * 3.0 * ring)
+						if whyc != "":
+							tally[whyc] = int(tally.get(whyc, 0)) + 1
+			print("Levels: rustic church %s" % ("placed at %s" % [field.services[-1].at] if whyc == "" else "REFUSED everywhere within 90 m: " + str(tally)))
+		arrive.call(10)
+		field.refresh(false)
+		lv_line.call("ten more families arrive (the script adds the materials)")
+		for job in T.get("level3_jobs", ["fishing", "shellfish", "lemon_grower", "woodcutter", "woodcutter", "fishing", "lemon_grower", "winemaker", "fibre_gatherer", "clothing_workshop", "woodcutter", "shellfish"]):
+			var plain: Array = field.plots.houses.filter(func(h): return h.kind != "annex" and h.get("use", "home") == "home")
+			if plain.size() <= int(T.get("keep_plain", 7)):
+				print("Levels: only %d plain homes left (stalls need sellers and sites need carriers); no more makers" % plain.size())
+				break
+			var whyj := "no plain home"
+			for h in plain:
+				if whyj != "":
+					field.picked = h.m
+					whyj = field.choose_function(job)
+			print("Levels: one more %s family%s" % [job, "" if whyj == "" else " REFUSED: " + whyj])
+		field.close_picker()
+		for d in int(T.get("level3_days", 6)):
+			for g in ["stone", "wood"]:                         # the script keeps building materials in stock; goods to eat and wear are the town's own
+				Towns.book().stock[g] = maxi(int(Towns.book().stock.get(g, 0)), 24)
+			Trades.day(field.trade_by.get(Towns.active, field.trade), Towns.active)
 			field.refresh(false)
-		lv_line.call("with plenty of stone, wood and fibre in stock")
+			field.refresh(false)
+			lv_line.call("day %d (the script keeps 24 stone and wood in stock)" % (d + 1))
+			if field.upgrade_short.has(Towns.active):
+				print("Levels: ", field.upgrade_short[Towns.active])
+		print("Levels: ", field.other_food_lines().replace("\n", " | "))
+		print("Levels: ", field.other_goods_lines().replace("\n", " | "))
 		var tall := 0
+		var ex = null
 		for h in field.plots.houses:
 			if h.kind != "annex" and int(h.get("level", 1)) >= 3:
 				tall += 1
-		print("Levels: houses at level 3: %d; an example pop-up: %s" % [tall, field.house_lines(field.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("level", 1)) >= 2)[0]).replace("\n", " | ") if field.plots.houses.any(func(h): return h.kind != "annex" and int(h.get("level", 1)) >= 2) else "none at level 2 or more"])
+				ex = h
+		if ex == null:
+			for h in field.plots.houses:
+				if h.kind != "annex" and (ex == null or int(h.get("level", 1)) > int(ex.get("level", 1))):
+					ex = h
+		print("Levels: houses at level 3: %d (%s)" % [tall, "PASS" if tall > 0 else "FAIL"])
+		print("Levels: the pop-up of the highest house: ", field.house_lines(ex).replace("\n", " | "))
 	if OS.get_cmdline_user_args().has("--plotcheck"):      # F3: a store house beside approved plots leaves them alone; on top of them it warns first
 		var count := func() -> int: return field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()
 		Coin.purse += 3 * Coin.cost("store_house")

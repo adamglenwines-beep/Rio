@@ -1329,3 +1329,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Pictures: `--group=work` opens a group's cards; `--plotcheck` (with `--playtest`) tries a store house on an
   approved plot, beside it, and on it again with the player's say-so, and prints the approved count each time.
 
+## v1.86 · Homes from stone and wood; house levels (12 Dec 2026, weekend run chunk G7)
+- **A new home costs the town stone and wood** (`play.json home_cost`: 1 stone and 2 wood; the first 6 families of a
+  town build for nothing). The goods come out of the town's own stock when the family arrives. With too little, nobody
+  new is housed and the Families and Wood panels say what is missing. Rules in `Play.home_cost`, `home_short`,
+  `pay_goods`; the woodcutter now also puts wood in the stock (`trades.json`).
+- **Families without work carry the materials.** With fewer than `carriers_wanted` of them a site goes up more slowly
+  (`Play.carry_speed`).
+- **Houses have three levels** (`households.json levels`). A family moves up when every need of its level is met and
+  the town can pay the upgrade in stone and wood (`Households.upgrade_cost`, paid through the `pay_upgrade` call so
+  the rules stay apart from the town's books). "food2" and "food3" mean the family ate two or three different foods
+  that day (`trade.had`). A house gains a storey per level (`play.json levels_show`).
+- The house pop-up says the house's level, what moving up takes, and what the next level asks for. The top bar has a
+  Wood number; stone, wood and the four needs show as picture and number only so the bar fits.
+- Scripted game: `--play --island --playtest --levels` (works with `--headless`). It prints lines starting `Levels:`.
+- **Where this differs from `claude/game-framework.md`:** the framework's level 2 wants bread as one of its two foods,
+  pottery and wine, and a market in reach; level 3 wants pottery, linen, olive oil and a piazza. Here level 2 asks for
+  any two foods and a chapel; level 3 for three foods, clothing (placeholder for linen), wine at the osteria and a
+  church. No bread, pottery, olive oil, market or piazza yet. The framework gives a level-1 house one floor; here
+  houses keep the heights the plots give them and add a storey per level. Ground-floor uses and terrace extensions
+  by level are not in.
+

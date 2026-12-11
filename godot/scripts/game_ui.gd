@@ -186,13 +186,13 @@ func _top_bar() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(sp)
-	for id in ["coin", "stone", "families", "approval"] + Array(cfg.needs):
+	for id in ["coin", "stone", "wood", "families", "approval"] + Array(cfg.needs):
 		var b := style_button(Button.new())
 		b.name = "Bar_" + id
 		b.custom_minimum_size = Vector2(118, 0)
 		if icon(id) != null:
 			set_icon(b, id, int(cfg.icons.bar))
-			b.custom_minimum_size = Vector2(float(cfg.icons.bar_item), 0)
+			b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.mouse_entered.connect(func():
 			_hover_id = id
@@ -377,6 +377,11 @@ func _need_share(need: String) -> float:
 	return float(n[0]) / float(n[1]) if int(n[1]) > 0 else -1.0
 
 
+## G7: stone, wood and the needs show as picture and number only (the hover panel has the word), so the bar fits.
+func bar_short(id: String) -> bool:
+	return icon(id) != null and (id == "stone" or id == "wood" or cfg.needs.has(id))
+
+
 ## [families with it, families who want it] for a top-bar need (it may count several needs).
 func _need_count(need: String) -> Array:
 	var out := [0, 0]
@@ -406,6 +411,8 @@ func detail(id: String) -> String:
 		return t
 	if id == "stone":
 		return field.stone_lines()
+	if id == "wood":
+		return field.wood_stock_lines()
 	if id == "approval":                                    # G6
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	if id == "families":
@@ -448,7 +455,8 @@ func update() -> void:
 	town_btn.visible = bool(tb.placed)
 	town_btn.text = (str(tb.name) if str(tb.name) != "" else "The town") + ("  ›" if many else "")
 	town_btn.disabled = not many
-	(bar_items.stone as Button).text = "Stone  %d" % int(Trades.stock.get("stone", 0))
+	(bar_items.stone as Button).text = ("%d" if bar_short("stone") else "Stone  %d") % int(Trades.stock.get("stone", 0))
+	(bar_items.wood as Button).text = ("%d" if bar_short("wood") else "Wood  %d") % int(Trades.stock.get("wood", 0))
 	Approval.ready()
 	var ap := int(field.shown_approval().score)                # G6
 	(bar_items.approval as Button).text = "Approval  %d%%" % ap
@@ -457,7 +465,7 @@ func update() -> void:
 	for need in cfg.needs:
 		var share := _need_share(need)
 		var b: Button = bar_items[need]
-		b.text = "%s  %s" % [str(cfg.need_names[need]), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0))]
+		b.text = ("%s  " % str(cfg.need_names[need]) if not bar_short(need) else "") + ("–" if share < 0.0 else "%d%%" % int(round(share * 100.0)))
 		var low := share >= 0.0 and share < float(cfg.low_need)
 		b.add_theme_color_override("font_color", col("problem" if low else "text"))
 		b.add_theme_color_override("font_hover_color", col("problem" if low else "text"))
@@ -493,7 +501,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():

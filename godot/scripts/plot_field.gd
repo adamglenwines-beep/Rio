@@ -3996,6 +3996,33 @@ func house_lines(h: Dictionary) -> String:
 	return t
 
 
+## G7: the Wood hover panel.
+func wood_stock_lines() -> String:
+	var tid := Towns.active
+	var hc := Play.home_cost(Play.families(tid))
+	var t := "Wood%s\nIn stock: %d\nWoodcutter families bring it from the woods." % [(" of " + str(Towns.book().name)) if Towns.books.size() > 1 else "", int(Towns.book().stock.get("wood", 0))]
+	if hc.is_empty():
+		t += "\nThe first %d families bring their own stone and wood. After that every new home takes %s from the stock." % [int(Play.cfg.home_cost.free_families), _goods_words(Play.cfg.home_cost.goods)]
+	else:
+		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
+	for l in [2, 3]:
+		if Households.cfg.levels.has(str(l)):
+			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(Households.upgrade_cost(l))]
+	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
+	if wood_lines() != "":
+		t += "\n\n" + wood_lines()
+	if upgrade_short.has(tid):
+		t += "\n" + str(upgrade_short[tid])
+	return t
+
+
+func _goods_words(goods: Dictionary) -> String:
+	var p := PackedStringArray()
+	for g in goods:
+		p.append("%d %s" % [int(goods[g]), g])
+	return " and ".join(p)
+
+
 ## Needs in plain words ("food2" -> "two kinds of food").
 static func need_words(needs: Array) -> Array:
 	var W := {"food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}

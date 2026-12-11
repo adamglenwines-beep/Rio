@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G7 · Houses cost materials; house levels 2 and 3 (v1.86)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Stone and wood a new home takes from the town's stock** | `play.json` | `home_cost.goods` | 1 stone, 2 wood |
+| A town's first families build for nothing (so it can get a quarry and a woodcutter going) | `play.json` | `home_cost.free_families` | 6 |
+| Families without work needed to carry materials at full speed; the slowest a site goes with none | `play.json` | `home_cost.carriers_wanted`, `no_carrier_speed` | 2; 35% |
+| Homes cost nothing (the switch) | `play.json` | `home_cost.on` | true |
+| Wood a woodcutter family adds to the stock a day (on top of the fuel it sells) | `trades.json` | `trades.woodcutter.makes` | 2 |
+| **What each house level asks for** | `households.json` | `levels.1/2/3.needs` | 1: water, food, fuel, shrine. 2: water, food, a second kind of food, fuel, chapel. 3: level 2 plus a third kind of food, church, clothing, wine at the osteria |
+| What moving up costs the town | `households.json` | `levels.2.upgrade`, `levels.3.upgrade` | 2 stone + 2 wood; 4 stone + 4 wood |
+| Storeys a house gains per level, and the tallest a house may get | `play.json` | `levels_show.storey_per_level`, `max_floors` | 1; 5 |
+| Width of the short top-bar items (stone, wood, the four needs: picture and number only) | `ui.json` | `icons.bar_short` | 92 px |
+
 ## F3 · Slimmer Build strip; plots kept free (v1.78)
 | What it does | File | Key | Now |
 |---|---|---|---|
