@@ -5,6 +5,66 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G5 · Church ladder (v1.84)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Which building meets faith at each house level** | `households.json` | `needs.faith.from`, `needs.chapel.from`, `needs.church.from` | level 1: shrine, chapel or church; level 2: chapel or church; level 3: a church only |
+| The need each level asks for | `households.json` | `levels.1.needs`, `levels.2.needs`, `levels.3.needs` | faith; chapel; church |
+| How far a family walks to church | `households.json` | `needs.church.reach` | 300 effort (metres plus 8 for each metre climbed) |
+| Price of the two churches | `coin.json` | `costs.church_rustic`, `costs.church` | see the file; unchanged from v1.79 |
+
+## G4 · Clothing, a placeholder chain (v1.83)
+Every name here is a **placeholder** for you to swap (linen, wool, anything): `trades.json` `placeholders` lists every
+key to rename and where.
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Fibre a gatherer family adds to the town's stock a day | `trades.json` | `trades.fibre_gatherer.yield` | 3 |
+| How near the fibre field the gatherer's house must be | `trades.json` | `trades.fibre_gatherer.near_within` | 60 m |
+| **Families one workshop clothes a day**, and the fibre it uses for it | `trades.json` | `trades.clothing_workshop.feeds`, `uses.each` | 5; 1 fibre a day |
+| Price and upkeep of the clothing stall | `coin.json` | `costs.clothing_stall`, `upkeep.clothing_stall` | 30 coin; 2 a day |
+| Where the fibre field is on Capraia | `islands/capraia.json` | resource of kind `fibre` | one, on the east shore north of the port |
+
+## G3 · Wine and the osteria (v1.82)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one winemaker supplies with wine a day**, beside the vines and at the far end of its reach | `trades.json` | `trades.winemaker.feeds`, `least` | 8; 4 |
+| How near the vine terraces the house must be; within this it gets the full yield | `trades.json` | `trades.winemaker.near_within`, `full_within` | 70 m; 20 m |
+| Price and upkeep of the osteria | `coin.json` | `costs.osteria`, `stone_costs.osteria`, `upkeep.osteria` | 90 coin + 4 stone; 3 a day |
+| How far from the well the osteria may stand (it fronts the piazza, just outside the paving) | `towns.json` | `fronting.from`, `fronting.to` | 12.5 to 19 m |
+| How far a family walks to the osteria | `households.json` | `needs.osteria.reach` | 260 (walking effort) |
+| Where the cellar door stands on a winemaker's house front | `trades.json` | `props.winemaker.along`, `out` | 2.3 m from the corner, 3 cm off the wall |
+
+## G2 · Lemons (v1.81)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one lemon grower feeds a day**, beside the terraces and at the far end of its reach | `trades.json` | `trades.lemon_grower.feeds`, `least` | 6; 3 |
+| How near the lemon terraces the house must be; within this it gets the full yield | `trades.json` | `trades.lemon_grower.near_within`, `full_within` | 70 m; 20 m |
+| Price and upkeep of the lemon stall | `coin.json` | `costs.lemon_stall`, `upkeep.lemon_stall` | 30 coin; 2 a day |
+| Where the lemon terraces are on Capraia | `islands/capraia.json` | resources of kind `lemons` | two, on the east slopes: above the port and above Cala del Ceppo |
+| **PLACEHOLDER lemon trees** (a brown stick and a green blob): how many, how big | `islands/capraia.json` | `placeholder_lemon_trees` | see the file; `on` = false removes them |
+
+## G1 · Shellfish (v1.80)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one shellfish family feeds a day** | `trades.json` | `trades.shellfish.feeds` | 4 (a fishing family: 5) |
+| How near the sea, and how near a shellfish spot, the house must be | `trades.json` | `trades.shellfish.shore_within`, `near_within` | 45 m; 45 m |
+| How far the gatherers carry to a stall | `trades.json` | `trades.shellfish.carry_reach` | 220 (walking effort) |
+| Price and upkeep of the shellfish stall | `coin.json` | `costs.shellfish_stall`, `upkeep.shellfish_stall` | 30 coin; 2 a day |
+| Where the shellfish beds are on Capraia | `islands/capraia.json` | resources of kind `shellfish` | three coves: the port, Cala del Ceppo, the west side |
+| The second tray on the stall appears from this much stock | `households.json` | `services.shellfish_stall.props[].from_stock` | 1 and 5 |
+
+## F4 · Blender versions of code-drawn buildings (v1.79)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Building sites drawn with the Blender pieces (false = the plain boxes) | `play.json` | `building.kit` | true |
+| The staked-out town site drawn with the Blender pieces | `towns.json` | `founding.kit` | true |
+| Ground a store house, chapel, rustic church, church keeps (half width, half depth) | `households.json` | `services.<kind>.half` | 3 x 3; 3.2 x 5; 6.4 x 10; 7.2 x 11.6 m |
+| Fall of ground a whole building accepts across its footprint | `households.json` | `services.building_drop` | 2.4 m |
+| The same for the two churches, which stand on a built terrace | `households.json` | `services.church_rustic.drop`, `services.church.drop` | 6 m |
+| Lowest ground a whole building may stand on | `households.json` | `services.building_min_y` | 0.8 m above the sea |
+| Price of the rustic church and the church | `coin.json` | `costs`, `stone_costs`, `upkeep` | 200 coin + 10 stone, upkeep 6; 360 + 18, upkeep 9 |
+
 ## F3 · Slimmer Build strip; plots kept free (v1.78)
 | What it does | File | Key | Now |
 |---|---|---|---|

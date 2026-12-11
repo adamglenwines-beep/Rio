@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.75 · A second town"
+const VERSION := "v1.84 · Church ladder"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -660,6 +660,8 @@ func _play_test(stage: String) -> void:
 	print("Play test: ", field.wood_lines().replace("\n", " | "))
 	Trades.day(field.trade)
 	print("Play test: after one rent day -> ", field.stone_lines().replace("\n", " | "))
+	field.refresh(false)                                   # G4: the day's fibre is in stock now, so the workshop has work
+	print("Play test: the day after -> ", field.other_goods_lines().replace("\n", " | "))
 	var far = null                                         # a house far up the lane cannot fish
 	for h in field._usable:
 		if h.kind != "annex" and (far == null or float((h.m as Vector2).y) < float((far.m as Vector2).y)):
