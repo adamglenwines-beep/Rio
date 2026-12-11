@@ -390,8 +390,8 @@
    ],
    [
     "lemon_stall",
-    66,
-    -74
+    60.5,
+    -63.5
    ],
    [
     "clothing_stall",
@@ -539,6 +539,14 @@
     86,
     -62
    ]
+  ],
+  "church_near": [
+   62,
+   -46
+  ],
+  "church_lane_from": [
+   72,
+   -58
   ]
  },
  "building": {

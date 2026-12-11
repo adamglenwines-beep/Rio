@@ -698,7 +698,7 @@ func _play_test(stage: String) -> void:
 		if not field.services.any(func(s): return str(s.kind).begins_with("church")):
 			var tally := {}
 			var whyc := "not tried"
-			var c0 := Vector2(T.get("church_near", [50, -52])[0], T.get("church_near", [50, -52])[1])
+			var c0 := Vector2(T.get("church_near", [62, -46])[0], T.get("church_near", [62, -46])[1])
 			for ring in range(0, 30):
 				for k8 in (1 if ring == 0 else 16):
 					if whyc != "":
@@ -709,6 +709,11 @@ func _play_test(stage: String) -> void:
 						if whyc != "":
 							tally[whyc] = int(tally.get(whyc, 0)) + 1
 			print("Levels: rustic church %s" % ("placed at %s" % [field.services[-1].at] if whyc == "" else "REFUSED everywhere within 90 m: " + str(tally)))
+			if whyc == "":                                      # and, as a player would, a lane to its door
+				var cl: Array = T.get("church_lane_from", [72, -58])
+				field.plots.add_path([Vector2(cl[0], cl[1]), field.services[-1].at as Vector2], false)
+				field.refresh()
+				print("Levels: a lane drawn from the town's lane to the church")
 		arrive.call(10)
 		field.refresh(false)
 		lv_line.call("ten more families arrive (the script adds the materials)")
