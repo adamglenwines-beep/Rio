@@ -158,6 +158,8 @@
   "wood_store",
   "store_house",
   "chapel",
+  "church_rustic",
+  "church",
   "dock",
   "slipway",
   "dockhouse",
@@ -364,7 +366,7 @@
     10.0
    ]
   ],
-  "arrive_first": 5,
+  "arrive_first": 12,
   "services": [
    [
     "fountain",
@@ -388,8 +390,8 @@
    ],
    [
     "lemon_stall",
-    66,
-    -74
+    60.5,
+    -63.5
    ],
    [
     "clothing_stall",
@@ -410,6 +412,11 @@
     "chapel",
     54,
     -56
+   ],
+   [
+    "church_rustic",
+    44,
+    -48
    ],
    [
     "osteria",
@@ -535,7 +542,7 @@
   ]
  },
  "building": {
-  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in.",
+  "about": "C1: a new family's house goes up in stages instead of popping in: a stone footing, bare walls rising inside scaffolding, roof timbers, then the finished house. seconds = how long it takes at the 'slow' speed (fast shortens it, paused stops it); footing and walls = the parts of that time at which the footing ends and the walls reach the top; floor_height = metres of bare wall per floor. The family counts from the moment it arrives: the stages are for show. on=false or --nostages gives houses that pop in. F4: kit=true draws the site with the Blender-made pieces (footing, wall courses, scaffolding, ladder, roof timbers, builders' props); false gives the plain boxes back.",
   "on": true,
   "seconds": 40.0,
   "footing": 0.2,
@@ -555,6 +562,7 @@
    0.52,
    0.38,
    0.24
-  ]
+  ],
+  "kit": true
  }
 }

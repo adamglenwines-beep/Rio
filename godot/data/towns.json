@@ -19,7 +19,7 @@
   28
  ],
  "founding": {
-  "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there).",
+  "about": "T2: a well placed when a town already exists starts as a construction site. It wants `stone` and `coin` on top of the well's price. Each rent day carriers bring up to stone_per_day and coin_per_day from the old town's stock and purse, but only if a lane joins the site to the old town's well. When all is in, the town is founded: up to `settlers` families of the old town with no job (plain homes, not a stall's seller) move to approved plots round the new well, and they bring food for food_family_days (one family fed for one day each). Plots nearer the site than any founded well take no families until then. on=false: every well founds its town at once, as before. F1: the stone and coin come out of the founding town's own stock and purse; start_purse = coin the new town's own purse starts with once founded (out of the coin carried there). F4: kit=true draws the site with the Blender-made pieces (stakes and rope, the well shaft with its tripod, the stone heap that grows, the coin chest); false gives the boxes back.",
   "on": true,
   "stone": 8,
   "coin": 50,
@@ -27,7 +27,8 @@
   "coin_per_day": 25,
   "settlers": 3,
   "food_family_days": 18,
-  "start_purse": 20
+  "start_purse": 20,
+  "kit": true
  },
  "levels": [
   {

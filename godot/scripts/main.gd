@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.75 · A second town"
+const VERSION := "v1.82 · Wine and the osteria"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -625,7 +625,12 @@ func _play_test(stage: String) -> void:
 			Coin.purse += Coin.cost(s[0])
 			Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone(s[0])
 		var why: String = field.place_service(s[0], Vector2(s[1], s[2]))
-		say.call("place %s%s" % [s[0], "" if why == "" else " REFUSED: " + why])
+		if why != "" and PlotField.whole_building(s[0]):       # the script looks round for the nearest spot that will do (F4)
+			for ring in range(1, 16):
+				for k8 in 12:
+					if why != "":
+						why = field.place_service(s[0], Vector2(s[1], s[2]) + Vector2.from_angle(TAU * k8 / 12.0) * 4.0 * ring)
+		say.call("place %s%s%s" % [s[0], "" if why == "" else " REFUSED: " + why, "" if why != "" else " at %s" % [field.services[-1].at]])
 	for hp in T.get("harbour", []) + T.get("buildings", []):   # a dock and a dockhouse at the cove, and the piazza-scene buildings (B1)
 		if Coin.cannot_afford(hp[0]) != "":
 			print("Play test: (the script adds %s for the %s)" % [Coin.price(hp[0]), hp[0]])
