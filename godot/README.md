@@ -1329,3 +1329,67 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Pictures: `--group=work` opens a group's cards; `--plotcheck` (with `--playtest`) tries a store house on an
   approved plot, beside it, and on it again with the player's say-so, and prints the approved count each time.
 
+## v1.79 · Blender buildings (12 Dec 2026, weekend run chunk F4)
+- The store house, the chapel, the stages of a building site and the staked-out site of a new town are now
+  Blender-made models in `godot/kit/props/buildings/` (list: `data/kit_buildings.json`; how they were made and how to
+  place each piece: `tools/kit/props/BUILDINGS.md`; script `tools/kit/props/buildings.py`). `prop_kit.gd` reads the
+  list like the other kits.
+- **Building sites** (`plot_field.gd _kit_site`): footing pieces along each wall, wall courses 1 m high added as the
+  walls rise, scaffolding with a ladder on the front, roof timbers, and builders' props. `play.json building.kit` =
+  false gives the code-drawn boxes back.
+- **Town site** (`_draw_town_site`): sixteen stakes with rope round the ring, the well shaft, a stone heap that grows
+  in three steps with the stone carried, and a coin chest once coin has come. `towns.json founding.kit` = false gives
+  the old one back.
+- **Two churches are placeable**: the rustic church and the church (Build → Faith). They are whole buildings with
+  their own stone base (`own_base`), kept clear of houses by `half`. No rule uses them yet beyond what a chapel does
+  (G5 makes the church a level-3 need).
+- **A church stands on a terrace.** A 20 m church found no ground level enough near the cove, so the churches accept
+  a 6 m fall (`drop`), are set with the door end at ground level, and get a plain code-drawn stone terrace under the
+  low side (`terrace`). The terrace is the one code-drawn part left.
+- Measured while wiring (also in `claude/engine-facts.md`): Godot's glTF import leaves "vertex colour as albedo" off
+  for the material on a mesh's first surface; `prop_kit.gd` sets it on every material after loading.
+
+## v1.80 · Shellfish (12 Dec 2026, weekend run chunk G1)
+- A second catch: **shellfish** (mussels and scallops). `trades.json` has a `shellfish` trade and good; a house within
+  45 m of the sea and of a marked shellfish spot can be made a shellfish family (teal in the boxes view, a lobster pot
+  by the door). It feeds 4 families through a **shellfish stall** (Build → Food and market).
+- Shellfish is a food of its own. `Trades.work` now keeps, per family, which goods it had that day (`had`), and sells
+  food in two passes: first every family in reach gets one food, then what is left goes round as a second kind. G7
+  uses this for "two kinds of food".
+- The stall shows Blender-made trays of mussels and scallops (`display_shellfish`, from the second model pack,
+  `data/kit_buildings2.json`), one tray from 1 in stock and a second from 5.
+- Three shellfish beds are marked on Capraia. Tests: `trades_test.gd` (shellfish made, sold, counted apart from fish).
+
+## v1.81 · Lemons (12 Dec 2026, weekend run chunk G2)
+- **Lemon terraces** are a marked resource on the sunny east slopes (two on Capraia). A house within 70 m can be made
+  a **lemon grower** family (`trades.json`): it feeds 6 families beside the terraces, down to 3 at 70 m, through a
+  **lemon stall** (Build → Food and market). Lemons are a third food, counted apart from fish and shellfish.
+- **The lemon trees are PLACEHOLDERS**, as asked: a plain brown stick with a small green blob, drawn by
+  `_placeholder_lemon_trees()` in `main.gd` as two batches named `PLACEHOLDER_LemonTreeSticks` and
+  `PLACEHOLDER_LemonTreeBlobs`. Their numbers are in the `placeholder_lemon_trees` block of the data;
+  `--nolemontrees` leaves them out. They are the only trees in the game.
+- The stall's fruit baskets fill with its stock (the market pack's `display_fruit`, Fill0 to Fill2).
+
+## v1.82 · Wine and the osteria (12 Dec 2026, weekend run chunk G3)
+- A house within 70 m of worked vine terraces can be made a **winemaker** (`trades.json`): its ground floor is the
+  cellar, shown by a Blender-made **cellar door** with casks and demijohns on the house front (`props.winemaker`,
+  `face` = true turns a piece to look straight out from the wall).
+- Wine is a good that meets a need of its own, `osteria` (a level-3 need from G7 on). It is sold at the **osteria**,
+  a placeable building (Build → Food and market) that **fronts the piazza**: it stands just outside the paved ring
+  and is turned to face the well (`Towns.fronts`, `front_town`, `front_check`; `towns.json fronting`). A plain home in
+  reach gives the innkeeper, as a stall's seller.
+- The osteria is a Blender model from the second pack (`data/kit_buildings2.json`, notes in
+  `tools/kit/props/BUILDINGS2.md`): ochre plaster, a vine pergola over a terrace in front, its own stone base.
+- `Trades.work` now supplies needs other than food from goods (`supplied`), and `other_goods_lines` words them.
+
+## v1.83 · Clothing, a placeholder chain (12 Dec 2026, weekend run chunk G4)
+- The first two-step chain. A **fibre gatherer** family near the marked fibre field adds 3 **fibre** a day to the
+  town's stock; a **clothing workshop** family (any house) uses 1 fibre a day to make **clothing** for 5 families,
+  sold at a **clothing stall**. With no fibre in stock the workshop stands idle and its pop-up says so.
+- `Trades.work` gained `uses` (a trade takes a stored good from the town's stock), `used` and `idle`;
+  `Trades.day` takes what was used off the stock.
+- **Everything is marked placeholder**: the names say "(placeholder)", each data entry has `"placeholder": true`, and
+  `trades.json placeholders` lists every key and file to change to rename the chain. The keys themselves (`fibre`,
+  `clothing`) are only labels inside the game.
+- Clothing meets the need `clothing`, which no house asks for until level 3 (G7). J6's trade post can import fibre.
+

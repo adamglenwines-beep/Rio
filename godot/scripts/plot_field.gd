@@ -1302,7 +1302,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			hi = maxf(hi, height(c.x, c.y))
 		if lo < float(Households.cfg.services.building_min_y):
 			return "Too close to the water for a %s." % Households.cfg.services[kind].name
-		if hi - lo > float(Households.cfg.services.building_drop):
+		if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
 			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
@@ -1315,6 +1315,12 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if hill and bool(Households.cfg.services[kind].get("terrace", false)):   # G7: a church stands on a built terrace, its door at ground level
+		var fz := float(Households.cfg.services[kind].half[1])
+		placed.y = height(at.x, at.y + fz)
+		placed["low"] = placed.y
+		for c in service_keep(kind, at):
+			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
 		var payer := Towns.active if later_well else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
@@ -1564,6 +1570,10 @@ func services_changed() -> void:
 		var pad: float = float(C.services.pad)
 		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
 			mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
+			var tl := float(s.low) - 0.8
+			var tt := float(s.y) - 0.08
+			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
 		for pr in S.props:
@@ -1597,11 +1607,13 @@ func services_changed() -> void:
 				Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
 			else:
 				var variant: String = pr.get("variant", "")
+				var stock := 0
+				for st in trade.get("stalls", []):
+					if int(st.service) == services.find(s):
+						stock = int(st.stock)
+				if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
+					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
-					var stock := 0
-					for st in trade.get("stalls", []):
-						if int(st.service) == services.find(s):
-							stock = int(st.stock)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
 				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant)
 	# springs: a blue ring where the land has water
@@ -2829,6 +2841,9 @@ func _draw_trade_props() -> void:
 			outv = -outv                                        # away from the house, towards the lane
 		var p: Vector2 = (h.a as Vector2) + along * float(P[use].along) + outv * float(P[use].out)
 		var y := float(h.get("floor_y", 0.0)) if hill else 0.0
+		if bool(P[use].get("face", false)):                    # G3: a piece made to stand flat against the wall, looking out (the cellar door)
+			PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(outv.x, outv.y)))
+			continue
 		PropKit.add(trade_props, str(P[use].prop), Vector3(p.x, y, p.y), rad_to_deg(atan2(along.x, along.y)) + 90.0)
 
 

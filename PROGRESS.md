@@ -2385,8 +2385,9 @@ Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa inst
 ## Weekend run (11 Dec 2026 on, Claude Code, unattended): `claude/weekend-run-plan.md`
 Setup notes: Godot 4.7.2, web templates, Blender (bpy 5.3.1), xvfb and mesa installed as in `claude/run-plan.md`.
 `Rio-reference` is attached; it still has **no `islands/` folder** (no Giannutri or Palmaria map).
-**The plan text arrived cut off** in the middle of J6's "Done when" line. The plan file holds Adam's words up to
-there; J6's "Done when" and the "End of each session" section are Claude's fill-in and are marked as such in the file.
+**The plan text arrived cut off** in the middle of J6's "Done when" line. Adam sent the missing end later the same
+day (J6's "Done when" and the "End of each session" section); the plan file now holds his exact words and Claude's
+fill-in is gone.
 The Blender models for F4 were started straight away by a helper session on `run/F4-assets`, as the wells and icons
 were in the island run.
 
@@ -2413,3 +2414,66 @@ were in the island run.
   its own rent and upkeep.
 - **Weak:** the top bar is tighter (items narrowed from 152 to 136 px to fit the town button at 1280 wide); you
   cannot choose which town pays for a building other than by where you put it; later towns all share one goal list.
+
+### F2 · Time and coin → v1.77 · Time and coin
+- A day is 210 s at "slow" (`coin.json rent.every_seconds`); arrivals 40 s; a house builds in 40 s; the sun follows
+  the clock with a short night; a town costs 0.6 coin a family a day to run, more past 12 families.
+- **Readings taken without asking:**
+  - *3.5 minutes* for the day (the plan said about 3 to 4).
+  - *The sun follows the clock only in the game.* Picture runs (`--shots=`) keep the fixed sun unless `--sunclock` or
+    `--dayphase=` is given, so before/after pictures stay comparable.
+  - *Coin is held by a running cost per family* and not by lower rent, so a town that grows without supplying its
+    families loses coin. Nothing yet happens at zero coin except that nothing can be bought.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; scripted coin curve (`--coindays=10`): 63, 60, 53 …
+  4 over ten days (rent 47, costs 54); four frames of one day show the sun moving.
+- **Weak:** the scripted town loses 7 coin a day at the end, so "tight" may be too tight when needs are poorly met;
+  the first rent day is a long wait at slow speed.
+
+### F3 · Slimmer Build strip; plots kept free → v1.78 · Slim build strip
+- Build shows five group buttons; a group's cards open on a click and fold away once a card is picked.
+- A building on or touching an approved plot is refused with a warning; a second click on the same spot agrees.
+- **Readings taken without asking:** the five groups are Town and water, Food and market, Work and stores, Faith,
+  Harbour; unlisted cards go to Work and stores. "Warn before taking" = refuse once, then take on a second click
+  within 3 m (`play.json approve.take_again`). Plots with a house stay untouchable.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; `--plotcheck` in the scripted game: 28 approved plots
+  stay 28 when refused and when placed beside; 27 after agreeing.
+- **Weak:** one more click per building; group buttons have no pictures; no highlight on the plots a building would take.
+
+### F4 · Blender versions of code-drawn buildings → v1.79 · Blender buildings
+- A helper session built fifteen models on `run/F4-assets` (store house, chapel, two churches, seven site pieces,
+  four town-site pieces; notes in `tools/kit/props/BUILDINGS.md`). Wired in: building sites, the town site, the store
+  house and chapel as whole buildings with their own base, two placeable churches.
+- **Readings taken without asking:** the churches accept a 6 m fall and stand on a code-drawn stone terrace with the
+  door at ground level, because no ground near the cove is level enough for a 20 m church (found by the scripted
+  game: 190 refusals for steepness, 101 for being too near the water). Churches follow the helper's brief for size,
+  not the old code-built church.
+- **Checks:** rule tests 0 failed; UI 0 faults at three sizes; pictures of every new piece in the game.
+- **Weak:** the church terrace is a plain slab and reads as made by code; placed buildings do not clear old terrace
+  walls under them; sites are grey rubble whatever the house's colour. Browser download 59.2 MB (56.5 MiB).
+
+### G1 · Shellfish → v1.80 · Shellfish
+- Shellfish trade, good and stall; three beds on Capraia; foods are counted apart per family (`had`) and shared out
+  in two rounds. The stall shows the Blender tray from the second model pack (`run/G3-assets`, merged here).
+- **Readings taken without asking:** a shellfish family feeds 4; it must be within 45 m of the sea and of a bed;
+  beds at the port cove, Cala del Ceppo and the west side.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: 9 families, 9 with fish, 4 with shellfish, 4 with both.
+- **Weak:** the two stalls look alike from above; beds are only a word on the map. Browser download 60.3 MB.
+
+### G2 · Lemons → v1.81 · Lemons
+- Lemon terraces (two on Capraia), the lemon grower function, the lemon stall, 45 placeholder stick-and-blob trees.
+- **Readings taken without asking:** a grower feeds 6 near the terraces, 3 at 70 m; lemons are a full food.
+- **Found by the scripted game and fixed:** the lemon stall's spot was off the piazza (refused), and no plain home was
+  left for a grower; the script now houses 9 families first.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: lemons for 5, 4 sold.
+- **Weak:** placeholder trees stand among vine rows on the same terraces.
+
+### G3 · Wine and the osteria → v1.82 · Wine and the osteria
+- Winemaker function, wine, the osteria (fronts the piazza and faces the well), Blender models for the osteria and
+  the cellar door from the helper session's second pack (`run/G3-assets`, `tools/kit/props/BUILDINGS2.md`).
+- **Readings taken without asking:** "in the piazza" = at its edge, 12.5 to 19 m from the well, facing it; wine
+  meets a need called `osteria` that only level-3 houses ask for; a winemaker supplies 8 families.
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game: wine for 5, 4 sold at the osteria.
+- **Weak / unchecked:** the cellar door was only seen against a house still being built; on a finished front it may
+  overlap the house's own door or window. Two picture tries; the second came out as the wrong scene (the
+  `--nostages` flag sent the game to the old piazza scene), so it was left.
+

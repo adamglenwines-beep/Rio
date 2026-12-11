@@ -366,7 +366,7 @@
     10.0
    ]
   ],
-  "arrive_first": 5,
+  "arrive_first": 14,
   "services": [
    [
     "fountain",
@@ -390,8 +390,8 @@
    ],
    [
     "lemon_stall",
-    66,
-    -74
+    60.5,
+    -63.5
    ],
    [
     "clothing_stall",
@@ -412,6 +412,11 @@
     "chapel",
     54,
     -56
+   ],
+   [
+    "church_rustic",
+    44,
+    -48
    ],
    [
     "osteria",
