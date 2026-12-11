@@ -717,9 +717,9 @@ func _play_test(stage: String) -> void:
 		arrive.call(10)
 		field.refresh(false)
 		lv_line.call("ten more families arrive (the script adds the materials)")
-		for job in T.get("level3_jobs", ["fishing", "shellfish", "lemon_grower", "woodcutter", "woodcutter", "fishing", "lemon_grower", "winemaker", "fibre_gatherer", "clothing_workshop", "woodcutter", "shellfish"]):
+		for job in T.get("level3_jobs", ["fishing", "shellfish", "lemon_grower", "woodcutter", "woodcutter", "fishing", "lemon_grower", "winemaker", "fibre_gatherer", "clothing_workshop", "fishing", "lemon_grower", "fishing", "fishing"]):
 			var plain: Array = field.plots.houses.filter(func(h): return h.kind != "annex" and h.get("use", "home") == "home")
-			if plain.size() <= int(T.get("keep_plain", 7)):
+			if plain.size() <= int(T.get("keep_plain", 8)):
 				print("Levels: only %d plain homes left (stalls need sellers and sites need carriers); no more makers" % plain.size())
 				break
 			var whyj := "no plain home"
