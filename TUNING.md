@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G1 · Shellfish (v1.80)
+| What it does | File | Key | Now |
+|---|---|---|---|
+| **Families one shellfish family feeds a day** | `trades.json` | `trades.shellfish.feeds` | 4 (a fishing family: 5) |
+| How near the sea, and how near a shellfish spot, the house must be | `trades.json` | `trades.shellfish.shore_within`, `near_within` | 45 m; 45 m |
+| How far the gatherers carry to a stall | `trades.json` | `trades.shellfish.carry_reach` | 220 (walking effort) |
+| Price and upkeep of the shellfish stall | `coin.json` | `costs.shellfish_stall`, `upkeep.shellfish_stall` | 30 coin; 2 a day |
+| Where the shellfish beds are on Capraia | `islands/capraia.json` | resources of kind `shellfish` | three coves: the port, Cala del Ceppo, the west side |
+| The second tray on the stall appears from this much stock | `households.json` | `services.shellfish_stall.props[].from_stock` | 1 and 5 |
+
 ## F4 · Blender versions of code-drawn buildings (v1.79)
 | What it does | File | Key | Now |
 |---|---|---|---|
