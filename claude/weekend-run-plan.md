@@ -87,7 +87,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   ground**, or warn before taking an approved plot; they never take plots silently. *Done when*
   the strip is one row at all three screen sizes and placing a store house next to approved
   plots leaves them alone.
-- [ ] **F4 · Blender versions of code-drawn buildings.** The store house, chapel, building sites
+- [x] v1.79 **F4 · Blender versions of code-drawn buildings.** The store house, chapel, building sites
   (and their stages) and the second town's staked-out site are remade in Blender with the gozzo
   treatment, in place of the code-drawn versions. The two churches from the old piazza scene
   become placeable too (they feed G5). *Done when* none of these reads as made-by-code close up
