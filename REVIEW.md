@@ -13,6 +13,9 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.81 | Lemons | **Lemon terraces** are marked on the sunny east slopes; a house near them can be made a **lemon grower**, feeding up to 6 families through a **lemon stall**. The lemon trees are placeholders, as asked: a brown stick with a green blob |
+| v1.80 | Shellfish | A second catch: a house near the sea and a marked shellfish spot can be made a **shellfish family**; it feeds 4 families through a **shellfish stall**. Shellfish counts as a food of its own, which matters for house levels later |
+| v1.79 | Blender buildings | The store house, the chapel, building sites and the staked-out site of a new town are now Blender-made models, not boxes drawn by code. Two churches (a rustic one and a larger one) can be placed from **Build → Faith**; they stand on a built terrace on sloping ground |
 | v1.78 | Slim build strip | **Build** now shows one slim row of five group buttons (Town and water, Food and market, Work and stores, Faith, Harbour); a click opens only that group's cards, and once you have picked a card the cards fold away. A placed building never takes an approved plot without asking first |
 | v1.77 | Time and coin | A day now lasts three and a half minutes at "slow" (it was 30 seconds). The sun moves with the game's clock again, with a short night. Coin no longer piles up after the third goal: a growing town costs more to run |
 | v1.76 | Towns truly separate | Each town now has its own purse, stone, goals, rent and upkeep, and its own arrivals. A town button at the left of the top bar says whose numbers you are looking at; it follows the camera, and a click goes to the next town. A plot keeps the town it was approved for |
@@ -69,6 +72,45 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.81 · Lemons
+**See it:** open the game (hard refresh); the label reads **v1.81 · Lemons**. Above the port cove, a yellow ring marked **Lemons** holds rows of small stick-and-blob trees. Press **Functions**, click a house within 70 m of the ring and choose **Lemon grower**; then **Build → Food and market → Lemon Stall** on the piazza.
+![v1.81 lemons](godot/screenshots/review/v1.81-lemons.jpg)
+*The lemon terraces above the port, from far and near: the yellow ring is the resource; the green blobs on brown sticks are the PLACEHOLDER lemon trees. (New this version, so there is no "before".)*
+- **What changed:** (a) *A third food.* A lemon grower feeds 6 families if the house is within 20 m of the terraces, falling to 3 at 70 m. Lemons go through their own stall and count apart from fish and shellfish. (b) *Two lemon terraces on Capraia*, above the port and above Cala del Ceppo. (c) *Placeholder trees:* 45 of them, named `PLACEHOLDER_LemonTree...` in the scene and `placeholder_lemon_trees` in the data, so they are easy to find and replace. They are the only trees in the game.
+- **Claude's read:** the rule works and the terraces read as "something grows here". The trees are exactly what was asked for and look it: toy trees. They sit among the old vine rows on the same terraces, which is muddled (vines and lemons on one terrace); the vine rows should be cleared from a lemon terrace. The lemon grower's house is marked only by a basket at the door.
+- **What got worse:** the scripted town now houses 9 families before jobs are given (it was 5), so later versions' test numbers shift; nothing in the game itself.
+- **Only you can judge:** whether the placeholders are tolerable until real trees; whether lemons should count as a full food (they feed as many as fish do); where on the island the terraces should be.
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 15 pictures at three sizes; scripted game: one lemon grower, lemons for 5, 1 kept at home, 4 sold at the stall; 13 families all fed.
+- **Timings:** browser download 60.3 MB (57.5 MiB), unchanged; limit 100 MiB.
+- **Switch:** `islands/capraia.json` `placeholder_lemon_trees.on` = false (or `--nolemontrees`) removes the trees.
+- **Verdict:** `Keep / Tweak / Roll back:`
+
+## v1.80 · Shellfish
+**See it:** open the game (hard refresh); the label reads **v1.80 · Shellfish**. Three coves have a marked **Shellfish** spot (one is the port cove). Press **Functions**, click a house near the shore and the spot, and choose **Shellfish**. Then **Build → Food and market → Shellfish Stall** on the piazza. Hover **Food** on the top bar for the count.
+![v1.80 shellfish](godot/screenshots/review/v1.80-shellfish.jpg)
+*The shellfish stall on the piazza from both sides: a tray of mussels and scallops on the table, a lobster pot and baskets beside it. (New this version, so there is no "before".)*
+- **What changed:** (a) *A new trade and food.* A shellfish family must live within 45 m of the sea and of a shellfish spot; it feeds 4 families (a fishing family feeds 5). Its house is teal in the boxes view and has a lobster pot by the door. (b) *Two foods, counted apart.* The game now remembers which foods each family had that day. Food is shared out in two rounds: first every family in reach gets one food, then what is left goes round as a second kind. Nothing uses "two kinds" yet; house levels will (G7). (c) *The stall's display* is a Blender-made tray; a second tray appears when the stall holds 5 or more.
+- **Claude's read:** it works as a second, smaller fishery and the rules are well covered by tests. The tray is small on the big table and hard to tell from the fish slab at the usual camera height; the stall's striped canopy is the same as the fish stall's, so the two stalls look alike from above. The shellfish spots are only words on the map ("Shellfish"), with nothing drawn in the water.
+- **What got worse:** nothing measured. The piazza is getting full: two stalls now, and more are coming.
+- **Only you can judge:** whether 4 families per shellfish house is right beside fish at 5; whether the stall needs its own canopy colour; whether the beds should show in the water (buoys, poles).
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 15 pictures at three sizes; scripted game: one shellfish family 18 m from the sea and 24 m from the beds gathered for 4, ate 1 at home, sold 3 at the stall; of 9 families, 9 had fish, 4 had shellfish, 4 had both.
+- **Timings:** browser download 60.3 MB (57.5 MiB; was 59.2 MB: the second model pack, with the osteria and trade post for later chunks, came in with this version), limit 100 MiB.
+- **Switch:** none; do not build the stall and nothing changes.
+- **Verdict:** `Keep / Tweak / Roll back:`
+
+## v1.79 · Blender buildings
+**See it:** open the game (hard refresh); the label reads **v1.79 · Blender buildings**. Approve plots and let families arrive: each new house now goes up as a real building site. **Build → Work and stores → Store House** and **Build → Faith → Chapel** place the new models; **Faith** also has a **Rustic Church** (200 coin and 10 stone) and a **Church** (360 and 18). For the town site, place a well on a second spring as in v1.75.
+![v1.79 buildings](godot/screenshots/review/v1.79-buildings.jpg)
+*Top row, before: a building site in v1.74 (plain boxes and poles) and the new-town site in v1.75 (a ring of pegs and a frame). Middle row, v1.79: three houses going up (footing; bare walls; walls in scaffolding with roof timbers), and the town site with stakes and rope, the well shaft under its tripod, a stone heap and a chest. Bottom row: the store house and the chapel.*
+- **What changed:** (a) *Fifteen new models* made in Blender by a helper session with the same treatment as the gozzo boats (real stone, plaster, slate and tile textures, baked shading): store house, chapel, rustic church, church, seven building-site pieces and four town-site pieces; 5.1 MB in all. (b) *Building sites* are assembled from pieces: footing along each wall, a course of rubble wall for every metre the walls have risen, scaffolding and a ladder on the front, roof timbers, and a mortar tub, timber and stone lying about. (c) *The town site* shows how far the carrying has got: the stone heap grows in three steps and the chest appears when coin has come. (d) *Churches* are placeable. Near the cove no ground is level enough for a 20 m church, so a church accepts up to 6 m of fall, is set with its door at ground level, and gets a stone terrace under the low side.
+- **Claude's read:** the store house and chapel are the best of it: they sit in the town as if they belonged, and neither reads as made by code close up. The building sites are a big step up; the bare rubble walls with scaffolding look like a real site. The town site reads clearly from above. **Still made-by-code:** the terrace under a church is a plain flat-coloured slab with no stone texture and hard edges, and it shows (it is the one code-drawn part left). The chapel in the picture stands half across an old vineyard terrace wall because the game does not clear terraces under placed buildings. The helper's own list of weak points in the models: plaster on the chapel and church is very clean; rubble walls repeat every 2.4 m on the churches' long sides; the church's banded front is colour only.
+- **What got worse:** the browser download grew by 2.4 MB. A building site's walls are the same grey rubble whatever colour the house will be, so the finished house "pops" to plaster at the end. At the shore, part of the town site's rope ring hangs over the water.
+- **Only you can judge:** the two churches close up on your PC (here they were only seen from above); whether the store house's terracotta roof and the chapel's slate are the right way round; whether a building site should take longer now that it is worth watching; the scale of the churches against the houses.
+- **Checks:** all rule tests 0 failed; UI check 0 faults in all 15 pictures at three sizes; scripted game placed the store house, chapel and rustic church (the church found its spot about 30 m from where the script first tried, on a terrace); pictures above. Island views not re-run: no placed building is in them.
+- **Timings:** browser download 59.2 MB (56.5 MiB; was 56.8 MB), limit 100 MiB. Start-up time not measured again.
+- **Switch:** `play.json` `building.kit` = false gives the old box sites; `towns.json` `founding.kit` = false gives the old town site. The store house and chapel have no switch back.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.78 · Slim build strip
 **See it:** open the game (hard refresh); the label reads **v1.78 · Slim build strip**. Press **Build**: one row of five group buttons appears. Click a group to open its cards, click a card, and the cards fold away so you can see the ground while you place. Click the group again to get the cards back. To see the plot rule: approve some plots, pick **Store House** and click on an approved plot. The game refuses and says what it would take; click the same spot again to agree.

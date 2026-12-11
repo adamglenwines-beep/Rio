@@ -87,19 +87,19 @@ spend a development point, and (from J3) found a town on another island by boat.
   ground**, or warn before taking an approved plot; they never take plots silently. *Done when*
   the strip is one row at all three screen sizes and placing a store house next to approved
   plots leaves them alone.
-- [ ] **F4 · Blender versions of code-drawn buildings.** The store house, chapel, building sites
+- [x] v1.79 **F4 · Blender versions of code-drawn buildings.** The store house, chapel, building sites
   (and their stages) and the second town's staked-out site are remade in Blender with the gozzo
   treatment, in place of the code-drawn versions. The two churches from the old piazza scene
   become placeable too (they feed G5). *Done when* none of these reads as made-by-code close up
   in the review pictures.
 
 ### Part 2: B · Manor Lords depth
-- [ ] **G1 · Shellfish.** A second catch from the coves: a **shellfish family** function on
+- [x] v1.80 **G1 · Shellfish.** A second catch from the coves: a **shellfish family** function on
   shore plots near a shellfish spot (mussels and scallops; spots placed in the coves; Claude's
   pick for numbers), its own colour, and a shellfish stall. Shellfish is a separate food from
   fish. Built on the "kinds of catch" room left in the data. *Done when* a shellfish family
   feeds families through its stall and tests cover it.
-- [ ] **G2 · Lemons.** **Lemon terraces** as a resource on sunny east slopes. A **lemon grower**
+- [x] v1.81 **G2 · Lemons.** **Lemon terraces** as a resource on sunny east slopes. A **lemon grower**
   function on plots near them, its own colour, and a lemon stall. Lemon trees are
   **placeholders**: a plain brown stick with a small blob of green is enough (Adam: "just a brown
   line pretending to be a tree"); clearly named as placeholders. *Done when* lemons reach a stall

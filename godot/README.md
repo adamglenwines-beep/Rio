@@ -1349,3 +1349,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Measured while wiring (also in `claude/engine-facts.md`): Godot's glTF import leaves "vertex colour as albedo" off
   for the material on a mesh's first surface; `prop_kit.gd` sets it on every material after loading.
 
+## v1.80 · Shellfish (12 Dec 2026, weekend run chunk G1)
+- A second catch: **shellfish** (mussels and scallops). `trades.json` has a `shellfish` trade and good; a house within
+  45 m of the sea and of a marked shellfish spot can be made a shellfish family (teal in the boxes view, a lobster pot
+  by the door). It feeds 4 families through a **shellfish stall** (Build → Food and market).
+- Shellfish is a food of its own. `Trades.work` now keeps, per family, which goods it had that day (`had`), and sells
+  food in two passes: first every family in reach gets one food, then what is left goes round as a second kind. G7
+  uses this for "two kinds of food".
+- The stall shows Blender-made trays of mussels and scallops (`display_shellfish`, from the second model pack,
+  `data/kit_buildings2.json`), one tray from 1 in stock and a second from 5.
+- Three shellfish beds are marked on Capraia. Tests: `trades_test.gd` (shellfish made, sold, counted apart from fish).
+
+## v1.81 · Lemons (12 Dec 2026, weekend run chunk G2)
+- **Lemon terraces** are a marked resource on the sunny east slopes (two on Capraia). A house within 70 m can be made
+  a **lemon grower** family (`trades.json`): it feeds 6 families beside the terraces, down to 3 at 70 m, through a
+  **lemon stall** (Build → Food and market). Lemons are a third food, counted apart from fish and shellfish.
+- **The lemon trees are PLACEHOLDERS**, as asked: a plain brown stick with a small green blob, drawn by
+  `_placeholder_lemon_trees()` in `main.gd` as two batches named `PLACEHOLDER_LemonTreeSticks` and
+  `PLACEHOLDER_LemonTreeBlobs`. Their numbers are in the `placeholder_lemon_trees` block of the data;
+  `--nolemontrees` leaves them out. They are the only trees in the game.
+- The stall's fruit baskets fill with its stock (the market pack's `display_fruit`, Fill0 to Fill2).
+
