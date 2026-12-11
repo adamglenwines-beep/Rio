@@ -76,6 +76,8 @@ static func reset() -> void:
 static func day(w: Dictionary, tid := -1) -> void:
 	ready()
 	var st: Dictionary = Towns.book(tid).stock
+	for g in w.get("used", {}):                              # G4: what the workshops used up today
+		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
 	for g in w.get("made", {}):
 		st[g] = int(st.get(g, 0)) + int(w.made[g])
 		if (w.get("stores", []) as Array).is_empty() and cfg.has("stores"):   # no store house: only a loose heap is kept (A2)
@@ -87,13 +89,13 @@ static func day(w: Dictionary, tid := -1) -> void:
 ## Stall and store "service" numbers are turned back into places in the full list.
 static func merge(parts: Array) -> Dictionary:
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "stores": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}}
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}}
 	for part in parts:
 		var w: Dictionary = part[0]
 		var idx: Array = part[1]
-		for k in ["jobs", "boats", "made"]:
-			for id in w[k]:
-				out[k][id] = (int(out[k].get(id, 0)) + int(w[k][id])) if k == "made" else w[k][id]
+		for k in ["jobs", "boats", "made", "used", "idle"]:
+			for id in w.get(k, {}):
+				out[k][id] = (int(out[k].get(id, 0)) + int(w[k][id])) if k in ["made", "used", "idle"] else w[k][id]
 		for need in w.supplied:
 			if not out.supplied.has(need):
 				out.supplied[need] = {}
@@ -135,7 +137,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	ready()
 	Households.ready()
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}}
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}}
+	# G4: a trade with `uses` {"good", "each"} takes that much of a stored good from the town's
+	# stock (town.stock) for each family that works; with none left the family stands idle.
+	# `used` = {stored good: used today}; `idle` = {trade: families with nothing to work with}.
+	var stock_left: Dictionary = (town.get("stock", {}) as Dictionary).duplicate()
 	# G1: `had` = {good: {"house id/floor": where from}}: every good a family got today. Two goods
 	# can meet one need (fish and shellfish are both food); `supplied` keeps the first.
 	# A1: `supplied` = {need: {"house id/floor": where from}} for every good; `goods` = the same
@@ -222,6 +228,17 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + fishers * int(T.yield)
 		if not T.has("feeds"):
 			continue
+		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
+			var want := int(T.uses.each)
+			var can_work := mini(fishers, int(stock_left.get(T.uses.good, 0)) / maxi(1, want))
+			out.goods[T.good].makers += fishers - can_work     # idle families still count as makers in the panel
+			if can_work < fishers:
+				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_work
+			stock_left[T.uses.good] = int(stock_left.get(T.uses.good, 0)) - can_work * want
+			out.used[T.uses.good] = int(out.used.get(T.uses.good, 0)) + can_work * want
+			fishers = can_work
+			if fishers == 0:
+				continue
 		var each := supplies(fn, h.get("near", {}))
 		var G: Dictionary = out.goods[T.good]
 		var need_of := str(cfg.goods[T.good].need)

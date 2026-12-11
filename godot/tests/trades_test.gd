@@ -320,5 +320,37 @@ func _init() -> void:
 	wv = T.work(town_v, hh)
 	town_v["supply"] = {"osteria": wv.supplied.osteria}
 	ok(hh.evaluate(town_v).size() == 2, "households still add up with the new need about")
+	# G4: the placeholder clothing chain: fibre -> workshop -> clothing stall
+	var PL: Dictionary = T.cfg.placeholders
+	var marked := true
+	for k in PL.trades:
+		marked = marked and bool(T.cfg.trades[k].get("placeholder", false)) and str(T.cfg.trades[k].name).contains("placeholder")
+	for k in PL.stalls:
+		marked = marked and bool(T.cfg.stalls[k].get("placeholder", false))
+	ok(marked and bool(T.cfg.goods.clothing.get("placeholder", false)), "every part of the clothing chain is marked placeholder in data")
+	var CW: Dictionary = T.cfg.trades.clothing_workshop
+	var FG: Dictionary = T.cfg.trades.fibre_gatherer
+	ok(T.can("fibre_gatherer", INF, {"fibre": 5.0}) == "" and T.can("fibre_gatherer", INF, {}) != "", "fibre is gathered only near the fibre field")
+	ok(T.can("clothing_workshop", INF, {}) == "", "a workshop can be anywhere in town")
+	var fg := house("fg", 10, "fibre_gatherer")
+	fg["near"] = {"fibre": 0.0}
+	var tk := {"lanes": [lane(0, 900)], "houses": [fg, house("ws", 14, "clothing_workshop"), house("a", 20), house("b", 28), house("c", 36)], "services": [svc("clothing_stall", 30)], "stock": {}}
+	var wk: Dictionary = T.work(tk, hh)
+	ok(int(wk.made.get("fibre", 0)) == int(FG.yield) and int(wk.goods.clothing.caught) == 0 and int(wk.idle.get("clothing_workshop", 0)) == 1, "with no fibre in stock the workshop stands idle while the gatherer gathers")
+	T.reset()
+	Towns.reset_books()
+	T.day(wk)
+	ok(int(T.stock.get("fibre", 0)) == int(FG.yield), "the day's fibre goes into the town's stock")
+	tk.stock = T.stock
+	wk = T.work(tk, hh)
+	ok(int(wk.goods.clothing.caught) == int(CW.feeds) and int(wk.used.fibre) == int(CW.uses.each) and not wk.idle.has("clothing_workshop"), "with fibre the workshop makes clothing for %d and uses %d fibre" % [int(CW.feeds), int(CW.uses.each)])
+	ok(wk.supplied.clothing.has("ws/0") and wk.supplied.clothing.has("c/0") and int(wk.goods.clothing.sold) == 4, "clothing reaches the clothing stall and is sold there")
+	T.day(wk)
+	ok(int(T.stock.fibre) == mini(int(T.cfg.stores.loose_stone), 2 * int(FG.yield) - int(CW.uses.each)), "the stock goes down by what was used and up by what was gathered (%d)" % int(T.stock.fibre))
+	tk.houses = [house("ws", 14, "clothing_workshop", 2), house("a", 20)]
+	tk.stock = {"fibre": 1}
+	wk = T.work(tk, hh)
+	ok(int(wk.goods.clothing.caught) == int(CW.feeds) and int(wk.idle.clothing_workshop) == 1 and int(wk.goods.clothing.makers) == 2, "one fibre keeps one of two workshop families working")
+	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

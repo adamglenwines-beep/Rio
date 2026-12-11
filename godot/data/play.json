@@ -142,7 +142,9 @@
   "lemon_grower",
   "woodcutter",
   "quarry",
-  "winemaker"
+  "winemaker",
+  "fibre_gatherer",
+  "clothing_workshop"
  ],
  "functions_about": "What the function picker offers while the game rules are on (uses.json has their words and colours).",
  "services": [
@@ -151,6 +153,7 @@
   "fish_stall",
   "shellfish_stall",
   "lemon_stall",
+  "clothing_stall",
   "osteria",
   "wood_store",
   "store_house",
@@ -389,6 +392,11 @@
     -74
    ],
    [
+    "clothing_stall",
+    71.5,
+    -63.5
+   ],
+   [
     "wood_store",
     56,
     -62
@@ -443,6 +451,18 @@
     [
      76,
      -62
+    ]
+   ],
+   "fibre_gatherer": [
+    [
+     94,
+     -10
+    ]
+   ],
+   "clothing_workshop": [
+    [
+     82,
+     -58
     ]
    ]
   },

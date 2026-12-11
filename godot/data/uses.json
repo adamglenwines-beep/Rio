@@ -133,6 +133,38 @@
    "tip": "Works the vine terraces and makes wine in the cellar on the ground floor; carries it to the osteria. Wine for eight families, itself included, fewer the further the house is from the vines. Only near vine terraces.",
    "colour_name": "wine red",
    "brush": "winemaker"
+  },
+  "fibre_gatherer": {
+   "placeholder": true,
+   "label": "Fibre gatherers (placeholder)",
+   "colour": [
+    0.62,
+    0.7,
+    0.82
+   ],
+   "ground": "workshop",
+   "pick": "A fibre gatherer family (placeholder raw material)",
+   "now": "a fibre gatherer's house (placeholder)",
+   "one": "fibre gatherer's house",
+   "tip": "PLACEHOLDER. Gathers fibre in the fibre field: three bundles for the town every rent day. Only near a fibre field.",
+   "colour_name": "pale blue",
+   "brush": "fibre gatherer"
+  },
+  "clothing_workshop": {
+   "placeholder": true,
+   "label": "Clothing workshops (placeholder)",
+   "colour": [
+    0.3,
+    0.42,
+    0.72
+   ],
+   "ground": "workshop",
+   "pick": "A clothing workshop (placeholder; workshop below, home above)",
+   "now": "a clothing workshop (placeholder)",
+   "one": "clothing workshop",
+   "tip": "PLACEHOLDER. Turns one fibre from the town's stock into clothing for five families each day, itself included, and carries it to the clothing stall. Idle with no fibre.",
+   "colour_name": "blue",
+   "brush": "clothing workshop"
   }
  },
  "shop": {

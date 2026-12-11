@@ -29,7 +29,8 @@
    "olive_press": "store_house",
    "shellfish_stall": "fish_stall",
    "lemon_stall": "fish_stall",
-   "osteria": "store_house"
+   "osteria": "store_house",
+   "clothing_stall": "fish_stall"
   },
   "jobs": {
    "home": "home",
@@ -38,7 +39,9 @@
    "quarry": "quarry",
    "shellfish": "fishing",
    "lemon_grower": "home",
-   "winemaker": "home"
+   "winemaker": "home",
+   "fibre_gatherer": "home",
+   "clothing_workshop": "home"
   }
  },
  "sizes": {
@@ -181,6 +184,7 @@
     "fish_stall",
     "shellfish_stall",
     "lemon_stall",
+    "clothing_stall",
     "market_stall",
     "osteria"
    ]

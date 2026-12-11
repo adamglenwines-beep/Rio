@@ -1,7 +1,7 @@
 {
- "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing. A1 (island run): woodcutter and quarry families. G1: shellfish, a second food from the coves. G2: lemons, grown on the lemon terraces. G3: wine, from winemakers by the vine terraces to the osteria.",
+ "about": "Trades, first slice (v1.59): fishing and the fish stall. Rules in scripts/trades.gd; the brief is claude/playable-plan.md. Every number is a guess for Adam to tune by playing. A1 (island run): woodcutter and quarry families. G1: shellfish, a second food from the coves. G2: lemons, grown on the lemon terraces. G3: wine, from winemakers by the vine terraces to the osteria. G4: a PLACEHOLDER clothing chain (fibre -> workshop -> clothing stall); see `placeholders`.",
  "trades": {
-  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day. B1: feeds_no_dock = what a fishing family's catch feeds when no dock or slipway is within harbour.json landing_within metres of its house (the boat is beached and the catch carried by hand); only counted where the game passes the town's landings. G1: a shellfish family gathers mussels and scallops by hand in a cove: it needs both the shore (shore_within) and a shellfish spot (near), has no boat, and feeds `feeds` families, itself included. G3: a winemaker family works the vine terraces and makes wine in its cellar (the ground floor): wine for `feeds` families, itself included, fewer far from the vines.",
+  "about": "A house function that is a trade. feeds = families one fishing family's catch feeds, itself included. boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day. B1: feeds_no_dock = what a fishing family's catch feeds when no dock or slipway is within harbour.json landing_within metres of its house (the boat is beached and the catch carried by hand); only counted where the game passes the town's landings. G1: a shellfish family gathers mussels and scallops by hand in a cove: it needs both the shore (shore_within) and a shellfish spot (near), has no boat, and feeds `feeds` families, itself included. G3: a winemaker family works the vine terraces and makes wine in its cellar (the ground floor): wine for `feeds` families, itself included, fewer far from the vines. G4 (placeholders): a fibre gatherer makes `yield` fibre a day for the town's stock, like a quarry; a clothing workshop anywhere in town turns uses.each fibre from the stock into clothing for `feeds` families a day, itself included, and stands idle with no fibre. Fibre can also be imported (J6).",
   "fishing": {
    "name": "fishing family",
    "job": "Fisher",
@@ -72,6 +72,29 @@
    "full_within": 20.0,
    "carry_reach": 260.0,
    "own": "its own cellar"
+  },
+  "fibre_gatherer": {
+   "placeholder": true,
+   "name": "fibre gatherer family (placeholder)",
+   "job": "Fibre gatherer (placeholder)",
+   "makes": "fibre",
+   "yield": 3,
+   "near": "fibre",
+   "near_name": "the fibre field (placeholder)",
+   "near_within": 60.0
+  },
+  "clothing_workshop": {
+   "placeholder": true,
+   "name": "clothing workshop family (placeholder)",
+   "job": "Clothing maker (placeholder)",
+   "good": "clothing",
+   "feeds": 5,
+   "uses": {
+    "good": "fibre",
+    "each": 1
+   },
+   "carry_reach": 260.0,
+   "own": "its own workshop"
   }
  },
  "stalls": {
@@ -97,6 +120,12 @@
   "osteria": {
    "good": "wine",
    "job": "Innkeeper",
+   "staff_reach": 220.0
+  },
+  "clothing_stall": {
+   "placeholder": true,
+   "good": "clothing",
+   "job": "Market seller",
    "staff_reach": 220.0
   }
  },
@@ -133,6 +162,15 @@
    "maker": "winemaker famil",
    "place": "osteria",
    "verb": "drunk at home by the winemakers"
+  },
+  "clothing": {
+   "placeholder": true,
+   "need": "clothing",
+   "from": "the clothing stall (placeholder)",
+   "name": "clothing",
+   "maker": "clothing workshop famil",
+   "place": "clothing stall",
+   "verb": "worn by the makers"
   }
  },
  "colours": {
@@ -373,6 +411,64 @@
      0.3
     ]
    ]
+  },
+  "fibre_gatherer": {
+   "shades": [
+    [
+     0.62,
+     0.7,
+     0.82
+    ],
+    [
+     0.56,
+     0.66,
+     0.8
+    ],
+    [
+     0.68,
+     0.74,
+     0.84
+    ],
+    [
+     0.58,
+     0.68,
+     0.76
+    ],
+    [
+     0.64,
+     0.72,
+     0.86
+    ]
+   ]
+  },
+  "clothing_workshop": {
+   "shades": [
+    [
+     0.3,
+     0.42,
+     0.72
+    ],
+    [
+     0.26,
+     0.38,
+     0.66
+    ],
+    [
+     0.36,
+     0.48,
+     0.76
+    ],
+    [
+     0.28,
+     0.4,
+     0.62
+    ],
+    [
+     0.32,
+     0.46,
+     0.7
+    ]
+   ]
   }
  },
  "boats": {
@@ -469,6 +565,16 @@
    "prop": "wine_cask",
    "along": 1.1,
    "out": 0.6
+  },
+  "fibre_gatherer": {
+   "prop": "sack_pile",
+   "along": 1.1,
+   "out": 0.55
+  },
+  "clothing_workshop": {
+   "prop": "linen_bolts",
+   "along": 1.1,
+   "out": 0.55
   }
  },
  "stores": {
@@ -480,5 +586,21 @@
   "dockhouse": {
    "supply_reach": 320.0
   }
+ },
+ "placeholders": {
+  "about": "G4: everything in this list is a PLACEHOLDER for Adam to rename (linen, wool or anything else). To rename the chain change the `name`, `job`, `near_name` and word entries of these keys here, in uses.json (uses.fibre_gatherer, uses.clothing_workshop), households.json (services.clothing_stall, needs.clothing), islands/*.json (resources of kind fibre, marks.letters.fibre) and ui.json; the keys themselves (fibre, clothing, ...) are only labels inside the game and need not change.",
+  "trades": [
+   "fibre_gatherer",
+   "clothing_workshop"
+  ],
+  "goods": [
+   "fibre",
+   "clothing"
+  ],
+  "stalls": [
+   "clothing_stall"
+  ],
+  "resource": "fibre",
+  "need": "clothing"
  }
 }

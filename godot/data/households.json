@@ -14,7 +14,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json).",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring.",
   "water": {
    "from": [
     "fountain",
@@ -68,6 +68,12 @@
     "osteria"
    ],
    "reach": 260
+  },
+  "clothing": {
+   "from": [
+    "clothing_stall"
+   ],
+   "reach": 220
   }
  },
  "levels": {
@@ -611,6 +617,47 @@
     0.36
    ],
    "box_name": "wine red"
+  },
+  "clothing_stall": {
+   "placeholder": true,
+   "name": "clothing stall (placeholder)",
+   "serves": "clothing (placeholder good), if a clothing workshop in reach brings it and a plain home in reach gives a seller (level-3 families ask for it)",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "linen_bolts",
+     "at": [
+      0,
+      0.84,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "basket_stack",
+     "at": [
+      1.25,
+      0,
+      0.35
+     ],
+     "yaw": 20
+    }
+   ],
+   "box": [
+    0.3,
+    0.42,
+    0.72
+   ],
+   "box_name": "blue"
   }
  },
  "springs": {

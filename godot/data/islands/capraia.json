@@ -181,6 +181,16 @@
     46
    ],
    "radius": 11
+  },
+  {
+   "kind": "fibre",
+   "name": "Fibre field (placeholder)",
+   "at": [
+    74,
+    6
+   ],
+   "radius": 12,
+   "placeholder": true
   }
  ],
  "marks": {
@@ -223,6 +233,11 @@
     0.85,
     0.75,
     0.2
+   ],
+   "fibre": [
+    0.62,
+    0.7,
+    0.82
    ]
   },
   "letters": {
@@ -232,7 +247,8 @@
    "vines": "Vines",
    "spring": "Spring",
    "shellfish": "Shellfish",
-   "lemons": "Lemons"
+   "lemons": "Lemons",
+   "fibre": "Fibre (placeholder)"
   },
   "woods_tint": [
    0.14,

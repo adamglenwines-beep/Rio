@@ -996,7 +996,7 @@ func _households_turn() -> void:
 				if int(town.services[si].get("town", 0)) == tid:
 					idx.append(si)
 					svs.append(town.services[si])
-			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs}, households)
+			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}}, households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -2713,7 +2713,19 @@ func good_lines(good: String) -> String:
 			t += "\n  %d has no %s in carrying reach" % [int(G.no_stall), str(W.place)]
 	for k in stalls.size():
 		t += "\n  stall %d: %s, %s for %d, sold %d" % [k + 1, "seller from a plain home" if stalls[k].seller != "" else "NO SELLER (needs a plain home in reach)", str(W.name), int(stalls[k].stock), int(stalls[k].sold)]
+	for tr in Trades.cfg.trades:                              # G4: a workshop and what it works with
+		if tr == "about" or str(Trades.cfg.trades[tr].get("good", "")) != good or not Trades.cfg.trades[tr].has("uses"):
+			continue
+		var U: Dictionary = Trades.cfg.trades[tr].uses
+		t += "\n  uses %d %s a family each day; the town has %d" % [int(U.each), str(U.good), int(shown_stock().get(U.good, 0))]
+		if int(trade.get("idle", {}).get(tr, 0)) > 0:
+			t += "\n  %d famil%s idle: NO %s" % [int(trade.idle[tr]), "y" if int(trade.idle[tr]) == 1 else "ies", str(U.good).to_upper()]
 	return t
+
+
+## The shown town's stock of stored goods.
+func shown_stock() -> Dictionary:
+	return Towns.book().stock if Towns.on else Trades.stock
 
 
 ## Wine and the other goods that are not food (G3 on), one after another.

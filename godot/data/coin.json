@@ -18,7 +18,8 @@
   "olive_press": 60,
   "shellfish_stall": 30,
   "lemon_stall": 30,
-  "osteria": 90
+  "osteria": 90,
+  "clothing_stall": 30
  },
  "refund_share": 0.5,
  "rent": {
@@ -76,7 +77,8 @@
   "crowd_extra": 0.7,
   "shellfish_stall": 2,
   "lemon_stall": 2,
-  "osteria": 3
+  "osteria": 3,
+  "clothing_stall": 2
  },
  "goals_later": [
   {
