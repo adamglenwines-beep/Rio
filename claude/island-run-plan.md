@@ -238,7 +238,7 @@ browser download under 100 MiB so it loads in a sensible time.
   v1.60 was too easy after a few minutes; costs, rent and the starting purse rebalanced in
   `coin.json` so coin stays tight for the first goals. All numbers are guesses for Adam to tune.
   *Done when* tests pass and a scripted game shows coin is not piling up by the third goal.
-- [ ] **A4 · Bulk function brush.** A brush to give many houses a function at once (drag over
+- [in progress: run/A4] **A4 · Bulk function brush.** A brush to give many houses a function at once (drag over
   houses, as with approving plots), respecting each function's terrain rules (fishing near the
   shore, woodcutter near woods, quarry near stone). *Done when* dragging over a row of houses
   near the shore makes them all fishing families and skips those that cannot be.
