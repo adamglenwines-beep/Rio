@@ -1433,7 +1433,7 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   houses keep the heights the plots give them and add a storey per level. Ground-floor uses and terrace extensions
   by level are not in.
 
-## v1.87 · Town levels and perks (12 Dec 2026, weekend run chunk G8)
+## v1.87 · Town levels: levels, points and perks (12 Dec 2026, weekend run chunk G8)
 - **A town has a level, 1 to 5**: Landing, Hamlet, Village, Parish, Borgo (`towns.json town_levels`, from the draft in
   `claude/town-levels.md`). A level asks for a number of families, some of them at house level 2 or 3, and a
   landmark (shrine, chapel, church, dock). Rules: `Towns.level_for`, `level_missing`, `raise`. A town never drops.

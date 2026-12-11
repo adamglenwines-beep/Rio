@@ -2517,3 +2517,12 @@ were in the island run.
 - **Checks:** rule tests 0 failed; UI 0 faults; `--levels`: 12 families at level 3 in 9 houses (PASS).
 - **Weak:** at level 3 only 4 of 12 families get a third food, 8 clothing, 9 wine. "Better plaster" by level is
   not done. Differences from the framework are listed in `godot/README.md` under v1.86.
+
+### G8 · Town levels, development points and perks → v1.87 · Town levels
+- Five town levels from families, house levels and a landmark; a point per level; six perks; the well's look
+  follows the level; the panel is the well's pop-up; `--townlevel` scripted game.
+- **Picks made without asking:** the level names and counts; six perks (list in `TUNING.md`); a town never drops
+  a level; perks cannot be handed back.
+- **Found by the checks and fixed:** the goal card covered the top of the well's pop-up (it now steps aside).
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game reaches Parish, spends two points, well look 4: PASS.
+- **Weak:** nothing on the main screen shows an unspent point; perks are number changes only.

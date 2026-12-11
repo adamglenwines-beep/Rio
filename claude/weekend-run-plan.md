@@ -136,7 +136,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   Level shows on the house (extra storey and better plaster, using what the kit already has) and
   in its pop-up. Check this against `claude/game-framework.md` and say where it differs.
   *Done when* the scripted game builds houses from carried materials and gets some to level 3.
-- [ ] **G8 · Town levels, development points and perks.** Make the five-level draft in
+- [x] v1.87 **G8 · Town levels, development points and perks.** Make the five-level draft in
   `claude/town-levels.md` real, Manor Lords-style: a town's level comes from how many houses it
   has at each level (Manor Lords: a small village needs 5 level-1 houses, a medium village 5
   level-1 plus 2 level-2, and so on; adapt the counts, in data). Each new level gives **one

@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.87 | Town levels | A town has a **level, 1 to 5** (Landing, Hamlet, Village, Parish, Borgo) from its families, their house levels and a landmark. Each new level gives a **development point** to spend on one of six **perks**. The well's look follows the level. All in the well's pop-up |
 | v1.86 | House levels | A new home costs the town **1 stone and 2 wood**, carried by families without work. Houses have **three levels**: a family moves up when its level's needs are met and the town can pay the bigger home; each level adds a storey. Wood is in the top bar |
 | v1.85 | Approval | Each town has an **approval** score in the top bar (hover it for the parts). It sets how fast families arrive: none under 35%, up to twice the plain pace at 100%. A town held under 25% for two days loses a family a day |
 | v1.84 | Church ladder | Faith climbs in three steps: a **shrine** for level-1 families, a **chapel** for level 2, a **church** for level 3. A higher step also serves the lower ones. Level-2 houses with every need met now move up to level 3 |
@@ -77,6 +78,20 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.87 · Town levels
+**See it:** open the game (hard refresh); the label reads **v1.87 · Town levels**. Press **Functions** and click your town's **well**: the pop-up shows the town's level, what the next level still needs, and its perks. Reach 5 families with a shrine and the town becomes a **Hamlet**: a message says so, the well changes, and the pop-up offers six perks with one point to spend. Click one to take it.
+![v1.87 town level](godot/screenshots/review/v1.87-townlevel.jpg)
+*Top: the well's pop-up at Hamlet, with a point to spend. Bottom: the port's piazza at Parish (level 4): the well is the carved fountain on cobbles.*
+- **What changed:** (a) *Levels:* Landing at the start; Hamlet at 5 families and a shrine; Village at 12 families, 4 of them at house level 2 or more, and a chapel; Parish at 25, 10 at level 2 or more, 5 at level 3, and a church; Borgo at 40, 15 at level 3, and a dock. A town never drops a level. (b) *Points and perks:* one point per new level; the perks are Stonemasons (placed buildings cost a quarter less stone), Good nets (each fishing and shellfish family feeds one more), Tended terraces (each lemon grower and winemaker supplies one more), Seasoned timber (one wood less per home and per move up), Word abroad (families arrive a fifth sooner), Thrifty council (the town costs a quarter less to run). Perks belong to the town that took them. (c) *The well:* its five looks follow the town's level instead of the family count. (d) *Screen:* the goal card steps aside while a pop-up lies over it (it used to cover the top of wide pop-ups).
+- **Where it differs from the draft in `claude/town-levels.md`:** piazza size is not a requirement (the piazza is one fixed size); levels do not unlock buildings; Landing is simply the start, with no mooring asked for.
+- **Claude's read:** it gives a town a visible career, and the well changing look is a good reward. The panel is plain text and buttons in the well's pop-up, which is easy to miss: nothing on the main screen says "you have a point to spend" after the message fades. The perks are all small number changes; none changes how the town looks.
+- **What got worse:** the well's pop-up is long now (level, perks, then the old lines). A town of 30 in the scripted game is already Parish; Borgo needs 40 families and 15 at level 3, which the port's plots may not hold.
+- **Only you can judge:** the names and thresholds of the five levels; the perk list (yours to rewrite in data); whether levels should unlock buildings as Manor Lords does.
+- **Checks:** all rule tests 0 failed (town level tests: 35 checks); UI check 0 faults at three sizes; scripted game (`--levels --townlevel`): Hamlet at 14 families, Village at 20, Parish at 30 (16 at level 2 or more, 8 at level 3), the well drawn at look 4 of 5, Good nets taken (points 3 → 2, the catch feeds 25 → 30), Stonemasons taken (a chapel's stone 6 → 5): PASS.
+- **Timings:** browser download 60.3 MB (57.5 MiB); limit 100 MiB.
+- **Switch:** `towns.json` `town_levels.on: false` puts the well's look back on family count and hides levels and perks.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.86 · House levels
 **See it:** open the game (hard refresh); the label reads **v1.86 · House levels**. The top bar has **Wood** beside Stone. Found a town, make one house a **quarry** family and one a **woodcutter**: from the seventh family on, each new home takes 1 stone and 2 wood from the stock (hover **Families** when nobody comes: it says what is missing). Click a house: the pop-up starts "Level 1 of 3 house" and lists what moving up costs and what the next level asks for. Give level-1 families a shrine and a second kind of food and they move up; the house gains a storey.
