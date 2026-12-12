@@ -209,17 +209,6 @@
    ]
   },
   {
-   "do": "place",
-   "kind": "lime_kiln",
-   "at": [
-    52,
-    -56
-   ],
-   "step": 2.0,
-   "rings": 16,
-   "say": "M4: a lime kiln, so homes can be plastered and move up to level 2"
-  },
-  {
    "do": "function",
    "trade": "fishing",
    "near": [
@@ -293,6 +282,17 @@
     70.5,
     -68.5
    ]
+  },
+  {
+   "do": "place",
+   "kind": "lime_kiln",
+   "at": [
+    52,
+    -56
+   ],
+   "step": 2.0,
+   "rings": 16,
+   "say": "M4: a lime kiln, so homes can be plastered and move up to level 2"
   },
   {
    "do": "function",

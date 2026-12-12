@@ -27,7 +27,7 @@
   "trade_post": 120,
   "outpost": 40,
   "pottery_stall": 30,
-  "lime_kiln": 40
+  "lime_kiln": 25
  },
  "refund_share": 0.5,
  "rent": {

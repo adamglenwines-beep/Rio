@@ -17,7 +17,8 @@ func _init() -> void:
 	var st := {"stone": 10, "wood": 10}
 	var r := Lime.burn(st, 1)
 	ok(int(r.made) == int(K.lime) and int(st.stone) == 10 - int(K.stone) and int(st.wood) == 10 - int(K.wood) and int(st.lime) == int(K.lime), "one kiln turns %d stone and %d wood into %d lime" % [int(K.stone), int(K.wood), int(K.lime)])
-	r = Lime.burn(st, 2)
+	st = {"stone": 10, "wood": 10}
+	r = Lime.burn(st, 2, {"lime": 99})
 	ok(int(r.made) == 2 * int(K.lime), "two kilns burn twice as much")
 	# 2. idle for want of stone or wood, and says why
 	var bare_stock := {"stone": 0, "wood": 10}
@@ -31,13 +32,13 @@ func _init() -> void:
 	r = Lime.burn(full, 1)
 	ok(int(r.made) == 0 and int(full.stone) == 50 and str(r.why).contains("enough"), "a kiln stops at %d lime" % int(Lime.cfg.keep_most))
 	full.lime = 0
-	r = Lime.burn(full, 1, {"lime": 2})
-	var r2 := Lime.burn(full, 1, {"lime": 2})
-	ok(int(r.made) == int(K.lime) and int(r2.made) == 0, "the town's own limit on lime (2) is kept")
+	r = Lime.burn(full, 1, {"lime": int(K.lime)})
+	var r2 := Lime.burn(full, 1, {"lime": int(K.lime)})
+	ok(int(r.made) == int(K.lime) and int(r2.made) == 0, "the town's own limit on lime (%d) is kept" % int(K.lime))
 	# 4. reserves of stone and wood are left alone
-	var res := {"stone": 3, "wood": 10}
+	var res := {"stone": int(K.stone) + 1, "wood": 10}
 	r = Lime.burn(res, 1, {}, {"stone": 2})
-	ok(int(r.made) == 0 and int(res.stone) == 3, "a reserve of 2 stone leaves too little to burn")
+	ok(int(r.made) == 0 and int(res.stone) == int(K.stone) + 1, "a reserve of 2 stone leaves too little to burn")
 	# 5. the upgrade to level 2 needs lime
 	var base := Households.upgrade_cost(2)
 	var cost := Lime.with_lime(base, 2)
