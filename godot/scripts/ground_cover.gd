@@ -17,7 +17,9 @@ static var on := true                  # plants shown; kept while the scene is r
 var count := 0                         # plants standing after the last build
 var ms := 0                            # how long the last build took
 var _wear := PackedByteArray()
-var _cells := 0
+var _cells := 0                           # squares across the wear map
+var _cells_z := 0                         # and down
+var _lo := Vector2.ZERO                   # its corner
 var _cell := 1.0
 var _noise: Image
 var _meshes := {}                      # kind -> Array of ArrayMesh (a few shapes each)
@@ -25,6 +27,7 @@ var _mat: ShaderMaterial
 var _holder := Node3D.new()
 var _cand := []                         # see _candidates
 var _cand_mid := Vector2.ZERO
+var _cands := {}                        # island -> [its town's middle, the candidates round it]
 var _cand_land := ""
 
 
@@ -72,7 +75,7 @@ func rebuild() -> void:
 # ---------------------------------------------------------------- wear
 
 func _stamp(ix: int, iz: int, v: float) -> void:
-	if ix >= 0 and iz >= 0 and ix < _cells and iz < _cells:
+	if ix >= 0 and iz >= 0 and ix < _cells and iz < _cells_z:
 		var i := iz * _cells + ix
 		var b := int(clampf(v, 0.0, 1.0) * 255.0)
 		if b > _wear[i]:
@@ -81,9 +84,12 @@ func _stamp(ix: int, iz: int, v: float) -> void:
 
 ## How worn the ground is at a spot, 0 to 1 (from the map; under a house it is 1).
 func wear_at(p: Vector2) -> float:
-	var ix := int((p.x + PlotField.CUT_HALF) / _cell)
-	var iz := int((p.y + PlotField.CUT_HALF) / _cell)
-	if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells:
+	var m := PlotField.map_spot(p)
+	if is_inf(m.x) or m.x < _lo.x or m.y < _lo.y:
+		return 0.0
+	var ix := int((m.x - _lo.x) / _cell)
+	var iz := int((m.y - _lo.y) / _cell)
+	if ix >= _cells or iz >= _cells_z:
 		return 0.0
 	return _wear[iz * _cells + ix] / 255.0
 
@@ -91,9 +97,12 @@ func wear_at(p: Vector2) -> float:
 func _paint_wear() -> void:
 	var W: Dictionary = cfg.wear
 	_cell = float(W.cell)
-	_cells = int(PlotField.CUT_HALF * 2.0 / _cell)
+	var mr := PlotField.maps_rect()                          # with several islands: their squares side by side (J1)
+	_lo = mr.position
+	_cells = int(mr.size.x / _cell)
+	_cells_z = int(mr.size.y / _cell)
 	_wear = PackedByteArray()
-	_wear.resize(_cells * _cells)
+	_wear.resize(_cells * _cells_z)
 	var plots := field.plots
 	# beside lanes: full at the lane edge, fading over lane_reach
 	var reach := float(W.lane_reach)
@@ -106,12 +115,15 @@ func _paint_wear() -> void:
 			if p.distance_to(last) < _cell * 0.9:
 				continue
 			last = p
-			var cx := int((p.x + PlotField.CUT_HALF) / _cell)
-			var cz := int((p.y + PlotField.CUT_HALF) / _cell)
+			var pm := PlotField.map_spot(p)
+			if is_inf(pm.x):
+				continue
+			var cx := int((pm.x - _lo.x) / _cell)
+			var cz := int((pm.y - _lo.y) / _cell)
 			for dz in range(-rc, rc + 1):
 				for dx in range(-rc, rc + 1):
-					var q := Vector2((cx + dx + 0.5) * _cell - PlotField.CUT_HALF, (cz + dz + 0.5) * _cell - PlotField.CUT_HALF)
-					var d := q.distance_to(p) - plots.half_w
+					var q := Vector2((cx + dx + 0.5) * _cell + _lo.x, (cz + dz + 0.5) * _cell + _lo.y)
+					var d := q.distance_to(pm) - plots.half_w
 					_stamp(cx + dx, cz + dz, float(W.lane) * (1.0 - smoothstep(0.0, reach, d)))
 	# round houses, and under them
 	var hr := float(W.house_reach)
@@ -127,18 +139,26 @@ func _paint_wear() -> void:
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0:
-		var x0 := maxi(0, int((plots._ox + PlotField.CUT_HALF) / _cell))
-		var z0 := maxi(0, int((plots._oz + PlotField.CUT_HALF) / _cell))
-		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
-		var z1 := mini(_cells, int((plots._oz + plots._nz * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
-		for iz in range(z0, z1):
-			for ix in range(x0, x1):
-				if plots.enclosed_at(Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)):
-					_stamp(ix, iz, inside)
+		# the squares of this map that lie in the plots' raster (J2: each island's lanes have their own window there)
+		var wins: Array = plots._wins if not plots._wins.is_empty() else [[Rect2(plots._ox, plots._oz, plots._nx * plots._cell, plots._nz * plots._cell), Vector2.ZERO]]
+		for win in wins:
+			var wr := Rect2((win[0] as Rect2).position - win[1], (win[0] as Rect2).size)      # the window on the ground
+			var mm := PlotField.map_spot(wr.get_center())
+			if is_inf(mm.x):
+				continue
+			var sh: Vector2 = mm - wr.get_center()                                           # from the ground to this map
+			var x0 := maxi(0, int((wr.position.x + sh.x - _lo.x) / _cell))
+			var z0 := maxi(0, int((wr.position.y + sh.y - _lo.y) / _cell))
+			var x1 := mini(_cells, int((wr.end.x + sh.x - _lo.x) / _cell) + 1)
+			var z1 := mini(_cells_z, int((wr.end.y + sh.y - _lo.y) / _cell) + 1)
+			for iz in range(z0, z1):
+				for ix in range(x0, x1):
+					if plots.enclosed_at(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh):
+						_stamp(ix, iz, inside)
 	if ground_mat:
-		var img := Image.create_from_data(_cells, _cells, false, Image.FORMAT_R8, _wear)
+		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
-		ground_mat.set_shader_parameter("wear_half", PlotField.CUT_HALF)
+		ground_mat.set_shader_parameter("wear_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
 
 
 ## Wear inside a shape (`inner`) and fading over `reach` metres outside it (from `edge`).
@@ -149,9 +169,13 @@ func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
-	for iz in range(int((lo.y - reach + PlotField.CUT_HALF) / _cell), int((hi.y + reach + PlotField.CUT_HALF) / _cell) + 1):
-		for ix in range(int((lo.x - reach + PlotField.CUT_HALF) / _cell), int((hi.x + reach + PlotField.CUT_HALF) / _cell) + 1):
-			var p := Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)
+	var m0 := PlotField.map_spot(poly[0])
+	if is_inf(m0.x):
+		return
+	var sh: Vector2 = m0 - poly[0]                            # the whole shape is on one island
+	for iz in range(int((lo.y + sh.y - reach - _lo.y) / _cell), int((hi.y + sh.y + reach - _lo.y) / _cell) + 1):
+		for ix in range(int((lo.x + sh.x - reach - _lo.x) / _cell), int((hi.x + sh.x + reach - _lo.x) / _cell) + 1):
+			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
 			if Plots._inside(poly, p):
 				_stamp(ix, iz, inner)
 				continue
@@ -194,7 +218,7 @@ func _candidates(mid: Vector2) -> void:
 			var dm := p.distance_to(mid)
 			if dm > extent and k2 > 1.0 - (dm - extent) / fade:
 				continue
-			if absf(p.x) >= PlotField.CUT_HALF or absf(p.y) >= PlotField.CUT_HALF:
+			if not PlotField.on_maps(p):
 				continue
 			# what the ground is like here, from the same noise the ground shader uses
 			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly
@@ -235,32 +259,46 @@ func _candidates(mid: Vector2) -> void:
 func _scatter() -> void:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
-	var mid := Vector2.ZERO                                   # the town's middle: plants thin out with distance from it
-	var m := 0
+	# each island's town has its own middle (J2): plants thin out with distance from it. With
+	# one island (or the test grounds) there is one middle, as before.
+	var sums := {}
 	for line in plots.lines:
 		for p in line.pts:
-			mid += p
-			m += 1
-	if m > 0:
-		mid /= m
-	mid = mid.snapped(Vector2(CHUNK, CHUNK))
-	if _cand.is_empty() or mid != _cand_mid or PlotField.land != _cand_land:
-		_candidates(mid)
+			var isle := PlotField.isle_at(p)
+			if not sums.has(isle):
+				sums[isle] = [Vector2.ZERO, 0]
+			sums[isle][0] += p
+			sums[isle][1] += 1
+	if sums.is_empty():
+		sums[0] = [Vector2.ZERO, 1]
+	if PlotField.land != _cand_land:
+		_cands = {}
+	var all := []
+	for isle in sums:
+		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
+		if not _cands.has(isle) or _cands[isle][0] != mid:
+			_candidates(mid)
+			_cands[isle] = [mid, _cand]
+		all.append(_cands[isle][1])
+	for isle in _cands.keys():
+		if not sums.has(isle):
+			_cands.erase(isle)
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
-	for cnd in _cand:
-		var p: Vector2 = cnd[0]
-		var wear := wear_at(p)
-		if wear > 0.12 + 0.5 * cnd[8]:
-			continue
-		if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
-			continue
-		var size: float = cnd[3] * (1.0 - 0.45 * wear)
-		var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
-		var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
-		groups[key].append(cnd[4])
+	for list in all:
+		for cnd in list:
+			var p: Vector2 = cnd[0]
+			var wear := wear_at(p)
+			if wear > 0.12 + 0.5 * cnd[8]:
+				continue
+			if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
+				continue
+			var size: float = cnd[3] * (1.0 - 0.45 * wear)
+			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
+			var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
+			groups[key].append(cnd[4])
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
 		var arr: Array = groups[key]

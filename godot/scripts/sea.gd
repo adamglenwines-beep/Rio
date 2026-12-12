@@ -33,6 +33,7 @@ var calm_from := 2.0
 var calm_to := 34.0
 var shore_img: Image                 # the shore map, kept for height_at
 var shore_rect := Vector4(0, 0, 1, 1)
+var map_spot := Callable()           # optional: (Vector2) -> the spot's place in the shore map, or (INF, INF)
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
 var _zoom := 1.0
@@ -156,6 +157,10 @@ func rolling() -> bool:
 func calm_at(p: Vector2) -> float:
 	if shore_img == null:
 		return 1.0
+	if map_spot.is_valid():                                 # several islands share the map (J1)
+		p = map_spot.call(p)
+		if is_inf(p.x):
+			return 1.0
 	var u := clampf((p.x - shore_rect.x) * shore_rect.z, 0.0, 1.0) * (shore_img.get_width() - 1)
 	var v := clampf((p.y - shore_rect.y) * shore_rect.w, 0.0, 1.0) * (shore_img.get_height() - 1)
 	var sd := shore_img.get_pixel(int(u), int(v)).r

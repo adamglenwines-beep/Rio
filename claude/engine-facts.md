@@ -109,3 +109,23 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   built `kit/props/buildings/`). Baked contact shading in vertex colours is lost on those surfaces unless the flag
   is set after loading. `prop_kit.gd` (`_mat`) sets it on every material it hands out, so models loaded through
   `PropKit.add` are fine; a model loaded another way needs the same line.
+
+## Several islands in one sea (measured 12 Dec 2026, J1 and J2)
+- **Uniform arrays and `#include` work in both renderers.** `shaders/isles.gdshaderinc` is included by the ground
+  and water shaders and takes `uniform vec4 isle_box[4]` set from GDScript with an Array of Vector4. A loop of three
+  steps per pixel made no measurable difference to frame time.
+- **A top-down map need not cover the sea between islands.** The dug-ground, wear and shore maps hold each island's
+  square side by side (`Island.pack`, `Island.to_map`); the shader moves a spot to its square before reading the
+  map. Capraia's square keeps its place, and its pictures came out the same pixel for pixel on land.
+- **Building two more islands' ground at start-up costs about 0.4 s** (95,000 triangles in 48 m tiles plus one
+  coarse piece each), and their shore maps about 0.1 s. Start-up to the scene being built, headless, same machine:
+  v1.75 about 3.1 s, three islands about 3.5 s.
+- **Hiding a whole island's tiles by script is enough for a far version**: each other island is a group of
+  full-detail tiles plus one mesh with a point every 4 m; `main.gd` (`_far_islands`) shows one or the other by the
+  camera's distance, with a margin so it does not flicker. No holes, because the whole island swaps at once.
+- **`ShoreMap.build` skips meshes that are hidden**, so the shore must be worked out before any island is swapped
+  to its far version (it is: the swap starts with the first frame).
+- **The plots' raster is one grid over every lane, and a flood over it is slow in GDScript**: with a town on
+  Capraia and one on Giannutri (500 m apart) working the plan out took about 3 s instead of 0.6 s. Each island's
+  lanes now have their own window in the raster (`Plots._wins`): the same step takes about 0.8 s, close to the two
+  towns' own times added up.

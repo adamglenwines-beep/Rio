@@ -34,6 +34,25 @@ var _next_id := 1
 # lane raster: which paths' lanes cover each half-metre cell (one bit per path)
 var _cell := 0.5
 var _ox := 0.0
+# J2: with towns on several islands far apart, one raster over all the lanes would cover the
+# sea between them too. So the lanes of each island get their own window, and the windows are
+# laid side by side in the raster: `rs` moves a spot of the world to its place in the raster,
+# `ws` moves it back. isle_of (set by main.gd) says which island a spot is on. Unset, or with
+# lanes on one island only: every spot is its own place, as before.
+static var isle_of := Callable()
+var _shifts := {}                # island -> how far its lanes are moved to reach the raster
+var _wins := []                  # [[Rect2 in the raster, that shift], ...]
+
+func rs(p: Vector2) -> Vector2:
+	if _shifts.is_empty() or not isle_of.is_valid():
+		return p
+	return p + _shifts.get(int(isle_of.call(p)), Vector2.ZERO)
+
+func ws(q: Vector2) -> Vector2:
+	for w in _wins:
+		if (w[0] as Rect2).has_point(q):
+			return q - w[1]
+	return q
 var _oz := 0.0
 var _nx := 0
 var _nz := 0
@@ -250,10 +269,30 @@ static func _line(pts: PackedVector2Array, closed: bool) -> Dictionary:
 func _raster() -> void:
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
+	_shifts = {}
+	_wins = []
+	var margin0: float = float(cfg.blocks.probe_max) + 3.0
+	if isle_of.is_valid() and not lines.is_empty():
+		var boxes := {}                                         # island -> the box round its lanes
+		for ln in lines:
+			for q in ln.pts:
+				var k := int(isle_of.call(q))
+				boxes[k] = Rect2(q, Vector2.ZERO) if not boxes.has(k) else (boxes[k] as Rect2).expand(q)
+		if boxes.size() > 1:
+			var keys := boxes.keys()
+			keys.sort()
+			var first: Rect2 = boxes[keys[0]]
+			var at_x := first.position.x
+			for k in keys:
+				var bx: Rect2 = boxes[k]
+				var sh := Vector2(at_x - bx.position.x, first.position.y - bx.position.y).snapped(Vector2(1, 1)) if k != keys[0] else Vector2.ZERO
+				_shifts[k] = sh
+				_wins.append([Rect2(bx.position + sh, bx.size).grow(margin0 + 1.0), sh])
+				at_x = bx.end.x + sh.x + 2.0 * margin0 + 4.0
 	for ln in lines:
 		for q in ln.pts:
-			lo = lo.min(q)
-			hi = hi.max(q)
+			lo = lo.min(rs(q))
+			hi = hi.max(rs(q))
 	_lane = PackedInt32Array()
 	_nx = 0
 	_nz = 0
@@ -292,7 +331,8 @@ func _raster() -> void:
 	var r2 := half_w * half_w
 	for pi in lines.size():
 		var bit := 1 << (pi % 30)
-		for q in lines[pi].pts:
+		for q0 in lines[pi].pts:
+			var q := rs(q0)
 			var cx := int(floor((q.x - _ox) / _cell))
 			var cz := int(floor((q.y - _oz) / _cell))
 			for dz in range(-reach, reach + 1):
@@ -308,6 +348,8 @@ func _raster() -> void:
 
 ## Which lanes cover this spot (0 = open ground). One bit per path.
 func lane_at(p: Vector2) -> int:
+	if not _shifts.is_empty():
+		p = rs(p)
 	var ix := int(floor((p.x - _ox) / _cell))
 	var iz := int(floor((p.y - _oz) / _cell))
 	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
@@ -316,6 +358,8 @@ func lane_at(p: Vector2) -> int:
 
 
 func enclosed_at(p: Vector2) -> bool:
+	if not _shifts.is_empty():
+		p = rs(p)
 	var ix := int(floor((p.x - _ox) / _cell))
 	var iz := int(floor((p.y - _oz) / _cell))
 	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz or _mark.size() == 0:
@@ -1028,7 +1072,8 @@ func _yards() -> void:
 			if on and start < 0:
 				start = ix
 			elif not on and start >= 0:
-				yard_rows.append([_ox + start * _cell, _ox + ix * _cell, _oz + iz * _cell, _oz + (iz + 1) * _cell])
+				var r0 := ws(Vector2(_ox + start * _cell, _oz + iz * _cell))    # a row lies on one island
+				yard_rows.append([r0.x, r0.x + (ix - start) * _cell, r0.y, r0.y + _cell])
 				start = -1
 
 
@@ -1372,9 +1417,10 @@ func _fill_pockets() -> void:
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	for h in houses:
+		var hs: Vector2 = rs(h.poly[0]) - h.poly[0]              # a house stands on one island
 		for q in h.poly:
-			lo = lo.min(q)
-			hi = hi.max(q)
+			lo = lo.min(q + hs)
+			hi = hi.max(q + hs)
 	var x0 := maxi(0, int(floor((lo.x - _ox) / cell)) - rc - 3)
 	var z0 := maxi(0, int(floor((lo.y - _oz) / cell)) - rc - 3)
 	var x1 := mini(_nx - 1, int(floor((hi.x - _ox) / cell)) + rc + 3)
@@ -1391,14 +1437,15 @@ func _fill_pockets() -> void:
 				occ[iz * w + ix] = 1
 	for h in houses:
 		var poly: Array = h.poly
+		var hs: Vector2 = rs(poly[0]) - poly[0]
 		var plo := Vector2(1e9, 1e9)
 		var phi := Vector2(-1e9, -1e9)
 		for q in poly:
-			plo = plo.min(q)
-			phi = phi.max(q)
+			plo = plo.min(q + hs)
+			phi = phi.max(q + hs)
 		for iz in range(maxi(0, int(floor((plo.y - _oz) / cell)) - z0), mini(hgt, int(floor((phi.y - _oz) / cell)) - z0 + 1)):
 			for ix in range(maxi(0, int(floor((plo.x - _ox) / cell)) - x0), mini(w, int(floor((phi.x - _ox) / cell)) - x0 + 1)):
-				if _inside(poly, Vector2(_ox + (ix + x0 + 0.5) * cell, _oz + (iz + z0 + 0.5) * cell)):
+				if _inside(poly, Vector2(_ox + (ix + x0 + 0.5) * cell, _oz + (iz + z0 + 0.5) * cell) - hs):
 					occ[iz * w + ix] = 2
 	# closing: grow everything built by `close`, then shrink it again; what is left over and
 	# was open ground is a gap narrower than twice that
@@ -1452,9 +1499,10 @@ func _fill_pockets() -> void:
 		if cells.size() < 3 or float(n_occ) / maxf(1.0, n_occ + n_free) < float(F.hemmed):
 			continue
 		var pts := PackedVector2Array()
+		var back: Vector2 = ws(Vector2(_ox + (cells[0] % w + x0) * cell, _oz + (cells[0] / w + z0) * cell)) - Vector2(_ox + (cells[0] % w + x0) * cell, _oz + (cells[0] / w + z0) * cell)   # a pocket lies on one island
 		for k in cells:
-			var cx := _ox + (k % w + x0) * cell
-			var cz := _oz + (k / w + z0) * cell
+			var cx := _ox + (k % w + x0) * cell + back.x
+			var cz := _oz + (k / w + z0) * cell + back.y
 			pts.append(Vector2(cx, cz))
 			pts.append(Vector2(cx + cell, cz))
 			pts.append(Vector2(cx, cz + cell))

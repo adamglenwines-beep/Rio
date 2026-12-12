@@ -4,7 +4,9 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 // Hillside (v1.23): a top-down map of ground that has been dug out (back yards cut into the
 // hill); the ground is not drawn there.
 uniform sampler2D cut_tex : filter_linear, repeat_disable, hint_default_black;
-uniform float cut_half = 140.0;
+// cut_rect: the map's corner (x, z), then 1 / its width and 1 / its depth, in metres.
+uniform vec4 cut_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
+#include "res://shaders/isles.gdshaderinc"
 // The valley (v1.30): with relief = 1, steep ground turns to rock, the shore to sand and
 // shingle, and the wild slopes get dark scrub.
 uniform float relief = 0.0;
@@ -37,7 +39,7 @@ uniform float blend_depth = 0.2;     // width of the edge between two kinds; sma
 // Wear (scripts/ground_cover.gd): a top-down map of trodden ground beside lanes, round houses
 // and in yards. Worn ground is pale packed earth; stones of the ground below stay showing.
 uniform sampler2D wear_tex : filter_linear, repeat_disable, hint_default_black;
-uniform float wear_half = 140.0;
+uniform vec4 wear_rect = vec4(-140.0, -140.0, 0.0035714286, 0.0035714286);
 uniform float wear_amount = 1.0;
 uniform vec3 wear_colour : source_color = vec3(0.64, 0.57, 0.45);
 // Rock and pebbles (v1.47, data/ground.json -> rock). One file holds both, to stay inside the
@@ -77,7 +79,8 @@ float height_mix(float w, float ha, float hb) {
 }
 
 void fragment() {
-	if (texture(cut_tex, wp.xz / (2.0 * cut_half) + 0.5).r > 0.5) {
+	vec3 spot = isle_spot(wp.xz);          // where this ground is in the top-down maps
+	if (spot.z > 0.5 && texture(cut_tex, (spot.xy - cut_rect.xy) * cut_rect.zw).r > 0.5) {
 		discard;
 	}
 	float n1 = texture(noise_tex, wp.xz * 0.011).r;
@@ -117,7 +120,7 @@ void fragment() {
 	c *= mix(0.82 + 0.36 * n3, 0.92 + 0.16 * n3, tex_amount);
 	// ---- wear: trodden ground. The edge is broken up by noise, and the high points of the
 	// ground below (its stones) are the last to be covered.
-	float worn = texture(wear_tex, wp.xz / (2.0 * wear_half) + 0.5).r * wear_amount;
+	float worn = texture(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).r * wear_amount * spot.z;
 	worn = smoothstep(0.38, 0.62, worn * 1.25 + (n2 - 0.5) * 0.45 - (nh.b - 0.5) * 0.4 * tex_amount);
 	vec3 packed = wear_colour * (0.9 + 0.2 * n3) * mix(vec3(1.0), mix(texture(dry_tex, uv_n * 1.7 + vec2(0.4, 0.1)).rgb, texture(dry_tex, uv_f).rgb, far * 0.75) / dry_mean, 0.55 * tex_amount);
 	float lum_c;
