@@ -529,16 +529,6 @@
    "keep_plain": 5
   },
   {
-   "do": "function",
-   "trade": "potter",
-   "near": [
-    88,
-    -40
-   ],
-   "keep_plain": 5,
-   "say": "a second potter"
-  },
-  {
    "do": "place",
    "kind": "pottery_stall",
    "at": [
