@@ -88,5 +88,14 @@ func _initialize() -> void:
 	var passed_steps := int(w.stores[0].passed.get("fish", 0))
 	w = T.work({"lanes": [steep2, ramp2], "houses": fh, "services": fs, "carry": {"mules": 0, "carts": 1, "queue": {}}}, hh)
 	ok(passed_steps == 0 and int(w.stores[0].passed.get("fish", 0)) > 0 and int(w.carry.by_cart) > 0, "store to stall: nothing passes down the steps by cart, %d pass by the ramp" % int(w.stores[0].passed.get("fish", 0)))
+	# one step in a level street does not stop a cart; a flight of steps does
+	var one_step := lane([[0, 0, 0.0], [20, 0, 0.0], [21, 0, 0.3], [40, 0, 0.3]])
+	hh.set_lanes([one_step])
+	var far_end := [{"kind": "store_house", "at": Vector2(39, -3), "y": 0.3}]
+	ok(not is_inf(hh.effort_map(["store_house"], far_end, grade)[0]), "one 30 cm step in a level street: the cart gets through (its slope is taken over %d m)" % int(H.cfg.effort.cart_span))
+	var flight := lane([[0, 0, 0.0], [20, 0, 0.0], [26, 0, 1.8], [40, 0, 1.8]])
+	hh.set_lanes([flight])
+	far_end[0].y = 1.8
+	ok(is_inf(hh.effort_map(["store_house"], far_end, grade)[0]) and not is_inf(hh.effort_map(["store_house"], far_end)[0]), "a 6 m flight of steps: the cart does not")
 	print("Cart tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

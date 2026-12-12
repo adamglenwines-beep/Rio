@@ -64,12 +64,21 @@ func set_lanes(lanes: Array) -> void:
 		for i in pts.size():
 			_p.append(pts[i])
 			_y.append(float(ys[i]) if i < ys.size() else 0.0)
-			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedByteArray()])   # C2: third = 1 for a junction between two lanes
+			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])   # C2: third = the lane's slope there for a cart (-1 at a junction between two lanes)
 			lane_of.append(li)
-			if i > 0:
-				_link(_p.size() - 2, _p.size() - 1)
+		# C2: the slope a cart feels is taken over cart_span metres of lane, so one step in a level street does not stop it
+		var cum := PackedFloat32Array([0.0])
+		for i in range(1, pts.size()):
+			cum.append(cum[i - 1] + (pts[i] as Vector2).distance_to(pts[i - 1]))
+		var span := float(cfg.effort.get("cart_span", 4.0))
+		for i in range(1, pts.size()):
+			var mid := (cum[i - 1] + cum[i]) * 0.5
+			var s0 := maxf(0.0, mid - span * 0.5)
+			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
+			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
+			_link(first + i - 1, first + i, g)
 		if L.get("closed", false) and pts.size() > 2:
-			_link(first, _p.size() - 1)
+			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other
 	var join := float(cfg.effort.join)
 	var buckets := {}
@@ -84,17 +93,26 @@ func set_lanes(lanes: Array) -> void:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
-						_link(i, j, true)
+						_link(i, j, -1.0)
 
 
-func _link(a: int, b: int, junction := false) -> void:
+## The height of a lane `s` metres along it (`first` = its first point, `cum` = metres along at each point).
+func _lane_y(first: int, cum: PackedFloat32Array, s: float) -> float:
+	var i := 1
+	while i < cum.size() - 1 and cum[i] < s:
+		i += 1
+	var t := clampf((s - cum[i - 1]) / maxf(cum[i] - cum[i - 1], 0.0001), 0.0, 1.0)
+	return lerpf(_y[first + i - 1], _y[first + i], t)
+
+
+func _link(a: int, b: int, slope: float) -> void:
 	var e := effort(_p[a], _y[a], _p[b], _y[b])
 	_nb[a][0].append(b)
 	_nb[a][1].append(e)
-	_nb[a][2].append(1 if junction else 0)
+	_nb[a][2].append(slope)
 	_nb[b][0].append(a)
 	_nb[b][1].append(e)
-	_nb[b][2].append(1 if junction else 0)
+	_nb[b][2].append(slope)
 
 
 ## The nearest lane point to a spot off the lanes, and the effort of getting to it:
@@ -136,7 +154,7 @@ func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat
 		var nb: PackedInt32Array = _nb[i][0]
 		var ne: PackedFloat32Array = _nb[i][1]
 		for k in nb.size():
-			if max_grade >= 0.0 and _nb[i][2][k] == 0 and absf(_y[nb[k]] - _y[i]) > max_grade * maxf(_p[nb[k]].distance_to(_p[i]), 0.01) + 0.0001:
+			if max_grade >= 0.0 and _nb[i][2][k] > max_grade + 0.0001:
 				continue                                         # steps: no cart
 			var d: float = top[0] + ne[k]
 			if d < dist[nb[k]]:
