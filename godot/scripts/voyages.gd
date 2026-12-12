@@ -1,0 +1,141 @@
+class_name Voyages
+extends RefCounted
+## Founding by boat, with chosen cargo (J3). Rules only; numbers in data/boats.json.
+##
+## The player picks a boat type at a town, chooses what to load and how many settler families
+## sail, and where it lands. A voyage under way:
+##   {"id", "from": town id, "boat", "cargo": {good: amount}, "settlers", "a": Vector2 start,
+##    "b": Vector2 landing, "site": Vector2 the well site it sails for, "days": rent days
+##    left, "total": rent days the whole voyage takes}
+## When it lands, its stone and coin count toward the construction site (Founding); the rest
+## goes into the new town's own book. Nothing else moves between towns.
+
+static var cfg := {}
+static var list: Array = []
+static var _next := 1
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/boats.json"))
+
+
+static func reset() -> void:
+	list = []
+	_next = 1
+
+
+## Units of hold this cargo takes.
+static func units(cargo: Dictionary) -> int:
+	ready()
+	var n := 0
+	for g in cargo:
+		if cfg.cargo.has(g) and int(cargo[g]) > 0:
+			n += int(ceil(float(cargo[g]) / float(cfg.cargo[g].per_unit)))
+	return n
+
+
+## Coin the loading costs the sending town: the coin carried, and the food bought.
+static func coin_needed(cargo: Dictionary) -> int:
+	ready()
+	return int(cargo.get("coin", 0)) + int(cargo.get("food", 0)) * int(cfg.cargo.food.price)
+
+
+## Why this boat cannot sail with this load from the town of `book`, in plain words, or "".
+## `jobless` = families there with no job.
+static func cannot(boat: String, cargo: Dictionary, settlers: int, book: Dictionary, jobless: int) -> String:
+	ready()
+	if not cfg.boats.has(boat):
+		return "There is no such boat."
+	var B: Dictionary = cfg.boats[boat]
+	for g in cargo:
+		if not cfg.cargo.has(g):
+			return "A boat cannot carry that."
+		if int(cargo[g]) < 0:
+			return "A load cannot be less than nothing."
+	if units(cargo) > int(B.hold):
+		return "Too much for a %s: it carries %d units and this is %d." % [str(B.name), int(B.hold), units(cargo)]
+	if settlers > int(B.seats):
+		return "A %s takes %d settler famil%s at most." % [str(B.name), int(B.seats), "y" if int(B.seats) == 1 else "ies"]
+	if settlers > jobless:
+		return "Only %d famil%s here %s no job; settlers must be free to go." % [jobless, "y" if jobless == 1 else "ies", "has" if jobless == 1 else "have"]
+	for g in ["stone", "wood"]:
+		if int(cargo.get(g, 0)) > int(book.stock.get(g, 0)):
+			return "The town has only %d %s." % [int(book.stock.get(g, 0)), g]
+	if coin_needed(cargo) > int(book.purse):
+		return "That takes %d coin (the coin carried, and the food bought); the town has %d." % [coin_needed(cargo), int(book.purse)]
+	return ""
+
+
+## Rent days a voyage of this length takes.
+static func days_for(boat: String, metres: float) -> int:
+	ready()
+	return maxi(1, int(ceil(metres / maxf(1.0, float(cfg.boats[boat].reach)))))
+
+
+## Load and sail. Takes the cargo out of the sending town's book. Returns
+## {"why": "" or the reason, "voyage": the voyage}.
+static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, settlers: int, jobless: int, a: Vector2, b: Vector2, site: Vector2) -> Dictionary:
+	var why := cannot(boat, cargo, settlers, book, jobless)
+	if why != "":
+		return {"why": why, "voyage": {}}
+	for g in ["stone", "wood"]:
+		if int(cargo.get(g, 0)) > 0:
+			book.stock[g] = int(book.stock.get(g, 0)) - int(cargo[g])
+	book.purse = int(book.purse) - coin_needed(cargo)
+	var n := days_for(boat, a.distance_to(b))
+	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "days": n, "total": n}
+	_next += 1
+	list.append(v)
+	return {"why": "", "voyage": v}
+
+
+## A rent day passes. Returns the voyages that land today (they leave the list).
+static func day() -> Array:
+	var landed := []
+	for v in list:
+		v.days = int(v.days) - 1
+		if int(v.days) <= 0:
+			landed.append(v)
+	list = list.filter(func(v): return int(v.days) > 0)
+	return landed
+
+
+## The boat lands: its stone and coin go to the construction site, up to what the site still
+## wants; the rest of them, the wood and the food go into the new town's book. `site` is the
+## Founding site ({"stone", "coin", ...}); `wants` = Founding.wants(site). Returns what went
+## to the site: {"stone", "coin"}.
+static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dictionary) -> Dictionary:
+	var c: Dictionary = v.cargo
+	var s := mini(int(c.get("stone", 0)), int(wants.get("stone", 0)))
+	var k := mini(int(c.get("coin", 0)), int(wants.get("coin", 0)))
+	site.stone = int(site.get("stone", 0)) + s
+	site.coin = int(site.get("coin", 0)) + k
+	book.stock["stone"] = int(book.stock.get("stone", 0)) + int(c.get("stone", 0)) - s
+	book.stock["wood"] = int(book.stock.get("wood", 0)) + int(c.get("wood", 0))
+	book.purse = int(book.purse) + int(c.get("coin", 0)) - k
+	book["boat_food"] = int(book.get("boat_food", 0)) + int(c.get("food", 0))
+	book["boat_settlers"] = int(book.get("boat_settlers", 0)) + int(v.settlers)
+	return {"stone": s, "coin": k}
+
+
+## Where the boat is: `phase` = how far through today (0 dawn to 1 dusk). Returns
+## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
+static func at(v: Dictionary, phase: float) -> Dictionary:
+	var done := float(int(v.total) - int(v.days)) + clampf(phase, 0.0, 1.0)
+	var t := clampf(done / maxf(1.0, float(v.total)), 0.0, 1.0)
+	var a: Vector2 = v.a
+	var b: Vector2 = v.b
+	return {"at": a.lerp(b, t), "heading": (b - a).normalized(), "t": t}
+
+
+## A load in words.
+static func words(boat: String, cargo: Dictionary, settlers: int) -> String:
+	ready()
+	var parts := PackedStringArray()
+	for g in cfg.cargo:
+		if int(cargo.get(g, 0)) > 0:
+			parts.append("%d %s" % [int(cargo[g]), str(cfg.cargo[g].name)])
+	if settlers > 0:
+		parts.append("%d settler famil%s" % [settlers, "y" if settlers == 1 else "ies"])
+	return "%s with %s (%d of %d units)" % [str(cfg.boats[boat].name).capitalize(), ", ".join(parts) if parts.size() > 0 else "nothing aboard", units(cargo), int(cfg.boats[boat].hold)]

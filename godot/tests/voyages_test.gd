@@ -1,0 +1,66 @@
+extends SceneTree
+## Tests for founding by boat (scripts/voyages.gd, J3). Run from the repo root:
+##   godot --headless --path godot -s tests/voyages_test.gd
+
+const V := preload("res://scripts/voyages.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func _init() -> void:
+	V.ready()
+	V.reset()
+	var C: Dictionary = V.cfg
+	ok(int(C.boats.gozzo.hold) < int(C.boats.tartana.hold) and int(C.boats.tartana.hold) <= int(C.boats.leudo.hold), "the gozzo is small, the tartana and leudo bigger")
+	# units
+	ok(V.units({"stone": 4, "wood": 2}) == 6, "stone and wood take a unit each")
+	ok(V.units({"coin": int(C.cargo.coin.per_unit) * 2 + 1}) == 3, "coin is carried several to a unit, rounded up")
+	ok(V.units({}) == 0 and V.units({"stone": 0}) == 0, "nothing aboard takes no room")
+	# what stops a loading
+	var book := {"purse": 100, "stock": {"stone": 10, "wood": 4}}
+	ok(V.cannot("raft", {}, 0, book, 0) != "", "an unknown boat is refused")
+	ok(V.cannot("gozzo", {"stone": int(C.boats.gozzo.hold) + 1}, 0, book, 0) != "", "more than the hold is refused")
+	ok(V.cannot("gozzo", {"gold": 1}, 0, book, 0) != "", "unknown cargo is refused")
+	ok(V.cannot("gozzo", {}, int(C.boats.gozzo.seats) + 1, book, 9) != "", "more settlers than seats is refused")
+	ok(V.cannot("tartana", {}, 2, book, 1) != "", "settlers must be families with no job")
+	ok(V.cannot("leudo", {"stone": 11}, 0, book, 0) != "", "more stone than the town has is refused")
+	ok(V.cannot("leudo", {"coin": 101}, 0, book, 0) != "", "more coin than the purse is refused")
+	ok(V.cannot("leudo", {"coin": 95, "food": 6}, 0, book, 0) != "", "food is paid for from the purse too")
+	ok(V.cannot("tartana", {"stone": 8, "coin": 50, "food": 6}, 2, book, 3) == "", "a fair load is accepted")
+	# sailing takes the load out of the town
+	var a := Vector2(0, 0)
+	var b := Vector2(float(C.boats.tartana.reach) * 1.5, 0)
+	var r: Dictionary = V.sail(0, book, "tartana", {"stone": 6, "wood": 2, "coin": 50, "food": 6}, 2, 3, a, b, b + Vector2(10, 0))
+	ok(str(r.why) == "" and V.list.size() == 1, "the tartana sails")
+	ok(int(book.stock.stone) == 4 and int(book.stock.wood) == 2, "its stone and wood left the town's stock")
+	ok(int(book.purse) == 100 - 50 - 6 * int(C.cargo.food.price), "the coin carried and the food bought left the purse")
+	ok(int(r.voyage.total) == 2, "one and a half days' sailing takes two rent days")
+	ok(V.days_for("gozzo", 1.0) == 1, "the shortest voyage still takes a day")
+	var bad: Dictionary = V.sail(0, book, "tartana", {"stone": 8}, 0, 0, a, b, b)
+	ok(str(bad.why) != "" and V.list.size() == 1 and int(book.stock.stone) == 4, "a refused loading takes nothing")
+	# under way
+	ok(absf(float(V.at(r.voyage, 0.0).t)) < 0.001, "at dawn of the first day it is at the start")
+	ok(absf(float(V.at(r.voyage, 1.0).t) - 0.5) < 0.001, "at dusk of the first of two days it is half way")
+	ok((V.at(r.voyage, 0.5).heading as Vector2).distance_to(Vector2(1, 0)) < 0.001, "it heads for the landing")
+	ok(V.day().is_empty() and V.list.size() == 1, "it has not landed after one day")
+	var landed: Array = V.day()
+	ok(landed.size() == 1 and V.list.is_empty(), "it lands on the second day")
+	# landing: stone and coin to the site up to what it wants, the rest to the new town
+	var site := {"stone": 0, "coin": 0}
+	var nb := {"purse": 0, "stock": {}}
+	var got: Dictionary = V.unload(landed[0], site, {"stone": 4, "coin": 50}, nb)
+	ok(int(got.stone) == 4 and int(site.stone) == 4, "the site takes the stone it wants")
+	ok(int(nb.stock.stone) == 2, "the stone over goes into the new town's stock")
+	ok(int(got.coin) == 50 and int(site.coin) == 50 and int(nb.purse) == 0, "the coin goes to the site")
+	ok(int(nb.stock.wood) == 2, "the wood goes into the new town's stock")
+	ok(int(nb.boat_food) == 6 and int(nb.boat_settlers) == 2, "the food and the settlers are counted for the new town")
+	ok(V.words("tartana", {"stone": 8, "coin": 50}, 2).contains("8 stone") and V.words("gozzo", {}, 0).contains("nothing aboard"), "a load reads in plain words")
+	print("Voyage tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)
