@@ -1226,7 +1226,7 @@
   },
   "salting_house": {
    "name": "salting house",
-   "serves": "salted fish: each rent day it takes fish for 6 families from the catch (one share from each fishing family) and salts it with 2 salt into 6 salted fish that keep. Salt comes by the trading ship. STAND-IN MODEL",
+   "serves": "salted fish, a food that keeps: made from part of the day's catch and salt from the trading ship. STAND-IN MODEL",
    "needs_spring": false,
    "props": [
     {

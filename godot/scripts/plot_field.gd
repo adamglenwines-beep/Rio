@@ -5519,7 +5519,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
 		if W.has("takes_spare"):
-			body.text += "\nEach day it takes %s of the catch before it goes to the stalls (one share from each fishing family) and salts it with %s. Salted fish keeps: it stays in the town's stock until sold at a salted fish stall or to the trading ship." % [_goods_words(W.takes_spare), _goods_words(W.takes)]
+			body.text += "\nEach day it takes %s of the catch before it goes to the stalls (one share from each fishing family) and salts it with %s.\nSalted fish keeps: it stays in the town's stock until sold at its stall or to the trading ship." % [_goods_words(W.takes_spare), _goods_words(W.takes)]
 			if int(wb.stock.get("salt", 0)) < int(W.takes.get("salt", 0)):
 				body.text += "\nSalt comes by the trading ship: ask for it at the trade post."
 		if W.takes.has("grain") and int(wb.stock.get("grain", 0)) < int(W.takes.grain):

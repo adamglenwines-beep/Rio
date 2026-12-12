@@ -129,7 +129,7 @@ layout buttons draw a ready-made town.
   - (e) A town's limit on salt does not stop the ship bringing it; the script's limit of 10 salt had no effect and I left the import at 5 a call against 2 used a day (14 salt in stock at the end).
   - (f) The salted fish stall needs yet another seller from a plain home.
 - **Only you can judge:** whether salting should compete with the stalls for fish (as now) or only use surplus; whether salted fish should be dearer still.
-- **Checks:** rule tests 0 failed in 33 files (works test now 25 checks, trade test 133; new: **no salt means no fish is taken; fish is set aside one share a family and no more than wanted; salted fish sold from the stock, unsold stays; with a half share only half is put out**). Records add up on all 123 town-days. Fresh start PASS. UI checks 0 faults. Download 62419340 bytes.
+- **Checks:** rule tests 0 failed in 33 files (works test now 25 checks, trade test 133; new: **no salt means no fish is taken; fish is set aside one share a family and no more than wanted; salted fish sold from the stock, unsold stays; with a half share only half is put out**). Records add up on all 123 town-days. Fresh start PASS. UI checks 0 faults. Download 62419228 bytes.
 - **Switch:** Test tools, **Mills and works** (off = mills and salting houses stand idle and take no fish).
 
 Verdict: Keep / Tweak / Roll back:
