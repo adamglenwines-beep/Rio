@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## P3 · Who and why (v1.103)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Width of the who-and-why column | `ui.json` | `production.who_width` | 330 |
+| Width of the whole screen | `ui.json` | `production.width` | 1300 |
+| For how many days the lists are kept (only the last day is shown) | `records.json` | `why_days` | 8 |
+| The short words for each reason | `records.json` | `idle` | text |
+
 ## P2 · Production graph (v1.102)
 
 | What it does | File | Key | Now |
