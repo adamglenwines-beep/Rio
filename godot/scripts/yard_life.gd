@@ -34,16 +34,18 @@ static func plan(plots: Plots, stretches: Array, level_ok: Callable) -> Array:
 	var occ := PackedByteArray()
 	occ.resize(nx * nz)
 	for h in plots.houses:
+		var hs: Vector2 = plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2)
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
 		for q in h.poly:
-			lo = lo.min(q)
-			hi = hi.max(q)
+			lo = lo.min(q + hs)
+			hi = hi.max(q + hs)
 		for iz in range(maxi(0, int((lo.y - org.y) / cell)), mini(nz, int((hi.y - org.y) / cell) + 1)):
 			for ix in range(maxi(0, int((lo.x - org.x) / cell)), mini(nx, int((hi.x - org.x) / cell) + 1)):
-				if Plots._inside(h.poly, org + Vector2(ix + 0.5, iz + 0.5) * cell):
+				if Plots._inside(h.poly, org + Vector2(ix + 0.5, iz + 0.5) * cell - hs):
 					occ[iz * nx + ix] = 1
 	var built := func(p: Vector2) -> bool:
+		p = plots.rs(p)
 		var ix := int(floor((p.x - org.x) / cell))
 		var iz := int(floor((p.y - org.y) / cell))
 		return ix >= 0 and iz >= 0 and ix < nx and iz < nz and occ[iz * nx + ix] != 0
@@ -106,7 +108,7 @@ static func plan(plots: Plots, stretches: Array, level_ok: Callable) -> Array:
 	while z < org.y + nz * cell:
 		var x := org.x + 1.0
 		while x < org.x + nx * cell:
-			var p := Vector2(x, z)
+			var p := plots.ws(Vector2(x, z))
 			if plots.enclosed_at(p) and open.call(p):
 				var room := 0.0
 				var ok := true

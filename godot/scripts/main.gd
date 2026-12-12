@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.87 · Town levels"
+const VERSION := "v1.90 · New islands"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -278,10 +278,17 @@ var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var cam: Camera3D
 var fader := ViewFader.new()
+var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
+var other_tris := 0
+var other_far_tris := 0
+var start_isle := 0               # J1: the island the game opens on (--isle=name)
+var sea_map: CanvasLayer         # J1: the small map of the sea
 
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
+		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--bareopenings":
 			Kit.bare = true
@@ -386,6 +393,7 @@ func _ready() -> void:
 				fader.cursor = false
 
 	cam.current = true
+	_island_views()
 	Coin.ready()
 	var args_f2 := " ".join(OS.get_cmdline_user_args())
 	# pictures keep the fixed afternoon sun unless they ask for the clock (--sunclock or --dayphase=)
@@ -403,6 +411,8 @@ func _ready() -> void:
 	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
 		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
+		if PlotField.land == "island" and start_isle > 0:        # --isle=name / --playisland=name: open on that island
+			pv = Island.start_view(start_isle)
 		cam.set_view({"name": "play", "target": Vector3(pv[0], pv[1], pv[2]), "yaw": float(pv[3]), "pitch": float(pv[4]), "dist": float(pv[5]), "fov": float(pv[6])})
 	if keep_time >= 0.0:     # coming back from a rebuild: same hour, same view
 		_set_time(keep_time)
@@ -499,6 +509,9 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
+			_play_island(arg.trim_prefix("--playisland="))
+	for arg in OS.get_cmdline_user_args():
 		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
 			var t0 := Time.get_ticks_msec()
 			var fams: Array = field.households.step(field.households_town())
@@ -526,6 +539,198 @@ func _ready() -> void:
 			_shots(arg.trim_prefix("--shots="))
 		if arg.begins_with("--film="):
 			_film(arg.trim_prefix("--film="))
+
+
+## J2: the first steps of a game on one of the sea's other islands, by script
+## (--play --playisland=giannutri): the well on its spring, a lane, plots approved along it,
+## families arrive, houses are given trades. Where everything goes: data/play.json ->
+## test_islands, in the island's own metres. After --playtest the island's town is a second
+## town in the same game, and the script checks the first town's books are left alone.
+func _play_island(nm: String) -> void:
+	var tag := "Island test (%s): " % nm
+	var isle := Island.index_of(nm)
+	Play.ready()
+	var TI: Dictionary = Play.cfg.get("test_islands", {})
+	if isle < 0 or not TI.has(nm) or PlotField.land != "island":
+		print(tag, "FAIL: no such island in the sea, or no script for it in play.json -> test_islands")
+		return
+	var T: Dictionary = TI[nm]
+	var off: Vector2 = Island.isles[isle].at
+	var spot := func(q: Array) -> Vector2: return Vector2(q[0], q[1]) + off
+	var second := Play.families() > 0 or field.services.size() > 0   # a game is already under way (Capraia's script ran first)
+	if not second:
+		field.new_game()
+	var before := {}
+	for tid in (Towns.ids() if second else []):
+		var bk := Towns.book(tid)
+		before[tid] = [Play.families(tid), int(bk.purse), str(bk.stock)]
+	var fails := 0
+	if second:                                               # for comparison with the same step once there are lanes on two islands
+		var tb := Time.get_ticks_msec()
+		field.refresh()
+		print(tag, "(before anything is built here, working the town out again takes %d ms)" % (Time.get_ticks_msec() - tb))
+	var t0 := Time.get_ticks_msec()
+	# the well on the spring
+	var well: Vector2 = spot.call(T.well)
+	if second and Coin.cannot_afford("fountain") != "":
+		print(tag, "(the script adds %d coin for the well)" % Coin.cost("fountain"))
+		Coin.purse += Coin.cost("fountain")
+	var from_tid := Towns.active
+	var boat_cargo := {}
+	var boat_settlers := 0
+	if second:                                               # J3: the founding goods go by boat from the first town
+		var BT: Dictionary = TI.get("boat", {})
+		var dock = null
+		for o in field.services:
+			if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:
+				dock = o
+		if dock == null:
+			print(tag, "FAIL: %s has no dock to load a boat at" % str(Towns.book(from_tid).name))
+			return
+		var fb := Towns.book(from_tid)
+		field.boat_plan = {"boat": str(BT.boat), "cargo": (BT.cargo as Dictionary).duplicate(), "settlers": int(BT.settlers)}
+		var free: int = field.jobless_homes(from_tid).size()
+		print(tag, "%s before the boat: %d families (%d with no job), purse %d, stone %d, wood %d" % [str(fb.name), Play.families(from_tid), free, int(fb.purse), int(fb.stock.get("stone", 0)), int(fb.stock.get("wood", 0))])
+		field.boat_plan.settlers = 99
+		print(tag, "asked to take 99 settlers -> ", field.load_boat(dock))
+		field.boat_plan.settlers = int(BT.settlers)
+		var need := Voyages.coin_needed(BT.cargo) + Coin.cost("fountain") - int(fb.purse)
+		var short_stone := int(BT.cargo.get("stone", 0)) - int(fb.stock.get("stone", 0))
+		if need > 0 or short_stone > 0:
+			print(tag, "first try -> ", field.load_boat(dock) if field.load_boat(dock) != "" else "(loads, but the town could not also pay for the well)")
+			field.boat_load = {}
+			print(tag, "(the script adds %d coin and %d stone to %s so the boat can be loaded)" % [maxi(0, need), maxi(0, short_stone), str(fb.name)])
+			fb.purse = int(fb.purse) + maxi(0, need)
+			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + maxi(0, short_stone)
+		print(tag, "a well across the sea with no boat loaded -> ", field.place_service("fountain", well))
+		var lw: String = field.load_boat(dock)
+		print(tag, "the boat is loaded at the dock at %s: %s%s" % [dock.at, Voyages.words(str(BT.boat), BT.cargo, int(BT.settlers)), "" if lw == "" else " REFUSED: " + lw])
+		if lw != "":
+			print(tag, "FAIL")
+			return
+		boat_cargo = BT.cargo
+		boat_settlers = int(BT.settlers)
+		for tid0 in before:                                    # what the town has once the script's own additions are in
+			before[tid0] = [Play.families(tid0), int(Towns.book(tid0).purse), str(Towns.book(tid0).stock)]
+	var why: String = field.place_service("fountain", well)
+	print(tag, "the well on the spring at %s (the island's own %s), ground %.1f m%s" % [well, T.well, PlotField.height(well.x, well.y), "" if why == "" else " REFUSED: " + why])
+	if why != "":
+		print(tag, "FAIL")
+		return
+	var sv: Dictionary = field.services[-1]
+	var tid: int = int(sv.town)
+	if sv.has("site"):                                      # a second town starts as a site; its goods are on the boat (J3)
+		if Voyages.list.is_empty():
+			print(tag, "FAIL: no boat sailed")
+			return
+		var v: Dictionary = Voyages.list[0]
+		print(tag, "the boat sails from %s to %s off the site, %d m, %d rent day%s" % [v.a, v.b, int(round((v.a as Vector2).distance_to(v.b))), int(v.total), "" if int(v.total) == 1 else "s"])
+		if OS.get_cmdline_user_args().has("--boatstop"):       # for pictures: stop with the boat half way
+			field._play_tick(float(Coin.cfg.rent.every_seconds) * 0.5)
+			print(tag, "stopped with the boat at sea (--boatstop)")
+			return
+		var guard := 0
+		while sv.has("site") and guard < 6:
+			var mid: Dictionary = Voyages.at(v, 0.5) if not Voyages.list.is_empty() else {}
+			if not mid.is_empty():
+				print(tag, "  day %d, midday: the boat is at %s, %d%% of the way, sea under it %.1f m" % [guard + 1, mid.at, int(round(float(mid.t) * 100.0)), PlotField.height(mid.at.x, mid.at.y)])
+			field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+			print(tag, "  end of day %d: %s" % [guard + 1, field.note])
+			guard += 1
+		if sv.has("site"):
+			print(tag, "FAIL: the site was not founded by the boat's load")
+			return
+		print(tag, "the new town's book after landing: purse %d, stone %d, food for %d family-days, %d settler famil%s to come" % [int(Towns.book(tid).purse), int(Towns.book(tid).stock.get("stone", 0)), int(Towns.book(tid).food), int(Towns.book(tid).due), "y" if int(Towns.book(tid).due) == 1 else "ies"])
+	field.show_town(tid)
+	var say := func(what: String) -> void:
+		print(tag, "%s -> %s: %d plots outlined there, %d approved, %d families, room %d" % [what, str(Towns.book(tid).name),
+			field._usable.filter(func(h): return h.kind != "annex" and Island.which(h.m.x, h.m.y) == isle).size(),
+			field._usable.filter(func(h): return h.kind != "annex" and Island.which(h.m.x, h.m.y) == isle and Play.is_approved(h)).size(),
+			Play.families(tid), int(Play.room_by.get(tid, 0))])
+	say.call("the town is founded")
+	if Island.which(Towns.book(tid).at.x, Towns.book(tid).at.y) != isle:
+		fails += 1
+		print(tag, "FAIL: the town's well is not on this island")
+	# a lane
+	var lane := []
+	for q in T.lane:
+		lane.append(spot.call(q))
+	field.plots.add_path(lane, false)
+	var t1 := Time.get_ticks_msec()
+	field.refresh()
+	say.call("a lane drawn (the town worked out again in %d ms)" % (Time.get_ticks_msec() - t1))
+	# plots approved along both sides of it
+	field._hover_ok = true
+	for i in lane.size() - 1:
+		var a: Vector2 = lane[i]
+		var b: Vector2 = lane[i + 1]
+		var nrm := (b - a).normalized().orthogonal()
+		var along := 0.0
+		while along < a.distance_to(b):
+			for side in [-1.0, 1.0]:
+				field._hover = a.lerp(b, along / a.distance_to(b)) + nrm * side * float(TI.brush_side)
+				field._paint(false)
+			along += float(TI.brush_step)
+	say.call("the brush dragged along both sides of the lane")
+	if second:                                               # J3: the first families are the settlers from the founding town
+		field.refresh(false)
+		var moved := int(Towns.book(tid).moved)
+		print(tag, "settlers: %d famil%s moved from %s (%d now) to %s (%d now); %d still to come" % [moved, "y" if moved == 1 else "ies", str(Towns.book(from_tid).name), Play.families(from_tid), str(Towns.book(tid).name), Play.families(tid), int(Towns.book(tid).due)])
+		if moved != boat_settlers or Play.families(tid) != boat_settlers:
+			fails += 1
+			print(tag, "FAIL: the first families should be the %d the boat brought" % boat_settlers)
+	if int(Play.room_by.get(tid, 0)) <= 0:
+		fails += 1
+		print(tag, "FAIL: no plot was approved")
+	# families arrive
+	var came := 0
+	for i in int(T.arrive):
+		if int(Play.room_by.get(tid, 0)) > 0:
+			var hc := Play.home_cost(Play.families(tid))        # G7: a home costs materials; the script does not wait for a quarry
+			if Play.home_short(hc, Towns.book(tid).stock) != "":
+				for g in hc:
+					Towns.book(tid).stock[g] = int(Towns.book(tid).stock.get(g, 0)) + int(hc[g])
+			field.arrive({tid: 1})
+			came += 1
+	say.call("%d families arrive (the script gives each home its stone and wood)" % came)
+	if Play.families(tid) <= 0:
+		fails += 1
+		print(tag, "FAIL: no family moved in")
+	# houses are given trades
+	for tr in T.get("trades", {}):
+		for q in T.trades[tr]:
+			var at: Vector2 = spot.call(q)
+			var th = null
+			for h in field.plots.houses:
+				if h.kind != "annex" and h.get("use", "home") == "home" and int(h.get("town", -1)) == tid and (th == null or (h.m as Vector2).distance_to(at) < (th.m as Vector2).distance_to(at)):
+					th = h
+			if th == null:
+				fails += 1
+				print(tag, "FAIL: no plain home for a %s family" % tr)
+				continue
+			field.picked = th.m
+			var whyt: String = field.choose_function(tr)
+			var near: Dictionary = th.get("near", {})
+			var dists := PackedStringArray(["sea %d m" % int(round(float(th.get("shore", INF))))])
+			for k in near:
+				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre"]:
+					dists.append("%s %d m" % [k, int(round(float(near[k])))])
+			print(tag, "house at %s made a %s family (%s)%s" % [th.m, tr, ", ".join(dists), "" if whyt == "" else " REFUSED: " + whyt])
+			if whyt != "":
+				fails += 1
+	field.close_picker()
+	field.refresh(false)
+	say.call("the trades are at work")
+	print(tag, field.town_lines(tid).replace("\n", " | "))
+	# the towns that were there before: nothing of theirs may have moved
+	for old in before:
+		var bk := Towns.book(old)
+		var gone := boat_settlers if old == from_tid else 0     # J3: only what went on the boat may have left
+		var same: bool = Play.families(old) == int(before[old][0]) - gone and (second or (int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])))
+		print(tag, "%s before and after: families %d -> %d (%d sailed), purse %d -> %d, stock %s -> %s" % [str(bk.name), int(before[old][0]), Play.families(old), gone, int(before[old][1]), int(bk.purse), str(before[old][2]), str(bk.stock)])
+		if not same:
+			fails += 1
+	print(tag, "%s in %d ms" % ["PASS" if fails == 0 else "FAIL (%d)" % fails, Time.get_ticks_msec() - t0])
 
 
 ## The game played by script (--play --playtest[=stage]): draws a lane up from the shore,
@@ -1865,10 +2070,11 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		PlotField.hill = true
 		PlotField.land = "island"
 	var on_island := PlotField.hill and PlotField.land == "island"
-	PlotField.CUT_HALF = Island.half if on_island else 140.0
+	# J2: the plots' raster keeps a window for each island's lanes (scripts/plots.gd)
+	Plots.isle_of = Island.which_at if on_island and Island.isles.size() > 1 else Callable()
 	(func():                                             # the camera is made after the ground
 		if cam:
-			cam.set("dist_max", float(Island.cfg.camera_far) if on_island else 160.0)
+			cam.set("dist_max", (float(Island.sea.get("camera_far", Island.cfg.camera_far)) if Island.isles.size() > 1 else float(Island.cfg.camera_far)) if on_island else 160.0)
 			if on_island:
 				cam.far = maxf(cam.far, 4000.0)).call_deferred()
 	fm.set_shader_parameter("relief", 1.0 if PlotField.land == "valley" or on_island else 0.0)
@@ -2111,6 +2317,7 @@ func _valley_ground(mat: Material) -> void:
 ## The ground of the pre-made island (I1, scripts/island.gd) and its sea. Drawn in square tiles
 ## so only the ones in view are drawn; each tile has a coarse copy for far away, swapped by
 ## Godot's visibility range (data/islands/*.json -> ground). Terraces are cut as in the valley.
+## J1: the sea's other islands (data/sea.json) follow, each at its own place (_other_island).
 func _island_ground(mat: Material) -> void:
 	var t0 := Time.get_ticks_msec()
 	Island.ready()
@@ -2118,7 +2325,6 @@ func _island_ground(mat: Material) -> void:
 	var G: Dictionary = Island.cfg.ground
 	var n := Island.n
 	var half := Island.half
-	var tst: float = PlotField.V.terrace_step
 	var depth := float(Island.cfg.sea_depth)
 	var parts := PackedVector3Array()
 	var hf := PackedFloat32Array()                          # the finished height at every point
@@ -2151,62 +2357,12 @@ func _island_ground(mat: Material) -> void:
 		while tx < n - 1:
 			var x1 := mini(tx + tile, n - 1)
 			var z1 := mini(tz + tile, n - 1)
-			var w := x1 - tx + 1
-			var verts := PackedVector3Array()
-			var norms := PackedVector3Array()
-			var idx := PackedInt32Array()
-			var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
-			var land := false
-			for iz in range(tz, z1 + 1):
-				for ix in range(tx, x1 + 1):
-					var k := iz * n + ix
-					verts.append(Vector3(-half + ix, hf[k], -half + iz))
-					var xl := hf[k - 1] if ix > 0 else hf[k]
-					var xr := hf[k + 1] if ix < n - 1 else hf[k]
-					var zu := hf[k - n] if iz > 0 else hf[k]
-					var zd := hf[k + n] if iz < n - 1 else hf[k]
-					norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
-					if hf[k] > -depth + 0.02:
-						land = true
-			if not land:                                     # open sea: the one big sea bed below covers it
+			var am := _island_tile(hf, parts, n, half, Vector2.ZERO, tx, tz, x1, z1, depth, mat, wall_mat)
+			if am == null:                                   # open sea: the one big sea bed below covers it
 				tx += tile
 				continue
-			for iz in range(tz, z1):
-				for ix in range(tx, x1):
-					var k := iz * n + ix
-					if hf[k] <= -depth + 0.02 and hf[k + 1] <= -depth + 0.02 and hf[k + n] <= -depth + 0.02 and hf[k + n + 1] <= -depth + 0.02:
-						continue
-					if parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0:
-						var c := []
-						for kk in [k, k + 1, k + n + 1, k + n]:
-							c.append(Vector4(-half + (kk % n), -half + (kk / n), parts[kk].x / tst, parts[kk].y))
-						_terrace_tri([c[0], c[1], c[2]], tst, out)
-						_terrace_tri([c[0], c[2], c[3]], tst, out)
-						continue
-					var v := (iz - tz) * w + (ix - tx)
-					idx.append_array([v, v + 1, v + w + 1, v, v + w + 1, v + w])
-			var am := ArrayMesh.new()
-			if idx.size() > 0:
-				var arr := []
-				arr.resize(Mesh.ARRAY_MAX)
-				arr[Mesh.ARRAY_VERTEX] = verts
-				arr[Mesh.ARRAY_NORMAL] = norms
-				arr[Mesh.ARRAY_INDEX] = idx
-				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-				am.surface_set_material(am.get_surface_count() - 1, mat)
-				tris += idx.size() / 3
-			for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
-				if out[surf[0]].size() == 0:
-					continue
-				var arr := []
-				arr.resize(Mesh.ARRAY_MAX)
-				arr[Mesh.ARRAY_VERTEX] = out[surf[0]]
-				arr[Mesh.ARRAY_NORMAL] = out[surf[1]]
-				if surf[2] != "":
-					arr[Mesh.ARRAY_COLOR] = out[surf[2]]
-				am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-				am.surface_set_material(am.get_surface_count() - 1, surf[3])
-				tris += out[surf[0]].size() / 3
+			for si in am.get_surface_count():
+				tris += am.surface_get_array_len(si) / 3 if am.surface_get_array_index_len(si) == 0 else am.surface_get_array_index_len(si) / 3
 			if am.get_surface_count() > 0:
 				var g := MeshInstance3D.new()
 				g.mesh = am
@@ -2214,42 +2370,19 @@ func _island_ground(mat: Material) -> void:
 				g.visibility_range_end_margin = 12.0
 				near.add_child(g)
 				# the far copy: big squares, set a little lower so no gap shows beside a near tile
-				var cv := PackedVector3Array()
-				var cn := PackedVector3Array()
-				var ci := PackedInt32Array()
-				var cw := (x1 - tx) / cc + 1
-				var ch := (z1 - tz) / cc + 1
-				for jz in ch:
-					for jx in cw:
-						var k := mini(tz + jz * cc, n - 1) * n + mini(tx + jx * cc, n - 1)
-						cv.append(Vector3(-half + (k % n), hf[k] - float(G.coarse_drop), -half + (k / n)))
-						var a := hf[maxi(k - cc, 0)]
-						var b := hf[mini(k + cc, n * n - 1)]
-						var u := hf[maxi(k - cc * n, 0)]
-						var d := hf[mini(k + cc * n, n * n - 1)]
-						cn.append(Vector3(a - b, 2.0 * cc, u - d).normalized())
-				for jz in ch - 1:
-					for jx in cw - 1:
-						var v := jz * cw + jx
-						ci.append_array([v, v + 1, v + cw + 1, v, v + cw + 1, v + cw])
-				var arr2 := []
-				arr2.resize(Mesh.ARRAY_MAX)
-				arr2[Mesh.ARRAY_VERTEX] = cv
-				arr2[Mesh.ARRAY_NORMAL] = cn
-				arr2[Mesh.ARRAY_INDEX] = ci
-				var cm := ArrayMesh.new()
-				cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
-				cm.surface_set_material(0, mat)
 				var f := MeshInstance3D.new()
-				f.mesh = cm
+				f.mesh = _island_coarse(hf, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat)
 				f.visibility_range_begin = beyond
 				f.visibility_range_begin_margin = 12.0
 				far.add_child(f)
 			tx += tile
 		tz += tile
+	var t1 := Time.get_ticks_msec()
+	for i in range(1, Island.isles.size()):
+		_other_island(i, mat, wall_mat)
 	# one flat sea bed under everything, out to the horizon
 	var bed := MeshBuilder.new()
-	var s := 1400.0
+	var s := 1400.0 if Island.isles.size() <= 1 else float(Island.sea.get("sea_bed_half", 2200.0))
 	bed.quad("field", Vector3(-s, -depth - 0.05, s), Vector3(s, -depth - 0.05, s), Vector3(s, -depth - 0.05, -s), Vector3(-s, -depth - 0.05, -s), Vector3.UP)
 	var bi := MeshInstance3D.new()
 	bi.mesh = bed.commit({"field": mat})
@@ -2270,7 +2403,243 @@ func _island_ground(mat: Material) -> void:
 	valley_sea = sea
 	add_child(sea)
 	if OS.get_cmdline_user_args().has("--timing"):
-		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", Time.get_ticks_msec() - t0, " ms")
+		print("Island ground: ", near.get_child_count(), " tiles, ", tris, " triangles, ", t1 - t0, " ms")
+		if Island.isles.size() > 1:
+			print("Other islands: ", Island.isles.size() - 1, " islands, ", other_tris, " triangles in full detail, ", other_far_tris, " from far off, ", Time.get_ticks_msec() - t1, " ms")
+
+
+## One square tile of an island's ground in full detail: the open ground as a grid, and the
+## terraced ground cut into level strips and walls. `at` is the island's middle in the sea.
+## Returns null where the whole tile is open sea.
+func _island_tile(hf: PackedFloat32Array, parts: PackedVector3Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, depth: float, mat: Material, wall_mat: Material) -> ArrayMesh:
+	var tst: float = PlotField.V.terrace_step
+	var w := x1 - tx + 1
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var idx := PackedInt32Array()
+	var out := {"tv": PackedVector3Array(), "tn": PackedVector3Array(), "tc": PackedColorArray(), "wv": PackedVector3Array(), "wn": PackedVector3Array()}
+	var land := false
+	for iz in range(tz, z1 + 1):
+		for ix in range(tx, x1 + 1):
+			var k := iz * n + ix
+			verts.append(Vector3(-half + ix + at.x, hf[k], -half + iz + at.y))
+			var xl := hf[k - 1] if ix > 0 else hf[k]
+			var xr := hf[k + 1] if ix < n - 1 else hf[k]
+			var zu := hf[k - n] if iz > 0 else hf[k]
+			var zd := hf[k + n] if iz < n - 1 else hf[k]
+			norms.append(Vector3(xl - xr, 2.0, zu - zd).normalized())
+			if hf[k] > -depth + 0.02:
+				land = true
+	if not land:
+		return null
+	for iz in range(tz, z1):
+		for ix in range(tx, x1):
+			var k := iz * n + ix
+			if hf[k] <= -depth + 0.02 and hf[k + 1] <= -depth + 0.02 and hf[k + n] <= -depth + 0.02 and hf[k + n + 1] <= -depth + 0.02:
+				continue
+			if parts[k].y > 0.0 or parts[k + 1].y > 0.0 or parts[k + n].y > 0.0 or parts[k + n + 1].y > 0.0:
+				var c := []
+				for kk in [k, k + 1, k + n + 1, k + n]:
+					c.append(Vector4(-half + (kk % n) + at.x, -half + (kk / n) + at.y, parts[kk].x / tst, parts[kk].y))
+				_terrace_tri([c[0], c[1], c[2]], tst, out)
+				_terrace_tri([c[0], c[2], c[3]], tst, out)
+				continue
+			var v := (iz - tz) * w + (ix - tx)
+			idx.append_array([v, v + 1, v + w + 1, v, v + w + 1, v + w])
+	var am := ArrayMesh.new()
+	if idx.size() > 0:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = norms
+		arr[Mesh.ARRAY_INDEX] = idx
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, mat)
+	for surf in [["tv", "tn", "tc", mat], ["wv", "wn", "", wall_mat]]:
+		if out[surf[0]].size() == 0:
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = out[surf[0]]
+		arr[Mesh.ARRAY_NORMAL] = out[surf[1]]
+		if surf[2] != "":
+			arr[Mesh.ARRAY_COLOR] = out[surf[2]]
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, surf[3])
+	return am
+
+
+## The same stretch of ground from far off: a point every `cc` grid squares, set `drop` lower.
+func _island_coarse(hf: PackedFloat32Array, n: int, half: float, at: Vector2, tx: int, tz: int, x1: int, z1: int, cc: int, drop: float, mat: Material) -> ArrayMesh:
+	var cv := PackedVector3Array()
+	var cn := PackedVector3Array()
+	var ci := PackedInt32Array()
+	var cw := (x1 - tx) / cc + 1
+	var ch := (z1 - tz) / cc + 1
+	for jz in ch:
+		for jx in cw:
+			var k := mini(tz + jz * cc, n - 1) * n + mini(tx + jx * cc, n - 1)
+			cv.append(Vector3(-half + (k % n) + at.x, hf[k] - drop, -half + (k / n) + at.y))
+			var a := hf[maxi(k - cc, 0)]
+			var b := hf[mini(k + cc, n * n - 1)]
+			var u := hf[maxi(k - cc * n, 0)]
+			var d := hf[mini(k + cc * n, n * n - 1)]
+			cn.append(Vector3(a - b, 2.0 * cc, u - d).normalized())
+	for jz in ch - 1:
+		for jx in cw - 1:
+			var v := jz * cw + jx
+			ci.append_array([v, v + 1, v + cw + 1, v, v + cw + 1, v + cw])
+	var arr2 := []
+	arr2.resize(Mesh.ARRAY_MAX)
+	arr2[Mesh.ARRAY_VERTEX] = cv
+	arr2[Mesh.ARRAY_NORMAL] = cn
+	arr2[Mesh.ARRAY_INDEX] = ci
+	var cm := ArrayMesh.new()
+	cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr2)
+	cm.surface_set_material(0, mat)
+	return cm
+
+
+## One of the sea's other islands (J1, data/sea.json): its ground in full-detail tiles for when
+## the camera is there, and the whole island as one coarse piece for when it is far off
+## (sea.json -> far). _far_islands swaps them. No cliff rocks, wall pieces or vines here.
+func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
+	var s: Dictionary = Island.isles[i]
+	var F: Dictionary = Island.sea.far
+	var n: int = s.n
+	var half: float = s.half
+	var depth := float(s.cfg.sea_depth)
+	var parts := PackedVector3Array()
+	var hf := PackedFloat32Array()
+	parts.resize(n * n)
+	hf.resize(n * n)
+	var sh: PackedFloat32Array = s.h
+	var stw: PackedFloat32Array = s.tw
+	for k in n * n:
+		parts[k] = Vector3(sh[k], stw[k], 1.0)
+		hf[k] = PlotField.terraced(sh[k], stw[k])
+	var near := Node3D.new()
+	near.name = "IslandGround_" + str(s.name)
+	add_child(near)
+	var tile := int(Island.cfg.ground.tile)
+	var tz := 0
+	while tz < n - 1:
+		var tx := 0
+		while tx < n - 1:
+			var am := _island_tile(hf, parts, n, half, s.at, tx, tz, mini(tx + tile, n - 1), mini(tz + tile, n - 1), depth, mat, wall_mat)
+			if am != null and am.get_surface_count() > 0:
+				var g := MeshInstance3D.new()
+				g.mesh = am
+				near.add_child(g)
+				for si in am.get_surface_count():
+					other_tris += am.surface_get_array_len(si) / 3 if am.surface_get_array_index_len(si) == 0 else am.surface_get_array_index_len(si) / 3
+			tx += tile
+		tz += tile
+	var f := MeshInstance3D.new()
+	f.mesh = _island_coarse(hf, n, half, s.at, 0, 0, n - 1, n - 1, int(F.cell), float(F.drop), mat)
+	f.name = "IslandFar_" + str(s.name)
+	f.visible = false
+	add_child(f)
+	other_far_tris += f.mesh.surface_get_array_index_len(0) / 3
+	other_islands.append({"near": near, "far": f, "at": s.at, "half": half, "is_near": true})
+
+
+## J1: a fixed view of the whole sea ("sea") and one of each island ("isle-<name>"), for
+## pictures (--views=) and for moving between islands: Tab / Shift+Tab, the sea key, and the
+## small map (sea.json -> jump). --isle=name opens on that island.
+func _island_views() -> void:
+	if not (plot_mode and PlotField.hill and PlotField.land == "island") or Island.isles.size() <= 1:
+		return
+	var as_view := func(nm: String, v: Array) -> Dictionary:
+		return {"name": nm, "target": Vector3(v[0], v[1], v[2]), "yaw": float(v[3]), "pitch": float(v[4]), "dist": float(v[5]), "fov": float(v[6])}
+	var isle_views := []
+	for i in Island.isles.size():
+		isle_views.append(as_view.call("isle-" + str(Island.isles[i].name), Island.start_view(i)))
+	var sea_view: Dictionary = as_view.call("sea", Island.sea.overview)
+	views = views.duplicate()
+	views.append(sea_view)
+	views.append_array(isle_views)
+	cam.presets = views
+	cam.isle_views = isle_views
+	cam.sea_view = sea_view
+	var J: Dictionary = Island.sea.get("jump", {})
+	cam.sea_key = OS.find_keycode_from_string(str(J.get("overview_key", "M")))
+	for a in OS.get_cmdline_user_args():
+		for pre in ["--isle=", "--playisland="]:
+			if a.begins_with(pre):
+				start_isle = maxi(Island.index_of(a.trim_prefix(pre)), 0)
+				cam.isle_now = start_isle
+	if not bool(J.get("map_on", true)):
+		return
+	# the small map: the islands where they lie in the sea; a click goes there
+	var layer := CanvasLayer.new()
+	layer.name = "SeaMap"
+	add_child(layer)
+	var px := float(J.get("map_px", 150))
+	var panel := Panel.new()
+	panel.name = "Map"
+	panel.custom_minimum_size = Vector2(px, px)
+	panel.size = Vector2(px, px)
+	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	panel.position = Vector2(-px - float(J.map_margin[0]), -px - float(J.map_margin[1]))
+	panel.self_modulate = Color(0.55, 0.75, 0.9, 0.85)
+	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island; %s: the whole sea)." % str(J.get("overview_key", "M"))
+	layer.add_child(panel)
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for s in Island.isles:
+		lo = lo.min(s.at - Vector2(s.half, s.half))
+		hi = hi.max(s.at + Vector2(s.half, s.half))
+	var k := (px - 8.0) / maxf(hi.x - lo.x, hi.y - lo.y)
+	var off := (Vector2(px, px) - (hi - lo) * k) * 0.5
+	for i in Island.isles.size():
+		var s: Dictionary = Island.isles[i]
+		var b := Button.new()
+		b.text = str(s.cfg.get("name", s.name)).left(3)
+		b.tooltip_text = "Go to %s" % str(s.cfg.get("name", s.name))
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 11)
+		var land_half: float = s.half * 0.6
+		b.position = off + (s.at - Vector2(land_half, land_half) - lo) * k
+		b.size = Vector2(land_half, land_half) * 2.0 * k
+		b.pressed.connect(func():
+			cam.isle_now = i
+			cam.set_view(isle_views[i]))
+		panel.add_child(b)
+	var all := Button.new()
+	all.text = "Sea"
+	all.tooltip_text = "Show the whole sea"
+	all.focus_mode = Control.FOCUS_NONE
+	all.add_theme_font_size_override("font_size", 11)
+	all.position = Vector2(4, px - 26)
+	all.pressed.connect(func(): cam.set_view(sea_view))
+	panel.add_child(all)
+	sea_map = layer
+
+
+## Which of the other islands are drawn in full detail: the ones the camera is at (sea.json ->
+## far). Checked every frame; a swap happens only when the camera crosses the line.
+func _far_islands() -> void:
+	if other_islands.is_empty() or cam == null:
+		return
+	var F: Dictionary = Island.sea.far
+	var spots := [Vector2(cam.global_position.x, cam.global_position.z)]
+	if "cur_target" in cam:
+		spots.append(Vector2(cam.cur_target.x, cam.cur_target.z))
+	for o in other_islands:
+		var d := INF
+		for p in spots:
+			var q: Vector2 = (p - o.at).abs() - Vector2(o.half, o.half)
+			d = minf(d, Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length())
+		var want: bool = o.is_near
+		if d < float(F.near_within):
+			want = true
+		elif d > float(F.near_within) + float(F.margin):
+			want = false
+		if want != o.is_near or o.near.visible != want:
+			o.is_near = want
+			o.near.visible = want
+			o.far.visible = not want
 
 
 ## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
@@ -2371,6 +2740,8 @@ func _island_marks() -> void:
 	Households.ready()
 	for q in Households.cfg.springs.get("island", []):
 		list.append({"kind": "spring", "at": Vector2(q[0], q[1]), "radius": 0.0})
+	for q in Island.springs():                              # the other islands' own springs (J1)
+		list.append({"kind": "spring", "at": q, "radius": 0.0})
 	var mb := MeshBuilder.new()
 	var tint := StandardMaterial3D.new()
 	tint.albedo_color = Color(M.woods_tint[0], M.woods_tint[1], M.woods_tint[2], M.woods_tint[3])
@@ -2488,7 +2859,35 @@ func _shore_bake() -> void:
 		var r: Dictionary
 		if PlotField.land == "island":                      # the whole island, with a margin of sea
 			var side := Island.half * 2.0 + 64.0
-			r = ShoreMap.build(self, 0.0, Vector2(-side * 0.5, -side * 0.5), Vector2i(int(side / cell), int(side / cell)), cell, [sea, field, get_node_or_null("IslandFar")])
+			var skip := [sea, field, get_node_or_null("IslandFar")]
+			for o in other_islands:
+				skip.append(o.far)
+			r = ShoreMap.build(self, 0.0, Vector2(-side * 0.5, -side * 0.5), Vector2i(int(side / cell), int(side / cell)), cell, skip)
+			if Island.isles.size() > 1:
+				# several islands (J1): each one's shore is worked out on its own square and the
+				# squares are put side by side in one map (Island.pack), the home island's first
+				var pk := Island.pack(1)
+				var mg := float(Island.sea.get("shore_margin", 32.0))
+				var whole := Image.create(int(pk.size.x / cell), int(pk.size.y / cell), false, Image.FORMAT_RF)
+				whole.fill(Color(1000.0, 0, 0))
+				whole.convert(Image.FORMAT_RH)
+				whole.blit_rect(r.img, Rect2i(0, 0, r.img.get_width(), r.img.get_height()), Vector2i.ZERO)
+				var lines: int = r.lines
+				var ms: int = r.ms
+				for i in range(1, Island.isles.size()):
+					var isl: Dictionary = Island.isles[i]
+					var sd2: float = 2.0 * (float(isl.half) + mg)
+					var lo: Vector2 = isl.at - Vector2(sd2, sd2) * 0.5
+					var ri := ShoreMap.build(self, 0.0, lo, Vector2i(int(sd2 / cell), int(sd2 / cell)), cell, skip)
+					var to: Vector2 = (lo + isl.shift[1] - pk.lo) / cell
+					whole.blit_rect(ri.img, Rect2i(0, 0, ri.img.get_width(), ri.img.get_height()), Vector2i(int(round(to.x)), int(round(to.y))))
+					lines += int(ri.lines)
+					ms += int(ri.ms)
+				r = {"tex": ImageTexture.create_from_image(whole), "img": whole, "lines": lines, "ms": ms,
+					"rect": Vector4(pk.lo.x, pk.lo.y, 1.0 / pk.size.x, 1.0 / pk.size.y)}
+				PlotField.maps_to_shader(valley_water, 1)
+				if valley_sea:
+					valley_sea.map_spot = func(p: Vector2) -> Vector2: return Island.to_map(p, 1)
 		else:
 			r = ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
 		valley_water.set_shader_parameter("shore_tex", r.tex)
@@ -3525,6 +3924,7 @@ func _set_time(h: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_far_islands()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
 	elif sun_follows and Play.on and field:               # F2: in the game the sun follows the day clock
@@ -4125,6 +4525,8 @@ func _film(spec: String) -> void:
 func _shots(dir: String) -> void:
 	var with_ui := "--ui" in OS.get_cmdline_user_args()
 	get_node("UI").visible = with_ui
+	if sea_map:
+		sea_map.visible = with_ui
 	if field:
 		field.get_node("PlotUI").visible = with_ui
 		field.preview_mi.visible = false

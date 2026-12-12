@@ -46,6 +46,49 @@ var court := PackedFloat32Array()           # per square of the plots raster: th
 var court_draw := PackedFloat32Array()      # the same, spread one square under houses and lanes so no gap shows
 var courts := 0
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
+
+
+## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
+## the sea (J1) their squares are packed side by side in one map (Island.pack).
+static func maps_rect() -> Rect2:
+	if land == "island" and Island.isles.size() > 1:
+		var pk := Island.pack(0)
+		return Rect2(pk.lo, pk.size)
+	return Rect2(-CUT_HALF, -CUT_HALF, 2.0 * CUT_HALF, 2.0 * CUT_HALF)
+
+
+## A spot on the ground -> the same spot in those maps (itself with one island; INF, INF in
+## the open sea between islands).
+static func map_spot(p: Vector2) -> Vector2:
+	if land == "island" and Island.isles.size() > 1:
+		return Island.to_map(p, 0)
+	return p
+
+
+## Which island of the sea a spot is on (0 with one island, on the test grounds and at sea).
+static func isle_at(p: Vector2) -> int:
+	if land == "island" and Island.isles.size() > 1:
+		return maxi(Island.which(p.x, p.y), 0)
+	return 0
+
+
+## Is a spot on ground the maps cover?
+static func on_maps(p: Vector2) -> bool:
+	if land == "island" and Island.isles.size() > 1:
+		return not is_inf(Island.to_map(p, 0).x)
+	return absf(p.x) < CUT_HALF and absf(p.y) < CUT_HALF
+
+
+## What the ground shader needs to find its way in the maps (shaders/isles.gdshaderinc).
+static func maps_to_shader(m: ShaderMaterial, which_map := 0) -> void:
+	if land == "island" and Island.isles.size() > 1:
+		var d := Island.shader_isles(which_map)
+		m.set_shader_parameter("isle_n", d.n)
+		m.set_shader_parameter("isle_home", d.home)
+		m.set_shader_parameter("isle_box", d.box)
+		m.set_shader_parameter("isle_shift", d.shift)
+	else:
+		m.set_shader_parameter("isle_n", 0)
 const CUT_CELL := 0.25
 var mats := {}
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
@@ -416,7 +459,7 @@ func town_lines(tid: int) -> String:
 	var n := int(s.get("families", 0))
 	var t := "%s: %d famil%s. Purse %d coin, stone %d." % [str(b.name) if str(b.name) != "" else "This town", n, "y" if n == 1 else "ies", int(b.purse), int(b.stock.get("stone", 0))]
 	for need in s.get("needs", {}):
-		t += " %s %d of %d." % [str(need).capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
+		t += " %s %d of %d." % [str(need_words([need])[0]).trim_prefix("a ").capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
 	if int(b.food) > 0:
 		t += "\nFood they brought: enough for %d more family-days." % int(b.food)
 	if int(b.due) > 0:
@@ -456,6 +499,197 @@ func jobless_homes(tid: int) -> Array:
 	return out.map(func(e): return e[1])
 
 
+## ---- J3: founding by boat (rules in voyages.gd, numbers in data/boats.json) ----
+var boat_plan := {}                     # what the dock's panel is set to: {"boat", "cargo", "settlers"}
+var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
+var _voyage_boats := {}                 # voyage id -> the boat's node
+
+
+func boat_plan_now() -> Dictionary:
+	Voyages.ready()
+	if boat_plan.is_empty():
+		boat_plan = (Voyages.cfg.default as Dictionary).duplicate(true)
+	return boat_plan
+
+
+## Load the boat set in the panel at this dock. Nothing is taken from the town until it sails.
+## Returns "" or why not.
+func load_boat(dock: Dictionary) -> String:
+	var tid := int(dock.get("town", 0))
+	var p := boat_plan_now()
+	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
+	if why != "":
+		return why
+	boat_load = {"from": tid, "dock": (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * dock_length(),
+		"boat": str(p.boat), "cargo": (p.cargo as Dictionary).duplicate(), "settlers": int(p.settlers)}
+	return ""
+
+
+## Where a boat for the site at `site` lands, coming from `from`: the first water on the way.
+func landing_for(site: Vector2, from: Vector2) -> Vector2:
+	Voyages.ready()
+	var L: Dictionary = Voyages.cfg.landing
+	var dir := (from - site).normalized()
+	var d := 0.0
+	while d < minf(float(L.look), site.distance_to(from)):
+		var q := site + dir * d
+		if height(q.x, q.y) < float(L.sea_below):
+			return q + dir * float(L.off_shore)
+		d += float(L.step)
+	return site
+
+
+## The loaded boat sails for the site at `site_at`. Returns "" or why not.
+func send_boat(site_at: Vector2) -> String:
+	if boat_load.is_empty():
+		return "No boat is loaded. Click a dock and load one."
+	var tid := int(boat_load.from)
+	var fb := Towns.book(tid)
+	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), boat_load.dock, landing_for(site_at, boat_load.dock), site_at)
+	if str(r.why) != "":
+		return str(r.why)
+	var v: Dictionary = r.voyage
+	boat_load = {}
+	note = "%s has sailed from %s. It lands in %d day%s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name), int(v.total), "" if int(v.total) == 1 else "s"]
+	if game_ui:
+		game_ui.toast(note)
+	return ""
+
+
+## The end of a rent day for the boats at sea: those that arrive land their load. Stone and
+## coin count toward the site; a site with everything becomes a town, and the settlers the
+## boats brought move there from the founding town. Returns what happened ("" = nothing).
+func voyages_day() -> String:
+	var said := ""
+	for v in Voyages.day():
+		var s = null
+		for o in services:
+			if Towns.is_well(str(o.kind)) and (o.at as Vector2).distance_to(v.site) < 0.5:
+				s = o
+		var fb := Towns.book(int(v.from))
+		if s == null:                                            # the site was taken away meanwhile: the boat brings its load home
+			for g in ["stone", "wood"]:
+				fb.stock[g] = int(fb.stock.get(g, 0)) + int(v.cargo.get(g, 0))
+			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
+			said = "The boat found no site to land at and brought its load home to %s." % str(fb.name)
+			continue
+		var nb := Towns.book(int(s.town))
+		var free := jobless_homes(int(v.from)).size()
+		if s.has("site"):
+			var got := Voyages.unload(v, s.site, Founding.wants(s.site), nb)
+			if Founding.done(s.site):
+				s.erase("site")
+				Founding.found(nb, free)
+				nb.due = mini(int(nb.get("boat_settlers", 0)), free)
+				nb.food = int(nb.get("boat_food", 0))
+				said = "%s is founded by boat! %d settler famil%s from %s will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies", str(fb.name)]
+				_save_services()
+				services_changed()
+				refresh(false)
+			else:
+				var w := Founding.wants(s.site)
+				said = "The boat landed %d stone and %d coin at the new town's site; it still wants %d stone and %d coin. Load another boat." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
+		else:                                                    # a later boat to a town already founded
+			Voyages.unload(v, {}, {}, nb)
+			var more := mini(int(v.settlers), free)
+			nb.due = int(nb.due) + more
+			nb.food = int(nb.get("food", 0)) + int(v.cargo.get("food", 0))
+			said = "A boat from %s landed at %s: %s." % [str(fb.name), str(nb.name), Voyages.words(str(v.boat), v.cargo, more)]
+	return said
+
+
+## Move every boat on a founding voyage to where it is now (Voyages.at has the rule).
+func _sail_voyages() -> void:
+	if Voyages.list.is_empty() and _voyage_boats.is_empty():
+		return
+	Voyages.ready()
+	var phase := day_phase()
+	var live := {}
+	for v in Voyages.list:
+		var id := int(v.id)
+		var w := Voyages.at(v, phase)
+		var at: Vector2 = w.at
+		var head: Vector2 = w.heading
+		live[id] = true
+		if not _voyage_boats.has(id) or not is_instance_valid(_voyage_boats[id]):
+			var boat := PropKit.add(self, str(Voyages.cfg.boats[v.boat].get("model", v.boat)), Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
+			if boat == null:
+				continue
+			boat.name = "Voyage_%d" % id
+			_voyage_boats[id] = boat
+			if float_boat.is_valid():
+				float_boat.call(boat)
+		var node: Node3D = _voyage_boats[id]
+		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
+		if move_boat.is_valid():
+			move_boat.call(node, t)
+		else:
+			node.transform = t
+	for id in _voyage_boats.keys():
+		if not live.has(id):
+			if is_instance_valid(_voyage_boats[id]):
+				_voyage_boats[id].queue_free()
+			_voyage_boats.erase(id)
+
+
+## The dock's panel for founding a town by boat: the boat, its cargo, the settlers, and Load.
+func _boat_panel(s: Dictionary) -> void:
+	Voyages.ready()
+	var p := boat_plan_now()
+	var tid := int(s.get("town", 0))
+	var B: Dictionary = Voyages.cfg.boats[p.boat]
+	var head := GameUI.style_label(Label.new(), "heading")
+	head.text = "Found a town by boat"
+	picker_box.add_child(head)
+	var again := func(): _fill_service_popup(s)
+	if not boat_load.is_empty():
+		var lt := GameUI.style_label(Label.new(), "text")
+		lt.text = "Loaded: %s.\nNow choose Build, then Well, and click a spring where the new town shall stand. The boat sails there." % [Voyages.words(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers))]
+		picker_box.add_child(lt)
+		GameUI.style_button(_button(picker_box, " Unload the boat ", "Nothing has left the town yet; this only empties the boat.", func():
+			boat_load = {}
+			again.call())).name = "BoatUnload"
+		return
+	var names: Array = Voyages.cfg.boats.keys()
+	var bb := GameUI.style_button(_button(picker_box, " Boat: %s (holds %d, takes %d settler famil%s) " % [str(B.name), int(B.hold), int(B.seats), "y" if int(B.seats) == 1 else "ies"], "Press for the next kind of boat.", func():
+		p.boat = names[(names.find(p.boat) + 1) % names.size()]
+		again.call()))
+	bb.name = "BoatKind"
+	bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var rows := []
+	for g in Voyages.cfg.cargo:
+		rows.append([g, str(Voyages.cfg.cargo[g].name).capitalize(), int(p.cargo.get(g, 0)), int(Voyages.cfg.step[g])])
+	rows.append(["settlers", "Settler families", int(p.settlers), 1])
+	for r in rows:
+		var row := HBoxContainer.new()
+		picker_box.add_child(row)
+		var change := func(by: int):
+			if str(r[0]) == "settlers":
+				p.settlers = clampi(int(p.settlers) + by, 0, int(B.seats))
+			else:
+				p.cargo[r[0]] = maxi(0, int(p.cargo.get(r[0], 0)) + by)
+			again.call()
+		GameUI.style_button(_button(row, " − ", "Less.", change.bind(-int(r[3])))).name = "Less_" + str(r[0])
+		GameUI.style_button(_button(row, " + ", "More.", change.bind(int(r[3])))).name = "More_" + str(r[0])
+		var lab := GameUI.style_label(Label.new(), "text")
+		lab.text = " %s: %d" % [str(r[1]), int(r[2])]
+		row.add_child(lab)
+	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
+	var F: Dictionary = Founding.cfg()
+	var st := GameUI.style_label(Label.new(), "text")
+	st.text = "Hold: %d of %d units. Costs %d coin now.\nA new town's site wants %d stone and %d coin.%s" % [Voyages.units(p.cargo), int(B.hold), Voyages.coin_needed(p.cargo), int(F.stone), int(F.coin), "" if why == "" else "\n" + why]
+	picker_box.add_child(st)
+	var lb := GameUI.style_button(_button(picker_box, " Load the boat ", "Then choose where it lands: build a well on a spring, on this island or another.", func():
+		var lw := load_boat(s)
+		if lw != "" and game_ui:
+			game_ui.toast(lw)
+		elif game_ui:
+			game_ui.toast("The boat is loaded. Now choose Build, then Well, and click a spring where the new town shall stand.")
+		again.call()))
+	lb.name = "BoatLoad"
+	lb.disabled = why != ""
+
+
 ## One day at every construction site (T2): carriers bring stone and coin from the town that
 ## founds it (out of that town's own stock and purse, F1); a finished site becomes a town.
 ## Returns what happened, in words ("" = nothing).
@@ -466,6 +700,11 @@ func sites_day() -> String:
 			continue
 		var from := int(s.site.get("from", 0))
 		var fb := Towns.book(from)
+		if bool(s.site.get("boat", false)):                      # J3: a site supplied by boat; nothing is carried along lanes
+			if not Voyages.list.any(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5):
+				var bw := Founding.wants(s.site)
+				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
+			continue
 		var conn := site_connected(s)
 		var got := Founding.deliver(s.site, int(fb.stock.get("stone", 0)), int(fb.purse), conn)
 		fb.stock["stone"] = int(fb.stock.get("stone", 0)) - int(got.stone)
@@ -1513,6 +1752,8 @@ func springs() -> Array:
 	var out := []
 	for q in Households.cfg.springs.get(land, []):
 		out.append(Vector2(q[0], q[1]))
+	if land == "island":                                    # the sea's other islands list their own (J2)
+		out.append_array(Island.springs())
 	return out
 
 
@@ -1605,6 +1846,16 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 				payer = int(services[tw].get("town", 0))
 		if not bool(Towns.book(payer).founded):
 			payer = 0
+		var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
+		if by_boat:
+			payer = int(boat_load.from)
+			var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
+			if bwhy != "":
+				return bwhy
+			if Voyages.coin_needed(boat_load.cargo) + Coin.cost(kind) > int(Towns.book(payer).purse):
+				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), Coin.cost(kind), Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
+		elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
+			return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
 		var poor := Coin.cannot_afford(kind, payer)             # it costs coin (v1.60)
 		if poor != "":
 			return poor
@@ -1616,6 +1867,9 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			if as_site:
 				placed["site"] = Founding.new_site()                # a later town starts as a construction site (T2)
 				placed.site["from"] = payer
+				if by_boat:                                         # J3: its goods come by sea, not along a lane
+					placed.site["boat"] = true
+					send_boat(at)
 			elif not later_well:
 				show_town(0)
 	placed.merge(extra)
@@ -1651,9 +1905,8 @@ func approved_under(sq: Array) -> Array:
 func _named_places() -> Array:
 	var out := []
 	if land == "island" and Island.ready():
-		for k in Island.cfg.get("sites", {}):
-			var sdef: Dictionary = Island.cfg.sites[k]
-			out.append({"at": Vector2(sdef.at[0], sdef.at[1]), "label": str(sdef.get("town_name", sdef.label))})
+		for st in Island.sites():                             # every island's coves (J2)
+			out.append({"at": st.at, "label": str(st.town_name)})
 	return out
 
 
@@ -1843,8 +2096,10 @@ func services_changed() -> void:
 				building_hook.call(root, str(S.building))
 			continue
 		var pad: float = float(C.services.pad)
-		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
-			mb.box("stone", root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)
+		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
+		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
+			var pm := str(C.services.get("pad_material", "stone"))
+			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
 		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
 			var tl := float(s.low) - 0.8
 			var tt := float(s.y) - 0.08
@@ -1916,7 +2171,7 @@ func services_changed() -> void:
 		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
 			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
 		mats["hut_roof"] = hr
-	springs_mi.mesh = mb.commit({"stone": stone_mat, "preview": preview_mat, "hut_roof": mats["hut_roof"]})
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"]})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_draw_reach()
 	_status()
@@ -2182,11 +2437,13 @@ func _floors() -> void:
 ## to the wall and the floors below the ground get no windows there. Numbers: plots.json -> hill.
 func _uphill() -> void:
 	yards = []
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
 	cut = PackedByteArray()
-	cut.resize(cells * cells)
+	cut.resize(cells_x * cells_z)
 	dug = PackedByteArray()
-	dug.resize(cells * cells)
+	dug.resize(cells_x * cells_z)
 	if _replanned or _court_cut.size() != cut.size():       # courtyards follow the plan, not what is built so far
 		_courtyards()
 		_court_cut = cut.duplicate()
@@ -2266,9 +2523,10 @@ func _uphill() -> void:
 					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
 	_burial()
 	if mats.has("field"):
-		var img := Image.create_from_data(cells, cells, false, Image.FORMAT_R8, cut)
+		var img := Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut)
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
-		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_half", CUT_HALF)
+		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
+		maps_to_shader(mats["field"])
 
 
 ## Courtyards on a hillside (v1.25). The open ground inside a closed block is made level: one
@@ -2289,14 +2547,15 @@ func _courtyards() -> void:
 	var built := PackedByteArray()
 	built.resize(nx * nz)
 	for h in _planned:
+		var hs: Vector2 = plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2: islands lie side by side in it)
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
 		for q in h.poly:
-			lo = lo.min(q)
-			hi = hi.max(q)
+			lo = lo.min(q + hs)
+			hi = hi.max(q + hs)
 		for iz in range(maxi(0, int((lo.y - oz) / cell)), mini(nz, int((hi.y - oz) / cell) + 1)):
 			for ix in range(maxi(0, int((lo.x - ox) / cell)), mini(nx, int((hi.x - ox) / cell) + 1)):
-				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell) - hs):
 					built[iz * nx + ix] = 1
 	court.resize(nx * nz)
 	court.fill(NAN)
@@ -2317,7 +2576,8 @@ func _courtyards() -> void:
 			seen[k] = 1
 			cells.append(k)
 			var ix := k % nx
-			hs.append(height(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			var hp := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			hs.append(height(hp.x, hp.y))
 			if ix > 0:
 				stack.append(k - 1)
 			if ix < nx - 1:
@@ -2344,7 +2604,7 @@ func _courtyards() -> void:
 		for k in cells:
 			c_lo = c_lo.min(Vector2i(k % nx, k / nx))
 			c_hi = c_hi.max(Vector2i(k % nx, k / nx))
-		var mid := Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell)
+		var mid := plots.ws(Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell))
 		var gx := absf(height(mid.x + 2.0, mid.y) - height(mid.x - 2.0, mid.y)) / 4.0
 		var gz := absf(height(mid.x, mid.y + 2.0) - height(mid.x, mid.y - 2.0)) / 4.0
 		var along_z := gz >= gx
@@ -2366,11 +2626,13 @@ func _courtyards() -> void:
 			court[k] = arr[arr.size() / 2]
 	# spread one square under houses, and under lanes that are no lower, so no gap shows
 	court_draw = court.duplicate()
-	var cut_cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cut_x := int(mr.size.x / CUT_CELL)
+	var cut_z := int(mr.size.y / CUT_CELL)
 	for iz in nz:
 		for ix in nx:
 			var k := iz * nx + ix
-			var centre := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			var centre := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			var by_lane := false
 			if is_nan(court[k]):
 				var best := NAN
@@ -2390,15 +2652,19 @@ func _courtyards() -> void:
 			if by_lane:
 				continue
 			# the hill is not drawn where a courtyard is
-			for cz in range(maxi(0, int((centre.y - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.y + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
-				for cx in range(maxi(0, int((centre.x - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.x + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
-					cut[cz * cut_cells + cx] = 255
+			var mc := map_spot(centre)
+			if is_inf(mc.x):
+				continue
+			for cz in range(maxi(0, int((mc.y - cell * 0.5 - mr.position.y) / CUT_CELL)), mini(cut_z, int((mc.y + cell * 0.5 - mr.position.y) / CUT_CELL) + 1)):
+				for cx in range(maxi(0, int((mc.x - cell * 0.5 - mr.position.x) / CUT_CELL)), mini(cut_x, int((mc.x + cell * 0.5 - mr.position.x) / CUT_CELL) + 1)):
+					cut[cz * cut_x + cx] = 255
 
 
 ## The level of the courtyard paving at a spot, or NAN where there is no courtyard.
 func court_at(p: Vector2) -> float:
 	if court.size() == 0:
 		return NAN
+	p = plots.rs(p)
 	var ix := int(floor((p.x - plots._ox) / plots._cell))
 	var iz := int(floor((p.y - plots._oz) / plots._cell))
 	if ix < 0 or iz < 0 or ix >= plots._nx or iz >= plots._nz:
@@ -2429,12 +2695,13 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var v := NAN
 			if ix < nx:
 				v = court_draw[iz * nx + ix]
-				if not is_nan(v) and cut_at(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+				if not is_nan(v) and cut_at(plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))):
 					v = NAN
 			if start >= 0 and (is_nan(v) or absf(v - level) > 0.001):
-				var x0 := ox + start * cell
-				var x1 := ox + ix * cell
-				var z0 := oz + iz * cell
+				var r0 := plots.ws(Vector2(ox + start * cell, oz + iz * cell))    # a row lies on one island
+				var x0 := r0.x
+				var x1 := r0.x + (ix - start) * cell
+				var z0 := r0.y
 				mb.quad("cobble", Vector3(x0, level + 0.03, z0), Vector3(x1, level + 0.03, z0), Vector3(x1, level + 0.03, z0 + cell), Vector3(x0, level + 0.03, z0 + cell), Vector3.UP)
 				start = -1
 			if start < 0 and not is_nan(v):
@@ -2445,7 +2712,7 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var lv := court[iz * nx + ix]
 			if is_nan(lv):
 				continue
-			var c := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			var c := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			if cut_at(c):
 				continue
 			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
@@ -2546,25 +2813,35 @@ func _burial() -> void:
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
 func _cut_out(poly: Array) -> void:
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	var m0 := map_spot(poly[0])
+	if is_inf(m0.x):
+		return
+	var sh: Vector2 = m0 - poly[0]                         # the whole piece is on one island
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	for q in poly:
-		lo = lo.min(q)
-		hi = hi.max(q)
-	for iz in range(maxi(0, int((lo.y + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.y + CUT_HALF) / CUT_CELL) + 1)):
-		for ix in range(maxi(0, int((lo.x + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.x + CUT_HALF) / CUT_CELL) + 1)):
-			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL - CUT_HALF, (iz + 0.5) * CUT_CELL - CUT_HALF)):
-				cut[iz * cells + ix] = 255
-				dug[iz * cells + ix] = 255
+		lo = lo.min(q + sh)
+		hi = hi.max(q + sh)
+	for iz in range(maxi(0, int((lo.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((hi.y - mr.position.y) / CUT_CELL) + 1)):
+		for ix in range(maxi(0, int((lo.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((hi.x - mr.position.x) / CUT_CELL) + 1)):
+			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh):
+				cut[iz * cells_x + ix] = 255
+				dug[iz * cells_x + ix] = 255
 
 
 ## Has a back yard been dug out at this spot?
 func cut_at(p: Vector2) -> bool:
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
-	var ix := int((p.x + CUT_HALF) / CUT_CELL)
-	var iz := int((p.y + CUT_HALF) / CUT_CELL)
-	return ix >= 0 and iz >= 0 and ix < cells and iz < cells and dug.size() > 0 and dug[iz * cells + ix] != 0
+	var mr := maps_rect()
+	var m := map_spot(p)
+	if is_inf(m.x) or m.x < mr.position.x or m.y < mr.position.y:
+		return false
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var ix := int((m.x - mr.position.x) / CUT_CELL)
+	var iz := int((m.y - mr.position.y) / CUT_CELL)
+	return ix < cells_x and iz < int(mr.size.y / CUT_CELL) and dug.size() > 0 and dug[iz * cells_x + ix] != 0
 
 
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
@@ -2979,6 +3256,7 @@ func _process(delta: float) -> void:
 		_sail_boats()
 		_sail_trade_ships()
 		_sail_route_boats()
+		_sail_voyages()
 		_build_sites(delta)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
@@ -3023,6 +3301,9 @@ func _play_tick(delta: float) -> void:
 			told = ship_note
 			ship_note = ""
 			refresh(false)
+		var landed := voyages_day()                               # J3: boats that land today
+		if landed != "":
+			told = landed
 		if left_note != "":
 			told = left_note
 			left_note = ""
@@ -3424,6 +3705,8 @@ func new_game() -> void:
 	Play.reset()
 	Coin.reset()
 	Trades.reset()
+	Voyages.reset()
+	boat_load = {}
 	last_fams = []
 	fams_by = {}
 	town_sum = {}
@@ -4151,12 +4434,21 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var F: Dictionary = Founding.cfg()
 		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone), int(s.site.coin), int(F.coin)]
 		var fbk := Towns.book(int(s.site.get("from", 0)))
-		body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
-		if not site_connected(s):
-			body.text += "\nNO LANE joins this site to that town, so nothing can be carried. Draw one with Roads."
-		elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
-			body.text += "\nThat town has no stone to send: it needs quarry families."
-		body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
+		if bool(s.site.get("boat", false)):                      # J3
+			var onway := Voyages.list.filter(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5)
+			body.text += "\nIts goods come by boat from %s." % str(fbk.name)
+			for v in onway:
+				body.text += "\nOn its way: %s. It lands in %d day%s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), int(v.days), "" if int(v.days) == 1 else "s"]
+			if onway.is_empty():
+				body.text += "\nNo boat is on its way. Load one at a dock of %s, then click this site and send it here." % str(fbk.name)
+			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
+		elif true:
+			body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
+			if not site_connected(s):
+				body.text += "\nNO LANE joins this site to that town, so nothing can be carried. Draw one with Roads."
+			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
+				body.text += "\nThat town has no stone to send: it needs quarry families."
+			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
 	elif Towns.is_well(str(s.kind)) and Play.on:                # each town's own numbers (T2)
 		body.text = town_lines(int(s.get("town", 0)))
 		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
@@ -4206,6 +4498,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), "supplied" if l.on else "NOT supplied"]
 		lb.name = "Supply_%d" % int(l.stall)
+	if s.has("site") and bool(s.site.get("boat", false)) and not boat_load.is_empty():   # J3: another boat for this site
+		var sb := GameUI.style_button(_button(picker_box, " Send the loaded %s here " % str(Voyages.cfg.boats[boat_load.boat].name), "The boat waiting at the dock sails to this site.", func():
+			var swhy := send_boat(s.at)
+			if swhy != "" and game_ui:
+				game_ui.toast(swhy)
+			_fill_service_popup(s)))
+		sb.name = "SendBoat"
+	if s.kind == "dock" and Play.on and bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
+		_boat_panel(s)                                          # J3: found a town by boat
 	if s.kind == "dockhouse":                                  # raise it a level (B1)
 		var lv := int(s.get("level", 1))
 		var LV: Array = harbour_cfg().dockhouse.levels

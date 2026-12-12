@@ -145,20 +145,20 @@ spend a development point, and (from J3) found a town on another island by boat.
   upgrade). The well's five looks now follow the real town level, replacing the stand-in rule.
   A small panel shows the level, what the next one needs, and the perks. *Done when* the
   scripted game raises a town a level, spends a point, and the well changes look.
-- [ ] **G9 · Tidy-up of B.** Look at everything Part 2 added in the game screen and fix what
+- [x] v1.88 **G9 · Tidy-up of B.** Look at everything Part 2 added in the game screen and fix what
   reads badly: crowded panels, unreadable icons for the new goods (add icons rendered from the
   new models, differing by shape and direction), stalls that do not fit in the piazza, colours
   of the new trades that clash. Update `TUNING.md`. *Done when* the UI pictures at three sizes
   and the island views show nothing broken or overflowing.
 
 ### Part 3: A · The islands
-- [ ] **J1 · A sea with three islands.** One sea holds the islands, a few hundred metres apart
+- [x] v1.89 **J1 · A sea with three islands.** One sea holds the islands, a few hundred metres apart
   (Claude's pick for the layout and distances; in data). Capraia stays as it is. The camera can
   move between islands (a key or a small map to jump). Ground pieces with less detail far away,
   so far islands are cheap. Fixed views of each island. *Done when* all three island places
   exist in the sea (Islands 2 and 3 can be flat stand-ins until J2) and start-up time is within
   1.5 times of v1.75.
-- [ ] **J2 · Islands 2 and 3.** Built the same way as Capraia (fixed files, not generated; real
+- [x] v1.90 **J2 · Islands 2 and 3.** Built the same way as Capraia (fixed files, not generated; real
   elevation data tried once, else built from the outline):
   - **Island 2: Giannutri** (Tuscan Archipelago), from Adam's map. A small, low, crescent-shaped
     limestone island with two landing coves: **Cala dello Spalmatoio** (the main one, on the

@@ -79,6 +79,8 @@
 	"vines": {
 		"_about": "Rows of low vines on the worked terraces (v1.49; piece vine_row from tools/kit/terrace.py, laid by scripts/terrace_walls.gd along each terrace, parallel to its wall). gap: metres between rows. from_edge: first row this far back from the wall's top edge; from_wall: last row at least this far from the foot of the next wall up. min_tw: only where the terraces are this fully formed (0 to 1). missing: share of 2 m stretches left out (gaps in rows). size: [smallest, largest] height scale. overlap: stretches are this much longer than their slot. paint: how much of the old painted green stays on the ground under the rows (0 to 1). shadows: whether rows cast shadows. lod_bias: how soon Godot swaps in its reduced versions (1 = its default; lower = sooner. The row is one skin, so reduced versions stay a row). range_pc / range_web: metres beyond which a square's rows are not drawn.",
 		"on": true,
+		"skip_in": ["lemons"],
+		"_skip_in_about": "G9: resource kinds (islands/*.json resources) inside whose circle no vine rows are laid, so the placeholder lemon trees stand on terraces of their own.",
 		"gap": 1.25,
 		"from_edge": 0.6,
 		"from_wall": 0.6,

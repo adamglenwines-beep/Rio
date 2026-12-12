@@ -1,0 +1,73 @@
+{
+ "about": "J3: the boats that carry things between islands (rules in scripts/voyages.gd). hold = units of cargo a boat of that type carries; seats = settler families it can take on top; reach = metres it sails in one rent day (a voyage takes at least one day). cargo: what can be loaded for a founding voyage. One unit of hold carries `per_unit` of the good (1 stone, 1 wood, 5 coin, 3 family-days of food). Stone and wood come out of the sending town's stock and coin out of its purse; food is bought at the sending town's market for `price` coin a family-day. What the boat lands counts toward the new town's construction site (stone and coin, towns.json founding); anything over, and the wood and the food, goes into the new town's own book. The settlers are families with no job in the sending town.",
+ "boats": {
+  "gozzo": {
+   "name": "gozzo",
+   "hold": 8,
+   "seats": 1,
+   "reach": 300,
+   "model": "gozzo_vela"
+  },
+  "tartana": {
+   "name": "tartana",
+   "hold": 20,
+   "seats": 3,
+   "reach": 450,
+   "model": "tartana"
+  },
+  "leudo": {
+   "name": "leudo",
+   "hold": 40,
+   "seats": 5,
+   "reach": 450,
+   "model": "leudo"
+  }
+ },
+ "cargo": {
+  "stone": {
+   "name": "stone",
+   "per_unit": 1,
+   "from": "stock"
+  },
+  "wood": {
+   "name": "wood",
+   "per_unit": 1,
+   "from": "stock"
+  },
+  "coin": {
+   "name": "coin",
+   "per_unit": 5,
+   "from": "purse"
+  },
+  "food": {
+   "name": "food (family-days)",
+   "per_unit": 3,
+   "from": "market",
+   "price": 1
+  }
+ },
+ "step": {
+  "stone": 2,
+  "wood": 2,
+  "coin": 10,
+  "food": 6
+ },
+ "default": {
+  "boat": "tartana",
+  "cargo": {
+   "stone": 8,
+   "wood": 0,
+   "coin": 50,
+   "food": 6
+  },
+  "settlers": 2
+ },
+ "default_about": "What a dock's founding panel starts with: enough stone and coin for a new town's site (towns.json founding), a little food, two settler families.",
+ "landing": {
+  "sea_below": -0.3,
+  "off_shore": 8,
+  "look": 260,
+  "step": 2
+ },
+ "landing_about": "Where the boat lands: from the site it looks toward the dock it sailed from, up to `look` metres in steps of `step`, for the first water deeper than sea_below metres, and stops off_shore metres beyond it."
+}
