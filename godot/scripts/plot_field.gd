@@ -1721,7 +1721,7 @@ func services_changed() -> void:
 		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
 			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
 		mats["hut_roof"] = hr
-	springs_mi.mesh = mb.commit({"stone": stone_mat, "preview": preview_mat, "hut_roof": mats["hut_roof"]})
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"]})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_draw_reach()
 	_status()
