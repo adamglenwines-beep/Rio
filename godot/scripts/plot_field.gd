@@ -4595,7 +4595,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var ob := Towns.book(int(oo.home))
 		var oab := outpost_ends(s)
 		var owhy := Outposts.cannot(oo, (oab[0] as Vector2).distance_to(oab[1]) if not oab.is_empty() else -1.0, jobless_homes(int(oo.home)).size(), int(ob.purse))
-		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock; each evening it brings them home with the day's %s (%d each), into %s's stock. The boat costs %d coin a day.\n%s%s" % [
+		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock;\neach evening it brings them home with the day's %s (%d each), into %s's stock.\nThe boat costs %d coin a day.\n%s%s" % [
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
 	if s.kind == "trade_post" and Play.on:                    # J6
