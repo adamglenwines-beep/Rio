@@ -1532,6 +1532,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.121 · Piazza size (12 Dec 2026, depth run chunk L2)
+- `towns.gd`: `well_r`, `radius_at(at)`, `set_radii(services)`, `area_of`, `next_size`, `fronted`, `piazza_counts`;
+  `level_missing` and `level_lines` read `counts.piazza_area` / `piazza_front`; `town_at`, `stall_check`,
+  `front_town`, `piazza()` use the well's own radius. A well keeps `piazza_r` once enlarged.
+- `plot_field.gd`: `enlarge_piazza(s)`, `town_counts` adds the piazza; drawing and levelling use `radius_at`.
+- `main.gd`: `--growpiazza=R` forces the first piazza's radius for pictures.
+
 ## v1.120 · Piazza levelling (12 Dec 2026, depth run chunk L1)
 - New rule class `scripts/levelling.gd` + `data/levelling.json` + `tests/levelling_test.gd`: `spots`, `spread`,
   `default_y`, `clamp_y`, `cost`, `apply`, `wants_wall`, `wants_steps`; `Levelling.pads` = the platforms.

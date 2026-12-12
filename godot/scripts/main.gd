@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.120 · Piazza levelling"
+const VERSION := "v1.121 · Piazza size"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -568,6 +568,13 @@ func _ready() -> void:
 		if arg == "--nostalllegs" and field:                # K5: stalls as before v1.99, for comparison pictures
 			Households.cfg.services.stall_legs.on = false
 			field.services_changed()
+		if arg.begins_with("--growpiazza=") and field:      # L2, for pictures: the first well's piazza at this radius, whatever stands there
+			for gs in field.services:
+				if Towns.is_well(str(gs.kind)):
+					gs["piazza_r"] = float(arg.trim_prefix("--growpiazza="))
+					break
+			field.refresh(true)
+			field.refresh(false)
 		if arg.begins_with("--alllevels=") and field:       # H1, for pictures: every family at this house level (levels cycle 1..N with --alllevels=mix)
 			var want_l := arg.trim_prefix("--alllevels=")
 			var li := 0

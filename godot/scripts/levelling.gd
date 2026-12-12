@@ -16,16 +16,16 @@ static func ready() -> void:
 
 
 ## How far from the well the ground is flat.
-static func radius() -> float:
+static func radius(at = null) -> float:
 	ready()
 	Towns.ready()
-	return float(Towns.cfg.piazza_radius) + float(cfg.margin)
+	return (float(Towns.cfg.piazza_radius) if at == null else Towns.radius_at(at)) + float(cfg.margin)
 
 
 ## The spots whose heights describe the ground under a piazza at `at`: the centre and rings.
 static func spots(at: Vector2) -> Array:
 	var out := [at]
-	var r := radius()
+	var r := radius(at)
 	for ring in [0.35, 0.7, 1.0]:
 		for k in 12:
 			var a := TAU * k / 12.0
