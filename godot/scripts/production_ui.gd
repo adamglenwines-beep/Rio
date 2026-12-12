@@ -19,6 +19,9 @@ var goods_box: VBoxContainer
 var scope_box: HBoxContainer
 var span_box: HBoxContainer
 var _sig := ""
+var who_box: VBoxContainer          # P3: who makes it, who uses it, and what is held back
+var jumped := Callable()            # P3, for tests: called with the place a click jumps to
+var _turn := {}                     # which of a line's places the next click goes to
 
 
 func _ready() -> void:
@@ -104,6 +107,15 @@ func build() -> void:
 	summary = GameUI.style_label(Label.new(), "quiet")
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(summary)
+	var side := ScrollContainer.new()                      # P3
+	side.name = "Who"
+	side.custom_minimum_size = Vector2(float(S.who_width), 0)
+	side.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(side)
+	who_box = VBoxContainer.new()
+	who_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who_box.add_theme_constant_override("separation", 4)
+	side.add_child(who_box)
 	visible = false
 
 
@@ -134,6 +146,93 @@ func _pick(parent: Control, text: String, chosen: bool, tip: String, action: Cal
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
+
+
+## P3: go and look: the camera jumps to the place, the screen closes, the words stay as a note.
+func jump(at: Vector2, words: String) -> void:
+	if jumped.is_valid():
+		jumped.call(at)
+	if field != null:
+		if field.jump_to.is_valid():
+			field.jump_to.call(at)
+		if field.game_ui:
+			field.game_ui.toast(words)
+	visible = false
+
+
+func _who_head(text: String) -> void:
+	var l := GameUI.style_label(Label.new(), "heading")
+	l.text = text
+	l.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.text))
+	who_box.add_child(l)
+
+
+func _who_line(text: String, places: Array, tip: String, problem := false) -> void:
+	if places.is_empty():
+		var l := GameUI.style_label(Label.new(), "quiet")
+		l.text = text
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(float(GameUI.cfg.production.who_width) - 16.0, 0)
+		who_box.add_child(l)
+		return
+	var b := GameUI.style_button(Button.new())
+	b.text = text
+	b.tooltip_text = tip
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(float(GameUI.cfg.production.who_width) - 16.0, 0)
+	b.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
+	if problem:
+		b.add_theme_color_override("font_color", GameUI.col("problem"))
+		b.add_theme_color_override("font_hover_color", GameUI.col("problem"))
+	b.pressed.connect(func():
+		var k := int(_turn.get(text, 0)) % places.size()
+		_turn[text] = k + 1
+		jump(places[k], text))
+	who_box.add_child(b)
+
+
+## P3: the column on the right: who makes the good, who uses it, and what is held back, from the
+## latest day's records. A line with a place is a button: click to go and look.
+func _fill_who(ids: Array) -> void:
+	_clear(who_box)
+	if good == "" or not Records.on:
+		return
+	var by := Records.latest_by(ids, good)
+	var many := ids.size() > 1
+	_who_head("Who makes it")
+	var n := 0
+	for g in Records.latest_who(ids, good, "makers"):
+		var where := (" (%s)" % str(Towns.book(int(g.town)).name)) if many else ""
+		_who_line(str(g.words) + where, g.places, "Click to go and look%s." % (" (click again for the next house)" if (g.places as Array).size() > 1 else ""))
+		n += 1
+	for reason in Records.cfg.reasons:
+		var side := str(Records.cfg.reasons[reason].side)
+		if (side == "made" or side == "in") and int(by.get(reason, 0)) > 0 and not (reason in ["made", "outpost"] and n > 0):
+			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			n += 1
+	if n == 0:
+		_who_line("Nobody, on the last day.", [], "")
+	_who_head("Who uses it")
+	n = 0
+	for g in Records.latest_who(ids, good, "users"):
+		var where := (" (%s)" % str(Towns.book(int(g.town)).name)) if many else ""
+		_who_line(str(g.words) + where, g.places, "Click to go and look.")
+		n += 1
+	for reason in Records.cfg.reasons:
+		var side := str(Records.cfg.reasons[reason].side)
+		if (side == "used" or side == "out" or side == "lost") and int(by.get(reason, 0)) > 0 and not (reason == "workshops" and n > 0):
+			_who_line("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)], [], "")
+			n += 1
+	if n == 0:
+		_who_line("Nobody, on the last day.", [], "")
+	_who_head("Held back")
+	var held := Records.latest_idle_for(ids, good)
+	for w in held:
+		var where := (" (%s)" % str(Towns.book(int(w.town)).name)) if many else ""
+		_who_line(Records.idle_words(w) + where, [w.at] if w.has("at") else [], "Click to go and look.", not bool(w.get("soft", false)))
+	if held.is_empty():
+		_who_line("Nothing: every maker of it worked a full day.", [], "")
 
 
 static func _clear(box: Control) -> void:
@@ -208,16 +307,24 @@ func refresh() -> void:
 		var tail := ("+%d" % int(net)) if net > 0.0 else str(int(net))
 		if not Records.is_stored(key) and not (last.values as Array).is_empty():   # day goods: made and used side by side (the rest is lost)
 			tail = "%d / %d" % [int(float(last.values[0]) + float(Records.series(ids, key, "in", 1).values[0])), int(float(Records.series(ids, key, "used", 1).values[0]) + float(Records.series(ids, key, "out", 1).values[0]))]
-		var b := _pick(goods_box, "%s   %s" % [_title(key), tail], key == good,
+		var stopped := false                                   # P3: a real stoppage (not just a smaller yield) marks the good
+		for w in Records.latest_idle_for(ids, key):
+			stopped = stopped or not bool(w.get("soft", false))
+		var b := _pick(goods_box, "%s   %s%s" % [_title(key), tail, "   !" if stopped else ""], key == good,
 			("Show %s. The number is the last day's change in the stock: made and brought in, less used and sent away." if Records.is_stored(key) else "Show %s. The numbers are the last day's made (or brought in) / used (or sent away), in families supplied. What is left over at the end of a day is lost.") % Records.name_of(key), func():
 			good = key
 			refresh())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if stopped:
+			b.add_theme_color_override("font_color", GameUI.col("problem"))
+			b.add_theme_color_override("font_hover_color", GameUI.col("problem"))
+			b.tooltip_text += " The ! means something that makes or sells it stood idle on the last day: see Held back."
 		if GameUI.icon(key) != null:
 			GameUI.set_icon(b, key, int(GameUI.cfg.icons.bar))
 	_clear(legend)
 	if good == "":
+		_clear(who_box)
 		chart.show_data([], 1, "")
 		second.show_data([], 1, "")
 		second_head.text = ""
@@ -225,6 +332,7 @@ func refresh() -> void:
 		if Records.on:
 			head.text = "Nothing recorded yet. The first numbers come with the next rent day."
 		return
+	_fill_who(ids)
 	var days := int(spans[span].days)
 	var made: Dictionary = Records.series(ids, good, "made", days)
 	var inn: Array = Records.series(ids, good, "in", days).values

@@ -587,7 +587,13 @@ func records_day() -> void:
 			shipped[g] = int(shipped.get(g, 0)) + int(Routes.took[tid][g])
 		for g in (b.get("post", {}) as Dictionary).get("took", {}):
 			shipped[g] = int(shipped.get(g, 0)) + int(b.post.took[g])
-		Records.close(tid, Records.today, b.stock, int(b.purse), trade_by.get(tid, {}), idle, shipped)
+		var work: Dictionary = (trade_by.get(tid, {}) as Dictionary).duplicate()
+		var makers: Array = (work.get("makers", []) as Array).duplicate()
+		for s in services:                                    # P3: the outposts that brought something home are makers too
+			if s.has("outpost") and int(s.outpost.home) == tid and int(s.outpost.get("last", {}).get("made", 0)) > 0:
+				makers.append({"good": str(s.outpost.last.good), "stored": true, "job": "The %s" % str(Outposts.cfg.kinds[s.outpost.kind].name), "id": "outpost", "at": s.at, "n": 0, "made": int(s.outpost.last.made)})
+		work["makers"] = makers
+		Records.close(tid, Records.today, b.stock, int(b.purse), work, idle, shipped)
 
 
 func outposts_day() -> String:
