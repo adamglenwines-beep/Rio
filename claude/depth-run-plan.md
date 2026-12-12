@@ -97,11 +97,11 @@ New:
   and **trade post prices** until it can, keeping coin tight early **and** late (v1.93 earned 112
   coin in one call). Report the coin curve and say what changed. *Done when* the script reaches
   all of the above with no top-ups and coin does not pile up.
-- [in progress: run/K2] **K2 · Boats steer round land.** Founding, route and outpost boats follow sea lanes or
+- [x] v1.96 **K2 · Boats steer round land.** Founding, route and outpost boats follow sea lanes or
   waypoints round the islands, never across land, from every dock. Standard game method (a
   navigation grid or waypoint graph on the sea; Claude's pick). *Done when* a test sails from
   every dock to every other and no path crosses land, and a few frames show it.
-- [ ] **K3 · One boat panel.** Replaces the long dock pop-up: founding, routes and the town's
+- [in progress: run/K3] **K3 · One boat panel.** Replaces the long dock pop-up: founding, routes and the town's
   boats in one tidy panel. Routes become **store to store** (as the weekend plan asked) with a
   **frequency the player sets**. *Done when* the panel fits at all three screen sizes and a test
   route runs store to store at a set frequency.
