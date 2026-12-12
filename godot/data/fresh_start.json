@@ -701,6 +701,20 @@
     -62
    ],
    "step": 2.0
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "stone",
+   "n": 60,
+   "say": "P4: a limit of 60 on stone (the heap is far above it: the quarrymen and the camp stop adding to it)"
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "fibre",
+   "reserve": 10,
+   "say": "P4: workshops leave 10 fibre"
   }
  ],
  "reflex": {
