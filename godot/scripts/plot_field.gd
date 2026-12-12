@@ -2118,7 +2118,7 @@ func _build_sites(delta: float) -> void:
 				_carry[tid] = site_carry_speed(tid)
 		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
-		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
+		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
