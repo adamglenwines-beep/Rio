@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.88 | Tidy-up | Stalls stand on the piazza's cobbles (no more white blocks); every stall, the osteria, the church and the new jobs have their own icon; no vines among the lemon trees; unspent development points show beside the town's name |
 | v1.87 | Town levels | A town has a **level, 1 to 5** (Landing, Hamlet, Village, Parish, Borgo) from its families, their house levels and a landmark. Each new level gives a **development point** to spend on one of six **perks**. The well's look follows the level. All in the well's pop-up |
 | v1.86 | House levels | A new home costs the town **1 stone and 2 wood**, carried by families without work. Houses have **three levels**: a family moves up when its level's needs are met and the town can pay the bigger home; each level adds a storey. Wood is in the top bar |
 | v1.85 | Approval | Each town has an **approval** score in the top bar (hover it for the parts). It sets how fast families arrive: none under 35%, up to twice the plain pace at 100%. A town held under 25% for two days loses a family a day |
@@ -78,6 +79,20 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.88 · Tidy-up
+**See it:** open the game (hard refresh); the label reads **v1.88 · Tidy-up**. Look at a piazza with stalls; open **Build → Food and market** and **Functions → click a house** to see the new pictures; look at the lemon terraces north of the port.
+![v1.88 piazza](godot/screenshots/review/v1.88-piazza.jpg)
+*The port's piazza before (top, v1.87: each stall on a pale block that sticks out of the sloping paving) and after (bottom: stalls on the cobbles).*
+- **What changed:** (a) *Stalls* stand straight on the paving. (b) *Icons:* ten new pictures rendered from the game's models, so the four stalls, the osteria, the churches and the five new house jobs no longer borrow the fish stall's, the store house's, the chapel's and the plain home's. (c) *Lemon terraces:* vine rows are no longer laid inside a lemon area. (d) *Top bar:* a town with a development point to spend shows "+1" after its name. (e) *Words:* the well's pop-up says "Two kinds of food" where it said "Food 2".
+- **Claude's read:** the piazza reads far better. Of the icons, the shellfish stall and the fish stall are still too alike (same canopy, grey-blue goods; only the pots in front and the mirrored view differ), the clothing stall is small in its frame, and the fibre sheaf is just "a bundle of straw", which suits a placeholder. **Not seen with my own eyes in the game:** the new icons on the build cards and in the function list (the check pictures were lost when the machine restarted; the screen check itself reported no faults with them in place), and the lemon terraces without vines (the count of vine stretches fell from 592 to 542, the picture missed them).
+- **What got worse:** on a sloping piazza a stall's downhill legs can hang a few centimetres above the cobbles. The shrine and the wood store still stand on a plain pale pad (a cobbled one looked wrong, bluish, and was taken back).
+- **Not done from the plan's list:** "colours of the new trades that clash" (the five new trades have no wall colour of their own, so nothing clashes; nothing was changed); the stalls still share one red and white canopy.
+- **Only you can judge:** the icons; whether stalls want different canopy colours.
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 28 of the 30 runs at three sizes (the last two were cut off by a machine restart) and 0 faults in a repeat at 1280 wide; scripted games unchanged.
+- **Timings:** browser download given in the progress notes; limit 100 MiB.
+- **Switch:** `households.json` `services.stall_pads: true` puts the pads back; `ground.json` `vines.skip_in: []` puts the vines back.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.87 · Town levels
 **See it:** open the game (hard refresh); the label reads **v1.87 · Town levels**. Press **Functions** and click your town's **well**: the pop-up shows the town's level, what the next level still needs, and its perks. Reach 5 families with a shrine and the town becomes a **Hamlet**: a message says so, the well changes, and the pop-up offers six perks with one point to spend. Click one to take it.
