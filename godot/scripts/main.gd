@@ -772,6 +772,14 @@ func _play_test(stage: String) -> void:
 					if whyt != "":
 						tally_t[whyt] = int(tally_t.get(whyt, 0)) + 1
 		print("Trade: trade post %s" % ("placed at %s, facing the dock" % [field.services[-1].at] if whyt == "" else "REFUSED everywhere within 60 m: " + str(tally_t)))
+		for job in TR.get("more_makers", []):                   # more makers than the town needs, so there is something to sell
+			var whym := "no plain home"
+			for h in field.plots.houses.filter(func(hh): return hh.kind != "annex" and hh.get("use", "home") == "home"):
+				if whym != "":
+					field.picked = h.m
+					whym = field.choose_function(str(job))
+			print("Trade: one more %s family%s" % [str(job), "" if whym == "" else " REFUSED: " + whym])
+		field.close_picker()
 		var post := TradePost.of(bk)
 		for g in TR.get("export", []):
 			TradePost.toggle_export(post, str(g))

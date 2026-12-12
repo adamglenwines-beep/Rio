@@ -549,7 +549,7 @@
    -58
   ],
   "trade": {
-   "about": "J6: the scripted trade (--trade): where the trade post is tried first, what the script sets to export and import, and how many days it plays.",
+   "about": "J6: the scripted trade (--trade): where the trade post is tried first, what the script sets to export and import, and how many days it plays. more_makers = houses the script gives a trade first, so the town makes more than it uses and has something to export.",
    "near": [
     80,
     -66
@@ -563,7 +563,12 @@
    "import": {
     "fibre": 2
    },
-   "days": 4
+   "days": 4,
+   "more_makers": [
+    "winemaker",
+    "winemaker",
+    "lemon_grower"
+   ]
   }
  },
  "building": {
