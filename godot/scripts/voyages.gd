@@ -75,7 +75,7 @@ static func days_for(boat: String, metres: float) -> int:
 
 ## Load and sail. Takes the cargo out of the sending town's book. Returns
 ## {"why": "" or the reason, "voyage": the voyage}.
-static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, settlers: int, jobless: int, a: Vector2, b: Vector2, site: Vector2) -> Dictionary:
+static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, settlers: int, jobless: int, a: Vector2, b: Vector2, site: Vector2, course := PackedVector2Array()) -> Dictionary:
 	var why := cannot(boat, cargo, settlers, book, jobless)
 	if why != "":
 		return {"why": why, "voyage": {}}
@@ -83,8 +83,10 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 		if int(cargo.get(g, 0)) > 0:
 			book.stock[g] = int(book.stock.get(g, 0)) - int(cargo[g])
 	book.purse = int(book.purse) - coin_needed(cargo)
-	var n := days_for(boat, a.distance_to(b))
+	var n := days_for(boat, a.distance_to(b) if course.size() < 2 else SeaLanes.length(course))   # K2: the distance sailed, round the land
 	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "days": n, "total": n}
+	if course.size() >= 2:
+		v["path"] = course
 	_next += 1
 	list.append(v)
 	return {"why": "", "voyage": v}
@@ -126,6 +128,9 @@ static func at(v: Dictionary, phase: float) -> Dictionary:
 	var t := clampf(done / maxf(1.0, float(v.total)), 0.0, 1.0)
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
+	if v.has("path"):                                         # K2: along its course round the land
+		var w := SeaLanes.along(v.path, t)
+		return {"at": w.at, "heading": w.heading, "t": t}
 	return {"at": a.lerp(b, t), "heading": (b - a).normalized(), "t": t}
 
 

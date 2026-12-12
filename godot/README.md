@@ -1531,3 +1531,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Upkeep roughly halved and the town's own cost per family cut (`coin.json upkeep`).
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
+
+## v1.96 · Sea lanes (12 Dec 2026, depth run chunk K2)
+- `SeaLanes` (`scripts/sea_lanes.gd`, numbers in `data/sea_lanes.json`, tests `tests/sea_lanes_test.gd`): a grid of
+  5 m squares over the whole sea; a square can be sailed where the sea bed is 0.7 m or more under water with 4 m
+  to spare each side. A course is the shortest way over such squares (A*), then straightened by line of sight.
+- `PlotField.sea_path(a, b)` gives the course; founding boats (`Voyages`), outpost boats (`Outposts.at`), route
+  boats and the trading ship all follow it. A founding voyage's days and an outpost boat's reach now use the
+  distance sailed, not the straight line.
+- Test tools: **Boats steer round land: on/off** and **Show boat courses** (a pale line on the water).
+  Flags `--nosealanes`, `--showlanes`. `sea_lanes.json on: false` gives straight lines back.
+- The fresh-start game lists every course and fails if one crosses land.

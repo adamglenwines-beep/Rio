@@ -540,6 +540,12 @@ func outpost_ends(s: Dictionary) -> Array:
 	return _outpost_ab[key]
 
 
+## K2: how far an outpost's boat sails one way, round the land (-1 if the home town has no dock).
+func outpost_metres(s: Dictionary) -> float:
+	var ab := outpost_ends(s)
+	return -1.0 if ab.is_empty() else SeaLanes.length(sea_path(ab[0], ab[1]))
+
+
 ## The end of a rent day at every outpost: the workers who went and what the boat brought home.
 func outposts_day() -> String:
 	Outposts.ready()
@@ -552,9 +558,8 @@ func outposts_day() -> String:
 			continue
 		var o: Dictionary = s.outpost
 		var home := int(o.home)
-		var ab := outpost_ends(s)
 		var free := maxi(0, jobless_homes(home).size() - int(used.get(home, 0)))
-		var r := Outposts.day(o, Towns.book(home), (ab[0] as Vector2).distance_to(ab[1]) if not ab.is_empty() else -1.0, free)
+		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free)
 		used[home] = int(used.get(home, 0)) + int(r.workers)
 		if int(r.made) > 0:
 			said.append("%d %s from the %s" % [int(r.made), str(r.good), str(Outposts.cfg.kinds[o.kind].name)])
@@ -574,7 +579,7 @@ func _sail_outposts() -> void:
 		if ab.is_empty() or int(s.outpost.workers) <= 0:
 			continue
 		var key := str(s.at)
-		var w := Outposts.at(ab[0], ab[1], phase)
+		var w := Outposts.at(ab[0], ab[1], phase, sea_path(ab[0], ab[1]))
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
 		var model := str(Outposts.cfg.boats[s.outpost.boat].model)
@@ -602,6 +607,69 @@ func _sail_outposts() -> void:
 			if is_instance_valid(_outpost_boats[key]):
 				_outpost_boats[key].queue_free()
 			_outpost_boats.erase(key)
+
+
+## K2: the course a boat sails from a to b, round the land (sea_lanes.gd). The sea is set up
+## the first time a course is asked for: every island's square plus a margin.
+func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
+	SeaLanes.ready()
+	if not bool(SeaLanes.cfg.on) or land != "island" or flag("--nosealanes"):
+		return PackedVector2Array([a, b])
+	if not SeaLanes._h.is_valid():
+		var r := Rect2()
+		for i in Island.isles.size():
+			var s: Dictionary = Island.isles[i]
+			var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
+			r = sq if i == 0 else r.merge(sq)
+		SeaLanes.setup(func(x: float, z: float) -> float: return PlotField.height(x, z), r)
+	return SeaLanes.path(a, b)
+
+
+## K2: every course a boat is sailing or will sail today: [[a, ..., b], ...] (routes, founding
+## boats at sea, outposts). For the "Show boat courses" switch and for the scripted games.
+func boat_courses() -> Array:
+	var out := []
+	for v in Voyages.list:
+		out.append(v.get("path", PackedVector2Array([v.a, v.b])))
+	for r in Routes.list:
+		var da = _dock_of(int(r.from))
+		var db = _dock_of(int(r.to))
+		if da != null and db != null:
+			var off := dock_length() + 5.0 + 3.0 * (int(r.id) % 3)
+			out.append(sea_path((da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off))
+	for s in services:
+		if s.has("outpost"):
+			var ab := outpost_ends(s)
+			if not ab.is_empty():
+				out.append(sea_path(ab[0], ab[1]))
+	return out
+
+
+var show_courses := false
+var courses_mi: MeshInstance3D = null
+var _courses_sig := ""
+
+
+## Test tools, "Show boat courses" (or --showlanes): a pale line on the water along each course.
+func _draw_courses() -> void:
+	var list := boat_courses() if show_courses else []
+	var sig := str(list.size()) + str(list.hash())
+	if sig == _courses_sig:
+		return
+	_courses_sig = sig
+	if courses_mi == null:
+		courses_mi = MeshInstance3D.new()
+		courses_mi.name = "BoatCourses"
+		courses_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(courses_mi)
+	var mb := MeshBuilder.new()
+	for c in list:
+		for i in (c as PackedVector2Array).size() - 1:
+			var p: Vector2 = c[i]
+			var q: Vector2 = c[i + 1]
+			var n := (q - p).normalized().orthogonal() * 0.7
+			mb.quad("preview", Vector3(p.x - n.x, 0.45, p.y - n.y), Vector3(p.x + n.x, 0.45, p.y + n.y), Vector3(q.x + n.x, 0.45, q.y + n.y), Vector3(q.x - n.x, 0.45, q.y - n.y), Vector3.UP, Color(1.0, 0.95, 0.6, 0.85))
+	courses_mi.mesh = mb.commit({"preview": preview_mat})
 
 
 ## ---- J3: founding by boat (rules in voyages.gd, numbers in data/boats.json) ----
@@ -650,7 +718,8 @@ func send_boat(site_at: Vector2) -> String:
 		return "No boat is loaded. Click a dock and load one."
 	var tid := int(boat_load.from)
 	var fb := Towns.book(tid)
-	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), boat_load.dock, landing_for(site_at, boat_load.dock), site_at)
+	var course := sea_path(boat_load.dock, landing_for(site_at, boat_load.dock))   # K2: round the land, and the days follow the real distance
+	var r := Voyages.sail(tid, fb, str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), jobless_homes(tid).size(), boat_load.dock, landing_for(site_at, boat_load.dock), site_at, course)
 	if str(r.why) != "":
 		return str(r.why)
 	var v: Dictionary = r.voyage
@@ -1277,6 +1346,11 @@ func _sail_route_boats() -> void:
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
 		var way: Array[Vector2] = [a, a + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b]
+		var course := sea_path(a, b)                              # K2: the boat's course round the land
+		var steered := course.size() > 2 or SeaLanes.is_set()
+		if steered:
+			off = 1.0
+			way = [a, course[1], course[-2], b]
 		var at := a
 		var head: Vector2 = (way[1] - a).normalized() if off > 0.0 else (b - a).normalized()
 		var along := -1.0
@@ -1287,7 +1361,11 @@ func _sail_route_boats() -> void:
 			head = (b - way[2]).normalized() if off > 0.0 else head
 		elif st == "back":
 			along = 1.0 - smoothstep(0.0, 1.0, (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from)))
-		if along >= 0.0:
+		if along >= 0.0 and steered:
+			var cw := SeaLanes.along(course, along)
+			at = cw.at
+			head = (cw.heading as Vector2) * (1.0 if st == "out" else -1.0)
+		elif along >= 0.0:
 			var total := 0.0
 			for i in 3:
 				total += (way[i] as Vector2).distance_to(way[i + 1])
@@ -1386,11 +1464,15 @@ func _sail_trade_ships() -> void:
 		var far: Vector2 = berth + out * float(S.from_distance)
 		var at := berth
 		var head := -out
+		var ship_course := sea_path(berth, far)                    # K2: in and out round the land
 		if str(w.state) == "in":
-			at = far.lerp(berth, smoothstep(0.0, 1.0, float(w.t)))
+			var ci := SeaLanes.along(ship_course, 1.0 - smoothstep(0.0, 1.0, float(w.t)))
+			at = ci.at
+			head = -(ci.heading as Vector2)
 		elif str(w.state) == "out":
-			at = berth.lerp(far, smoothstep(0.0, 1.0, float(w.t)))
-			head = out
+			var co := SeaLanes.along(ship_course, smoothstep(0.0, 1.0, float(w.t)))
+			at = co.at
+			head = co.heading
 		elif str(w.state) == "docked":
 			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
 		live[tid] = true
@@ -3388,6 +3470,7 @@ func _process(delta: float) -> void:
 		_sail_route_boats()
 		_sail_voyages()
 		_sail_outposts()
+		_draw_courses()
 		_build_sites(delta)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
@@ -4598,7 +4681,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
 		var oab := outpost_ends(s)
-		var owhy := Outposts.cannot(oo, (oab[0] as Vector2).distance_to(oab[1]) if not oab.is_empty() else -1.0, jobless_homes(int(oo.home)).size(), int(ob.purse))
+		var owhy := Outposts.cannot(oo, outpost_metres(s), jobless_homes(int(oo.home)).size(), int(ob.purse))
 		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock;\neach evening it brings them home with the day's %s (%d each), into %s's stock.\nThe boat costs %d coin a day.\n%s%s" % [
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
@@ -4970,6 +5053,19 @@ func _ui() -> void:
 		Play.colours = not Play.colours
 		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
 		refresh(false))
+	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
+	var lanes_btn: Button
+	lanes_btn = _button(more_box, " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"), "K2: founding, route and outpost boats and the trading ship follow a course over deep water round the islands. Off = straight lines, as before v1.96.", func():
+		SeaLanes.cfg.on = not bool(SeaLanes.cfg.on)
+		SeaLanes._paths = {}
+		_outpost_ab = {}
+		_courses_sig = ""
+		lanes_btn.text = " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"))
+	var courses_btn: Button
+	courses_btn = _button(more_box, " Show boat courses: off ", "K2: draws a pale line on the water along the course of every route, founding and outpost boat.", func():
+		show_courses = not show_courses
+		courses_btn.text = " Show boat courses: %s " % ("on" if show_courses else "off"))
+	show_courses = flag("--showlanes")
 	play_btn = _button(box, " Game rules: on " if Play.on else " Game rules: off ", "v1.58, the first playable: with the game rules on, houses are built only on plots you approve, one family at a time as they arrive; how fast they come follows how well the families already there are served. Off = the test field as before (every plot built at once).", func(): set_play(not Play.on))
 	_button(box, " New game ", "Start again: removes every lane and placed thing, and every family.", new_game)
 	status = Label.new()                                    # what to do, and the counts: at the top, where it is always in view (v1.57)

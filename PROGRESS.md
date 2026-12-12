@@ -2667,3 +2667,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - `tests/coin_tuning_test.gd`'s "five days to save for the dearest building" was loosened to two: that test plays
   by sums with one stall feeding everyone and earns far more than a real town. The fresh-start game is the measure now.
 - **Result:** PASS in 68 game days (about 80 s of machine time), purse peak 212.
+
+### K2 · Boats steer round land → v1.96 · Sea lanes
+- `scripts/sea_lanes.gd` + `data/sea_lanes.json` + `tests/sea_lanes_test.gd`; a navigation grid with A* (Claude's
+  pick in the plan), straightened by line of sight.
+- **Readings taken:** "from every dock to every other" = a dock's end every 30 degrees round each island (36), all
+  pairs. Fishing boats left alone (they had their own keep-to-water rule). Distances that rules use (voyage days,
+  outpost reach) now follow the course.
+- **Result:** 1,260 courses, 0 over land (904 straight lines would cross). Fresh-start game PASS.

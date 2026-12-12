@@ -84,10 +84,22 @@ static func change_workers(o: Dictionary, by: int) -> void:
 ## Where the boat is at this time of day (`phase` 0 dawn to 1 dusk), between the dock end `a`
 ## and the landing `b`. Returns {"at", "heading", "state": "home" / "out" / "camp" / "back",
 ## "aboard": workers are on the boat}.
-static func at(a: Vector2, b: Vector2, phase: float) -> Dictionary:
+static func at(a: Vector2, b: Vector2, phase: float, course := PackedVector2Array()) -> Dictionary:
 	ready()
 	var S: Dictionary = cfg.sail
 	var dir := (b - a).normalized()
+	if course.size() >= 2:                                    # K2: the boat keeps to its course round the land
+		var w := at(a, b, phase)
+		if str(w.state) == "out" or str(w.state) == "back":
+			var t0 := a.distance_to(w.at) / maxf(0.001, a.distance_to(b))
+			var c := SeaLanes.along(course, t0)
+			w.at = c.at
+			w.heading = c.heading if str(w.state) == "out" else -(c.heading as Vector2)
+		elif str(w.state) == "camp":
+			w.heading = -(SeaLanes.along(course, 1.0).heading as Vector2)
+		else:
+			w.heading = SeaLanes.along(course, 0.0).heading
+		return w
 	if phase < float(S.out[0]):
 		return {"at": a, "heading": dir, "state": "home", "aboard": false}
 	if phase < float(S.out[1]):
