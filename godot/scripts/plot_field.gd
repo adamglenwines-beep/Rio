@@ -5291,9 +5291,19 @@ func _sync_houses() -> void:
 		for k in look:
 			spec[k] = look[k]
 		if Play.on and Play.colours:                         # trade colours (v1.59): the function sets the wall colour
-			var tc := Trades.colour(h.use, int(h.seed))
-			for k in tc:
-				spec[k] = tc[k]
+			var avoid := -1                                     # V1: not the shade of the nearest neighbour of the same function
+			var near_d := float(Trades.cfg.colours.neighbour_m)
+			for ok2 in want:
+				var o2: Dictionary = want[ok2]
+				if ok2 != key and o2.get("use", "") == h.use and o2.has("shade") and (o2.m as Vector2).distance_to(h.m) < near_d:
+					near_d = (o2.m as Vector2).distance_to(h.m)
+					avoid = int(o2.shade)
+			var tc := Trades.colour(h.use, int(h.seed), avoid)
+			h["shade"] = int(tc.get("shade", -1))
+			if tc.has("tint"):
+				spec["tint"] = tc.tint
+				if house_bare(h) and bool(Trades.cfg.colours.get("bare_shutters", false)) and str(h.use) != "home":
+					spec["shutter"] = (tc.tint as Color).darkened(0.12)   # V1: a bare stone house shows its trade on its shutters
 		var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
 		if ls != "":
 			spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))

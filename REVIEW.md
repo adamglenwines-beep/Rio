@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.123 | Trade colours finished | Every trade has its own wall colour (baker rose, potter orange now distinct); neighbours of the same trade never share a shade; a bare stone house shows its trade on its shutters; the Functions row has a colour key under each trade's button. | Test tools, Trade colours | |
 | v1.122 | Natural terraces | The islands' terrace walls wander along the contours instead of running as even lines, are lower on gentle ground, vary from place to place, end raggedly where the terraces fade out, and have flights of steps between levels. | Test tools, Natural terraces | |
 | v1.121 | Piazza size | From Village up, a town level asks for a piazza of a least size (150, 350, 700 m²) with buildings round 35% of its edge. The first piazza is 284 m²; the well's pop-up has Enlarge the piazza (three steps, stone and coin). The town panel shows the piazza's size. | Test tools, Piazza size counts | |
 | v1.120 | Piazza levelling | A well's piazza on a slope is now a flat stone platform: a retaining wall on the downhill side, a wall where it is cut into the hill, steps down the steepest drop. You can raise or lower it from the well's pop-up. Levelling a later town's piazza costs stone, more on steeper ground. | Test tools, Piazza levelling | |
@@ -113,6 +114,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.123 · Trade colours finished
+**See it:** open the game (hard refresh); the label reads **v1.123 · Trade colours finished**. Choose **Functions**: each trade's button has a bar of its colour under it. Give houses different trades and look at the town from the sea.
+![v1.123 trade colours](godot/screenshots/review/v1.123-trade-colours.jpg)
+*The end of the fresh-start game with Functions chosen. The bars under the buttons are the key: red fishing, teal shellfish, yellow lemons, green woodcutter, ochre quarry, wine-purple winemaker, pale blue fibre, blue clothing, brown clay digger, orange potter, rose baker, olive green olive grower, cream plain homes.*
+- **What was already in** (since v1.59, kept): each function sets the wall colour strongly, each house a slightly different shade; plain homes pale lime or cream with 15% in a soft colour; on by default. Every trade this run added already had a colour entry.
+- **What changed:**
+  - **Two colours moved apart.** Baker was a wheat yellow that sat between quarry ochre and lemon yellow: now **rose**. Potter was a terracotta close to fishing red: now a clear **orange**. A test now fails if any two trades' colours come too close.
+  - **Neighbours differ.** A house does not take the shade of the nearest house of the same trade within 14 m.
+  - **Bare stone houses show their trade on the shutters.** A level 1 house has no plaster (v1.111), so its wall cannot carry the colour; its shutters now do.
+  - **A key in the game:** the Functions row shows each trade's colour as a bar under its button.
+- **Fresh-start game:** PASS in 97 days (looks only; no rule changed).
+![production graph](godot/screenshots/review/v1.123-production.png)
+- **Claude's read:** plastered houses read by trade at a glance and the key removes the guessing. The weak spot is level 1.
+- **Weak points, plainly:**
+  - (a) **Level 1 houses are still mostly dark stone**: coloured shutters are a small signal from far away. In the picture the long front row is all bare stone. If trade must read on every house, level 1 houses need a painted door or a band of colour, or lime should come sooner.
+  - (b) Quarry ochre, lemon yellow and potter orange are neighbours on the colour wheel; they pass the distance test but are the closest set.
+  - (c) The boatwright (a family from a plain home working at the boatyard) has no colour: it is not a house function.
+  - (d) The wall colour is also tinted a little by the town's stone (v1.109), which shifts shades between towns.
+  - (e) The key bars are small (5 pixels high).
+- **Only you can judge:** the palette itself, and whether bare stone houses need a stronger trade mark.
+- **Checks:** rule tests 0 failed in 34 files (trade test now 141 checks; new: **a house never takes its neighbour's shade; with no neighbour nothing changes; every trade has a colour and no two are close; a function with no colour is grey in the key**). Fresh start PASS. UI checks 0 faults. Download 62453148 bytes.
+- **Switch:** Test tools, **Trade colours** (as before; off also hides the key).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.122 · Natural terraces
 **See it:** open the game (hard refresh); the label reads **v1.122 · Natural terraces**. Look at the vine terraces on the slope behind the port cove. To compare, Test tools, **Natural terraces: off** rebuilds the scene with the old even terraces (do this before starting a town: ground heights change a little).

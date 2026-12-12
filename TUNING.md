@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## V1 · Trade colours finished (v1.123)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Each trade's shades | `trades.json` | `colours.<trade>.shades` | 5 each |
+| How much each house is nudged from its shade | `trades.json` | `colours.vary` | hue 0.012; strength 0.85 to 1.08; brightness 0.9 to 1.04 |
+| Distance within which neighbours of a trade must differ | `trades.json` | `colours.neighbour_m` | 14 m |
+| Bare stone houses show the trade on their shutters | `trades.json` | `colours.bare_shutters` | true |
+| Share of plain homes in a soft colour | `trades.json` | `colours.home.soft_share` | 0.15 |
+
 ## L3 · Natural terraces (v1.122)
 
 | What it does | File | Key | Now |

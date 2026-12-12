@@ -139,6 +139,30 @@ func _init() -> void:
 	ok(reds == 40, "all fishing houses are red")
 	ok(differ.size() > 30, "and of differing shades")
 	ok(T.colour("shop", 3).is_empty(), "a function without a colour of its own leaves the palette alone")
+	# V1: neighbours differ, and every trade has a colour of its own
+	var same := 0
+	for sd in 200:
+		var first: Dictionary = T.colour("fishing", sd)
+		if int(T.colour("fishing", sd + 1000, int(first.shade)).shade) == int(first.shade):
+			same += 1
+	ok(same == 0, "a house never takes the shade of its neighbour of the same trade (%d of 200 did)" % same)
+	ok(int(T.colour("fishing", 5, -1).shade) == int(T.colour("fishing", 5).shade), "with no neighbour the shade is the house's own, as before")
+	var keys := {}
+	var close := []
+	for fn in T.cfg.trades:
+		if fn == "about":
+			continue
+		if not T.cfg.colours.has(fn):
+			close.append("%s has no colour" % fn)
+			continue
+		var kc: Color = T.key_colour(fn)
+		for other in keys:
+			var oc: Color = keys[other]
+			if Vector3(kc.r - oc.r, kc.g - oc.g, kc.b - oc.b).length() < 0.12:
+				close.append("%s and %s" % [fn, other])
+		keys[fn] = kc
+	ok(close.is_empty(), "every trade has a wall colour, and no two trades' colours are near enough to confuse: %s" % str(close))
+	ok(T.key_colour("no_such_trade") == Color(0.6, 0.6, 0.6), "a function with no colour gets grey in the key")
 
 	# A1: woodcutters, the wood store, quarry families
 	var W: Dictionary = T.cfg.trades.woodcutter
