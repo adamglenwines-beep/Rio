@@ -2750,3 +2750,14 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   Families at a limit are not moved to other trades.
 - **Result:** limits test 65 checks, 0 failed; fresh start 58 of 58 steps, 7 days at the stone limit with
   nothing added.
+
+### C1 · Porters and mules → v1.105 · Porters and mules
+- Carrying capacity per town per day; own hands, mules, porters; queues for goods that keep.
+- **Readings taken:** a making family carries its own goods a short way with its own hands (otherwise the first
+  six families could not start). "Deliveries queue" = stored goods wait at the maker's; food is wasted, not
+  queued. Docks and boats are left to C3. The mule stable needs no family and has a stand-in building. Mules
+  "good on stepped lanes" = a long or steep haul costs a mule 40% of the extra it costs a person; real lane
+  types come with C2.
+- **Result:** carrying test 32 checks, 0 failed; fresh start finishes on day 82 (was 68) with one stable
+  built by the script; without stables it stalls at step 37.
+- **Got worse:** slower early game; less coin left over late on.

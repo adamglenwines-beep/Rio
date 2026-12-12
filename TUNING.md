@@ -5,6 +5,24 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## C1 · Porters and mules (v1.105)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Whole system on at start (off = "Carrying free") | `carrying.json` | `on` | true |
+| Work a making family does for its own goods | `carrying.json` | `own_work` | 8 |
+| Work a porter family does a day | `carrying.json` | `porter_work` | 10 |
+| Work a mule does a day | `carrying.json` | `mule_work` | 40 |
+| Mules per stable | `carrying.json` | `mules_per_stable` | 3 |
+| Walking effort that counts as a short haul | `carrying.json` | `easy_effort` | 80 |
+| How much of a long haul's extra cost a mule feels | `carrying.json` | `mule_slope_share` | 0.4 |
+| Weight of one unit of each good | `carrying.json` | `weights` | food 0.5, fibre 1, wood 1.5, stone 2 |
+| Days of making that may wait at a maker's | `carrying.json` | `queue_days` | 3 |
+| Work a house going up wants a day | `carrying.json` | `site_work` | 2 |
+| Least stone a founding site gets a day | `carrying.json` | `site_least` | 2 |
+| Price and upkeep of a mule stable | `coin.json` | `mule_stable` (twice) | 70, 1 a day |
+| When the scripted player builds a stable | `fresh_start.json` | `reflex.carry` | after 3 days waiting, 2 at most |
+
 ## P4 · Limits and reserves (v1.104)
 
 | What it does | File | Key | Now |
