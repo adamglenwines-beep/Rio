@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M1 · Stone origins (v1.108)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Whole system on at start | `stone.json` | `on` | true |
+| The kinds: name, description, colour, rare, roof | `stone.json` | `kinds` | capraia, giannutri, palmaria, portoro, slate, plain |
+| Each island's ordinary stone | `stone.json` | `islands` | its own |
+| How near a special stone spot a quarry house must be | `stone.json` | `origin_reach` | 30 m |
+| At a rare spot, one piece in this many is the rare kind | `stone.json` | `rare_every` | 4 |
+| Which stone spots are special | `data/islands/*.json` | a resource's `origin` | Palmaria "Portoro quarry" = portoro; Giannutri "Slate quarry" = slate |
+
 ## C3 · Land and sea (v1.107)
 
 | What it does | File | Key | Now |

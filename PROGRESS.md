@@ -2778,3 +2778,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   ("6 hours, 14 mule trips") assume a bigger island than the game's: here the far side is 280 m away.
 - **Result:** haul test 28 checks, 0 failed; fresh start: 20 stone across the island 10 carrier-hours by land
   against 1.6 by sea; 4 stone 150 m along the shore 0.9 by land against 1.5 by sea.
+
+### M1 · Stone remembers where it came from → v1.108 · Stone origins
+- Origins kept beside each stone stock; five kinds in data; carried through stocks, boats and sites.
+- **Readings taken:** "each load carries its origin" = a mix ({origin: pieces}) kept beside every stock, cargo
+  and site, not one object per stone. The slate quarry is on Giannutri (so the second island's town can have
+  slate roofs in M2 while Capraia has tiles). Portoro: one piece in four at its quarry. The trading ship's stone
+  is of no known quarry.
+- **Result:** origin test 35 checks, 0 failed; fresh start PASS with 311 Capraia + 193 Palmaria stone at home.
