@@ -3928,6 +3928,10 @@ func _materials() -> void:
 	mats["roof"] = roof
 	Origins.ready()                                      # M2: the slate roof of a town that has slate
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
+	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
+	var ua := OS.get_cmdline_user_args()
+	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua):
+		Upgrades.auto = true
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
 	if not SR.is_empty():
 		var sroof := ShaderMaterial.new()
