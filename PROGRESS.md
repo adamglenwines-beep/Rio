@@ -2560,3 +2560,12 @@ were in the island run.
   many families with no job move; they move when plots are approved (the rule towns already had).
 - The scripted game adds 51 coin and 8 stone to Porto Vecchio before loading (said in the output and in the review).
 - `--playisland` after `--playtest` no longer carries the founding goods by magic: it uses the boat.
+
+### J4 · Your own boat routes → v1.92 · Boat routes
+- Rules in `routes.gd` (23 checks). **Readings taken:** store to store = town to town (surplus to stall); how often
+  = by boat type. Both said in the review.
+- The branch was built on the trade post's (J6), so v1.92's code already holds the trade post; it gets its own
+  version and review entry next (v1.93), and the outposts (J5) follow as v1.94. **The last three chunks are
+  therefore published in the order J4, J6, J5.**
+- After the first picture the route boat was changed: it rowed straight between the docks, over the headland;
+  it now goes out 45 m, across and in, under sail (`routes.json sail.stand_off`).

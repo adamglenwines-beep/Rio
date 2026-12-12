@@ -5,6 +5,18 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J4 · Your own boat routes (v1.92)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| What a route's boat carries a trip, how often it sails, coin a day | `routes.json` | `boats.<type>.hold`, `.days`, `.upkeep` | gozzo 8, daily, 1 · tartana 20, daily, 2 · leudo 40, every 2 days, 4 |
+| What a route may carry | `routes.json` | `goods` | the market goods, stone, wood, coin |
+| How much of a stored good the sending town keeps back | `routes.json` | `keep` | see file |
+| Most routes from one town | `routes.json` | `most_routes` | 4 |
+| How far out to sea the boat goes before it crosses | `routes.json` | `sail.stand_off` | 45 m |
+
+The holds here match `boats.json` (founding by boat) but are kept apart: change both if a boat's size changes.
+
 ## J3 · Founding by boat (v1.91)
 
 | What it does | File | Key | Now |

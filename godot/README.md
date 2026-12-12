@@ -1489,3 +1489,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - The boat is drawn sailing from the dock's end to the shore by the site (`PlotField._sail_voyages`).
 - `--play --island --playtest --playisland=giannutri` founds Giannutri's town by boat from Porto Vecchio and prints
   PASS; `--boatstop` stops it with the boat half way, for pictures.
+
+## v1.92 · Boat routes (12 Dec 2026, weekend run chunk J4)
+- `Routes` (`scripts/routes.gd`, numbers in `data/routes.json`, tests `tests/routes_test.gd`): a route is a boat type,
+  one good (or coin), a sending town and a receiving town, both with a dock.
+- Each rent day a route takes what the sending town has left unsold (or from its stock, above what it keeps) and
+  puts it on the receiving town's stall for that good (`Trades` step 2c, `stalls[k].brought`).
+- The dock's pop-up lists the town's routes (click one to take it away) and sets up a new one with three buttons.
+- The boat is drawn under sail: out from its dock, across, and in to the other (`PlotField._sail_route_boats`).
+- `--play --island --playtest --town2 --routes` sets up a fish route between the two Capraia towns and prints PASS.
