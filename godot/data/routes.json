@@ -2,21 +2,70 @@
  "about": "J4: the player's own boat routes (rules in scripts/routes.gd). A route carries ONE good from one of the player's towns to another, by a boat of a chosen type. Both towns need a dock. Goods and coin move between towns only this way (and by the founding boat, J3): the towns stay separate otherwise. boats: hold = the most units a boat of that type carries each trip (also used for the founding boat's cargo, J3); days = rent days one trip takes; upkeep = coin a day the SENDING town pays for the route. goods: what a route may carry; stored = it is kept in the towns' stock (stone, wood, fibre); the others are day goods (fish, wine...), counted in families supplied: each day what the sending town left unsold is put by for the boat (up to its hold), and what arrives is put on the receiving town's stall of that good the next day (it needs such a stall and a seller). 'coin' moves purse to purse. keep = stored goods (and coin) the sending town never sends below this many. most_routes = the most routes one town may send.",
  "on": true,
  "boats": {
-  "gozzo": {"name": "gozzo", "hold": 8, "days": 1, "upkeep": 1},
-  "tartana": {"name": "tartana", "hold": 20, "days": 1, "upkeep": 2},
-  "leudo": {"name": "leudo", "hold": 40, "days": 2, "upkeep": 4}
+  "gozzo": {
+   "name": "gozzo",
+   "hold": 8,
+   "days": 1,
+   "upkeep": 1,
+   "model": "gozzo_vela"
+  },
+  "tartana": {
+   "name": "tartana",
+   "hold": 20,
+   "days": 1,
+   "upkeep": 2,
+   "model": "tartana"
+  },
+  "leudo": {
+   "name": "leudo",
+   "hold": 40,
+   "days": 2,
+   "upkeep": 4,
+   "model": "leudo"
+  }
  },
  "goods": {
-  "fish": {"name": "fish"},
-  "shellfish": {"name": "shellfish"},
-  "lemons": {"name": "lemons"},
-  "wine": {"name": "wine"},
-  "clothing": {"name": "clothing (placeholder)"},
-  "stone": {"name": "stone", "stored": true},
-  "wood": {"name": "wood", "stored": true},
-  "fibre": {"name": "fibre (placeholder)", "stored": true},
-  "coin": {"name": "coin", "coin": true}
+  "fish": {
+   "name": "fish"
+  },
+  "shellfish": {
+   "name": "shellfish"
+  },
+  "lemons": {
+   "name": "lemons"
+  },
+  "wine": {
+   "name": "wine"
+  },
+  "clothing": {
+   "name": "clothing (placeholder)"
+  },
+  "stone": {
+   "name": "stone",
+   "stored": true
+  },
+  "wood": {
+   "name": "wood",
+   "stored": true
+  },
+  "fibre": {
+   "name": "fibre (placeholder)",
+   "stored": true
+  },
+  "coin": {
+   "name": "coin",
+   "coin": true
+  }
  },
- "keep": {"stone": 6, "wood": 6, "fibre": 0, "coin": 20},
- "most_routes": 4
+ "keep": {
+  "stone": 6,
+  "wood": 6,
+  "fibre": 0,
+  "coin": 20
+ },
+ "most_routes": 4,
+ "sail": {
+  "stand_off": 45,
+  "about": "How a route's boat is drawn: it leaves its dock straight out for stand_off metres, crosses to the same distance off the other dock, and comes in. It uses the fishing boats' hours (trades.json boats.sail). model = which boat model each type shows."
+ }
 }

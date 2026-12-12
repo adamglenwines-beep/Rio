@@ -1170,18 +1170,34 @@ func _sail_route_boats() -> void:
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
 		var st := BoatRoutes.state(phase, S)
+		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
+		var way: Array[Vector2] = [a, a + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b]
 		var at := a
-		var head := (b - a).normalized()
+		var head: Vector2 = (way[1] - a).normalized() if off > 0.0 else (b - a).normalized()
+		var along := -1.0
 		if st == "out":
-			at = a.lerp(b, smoothstep(0.0, 1.0, (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from))))
+			along = smoothstep(0.0, 1.0, (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)))
 		elif st == "fishing":
 			at = b
+			head = (b - way[2]).normalized() if off > 0.0 else head
 		elif st == "back":
-			at = b.lerp(a, smoothstep(0.0, 1.0, (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))))
-			head = -head
+			along = 1.0 - smoothstep(0.0, 1.0, (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from)))
+		if along >= 0.0:
+			var total := 0.0
+			for i in 3:
+				total += (way[i] as Vector2).distance_to(way[i + 1])
+			var left := along * total
+			for i in 3:
+				var seg := (way[i] as Vector2).distance_to(way[i + 1])
+				if left <= seg or i == 2:
+					at = (way[i] as Vector2).lerp(way[i + 1], clampf(left / maxf(0.001, seg), 0.0, 1.0))
+					if seg > 0.001:
+						head = ((way[i + 1] as Vector2) - (way[i] as Vector2)).normalized() * (1.0 if st == "out" else -1.0)
+					break
+				left -= seg
 		live[int(r.id)] = true
 		if not _route_boats.has(int(r.id)) or not is_instance_valid(_route_boats[int(r.id)]):
-			var boat := PropKit.add(self, str(r.boat), Vector3(at.x, 0.0, at.y), 0.0, "Afloat" if str(r.boat) == "gozzo" else "Sailing")
+			var boat := PropKit.add(self, str(Routes.cfg.boats[r.boat].get("model", r.boat)), Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
 			if boat == null:
 				continue
 			boat.name = "RouteBoat_%d" % int(r.id)
