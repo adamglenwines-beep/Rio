@@ -206,7 +206,7 @@ understand and correct the issue." Factorio's production screen is the model.
 - [x] v1.117 **S4 · Salted fish.** Fish plus imported salt at a **salting house** (placeable); salted
   fish is a food and a trade good that keeps. *Done when* salted fish reaches a stall and the
   trade post.
-- [in progress: run/S5] **S5 · Needs rebalanced against Manor Lords.** Match Manor Lords at levels 2 and 3 so towns
+- [x] v1.118 **S5 · Needs rebalanced against Manor Lords.** Match Manor Lords at levels 2 and 3 so towns
   do not stall early:
   - **Level 2:** water, two foods, fuel, chapel, and **plain cloth** (the placeholder fibre is
     sold at a stall as "cloth", placeholder name).
@@ -217,7 +217,7 @@ understand and correct the issue." Factorio's production screen is the model.
   reaches level 3 under the new needs.
 
 ### Part 6: H · House levels 4 and 5
-- [ ] **H1 · House levels 4 and 5.** Adam wants more levels than Manor Lords: **house level =
+- [in progress: run/H1] **H1 · House levels 4 and 5.** Adam wants more levels than Manor Lords: **house level =
   storeys minus 1**, because houses start at two storeys. Each level adds a storey and one more
   family (a level N house has N family floors over its ground floor; a fishing house's extra
   families are extra fishers). Claude's pick: **six storeys maximum, so five house levels**.
