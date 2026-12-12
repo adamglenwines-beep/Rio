@@ -356,6 +356,8 @@ func _ahead(plan: Array) -> void:
 			last_done_day = day
 
 
+var _reasons := {}
+
 func _record() -> void:
 	var row := {"day": day, "did": _did.duplicate(), "towns": {}}
 	for tid in Towns.ids():
@@ -373,6 +375,11 @@ func _record() -> void:
 			"approval": int(b.get("approval", 0)), "rent": int(b.last_rent), "upkeep": int(b.last_upkeep), "purse": int(b.purse),
 			"stone": int(b.stock.get("stone", 0)), "wood": int(b.stock.get("wood", 0)), "town_level": int(b.get("level", 1)), "goods": goods}
 	curve.append(row)
+	for w2 in Records.latest_idle(Towns.ids()):               # P3: which reasons came up, on how many days, with one example each
+		var rk := str(w2.reason)
+		if not _reasons.has(rk):
+			_reasons[rk] = {"days": {}, "first": day, "example": Records.idle_words(w2)}
+		_reasons[rk].days[day] = true
 	if quiet:
 		return
 	for tid in row.towns:
@@ -522,6 +529,14 @@ func _report(ms: int, plan_done: bool) -> bool:
 		for w in Records.latest_idle(Towns.ids()):
 			said.append(Records.idle_words(w))
 		print("Fresh start: idle on the last day: %s" % ("nobody" if said.is_empty() else " | ".join(said)))
+		for rk in _reasons:                                    # P3
+			print("Fresh start: reason '%s' on %d days, first on day %d: %s" % [str(Records.cfg.idle.get(rk, rk)), (_reasons[rk].days as Dictionary).size(), int(_reasons[rk].first), str(_reasons[rk].example)])
+		var clickable := 0
+		var all_idle := Records.latest_idle(Towns.ids())
+		for w3 in all_idle:
+			clickable += 1 if w3.has("at") and w3.at is Vector2 else 0
+		print("Fresh start: %d of the last day's %d reasons have a place to jump to" % [clickable, all_idle.size()])
+		ok = ok and clickable == all_idle.size()
 		ok = ok and faults.is_empty() and entries > 0
 	else:
 		print("Fresh start: production records are switched off")

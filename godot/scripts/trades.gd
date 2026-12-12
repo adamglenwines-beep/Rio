@@ -141,7 +141,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	ready()
 	Households.ready()
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}, "why": []}   # P1: `why` = every maker, stall or store that stood idle or held back: [{"good", "reason", "n", "words", "at", "id"}]
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}, "why": [], "makers": [], "users": []}   # P1: `why` = every maker, stall or store that stood idle or held back: [{"good", "reason", "n", "words", "at", "id"}]
 	# G4: a trade with `uses` {"good", "each"} takes that much of a stored good from the town's
 	# stock (town.stock) for each family that works; with none left the family stands idle.
 	# `used` = {stored good: used today}; `idle` = {trade: families with nothing to work with}.
@@ -241,6 +241,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				"words": "A %s's house stands empty: no family lives there yet" % job})
 		if T.has("makes"):                                   # a stored good (stone)
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + fishers * int(T.yield)
+			if fishers > 0:                                     # P3: who makes what, and where
+				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": fishers * int(T.yield)})
 		if not T.has("feeds"):
 			continue
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
@@ -253,6 +255,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 					"words": "%d %s famil%s idle: no %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", str(T.uses.good)]})
 			stock_left[T.uses.good] = int(stock_left.get(T.uses.good, 0)) - can_work * want
 			out.used[T.uses.good] = int(out.used.get(T.uses.good, 0)) + can_work * want
+			if can_work > 0:                                    # P3: who uses what
+				out.users.append({"good": str(T.uses.good), "stored": true, "job": job, "id": h.id, "at": h.at, "n": can_work, "used": can_work * want})
 			fishers = can_work
 			if fishers == 0:
 				continue
@@ -265,12 +269,13 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if each < int(T.feeds) + perk_more:                     # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
 			var less := "no slipway or dock, the boat is beached" if beached else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id,
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family"):
 			out.boats[h.id] = fishers * int(T.boats_per_family)
 		G.makers += fishers
 		G.caught += fishers * each
+		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": fishers * each})
 		G.own += fishers
 		for f in fishers:
 			out.had[T.good]["%s/%d" % [h.id, f]] = str(T.own)
@@ -297,7 +302,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			G.no_stall += spare
 			if spare > 0:
 				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id,
-					"words": "%d %s famil%s: no %s or store house in carrying reach (%s for %d families wasted)" % [fishers, job, "y has" if fishers == 1 else "ies have", str(cfg.goods[T.good].get("place", "stall")), str(cfg.goods[T.good].get("name", T.good)), spare]})
+					"words": "%d %s famil%s no %s or store house in carrying reach (%s for %d families wasted)" % [fishers, job, "y has" if fishers == 1 else "ies have", str(cfg.goods[T.good].get("place", "%s stall" % str(T.good))), str(cfg.goods[T.good].get("name", T.good)), spare]})
 		else:
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
@@ -315,7 +320,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				out.goods[good].in_store = int(out.goods[good].get("in_store", 0)) + n
 				if n > 0:
 					out.why.append({"good": good, "reason": "out_of_reach", "n": n, "at": services[st.service].at, "id": "service %d" % int(st.service),
-						"words": "A store house holds %s for %d families: no %s in its reach to pass it to" % [str(cfg.goods[good].get("name", good)), n, str(cfg.goods[good].get("place", "stall"))]})
+						"words": "A store house holds %s for %d families: no %s in its reach to pass it to" % [str(cfg.goods[good].get("name", good)), n, str(cfg.goods[good].get("place", "%s stall" % good))]})
 				continue
 			for i in to_stalls.size():
 				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)

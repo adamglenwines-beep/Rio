@@ -1532,6 +1532,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.103 · Who and why (12 Dec 2026, depth run chunk P3)
+- `Trades.work` returns `makers` and `users` (who made or used what, where, how much); a reason for a maker that
+  works but makes less is marked `soft`.
+- `Records.close` keeps `makers` and `users` with each entry (as long as the idle lists), gives every reason a
+  `key` (the good it is listed under), and lists a good that has only a reason. `latest_who(towns, key, side)`
+  groups by trade with places; `latest_idle_for(towns, key)` = reasons of the good or of goods waiting for it.
+- `PlotField.records_day` adds the outposts that brought something home to the makers.
+- `ProductionUI`: the column on the right (`_fill_who`), `jump(at, words)` (camera via `field.jump_to`, a toast,
+  the screen closes), the ! in the goods list.
+- Tests: `tests/why_test.gd` (scripted shortages). The fresh-start game tallies the reasons it met.
+
 ## v1.102 · Production graph (12 Dec 2026, depth run chunk P2)
 - `ProductionUI` (`scripts/production_ui.gd`): the screen. It reads `Records.series`, `keys` and `latest_by`; no
   rule lives in it. `open(good)`, `refresh()` (called by `GameUI.update` while open; rebuilds only when the day, the

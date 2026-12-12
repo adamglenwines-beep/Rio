@@ -2733,3 +2733,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   has nothing to show within one day). "Made" includes brought in and "used" includes sent away, so the two lines
   explain the stock. Stock gets its own small graph on its own scale, not a second axis on the main one.
 - **Result:** production screen tests 52 checks, 0 failed; the fresh-start game's graph is in the review entry.
+
+### P3 · Who makes, who uses, and why → v1.103 · Who and why
+- The Production screen's right column: makers and users by trade, reasons for anything held back, click to jump.
+- **Readings taken:** "clicking a good lists" = the lists follow the good chosen on the left, beside its graph.
+  "Jumps the camera" = the same jump the town switch uses; the screen closes so the place can be seen. Reasons are
+  the last day's. A maker working at less than full yield is listed too, but not in red.
+- **Result:** why tests 21 checks, 0 failed; fresh-start reasons over the game: out of reach 67 days, no input 34
+  (wood for homes), no boat 19, no carrier 12, nothing to sell 10.

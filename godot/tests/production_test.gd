@@ -17,7 +17,7 @@ func _initialize() -> void:
 		var sc := LineChart.scale_for(v)
 		ok(float(sc[0]) >= v and float(sc[0]) / float(sc[1]) <= 8.01 and float(sc[0]) / float(sc[1]) >= 1.99, "scale for %s: top %s in steps of %s" % [v, sc[0], sc[1]])
 		ok(float(sc[0]) <= maxf(4.0, v * 1.5), "scale for %s is not wastefully tall (%s)" % [v, sc[0]])
-	ok(LineChart._num(3.0) == "3" and LineChart._num(2.5) == "2.5", "numbers read plainly")
+	ok(LineChart._num(3.0) == "3" and LineChart._num(2.5) == "2.5" and LineChart._num(1.9999999) == "2", "numbers read plainly (and 1.9999999 is 2)")
 	# two towns with 40 days of records
 	Coin.reset()
 	Records.on = true

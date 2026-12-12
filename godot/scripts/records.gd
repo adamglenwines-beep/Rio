@@ -151,8 +151,25 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 		_add(e, "unsold", rest - gone)
 		if int(e.made) + int(e.in) + int(e.used) + int(e.out) + int(e.lost) > 0:
 			entry.goods[day_key(good)] = e
-	entry.idle = (work.get("why", []) as Array).duplicate(true)
-	entry.idle.append_array(idle)
+	for w in work.get("why", []):                          # the trades' reasons speak of day goods
+		var c: Dictionary = (w as Dictionary).duplicate()
+		c["key"] = day_key(str(c.good)) if Trades.cfg.goods.has(str(c.good)) else str(c.good)
+		entry.idle.append(c)
+	for w in idle:
+		var c: Dictionary = (w as Dictionary).duplicate()
+		c["key"] = str(c.get("key", c.good))
+		entry.idle.append(c)
+	for w in entry.idle:                                   # a good that only has a reason (nothing made, nothing used) is still listed
+		var k := str(w.key)
+		if not entry.goods.has(k) and not is_stored(k):
+			entry.goods[k] = _blank()
+	entry["makers"] = []                                   # P3: who made what, who used what (kept as long as the idle lists)
+	entry["users"] = []
+	for side in ["makers", "users"]:
+		for m in work.get(side, []):
+			var c: Dictionary = (m as Dictionary).duplicate()
+			c["key"] = str(c.good) if bool(c.get("stored", false)) else day_key(str(c.good))
+			entry[side].append(c)
 	if not days.has(tid):
 		days[tid] = []
 	var list: Array = days[tid]
@@ -162,6 +179,8 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 	var old := list.size() - 1 - int(cfg.why_days)       # the idle lists are kept for the latest days only
 	if old >= 0 and list[old].has("idle"):
 		list[old].erase("idle")
+		list[old].erase("makers")
+		list[old].erase("users")
 	_open[tid] = {}
 	var keep := {}
 	for key in entry.goods:
@@ -242,6 +261,51 @@ static func latest_idle(tids: Array) -> Array:
 			var c: Dictionary = (w as Dictionary).duplicate()
 			c["town"] = tid
 			out.append(c)
+	return out
+
+
+## P3: who made (side "makers") or used ("users") this good on the latest day in these towns,
+## grouped by job: [{"words", "n" (families), "amount", "places": [Vector2], "town"}].
+static func latest_who(tids: Array, key: String, side: String) -> Array:
+	var groups := {}
+	var order := []
+	for tid in tids:
+		var list: Array = days.get(tid, [])
+		if list.is_empty():
+			continue
+		for m in list[-1].get(side, []):
+			if str(m.key) != key:
+				continue
+			var gk := "%d|%s" % [int(tid), str(m.job)]
+			if not groups.has(gk):
+				groups[gk] = {"job": str(m.job), "n": 0, "amount": 0, "places": [], "town": tid, "houses": 0}
+				order.append(gk)
+			var g: Dictionary = groups[gk]
+			g.n = int(g.n) + int(m.n)
+			g.amount = int(g.amount) + int(m.get("made", m.get("used", 0)))
+			g.houses = int(g.houses) + 1
+			if m.has("at"):
+				g.places.append(m.at)
+	var out := []
+	for gk in order:
+		var g: Dictionary = groups[gk]
+		var who := str(g.job) if g.has("name") else "%d %s famil%s" % [int(g.n), str(g.job), "y" if int(g.n) == 1 else "ies"]
+		if int(g.houses) > 1 and int(g.n) > 0:
+			who += " in %d houses" % int(g.houses)
+		if int(g.n) <= 0:
+			who = str(g.job)
+		g["words"] = "%s: %d" % [who, int(g.amount)]
+		out.append(g)
+	return out
+
+
+## P3: the latest day's idle or held-back makers that bear on this good in these towns: those of
+## the good itself, and those waiting for it as their input.
+static func latest_idle_for(tids: Array, key: String) -> Array:
+	var out := []
+	for w in latest_idle(tids):
+		if str(w.get("key", w.get("good", ""))) == key or str(w.get("input", "")) == key:
+			out.append(w)
 	return out
 
 

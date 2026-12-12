@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.103 | Who and why | The Production screen now lists who makes each good, who uses it, and what is held back and why. Click a line to jump to the building. A red ! marks goods where something stood idle |
 | v1.102 | Production graph | A Production screen: pick a good and see a line for made and a line for used, over a day, a week, a month or the whole game, for this town, this island or all towns |
 | v1.101 | Town books | Every rent day each town writes down what it made, used, brought in, sent out and lost of every good, and why makers stood idle. Nothing to see in the game yet: the production screen (next) reads these |
 | v1.100 | Frame time | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
@@ -93,6 +94,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.103 · Who and why
+**See it:** open the game (hard refresh); the label reads **v1.103 · Who and why**. Play a few rent days and open **Production**. On the right of the graph are three lists. Click any line that is a button: the camera goes to that house or building and the screen closes. To see a shortage on purpose: build a house, give it the clothing workshop function (Functions), and do not gather fibre; after the next rent day Clothing shows a red ! and "1 clothing maker family idle: no fibre".
+![v1.103 who and why](godot/screenshots/review/v1.103-who-and-why.jpg)
+*The fresh-start game. Top: fish in both towns on day 62; the route boat sailed empty. Bottom: stone in the first town on day 12; new homes wait for stone and there are too few carriers.*
+- **What changed:**
+  - **Who makes it:** grouped by trade, with the day's amount: "6 fisher families in 3 houses: 36". Outposts, boats and the trading ship are listed when they brought some. Click to go to the house; click again for the next house.
+  - **Who uses it:** workshops by name ("2 clothing maker families: 2"), then the rest in plain words: bought at the stalls, used at home by the makers, spent on new homes or buildings, sent by boat, left unsold.
+  - **Held back:** every maker, stall, store, outpost or boat that stood idle or made less on the last day, with the reason, for this good and for goods that wait for it as input. Real stoppages are in red; "makes less" (far from the woods, boat beached) in plain text. Each is a button that jumps to the place.
+  - **A red ! in the goods list** marks any good with a real stoppage, so you can see where to look without clicking through.
+  - **Fixed on the way:** a headline number a hair under a whole (1.9999) was shown as 1.
+- **What the fresh-start game shows (my reading):** reasons over its 68 days: "out of reach" (makers far from the woods or terraces making less) on 67 days; "no input" on 34 days, nearly all "No new homes: a home needs 2 wood (the town has 0)": wood is the brake on the early town; "no boat" (fishers with a beached boat) on 19 days until the slipway; "no carrier" on 12 days; "nothing to sell" on 10 days, the route boat sailing empty once the second town fishes for itself. All eight reasons on the last day have a place to jump to.
+- **Claude's read:** this is the part that makes the graph useful: the stone picture says in two lines why the town stalled on day 12. The wording is plain. The jump works but is abrupt.
+- **Weak points, plainly:**
+  - (a) The jump closes the screen and leaves a note at the bottom; nothing marks the building itself, so in a dense town you may not see which house is meant.
+  - (b) The lists show the last day only. A stoppage that comes and goes can be missed.
+  - (c) "13 homes going up slowly" counts every unfinished house in the town, including ones that are waiting for other reasons. The number reads high.
+  - (d) "Who uses it" does not name which families bought the goods; it gives one total for the stalls.
+  - (e) The route boat sailing empty is shown in red under fish although nothing is wrong in the sending town. It may read as an alarm when it is only a wasted trip.
+  - (f) The screen is 1300 wide now and covers most of the view.
+- **Only you can judge:** whether the reasons are the ones you would ask about, and whether jumping should close the screen.
+- **Checks:** rule tests 0 failed in 24 files (new: 21 checks with scripted shortages: no fibre, no seller, no stall in reach, an empty maker's house; each shows the right reason and place, is listed on the screen, and a click goes there); fresh-start game PASS with a new step (every reason on the last day has a place to jump to); UI pictures at three sizes, 0 faults; download file 62,296,076 bytes (59.4 MiB), under the 100 MiB limit.
+- **Switch:** Test tools, **Production records: on/off** (the lists come from the records; off = empty).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.102 · Production graph
 **See it:** open the game (hard refresh); the label reads **v1.102 · Production graph**. Play a few rent days, then press **Production** at the right end of the bottom bar (or click Coin, Stone, Wood, Food or Fuel in the top bar). Pick a good on the left, a time span at the top right, and, once you have two towns, whose numbers at the top left. Move the mouse over the graph to read a day.
