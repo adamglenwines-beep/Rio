@@ -13,6 +13,8 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.107 | Land and sea | Boats are loaded and unloaded by each town's carriers, so a route is as fast as the slower end; a town with no dock can be reached (the boat is beached, a few units a day); routes can go by land on one island; the route panel shows the same load by land and by sea |
+| v1.106 | Carts and ramps | A **cart shed** gives a cart: it carries the most, but only where a lane with no flight of steps joins both ends. In the scripted town the store house stands above steps, so the cart carries nothing there: the pop-up says so |
 | v1.105 | Porters and mules | Goods on land now need carrying: makers' own hands for short hauls, families with no function as porters, and mules from a new **mule stable**. What nobody carries waits, and Production says "waiting for a carrier". Rules only: nobody is drawn walking |
 | v1.104 | Limits and reserves | Per town and per good: a limit ("stop making at N") for stone, wood and fibre, and a reserve ("workshops leave N") for goods workshops use. Set on the Production screen; can be copied to the island or all towns |
 | v1.103 | Who and why | The Production screen now lists who makes each good, who uses it, and what is held back and why. Click a line to jump to the building. A red ! marks goods where something stood idle |
@@ -96,6 +98,60 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.107 · Land and sea
+**See it:** open the game (hard refresh); the label reads **v1.107 · Land and sea**. Click a dock, page **Routes**. Under "A new route" a grey line gives the load by land and by sea, for example "20 stone: By land: 1 hour, 10 mule trips. By sea: 1.5 hours, 1 boat trip. Cheaper by sea". When both towns are on one island a button **Goes by: sea ›** lets you choose land. To see loading bite: send stone from a town with few free families and no mule stable; the route's line says "N stayed on the quay (no carrier)" and Production lists it under Held back.
+![v1.107 route panel](godot/screenshots/review/v1.107-route-panel.jpg)
+*The fresh-start game: the dock's Routes page. The grey line under the choices compares land and sea for the route about to be set up (here the other town is across the sea).*
+- **What changed (rules; one line and one button on the route panel):**
+  - **A boat is loaded and unloaded by carriers.** Its load is carried to the quay by the sending town's carriers and from the quay by the receiving town's, out of what each town's day left over. What they cannot carry is not shipped: stone and wood stay in the stock, day goods on the quay are lost. Coin needs no carrying.
+  - **Dock or beach.** At a dock any carrier loads (carts, mules, porters). With no dock the boat is beached: only porters can load it, at most 4 units a day. A route may now go **to** a town with no dock; it still starts from a dock.
+  - **Routes by land.** Between two towns on one island, where dry ground joins them: no boat, no upkeep, sails every day, and moves what the sending town's carriers can take over that distance (far and steep = very little).
+  - **Land against sea in plain words.** By land: the easiest way over open ground (never through the sea; rough ground counts 2.5 times, plus the climb), walked at a loaded pace, one mule-load or porter-load a trip. By sea: the boat's course at sailing speed plus half an hour's loading at a dock or an hour on a beach, at each end. "Cheaper" compares trips × hours.
+  - **Shown when it fails:** Production's Held back lists a route that left goods behind for want of carriers.
+- **Fresh-start game:** PASS, 59 steps by day 96. Its report now measures two hauls from the first town's dock:
+  - **20 stone to the far side of its island** (280 m as the crow flies, 1,200 effort over the hill; 376 m round by sea, landing on a beach): "By land: 1 hour, 10 mule trips. By sea: 1.5 hours, 1 boat trip. **Cheaper by sea** (1.6 carrier-hours against 10)". Six times cheaper.
+  - **4 stone a short hop along the shore (150 m):** "By land: 25 minutes, 2 mule trips. By sea: 1.5 hours, 1 boat trip. **Cheaper by land** (0.9 against 1.5)".
+  - The game's own four boat routes lost nothing to loading on the last day.
+![production graph](godot/screenshots/review/v1.107-production.png)
+- **Claude's read:** the comparison line is the useful part: it tells you why the sea matters on these islands. The loading rule ties boats to the carrying of the last two versions. Land routes exist but I could not show one in the scripted game: its two towns are on different islands.
+- **Weak points, plainly:**
+  - (a) **The islands are small** (the far side of Capraia is 280 m away in the game), so "hours" are short and the sea wins by six times, not sixty. The numbers are in `haul.json` if you want the gap wider.
+  - (b) A land route was tested by rule tests only; none runs in the fresh-start game, and no second town on one island was tried by hand.
+  - (c) Overland effort ignores lanes: a town joined by a good lane gets no credit for it.
+  - (d) Goods that arrive still go on the stalls or into the stock without a second carrying step inside the town.
+  - (e) Founding boats, outposts and the trade post's ship load as before; only the player's routes are limited.
+  - (f) A beached boat is not drawn beached: with no dock at the far end the route's boat is not drawn at all.
+  - (g) Day goods left on the quay are lost without a count in the records' "lost" line (they were already unsold leftovers).
+- **Only you can judge:** whether the compare line reads clearly, and whether land routes are worth keeping.
+- **Checks:** rule tests 0 failed in 28 files (new: haul test, 28 checks: both ends limit the load, mules cannot load a beached boat, a dock loads more than a beach, a route to a town with no dock, a land route, a cove is walked round and a channel stops the walk, far is cheaper by sea and a hop by land); fresh-start game PASS with the two hauls above as pass marks; UI pictures at three sizes, 0 faults; download file 62,336,684 bytes (59.4 MiB).
+- **Switch:** Test tools, **Boat loading free: on/off** (on = boats load and land their whole hold, a route needs a dock at both ends, no land routes: as before this version).
+
+Verdict: Keep / Tweak / Roll back:
+
+## v1.106 · Carts and ramps
+**See it:** open the game (hard refresh); the label reads **v1.106 · Carts and ramps**. **Build → Work and stores → Cart shed** (90 coin, 1 a day). After the next rent day click the shed: it says how much went by cart and for how much "steps closed the way". To open a way, draw a second, longer lane with Roads that climbs gently (lanes steeper than 20 cm a metre are built as steps) between the store house and the stalls or makers.
+![v1.106 cart shed](godot/screenshots/review/v1.106-cart-shed.jpg)
+*The fresh-start game on day 66: the cart shed's pop-up. The cart carried nothing: the town's store house stands above a flight of steps.*
+- **What changed (rules only):**
+  - **Cart shed:** one cart, 120 work a day (a mule does 40, a porter family 10). Carts are used first, then mules, then porters.
+  - **Only on lanes with no steps.** For each delivery the game looks for a way from one end to the other along lanes whose slope stays at or under 20 cm a metre, the same line at which the game draws a lane as steps. The slope is taken over 4 m of lane, so a single step in a level street does not stop a cart; a flight of steps does. Junctions between lanes can be crossed.
+  - **Its way may be longer** than the way on foot; the cart counts the distance along its own way, and a long haul costs it least of all carriers.
+  - **When steps close the way** the cart stands idle for that delivery and mules or porters take it if they can. The cart shed's and the mule stable's pop-ups count those deliveries and say what to do.
+- **Fresh-start game:** new step: the town builds a cart shed on day 57. PASS, all 59 steps by day 96. **The cart carried 0**: steps closed the way for all 137 units it could have taken, because the store house is up a stepped side lane (a cart reaches 31 of the town's 239 lane points from it). So the scripted game shows the "blocked" half of the rule only; the "opened by a ramp" half is shown by the test.
+![production graph](godot/screenshots/review/v1.106-production.png)
+- **Claude's read:** the rule is right for a hill town and gives lane-drawing a purpose, but on Capraia's slopes a player will often find the cart useless until they learn to draw gentle lanes, and nothing on the map yet shows which lanes a cart can use.
+- **Weak points, plainly:**
+  - (a) **No picture on the map of where a cart can go.** You learn it from the pop-up's count only. A lane colour for "cart can pass" would fix this; it is drawing, so I left it.
+  - (b) In the yardstick game the cart does nothing (see above). I did not re-plan the scripted town to give it a ramp.
+  - (c) The cart shed has no model or picture of its own (olive press building, store house picture).
+  - (d) The way from a door to its lane is not checked for slope, only the lanes.
+  - (e) The scripted game takes longer again (96 days; 82 at v1.105): it waits to afford the shed.
+- **Only you can judge:** whether carts should be this strict, and whether you want the map to show cart lanes.
+- **Checks:** rule tests 0 failed in 27 files (new: cart test, 18 checks: **a cart route blocked by steps** (quarry at the foot of a 30 cm-a-metre lane, store at the top: nothing goes by cart, stone waits) **and opened by a ramp** (a longer gentle lane drawn round: all of it arrives, by cart); the ramp alone carries nothing; store to stall; one step against a flight); fresh-start game PASS; UI pictures at three sizes, 0 faults; download file 62,323,180 bytes (59.4 MiB).
+- **Switch:** Test tools, **Carrying free: on/off** (the same switch as v1.105: on = nothing is limited). A town with no cart shed is unchanged.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.105 · Porters and mules
 **See it:** open the game (hard refresh); the label reads **v1.105 · Porters and mules**. Play as usual. Once the town has a store house and a dozen families, open **Production**: goods that are stuck show a red ! and "Held back" says what waits for a carrier and where. Then **Build → Work and stores → Mule stable** (70 coin, 1 a day), place it anywhere in the town, and after the next rent day the lines go. Click the stable for the day's carrying sums.
