@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.98 · Cargo on deck"
+const VERSION := "v1.99 · Stand-ins replaced"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -539,12 +539,16 @@ func _ready() -> void:
 						print("Cargo show: %s %s at %s" % [model, "loaded" if full else "empty", at])
 					k += 1
 				break
+		if arg == "--nostalllegs" and field:                # K5: stalls as before v1.99, for comparison pictures
+			Households.cfg.services.stall_legs.on = false
+			field.services_changed()
 		if arg.begins_with("--popup=") and field:           # K3: open the pop-up of the first thing of a kind (for pictures): --popup=dock,routes
 			var pp := arg.trim_prefix("--popup=").split(",")
 			for sv in field.services:
 				if str(sv.kind) == pp[0] and not sv.has("site"):
 					if pp.size() > 1:
 						field.dock_tab = pp[1]
+					print("Popup: %s at %s, ground %.2f" % [pp[0], sv.at, field.height(sv.at.x, sv.at.y)])
 					field.set_tool("use")
 					field._fill_service_popup(sv)
 					break

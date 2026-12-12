@@ -2109,6 +2109,11 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			return "An outpost is for a resource across the sea. On %s's own island give a house that trade." % str(Towns.book(Towns.active).name)
 		if Play.on and _dock_of(Towns.active) == null:
 			return "%s needs a dock first: the outpost's boat sails from it." % str(Towns.book(Towns.active).name)
+		var SS: Dictionary = Households.cfg.services[kind]
+		if SS.has("sit") and hill:                              # K5: the camp goes to the flattest ground near the click
+			var isl := Island.which(at.x, at.y)
+			at = Sit.best(at, SS.sit, height, func(q: Vector2) -> bool:
+				return Island.which(q.x, q.y) == isl and not outpost_resource(q).is_empty() and str(outpost_resource(q).kind) == str(res.kind) and height(q.x, q.y) > float(SS.get("min_y", 0.3)) + 0.5)
 		extra = {"outpost": Outposts.blank(Towns.active, str(res.kind)), "town": Towns.active}
 	var NK: Dictionary = Households.cfg.services[kind].get("near_kind", {})
 	if not NK.is_empty():                                     # J6: the trade post stands by a dock of its own town, facing it
@@ -2422,7 +2427,21 @@ func services_changed() -> void:
 			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
+		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
+			var LG: Dictionary = C.services.stall_legs
+			var lg := Sit.legs(s.at, LG.feet, height)
+			root.position.y = float(lg.y)
+			for li in (LG.feet as Array).size():
+				var gap := float(lg.gaps[li])
+				if gap > float(LG.least):
+					mb.box("stone", Vector3(s.at.x + float(LG.feet[li][0]), float(lg.y) - (gap + float(LG.into)) * 0.5 + 0.02, s.at.y + float(LG.feet[li][1])), Vector3(float(LG.thick), gap + float(LG.into) + 0.04, float(LG.thick)), Basis.IDENTITY, Color(LG.colour[0], LG.colour[1], LG.colour[2]))
+		if S.has("sit") and hill:                              # K5: a model with a deep base of its own, set into the slope and facing downhill
+			var sit := Sit.place(s.at, S.sit, height)
+			root.position.y = float(sit.y)
+			root.rotation.y = float(sit.yaw)
 		for pr in S.props:
+			if pr.has("only_outpost") and str(s.get("outpost", {}).get("kind", "")) != str(pr.only_outpost):   # K5: the day's stone or logs, by the camp's kind
+				continue
 			if pr.has("hut"):                                   # a plain stone store with a tiled roof (A2 stand-in): [wide, wall height, deep, roof rise]
 				var hz: Array = pr.hut
 				var hw := float(hz[0]) * 0.5
@@ -2461,7 +2480,7 @@ func services_changed() -> void:
 					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
-				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant)
+				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, {}, float(pr.get("scale", 1.0)))
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
@@ -5232,6 +5251,11 @@ func _ui() -> void:
 	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
 		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
 		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
+	var legs_btn: Button
+	legs_btn = _button(more_box, " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off"), "K5: on a sloping piazza a stall stands level and gets longer legs. Off = it stands at the ground under its middle, as before v1.99.", func():
+		Households.cfg.services.stall_legs.on = not bool(Households.cfg.services.stall_legs.on)
+		legs_btn.text = " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off")
+		services_changed())
 	Cargo.ready()
 	var cargo_btn: Button
 	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():

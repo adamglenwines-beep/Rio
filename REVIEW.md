@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.99 | Stand-ins replaced | The outpost camp is a proper model that sits into a slope; the trade post and the camp have their own Build card pictures; stall legs reach the ground on a sloping piazza |
 | v1.98 | Cargo on deck | Founding, route and outpost boats and the trading ship show what they carry: stone blocks, firewood, barrels, sacks, fish crates, baskets, chests. Empty boats sail empty |
 | v1.97 | One boat panel | The dock's long pop-up is now one tidy panel with three pages (Boats, Routes, New town). A route can load at one store house and land in another, and you set how often it sails |
 | v1.96 | Sea lanes | Founding, route and outpost boats and the trading ship now steer round headlands and islands over deep water, never across land; a Test tools switch draws their courses |
@@ -89,6 +90,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.99 · Stand-ins replaced
+**See it:** open the game (hard refresh); the label reads **v1.99 · Stand-ins replaced**. Open **Build** and look at the Trade post and Outpost camp cards. Build an outpost camp at a quarry rock or wood on another island and zoom in. Look at a stall on a piazza that slopes.
+![v1.99 stand-ins](godot/screenshots/review/v1.99-stand-ins.jpg)
+*Top: the camp of the fresh-start game on Palmaria, from two sides. Middle: the same fish stall before and now. Bottom: the two new card pictures.*
+- **What changed:**
+  - **Outpost camp:** a new model made in Blender the same way as the buildings: a levelled dry-stone platform, a plank-roofed lean-to on poles against a low wall, bedding, stores, a cooking fire, tools. Its stone base goes 1.6 m into the ground. The game turns it to face downhill and sets it at the highest ground under its floor, so the base, not a gap, shows on the downhill side. The day's stone (quarry camp) or logs (woodcutters' camp) are stacked on it.
+  - **The camp looks for flat ground:** when you click, it moves up to 16 m to the spot where the ground falls least (still at the same rock or wood).
+  - **Build cards:** the trade post showed the dockhouse's picture and the camp showed the wood store's. Both now have their own.
+  - **Stall legs:** a stall stood at the height of the ground under its middle, so on a slope the uphill legs sank and the downhill ones hung. It now stands level at its highest foot and the other feet get longer legs.
+- **Claude's read:** the camp is the clear gain: it reads as a camp and sits convincingly. The stall fix is small but right. The card pictures match the others in style.
+- **Weak points, plainly:**
+  - (a) On very steep rock (more than 1.5 m of fall under the floor) the back of the camp is cut into the hill; the search for flat ground usually avoids this, but not always.
+  - (b) The camp is the same for quarry and wood; only the stack of goods differs.
+  - (c) The blankets and cloths on the drying line are a strong red.
+  - (d) The stall's longer legs are plain square sticks; close up they do not match the turned legs above them.
+  - (e) Moving the camp's place means it may not stand exactly where you clicked; nothing tells the player why.
+  - (f) The fresh-start game's camp moved (from a peak to a shoulder of the same hill); its numbers did not change.
+- **Only you can judge:** whether the camp's style fits the rest of the island, and whether a camp that moves from the click feels right.
+- **Checks:** rule tests 0 failed in 21 files (new: 57 checks that the base covers the slope at 5, 10, 20 and 35 degrees, the search finds flatter ground, every stall leg reaches the ground); fresh-start game PASS; island views and screen check at three sizes: 0 faults.
+- **Switch:** Test tools, **Stall legs reach the ground: on/off**. The camp model and the card pictures are replacements for stand-ins and have no switch.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.98 · Cargo on deck
 **See it:** open the game (hard refresh); the label reads **v1.98 · Cargo on deck**. Set up a boat route, load a founding boat, or build an outpost, and zoom in on the boat as it sails.

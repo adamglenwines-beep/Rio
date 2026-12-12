@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.99 · Stand-ins replaced (12 Dec 2026, depth run chunk K5)
+- `tools/kit/props/camp.py` builds `kit/props/buildings/outpost_camp.glb` (10,188 triangles, 809 KB, no new
+  textures) and `data/kit_camp.json`; `PropKit` reads that list too.
+- `Sit` (`scripts/sit.gd`, tests `tests/sit_test.gd`), rules only: `place` (floor height and facing on a slope for a
+  model with its own deep base), `best` (the flattest spot near a click), `legs` (a stall level at its highest foot,
+  and each foot's gap to the ground). Numbers in `households.json`: `services.outpost.sit`, `services.stall_legs`.
+- Service props may carry `only_outpost` (shown for that kind of camp only) and `scale`.
+- Build cards: `icons.py` has `trade_post` and `outpost_camp`; `ui.json` points both cards at them.
+- Flags: `--popup=<kind>` also prints where the thing stands; `--nostalllegs` for comparison pictures.
+
 ## v1.98 · Cargo on deck (12 Dec 2026, depth run chunk K4)
 - `Cargo` (`scripts/cargo.gd`, numbers in `data/cargo.json`, tests `tests/cargo_test.gd`): rules only; `pieces(model,
   cargo)` gives the props and deck places for a load, `signature` changes when the picture must.

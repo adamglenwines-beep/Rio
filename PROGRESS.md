@@ -2693,3 +2693,13 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   way round; the trading ship's load is a token of the goods set to import/export. Fishing boats left alone.
 - The fresh-start game has no step for this chunk (for show only; it runs without drawing). The cargo test stands in.
 - **Result:** cargo tests 70 checks, 0 failed; pictures of loaded and empty boats in the review entry.
+
+### K5 · Replace the stand-ins → v1.99 · Stand-ins replaced
+- Outpost camp model (Blender, building-pack method), slope sitting rule, flat-ground search on placing, two Build
+  card pictures, stall leg extensions.
+- **Readings taken:** "gozzo treatment" = a detailed Blender model in the kit's style with baked contact shading
+  (built with the building packs' helpers and shared textures, no new texture files). "Sits properly on slopes" = a
+  deep base plus a rule that sets the floor at the highest ground and faces it downhill; I added the search for
+  flatter ground because the fresh-start camp had landed on a peak and was half buried. The camp also got its own
+  card picture (it had the wood store's).
+- **Result:** sit tests 57 checks, 0 failed; pictures of all three in the review entry.

@@ -261,6 +261,26 @@
       "shows": "A market stall seen from its right end: white and blue bolts of cloth on the table, white and red bolts stacked in front",
       "from": "godot/kit/props/market/stall_canopy.glb, goods/linen_bolts.glb (some dyed for the picture)"
     },
+    "trade_post": {
+      "file": "res://ui/icons/trade_post.png",
+      "master": "godot/ui/icons/master/trade_post.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The trade post: a stone customs shed with a wide plank door, a hoist over the loft door, a tiled lean-to and a red pennant",
+      "from": "godot/kit/props/buildings/trade_post.glb"
+    },
+    "outpost_camp": {
+      "file": "res://ui/icons/outpost_camp.png",
+      "master": "godot/ui/icons/master/outpost_camp.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
+      "from": "godot/kit/props/buildings/outpost_camp.glb"
+    },
     "osteria": {
       "file": "res://ui/icons/osteria.png",
       "master": "godot/ui/icons/master/osteria.png",
