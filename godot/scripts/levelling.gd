@@ -1,0 +1,93 @@
+class_name Levelling
+## L1: piazza levelling. Rules only: nothing here draws.
+## A well's piazza on a slope is a flat platform at one height. `pads` lists the platforms
+## that stand; PlotField.height() reads them, so every rule (houses, lanes, stalls) sees the
+## flattened ground. Numbers: data/levelling.json.
+
+static var cfg := {}
+static var on := true
+static var pads: Array = []            # [{"at": Vector2, "r": float, "y": float}]
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/levelling.json"))
+		on = bool(cfg.on)
+
+
+## How far from the well the ground is flat.
+static func radius() -> float:
+	ready()
+	Towns.ready()
+	return float(Towns.cfg.piazza_radius) + float(cfg.margin)
+
+
+## The spots whose heights describe the ground under a piazza at `at`: the centre and rings.
+static func spots(at: Vector2) -> Array:
+	var out := [at]
+	var r := radius()
+	for ring in [0.35, 0.7, 1.0]:
+		for k in 12:
+			var a := TAU * k / 12.0
+			out.append(at + Vector2(cos(a), sin(a)) * r * ring)
+	return out
+
+
+## {"lo", "hi", "mean"} of the ground heights under a piazza.
+static func spread(heights: Array) -> Dictionary:
+	var lo := INF
+	var hi := -INF
+	var sum := 0.0
+	for h in heights:
+		lo = minf(lo, float(h))
+		hi = maxf(hi, float(h))
+		sum += float(h)
+	return {"lo": lo, "hi": hi, "mean": sum / maxf(1.0, float(heights.size()))}
+
+
+## The height a piazza is built at when the player has not chosen: the average ground.
+static func default_y(heights: Array) -> float:
+	return float(spread(heights).mean)
+
+
+## The player's choice kept inside the ground's own range.
+static func clamp_y(heights: Array, y: float) -> float:
+	var s := spread(heights)
+	return clampf(y, float(s.lo), float(s.hi))
+
+
+## Stone it takes to level the ground with these heights at height `y`: more on steeper ground.
+static func cost(heights: Array, y: float) -> int:
+	ready()
+	if not on or heights.is_empty():
+		return 0
+	var work := 0.0
+	for h in heights:
+		work += absf(float(h) - y)
+	work /= float(heights.size())
+	if work < float(cfg.free_under):
+		return 0
+	return mini(int(cfg.stone_most), maxi(1, int(round(work * float(cfg.stone_per_metre)))))
+
+
+## The ground height at a spot once the platforms are in: `ground` unless a platform is there.
+static func apply(x: float, z: float, ground: float) -> float:
+	for p in pads:
+		var at: Vector2 = p.at
+		var dx := x - at.x
+		var dz := z - at.y
+		if dx * dx + dz * dz <= float(p.r) * float(p.r):
+			return float(p.y)
+	return ground
+
+
+## Does a drop of this many metres at the platform's edge get a flight of steps?
+static func wants_steps(drop: float) -> bool:
+	ready()
+	return drop >= float(cfg.steps_from)
+
+
+## And a retaining wall?
+static func wants_wall(drop: float) -> bool:
+	ready()
+	return absf(drop) >= float(cfg.wall_from)

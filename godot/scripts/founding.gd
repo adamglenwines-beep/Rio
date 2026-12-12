@@ -25,7 +25,7 @@ static func new_site() -> Dictionary:
 
 ## What the site still wants: {"stone", "coin"}.
 static func wants(site: Dictionary) -> Dictionary:
-	return {"stone": maxi(0, int(cfg().stone) - int(site.stone)), "coin": maxi(0, int(cfg().coin) - int(site.coin))}
+	return {"stone": maxi(0, int(cfg().stone) + int(site.get("level_stone", 0)) - int(site.stone)), "coin": maxi(0, int(cfg().coin) - int(site.coin))}
 
 
 static func done(site: Dictionary) -> bool:

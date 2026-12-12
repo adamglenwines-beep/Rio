@@ -2894,3 +2894,13 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   short in the bigger town); (2) the same run with a clearer wait message; (3) fibre yield 5, cloth serves 20,
   second gatherer: PASS in 103 days, level 4 on day 63.
 - S5 note corrected here: the household test had 66 checks at v1.118, not 69 as its review entry says.
+
+### L1 · Piazza levelling → v1.120 · Piazza levelling
+- A well's piazza is a flat platform (rules and drawing); retaining wall, cut, steps; stone cost by slope;
+  raise/lower from the well's pop-up.
+- **Readings taken:** "at the height the player chooses" = built at the average height, then raised or lowered
+  from the pop-up. The first well of a game is free (no stone yet). A later town's site wants the stone.
+  "Blended at the edges" = an apron where the difference is under 35 cm. Lanes and neighbouring houses are
+  not reshaped (weak points a, b).
+- **Fresh start, four tries:** three FAILs because the founding boat was over its hold once it carried 3 more
+  stone (cargo trimmed: food 6 → 2, coin 150 → 140), then PASS in 97 days.

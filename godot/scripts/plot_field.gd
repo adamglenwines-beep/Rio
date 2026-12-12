@@ -250,6 +250,7 @@ func _ready() -> void:
 ## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
 ## is kept and only what stands on it is worked out again.
 func refresh(replan := true) -> void:
+	sync_pads()
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
 	_replanned = replan or _planned.is_empty()
@@ -1862,6 +1863,51 @@ func lime_day(tid: int) -> void:
 		Records.note(tid, "wood", "kiln", int(r.wood))
 
 
+## L1: the ground heights under a piazza at `at`, as the land made them.
+func level_heights(at: Vector2) -> Array:
+	return Levelling.spots(at).map(func(p): return height_raw(p.x, p.y))
+
+
+## L1: stone it takes to level a piazza at `at` (at the average height, or at `y`).
+func level_cost(at: Vector2, y := NAN) -> int:
+	if not Levelling.on or not hill:
+		return 0
+	var hs := level_heights(at)
+	return Levelling.cost(hs, Levelling.default_y(hs) if is_nan(y) else y)
+
+
+## L1: the platforms that stand, from the wells (called before anything reads the ground).
+func sync_pads() -> void:
+	Levelling.ready()
+	Levelling.pads = []
+	if not Levelling.on or not hill:
+		return
+	for s in services:
+		if s.has("pad_y") and Towns.is_well(str(s.kind)):
+			Levelling.pads.append({"at": s.at, "r": Levelling.radius(), "y": float(s.pad_y)})
+
+
+## L1: raise or lower a founded town's piazza by one press; the extra levelling is paid in
+## stone from the town's stock. "" or why not.
+func nudge_piazza(s: Dictionary, up: bool) -> String:
+	var hs := level_heights(s.at)
+	var y := Levelling.clamp_y(hs, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
+	if is_equal_approx(y, float(s.pad_y)):
+		return "The piazza is already at the %s ground under it." % ("highest" if up else "lowest")
+	var more := maxi(0, Levelling.cost(hs, y) - Levelling.cost(hs, float(s.pad_y)))
+	var b := Towns.book(int(s.get("town", 0)))
+	if Play.on and more > int(b.stock.get("stone", 0)):
+		return "That takes %d more stone and %s has %d." % [more, str(b.name), int(b.stock.get("stone", 0))]
+	if Play.on and more > 0:
+		Origins.spend(b, more)
+		b.stock["stone"] = int(b.stock.stone) - more
+		Records.note(int(s.get("town", 0)), "stone", "building", more)
+	s["pad_y"] = y
+	_save_services()
+	refresh(true)
+	return ""
+
+
 ## S5: what a home in this town pays to move up to `level`: households.json's cost, the lime
 ## (M4), and no roof tiles where the town roofs in slate (it holds slate stone; Origins).
 func upgrade_cost_in(tid: int, level: int) -> Dictionary:
@@ -2759,6 +2805,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), Coin.cost(kind), Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
 		elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
 			return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
+		if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
+			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 		var poor := Coin.cannot_afford(kind, payer)             # it costs coin (v1.60)
 		if poor != "":
 			return poor
@@ -2769,9 +2817,17 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		placed["town"] = payer
 		if Towns.is_well(kind):
 			var as_site := later_well and bool(Founding.cfg().on)
+			var lv_cost := level_cost(at) if later_well else 0     # L1: the first well of a game is levelled for nothing
+			if Levelling.on and hill:
+				placed["pad_y"] = Levelling.default_y(level_heights(at))
+			if lv_cost > 0 and not as_site:                       # founding switched off: the paying town pays at once
+				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.stone) - lv_cost
+				Records.note(payer, "stone", "building", lv_cost)
 			placed["town"] = Towns.open_book(at, Towns.name_for(at, _named_places(), Towns.books.size() + (0 if not later_well else 1)), not as_site, payer if later_well else -1)
 			if as_site:
 				placed["site"] = Founding.new_site()                # a later town starts as a construction site (T2)
+				if lv_cost > 0:
+					placed.site["level_stone"] = lv_cost              # L1: the site wants this much more stone
 				placed.site["from"] = payer
 				if by_boat:                                         # J3: its goods come by sea, not along a lane
 					placed.site["boat"] = true
@@ -2779,6 +2835,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			elif not later_well:
 				show_town(0)
 	placed.merge(extra)
+	if placed.has("pad_y"):
+		Levelling.pads.append({"at": at, "r": Levelling.radius(), "y": float(placed.pad_y)})
 	for h in taken:                                           # the player agreed: these plots lose their approval
 		Play.unapprove(h)
 	_take_warn = {}
@@ -2929,6 +2987,94 @@ func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial:
 	return mats[key]
 
 
+## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
+## the land falls away or was cut into, an apron where the difference is small, and a flight of
+## steps down the steepest drop.
+func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
+	var C: Dictionary = Levelling.cfg
+	var at: Vector2 = s.at
+	var y := float(s.pad_y)
+	var R := Levelling.radius()
+	var r_in := float(Towns.cfg.piazza_radius) - 0.25
+	var segs := 48
+	var stone := Color(0.93, 0.9, 0.86)
+	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
+		pm.quad("rubble", a - off, b - off, c - off, d - off, n, col)
+		pm.quad("rubble", d - off, c - off, b - off, a - off, n, col)
+	var worst := -1
+	var worst_drop := 0.0
+	for k in segs:                                            # paving under the well's own apron, where the hill was cut away
+		var c0 := Vector2(cos(TAU * k / segs), sin(TAU * k / segs)) * 2.75
+		var c1 := Vector2(cos(TAU * (k + 1) / segs), sin(TAU * (k + 1) / segs)) * 2.75
+		pm.tri("piazza", _v3(at, y + 0.02) - off, _v3(at + c1, y + 0.02) - off, _v3(at + c0, y + 0.02) - off, Vector3.UP)
+		pm.tri("piazza", _v3(at, y + 0.02) - off, _v3(at + c0, y + 0.02) - off, _v3(at + c1, y + 0.02) - off, Vector3.UP)
+	for k in segs:
+		var a0 := TAU * k / segs
+		var a1 := TAU * (k + 1) / segs
+		var d0 := Vector2(cos(a0), sin(a0))
+		var d1 := Vector2(cos(a1), sin(a1))
+		var dm := ((d0 + d1) * 0.5).normalized()
+		var g0 := height_raw(at.x + d0.x * (R + 0.3), at.y + d0.y * (R + 0.3))
+		var g1 := height_raw(at.x + d1.x * (R + 0.3), at.y + d1.y * (R + 0.3))
+		two.call(_v3(at + d0 * r_in, y + 0.05), _v3(at + d1 * r_in, y + 0.05), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3.UP, stone)   # the kerb ring
+		var drop := y - minf(g0, g1)
+		var rise := maxf(g0, g1) - y
+		if Levelling.wants_wall(drop):                          # the land falls away: a wall down to it
+			two.call(_v3(at + d0 * R, g0 - 0.4), _v3(at + d1 * R, g1 - 0.4), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3(dm.x, 0, dm.y), Color.WHITE)
+			if drop > worst_drop:
+				worst_drop = drop
+				worst = k
+		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
+			var t := float(C.wall_thick)
+			two.call(_v3(at + d0 * R, y), _v3(at + d1 * R, y), _v3(at + d1 * R, g1 + 0.12), _v3(at + d0 * R, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), Color.WHITE)
+			two.call(_v3(at + d0 * R, g0 + 0.12), _v3(at + d1 * R, g1 + 0.12), _v3(at + d1 * (R + t), g1 + 0.12), _v3(at + d0 * (R + t), g0 + 0.12), Vector3.UP, stone)
+			var b0 := at + d0 * (R + t + 1.6)                      # a stony bank behind the wall covers the edge of the cut
+			var b1 := at + d1 * (R + t + 1.6)
+			two.call(_v3(at + d0 * (R + t), g0 + 0.12), _v3(at + d1 * (R + t), g1 + 0.12), _v3(b1, height_raw(b1.x, b1.y) - 0.05), _v3(b0, height_raw(b0.x, b0.y) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
+		else:                                                    # nearly level: an apron melts into the ground
+			var e0 := height_raw(at.x + d0.x * (R + 1.4), at.y + d0.y * (R + 1.4)) - 0.03
+			var e1 := height_raw(at.x + d1.x * (R + 1.4), at.y + d1.y * (R + 1.4)) - 0.03
+			two.call(_v3(at + d0 * R, y + 0.05), _v3(at + d1 * R, y + 0.05), _v3(at + d1 * (R + 1.4), e1), _v3(at + d0 * (R + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
+	if worst >= 0 and Levelling.wants_steps(worst_drop):       # steps down the steepest side
+		var am := TAU * (worst + 0.5) / segs
+		var out := Vector2(cos(am), sin(am))
+		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
+		var i := 1
+		while i < 80:
+			var ty := y + 0.05 - i * float(C.step_rise)
+			var f0 := at + out * (R + (i - 1) * float(C.step_tread))
+			var f1 := at + out * (R + i * float(C.step_tread))
+			two.call(_v3(f0 - side, ty + float(C.step_rise)), _v3(f0 + side, ty + float(C.step_rise)), _v3(f0 + side, ty), _v3(f0 - side, ty), Vector3(out.x, 0, out.y), Color(0.8, 0.78, 0.74))
+			two.call(_v3(f0 - side, ty), _v3(f0 + side, ty), _v3(f1 + side, ty), _v3(f1 - side, ty), Vector3.UP, stone)
+			var gy := height_raw(f1.x, f1.y)
+			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
+				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), Color.WHITE)
+			if ty <= gy + 0.02:
+				break
+			i += 1
+
+
+## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
+func _cut_pads() -> void:
+	if not Levelling.on or Levelling.pads.is_empty():
+		return
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	for p in Levelling.pads:
+		var at: Vector2 = p.at
+		var m0 := map_spot(at)
+		if is_inf(m0.x):
+			continue
+		var sh: Vector2 = m0 - at
+		var r := float(p.r) - 0.05
+		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
+			for ix in range(maxi(0, int((m0.x - r - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + r - mr.position.x) / CUT_CELL) + 1)):
+				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
+				if w.distance_to(at) <= r and height_raw(w.x, w.y) > float(p.y) - 0.02:
+					cut[iz * cells_x + ix] = 255
+
+
 ## A town's well at its look, and the piazza laid on the ground round it (W1).
 func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 	var L: Dictionary = Towns.cfg.levels[lvl - 1]
@@ -2968,9 +3114,11 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 		for k in segs:
 			var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
 			pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
+	if s.has("pad_y") and Levelling.on and hill:
+		_draw_pad(pm, s, root.position)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false)})
+	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats["rubble"]})
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 
@@ -3167,6 +3315,12 @@ func _v3(p: Vector2, y := 0.0) -> Vector3:
 
 ## Height of the ground at a spot. Flat ground is 0 everywhere.
 static func height(x: float, z: float) -> float:
+	var g := height_raw(x, z)
+	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)   # L1: a levelled piazza is flat
+
+
+## The ground as the land made it, before any levelling (L1).
+static func height_raw(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
 	if land == "valley" or land == "island":
@@ -3456,6 +3610,7 @@ func _uphill() -> void:
 					yards.append({"poly": [p + dir * s0, p + dir * s1, p + dir * s1 + out * depth, p + dir * s0 + out * depth], "y": fy, "out": out})
 					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
 	_burial()
+	_cut_pads()
 	if mats.has("field"):
 		var img := Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut)
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
@@ -5450,7 +5605,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
-		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone), int(s.site.coin), int(F.coin)]
+		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone) + int(s.site.get("level_stone", 0)), int(s.site.coin), int(F.coin)]
+		if int(s.site.get("level_stone", 0)) > 0:               # L1
+			body.text += "\nThe ground slopes here: levelling the piazza takes %d of that stone." % int(s.site.level_stone)
 		var fbk := Towns.book(int(s.site.get("from", 0)))
 		if bool(s.site.get("boat", false)):                      # J3
 			var onway := Voyages.list.filter(func(v): return (v.site as Vector2).distance_to(s.at) < 0.5)
@@ -5832,6 +5989,19 @@ func _fill_service_popup(s: Dictionary) -> void:
 				game_ui.toast("%d house%s moved up.%s" % [done, "" if done == 1 else "s", (" " + str(upgrade_short[tid2])) if upgrade_short.has(tid2) else ""])
 			_fill_service_popup(s)), true)
 		ab.name = "UpgradeAll"
+	if Levelling.on and hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site"):   # L1: the piazza's height is the player's to choose
+		var lh := level_heights(s.at)
+		var lsp := Levelling.spread(lh)
+		body.text += "\nThe piazza is levelled at %.1f m (the ground under it runs from %.1f to %.1f m)." % [float(s.pad_y), float(lsp.lo), float(lsp.hi)]
+		for up in [true, false]:
+			var ny := Levelling.clamp_y(lh, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
+			var more := maxi(0, Levelling.cost(lh, ny) - Levelling.cost(lh, float(s.pad_y)))
+			var nb2 := GameUI.style_button(_button(picker_box, " %s the piazza %.1f m (%s) " % ["Raise" if up else "Lower", float(Levelling.cfg.nudge), ("%d stone" % more) if more > 0 else "no stone"], "The piazza is rebuilt at the new height; the retaining wall and steps follow. More levelling takes more stone from the town's stock; less gives none back.", func():
+				var nwhy := nudge_piazza(s, up)
+				if nwhy != "" and game_ui:
+					game_ui.toast(nwhy)
+				_fill_service_popup(s)))
+			nb2.name = "PiazzaUp" if up else "PiazzaDown"
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)
@@ -6198,6 +6368,11 @@ func _ui() -> void:
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
+	var pad_btn: Button
+	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
+		Levelling.on = not Levelling.on
+		pad_btn.text = " Piazza levelling: %s " % ("on" if Levelling.on else "off")
+		refresh(true))
 	var top_btn: Button
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
