@@ -145,10 +145,10 @@ understand and correct the issue." Factorio's production screen is the model.
   times a porter's load, good on stepped lanes. Not enough capacity means deliveries queue. The
   production screen shows "waiting for a carrier". Switch "Carrying free". *Done when* tests show
   queues forming and clearing as carriers are added, and the fresh-start game still runs.
-- [in progress: run/C2] **C2 · Carts and lane types.** Carts carry the most but **only on ramped or flat lanes,
+- [x] v1.106 **C2 · Carts and lane types.** Carts carry the most but **only on ramped or flat lanes,
   never steps** (both lane types exist from the slope test). A cart shed or similar placeable
   (Claude's pick). *Done when* a test shows a cart route blocked by steps and opened by a ramp.
-- [ ] **C3 · Land and sea joined up; sea usually the efficient choice.** Goods reach a boat by
+- [in progress: run/C3] **C3 · Land and sea joined up; sea usually the efficient choice.** Goods reach a boat by
   land carriers and leave it the same way, so a route is only as fast as the carriers at both
   ends. Without a dock, the boat beaches and porters carry one small load at a time; a dock
   speeds loading. Routes can run between any two docks, including within one coast. Land cost
