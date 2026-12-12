@@ -12,5 +12,6 @@ cd "$COPY" && git checkout -q --detach "$C" || exit 1
 timeout 1200 godot --headless --path godot --import > "$OUT/import.log" 2>&1
 bash tools/run/tests.sh > "$OUT/tests.txt" 2>&1; echo "tests exit $?" >> "$OUT/tests.txt"
 [ -n "$NO_VIEWS" ] || bash tools/run/island_views.sh "$OUT/views" browser > "$OUT/views.txt" 2>&1
+bash tools/run/fresh_start.sh "$OUT/fresh_start.log" > "$OUT/fresh_start.txt" 2>&1; echo "fresh start exit $?" >> "$OUT/fresh_start.txt"   # K1: the yardstick
 bash tools/run/ui_shots.sh "$OUT/ui" > "$OUT/ui.txt" 2>&1
 echo "check done: $(git log --oneline -1)" > "$OUT/done.txt"

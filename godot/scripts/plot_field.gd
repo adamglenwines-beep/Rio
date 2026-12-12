@@ -1248,7 +1248,7 @@ func routes_day() -> String:
 		left[tid] = {}
 		var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 		for g in goods:
-			left[tid][g] = int(goods[g].get("left", 0))
+			left[tid][g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: as the trade post
 	var trips := Routes.day(books, left)
 	if trips.is_empty():
 		return ""
@@ -1353,7 +1353,7 @@ func trade_post_day(tid: int) -> String:
 	var left := {}
 	var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 	for g in goods:
-		left[g] = int(goods[g].get("left", 0))
+		left[g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: also what found no stall, or sits in a store house
 	if not TradePost.day(TradePost.of(b), left):
 		return ""
 	var said := TradePost.words(TradePost.visit(b))
@@ -3446,6 +3446,10 @@ func _play_tick(delta: float) -> void:
 			note = told
 			if game_ui:
 				game_ui.toast(told)
+		if bool(Play.cfg.get("day_turn", true)):                # K1: every family's day is worked out again each rent day
+			var keep_note := note                                 # (it used to wait for an arrival or a new building)
+			refresh(false)
+			note = keep_note
 		_households_panel()
 		_status()
 	_cam_t += delta
@@ -4733,7 +4737,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			if G.has("sell"):
 				var on: bool = post.export.has(g)
 				var have := int(pbk.stock.get(g, 0)) if TradePost.stored(g) else int(post.waiting.get(g, 0))
-				var eb := GameUI.style_button(_button(picker_box, " %s Export %s: %d coin each%s " % ["✓" if on else "  ", str(G.name), int(G.sell), (" (keeps %d in stock)" % int(TradePost.cfg.keep.get(g, 0))) if TradePost.stored(g) else ""], "Click to switch exporting of this good on or off. Day goods (fish, wine and the like) are what was left unsold each day; stored goods are sold down to what the town keeps.", func():
+				var eb := GameUI.style_button(_button(picker_box, " %s Export %s: %s coin each%s " % ["✓" if on else "  ", str(G.name), TradePost.price_words(float(G.sell)), (" (keeps %d in stock)" % int(TradePost.cfg.keep.get(g, 0))) if TradePost.stored(g) else ""], "Click to switch exporting of this good on or off. Day goods (fish, wine and the like) are what was left unsold each day; stored goods are sold down to what the town keeps.", func():
 					TradePost.toggle_export(post, g)
 					_fill_service_popup(s)), on)
 				eb.alignment = HORIZONTAL_ALIGNMENT_LEFT

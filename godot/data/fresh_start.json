@@ -1,0 +1,733 @@
+{
+ "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days; days_after = days played on once the plan is done; dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
+ "days_most": 160,
+ "ticks_per_day": 60,
+ "stuck_days": 30,
+ "keep_plain": 2,
+ "marks": {
+  "level3": "a house at level 3",
+  "town_level": "the town raised a level",
+  "perk": "a development point spent",
+  "founded": "a town founded by boat and settled",
+  "trade": "the trade post sold goods",
+  "route": "a boat route delivered",
+  "outpost": "an outpost's boat brought produce home"
+ },
+ "coin": {
+  "pile_above": 300,
+  "pile_days_most": 6,
+  "days_after": 8,
+  "dear_days_least": 8,
+  "print_every": 5
+ },
+ "plan": [
+  {
+   "do": "place",
+   "kind": "fountain",
+   "at": [
+    66,
+    -66
+   ],
+   "say": "the well on the port cove's spring"
+  },
+  {
+   "do": "lane",
+   "pts": [
+    [
+     72,
+     -58
+    ],
+    [
+     86,
+     -58
+    ],
+    [
+     93,
+     -46
+    ],
+    [
+     95,
+     -28
+    ],
+    [
+     92,
+     -8
+    ],
+    [
+     92,
+     12
+    ]
+   ],
+   "say": "the shore lane"
+  },
+  {
+   "do": "brush",
+   "pts": [
+    [
+     74.0,
+     -51.5
+    ],
+    [
+     74.0,
+     -64.5
+    ],
+    [
+     78.0,
+     -51.5
+    ],
+    [
+     78.0,
+     -64.5
+    ],
+    [
+     82.0,
+     -51.5
+    ],
+    [
+     82.0,
+     -64.5
+    ],
+    [
+     81.4,
+     -53.0
+    ],
+    [
+     92.6,
+     -59.5
+    ],
+    [
+     83.4,
+     -49.5
+    ],
+    [
+     94.6,
+     -56.1
+    ]
+   ],
+   "say": "approve the first plots"
+  },
+  {
+   "do": "function",
+   "trade": "fishing",
+   "near": [
+    88,
+    -64
+   ],
+   "keep_plain": 0,
+   "say": "the first house becomes a fishing house"
+  },
+  {
+   "do": "place",
+   "kind": "fish_stall",
+   "at": [
+    60.5,
+    -68.5
+   ]
+  },
+  {
+   "do": "brush",
+   "pts": [
+    [
+     85.4,
+     -46.1
+    ],
+    [
+     96.7,
+     -52.6
+    ],
+    [
+     86.8,
+     -43.3
+    ],
+    [
+     99.7,
+     -44.7
+    ],
+    [
+     87.2,
+     -39.3
+    ],
+    [
+     100.1,
+     -40.8
+    ],
+    [
+     87.6,
+     -35.3
+    ],
+    [
+     100.6,
+     -36.8
+    ]
+   ],
+   "families": 4,
+   "say": "approve more plots"
+  },
+  {
+   "do": "function",
+   "trade": "woodcutter",
+   "near": [
+    74,
+    -58
+   ],
+   "keep_plain": 1
+  },
+  {
+   "do": "function",
+   "trade": "quarry",
+   "near": [
+    78,
+    -56
+   ],
+   "keep_plain": 1
+  },
+  {
+   "do": "place",
+   "kind": "wood_store",
+   "at": [
+    56,
+    -62
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "fishing",
+   "near": [
+    98,
+    -44
+   ],
+   "keep_plain": 1,
+   "families": 6
+  },
+  {
+   "do": "place",
+   "kind": "shrine",
+   "at": [
+    62,
+    -54
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "fishing",
+   "near": [
+    88,
+    -64
+   ],
+   "families": 11,
+   "keep_plain": 2
+  },
+  {
+   "do": "brush",
+   "pts": [
+    [
+     88.1,
+     -31.4
+    ],
+    [
+     101.0,
+     -32.8
+    ],
+    [
+     88.5,
+     -27.4
+    ],
+    [
+     101.4,
+     -28.8
+    ],
+    [
+     88.3,
+     -27.0
+    ],
+    [
+     101.1,
+     -25.1
+    ],
+    [
+     87.7,
+     -23.0
+    ],
+    [
+     100.5,
+     -21.1
+    ]
+   ],
+   "families": 8,
+   "say": "approve more plots"
+  },
+  {
+   "do": "level",
+   "at_least": 2,
+   "say": "town level 2 (Hamlet)"
+  },
+  {
+   "do": "perk",
+   "id": "good_nets"
+  },
+  {
+   "do": "function",
+   "trade": "shellfish",
+   "near": [
+    86,
+    -62
+   ],
+   "keep_plain": 2
+  },
+  {
+   "do": "place",
+   "kind": "shellfish_stall",
+   "at": [
+    70.5,
+    -68.5
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "lemon_grower",
+   "near": [
+    90,
+    -20
+   ],
+   "keep_plain": 3
+  },
+  {
+   "do": "place",
+   "kind": "lemon_stall",
+   "at": [
+    60.5,
+    -63.5
+   ]
+  },
+  {
+   "do": "brush",
+   "pts": [
+    [
+     87.1,
+     -19.1
+    ],
+    [
+     99.9,
+     -17.1
+    ],
+    [
+     86.5,
+     -15.1
+    ],
+    [
+     99.4,
+     -13.2
+    ],
+    [
+     85.9,
+     -11.2
+    ],
+    [
+     98.8,
+     -9.2
+    ],
+    [
+     85.5,
+     -6.0
+    ],
+    [
+     98.5,
+     -6.0
+    ]
+   ],
+   "families": 13,
+   "say": "approve more plots"
+  },
+  {
+   "do": "function",
+   "trade": "woodcutter",
+   "near": [
+    74,
+    -58
+   ],
+   "keep_plain": 3
+  },
+  {
+   "do": "place",
+   "kind": "store_house",
+   "at": [
+    58,
+    -50
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "winemaker",
+   "near": [
+    76,
+    -62
+   ],
+   "keep_plain": 4
+  },
+  {
+   "do": "place",
+   "kind": "dock",
+   "at": [
+    84,
+    -66
+   ],
+   "step": 5.0
+  },
+  {
+   "do": "place",
+   "kind": "trade_post",
+   "at": [
+    80,
+    -66
+   ],
+   "step": 2.5,
+   "rings": 24
+  },
+  {
+   "do": "brush",
+   "pts": [
+    [
+     85.5,
+     -2.0
+    ],
+    [
+     98.5,
+     -2.0
+    ],
+    [
+     85.5,
+     2.0
+    ],
+    [
+     98.5,
+     2.0
+    ],
+    [
+     85.5,
+     6.0
+    ],
+    [
+     98.5,
+     6.0
+    ],
+    [
+     85.5,
+     10.0
+    ],
+    [
+     98.5,
+     10.0
+    ]
+   ],
+   "families": 18,
+   "say": "approve the last plots"
+  },
+  {
+   "do": "function",
+   "trade": "winemaker",
+   "near": [
+    76,
+    -62
+   ],
+   "keep_plain": 4
+  },
+  {
+   "do": "function",
+   "trade": "lemon_grower",
+   "near": [
+    90,
+    -20
+   ],
+   "keep_plain": 4
+  },
+  {
+   "do": "export",
+   "goods": [
+    "wine",
+    "lemons",
+    "fish",
+    "shellfish"
+   ]
+  },
+  {
+   "do": "traded",
+   "say": "the trading ship buys something"
+  },
+  {
+   "do": "place",
+   "kind": "osteria",
+   "at": [
+    56,
+    -75
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "fibre_gatherer",
+   "near": [
+    94,
+    -10
+   ],
+   "keep_plain": 5
+  },
+  {
+   "do": "function",
+   "trade": "clothing_workshop",
+   "near": [
+    82,
+    -58
+   ],
+   "keep_plain": 5
+  },
+  {
+   "do": "place",
+   "kind": "clothing_stall",
+   "at": [
+    71.5,
+    -63.5
+   ]
+  },
+  {
+   "do": "function",
+   "trade": "quarry",
+   "near": [
+    78,
+    -56
+   ],
+   "keep_plain": 5
+  },
+  {
+   "do": "place",
+   "kind": "church_rustic",
+   "at": [
+    62,
+    -46
+   ],
+   "rings": 30
+  },
+  {
+   "do": "lane",
+   "pts": [
+    [
+     72,
+     -58
+    ]
+   ],
+   "to_last": true,
+   "say": "a lane to the church door"
+  },
+  {
+   "do": "house_level",
+   "at_least": 3,
+   "say": "a house at level 3"
+  },
+  {
+   "do": "outpost",
+   "town": 0,
+   "island": "palmaria",
+   "at": [
+    -14,
+    30
+   ],
+   "boat": "tartana",
+   "workers": 3,
+   "purse_spare": 10,
+   "kind": "outpost"
+  },
+  {
+   "do": "place",
+   "kind": "wood_store",
+   "at": [
+    93,
+    -6
+   ],
+   "say": "a second wood store for the far end of the lane"
+  },
+  {
+   "do": "outpost_runs"
+  },
+  {
+   "do": "found_by_boat",
+   "island": "giannutri",
+   "well": [
+    2,
+    -56
+   ],
+   "boat": "leudo",
+   "cargo": {
+    "stone": 8,
+    "coin": 150,
+    "food": 6
+   },
+   "settlers": 2,
+   "purse_left": 10
+  },
+  {
+   "do": "founded",
+   "town": 1
+  },
+  {
+   "do": "lane",
+   "town": 1,
+   "island": "giannutri",
+   "pts": [
+    [
+     -28,
+     -66
+    ],
+    [
+     -10,
+     -68
+    ],
+    [
+     10,
+     -68
+    ],
+    [
+     30,
+     -66
+    ],
+    [
+     48,
+     -62
+    ]
+   ],
+   "brush_side": 6.5
+  },
+  {
+   "do": "settled",
+   "town": 1,
+   "at_least": 2
+  },
+  {
+   "do": "function",
+   "town": 1,
+   "island": "giannutri",
+   "trade": "fishing",
+   "near": [
+    40,
+    -58
+   ],
+   "keep_plain": 1
+  },
+  {
+   "do": "place",
+   "town": 1,
+   "island": "giannutri",
+   "kind": "fish_stall",
+   "at": [
+    6.5,
+    -56
+   ],
+   "step": 1.5
+  },
+  {
+   "do": "place",
+   "town": 1,
+   "island": "giannutri",
+   "kind": "dock",
+   "at": [
+    13,
+    -45
+   ],
+   "step": 4.0,
+   "rings": 20
+  },
+  {
+   "do": "route",
+   "town": 0,
+   "to": 1,
+   "good": "wood",
+   "boat": "gozzo"
+  },
+  {
+   "do": "route",
+   "town": 0,
+   "to": 1,
+   "good": "stone",
+   "boat": "gozzo"
+  },
+  {
+   "do": "route",
+   "town": 0,
+   "to": 1,
+   "good": "coin",
+   "boat": "gozzo"
+  },
+  {
+   "do": "route_runs",
+   "to": 1,
+   "good": "wood"
+  },
+  {
+   "do": "place",
+   "town": 1,
+   "island": "giannutri",
+   "kind": "wood_store",
+   "at": [
+    -6,
+    -62
+   ],
+   "step": 2.0
+  },
+  {
+   "do": "function",
+   "town": 1,
+   "island": "giannutri",
+   "trade": "woodcutter",
+   "near": [
+    -28,
+    -66
+   ],
+   "keep_plain": 1
+  },
+  {
+   "do": "place",
+   "town": 1,
+   "island": "giannutri",
+   "kind": "shrine",
+   "at": [
+    8,
+    -62
+   ],
+   "step": 2.0
+  }
+ ],
+ "reflex": {
+  "about": "The player's reflex: when at least short_by families of a town go without a need, one plain home a day is given the first trade listed for it that some house can take (only if the town has that good's stall, except for food and fuel). keep_plain + keep_share x families plain homes are always left alone. blocked: when the plan's next step waits for stone, one more quarry family, at most one every blocked_every days. blocked_most = never more than this many such houses in the game.",
+  "short_by": 3,
+  "keep_plain": 4,
+  "keep_share": 0.2,
+  "needs": {
+   "food": [
+    "fishing",
+    "shellfish",
+    "lemon_grower"
+   ],
+   "fuel": [
+    "woodcutter"
+   ],
+   "food2": [
+    "shellfish",
+    "lemon_grower",
+    "fishing"
+   ],
+   "food3": [
+    "lemon_grower",
+    "shellfish",
+    "fishing"
+   ],
+   "osteria": [
+    "winemaker"
+   ],
+   "clothing": [
+    "clothing_workshop"
+   ]
+  },
+  "blocked": {
+   "stone": "quarry"
+  },
+  "blocked_every": 4,
+  "blocked_most": 4
+ }
+}

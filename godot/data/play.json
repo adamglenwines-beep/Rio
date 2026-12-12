@@ -753,5 +753,7 @@
   },
   "settlers": 2
  },
- "test_boat_about": "J3: the boat the scripted game loads at the first town's dock to found the town on another island (--playtest --playisland=NAME)."
+ "test_boat_about": "J3: the boat the scripted game loads at the first town's dock to found the town on another island (--playtest --playisland=NAME).",
+ "day_turn": true,
+ "day_turn_about": "K1: at the end of every rent day the town is worked out again (who was fed, who is ready to move up, what the workshops had to work with). Before v1.95 this only happened when a family arrived or something was placed, so a full, finished town stood still. false = as before."
 }
