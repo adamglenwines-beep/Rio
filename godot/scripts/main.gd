@@ -999,7 +999,11 @@ func _play_test(stage: String) -> void:
 		var calls := 0
 		var sold_any := false
 		var bought_any := false
-		for d in int(TR.get("days", 4)):
+		var trade_days := int(TR.get("days", 4))
+		for a in OS.get_cmdline_user_args():                  # --tradedays=3: stop on a day the ship calls, for pictures
+			if a.begins_with("--tradedays="):
+				trade_days = int(a.trim_prefix("--tradedays="))
+		for d in trade_days:
 			Trades.day(field.trade_by.get(tid, field.trade), tid)
 			var before := int(bk.purse)
 			var said: String = field.trade_post_day(tid)
