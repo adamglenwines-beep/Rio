@@ -1,8 +1,14 @@
 {
- "about": "P1 (depth run): the production records (rules in scripts/records.gd). Every rent day each town writes down, per good: made, used, brought in, sent out, lost, and what is in stock; and why each maker stood idle. Stored goods (stone, wood, fibre) are counted in pieces; day goods (fish, lemons...) in families supplied. Firewood for hearths is the day good 'fuel' (the woodcutters' wood in the stock is 'wood'). on = keep records at all. keep_days = how many days back a town remembers. why_days = for how many of the latest days the list of idle makers is kept. reasons: each way a stored good moves; side says which column it counts in (made / used / in / out / lost); words is how the panel says it. idle: the plain words for each reason a maker stands idle.",
+ "about": "P1 (depth run): the production records (rules in scripts/records.gd). Every rent day each town writes down, per good: made, used, brought in, sent out, lost, and what is in stock; and why each maker stood idle. Stored goods (stone, wood, fibre) are counted in pieces; day goods (fish, lemons...) in families supplied. Firewood for hearths is the day good 'fuel' (the woodcutters' wood in the stock is 'wood'). on = keep records at all. keep_days = how many days back a town remembers. spans = the time spans the production screen offers (P2). why_days = for how many of the latest days the list of idle makers is kept. reasons: each way a stored good moves; side says which column it counts in (made / used / in / out / lost); words is how the panel says it. idle: the plain words for each reason a maker stands idle.",
  "on": true,
  "keep_days": 400,
  "why_days": 8,
+ "spans": [
+  {"name": "Day", "days": 1, "tip": "The last day only, as two bars."},
+  {"name": "Week", "days": 7, "tip": "The last 7 days."},
+  {"name": "Month", "days": 30, "tip": "The last 30 days."},
+  {"name": "All", "days": 400, "tip": "Every day the town remembers (up to 400)."}
+ ],
  "names": {"fuel": "firewood", "coin": "coin"},
  "reasons": {
   "made": {"side": "made", "words": "made by the town's families"},

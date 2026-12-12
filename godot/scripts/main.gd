@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.101 · Town books"
+const VERSION := "v1.102 · Production graph"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -591,6 +591,16 @@ func _ready() -> void:
 		if arg.begins_with("--group=") and field and field.game_ui:   # open a Build group's cards, for pictures (F3)
 			field.game_ui.build_group = arg.trim_prefix("--group=")
 			field.game_ui.cards_open = true
+		if arg.begins_with("--production") and field and field.game_ui:   # P2: open the production screen, for pictures: --production=good,span,scope
+			var pa := arg.trim_prefix("--production").trim_prefix("=").split(",")
+			if pa.size() > 1:
+				field.game_ui.production.span = int(pa[1])
+			if pa.size() > 2:
+				field.game_ui.production.scope = pa[2]
+			field.game_ui.production.open(pa[0])
+			if pa.size() > 3:                                    # the day under a pretend mouse: so many days back
+				field.game_ui.production.chart._hover = maxi(0, field.game_ui.production.chart.count() - 1 - int(pa[3]))
+				field.game_ui.production.chart.queue_redraw()
 		if arg.begins_with("--hover=") and field and field.game_ui:   # open a top-bar hover panel, for pictures
 			field.game_ui._hover_id = arg.trim_prefix("--hover=")
 		if arg == "--uicheck" and field and field.game_ui:   # is anything off the screen or cut off? (U1)

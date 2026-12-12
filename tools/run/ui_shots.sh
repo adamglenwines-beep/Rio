@@ -1,7 +1,7 @@
 #!/bin/bash
 # The game screen at three window sizes (island-run-plan.md, "Checking", from U1 on), with the screen check.
 #   tools/run/ui_shots.sh OUT_DIR [extra game flags...]     (run from the repo root)
-# Each size gets five pictures: the scripted game with one Build group's cards open and a hover panel; the
+# Each size gets six pictures: the scripted game with one Build group's cards open and a hover panel; the
 # slim Build strip as it is while placing (F3); the house pop-up;
 # the Roads tool at a new game; the Test tools open. Prints the "UI check" lines (0 faults wanted).
 OUT=${1:?out dir}; shift; mkdir -p "$OUT"
@@ -12,6 +12,7 @@ for RES in 1280x720 1600x900 1920x1080; do
   N=popup run --play --playtest --tool=use --pick=89,-50 "$@"
   N=start run --play "$@"
   N=test run --play --playtest --testtools "$@"
+  N=production run --play --freshstart --freshdays=24 --freshquiet --production=fish,1 "$@"   # P2: the production screen, three weeks into the fresh-start game
 done
 rmdir "$OUT/tmp" 2>/dev/null
 ls "$OUT" | grep -c png

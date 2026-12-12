@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.102 | Production graph | A Production screen: pick a good and see a line for made and a line for used, over a day, a week, a month or the whole game, for this town, this island or all towns |
 | v1.101 | Town books | Every rent day each town writes down what it made, used, brought in, sent out and lost of every good, and why makers stood idle. Nothing to see in the game yet: the production screen (next) reads these |
 | v1.100 | Frame time | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
 | v1.99 | Stand-ins replaced | The outpost camp is a proper model that sits into a slope; the trade post and the camp have their own Build card pictures; stall legs reach the ground on a sloping piazza |
@@ -92,6 +93,35 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.102 · Production graph
+**See it:** open the game (hard refresh); the label reads **v1.102 · Production graph**. Play a few rent days, then press **Production** at the right end of the bottom bar (or click Coin, Stone, Wood, Food or Fuel in the top bar). Pick a good on the left, a time span at the top right, and, once you have two towns, whose numbers at the top left. Move the mouse over the graph to read a day.
+![v1.102 production graph](godot/screenshots/review/v1.102-production-graph.jpg)
+*The fresh-start game. Top: stone in the first town over 56 days, with the mouse on day 45. Bottom: fish in all towns on the last day (the Day span shows bars).*
+- **What changed:**
+  - **The Production screen.** One good at a time. A blue line for what was made or brought in each day and an orange line for what was used or sent away, on one scale from zero.
+  - **A sentence above the graph says what it means**: the averages, and one of "About even", "More comes in than is used: the stock grows", "More is used than comes in: the stock is falling", or for day goods "More is made than is used: the rest is lost each day".
+  - **A second, smaller graph** under it: for stone, wood, fibre and coin, what is in stock; for fish and the other day goods, what was lost unsold.
+  - **Under that, the last day spelled out**: "12 made by the town's families, 6 brought home from outposts".
+  - **Time spans:** Day (two bars), Week, Month, All.
+  - **Whose numbers:** this town, this island, all towns (the last two appear with a second town).
+  - **The list on the left** shows every good the town has records of, with the last day's change in stock (stone +18) or made / used (fish 36 / 36).
+  - **Clicking Coin, Stone, Wood, Food or Fuel in the top bar** opens the screen at that good (Food opens fish).
+- **What the fresh-start game's graph shows (my reading):** the stone graph tells the story the earlier picture did: quarrymen and an outpost bring 18 a day by day 46 and nothing uses it except two bursts of building (level 3 homes at day 42, the founding boat's cargo at day 46). By day 56 the heap is 250 and climbing. Stone is too easy late in the game, or there is too little to spend it on. Fish in all towns on the last day: 86 caught, 66 eaten, 20 lost; the new town catches more than it can sell.
+- **Claude's read:** it answers "what is my production against my use" at a glance, and the sentence above the graph helps a first-time reader. It does not yet answer "why" or "what do I do about it": that is the next chunk (who makes, who uses, and reasons you can click).
+- **Weak points, plainly:**
+  - (a) One good at a time. There is no overview that flags which good is in trouble; you have to click through the list. The list's numbers help a little.
+  - (b) Food is five goods (fish, shellfish, lemons, and so on); there is no single "food" line. Clicking Food in the top bar opens fish.
+  - (c) Day goods are counted in families supplied and stored goods in pieces. The screen says which under each heading, but it is one more thing to learn.
+  - (d) The screen covers the middle of the view and does not pause the game.
+  - (e) Only some goods have an icon in the list (those that already had one).
+  - (f) No keyboard shortcut, and Escape does not close it; use the Close button or press Production again.
+  - (g) The town in the top-left button is the top bar's town; to see another town alone you change town in the top bar first.
+- **Only you can judge:** whether the graph is "easy to read first", and whether Day, Week, Month, All are the right spans.
+- **Checks:** rule tests 0 failed in 23 files (new: 52 checks that the screen shows what the records hold for every span and choice of towns, the scale is sensible, the empty and switched-off states say so); fresh-start game PASS; UI pictures at three sizes including the new screen, 0 faults; the two line colours pass the colour-blind separation and contrast checks on the panel; download file 62288956 bytes (59.4 MiB), under the 100 MiB limit.
+- **Switch:** the screen only opens when asked for. Test tools, **Production records: on/off** stops the numbers behind it (the screen then says so).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.101 · Town books
 **See it:** open the game (hard refresh); the label reads **v1.101 · Town books**. There is nothing new on screen yet: this chunk is the record keeping under the production screen that comes next. What it records is in the picture: the fresh-start game's own books, drawn outside the game.
