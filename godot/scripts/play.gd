@@ -52,6 +52,7 @@ static func reset() -> void:
 	room_by = {}
 	origins = {}
 	stone_of = {}
+	roof_of = {}
 	arrived = 0
 
 
@@ -94,6 +95,7 @@ static func home_short(cost: Dictionary, stock: Dictionary) -> String:
 	return "" if lacks.is_empty() else "a home needs " + " and ".join(lacks)
 
 
+static var roof_of := {}         # M2: {plot id: "slate" or "tile"}, decided the day the house is built
 static var stone_of := {}        # M1: {plot id: the origin of the stone its house is built of}
 
 

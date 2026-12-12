@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.109 | Local materials | Buildings show the stone they were built of: stonework, the base under a house and the stone of placed buildings take the stone's colour, and the plaster leans a little toward it. A building put up while its town holds slate gets a slate roof. Looks only. | Test tools, Local materials | |
 | v1.108 | Stone origins | Stone is still one good, but every piece remembers its quarry: Capraia dark stone, Giannutri limestone, Palmaria grey, rare Portoro, slate. The mix travels through stocks, boats and building sites; buildings remember what they are made of. Nothing looks different yet (that is the next version) |
 | v1.107 | Land and sea | Boats are loaded and unloaded by each town's carriers, so a route is as fast as the slower end; a town with no dock can be reached (the boat is beached, a few units a day); routes can go by land on one island; the route panel shows the same load by land and by sea |
 | v1.106 | Carts and ramps | A **cart shed** gives a cart: it carries the most, but only where a lane with no flight of steps joins both ends. In the scripted town the store house stands above steps, so the cart carries nothing there: the pop-up says so |
@@ -99,6 +100,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.109 · Local materials
+**See it:** open the game (hard refresh); the label reads **v1.109 · Local materials**. On Capraia the church, the store house and the stone under each house are dark; found a town on Giannutri and its houses stand on pale stone. For slate roofs, put a quarry family within 30 m of the "Slate quarry" spot on Giannutri: houses and buildings put up after the first slate arrives are roofed in grey slate.
+![v1.109 local materials](godot/screenshots/review/v1.109-local-materials.jpg)
+*The fresh-start game. Top: the first town on Capraia (dark volcanic stone: look at the church and the store house). Middle: the second town on Giannutri (pale limestone under the houses). Bottom: the same town as it would look with slate (a picture-only flag; the scripted game never quarries slate).*
+- **What changed (looks only, no rules):**
+  - **Houses:** the dressed stone (plinth, corner stones, surrounds) and the rubble base under a house take the colour of the stone that house was built of. The painted plaster leans 14% toward the stone's colour.
+  - **Placed buildings:** their stone parts are tinted the same way (mule stable, store house, church, stand-in huts).
+  - **Roofs:** a house or building put up while its town holds at least one piece of slate gets a slate roof and keeps it. Otherwise terracotta tiles, as before.
+  - All numbers are in `stone.json` under `looks`.
+- **Fresh-start game:** PASS, unchanged (this version changes no rules).
+![production graph](godot/screenshots/review/v1.109-production.png)
+- **Claude's read:** the stone parts work well close up, and slate roofs change a town's look at a glance. From high up the difference between a Capraia town and a Giannutri town without slate is faint, because painted plaster and tile roofs cover most of what you see. That matches the brief ("a little different") but only just.
+- **Weak points, plainly:**
+  - (a) **Faint from the air** without slate, as said above.
+  - (b) Slate is not used up by roofing: one piece in the stock roofs every later building. A cost per roof would be a rules change; I left it for you to decide.
+  - (c) The scripted game never gets slate, so slate roofs are shown by a picture-only flag and by the rule test, not by the yardstick game.
+  - (d) The piazza-scene buildings (the ones drawn by the old town scene: press, osteria stand-ins) are not tinted; only kit models and huts are.
+  - (e) Portoro has a colour but so little of it arrives that no building is ever "mostly Portoro".
+  - (f) A slate roof on a placed model swaps the tile texture for the slate one on the same roof shape, so it keeps the ridged tile outline.
+- **Only you can judge:** whether the difference is strong enough, whether the plaster lean (14%) is welcome at all, and whether slate should cost slate.
+- **Checks:** rule tests 0 failed in 29 files (origin test now 40 checks: the tint of dark, pale and plain stone, slate or tile by what the town holds, both switches); fresh start PASS; UI pictures at three sizes 0 faults; island views taken. Browser file 62354896 bytes.
+- **Switch:** Test tools, **Local materials: on/off** (off = every building looks as it did in v1.108). It also goes off with "Stone origins: off".
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.108 · Stone origins
 **See it:** open the game (hard refresh); the label reads **v1.108 · Stone origins**. Open **Production → Stone** with one town chosen: the line under the graphs ends "In stock: 311 Capraia dark stone, 193 Palmaria grey stone". Click a placed building that cost stone (chapel, church, trade post): its pop-up says "Built of …". Click a house: the same line. To get other kinds: a quarry camp on Palmaria's **Portoro quarry** brings one Portoro piece in four; a quarry family whose house is by the new **Slate quarry** spot on Giannutri (near the first spring there) makes slate.

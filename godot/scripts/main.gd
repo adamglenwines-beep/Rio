@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.108 · Stone origins"
+const VERSION := "v1.109 · Local materials"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -596,6 +596,10 @@ func _ready() -> void:
 			var st_i := int(arg.trim_prefix("--showtown="))
 			if st_i < st_ids.size():
 				field.show_town(int(st_ids[st_i]))
+				var st_at: Vector2 = Towns.book(int(st_ids[st_i])).at   # M2: a view named "town" looks at that town's well
+				for v in views:
+					if str(v.name) == "town":
+						v.target = Vector3(st_at.x, field.height(st_at.x, st_at.y) + float(v.target.y), st_at.y)
 		if arg.begins_with("--production") and field and field.game_ui:   # P2: open the production screen, for pictures: --production=good,span,scope
 			var pa := arg.trim_prefix("--production").trim_prefix("=").split(",")
 			if pa.size() > 1:
@@ -1852,6 +1856,17 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	return wm
 
 
+## M2: the dressed stone of one house: the shared one, or one in the colour of its own stone.
+func _stone_mat(spec: Dictionary, solid: Callable) -> Material:
+	if not spec.has("stone_tint"):
+		return mats["kit_stone"]
+	var c: Color = Color(0.72, 0.69, 0.63) * (spec.stone_tint as Color)
+	var key := "kit_stone_" + c.to_html(false)
+	if not mats.has(key):
+		mats[key] = solid.call(c, 0.9)
+	return mats[key]
+
+
 ## Materials for the kit's named slots (the .glb's own colours are only previews). Each piece
 ## carries a grey shade in its vertex colours, which every slot material multiplies in.
 ## Slots that are the same on every house are made once and shared.
@@ -1903,7 +1918,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		"Shutter": wood.call(shutter),
 		"Iron": mats["kit_iron"],
 		"Door": wood.call(door),
-		"Stone": mats["kit_stone"],
+		"Stone": _stone_mat(spec, solid),
 		"Terracotta": mats["kit_terracotta"],
 		"Plant": mats["kit_plant"],
 		"Flower": solid.call(spec.get("flower", Color(0.86, 0.22, 0.42)), 0.8),
@@ -3907,6 +3922,18 @@ func _materials() -> void:
 	var roof := ShaderMaterial.new()
 	roof.shader = load("res://shaders/roof.gdshader")
 	mats["roof"] = roof
+	Origins.ready()                                      # M2: the slate roof of a town that has slate
+	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
+	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
+	if not SR.is_empty():
+		var sroof := ShaderMaterial.new()
+		sroof.shader = roof.shader
+		for k in ["a", "b", "c"]:
+			sroof.set_shader_parameter("tile_" + k, Color(SR[k][0], SR[k][1], SR[k][2]))
+		sroof.set_shader_parameter("tile_w", float(SR.wide))
+		sroof.set_shader_parameter("tile_l", float(SR.long))
+		sroof.set_shader_parameter("flat_tiles", 1.0)
+		mats["roof_slate"] = sroof
 	# paving: [tint, calm colour, contrast]
 	for pair in [["cobble", Color(0.98, 0.95, 0.92), Color(0.45, 0.42, 0.38), 0.55],
 			["cobble_warm", Color(1.22, 1.10, 0.94), Color(0.64, 0.57, 0.47), 0.75]]:

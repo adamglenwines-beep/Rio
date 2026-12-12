@@ -1630,6 +1630,30 @@ func house_stone(h: Dictionary) -> String:
 	return str(Play.stone_of[pid])
 
 
+## M2: the roof of a house: slate if its town held slate the day it was built, else tiles.
+func house_roof(h: Dictionary) -> String:
+	var pid := Play.plot_id(h)
+	if not Play.roof_of.has(pid):
+		Play.roof_of[pid] = Origins.roof_for(Towns.book(int(h.get("town", 0))))
+	return str(Play.roof_of[pid])
+
+
+## M2: the stone a house shows ("" = none: Local materials is off, or not a game).
+func look_stone(h: Dictionary) -> String:
+	return house_stone(h) if Play.on and Origins.looks else ""
+
+
+## M2: PropKit colours for a placed building: its stone parts tinted, its roof slate or tile.
+func building_colours(s: Dictionary) -> Dictionary:
+	if not (Play.on and Origins.looks) or not s.has("stone"):
+		return {}
+	var L: Dictionary = Origins.cfg.looks
+	var out := {"_tint": Origins.tint(str(s.stone), float(L.building_mix)), "_slots": L.slots}
+	if str(s.get("roof", "tile")) == "slate":
+		out["_slate"] = L.roof_slots
+	return out
+
+
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
@@ -2094,7 +2118,7 @@ func _build_sites(delta: float) -> void:
 				_carry[tid] = site_carry_speed(tid)
 		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
-		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
+		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on() or flag("--sitesdone"):   # --sitesdone: for pictures
 			(s.root as Node).queue_free()
 			if house_nodes.has(s.key):
 				(house_nodes[s.key] as Node3D).visible = true
@@ -2432,6 +2456,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		Coin.pay(kind, payer)
 		if Coin.last_stone != "":
 			placed["stone"] = Coin.last_stone                    # M1: what it is built of
+			placed["roof"] = Origins.roof_for(Towns.book(payer))   # M2: slate if the paying town holds slate
 		placed["town"] = payer
 		if Towns.is_well(kind):
 			var as_site := later_well and bool(Founding.cfg().on)
@@ -2705,6 +2730,12 @@ func services_changed() -> void:
 				var rr := float(hz[3])
 				var o := root.position
 				var wall := Color(0.80, 0.74, 0.64)
+				var hut_tiles := Color(0.78, 0.42, 0.27)
+				var bc := building_colours(s)                        # M2: of its own stone, under slate or tiles
+				if not bc.is_empty():
+					wall = wall * (bc._tint as Color)
+					if bc.has("_slate"):
+						hut_tiles = Origins.colour("slate") * 1.3
 				mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), Basis.IDENTITY, wall)
 				mb.box("stone", o + Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), Basis.IDENTITY, Color(0.20, 0.14, 0.10))
 				for sx in [-1.0, 1.0]:                             # gable ends
@@ -2716,7 +2747,7 @@ func services_changed() -> void:
 					var e1 := o + Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
 					var r0 := o + Vector3(-hw - ov, wh + rr, 0)
 					var r1 := o + Vector3(hw + ov, wh + rr, 0)
-					mb.quad("hut_roof", e0, e1, r1, r0, nrm, Color(0.78, 0.42, 0.27))
+					mb.quad("hut_roof", e0, e1, r1, r0, nrm, hut_tiles)
 				continue
 			if pr.has("pillar"):
 				var sz: Array = pr.pillar
@@ -2735,7 +2766,7 @@ func services_changed() -> void:
 					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
-				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, {}, float(pr.get("scale", 1.0)))
+				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, building_colours(s), float(pr.get("scale", 1.0)))
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
@@ -3632,12 +3663,14 @@ func _kit_bases() -> void:
 	var top_out: float = P.top_out
 	var km := _kit_km()
 	var many := {}                                      # "piece/node" -> transforms; drawn as one batch each
+	var of_stone := [""]                                # M2: the stone of the house being drawn
 	var put := func(piece: String, node: String, xf: Transform3D) -> void:
-		var key := piece + "/" + node
+		var key := piece + "/" + node + ("/" + str(of_stone[0]) if of_stone[0] != "" else "")
 		if not many.has(key):
 			many[key] = []
 		many[key].append(xf)
 	for h in plots.houses:
+		of_stone[0] = look_stone(h)
 		var fy: float = h.floor_y
 		var cnt: int = (h.local as Array).size()
 		var rng := RandomNumberGenerator.new()
@@ -3730,6 +3763,25 @@ func _kit_bases() -> void:
 	_kit_batches(many, km, base_kit)
 
 
+## M2: the hillside materials in the colour of one stone (made once per stone).
+var _stone_kms := {}
+func _stone_km(km: Dictionary, origin: String) -> Dictionary:
+	if not _stone_kms.has(origin):
+		var t := Origins.tint(origin, float(Origins.cfg.looks.base_mix))
+		var out := km.duplicate()
+		for slot in ["Rubble", "Stone"]:
+			var m: Material = (km[slot] as Material).duplicate()
+			if m is ShaderMaterial:
+				var was = m.get_shader_parameter("tint")
+				var w: Color = Color(was.x, was.y, was.z) if was is Vector3 else (was if was is Color else Color(1, 1, 1))
+				m.set_shader_parameter("tint", w * t)
+			elif m is StandardMaterial3D:
+				m.albedo_color = m.albedo_color * t
+			out[slot] = m
+		_stone_kms[origin] = out
+	return _stone_kms[origin]
+
+
 ## Draw many copies of kit pieces, one batch per kind. many: "piece/node" -> [Transform3D].
 func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 	for key in many:
@@ -3747,6 +3799,8 @@ func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		var slot := mesh.surface_get_material(0).resource_name if mesh.surface_get_material(0) else ""
+		if key.get_slice_count("/") > 2:                    # M2: this batch is of one stone
+			km = _stone_km(km, key.get_slice("/", 2))
 		if km.has(slot):
 			mmi.material_override = km[slot]
 		if mesh.get_surface_count() > 1:                    # more than one material: a copy with ours set on it
@@ -4675,6 +4729,8 @@ func _sync_houses() -> void:
 			h.key += "w" + (h.wealth as String).left(1)
 		if Play.on:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
+			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
+				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -4699,6 +4755,15 @@ func _sync_houses() -> void:
 			var tc := Trades.colour(h.use, int(h.seed))
 			for k in tc:
 				spec[k] = tc[k]
+		var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
+		if ls != "":
+			spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
+			var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
+			spec["tint"] = (spec.tint as Color) * wt
+			if spec.has("ground_tint"):
+				spec["ground_tint"] = (spec.ground_tint as Color) * wt
+			if house_roof(h) == "slate" and mats.has("roof_slate"):
+				spec["mat_roof"] = "roof_slate"
 		if Uses.cfg.uses[h.use].ground == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
@@ -5567,7 +5632,16 @@ func _ui() -> void:
 		refresh(false))
 	stone_btn = _button(more_box, " Stone origins: %s " % ("on" if Origins.on else "off"), "M1: stone remembers which quarry it came from (the island's rock, Portoro, slate), through stores, boats and building sites; buildings remember what they are made of. Off = all stone is plain stone and nothing is tracked", func():
 		Origins.on = not Origins.on
-		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off"))
+		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
+		repaint()
+		services_changed())
+	var look_btn: Button
+	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
+		Origins.looks = not bool(Origins.cfg.looks.on)
+		look_btn.text = " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off")
+		_kit_copies.clear()
+		repaint()
+		services_changed())
 	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
@@ -5655,10 +5729,10 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
-	var look_btn: Button
-	look_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
+	var mat_btn: Button
+	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
 		Towns.look = (Towns.look + 1) % 6
-		look_btn.text = look_text.call()
+		mat_btn.text = look_text.call()
 		services_changed())
 	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
 		var order: Array = Growth.cfg.speed_order

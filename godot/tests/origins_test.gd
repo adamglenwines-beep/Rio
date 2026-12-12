@@ -132,5 +132,19 @@ func _initialize() -> void:
 	var c2 := {"id": 0, "purse": 50, "stock": {"stone": 46}}
 	ok(Origins.spend(c2, 5).is_empty() and not c2.has("stone_from"), "'Stone origins: off': no heap is kept")
 	Origins.on = true
+	# 10. M2: what a building shows
+	var dark := Origins.tint("capraia", 1.0)
+	var pale := Origins.tint("giannutri", 1.0)
+	ok(dark.r < 0.7 and pale.r > 1.2 and Origins.tint("plain", 1.0).is_equal_approx(Color(1, 1, 1)) and Origins.tint("capraia", 0.0).is_equal_approx(Color(1, 1, 1)), "Capraia stone darkens a wall, Giannutri limestone lightens it, plain stone and a mix of 0 change nothing")
+	var tb := {"id": 0, "stock": {"stone": 10}, "stone_from": {"capraia": 10}}
+	ok(Origins.roof_for(tb) == "tile", "a town with no slate roofs in tiles")
+	tb.stone_from = {"capraia": 9, "slate": 1}
+	ok(Origins.roof_for(tb) == "slate", "a town holding slate roofs in slate")
+	Origins.looks = false
+	ok(Origins.roof_for(tb) == "tile" and not Origins.looks, "'Local materials: off': tiles everywhere")
+	Origins.looks = true
+	Origins.on = false
+	ok(not Origins.looks, "with stone origins off, local materials are off too")
+	Origins.on = true
 	print("Origin tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

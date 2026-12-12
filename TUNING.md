@@ -5,6 +5,20 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M2 · Local materials (v1.109)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Looks on at start | `stone.json` | `looks.on` | true |
+| How fully a house's dressed stone takes the stone's colour | `stone.json` | `looks.trim_mix` | 0.85 |
+| The same for the rubble base under a house | `stone.json` | `looks.base_mix` | 0.75 |
+| The same for placed buildings' stone parts | `stone.json` | `looks.building_mix` | 0.7 |
+| How far painted plaster leans to the stone's colour | `stone.json` | `looks.wall_mix` | 0.14 |
+| Slate a town must hold for a new roof to be slate | `stone.json` | `looks.slate_least` | 1 |
+| Slate roof colours and slab size | `stone.json` | `looks.slate_roof` | three greys, 0.5 x 0.34 m |
+| Which model parts count as stone, and as roof | `stone.json` | `looks.slots`, `looks.roof_slots` | 7 stone parts, BldCoppo |
+| Each stone's colour | `stone.json` | `kinds.*.colour` | see file |
+
 ## M1 · Stone origins (v1.108)
 
 | What it does | File | Key | Now |
