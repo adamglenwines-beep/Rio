@@ -125,11 +125,11 @@ understand and correct the issue." Factorio's production screen is the model.
 - [x] v1.101 **P1 · Record the numbers.** Per town and per good, over game time: made, used, in stock;
   plus **why each maker is idle** (no workers, no input, store full, no boat, no carrier, out of
   reach). Rules only, cheap to keep. *Done when* tests show the records add up against the stock.
-- [in progress: run/P2] **P2 · Production graph.** A screen with a line for made and a line for used per good,
+- [x] v1.102 **P2 · Production graph.** A screen with a line for made and a line for used per good,
   time spans to switch (a day, a week, longer), and a choice of town, island or all. Easy to
   read first. *Done when* the screen works at three sizes and the fresh-start game's graph is in
   the review entry.
-- [ ] **P3 · Who makes, who uses, and why.** Clicking a good lists who makes it and who uses it,
+- [in progress: run/P3] **P3 · Who makes, who uses, and why.** Clicking a good lists who makes it and who uses it,
   and a plain list of reasons ("2 fishers idle: no boat", "bakery waiting for flour"). Clicking a
   reason jumps the camera to the building. *Done when* a scripted shortage shows the right
   reason.

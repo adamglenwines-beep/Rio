@@ -118,7 +118,7 @@ layout buttons draw a ready-made town.
   - (f) No keyboard shortcut, and Escape does not close it; use the Close button or press Production again.
   - (g) The town in the top-left button is the top bar's town; to see another town alone you change town in the top bar first.
 - **Only you can judge:** whether the graph is "easy to read first", and whether Day, Week, Month, All are the right spans.
-- **Checks:** rule tests 0 failed in 23 files (new: 52 checks that the screen shows what the records hold for every span and choice of towns, the scale is sensible, the empty and switched-off states say so); fresh-start game PASS; UI pictures at three sizes including the new screen, 0 faults; the two line colours pass the colour-blind separation and contrast checks on the panel; download file 62288956 bytes (59.4 MiB), under the 100 MiB limit.
+- **Checks:** rule tests 0 failed in 23 files (new: 52 checks that the screen shows what the records hold for every span and choice of towns, the scale is sensible, the empty and switched-off states say so); fresh-start game PASS; UI pictures at three sizes including the new screen, 0 faults; the two line colours pass the colour-blind separation and contrast checks on the panel; download file 62,288,972 bytes (59.4 MiB), under the 100 MiB limit.
 - **Switch:** the screen only opens when asked for. Test tools, **Production records: on/off** stops the numbers behind it (the screen then says so).
 
 Verdict: Keep / Tweak / Roll back:
@@ -141,7 +141,7 @@ Verdict: Keep / Tweak / Roll back:
   - (d) A route boat and the trading ship can both be credited with the same unsold fish on one day (an old rule: both read the same leftovers). The books cap the total at what was really left, so they add up, but the split between the two is rough.
   - (e) Day goods and stored goods use different units, so they cannot share one scale. Wood shows twice: "wood" (pieces in stock) and "firewood" (families' hearths).
 - **Only you can judge:** nothing yet; wait for the production screen.
-- **Checks:** rule tests 0 failed in 22 files (new: 141 checks that the records add up, that an unexplained change is caught, that day goods balance, that the switch writes nothing); fresh-start game PASS with a new step: 80 town-days written, 0 that do not add up against the stock; UI pictures at three sizes, 0 faults; download file 62271580 bytes (59.4 MiB), under the 100 MiB limit.
+- **Checks:** rule tests 0 failed in 22 files (new: 141 checks that the records add up, that an unexplained change is caught, that day goods balance, that the switch writes nothing); fresh-start game PASS with a new step: 80 town-days written, 0 that do not add up against the stock; UI pictures at three sizes, 0 faults; download file 62,271,644 bytes (59.4 MiB), under the 100 MiB limit.
 - **Switch:** Test tools, **Production records: on/off**. Off = nothing is written.
 
 Verdict: Keep / Tweak / Roll back:
