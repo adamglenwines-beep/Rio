@@ -1532,6 +1532,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.123 · Trade colours finished (12 Dec 2026, depth run chunk V1)
+- `Trades.colour(function, seed, avoid)` returns `shade` and avoids a neighbour's; `Trades.key_colour(function)`.
+- `plot_field.gd`: the nearest same-trade house within `colours.neighbour_m` sets `avoid`; a bare house's
+  shutters take the trade colour. `game_ui.gd`: a `TradeColour` bar under each function button.
+- Data: baker and potter shades changed.
+
 ## v1.122 · Natural terraces (12 Dec 2026, depth run chunk L3)
 - `island.gd`: `_bake_natural` reworks each island's height and terrace grids once as its file is read
   (`Island.natural`, `Island.NT` = `ground.json terraces_natural`). Everything downstream is unchanged and reads

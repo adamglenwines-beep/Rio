@@ -582,7 +582,10 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 
 ## The wall colour of a house by its function (v1.59): a shade of the function's colour, a
 ## little different for every house. {} if the function has no colour of its own.
-static func colour(function: String, seed: int) -> Dictionary:
+## V1: `avoid` = the shade number a neighbour of the same function took (-1 = none): this
+## house takes another, so neighbours differ. The answer carries "shade" (soft colours count
+## from 100).
+static func colour(function: String, seed: int, avoid := -1) -> Dictionary:
 	ready()
 	if not cfg.colours.has(function):
 		return {}
@@ -590,12 +593,26 @@ static func colour(function: String, seed: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 9973 + 11
 	var list: Array = C.shades
+	var base_n := 0
 	if C.has("soft") and rng.randf() < float(C.soft_share):
 		list = C.soft
-	var b: Array = list[rng.randi() % list.size()]
+		base_n = 100
+	var pick := rng.randi() % list.size()
+	if base_n + pick == avoid and list.size() > 1:
+		pick = (pick + 1 + rng.randi() % (list.size() - 1)) % list.size()
+	var b: Array = list[pick]
 	var base := Color(b[0], b[1], b[2])
 	var v: Dictionary = cfg.colours.vary
 	var c := Color.from_hsv(fposmod(base.h + rng.randf_range(-float(v.hue), float(v.hue)), 1.0),
 		clampf(base.s * rng.randf_range(float(v.sat[0]), float(v.sat[1])), 0.0, 1.0),
 		clampf(base.v * rng.randf_range(float(v.val[0]), float(v.val[1])), 0.0, 1.0))
-	return {"tint": c}
+	return {"tint": c, "shade": base_n + pick}
+
+
+## V1: the plain colour of a function (its first shade), for keys and buttons. Grey if none.
+static func key_colour(function: String) -> Color:
+	ready()
+	if not cfg.colours.has(function):
+		return Color(0.6, 0.6, 0.6)
+	var b: Array = cfg.colours[function].shades[0]
+	return Color(b[0], b[1], b[2])

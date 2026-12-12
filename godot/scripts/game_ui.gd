@@ -552,6 +552,14 @@ func _fill_strip() -> void:
 					field.set_tool("paint")
 					update())
 				fb.name = "Brush_" + fn
+				if Play.colours:                                    # V1: the trade's colour under its button, as a key
+					var sw := ColorRect.new()
+					sw.name = "TradeColour"
+					sw.color = Trades.key_colour(fn)
+					sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					sw.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+					sw.offset_top = -5
+					fb.add_child(sw)
 				set_icon(fb, str(cfg.icons.jobs.get(fn, "")), 34)
 				style_button(fb, t == "paint" and field.brush_use == fn)
 		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it

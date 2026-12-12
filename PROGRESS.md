@@ -2918,3 +2918,8 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   ground itself (not only the wall pieces) so rules and drawing agree.
 - First try lost nearly all vine rows and had no steps (both wanted full-strength terraces); thresholds added
   for natural mode. Fresh start PASS in 97 days.
+
+### V1 · Trade colours, finished → v1.123 · Trade colours finished
+- Checked what was in (all trades had colours, on by default). Added: neighbours differ, baker and potter moved
+  apart, shutters on bare stone houses, a colour key in the Functions row, a test that colours stay apart.
+- Fresh start PASS in 97 days.
