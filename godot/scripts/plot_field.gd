@@ -1630,6 +1630,74 @@ func house_stone(h: Dictionary) -> String:
 	return str(Play.stone_of[pid])
 
 
+## M6: the player approves one ready house. "" if it moved up, or why it did not.
+func approve_upgrade(id: String) -> String:
+	if not Upgrades.ready.has(id):
+		return "This house is not ready to move up."
+	var tid := int(house_town.get(id, 0))
+	upgrade_short.erase(tid)
+	Upgrades.approve(id)
+	refresh(false)
+	if Upgrades.ready.has(id) or upgrade_short.has(tid):
+		return str(upgrade_short.get(tid, "It could not move up."))
+	return ""
+
+
+## M6: every ready house of a town at once. Returns how many moved up.
+func approve_all_upgrades(tid: int) -> int:
+	var ids := ready_houses(tid)
+	if ids.is_empty():
+		return 0
+	upgrade_short.erase(tid)
+	for id in ids:
+		Upgrades.approve(str(id))
+	refresh(false)
+	return ids.size() - ready_houses(tid).size()
+
+
+## M6: the ids of a town's houses that are ready to move up.
+func ready_houses(tid: int) -> Array:
+	var out := []
+	for id in Upgrades.ready:
+		if int(house_town.get(id, 0)) == tid:
+			out.append(id)
+	return out
+
+
+## M6: a small marker over each ready house.
+var _ready_marks: Node3D = null
+var _ready_seen := 0
+func _draw_ready_marks() -> void:
+	if _ready_marks != null:
+		_ready_marks.queue_free()
+		_ready_marks = null
+	if not Play.on or Upgrades.auto or Upgrades.ready.is_empty():
+		_ready_seen = 0
+		return
+	var M: Dictionary = Upgrades.cfg.mark
+	_ready_marks = Node3D.new()
+	_ready_marks.name = "ReadyMarks"
+	add_child(_ready_marks)
+	for h in plots.houses:
+		if h.kind == "annex" or not Upgrades.ready.has(house_id(h)):
+			continue
+		var l := Label3D.new()
+		l.text = str(M.text)
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.fixed_size = false
+		l.pixel_size = float(M.size)
+		l.font_size = 64
+		l.outline_size = 16
+		l.modulate = Color(M.colour[0], M.colour[1], M.colour[2])
+		l.position = _v3(h.m, float(h.get("floor_y", 0.0)) + float(int(h.floors)) * 3.0 + 1.5 + float(M.above))
+		_ready_marks.add_child(l)
+	var n := Upgrades.ready.size()
+	if n > _ready_seen and game_ui:
+		game_ui.toast("%d house%s ready to upgrade. Click one, or the well for all of them." % [n, " is" if n == 1 else "s are"])
+	_ready_seen = n
+
+
 ## M4: a town's lime kilns burn a day's stone and wood into lime. What they did is kept in
 ## book.kiln_last for the kiln's pop-up.
 func lime_day(tid: int) -> void:
@@ -2245,7 +2313,9 @@ func _households_turn() -> void:
 					got[fk] = "%d kinds of food" % int(kinds[fk])
 			town["supply"]["food%d" % want] = got
 		households.pay_upgrade = _pay_upgrade
+	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
+	Upgrades.end()
 	last_fams = fams
 	fams_by = {}
 	town_sum = {}
@@ -2288,6 +2358,7 @@ func _households_turn() -> void:
 		var id := house_id(own)
 		if hh.house_wealth.has(id):
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
+	_draw_ready_marks()                                      # M6
 	if flag("--wealthdemo"):                                # M5, for pictures: poor, middle, rich, house after house
 		var wi := 0
 		for h in plots.houses:
@@ -4239,6 +4310,8 @@ func other_food_lines() -> String:
 ## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
+	if not Upgrades.may(str(fam.house), level):              # M6: nothing moves up until the player approves the house
+		return false
 	var cost := Towns.trim(Lime.with_lime(Households.upgrade_cost(level), level), tid)   # G8: the town's perks; M4: lime for the plaster
 	if cost.is_empty() or not Towns.on:
 		return true
@@ -5119,12 +5192,28 @@ func _fill_picker() -> void:
 	var head := GameUI.style_label(Label.new(), "text")
 	head.text = house_lines(h)
 	picker_box.add_child(head)
+	var hid := house_id(h)                                   # M6: approve its upgrade
+	if Play.on and Upgrades.ready.has(hid):
+		var ub := GameUI.style_button(_button(picker_box, " Upgrade to level %d " % int(Upgrades.ready[hid].level), "Approve this house's move up a level. The town pays the cost from its stock.", func():
+			var why := approve_upgrade(hid)
+			if game_ui:
+				game_ui.toast("The house moved up a level." if why == "" else why)
+			_fill_picker()), true)
+		ub.name = "UpgradeHouse"
 	var ask := GameUI.style_label(Label.new(), "quiet")
 	ask.text = "Its function"
 	picker_box.add_child(ask)
+	var fn_box: Container = picker_box                      # M6: with many functions, two columns, so the list clears the bottom bar
+	if function_list().size() > 8:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.name = "FunctionGrid"
+		picker_box.add_child(grid)
+		fn_box = grid
 	for use in function_list():
 		var why := Uses.can(h, use)
-		var b := GameUI.style_button(_button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
+		var b := GameUI.style_button(_button(fn_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		GameUI.set_icon(b, str(GameUI.cfg.icons.jobs.get(use, "")), int(GameUI.cfg.icons.job))
@@ -5468,6 +5557,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			pb.disabled = held
 			pb.name = "Perk_" + str(pk.id)
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and not ready_houses(int(s.get("town", 0))).is_empty():   # M6
+		var rn := ready_houses(int(s.get("town", 0))).size()
+		var ab := GameUI.style_button(_button(picker_box, " Upgrade every ready house (%d) " % rn, "Approve every house in this town that is ready to move up. Each family's bigger home is paid from the town's stock; houses the town cannot pay for stay ready.", func():
+			var tid2 := int(s.get("town", 0))
+			var done := approve_all_upgrades(tid2)
+			if game_ui:
+				game_ui.toast("%d house%s moved up.%s" % [done, "" if done == 1 else "s", (" " + str(upgrade_short[tid2])) if upgrade_short.has(tid2) else ""])
+			_fill_service_popup(s)), true)
+		ab.name = "UpgradeAll"
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)
@@ -5513,7 +5611,12 @@ func house_lines(h: Dictionary) -> String:
 		var costs := PackedStringArray()
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
-		t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
+		if Upgrades.ready.has(id):                              # M6
+			t += "\nREADY TO UPGRADE to level %d: %d famil%s every need. Click Upgrade below; each family's bigger home takes %s from the town's stock." % [int(Upgrades.ready[id].level), int(Upgrades.ready[id].n), "y meets" if int(Upgrades.ready[id].n) == 1 else "ies meet", " and ".join(costs)]
+		elif Upgrades.auto:
+			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
+		else:
+			t += "\nCan be upgraded to level %d when every need above is met (you approve it; it takes %s)." % [top_level + 1, " and ".join(costs)]
 		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.cfg.levels[str(top_level + 1)].needs)))]
 	return t
 
@@ -5796,6 +5899,11 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
+	var up_btn: Button
+	up_btn = _button(more_box, " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off"), "M6: off (the game's rule) = a house that meets its needs is only marked ready; it moves up when you click Upgrade in its pop-up, or 'Upgrade every ready house' at the well. On = ready families move up by themselves, as before v1.113", func():
+		Upgrades.auto = not Upgrades.auto
+		up_btn.text = " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off")
+		refresh(false))
 	var wl_btn: Button
 	wl_btn = _button(more_box, " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.get("wealth_on", true)) else "off"), "M5: a plastered house shows how its families fare: poor (under 30% of needs met) has worn, stained plaster, faded plank shutters and plain openings; middle (30 to 79%) louvred shutters and a plinth; rich (80% and over) fresh paint, pediments, corner stones and flowers. Off = every house is drawn as middle. Looks only", func():
 		Households.cfg.shows["wealth_on"] = not bool(Households.cfg.shows.get("wealth_on", true))

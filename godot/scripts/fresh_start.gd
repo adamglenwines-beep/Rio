@@ -18,6 +18,8 @@ var field: PlotField
 var day := 0
 var step_i := 0
 var towns := [0]                  # the script's towns in the order it founded them -> town id
+var approved_ups := 0             # M6: houses the script approved that moved up
+var refused_ups := 0              # M6: days on which some approved house could not be paid for
 var marks := {}                   # milestone -> the day it was reached
 var curve := []                   # one entry a day: {"day", "towns": {tid: {...}}, "did": [..]}
 var blocked := ""                 # why the next step could not be done today
@@ -475,6 +477,13 @@ func run(f: PlotField, days_most := -1) -> bool:
 		for tid in Towns.ids():
 			if int(Towns.book(tid).get("level", 1)) >= 2:
 				_mark("town_level")
+		for tid in Towns.ids():                                 # M6: the player approves every ready house, each day
+			var was_ready: int = field.ready_houses(tid).size()
+			if was_ready > 0 and not ("--noapprove" in OS.get_cmdline_user_args()):   # --noapprove: for pictures of ready houses
+				var moved: int = field.approve_all_upgrades(tid)
+				approved_ups += moved
+				if moved < was_ready:
+					refused_ups += 1
 		if int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)) > 0:   # M3
 			_mark("pottery")
 		if _camp != null:                                       # what the camp's boat has brought home so far
@@ -608,6 +617,8 @@ func _report(ms: int, plan_done: bool) -> bool:
 		for k in built:
 			bw.append("%d of %s" % [int(built[k]), Origins.name_of(k)])
 		var t0 := Towns.book(int(towns[0]))                       # M3: clay, pots and tiles
+		print("Fresh start: upgrades by hand: the script approved %d house upgrades; on %d days some ready house could not be paid for; automatic upgrades are %s" % [approved_ups, refused_ups, "ON (wrong for this game)" if Upgrades.auto else "off"])
+		ok = ok and not Upgrades.auto and approved_ups > 0
 		var lv1 := 0                                              # M4: lime, and who is still in bare stone
 		for h in field.plots.houses:
 			if h.kind != "annex" and int(h.get("level", 1)) <= 1:

@@ -5,6 +5,13 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M6 · Upgrades by hand (v1.113)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Houses move up by themselves | `upgrades.json` | `automatic` | false |
+| The marker over a ready house: words, colour, height above the roof, size | `upgrades.json` | `mark` | "▲ upgrade", gold, 2.5 m, 0.012 |
+
 ## M5 · Wealth on houses (v1.112)
 
 | What it does | File | Key | Now |
