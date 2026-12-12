@@ -1532,6 +1532,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.98 · Cargo on deck (12 Dec 2026, depth run chunk K4)
+- `Cargo` (`scripts/cargo.gd`, numbers in `data/cargo.json`, tests `tests/cargo_test.gd`): rules only; `pieces(model,
+  cargo)` gives the props and deck places for a load, `signature` changes when the picture must.
+- `PlotField._show_cargo(boat, model, cargo)` hangs a "Cargo" node of kit props on the boat, rebuilt only when the
+  signature changes. Called for voyage, route and outpost boats and the trading ship.
+- Deck places were measured with a downward ray on each boat model (heights in `cargo.json`).
+- `--cargoshow` lines up each boat loaded and empty off the first dock (for pictures). Switch: Test tools, "Cargo on
+  deck" (`cargo.json on`).
+
 ## v1.97 · One boat panel (12 Dec 2026, depth run chunk K3)
 - The dock's pop-up is one panel with three pages (`PlotField.dock_tab`: boats / routes / found). `town_boat_lines`,
   `route_lines`, `town_stores`, `store_name` in `plot_field.gd`.

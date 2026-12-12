@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K4 · Cargo on deck (v1.98)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Which model stands for a good, and how big | `cargo.json` | `goods.<good>.prop`, `.scale` | see file |
+| Colour of the stone blocks | `cargo.json` | `goods.stone.colours.Stone` | 0.5, 0.47, 0.43 |
+| The load that fills every deck place of a boat | `cargo.json` | `boats.<model>.hold` | 8 / 20 / 40 |
+| Where pieces stand on each deck (x, height, z, turn) | `cargo.json` | `boats.<model>.places` | see file |
+
 ## K3 · One boat panel (v1.97)
 
 | What it does | File | Key | Now |
