@@ -5725,10 +5725,10 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
-	var look_btn: Button
-	look_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
+	var mat_btn: Button
+	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
 		Towns.look = (Towns.look + 1) % 6
-		look_btn.text = look_text.call()
+		mat_btn.text = look_text.call()
 		services_changed())
 	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
 		var order: Array = Growth.cfg.speed_order
