@@ -27,6 +27,7 @@
    "boat_house_tall": "home",
    "boat_house": "home",
    "olive_press": "store_house",
+   "mule_stable": "store_house",
    "shellfish_stall": "shellfish_stall",
    "lemon_stall": "lemon_stall",
    "osteria": "osteria",
@@ -209,6 +210,7 @@
    "kinds": [
     "wood_store",
     "store_house",
+    "mule_stable",
     "olive_press"
    ],
    "rest": true

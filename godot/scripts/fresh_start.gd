@@ -301,6 +301,30 @@ func _do(s: Dictionary) -> String:
 ## makes, one more plain home is given that trade (data: reflex). One house a day per town.
 func _reflex() -> void:
 	var R: Dictionary = cfg.reflex
+	var RC: Dictionary = R.get("carry", {})                    # C1: goods wait for a carrier several days running: a mule stable
+	for tid in towns:
+		var tally: Dictionary = field.carry_tally(int(tid))
+		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
+		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
+		if short:
+			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
+		var stables := 0
+		for sv in field.services:
+			if str(sv.kind) == "mule_stable" and int(sv.get("town", 0)) == int(tid):
+				stables += 1
+		if RC.is_empty() or int(_carry_short[tid]) < int(RC.days) or stables >= int(RC.most) or Play.families(int(tid)) < int(RC.families_least) * (stables + 1):
+			continue
+		var cb := Towns.book(int(tid))
+		if int(cb.purse) < Coin.cost("mule_stable") + int(RC.keep_coin):
+			continue
+		var was: int = Towns.active
+		var why := _place("mule_stable", (cb.at as Vector2) + Vector2(float(RC.off[0]), float(RC.off[1])), int(tid), 7.0, 10)
+		field.show_town(was)
+		if why == "":
+			_carry_short[tid] = 0
+			if not _stable_day.has(tid):
+				_stable_day[tid] = day
+			_say("%s has had goods waiting for a carrier %d days running: it builds a mule stable (%s) at %s; purse now %d" % [str(cb.name), int(RC.days), Coin.price("mule_stable"), field.services[-1].at, int(cb.purse)])
 	for word in R.get("blocked", {}):                         # the next step waits for stone (or wood): one more quarry family
 		var have := 0
 		for h0 in field.plots.houses:
@@ -371,6 +395,9 @@ func _ahead(plan: Array) -> void:
 
 
 var _reasons := {}
+var _carry_short := {}              # C1: days running a town has had goods waiting for a carrier
+var _carry_days := {}               # C1: such days in the whole game, per town
+var _stable_day := {}               # C1: the day each town built its first mule stable
 var _limit_days := {}               # P4: the day each limit was set (first town)
 
 func _record() -> void:
@@ -502,6 +529,14 @@ func _report(ms: int, plan_done: bool) -> bool:
 	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
 	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
 	# K2: every boat course of the game keeps to the water
+	for tid in towns:                                          # C1
+		var tl: Dictionary = field.carry_tally(int(tid))
+		var st_n := 0
+		for sv in field.services:
+			if str(sv.kind) == "mule_stable" and int(sv.get("town", 0)) == int(tid):
+				st_n += 1
+		print("Fresh start: carrying in %s: goods waited for a carrier on %d days; first mule stable %s; %d stable(s) at the end; last day: %s" % [str(Towns.book(int(tid)).name), int(_carry_days.get(tid, 0)),
+			("on day %d" % int(_stable_day[tid])) if _stable_day.has(tid) else "never built", st_n, Carrying.words(tl).replace("\n", " ")])
 	var over_land := 0
 	var cl := PackedStringArray()
 	for c in field.boat_courses() + _courses:

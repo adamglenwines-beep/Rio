@@ -165,7 +165,8 @@
    "dockhouse",
    "boat_house_tall",
    "boat_house",
-   "olive_press"
+   "olive_press",
+   "mule_stable"
   ],
   "gap": 3.0,
   "pad": 1.6,
@@ -468,6 +469,22 @@
     0.62,
     0.5,
     0.42
+   ]
+  },
+  "mule_stable": {
+   "name": "mule stable",
+   "serves": "3 mules that carry goods to stores, stalls and building sites",
+   "needs_spring": false,
+   "props": [],
+   "building": "Press",
+   "half": [
+    6.0,
+    3.5
+   ],
+   "box": [
+    0.5,
+    0.42,
+    0.3
    ]
   },
   "olive_press": {

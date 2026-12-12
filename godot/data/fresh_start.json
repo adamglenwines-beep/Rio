@@ -752,6 +752,17 @@
    "stone": "quarry"
   },
   "blocked_every": 4,
-  "blocked_most": 4
+  "blocked_most": 4,
+  "carry": {
+   "about": "C1: when a town has had goods (or houses going up) waiting for a carrier `days` days running, has at least families_least families per stable it would then have, and has the price and keep_coin over, it builds a mule stable `off` metres from its well (or near there). At most `most` per town.",
+   "days": 3,
+   "most": 2,
+   "families_least": 10,
+   "keep_coin": 10,
+   "off": [
+    14,
+    10
+   ]
+  }
  }
 }
