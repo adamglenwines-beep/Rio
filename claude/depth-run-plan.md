@@ -133,13 +133,13 @@ understand and correct the issue." Factorio's production screen is the model.
   and a plain list of reasons ("2 fishers idle: no boat", "bakery waiting for flour"). Clicking a
   reason jumps the camera to the building. *Done when* a scripted shortage shows the right
   reason.
-- [in progress: run/P4] **P4 · Production limits and reserves.** Manor Lords-style: per good, **per town**, a
+- [x] v1.104 **P4 · Production limits and reserves.** Manor Lords-style: per good, **per town**, a
   production limit (stop making above this stock) and a raw-material reserve (do not use input
   below this). Buttons copy a town's setting to every town on the island or to all towns.
   *Done when* tests show making stops at the limit and inputs are kept at the reserve.
 
 ### Part 3: C · Carrying (rules only, nothing drawn)
-- [ ] **C1 · Porters and mules.** Every movement of goods on land (to stores, stalls, building
+- [in progress: run/C1] **C1 · Porters and mules.** Every movement of goods on land (to stores, stalls, building
   sites, docks) uses carrying capacity. **Porters:** families with no function, small loads,
   slow (the default). **Mules:** from a placeable **mule stable** (in the framework doc); several
   times a porter's load, good on stepped lanes. Not enough capacity means deliveries queue. The
