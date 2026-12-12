@@ -780,6 +780,8 @@ func _play_test(stage: String) -> void:
 					whym = field.choose_function(str(job))
 			print("Trade: one more %s family%s" % [str(job), "" if whym == "" else " REFUSED: " + whym])
 		field.close_picker()
+		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + int(TR.get("stone", 0))
+		print("Trade: the script puts %d stone in the stock, as a quarry town would have" % int(TR.get("stone", 0)))
 		var post := TradePost.of(bk)
 		for g in TR.get("export", []):
 			TradePost.toggle_export(post, str(g))
