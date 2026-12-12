@@ -152,7 +152,7 @@
  },
  "move_up_at": 1.0,
  "services": {
-  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise).",
+  "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise). J6: near_kind (on a service) = it must stand within `within` metres of a placed thing of that kind belonging to the same town, and it is turned to face it (the trade post by its dock).",
   "order": [
    "fountain",
    "shrine",
@@ -728,6 +728,38 @@
    "box_name": "rose",
    "drop": 6.0,
    "terrace": true
+  },
+  "trade_post": {
+   "name": "trade post",
+   "serves": "trade with ships from beyond the islands (set what to export and import in its panel)",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "trade_post",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "half": [
+    4.6,
+    3.4
+   ],
+   "box": [
+    0.3,
+    0.36,
+    0.5
+   ],
+   "box_name": "slate blue",
+   "own_base": true,
+   "near_kind": {
+    "kind": "dock",
+    "within": 45,
+    "why": "A trade post must stand within 45 m of a dock of the same town: the trading ship ties up there."
+   }
   }
  },
  "springs": {

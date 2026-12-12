@@ -21,7 +21,8 @@
   "osteria": 90,
   "clothing_stall": 30,
   "church_rustic": 200,
-  "church": 360
+  "church": 360,
+  "trade_post": 120
  },
  "refund_share": 0.5,
  "rent": {
@@ -59,7 +60,8 @@
   "dockhouse": 4,
   "osteria": 4,
   "church_rustic": 10,
-  "church": 18
+  "church": 18,
+  "trade_post": 6
  },
  "upkeep": {
   "about": "Coin each placed thing costs every rent day. F2: per_family = what the town itself costs for each family (lanes, wells, the watch); every family past crowd_from costs crowd_extra more, so a big town is dearer to run for its size.",
@@ -84,7 +86,8 @@
   "osteria": 3,
   "clothing_stall": 2,
   "church_rustic": 6,
-  "church": 9
+  "church": 9,
+  "trade_post": 3
  },
  "goals_later": [
   {

@@ -32,7 +32,8 @@
    "osteria": "store_house",
    "clothing_stall": "fish_stall",
    "church_rustic": "chapel",
-   "church": "chapel"
+   "church": "chapel",
+   "trade_post": "dockhouse"
   },
   "jobs": {
    "home": "home",
@@ -223,7 +224,8 @@
     "slipway",
     "dockhouse",
     "boat_house_tall",
-    "boat_house"
+    "boat_house",
+    "trade_post"
    ]
   }
  ],

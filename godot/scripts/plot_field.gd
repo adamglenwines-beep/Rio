@@ -871,6 +871,90 @@ static func flag(name: String) -> bool:
 	return _flags[name]
 
 
+var ship_note := ""
+var _trade_ships := {}                  # town id -> the trading ship's node (J6)
+
+
+## True if this town has a trade post standing (J6).
+func has_trade_post(tid: int) -> bool:
+	for s in services:
+		if str(s.kind) == "trade_post" and int(s.get("town", 0)) == tid and not s.has("site"):
+			return true
+	return false
+
+
+## J6: the end of a rent day at a town's trade post. What the town exports of the day's
+## unsold goods is put by; when the ship is due it buys and sells. Returns the message, or "".
+func trade_post_day(tid: int) -> String:
+	TradePost.ready()
+	if not bool(TradePost.cfg.on) or not has_trade_post(tid):
+		return ""
+	var b := Towns.book(tid)
+	var left := {}
+	var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
+	for g in goods:
+		left[g] = int(goods[g].get("left", 0))
+	if not TradePost.day(TradePost.of(b), left):
+		return ""
+	var said := TradePost.words(TradePost.visit(b))
+	return ("%s: " % str(b.name) if Towns.ids().size() > 1 and str(b.name) != "" else "") + said
+
+
+## J6: the trading ship of each town with a trade post, on the day it calls: it sails in from
+## the open sea to the end of the dock, lies there, and sails away (TradePost.ship_at has the rule).
+func _sail_trade_ships() -> void:
+	TradePost.ready()
+	var S: Dictionary = TradePost.cfg.ship.sail
+	var phase := day_phase()
+	var live := {}
+	for s in services:
+		if str(s.kind) != "trade_post" or s.has("site"):
+			continue
+		var tid := int(s.get("town", 0))
+		var post := TradePost.of(Towns.book(tid))
+		var w := TradePost.ship_at(phase)
+		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
+			continue
+		var dock = null
+		for o in services:
+			if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(s.at) < (dock.at as Vector2).distance_to(s.at)):
+				dock = o
+		if dock == null:
+			continue
+		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
+		var berth: Vector2 = (dock.at as Vector2) + out * (dock_length() + float(S.lie_off))
+		var far: Vector2 = berth + out * float(S.from_distance)
+		var at := berth
+		var head := -out
+		if str(w.state) == "in":
+			at = far.lerp(berth, smoothstep(0.0, 1.0, float(w.t)))
+		elif str(w.state) == "out":
+			at = berth.lerp(far, smoothstep(0.0, 1.0, float(w.t)))
+			head = out
+		elif str(w.state) == "docked":
+			head = Vector2(-out.y, out.x)                          # broadside to the dock's end
+		live[tid] = true
+		if not _trade_ships.has(tid) or not is_instance_valid(_trade_ships[tid]):
+			var ship := PropKit.add(self, "leudo", Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
+			if ship == null:
+				continue
+			ship.name = "TradingShip_%d" % tid
+			_trade_ships[tid] = ship
+			if float_boat.is_valid():
+				float_boat.call(ship)
+		var node: Node3D = _trade_ships[tid]
+		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
+		if move_boat.is_valid():
+			move_boat.call(node, t)
+		else:
+			node.transform = t
+	for tid in _trade_ships.keys():
+		if not live.has(tid):
+			if is_instance_valid(_trade_ships[tid]):
+				_trade_ships[tid].queue_free()
+			_trade_ships.erase(tid)
+
+
 ## How far through the day it is, 0 (dawn) to 1 (dusk): the day is one rent day (C1).
 func day_phase() -> float:
 	Coin.ready()
@@ -1369,6 +1453,17 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 	if Towns.fronts(kind):                                    # and faces its well
 		var fw: Dictionary = services[Towns.front_town(at, services)]
 		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
+	var NK: Dictionary = Households.cfg.services[kind].get("near_kind", {})
+	if not NK.is_empty():                                     # J6: the trade post stands by a dock of its own town, facing it
+		var best := -1
+		for i in services.size():
+			var o: Dictionary = services[i]
+			if str(o.kind) == str(NK.kind) and (o.at as Vector2).distance_to(at) <= float(NK.within) and (not Play.on or int(o.get("town", 0)) == Towns.nearest_id(at, services)):
+				if best < 0 or (o.at as Vector2).distance_to(at) < (services[best].at as Vector2).distance_to(at):
+					best = i
+		if best < 0:
+			return str(NK.why)
+		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
 	var own := service_keep(kind, at)
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if whole_building(kind) or whole_building(str(s.kind)):
@@ -2782,6 +2877,7 @@ func _process(delta: float) -> void:
 	if Play.on:
 		_play_tick(delta)
 		_sail_boats()
+		_sail_trade_ships()
 		_build_sites(delta)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
@@ -2809,6 +2905,9 @@ func _play_tick(delta: float) -> void:
 			Coin.rent_day(fams_by.get(tid, []), tid)
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
+			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
+			if ship_said != "":
+				ship_note = ship_said
 			var going := Approval.day(b, float(approval_by.get(tid, {}).get("score", 50)), Play.families(tid))   # G6: very low approval, days running
 			for k in going:
 				if family_leaves(tid):
@@ -2816,6 +2915,10 @@ func _play_tick(delta: float) -> void:
 		var ab := Towns.book()
 		note = "Rent day%s: %d coin came in, %d went on upkeep." % [(" in " + str(ab.name)) if Towns.ids().size() > 1 else "", int(ab.last_rent), int(ab.last_upkeep)]
 		var told := sites_day()
+		if ship_note != "":
+			told = ship_note
+			ship_note = ""
+			refresh(false)
 		if left_note != "":
 			told = left_note
 			left_note = ""
@@ -3952,6 +4055,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = town_lines(int(s.get("town", 0)))
 		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
 			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
+	if s.kind == "trade_post" and Play.on:                    # J6
+		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	if s.kind == "fish_stall":
 		body.text += fish_lines()
 	elif Trades.cfg.stalls.has(s.kind) and Trades.cfg.goods[Trades.cfg.stalls[s.kind].good].has("maker"):   # the other foods' stalls (G1)
@@ -4012,6 +4117,35 @@ func _fill_service_popup(s: Dictionary) -> void:
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+	if Play.on and str(s.kind) == "trade_post" and not s.has("site"):   # J6: what to export, what to import
+		var pbk := Towns.book(int(s.get("town", 0)))
+		var post := TradePost.of(pbk)
+		for g in TradePost.cfg.goods:
+			var G: Dictionary = TradePost.cfg.goods[g]
+			if G.has("sell"):
+				var on: bool = post.export.has(g)
+				var have := int(pbk.stock.get(g, 0)) if TradePost.stored(g) else int(post.waiting.get(g, 0))
+				var eb := GameUI.style_button(_button(picker_box, " %s Export %s: %d coin each%s " % ["✓" if on else "  ", str(G.name), int(G.sell), (" (keeps %d in stock)" % int(TradePost.cfg.keep.get(g, 0))) if TradePost.stored(g) else ""], "Click to switch exporting of this good on or off. Day goods (fish, wine and the like) are what was left unsold each day; stored goods are sold down to what the town keeps.", func():
+					TradePost.toggle_export(post, g)
+					_fill_service_popup(s)), on)
+				eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				eb.name = "Export_" + str(g)
+		for g in TradePost.cfg.import_order:
+			var G2: Dictionary = TradePost.cfg.goods[g]
+			var row := HBoxContainer.new()
+			picker_box.add_child(row)
+			var il := GameUI.style_label(Label.new(), "text")
+			il.text = " Import %s: %d a call, %d coin each  " % [str(G2.name), int(post.import.get(g, 0)), int(G2.buy)]
+			il.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(il)
+			var less := _button(row, " less ", "Ask for %d fewer each call." % int(TradePost.cfg.import_step), func():
+				TradePost.change_import(post, g, -1)
+				_fill_service_popup(s))
+			less.name = "ImportLess_" + str(g)
+			var more := _button(row, " more ", "Ask for %d more each call (at most %d). The ship brings them while the town's purse lasts." % [int(TradePost.cfg.import_step), int(TradePost.cfg.import_most)], func():
+				TradePost.change_import(post, g, 1)
+				_fill_service_popup(s))
+			more.name = "ImportMore_" + str(g)
 	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and bool(Towns.cfg.town_levels.on):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
 		for pk in Towns.cfg.perks.list:

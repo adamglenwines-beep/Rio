@@ -754,6 +754,48 @@ func _play_test(stage: String) -> void:
 					ex = h
 		print("Levels: houses at level 3: %d (%s)" % [tall, "PASS" if tall > 0 else "FAIL"])
 		print("Levels: the pop-up of the highest house: ", field.house_lines(ex).replace("\n", " | "))
+	if OS.get_cmdline_user_args().has("--trade"):          # J6: a trade post by the dock; a scripted trade buys and sells
+		var TR: Dictionary = T.get("trade", {})
+		var tid := Towns.active
+		var bk := Towns.book(tid)
+		Coin.purse += Coin.cost("trade_post")
+		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone("trade_post")
+		var whyt: String = field.place_service("trade_post", Vector2(0, 0))
+		print("Trade: a trade post far from any dock -> %s" % ("PLACED (wrong)" if whyt == "" else whyt))
+		var t0 := Vector2(TR.get("near", [80, -66])[0], TR.get("near", [80, -66])[1])
+		whyt = "not tried"
+		var tally_t := {}
+		for ring in range(0, 24):
+			for k8 in (1 if ring == 0 else 16):
+				if whyt != "":
+					whyt = field.place_service("trade_post", t0 + Vector2.from_angle(TAU * k8 / 16.0) * 2.5 * ring)
+					if whyt != "":
+						tally_t[whyt] = int(tally_t.get(whyt, 0)) + 1
+		print("Trade: trade post %s" % ("placed at %s, facing the dock" % [field.services[-1].at] if whyt == "" else "REFUSED everywhere within 60 m: " + str(tally_t)))
+		var post := TradePost.of(bk)
+		for g in TR.get("export", []):
+			TradePost.toggle_export(post, str(g))
+		for g in TR.get("import", {}):
+			TradePost.change_import(post, str(g), int(TR.import[g]))
+		print("Trade: set to export %s and to import %s a call" % [str(post.export.keys()), str(post.import)])
+		field.refresh(false)
+		var purse0 := int(bk.purse)
+		var stock0: Dictionary = (bk.stock as Dictionary).duplicate()
+		var calls := 0
+		var sold_any := false
+		var bought_any := false
+		for d in int(TR.get("days", 4)):
+			Trades.day(field.trade_by.get(tid, field.trade), tid)
+			var before := int(bk.purse)
+			var said: String = field.trade_post_day(tid)
+			field.refresh(false)
+			if said != "":
+				calls += 1
+				sold_any = sold_any or not (post.last.sold as Dictionary).is_empty()
+				bought_any = bought_any or not (post.last.bought as Dictionary).is_empty()
+			print("Trade: day %d -> %s Purse %d -> %d; stock %s; waiting at the post %s" % [d + 1, said if said != "" else "no ship today.", before, int(bk.purse), str(bk.stock), str(post.waiting)])
+		print("Trade: the post's panel: ", TradePost.lines(bk).replace("\n", " | "))
+		print("Trade: purse %d -> %d, stock %s -> %s, %d calls: %s" % [purse0, int(bk.purse), str(stock0), str(bk.stock), calls, "PASS" if whyt == "" and calls > 0 and sold_any and bought_any and int(bk.purse) != purse0 and str(bk.stock) != str(stock0) else "FAIL"])
 	if OS.get_cmdline_user_args().has("--townlevel"):      # G8: the town's level, a development point spent, the well's look
 		for l in field.level_log:
 			print("Town level: ", l)
