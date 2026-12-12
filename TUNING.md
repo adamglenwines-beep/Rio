@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J1 · Several islands in one sea (v1.89)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Several islands on (false, or the flag `--oneisland`, gives Capraia alone as before) | `sea.json` | `on` | true |
+| Where each island's square of ground sits in the sea, metres east and south of Capraia | `sea.json` | `islands[].at` | Giannutri 520, 170 · Palmaria 480, -230 |
+| Cliff rocks, fallen rocks and terrace walls with vines built on an island | `sea.json` | `islands[].decoration` | Capraia only |
+| Within how many metres of an island it is drawn in full detail; beyond that plus `margin` it is one coarse piece | `sea.json` | `far.near_within`, `far.margin` | 150 m, 30 m |
+| Spacing of the coarse piece's points | `sea.json` | `far.cell` | 4 m |
+| How far the camera can pull back | `sea.json` | `camera_far` | 1300 m |
+| The view of the whole sea | `sea.json` | `overview` | from 900 m up |
+| Key for the whole sea; the small map and its size | `sea.json` | `jump.overview_key`, `jump.map_on`, `jump.map_px` | M · on · 150 px |
+
 ## G9 · Tidy-up of Part 2 (v1.88)
 
 | What it does | File | Key | Now |

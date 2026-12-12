@@ -1461,3 +1461,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   needs in plain words ("Two kinds of food 0 of 1").
 - Earlier in the run, for the same reason: the goal card steps aside under a pop-up (v1.87), short top-bar items
   (v1.86), function buttons without the word "Brush" (v1.83).
+
+## v1.89 · Three islands, one sea (12 Dec 2026, weekend run chunk J1)
+- `godot/data/sea.json` places several islands in one sea; `Island` (`scripts/island.gd`) holds one height field per
+  island and answers in sea metres. Capraia stays at 0, 0, so everything that was there is where it was.
+- Islands other than the one the camera is near are drawn as one coarse piece each (built from the same ground file,
+  not a hand-made copy), swapped by `main.gd _far_islands`.
+- Tab jumps to the next island, Shift+Tab back, M shows the whole sea; a small map bottom right has a button per island.
+- Flags: `--oneisland`, `--isle=NAME`, views `sea`, `isle-<name>`; `tools/run/sea_views.sh OUT`.
+- Tests: `tests/islands_test.gd`. Measured facts in `claude/engine-facts.md`.
