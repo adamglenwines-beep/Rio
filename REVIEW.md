@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.125 | Islands dressed | Giannutri and Palmaria get what Capraia has: cliff rocks, rocks at the water's edge, terrace walls built of stones with vine rows. Palmaria's shaded west cliff is no longer a dark hole. Palmaria's outline is still Claude's stand-in (no map found). | Test tools, Other islands dressed | |
 | v1.124 | Pots by rule | Pots stand round each piazza's rim by rule (more as the town rises a level; clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well. Every pot in a town, on houses too, is the colour of its clay. | Test tools, Pots by rule | |
 | v1.123 | Trade colours finished | Every trade has its own wall colour (baker rose, potter orange now distinct); neighbours of the same trade never share a shade; a bare stone house shows its trade on its shutters; the Functions row has a colour key under each trade's button. | Test tools, Trade colours | |
 | v1.122 | Natural terraces | The islands' terrace walls wander along the contours instead of running as even lines, are lower on gentle ground, vary from place to place, end raggedly where the terraces fade out, and have flights of steps between levels. | Test tools, Natural terraces | |
@@ -115,6 +116,33 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.125 · Islands dressed
+**See it:** open the game (hard refresh); the label reads **v1.125 · Islands dressed**. Press **Tab** to go to the next island (or click it on the small map, bottom right) and look at Giannutri and Palmaria.
+![v1.125 islands](godot/screenshots/review/v1.125-islands.jpg)
+*Left column before, right column after. Top: Palmaria from the north (west is on the right). Middle: Giannutri's opening view. Bottom: Giannutri from low down, Capraia behind.*
+- **Palmaria is not traced.** There is no `islands/palmaria-map.png` in Rio-reference, and my one try at a public outline (OpenStreetMap's place search) was refused from this machine. The outline stays Claude's stand-in drawing. To trace it, put a map picture at that path.
+- **Why the two islands looked bare, and Palmaria dark:** they share Capraia's ground textures already, and wear and low plants follow the town wherever it is. What they lacked was the three kinds of decoration built only for the home island: cliff rocks, rocks at the water's edge, and terrace walls built of separate stones (with vine rows). Their terrace faces were drawn flat and darkened, as faces are when stones stand in front of them, but no stones stood there.
+- **What changed:**
+  - **Cliff rocks** on both: 1,019 more ledges in 186 more beds (Capraia has 2,042 in 394).
+  - **Terrace walls of stones, capping stones, steps and vine rows:** Giannutri 120 runs, 2 flights of steps, 182 stretches of vines; Palmaria 128 runs, 1 flight, 228 stretches.
+  - **Rocks at the water's edge** on both, by the same rule as Capraia (only under ground that stands above 4 m on Giannutri, 6 m on Palmaria).
+  - **Palmaria's west cliff:** cliff rock on the islands other than Capraia now gives a little light of its own (45% of its colour), as terrace walls have since v1.47, so a cliff facing away from the sun shows its beds instead of going near black. Capraia's ground is not touched.
+  - **No sea changes.** Nothing in the water's look was edited.
+- **Fresh-start game:** PASS in 97 days (looks only).
+![production graph](godot/screenshots/review/v1.125-production.png)
+- **Claude's read:** both islands now read as the same kind of place as Capraia. Giannutri is a low island with few cliffs, so its change is small: vines on its one terraced hill and rocks at the capes.
+- **Weak points, plainly:**
+  - (a) **Palmaria's west face is still the darkest thing in the picture**: it is in shade in the fixed afternoon light. It now shows rock rather than a flat dark patch, but it is not bright.
+  - (b) **Giannutri's wide flat middle is still bare ground** with painted green patches. Low plants only grow round a town. Scattering scrub over empty land would be a further step (and costs frame time).
+  - (c) **More to draw:** start-up is about 0.5 s longer on this machine, and frames on the other islands' views took 10 to 50% longer in my (software-drawn, noisy) measurements. The wall stones and vines of a far island are hidden with its near ground; the cliff rocks are not.
+  - (d) The own-light on rock applies only away from Capraia, so the same cliff in shade is a little darker on Capraia than on the others.
+  - (e) Rocks and walls do not make way for an outpost's buildings on the other islands in every case (they hide for town buildings by the same rule as on Capraia; not checked for each outpost kind).
+- **Only you can judge:** whether Palmaria's stand-in outline is worth tracing from a map you choose, and how bare Giannutri's middle should be.
+- **Checks:** rule tests 0 failed in 35 files. Fresh start PASS. UI checks 0 faults. Download 62468104 bytes.
+- **Switch:** Test tools, **Other islands dressed** (rebuilds the scene). Start-up flag `--bareislands`.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.124 · Pots by rule
 **See it:** open the game (hard refresh); the label reads **v1.124 · Pots by rule**. Found a town and look at its piazza: a few pots stand at the rim from the start, more with each town level. On a slope, the piazza's steps carry small pots at alternate ends.

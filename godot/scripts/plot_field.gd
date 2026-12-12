@@ -6538,6 +6538,12 @@ func _ui() -> void:
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
+	var isl_btn: Button
+	isl_btn = _button(more_box, " Other islands dressed: %s " % ("on" if Island.dress_others else "off"), "V3: Giannutri and Palmaria get cliff rocks, rocks at the water's edge and terrace walls built of stones with vines, as Capraia has. Off = their bare ground and flat, dark terrace faces as before v1.125. Switching rebuilds the whole scene.", func():
+		Island.dress_others = not Island.dress_others
+		Island.reset()
+		if rebuild_hook.is_valid():
+			rebuild_hook.call())
 	var nat_btn: Button
 	nat_btn = _button(more_box, " Natural terraces: %s " % ("on" if Island.natural else "off"), "L3: terrace walls wander along the hill's contours, are lower on gentle ground, end raggedly and have more steps. Off = the even, ruled terraces. Switching rebuilds the whole scene and changes ground heights a little: do it before you start a town.", func():
 		Island.natural = not Island.natural

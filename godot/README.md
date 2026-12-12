@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.125 · Islands dressed (12 Dec 2026, depth run chunk V3)
+- `sea.json`: `decoration: true` for Giannutri and Palmaria; `Island.dress_others` (Test tools "Other islands
+  dressed", `--bareislands`) turns it off.
+- `main.gd`: `_valley_crags` and `_island_boulders` also try spots on every dressed island; a `TerraceWalls`
+  per dressed island (`origin` = its place in the sea), parented to its near ground.
+- `field.gdshader`: `rock_fill_other` (own light on cliff rock outside the home island's square).
+- Palmaria is still a stand-in outline (no map in Rio-reference; one web try refused).
+
 ## v1.124 · Pots by rule (12 Dec 2026, depth run chunk V2)
 - New `scripts/dressing.gd` (`Dressing`): `piazza()`, `flight()`, `well()`, `blocked()`, `clay_slots()`; data
   `data/dressing.json`; test `tests/dressing_test.gd` (17 checks). No drawing in it.

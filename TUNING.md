@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## V3 · Islands dressed (v1.125)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Is an island dressed (cliff rocks, shore rocks, wall stones, vines) | `sea.json` | `islands[].decoration` | true for all three |
+| Tries at placing a bed of cliff rock | `islands/giannutri.json`, `palmaria.json` | `crags.tries` | 10,000 / 6,500 |
+| Tries at placing a rock at the water's edge; only below ground this high | same | `boulders.tries`, `above_height` | 2,000, 4 m / 1,300, 6 m |
+| Own light on cliff rock away from Capraia (share of its colour) | `ground.json` | `rock.fill_other_islands` | 0.45 |
+
 ## V2 · Pots by rule (v1.124)
 
 All in `godot/data/dressing.json`.

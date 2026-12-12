@@ -4,12 +4,12 @@
  "home": "capraia",
  "islands": [
   {"name": "capraia", "at": [0, 0], "decoration": true},
-  {"name": "giannutri", "at": [520, 170], "decoration": false,
+  {"name": "giannutri", "at": [520, 170], "decoration": true,
    "stand_in": {"label": "Giannutri (flat stand-in)", "half": 120, "radius": 80, "height": 5, "beach": 14, "start_view": [0, 2, 0, 48, -36, 200, 44]}},
-  {"name": "palmaria", "at": [480, -230], "decoration": false,
+  {"name": "palmaria", "at": [480, -230], "decoration": true,
    "stand_in": {"label": "Palmaria (flat stand-in)", "half": 96, "radius": 66, "height": 7, "beach": 14, "start_view": [0, 2, 0, 172, -36, 180, 44]}}
  ],
- "decoration_about": "decoration = cliff rocks, fallen rocks in the water, terrace wall pieces with vines. Only the home island has them built; the others show their bare ground and flat terrace faces (to keep the start-up short). Low plants and wear follow the town wherever it is.",
+ "decoration_about": "decoration = cliff rocks, fallen rocks in the water, terrace wall pieces with vines. Since v1.125 (V3) every island with decoration=true has them built (about half a second more at start-up for the two); false = that island shows its bare ground and flat terrace faces. Test tools, Other islands dressed, turns it off for all but the home island. Low plants and wear follow the town wherever it is.",
  "shore_margin": 32,
  "shore_margin_about": "Metres of sea round each island's square that the shore map (foam, shallow water) covers.",
  "far": {

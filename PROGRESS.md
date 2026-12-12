@@ -2929,3 +2929,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   piazza's steps, the well's foot and the clay colour on every pot, behind one switch.
 - Not done: pots on lane stairs and terrace steps; pots as goods. Noted in REVIEW.
 - Fresh start PASS in 97 days.
+
+### V3 · Palmaria traced; new islands dressed → v1.125 · Islands dressed
+- Palmaria NOT traced: no map in Rio-reference, one try at a public outline refused. Stand-in kept.
+- Dressing: the other islands already shared textures, wear and low plants; they lacked cliff rocks, shore
+  rocks and terrace wall pieces. All three now built for every island with decoration=true.
+- Palmaria's dark west face: flat terrace faces were darkened for wall pieces that were not there (now they
+  are); cliff rock away from Capraia gets own light 0.45.
+- Fresh start PASS in 97 days.
