@@ -13,7 +13,8 @@
   "route": "a boat route delivered",
   "outpost": "an outpost's boat brought produce home",
   "pottery": "pottery sold at a pottery stall",
-  "bread": "focaccia sold at a bread stall"
+  "bread": "focaccia sold at a bread stall",
+  "oil": "olive oil sold at an oil stall"
  },
  "coin": {
   "pile_above": 300,
@@ -665,6 +666,26 @@
    "at_least": 2
   },
   {
+   "do": "lane",
+   "town": 0,
+   "pts": [
+    [
+     92,
+     12
+    ],
+    [
+     91,
+     20
+    ],
+    [
+     90,
+     28
+    ]
+   ],
+   "brush_side": 6.5,
+   "say": "S2: the shore lane goes on north with more plots, so the new stalls find sellers"
+  },
+  {
    "do": "place",
    "kind": "mill",
    "at": [
@@ -709,6 +730,52 @@
    "good": "grain",
    "n": 20,
    "say": "S1: no more than 20 grain kept"
+  },
+  {
+   "do": "place",
+   "kind": "olive_press",
+   "at": [
+    66,
+    -40
+   ],
+   "step": 2.0,
+   "rings": 24,
+   "say": "S2: an olive press"
+  },
+  {
+   "do": "function",
+   "trade": "olive_grower",
+   "near": [
+    86,
+    -40
+   ],
+   "keep_plain": 4,
+   "say": "S2: an olive grower family"
+  },
+  {
+   "do": "place",
+   "kind": "oil_stall",
+   "at": [
+    61.5,
+    -58.5
+   ],
+   "step": 1.5,
+   "rings": 16,
+   "say": "S2: an oil stall"
+  },
+  {
+   "do": "export",
+   "goods": [
+    "wine",
+    "lemons",
+    "fish",
+    "shellfish",
+    "tiles",
+    "pottery",
+    "oil",
+    "bread"
+   ],
+   "say": "S2: unsold oil goes to the trading ship"
   },
   {
    "do": "function",

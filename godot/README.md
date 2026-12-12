@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.115 · Olive oil (12 Dec 2026, depth run chunk S2)
+- `trades.gd`: a trade with `press` {kind, each, name} works only if its town has that building (finished), `each`
+  families per building; reason `no_press`; switch `cfg.press_on`.
+- Data: trade `olive_grower` (good `oil`), stall `oil_stall`, need `oil` (no level asks for it yet), resource kind
+  `olives` on Capraia; `olive_press` now has a rule and a pop-up. `main._placeholder_lemon_trees("olives")` draws
+  the stand-in olive trees.
+- Fresh start: lane north with plots, olive press, grower, oil stall, export oil and bread; mark `oil`.
+
 ## v1.114 · Bread (12 Dec 2026, depth run chunk S1)
 - `scripts/works.gd` (`Works`, rules only) + `data/works.json`: placed buildings that turn stored goods into others
   each rent day (`Works.day(stock, kept, limits, reserves)`); the mill is the first. `PlotField.works_day(tid)` runs

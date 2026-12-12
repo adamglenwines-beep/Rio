@@ -15,7 +15,7 @@
   "dockhouse": 80,
   "boat_house_tall": 50,
   "boat_house": 40,
-  "olive_press": 60,
+  "olive_press": 40,
   "mule_stable": 70,
   "cart_shed": 90,
   "shellfish_stall": 30,
@@ -29,7 +29,8 @@
   "pottery_stall": 30,
   "lime_kiln": 25,
   "bread_stall": 30,
-  "mill": 30
+  "mill": 30,
+  "oil_stall": 30
  },
  "refund_share": 0.5,
  "rent": {
@@ -102,7 +103,8 @@
   "pottery_stall": 1,
   "lime_kiln": 1,
   "bread_stall": 1,
-  "mill": 1
+  "mill": 1,
+  "oil_stall": 1
  },
  "goals_later": [
   {

@@ -384,6 +384,40 @@ func _init() -> void:
 	ok(int(pw.made.get("tiles", 0)) == 0 and int(pw.goods.pottery.caught) == int(PT.feeds), "a limit of 0 on tiles stops the tiles, not the pots")
 	var HH3: Dictionary = Households.cfg.levels["3"]
 	ok((HH3.needs as Array).has("pottery") and (Households.cfg.needs.pottery.from as Array).has("pottery_stall"), "level-3 families ask for pottery, met at a pottery stall")
+	# S2: olive oil: an olive grower works only if its town has an olive press
+	var OG: Dictionary = T.cfg.trades.olive_grower
+	ok(T.can("olive_grower", INF, {"olives": 5.0}) == "" and T.can("olive_grower", INF, {}) != "", "an olive grower must live near the olive terraces")
+	var og := house("og", 10, "olive_grower")
+	og["near"] = {"olives": 0.0}
+	var to := {"lanes": [lane(0, 900)], "houses": [og, house("a", 20), house("b", 28), house("c", 36)], "services": [svc("oil_stall", 30)]}
+	T.cfg.press_on = true
+	var wo: Dictionary = T.work(to, hh)
+	ok(int(wo.goods.oil.caught) == 0 and int(wo.goods.oil.sold) == 0 and int(wo.idle.get("olive_grower", 0)) == 1, "with no olive press the grower is idle and no oil is made")
+	var said_press := false
+	for why_press in wo.why:
+		if str(why_press.reason) == "no_press":
+			said_press = true
+	ok(said_press, "and the reasons say there is no olive press")
+	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
+	wo = T.work(to, hh)
+	ok(int(wo.goods.oil.caught) == int(OG.feeds) and int(wo.goods.oil.sold) > 0, "with a press the oil is made and reaches the stall")
+	var site := svc("olive_press", 50)
+	site["site"] = {"left": 1}
+	to.services = [svc("oil_stall", 30), site]
+	wo = T.work(to, hh)
+	ok(int(wo.goods.oil.caught) == 0, "a press still being built presses nothing")
+	var og_big := house("og", 10, "olive_grower", int(OG.press.each) + 1)
+	og_big["near"] = {"olives": 0.0}
+	to.houses = [og_big, house("a", 20), house("b", 28)]
+	to.services = [svc("oil_stall", 30), svc("olive_press", 50)]
+	wo = T.work(to, hh)
+	ok(int(wo.idle.get("olive_grower", 0)) == 1 and int(wo.goods.oil.caught) == int(OG.press.each) * int(OG.feeds), "one press serves only press.each families; the rest stand idle")
+	T.cfg.press_on = false
+	to.services = [svc("oil_stall", 30)]
+	wo = T.work(to, hh)
+	ok(int(wo.goods.oil.caught) > 0, "with the press rule switched off growers need no press")
+	T.cfg.press_on = true
+	ok(str(T.cfg.goods.oil.need) == "oil" and (Households.cfg.needs.oil.from as Array).has("oil_stall"), "oil is its own need, met at an oil stall")
 	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

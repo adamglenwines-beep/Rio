@@ -151,6 +151,7 @@
   "no_carrier": "waiting for a carrier",
   "out_of_reach": "out of reach",
   "nothing_to_sell": "nothing to sell",
-  "no_coin": "no coin"
+  "no_coin": "no coin",
+  "no_press": "no olive press"
  }
 }

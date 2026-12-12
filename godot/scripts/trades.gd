@@ -268,6 +268,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var sv: Dictionary = services[stalls[l.stall].service]
 				var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
 				l["cart"] = INF if a2[0] < 0 else float(a2[1]) + cd[a2[0]]
+	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
+	var press_have := {}
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
 	for h in houses:
 		var fn := str(h.get("function", "home"))
@@ -315,6 +317,26 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
 		if not T.has("feeds"):
 			continue
+		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
+			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
+			if not press_room.has(pk):
+				var np := 0
+				for sv in services:
+					if str(sv.kind) == str(T.press.kind) and int(sv.get("town", -1)) == int(h.get("town", -1)) and not sv.has("site"):
+						np += 1
+				press_room[pk] = np * int(T.press.each)
+				press_have[pk] = np
+			var can_press := mini(fishers, int(press_room[pk]))
+			out.goods[T.good].makers += fishers - can_press
+			if can_press < fishers:
+				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_press
+				out.why.append({"good": str(T.good), "reason": "no_press", "n": fishers - can_press, "at": h.at, "id": h.id,
+					"words": ("%d %s famil%s idle: the town has no %s" % [fishers - can_press, job, "y" if fishers - can_press == 1 else "ies", str(T.press.name)]) if int(press_have[pk]) == 0
+						else "%d %s famil%s idle: the town's %s is full (one serves %d families)" % [fishers - can_press, job, "y" if fishers - can_press == 1 else "ies", str(T.press.name), int(T.press.each)]})
+			press_room[pk] = int(press_room[pk]) - can_press
+			fishers = can_press
+			if fishers == 0:
+				continue
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
 			var want := int(T.uses.each)
 			var kept := int(town.get("reserves", {}).get(T.uses.good, 0))   # P4: the town's reserve of the input is left alone

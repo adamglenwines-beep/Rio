@@ -2837,3 +2837,13 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   fresh start: all clean) and published one after the other. v1.110 to v1.113 are likewise checked in one batch on
   v1.113's commit; each had its own tests and fresh start on its branch.
 - **Result:** works test 16 checks, 0 failed; all rule tests pass; fresh start PASS (bread day 92).
+
+### S2 · Olive oil → v1.115 · Olive oil
+- Olive terraces (a marked place on Capraia with stand-in trees), olive grower families, the press as a condition
+  (one press per three grower families), oil stall, oil exported.
+- **Readings taken:** the press is a condition on the growers, not a second step with olives in stock (smaller
+  change; said in REVIEW). "Olive terraces on gentler upper slopes": one placed at (56, -38), height about 12 m,
+  slope about 0.3, above the first cove. Oil is its own need that no level asks for until H1.
+- **Fresh start:** first try FAIL (bread and oil stalls had no seller: no plain homes left). Added a lane north with
+  more plots before the bread steps: PASS (bread day 94, oil day 107).
+- **Result:** trade test 126 checks, 0 failed; fresh start PASS.

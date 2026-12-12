@@ -488,6 +488,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("pottery")
 		if int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)) > 0:     # S1
 			_mark("bread")
+		if int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0)) > 0:       # S2
+			_mark("oil")
 		if _camp != null:                                       # what the camp's boat has brought home so far
 			_camp.outpost["brought_all"] = int(_camp.outpost.get("brought_all", 0)) + int(_camp.outpost.get("last", {}).get("made", 0))
 		_record()
@@ -627,6 +629,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 				lv1 += 1
 		print("Fresh start: lime: %d in stock in %s; its kilns' last day: %s; %d houses in all towns are still level 1 (bare stone)" % [int(t0.stock.get("lime", 0)), str(t0.name), str(t0.get("kiln_last", {})), lv1])
 		print("Fresh start: bread: sold to %d families on the last day; in stock %d grain, %d flour; the mills' last day: %s" % [int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)), int(t0.stock.get("grain", 0)), int(t0.stock.get("flour", 0)), str(t0.get("works_last", {}))])   # S1
+		print("Fresh start: olive oil: made for %d families on the last day, sold to %d at the stall" % [int(field.trade.get("goods", {}).get("oil", {}).get("caught", 0)), int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0))])   # S2
 		var tcl: Dictionary = field.town_clay(int(towns[0]))
 		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(bw) if not bw.is_empty() else "none"))
