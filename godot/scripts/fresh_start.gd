@@ -533,6 +533,10 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("pottery")
 		if int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)) > 0:     # S1
 			_mark("bread")
+		if int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)) > 0:   # S4
+			_mark("salted_fish")
+		if int(Records.latest_by([int(towns[0])], "salted_fish").get("ship_out", 0)) > 0:
+			_mark("salted_fish_shipped")
 		if boats_ordered > 0 and Boatyard.owned(Towns.book(int(towns[0])), "gozzo") > int(Boatyard.cfg.start.gozzo):   # S3
 			_mark("boat")
 		if int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0)) > 0:       # S2
@@ -681,6 +685,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		for bt in towns:
 			boat_words.append("%s: %s" % [str(Towns.book(int(bt)).name), Boatyard.words(Towns.book(int(bt)), field.boats_used(int(bt)))])
 		print("Fresh start: boats: the script ordered %d; %s; boats free is %s" % [boats_ordered, "; ".join(boat_words), "off" if Boatyard.on else "on"])
+		print("Fresh start: salted fish: %d in stock, %d salt; sold to %d families on the last day; the works' last day: %s" % [int(t0.stock.get("salted_fish", 0)), int(t0.stock.get("salt", 0)), int(field.trade.get("goods", {}).get("salted_fish", {}).get("sold", 0)), str(t0.get("works_last", {}).get("salting_house", {}))])   # S4
 		var tcl: Dictionary = field.town_clay(int(towns[0]))
 		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(boat_words) if not boat_words.is_empty() else "none"))

@@ -303,7 +303,7 @@ func _init() -> void:
 	for g in T.cfg.goods:
 		if g != "about" and str(T.cfg.goods[g].need) == "food":
 			foods += 1
-	ok(foods == 4, "there are four foods now: fish, shellfish, lemons, bread (S1)")
+	ok(foods == 5, "there are five foods now: fish, shellfish, lemons, bread (S1), salted fish (S4)")
 	# G3: wine, from the winemaker's cellar to the osteria
 	var V: Dictionary = T.cfg.trades.winemaker
 	ok(T.can("winemaker", INF, {"vines": 5.0}) == "" and T.can("winemaker", INF, {}) != "" and T.can("winemaker", INF, {"vines": float(V.near_within) + 1.0}) != "", "a winemaker must live near the vine terraces")
@@ -418,6 +418,35 @@ func _init() -> void:
 	ok(int(wo.goods.oil.caught) > 0, "with the press rule switched off growers need no press")
 	T.cfg.press_on = true
 	ok(str(T.cfg.goods.oil.need) == "oil" and (Households.cfg.needs.oil.from as Array).has("oil_stall"), "oil is its own need, met at an oil stall")
+	# S4: salted fish keeps: it is sold from the town's stock and what is not sold stays there
+	var share_was: float = float(T.cfg.goods.salted_fish.stall_share)
+	T.cfg.goods.salted_fish.stall_share = 1.0
+	var ts := {"lanes": [lane(0, 900)], "houses": [house("a", 20), house("b", 28), house("c", 36)], "services": [svc("salted_fish_stall", 30)], "stock": {"salted_fish": 10}}
+	var wsf: Dictionary = T.work(ts, hh)
+	var sf_sold := int(wsf.goods.salted_fish.sold)
+	ok(sf_sold == 3 and wsf.supplied.food.size() == 3, "salted fish from the stock feeds the three families in reach")
+	ok(int(wsf.used.get("salted_fish", 0)) == sf_sold and int(wsf.goods.salted_fish.left) == 0 and int(wsf.goods.salted_fish.kept_back) == 10 - sf_sold, "only what was sold leaves the stock; nothing counts as left over")
+	ts.services = []
+	wsf = T.work(ts, hh)
+	ok(int(wsf.used.get("salted_fish", 0)) == 0 and int(wsf.goods.salted_fish.sold) == 0, "with no salted fish stall none is used")
+	ts.services = [svc("salted_fish_stall", 30)]
+	ts.stock = {"salted_fish": 1}
+	wsf = T.work(ts, hh)
+	ok(int(wsf.goods.salted_fish.sold) == 1 and int(wsf.used.salted_fish) == 1, "one in the stock: one family has it")
+	T.cfg.goods.salted_fish.stall_share = 0.5
+	ts.stock = {"salted_fish": 4}
+	wsf = T.work(ts, hh)
+	ok(int(wsf.goods.salted_fish.sold) == 2 and int(wsf.used.salted_fish) == 2, "with a stall share of a half only half the stock is put out; the rest waits for the ship")
+	T.cfg.goods.salted_fish.stall_share = share_was
+	var fa := house("fa", 10, "fishing", 3)
+	fa["shore"] = 5.0
+	var tsa := {"lanes": [lane(0, 900)], "houses": [fa, house("a", 20), house("b", 28)], "services": [svc("fish_stall", 30)], "set_aside": {"fish": 2}}
+	var wa: Dictionary = T.work(tsa, hh)
+	var caught_a := int(wa.goods.fish.caught)
+	ok(int(wa.goods.fish.set_aside) == 2, "the salting house's share is set aside from the catch (one share a family, no more than it wants)")
+	tsa.erase("set_aside")
+	var wb2: Dictionary = T.work(tsa, hh)
+	ok(int(wb2.goods.fish.get("set_aside", 0)) == 0 and int(wb2.goods.fish.carried) == int(wa.goods.fish.carried) + 2 and int(wb2.goods.fish.caught) == caught_a, "with nothing wanted the whole catch goes to the stalls")
 	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -1861,7 +1861,11 @@ func lime_day(tid: int) -> void:
 ## kept in book.works_last for their pop-ups.
 func works_day(tid: int) -> void:
 	var b := Towns.book(tid)
-	var r := Works.day(b.stock, b.get("kept", []), b.get("limits", {}), b.get("reserves", {}))
+	var spare := {}                                          # S4: the share of the day's catch set aside for the works
+	var dg: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
+	for g in dg:
+		spare[g] = int(dg[g].get("set_aside", 0))
+	var r := Works.day(b.stock, b.get("kept", []), b.get("limits", {}), b.get("reserves", {}), spare)
 	b["works_last"] = r
 	for kind in r:
 		var W: Dictionary = Works.cfg.works[kind]
@@ -2026,6 +2030,8 @@ func trade_post_day(tid: int) -> String:
 	var left := {}
 	var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 	for g in goods:
+		if bool(Trades.cfg.goods.get(g, {}).get("kept", false)):   # S4: a good that keeps is in the stock, not left over
+			continue
 		left[g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: also what found no stall, or sits in a store house
 	if not TradePost.day(TradePost.of(b), left):
 		return ""
@@ -2437,7 +2443,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}), households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -5512,6 +5518,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
 			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
+		if W.has("takes_spare"):
+			body.text += "\nEach day it takes %s of the catch before it goes to the stalls (one share from each fishing family) and salts it with %s. Salted fish keeps: it stays in the town's stock until sold at a salted fish stall or to the trading ship." % [_goods_words(W.takes_spare), _goods_words(W.takes)]
+			if int(wb.stock.get("salt", 0)) < int(W.takes.get("salt", 0)):
+				body.text += "\nSalt comes by the trading ship: ask for it at the trade post."
 		if W.takes.has("grain") and int(wb.stock.get("grain", 0)) < int(W.takes.grain):
 			body.text += "\nGrain comes by the trading ship: build a trade post at the dock and ask for grain there."
 		if not Works.on:

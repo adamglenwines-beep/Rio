@@ -145,6 +145,14 @@
   "boat_built": {
    "side": "used",
    "words": "spent on boats at the boatyard"
+  },
+  "salting_made": {
+   "side": "made",
+   "words": "salted at the salting houses"
+  },
+  "salting": {
+   "side": "used",
+   "words": "used at the salting houses"
   }
  },
  "idle": {

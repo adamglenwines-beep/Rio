@@ -161,6 +161,7 @@
   "pottery_stall",
   "bread_stall",
   "oil_stall",
+  "salted_fish_stall",
   "osteria",
   "wood_store",
   "store_house",
@@ -179,7 +180,8 @@
   "cart_shed",
   "lime_kiln",
   "mill",
-  "boatyard"
+  "boatyard",
+  "salting_house"
  ],
  "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field.",
  "test_island": {

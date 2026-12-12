@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.117 | Salted fish | A salting house takes a share of the day's catch and imported salt and makes salted fish, a food that keeps: half goes on a salted fish stall, half waits for the trading ship, which pays twice the price of fresh fish. | Test tools, Mills and works | |
 | v1.116 | Boatyard | Boats stop being free. A boatyard (a black box and a ramp, as asked) builds gozzi, tartane and leudi from wood and coin; each fishing family, sea route, camp and founding voyage needs a boat of its town's. A new game starts with 3 gozzi. | Test tools, Boats free | |
 | v1.115 | Olive oil | Olive terraces above the first town (stand-in trees), olive grower families, the olive press now does something (growers are idle without one), and an oil stall. | Test tools, Olive press needed | |
 | v1.114 | Bread | Grain comes by the trading ship, a mill grinds it into flour, a baker family bakes focaccia and a bread stall sells it. Bread is a fourth food. | Test tools, Mills and works | |
@@ -107,6 +108,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.117 · Salted fish
+**See it:** open the game (hard refresh); the label reads **v1.117 · Salted fish**. You need fishing families, a dock and a trade post. Then: (1) click the trade post and press **+** beside salt (5 salt a call, 1 coin each); (2) Build, Work and stores, **Salting house** (30 coin); (3) Build, Food and market, **Salted fish stall** (30 coin); (4) at the trade post tick **Export salted fish**. After the ship has brought salt, click the salting house: it says what it took and made yesterday. The town's stock (top bar, Production) shows salted fish as a kept good.
+![v1.117 salted fish](godot/screenshots/review/v1.117-salted-fish.jpg)
+*The end of the fresh-start game. Top: the salting house's pop-up (the building is a stand-in hut). Bottom: the salted fish stall's pop-up.*
+- **What changed (rules):**
+  - **Salt** is a new stored good, bought from the trading ship (1 coin).
+  - A **salting house** (placed building) takes fish for 6 families out of the day's catch **before it reaches the stalls**, one share from each fishing family, and 2 salt, and makes 6 **salted fish**. It only asks for fish on days it has salt and the town holds fewer than 40 salted fish.
+  - **Salted fish keeps.** It is the first food that is a stored good: it sits in the town's stock, can be limited, reserved, carried by boat routes as a stored good, and is never "left unsold".
+  - **Half the stock goes on the salted fish stall each day** (it is a food like fish and counts as a kind of food); the other half, and anything unsold, stays in the stock, where the trading ship buys it for **1 coin** (fresh fish: half a coin).
+- **Fresh-start game:** PASS in 96 days. Salted fish first sold at the stall on day 79 and to the ship on day 80. Two new pass marks, one for each.
+![production graph](godot/screenshots/review/v1.117-production.png)
+- **Claude's read:** salting turns fish into coin at twice the price and into a food that can sit in a store, which is what the brief asked. The rule "it takes its share first" is the one that works in practice.
+- **Weak points, plainly:**
+  - (a) **My first rule failed and I replaced it.** I first had the salting house take only fish the stalls had not sold. In the test town every fish is sold every day, so nothing was ever salted (two failed runs, one of which also broke the boatyard by adding fishers). The rule now takes its share before the stalls, which means **a salting house makes fresh fish scarcer for families**. In the test town that cost nothing visible, but in a hungry town it would.
+  - (b) **The fish taken does not need carrying** and the salting house does not need to be near the fishers or the shore. It also needs no worker family.
+  - (c) The half-and-half split between stall and ship is fixed in data; there is no control for it in the game.
+  - (d) The salting house and its stall are stand-in models; Build cards reuse other pictures.
+  - (e) A town's limit on salt does not stop the ship bringing it; the script's limit of 10 salt had no effect and I left the import at 5 a call against 2 used a day (14 salt in stock at the end).
+  - (f) The salted fish stall needs yet another seller from a plain home.
+- **Only you can judge:** whether salting should compete with the stalls for fish (as now) or only use surplus; whether salted fish should be dearer still.
+- **Checks:** rule tests 0 failed in 33 files (works test now 25 checks, trade test 133; new: **no salt means no fish is taken; fish is set aside one share a family and no more than wanted; salted fish sold from the stock, unsold stays; with a half share only half is put out**). Records add up on all 123 town-days. Fresh start PASS. UI checks 0 faults. Download 62419340 bytes.
+- **Switch:** Test tools, **Mills and works** (off = mills and salting houses stand idle and take no fish).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.116 · Boatyard
 **See it:** open the game (hard refresh); the label reads **v1.116 · Boatyard**. Start a new game: the town owns **3 gozzi**. Give a fourth house the fishing function and click it: one family is "idle: no boat". Then: (1) Build, Harbour, **Boatyard** (20 coin), click on the shore; (2) click the boatyard and press **Build a gozzo: 2 wood, 3 coin, 2 days**; (3) two rent days later a note says a gozzo is launched and the fourth family fishes. The same pop-up lists the town's boats and how many are in use. A sea route, an outpost camp and a founding voyage each say "the town has no leudo (or tartana, gozzo): order one at a boatyard" until one is built.

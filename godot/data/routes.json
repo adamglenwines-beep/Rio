@@ -84,6 +84,14 @@
   },
   "oil": {
    "name": "olive oil"
+  },
+  "salt": {
+   "name": "salt",
+   "stored": true
+  },
+  "salted_fish": {
+   "name": "salted fish",
+   "stored": true
   }
  },
  "keep": {
@@ -95,7 +103,9 @@
   "tiles": 0,
   "lime": 0,
   "grain": 0,
-  "flour": 0
+  "flour": 0,
+  "salt": 0,
+  "salted_fish": 0
  },
  "most_routes": 4,
  "sail": {

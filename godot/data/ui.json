@@ -42,7 +42,9 @@
    "bread_stall": "lemon_stall",
    "mill": "store_house",
    "oil_stall": "lemon_stall",
-   "boatyard": "slipway"
+   "boatyard": "slipway",
+   "salted_fish_stall": "fish_stall",
+   "salting_house": "store_house"
   },
   "jobs": {
    "home": "home",
@@ -232,6 +234,7 @@
     "pottery_stall",
     "bread_stall",
     "oil_stall",
+    "salted_fish_stall",
     "market_stall",
     "osteria"
    ]
@@ -246,6 +249,7 @@
     "cart_shed",
     "lime_kiln",
     "mill",
+    "salting_house",
     "olive_press"
    ],
    "rest": true
