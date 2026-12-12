@@ -5151,7 +5151,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Play.on and not s.has("site"):
 		show_town(int(s.get("town", 0)))                       # the top bar shows the town of the thing clicked (F1)
 	var n: Array = shown().get("needs", {}).get(str(sc.serves), [0, 0])
-	body.text = "Serves: %s\nIn the whole town %d of %d families have %s in reach." % [str(sc.serves), int(n[0]), int(n[1]), str(sc.serves)]
+	body.text = "Serves: %s" % str(sc.serves)
+	if int(n[1]) > 0:                                        # M4: only for a building that meets a need counted this way
+		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Play.on and Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
 		body.text += "\nBelongs to %s." % str(Towns.book(int(s.get("town", 0))).name)
 	if s.has("site"):                                          # a town being founded (T2)
