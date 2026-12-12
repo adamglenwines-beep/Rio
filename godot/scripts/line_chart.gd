@@ -150,4 +150,4 @@ func _draw() -> void:
 
 
 static func _num(v: float) -> String:
-	return str(int(v)) if absf(v - round(v)) < 0.05 else "%.1f" % v
+	return str(roundi(v)) if absf(v - round(v)) < 0.05 else "%.1f" % v
