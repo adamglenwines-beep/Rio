@@ -148,7 +148,7 @@ understand and correct the issue." Factorio's production screen is the model.
 - [x] v1.106 **C2 · Carts and lane types.** Carts carry the most but **only on ramped or flat lanes,
   never steps** (both lane types exist from the slope test). A cart shed or similar placeable
   (Claude's pick). *Done when* a test shows a cart route blocked by steps and opened by a ramp.
-- [in progress: run/C3] **C3 · Land and sea joined up; sea usually the efficient choice.** Goods reach a boat by
+- [x] v1.107 **C3 · Land and sea joined up; sea usually the efficient choice.** Goods reach a boat by
   land carriers and leave it the same way, so a route is only as fast as the carriers at both
   ends. Without a dock, the boat beaches and porters carry one small load at a time; a dock
   speeds loading. Routes can run between any two docks, including within one coast. Land cost
@@ -161,7 +161,7 @@ understand and correct the issue." Factorio's production screen is the model.
   is cheaper by land.
 
 ### Part 4: M · Building materials
-- [ ] **M1 · Stone remembers where it came from.** Stone stays one good for the rules, but each
+- [in progress: run/M1-stone] **M1 · Stone remembers where it came from.** Stone stays one good for the rules, but each
   load carries its origin. Quarry kinds (Claude's picks, in data): **Capraia** dark volcanic,
   **Giannutri** pale limestone, **Palmaria** grey stone with **Portoro** (black and gold) as a
   rare kind, and a **slate** quarry spot on one island (Ligurian roofs are slate from inland
