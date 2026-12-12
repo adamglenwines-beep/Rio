@@ -30,7 +30,9 @@ that only catches the shadow. The view direction for each icon is in the `ICONS`
 - **Set B (build cards and house-job badges):** master and game file both 256 x 192.
 - Set B game files are 256-colour PNGs with dithering (about 18 KB each instead of 60 KB). The
   rounded corners stay soft. Set A files and all masters are full colour.
-- The whole `godot/ui/icons/` folder is about 1.25 MB (limit: 1.5 MB).
+- The whole `godot/ui/icons/` folder was about 1.25 MB at U2 (that brief's limit: 1.5 MB). With the ten
+  G9 pictures it is about 1.96 MB: 0.2 MB of game files and 0.49 MB of masters were added. The masters
+  do not go into the game.
 - **Godot import settings:** `compress/mode=0` (lossless) and `mipmaps/generate=true`. This is
   the brief's exception to the project rule of lossy textures: small UI pictures must stay crisp,
   and mipmaps make the 96 px file look clean when drawn at 28 px.
@@ -113,3 +115,69 @@ Checked on `icons-topbar-28px.jpg`. Three rounds.
 - The plate is light. Pale objects (chapel, fish belly) have less contrast than dark ones.
 - Kit models are flat colour and new ones textured, so the two families do not match exactly.
 - Nobody has seen these in the game: the 28 px check is a scaled-down picture, not the real bar.
+
+## Added in G9 (12 Dec 2026, branch `run/G9-assets`): stalls, osteria, church, five house jobs
+Ten more set B pictures (256 x 192), made with the same script, plate, light and sizes. Until now
+every stall borrowed the fish stall's card, the osteria the store house's, the churches the
+chapel's and the new house jobs the plain home's. **The game does not use the new names yet**:
+`godot/data/ui.json` still has to be pointed at them.
+
+Render only these (about 20 seconds each on a free machine):
+```
+python3 tools/kit/props/icons.py --no-sheets --only shellfish_stall,lemon_stall,clothing_stall,osteria,church,shellfish,lemon_grower,winemaker,fibre_gatherer,clothing_workshop
+```
+`--no-sheets` is new: it leaves the contact sheets in `godot/screenshots/icons/` alone (they were
+not rebuilt in G9, so they still show only the first 21 pictures).
+
+| Icon | Shows | Seen from | Rendered from |
+| --- | --- | --- | --- |
+| `shellfish_stall` | stall with trays of mussels and scallops, two domed lobster pots in front | the left | kit: `market/stall_canopy.glb`, `buildings/display_shellfish.glb`, `harbour/lobster_pot.glb` |
+| `lemon_stall` | stall with baskets of fruit, three baskets of lemons in a row in front | straight on | kit: `market/stall_canopy.glb`, `market/display_fruit.glb` (Fill2), `resources/lemon_basket.glb` |
+| `clothing_stall` | stall with white and blue bolts of cloth, white and red bolts stacked in front | its right end | kit: `market/stall_canopy.glb`, `goods/linen_bolts.glb` |
+| `osteria` | ochre house, open arched door, sign, vine pergola with a table | the left | kit: `buildings/osteria.glb` |
+| `church` | rustic stone church: gable front with wheel window, long nave, bell tower | the left | kit: `buildings/church_rustic.glb` |
+| `shellfish` | lobster pot with a tray of mussels and scallops in front | the left | kit: `harbour/lobster_pot.glb`, `buildings/display_shellfish.glb` |
+| `lemon_grower` | two baskets heaped with lemons | the right | kit: `resources/lemon_basket.glb` |
+| `winemaker` | big wine cask on its cradle, basket of grapes | the left | kit: `resources/wine_cask.glb`, `goods/grape_basket.glb` |
+| `fibre_gatherer` | a tied sheaf of stalks standing, another lying | the right | new: `icon_models.sheaf()` |
+| `clothing_workshop` | three stacks of bolts of cloth: white, blue, red | the left | kit: `goods/linen_bolts.glb` (Fill2, Fill1, Fill0) |
+
+### Choices made without asking (G9)
+- **Import settings differ from the first 21.** The G9 brief asked for the project rule
+  (`compress/mode=1`, `compress/lossy_quality=0.85`) on the new `.import` files; the first 21 keep
+  lossless (`compress/mode=0`). The new `.import` files were written by hand from
+  `fish_stall.png.import` (new uid, path hash = md5 of the `res://` path) and **have not been through
+  a Godot import run**; Godot rewrites them if it disagrees.
+- **All four stalls have the same red and white canopy**, because the game draws them all with the
+  kit's plain canopy. They are told apart by the view (fish: from the right; shellfish: from the
+  left; lemon: straight on; clothing: end-on) and by what stands in front (fish crates, two domed
+  pots, three yellow baskets, stacks of cloth). The things in front are 1.5 times life size.
+- **Some cloth is dyed blue and red for the picture** (`dye()` in `icons.py`). The kit's linen is
+  all off-white, and a stack of white rolls reads as pipes or peeled logs. The game shows white.
+- **`winemaker` is the cask, not the `cellar_door` model**: the cellar door is another green arched
+  door, like `store_house` and `osteria`. A cask on its side is a shape no other card has.
+- **`shellfish` uses the lobster pot** because that is the prop the game puts by a shellfish
+  family's door (`trades.json`), with the mussel tray to say "shellfish" rather than "basket".
+- **`church` is the rustic church for both churches.** No second picture was made.
+- **`fibre_gatherer` is deliberately plain** (the good is a placeholder): one new model, a sheaf.
+
+### Telling them apart small (G9, checked at 64 x 48 beside the old ones)
+| Pair | Risk | What separates them |
+| --- | --- | --- |
+| `fish_stall` / `shellfish_stall` | same canopy, grey-blue goods | mirrored view; round wicker pots in front instead of flat crates. **The weakest pair.** |
+| `lemon_stall` / other stalls | same canopy | the only one seen straight on (canopy is a flat band); a row of yellow |
+| `clothing_stall` / other stalls | same canopy | narrow end-on stall, the picture's lower left is cloth in white, blue, red |
+| `osteria` / `home` / `store_house` | houses | ochre, seen from the left, pergola and greenery at the right foot; home is pink, store is grey stone |
+| `church` / `chapel` | both churches | church is grey stone, long and low with a square tower, seen from the left; chapel is white with a red roof, seen from the right |
+| `clothing_workshop` / `clothing_stall` | same cloth | no canopy: low and wide |
+| `fibre_gatherer` / `woodcutter` | brown sticks | sheaf is pale straw, tall and thin with a tie; no axe, no block |
+| `lemon_grower` / `lemon_stall` | lemons | two big baskets, no canopy |
+
+### What is weak (G9)
+- **`shellfish_stall`** is too like `fish_stall` if both are shown tiny: only the facing and the pots differ.
+- **`clothing_stall`**: the stall itself is small in the frame, because end-on it is narrow.
+- **`fibre_gatherer`**: reads as "bundle of sticks or straw", nothing more (as intended), and the lying sheaf is untidy.
+- **`church`**: the stone and slate are grey on a grey-ochre plate: lower contrast than the chapel.
+- **`winemaker`**: the grapes are a dark blob at small size; the cask carries it.
+- **`shellfish`**: the mussels are near black; the scallops and the pot carry it.
+
