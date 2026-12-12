@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.113 | Upgrades by hand | Nothing upgrades by itself any more. A house whose families meet every need gets a gold marker and "READY TO UPGRADE" in its pop-up; you click Upgrade and the town pays. The well's pop-up has "Upgrade every ready house". | Test tools, Upgrades automatic | |
 | v1.112 | Wealth on houses | A plastered house shows how its families fare, by your bands: poor (under 30% of needs met), middle (30 to 79%), rich (80% and over). The game already drew this; this version puts it behind a switch, checks the bands, and shows the three side by side. | Test tools, Wealth shown on houses | |
 | v1.111 | Lime and bare stone | A lime kiln burns stone and wood into lime. A home moving up to level 2 now needs 1 lime for its plaster. Level 1 houses are bare rough stone in the colour of their island's rock; plaster arrives with level 2. The kiln is a stand-in model (no Blender in this session). | Test tools, Lime (rules and look); Local materials (look) | |
 | v1.110 | Clay and pottery | A new chain: clay diggers at a marked clay bank, potters who turn clay into pots (and roof tiles as a by-product), a pottery stall. Prosperous (level 3) families now ask for pottery. Each clay bank has a colour and the town's pots take it. | no single switch: see the entry | |
@@ -103,6 +104,30 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.113 · Upgrades by hand
+**See it:** open the game (hard refresh); the label reads **v1.113 · Upgrades by hand**. Play until a family has water, food, fuel and a shrine (and the town has a lime kiln, 2 stone, 2 wood and 1 lime). A gold "▲ upgrade" marker appears over the house and a note says how many houses are ready. Then either (1) click the house (Functions tool) and press **Upgrade to level 2**, or (2) click the town's well and press **Upgrade every ready house (n)**. If the town cannot pay, the note says what is missing and the house stays ready.
+![v1.113 upgrades](godot/screenshots/review/v1.113-upgrades.jpg)
+*The fresh-start game on day 14 with the script's approvals held back: markers over the ready houses, and a ready house's pop-up with its Upgrade button.*
+- **What changed (rules):**
+  - A family that meets every need of its level no longer moves up by itself. Its house is **ready**; it moves up only when approved, and the approval is used up whether or not the town could pay.
+  - One approval is one level for the families of that house that are ready.
+  - The cost is unchanged and is spent at the moment of approval.
+- **Fresh-start game:** PASS. The script approves every ready house once a day, as a player pressing the well's button would; it approved 296 upgrades in 95 days and was never refused for want of materials. New pass mark: upgrades are by hand and the script approved at least one.
+![production graph](godot/screenshots/review/v1.113-production.png)
+- **Claude's read:** this gives the player a say in where stone, wood and lime go, which matters now that stone is tight. The "upgrade all" button keeps it from being a chore.
+- **Weak points, plainly:**
+  - (a) **A house can be ready several times** as each of its families catches up, so a big town produces many small approvals. 296 in one scripted game is a lot of clicks without the well's button.
+  - (b) There is no way to approve a house in advance ("upgrade when ready") or to set a whole town to automatic from the game's own screens; the only automatic mode is the Test tools switch.
+  - (c) The marker is plain text over the roof. It is always drawn on top of other things, so in a dense town markers of houses behind show through.
+  - (d) The marker's glyph (▲) depends on the game font having it; it showed correctly in my pictures, but I have not seen it in the browser build.
+  - (e) Scripted checks other than the fresh-start game (the older play tests) still run with automatic upgrades, because they were written for them.
+  - (f) Approvals are not saved: after a reload ready houses are simply ready again (nothing is lost).
+- **Only you can judge:** whether by-hand upgrades feel like a decision or a chore, and whether the marker should be an icon.
+- **Checks:** rule tests 0 failed in 31 files (new: upgrade test, 11 checks: **no house moves up without approval however long it waits, approval moves only that house and spends the cost once, one approval is one level, an unpaid approval spends nothing**, the switch); fresh start PASS; UI pictures 0 faults. Browser file 62377900 bytes.
+- **Switch:** Test tools, **Upgrades automatic: on/off** (on = as before this version).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.112 · Wealth on houses
 **See it:** open the game (hard refresh); the label reads **v1.112 · Wealth on houses**. Grow a town until some families are well served and some are not, and look along a lane: poor houses have patchy plaster with brick showing, stained walls and faded, broken plank shutters; middle houses have louvred shutters and a plinth; rich houses have fresh paint, pediments over the windows, corner stones and flower boxes. Test tools → **Wealth shown on houses: off** draws every house as middle.

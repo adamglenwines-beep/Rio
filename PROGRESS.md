@@ -2818,3 +2818,10 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Found on the way:** v1.110 (pottery) had left three household checks failing because I had not rerun the whole
   suite after changing level 3's needs. Fixed on run/M3 and merged forward; every test now passes on M3, M4 and M5.
 - **Result:** household test 63 checks, 0 failed; fresh start PASS.
+
+### M6 · Approve upgrades by hand → v1.113 · Upgrades by hand
+- Ready marker, Upgrade button, "Upgrade every ready house" at the well, switch "Upgrades automatic"; the fresh
+  start approves upgrades daily.
+- **Readings taken:** an approval is for one house and one level and is used up at once (no standing approvals).
+  "A button upgrades every ready house in a town" is in the well's pop-up, the town's own panel.
+- **Result:** upgrade test 11 checks, 0 failed; fresh start PASS (296 approvals).

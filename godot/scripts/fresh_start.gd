@@ -479,7 +479,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 				_mark("town_level")
 		for tid in Towns.ids():                                 # M6: the player approves every ready house, each day
 			var was_ready: int = field.ready_houses(tid).size()
-			if was_ready > 0:
+			if was_ready > 0 and not ("--noapprove" in OS.get_cmdline_user_args()):   # --noapprove: for pictures of ready houses
 				var moved: int = field.approve_all_upgrades(tid)
 				approved_ups += moved
 				if moved < was_ready:
