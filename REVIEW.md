@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.126 | Docks matter | A dockhouse now does something: its crane loads and lands boats at its town's dock without carriers (4 units a day at level 1, up to 24 at level 5). Stone and timber go by boat only between two docks; they are no longer landed on a beach. | Test tools, Docks matter | |
 | v1.125 | Islands dressed | Giannutri and Palmaria get what Capraia has: cliff rocks, rocks at the water's edge, terrace walls built of stones with vine rows. Palmaria's shaded west cliff is no longer a dark hole. Palmaria's outline is still Claude's stand-in (no map found). | Test tools, Other islands dressed | |
 | v1.124 | Pots by rule | Pots stand round each piazza's rim by rule (more as the town rises a level; clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well. Every pot in a town, on houses too, is the colour of its clay. | Test tools, Pots by rule | |
 | v1.123 | Trade colours finished | Every trade has its own wall colour (baker rose, potter orange now distinct); neighbours of the same trade never share a shade; a bare stone house shows its trade on its shutters; the Functions row has a colour key under each trade's button. | Test tools, Trade colours | |
@@ -116,6 +117,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.126 · Docks matter
+**See it:** open the game (hard refresh); the label reads **v1.126 · Docks matter**. Place a **dockhouse** (Build, harbour group) at the end of a dock and click it: its pop-up says what its crane does, and **Raise to level N** shows what the next level gives. Try setting up a stone or wood route to a town with no dock: the button says why it cannot.
+![v1.126 dockhouse](godot/screenshots/review/v1.126-dockhouse.jpg)
+*The fresh-start town on day 92 with its dockhouse's pop-up open (the dockhouse stands at the end of the dock, behind the sail). The new line is the last one above the buttons.*
+- **What changed (X1, rules only):**
+  - **The dockhouse's crane.** Each level of dockhouse gives its town's dock a crane that loads and lands a number of units a day with no carriers: 4, 8, 12, 18, 24 at levels 1 to 5. What is left is carried as before (C3). The town's highest dockhouse counts. In the route panel's "By land / By sea" lines, loading time at the dock is shorter by level (1.25 to 3 times as fast).
+  - **Heavy goods need a dock.** Stone and wood (the plan's "large stone and timber") go by boat route only between two docks. The route button says *"Stone needs a dock at both ends (the receiving town has none)."* If a dock is taken away later, the load stays put and the Production screen says why ("no dock"), not "waiting for a carrier".
+  - **Left as before, on purpose:** a founding voyage's settlers still land their few loads of stone by hand (a new town has no dock yet), and an outpost camp's own landing counts as its dock. The slipway does not count as a dock for heavy goods.
+  - Raising a dockhouse now also takes its stone out of the stone-origin book (M1); before it only took it from the stock.
+- **Fresh-start game:** now places a dockhouse at the end of Porto Vecchio's dock and raises it to level 2 (day 89). PASS in 97 days, all 86 steps. It checks that the dockhouse saves time and that stone cannot go to a beach. Coin peak 378, over 300 on 4 days.
+![production graph](godot/screenshots/review/v1.126-production.png)
+- **Claude's read:** small, clean change; it gives the dockhouse a reason to exist and makes the dock a real step before trading stone. The crane numbers are guesses: a level 1 crane (4 a day) matters only in a town short of carriers.
+- **Weak points, plainly:**
+  - (a) The crane is a fixed number a day, not a speed: a town with plenty of mules gains little from it. That is deliberate (simple to read in the pop-up) but may feel weak.
+  - (b) Wood (timber) is all wood: firewood and building timber are one good, so wood routes need docks too.
+  - (c) Nothing new is drawn: the dockhouse's look by level is as before.
+  - (d) The picture shows the pop-up, but the dockhouse itself is hidden behind the trading ship's sail in this view.
+- **Only you can judge:** whether stone and wood needing a dock at both ends is too strict early on, and whether the crane numbers feel worth the cost of raising.
+- **Checks:** rule tests 0 failed in 36 files (new `docks_test.gd`, 18 checks). Fresh start PASS. UI check 0 faults at 1280x720 and 1920x1080 with the dockhouse pop-up open. Download 62474232 bytes (59.6 MiB).
+- **Switch:** Test tools, **Docks matter** (off = a dockhouse is for looks and heavy goods land on a beach, as v1.125).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.125 · Islands dressed
 **See it:** open the game (hard refresh); the label reads **v1.125 · Islands dressed**. Press **Tab** to go to the next island (or click it on the small map, bottom right) and look at Giannutri and Palmaria.

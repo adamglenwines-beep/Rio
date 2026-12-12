@@ -20,6 +20,7 @@ func _initialize() -> void:
 	Haul.ready()
 	Carrying.ready()
 	Haul.on = true
+	Haul.docks_on = false                                       # X1's dock rules have their own test (docks_test.gd)
 	Carrying.on = true
 	var H: Dictionary = Haul.cfg
 	var hold := int(R.cfg.boats.tartana.hold)

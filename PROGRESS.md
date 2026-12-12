@@ -2937,3 +2937,17 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Palmaria's dark west face: flat terrace faces were darkened for wall pieces that were not there (now they
   are); cliff rock away from Capraia gets own light 0.45.
 - Fresh start PASS in 97 days.
+
+### Session change, 13 Dec 2026 (morning, Sydney)
+- The Fable session stopped on V3 when its credit ran out. This session (Opus) took over from the checklist alone:
+  re-ran all rule tests (35 files, 0 failed) and the fresh start (PASS, 97 days) on run/V3, merged and published
+  v1.125 as built. Reading taken: V3's shore rocks are land dressing at the water's edge, not a sea change.
+
+### X1 · Dockhouse and slipway in the game → v1.126 · Docks matter
+- Both were already placeable (B1); the dockhouse's levels changed only its look. Now each level gives the town's
+  dock a crane that loads and lands so many units a day without carriers; stone and wood need a dock at both ends.
+- **Readings taken:** "the dockhouse levels speed loading (C3)": first tried dividing the carriers' effort at the
+  dock, which did nothing (a short haul already counts as the least effort), so the crane is a fixed number of
+  units a day per level. "Heavy goods (large stone, timber)" = the goods stone and wood (one good each). "Need a
+  dock" = for boat routes, at both ends; founding voyages and outpost landings left as before (said in REVIEW).
+- **Fresh start:** places a dockhouse and raises it to level 2: PASS first time, 97 days.

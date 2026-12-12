@@ -174,6 +174,21 @@ func _do(s: Dictionary) -> String:
 			if why == "":
 				field.refresh(false)
 			return why
+		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
+			field.show_town(tid)
+			var dh = null
+			for sv in field.services:
+				if str(sv.kind) == "dockhouse" and int(sv.get("town", 0)) == tid and not sv.has("site"):
+					dh = sv
+			if dh == null:
+				return "%s has no dockhouse to raise" % str(b.name)
+			while int(dh.get("level", 1)) < int(s.n):
+				var why_d: String = field.raise_dockhouse(dh)
+				if why_d != "":
+					return "waiting: %s" % why_d
+				_say("%s raises its dockhouse to level %d: its crane loads %d units a day; purse now %d" % [str(b.name), int(dh.level), Haul.crane(int(dh.level)), int(b.purse)])
+			_mark("dockhouse")
+			return ""
 		"limit":                                            # P4: set the town's limit on a good, or its reserve
 			if s.has("reserve"):
 				while Limits.reserve(b, str(s.good)) < int(s.reserve):
@@ -667,6 +682,15 @@ func _report(ms: int, plan_done: bool) -> bool:
 		else:
 			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
 			ok = false
+	if Haul.docks_on:                                          # X1: the dockhouse and what it saves on a full boat of stone
+		var lv0: int = field.dockhouse_level(int(towns[0]))
+		var tb := Haul.by_sea(hold, 400.0, hold, true, true, 0, 0, "stone")
+		var tf := Haul.by_sea(hold, 400.0, hold, true, true, lv0, 0, "stone")
+		var tbeach := Haul.by_sea(hold, 400.0, hold, true, false, lv0, 0, "stone")
+		print("Fresh start: dockhouse of %s: level %d (its crane loads %d a day); %d stone over 400 m between two docks: %.2f hours with a bare dock, %.2f with this dockhouse; to a beach: %s" % [str(Towns.book(int(towns[0])).name), lv0, Haul.crane(lv0), hold, float(tb.hours), float(tf.hours), "can be done" if bool(tbeach.can) else "not allowed (heavy goods need a dock)"])
+		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and not bool(tbeach.can)
+		print("Fresh start: the dockhouse speeds loading and stone is not landed on a beach: %s" % ("yes" if dh_ok else "NO"))
+		ok = ok and dh_ok
 	if Origins.on:                                             # M1: where each town's stone came from; the counts must add up to the stock
 		var seen := {}
 		for tid in towns:

@@ -711,7 +711,15 @@ func records_day() -> void:
 				var sg := str(r.good)
 				idle.append({"good": sg if Records.is_stored(sg) else Records.day_key(sg), "reason": "no_carrier", "n": int(r.short), "at": q_at, "id": "route %d" % int(r.id),
 					"words": ("%d %s for %s stayed behind: waiting for a carrier on the way" if Routes.is_land(r) else "%d %s for %s stayed on the quay: waiting for a carrier to load or land it") % [int(r.short), str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name)]})
-			if int(r.from) == tid and bool(r.get("empty", false)) and int(r.get("short", 0)) == 0:
+			if int(r.from) == tid and bool(r.get("no_dock", false)):   # X1: stone or timber with no dock at one end
+				var nd_at: Vector2 = b.at
+				var nd = _dock_of(tid)
+				if nd != null:
+					nd_at = nd.at
+				var no_end := str(Towns.book(tid).name) if _dock_of(tid) == null else str(Towns.book(int(r.to)).name)
+				idle.append({"good": str(r.good), "reason": "no_boat", "n": 1, "at": nd_at, "id": "route %d" % int(r.id),
+					"words": "The %s route to %s stays put: %s has no dock (stone and timber need one at both ends)" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), no_end]})
+			if int(r.from) == tid and bool(r.get("empty", false)) and int(r.get("short", 0)) == 0 and not bool(r.get("no_dock", false)):
 				var dock_at: Vector2 = b.at
 				for s in services:
 					if str(s.kind) == "dock" and int(s.get("town", 0)) == tid and not s.has("site"):
@@ -1577,12 +1585,45 @@ static func flag(name: String) -> bool:
 
 
 ## J4: the towns that have a dock, {town id: true}.
+## X1: {town id: the level of its highest dockhouse (0 = a bare dock)} for every town with a dock.
 func docks_by_town() -> Dictionary:
 	var out := {}
 	for s in services:
 		if str(s.kind) == "dock" and not s.has("site"):
-			out[int(s.get("town", 0))] = true
+			out[int(s.get("town", 0))] = dockhouse_level(int(s.get("town", 0)))
 	return out
+
+
+## B1, X1: raise a dockhouse one level, paid from the active town's purse and stone. "" or why not.
+func raise_dockhouse(s: Dictionary) -> String:
+	var lv := int(s.get("level", 1))
+	var LV: Array = harbour_cfg().dockhouse.levels
+	if lv >= LV.size():
+		return "the dockhouse is at its top level"
+	var c := int(LV[lv].coin)
+	var st := int(LV[lv].stone)
+	if Play.on and (Coin.purse < c or int(Trades.stock.get("stone", 0)) < st):
+		return "raising the dockhouse to level %d wants %d coin and %d stone" % [lv + 1, c, st]
+	if Play.on:
+		Coin.purse -= c
+		Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+		if Origins.on:
+			Origins.spend(Towns.book(), st)
+		Records.note(int(Towns.book().id), "coin", "building", c)
+		Records.note(int(Towns.book().id), "stone", "building", st)
+	s["level"] = lv + 1
+	_save_services()
+	services_changed()
+	return ""
+
+
+## X1: a town's highest dockhouse level (0 = none).
+func dockhouse_level(tid: int) -> int:
+	var lv := 0
+	for s in services:
+		if str(s.kind) == "dockhouse" and not s.has("site") and int(s.get("town", 0)) == tid:
+			lv = maxi(lv, int(s.get("level", 1)))
+	return lv
 
 
 ## J4: every town's name by id, for the route lines.
@@ -2071,7 +2112,7 @@ func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String
 	var B: Dictionary = Routes.cfg.boats[boat]
 	var units := int(B.hold)
 	var land := Haul.by_land(units, good, land_effort_between(from_t, to_t), town_has_mules(from_t))
-	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null)
+	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
 	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
 
 
@@ -5986,20 +6027,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var LV: Array = harbour_cfg().dockhouse.levels
 		var said := GameUI.style_label(Label.new(), "text")
 		said.text = "Level %d of %d." % [lv, LV.size()]
+		if Haul.docks_on:                                          # X1: what the level does
+			said.text += " Its crane loads and lands %d units a day at this town's dock without carriers%s." % [Haul.crane(lv), "" if _dock_of(int(s.get("town", 0))) != null else " (once the town has a dock)"]
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
 			var st := int(LV[lv].stone)
 			var can := (not Play.on) or (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
-			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes. Only the look changes for now.", func():
-				if Play.on:
-					Coin.purse -= c
-					Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
-					Records.note(int(Towns.book().id), "coin", "building", c)
-					Records.note(int(Towns.book().id), "stone", "building", st)
-				s["level"] = lv + 1
-				_save_services()
-				services_changed()
+			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: at level %d they load and land %d units a day without carriers." % [lv + 1, Haul.crane(lv + 1)] if Haul.docks_on else "A bigger dockhouse with more cranes. Only the look changes (Docks matter is off).", func():
+				raise_dockhouse(s)
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
@@ -6423,6 +6459,11 @@ func _ui() -> void:
 	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
+		refresh(false))
+	var docks_btn: Button
+	docks_btn = _button(more_box, " Docks matter: %s " % ("on" if Haul.docks_on else "off"), "X1: a dockhouse makes its town's dock load and land boats faster (more with each level), and stone and timber go by boat only between two docks. Off = a dockhouse is for looks and heavy goods land on a beach, as before v1.126", func():
+		Haul.docks_on = not Haul.docks_on
+		docks_btn.text = " Docks matter: %s " % ("on" if Haul.docks_on else "off")
 		refresh(false))
 	lim_btn = _button(more_box, " Production limits and reserves: %s " % ("on" if Limits.on else "off"), "P4: a town's limit on a stored good stops its makers adding to the stock above it; a reserve keeps workshops from using the last of an input. Set them on the Production screen. Off = every setting is ignored", func():
 		Limits.on = not Limits.on

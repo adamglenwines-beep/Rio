@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## X1 · Docks matter (v1.126)
+
+All in `godot/data/haul.json`, under `dockhouse`.
+
+| What it does | Key | Now |
+|---|---|---|
+| Units a day the dockhouse's crane loads and lands without carriers, by level 0 (bare dock) to 5 | `crane` | 0, 4, 8, 12, 18, 24 |
+| How many times as fast a boat loads there (route panel's comparison), by level | `speed` | 1, 1.25, 1.5, 2, 2.5, 3 |
+| Goods that go by boat route only between two docks | `heavy` | stone, wood |
+| The cost of each level (unchanged since B1) | `harbour.json` `dockhouse.levels` | 80 coin; then 80+6, 140+10, 220+16, 320+24 stone |
+
 ## V3 · Islands dressed (v1.125)
 
 | What it does | File | Key | Now |
