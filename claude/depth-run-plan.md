@@ -90,14 +90,14 @@ New:
 ## The checklist
 
 ### Part 1: K · Playable without help (fixes from v1.94)
-- [in progress: run/K1] **K1 · The fresh-start game, no top-ups.** A scripted game that starts a new game from one
+- [x] v1.95 **K1 · The fresh-start game, no top-ups.** A scripted game that starts a new game from one
   fishing house and plays forward with **no coin, stone or makers added by hand**: grows a town,
   reaches house level 3 in some houses, raises the town a level, spends a development point,
   founds a town by boat, sets a route, uses the trade post and runs an outpost. Retune coin, costs
   and **trade post prices** until it can, keeping coin tight early **and** late (v1.93 earned 112
   coin in one call). Report the coin curve and say what changed. *Done when* the script reaches
   all of the above with no top-ups and coin does not pile up.
-- [ ] **K2 · Boats steer round land.** Founding, route and outpost boats follow sea lanes or
+- [in progress: run/K2] **K2 · Boats steer round land.** Founding, route and outpost boats follow sea lanes or
   waypoints round the islands, never across land, from every dock. Standard game method (a
   navigation grid or waypoint graph on the sea; Claude's pick). *Done when* a test sails from
   every dock to every other and no path crosses land, and a few frames show it.
