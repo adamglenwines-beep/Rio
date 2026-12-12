@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.114 · Bread (12 Dec 2026, depth run chunk S1)
+- `scripts/works.gd` (`Works`, rules only) + `data/works.json`: placed buildings that turn stored goods into others
+  each rent day (`Works.day(stock, kept, limits, reserves)`); the mill is the first. `PlotField.works_day(tid)` runs
+  it after the kilns and writes records (`mill_made`, `mill`); `book.works_last` feeds the pop-up.
+- Data only: trade `baker`, stall `bread_stall`, goods `bread` (food), `grain`, `flour`; trade post imports grain.
+- Test tools: "Mills and works". Tests: `tests/works_test.gd` (16). Fresh start: mill, bread stall, baker, grain
+  import after the second town settles; mark `bread`.
+
 ## v1.113 · Upgrades by hand (12 Dec 2026, depth run chunk M6)
 - `scripts/upgrades.gd` (`Upgrades`, rules only) + `data/upgrades.json`: `may(house, level)`, `approve`, `begin`/`end`
   around `households.step`, `ready` (house id → level, families), `auto`.

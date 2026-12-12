@@ -195,6 +195,21 @@
    "tip": "Turns one clay from the town's stock into pots for ten families each day, itself included, and carries them to the pottery stall. Each working family also adds one stack of roof tiles to the town's stock. Idle with no clay.",
    "colour_name": "terracotta",
    "brush": "potter"
+  },
+  "baker": {
+   "label": "Bakers",
+   "colour": [
+    0.86,
+    0.72,
+    0.42
+   ],
+   "ground": "workshop",
+   "pick": "A baker (oven below, home above)",
+   "now": "a baker's house",
+   "one": "baker's house",
+   "tip": "Bakes focaccia from one flour of the town's stock each day: bread for eight families, itself included, carried to the bread stall. Flour comes from a mill, which grinds imported grain. Idle with no flour.",
+   "colour_name": "wheat yellow",
+   "brush": "baker"
   }
  },
  "shop": {

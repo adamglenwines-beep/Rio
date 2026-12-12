@@ -1711,6 +1711,20 @@ func lime_day(tid: int) -> void:
 		Records.note(tid, "wood", "kiln", int(r.wood))
 
 
+## S1: a town's works (the mill) turn the day's stored goods into others. What they did is
+## kept in book.works_last for their pop-ups.
+func works_day(tid: int) -> void:
+	var b := Towns.book(tid)
+	var r := Works.day(b.stock, b.get("kept", []), b.get("limits", {}), b.get("reserves", {}))
+	b["works_last"] = r
+	for kind in r:
+		var W: Dictionary = Works.cfg.works[kind]
+		for g in r[kind].made:
+			Records.note(tid, str(g), str(W.made_reason), int(r[kind].made[g]))
+		for g in r[kind].used:
+			Records.note(tid, str(g), str(W.used_reason), int(r[kind].used[g]))
+
+
 ## M4: is this house bare stone (level 1, lime on, Local materials on)?
 func house_bare(h: Dictionary) -> bool:
 	return Play.on and Origins.looks and Lime.bare(int(h.get("level", 1)))
@@ -4053,6 +4067,7 @@ func _play_tick(delta: float) -> void:
 			stone_day(tid, int(b.stock.get("stone", 0)))          # M1: (before the day's stone goes in) what the quarries made is of their own quarry
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
 			lime_day(tid)                                         # M4: the kilns burn
+			works_day(tid)                                        # S1: the mills grind
 			Origins.settle_book(b)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
@@ -5304,6 +5319,21 @@ func _fill_service_popup(s: Dictionary) -> void:
 			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
 		if not Lime.on:
 			body.text += "\nLime is switched off in Test tools: the kiln does nothing."
+	if Works.is_works(str(s.kind)) and Play.on:               # S1
+		var wb := Towns.book(owner_town(s.at))
+		var W: Dictionary = Works.cfg.works[str(s.kind)]
+		var wl: Dictionary = wb.get("works_last", {}).get(str(s.kind), {})
+		var have: Array = []
+		for g in (W.takes.keys() + W.makes.keys()):
+			have.append("%d %s" % [int(wb.stock.get(g, 0)), str(g)])
+		body.text += "\nThe town holds %s. Yesterday its %ss made %s from %s." % [" and ".join(have), str(W.name),
+			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
+		if str(wl.get("why", "")) != "":
+			body.text += "\n%d stood idle: %s." % [int(wl.idle), str(wl.why)]
+		if W.takes.has("grain") and int(wb.stock.get("grain", 0)) < int(W.takes.grain):
+			body.text += "\nGrain comes by the trading ship: build a trade post at the dock and ask for grain there."
+		if not Works.on:
+			body.text += "\nMills and works are switched off in Test tools: it does nothing."
 	if str(s.kind) == "pottery_stall" and Play.on:            # M3
 		var tc := town_clay(owner_town(s.at))
 		if not tc.is_empty():
@@ -5914,6 +5944,11 @@ func _ui() -> void:
 		Lime.on = not Lime.on
 		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
 		repaint()
+		refresh(false))
+	var works_btn: Button
+	works_btn = _button(more_box, " Mills and works: %s " % ("on" if Works.on else "off"), "S1: a mill grinds imported grain into flour for the bakers each rent day. Off = mills stand idle (bakers then have no flour unless it is bought ready ground)", func():
+		Works.on = not Works.on
+		works_btn.text = " Mills and works: %s " % ("on" if Works.on else "off")
 		refresh(false))
 	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():

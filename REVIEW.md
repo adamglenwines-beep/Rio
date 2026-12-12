@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.114 | Bread | Grain comes by the trading ship, a mill grinds it into flour, a baker family bakes focaccia and a bread stall sells it. Bread is a fourth food. | Test tools, Mills and works | |
 | v1.113 | Upgrades by hand | Nothing upgrades by itself any more. A house whose families meet every need gets a gold marker and "READY TO UPGRADE" in its pop-up; you click Upgrade and the town pays. The well's pop-up has "Upgrade every ready house". | Test tools, Upgrades automatic | |
 | v1.112 | Wealth on houses | A plastered house shows how its families fare, by your bands: poor (under 30% of needs met), middle (30 to 79%), rich (80% and over). The game already drew this; this version puts it behind a switch, checks the bands, and shows the three side by side. | Test tools, Wealth shown on houses | |
 | v1.111 | Lime and bare stone | A lime kiln burns stone and wood into lime. A home moving up to level 2 now needs 1 lime for its plaster. Level 1 houses are bare rough stone in the colour of their island's rock; plaster arrives with level 2. The kiln is a stand-in model (no Blender in this session). | Test tools, Lime (rules and look); Local materials (look) | |
@@ -104,6 +105,32 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.114 · Bread
+**See it:** open the game (hard refresh); the label reads **v1.114 · Bread**. You need a dock and a trade post first. Then: (1) click the trade post and press the **+** beside grain, so the ship brings 5 grain each call (1 coin each); (2) Build, Work and stores, **Mill** (30 coin); (3) Functions, click a plain house, choose **A baker**; (4) Build, Food and market, **Bread stall** (30 coin) near the piazza. After the ship's next call the mill grinds, the baker bakes and the stall sells. Click the mill or the stall to see the day's numbers.
+![v1.114 bread](godot/screenshots/review/v1.114-bread.jpg)
+*The end of the fresh-start game. Top: the mill's pop-up (the mill itself is one of the plain white stand-in huts on the hill). Bottom: the bread stall's pop-up.*
+- **What changed (rules):**
+  - **Grain** and **flour** are new stored goods. Grain can be bought from the trading ship (1 coin); flour too, ready ground (2 coin).
+  - A **mill** (placed building) grinds 2 grain into 2 flour each rent day. It stops when the town holds 6 flour, and says why when idle.
+  - A **baker family** (house function) uses 1 flour a day and bakes focaccia for 8 families, itself included.
+  - A **bread stall** sells it. Bread is a food like fish, so it counts as one of the two (or three) kinds of food levels 2 and 3 ask for.
+  - The mill runs on a small general rule for "works" (buildings that turn stored goods into others), which the olive press and salting house can reuse.
+- **Fresh-start game:** PASS. Bread first sold on day 92; on the last day it fed 14 families. New pass mark: focaccia sold at a bread stall.
+![production graph](godot/screenshots/review/v1.114-production.png)
+- **Claude's read:** the chain works end to end and gives the trade post its first import that feeds people. It is a coin-for-food trade: 1 coin of grain feeds 8 families.
+- **Weak points, plainly:**
+  - (a) **The mill and the bread stall are stand-ins.** The mill is a plain white hut with sacks; the stall is the common canopy with a sack and a crate. Their Build cards reuse other buildings' pictures, and the baker reuses the workshop icon.
+  - (b) **The test game had to put bread late** (after the second town is founded). Built earlier, the baker and the stall's seller took two of the free families the quarry camp needed, and the game stalled. Free families are the tightest thing in the game now.
+  - (c) If you ask for grain before you have a mill it simply piles up and costs coin (my second try lost 80 coin this way). Nothing warns you.
+  - (d) One mill feeds two bakers at most. The numbers are first guesses.
+  - (e) Bread is called "focaccia" in the panels and "bread" in the building names; say which you want.
+  - (f) Late in the test game the first town gains only 2.6 coin a day; the economy is still thin at the end.
+- **Only you can judge:** whether the mill should be a building (as now) or a house function like the potter, and whether bread should be cheaper or dearer than fish.
+- **Checks:** rule tests 0 failed in 32 files (new: works test, 16 checks: **a mill grinds only with grain, stops when the town has enough flour, respects the town's limits and reserves, does nothing when switched off**). Fresh start PASS. UI checks 0 faults. Download 62388032 bytes.
+- **Switch:** Test tools, **Mills and works** (off = mills stand idle).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.113 · Upgrades by hand
 **See it:** open the game (hard refresh); the label reads **v1.113 · Upgrades by hand**. Play until a family has water, food, fuel and a shrine (and the town has a lime kiln, 2 stone, 2 wood and 1 lime). A gold "▲ upgrade" marker appears over the house and a note says how many houses are ready. Then either (1) click the house (Functions tool) and press **Upgrade to level 2**, or (2) click the town's well and press **Upgrade every ready house (n)**. If the town cannot pay, the note says what is missing and the house stays ready.

@@ -1,0 +1,14 @@
+{
+ "about": "S1: works. A works is a placed building that turns stored goods into other stored goods each rent day (rules in scripts/works.gd). takes = what one building uses a day; makes = what it adds to the town's stock; keep_most = it stops while the town holds this much of what it makes (the town's own limit on that good wins when limits are on). made_reason, used_reason = the lines in records.json the day's sums go under. on = the Test tools switch 'Mills and works'. The mill: grain comes by the trading ship (trade_post.json), 2 grain make 2 flour, and a baker family uses 1 flour a day (trades.json).",
+ "on": true,
+ "works": {
+  "mill": {
+   "name": "mill",
+   "takes": {"grain": 2},
+   "makes": {"flour": 2},
+   "keep_most": 6,
+   "made_reason": "mill_made",
+   "used_reason": "mill"
+  }
+ }
+}

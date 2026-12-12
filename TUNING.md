@@ -5,6 +5,18 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## S1 · Bread (v1.114)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Grain a mill grinds a day, and flour it gives | `works.json` | `works.mill.takes`, `makes` | 2 grain → 2 flour |
+| Flour in the town at which mills stop | `works.json` | `works.mill.keep_most` | 6 |
+| Families one baker feeds; flour used a day | `trades.json` | `trades.baker.feeds`, `uses.each` | 8; 1 |
+| Price of grain and of flour from the ship | `trade_post.json` | `goods.grain.buy`, `goods.flour.buy` | 1; 2 |
+| What the ship pays for unsold bread | `trade_post.json` | `goods.bread.sell` | 0.5 |
+| Cost and upkeep of the mill and the bread stall | `coin.json` | `mill`, `bread_stall` | 30 and 1 each |
+| Mills on or off | `works.json` | `on` | true |
+
 ## M6 · Upgrades by hand (v1.113)
 
 | What it does | File | Key | Now |
