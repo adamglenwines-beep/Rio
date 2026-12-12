@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.121 · Piazza size"
+const VERSION := "v1.122 · Natural terraces"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -287,6 +287,8 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
+		Island.natural = false
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
@@ -2334,6 +2336,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			Towns.look = clampi(int(a.trim_prefix("--welllook=")), 0, 5)
 	field = PlotField.new()
 	field.mats = mats
+	field.rebuild_hook = _rebuild                             # L3
 	field.building_hook = func(root: Node3D, which: String) -> void:   # B1: a piazza-scene building placed in the game
 		for spec in EXTRA:
 			if str(spec.name) == which:

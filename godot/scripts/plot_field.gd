@@ -144,6 +144,7 @@ var _brush_skip := {}
 var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
 var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
+var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
 var reach_view := "off"                      # off / all / one need
@@ -6440,6 +6441,12 @@ func _ui() -> void:
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
+	var nat_btn: Button
+	nat_btn = _button(more_box, " Natural terraces: %s " % ("on" if Island.natural else "off"), "L3: terrace walls wander along the hill's contours, are lower on gentle ground, end raggedly and have more steps. Off = the even, ruled terraces. Switching rebuilds the whole scene and changes ground heights a little: do it before you start a town.", func():
+		Island.natural = not Island.natural
+		Island.reset()
+		if rebuild_hook.is_valid():
+			rebuild_hook.call())
 	var psz_btn: Button
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)

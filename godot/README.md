@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.122 · Natural terraces (12 Dec 2026, depth run chunk L3)
+- `island.gd`: `_bake_natural` reworks each island's height and terrace grids once as its file is read
+  (`Island.natural`, `Island.NT` = `ground.json terraces_natural`). Everything downstream is unchanged and reads
+  the reworked grids. `--ruledterraces` gives the file's own terraces (before pictures).
+- `terrace_walls.gd`: in natural mode steps and vines accept lower walls (`steps_tw`, `steps_height`,
+  `steps_run`, `vines_tw`, `steps_every`).
+- `plot_field.rebuild_hook` (set by main.gd to `_rebuild`) for the Test tools switch.
+
 ## v1.121 · Piazza size (12 Dec 2026, depth run chunk L2)
 - `towns.gd`: `well_r`, `radius_at(at)`, `set_radii(services)`, `area_of`, `next_size`, `fronted`, `piazza_counts`;
   `level_missing` and `level_lines` read `counts.piazza_area` / `piazza_front`; `town_at`, `stall_check`,
