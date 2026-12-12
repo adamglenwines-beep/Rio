@@ -579,7 +579,7 @@ func _play_island(nm: String) -> void:
 	var boat_cargo := {}
 	var boat_settlers := 0
 	if second:                                               # J3: the founding goods go by boat from the first town
-		var BT: Dictionary = TI.get("boat", {})
+		var BT: Dictionary = Play.cfg.get("test_boat", {})
 		var dock = null
 		for o in field.services:
 			if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:
