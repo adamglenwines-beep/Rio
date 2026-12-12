@@ -489,9 +489,45 @@ func _report(ms: int, plan_done: bool) -> bool:
 		cl.append("%d m (straight %d m, %d legs)" % [int(SeaLanes.length(c)), int(straight), (c as PackedVector2Array).size() - 1])
 	print("Fresh start: boat courses: %s; %d of %d cross land" % [", ".join(cl), over_land, cl.size()])
 	ok = ok and over_land == 0
+	# P1: the production records of every town and day add up against the stock, with nothing unexplained
+	var rec := {}
+	var entries := 0
+	var faults := PackedStringArray()
+	var idle_days := 0
+	for tid in Records.days:
+		rec[str(tid)] = {"name": str(Towns.book(int(tid)).name), "first": int(Records.days[tid][0].day), "goods": {}}
+		for key in Records.keys([tid]):
+			rec[str(tid)].goods[key] = {"name": Records.name_of(key), "stored": Records.is_stored(key), "made": [], "used": [], "in": [], "out": [], "lost": [], "stock": []}
+		for e in Records.days[tid]:
+			entries += 1
+			idle_days += 1 if not (e.get("idle", []) as Array).is_empty() else 0
+			var f := Records.fault(e)
+			if f != "":
+				faults.append("%s: %s" % [str(Towns.book(int(tid)).name), f])
+			for key in rec[str(tid)].goods:
+				for col in ["made", "used", "in", "out", "lost", "stock"]:
+					rec[str(tid)].goods[key][col].append(int(e.goods.get(key, {}).get(col, 0)))
+	if Records.on:
+		print("Fresh start: production records: %d town-days written; %d do not add up against the stock%s" % [entries, faults.size(), "" if faults.is_empty() else " (first: %s)" % faults[0]])
+		var home_keys := PackedStringArray()
+		for key in Records.keys([home]):
+			var m := 0
+			var u := 0
+			for e in Records.days[home]:
+				m += int(e.goods.get(key, {}).get("made", 0)) + int(e.goods.get(key, {}).get("in", 0))
+				u += int(e.goods.get(key, {}).get("used", 0)) + int(e.goods.get(key, {}).get("out", 0))
+			home_keys.append("%s %d made or brought, %d used or sent" % [Records.name_of(key), m, u])
+		print("Fresh start: %s over the whole game: %s" % [str(Towns.book(home).name), "; ".join(home_keys)])
+		var said := PackedStringArray()
+		for w in Records.latest_idle(Towns.ids()):
+			said.append(Records.idle_words(w))
+		print("Fresh start: idle on the last day: %s" % ("nobody" if said.is_empty() else " | ".join(said)))
+		ok = ok and faults.is_empty() and entries > 0
+	else:
+		print("Fresh start: production records are switched off")
 	print("Fresh start: top-ups by the script: 0 (it has no way to add any)")
-	print("Fresh start: %s" % ("PASS" if ok and coin_ok else "FAIL (%s)" % ("coin piles up" if ok else "not everything was reached")))
+	print("Fresh start: %s" % ("PASS" if ok and coin_ok else "FAIL (%s)" % ("coin piles up" if ok else "not everything was reached, or the records do not add up")))
 	var out := FileAccess.open("user://fresh_start_curve.json", FileAccess.WRITE)
 	if out:
-		out.store_string(JSON.stringify({"marks": marks, "curve": curve}))
+		out.store_string(JSON.stringify({"marks": marks, "curve": curve, "records": rec}))
 	return ok and coin_ok

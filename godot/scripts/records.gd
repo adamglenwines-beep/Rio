@@ -1,0 +1,264 @@
+class_name Records
+extends RefCounted
+## P1 (depth run): the production records. Rules only: this file draws nothing. Numbers and
+## words are in data/records.json.
+##
+## Every rent day each town writes one entry: per good, how much was made, used, brought in,
+## sent out and lost, and what is in stock; and the list of makers that stood idle, each with
+## a reason. Stored goods (stone, wood, fibre) change at many moments in a day (a building
+## bought, a boat unloading): each change is noted when it happens (`note`), and the day's
+## entry adds the notes up (`close`). What the notes do not explain is kept as "other", so
+## start + made + in - used - out - lost = stock always holds, and a test can demand that
+## "other" is nothing. Day goods (fish...) are read from the day's work (Trades.work).
+
+static var cfg := {}
+static var on: bool:
+	get:
+		ready()
+		return bool(cfg.on)
+	set(v):
+		ready()
+		cfg.on = v
+
+## {town id: [entry, ...]} oldest first. An entry is
+## {"day": n, "goods": {key: {"made", "used", "in", "out", "lost", "stock", "start", "by": {reason: n}}},
+##  "idle": [{"good", "reason", "n", "who", "at", "words"}]} (idle only on the latest few days).
+static var days := {}
+static var _open := {}          # {town id: {key: {reason: n}}}: notes since the town's last entry
+static var today := 0            # the island's day number (every town's entry of one day carries the same)
+static var _last := {}          # {town id: {key: stock at the last entry}}
+
+const SIDES := ["made", "used", "in", "out", "lost"]
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/records.json"))
+
+
+static func reset() -> void:
+	days = {}
+	_open = {}
+	_last = {}
+	today = 0
+
+
+## The key a day good is kept under: its own name, unless a stored good has that name too
+## (the woodcutters' wood): then the need it meets ("fuel").
+static func day_key(good: String) -> String:
+	if Routes.stored(good):
+		return str(Trades.cfg.goods[good].need)
+	return good
+
+
+## How a key reads in a panel.
+static func name_of(key: String) -> String:
+	ready()
+	if cfg.names.has(key):
+		return str(cfg.names[key])
+	Trades.ready()
+	if Trades.cfg.goods.has(key) and Trades.cfg.goods[key] is Dictionary and Trades.cfg.goods[key].has("name"):
+		return str(Trades.cfg.goods[key].name)
+	return key
+
+
+## Is this key counted in pieces in a town's stock (or coin), not in families supplied?
+static func is_stored(key: String) -> bool:
+	return key == "coin" or Routes.stored(key)
+
+
+## A stored good (or coin) of town `tid` changed by `n` (+ in, - out) for `reason` (a key of
+## records.json "reasons"). Call it wherever a rule changes a stock.
+static func note(tid: int, key: String, reason: String, n: int) -> void:
+	if n == 0 or not on:
+		return
+	if not _open.has(tid):
+		_open[tid] = {}
+	if not _open[tid].has(key):
+		_open[tid][key] = {}
+	_open[tid][key][reason] = int(_open[tid][key].get(reason, 0)) + absi(n)
+
+
+## The stock a town starts counting from (call when a town's book is opened or a game starts;
+## without it the first entry takes its start from its own notes).
+static func begin(tid: int, stock: Dictionary, purse: int) -> void:
+	if not on:
+		return
+	_last[tid] = {"coin": purse}
+	for g in stock:
+		_last[tid][g] = int(stock[g])
+
+
+static func _blank() -> Dictionary:
+	return {"made": 0, "used": 0, "in": 0, "out": 0, "lost": 0, "stock": 0, "start": 0, "by": {}}
+
+
+static func _add(e: Dictionary, reason: String, n: int) -> void:
+	if n == 0:
+		return
+	e.by[reason] = int(e.by.get(reason, 0)) + n
+	var side := str(cfg.reasons[reason].side)
+	e[side] = int(e[side]) + n
+
+
+## The end of town `tid`'s day number `day`: write its entry. `stock` = the town's stock now,
+## `purse` its coin now, `work` = its day's work (Trades.work), `idle` = the idle makers found
+## outside the trades (outposts, routes, building), `shipped` = {day good: families' worth the
+## boats and the trade post took from what was left unsold}. Returns the entry ({} when off).
+static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {}, idle := [], shipped := {}) -> Dictionary:
+	if not on:
+		return {}
+	ready()
+	Trades.ready()
+	var notes: Dictionary = _open.get(tid, {})
+	var last: Dictionary = _last.get(tid, {})
+	var entry := {"day": day, "goods": {}, "idle": []}
+	var keys := {"coin": true}
+	for g in stock:
+		keys[g] = true
+	for g in notes:
+		keys[g] = true
+	for g in last:
+		keys[g] = true
+	for key in keys:
+		if not is_stored(key):
+			continue
+		var e := _blank()
+		var now := purse if key == "coin" else int(stock.get(key, 0))
+		for reason in notes.get(key, {}):
+			_add(e, reason, int(notes[key][reason]))
+		var net := int(e.made) + int(e.in) - int(e.used) - int(e.out) - int(e.lost)
+		e.start = int(last[key]) if last.has(key) else now - net
+		var odd := now - int(e.start) - net               # what no note explains
+		if odd > 0:
+			_add(e, "other_in", odd)
+		elif odd < 0:
+			_add(e, "other_out", -odd)
+		e.stock = now
+		entry.goods[key] = e
+	# the day goods, from the day's work: made = caught + brought; used = at home + sold;
+	# out = what the boats took of the rest; lost = the rest of the rest
+	for good in work.get("goods", {}):
+		var G: Dictionary = work.goods[good]
+		var e := _blank()
+		_add(e, "made", int(G.get("caught", 0)))
+		_add(e, "route_in", int(G.get("brought", 0)) + int(G.get("brought_store", 0)))
+		_add(e, "eaten", int(G.get("own", 0)))
+		_add(e, "bought", int(G.get("sold", 0)))
+		var rest := int(G.get("left", 0)) + int(G.get("no_stall", 0)) + int(G.get("in_store", 0))
+		var gone := mini(rest, int(shipped.get(good, 0)))
+		_add(e, "route_out", gone)
+		_add(e, "unsold", rest - gone)
+		if int(e.made) + int(e.in) + int(e.used) + int(e.out) + int(e.lost) > 0:
+			entry.goods[day_key(good)] = e
+	entry.idle = (work.get("why", []) as Array).duplicate(true)
+	entry.idle.append_array(idle)
+	if not days.has(tid):
+		days[tid] = []
+	var list: Array = days[tid]
+	list.append(entry)
+	while list.size() > int(cfg.keep_days):
+		list.pop_front()
+	var old := list.size() - 1 - int(cfg.why_days)       # the idle lists are kept for the latest days only
+	if old >= 0 and list[old].has("idle"):
+		list[old].erase("idle")
+	_open[tid] = {}
+	var keep := {}
+	for key in entry.goods:
+		if is_stored(key):
+			keep[key] = int(entry.goods[key].stock)
+	_last[tid] = keep
+	return entry
+
+
+## A town is gone: forget it.
+static func drop(tid: int) -> void:
+	days.erase(tid)
+	_open.erase(tid)
+	_last.erase(tid)
+
+
+## Every key these towns have an entry for, stored goods first, then by name.
+static func keys(tids: Array) -> Array:
+	var seen := {}
+	for tid in tids:
+		for e in days.get(tid, []):
+			for k in e.goods:
+				seen[k] = true
+	var out := seen.keys()
+	out.sort_custom(func(a, b):
+		if is_stored(a) != is_stored(b):
+			return is_stored(a)
+		return str(a) < str(b))
+	return out
+
+
+## One number per day for the last `span` days (fewer if the towns are younger), oldest first,
+## added up over `tids`: `field` is "made", "used", "in", "out", "lost" or "stock".
+## Returns {"first": the first day's number, "values": [...]}.
+static func series(tids: Array, key: String, field: String, span: int) -> Dictionary:
+	var by_day := {}
+	var newest := 0
+	for tid in tids:
+		for e in days.get(tid, []):
+			newest = maxi(newest, int(e.day))
+	var first := maxi(1, newest - span + 1)
+	for tid in tids:
+		for e in days.get(tid, []):
+			if int(e.day) < first or not e.goods.has(key):
+				continue
+			by_day[int(e.day)] = float(by_day.get(int(e.day), 0.0)) + float(e.goods[key][field])
+	var values := []
+	if newest > 0:
+		for d in range(first, newest + 1):
+			values.append(float(by_day.get(d, 0.0)))
+	return {"first": first, "values": values}
+
+
+## The latest entry's breakdown for a key over these towns: {reason: n}.
+static func latest_by(tids: Array, key: String) -> Dictionary:
+	var out := {}
+	for tid in tids:
+		var list: Array = days.get(tid, [])
+		if list.is_empty() or not list[-1].goods.has(key):
+			continue
+		for r in list[-1].goods[key].by:
+			out[r] = int(out.get(r, 0)) + int(list[-1].goods[key].by[r])
+	return out
+
+
+## The idle makers of the latest day over these towns (each entry also gets "town").
+static func latest_idle(tids: Array) -> Array:
+	var out := []
+	for tid in tids:
+		var list: Array = days.get(tid, [])
+		if list.is_empty():
+			continue
+		for w in list[-1].get("idle", []):
+			var c: Dictionary = (w as Dictionary).duplicate()
+			c["town"] = tid
+			out.append(c)
+	return out
+
+
+## Does an entry add up? "" if it does, else what is wrong (for tests): for every good,
+## start + made + in - used - out - lost = stock, and nothing is "other".
+static func fault(entry: Dictionary) -> String:
+	for key in entry.get("goods", {}):
+		var e: Dictionary = entry.goods[key]
+		if is_stored(key):
+			if int(e.start) + int(e.made) + int(e.in) - int(e.used) - int(e.out) - int(e.lost) != int(e.stock):
+				return "%s does not add up on day %d" % [key, int(entry.day)]
+			if int(e.by.get("other_in", 0)) + int(e.by.get("other_out", 0)) != 0:
+				return "%s: %d in and %d out with no reason on day %d" % [key, int(e.by.get("other_in", 0)), int(e.by.get("other_out", 0)), int(entry.day)]
+		elif int(e.made) + int(e.in) != int(e.used) + int(e.out) + int(e.lost):
+			return "%s: made and brought %d, used, sent and lost %d on day %d" % [key, int(e.made) + int(e.in), int(e.used) + int(e.out) + int(e.lost), int(entry.day)]
+	return ""
+
+
+## One idle maker in plain words: "2 fishing families idle: no boat".
+static func idle_words(w: Dictionary) -> String:
+	ready()
+	if str(w.get("words", "")) != "":
+		return str(w.words)
+	return "%s: %s" % [str(w.get("who", "a maker")), str(cfg.idle.get(str(w.reason), str(w.reason)))]

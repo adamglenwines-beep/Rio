@@ -74,9 +74,12 @@ static func change_import(post: Dictionary, good: String, steps: int) -> int:
 ## What the town exports of them is put by for the ship. Returns true if the ship calls today.
 static func day(post: Dictionary, left: Dictionary) -> bool:
 	ready()
+	post["took"] = {}                                         # P1: what was put by today, for the records
 	for g in post.export:
 		if not stored(g):
+			var before := int(post.waiting.get(g, 0))
 			post.waiting[g] = mini(int(post.waiting.get(g, 0)) + int(left.get(g, 0)), int(cfg.waiting_most))
+			post.took[g] = int(post.waiting[g]) - before
 	post.days = int(post.days) + 1
 	return int(post.days) >= int(cfg.ship.every_days)
 
@@ -104,6 +107,7 @@ static func visit(book: Dictionary) -> Dictionary:
 			continue
 		if stored(g):
 			book.stock[g] = int(book.stock.get(g, 0)) - n
+			Records.note(int(book.id), g, "ship_out", n)
 		else:
 			post.waiting[g] = int(post.waiting.get(g, 0)) - n
 		room -= n
@@ -111,6 +115,7 @@ static func visit(book: Dictionary) -> Dictionary:
 		earned += n * float(cfg.goods[g].sell)                  # K1: a price may be a part of a coin; the ship pays whole coin
 	out.earned = int(floor(earned + 0.0001))
 	book.purse = int(book.purse) + int(out.earned)
+	Records.note(int(book.id), "coin", "sold", int(out.earned))
 	room = int(cfg.ship.hold)
 	for g in cfg.import_order:                                # imports, while the purse lasts
 		var want := mini(int(post.import.get(g, 0)), room)
@@ -120,6 +125,8 @@ static func visit(book: Dictionary) -> Dictionary:
 			continue
 		book.purse = int(book.purse) - n * price
 		book.stock[g] = int(book.stock.get(g, 0)) + n
+		Records.note(int(book.id), "coin", "imports", n * price)
+		Records.note(int(book.id), g, "ship_in", n)
 		room -= n
 		out.bought[g] = n
 		out.spent += n * price

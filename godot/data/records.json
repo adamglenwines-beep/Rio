@@ -1,0 +1,43 @@
+{
+ "about": "P1 (depth run): the production records (rules in scripts/records.gd). Every rent day each town writes down, per good: made, used, brought in, sent out, lost, and what is in stock; and why each maker stood idle. Stored goods (stone, wood, fibre) are counted in pieces; day goods (fish, lemons...) in families supplied. Firewood for hearths is the day good 'fuel' (the woodcutters' wood in the stock is 'wood'). on = keep records at all. keep_days = how many days back a town remembers. why_days = for how many of the latest days the list of idle makers is kept. reasons: each way a stored good moves; side says which column it counts in (made / used / in / out / lost); words is how the panel says it. idle: the plain words for each reason a maker stands idle.",
+ "on": true,
+ "keep_days": 400,
+ "why_days": 8,
+ "names": {"fuel": "firewood", "coin": "coin"},
+ "reasons": {
+  "made": {"side": "made", "words": "made by the town's families"},
+  "outpost": {"side": "made", "words": "brought home from outposts"},
+  "rent": {"side": "made", "words": "rent"},
+  "reward": {"side": "made", "words": "rewards for goals reached"},
+  "sold": {"side": "made", "words": "earned from the trading ship"},
+  "workshops": {"side": "used", "words": "used by workshops"},
+  "eaten": {"side": "used", "words": "used at home by the makers"},
+  "bought": {"side": "used", "words": "bought by families at the stalls"},
+  "building": {"side": "used", "words": "spent on buildings"},
+  "homes": {"side": "used", "words": "spent on new homes"},
+  "upkeep": {"side": "used", "words": "upkeep of buildings and the town"},
+  "boats": {"side": "used", "words": "upkeep of boats"},
+  "imports": {"side": "used", "words": "spent at the trading ship"},
+  "route_in": {"side": "in", "words": "brought by your boats"},
+  "ship_in": {"side": "in", "words": "bought from the trading ship"},
+  "founding_in": {"side": "in", "words": "landed by a founding boat"},
+  "back": {"side": "in", "words": "given back when something was taken away"},
+  "route_out": {"side": "out", "words": "sent by your boats"},
+  "ship_out": {"side": "out", "words": "sold to the trading ship"},
+  "founding_out": {"side": "out", "words": "loaded on a founding boat or carried to a new town's site"},
+  "heap_full": {"side": "lost", "words": "lost: no store house, the heap holds no more"},
+  "unsold": {"side": "lost", "words": "left unsold at the end of the day"},
+  "other_in": {"side": "in", "words": "other (not accounted for)"},
+  "other_out": {"side": "out", "words": "other (not accounted for)"}
+ },
+ "idle": {
+  "no_workers": "no worker",
+  "no_input": "no input",
+  "store_full": "store full",
+  "no_boat": "no boat",
+  "no_carrier": "no carrier",
+  "out_of_reach": "out of reach",
+  "nothing_to_sell": "nothing to sell",
+  "no_coin": "no coin"
+ }
+}

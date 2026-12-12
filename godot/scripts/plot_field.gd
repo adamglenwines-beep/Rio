@@ -547,6 +547,49 @@ func outpost_metres(s: Dictionary) -> float:
 
 
 ## The end of a rent day at every outpost: the workers who went and what the boat brought home.
+## P1: the end of the day: every town writes down what it made, used and holds, and who stood
+## idle and why (Records has the rule; this gathers what the outposts, routes and building say).
+func records_day() -> void:
+	if not Records.on:
+		return
+	Records.today += 1
+	for tid in Towns.ids():
+		var b := Towns.book(tid)
+		var idle := []
+		for s in services:                                    # outposts that brought nothing home
+			if s.has("outpost") and int(s.outpost.home) == tid and str(s.outpost.get("last", {}).get("why", "")) != "":
+				var K: Dictionary = Outposts.cfg.kinds[s.outpost.kind]
+				var why := str(s.outpost.last.why)
+				var reason := "no_workers" if why.begins_with("No ") else ("no_coin" if why.contains("cannot pay") else ("no_boat" if why.contains("dock") else "out_of_reach"))
+				idle.append({"good": str(K.good), "reason": reason, "n": int(s.outpost.workers), "at": s.at, "id": "outpost", "words": "The %s brought nothing home: %s" % [str(K.name), why]})
+		for r in Routes.list:                                  # boats that sailed empty
+			if int(r.from) == tid and bool(r.get("empty", false)):
+				var dock_at: Vector2 = b.at
+				for s in services:
+					if str(s.kind) == "dock" and int(s.get("town", 0)) == tid and not s.has("site"):
+						dock_at = s.at
+						break
+				var rg := str(r.good)
+				idle.append({"good": rg if Records.is_stored(rg) else Records.day_key(rg), "reason": "nothing_to_sell", "n": 1, "at": dock_at, "id": "route %d" % int(r.id),
+					"words": "The boat to %s sailed empty: no spare %s to carry" % [str(Towns.book(int(r.to)).name), str(Routes.cfg.goods[r.good].name)]})
+		if home_short.has(tid):                                # homes waiting for materials
+			idle.append({"good": "wood" if str(home_short[tid]).contains("wood") else "stone", "reason": "no_input", "n": 1, "at": b.at, "id": "homes", "words": "No new homes: %s" % str(home_short[tid])})
+		var waiting := 0
+		for s in sites:
+			waiting += 1 if int(house_town.get(s.id, 0)) == tid else 0
+		if waiting > 0 and not Play.home_cost(Play.families(tid) - 1).is_empty():
+			var hands := jobless_homes(tid).size()
+			if Play.carry_speed(hands) < 1.0:
+				idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
+					"words": "%d home%s going up slowly: %d famil%s free to carry, %d wanted" % [waiting, "" if waiting == 1 else "s", hands, "y" if hands == 1 else "ies", int(Play.cfg.home_cost.carriers_wanted)]})
+		var shipped := {}
+		for g in Routes.took.get(tid, {}):
+			shipped[g] = int(shipped.get(g, 0)) + int(Routes.took[tid][g])
+		for g in (b.get("post", {}) as Dictionary).get("took", {}):
+			shipped[g] = int(shipped.get(g, 0)) + int(b.post.took[g])
+		Records.close(tid, Records.today, b.stock, int(b.purse), trade_by.get(tid, {}), idle, shipped)
+
+
 func outposts_day() -> String:
 	Outposts.ready()
 	if not bool(Outposts.cfg.on):
@@ -748,7 +791,9 @@ func voyages_day() -> String:
 		if s == null:                                            # the site was taken away meanwhile: the boat brings its load home
 			for g in ["stone", "wood"]:
 				fb.stock[g] = int(fb.stock.get(g, 0)) + int(v.cargo.get(g, 0))
+				Records.note(int(fb.id), g, "back", int(v.cargo.get(g, 0)))
 			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
+			Records.note(int(fb.id), "coin", "back", int(v.cargo.get("coin", 0)))
 			said = "The boat found no site to land at and brought its load home to %s." % str(fb.name)
 			continue
 		var nb := Towns.book(int(s.town))
@@ -912,6 +957,8 @@ func sites_day() -> String:
 		var got := Founding.deliver(s.site, int(fb.stock.get("stone", 0)), int(fb.purse), conn)
 		fb.stock["stone"] = int(fb.stock.get("stone", 0)) - int(got.stone)
 		fb.purse = int(fb.purse) - int(got.coin)
+		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
+		Records.note(int(fb.id), "coin", "founding_out", int(got.coin))
 		if not conn:
 			said = "The new town's site is waiting: no lane joins it to %s. Draw one with Roads." % (str(fb.name) if str(fb.name) != "" else "the town")
 		elif Founding.done(s.site):
@@ -1342,6 +1389,7 @@ func routes_day() -> String:
 		var b := Towns.book(tid)
 		Routes.used(b)
 		books[tid] = b
+		Records.note(int(b.id), "coin", "boats", mini(int(b.purse), Routes.upkeep(tid)))
 		b.purse = int(b.purse) - mini(int(b.purse), Routes.upkeep(tid))
 		left[tid] = {}
 		var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
@@ -2343,12 +2391,15 @@ func remove_service(at: Vector2) -> bool:
 			var fb := Towns.book(int(gone.site.get("from", 0)))
 			fb.purse = int(fb.purse) + int(gone.site.coin)
 			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
+			Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
+			Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 			Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 		else:
 			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	services.remove_at(best)
 	if Play.on and Towns.is_well(str(gone.kind)):
 		Towns.close_book(gt)
+		Records.drop(gt)
 		_own_sig = ""
 		for i in Play.approved.size():                          # plots approved for it go to whichever town is nearest now
 			if i < Play.approved_town.size() and int(Play.approved_town[i]) == gt:
@@ -3698,6 +3749,7 @@ func _play_tick(delta: float) -> void:
 			note = told
 			if game_ui:
 				game_ui.toast(told)
+		records_day()                                           # P1: every town writes the day down
 		if bool(Play.cfg.get("day_turn", true)):                # K1: every family's day is worked out again each rent day
 			var keep_note := note                                 # (it used to wait for an arrival or a new building)
 			refresh(false)
@@ -3738,6 +3790,8 @@ func arrive(coming: Dictionary) -> void:
 				if not Play.pay_goods(cost, Towns.book(tid).stock):
 					home_short[tid] = Play.home_short(cost, Towns.book(tid).stock)
 					break
+				for g in cost:
+					Records.note(tid, g, "homes", int(cost[g]))
 				home_short.erase(tid)
 				n += 1
 			if n > 0:
@@ -3919,6 +3973,8 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		return true
 	var b := Towns.book(tid)
 	if Play.pay_goods(cost, b.stock):
+		for g in cost:
+			Records.note(tid, g, "homes", int(cost[g]))
 		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
 		upgrade_short.erase(tid)
 		return true
@@ -4960,6 +5016,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				if Play.on:
 					Coin.purse -= c
 					Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
+					Records.note(int(Towns.book().id), "coin", "building", c)
+					Records.note(int(Towns.book().id), "stone", "building", st)
 				s["level"] = lv + 1
 				_save_services()
 				services_changed()
@@ -5305,6 +5363,10 @@ func _ui() -> void:
 	var ft_btn: Button
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
+	var rec_btn: Button
+	rec_btn = _button(more_box, " Production records: %s " % ("on" if Records.on else "off"), "P1: every rent day each town writes down what it made, used and holds of each good, and why makers stood idle. Off = nothing is written (the production screen then stays empty)", func():
+		Records.on = not Records.on
+		rec_btn.text = " Production records: %s " % ("on" if Records.on else "off"))
 	Cargo.ready()
 	var cargo_btn: Button
 	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():
