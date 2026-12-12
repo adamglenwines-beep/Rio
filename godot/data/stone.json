@@ -1,0 +1,45 @@
+{
+ "about": "M1: stone remembers where it came from. Stone is still one good for every rule; beside each town's stone stock the game keeps how much of it came from where (book.stone_from = {origin: pieces}; the numbers always add up to the stock). A quarry family's stone takes the origin of the island it stands on (`islands`), unless its house is within origin_reach metres of a stone spot that has its own `origin` in the island's file (data/islands/*.json: the Portoro quarry on Palmaria, the slate quarry on Giannutri). At a spot whose kind is `rare`, only every rare_every-th piece is of that kind; the rest are the island's ordinary stone. When stone is used or sent away, each origin gives its share (the biggest heaps give first when the shares do not divide). A house or placed building remembers the origin most of its stone had. kinds: name = as shown; words = a plain description; colour = the stone's colour [r, g, b] for M2; roof = it can roof a house (slate). on=false ('Stone origins: off'): nothing is tracked and everything is plain stone.",
+ "on": true,
+ "origin_reach": 30.0,
+ "rare_every": 4,
+ "kinds": {
+  "capraia": {
+   "name": "Capraia dark stone",
+   "words": "dark volcanic stone",
+   "colour": [0.36, 0.33, 0.32]
+  },
+  "giannutri": {
+   "name": "Giannutri limestone",
+   "words": "pale limestone",
+   "colour": [0.86, 0.82, 0.72]
+  },
+  "palmaria": {
+   "name": "Palmaria grey stone",
+   "words": "grey stone",
+   "colour": [0.60, 0.61, 0.62]
+  },
+  "portoro": {
+   "name": "Portoro",
+   "words": "black marble veined with gold, rare",
+   "colour": [0.13, 0.12, 0.11],
+   "rare": true
+  },
+  "slate": {
+   "name": "slate",
+   "words": "dark grey slate, splits into roofing slabs",
+   "colour": [0.29, 0.32, 0.36],
+   "roof": true
+  },
+  "plain": {
+   "name": "stone",
+   "words": "stone of no known quarry",
+   "colour": [0.62, 0.58, 0.52]
+  }
+ },
+ "islands": {
+  "capraia": "capraia",
+  "giannutri": "giannutri",
+  "palmaria": "palmaria"
+ }
+}

@@ -653,6 +653,9 @@ func outposts_day() -> String:
 		var o: Dictionary = s.outpost
 		var home := int(o.home)
 		var free := maxi(0, jobless_homes(home).size() - int(used.get(home, 0)))
+		if not o.has("island"):                                # M1: where its stone is from
+			o["island"] = isle_name(s.at)
+			o["origin"] = stone_spot_origin(s.at)
 		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free)
 		used[home] = int(used.get(home, 0)) + int(r.workers)
 		if int(r.made) > 0:
@@ -1009,6 +1012,7 @@ func sites_day() -> String:
 		if conn and not carry_tally(from).is_empty():
 			can_stone = Carrying.site_units(carry_tally(from), can_stone, "stone")
 		var got := Founding.deliver(s.site, can_stone, int(fb.purse), conn)
+		Origins.pour(Origins.spend(fb, int(got.stone)), Origins.heap(s.site))   # M1: the site's stone keeps its origin
 		fb.stock["stone"] = int(fb.stock.get("stone", 0)) - int(got.stone)
 		fb.purse = int(fb.purse) - int(got.coin)
 		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
@@ -1573,6 +1577,59 @@ func store_name(tid: int, key: String, none: String) -> String:
 
 
 ## K3: one route in two short lines for the dock's panel.
+## M1: the name of the island a spot is on ("capraia"), or "" off the islands.
+static func isle_name(at: Vector2) -> String:
+	if land != "island" or Island.isles.is_empty():
+		return ""
+	return str(Island.isles[isle_at(at)].name)
+
+
+## M1: the origin of the stone spot a place is by ("portoro", "slate"), or "" for ordinary rock.
+static func stone_spot_origin(at: Vector2) -> String:
+	if land != "island":
+		return ""
+	var best := ""
+	var bd := float(Origins.cfg.origin_reach) if not Origins.cfg.is_empty() else 30.0
+	for r in Island.resources("stone"):
+		if r.has("origin"):
+			var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
+			if d <= bd:
+				bd = d
+				best = str(r.origin)
+	return best
+
+
+## M1: a town's day, before its stone goes into the stock: every quarry family's pieces take
+## the origin of its quarry (the island's rock, or the special spot its house is by).
+func stone_day(tid: int, stock_before: int) -> void:
+	if not Origins.on:
+		return
+	Origins.ready()
+	var b := Towns.book(tid)
+	b["stone_origin"] = Origins.of_island(isle_name(b.at))
+	Origins.settle(Origins.heap(b), stock_before, str(b.stone_origin))
+	for m in (trade_by.get(tid, {}) as Dictionary).get("makers", []):
+		if str(m.good) != "stone" or int(m.made) <= 0:
+			continue
+		var spot := stone_spot_origin(m.at)
+		var counts: Dictionary = b.get("spot_pieces", {})
+		for i in int(m.made):
+			Origins.add(Origins.heap(b), Origins.quarried(spot, isle_name(m.at), int(counts.get(spot, 0))), 1)
+			counts[spot] = int(counts.get(spot, 0)) + 1
+		b["spot_pieces"] = counts
+
+
+## M1: the stone a house is built of: the origin recorded when its town paid for it (the oldest
+## unclaimed one), kept for the house from then on.
+func house_stone(h: Dictionary) -> String:
+	var pid := Play.plot_id(h)
+	if not Play.stone_of.has(pid):
+		var b := Towns.book(int(h.get("town", 0)))
+		var hq: Array = b.get("home_stone", [])
+		Play.stone_of[pid] = str(hq.pop_front()) if not hq.is_empty() else str(b.get("stone_origin", Origins.of_island(isle_name(h.m))))
+	return str(Play.stone_of[pid])
+
+
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
@@ -2373,6 +2430,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		if poor != "":
 			return poor
 		Coin.pay(kind, payer)
+		if Coin.last_stone != "":
+			placed["stone"] = Coin.last_stone                    # M1: what it is built of
 		placed["town"] = payer
 		if Towns.is_well(kind):
 			var as_site := later_well and bool(Founding.cfg().on)
@@ -2489,6 +2548,7 @@ func remove_service(at: Vector2) -> bool:
 		if gone.has("site"):                                    # what was carried there goes back to the town that sent it
 			var fb := Towns.book(int(gone.site.get("from", 0)))
 			fb.purse = int(fb.purse) + int(gone.site.coin)
+			Origins.gain_parts(fb, Origins.heap(gone.site))      # M1: it comes back as what it was
 			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + int(gone.site.stone)
 			Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 			Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
@@ -3815,7 +3875,9 @@ func _play_tick(delta: float) -> void:
 				if int(s.get("town", 0)) == tid and not s.has("site"):
 					b.kept.append(str(s.kind))
 			Coin.rent_day(fams_by.get(tid, []), tid)
+			stone_day(tid, int(b.stock.get("stone", 0)))          # M1: (before the day's stone goes in) what the quarries made is of their own quarry
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
+			Origins.settle_book(b)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
 			if ship_said != "":
@@ -3886,9 +3948,14 @@ func arrive(coming: Dictionary) -> void:
 			var n := 0
 			for k in int(coming[tid]):
 				var cost := Towns.trim(Play.home_cost(Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + n), tid)
+				var home_parts := Origins.spend(Towns.book(tid), int(cost.get("stone", 0))) if Play.can_pay_goods(cost, Towns.book(tid).stock) else {}   # M1
 				if not Play.pay_goods(cost, Towns.book(tid).stock):
 					home_short[tid] = Play.home_short(cost, Towns.book(tid).stock)
 					break
+				if Origins.on and int(cost.get("stone", 0)) > 0:      # the next house to go up in this town is of this stone
+					var hq: Array = Towns.book(tid).get("home_stone", [])
+					hq.append(Origins.main(home_parts))
+					Towns.book(tid)["home_stone"] = hq
 				for g in cost:
 					Records.note(tid, g, "homes", int(cost[g]))
 				home_short.erase(tid)
@@ -4071,6 +4138,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	if cost.is_empty() or not Towns.on:
 		return true
 	var b := Towns.book(tid)
+	var up_parts := Origins.spend(b, int(cost.get("stone", 0))) if Play.can_pay_goods(cost, b.stock) else {}   # M1
 	if Play.pay_goods(cost, b.stock):
 		for g in cost:
 			Records.note(tid, g, "homes", int(cost[g]))

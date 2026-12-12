@@ -79,6 +79,7 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 	var why := cannot(boat, cargo, settlers, book, jobless)
 	if why != "":
 		return {"why": why, "voyage": {}}
+	var stone_parts := Origins.spend(book, int(cargo.get("stone", 0)))   # M1: the stone aboard keeps its origin
 	for g in ["stone", "wood"]:
 		if int(cargo.get(g, 0)) > 0:
 			book.stock[g] = int(book.stock.get(g, 0)) - int(cargo[g])
@@ -89,6 +90,8 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "days": n, "total": n}
 	if course.size() >= 2:
 		v["path"] = course
+	if not stone_parts.is_empty():
+		v["stone_from"] = stone_parts
 	_next += 1
 	list.append(v)
 	return {"why": "", "voyage": v}
@@ -113,6 +116,11 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	var c: Dictionary = v.cargo
 	var s := mini(int(c.get("stone", 0)), int(wants.get("stone", 0)))
 	var k := mini(int(c.get("coin", 0)), int(wants.get("coin", 0)))
+	if Origins.on:                                           # M1: to the site first, the rest into the new town's stock
+		var aboard: Dictionary = (v.get("stone_from", {}) as Dictionary).duplicate()
+		Origins.settle(aboard, int(c.get("stone", 0)), "plain")
+		Origins.move(aboard, Origins.heap(site), s)
+		Origins.gain_parts(book, aboard)
 	site.stone = int(site.get("stone", 0)) + s
 	site.coin = int(site.get("coin", 0)) + k
 	book.stock["stone"] = int(book.stock.get("stone", 0)) + int(c.get("stone", 0)) - s

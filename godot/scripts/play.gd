@@ -51,6 +51,7 @@ static func reset() -> void:
 	waiting_by = {}
 	room_by = {}
 	origins = {}
+	stone_of = {}
 	arrived = 0
 
 
@@ -91,6 +92,17 @@ static func home_short(cost: Dictionary, stock: Dictionary) -> String:
 		if int(stock.get(g, 0)) < int(cost[g]):
 			lacks.append("%d %s (the town has %d)" % [int(cost[g]), g, int(stock.get(g, 0))])
 	return "" if lacks.is_empty() else "a home needs " + " and ".join(lacks)
+
+
+static var stone_of := {}        # M1: {plot id: the origin of the stone its house is built of}
+
+
+## Are a home's materials in the stock?
+static func can_pay_goods(cost: Dictionary, stock: Dictionary) -> bool:
+	for g in cost:
+		if int(stock.get(g, 0)) < int(cost[g]):
+			return false
+	return true
 
 
 ## Take a home's materials out of the stock. False (and nothing taken) if they are not there.

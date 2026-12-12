@@ -202,6 +202,10 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			elif has_docks:
 				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)))
 			r["short"] = (want - n) if is_land(r) or has_docks else 0   # what the carriers could not take; it stays in the stock
+			if g == "stone" and Origins.on:                      # M1: the stone keeps its origin across the sea
+				var parts := Origins.spend(a, n)
+				Origins.gain_parts(b, parts)
+				r["stone_from"] = parts
 			a.stock[g] = int(a.stock.get(g, 0)) - n
 			b.stock[g] = int(b.stock.get(g, 0)) + n
 			Records.note(int(r.from), g, "route_out", n)
