@@ -1,0 +1,16 @@
+{
+ "about": "J5: outposts (rules in scripts/outposts.gd). An outpost is a work camp at a resource on another island, with no town: nobody lives there. It belongs to a home town. Each morning a boat ferries its workers out from the home town's dock, each evening it brings them and the day's produce home, into the home town's stock. kinds: which resource (islands/*.json resources) gives which camp; `within` = metres from the resource's middle the camp may stand, on top of the resource's own radius; per_worker = produce a worker family brings home each day. boats: crew = worker families the boat ferries, hold = produce it carries home, reach = metres from dock to camp it can serve (out and back in a day), upkeep = coin a day. The workers are families of the home town with no job. sail: the parts of the day (0 dawn to 1 dusk) of the morning and evening crossings.",
+ "on": true,
+ "kinds": {
+  "stone": {"name": "quarry camp", "good": "stone", "per_worker": 2, "within": 30},
+  "woods": {"name": "woodcutters' camp", "good": "wood", "per_worker": 2, "within": 30}
+ },
+ "boats": {
+  "gozzo": {"name": "gozzo", "model": "gozzo_vela", "crew": 2, "hold": 6, "reach": 300, "upkeep": 1},
+  "tartana": {"name": "tartana", "model": "tartana", "crew": 4, "hold": 12, "reach": 600, "upkeep": 2},
+  "leudo": {"name": "leudo", "model": "leudo", "crew": 6, "hold": 24, "reach": 600, "upkeep": 4}
+ },
+ "start": {"boat": "tartana", "workers": 2},
+ "sail": {"out": [0.08, 0.3], "home": [0.68, 0.92]},
+ "landing": {"sea_below": -0.3, "off_shore": 8, "look": 200, "step": 2}
+}

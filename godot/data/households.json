@@ -767,7 +767,40 @@
    "min_y": 0.3,
    "drop": 3.5,
    "terrace": true
-  }
+  },
+  "outpost": {
+   "name": "outpost camp",
+   "serves": "work at a quarry rock or a wood across the sea: a boat ferries workers out each morning and brings the day's produce home",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "log_pile",
+     "at": [
+      0,
+      0,
+      -0.3
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "firewood_stack",
+     "at": [
+      1.9,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "box": [
+    0.62,
+    0.38,
+    0.2
+   ],
+   "box_name": "brown",
+   "outpost": true
+  },
+  "_outpost_about": "J5: an outpost camp (rules and numbers in outposts.json). It stands at a stone or woods resource on another island than its home town; it uses the wood store's model for now."
  },
  "springs": {
   "about": "Springs are fixed spots on each ground (x, z in metres). By default a fountain can only be built on one: a click within 'snap' metres of a spring puts it there. The 'Fountains: anywhere' button lifts the rule (the framework's game setting). island: the port cove (town A's well), Cala del Ceppo (town 2), and two inland.",

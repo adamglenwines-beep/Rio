@@ -1195,6 +1195,61 @@ func _play_test(stage: String) -> void:
 			print("Routes: the second town's fish lines -> ", field.fish_lines().strip_edges().replace("\n", " | "))
 			field.show_town(0)
 			print("Routes: %s" % ("PASS" if str(made.why) == "" and shown_at_market > 0 else "FAIL"))
+	if OS.get_cmdline_user_args().has("--outpost"):        # J5: a quarry camp on another island supplies the first town
+		var OP: Dictionary = T.get("outpost", {})
+		var oi := Island.index_of(str(OP.island))
+		var otag := "Outpost: "
+		if oi < 0:
+			print(otag, "FAIL: no island %s in the sea" % str(OP.island))
+		else:
+			field.show_town(0)
+			var hb := Towns.book(0)
+			var spot: Vector2 = Vector2(OP.at[0], OP.at[1]) + (Island.isles[oi].at as Vector2)
+			Outposts.ready()
+			var OB: Dictionary = Outposts.cfg.boats[str(OP.boat)]
+			var add := Coin.cost("outpost") + int(OP.get("spare_coin", 60))
+			print(otag, "(the script adds %d coin to %s: the camp's price and %d to spare, since the town ends its own script with next to nothing and the boat costs %d a day)" % [add, str(hb.name), int(OP.get("spare_coin", 60)), int(OB.upkeep)])
+			hb.purse = int(hb.purse) + add
+			var home_stone := Island.resources("stone", 0)
+			if not home_stone.is_empty():
+				print(otag, "a camp at a quarry rock on the town's own island -> ", field.place_service("outpost", home_stone[0].at))
+			print(otag, "a camp on open ground far from any resource -> ", field.place_service("outpost", (Island.isles[oi].at as Vector2) + Vector2(60, 60)))
+			var owhy: String = field.place_service("outpost", spot)
+			var ring := 1
+			while owhy != "" and ring <= 6:                      # nudge it round the rock until the ground takes it
+				for k8 in 12:
+					if owhy != "":
+						owhy = field.place_service("outpost", spot + Vector2.from_angle(TAU * k8 / 12.0) * 5.0 * ring)
+				ring += 1
+			if owhy != "":
+				print(otag, "FAIL: no camp could be placed: ", owhy)
+			else:
+				var cs: Dictionary = field.services[-1]
+				var oo: Dictionary = cs.outpost
+				var ends: Array = field.outpost_ends(cs)
+				var metres := (ends[0] as Vector2).distance_to(ends[1])
+				print(otag, "%s placed on %s at %s (the island's own %s), for %s; the boat crosses %d m from the dock's end %s to %s" % [str(Outposts.cfg.kinds[oo.kind].name), str(OP.island), cs.at, (cs.at as Vector2) - (Island.isles[oi].at as Vector2), str(Towns.book(int(oo.home)).name), int(round(metres)), ends[0], ends[1]])
+				oo.boat = "gozzo"
+				print(otag, "with a gozzo -> ", Outposts.cannot(oo, metres, field.jobless_homes(0).size(), int(hb.purse)))
+				oo.boat = str(OP.boat)
+				oo.workers = int(OP.workers)
+				var stone0 := int(hb.stock.get("stone", 0))
+				var purse0 := int(hb.purse)
+				var want := 0
+				for d in int(OP.days):
+					var free: int = field.jobless_homes(0).size()
+					want += mini(Outposts.crew(oo, free) * int(Outposts.cfg.kinds[oo.kind].per_worker), int(OB.hold))
+					var line := PackedStringArray()
+					for ph in [0.02, 0.19, 0.5, 0.8, 0.97]:
+						var w: Dictionary = Outposts.at(ends[0], ends[1], ph)
+						line.append("%.2f %s at (%d, %d)%s" % [ph, str(w.state), int(w.at.x), int(w.at.y), " workers aboard" if bool(w.aboard) else ""])
+					print(otag, "day %d, the boat through the day: %s" % [d + 1, "; ".join(line)])
+					var s_before := int(hb.stock.get("stone", 0))
+					field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+					print(otag, "day %d evening: %s Stone at home %d -> %d (%d families were free to go)" % [d + 1, Outposts.words(oo), s_before, int(hb.stock.get("stone", 0)), free])
+				var got := int(hb.stock.get("stone", 0)) - stone0
+				print(otag, "%s's stone %d -> %d in %d days (the quarry families at home may add their own); the camp should have brought %d" % [str(hb.name), stone0, int(hb.stock.get("stone", 0)), int(OP.days), want])
+				print(otag, "PASS" if got >= want and want > 0 else "FAIL")
 	for a in OS.get_cmdline_user_args():                   # --dayphase=0.2: the part of the day, for pictures; --stagedemo: three houses part built (C1)
 		if a.begins_with("--dayphase="):
 			Coin.clock = float(a.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)

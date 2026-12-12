@@ -499,6 +499,111 @@ func jobless_homes(tid: int) -> Array:
 	return out.map(func(e): return e[1])
 
 
+## ---- J5: outposts (rules in outposts.gd, numbers in data/outposts.json) ----
+var _outpost_boats := {}                # the camp's place as text -> the boat's node
+var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
+
+
+## The resource a camp at `at` would work: {"kind", "name", "at"} or {} if none is near enough.
+func outpost_resource(at: Vector2) -> Dictionary:
+	Outposts.ready()
+	var best := {}
+	for r in Island.resources():
+		if Outposts.camp_for(str(r.kind)) == "":
+			continue
+		var d := at.distance_to(r.at)
+		if d <= float(r.get("radius", 0.0)) + float(Outposts.cfg.kinds[r.kind].within) and (best.is_empty() or d < at.distance_to(best.at)):
+			best = r
+	return best
+
+
+## The two ends of an outpost's crossing: [the home dock's end, the landing by the camp], or [].
+func outpost_ends(s: Dictionary) -> Array:
+	var key := str(s.at)
+	if _outpost_ab.has(key):
+		return _outpost_ab[key]
+	var dock = _dock_of(int(s.outpost.home))
+	if dock == null:
+		return []
+	var a: Vector2 = (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 6.0)
+	var L: Dictionary = Outposts.cfg.landing
+	var dir := (a - (s.at as Vector2)).normalized()
+	var b: Vector2 = s.at
+	var d := 0.0
+	while d < float(L.look):
+		var q: Vector2 = (s.at as Vector2) + dir * d
+		if height(q.x, q.y) < float(L.sea_below):
+			b = q + dir * float(L.off_shore)
+			break
+		d += float(L.step)
+	_outpost_ab[key] = [a, b]
+	return _outpost_ab[key]
+
+
+## The end of a rent day at every outpost: the workers who went and what the boat brought home.
+func outposts_day() -> String:
+	Outposts.ready()
+	if not bool(Outposts.cfg.on):
+		return ""
+	var said := PackedStringArray()
+	var used := {}                                            # home town -> families already out at another camp
+	for s in services:
+		if not s.has("outpost"):
+			continue
+		var o: Dictionary = s.outpost
+		var home := int(o.home)
+		var ab := outpost_ends(s)
+		var free := maxi(0, jobless_homes(home).size() - int(used.get(home, 0)))
+		var r := Outposts.day(o, Towns.book(home), (ab[0] as Vector2).distance_to(ab[1]) if not ab.is_empty() else -1.0, free)
+		used[home] = int(used.get(home, 0)) + int(r.workers)
+		if int(r.made) > 0:
+			said.append("%d %s from the %s" % [int(r.made), str(r.good), str(Outposts.cfg.kinds[o.kind].name)])
+		elif str(r.why) != "":
+			said.append("nothing from the %s (%s)" % [str(Outposts.cfg.kinds[o.kind].name), str(r.why)])
+	return "" if said.is_empty() else "The outposts' boats came home: %s." % ", ".join(said)
+
+
+## Move every outpost's boat to where it is at this time of day (Outposts.at has the rule).
+func _sail_outposts() -> void:
+	var live := {}
+	var phase := day_phase()
+	for s in services:
+		if not s.has("outpost"):
+			continue
+		var ab := outpost_ends(s)
+		if ab.is_empty() or int(s.outpost.workers) <= 0:
+			continue
+		var key := str(s.at)
+		var w := Outposts.at(ab[0], ab[1], phase)
+		var at: Vector2 = w.at
+		var head: Vector2 = w.heading
+		var model := str(Outposts.cfg.boats[s.outpost.boat].model)
+		live[key] = true
+		if _outpost_boats.has(key) and is_instance_valid(_outpost_boats[key]) and str(_outpost_boats[key].get_meta("model", "")) != model:
+			_outpost_boats[key].queue_free()
+			_outpost_boats.erase(key)
+		if not _outpost_boats.has(key) or not is_instance_valid(_outpost_boats[key]):
+			var boat := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
+			if boat == null:
+				continue
+			boat.name = "OutpostBoat_%d" % _outpost_boats.size()
+			boat.set_meta("model", model)
+			_outpost_boats[key] = boat
+			if float_boat.is_valid():
+				float_boat.call(boat)
+		var node: Node3D = _outpost_boats[key]
+		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
+		if move_boat.is_valid():
+			move_boat.call(node, t)
+		else:
+			node.transform = t
+	for key in _outpost_boats.keys():
+		if not live.has(key):
+			if is_instance_valid(_outpost_boats[key]):
+				_outpost_boats[key].queue_free()
+			_outpost_boats.erase(key)
+
+
 ## ---- J3: founding by boat (rules in voyages.gd, numbers in data/boats.json) ----
 var boat_plan := {}                     # what the dock's panel is set to: {"boat", "cargo", "settlers"}
 var boat_load := {}                     # a boat loaded and waiting at a dock: {"from", "dock", "boat", "cargo", "settlers"}
@@ -1794,6 +1899,15 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 	if Towns.fronts(kind):                                    # and faces its well
 		var fw: Dictionary = services[Towns.front_town(at, services)]
 		extra = {"dir": ((fw.at as Vector2) - at).normalized()}
+	if bool(Households.cfg.services[kind].get("outpost", false)):   # J5: a camp at a resource across the sea
+		var res := outpost_resource(at)
+		if res.is_empty():
+			return "An outpost camp stands at a quarry rock or a wood: click on one, on an island other than the town's own."
+		if Play.on and Island.which(at.x, at.y) == Island.which((Towns.book(Towns.active).at as Vector2).x, (Towns.book(Towns.active).at as Vector2).y):
+			return "An outpost is for a resource across the sea. On %s's own island give a house that trade." % str(Towns.book(Towns.active).name)
+		if Play.on and _dock_of(Towns.active) == null:
+			return "%s needs a dock first: the outpost's boat sails from it." % str(Towns.book(Towns.active).name)
+		extra = {"outpost": Outposts.blank(Towns.active, str(res.kind)), "town": Towns.active}
 	var NK: Dictionary = Households.cfg.services[kind].get("near_kind", {})
 	if not NK.is_empty():                                     # J6: the trade post stands by a dock of its own town, facing it
 		var best := -1
@@ -1839,7 +1953,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
-		var payer := Towns.active if later_well else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
+		var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 		if Towns.is_stall(kind) or Towns.fronts(kind):
 			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
 			if tw >= 0:
@@ -3257,6 +3371,7 @@ func _process(delta: float) -> void:
 		_sail_trade_ships()
 		_sail_route_boats()
 		_sail_voyages()
+		_sail_outposts()
 		_build_sites(delta)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
@@ -3304,6 +3419,9 @@ func _play_tick(delta: float) -> void:
 		var landed := voyages_day()                               # J3: boats that land today
 		if landed != "":
 			told = landed
+		var camps := outposts_day()                               # J5: the outposts' boats come home
+		if camps != "" and told == "":
+			told = camps
 		if left_note != "":
 			told = left_note
 			left_note = ""
@@ -4456,6 +4574,14 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.kind == "dock" and Play.on and not s.has("site"):   # J4
 		Routes.ready()
 		body.text = "A dock. Boat routes from %s start here: each carries one good, or coin, to another of your towns that has a dock." % (str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town")
+	if s.has("outpost") and Play.on:                           # J5
+		var oo: Dictionary = s.outpost
+		var ob := Towns.book(int(oo.home))
+		var oab := outpost_ends(s)
+		var owhy := Outposts.cannot(oo, (oab[0] as Vector2).distance_to(oab[1]) if not oab.is_empty() else -1.0, jobless_homes(int(oo.home)).size(), int(ob.purse))
+		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock; each evening it brings them home with the day's %s (%d each), into %s's stock. The boat costs %d coin a day.\n%s%s" % [
+			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
+			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
 	if s.kind == "trade_post" and Play.on:                    # J6
 		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	if s.kind == "fish_stall":
@@ -4507,6 +4633,26 @@ func _fill_service_popup(s: Dictionary) -> void:
 		sb.name = "SendBoat"
 	if s.kind == "dock" and Play.on and bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
 		_boat_panel(s)                                          # J3: found a town by boat
+	if s.has("outpost") and Play.on:                           # J5: the boat and the workers
+		var o2: Dictionary = s.outpost
+		var B2: Dictionary = Outposts.cfg.boats[o2.boat]
+		var kb := GameUI.style_button(_button(picker_box, " Boat: %s (ferries %d families, brings home %d) " % [str(B2.name), int(B2.crew), int(B2.hold)], "Press for the next kind of boat.", func():
+			Outposts.next_boat(o2)
+			_outpost_ab.clear()
+			_save_services()
+			_fill_service_popup(s)))
+		kb.name = "OutpostBoat"
+		kb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var wrow := HBoxContainer.new()
+		picker_box.add_child(wrow)
+		for by in [-1, 1]:
+			GameUI.style_button(_button(wrow, " − " if by < 0 else " + ", "Fewer workers." if by < 0 else "More workers.", func():
+				Outposts.change_workers(o2, by)
+				_save_services()
+				_fill_service_popup(s))).name = "OutpostWorkers%s" % ("Less" if by < 0 else "More")
+		var wl := GameUI.style_label(Label.new(), "text")
+		wl.text = " Worker families: %d" % int(o2.workers)
+		wrow.add_child(wl)
 	if s.kind == "dockhouse":                                  # raise it a level (B1)
 		var lv := int(s.get("level", 1))
 		var LV: Array = harbour_cfg().dockhouse.levels

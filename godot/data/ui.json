@@ -33,7 +33,8 @@
    "clothing_stall": "clothing_stall",
    "church_rustic": "church",
    "church": "church",
-   "trade_post": "dockhouse"
+   "trade_post": "dockhouse",
+   "outpost": "wood_store"
   },
   "jobs": {
    "home": "home",
@@ -225,7 +226,8 @@
     "dockhouse",
     "boat_house_tall",
     "boat_house",
-    "trade_post"
+    "trade_post",
+    "outpost"
    ]
   }
  ],

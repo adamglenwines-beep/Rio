@@ -586,6 +586,17 @@
    "good": "fish",
    "boat": "gozzo",
    "days": 3
+  },
+  "outpost": {
+   "about": "J5: the scripted outpost (--outpost): a quarry camp on another island for the first town. at = the spot tried first, in that island's own metres; workers and boat as set in its panel; days played.",
+   "island": "palmaria",
+   "at": [
+    -14,
+    30
+   ],
+   "workers": 3,
+   "boat": "tartana",
+   "days": 2
   }
  },
  "building": {
