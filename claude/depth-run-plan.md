@@ -256,14 +256,14 @@ understand and correct the issue." Factorio's production screen is the model.
   flowers) on houses, stairs and the piazza by rule (density, slope, clear of doors and routes),
   in the town's clay colour. Behind a switch, more on wealthier houses. *Done when* a street and
   the piazza are dressed in the review pictures.
-- [in progress: run/V3] **V3 · Palmaria traced; new islands dressed.** Trace Palmaria from
+- [x] v1.125 **V3 · Palmaria traced; new islands dressed.** Trace Palmaria from
   `Rio-reference/islands/palmaria-map.png` if present, or from a source you can reach (one try);
   otherwise keep the stand-in and say so. Bring Giannutri and Palmaria closer to Capraia's
   dressing (ground textures, wear, low plants, rock), and fix Palmaria's dark west faces. Land
   only: no sea changes. *Done when* the island views show both less bare.
 
 ### Part 9: X · If there's time
-- [ ] **X1 · Dockhouse and slipway in the game** (if not already): the dockhouse levels speed
+- [in progress: run/X1] **X1 · Dockhouse and slipway in the game** (if not already): the dockhouse levels speed
   loading (C3) and heavy goods (large stone, timber) need a dock.
 - [ ] **X2 · Portoro as a luxury stone** for the top well/fountain look and the church.
 - [ ] **X3 · An unexplored sea chart:** islands not yet visited show as an old chart until a
