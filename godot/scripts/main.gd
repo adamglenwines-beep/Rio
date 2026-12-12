@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.97 · One boat panel"
+const VERSION := "v1.98 · Cargo on deck"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -519,6 +519,26 @@ func _ready() -> void:
 			fs.run(field, fdays)
 			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
 				get_tree().quit()
+		if arg == "--cargoshow" and field:                  # K4: each working boat loaded and empty, in a row off the first dock (for pictures)
+			for sv in field.services:
+				if str(sv.kind) != "dock" or sv.has("site"):
+					continue
+				var out: Vector2 = (sv.get("dir", Vector2(1, 0)) as Vector2).normalized()
+				var side := Vector2(-out.y, out.x)
+				var loads := {"gozzo_vela": {"fish": 8}, "tartana": {"stone": 10, "wood": 6, "wine": 4}, "leudo": {"stone": 16, "wood": 10, "coin": 4, "food": 6, "clothing": 4}}
+				var k := 0
+				for model in ["gozzo_vela", "tartana", "leudo"]:
+					for full in [true, false]:
+						var at: Vector2 = (sv.at as Vector2) + out * (40.0 + (0.0 if full else 22.0)) + side * (-22.0 + 22.0 * k)
+						var boat := PropKit.add(field, model, Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)), "Sailing")
+						if field.float_boat.is_valid():
+							field.float_boat.call(boat)
+						if field.move_boat.is_valid():
+							field.move_boat.call(boat, boat.transform)
+						field._show_cargo(boat, model, loads[model] if full else {})
+						print("Cargo show: %s %s at %s" % [model, "loaded" if full else "empty", at])
+					k += 1
+				break
 		if arg.begins_with("--popup=") and field:           # K3: open the pop-up of the first thing of a kind (for pictures): --popup=dock,routes
 			var pp := arg.trim_prefix("--popup=").split(",")
 			for sv in field.services:

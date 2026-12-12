@@ -2686,3 +2686,10 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Fresh-start plan: one more step, a fish route from Porto Vecchio's store house every 2 days.
 - **Result:** route tests 37 checks, trade tests 108, 0 failed; fresh-start PASS in 68 days; dock panel 0 faults at
   the three sizes.
+
+### K4 · Cargo on deck → v1.98 · Cargo on deck
+- Boats show their load with kit-goods props at measured deck places; `scripts/cargo.gd` decides, `plot_field.gd` draws.
+- **Readings taken:** "loaded and empty" = a route boat is loaded outbound and empty home; an outpost boat the other
+  way round; the trading ship's load is a token of the goods set to import/export. Fishing boats left alone.
+- The fresh-start game has no step for this chunk (for show only; it runs without drawing). The cargo test stands in.
+- **Result:** cargo tests 70 checks, 0 failed; pictures of loaded and empty boats in the review entry.

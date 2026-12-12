@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.98 | Cargo on deck | Founding, route and outpost boats and the trading ship show what they carry: stone blocks, firewood, barrels, sacks, fish crates, baskets, chests. Empty boats sail empty |
 | v1.97 | One boat panel | The dock's long pop-up is now one tidy panel with three pages (Boats, Routes, New town). A route can load at one store house and land in another, and you set how often it sails |
 | v1.96 | Sea lanes | Founding, route and outpost boats and the trading ship now steer round headlands and islands over deep water, never across land; a Test tools switch draws their courses |
 | v1.95 | A game you can start | A new game can now be played from one fishing house to a second town across the sea with nothing added by hand: a scripted game does it in 68 days. Upkeep and trade post prices retuned; the town is worked out again every day |
@@ -88,6 +89,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.98 · Cargo on deck
+**See it:** open the game (hard refresh); the label reads **v1.98 · Cargo on deck**. Set up a boat route, load a founding boat, or build an outpost, and zoom in on the boat as it sails.
+![v1.98 cargo](godot/screenshots/review/v1.98-cargo.jpg)
+*Top: a gozzo with 8 fish aboard, and the same boat empty. Bottom left: a tartana with stone, firewood and wine. Bottom right: a leudo with a full mixed load (stone, firewood, sacks of food, cloth, a chest of coin).*
+- **What changed:** each working boat shows its load on deck, using the goods models already in the kit. The fuller the hold, the more pieces; any load shows at least one. No people.
+  - A **founding boat** shows the cargo you loaded.
+  - A **route boat** is loaded on the way out and empty coming home.
+  - An **outpost boat** goes out empty and comes home with the day's stone or wood.
+  - The **trading ship** comes in with what you import and leaves with what you export.
+- **Claude's read:** it reads well at mid zoom on the two big boats, where the deck is open. On the gozzo the load is small flat fish crates between the thwarts: right for the boat, but easy to miss from far off.
+- **Weak points, plainly:**
+  - (a) The stone blocks are pale and blocky; they read as "blocks", not clearly as stone.
+  - (b) Pieces stand at fixed spots on each deck, so two boats with the same load look identical.
+  - (c) A route boat shows its last trip's load, so on its very first trip it sails empty.
+  - (d) The trading ship's load is a token (it does not count units).
+  - (e) Fishing boats are unchanged (no catch shown).
+  - (f) I have only seen stills, not the boats moving on the swell with cargo.
+- **Only you can judge:** whether the pieces are big enough to notice at the zoom you play at.
+- **Checks:** rule tests 0 failed in 20 files (cargo 70 checks: every deck place is inside its hull, no two pieces share a place); fresh-start game PASS; screen check at three sizes: 0 faults.
+- **Switch:** Test tools, **Cargo on deck: on/off**.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.97 · One boat panel
 **See it:** open the game (hard refresh); the label reads **v1.97 · One boat panel**. Click a dock with the Functions tool. The panel has three pages: **Boats**, **Routes**, **New town**.
