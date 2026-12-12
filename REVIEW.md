@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.90 | Giannutri and Palmaria | Two more islands with their own springs and resources: low crescent Giannutri (fish, shellfish, vines, lemons) and steep Palmaria (stone, wood; **a stand-in shape**); the first steps of a town work on each |
 | v1.89 | Three islands, one sea | The sea now holds three islands; Tab, M and a small map jump the camera between them; far islands are drawn cheaply; start-up 1.14 to 1.22 times v1.75's |
 | v1.88 | Tidy-up | Stalls stand on the piazza's cobbles (no more white blocks); every stall, the osteria, the church and the new jobs have their own icon; no vines among the lemon trees; unspent development points show beside the town's name |
 | v1.87 | Town levels | A town has a **level, 1 to 5** (Landing, Hamlet, Village, Parish, Borgo) from its families, their house levels and a landmark. Each new level gives a **development point** to spend on one of six **perks**. The well's look follows the level. All in the well's pop-up |
@@ -80,6 +81,22 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.90 · Giannutri and Palmaria
+**See it:** open the game (hard refresh); the label reads **v1.90 · Giannutri, Palmaria**. Press **M**, click **Gia** on the small map, choose **Build → Well** and click a blue spring ring; then Roads, Approve and Functions as on Capraia. (Do this in a fresh game: once Capraia has a town, a well elsewhere is a site that needs a lane to it, which cannot cross the sea. Founding by boat is the next chunk.)
+![v1.90 sea](godot/screenshots/review/v1.90-sea.jpg)
+*The three islands from 900 m up: Capraia left, Palmaria (stand-in) top right, Giannutri bottom right.*
+![v1.90 Giannutri](godot/screenshots/review/v1.90-giannutri.jpg)
+*The scripted first town on Giannutri, building sites still open.*
+- **What changed:** Giannutri is a low crescent, most of it within a few metres of the sea, with two coves, fish and shellfish, vine terraces on its one hill, a lemon corner and almost no wood or stone. Palmaria is small and steep with a quarry face, woods and fishing, and little flat ground. The scripted games found a town on each: Cala dello Spalmatoio on Giannutri (19 plots, 8 families, two fishing houses and a shellfish gatherer) and Terrizzo on Palmaria (17 plots, 16 families, quarry, fishing, woodcutter).
+- **Stand-in, plainly:** **Palmaria's shape is invented.** No outline was traced for it; the real island is a triangle with a sheer west cliff, and this one only borrows that idea. Giannutri's outline follows the real crescent, but its heights and where its springs and resources lie are guesses.
+- **Claude's read:** Giannutri reads well and is different to build on from Capraia: flat, open, sea on both sides. Palmaria's west side is a set of dark steep faces that look unfinished. Both islands are barer than Capraia: no cliff rocks, no fallen rocks, no terrace walls or vines.
+- **What got worse:** on Giannutri's north shore the houses stand on tall bases over the cliff; on Palmaria the stone is out of reach of the building ground unless the lane climbs; the pop-up measures distances to resources across islands ("lemons 477 m").
+- **Not checked:** the PC renderer; a second town on Palmaria after Capraia; a lane drawn out over open sea.
+- **Only you can judge:** the islands' characters, and whether Palmaria should be redone from a traced outline.
+- **Checks:** rule tests 0 failed; both island games PASS; with Capraia's game played first its town is untouched (20 families, purse 5 before and after).
+- **Switch:** `sea.json`: take an island out of `islands`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.89 · Three islands, one sea
 **See it:** open the game (hard refresh); the label reads **v1.89 · Three islands**. Press **M** for the whole sea, **Tab** for the next island, or click **Gia** or **Pal** on the small map at the bottom right. (This version and v1.90 were published minutes apart; what you see live is v1.90 or later, with the real island shapes.)

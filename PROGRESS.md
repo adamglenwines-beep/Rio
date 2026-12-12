@@ -2546,3 +2546,9 @@ were in the island run.
 - Start-up against v1.75: 1.14 times headless, 1.22 times with the browser's renderer (limit 1.5).
 - Other islands have no cliff rocks, fallen rocks, terrace walls or vines (`sea.json islands[].decoration`), to keep
   the start-up short.
+
+### J2 · Giannutri and Palmaria → v1.90 · Giannutri, Palmaria
+- Built by the same helper session on `run/J2`. **Palmaria is a stand-in** (invented outline); said so in `REVIEW.md`.
+- **Reading taken:** "first-playable steps on each" = a first town founded there in a fresh game, by script
+  (`--playisland=NAME`); reaching them from Capraia's town is J3.
+- Weak points carried forward: Palmaria's dark west faces; bare new islands; distances measured across islands.

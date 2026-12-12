@@ -1470,3 +1470,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Tab jumps to the next island, Shift+Tab back, M shows the whole sea; a small map bottom right has a button per island.
 - Flags: `--oneisland`, `--isle=NAME`, views `sea`, `isle-<name>`; `tools/run/sea_views.sh OUT`.
 - Tests: `tests/islands_test.gd`. Measured facts in `claude/engine-facts.md`.
+
+## v1.90 · Giannutri and Palmaria (12 Dec 2026, weekend run chunk J2)
+- Two new ground files, `data/islands/giannutri.bin` and `palmaria.bin`, made by `tools/island/make_island.py` from
+  `tools/island/*_source.json`. **Palmaria is a stand-in**: its outline and heights are invented, not traced.
+- Each has springs and resources of its own; a first town can be founded on either by building a well on a spring
+  while no town exists yet.
+- `--playisland=giannutri` / `=palmaria` play the first steps on that island and print PASS.
+- Ground maps for the shaders are packed per island (`shaders/isles.gdshaderinc`); plants and wear follow a town on
+  any island.

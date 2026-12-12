@@ -5,6 +5,14 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J2 · Giannutri and Palmaria (v1.90)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Each island's springs, fishing grounds, woods, stone and crops | `islands/giannutri.json`, `islands/palmaria.json` | `resources`, `springs` | Giannutri: fish, shellfish, vines, lemons, a little wood · Palmaria: stone, fish, wood |
+| The scripted first town on each island: where the well goes, the lane, families, trades | `play.json` | `test_islands.giannutri`, `.palmaria` | 8 families · 16 families |
+| The outline and heights each island is made from (run `tools/island/make_island.py` again after a change) | `tools/island/giannutri_source.json`, `palmaria_source.json` | whole file | Giannutri from its real crescent · Palmaria a stand-in |
+
 ## J1 · Several islands in one sea (v1.89)
 
 | What it does | File | Key | Now |
