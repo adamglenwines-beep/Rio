@@ -59,9 +59,15 @@ static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) ->
 	var B: Dictionary = cfg.boats[o.boat]
 	var why := cannot(o, metres, jobless, int(book.purse))
 	var out := {"workers": 0, "made": 0, "good": str(K.good), "why": why}
+	var lim := Limits.limit(book, str(K.good))                # P4: the home town's limit on this good
+	if why == "" and lim >= 0 and int(book.get("stock", {}).get(K.good, 0)) >= lim:
+		why = "The home town's %s is at its limit (%d): the boat stays in." % [str(K.good), lim]
+		out.why = why
 	if why == "":
 		out.workers = crew(o, jobless)
 		out.made = mini(out.workers * int(K.per_worker), int(B.hold))
+		if lim >= 0:
+			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)))
 		book.purse = int(book.purse) - int(B.upkeep)
 		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
 		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))

@@ -39,7 +39,7 @@
  "idle": {
   "no_workers": "no worker",
   "no_input": "no input",
-  "store_full": "store full",
+  "store_full": "at its limit",
   "no_boat": "no boat",
   "no_carrier": "no carrier",
   "out_of_reach": "out of reach",

@@ -19,6 +19,7 @@ var goods_box: VBoxContainer
 var scope_box: HBoxContainer
 var span_box: HBoxContainer
 var _sig := ""
+var limits_row: HBoxContainer       # P4: this town's limit and reserve for the good shown
 var who_box: VBoxContainer          # P3: who makes it, who uses it, and what is held back
 var jumped := Callable()            # P3, for tests: called with the place a click jumps to
 var _turn := {}                     # which of a line's places the next click goes to
@@ -107,6 +108,10 @@ func build() -> void:
 	summary = GameUI.style_label(Label.new(), "quiet")
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(summary)
+	limits_row = HBoxContainer.new()                       # P4
+	limits_row.name = "Limits"
+	limits_row.add_theme_constant_override("separation", 6)
+	right.add_child(limits_row)
 	var side := ScrollContainer.new()                      # P3
 	side.name = "Who"
 	side.custom_minimum_size = Vector2(float(S.who_width), 0)
@@ -235,6 +240,83 @@ func _fill_who(ids: Array) -> void:
 		_who_line("Nothing: every maker of it worked a full day.", [], "")
 
 
+func _small(text: String) -> Label:
+	var l := GameUI.style_label(Label.new(), "quiet")
+	l.text = text
+	limits_row.add_child(l)
+	return l
+
+
+func _step(text: String, tip: String, action: Callable) -> Button:
+	var b := _pick(limits_row, text, false, tip, action)
+	b.custom_minimum_size = Vector2(30, 0)
+	return b
+
+
+## P4: the row under the graphs: this town's limit and reserve for the good shown, and the
+## buttons that give the same settings to other towns. Limits.gd has the rules.
+func _fill_limits() -> void:
+	_clear(limits_row)
+	Limits.ready()
+	if good == "" or not Limits.on or not (Limits.can_limit(good) or Limits.can_reserve(good)):
+		return
+	var b := Towns.book()
+	var again := func():
+		_sig = ""
+		if field != null:
+			field.refresh(false)                             # the town's day is worked out again with the new setting
+		refresh()
+	if Limits.can_limit(good):
+		_small("Stop making at")
+		_step("-", "Lower %s's limit on %s by %d. Below %d the limit is taken away." % [str(b.name), good, int(Limits.cfg.step), int(Limits.cfg.least)], func():
+			Limits.change_limit(Towns.book(), good, -1)
+			again.call())
+		var v := GameUI.style_label(Label.new(), "text")
+		v.name = "LimitValue"
+		v.text = Limits.limit_words(b, good)
+		v.custom_minimum_size = Vector2(62, 0)
+		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		limits_row.add_child(v)
+		_step("+", "A limit on %s in %s: once the stock holds this much, the town's makers of it (and its outposts) add no more. First click: %d." % [good, str(b.name), int(Limits.cfg.first)], func():
+			Limits.change_limit(Towns.book(), good, 1)
+			again.call())
+	if Limits.can_reserve(good):
+		_small("   Workshops leave")
+		_step("-", "Lower the reserve of %s by %d." % [good, int(Limits.cfg.reserve_step)], func():
+			Limits.change_reserve(Towns.book(), good, -1)
+			again.call())
+		var v2 := GameUI.style_label(Label.new(), "text")
+		v2.name = "ReserveValue"
+		v2.text = str(Limits.reserve(b, good))
+		v2.custom_minimum_size = Vector2(40, 0)
+		v2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		limits_row.add_child(v2)
+		_step("+", "A reserve of %s in %s: workshops use it only while the stock is above this much. Building and new homes may still use it." % [good, str(b.name)], func():
+			Limits.change_reserve(Towns.book(), good, 1)
+			again.call())
+	if Towns.ids().size() > 1:
+		var here := Island.which(b.at.x, b.at.y) if PlotField.land == "island" else 0
+		var same := []
+		var all := []
+		for t in Towns.ids():
+			all.append(Towns.book(t))
+			if PlotField.land != "island" or Island.which(Towns.book(t).at.x, Towns.book(t).at.y) == here:
+				same.append(Towns.book(t))
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		limits_row.add_child(sp)
+		_small("Copy %s's limits to" % str(b.name))
+		var said := func(n: int, where: String):
+			if field != null and field.game_ui:
+				field.game_ui.toast("%s's limits and reserves copied to %d other town%s %s." % [str(Towns.book().name), n, "" if n == 1 else "s", where])
+			again.call()
+		var ib := _pick(limits_row, "This island", false, "Give every other town on this island the same limits and reserves as %s, for every good." % str(b.name), func():
+			said.call(Limits.copy(Towns.book(), same), "on this island"))
+		ib.disabled = same.size() < 2
+		_pick(limits_row, "All towns", false, "Give every other town the same limits and reserves as %s, for every good." % str(b.name), func():
+			said.call(Limits.copy(Towns.book(), all), "in all"))
+
+
 static func _clear(box: Control) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
@@ -325,6 +407,7 @@ func refresh() -> void:
 	_clear(legend)
 	if good == "":
 		_clear(who_box)
+		_clear(limits_row)
 		chart.show_data([], 1, "")
 		second.show_data([], 1, "")
 		second_head.text = ""
@@ -333,6 +416,7 @@ func refresh() -> void:
 			head.text = "Nothing recorded yet. The first numbers come with the next rent day."
 		return
 	_fill_who(ids)
+	_fill_limits()
 	var days := int(spans[span].days)
 	var made: Dictionary = Records.series(ids, good, "made", days)
 	var inn: Array = Records.series(ids, good, "in", days).values
