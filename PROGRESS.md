@@ -2812,3 +2812,9 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **What went wrong on the way:** four failed play-throughs of the fresh start (the kiln's stone and coin cost left
   the town too small to found its second town). Numbers and script changed as listed in REVIEW.md.
 - **Result:** lime test 14 checks, 0 failed; fresh start PASS.
+
+### M5 · Wealth shown in the plaster → v1.112 · Wealth on houses
+- The three bands were already drawn (G3/G7 work); added the switch, a test of the band-to-look mapping, pictures.
+- **Found on the way:** v1.110 (pottery) had left three household checks failing because I had not rerun the whole
+  suite after changing level 3's needs. Fixed on run/M3 and merged forward; every test now passes on M3, M4 and M5.
+- **Result:** household test 63 checks, 0 failed; fresh start PASS.
