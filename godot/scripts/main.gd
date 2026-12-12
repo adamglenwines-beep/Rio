@@ -934,6 +934,58 @@ func _play_test(stage: String) -> void:
 		print("Town 2: a rent day -> %s: rent %d, upkeep %d, purse %d -> %d; %s: rent %d, upkeep %d, purse %d -> %d" % [str(Towns.book(0).name), int(Towns.book(0).last_rent), int(Towns.book(0).last_upkeep), p0, int(Towns.book(0).purse), str(nb.name), int(nb.last_rent), int(nb.last_upkeep), p1, int(nb.purse)])
 		print("Town 2: the new town's own numbers -> ", field.town_lines(int(site.town)).replace("\n", " | "))
 		print("Town 2: the first town's own numbers -> ", field.town_lines(0).replace("\n", " | "))
+		if OS.get_cmdline_user_args().has("--routes") and not site_only:   # J4: a boat route carries fish from the first town to the second
+			var RT: Dictionary = T.get("routes", {})
+			var tid2 := int(site.town)
+			var near_place := func(kind: String, c0: Vector2, step: float, want_town: int) -> String:
+				var whyp := "not tried"
+				for ring in range(0, 30):
+					for k8 in (1 if ring == 0 else 16):
+						if whyp != "":
+							if Coin.cannot_afford(kind) != "":
+								Coin.purse += Coin.cost(kind)
+								Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + Coin.cost_stone(kind)
+							whyp = field.place_service(kind, c0 + Vector2.from_angle(TAU * k8 / 16.0) * step * ring)
+							if whyp == "" and int(field.services[-1].get("town", 0)) != want_town:
+								field.remove_service(field.services[-1].at)
+								whyp = "it would belong to the other town"
+				return whyp
+			field.show_town(tid2)
+			var why_d: String = near_place.call("dock", site.at as Vector2, 4.0, tid2)
+			print("Routes: a dock for %s -> %s" % [str(nb.name), "placed at %s" % [field.services[-1].at] if why_d == "" else "REFUSED: " + why_d])
+			var why_s: String = near_place.call("fish_stall", (site.at as Vector2) + Vector2(4.5, 0), 1.5, tid2)
+			print("Routes: a fish stall on its piazza -> %s" % ("placed" if why_s == "" else "REFUSED: " + why_s))
+			field.show_town(0)
+			for job in RT.get("more_makers", []):
+				var whym := "no plain home"
+				for h in field.plots.houses.filter(func(hh): return hh.kind != "annex" and hh.get("use", "home") == "home" and int(hh.get("town", 0)) == 0):
+					if whym != "":
+						field.picked = h.m
+						whym = field.choose_function(str(job))
+				print("Routes: one more %s family in %s%s" % [str(job), str(Towns.book(0).name), "" if whym == "" else " REFUSED: " + whym])
+			field.close_picker()
+			field.refresh(false)
+			print("Routes: a route with no dock at the far end -> ", Routes.cannot(0, 99, "fish", "gozzo", field.docks_by_town()))
+			var made: Dictionary = Routes.add(0, tid2, str(RT.get("good", "fish")), str(RT.get("boat", "gozzo")), field.docks_by_town())
+			print("Routes: set up -> %s" % (Routes.words(made.route, field.town_names()) if str(made.why) == "" else "REFUSED: " + str(made.why)))
+			var shown_at_market := 0
+			for dd in int(RT.get("days", 3)):
+				var sold_before := 0
+				for tid in Towns.ids():
+					Trades.day(field.trade_by.get(tid, {}), tid)
+				var said: String = field.routes_day()
+				field.refresh(false)
+				var brought := 0
+				for st in field.trade_by.get(tid2, {}).get("stalls", []):
+					if str(st.get("good", "")) == str(RT.get("good", "fish")):
+						brought += int(st.get("brought", 0))
+						sold_before += int(st.sold)
+				shown_at_market = maxi(shown_at_market, brought)
+				print("Routes: day %d -> %s In %s the %s stall has %d brought by boat and sold %d; %s left %d unsold" % [dd + 1, said if said != "" else "no boat came in.", str(nb.name), str(RT.get("good", "fish")), brought, sold_before, str(Towns.book(0).name), int(field.trade_by.get(0, {}).get("goods", {}).get(str(RT.get("good", "fish")), {}).get("left", 0))])
+			field.show_town(tid2)
+			print("Routes: the second town's fish lines -> ", field.fish_lines().strip_edges().replace("\n", " | "))
+			field.show_town(0)
+			print("Routes: %s" % ("PASS" if str(made.why) == "" and shown_at_market > 0 else "FAIL"))
 	for a in OS.get_cmdline_user_args():                   # --dayphase=0.2: the part of the day, for pictures; --stagedemo: three houses part built (C1)
 		if a.begins_with("--dayphase="):
 			Coin.clock = float(a.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)

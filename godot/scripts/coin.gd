@@ -42,6 +42,7 @@ static func ready() -> void:
 static func reset() -> void:
 	ready()
 	Towns.reset_books()
+	Routes.reset()
 	purse = int(cfg.start)
 	clock = 0.0
 

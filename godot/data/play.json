@@ -574,6 +574,18 @@
     "lemon_grower"
    ],
    "stone": 20
+  },
+  "routes": {
+   "about": "J4 (--routes, with --town2): after the second town is founded the script gives it a dock and a fish stall, makes more fishing families in the first town (so fish is left unsold there), sets up one route and plays `days` rent days.",
+   "more_makers": [
+    "fishing",
+    "fishing",
+    "fishing",
+    "fishing"
+   ],
+   "good": "fish",
+   "boat": "gozzo",
+   "days": 3
   }
  },
  "building": {
