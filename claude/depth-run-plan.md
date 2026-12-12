@@ -108,11 +108,11 @@ New:
 - [x] v1.98 **K4 · Cargo on deck.** Boats show what they carry (crates, stone, barrels; simple shapes,
   reusing kit-goods props where they fit). No people. *Done when* a few frames show loaded and
   empty boats.
-- [in progress: run/K5] **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
+- [x] v1.99 **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
   treatment) that sits properly on slopes; the **trade post** gets its own Build card picture;
   stall legs reach the ground on a sloping piazza. *Done when* the review pictures show all
   three.
-- [ ] **K6 · Frame rate and unseen bits.** Measure frame time in the browser build with three
+- [in progress: run/K6] **K6 · Frame rate and unseen bits.** Measure frame time in the browser build with three
   islands and several boats moving; if poor, find the cost and cut it. Look at v1.88's new icons
   on the Build cards and the lemon terraces (never seen with eyes) and fix what is broken.
   *Done when* timings are reported before and after, and the icons and terraces are in the
