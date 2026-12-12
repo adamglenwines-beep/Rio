@@ -1532,6 +1532,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.126 · Docks matter (13 Dec 2026, depth run chunk X1)
+- `haul.gd`: `docks_on` (Test tools "Docks matter"), `crane(level)`, `dock_speed(level)`, `heavy(good)`;
+  `side`/`through` take the dockhouse levels; `by_sea` takes the levels and the good (heavy to a beach: can=false);
+  `words` says so. Data `haul.json` `dockhouse`.
+- `routes.gd`: `cannot` refuses a heavy good without a dock at both ends; `day` passes dockhouse levels
+  (`docks` values may be true or a level; `_level`), sets `r.no_dock`.
+- `plot_field.gd`: `docks_by_town()` gives {town: dockhouse level}; `dockhouse_level(tid)`; `raise_dockhouse(s)`
+  (shared by the pop-up button and the fresh-start script; also spends the stone's origins); records "no dock".
+- Download: index.pck 62,474,232 bytes (59.6 MiB).
+- `fresh_start.gd`: step `dockhouse_level`; report lines. Test `tests/docks_test.gd` (18 checks). `haul_test` runs
+  with the dock rules off (it tests C3 alone).
+
 ## v1.125 · Islands dressed (12 Dec 2026, depth run chunk V3)
 - `sea.json`: `decoration: true` for Giannutri and Palmaria; `Island.dress_others` (Test tools "Other islands
   dressed", `--bareislands`) turns it off.

@@ -19,7 +19,8 @@
   "salted_fish": "salted fish sold at a stall",
   "salted_fish_shipped": "salted fish sold to the trading ship",
   "cloth": "plain cloth sold at a cloth stall (S5)",
-  "level4": "a house at level 4 (H1)"
+  "level4": "a house at level 4 (H1)",
+  "dockhouse": "a dockhouse raised a level, so the dock loads faster (X1)"
  },
  "coin": {
   "pile_above": 300,
@@ -1010,6 +1011,24 @@
    "good": "stone",
    "n": 60,
    "say": "P4: a limit of 60 on stone (the heap is far above it: the quarrymen and the camp stop adding to it)"
+  },
+  {
+   "do": "place",
+   "town": 0,
+   "kind": "dockhouse",
+   "at": [
+    84,
+    -66
+   ],
+   "step": 2.0,
+   "rings": 12,
+   "say": "X1: a dockhouse at the end of the first town's dock"
+  },
+  {
+   "do": "dockhouse_level",
+   "town": 0,
+   "n": 2,
+   "say": "X1: raise it to level 2, so boats load faster"
   }
  ],
  "reflex": {

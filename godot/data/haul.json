@@ -13,5 +13,12 @@
  "load_hours_dock": 0.5,
  "load_hours_beach": 1.0,
  "cell": 25.0,
- "land_reach": 5000.0
+ "land_reach": 5000.0,
+ "dockhouse": {
+  "about": "X1: the dock rules (Test tools, Docks matter; off = as before v1.126). crane = units a day the dockhouse's crane loads or lands at its town's dock without carriers (index = level; 0 = a bare dock), shared by all that town's boats that day; the rest is carried as before. speed = how many times as fast a boat loads there, for the route panel's comparison (load_hours_dock is divided by it). The town's highest dockhouse counts, wherever it stands. heavy = goods that a boat route loads and lands only at a dock (large stone and timber): with no dock at either end the route cannot be set up, and if a dock goes the load stays put. A founding voyage's settlers land their few loads by hand, and an outpost camp's own landing counts as its dock (both left as before).",
+  "on": true,
+  "crane": [0, 4, 8, 12, 18, 24],
+  "speed": [1.0, 1.25, 1.5, 2.0, 2.5, 3.0],
+  "heavy": ["stone", "wood"]
+ }
 }
