@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.94 · Outposts"
+const VERSION := "v1.95 · A game you can start"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -509,6 +509,16 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--freshstart" and field:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+			var fs := FreshStart.new()
+			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
+			var fdays := -1
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--freshdays="):
+					fdays = int(a2.trim_prefix("--freshdays="))
+			fs.run(field, fdays)
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+				get_tree().quit()
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
 	for arg in OS.get_cmdline_user_args():

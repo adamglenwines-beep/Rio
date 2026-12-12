@@ -1,5 +1,5 @@
 {
- "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal. F1: each town has its own purse and its own goals. `goals` is the first town's list; `goals_later` is the list every town founded later works through.",
+ "about": "Coin and goals for the first playable (v1.60). Rules in scripts/coin.gd. Every number is a guess for Adam to tune by playing. A3 (island run): rebalanced so coin stays tight for the first goals; stone_costs = stone a thing needs on top of its coin; upkeep = coin each placed thing costs every rent day. tests/coin_tuning_test.gd plays a plain game through with these numbers and checks coin is not piling up at the third goal. F1: each town has its own purse and its own goals. `goals` is the first town's list; `goals_later` is the list every town founded later works through. K1 (v1.95): retuned against the fresh-start game (godot -- --play --freshstart): building upkeep roughly halved, the town's own cost per family 0.6 -> 0.3 with the crowd cost starting at 20 families (0.5 each), because at v1.94 a new town's upkeep outran its rent by day 5 and it could never afford a shrine.",
  "start": 70,
  "costs": {
   "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
@@ -69,27 +69,27 @@
   "about": "Coin each placed thing costs every rent day. F2: per_family = what the town itself costs for each family (lanes, wells, the watch); every family past crowd_from costs crowd_extra more, so a big town is dearer to run for its size.",
   "fountain": 1,
   "shrine": 1,
-  "fish_stall": 2,
-  "market_stall": 2,
-  "wood_store": 2,
-  "store_house": 3,
-  "chapel": 4,
-  "dock": 2,
+  "fish_stall": 1,
+  "market_stall": 1,
+  "wood_store": 1,
+  "store_house": 2,
+  "chapel": 3,
+  "dock": 1,
   "slipway": 1,
-  "dockhouse": 3,
+  "dockhouse": 2,
   "boat_house_tall": 0,
   "boat_house": 0,
   "olive_press": 0,
-  "per_family": 0.6,
-  "crowd_from": 12,
-  "crowd_extra": 0.7,
-  "shellfish_stall": 2,
-  "lemon_stall": 2,
-  "osteria": 3,
-  "clothing_stall": 2,
-  "church_rustic": 6,
-  "church": 9,
-  "trade_post": 3,
+  "per_family": 0.3,
+  "crowd_from": 20,
+  "crowd_extra": 0.5,
+  "shellfish_stall": 1,
+  "lemon_stall": 1,
+  "osteria": 2,
+  "clothing_stall": 1,
+  "church_rustic": 4,
+  "church": 6,
+  "trade_post": 2,
   "outpost": 0
  },
  "goals_later": [
@@ -122,8 +122,8 @@
   "sun_follows": true
  },
  "tuning": {
-  "about": "What tests/coin_tuning_test.gd holds the numbers to (F2): after the third goal it plays days_after more rent days, and saving for the dearest building must take at least dear_building_days of them.",
+  "about": "What tests/coin_tuning_test.gd holds the numbers to (F2): after the third goal it plays days_after more rent days, and saving for the dearest building must take at least dear_building_days of them. K1: this plain game by sums has no limits on supply (one fish stall feeds everyone), so it earns far more than a real town; since v1.95 the measure that counts is the fresh-start game (data/fresh_start.json -> coin), and dear_building_days here is only a floor.",
   "days_after": 8,
-  "dear_building_days": 5
+  "dear_building_days": 2
  }
 }

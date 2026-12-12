@@ -1,0 +1,477 @@
+class_name FreshStart
+extends RefCounted
+## K1 (depth run): the fresh-start game. A scripted player that starts a new game and plays
+## it forward day by day with NOTHING added by hand: no coin, stone, wood or families are ever
+## given to a town. It only does what a player can do (place, draw a lane, approve plots, give
+## a house a trade, spend a point, load a boat, set a route, set the trade post, place a camp)
+## and then lets the game's own clock run. The plan it follows is data: data/fresh_start.json.
+##
+## It is the yardstick for the depth run: every chunk that adds a step to the game adds it to
+## the plan, and a chunk that breaks this game is not finished.
+##
+## Run: godot --headless --path godot -- --play --freshstart        (prints, then quits)
+##      add --freshdays=N to stop after N days (for pictures), --freshquiet for marks only.
+
+static var cfg := {}
+
+var field: PlotField
+var day := 0
+var step_i := 0
+var towns := [0]                  # the script's towns in the order it founded them -> town id
+var marks := {}                   # milestone -> the day it was reached
+var curve := []                   # one entry a day: {"day", "towns": {tid: {...}}, "did": [..]}
+var blocked := ""                 # why the next step could not be done today
+var last_done_day := 0
+var _did := []
+var _route = null
+var _camp = null
+var _site = null
+var quiet := false
+var _last_stored := -99
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/fresh_start.json"))
+
+
+func _v(q: Array, isle := "") -> Vector2:
+	var p := Vector2(q[0], q[1])
+	if isle != "":
+		p += Island.isles[Island.index_of(isle)].at as Vector2
+	return p
+
+
+func _tid(s: Dictionary) -> int:
+	return int(towns[int(s.get("town", 0))]) if int(s.get("town", 0)) < towns.size() else -1
+
+
+func _say(what: String) -> void:
+	_did.append(what)
+	print("Fresh start: day %d: %s" % [day, what])
+
+
+func _mark(name: String) -> void:
+	if not marks.has(name):
+		marks[name] = day
+		print("Fresh start: day %d: REACHED: %s" % [day, str(cfg.marks.get(name, name))])
+
+
+## Plain homes of a town with a family in them, nearest `near` first.
+func _plain(tid: int, near: Vector2) -> Array:
+	var out: Array = field.plots.houses.filter(func(h): return h.kind != "annex" and str(h.get("use", "home")) == "home" and int(h.get("town", 0)) == tid and int(Play.homes.get(Play.plot_id(h), 0)) > 0)
+	out.sort_custom(func(a, b): return (a.m as Vector2).distance_squared_to(near) < (b.m as Vector2).distance_squared_to(near))
+	return out
+
+
+## Try to place `kind` at `at`, then on rings round it. "" if placed, else the last reason.
+## A reason about coin or stone stops the search at once: the script waits for the town.
+func _place(kind: String, at: Vector2, tid: int, step_m: float, rings: int) -> String:
+	field.show_town(tid)
+	var poor := Coin.cannot_afford(kind, tid)
+	if poor != "":
+		return poor
+	var why := "not tried"
+	for ring in range(0, rings + 1):
+		for k in (1 if ring == 0 else 16):
+			if why == "":
+				break
+			why = field.place_service(kind, at + Vector2.from_angle(TAU * k / 16.0) * step_m * ring)
+			if why == "" and not Towns.is_well(kind) and not field.services[-1].has("outpost") and int(field.services[-1].get("town", tid)) != tid:
+				field.remove_service(field.services[-1].at)       # it fell to another town: not what the plan meant
+				why = "it would belong to another town"
+	return why
+
+
+func _brush_lane(lane: Array, side: float, step_m: float) -> void:
+	field._hover_ok = true
+	for i in lane.size() - 1:
+		var a: Vector2 = lane[i]
+		var b: Vector2 = lane[i + 1]
+		var n := (b - a).normalized().orthogonal()
+		var along := 0.0
+		while along < a.distance_to(b):
+			for sd in [-1.0, 1.0]:
+				field._hover = a.lerp(b, along / a.distance_to(b)) + n * sd * side
+				field._paint(false)
+			along += step_m
+
+
+## One step of the plan. Returns "" when it is done, else why it must wait.
+func _do(s: Dictionary) -> String:
+	if bool(s.get("_done", false)):
+		return ""
+	var tid := _tid(s)
+	if tid < 0:
+		return "the town this step is for does not exist yet"
+	var b := Towns.book(tid)
+	if s.has("families") and Play.families(tid) < int(s.families):
+		return "waiting for %d families in %s (it has %d)" % [int(s.families), str(b.name), Play.families(tid)]
+	if s.has("purse_spare") and int(b.purse) < int(s.purse_spare) + (Coin.cost(str(s.kind)) if s.has("kind") else 0):
+		return "waiting for %d coin to spare in %s (purse %d)" % [int(s.purse_spare), str(b.name), int(b.purse)]
+	match str(s.do):
+		"place":
+			var why := _place(str(s.kind), _v(s.at, str(s.get("island", ""))), tid, float(s.get("step", 3.0)), int(s.get("rings", 14)))
+			if why == "":
+				_say("%s builds a %s (%s) at %s; purse now %d" % [str(b.name), str(Households.cfg.services[s.kind].name), Coin.price(str(s.kind)), field.services[-1].at, int(b.purse)])
+			return why
+		"lane":
+			var lane := []
+			for q in s.pts:
+				lane.append(_v(q, str(s.get("island", ""))))
+			if s.has("to_last"):                                # the lane ends at the door of the thing just built
+				lane.append(field.services[-1].at as Vector2)
+			field.plots.add_path(lane, false)
+			field.refresh()
+			if s.has("brush_side"):
+				_brush_lane(lane, float(s.brush_side), float(s.get("brush_step", 4.0)))
+				field.refresh(false)
+			_say("a lane is drawn%s" % (" and the plots along it approved" if s.has("brush_side") else ""))
+			return ""
+		"brush":
+			field._hover_ok = true
+			for q in s.pts:
+				field._hover = _v(q, str(s.get("island", "")))
+				field._paint(false)
+			field.refresh(false)
+			_say("plots approved with the brush: %d free places in %s" % [int(Play.room_by.get(tid, 0)), str(b.name)])
+			return ""
+		"function":
+			var plain := _plain(tid, _v(s.near, str(s.get("island", ""))))
+			if plain.size() <= int(s.get("keep_plain", cfg.keep_plain)):
+				return "waiting for a plain home to make a %s family (%s has %d plain homes; %d are kept for selling and carrying)" % [str(s.trade), str(b.name), plain.size(), int(s.get("keep_plain", cfg.keep_plain))]
+			var why := "no plain home"
+			for h in plain:
+				field.picked = h.m
+				why = field.choose_function(str(s.trade))
+				if why == "":
+					_say("the house at %s becomes a %s" % [h.m, str(Trades.cfg.trades[s.trade].name)])
+					break
+			field.close_picker()
+			if why == "":
+				field.refresh(false)
+			return why
+		"perk":
+			if int(b.get("points", 0)) <= 0:
+				return "waiting for a development point in %s (town level %d)" % [str(b.name), int(b.get("level", 1))]
+			var why: String = field.take_perk(tid, str(s.id))
+			if why == "":
+				_say("%s spends a development point on %s" % [str(b.name), str(Towns.perk(str(s.id)).name)])
+				_mark("perk")
+			return why
+		"level":
+			if int(b.get("level", 1)) < int(s.at_least):
+				return "waiting for %s to reach town level %d: %s" % [str(b.name), int(s.at_least), ", ".join(Towns.level_missing(int(b.get("level", 1)) + 1, field.town_counts(tid), field.town_kinds(tid)))]
+			return ""
+		"house_level":
+			var n := 0
+			for h in field.plots.houses:
+				if h.kind != "annex" and int(h.get("town", 0)) == tid and int(h.get("level", 1)) >= int(s.at_least):
+					n += 1
+			if n < int(s.get("houses", 1)):
+				return "waiting for %d house(s) at level %d in %s (now %d; families by level %s)%s" % [int(s.get("houses", 1)), int(s.at_least), str(b.name), n, str(field.town_sum.get(tid, {}).get("levels", {})), (" " + str(field.upgrade_short[tid])) if field.upgrade_short.has(tid) else ""]
+			return ""
+		"export", "import":
+			if not field.has_trade_post(tid):
+				return "no trade post"
+			var post := TradePost.of(b)
+			if str(s.do) == "export":
+				for g in s.goods:
+					if not post.export.has(g):
+						TradePost.toggle_export(post, str(g))
+				_say("the trade post is set to export %s" % ", ".join(post.export.keys()))
+			else:
+				for g in s.goods:
+					TradePost.change_import(post, str(g), int(s.goods[g]) - int(post.import.get(g, 0)) / int(TradePost.cfg.import_step))
+				_say("the trade post is set to import %s a call" % str(post.import))
+			return ""
+		"found_by_boat":
+			var dock = field._dock_of(tid)
+			if dock == null:
+				return "no dock"
+			var cargo: Dictionary = (s.cargo as Dictionary).duplicate()
+			field.boat_plan = {"boat": str(s.boat), "cargo": cargo, "settlers": int(s.settlers)}
+			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
+			if int(b.purse) < need:
+				return "waiting for %d coin in %s to load the boat and pay for the well (purse %d)" % [need, str(b.name), int(b.purse)]
+			var why: String = field.load_boat(dock)
+			if why != "":
+				field.boat_load = {}
+				return why
+			field.show_town(tid)
+			why = field.place_service("fountain", _v(s.well, str(s.island)))
+			if why != "":
+				field.boat_load = {}
+				return why
+			_site = field.services[-1]
+			towns.append(int(_site.town))
+			_say("%s loads %s and sends it to found a town on %s; purse now %d" % [str(b.name), Voyages.words(str(s.boat), cargo, int(s.settlers)), str(s.island), int(b.purse)])
+			return ""
+		"founded":
+			if _site == null or _site.has("site"):
+				return "waiting for the boat to land and the new town to be founded"
+			var nb := Towns.book(int(_site.town))
+			_say("%s is founded: purse %d, stone %d, wood %d, food for %d family-days, %d settler families to come" % [str(nb.name), int(nb.purse), int(nb.stock.get("stone", 0)), int(nb.stock.get("wood", 0)), int(nb.food), int(nb.due)])
+			return ""
+		"settled":
+			if int(b.get("moved", 0)) < int(s.at_least):
+				return "waiting for the settlers to move in (%d so far)" % int(b.get("moved", 0))
+			_say("%d settler families from %s have moved into %s" % [int(b.moved), str(Towns.book(int(towns[0])).name), str(b.name)])
+			_mark("founded")
+			return ""
+		"route":
+			var to := int(towns[int(s.to)])
+			var made: Dictionary = Routes.add(tid, to, str(s.good), str(s.boat), field.docks_by_town())
+			if str(made.why) != "":
+				return str(made.why)
+			_route = made.route
+			_say("a route is set up: %s" % Routes.words(made.route, field.town_names()))
+			return ""
+		"route_runs":
+			var to := int(towns[int(s.to)])
+			var got := 0
+			for st in field.trade_by.get(to, {}).get("stalls", []):
+				if str(st.get("good", "")) == str(s.good):
+					got += int(st.get("brought", 0))
+			if got <= 0 and int(Towns.book(to).stock.get(str(s.good), 0)) <= 0:
+				return "waiting for the route to bring %s to %s" % [str(s.good), str(Towns.book(to).name)]
+			_say("the route brought %s to %s (%d on its stall today)" % [str(s.good), str(Towns.book(to).name), got])
+			_mark("route")
+			return ""
+		"traded":
+			var post := TradePost.of(b)
+			if (post.get("last", {}).get("sold", {}) as Dictionary).is_empty():
+				return "waiting for the trading ship to buy something"
+			_say("the trading ship called: %s" % TradePost.words(post.last))
+			_mark("trade")
+			return ""
+		"outpost":
+			field.show_town(tid)
+			var poor := Coin.cannot_afford("outpost", tid)
+			if poor != "":
+				return poor
+			var spot := _v(s.at, str(s.island))
+			var why := "not tried"
+			for ring in range(0, 8):
+				for k in (1 if ring == 0 else 12):
+					if why != "":
+						why = field.place_service("outpost", spot + Vector2.from_angle(TAU * k / 12.0) * 5.0 * ring)
+			if why != "":
+				return why
+			_camp = field.services[-1]
+			_camp.outpost.boat = str(s.boat)
+			_camp.outpost.workers = int(s.workers)
+			_camp["_stock0"] = int(b.stock.get(str(Outposts.cfg.kinds[_camp.outpost.kind].good), 0))
+			_say("%s sets up a %s on %s with a %s and %d worker families" % [str(b.name), str(Outposts.cfg.kinds[_camp.outpost.kind].name), str(s.island), str(s.boat), int(s.workers)])
+			return ""
+		"outpost_runs":
+			if _camp == null or int(_camp.outpost.get("brought_all", 0)) <= 0:
+				return "waiting for the camp's boat to bring something home%s" % ((": " + Outposts.words(_camp.outpost)) if _camp != null else "")
+			_say("the camp's boat came home: %s" % Outposts.words(_camp.outpost))
+			_mark("outpost")
+			return ""
+	return "the plan has a step the script does not know: %s" % str(s.do)
+
+
+## What a player does without thinking: when several families go short of something a trade
+## makes, one more plain home is given that trade (data: reflex). One house a day per town.
+func _reflex() -> void:
+	var R: Dictionary = cfg.reflex
+	for word in R.get("blocked", {}):                         # the next step waits for stone (or wood): one more quarry family
+		var have := 0
+		for h0 in field.plots.houses:
+			if h0.kind != "annex" and str(h0.get("use", "")) == str(R.blocked[word]):
+				have += 1
+		if have < int(R.blocked_most) and word in blocked and day - _last_stored >= int(R.blocked_every) and step_i < (cfg.plan as Array).size():
+			var btid := _tid(cfg.plan[step_i])
+			if btid < 0:
+				btid = int(towns[0])
+			var homes := _plain(btid, Towns.book(btid).at)
+			if homes.size() > int(R.keep_plain) + int(Play.families(btid) * float(R.keep_share)):
+				for h in homes:
+					field.picked = h.m
+					if field.choose_function(str(R.blocked[word])) == "":
+						_say("%s is short of %s: the house at %s becomes a %s" % [str(Towns.book(btid).name), word, h.m, str(Trades.cfg.trades[R.blocked[word]].name)])
+						_last_stored = day
+						break
+				field.close_picker()
+				field.refresh(false)
+	for tid in Towns.ids():
+		var needs: Dictionary = field.town_sum.get(tid, {}).get("needs", {})
+		for need in R.needs:
+			if not needs.has(need) or int(needs[need][1]) - int(needs[need][0]) < int(R.short_by):
+				continue
+			var plain := _plain(tid, Towns.book(tid).at)
+			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)):
+				break
+			var done := false
+			for tr in R.needs[need]:
+				if need != "food" and need != "fuel" and not _stall_for(tid, str(tr)):
+					continue                                         # no stall for it yet: a maker would sell nothing
+				plain.reverse()                                     # the houses furthest out first (the middle keeps its sellers)
+				for h in plain:
+					field.picked = h.m
+					if field.choose_function(str(tr)) == "":
+						_say("%d families in %s are short of %s: the house at %s becomes a %s" % [int(needs[need][1]) - int(needs[need][0]), str(Towns.book(tid).name), need, h.m, str(Trades.cfg.trades[tr].name)])
+						done = true
+						break
+				field.close_picker()
+				if done:
+					break
+			if done:
+				field.refresh(false)
+				break
+
+
+func _stall_for(tid: int, trade: String) -> bool:
+	var good := str(Trades.cfg.trades[trade].get("good", ""))
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and Trades.cfg.stalls.has(str(sv.kind)) and str(Trades.cfg.stalls[sv.kind].good) == good:
+			return true
+	return false
+
+
+## While the next step waits (for coin, say), the player still does what is free: later
+## steps that give a house a trade or approve more plots, up to the next step that waits for
+## something to happen. Done steps are marked so they are not done twice.
+func _ahead(plan: Array) -> void:
+	for i in range(step_i + 1, plan.size()):
+		var s: Dictionary = plan[i]
+		if bool(s.get("_done", false)):
+			continue
+		if not str(s.do) in ["function", "brush", "place", "export", "perk"]:
+			break
+		if str(s.do) in ["function", "brush"] and _do(s) == "":
+			s["_done"] = true
+			last_done_day = day
+
+
+func _record() -> void:
+	var row := {"day": day, "did": _did.duplicate(), "towns": {}}
+	for tid in Towns.ids():
+		var b := Towns.book(tid)
+		var sum: Dictionary = field.town_sum.get(tid, {})
+		var w: Dictionary = field.trade_by.get(tid, {})
+		var goods := {}
+		for g in w.get("goods", {}):
+			var G: Dictionary = w.goods[g]
+			if int(G.get("caught", 0)) + int(G.get("sold", 0)) + int(G.get("brought", 0)) > 0:
+				goods[g] = {"made": int(G.caught), "used": int(G.own) + int(G.sold)}
+		for g in w.get("made", {}):
+			goods[g] = {"made": int(w.made[g]), "used": int(w.get("used", {}).get(g, 0)), "stock": int(b.stock.get(g, 0))}
+		row.towns[tid] = {"name": str(b.name), "families": Play.families(tid), "levels": sum.get("levels", {}), "needs": int(round(float(sum.get("wealth", 0.0)) * 100.0)),
+			"approval": int(b.get("approval", 0)), "rent": int(b.last_rent), "upkeep": int(b.last_upkeep), "purse": int(b.purse),
+			"stone": int(b.stock.get("stone", 0)), "wood": int(b.stock.get("wood", 0)), "town_level": int(b.get("level", 1)), "goods": goods}
+	curve.append(row)
+	if quiet:
+		return
+	for tid in row.towns:
+		var t: Dictionary = row.towns[tid]
+		var nd := PackedStringArray()
+		var needs: Dictionary = field.town_sum.get(tid, {}).get("needs", {})
+		for k in needs:
+			if int(needs[k][0]) < int(needs[k][1]):
+				nd.append("%s %d/%d" % [k, int(needs[k][0]), int(needs[k][1])])
+		print("Fresh start: day %3d | %-16s | fam %2d lv%s | needs %3d%% appr %3d%% | rent %2d upkeep %2d purse %4d | stone %2d wood %2d | town level %d | short: %s" % [day, t.name, t.families, str(t.levels).replace(" ", ""), t.needs, t.approval, t.rent, t.upkeep, t.purse, t.stone, t.wood, t.town_level, ", ".join(nd)])
+
+
+## Play the whole plan. Returns true if every milestone was reached and the coin checks hold.
+func run(f: PlotField, days_most := -1) -> bool:
+	ready()
+	field = f
+	Play.ready()
+	var plan: Array = cfg.plan
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var ticks := int(cfg.ticks_per_day)
+	var most := int(cfg.days_most) if days_most < 0 else days_most
+	var t0 := Time.get_ticks_msec()
+	field.new_game()
+	print("Fresh start: a new game on %s. Purse %d, nothing else. The script never adds coin, stone, wood or families." % [PlotField.land, Coin.purse])
+	var after := 0
+	while day < most:
+		day += 1
+		_did = []
+		# the player's turn: as many steps of the plan, in order, as can be done today
+		while step_i < plan.size():
+			var why := _do(plan[step_i])
+			if why != "":
+				if why != blocked and not quiet:
+					print("Fresh start: day %d: (next: %s -> %s)" % [day, str(plan[step_i].get("say", plan[step_i].do)), why])
+				blocked = why
+				_ahead(plan)
+				break
+			blocked = ""
+			step_i += 1
+			last_done_day = day
+		_reflex()
+		# the game's own clock, one day
+		var d0 := Coin.rent_days
+		var guard := 0
+		while Coin.rent_days == d0 and guard < ticks * 3:
+			guard += 1
+			field._play_tick(day_s / ticks)
+		for h in field.plots.houses:
+			if h.kind != "annex" and int(h.get("level", 1)) >= 3:
+				_mark("level3")
+		for tid in Towns.ids():
+			if int(Towns.book(tid).get("level", 1)) >= 2:
+				_mark("town_level")
+		if _camp != null:                                       # what the camp's boat has brought home so far
+			_camp.outpost["brought_all"] = int(_camp.outpost.get("brought_all", 0)) + int(_camp.outpost.get("last", {}).get("made", 0))
+		_record()
+		if step_i >= plan.size():
+			after += 1
+			if after > int(cfg.coin.days_after):
+				break
+		elif day - last_done_day > int(cfg.stuck_days):
+			print("Fresh start: STUCK for %d days at step %d (%s): %s" % [int(cfg.stuck_days), step_i, str(plan[step_i].get("say", plan[step_i].do)), blocked])
+			break
+	return _report(Time.get_ticks_msec() - t0, step_i >= plan.size())
+
+
+func _report(ms: int, plan_done: bool) -> bool:
+	var C: Dictionary = cfg.coin
+	var ok := plan_done
+	print("Fresh start: ---- report ----")
+	print("Fresh start: %d days played in %.0f s; plan %s (%d of %d steps)" % [day, ms / 1000.0, "finished" if plan_done else "NOT finished", step_i, (cfg.plan as Array).size()])
+	for m in cfg.marks:
+		print("Fresh start: %-12s %s" % [m, ("day %d" % int(marks[m])) if marks.has(m) else "NOT REACHED"])
+		ok = ok and marks.has(m)
+	# coin: the purse of the first town through the game
+	var home := int(towns[0])
+	var line := PackedStringArray()
+	var top := 0
+	var over := 0
+	for row in curve:
+		if row.towns.has(home):
+			var p := int(row.towns[home].purse)
+			top = maxi(top, p)
+			if p > int(C.pile_above):
+				over += 1
+			if int(row.day) % int(C.print_every) == 0 or int(row.day) == 1:
+				line.append("d%d %d" % [int(row.day), p])
+	print("Fresh start: coin curve of %s (purse at the end of the day): %s" % [str(Towns.book(home).name), ", ".join(line)])
+	# late income: the days after the plan is finished, nothing left to buy
+	var late := 0.0
+	var n_late := 0
+	for i in range(maxi(1, curve.size() - int(C.days_after)), curve.size()):
+		if curve[i].towns.has(home) and curve[i - 1].towns.has(home):
+			late += float(curve[i].towns[home].rent) - float(curve[i].towns[home].upkeep)
+			n_late += 1
+	var late_day := late / maxf(1.0, n_late)
+	var dear := 0
+	for k in Coin.cfg.costs:
+		if k != "about":
+			dear = maxi(dear, int(Coin.cfg.costs[k]))
+	var trade_day := 0.0
+	if plan_done and curve.size() > int(C.days_after) + 1:
+		trade_day = (float(curve[-1].towns[home].purse) - float(curve[-1 - int(C.days_after)].towns[home].purse)) / float(C.days_after)
+	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)" % [top, int(C.pile_above), over, int(C.pile_days_most)])
+	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
+	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
+	print("Fresh start: top-ups by the script: 0 (it has no way to add any)")
+	print("Fresh start: %s" % ("PASS" if ok and coin_ok else "FAIL (%s)" % ("coin piles up" if ok else "not everything was reached")))
+	var out := FileAccess.open("user://fresh_start_curve.json", FileAccess.WRITE)
+	if out:
+		out.store_string(JSON.stringify({"marks": marks, "curve": curve}))
+	return ok and coin_ok

@@ -90,6 +90,7 @@ static func visit(book: Dictionary) -> Dictionary:
 	var post := of(book)
 	var out := {"sold": {}, "bought": {}, "earned": 0, "spent": 0}
 	var room := int(cfg.ship.hold)
+	var earned := 0.0
 	for g in cfg.goods:                                       # exports, in the order of the data file
 		if not post.export.has(g) or room <= 0:
 			continue
@@ -107,7 +108,8 @@ static func visit(book: Dictionary) -> Dictionary:
 			post.waiting[g] = int(post.waiting.get(g, 0)) - n
 		room -= n
 		out.sold[g] = n
-		out.earned += n * int(cfg.goods[g].sell)
+		earned += n * float(cfg.goods[g].sell)                  # K1: a price may be a part of a coin; the ship pays whole coin
+	out.earned = int(floor(earned + 0.0001))
 	book.purse = int(book.purse) + int(out.earned)
 	room = int(cfg.ship.hold)
 	for g in cfg.import_order:                                # imports, while the purse lasts
@@ -124,6 +126,11 @@ static func visit(book: Dictionary) -> Dictionary:
 	post.days = 0
 	post.last = out
 	return out
+
+
+## A price in words: "2", "0.5", "0.75" (K1: prices may be parts of a coin).
+static func price_words(v: float) -> String:
+	return str(int(v)) if is_equal_approx(v, roundf(v)) else ("%.2f" % v).rstrip("0")
 
 
 ## Where the trading ship is on a visit day: `phase` runs 0 (dawn) to 1 (dusk). Returns

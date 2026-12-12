@@ -5,6 +5,25 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K1 · The fresh-start game (v1.95)
+
+These were retuned so a new town can pay its way from nothing. The fresh-start game
+(`tools/run/fresh_start.sh`, about a minute and a half) shows what a change does: it prints the coin curve.
+
+| What it does | File | Key | Now (was) |
+|---|---|---|---|
+| Coin a day each placed building costs | `coin.json` | `upkeep.<kind>` | well, shrine, stalls, wood store, dock 1 (stalls and dock were 2) · store house 2 (3) · osteria 2 (3) · chapel 3 (4) · rustic church 4 (6) · church 6 (9) · trade post 2 (3) · dockhouse 2 (3) |
+| What the town itself costs a day per family | `coin.json` | `upkeep.per_family` | 0.3 (0.6) |
+| From how many families a town costs more per family, and how much | `coin.json` | `upkeep.crowd_from`, `crowd_extra` | 20 families, 0.5 (12, 0.7) |
+| What the trading ship pays for one unit | `trade_post.json` | `goods.<good>.sell` | fish 0.5 · shellfish 0.75 · lemons 0.5 · wine 0.75 · clothing 1.5 · stone 1 · wood 0.5 (were 2, 3, 3, 5, 6, 2, 1) |
+| What a town pays the ship for stone | `trade_post.json` | `goods.stone.buy` | 4 (5) |
+| The town is worked out again every rent day | `play.json` | `day_turn` | true |
+| What the scripted player does, in order | `fresh_start.json` | `plan` | 55 steps |
+| When the scripted player gives a house a trade on its own | `fresh_start.json` | `reflex` | 3 families short of a need |
+| What counts as coin piling up in that game | `fresh_start.json` | `coin` | over 300 coin on more than 6 days, or the dearest building saved for in under 8 days late on |
+
+Not changed: rent (0, 1, 2 coin by band), prices of buildings, the starting purse (70), goal rewards.
+
 ## J5 · Outposts (v1.94)
 
 | What it does | File | Key | Now |

@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.95 | A game you can start | A new game can now be played from one fishing house to a second town across the sea with nothing added by hand: a scripted game does it in 68 days. Upkeep and trade post prices retuned; the town is worked out again every day |
 | v1.94 | Outposts | A work camp at a quarry rock or wood on another island, with no town: a boat ferries workers out each morning and brings the stone or wood home each evening |
 | v1.93 | Trade post | A trade post by a dock: choose what to export and import; a ship calls every second day, buys your surplus for coin and sells what you ordered |
 | v1.92 | Boat routes | Set up your own routes at a dock: which boat, which good (or coin), to which town; the boat sails daily and the goods show on the receiving town's stall |
@@ -85,6 +86,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.95 · A game you can start
+**See it:** open the game (hard refresh); the label reads **v1.95 · A game you can start**. Nothing new on screen: start a new game and play. What changed is that it can now be done without running out of coin.
+![v1.95 fresh start](godot/screenshots/review/v1.95-fresh-start.jpg)
+*The scripted fresh-start game. Top: coin in each town's purse, day by day, with the day each thing was first reached. Bottom: Porto Vecchio's families by house level.*
+- **What was wrong at v1.94:** played from a new game with nothing added by hand, the town was broke by day 5 and stayed broke. A well, a fish stall and a wood store cost 6 coin a day to keep and the first families paid 6 in rent, so a shrine (35 coin) could never be bought. Last weekend's scripted games hid this because they gave themselves coin and stone whenever they were short (34 times in one run).
+- **What changed:**
+  - A new scripted game, the **fresh-start game**, which cannot add anything by hand. It builds a well, draws a lane, approves plots a few at a time, gives houses trades, buys each building when the town can pay, and lets the clock run.
+  - **Upkeep roughly halved**, and a town's own running cost per family cut from 0.6 to 0.3 coin a day.
+  - **Trade post prices cut hard**: wine 5 → 0.75 coin, fish 2 → 0.5, and so on. One call of the ship now earns about 27 coin, not 112.
+  - **The town is worked out again at the end of every day.** Before, families were only re-counted when someone arrived or you placed something, so a finished town stood still.
+  - The trade post and boat routes also take goods that found no stall (wine before there is an osteria) or sit in a store house.
+- **The fresh-start game, as it ran:** shrine on day 9 (town level 2, a point spent on Good nets); store house day 18; dock day 21; trade post day 30, first sale day 32 (36 wine for 27 coin); osteria day 32; rustic church day 42 and the first level-3 houses the same day; a quarry camp on Palmaria day 45; a leudo with 8 stone, 150 coin and two settler families founded Cala dello Spalmatoio on Giannutri on day 58; routes carrying wood, stone and coin to it from day 59. **PASS, 0 top-ups.**
+- **Coin:** Porto Vecchio's purse never went above 212 coin. It saves for 8 to 12 days for each big building (the saw-teeth in the picture). At the end it gains about 8 coin a day after paying for its routes and camp, so the dearest building (360 coin) is 45 days away. Tight early and late.
+- **Claude's read:** the game is now startable, and the scripted game is a fair player: it does not know anything a person would not see on screen. Coin may now be *too* tight late on; that is a number (rent, or upkeep) and easy to loosen.
+- **Weak points, plainly:**
+  - (a) Stone piles up late (368 by day 68): four quarry families and the camp cut far more than the town uses. Production limits (chunk P4) are the fix.
+  - (b) Level-3 families are badly served: of 20, none had a third food and 4 had clothing. The town runs out of plain homes to give trades to. Chunk S5 rebalances the needs.
+  - (c) About half of Porto Vecchio's families have no fuel in reach: the long shore lane outruns the wood store.
+  - (d) Town level 5 (Borgo) was reached on day 49, which seems early for the top level. Chunk H1 moves the levels up.
+  - (e) The older scripted games (`--playtest` and friends) still top themselves up; they are kept as feature tests only.
+- **Only you can judge:** whether 8 to 12 days of saving for a building feels right (a day is 3.5 minutes at slow, under a minute at fast); the whole plan took 68 days.
+- **Checks:** rule tests 0 failed in 18 files; fresh-start game PASS; screen check at three sizes: see below.
+- **Switch:** `play.json` `day_turn: false` gives the old once-in-a-while counting back. The numbers are in `TUNING.md`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.94 · Outposts
 **See it:** open the game (hard refresh); the label reads **v1.94 · Outposts**. With a dock in your town and a few families with no job: press **M**, click **Pal**; **Build → Harbour → Outpost camp** (40 coin) and click on or beside a **Stone** or **Woods** label there. **Functions → click the camp** to set the boat and the worker families. Watch the sea between the islands early and late in the day; each rent day the toast says what came home.
