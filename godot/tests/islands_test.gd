@@ -123,6 +123,38 @@ func _init() -> void:
 	ok(I.resources("stone", I.index_of("palmaria")).size() >= 2, "Palmaria has stone")
 	ok("stand-in" in str(I.isles[I.index_of("palmaria")].cfg.name).to_lower(), "Palmaria is named as a stand-in")
 	ok(I.springs(0).is_empty(), "the home island's springs stay in households.json")
+	# J2: lanes on two islands far apart: each has its own window in the plots' raster, so the
+	# raster does not cover the sea between, and the plan on each is what it would be alone
+	var PL = load("res://scripts/plots.gd")
+	var g: Dictionary = I.isles[I.index_of("giannutri")]
+	var lane_a := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46)]
+	var lane_b := [Vector2(-28, -66) + g.at, Vector2(-10, -68) + g.at, Vector2(10, -68) + g.at]
+	var count := func(lanes: Array, isle_of: Callable) -> Array:
+		PL.isle_of = isle_of
+		var pl = PL.new()
+		for i in lanes.size():
+			pl.paths.append({"id": i + 1, "pts": lanes[i], "closed": false})
+		pl.generate()
+		var on_a := 0
+		var on_b := 0
+		for hh in pl.houses:
+			if I.which(hh.m.x, hh.m.y) == 0:
+				on_a += 1
+			else:
+				on_b += 1
+		return [on_a, on_b, pl._nx * pl._nz, pl]
+	var alone_a: Array = count.call([lane_a], Callable())
+	var alone_b: Array = count.call([lane_b], Callable())
+	var both: Array = count.call([lane_a, lane_b], I.which_at)
+	var plain: Array = count.call([lane_a, lane_b], Callable())
+	ok(int(alone_a[0]) > 0 and int(alone_b[1]) > 0, "a lane on each island gives plots (%d and %d)" % [int(alone_a[0]), int(alone_b[1])])
+	ok(int(both[0]) == int(alone_a[0]) and int(both[1]) == int(alone_b[1]), "together each island has the plots it has alone (%d and %d)" % [int(both[0]), int(both[1])])
+	ok(int(both[2]) < 2 * (int(alone_a[2]) + int(alone_b[2])) and int(both[2]) * 4 < int(plain[2]), "and the raster is the two towns' size, not the sea's (%d squares, not %d)" % [int(both[2]), int(plain[2])])
+	var plb = both[3]
+	PL.isle_of = I.which_at
+	ok(plb.lane_at(lane_a[1]) != 0 and plb.lane_at(lane_b[1]) != 0 and plb.lane_at(g.at * 0.5) == 0, "a lane is found on each island and none in the sea between")
+	ok(plb.ws(plb.rs(lane_b[1])).distance_to(lane_b[1]) < 0.001 and plb.rs(lane_a[1]) == lane_a[1], "a spot comes back from the raster; the home island's lanes are not moved")
+	PL.isle_of = Callable()
 	var sh := I.shader_isles(0)
 	ok(int(sh.n) == I.isles.size() - 1 and (sh.box as Array).size() == int(sh.n) and int(sh.n) <= 4, "the shader is told about the other islands (at most 4)")
 	print("Island tests: %d checks, %d failed" % [checks, fails])

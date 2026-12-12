@@ -139,15 +139,22 @@ func _paint_wear() -> void:
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0:
-		# the plots' raster and this map are laid out alike (with several islands: side by side)
-		var x0 := maxi(0, int((plots._ox - _lo.x) / _cell))
-		var z0 := maxi(0, int((plots._oz - _lo.y) / _cell))
-		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell - _lo.x) / _cell) + 1)
-		var z1 := mini(_cells_z, int((plots._oz + plots._nz * plots._cell - _lo.y) / _cell) + 1)
-		for iz in range(z0, z1):
-			for ix in range(x0, x1):
-				if plots.enclosed_at(Plots.ws(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y))):
-					_stamp(ix, iz, inside)
+		# the squares of this map that lie in the plots' raster (J2: each island's lanes have their own window there)
+		var wins: Array = plots._wins if not plots._wins.is_empty() else [[Rect2(plots._ox, plots._oz, plots._nx * plots._cell, plots._nz * plots._cell), Vector2.ZERO]]
+		for win in wins:
+			var wr := Rect2((win[0] as Rect2).position - win[1], (win[0] as Rect2).size)      # the window on the ground
+			var mm := PlotField.map_spot(wr.get_center())
+			if is_inf(mm.x):
+				continue
+			var sh: Vector2 = mm - wr.get_center()                                           # from the ground to this map
+			var x0 := maxi(0, int((wr.position.x + sh.x - _lo.x) / _cell))
+			var z0 := maxi(0, int((wr.position.y + sh.y - _lo.y) / _cell))
+			var x1 := mini(_cells, int((wr.end.x + sh.x - _lo.x) / _cell) + 1)
+			var z1 := mini(_cells_z, int((wr.end.y + sh.y - _lo.y) / _cell) + 1)
+			for iz in range(z0, z1):
+				for ix in range(x0, x1):
+					if plots.enclosed_at(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh):
+						_stamp(ix, iz, inside)
 	if ground_mat:
 		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))

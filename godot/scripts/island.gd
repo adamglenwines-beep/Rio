@@ -330,16 +330,9 @@ static func from_map(q: Vector2, which_map := 0) -> Vector2:
 	return Vector2(INF, INF)
 
 
-## The same two for the plots' raster (Plots.to_raster / from_raster): a spot no square covers
-## stays where it is.
-static func map_or_self(p: Vector2) -> Vector2:
-	var m := to_map(p, 0)
-	return p if is_inf(m.x) else m
-
-
-static func unmap_or_self(q: Vector2) -> Vector2:
-	var w := from_map(q, 0)
-	return q if is_inf(w.x) else w
+## Which island a spot is on, for Plots.isle_of (-1 = the open sea).
+static func which_at(p: Vector2) -> int:
+	return which(p.x, p.y)
 
 
 ## What a shader needs to do the same (shaders/isles.gdshaderinc): the islands beyond the home

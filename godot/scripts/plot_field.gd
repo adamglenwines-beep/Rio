@@ -2141,7 +2141,7 @@ func _courtyards() -> void:
 	var built := PackedByteArray()
 	built.resize(nx * nz)
 	for h in _planned:
-		var hs: Vector2 = Plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2: islands lie side by side in it)
+		var hs: Vector2 = plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2: islands lie side by side in it)
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
 		for q in h.poly:
@@ -2170,7 +2170,7 @@ func _courtyards() -> void:
 			seen[k] = 1
 			cells.append(k)
 			var ix := k % nx
-			var hp := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			var hp := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
 			hs.append(height(hp.x, hp.y))
 			if ix > 0:
 				stack.append(k - 1)
@@ -2198,7 +2198,7 @@ func _courtyards() -> void:
 		for k in cells:
 			c_lo = c_lo.min(Vector2i(k % nx, k / nx))
 			c_hi = c_hi.max(Vector2i(k % nx, k / nx))
-		var mid := Plots.ws(Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell))
+		var mid := plots.ws(Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell))
 		var gx := absf(height(mid.x + 2.0, mid.y) - height(mid.x - 2.0, mid.y)) / 4.0
 		var gz := absf(height(mid.x, mid.y + 2.0) - height(mid.x, mid.y - 2.0)) / 4.0
 		var along_z := gz >= gx
@@ -2226,7 +2226,7 @@ func _courtyards() -> void:
 	for iz in nz:
 		for ix in nx:
 			var k := iz * nx + ix
-			var centre := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
+			var centre := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			var by_lane := false
 			if is_nan(court[k]):
 				var best := NAN
@@ -2258,7 +2258,7 @@ func _courtyards() -> void:
 func court_at(p: Vector2) -> float:
 	if court.size() == 0:
 		return NAN
-	p = Plots.rs(p)
+	p = plots.rs(p)
 	var ix := int(floor((p.x - plots._ox) / plots._cell))
 	var iz := int(floor((p.y - plots._oz) / plots._cell))
 	if ix < 0 or iz < 0 or ix >= plots._nx or iz >= plots._nz:
@@ -2289,10 +2289,10 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var v := NAN
 			if ix < nx:
 				v = court_draw[iz * nx + ix]
-				if not is_nan(v) and cut_at(Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))):
+				if not is_nan(v) and cut_at(plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))):
 					v = NAN
 			if start >= 0 and (is_nan(v) or absf(v - level) > 0.001):
-				var r0 := Plots.ws(Vector2(ox + start * cell, oz + iz * cell))    # a row lies on one island
+				var r0 := plots.ws(Vector2(ox + start * cell, oz + iz * cell))    # a row lies on one island
 				var x0 := r0.x
 				var x1 := r0.x + (ix - start) * cell
 				var z0 := r0.y
@@ -2306,7 +2306,7 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var lv := court[iz * nx + ix]
 			if is_nan(lv):
 				continue
-			var c := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
+			var c := plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			if cut_at(c):
 				continue
 			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:

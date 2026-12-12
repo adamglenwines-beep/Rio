@@ -6,7 +6,7 @@
 OUT=${1:?out dir}; shift
 # name,x,y,z,yaw,pitch,dist,fov   (x east, z south; Giannutri's middle is at 520,170 and Palmaria's at 480,-230)
 CAMS="
---cam=s-from-capraia,150,6,-40,-78,-9,330,50
+--cam=s-from-capraia,330,5,-20,-90,-8,250,50
 --cam=s-giannutri-top,520,0,170,0,-80,330,44
 --cam=s-palmaria-top,480,0,-230,0,-80,270,44
 --cam=s-giannutri-low,525,4,135,60,-14,150,48

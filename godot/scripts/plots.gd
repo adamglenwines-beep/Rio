@@ -34,18 +34,25 @@ var _next_id := 1
 # lane raster: which paths' lanes cover each half-metre cell (one bit per path)
 var _cell := 0.5
 var _ox := 0.0
-# J2: with several islands far apart in one sea, the raster would have to cover the sea between
-# them too. to_raster (set by main.gd) moves a spot to its place in a packed map where the
-# islands' squares lie side by side (Island.to_map), from_raster moves it back. Unset (one
-# island, the test grounds, the tests): every spot is its own place, as before.
-static var to_raster := Callable()
-static var from_raster := Callable()
+# J2: with towns on several islands far apart, one raster over all the lanes would cover the
+# sea between them too. So the lanes of each island get their own window, and the windows are
+# laid side by side in the raster: `rs` moves a spot of the world to its place in the raster,
+# `ws` moves it back. isle_of (set by main.gd) says which island a spot is on. Unset, or with
+# lanes on one island only: every spot is its own place, as before.
+static var isle_of := Callable()
+var _shifts := {}                # island -> how far its lanes are moved to reach the raster
+var _wins := []                  # [[Rect2 in the raster, that shift], ...]
 
-static func rs(p: Vector2) -> Vector2:
-	return to_raster.call(p) if to_raster.is_valid() else p
+func rs(p: Vector2) -> Vector2:
+	if _shifts.is_empty() or not isle_of.is_valid():
+		return p
+	return p + _shifts.get(int(isle_of.call(p)), Vector2.ZERO)
 
-static func ws(p: Vector2) -> Vector2:
-	return from_raster.call(p) if from_raster.is_valid() else p
+func ws(q: Vector2) -> Vector2:
+	for w in _wins:
+		if (w[0] as Rect2).has_point(q):
+			return q - w[1]
+	return q
 var _oz := 0.0
 var _nx := 0
 var _nz := 0
@@ -262,6 +269,26 @@ static func _line(pts: PackedVector2Array, closed: bool) -> Dictionary:
 func _raster() -> void:
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
+	_shifts = {}
+	_wins = []
+	var margin0: float = float(cfg.blocks.probe_max) + 3.0
+	if isle_of.is_valid() and not lines.is_empty():
+		var boxes := {}                                         # island -> the box round its lanes
+		for ln in lines:
+			for q in ln.pts:
+				var k := int(isle_of.call(q))
+				boxes[k] = Rect2(q, Vector2.ZERO) if not boxes.has(k) else (boxes[k] as Rect2).expand(q)
+		if boxes.size() > 1:
+			var keys := boxes.keys()
+			keys.sort()
+			var first: Rect2 = boxes[keys[0]]
+			var at_x := first.position.x
+			for k in keys:
+				var bx: Rect2 = boxes[k]
+				var sh := Vector2(at_x - bx.position.x, first.position.y - bx.position.y).snapped(Vector2(1, 1)) if k != keys[0] else Vector2.ZERO
+				_shifts[k] = sh
+				_wins.append([Rect2(bx.position + sh, bx.size).grow(margin0 + 1.0), sh])
+				at_x = bx.end.x + sh.x + 2.0 * margin0 + 4.0
 	for ln in lines:
 		for q in ln.pts:
 			lo = lo.min(rs(q))
@@ -321,8 +348,8 @@ func _raster() -> void:
 
 ## Which lanes cover this spot (0 = open ground). One bit per path.
 func lane_at(p: Vector2) -> int:
-	if to_raster.is_valid():
-		p = to_raster.call(p)
+	if not _shifts.is_empty():
+		p = rs(p)
 	var ix := int(floor((p.x - _ox) / _cell))
 	var iz := int(floor((p.y - _oz) / _cell))
 	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
@@ -331,8 +358,8 @@ func lane_at(p: Vector2) -> int:
 
 
 func enclosed_at(p: Vector2) -> bool:
-	if to_raster.is_valid():
-		p = to_raster.call(p)
+	if not _shifts.is_empty():
+		p = rs(p)
 	var ix := int(floor((p.x - _ox) / _cell))
 	var iz := int(floor((p.y - _oz) / _cell))
 	if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz or _mark.size() == 0:

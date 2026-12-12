@@ -1910,13 +1910,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		PlotField.hill = true
 		PlotField.land = "island"
 	var on_island := PlotField.hill and PlotField.land == "island"
-	if on_island and Island.isles.size() > 1:               # J2: the plots' raster packs the islands side by side, like the ground maps
-		Plots.to_raster = Island.map_or_self
-		Plots.from_raster = Island.unmap_or_self
-	else:
-		Plots.to_raster = Callable()
-		Plots.from_raster = Callable()
-	PlotField.CUT_HALF = Island.half if on_island else 140.0
+	# J2: the plots' raster keeps a window for each island's lanes (scripts/plots.gd)
+	Plots.isle_of = Island.which_at if on_island and Island.isles.size() > 1 else Callable()
 	(func():                                             # the camera is made after the ground
 		if cam:
 			cam.set("dist_max", (float(Island.sea.get("camera_far", Island.cfg.camera_far)) if Island.isles.size() > 1 else float(Island.cfg.camera_far)) if on_island else 160.0)
