@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.118 | Needs rebalanced | Level 2 homes now also ask for plain cloth (a cloth stall selling the town's fibre); level 3 asks for cloth and clothing but no longer pottery, and moving up to level 3 takes 2 roof tiles from the potters (none where the town roofs in slate). | Test tools, Needs after Manor Lords | |
 | v1.117 | Salted fish | A salting house takes a share of the day's catch and imported salt and makes salted fish, a food that keeps: half goes on a salted fish stall, half waits for the trading ship, which pays twice the price of fresh fish. | Test tools, Mills and works | |
 | v1.116 | Boatyard | Boats stop being free. A boatyard (a black box and a ramp, as asked) builds gozzi, tartane and leudi from wood and coin; each fishing family, sea route, camp and founding voyage needs a boat of its town's. A new game starts with 3 gozzi. | Test tools, Boats free | |
 | v1.115 | Olive oil | Olive terraces above the first town (stand-in trees), olive grower families, the olive press now does something (growers are idle without one), and an oil stall. | Test tools, Olive press needed | |
@@ -108,6 +109,33 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.118 · Needs rebalanced
+**See it:** open the game (hard refresh); the label reads **v1.118 · Needs rebalanced**. Build a town to level 2 homes as before (well, fish stall, wood store, shrine, lime kiln, then a second food). Click a level 2 house: its list of needs now has **plain cloth**. To meet it: (1) give a home the job **Fibre gatherer**; (2) Build, Food and market, **Cloth stall** (10 coin); it needs a seller like any stall. For level 3 a home still wants a third food, a church, clothing and the osteria, and the house pop-up now says the bigger home takes **stone, wood, lime and 2 roof tiles**: you need a clay digger and a potter before any house can move up to level 3.
+![v1.118 needs](godot/screenshots/review/v1.118-needs.jpg)
+*The end of the fresh-start game. Top: a level 2 house, with plain cloth in its needs and roof tiles in the cost of moving up. Bottom: the cloth stall's pop-up.*
+- **What changed (rules):**
+  - **Level 2** needs: water, two foods, fuel, chapel, **plain cloth** (new).
+  - **Level 3** needs: water, three foods, fuel, church, plain cloth, clothing, osteria. **Pottery is no longer asked for** (it moves to level 4 in the next chunk).
+  - **Moving up to level 3 costs 4 stone, 4 wood, 2 roof tiles** (plus the lime from v1.111). Tiles come only from potters. A town that holds **slate stone** (Palmaria's, from v1.108) roofs in slate and pays no tiles.
+  - **Plain cloth is the placeholder fibre.** A cloth stall sells it straight from the town's stock; one fibre clothes 8 families for a day. A reserve on fibre (Limits) holds it back from the clothing workshops, so the cloth stall is served first.
+  - Potters now make 2 roof tiles a day each (was 1), and the trading ship leaves the town 12 tiles.
+- **Where this differs from the framework** (`claude/game-framework.md`), on purpose, following this chunk's brief: the framework puts **wine and pottery at level 2** and **olive oil and linen at level 3**. Here level 2 has cloth instead of wine and pottery; wine is met through the osteria at level 3; pottery and olive oil wait for level 4. "Linen" is the plain cloth for now.
+- **Fresh-start game:** PASS in 121 days (v1.117: 96). First plain cloth sold day 14; first house at level 3 on day 57 (v1.117: day 53); second town founded day 88 (was 71). New pass mark: plain cloth sold at a cloth stall.
+![production graph](godot/screenshots/review/v1.118-production.png)
+- **Claude's read:** level 3 now rests on a real chain (clay, potter, tiles) and level 2 on one more stall, which is closer to Manor Lords' step-by-step climb. The cost is a slower game.
+- **Weak points, plainly:**
+  - (a) **The game got about a quarter slower** (121 days against 96). Homes without cloth are less well off, so they pay less rent early on, and every later step waits longer for coin. My first try, with the cloth stall late in the script, took 168 days; building it early brought it to 121.
+  - (b) **Plain cloth and clothing both eat the same fibre.** One gatherer family (3 fibre a day) carries a small town; a bigger one will need more gatherers, and the pop-ups do not yet say which of the two went short.
+  - (c) The script had to be given **more house plots** again (the north lane is one stretch longer) because the cloth stall needs one more seller family.
+  - (d) The cloth stall is priced at 10 coin, below other stalls (30), because at 30 it stalled the early game for 29 days.
+  - (e) Plain cloth has no model of its own: the stall is a canopy with linen bolts on it.
+  - (f) The slate rule (no tiles) is tested in the rule tests only; the fresh-start game's first town holds dark Capraia stone, so it always pays tiles.
+- **Only you can judge:** whether level 2 feels too demanding now; whether tiles at level 3 are a welcome gate or an annoyance.
+- **Checks:** rule tests 0 failed in 33 files (trade test now 138 checks, household test 69; new: **three families get cloth from one fibre; a reserve keeps fibre for the stall; no fibre, no cloth; level 3 costs tiles; the switch gives the old needs back**). Records add up. Fresh start PASS. UI checks 0 faults. Download 62423548 bytes.
+- **Switch:** Test tools, **Needs after Manor Lords** (off = levels 2 and 3 ask what they did in v1.117, and level 3 costs no tiles).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.117 · Salted fish
 **See it:** open the game (hard refresh); the label reads **v1.117 · Salted fish**. You need fishing families, a dock and a trade post. Then: (1) click the trade post and press **+** beside salt (5 salt a call, 1 coin each); (2) Build, Work and stores, **Salting house** (30 coin); (3) Build, Food and market, **Salted fish stall** (30 coin); (4) at the trade post tick **Export salted fish**. After the ship has brought salt, click the salting house: it says what it took and made yesterday. The town's stock (top bar, Production) shows salted fish as a kept good.

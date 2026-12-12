@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.118 · Needs rebalanced (12 Dec 2026, depth run chunk S5)
+- `households.json`: levels 2 and 3 rewritten (cloth; tiles in level 3's upgrade); `levels_before` holds the old
+  ones; `Households.needs_new()` / `set_needs_new()` swap them (Test tools).
+- `trades.gd` step 2d: `goods[g].serves` (families one stock unit supplies; whole units leave the stock).
+  Fibre is now a need good (`need: cloth`, `kept`, `serves: 8`) sold at `cloth_stall`.
+- `plot_field.upgrade_cost_in(tid, level)`: the upgrade cost with lime, without tiles where `Origins.roof_for`
+  says slate. `main.gd`: `--popup=level_house,N` for pictures.
+- Fresh start: fibre gatherer, cloth stall and the fibre reserve come before the store house; north lane one
+  stretch longer; mark `cloth`.
+
 ## v1.117 · Salted fish (12 Dec 2026, depth run chunk S4)
 - `works.gd`: `takes_spare` (day goods set aside for the works) and `Works.wants(stock, kept, limits, reserves)`;
   `trades.gd`: `town.set_aside` {good: wanted} takes one share from each maker family before the stalls

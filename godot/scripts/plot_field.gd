@@ -1857,6 +1857,16 @@ func lime_day(tid: int) -> void:
 		Records.note(tid, "wood", "kiln", int(r.wood))
 
 
+## S5: what a home in this town pays to move up to `level`: households.json's cost, the lime
+## (M4), and no roof tiles where the town roofs in slate (it holds slate stone; Origins).
+func upgrade_cost_in(tid: int, level: int) -> Dictionary:
+	var cost := Lime.with_lime(Households.upgrade_cost(level), level)
+	if cost.has("tiles") and Towns.on and Origins.on and Origins.roof_for(Towns.book(tid)) == "slate":
+		cost = cost.duplicate()
+		cost.erase("tiles")
+	return cost
+
+
 ## S1: a town's works (the mill) turn the day's stored goods into others. What they did is
 ## kept in book.works_last for their pop-ups.
 func works_day(tid: int) -> void:
@@ -4482,7 +4492,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
 	if not Upgrades.may(str(fam.house), level):              # M6: nothing moves up until the player approves the house
 		return false
-	var cost := Towns.trim(Lime.with_lime(Households.upgrade_cost(level), level), tid)   # G8: the town's perks; M4: lime for the plaster
+	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
 	if cost.is_empty() or not Towns.on:
 		return true
 	var b := Towns.book(tid)
@@ -5849,7 +5859,7 @@ func house_lines(h: Dictionary) -> String:
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
 	if Households.cfg.levels.has(str(top_level + 1)):
-		var up := Lime.with_lime(Households.upgrade_cost(top_level + 1), top_level + 1)
+		var up := upgrade_cost_in(int(h.get("town", 0)), top_level + 1)
 		var costs := PackedStringArray()
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
@@ -5874,7 +5884,7 @@ func wood_stock_lines() -> String:
 		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
 	for l in [2, 3]:
 		if Households.cfg.levels.has(str(l)):
-			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(Lime.with_lime(Households.upgrade_cost(l), l))]
+			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(upgrade_cost_in(tid, l))]
 	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
 	if wood_lines() != "":
 		t += "\n\n" + wood_lines()
@@ -5892,7 +5902,7 @@ func _goods_words(goods: Dictionary) -> String:
 
 ## Needs in plain words ("food2" -> "two kinds of food").
 static func need_words(needs: Array) -> Array:
-	var W := {"food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
+	var W := {"cloth": "plain cloth", "food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
 	return needs.map(func(n): return str(W.get(n, n)))
 
 
@@ -6171,6 +6181,11 @@ func _ui() -> void:
 	boats_btn = _button(more_box, " Boats free: %s " % ("off" if Boatyard.on else "on"), "S3: off = boats are built at a boatyard and belong to their town: each fishing family needs a gozzo, each sea route, camp and founding voyage a boat of its kind. On = boats cost nothing and are never short, as before", func():
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
+		refresh(false))
+	var needs_btn: Button
+	needs_btn = _button(more_box, " Needs after Manor Lords: %s " % ("on" if Households.needs_new() else "off"), "S5: level 2 also asks for plain cloth; level 3 for cloth and clothing but not pottery, and moving up to level 3 takes roof tiles (or slate). Off = the needs as they were before v1.118", func():
+		Households.set_needs_new(not Households.needs_new())
+		needs_btn.text = " Needs after Manor Lords: %s " % ("on" if Households.needs_new() else "off")
 		refresh(false))
 	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():

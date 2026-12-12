@@ -541,6 +541,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("boat")
 		if int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0)) > 0:       # S2
 			_mark("oil")
+		if int(field.trade.get("goods", {}).get("fibre", {}).get("sold", 0)) > 0:     # S5
+			_mark("cloth")
 		if _camp != null:                                       # what the camp's boat has brought home so far
 			_camp.outpost["brought_all"] = int(_camp.outpost.get("brought_all", 0)) + int(_camp.outpost.get("last", {}).get("made", 0))
 		_record()

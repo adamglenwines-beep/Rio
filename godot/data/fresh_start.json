@@ -17,7 +17,8 @@
   "oil": "olive oil sold at an oil stall",
   "boat": "a boat built at a boatyard and launched",
   "salted_fish": "salted fish sold at a stall",
-  "salted_fish_shipped": "salted fish sold to the trading ship"
+  "salted_fish_shipped": "salted fish sold to the trading ship",
+  "cloth": "plain cloth sold at a cloth stall (S5)"
  },
  "coin": {
   "pile_above": 300,
@@ -376,6 +377,34 @@
    "keep_plain": 3
   },
   {
+   "do": "function",
+   "trade": "fibre_gatherer",
+   "near": [
+    94,
+    -10
+   ],
+   "keep_plain": 3,
+   "say": "S5: a fibre gatherer early, for plain cloth"
+  },
+  {
+   "do": "place",
+   "kind": "cloth_stall",
+   "at": [
+    61.5,
+    -68.5
+   ],
+   "step": 1.5,
+   "rings": 16,
+   "say": "S5: a cloth stall (plain cloth is the placeholder fibre), which level 2 homes now ask for"
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "fibre",
+   "reserve": 10,
+   "say": "P4/S5: workshops leave 10 fibre, which the cloth stall sells as plain cloth"
+  },
+  {
    "do": "place",
    "kind": "store_house",
    "at": [
@@ -501,15 +530,6 @@
   },
   {
    "do": "function",
-   "trade": "fibre_gatherer",
-   "near": [
-    94,
-    -10
-   ],
-   "keep_plain": 5
-  },
-  {
-   "do": "function",
    "trade": "clothing_workshop",
    "near": [
     82,
@@ -607,6 +627,10 @@
     [
      90,
      28
+    ],
+    [
+     89,
+     36
     ]
    ],
    "brush_side": 6.5,
@@ -968,13 +992,6 @@
    "good": "stone",
    "n": 60,
    "say": "P4: a limit of 60 on stone (the heap is far above it: the quarrymen and the camp stop adding to it)"
-  },
-  {
-   "do": "limit",
-   "town": 0,
-   "good": "fibre",
-   "reserve": 10,
-   "say": "P4: workshops leave 10 fibre"
   }
  ],
  "reflex": {

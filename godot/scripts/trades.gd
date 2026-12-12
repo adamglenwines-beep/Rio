@@ -489,7 +489,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	for good in cfg.goods:
 		if good == "about" or not bool(cfg.goods[good].get("kept", false)):
 			continue
-		var have := int(ceil(int(stock_left.get(good, 0)) * float(cfg.goods[good].get("stall_share", 1.0))))   # stall_share: the part of the stock put out each day (the rest waits for the trading ship)
+		var have := int(ceil(int(stock_left.get(good, 0)) * float(cfg.goods[good].get("stall_share", 1.0))))   # stall_share: the part of the stock put out each day (the rest waits for the trading ship). A reserve (P4) holds a good back from workshops and boats, not from the town's own stalls
+		have *= int(cfg.goods[good].get("serves", 1))          # S5: serves = families one unit of the stock supplies (plain cloth)
 		var to := -1
 		for k in stalls.size():
 			if stalls[k].good == good and (to < 0 or (stalls[k].staffed and not stalls[to].staffed)):
@@ -534,8 +535,10 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	for st in stalls:
 		var back := mini(int(st.get("from_stock", 0)), st.stock - st.sold)   # S4: a kept good goes back into the stock unsold
 		if int(st.get("from_stock", 0)) > 0:
-			out.used[st.good] = int(out.used.get(st.good, 0)) + int(st.from_stock) - back
-			out.goods[st.good]["kept_back"] = int(out.goods[st.good].get("kept_back", 0)) + back
+			var per := int(cfg.goods[st.good].get("serves", 1))   # S5: whole units leave the stock: a unit begun is used up
+			var units := int(ceil(float(int(st.from_stock) - back) / per))
+			out.used[st.good] = int(out.used.get(st.good, 0)) + units
+			out.goods[st.good]["kept_back"] = int(out.goods[st.good].get("kept_back", 0)) + int(st.from_stock) / per - units
 		out.goods[st.good].left += st.stock - st.sold - back
 		var sname := str(cfg.goods[st.good].get("place", "%s stall" % st.good))
 		if not st.staffed:
