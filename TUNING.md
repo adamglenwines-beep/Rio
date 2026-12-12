@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## S5 · Needs rebalanced (v1.118)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| What each level asks for | `households.json` | `levels.2.needs`, `levels.3.needs` | see file |
+| The needs as they were (the switch's "off") | `households.json` | `levels_before` | v1.117's |
+| Cost of a home moving up to level 3 | `households.json` | `levels.3.upgrade` | 4 stone, 4 wood, 2 tiles |
+| Families one fibre clothes for a day | `trades.json` | `goods.fibre.serves` | 8 |
+| How far a home may be from a cloth stall | `households.json` | `needs.cloth.reach` | 220 |
+| Roof tiles a potter family adds a day | `trades.json` | `trades.potter.also.each` | 2 (was 1) |
+| Roof tiles the trading ship leaves in town | `trade_post.json` | `keep.tiles` | 12 |
+| Cost of a cloth stall | `coin.json` | `costs.cloth_stall` | 10 |
+
 ## S4 · Salted fish (v1.117)
 
 | What it does | File | Key | Now |

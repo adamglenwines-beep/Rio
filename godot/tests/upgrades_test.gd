@@ -59,6 +59,7 @@ func _init() -> void:
 	ok(not Upgrades.ready.has("x") and Upgrades.ready.has("y"), "the other house is still ready")
 	# 3. an approval is used up: the house does not go on to level 3 by itself
 	town.supply["food2"] = {"x/0": "2 kinds", "y/0": "2 kinds"}
+	town.supply["cloth"] = {"x/0": "the cloth stall", "y/0": "the cloth stall"}   # S5: level 2 also asks for plain cloth
 	r = look.call()
 	lx = 0
 	for f in r:

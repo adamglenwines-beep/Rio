@@ -33,7 +33,8 @@
   "oil_stall": 30,
   "boatyard": 20,
   "salted_fish_stall": 30,
-  "salting_house": 30
+  "salting_house": 30,
+  "cloth_stall": 10
  },
  "refund_share": 0.5,
  "rent": {
@@ -110,7 +111,8 @@
   "oil_stall": 1,
   "boatyard": 1,
   "salted_fish_stall": 1,
-  "salting_house": 1
+  "salting_house": 1,
+  "cloth_stall": 1
  },
  "goals_later": [
   {

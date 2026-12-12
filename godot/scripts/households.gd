@@ -319,6 +319,26 @@ func step(town: Dictionary) -> Array:
 
 
 ## What moving a family up to `level` costs in stored goods (G7): {"stone": n, "wood": n}.
+## S5: the needs by level can be switched back to what they were before v1.118
+## (cfg.levels_before holds the old entries; Test tools, "Needs after Manor Lords").
+static func needs_new() -> bool:
+	ready()
+	return not bool(cfg.get("_old_needs", false))
+
+
+static func set_needs_new(v: bool) -> void:
+	ready()
+	if v == needs_new():
+		return
+	for lv in cfg.levels_before:
+		if lv == "about":
+			continue
+		var was: Dictionary = cfg.levels[lv]
+		cfg.levels[lv] = cfg.levels_before[lv]
+		cfg.levels_before[lv] = was
+	cfg["_old_needs"] = not v
+
+
 static func upgrade_cost(level: int) -> Dictionary:
 	ready()
 	return cfg.levels.get(str(level), {}).get("upgrade", {})

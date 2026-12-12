@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.117 · Salted fish"
+const VERSION := "v1.118 · Needs rebalanced"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -577,6 +577,15 @@ func _ready() -> void:
 						field.picked = rh.m
 						field._fill_picker()
 						break
+			if pp[0] == "level_house":                         # S5: the pop-up of the first house at a level: --popup=level_house,2
+				var hl: Dictionary = field.households.evaluate(field.households_town()).reduce(func(acc, f): acc[str(f.house)] = maxi(int(acc.get(str(f.house), 1)), int(f.level)); return acc, {})
+				for rh in field.plots.houses:
+					if rh.kind != "annex" and int(hl.get(field.house_id(rh), 0)) == int(pp[1]):
+						field.set_tool("use")
+						field.picked = rh.m
+						field._fill_picker()
+						break
+				pp = PackedStringArray(["-"])
 			for sv in field.services:
 				if str(sv.kind) == pp[0] and not sv.has("site"):
 					if pp.size() > 1:

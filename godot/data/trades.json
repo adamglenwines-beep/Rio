@@ -118,7 +118,7 @@
    },
    "also": {
     "good": "tiles",
-    "each": 1
+    "each": 2
    },
    "carry_reach": 260.0,
    "own": "its own workshop"
@@ -204,10 +204,16 @@
    "good": "salted_fish",
    "job": "Market seller",
    "staff_reach": 220.0
+  },
+  "cloth_stall": {
+   "placeholder": true,
+   "good": "fibre",
+   "job": "Market seller",
+   "staff_reach": 220.0
   }
  },
  "goods": {
-  "about": "need = the household need the good meets (its reach in households.json is how far a family will walk to the stall). from = what the household panel says fed the family. A1: wood meets fuel on grounds that have woods (the island); on other grounds the wood store supplies fuel without limit as before. G1: two goods can meet one need: fish and shellfish are both food. A family with no food yet is served first; what a stall has left then goes to families in reach who have not had that good today. name / maker / place / verb = words for the goods lines in the panels. G3: wine meets the need called osteria (wine and simple food at the osteria in reach), which only level-3 families ask for (G7). S4: kept = the good keeps: it is a stored good of the town, its stall_share of the stock (half) is on its stall each day; what is not sold, and the other half, stays in the stock for the trading ship (salted fish).",
+  "about": "need = the household need the good meets (its reach in households.json is how far a family will walk to the stall). from = what the household panel says fed the family. A1: wood meets fuel on grounds that have woods (the island); on other grounds the wood store supplies fuel without limit as before. G1: two goods can meet one need: fish and shellfish are both food. A family with no food yet is served first; what a stall has left then goes to families in reach who have not had that good today. name / maker / place / verb = words for the goods lines in the panels. G3: wine meets the need called osteria (wine and simple food at the osteria in reach), which only level-3 families ask for (G7). S4: kept = the good keeps: it is a stored good of the town, its stall_share of the stock (half) is on its stall each day; what is not sold, and the other half, stays in the stock for the trading ship (salted fish). S5: serves = families one unit of a kept good supplies for a day (one fibre is plain cloth for 8 families); a reserve set on it (P4) keeps it from the workshops and so for the stall.",
   "fish": {
    "need": "food",
    "from": "the fish stall"
@@ -282,6 +288,17 @@
    "verb": "kept",
    "kept": true,
    "stall_share": 0.5
+  },
+  "fibre": {
+   "placeholder": true,
+   "need": "cloth",
+   "from": "the cloth stall (placeholder)",
+   "name": "plain cloth",
+   "maker": "fibre gatherer famil",
+   "place": "cloth stall",
+   "verb": "kept",
+   "kept": true,
+   "serves": 8
   }
  },
  "colours": {

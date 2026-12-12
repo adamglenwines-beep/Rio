@@ -2871,3 +2871,14 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   not the ship (all of it sold in town): half of the stock is now put out, half kept for the ship; (4) records did
   not add up (salted fish was counted as a day good too): fixed; (5) PASS.
 - **Result:** works test 25 checks, trade test 133, 0 failed; fresh start PASS; records add up.
+
+### S5 · Needs rebalanced → v1.118 · Needs rebalanced
+- Level 2 adds plain cloth; level 3 = level 2 + third food, clothing, church, osteria, and its upgrade takes roof
+  tiles (or slate). Pottery leaves level 3 for level 4 (H1).
+- **Readings taken:** "plain cloth (the placeholder fibre...)" = the fibre itself sold at a new cloth stall, one
+  fibre for 8 families. "or slate" = a town whose stone book makes its roofs slate pays no tiles. A reserve on
+  fibre does not hold it back from the cloth stall (it is the town's own use). Old needs kept behind a switch.
+- **Changes outside the brief's list:** potter tiles 1 → 2 a day; trade post keeps 12 tiles; cloth stall 10 coin.
+- **Fresh start, four tries:** (1) FAIL, coin too thin with the cloth stall late and tiles not exported;
+  (2) FAIL, no free family for the boatwright; (3) PASS in 168 days with a longer north lane; (4) cloth stall
+  moved early: PASS in 121 days (v1.117: 96). The game is slower: noted in REVIEW as the main weak point.

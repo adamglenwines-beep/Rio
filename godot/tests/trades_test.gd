@@ -383,7 +383,19 @@ func _init() -> void:
 	pw = T.work(pk, hh)
 	ok(int(pw.made.get("tiles", 0)) == 0 and int(pw.goods.pottery.caught) == int(PT.feeds), "a limit of 0 on tiles stops the tiles, not the pots")
 	var HH3: Dictionary = Households.cfg.levels["3"]
-	ok((HH3.needs as Array).has("pottery") and (Households.cfg.needs.pottery.from as Array).has("pottery_stall"), "level-3 families ask for pottery, met at a pottery stall")
+	ok(not (HH3.needs as Array).has("pottery") and (Households.cfg.needs.pottery.from as Array).has("pottery_stall"), "pottery is met at a pottery stall; no level asks for it until level 4 (S5)")
+	# S5: plain cloth is the town's fibre, sold from the stock; one unit serves several families
+	var per_c := int(T.cfg.goods.fibre.serves)
+	var tcl := {"lanes": [lane(0, 900)], "houses": [house("a", 20), house("b", 28), house("c", 36)], "services": [svc("cloth_stall", 30)], "stock": {"fibre": 5}}
+	var wcl: Dictionary = T.work(tcl, hh)
+	ok(wcl.supplied.cloth.size() == 3 and int(wcl.used.fibre) == 1, "three families get plain cloth and it uses one fibre (one serves %d)" % per_c)
+	tcl["reserves"] = {"fibre": 5}
+	wcl = T.work(tcl, hh)
+	ok(wcl.supplied.cloth.size() == 3, "a reserve of fibre holds it back from the workshops, not from the cloth stall")
+	tcl.stock = {"fibre": 0}
+	wcl = T.work(tcl, hh)
+	ok(wcl.supplied.cloth.size() == 0, "with no fibre in the stock nobody gets cloth")
+	ok(str(T.cfg.goods.fibre.need) == "cloth" and (Households.cfg.levels["2"].needs as Array).has("cloth"), "level-2 families ask for plain cloth")
 	# S2: olive oil: an olive grower works only if its town has an olive press
 	var OG: Dictionary = T.cfg.trades.olive_grower
 	ok(T.can("olive_grower", INF, {"olives": 5.0}) == "" and T.can("olive_grower", INF, {}) != "", "an olive grower must live near the olive terraces")
