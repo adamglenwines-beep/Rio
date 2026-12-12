@@ -203,10 +203,10 @@ understand and correct the issue." Factorio's production screen is the model.
   waits ("fisher idle: no boat"); founding, routes and outposts draw on the town's boats too. A
   new game starts with two or three gozzi. Boats belong to their home town. Switch "Boats free".
   *Done when* the fresh-start game builds boats and still runs.
-- [in progress: run/S4] **S4 · Salted fish.** Fish plus imported salt at a **salting house** (placeable); salted
+- [x] v1.117 **S4 · Salted fish.** Fish plus imported salt at a **salting house** (placeable); salted
   fish is a food and a trade good that keeps. *Done when* salted fish reaches a stall and the
   trade post.
-- [ ] **S5 · Needs rebalanced against Manor Lords.** Match Manor Lords at levels 2 and 3 so towns
+- [in progress: run/S5] **S5 · Needs rebalanced against Manor Lords.** Match Manor Lords at levels 2 and 3 so towns
   do not stall early:
   - **Level 2:** water, two foods, fuel, chapel, and **plain cloth** (the placeholder fibre is
     sold at a stall as "cloth", placeholder name).
