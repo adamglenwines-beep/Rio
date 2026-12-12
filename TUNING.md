@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## G9 · Tidy-up of Part 2 (v1.88)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Market stalls stand on the paving with no pad under them (true gives the pads back) | `households.json` | `services.stall_pads` | false |
+| What the pad under a shrine or wood store is drawn in | `households.json` | `services.pad_material` | stone |
+| Crops inside whose marked area no vine rows are laid | `ground.json` | `vines.skip_in` | lemons |
+| Which picture each build card and house job shows | `ui.json` | `icons.cards`, `icons.jobs` | every stall, the osteria, the churches and the five new jobs have their own |
+| Width of the top-bar items with a name (coin, families) | `ui.json` | `icons.bar_item` | 112 px |
+
 ## G8 · Town levels, development points and perks (v1.87)
 | What it does | File | Key | Now |
 |---|---|---|---|

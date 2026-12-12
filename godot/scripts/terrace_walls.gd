@@ -233,6 +233,11 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 ## Vine rows on the level strip above one stretch of wall: lines parallel to the wall, `gap`
 ## apart, kept clear of this wall's edge and of the foot of the next wall up.
 func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst: float, wf: float, cell: float, rng: RandomNumberGenerator) -> void:
+	if Island.n > 0:                                       # G9: no vine rows where another crop grows (the lemon terraces)
+		for kind in vcfg.get("skip_in", []):
+			for r in Island.resources(str(kind)):
+				if ((a + b) * 0.5).distance_to(r.at) <= float(r.radius):
+					return
 	var rows: Array = Kit.pieces["vine_row"].get("rows", ["VineA"])
 	var width := wf * tst / slope
 	var level := roundf(PlotField.valley_parts(tm.x, tm.y).x / tst)

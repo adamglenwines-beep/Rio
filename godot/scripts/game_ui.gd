@@ -176,7 +176,7 @@ func _top_bar() -> void:
 	ver.text = version_text
 	ver.name = "Version"
 	row.add_child(ver)
-	town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click.", func():
+	town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click. A number after a plus sign is development points waiting to be spent: click the town's well (Functions) to choose a perk.", func():
 		field.show_town(Towns.next_active(), true))
 	town_btn.name = "Bar_town"
 	town_btn.custom_minimum_size = Vector2(float(cfg.sizes.get("town_button", 150)), 0)
@@ -454,6 +454,8 @@ func update() -> void:
 	var many := Towns.ids().size() > 1
 	town_btn.visible = bool(tb.placed)
 	town_btn.text = (str(tb.name) if str(tb.name) != "" else "The town") + ("  ›" if many else "")
+	if int(tb.get("points", 0)) > 0:                       # G9: an unspent development point shows here (spend it at the well)
+		town_btn.text += "  +%d" % int(tb.points)
 	town_btn.disabled = not many
 	(bar_items.stone as Button).text = ("%d" if bar_short("stone") else "Stone  %d") % int(Trades.stock.get("stone", 0))
 	(bar_items.wood as Button).text = ("%d" if bar_short("wood") else "Wood  %d") % int(Trades.stock.get("wood", 0))

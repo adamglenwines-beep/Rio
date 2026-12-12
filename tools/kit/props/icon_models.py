@@ -140,6 +140,7 @@ def MAT(name):
         "cloth_ochre": lambda: tmat("i_clo", "Fabric044", 0.4, tint=(0.93, 0.70, 0.30), bump=0.4),
         "cloth_white": lambda: tmat("i_clw", "Fabric044", 0.4, tint=(1.0, 0.97, 0.90), val=1.2, bump=0.4),
         "hair": lambda: flat("i_hair", (0.20, 0.13, 0.09), rough=0.7),
+        "sheaf": lambda: tmat("i_sheaf", "Rope001", 0.1, tint=(1.0, 0.93, 0.66), val=1.9, sat=0.75, bump=0.4),
         "straw": lambda: tmat("i_straw", "Rope001", 0.1, tint=(1.0, 0.88, 0.55), val=1.1, bump=0.5),
         "fish_back": lambda: flat("i_fishb", (0.22, 0.38, 0.52), rough=0.3, metallic=0.3),
         "fish_belly": lambda: flat("i_fishs", (0.74, 0.80, 0.84), rough=0.25, metallic=0.4),
@@ -683,3 +684,26 @@ def pickaxe(m=None):
     b.faces.new(list(reversed(rings[-1])))
     _finish(b, "iron", m, "pickhead", smooth=False)
     box("iron", (-0.045, -0.04, 0.855), (0.045, 0.04, 0.945), m=m, bevel=0.008)
+
+
+def sheaf():
+    """A plain tied sheaf of cut stalks standing on end, a second one lying beside it (the fibre
+    gatherer's badge: the good is a placeholder, so nothing more specific than 'a bundle of stalks')."""
+    rng = random.Random(11)
+
+    def one(base, n=150, h=1.0):
+        for k in range(n):
+            a0 = TAU * k / n + rng.uniform(-0.1, 0.1)
+            a1 = a0 + math.radians(rng.uniform(95, 150))      # stalks cross at the tie: an hourglass
+            r0, r1 = rng.uniform(0.04, 0.26), rng.uniform(0.06, 0.36)
+            p0 = Vector((r0 * math.cos(a0), r0 * math.sin(a0), 0))
+            p1 = Vector((r1 * math.cos(a1), r1 * math.sin(a1), h * rng.uniform(0.9, 1.08)))
+            d = p1 - p0
+            q = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+            cyl("sheaf", 0.017, d.length, segs=5, r2=0.010, m=base @ Matrix.Translation(p0) @ q, name="stalk")
+        for z in (0.44, 0.50):
+            torus("rope", 0.125, 0.022, m=base @ TR((0, 0, z)), segs=20, tsegs=6)
+
+    one(TR((0, 0, 0)))
+    one(TR((0.55, -0.50, 0.16), (0, 84, 18)), n=110, h=0.9)
+

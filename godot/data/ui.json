@@ -27,23 +27,23 @@
    "boat_house_tall": "home",
    "boat_house": "home",
    "olive_press": "store_house",
-   "shellfish_stall": "fish_stall",
-   "lemon_stall": "fish_stall",
-   "osteria": "store_house",
-   "clothing_stall": "fish_stall",
-   "church_rustic": "chapel",
-   "church": "chapel"
+   "shellfish_stall": "shellfish_stall",
+   "lemon_stall": "lemon_stall",
+   "osteria": "osteria",
+   "clothing_stall": "clothing_stall",
+   "church_rustic": "church",
+   "church": "church"
   },
   "jobs": {
    "home": "home",
    "fishing": "fishing",
    "woodcutter": "woodcutter",
    "quarry": "quarry",
-   "shellfish": "fishing",
-   "lemon_grower": "home",
-   "winemaker": "home",
-   "fibre_gatherer": "home",
-   "clothing_workshop": "home"
+   "shellfish": "shellfish",
+   "lemon_grower": "lemon_grower",
+   "winemaker": "winemaker",
+   "fibre_gatherer": "fibre_gatherer",
+   "clothing_workshop": "clothing_workshop"
   },
   "bar_short": 92
  },

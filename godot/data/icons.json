@@ -230,6 +230,106 @@
       ],
       "shows": "A pick leaning on cut stone blocks",
       "from": "godot/kit/props/resources/stone_block.glb + new model: icon_models.pickaxe()"
+    },
+    "shellfish_stall": {
+      "file": "res://ui/icons/shellfish_stall.png",
+      "master": "godot/ui/icons/master/shellfish_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the left: trays of mussels and scallops on the table, two lobster pots in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, buildings/display_shellfish.glb, harbour/lobster_pot.glb"
+    },
+    "lemon_stall": {
+      "file": "res://ui/icons/lemon_stall.png",
+      "master": "godot/ui/icons/master/lemon_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the front: baskets of fruit on the table, three baskets of lemons in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, display_fruit.glb (Fill2), resources/lemon_basket.glb"
+    },
+    "clothing_stall": {
+      "file": "res://ui/icons/clothing_stall.png",
+      "master": "godot/ui/icons/master/clothing_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from its right end: white and blue bolts of cloth on the table, white and red bolts stacked in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, goods/linen_bolts.glb (some dyed for the picture)"
+    },
+    "osteria": {
+      "file": "res://ui/icons/osteria.png",
+      "master": "godot/ui/icons/master/osteria.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
+      "from": "godot/kit/props/buildings/osteria.glb"
+    },
+    "church": {
+      "file": "res://ui/icons/church.png",
+      "master": "godot/ui/icons/master/church.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",
+      "from": "godot/kit/props/buildings/church_rustic.glb"
+    },
+    "shellfish": {
+      "file": "res://ui/icons/shellfish.png",
+      "master": "godot/ui/icons/master/shellfish.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A domed wicker lobster pot with a tray of mussels and scallops in front",
+      "from": "godot/kit/props/harbour/lobster_pot.glb, buildings/display_shellfish.glb"
+    },
+    "lemon_grower": {
+      "file": "res://ui/icons/lemon_grower.png",
+      "master": "godot/ui/icons/master/lemon_grower.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "Two wicker baskets heaped with lemons",
+      "from": "godot/kit/props/resources/lemon_basket.glb"
+    },
+    "winemaker": {
+      "file": "res://ui/icons/winemaker.png",
+      "master": "godot/ui/icons/master/winemaker.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A large wine cask lying on its cradle, a basket of grapes in front",
+      "from": "godot/kit/props/resources/wine_cask.glb, goods/grape_basket.glb"
+    },
+    "fibre_gatherer": {
+      "file": "res://ui/icons/fibre_gatherer.png",
+      "master": "godot/ui/icons/master/fibre_gatherer.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A tied sheaf of pale stalks standing on end, a second one lying beside it (placeholder good)",
+      "from": "new model: icon_models.sheaf()"
+    },
+    "clothing_workshop": {
+      "file": "res://ui/icons/clothing_workshop.png",
+      "master": "godot/ui/icons/master/clothing_workshop.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "Three stacks of rolled bolts of cloth: white, indigo blue and madder red",
+      "from": "godot/kit/props/goods/linen_bolts.glb (Fill2, Fill1, Fill0; two dyed for the picture)"
     }
   }
 }
