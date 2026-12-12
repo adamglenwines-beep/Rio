@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.110 · Clay and pottery"
+const VERSION := "v1.111 · Lime and bare stone"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1848,6 +1848,10 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
+		wm.set_shader_parameter("bare", 1.0)
+		wm.set_shader_parameter("bare_tint", spec.bare_tint)
+		wm.set_shader_parameter("brick_tex", load("res://textures/stone_wall_c.jpg"))
 	Kit.ready()
 	var S: Dictionary = Kit.rules.get("stains", {})
 	if not S.is_empty():

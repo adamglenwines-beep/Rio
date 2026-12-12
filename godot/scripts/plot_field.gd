@@ -1630,6 +1630,24 @@ func house_stone(h: Dictionary) -> String:
 	return str(Play.stone_of[pid])
 
 
+## M4: a town's lime kilns burn a day's stone and wood into lime. What they did is kept in
+## book.kiln_last for the kiln's pop-up.
+func lime_day(tid: int) -> void:
+	var b := Towns.book(tid)
+	var kilns := (b.get("kept", []) as Array).count("lime_kiln")
+	var r := Lime.burn(b.stock, kilns, b.get("limits", {}), b.get("reserves", {}))
+	b["kiln_last"] = r
+	if int(r.made) > 0:
+		Records.note(tid, "lime", "kiln_made", int(r.made))
+		Records.note(tid, "stone", "kiln", int(r.stone))
+		Records.note(tid, "wood", "kiln", int(r.wood))
+
+
+## M4: is this house bare stone (level 1, lime on, Local materials on)?
+func house_bare(h: Dictionary) -> bool:
+	return Play.on and Origins.looks and Lime.bare(int(h.get("level", 1)))
+
+
 ## M2: the roof of a house: slate if its town held slate the day it was built, else tiles.
 func house_roof(h: Dictionary) -> String:
 	var pid := Play.plot_id(h)
@@ -3957,6 +3975,7 @@ func _play_tick(delta: float) -> void:
 			Coin.rent_day(fams_by.get(tid, []), tid)
 			stone_day(tid, int(b.stock.get("stone", 0)))          # M1: (before the day's stone goes in) what the quarries made is of their own quarry
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
+			lime_day(tid)                                         # M4: the kilns burn
 			Origins.settle_book(b)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
@@ -4214,7 +4233,7 @@ func other_food_lines() -> String:
 ## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
-	var cost := Towns.trim(Households.upgrade_cost(level), tid)   # G8: the town's perks
+	var cost := Towns.trim(Lime.with_lime(Households.upgrade_cost(level), level), tid)   # G8: the town's perks; M4: lime for the plaster
 	if cost.is_empty() or not Towns.on:
 		return true
 	var b := Towns.book(tid)
@@ -4756,7 +4775,7 @@ func _sync_houses() -> void:
 		if Play.on:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
-				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1)
+				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1) + ("b" if house_bare(h) else "")
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -4790,6 +4809,8 @@ func _sync_houses() -> void:
 				spec["ground_tint"] = (spec.ground_tint as Color) * wt
 			if house_roof(h) == "slate" and mats.has("roof_slate"):
 				spec["mat_roof"] = "roof_slate"
+			if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
+				spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
 		if Uses.cfg.uses[h.use].ground == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
@@ -5130,7 +5151,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if Play.on and not s.has("site"):
 		show_town(int(s.get("town", 0)))                       # the top bar shows the town of the thing clicked (F1)
 	var n: Array = shown().get("needs", {}).get(str(sc.serves), [0, 0])
-	body.text = "Serves: %s\nIn the whole town %d of %d families have %s in reach." % [str(sc.serves), int(n[0]), int(n[1]), str(sc.serves)]
+	body.text = "Serves: %s" % str(sc.serves)
+	if int(n[1]) > 0:                                        # M4: only for a building that meets a need counted this way
+		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Play.on and Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
 		body.text += "\nBelongs to %s." % str(Towns.book(int(s.get("town", 0))).name)
 	if s.has("site"):                                          # a town being founded (T2)
@@ -5178,6 +5201,14 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\n" + wood_lines()
 	if Origins.on and s.has("stone"):                          # M1
 		body.text += "\nBuilt of %s." % Origins.name_of(str(s.stone))
+	if str(s.kind) == "lime_kiln" and Play.on:                # M4
+		var kb := Towns.book(owner_town(s.at))
+		var kl: Dictionary = kb.get("kiln_last", {})
+		body.text += "\nThe town holds %d lime. Yesterday its kilns made %d lime from %d stone and %d wood." % [int(kb.stock.get("lime", 0)), int(kl.get("made", 0)), int(kl.get("stone", 0)), int(kl.get("wood", 0))]
+		if str(kl.get("why", "")) != "":
+			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
+		if not Lime.on:
+			body.text += "\nLime is switched off in Test tools: the kiln does nothing."
 	if str(s.kind) == "pottery_stall" and Play.on:            # M3
 		var tc := town_clay(owner_town(s.at))
 		if not tc.is_empty():
@@ -5472,7 +5503,7 @@ func house_lines(h: Dictionary) -> String:
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
 	if Households.cfg.levels.has(str(top_level + 1)):
-		var up := Households.upgrade_cost(top_level + 1)
+		var up := Lime.with_lime(Households.upgrade_cost(top_level + 1), top_level + 1)
 		var costs := PackedStringArray()
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
@@ -5492,7 +5523,7 @@ func wood_stock_lines() -> String:
 		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
 	for l in [2, 3]:
 		if Households.cfg.levels.has(str(l)):
-			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(Households.upgrade_cost(l))]
+			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(Lime.with_lime(Households.upgrade_cost(l), l))]
 	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
 	if wood_lines() != "":
 		t += "\n\n" + wood_lines()
@@ -5759,6 +5790,12 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
+	var lime_btn: Button
+	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Local materials on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
+		Lime.on = not Lime.on
+		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
+		repaint()
+		refresh(false))
 	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
 		Towns.look = (Towns.look + 1) % 6

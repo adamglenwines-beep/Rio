@@ -64,6 +64,12 @@
    "name": "roof tiles",
    "sell": 1,
    "stored": true
+  },
+  "lime": {
+   "name": "lime",
+   "buy": 3,
+   "sell": 1,
+   "stored": true
   }
  },
  "keep": {

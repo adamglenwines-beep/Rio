@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.111 · Lime and bare stone (12 Dec 2026, depth run chunk M4)
+- `scripts/lime.gd` (`Lime`, rules only) + `data/lime.json`: `burn(stock, kilns, limits, reserves)`,
+  `with_lime(cost, level)`, `upgrade_extra`, `bare(level)`. `PlotField.lime_day(tid)` after `Trades.day`
+  (book.kiln_last), `house_bare(h)`.
+- Look: `spec.bare_tint` → `main._house_wall_mat` sets the plaster shader's new `bare` and `bare_tint` and puts
+  `textures/stone_wall_c.jpg` in `brick_tex`. The house key gains "b".
+- Placeable `lime_kiln` (stand-in: a `hut` prop). Records reasons `kiln_made`, `kiln`. Tests: `tests/lime_test.gd`.
+
 ## v1.110 · Clay and pottery (12 Dec 2026, depth run chunk M3)
 - All data: trades `clay_digger`, `potter` (`also` = by-product into the stock, new in `Trades.work`), stall
   `pottery_stall`, good `pottery`, stored goods `clay` and `tiles`, need `pottery` at level 3, island resources of

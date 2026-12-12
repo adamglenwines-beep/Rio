@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.111 | Lime and bare stone | A lime kiln burns stone and wood into lime. A home moving up to level 2 now needs 1 lime for its plaster. Level 1 houses are bare rough stone in the colour of their island's rock; plaster arrives with level 2. The kiln is a stand-in model (no Blender in this session). | Test tools, Lime (rules and look); Local materials (look) | |
 | v1.110 | Clay and pottery | A new chain: clay diggers at a marked clay bank, potters who turn clay into pots (and roof tiles as a by-product), a pottery stall. Prosperous (level 3) families now ask for pottery. Each clay bank has a colour and the town's pots take it. | no single switch: see the entry | |
 | v1.109 | Local materials | Buildings show the stone they were built of: stonework, the base under a house and the stone of placed buildings take the stone's colour, and the plaster leans a little toward it. A building put up while its town holds slate gets a slate roof. Looks only. | Test tools, Local materials | |
 | v1.108 | Stone origins | Stone is still one good, but every piece remembers its quarry: Capraia dark stone, Giannutri limestone, Palmaria grey, rare Portoro, slate. The mix travels through stocks, boats and building sites; buildings remember what they are made of. Nothing looks different yet (that is the next version) |
@@ -101,6 +102,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.111 · Lime and bare stone
+**See it:** open the game (hard refresh); the label reads **v1.111 · Lime and bare stone**. Start a town: its first houses are bare stone. Build a **lime kiln** (Build → Work and stores, 25 coin). Each rent day it turns 1 stone and 1 wood into 3 lime, up to 6 in stock. When a family is ready for level 2, the upgrade takes 2 stone, 2 wood and 1 lime, and the house is plastered and painted. Click the kiln to see what it made yesterday and why it stood idle.
+![v1.111 lime](godot/screenshots/review/v1.111-lime.jpg)
+*The fresh-start game. Top: the young second town on Giannutri, its level-1 houses in bare pale limestone. Bottom: the first town on Capraia, with the lime kiln's pop-up.*
+- **What changed:**
+  - **Rules:** new stored good **lime**; new building **lime kiln** (25 coin, 1 upkeep). A kiln stops when the town holds 6 lime (or the limit you set on the Production screen) and respects reserves of stone and wood. **Moving up to level 2 costs 1 lime** on top of stone and wood. With no lime the pop-up says the family is ready but the town has no lime. Lime can go by boat route; the trading ship sells it at 3 and buys at 1.
+  - **Look (behind "Local materials"):** a level-1 house has no plaster: its walls are rough stone, tinted by the stone it was built of (dark on Capraia, pale on Giannutri). At level 2 it gets its plaster and colour.
+- **Fresh-start game:** PASS after five tries at the script (see weak points). The script builds the kiln on day 10.
+![production graph](godot/screenshots/review/v1.111-production.png)
+- **Claude's read:** bare stone first, colour later, gives a new town a clear "young" look and makes the move to level 2 visible from far away. That is the best visual change of this stretch.
+- **Weak points, plainly:**
+  - (a) **The kiln is a stand-in:** a plain stone hut with a wood stack and a stone block. The brief asked for a Blender model with the gozzo treatment; Blender is not installed in this session, so it is not done.
+  - (b) **The scripted game is fragile.** It failed four times with lime before passing. The causes were all the same kind: a small extra cost early (coin or stone) left the town a few families smaller, and the script needs two jobless families to found the second town. I made lime cheap (1 stone + 1 wood → 3 lime), the kiln cheap (25 coin), moved the script's second quarry family earlier and dropped its second potter house. The game's late income is still thin (0.2 coin a day).
+  - (c) With one potter house the script now sells pottery to 18 of its prosperous families (27 before), and clay piles up (341) because the script sets no limit on it.
+  - (d) Bare stone uses the one stone-wall texture for every island, tinted. Close up the three islands differ only in colour, not in how the stone is laid.
+  - (e) Window and door surrounds on a bare house are still the painted kit pieces.
+  - (f) 22 houses are still level 1 at the end of the scripted game (most in the young second town), so the picture of the first town shows few bare houses.
+- **Only you can judge:** whether bare stone for level 1 looks right, and whether lime should be this cheap.
+- **Checks:** rule tests 0 failed in 30 files (new: lime test, 14 checks: burning, idle for want of stone or wood, stopping at the limit, reserves, **the level-2 upgrade needs lime and uses it**, level 1 is bare, the off switch); fresh start PASS; UI pictures 0 faults. Browser file 62369360 bytes.
+- **Switch:** Test tools, **Lime: on/off** (off = no home needs lime, kilns idle, every house plastered). The bare look also goes off with **Local materials: off**.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.110 · Clay and pottery
 **See it:** open the game (hard refresh); the label reads **v1.110 · Clay and pottery**. On Capraia a new map label "Clay" stands just inland of the shore lane. Step by step: (1) give a house within 60 m of it the function **Clay diggers**; (2) give any house the function **Potters**; (3) build a **pottery stall** on the piazza (Build → Food and market, 30 coin); (4) the next rent day pots are on the stall and level-3 families buy them. Click the stall: its pop-up says which clay bank the pots come from. Production → clay / tiles shows the stock.

@@ -2803,3 +2803,12 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **What went wrong on the way:** two play-throughs of the fresh start stalled for coin; fixed by a potter serving
   10 families (was 6) and by the script selling tiles and spare pots.
 - **Result:** trade test 118 checks, 0 failed; fresh start PASS (pottery sold from day 36).
+
+### M4 · Lime kiln; level 1 is rough stone → v1.111 · Lime and bare stone
+- Lime kiln, lime as a stored good, level-2 upgrade needs lime, level-1 houses bare stone, switch "Lime".
+- **Not done:** the kiln's Blender model (no Blender in this session): a stand-in hut.
+- **Readings taken:** lime is needed for level 2 only. Kilns need no workers. A kiln stops at 6 lime so it cannot
+  eat a town's stone.
+- **What went wrong on the way:** four failed play-throughs of the fresh start (the kiln's stone and coin cost left
+  the town too small to found its second town). Numbers and script changed as listed in REVIEW.md.
+- **Result:** lime test 14 checks, 0 failed; fresh start PASS.

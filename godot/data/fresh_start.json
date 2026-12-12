@@ -284,6 +284,17 @@
    ]
   },
   {
+   "do": "place",
+   "kind": "lime_kiln",
+   "at": [
+    52,
+    -56
+   ],
+   "step": 2.0,
+   "rings": 16,
+   "say": "M4: a lime kiln, so homes can be plastered and move up to level 2"
+  },
+  {
    "do": "function",
    "trade": "lemon_grower",
    "near": [
@@ -464,6 +475,16 @@
   },
   {
    "do": "function",
+   "trade": "quarry",
+   "near": [
+    78,
+    -56
+   ],
+   "keep_plain": 3,
+   "say": "a second quarry family before the workshops (stone runs short once homes move up)"
+  },
+  {
+   "do": "function",
    "trade": "fibre_gatherer",
    "near": [
     94,
@@ -508,16 +529,6 @@
    "keep_plain": 5
   },
   {
-   "do": "function",
-   "trade": "potter",
-   "near": [
-    88,
-    -40
-   ],
-   "keep_plain": 5,
-   "say": "a second potter"
-  },
-  {
    "do": "place",
    "kind": "pottery_stall",
    "at": [
@@ -538,15 +549,6 @@
     "pottery"
    ],
    "say": "M3: the trading ship also buys roof tiles and spare pots"
-  },
-  {
-   "do": "function",
-   "trade": "quarry",
-   "near": [
-    78,
-    -56
-   ],
-   "keep_plain": 5
   },
   {
    "do": "place",

@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M4 · Lime and bare stone (v1.111)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Whole system on at start | `lime.json` | `on` | true |
+| What one kiln burns and makes a day | `lime.json` | `kiln` | 1 stone + 1 wood → 3 lime |
+| Lime at which kilns stop (without a town limit) | `lime.json` | `keep_most` | 6 |
+| Lime a home needs to move up | `lime.json` | `upgrade` | level 2: 1 |
+| Houses up to this level are bare stone | `lime.json` | `bare_up_to` | 1 |
+| How light the bare stone is drawn | `lime.json` | `bare_shade` | 1.25 |
+| Kiln cost and upkeep | `coin.json` | `costs.lime_kiln`, `upkeep.lime_kiln` | 25, 1 |
+| Trading ship prices for lime | `trade_post.json` | `goods.lime` | buy 3, sell 1 |
+
 ## M3 · Clay and pottery (v1.110)
 
 | What it does | File | Key | Now |

@@ -26,7 +26,8 @@
   "church": 360,
   "trade_post": 120,
   "outpost": 40,
-  "pottery_stall": 30
+  "pottery_stall": 30,
+  "lime_kiln": 25
  },
  "refund_share": 0.5,
  "rent": {
@@ -96,7 +97,8 @@
   "church": 6,
   "trade_post": 2,
   "outpost": 0,
-  "pottery_stall": 1
+  "pottery_stall": 1,
+  "lime_kiln": 1
  },
  "goals_later": [
   {
