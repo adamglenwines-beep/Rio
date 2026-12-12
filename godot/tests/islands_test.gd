@@ -98,6 +98,31 @@ func _init() -> void:
 			ok(I.from_map(I.to_map(p, which_map), which_map).distance_to(p) < 0.001, "map %d: a spot on %s comes back from the map" % [which_map, str(s.name)])
 			ok(I.to_map(p, which_map) - p == (I.to_map(s.at, which_map) - s.at) and (I.to_map(p, which_map) - p) == (I.to_map(p, which_map) - p).round(), "map %d: %s is moved whole, by whole metres" % [which_map, str(s.name)])
 		ok(pk.size.x * pk.size.y < 0.75 * 1100.0 * 800.0, "map %d is smaller than the sea it stands for (%d by %d m)" % [which_map, int(pk.size.x), int(pk.size.y)])
+	# J2: the scripted first steps on each island stand on that island (data/play.json -> test_islands)
+	var TI: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json")).get("test_islands", {})
+	var HH: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
+	for nm in TI:
+		if not (TI[nm] is Dictionary):
+			continue
+		var i := I.index_of(nm)
+		ok(i > 0, "%s has a script and is in the sea" % nm)
+		if i <= 0:
+			continue
+		var s: Dictionary = I.isles[i]
+		ok(not bool(s.stand_in), "%s is read from its own ground file" % nm)
+		var well: Vector2 = Vector2(TI[nm].well[0], TI[nm].well[1]) + s.at
+		var nearest := INF
+		for q in I.springs(i):
+			nearest = minf(nearest, (q as Vector2).distance_to(well))
+		ok(nearest <= float(HH.springs.snap), "%s: the script's well is on one of its springs" % nm)
+		for q in TI[nm].lane:
+			var p: Vector2 = Vector2(q[0], q[1]) + s.at
+			ok(I.which(p.x, p.y) == i and I.parts(p.x, p.y).x > 0.5, "%s: the script's lane point %s is on its dry land" % [nm, q])
+		ok(I.springs(i).size() >= 1 and I.sites(i).size() >= 1 and I.resources("", i).size() >= 3, "%s has springs, a named cove and resources" % nm)
+	ok(I.resources("shellfish", I.index_of("giannutri")).size() >= 1 and I.resources("fishing", I.index_of("giannutri")).size() >= 2, "Giannutri has fishing grounds and shellfish beds")
+	ok(I.resources("stone", I.index_of("palmaria")).size() >= 2, "Palmaria has stone")
+	ok("stand-in" in str(I.isles[I.index_of("palmaria")].cfg.name).to_lower(), "Palmaria is named as a stand-in")
+	ok(I.springs(0).is_empty(), "the home island's springs stay in households.json")
 	var sh := I.shader_isles(0)
 	ok(int(sh.n) == I.isles.size() - 1 and (sh.box as Array).size() == int(sh.n) and int(sh.n) <= 4, "the shader is told about the other islands (at most 4)")
 	print("Island tests: %d checks, %d failed" % [checks, fails])

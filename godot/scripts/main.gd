@@ -509,6 +509,9 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
+			_play_island(arg.trim_prefix("--playisland="))
+	for arg in OS.get_cmdline_user_args():
 		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
 			var t0 := Time.get_ticks_msec()
 			var fams: Array = field.households.step(field.households_town())
@@ -536,6 +539,142 @@ func _ready() -> void:
 			_shots(arg.trim_prefix("--shots="))
 		if arg.begins_with("--film="):
 			_film(arg.trim_prefix("--film="))
+
+
+## J2: the first steps of a game on one of the sea's other islands, by script
+## (--play --playisland=giannutri): the well on its spring, a lane, plots approved along it,
+## families arrive, houses are given trades. Where everything goes: data/play.json ->
+## test_islands, in the island's own metres. After --playtest the island's town is a second
+## town in the same game, and the script checks the first town's books are left alone.
+func _play_island(nm: String) -> void:
+	var tag := "Island test (%s): " % nm
+	var isle := Island.index_of(nm)
+	Play.ready()
+	var TI: Dictionary = Play.cfg.get("test_islands", {})
+	if isle < 0 or not TI.has(nm) or PlotField.land != "island":
+		print(tag, "FAIL: no such island in the sea, or no script for it in play.json -> test_islands")
+		return
+	var T: Dictionary = TI[nm]
+	var off: Vector2 = Island.isles[isle].at
+	var spot := func(q: Array) -> Vector2: return Vector2(q[0], q[1]) + off
+	var second := Play.families() > 0 or field.services.size() > 0   # a game is already under way (Capraia's script ran first)
+	if not second:
+		field.new_game()
+	var before := {}
+	for tid in (Towns.ids() if second else []):
+		var bk := Towns.book(tid)
+		before[tid] = [Play.families(tid), int(bk.purse), str(bk.stock)]
+	var fails := 0
+	if second:                                               # for comparison with the same step once there are lanes on two islands
+		var tb := Time.get_ticks_msec()
+		field.refresh()
+		print(tag, "(before anything is built here, working the town out again takes %d ms)" % (Time.get_ticks_msec() - tb))
+	var t0 := Time.get_ticks_msec()
+	# the well on the spring
+	var well: Vector2 = spot.call(T.well)
+	if second and Coin.cannot_afford("fountain") != "":
+		print(tag, "(the script adds %d coin for the well)" % Coin.cost("fountain"))
+		Coin.purse += Coin.cost("fountain")
+	var why: String = field.place_service("fountain", well)
+	print(tag, "the well on the spring at %s (the island's own %s), ground %.1f m%s" % [well, T.well, PlotField.height(well.x, well.y), "" if why == "" else " REFUSED: " + why])
+	if why != "":
+		print(tag, "FAIL")
+		return
+	var sv: Dictionary = field.services[-1]
+	var tid: int = int(sv.town)
+	if sv.has("site"):                                      # a second town starts as a site: the script brings its goods
+		var loads := 0
+		while not Founding.done(sv.site) and loads < 100:
+			Founding.deliver(sv.site, 100000, 100000, true)
+			loads += 1
+		sv.erase("site")
+		Founding.found(Towns.book(tid), 0)
+		field._save_services()
+		field.services_changed()
+		field.refresh(false)
+		print(tag, "(a second town starts as a building site; the script carried its stone and coin in %d loads, as a boat will)" % loads)
+	field.show_town(tid)
+	var say := func(what: String) -> void:
+		print(tag, "%s -> %s: %d plots outlined there, %d approved, %d families, room %d" % [what, str(Towns.book(tid).name),
+			field._usable.filter(func(h): return h.kind != "annex" and Island.which(h.m.x, h.m.y) == isle).size(),
+			field._usable.filter(func(h): return h.kind != "annex" and Island.which(h.m.x, h.m.y) == isle and Play.is_approved(h)).size(),
+			Play.families(tid), int(Play.room_by.get(tid, 0))])
+	say.call("the town is founded")
+	if Island.which(Towns.book(tid).at.x, Towns.book(tid).at.y) != isle:
+		fails += 1
+		print(tag, "FAIL: the town's well is not on this island")
+	# a lane
+	var lane := []
+	for q in T.lane:
+		lane.append(spot.call(q))
+	field.plots.add_path(lane, false)
+	var t1 := Time.get_ticks_msec()
+	field.refresh()
+	say.call("a lane drawn (the town worked out again in %d ms)" % (Time.get_ticks_msec() - t1))
+	# plots approved along both sides of it
+	field._hover_ok = true
+	for i in lane.size() - 1:
+		var a: Vector2 = lane[i]
+		var b: Vector2 = lane[i + 1]
+		var nrm := (b - a).normalized().orthogonal()
+		var along := 0.0
+		while along < a.distance_to(b):
+			for side in [-1.0, 1.0]:
+				field._hover = a.lerp(b, along / a.distance_to(b)) + nrm * side * float(TI.brush_side)
+				field._paint(false)
+			along += float(TI.brush_step)
+	say.call("the brush dragged along both sides of the lane")
+	if int(Play.room_by.get(tid, 0)) <= 0:
+		fails += 1
+		print(tag, "FAIL: no plot was approved")
+	# families arrive
+	var came := 0
+	for i in int(T.arrive):
+		if int(Play.room_by.get(tid, 0)) > 0:
+			var hc := Play.home_cost(Play.families(tid))        # G7: a home costs materials; the script does not wait for a quarry
+			if Play.home_short(hc, Towns.book(tid).stock) != "":
+				for g in hc:
+					Towns.book(tid).stock[g] = int(Towns.book(tid).stock.get(g, 0)) + int(hc[g])
+			field.arrive({tid: 1})
+			came += 1
+	say.call("%d families arrive (the script gives each home its stone and wood)" % came)
+	if Play.families(tid) <= 0:
+		fails += 1
+		print(tag, "FAIL: no family moved in")
+	# houses are given trades
+	for tr in T.get("trades", {}):
+		for q in T.trades[tr]:
+			var at: Vector2 = spot.call(q)
+			var th = null
+			for h in field.plots.houses:
+				if h.kind != "annex" and h.get("use", "home") == "home" and int(h.get("town", -1)) == tid and (th == null or (h.m as Vector2).distance_to(at) < (th.m as Vector2).distance_to(at)):
+					th = h
+			if th == null:
+				fails += 1
+				print(tag, "FAIL: no plain home for a %s family" % tr)
+				continue
+			field.picked = th.m
+			var whyt: String = field.choose_function(tr)
+			var near: Dictionary = th.get("near", {})
+			var dists := PackedStringArray(["sea %d m" % int(round(float(th.get("shore", INF))))])
+			for k in near:
+				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre"]:
+					dists.append("%s %d m" % [k, int(round(float(near[k])))])
+			print(tag, "house at %s made a %s family (%s)%s" % [th.m, tr, ", ".join(dists), "" if whyt == "" else " REFUSED: " + whyt])
+			if whyt != "":
+				fails += 1
+	field.close_picker()
+	field.refresh(false)
+	say.call("the trades are at work")
+	print(tag, field.town_lines(tid).replace("\n", " | "))
+	# the towns that were there before: nothing of theirs may have moved
+	for old in before:
+		var bk := Towns.book(old)
+		var same: bool = Play.families(old) == int(before[old][0]) and int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])
+		print(tag, "%s before and after: families %d -> %d, purse %d -> %d, stock %s (%s)" % [str(bk.name), int(before[old][0]), Play.families(old), int(before[old][1]), int(bk.purse), "unchanged" if str(bk.stock) == str(before[old][2]) else "CHANGED", "untouched" if same else "CHANGED"])
+		if not same:
+			fails += 1
+	print(tag, "%s in %d ms" % ["PASS" if fails == 0 else "FAIL (%d)" % fails, Time.get_ticks_msec() - t0])
 
 
 ## The game played by script (--play --playtest[=stage]): draws a lane up from the shore,
@@ -1771,6 +1910,12 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		PlotField.hill = true
 		PlotField.land = "island"
 	var on_island := PlotField.hill and PlotField.land == "island"
+	if on_island and Island.isles.size() > 1:               # J2: the plots' raster packs the islands side by side, like the ground maps
+		Plots.to_raster = Island.map_or_self
+		Plots.from_raster = Island.unmap_or_self
+	else:
+		Plots.to_raster = Callable()
+		Plots.from_raster = Callable()
 	PlotField.CUT_HALF = Island.half if on_island else 140.0
 	(func():                                             # the camera is made after the ground
 		if cam:

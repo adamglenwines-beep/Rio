@@ -22,7 +22,7 @@
  "camera_far": 1300,
  "camera_far_about": "How far the camera can pull back when the sea holds more than one island (Capraia alone: its own camera_far).",
  "sea_bed_half": 2200,
- "overview": [250, 0, -20, 0, -62, 1150, 44],
+ "overview": [265, 0, -15, 0, -75, 850, 44],
  "overview_about": "The fixed view of the whole sea: turning point x, y, z, then yaw, pitch, distance, field of view.",
  "jump": {
   "about": "Moving between islands: the Tab key goes to the next island's opening view (Shift+Tab the one before), the key in `overview_key` shows the whole sea, and the small map at the bottom right (size `map_px`, `map_margin` pixels from the corner) jumps to the island clicked. map_on=false hides the map.",

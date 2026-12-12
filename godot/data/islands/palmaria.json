@@ -1,6 +1,6 @@
 {
  "_about": "Island 3: Palmaria (weekend-run-plan.md, J2), the Ligurian island off Portovenere. STAND-IN: there was no map, so the whole outline is Claude's drawing from what is known of the real island. The ground itself is the fixed file palmaria.bin, made once by tools/island/make_island2.py from tools/island/palmaria_source.json; it is not worked out again each game. Same shape as capraia.json (see its _about for what each key means): half and cell must match the file. x is east, z is south, north is up. One key is new: springs, a list of spring spots [x, z]; the first is on the building ground behind the main cove, fit for a well and its round piazza (the game reads Capraia's springs from households.json -> springs.island, so the session that wires this island in moves them where the game looks). Every resource and spring spot is Claude's pick for Adam to review. Checks and numbers: tools/island/ISLANDS23.md (python3 tools/island/check_island.py palmaria).",
- "name": "Palmaria",
+ "name": "Palmaria (stand-in)",
  "file": "palmaria.bin",
  "half": 96,
  "cell": 1.0,

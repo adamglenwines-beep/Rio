@@ -27,6 +27,7 @@ var _mat: ShaderMaterial
 var _holder := Node3D.new()
 var _cand := []                         # see _candidates
 var _cand_mid := Vector2.ZERO
+var _cands := {}                        # island -> [its town's middle, the candidates round it]
 var _cand_land := ""
 
 
@@ -138,17 +139,15 @@ func _paint_wear() -> void:
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0:
-		for win in PlotField.map_windows():                   # each island's square, at its place in the map
-			var wr: Rect2 = win[0]
-			var sh: Vector2 = win[1]
-			var x0 := maxi(int((wr.position.x + sh.x - _lo.x) / _cell), int((plots._ox + sh.x - _lo.x) / _cell))
-			var z0 := maxi(int((wr.position.y + sh.y - _lo.y) / _cell), int((plots._oz + sh.y - _lo.y) / _cell))
-			var x1 := mini(int((wr.end.x + sh.x - _lo.x) / _cell), int((plots._ox + plots._nx * plots._cell + sh.x - _lo.x) / _cell) + 1)
-			var z1 := mini(int((wr.end.y + sh.y - _lo.y) / _cell), int((plots._oz + plots._nz * plots._cell + sh.y - _lo.y) / _cell) + 1)
-			for iz in range(z0, z1):
-				for ix in range(x0, x1):
-					if plots.enclosed_at(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh):
-						_stamp(ix, iz, inside)
+		# the plots' raster and this map are laid out alike (with several islands: side by side)
+		var x0 := maxi(0, int((plots._ox - _lo.x) / _cell))
+		var z0 := maxi(0, int((plots._oz - _lo.y) / _cell))
+		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell - _lo.x) / _cell) + 1)
+		var z1 := mini(_cells_z, int((plots._oz + plots._nz * plots._cell - _lo.y) / _cell) + 1)
+		for iz in range(z0, z1):
+			for ix in range(x0, x1):
+				if plots.enclosed_at(Plots.ws(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y))):
+					_stamp(ix, iz, inside)
 	if ground_mat:
 		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
@@ -253,32 +252,46 @@ func _candidates(mid: Vector2) -> void:
 func _scatter() -> void:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
-	var mid := Vector2.ZERO                                   # the town's middle: plants thin out with distance from it
-	var m := 0
+	# each island's town has its own middle (J2): plants thin out with distance from it. With
+	# one island (or the test grounds) there is one middle, as before.
+	var sums := {}
 	for line in plots.lines:
 		for p in line.pts:
-			mid += p
-			m += 1
-	if m > 0:
-		mid /= m
-	mid = mid.snapped(Vector2(CHUNK, CHUNK))
-	if _cand.is_empty() or mid != _cand_mid or PlotField.land != _cand_land:
-		_candidates(mid)
+			var isle := PlotField.isle_at(p)
+			if not sums.has(isle):
+				sums[isle] = [Vector2.ZERO, 0]
+			sums[isle][0] += p
+			sums[isle][1] += 1
+	if sums.is_empty():
+		sums[0] = [Vector2.ZERO, 1]
+	if PlotField.land != _cand_land:
+		_cands = {}
+	var all := []
+	for isle in sums:
+		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
+		if not _cands.has(isle) or _cands[isle][0] != mid:
+			_candidates(mid)
+			_cands[isle] = [mid, _cand]
+		all.append(_cands[isle][1])
+	for isle in _cands.keys():
+		if not sums.has(isle):
+			_cands.erase(isle)
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
-	for cnd in _cand:
-		var p: Vector2 = cnd[0]
-		var wear := wear_at(p)
-		if wear > 0.12 + 0.5 * cnd[8]:
-			continue
-		if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
-			continue
-		var size: float = cnd[3] * (1.0 - 0.45 * wear)
-		var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
-		var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
-		if not groups.has(key):
-			groups[key] = []
-		groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
-		groups[key].append(cnd[4])
+	for list in all:
+		for cnd in list:
+			var p: Vector2 = cnd[0]
+			var wear := wear_at(p)
+			if wear > 0.12 + 0.5 * cnd[8]:
+				continue
+			if plots.lane_at(p) != 0 or field.cut_at(p) or not is_nan(field.court_at(p)):
+				continue
+			var size: float = cnd[3] * (1.0 - 0.45 * wear)
+			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
+			var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
+			groups[key].append(cnd[4])
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
 		var arr: Array = groups[key]

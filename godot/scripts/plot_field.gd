@@ -65,22 +65,18 @@ static func map_spot(p: Vector2) -> Vector2:
 	return p
 
 
+## Which island of the sea a spot is on (0 with one island, on the test grounds and at sea).
+static func isle_at(p: Vector2) -> int:
+	if land == "island" and Island.isles.size() > 1:
+		return maxi(Island.which(p.x, p.y), 0)
+	return 0
+
+
 ## Is a spot on ground the maps cover?
 static func on_maps(p: Vector2) -> bool:
 	if land == "island" and Island.isles.size() > 1:
 		return not is_inf(Island.to_map(p, 0).x)
 	return absf(p.x) < CUT_HALF and absf(p.y) < CUT_HALF
-
-
-## Each island's square of ground and how far it is moved to reach its place in the maps:
-## [[Rect2, Vector2], ...]. One entry, not moved, with one island.
-static func map_windows() -> Array:
-	if land == "island" and Island.isles.size() > 1:
-		var out := []
-		for s in Island.isles:
-			out.append([Rect2(s.at.x - s.half, s.at.y - s.half, 2.0 * s.half, 2.0 * s.half), s.shift[0]])
-		return out
-	return [[maps_rect(), Vector2.ZERO]]
 
 
 ## What the ground shader needs to find its way in the maps (shaders/isles.gdshaderinc).
@@ -1376,6 +1372,8 @@ func springs() -> Array:
 	var out := []
 	for q in Households.cfg.springs.get(land, []):
 		out.append(Vector2(q[0], q[1]))
+	if land == "island":                                    # the sea's other islands list their own (J2)
+		out.append_array(Island.springs())
 	return out
 
 
@@ -1503,9 +1501,8 @@ func approved_under(sq: Array) -> Array:
 func _named_places() -> Array:
 	var out := []
 	if land == "island" and Island.ready():
-		for k in Island.cfg.get("sites", {}):
-			var sdef: Dictionary = Island.cfg.sites[k]
-			out.append({"at": Vector2(sdef.at[0], sdef.at[1]), "label": str(sdef.get("town_name", sdef.label))})
+		for st in Island.sites():                             # every island's coves (J2)
+			out.append({"at": st.at, "label": str(st.town_name)})
 	return out
 
 
@@ -2144,14 +2141,15 @@ func _courtyards() -> void:
 	var built := PackedByteArray()
 	built.resize(nx * nz)
 	for h in _planned:
+		var hs: Vector2 = Plots.rs(h.poly[0]) - h.poly[0]        # to the plots' raster (J2: islands lie side by side in it)
 		var lo := Vector2(1e9, 1e9)
 		var hi := Vector2(-1e9, -1e9)
 		for q in h.poly:
-			lo = lo.min(q)
-			hi = hi.max(q)
+			lo = lo.min(q + hs)
+			hi = hi.max(q + hs)
 		for iz in range(maxi(0, int((lo.y - oz) / cell)), mini(nz, int((hi.y - oz) / cell) + 1)):
 			for ix in range(maxi(0, int((lo.x - ox) / cell)), mini(nx, int((hi.x - ox) / cell) + 1)):
-				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+				if Plots._inside(h.poly, Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell) - hs):
 					built[iz * nx + ix] = 1
 	court.resize(nx * nz)
 	court.fill(NAN)
@@ -2172,7 +2170,8 @@ func _courtyards() -> void:
 			seen[k] = 1
 			cells.append(k)
 			var ix := k % nx
-			hs.append(height(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			var hp := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (k / nx + 0.5) * cell))
+			hs.append(height(hp.x, hp.y))
 			if ix > 0:
 				stack.append(k - 1)
 			if ix < nx - 1:
@@ -2199,7 +2198,7 @@ func _courtyards() -> void:
 		for k in cells:
 			c_lo = c_lo.min(Vector2i(k % nx, k / nx))
 			c_hi = c_hi.max(Vector2i(k % nx, k / nx))
-		var mid := Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell)
+		var mid := Plots.ws(Vector2(ox + (c_lo.x + c_hi.x + 1) * 0.5 * cell, oz + (c_lo.y + c_hi.y + 1) * 0.5 * cell))
 		var gx := absf(height(mid.x + 2.0, mid.y) - height(mid.x - 2.0, mid.y)) / 4.0
 		var gz := absf(height(mid.x, mid.y + 2.0) - height(mid.x, mid.y - 2.0)) / 4.0
 		var along_z := gz >= gx
@@ -2227,7 +2226,7 @@ func _courtyards() -> void:
 	for iz in nz:
 		for ix in nx:
 			var k := iz * nx + ix
-			var centre := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			var centre := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			var by_lane := false
 			if is_nan(court[k]):
 				var best := NAN
@@ -2259,6 +2258,7 @@ func _courtyards() -> void:
 func court_at(p: Vector2) -> float:
 	if court.size() == 0:
 		return NAN
+	p = Plots.rs(p)
 	var ix := int(floor((p.x - plots._ox) / plots._cell))
 	var iz := int(floor((p.y - plots._oz) / plots._cell))
 	if ix < 0 or iz < 0 or ix >= plots._nx or iz >= plots._nz:
@@ -2289,12 +2289,13 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var v := NAN
 			if ix < nx:
 				v = court_draw[iz * nx + ix]
-				if not is_nan(v) and cut_at(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)):
+				if not is_nan(v) and cut_at(Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))):
 					v = NAN
 			if start >= 0 and (is_nan(v) or absf(v - level) > 0.001):
-				var x0 := ox + start * cell
-				var x1 := ox + ix * cell
-				var z0 := oz + iz * cell
+				var r0 := Plots.ws(Vector2(ox + start * cell, oz + iz * cell))    # a row lies on one island
+				var x0 := r0.x
+				var x1 := r0.x + (ix - start) * cell
+				var z0 := r0.y
 				mb.quad("cobble", Vector3(x0, level + 0.03, z0), Vector3(x1, level + 0.03, z0), Vector3(x1, level + 0.03, z0 + cell), Vector3(x0, level + 0.03, z0 + cell), Vector3.UP)
 				start = -1
 			if start < 0 and not is_nan(v):
@@ -2305,7 +2306,7 @@ func _draw_courts(mb: MeshBuilder) -> void:
 			var lv := court[iz * nx + ix]
 			if is_nan(lv):
 				continue
-			var c := Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell)
+			var c := Plots.ws(Vector2(ox + (ix + 0.5) * cell, oz + (iz + 0.5) * cell))
 			if cut_at(c):
 				continue
 			for d in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
