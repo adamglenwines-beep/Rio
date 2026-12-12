@@ -265,8 +265,8 @@ understand and correct the issue." Factorio's production screen is the model.
 ### Part 9: X · If there's time
 - [x] v1.126 **X1 · Dockhouse and slipway in the game** (if not already): the dockhouse levels speed
   loading (C3) and heavy goods (large stone, timber) need a dock.
-- [in progress: run/X2] **X2 · Portoro as a luxury stone** for the top well/fountain look and the church.
-- [ ] **X3 · An unexplored sea chart:** islands not yet visited show as an old chart until a
+- [x] v1.127 **X2 · Portoro as a luxury stone** for the top well/fountain look and the church.
+- [in progress: run/X3] **X3 · An unexplored sea chart:** islands not yet visited show as an old chart until a
   boat sails there.
 - [ ] **X4 · Building out over the water,** limited by depth (rules first).
 - [ ] **X5 · Final interface tidy-up** across everything this run added; update `TUNING.md`.
