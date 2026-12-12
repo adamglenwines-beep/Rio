@@ -146,5 +146,26 @@ func _initialize() -> void:
 	Origins.on = false
 	ok(not Origins.looks, "with stone origins off, local materials are off too")
 	Origins.on = true
+	# X2: Portoro as a luxury stone: the grand church, and the town's own count
+	Towns.reset_books()
+	var lb: Dictionary = Towns.book()
+	lb.purse = 1000
+	lb.stock["stone"] = 40
+	lb["stone_from"] = {"capraia": 38, "portoro": 2}
+	var lux_need := Origins.luxury_for("church")
+	ok(lux_need == 3 and Origins.luxury_for("church_rustic") == 0 and Origins.luxury_for("chapel") == 0, "three pieces of the grand church's stone must be Portoro; the rustic church and the chapel ask for none")
+	ok(Origins.luxury_held(lb) == 2, "the town knows how much Portoro it holds")
+	ok(Coin.cannot_afford("church").contains("Portoro") and Coin.price("church").contains("(3 Portoro)"), "with two pieces the church is refused, and the price says what it takes")
+	ok(Coin.cannot_afford("church_rustic") == "", "the rustic church is not held up")
+	lb.stone_from = {"capraia": 35, "portoro": 5}
+	ok(Coin.cannot_afford("church") == "" and Coin.pay("church"), "with five pieces it can be built")
+	ok(int(lb.stock.stone) == 40 - Coin.cost_stone("church") and Origins.luxury_held(lb) == 2 and Origins.total(Origins.heap(lb)) == int(lb.stock.stone), "its price in stone is unchanged, three of the Portoro went into it, and the heap still adds up")
+	ok(Origins.take_of(lb, "portoro", 9) == 2 and Origins.luxury_held(lb) == 0, "taking more Portoro than there is takes what there is")
+	Origins.cfg.luxury.on = false
+	lb.stock["stone"] = 40
+	lb.stone_from = {"capraia": 40}
+	ok(Origins.luxury_for("church") == 0 and Coin.cannot_afford("church") == "" and not Coin.price("church").contains("Portoro"), "'Portoro for the fountain and church' off: the church asks for none")
+	Origins.cfg.luxury.on = true
+	Towns.reset_books()
 	print("Origin tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

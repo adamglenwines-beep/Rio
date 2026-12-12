@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.127 | Portoro | Portoro is now wanted: a town needs 3 pieces in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's 18 stone must be Portoro. Rules only; no new look. | Test tools, Portoro for the fountain and church | |
 | v1.126 | Docks matter | A dockhouse now does something: its crane loads and lands boats at its town's dock without carriers (4 units a day at level 1, up to 24 at level 5). Stone and timber go by boat only between two docks; they are no longer landed on a beach. | Test tools, Docks matter | |
 | v1.125 | Islands dressed | Giannutri and Palmaria get what Capraia has: cliff rocks, rocks at the water's edge, terrace walls built of stones with vine rows. Palmaria's shaded west cliff is no longer a dark hole. Palmaria's outline is still Claude's stand-in (no map found). | Test tools, Other islands dressed | |
 | v1.124 | Pots by rule | Pots stand round each piazza's rim by rule (more as the town rises a level; clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well. Every pot in a town, on houses too, is the colour of its clay. | Test tools, Pots by rule | |
@@ -117,6 +118,30 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.127 · Portoro
+**See it:** open the game (hard refresh); the label reads **v1.127 · Portoro**. Choose **Build**, then **Faith**: the church's card reads "360 coin + 18 stone (3 Portoro)". Click a town's well: when the next level is Borgo, the list of what is missing includes "3 pieces of Portoro for the fountain".
+![v1.127 church price](godot/screenshots/review/v1.127-portoro.jpg)
+*The Faith group of the Build row: the grand church's price names its Portoro.*
+- **What was already in** (M1, v1.108): stone remembers its quarry. A quarry house within 30 m of the Portoro spot on Palmaria cuts one piece of Portoro in four; it travels through stores and boats with the rest of the stone, and a town's stone line lists it ("40 Capraia dark stone, 3 Portoro"). Until now nothing asked for it.
+- **What changed (rules):**
+  - **The Borgo's fountain.** Town level 5 (Borgo, where the well takes its top look) also asks for **3 pieces of Portoro** in the town's stone on the day. When the town becomes a Borgo, those 3 pieces are used up.
+  - **The grand church.** 3 of its 18 stone must be Portoro. The price is unchanged; with too little Portoro the Build card's reason says how much the town has and where Portoro comes from. The rustic church and the chapel ask for none.
+- **Not done: the look.** The fountain and the church do not turn black and gold. Tinting a whole building with Portoro's colour through the existing stone tint made it a dark block, and there is no Blender here to add inlaid parts. This chunk is rules only.
+- **Fresh-start game:** PASS in 97 days. It never reaches a Borgo or a grand church (it would need a third town, on Palmaria), so the script prints the rule instead: the church's price, the town's Portoro (0), and what a Borgo asks for.
+![production graph](godot/screenshots/review/v1.127-production.png)
+- **Claude's read:** it gives Palmaria a purpose in the late game and ties the top fountain to a real journey. It is untested by play: nothing in my scripted game gets that far.
+- **Weak points, plainly:**
+  - (a) **Not played end to end.** The rules are tested piece by piece (test files), not by a game that quarries Portoro on Palmaria and ships it home.
+  - (b) **The Borgo is now a good deal harder**: a town on Palmaria with a quarry house by the Portoro spot, a dock at both ends (stone is a heavy good since v1.126) and a stone route.
+  - (c) **No look**, as said above.
+  - (d) The Città (level 6) asks for no more Portoro; the well keeps its fifth look there.
+  - (e) Portoro mixed into a town's stone can be spent by accident on ordinary building: any stone spent takes a share of every kind. A town saving 3 pieces can lose one to a house upgrade.
+- **Only you can judge:** the amounts (3 and 3), and whether Portoro should be kept apart from ordinary stone so it is never spent by accident.
+- **Checks:** rule tests 0 failed in 36 files (checked again on 13 Dec on top of v1.126) (town level test 59 checks, origins test 48; new: **without enough Portoro a town stays a Parish; the missing line says how much it has; with it, a Borgo; the Portoro is used up then and only then; the grand church is refused with two pieces and built with five, three go into it, the heap still adds up; the rustic church is not held up; off = as before**). Fresh start PASS. UI checks 0 faults. Download 62476072 bytes.
+- **Switch:** Test tools, **Portoro for the fountain and church** (needs **Stone origins** on).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.126 · Docks matter
 **See it:** open the game (hard refresh); the label reads **v1.126 · Docks matter**. Place a **dockhouse** (Build, harbour group) at the end of a dock and click it: its pop-up says what its crane does, and **Raise to level N** shows what the next level gives. Try setting up a stone or wood route to a town with no dock: the button says why it cannot.

@@ -384,6 +384,8 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 			out.append("%d %s (now %d)" % [want, str(k[2]) % ("y" if want == 1 else "ies"), have])
 	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
 		out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+	if int(W.get("portoro", 0)) > 0 and Origins.luxury_on() and int(counts.get("portoro", 0)) < int(W.portoro):   # X2
+		out.append("%d pieces of Portoro for the fountain (now %d)" % [int(W.portoro), int(counts.get("portoro", 0))])
 	if W.has("landmark"):
 		var found := false
 		for kind in W.landmark.kinds:
@@ -405,6 +407,18 @@ static func raise(b: Dictionary, counts: Dictionary, kinds: Dictionary) -> int:
 		b["level"] = lv
 		b["points"] = int(b.get("points", 0)) + gained * int(cfg.town_levels.points_per_level)
 	return gained
+
+
+## X2: the Portoro the levels from `from_level` + 1 up to `to_level` use up (0 when the rule is off).
+static func level_portoro(from_level: int, to_level: int) -> int:
+	ready()
+	if not Origins.luxury_on():
+		return 0
+	var L: Array = cfg.town_levels.levels
+	var n := 0
+	for lv in range(from_level + 1, mini(to_level, L.size()) + 1):
+		n += int(L[lv - 1].get("portoro", 0))
+	return n
 
 
 static func level_name(level: int) -> String:

@@ -70,6 +70,8 @@ static func price(kind: String) -> String:
 	var t := "%d coin" % cost(kind)
 	if cost_stone(kind) > 0:
 		t += " + %d stone" % cost_stone(kind)
+		if Origins.luxury_for(kind) > 0:                        # X2
+			t += " (%d %s)" % [Origins.luxury_for(kind), Origins.name_of(str(Origins.cfg.luxury.origin))]
 	return t
 
 
@@ -81,6 +83,9 @@ static func cannot_afford(kind: String, tid := -1) -> String:
 		return "It costs %d coin and %s %d. Rent comes in on rent day." % [cost(kind), whose, int(b.purse)]
 	if cost_stone(kind) > int(b.stock.get("stone", 0)):
 		return "It needs %d stone and the town has %d. Quarry families cut stone every rent day." % [cost_stone(kind), int(b.stock.get("stone", 0))]
+	if Origins.luxury_for(kind) > Origins.luxury_held(b):      # X2
+		var lux := Origins.name_of(str(Origins.cfg.luxury.origin))
+		return "%d pieces of its stone must be %s and the town has %d. %s is quarried at its spot on Palmaria (one piece in %d); bring it by boat." % [Origins.luxury_for(kind), lux, Origins.luxury_held(b), lux, int(Origins.cfg.rare_every)]
 	return ""
 
 
@@ -95,7 +100,10 @@ static func pay(kind: String, tid := -1) -> bool:
 	Records.note(int(b.id), "coin", "building", cost(kind))
 	last_stone = ""
 	if cost_stone(kind) > 0:
-		last_stone = Origins.main(Origins.spend(b, cost_stone(kind)))   # M1: what the building is made of
+		var lux_n := Origins.take_of(b, str(Origins.cfg.get("luxury", {}).get("origin", "")), Origins.luxury_for(kind))   # X2: the Portoro in it comes off the town's Portoro
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - lux_n
+		last_stone = Origins.main(Origins.spend(b, cost_stone(kind) - lux_n))   # M1: what the building is made of
+		b.stock["stone"] = int(b.stock.get("stone", 0)) + lux_n   # (the whole price comes off just below)
 		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
 		Records.note(int(b.id), "stone", "building", cost_stone(kind))
 	return true

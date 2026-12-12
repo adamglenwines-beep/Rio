@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.127 · Portoro (12 Dec 2026, depth run chunk X2)
+- `origins.gd`: `luxury_on()`, `luxury_for(kind)`, `luxury_held(book)`, `take_of(book, origin, n)`.
+- `coin.gd`: price text, `cannot_afford` and `pay` know the church's Portoro. `towns.gd`: `level_missing` reads
+  `levels[].portoro` against `counts.portoro`; `level_portoro(from, to)`. `plot_field.gd`: `town_counts` adds
+  `portoro`; the Portoro is taken when the level is reached; Test tools switch.
+- Carried onto godot-v1 on 13 Dec without Fable's X1 (v1.126 there is this session's own). Download: index.pck
+  62,478,136 bytes (59.6 MiB).
+
 ## v1.126 · Docks matter (13 Dec 2026, depth run chunk X1)
 - `haul.gd`: `docks_on` (Test tools "Docks matter"), `crane(level)`, `dock_speed(level)`, `heavy(good)`;
   `side`/`through` take the dockhouse levels; `by_sea` takes the levels and the good (heavy to a beach: can=false);
