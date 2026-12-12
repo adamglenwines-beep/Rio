@@ -144,6 +144,9 @@ var _brush_skip := {}
 var _brush_why := ""
 var well_looks := {}                         # the look each town's well is drawn at (W1)
 var building_hook: Callable                  # main.gd: (root, name) builds a piazza-scene building there (B1)
+var pots_node := Node3D.new()                # V2: pots by rule on the piazzas (Dressing)
+var _pots_key := 0
+var pad_flights := {}                        # V2: well index -> the flight of steps its levelled piazza has {out, count, y}
 var rebuild_hook: Callable                   # main.gd: rebuild the whole scene (L3: the terraces switch)
 var paving_hook: Callable                    # main.gd: called with each new piazza paving material
 var place_kind := "fountain"                 # what the place tool puts down
@@ -3067,6 +3070,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 		pm.quad("rubble", d - off, c - off, b - off, a - off, n, col)
 	var worst := -1
 	var worst_drop := 0.0
+	pad_flights.erase(services.find(s))
 	for k in segs:                                            # paving under the well's own apron, where the hill was cut away
 		var c0 := Vector2(cos(TAU * k / segs), sin(TAU * k / segs)) * 2.75
 		var c1 := Vector2(cos(TAU * (k + 1) / segs), sin(TAU * (k + 1) / segs)) * 2.75
@@ -3116,6 +3120,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 			if ty <= gy + 0.02:
 				break
 			i += 1
+		pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": R}
 
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
@@ -3185,6 +3190,82 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats["rubble"]})
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
+
+
+## V2: the town's clay colour as PropKit slots for a pot there ({} when the rule is off).
+func pot_slots(at: Vector2) -> Dictionary:
+	if not Play.on:
+		return {}
+	return Dressing.clay_slots(clay_colour(owner_town(at)))
+
+
+## V2: pots by rule on every piazza: round the rim (clear of lanes, house fronts and stalls),
+## on the steps of a levelled piazza and round the well's foot. Rules: Dressing. Drawn again
+## only when something they depend on has changed.
+func draw_pots() -> void:
+	Dressing.ready()
+	HousePlants.ready()
+	if pots_node.get_parent() == null:
+		pots_node.name = "PiazzaPots"
+		add_child(pots_node)
+	well_looks = _well_looks() if well_looks.is_empty() else well_looks
+	var jobs := []
+	var key := [Dressing.on, Play.on, Levelling.on, plots.houses.size(), plots.lines.size(), services.size()]
+	if Play.on and Dressing.on:
+		for i in Towns.wells(services):
+			var s: Dictionary = services[i]
+			if s.has("site"):
+				continue
+			var job := {"i": i, "s": s, "r": Towns.radius_at(s.at), "level": int(well_looks.get(i, 1)), "flight": pad_flights.get(i, {})}
+			jobs.append(job)
+			key.append([s.at, job.r, job.level, s.get("pad_y", 0.0), job.flight.get("count", 0)])
+	var k := hash(key)
+	if k == _pots_key:
+		return
+	_pots_key = k
+	for c in pots_node.get_children():
+		c.queue_free()
+	for job in jobs:
+		var s: Dictionary = job.s
+		var at: Vector2 = s.at
+		var reach := float(job.r) + 8.0
+		var lanes := []
+		for ln in plots.lines:
+			var pts := []
+			var near := false
+			for q in ln.pts:
+				var w := plots.ws(q)
+				pts.append(w)
+				near = near or w.distance_to(at) < reach
+			if near:
+				lanes.append(pts)
+		var walls := []
+		for h in plots.houses:
+			if (h.poly[0] as Vector2).distance_to(at) < reach + 12.0:
+				walls.append(h.poly)
+		var things := []
+		for o in services:
+			if o != s and (o.at as Vector2).distance_to(at) < reach:
+				things.append(o.at)
+		var padded: bool = s.has("pad_y") and Levelling.on and hill
+		var y0 := float(s.pad_y) + 0.07 if padded else (height(at.x, at.y) if hill else 0.0) + 0.065
+		var y_of := func(p: Vector2) -> float:
+			return y0 if padded or not hill else height(p.x, p.y) + 0.065
+		var rise := func(p: Vector2) -> float:
+			return y_of.call(p) - y0
+		var slots := pot_slots(at)
+		var seed := int(at.x * 31.0 + at.y * 17.0)
+		var cols := HousePlants.colours(seed)
+		cols.merge(slots, true)
+		for q in Dressing.piazza(at, float(job.r), int(job.level), seed, lanes, walls, things, rise):
+			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
+		for q in Dressing.well(at, int(job.level), seed, lanes):
+			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
+		var F: Dictionary = job.flight
+		if padded and not F.is_empty():
+			var LC: Dictionary = Levelling.cfg
+			for q in Dressing.flight(at + (F.out as Vector2) * float(F.r), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed):
+				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop)), cols, 0.0)
 
 
 ## Redraw the services, the springs and the reach view after anything about them changed.
@@ -3319,6 +3400,7 @@ func services_changed() -> void:
 		mats["hut_roof"] = hr
 	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"]})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	draw_pots()
 	_draw_reach()
 	_status()
 
@@ -5040,7 +5122,7 @@ func _draw_steps() -> void:
 					if drop < float(T.from):
 						if drop > -0.12:
 							if upf == 0:                         # level with the lane: pots by the door (v1.45)
-								HousePlants.doorstep(info.walls[i].node, bay, h.wealth, int(h.seed))
+								HousePlants.doorstep(info.walls[i].node, bay, h.wealth, int(h.seed), pot_slots(h.m))
 							if use_kit:
 								put.call(SP.threshold, at, fy, out3)
 							else:
@@ -5082,7 +5164,9 @@ func _draw_steps() -> void:
 							var down: Vector2 = ((last[0] as Vector2) - at).normalized()
 							var foot: Vector2 = (last[0] as Vector2) + down * (float(T.tread) * 0.5) + out * 0.2
 							var variant: String = "Row3" if flight.size() < 5 else ("Row5" if srng.randf() < 0.5 else "Row5Mixed")
-							HousePlants._put(step_kit, "doorstep", "step_pots", variant, _v3(foot, float(last[2])), HousePlants.colours(int(h.seed)), rad_to_deg(atan2(-down.x, -down.y)))
+							var scols := HousePlants.colours(int(h.seed))
+							scols.merge(pot_slots(h.m), true)
+							HousePlants._put(step_kit, "doorstep", "step_pots", variant, _v3(foot, float(last[2])), scols, rad_to_deg(atan2(-down.x, -down.y)))
 					for st in best[0]:
 						var sp2: Vector2 = st[0]
 						var top2: float = st[1]
@@ -5270,6 +5354,9 @@ func _sync_houses() -> void:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
 				h.key += "m" + look_stone(h).left(3) + house_roof(h).left(1) + ("b" if house_bare(h) else "")
+			var ps := pot_slots(h.m)                              # V2: rebuilt when its pots change colour
+			if not ps.is_empty():
+				h.key += "p" + (ps.Terracotta as Color).to_html(false)
 		want[h.key] = h
 	for key in house_nodes.keys():
 		if not want.has(key) or not show_houses:
@@ -5285,7 +5372,7 @@ func _sync_houses() -> void:
 			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
 			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
 			"tint": col.call(P.tints[h.tint]), "trim": col.call(P.trims[h.trim]), "shutter": col.call(P.shutters[h.shutter]),
-			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop",
+			"faces": h.faces, "walls": h.walls, "shop": h.use == "shop", "pot_slots": pot_slots(h.m),
 		}
 		var look := Palette.look(int(h.tint), int(P.tints.size()), int(h.seed))   # the active palette (v1.37)
 		for k in look:
@@ -6457,6 +6544,13 @@ func _ui() -> void:
 		Island.reset()
 		if rebuild_hook.is_valid():
 			rebuild_hook.call())
+	var pot_btn: Button
+	Dressing.ready()
+	pot_btn = _button(more_box, " Pots by rule: %s " % ("on" if Dressing.on else "off"), "V2: pots stand round each piazza's rim (more as the town rises a level, clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well; every pot in a town is the colour of its clay. Off = no pots on the piazza and plain terracotta, as before v1.124", func():
+		Dressing.on = not Dressing.on
+		pot_btn.text = " Pots by rule: %s " % ("on" if Dressing.on else "off")
+		refresh(false)
+		services_changed())
 	var psz_btn: Button
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)

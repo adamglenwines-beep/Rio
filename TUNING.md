@@ -5,6 +5,26 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## V2 · Pots by rule (v1.124)
+
+All in `godot/data/dressing.json`.
+
+| What it does | Key | Now |
+|---|---|---|
+| Distance between spots tried round the rim | `piazza.spacing` | 1.9 m |
+| How far in from the rim the pots stand | `piazza.inset` | 0.8 m |
+| Kept clear either side of a lane's middle | `piazza.lane_clear` | 2.6 m |
+| Kept clear of house walls | `piazza.wall_clear` | 1.5 m |
+| Kept clear of stalls and buildings | `piazza.thing_clear` | 2.4 m |
+| Most the ground may differ from the middle (unlevelled piazza) | `piazza.slope_most` | 0.45 m |
+| Share of free spots that get a pot, by town level 1 to 6 | `piazza.share` | 0.3, 0.5, 0.65, 0.8, 0.9, 1.0 |
+| Tall pieces beside a lane's mouth: piece, kind, from level | `piazza.gate` | bay tree 2, lemon tree 3, agave urn 2, flowering urns 5 |
+| Other pieces: piece, kind, from level | `piazza.pieces` | 18 entries |
+| Steps: from which level, every how many treads, how far in | `steps.from_level`, `every`, `inset` | 1, 2, 0.28 m |
+| Bowls round the well: from level, how many, how far out | `well.from_level`, `count`, `r` | 4, 4, 3.15 m |
+| Pots take the clay's colour; how much darker the weathered parts | `clay.on`, `clay.aged` | true, 0.22 |
+| Chances of plants on houses by wealth (v1.45) | `plants.json` `wealth` | unchanged |
+
 ## V1 · Trade colours finished (v1.123)
 
 | What it does | File | Key | Now |
