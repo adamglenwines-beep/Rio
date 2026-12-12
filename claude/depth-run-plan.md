@@ -105,10 +105,10 @@ New:
   boats in one tidy panel. Routes become **store to store** (as the weekend plan asked) with a
   **frequency the player sets**. *Done when* the panel fits at all three screen sizes and a test
   route runs store to store at a set frequency.
-- [in progress: run/K4] **K4 · Cargo on deck.** Boats show what they carry (crates, stone, barrels; simple shapes,
+- [x] v1.98 **K4 · Cargo on deck.** Boats show what they carry (crates, stone, barrels; simple shapes,
   reusing kit-goods props where they fit). No people. *Done when* a few frames show loaded and
   empty boats.
-- [ ] **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
+- [in progress: run/K5] **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
   treatment) that sits properly on slopes; the **trade post** gets its own Build card picture;
   stall legs reach the ground on a sloping piazza. *Done when* the review pictures show all
   three.
