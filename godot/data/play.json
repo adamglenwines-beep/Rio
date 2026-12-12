@@ -731,15 +731,16 @@
      ]
     ]
    }
-  },
-  "boat": {
-   "boat": "tartana",
-   "cargo": {
-    "stone": 8,
-    "coin": 50,
-    "food": 6
-   },
-   "settlers": 2
   }
- }
+ },
+ "test_boat": {
+  "boat": "tartana",
+  "cargo": {
+   "stone": 8,
+   "coin": 50,
+   "food": 6
+  },
+  "settlers": 2
+ },
+ "test_boat_about": "J3: the boat the scripted game loads at the first town's dock to found the town on another island (--playtest --playisland=NAME)."
 }

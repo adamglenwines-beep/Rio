@@ -658,7 +658,7 @@ func _boat_panel(s: Dictionary) -> void:
 	bb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var rows := []
 	for g in Voyages.cfg.cargo:
-		rows.append([g, str(Voyages.cfg.cargo[g].name).capitalize(), int(p.cargo.get(g, 0)), int(Voyages.cfg.step[g])])
+		rows.append([g, str(Voyages.cfg.cargo[g].name).left(1).to_upper() + str(Voyages.cfg.cargo[g].name).substr(1), int(p.cargo.get(g, 0)), int(Voyages.cfg.step[g])])
 	rows.append(["settlers", "Settler families", int(p.settlers), 1])
 	for r in rows:
 		var row := HBoxContainer.new()

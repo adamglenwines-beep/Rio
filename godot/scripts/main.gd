@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.90 · New islands"
+const VERSION := "v1.91 · By boat"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -579,7 +579,7 @@ func _play_island(nm: String) -> void:
 	var boat_cargo := {}
 	var boat_settlers := 0
 	if second:                                               # J3: the founding goods go by boat from the first town
-		var BT: Dictionary = TI.get("boat", {})
+		var BT: Dictionary = Play.cfg.get("test_boat", {})
 		var dock = null
 		for o in field.services:
 			if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:

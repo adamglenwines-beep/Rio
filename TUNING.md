@@ -5,6 +5,18 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J3 · Founding by boat (v1.91)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| What each boat carries: units of cargo, settler families on top, metres sailed in one rent day | `boats.json` | `boats.<type>.hold`, `.seats`, `.reach` | gozzo 8 / 1 / 300 · tartana 20 / 3 / 450 · leudo 40 / 5 / 450 |
+| How much of a good one unit of hold carries | `boats.json` | `cargo.<good>.per_unit` | stone 1 · wood 1 · coin 5 · food 3 family-days |
+| What a family-day of food costs the sending town | `boats.json` | `cargo.food.price` | 1 coin |
+| How much one press of + or − changes | `boats.json` | `step` | stone 2 · wood 2 · coin 10 · food 6 |
+| What the dock's panel starts with | `boats.json` | `default` | tartana, 8 stone, 50 coin, 6 food, 2 families |
+| How far off the shore the boat stops | `boats.json` | `landing.off_shore` | 8 m |
+| What a new town's site wants (unchanged) | `towns.json` | `founding.stone`, `.coin` | 8 stone, 50 coin |
+
 ## J2 · Giannutri and Palmaria (v1.90)
 
 | What it does | File | Key | Now |

@@ -2552,3 +2552,11 @@ were in the island run.
 - **Reading taken:** "first-playable steps on each" = a first town founded there in a fresh game, by script
   (`--playisland=NAME`); reaching them from Capraia's town is J3.
 - Weak points carried forward: Palmaria's dark west faces; bare new islands; distances measured across islands.
+
+### J3 · Founding by boat → v1.91 · By boat
+- Rules in `voyages.gd` (30 checks); wired into the dock's pop-up, well placing, the day step and the drawing.
+- **Readings taken:** "choose where to land" = build the new town's well on a spring while a boat is loaded; the
+  boat lands at the nearest shore on its way there. "Jobless families sail as settlers" = the boat's seats set how
+  many families with no job move; they move when plots are approved (the rule towns already had).
+- The scripted game adds 51 coin and 8 stone to Porto Vecchio before loading (said in the output and in the review).
+- `--playisland` after `--playtest` no longer carries the founding goods by magic: it uses the boat.

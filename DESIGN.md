@@ -348,6 +348,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - Each island is its own fixed ground file; a town belongs to the island its well stands on. Villages stay
   separate: nothing moves between islands except by boats the player sends.
 - An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
+- **A town on another island is founded by boat** (v1.91): the player loads a boat at a dock with stone, coin,
+  food and settler families, and builds the new well on a spring; the load founds the town when it lands.
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
