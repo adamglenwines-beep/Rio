@@ -625,6 +625,10 @@ func _play_island(nm: String) -> void:
 			return
 		var v: Dictionary = Voyages.list[0]
 		print(tag, "the boat sails from %s to %s off the site, %d m, %d rent day%s" % [v.a, v.b, int(round((v.a as Vector2).distance_to(v.b))), int(v.total), "" if int(v.total) == 1 else "s"])
+		if OS.get_cmdline_user_args().has("--boatstop"):       # for pictures: stop with the boat half way
+			field._play_tick(float(Coin.cfg.rent.every_seconds) * 0.5)
+			print(tag, "stopped with the boat at sea (--boatstop)")
+			return
 		var guard := 0
 		while sv.has("site") and guard < 6:
 			var mid: Dictionary = Voyages.at(v, 0.5) if not Voyages.list.is_empty() else {}
