@@ -37,6 +37,6 @@ for i, (key, g) in enumerate(goods):
 for j in range(len(goods), rows * cols):
     axes[j // cols][j % cols].axis("off")
 h, l = axes[0][0].get_legend_handles_labels()
-fig.legend(h, l, loc="upper right", ncol=2, frameon=False, fontsize=10)
-fig.suptitle("%s: %s, each day's amounts (3-day average). Day goods are counted in families supplied; "in stock" is at the end of the game" % (title, T["name"]), x=0.01, ha="left", fontsize=12, color=INK)
+fig.legend(h, l, loc="lower right", bbox_to_anchor=(0.97, 0.12), ncol=1, frameon=False, fontsize=11, title="Day goods are counted in families supplied.\nStock is at the end of the game.", title_fontsize=9.5, alignment="left")
+fig.suptitle("%s: %s, each day's amounts (3-day average)" % (title, T["name"]), x=0.01, ha="left", fontsize=12, color=INK)
 fig.tight_layout(rect=(0, 0, 1, 0.95)); fig.savefig(out, dpi=110, facecolor="white")
