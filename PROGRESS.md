@@ -2538,3 +2538,17 @@ were in the island run.
 - Meanwhile the island chunks were started in parallel: a helper session built J1 and J2 (`run/J1`, `run/J2`);
   rules, tests and scripted games for J3 (voyages), J4 (boat routes, PASS between the two Capraia towns) and J6
   (trade post, PASS) are on their own branches, waiting to be stacked in order.
+
+### J1 · Several islands in one sea → v1.89 · Three islands
+- Built by a helper session on `run/J1` while the Part 2 chunks were being published; merged with v1.88 without a clash.
+- **Reading taken:** islands sit about 300 m apart land to land (Giannutri south-east, Palmaria north-east), far nearer
+  than in life, so each can be seen from the others.
+- Start-up against v1.75: 1.14 times headless, 1.22 times with the browser's renderer (limit 1.5).
+- Other islands have no cliff rocks, fallen rocks, terrace walls or vines (`sea.json islands[].decoration`), to keep
+  the start-up short.
+
+### J2 · Giannutri and Palmaria → v1.90 · New islands
+- Built by the same helper session on `run/J2`. **Palmaria is a stand-in** (invented outline); said so in `REVIEW.md`.
+- **Reading taken:** "first-playable steps on each" = a first town founded there in a fresh game, by script
+  (`--playisland=NAME`); reaching them from Capraia's town is J3.
+- Weak points carried forward: Palmaria's dark west faces; bare new islands; distances measured across islands.
