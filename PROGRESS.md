@@ -2741,3 +2741,12 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   the last day's. A maker working at less than full yield is listed too, but not in red.
 - **Result:** why tests 21 checks, 0 failed; fresh-start reasons over the game: out of reach 67 days, no input 34
   (wood for homes), no boat 19, no carrier 12, nothing to sell 10.
+
+### P4 · Production limits and reserves → v1.104 · Limits and reserves
+- Per town, per good: limit for stone/wood/fibre, reserve for workshop inputs; set on the Production screen.
+- **Readings taken:** a limit applies to goods that are stored between days (the only ones that can pile up);
+  food and other daily goods have none. Woodcutters still cut firewood at the wood limit. A reserve holds back
+  workshops only, not building sites or boats. "Shown in the why list" = a plain (not red) Held-back line.
+  Families at a limit are not moved to other trades.
+- **Result:** limits test 65 checks, 0 failed; fresh start 58 of 58 steps, 7 days at the stone limit with
+  nothing added.

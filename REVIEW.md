@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.104 | Limits and reserves | Per town and per good: a limit ("stop making at N") for stone, wood and fibre, and a reserve ("workshops leave N") for goods workshops use. Set on the Production screen; can be copied to the island or all towns |
 | v1.103 | Who and why | The Production screen now lists who makes each good, who uses it, and what is held back and why. Click a line to jump to the building. A red ! marks goods where something stood idle |
 | v1.102 | Production graph | A Production screen: pick a good and see a line for made and a line for used, over a day, a week, a month or the whole game, for this town, this island or all towns |
 | v1.101 | Town books | Every rent day each town writes down what it made, used, brought in, sent out and lost of every good, and why makers stood idle. Nothing to see in the game yet: the production screen (next) reads these |
@@ -94,6 +95,32 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.104 · Limits and reserves
+**See it:** open the game (hard refresh); the label reads **v1.104 · Limits and reserves**. Open **Production**, choose one town at the top left (not "This island"), and click **Stone**. Under the graphs is a row: **Stop making at  -  no limit  +**. Press + : the limit starts at 40 and moves in tens. When the town's stone reaches it, quarrymen add nothing more and "Held back" says so. Click **Fibre**: a second control, **Workshops leave  -  0  +**, keeps that much fibre in the store that the clothing makers may not touch. **Copy … to This island / All towns** gives the other towns the same numbers.
+![v1.104 limits](godot/screenshots/review/v1.104-limits.jpg)
+*The fresh-start game, last 30 days. Top: stone in the first town; the limit of 60 is set on day 60, the blue line (made) drops to 0 and the stock falls as boats carry stone away. Bottom: fibre with a reserve of 10.*
+- **What changed:**
+  - **Limit ("stop making at"):** for goods that pile up in the store: stone, wood, fibre. Each town has its own number. At or over the limit the makers add nothing to the store; just under it they make only what fits. An outpost that supplies the town (quarry camp, logging camp) keeps its boat in and pays no upkeep for that day.
+  - **Reserve ("workshops leave"):** for any stored good a workshop uses. Workshops act as if that much were not there. Building sites and boats are not held by it.
+  - **It is shown, not silent:** a limit appears under "Held back" in plain text (not red, no ! in the list: you asked for it). A workshop stopped by a reserve says "keeps a reserve of N".
+  - **Copy:** one town's limits and reserves to every town on its island, or to all towns.
+  - **No limit is the start** for every good in every town, so nothing changes until you set one.
+- **Fresh-start game:** two new steps (limit 60 on stone from day 60, reserve 10 on fibre): 58 of 58 steps done, PASS. On the 7 days after the limit nothing was added to the stone store on any of them; no rule broken. Coin gain late in the game 9.0 a day (was 9.0).
+![production graph](godot/screenshots/review/v1.104-production.png)
+- **Claude's read:** small, and does what Manor Lords' limits do. The useful case today is the quarry camp: with a limit its boat stops costing upkeep once the town has enough stone.
+- **Weak points, plainly:**
+  - (a) Families at a limit still stand in their trade and are still fed and paid for like any other; they are not moved to other work. Changing their trade stays your job (Functions).
+  - (b) Woodcutters keep cutting firewood for homes when wood is at its limit; only the stored wood (for building) stops. That is my reading; it may surprise.
+  - (c) The limit counts what is in the town's store, not what is on boats or building sites on the way.
+  - (d) The Held-back line says "2 quarryman families … (at 3 houses)" while the makers list says 6 families in 3 houses: the count in the reason is of reasons, not of all families. Reads oddly.
+  - (e) Only three goods can have a limit, because the others are not stored between days. If C- or S-chunks make more goods storable, they must be added to `limits.json`.
+  - (f) The controls show only when one town is chosen; with "This island" picked the row is empty apart from a hint.
+- **Only you can judge:** whether steps of 10 feel right, and whether a limit should also free the families for other work.
+- **Checks:** rule tests 0 failed in 25 files (new: limits test, 65 checks: exactly at the limit, one under, reserve bigger than the stock, copy to island and to all, off switch gives the old numbers); fresh-start game PASS; UI pictures at three sizes, 0 faults; download file 62,307,440 bytes (59.4 MiB).
+- **Switch:** Test tools, **Production limits and reserves: on/off** (off = every limit and reserve is ignored; the numbers are kept).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.103 · Who and why
 **See it:** open the game (hard refresh); the label reads **v1.103 · Who and why**. Play a few rent days and open **Production**. On the right of the graph are three lists. Click any line that is a button: the camera goes to that house or building and the screen closes. To see a shortage on purpose: build a house, give it the clothing workshop function (Functions), and do not gather fibre; after the next rent day Clothing shows a red ! and "1 clothing maker family idle: no fibre".

@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## P4 · Limits and reserves (v1.104)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Whole system on or off at start | `limits.json` | `on` | true |
+| Goods that can have a limit | `limits.json` | `limit_goods` | stone, wood, fibre |
+| The first limit when + is pressed from "no limit" | `limits.json` | `first` | 40 |
+| Step of the limit buttons | `limits.json` | `step` | 10 |
+| Lowest and highest limit | `limits.json` | `least`, `most` | 10, 500 |
+| Step and top of the reserve buttons | `limits.json` | `reserve_step`, `reserve_most` | 5, 200 |
+| Words shown when a maker is at its limit | `records.json` | `idle.store_full` | "at its limit" |
+| The fresh-start game's own limit and reserve | `fresh_start.json` | plan steps `limit` | stone 60, fibre reserve 10 |
+
 ## P3 · Who and why (v1.103)
 
 | What it does | File | Key | Now |

@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.104 · Limits and reserves (12 Dec 2026, depth run chunk P4)
+- `scripts/limits.gd` (`Limits`, rules only) + `data/limits.json`. A town book carries `limits` and `reserves`
+  (good → number). `Limits.room(book, good, stock)` = how much may still be added; `Limits.usable(book, good,
+  stock)` = what workshops may take; `change_limit`, `change_reserve`, `copy(from, books)`.
+- `Trades.work` takes the limits and reserves: a maker's amount is capped by the room (soft reason
+  `store_full`), a workshop sees only the usable stock (reason "keeps a reserve of N").
+- `Outposts`: when the home town is at its limit the boat stays in: nothing made, no upkeep.
+- `ProductionUI._fill_limits`: the row under the graphs. Lines for the same reason at several houses are joined.
+- Tests: `tests/limits_test.gd`. Fresh start: step kind `limit`, and a check that nothing is added over it.
+
 ## v1.103 · Who and why (12 Dec 2026, depth run chunk P3)
 - `Trades.work` returns `makers` and `users` (who made or used what, where, how much); a reason for a maker that
   works but makes less is marked `soft`.
