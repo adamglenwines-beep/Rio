@@ -57,6 +57,16 @@
    "radius": 9
   },
   {
+   "kind": "stone",
+   "name": "Slate quarry",
+   "origin": "slate",
+   "at": [
+    -20,
+    -30
+   ],
+   "radius": 9
+  },
+  {
    "kind": "woods",
    "name": "Woods",
    "at": [

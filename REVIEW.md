@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.108 | Stone origins | Stone is still one good, but every piece remembers its quarry: Capraia dark stone, Giannutri limestone, Palmaria grey, rare Portoro, slate. The mix travels through stocks, boats and building sites; buildings remember what they are made of. Nothing looks different yet (that is the next version) |
 | v1.107 | Land and sea | Boats are loaded and unloaded by each town's carriers, so a route is as fast as the slower end; a town with no dock can be reached (the boat is beached, a few units a day); routes can go by land on one island; the route panel shows the same load by land and by sea |
 | v1.106 | Carts and ramps | A **cart shed** gives a cart: it carries the most, but only where a lane with no flight of steps joins both ends. In the scripted town the store house stands above steps, so the cart carries nothing there: the pop-up says so |
 | v1.105 | Porters and mules | Goods on land now need carrying: makers' own hands for short hauls, families with no function as porters, and mules from a new **mule stable**. What nobody carries waits, and Production says "waiting for a carrier". Rules only: nobody is drawn walking |
@@ -98,6 +99,32 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.108 · Stone origins
+**See it:** open the game (hard refresh); the label reads **v1.108 · Stone origins**. Open **Production → Stone** with one town chosen: the line under the graphs ends "In stock: 311 Capraia dark stone, 193 Palmaria grey stone". Click a placed building that cost stone (chapel, church, trade post): its pop-up says "Built of …". Click a house: the same line. To get other kinds: a quarry camp on Palmaria's **Portoro quarry** brings one Portoro piece in four; a quarry family whose house is by the new **Slate quarry** spot on Giannutri (near the first spring there) makes slate.
+![v1.108 stone origins](godot/screenshots/review/v1.108-stone-origins.jpg)
+*The fresh-start game. Top: stone in the first town: two thirds its own dark stone, the rest brought home from the camp on Palmaria. Bottom: the church's pop-up.*
+- **What changed (rules only; three lines of text on panels):**
+  - **Kinds, in `stone.json`:** Capraia dark volcanic stone, Giannutri pale limestone, Palmaria grey stone, **Portoro** (black and gold, rare: one piece in four at its quarry, the rest grey), **slate** (can roof a house; used from v1.109). Each has a name, a plain description and a colour for the next version.
+  - **Where a piece gets its kind:** a quarry family's stone is its island's rock, unless its house is within 30 m of a stone spot with its own kind. A quarry camp's stone is of the spot the camp stands on. Stone bought from the trading ship is "stone" of no known quarry.
+  - **The mix is kept** beside each town's stone stock and always adds up to it. When stone is used or sent, every kind gives its share. It is carried by boat routes, founding boats (to the building site, the rest into the new town), carriers to a founding site, and back again if a site is taken away.
+  - **Buildings remember:** a placed building keeps the kind most of its stone was; each new house takes the kind its town paid for it.
+  - **New on the map:** one stone spot, "Slate quarry", on Giannutri. Palmaria's "Portoro quarry" spot was already there and now gives Portoro.
+- **Fresh-start game:** PASS. New pass marks: every town's kinds add up to its stock, and stone from another island reaches the second town by boat. At the end: Porto Vecchio 504 stone = 311 Capraia dark + 193 Palmaria grey (from its quarry camp); Cala dello Spalmatoio 4 = 2 + 2 (by boat); three placed buildings of Capraia dark stone.
+![production graph](godot/screenshots/review/v1.108-production.png)
+- **Claude's read:** this is bookkeeping that the next version (buildings show their stone) needs. On its own it is three lines of text. The rules side is solid: one place settles the count, so nothing can drift.
+- **Weak points, plainly:**
+  - (a) **Nothing looks different yet.** That is M2.
+  - (b) The scripted game never meets Portoro or slate: its camp is on Palmaria's ordinary quarry and its Giannutri town has no quarry family. Both kinds are shown by tests only.
+  - (c) A house's kind is the kind its town paid for the *next* house at that time, not tracked plot by plot; two houses going up together can swap.
+  - (d) An upgrade's stone is spent from the mix but does not change what the house "is built of".
+  - (e) The kinds are not saved with a saved town layout: a reloaded town starts counting again from its own island's rock.
+  - (f) The slate spot's place on Giannutri is my pick ([-20, -30] in the island's own metres, 20 m inland); I have not looked at how its label sits on the map by eye beyond the automatic pictures.
+- **Only you can judge:** the names and colours of the kinds (`stone.json`), and whether Portoro at one in four is rare enough.
+- **Checks:** rule tests 0 failed in 29 files (new: origin test, 35 checks: **through a store house into the stock, by boat route, by founding boat to a building site and into the new town, a camp's own quarry, a building's stone**, the rare kind, the off switch); fresh-start game PASS; UI pictures at three sizes, 0 faults; island views made (one new label); download file 62,349,056 bytes (59.5 MiB).
+- **Switch:** Test tools, **Stone origins: on/off** (off = all stone is plain stone and nothing is tracked).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.107 · Land and sea
 **See it:** open the game (hard refresh); the label reads **v1.107 · Land and sea**. Click a dock, page **Routes**. Under "A new route" a grey line gives the load by land and by sea, for example "20 stone: By land: 1 hour, 10 mule trips. By sea: 1.5 hours, 1 boat trip. Cheaper by sea". When both towns are on one island a button **Goes by: sea ›** lets you choose land. To see loading bite: send stone from a town with few free families and no mule stable; the route's line says "N stayed on the quay (no carrier)" and Production lists it under Held back.

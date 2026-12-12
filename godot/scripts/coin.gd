@@ -84,6 +84,8 @@ static func cannot_afford(kind: String, tid := -1) -> String:
 	return ""
 
 
+static var last_stone := ""      # M1: the origin most of the stone of the last building paid for had ("" = it took none)
+
 ## Pay for a service from a town's purse and stock. False (and nothing paid) if it cannot.
 static func pay(kind: String, tid := -1) -> bool:
 	if cannot_afford(kind, tid) != "":
@@ -91,7 +93,9 @@ static func pay(kind: String, tid := -1) -> bool:
 	var b := Towns.book(tid)
 	b.purse = int(b.purse) - cost(kind)
 	Records.note(int(b.id), "coin", "building", cost(kind))
+	last_stone = ""
 	if cost_stone(kind) > 0:
+		last_stone = Origins.main(Origins.spend(b, cost_stone(kind)))   # M1: what the building is made of
 		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
 		Records.note(int(b.id), "stone", "building", cost_stone(kind))
 	return true

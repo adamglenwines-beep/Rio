@@ -1532,6 +1532,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.108 · Stone origins (12 Dec 2026, depth run chunk M1)
+- `scripts/origins.gd` (`Origins`, rules only) + `data/stone.json`. A "heap" is {origin: pieces}:
+  `book.stone_from`, `site.stone_from`, `voyage.stone_from`, `route.stone_from` (the last load).
+  `take` (by share), `pour`, `move`, `settle` (make a heap add up to a stock), `spend(book, n)`,
+  `gain(book, origin, n)`, `gain_parts`, `settle_book`, `quarried(spot, island, count)`, `main`, `roofing`,
+  `words`, `name_of`, `colour`.
+- Stone is spent or gained with its origin in `Routes.day`, `Outposts.day` (o.origin, o.island, o.pieces),
+  `Voyages.sail`/`unload`, `Coin.pay` (`Coin.last_stone`), `TradePost`, and in `PlotField` (`stone_day` before
+  `Trades.day`, `sites_day`, `arrive`, `_pay_upgrade`, a site taken away). Anything else that changes a stock is
+  caught by `Origins.settle_book`.
+- `PlotField.isle_name`, `stone_spot_origin`, `house_stone(h)` (`Play.stone_of`), a service's `stone`.
+- Island files: a stone resource may carry `origin`. Tests: `tests/origins_test.gd`.
+
 ## v1.107 · Land and sea (12 Dec 2026, depth run chunk C3)
 - `scripts/haul.gd` (`Haul`, rules only) + `data/haul.json`: `side`/`through` (what carriers load and land),
   `overland`, `land_map`/`land_effort` (a search over dry ground on a grid), `by_land`, `by_sea`, `cheaper`,
