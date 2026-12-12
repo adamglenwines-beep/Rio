@@ -241,14 +241,14 @@ understand and correct the issue." Factorio's production screen is the model.
 - [x] v1.121 **L2 · Piazza size counts for town level.** As `claude/town-levels.md` drafts: the largest
   qualifying piazza's area is one requirement from the middle levels up (not the lowest one or
   two). Thresholds in data. *Done when* the town-level panel shows piazza size and tests cover it.
-- [in progress: run/L3] **L3 · Terraces follow the contours.** Adam dislikes the "unnatural, perfectly straight"
+- [x] v1.122 **L3 · Terraces follow the contours.** Adam dislikes the "unnatural, perfectly straight"
   terraces. Terrace lines follow the hill's contours with a gentle wobble, wall height varies with
   steepness, terraces are narrower where it is steep, runs end in irregular tapering shapes
   against rock, and there is the odd stair between levels. Behind a switch "Natural terraces".
   *Done when* before/after views of the terraces are in the review entry.
 
 ### Part 8: V · Looks, as switches
-- [ ] **V1 · Trade colours, finished.** Adam's decision: each trade sets its house colour
+- [in progress: run/V1] **V1 · Trade colours, finished.** Adam's decision: each trade sets its house colour
   strongly (each house a slightly different shade, neighbours differ); plain homes pale lime or
   cream with a small share in soft colour. Check what is already in, finish it for every trade
   this run adds, on by default. *Done when* a town view shows every trade readable at a glance.
