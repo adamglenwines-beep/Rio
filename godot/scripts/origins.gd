@@ -117,6 +117,42 @@ static func take(h: Dictionary, n: int) -> Dictionary:
 	return out
 
 
+## X2: is the luxury-stone rule on (Portoro for the fountain and the church)?
+static func luxury_on() -> bool:
+	ready()
+	return on and bool(cfg.get("luxury", {}).get("on", false))
+
+
+## X2: how many pieces of a building's stone must be the luxury stone (0 = none).
+static func luxury_for(kind: String) -> int:
+	if not luxury_on():
+		return 0
+	return int(cfg.luxury.buildings.get(kind, 0))
+
+
+## X2: how many pieces of the luxury stone a town holds.
+static func luxury_held(book: Dictionary) -> int:
+	if not luxury_on():
+		return 0
+	settle_book(book)
+	return int(heap(book).get(str(cfg.luxury.origin), 0))
+
+
+## X2: take up to `n` pieces of one origin off a town's heap (the caller takes them off the
+## stock). Returns how many were taken.
+static func take_of(book: Dictionary, origin: String, n: int) -> int:
+	if not on or n <= 0:
+		return 0
+	settle_book(book)
+	var h := heap(book)
+	var k := mini(n, int(h.get(origin, 0)))
+	if k > 0:
+		h[origin] = int(h[origin]) - k
+		if int(h[origin]) <= 0:
+			h.erase(origin)
+	return k
+
+
 ## Put everything of one heap (or of what take() returned) on another.
 static func pour(parts: Dictionary, onto: Dictionary) -> void:
 	for k in parts:

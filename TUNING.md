@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## X2 · Portoro (v1.127)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Portoro a town must hold to become a Borgo (used up then) | `towns.json` | `town_levels.levels[4].portoro` | 3 |
+| Pieces of the grand church's stone that must be Portoro | `stone.json` | `luxury.buildings.church` | 3 (of 18) |
+| Which stone is the luxury one | `stone.json` | `luxury.origin` | portoro |
+| The rule on or off | `stone.json` | `luxury.on` | true |
+| One piece in how many is Portoro at its quarry spot (M1) | `stone.json` | `rare_every` | 4 |
+
 ## X1 · Docks matter (v1.126)
 
 All in `godot/data/haul.json`, under `dockhouse`.

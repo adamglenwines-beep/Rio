@@ -691,6 +691,13 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and not bool(tbeach.can)
 		print("Fresh start: the dockhouse speeds loading and stone is not landed on a beach: %s" % ("yes" if dh_ok else "NO"))
 		ok = ok and dh_ok
+	if Origins.luxury_on():                                    # X2: Portoro for the Borgo's fountain and the grand church
+		var x2_tid := int(Towns.ids()[0])
+		var x2_miss := str(Towns.level_missing(5, {"portoro": Origins.luxury_held(Towns.book(x2_tid))}, {}))
+		print("Fresh start: X2: the grand church costs %s; %s holds %d Portoro; a Borgo asks for: %s" % [Coin.price("church"), str(Towns.book(x2_tid).name), Origins.luxury_held(Towns.book(x2_tid)), x2_miss.left(400)])
+		var x2_ok: bool = Coin.price("church").contains("Portoro") and (x2_miss.contains("Portoro") or Origins.luxury_held(Towns.book(x2_tid)) >= Towns.level_portoro(4, 5))
+		print("Fresh start: X2 rules hold: %s" % ("yes" if x2_ok else "NO"))
+		ok = ok and x2_ok
 	if Origins.on:                                             # M1: where each town's stone came from; the counts must add up to the stock
 		var seen := {}
 		for tid in towns:

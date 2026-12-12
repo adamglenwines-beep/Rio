@@ -2951,3 +2951,12 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   units a day per level. "Heavy goods (large stone, timber)" = the goods stone and wood (one good each). "Need a
   dock" = for boat routes, at both ends; founding voyages and outpost landings left as before (said in REVIEW).
 - **Fresh start:** places a dockhouse and raises it to level 2: PASS first time, 97 days.
+
+### X2 · Portoro as a luxury stone → v1.127 · Portoro
+- Rules only: the Borgo level asks for 3 Portoro (used up), the grand church for 3 of its 18 stone.
+- The look was not done (no Blender; the stone tint made a dark block). Said so in REVIEW.
+- Fresh start PASS in 97 days; it cannot reach either rule, so it prints and checks them.
+- **Taken over (13 Dec, Opus):** X2 was built and checked by the Fable session on `run/X2` (on top of its own X1,
+  `run/X1`, also never merged). Fable's X1 and this session's X1 were the same idea; this session's was already
+  live, so Fable's X1 stays unmerged on its branch, and X2's changes were carried onto `godot-v1` by hand (its
+  X1 parts left out) and checked again here: tests and fresh start below.
