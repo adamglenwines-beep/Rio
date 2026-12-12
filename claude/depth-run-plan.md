@@ -217,7 +217,7 @@ understand and correct the issue." Factorio's production screen is the model.
   reaches level 3 under the new needs.
 
 ### Part 6: H · House levels 4 and 5
-- [in progress: run/H1] **H1 · House levels 4 and 5.** Adam wants more levels than Manor Lords: **house level =
+- [x] v1.119 **H1 · House levels 4 and 5.** Adam wants more levels than Manor Lords: **house level =
   storeys minus 1**, because houses start at two storeys. Each level adds a storey and one more
   family (a level N house has N family floors over its ground floor; a fishing house's extra
   families are extra fishers). Claude's pick: **six storeys maximum, so five house levels**.
@@ -233,7 +233,7 @@ understand and correct the issue." Factorio's production screen is the model.
   game gets at least one house to level 4 and tests cover level 5.
 
 ### Part 7: L · Piazza and land
-- [ ] **L1 · Piazza levelling.** Placing a well's piazza on a slope makes a flat platform at the
+- [in progress: run/L1] **L1 · Piazza levelling.** Placing a well's piazza on a slope makes a flat platform at the
   height the player chooses, with a stone retaining wall on the downhill side and steps where the
   drop is steep, blended into the ground at the edges. The rules see the flattened ground, so
   houses line it. Levelling costs stone, more on steeper ground. *Done when* a piazza on a slope
