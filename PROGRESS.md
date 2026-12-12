@@ -2704,7 +2704,7 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   card picture (it had the wood store's).
 - **Result:** sit tests 57 checks, 0 failed; pictures of all three in the review entry.
 
-### K6 · Frame rate and unseen bits → v1.100 · Frame time and unseen bits
+### K6 · Frame rate and unseen bits → v1.100 · Frame time
 - Measured the browser build (software drawing only: no graphics card here) and the game's own per-frame work;
   cut the building sites' cost; added a frame time readout for Adam's machine.
 - **Readings taken:** "three islands and several boats moving" = the scripted two-town game on the three-island

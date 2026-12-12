@@ -13,7 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
-| v1.100 | Frame time and unseen bits | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
+| v1.100 | Frame time | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
 | v1.99 | Stand-ins replaced | The outpost camp is a proper model that sits into a slope; the trade post and the camp have their own Build card pictures; stall legs reach the ground on a sloping piazza |
 | v1.98 | Cargo on deck | Founding, route and outpost boats and the trading ship show what they carry: stone blocks, firewood, barrels, sacks, fish crates, baskets, chests. Empty boats sail empty |
 | v1.97 | One boat panel | The dock's long pop-up is now one tidy panel with three pages (Boats, Routes, New town). A route can load at one store house and land in another, and you set how often it sails |
@@ -92,8 +92,8 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
-## v1.100 · Frame time and unseen bits
-**See it:** open the game (hard refresh); the label reads **v1.100 · Frame time and unseen bits**. Open **Build**, then **Harbour** and **Faith**, and look at the cards. Open **Test tools** and press **Frame time shown**: the bottom left corner then shows frames a second on your machine. The lemon groves are on Capraia's east slope above the first town.
+## v1.100 · Frame time
+**See it:** open the game (hard refresh); the label reads **v1.100 · Frame time**. Open **Build**, then **Harbour** and **Faith**, and look at the cards. Open **Test tools** and press **Frame time shown**: the bottom left corner then shows frames a second on your machine. The lemon groves are on Capraia's east slope above the first town.
 ![v1.100 cards and terraces](godot/screenshots/review/v1.100-cards-terraces.jpg)
 *Top: the Harbour and Faith cards now. Bottom: the second lemon grove before (bare slope) and after (terraced).*
 - **What changed:**
@@ -120,7 +120,7 @@ layout buttons draw a ready-made town.
   - (e) Both boat houses share the plain home's card picture, and the olive press shares the store house's. Left as they are.
   - (f) In the Food hover panel a goal message can cover the top line for a few seconds.
 - **Only you can judge:** how the game runs on your PC (the readout), and whether the terraced second grove looks right from the town.
-- **Checks:** rule tests 0 failed in 21 files (UI tests now 95 checks: every fresh-start building is on a Build card, every card has a picture); fresh-start game PASS; UI pictures at three sizes, 0 faults; island views made; download file 62,252,980 bytes (59.4 MiB), under the 100 MiB limit.
+- **Checks:** rule tests 0 failed in 21 files (UI tests now 95 checks: every fresh-start building is on a Build card, every card has a picture); fresh-start game PASS; UI pictures at three sizes, 0 faults (the first batch found the top bar 14 px too wide at 1600x900 because this version's name was longer; the name was shortened and the label now clips); island views made; download file 62,252,996 bytes (59.4 MiB), under the 100 MiB limit.
 - **Switch:** Test tools, **Frame time shown: on/off**. The card and terrace fixes are repairs and have no switch.
 
 Verdict: Keep / Tweak / Roll back:
