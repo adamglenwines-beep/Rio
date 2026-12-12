@@ -475,6 +475,16 @@
   },
   {
    "do": "function",
+   "trade": "quarry",
+   "near": [
+    78,
+    -56
+   ],
+   "keep_plain": 3,
+   "say": "a second quarry family before the workshops (stone runs short once homes move up)"
+  },
+  {
+   "do": "function",
    "trade": "fibre_gatherer",
    "near": [
     94,
@@ -549,15 +559,6 @@
     "pottery"
    ],
    "say": "M3: the trading ship also buys roof tiles and spare pots"
-  },
-  {
-   "do": "function",
-   "trade": "quarry",
-   "near": [
-    78,
-    -56
-   ],
-   "keep_plain": 5
   },
   {
    "do": "place",
