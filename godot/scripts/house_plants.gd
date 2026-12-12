@@ -75,6 +75,8 @@ static func dress(info: Dictionary, spec: Dictionary) -> void:
 	var uh: float = Kit.dim("upper_h")
 	var seed := int(spec.get("seed", 1))
 	var cols := colours(seed)
+	var pot_slots: Dictionary = spec.get("pot_slots", {})   # V2: the town's clay colour on the terracotta
+	cols.merge(pot_slots, true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed * 4649 + 11
 	var plain_boxes := [Kit.mesh("windowbox", "Box760"), Kit.mesh("windowbox", "Box1000")]
@@ -118,7 +120,7 @@ static func dress(info: Dictionary, spec: Dictionary) -> void:
 						_put(wn, "balcony", "balcony_pots", "Floor%s_%s" % [bw, "A" if rng.randf() < 0.5 else "B"], at, cols)
 						_retire(wn, old_pots, at + Vector3(0, 0.1, 0), Vector3(float(bay.w) * 0.5, 0.4, 0))
 				elif f == 0 and kind in ["door", "archdoor", "shop", "boat"] and w.get("ground_pots", true):
-					doorstep(wn, bay, wealth, seed)
+					doorstep(wn, bay, wealth, seed, pot_slots)
 		# pots hung on the wall between two ground-floor bays, clear of doors (lamps hang there)
 		for k in range(1, bays.size()):
 			var l: Dictionary = bays[k - 1]
@@ -134,7 +136,7 @@ static func dress(info: Dictionary, spec: Dictionary) -> void:
 
 ## Pots either side of a door. Called from dress() on flat ground, and by the hillside drawing
 ## for a door that is level with its lane. Once only per door.
-static func doorstep(wall: Node3D, bay: Dictionary, wealth: String, seed: int) -> void:
+static func doorstep(wall: Node3D, bay: Dictionary, wealth: String, seed: int, pot_slots := {}) -> void:
 	ready()
 	var key := "doorstep%d" % int(bay.i)
 	if wall.has_meta(key):
@@ -147,4 +149,6 @@ static func doorstep(wall: Node3D, bay: Dictionary, wealth: String, seed: int) -
 	var mm := int(round(float(bay.nominal) * 1000.0))
 	var wide: bool = bay.ground in ["shop", "boat"] or (bay.ground == "archdoor" and mm >= 2000)
 	var sets: Array = cfg.doorstep_sets[wealth]
-	_put(wall, "doorstep", "doorstep_pots", "%s_%s" % ["Wide" if wide else "Narrow", sets[rng.randi() % sets.size()]], Vector3(float(bay.u), 0.0, 0.0), colours(seed))
+	var dcols := colours(seed)
+	dcols.merge(pot_slots, true)
+	_put(wall, "doorstep", "doorstep_pots", "%s_%s" % ["Wide" if wide else "Narrow", sets[rng.randi() % sets.size()]], Vector3(float(bay.u), 0.0, 0.0), dcols)

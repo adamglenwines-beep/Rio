@@ -2923,3 +2923,9 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Checked what was in (all trades had colours, on by default). Added: neighbours differ, baker and potter moved
   apart, shutters on bare stone houses, a colour key in the Functions row, a test that colours stay apart.
 - Fresh start PASS in 97 days.
+
+### V2 · Pots and plants by rule → v1.124 · Pots by rule
+- Reading taken: plants on houses by wealth were already in (v1.45), so the chunk adds the piazza rim, the
+  piazza's steps, the well's foot and the clay colour on every pot, behind one switch.
+- Not done: pots on lane stairs and terrace steps; pots as goods. Noted in REVIEW.
+- Fresh start PASS in 97 days.

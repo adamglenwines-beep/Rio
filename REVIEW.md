@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.124 | Pots by rule | Pots stand round each piazza's rim by rule (more as the town rises a level; clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well. Every pot in a town, on houses too, is the colour of its clay. | Test tools, Pots by rule | |
 | v1.123 | Trade colours finished | Every trade has its own wall colour (baker rose, potter orange now distinct); neighbours of the same trade never share a shade; a bare stone house shows its trade on its shutters; the Functions row has a colour key under each trade's button. | Test tools, Trade colours | |
 | v1.122 | Natural terraces | The islands' terrace walls wander along the contours instead of running as even lines, are lower on gentle ground, vary from place to place, end raggedly where the terraces fade out, and have flights of steps between levels. | Test tools, Natural terraces | |
 | v1.121 | Piazza size | From Village up, a town level asks for a piazza of a least size (150, 350, 700 m²) with buildings round 35% of its edge. The first piazza is 284 m²; the well's pop-up has Enlarge the piazza (three steps, stone and coin). The town panel shows the piazza's size. | Test tools, Piazza size counts | |
@@ -114,6 +115,33 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.124 · Pots by rule
+**See it:** open the game (hard refresh); the label reads **v1.124 · Pots by rule**. Found a town and look at its piazza: a few pots stand at the rim from the start, more with each town level. On a slope, the piazza's steps carry small pots at alternate ends.
+![v1.124 pots](godot/screenshots/review/v1.124-pots.jpg)
+*Top: the fresh-start town's piazza (a Village, level 2): pots and a pot group at the rim, small pots down the steps at the bottom left, flowered window boxes on the house row. Bottom: the same piazza from the side, steps in front.*
+- **What was already in** (since v1.45, kept): flowered window boxes, sill pots, balcony boxes and pots, doorstep pots, wall pots and rows of pots up house doorsteps, each by chance per place and more on wealthier houses (poor / middle / rich). That part of the brief was done; this chunk adds the piazza, the piazza's steps and the clay colour.
+- **What changed:**
+  - **Piazza rim, by rule.** Spots are tried every 1.9 m just inside the rim. A spot is dropped if it is within 2.6 m of a lane's middle, within 1.5 m of a house wall (so doors stay clear), within 2.4 m of a stall or building, or (on an unlevelled piazza) where the ground is more than 0.45 m off the middle's height. Of the spots left, 30% get a pot in a Hamlet, 50% in a Village, rising to all of them in a Città.
+  - **Pieces by town level.** A Hamlet has single pots of geraniums, herbs and aloe; a Village adds pot groups, lavender, daisies and a bay tree in a tub beside a lane's mouth; a Town adds lemon trees in tubs; later levels add bowls, painted pots and flowering urns.
+  - **Steps.** A levelled piazza's flight has a small pot on every second tread, at alternate ends; the middle stays free.
+  - **Round the well** from town level 4: four bowls of flowers at its foot.
+  - **Clay colour.** Every terracotta pot in a town (piazza, houses, doorsteps) is tinted with the colour of the town's nearest clay, as the potter's stall already was. Capraia's clay is a red-brown.
+- **Fresh-start game:** PASS in 97 days (looks only; no rule of the economy changed).
+![production graph](godot/screenshots/review/v1.124-production.png)
+- **Claude's read:** the piazza is no longer bare and the pots keep out of the way. It is a modest change at the size of town the fresh-start game reaches.
+- **Weak points, plainly:**
+  - (a) **A busy piazza leaves little room.** With nine stalls and houses round the rim, most spots are dropped; the east side of the picture has almost none. The pots are also small from the usual camera height.
+  - (b) **Pots do not react to people**: walkers and carriers pass through them (they are scenery only).
+  - (c) **Only one clay colour exists so far** (Capraia's), so every town's pots are the same red-brown until other islands have clay of another colour.
+  - (d) The pots appear at once when the town level changes; nobody buys or carries them. They cost nothing and are not tied to the potter.
+  - (e) Lane stairs away from the piazza and the natural terraces' steps (v1.122) get no pots; only house doorsteps (v1.46) and the piazza's flight do.
+  - (f) The lemon trees in tubs are the plants pack's, not the placeholder lemon trees of the groves, which are untouched.
+- **Only you can judge:** whether the amount is right (share per level), and whether pots should be something the town makes and pays for.
+- **Checks:** rule tests 0 failed in 35 files (new file, 17 checks: **more pots at a higher level; the same piazza dressed the same every time; no pot in a lane's way, against a house front or at a stall; tall pieces either side of a lane's mouth, none in a Hamlet; on a slope only near the middle's height; steps: every second tread, alternate ends, middle free; bowls round the well from level 4; clay colour on terracotta; off = nothing**). Fresh start PASS. UI checks 0 faults. Download 62465112 bytes.
+- **Switch:** Test tools, **Pots by rule** (off: no piazza pots, plain terracotta). The older **Plants** switch in the debug panel still hides all plants.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.123 · Trade colours finished
 **See it:** open the game (hard refresh); the label reads **v1.123 · Trade colours finished**. Choose **Functions**: each trade's button has a bar of its colour under it. Give houses different trades and look at the town from the sea.
