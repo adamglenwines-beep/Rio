@@ -4435,6 +4435,8 @@ func good_lines(good: String) -> String:
 	if int(G.makers) == 0 and stalls.is_empty():
 		return ""
 	var t := "%s: %d %s%s, enough for %d" % [str(W.name).capitalize(), int(G.makers), str(W.maker), "y" if int(G.makers) == 1 else "ies", int(G.caught)]
+	if bool(W.get("kept", false)):                            # S4: a good that keeps is sold from the town's stock
+		t = "%s: sold from the town's stock (%d put out today, %d sold, %d kept back)" % [str(W.name).capitalize(), int(G.sold) + int(G.get("kept_back", 0)), int(G.sold), int(G.get("kept_back", 0))]
 	if int(G.makers) > 0:
 		t += "\n  %s %d, sold %d, left over %d" % [str(W.verb), int(G.own), int(G.sold), int(G.left) + int(G.no_stall)]
 		if int(G.no_stall) > 0:
@@ -5513,7 +5515,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var wl: Dictionary = wb.get("works_last", {}).get(str(s.kind), {})
 		var have: Array = []
 		for g in (W.takes.keys() + W.makes.keys()):
-			have.append("%d %s" % [int(wb.stock.get(g, 0)), str(g)])
+			have.append("%d %s" % [int(wb.stock.get(g, 0)), str(g).replace("_", " ")])
 		body.text += "\nThe town holds %s. Yesterday its %ss made %s from %s." % [" and ".join(have), str(W.name),
 			_goods_words(wl.get("made", {})) if not (wl.get("made", {}) as Dictionary).is_empty() else "nothing", _goods_words(wl.get("used", {})) if not (wl.get("used", {}) as Dictionary).is_empty() else "nothing"]
 		if str(wl.get("why", "")) != "":
@@ -5884,7 +5886,7 @@ func wood_stock_lines() -> String:
 func _goods_words(goods: Dictionary) -> String:
 	var p := PackedStringArray()
 	for g in goods:
-		p.append("%d %s" % [int(goods[g]), g])
+		p.append("%d %s" % [int(goods[g]), str(g).replace("_", " ")])
 	return " and ".join(p)
 
 
