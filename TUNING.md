@@ -5,7 +5,7 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
-## K6 · Frame time and unseen bits (v1.100)
+## K6 · Frame time (v1.100)
 
 | What it does | File | Key | Now |
 |---|---|---|---|

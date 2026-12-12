@@ -175,6 +175,13 @@ func _top_bar() -> void:
 	var ver := style_label(Label.new(), "quiet")
 	ver.text = version_text
 	ver.name = "Version"
+	ver.clip_text = true                                   # K6: a long version name is cut short, never pushes the bar off the screen
+	ver.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ver.custom_minimum_size = Vector2(120, 0)
+	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ver.size_flags_stretch_ratio = 20.0
+	ver.tooltip_text = version_text
+	ver.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_child(ver)
 	town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click. A number after a plus sign is development points waiting to be spent: click the town's well (Functions) to choose a perk.", func():
 		field.show_town(Towns.next_active(), true))

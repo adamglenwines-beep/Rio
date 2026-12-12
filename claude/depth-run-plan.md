@@ -101,18 +101,18 @@ New:
   waypoints round the islands, never across land, from every dock. Standard game method (a
   navigation grid or waypoint graph on the sea; Claude's pick). *Done when* a test sails from
   every dock to every other and no path crosses land, and a few frames show it.
-- [in progress: run/K3] **K3 · One boat panel.** Replaces the long dock pop-up: founding, routes and the town's
+- [x] v1.97 **K3 · One boat panel.** Replaces the long dock pop-up: founding, routes and the town's
   boats in one tidy panel. Routes become **store to store** (as the weekend plan asked) with a
   **frequency the player sets**. *Done when* the panel fits at all three screen sizes and a test
   route runs store to store at a set frequency.
-- [ ] **K4 · Cargo on deck.** Boats show what they carry (crates, stone, barrels; simple shapes,
+- [x] v1.98 **K4 · Cargo on deck.** Boats show what they carry (crates, stone, barrels; simple shapes,
   reusing kit-goods props where they fit). No people. *Done when* a few frames show loaded and
   empty boats.
-- [ ] **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
+- [x] v1.99 **K5 · Replace the stand-ins.** A proper **outpost camp** model (Blender, gozzo
   treatment) that sits properly on slopes; the **trade post** gets its own Build card picture;
   stall legs reach the ground on a sloping piazza. *Done when* the review pictures show all
   three.
-- [ ] **K6 · Frame rate and unseen bits.** Measure frame time in the browser build with three
+- [x] v1.100 **K6 · Frame rate and unseen bits.** Measure frame time in the browser build with three
   islands and several boats moving; if poor, find the cost and cut it. Look at v1.88's new icons
   on the Build cards and the lemon terraces (never seen with eyes) and fix what is broken.
   *Done when* timings are reported before and after, and the icons and terraces are in the
@@ -122,7 +122,7 @@ New:
 Adam: "As much as possible, I want an easy to read and powerful graph that shows production
 trends. Eg I'm out of food: what's my production vs consumption, how do I use a graph to
 understand and correct the issue." Factorio's production screen is the model.
-- [ ] **P1 · Record the numbers.** Per town and per good, over game time: made, used, in stock;
+- [in progress: run/P1] **P1 · Record the numbers.** Per town and per good, over game time: made, used, in stock;
   plus **why each maker is idle** (no workers, no input, store full, no boat, no carrier, out of
   reach). Rules only, cheap to keep. *Done when* tests show the records add up against the stock.
 - [ ] **P2 · Production graph.** A screen with a line for made and a line for used per good,

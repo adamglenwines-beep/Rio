@@ -1532,7 +1532,7 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
-## v1.100 · Frame time and unseen bits (12 Dec 2026, depth run chunk K6)
+## v1.100 · Frame time (12 Dec 2026, depth run chunk K6)
 - `play.json` `services` gains `trade_post` and `outpost` (left out since v1.93); `ui_test.gd` checks that the
   fresh-start game builds only what a player can, and that every card has a picture.
 - `church_big` card picture (`tools/kit/props/icons.py`); `ui.json` points the church at it.
