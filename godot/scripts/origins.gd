@@ -15,6 +15,31 @@ static var on: bool:
 		cfg.on = v
 
 
+## M2: do buildings show the stone they are made of? (Test tools: "Local materials")
+static var looks: bool:
+	get:
+		ready()
+		return bool(cfg.on) and bool(cfg.get("looks", {}).get("on", false))
+	set(v):
+		ready()
+		cfg.looks.on = v
+
+
+## M2: what to multiply a stone-coloured surface by so it takes an origin's colour: the kind's
+## colour against plain stone's, mixed in by `mix` (0 = no change).
+static func tint(origin: String, mix: float) -> Color:
+	var c := colour(origin)
+	var p := colour("plain")
+	return Color(1, 1, 1).lerp(Color(c.r / p.r, c.g / p.g, c.b / p.b), clampf(mix, 0.0, 1.0))
+
+
+## M2: the roof a building gets on the day it is built: "slate" if its town holds slate.
+static func roof_for(book: Dictionary) -> String:
+	if not looks:
+		return "tile"
+	return "slate" if roofing(heap(book)) >= int(cfg.looks.get("slate_least", 1)) else "tile"
+
+
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/stone.json"))

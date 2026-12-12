@@ -116,15 +116,23 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 
 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D:
 	var col: Color = src.albedo_color
+	var slate: bool = colours.has("_slate") and (colours._slate as Array).has(slot)   # M2: a slate roof in place of tiles
 	if colours.has(slot):
 		col = colours[slot]
+	elif slate:
+		col = Color(0.92, 0.95, 1.0)
+	elif colours.has("_tint") and (colours._slots as Array).has(slot):   # M2: the building's own stone
+		col = col * (colours._tint as Color)
 	elif TINT.has(slot):
 		col = TINT[slot]
-	var key := "%s|%s" % [slot, col.to_html()]
+	var key := "%s|%s%s" % [slot, col.to_html(), "|slate" if slate else ""]
 	if _mats.has(key):
 		return _mats[key]
 	var m: StandardMaterial3D = src.duplicate()
 	m.albedo_color = col
+	if slate:
+		m.albedo_texture = load("res://kit/props/buildings/tex/BldSlate_c.jpg")
+		m.normal_texture = load("res://kit/props/buildings/tex/BldSlate_n.jpg")
 	if not textured.has(slot):                    # textured slots keep their own roughness map
 		m.roughness = ROUGH.get(slot, maxf(src.roughness, 0.8))
 	m.metallic = 0.0
