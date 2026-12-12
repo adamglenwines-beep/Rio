@@ -82,9 +82,9 @@ static func sail(from: int, book: Dictionary, boat: String, cargo: Dictionary, s
 	for g in ["stone", "wood"]:
 		if int(cargo.get(g, 0)) > 0:
 			book.stock[g] = int(book.stock.get(g, 0)) - int(cargo[g])
-			Records.note(int(book.id), g, "founding_out", int(cargo[g]))
+			Records.note(int(book.get("id", 0)), g, "founding_out", int(cargo[g]))
 	book.purse = int(book.purse) - coin_needed(cargo)
-	Records.note(int(book.id), "coin", "founding_out", coin_needed(cargo))
+	Records.note(int(book.get("id", 0)), "coin", "founding_out", coin_needed(cargo))
 	var n := days_for(boat, a.distance_to(b) if course.size() < 2 else SeaLanes.length(course))   # K2: the distance sailed, round the land
 	var v := {"id": _next, "from": from, "boat": boat, "cargo": cargo.duplicate(), "settlers": settlers, "a": a, "b": b, "site": site, "days": n, "total": n}
 	if course.size() >= 2:
@@ -118,9 +118,9 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	book.stock["stone"] = int(book.stock.get("stone", 0)) + int(c.get("stone", 0)) - s
 	book.stock["wood"] = int(book.stock.get("wood", 0)) + int(c.get("wood", 0))
 	book.purse = int(book.purse) + int(c.get("coin", 0)) - k
-	Records.note(int(book.id), "stone", "founding_in", int(c.get("stone", 0)) - s)
-	Records.note(int(book.id), "wood", "founding_in", int(c.get("wood", 0)))
-	Records.note(int(book.id), "coin", "founding_in", int(c.get("coin", 0)) - k)
+	Records.note(int(book.get("id", 0)), "stone", "founding_in", int(c.get("stone", 0)) - s)
+	Records.note(int(book.get("id", 0)), "wood", "founding_in", int(c.get("wood", 0)))
+	Records.note(int(book.get("id", 0)), "coin", "founding_in", int(c.get("coin", 0)) - k)
 	book["boat_food"] = int(book.get("boat_food", 0)) + int(c.get("food", 0))
 	book["boat_settlers"] = int(book.get("boat_settlers", 0)) + int(v.settlers)
 	return {"stone": s, "coin": k}
