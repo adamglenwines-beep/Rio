@@ -317,7 +317,7 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 		return []
 	var W: Dictionary = L[level - 1]
 	var out := []
-	for k in [["families", "families", "famil%s"], ["l2", "level2", "famil%s at house level 2 or more"], ["l3", "level3", "famil%s at house level 3"]]:
+	for k in [["families", "families", "famil%s"], ["l2", "level2", "famil%s at house level 2 or more"], ["l3", "level3", "famil%s at house level 3 or more"], ["l4", "level4", "famil%s at house level 4 or more"], ["l5", "level5", "famil%s at house level 5"]]:
 		var want := int(W.get(k[1], 0))
 		var have := int(counts.get(k[0], 0))
 		if have < want:

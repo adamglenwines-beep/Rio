@@ -18,7 +18,8 @@
   "boat": "a boat built at a boatyard and launched",
   "salted_fish": "salted fish sold at a stall",
   "salted_fish_shipped": "salted fish sold to the trading ship",
-  "cloth": "plain cloth sold at a cloth stall (S5)"
+  "cloth": "plain cloth sold at a cloth stall (S5)",
+  "level4": "a house at level 4 (H1)"
  },
  "coin": {
   "pile_above": 300,
@@ -547,6 +548,17 @@
   },
   {
    "do": "function",
+   "trade": "fibre_gatherer",
+   "near": [
+    94,
+    -10
+   ],
+   "keep_plain": 5,
+   "families": 2,
+   "say": "H1: a second fibre gatherer family, for cloth and clothing both"
+  },
+  {
+   "do": "function",
    "trade": "clay_digger",
    "near": [
     88,
@@ -869,6 +881,11 @@
     "salted_fish"
    ],
    "say": "S4: salted fish goes to the trading ship too"
+  },
+  {
+   "do": "house_level",
+   "at_least": 4,
+   "say": "H1: a house at level 4 (olive oil, pottery, a delicacy and the piazza's fountain)"
   },
   {
    "do": "function",

@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.119 · House levels 4 and 5 (12 Dec 2026, depth run chunk H1)
+- `households.json`: levels 4 and 5, needs `delicacy` (goods list), `piazza` (`town_level`), `luxury`;
+  `levels_most`; `shows.grand_from`. `Households.top_level()`, `Households.delicacy(had)`; `evaluate` reads
+  `town.town_levels` for needs with `town_level`.
+- `play.gd` / `plot_field.gd`: `levels_show.level_is_storeys`: families per house = its level, floors = level + 1.
+- `towns.gd`: counts `l4`, `l5`; `towns.json`: Borgo asks `level4`, new sixth level Città.
+- Goods `luxuries` (trade post import, kept, `serves` 4), stall `luxury_stall`.
+- `main.gd`: `--alllevels=N|mix` forces house levels for pictures.
+- Fresh start: second fibre gatherer; step and mark `level4`; the house-level wait now says which needs are missing.
+
 ## v1.118 · Needs rebalanced (12 Dec 2026, depth run chunk S5)
 - `households.json`: levels 2 and 3 rewritten (cloth; tiles in level 3's upgrade); `levels_before` holds the old
   ones; `Households.needs_new()` / `set_needs_new()` swap them (Test tools).

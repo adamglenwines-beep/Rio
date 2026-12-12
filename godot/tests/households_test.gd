@@ -228,10 +228,40 @@ func _init() -> void:
 	ru = hu.step(tu)
 	ok(ru[0].level == 3, "with two kinds of food and cloth (and the church standing in for a chapel) it moves up again")
 	ok(ru[0].of == 9 and ru[0].met == 6, "level 3 asks for nine things; a third food, clothing and the osteria are missing (%d of %d)" % [ru[0].met, ru[0].of])
+	H.cfg["levels_most"] = 3                                 # H1: first with levels 4 and 5 switched off
 	tu.supply["food3"] = {"x/0": "3 kinds"}
 	tu.supply["clothing"] = {"x/0": "the clothing stall"}
 	tu.supply["osteria"] = {"x/0": "the osteria"}
 	ru = hu.step(tu)
-	ok(ru[0].level == 3 and ru[0].wealth == 1.0 and H.family_floors(3) > H.family_floors(2), "all nine met at level 3: the top")
+	# H1: levels 4 and 5
+	var ru3: Array = hu.evaluate(tu)
+	ok(ru3[0].level == 3 and ru3[0].wealth == 1.0 and H.family_floors(3) > H.family_floors(2) and H.top_level() == 3, "all nine met at level 3; with levels 4 and 5 switched off that is the top")
+	ru = hu.step(tu)
+	ok(ru[0].level == 3, "and the family stays at level 3")
+	H.cfg["levels_most"] = 99
+	ok(H.top_level() == 5 and H.family_floors(4) == 4 and H.family_floors(5) == 5, "five house levels; a level N house holds N families")
+	ok(int(H.upgrade_cost(4).tiles) > int(H.upgrade_cost(3).tiles) and int(H.upgrade_cost(5).tiles) > int(H.upgrade_cost(4).tiles) and int(H.upgrade_cost(5).stone) > int(H.upgrade_cost(4).stone), "upgrade costs rise with each level")
+	ru = hu.step(tu)
+	ok(ru[0].level == 4, "with levels 4 and 5 on, the family moves up to level 4")
+	var n4: Dictionary = ru[0].needs
+	ok(ru[0].of == 13 and n4.has("oil") and n4.has("pottery") and n4.has("delicacy") and n4.has("piazza"), "level 4 asks for level 3's nine and olive oil, pottery, a delicacy and a piazza with a fountain (%d)" % int(ru[0].of))
+	ok(bool(n4.piazza.met), "with no town levels in the game the fountain in reach is piazza enough")
+	tu["town_levels"] = {0: 2}
+	ok(not bool(hu.evaluate(tu)[0].needs.piazza.met), "in a town at level 2 the well is not yet a fountain on a piazza: not met")
+	tu["town_levels"] = {0: int(H.cfg.needs.piazza.town_level)}
+	ok(bool(hu.evaluate(tu)[0].needs.piazza.met), "at town level %d it is" % int(H.cfg.needs.piazza.town_level))
+	var dl: Dictionary = H.delicacy({"fish": {"x/0": "the fish stall"}, "salted_fish": {"y/0": "the stall"}, "shellfish": {"z/0": "the stall", "y/0": "the stall"}})
+	ok(dl.size() == 2 and dl.has("y/0") and dl.has("z/0") and not dl.has("x/0"), "a delicacy is shellfish or salted fish; plain fish is not one")
+	tu.supply["delicacy"] = {}
+	ok(not bool(hu.evaluate(tu)[0].needs.delicacy.met), "no delicacy today: not met")
+	tu.supply["delicacy"] = {"x/0": "shellfish"}
+	tu.supply["oil"] = {"x/0": "the oil stall"}
+	tu.supply["pottery"] = {"x/0": "the pottery stall"}
+	ru = hu.step(tu)
+	ok(ru[0].level == 5 and asked.back() != 5, "every level 4 need met: the family moves up to level 5")
+	ok(ru[0].of == 14 and not bool(ru[0].needs.luxury.met), "level 5 asks for one thing more, an imported luxury, and it is missing (%d of %d)" % [ru[0].met, ru[0].of])
+	tu.supply["luxury"] = {"x/0": "the luxury stall"}
+	ru = hu.step(tu)
+	ok(ru[0].level == 5 and ru[0].wealth == 1.0, "with the luxury all fourteen are met at level 5: the top")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

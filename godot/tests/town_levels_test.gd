@@ -20,7 +20,7 @@ func _init() -> void:
 	T.ready()
 	C.ready()
 	var L: Array = T.cfg.town_levels.levels
-	ok(L.size() == 5 and (T.cfg.levels as Array).size() == 5, "five town levels, one for each look of the well")
+	ok(L.size() == 6 and (T.cfg.levels as Array).size() == 5, "six town levels (H1); the well has five looks")
 	ok(T.level_name(1) == "Landing" and T.level_name(5) == "Borgo", "from Landing to Borgo")
 	# the ladder
 	var shrine := {"shrine": true}
@@ -34,8 +34,12 @@ func _init() -> void:
 	ok(T.level_for({"families": int(L[2].families), "l2": int(L[2].level2)}, {"church": true}) == 3, "a church counts as the chapel and the shrine")
 	var all := {"shrine": true, "chapel": true, "church_rustic": true, "dock": true}
 	ok(T.level_for({"families": int(L[3].families), "l2": int(L[3].level2), "l3": int(L[3].level3)}, all) == 4, "a Parish")
-	ok(T.level_for({"families": int(L[4].families), "l2": int(L[4].families), "l3": int(L[4].level3)}, all) == 5, "a Borgo")
-	ok(T.level_for({"families": 100, "l2": 100, "l3": 100}, {"dock": true, "church": true}) == 5, "a church and a dock carry a big town all the way")
+	ok(T.level_for({"families": int(L[4].families), "l2": int(L[4].families), "l3": int(L[4].level3), "l4": int(L[4].level4)}, all) == 5, "a Borgo (H1: it asks for families at house level 4)")
+	ok(T.level_for({"families": int(L[4].families), "l2": int(L[4].families), "l3": int(L[4].level3), "l4": int(L[4].level4) - 1}, all) == 4, "without them it stays a Parish")
+	var all6 := all.merged({"trade_post": true})
+	ok(T.level_for({"families": int(L[5].families), "l2": 100, "l3": 100, "l4": int(L[5].level4), "l5": int(L[5].level5)}, all6) == 6, "a Città: families at house level 4 and 5, and a trade post")
+	ok(T.level_for({"families": int(L[5].families), "l2": 100, "l3": 100, "l4": int(L[5].level4), "l5": int(L[5].level5) - 1}, all6) == 5, "one level-5 family short: still a Borgo")
+	ok(T.level_for({"families": 100, "l2": 100, "l3": 100, "l4": 100}, {"dock": true, "church": true}) == 5, "a church and a dock carry a big town all the way")
 	ok(T.level_for({"families": 100, "l2": 0, "l3": 0}, all) == 2, "a level cannot be skipped: no level-2 families, no Village")
 	var miss: Array = T.level_missing(3, {"families": 6, "l2": 1}, shrine)
 	ok(miss.size() == 3, "what is missing is listed: families, level-2 families, a chapel (%s)" % str(miss))

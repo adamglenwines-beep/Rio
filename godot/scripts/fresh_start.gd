@@ -205,8 +205,14 @@ func _do(s: Dictionary) -> String:
 			for h in field.plots.houses:
 				if h.kind != "annex" and int(h.get("town", 0)) == tid and int(h.get("level", 1)) >= int(s.at_least):
 					n += 1
+			var short := {}                                       # H1: what the families one level below still miss
+			for fm in field.fams_by.get(tid, []):
+				if int(fm.level) == int(s.at_least) - 1:
+					for nd in fm.needs:
+						if not bool(fm.needs[nd].met):
+							short[nd] = int(short.get(nd, 0)) + 1
 			if n < int(s.get("houses", 1)):
-				return "waiting for %d house(s) at level %d in %s (now %d; families by level %s)%s" % [int(s.get("houses", 1)), int(s.at_least), str(b.name), n, str(field.town_sum.get(tid, {}).get("levels", {})), (" " + str(field.upgrade_short[tid])) if field.upgrade_short.has(tid) else ""]
+				return "waiting for %d house(s) at level %d in %s (now %d; families by level %s; missing at the level below %s)%s" % [int(s.get("houses", 1)), int(s.at_least), str(b.name), n, str(field.town_sum.get(tid, {}).get("levels", {})), str(short), (" " + str(field.upgrade_short[tid])) if field.upgrade_short.has(tid) else ""]
 			return ""
 		"export", "import":
 			if not field.has_trade_post(tid):
@@ -519,6 +525,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 		for h in field.plots.houses:
 			if h.kind != "annex" and int(h.get("level", 1)) >= 3:
 				_mark("level3")
+			if h.kind != "annex" and int(h.get("level", 1)) >= 4:   # H1
+				_mark("level4")
 		for tid in Towns.ids():
 			if int(Towns.book(tid).get("level", 1)) >= 2:
 				_mark("town_level")

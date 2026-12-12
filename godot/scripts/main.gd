@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.118 · Needs rebalanced"
+const VERSION := "v1.119 · House levels 4 and 5"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -568,6 +568,24 @@ func _ready() -> void:
 		if arg == "--nostalllegs" and field:                # K5: stalls as before v1.99, for comparison pictures
 			Households.cfg.services.stall_legs.on = false
 			field.services_changed()
+		if arg.begins_with("--alllevels=") and field:       # H1, for pictures: every family at this house level (levels cycle 1..N with --alllevels=mix)
+			var want_l := arg.trim_prefix("--alllevels=")
+			var li := 0
+			var per_house := {}
+			for key in field.households.levels.keys():
+				var hid := str(key).get_slice("/", 0)
+				if not per_house.has(hid):
+					per_house[hid] = (li % Households.top_level()) + 1 if want_l == "mix" else int(want_l)
+					li += 1
+				field.households.levels[key] = per_house[hid]
+			field.refresh(false)                               # once so the summary knows the levels,
+			field.refresh(false)                               # once more so the houses are built to them
+			var tally := {}
+			for hh2 in field.plots.houses:
+				if hh2.kind != "annex":
+					var tk := "level %d, %d storeys" % [int(hh2.get("level", 0)), int(hh2.floors)]
+					tally[tk] = int(tally.get(tk, 0)) + 1
+			print("All levels: ", tally)
 		if arg.begins_with("--popup=") and field:           # K3: open the pop-up of the first thing of a kind (for pictures): --popup=dock,routes
 			var pp := arg.trim_prefix("--popup=").split(",")
 			if pp[0] == "ready_house":                         # M6: the pop-up of the first house that is ready to upgrade

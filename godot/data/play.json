@@ -158,6 +158,7 @@
   "shellfish_stall",
   "lemon_stall",
   "cloth_stall",
+  "luxury_stall",
   "clothing_stall",
   "pottery_stall",
   "bread_stall",
@@ -652,9 +653,10 @@
   "no_carrier_speed": 0.35
  },
  "levels_show": {
-  "about": "G7: a house gains storey_per_level storeys for each level its families reach past the first, up to max_floors (0 = houses keep their height).",
+  "about": "G7: a house gains storey_per_level storeys for each level its families reach past the first, up to max_floors (0 = houses keep their height). H1: level_is_storeys=true: a house has its level + 1 storeys (two at level 1, six at level 5) and holds as many families as its level, whatever height the plan drew; false gives the older rule back.",
   "storey_per_level": 1,
-  "max_floors": 5
+  "max_floors": 6,
+  "level_is_storeys": true
  },
  "test_islands": {
   "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock.",

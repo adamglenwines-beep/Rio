@@ -92,6 +92,10 @@
   "salted_fish": {
    "name": "salted fish",
    "stored": true
+  },
+  "luxuries": {
+   "name": "luxuries",
+   "stored": true
   }
  },
  "keep": {
@@ -105,7 +109,8 @@
   "grain": 0,
   "flour": 0,
   "salt": 0,
-  "salted_fish": 0
+  "salted_fish": 0,
+  "luxuries": 0
  },
  "most_routes": 4,
  "sail": {
