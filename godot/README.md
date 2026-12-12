@@ -1532,6 +1532,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.97 · One boat panel (12 Dec 2026, depth run chunk K3)
+- The dock's pop-up is one panel with three pages (`PlotField.dock_tab`: boats / routes / found). `town_boat_lines`,
+  `route_lines`, `town_stores`, `store_name` in `plot_field.gd`.
+- `Routes.add(from, to, good, boat, docks, opts)`: `opts.from_store` / `opts.to_store` (a store house's place as text)
+  and `opts.every` (days between sailings). `Routes.every`, `change_every`, `route_upkeep`. `Routes.day(books, left,
+  store_left)`: a route with a sending store takes only that store's leftovers; one with a receiving store lands its
+  load in `book.brought_store[store][good]`.
+- `Trades.work`: each store gets `key` (its place), `left` (per good: what it holds with no stall, plus what its stalls
+  did not sell of its share) and takes `town.brought_store` into its stock.
+- Switches (Test tools): "Boat routes" (`routes.json on`), "Routes from store houses, at a set frequency"
+  (`routes.json store_routes`).
+- `--popup=dock,routes` opens the first dock's panel on a page (for pictures); `tools/run/dock_shots.sh OUT` takes the
+  three pages at three sizes with the screen check.
+
 ## v1.96 · Sea lanes (12 Dec 2026, depth run chunk K2)
 - `SeaLanes` (`scripts/sea_lanes.gd`, numbers in `data/sea_lanes.json`, tests `tests/sea_lanes_test.gd`): a grid of
   5 m squares over the whole sea; a square can be sailed where the sea bed is 0.7 m or more under water with 4 m

@@ -199,6 +199,12 @@ func _init() -> void:
 	ok(int(with_store.stores[0].stock.get("fish", 0)) == feeds - 1, "with a store in reach the catch goes to the store")
 	ok(int(with_store.stalls[0].stock) == feeds - 1 and int(with_store.stalls[0].get("from_store", 0)) == feeds - 1, "the store passes it on to the stall")
 	ok((with_store.fed as Dictionary).size() == (no_store.fed as Dictionary).size(), "the same families are fed either way")
+	# K3: what a store has left, and what a boat route landed in it
+	ok(int(with_store.stores[0].left.get("fish", 0)) == int(with_store.stalls[0].stock) - int(with_store.stalls[0].sold), "the store's leftover is what its stall did not sell of its fish")
+	var landed := svc("store_house", 12)
+	var wk3: Dictionary = T.work({"lanes": [lane(0, 900)], "houses": [house("a", 20), house("b", 24), house("c", 28)], "services": [svc("fish_stall", 15), landed], "brought_store": {str(landed.at): {"fish": 2}}}, hh)
+	ok(int(wk3.stores[0].stock.get("fish", 0)) == 2 and int(wk3.stalls[0].get("from_store", 0)) == 2, "fish a boat landed in the store house goes on to its stall")
+	ok((wk3.fed as Dictionary).size() == int(wk3.stalls[0].sold) and int(wk3.stalls[0].sold) >= 1, "and families buy it there")
 	# the player switches a stall off
 	var store_off := svc("store_house", 12)
 	store_off["off"] = [Vector2(15, -3.0)]

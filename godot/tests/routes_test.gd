@@ -76,5 +76,40 @@ func _init() -> void:
 	ok(R.words(one, {0: "Porto Vecchio", 1: "Cala"}).contains("Porto Vecchio to Cala") and R.words(one, {}).contains("fish"), "a route reads in plain words")
 	# a town that is not in the books is skipped, not crashed on
 	ok(R.day({0: books[0]}, {0: {"fish": 3}}).is_empty(), "a route to a town with no book carries nothing")
+	# K3: store to store, at a frequency the player sets
+	R.reset()
+	var kb := {0: {"purse": 100, "stock": {}}, 1: {"purse": 0, "stock": {}}}
+	var k1: Dictionary = R.add(0, 1, "fish", "gozzo", docks, {"from_store": "(1, 2)", "to_store": "(8, 9)", "every": 3}).route
+	ok(k1.has("from_store") and k1.has("to_store") and R.every(k1) == 3, "a route from one store house to another, every 3 days")
+	ok(R.cannot(0, 1, "fish", "gozzo", docks, {"from_store": "(1, 2)", "to_store": "(8, 9)"}) != "", "the same store-to-store route is refused twice")
+	ok(R.cannot(0, 1, "fish", "gozzo", docks, {"from_store": "(5, 5)"}) == "", "another store of the same town may send the same good")
+	ok(R.route_upkeep(k1) == maxi(1, int(ceil(float(int(C.boats.gozzo.upkeep) * int(C.boats.gozzo.days)) / 3.0))), "a boat that sails less often costs less a day")
+	var kl := {0: {"fish": 9}, 1: {}}
+	var ks := {0: {"(1, 2)": {"fish": 2}, "(5, 5)": {"fish": 7}}}
+	var kt: Array = R.day(kb, kl, ks)
+	ok(kt.is_empty() and int(k1.waiting) == 2, "day 1: it puts by only what ITS store has left (2 of the town's 9), and does not sail")
+	kt = R.day(kb, kl, ks)
+	ok(kt.is_empty() and int(k1.waiting) == 4, "day 2: 2 more wait, still in port")
+	kt = R.day(kb, kl, ks)
+	ok(kt.size() == 1 and int(kt[0].units) == 6, "day 3: it sails with the 6 put by")
+	ok(int(kb[1].get("brought_store", {}).get("(8, 9)", {}).get("fish", 0)) == 6 and int(kb[1].get("brought", {}).get("fish", 0)) == 0, "the load lands in the receiving store house, not on the stalls")
+	R.change_every(k1, -5)
+	ok(R.every(k1) == int(C.boats.gozzo.days), "it cannot sail more often than the boat's own trip time")
+	R.change_every(k1, 99)
+	ok(R.every(k1) == int(C.every_most), "nor less often than every_most")
+	R.used(kb[1])
+	ok((kb[1].brought_store as Dictionary).is_empty(), "the next day clears what the store was brought")
+	var k2: Dictionary = R.add(0, 1, "stone", "gozzo", docks, {"every": 2}).route
+	ok(R.every(k2) == 2 and not k2.has("from_store"), "an old-style route (quay to stock) still works, with a frequency")
+	# the K3 switch off: a store route runs like an old one
+	R.reset()
+	C["store_routes"] = false
+	var kb2 := {0: {"purse": 0, "stock": {}}, 1: {"purse": 0, "stock": {}}}
+	var k3r: Dictionary = R.add(0, 1, "fish", "gozzo", docks, {"from_store": "(1, 2)", "to_store": "(8, 9)", "every": 5}).route
+	ok(R.every(k3r) == int(C.boats.gozzo.days), "switched off: the boat sails as often as it can")
+	for i in int(C.boats.gozzo.days):
+		R.day(kb2, {0: {"fish": 4}, 1: {}}, {0: {"(1, 2)": {"fish": 1}}})
+	ok(int(kb2[1].get("brought", {}).get("fish", 0)) >= 4 and (kb2[1].get("brought_store", {}) as Dictionary).is_empty(), "switched off: it takes the town's leftovers and lands them on the stalls")
+	C["store_routes"] = true
 	print("Route tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

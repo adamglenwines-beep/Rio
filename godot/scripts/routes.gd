@@ -41,7 +41,7 @@ static func from_town(tid: int) -> Array:
 
 ## Why this route cannot be set up, in plain words, or "". `docks` = {town id: true} for the
 ## towns that have a dock.
-static func cannot(from: int, to: int, good: String, boat: String, docks: Dictionary) -> String:
+static func cannot(from: int, to: int, good: String, boat: String, docks: Dictionary, opts := {}) -> String:
 	ready()
 	if from == to:
 		return "A route needs two different towns."
@@ -56,17 +56,24 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 	if from_town(from).size() >= int(cfg.most_routes):
 		return "A town can send %d routes at most." % int(cfg.most_routes)
 	for r in list:
-		if int(r.from) == from and int(r.to) == to and str(r.good) == good:
-			return "There is already a route for that between these towns."
+		if int(r.from) == from and int(r.to) == to and str(r.good) == good and str(r.get("from_store", "")) == str(opts.get("from_store", "")) and str(r.get("to_store", "")) == str(opts.get("to_store", "")):
+			return "There is already a route for that between these %s." % ("stores" if opts.has("from_store") or opts.has("to_store") else "towns")
 	return ""
 
 
 ## Set a route up. Returns {"why": "" or the reason, "route": the route}.
-static func add(from: int, to: int, good: String, boat: String, docks: Dictionary) -> Dictionary:
-	var why := cannot(from, to, good, boat, docks)
+## K3: `opts` may hold "from_store" and "to_store" (the place of a store house, as text; left
+## out = the town's quay and stalls, as before) and "every" (days between sailings; at least
+## the boat's own trip time).
+static func add(from: int, to: int, good: String, boat: String, docks: Dictionary, opts := {}) -> Dictionary:
+	var why := cannot(from, to, good, boat, docks, opts)
 	if why != "":
 		return {"why": why, "route": {}}
 	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0}
+	r["every"] = clampi(int(opts.get("every", int(cfg.boats[boat].days))), int(cfg.boats[boat].days), int(cfg.every_most))
+	for k in ["from_store", "to_store"]:
+		if str(opts.get(k, "")) != "":
+			r[k] = str(opts[k])
 	_next += 1
 	list.append(r)
 	return {"why": "", "route": r}
@@ -81,12 +88,33 @@ static func drop_town(tid: int) -> void:
 	list = list.filter(func(r): return int(r.from) != tid and int(r.to) != tid)
 
 
+## How often a route sails: every this many days (K3; the player sets it).
+static func every(r: Dictionary) -> int:
+	ready()
+	if not bool(cfg.get("store_routes", true)):               # K3 switched off: every boat sails as often as it can
+		return int(cfg.boats[r.boat].days)
+	return maxi(int(cfg.boats[r.boat].days), int(r.get("every", int(cfg.boats[r.boat].days))))
+
+
+## The player's − and + on a route's frequency.
+static func change_every(r: Dictionary, by: int) -> void:
+	r["every"] = clampi(every(r) + by, int(cfg.boats[r.boat].days), int(cfg.every_most))
+	r.days = mini(int(r.days), int(r.every) - 1)
+
+
+## What one route costs its town each day: the boat's upkeep for its own trip time, spread
+## over the days between sailings (a boat that sails less often costs less), at least 1.
+static func route_upkeep(r: Dictionary) -> int:
+	var B: Dictionary = cfg.boats[r.boat]
+	return maxi(1, int(ceil(float(int(B.upkeep) * int(B.days)) / float(every(r)))))
+
+
 ## What the routes cost a town each day.
 static func upkeep(tid: int) -> int:
 	ready()
 	var n := 0
 	for r in from_town(tid):
-		n += int(cfg.boats[r.boat].upkeep)
+		n += route_upkeep(r)
 	return n
 
 
@@ -96,12 +124,18 @@ static func upkeep(tid: int) -> int:
 ## made); a boat whose trip time is up then carries its load across. Changes the books
 ## (stock, purse, brought) and the routes. Returns the trips made:
 ## [{"id", "from", "to", "good", "units"}].
-static func day(books: Dictionary, left: Dictionary) -> Array:
+## K3: `store_left` = {town id: {store place as text: {good: units left unsold out of that
+## store}}}. A route that names a sending store takes only from that store's leftovers; one
+## that names a receiving store lands its goods in that store (book.brought_store), which
+## passes them to the stalls it supplies.
+static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 	ready()
 	var trips := []
 	var spare := {}
 	for tid in left:
 		spare[tid] = (left[tid] as Dictionary).duplicate()
+	var sspare: Dictionary = store_left.duplicate(true)
+	var k3 := bool(cfg.get("store_routes", true))             # off = every route runs quay to stalls, as before v1.97
 	for r in list:
 		if not books.has(int(r.from)) or not books.has(int(r.to)):
 			continue
@@ -109,12 +143,16 @@ static func day(books: Dictionary, left: Dictionary) -> Array:
 		var g := str(r.good)
 		if not stored(g) and not is_coin(g):                  # the day's unsold goods wait on the quay
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
+			if k3 and r.has("from_store"):                              # only what that store has left
+				have = mini(have, int(sspare.get(int(r.from), {}).get(str(r.from_store), {}).get(g, 0)))
 			var take := mini(have, int(B.hold) - int(r.waiting))
 			if take > 0:
 				r.waiting = int(r.waiting) + take
-				spare[int(r.from)][g] = have - take
+				spare[int(r.from)][g] = int(spare[int(r.from)].get(g, 0)) - take
+				if k3 and r.has("from_store"):
+					sspare[int(r.from)][str(r.from_store)][g] = int(sspare[int(r.from)][str(r.from_store)].get(g, 0)) - take
 		r.days = int(r.days) + 1
-		if int(r.days) < int(B.days):
+		if int(r.days) < every(r):
 			continue
 		r.days = 0
 		var a: Dictionary = books[int(r.from)]
@@ -131,7 +169,13 @@ static func day(books: Dictionary, left: Dictionary) -> Array:
 		else:
 			n = int(r.waiting)
 			r.waiting = 0
-			if n > 0:
+			if n > 0 and k3 and r.has("to_store"):
+				if not b.has("brought_store"):
+					b["brought_store"] = {}
+				if not b.brought_store.has(str(r.to_store)):
+					b.brought_store[str(r.to_store)] = {}
+				b.brought_store[str(r.to_store)][g] = int(b.brought_store[str(r.to_store)].get(g, 0)) + n
+			elif n > 0:
 				if not b.has("brought"):
 					b["brought"] = {}
 				b.brought[g] = int(b.brought.get(g, 0)) + n
@@ -144,14 +188,15 @@ static func day(books: Dictionary, left: Dictionary) -> Array:
 ## A town's day has used what the boats brought (Trades.work put it on the stalls): clear it.
 static func used(book: Dictionary) -> void:
 	book["brought"] = {}
+	book["brought_store"] = {}
 
 
 ## One route in words.
 static func words(r: Dictionary, names: Dictionary) -> String:
 	ready()
 	var B: Dictionary = cfg.boats[r.boat]
-	var t := "%s to %s: %s by %s (up to %d a trip, every %s, %d coin a day)" % [str(names.get(int(r.from), "a town")), str(names.get(int(r.to), "a town")), str(cfg.goods[r.good].name), str(B.name), int(B.hold),
-		"day" if int(B.days) == 1 else "%d days" % int(B.days), int(B.upkeep)]
+	var t := "%s%s to %s%s: %s by %s (up to %d a trip, every %s, %d coin a day)" % [str(names.get(int(r.from), "a town")), " (a store house)" if r.has("from_store") else "", str(names.get(int(r.to), "a town")), " (a store house)" if r.has("to_store") else "", str(cfg.goods[r.good].name), str(B.name), int(B.hold),
+		"day" if every(r) == 1 else "%d days" % every(r), route_upkeep(r)]
 	if int(r.last) > 0:
 		t += "; last trip carried %d" % int(r.last)
 	if int(r.waiting) > 0:

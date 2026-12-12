@@ -224,11 +224,18 @@ func _do(s: Dictionary) -> String:
 			return ""
 		"route":
 			var to := int(towns[int(s.to)])
-			var made: Dictionary = Routes.add(tid, to, str(s.good), str(s.boat), field.docks_by_town())
+			var ropts := {}                                        # K3: store to store, at a set frequency
+			if s.has("every"):
+				ropts["every"] = int(s.every)
+			if bool(s.get("from_store", false)) and not field.town_stores(tid).is_empty():
+				ropts["from_store"] = str(field.town_stores(tid)[0].key)
+			if bool(s.get("to_store", false)) and not field.town_stores(to).is_empty():
+				ropts["to_store"] = str(field.town_stores(to)[0].key)
+			var made: Dictionary = Routes.add(tid, to, str(s.good), str(s.boat), field.docks_by_town(), ropts)
 			if str(made.why) != "":
 				return str(made.why)
 			_route = made.route
-			_say("a route is set up: %s" % Routes.words(made.route, field.town_names()))
+			_say("a route is set up: %s" % field.route_lines(made.route, field.town_names()).replace("\n", "; "))
 			return ""
 		"route_runs":
 			var to := int(towns[int(s.to)])
