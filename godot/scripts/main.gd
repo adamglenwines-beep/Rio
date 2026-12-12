@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.103 · Who and why"
+const VERSION := "v1.104 · Limits and reserves"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -591,6 +591,11 @@ func _ready() -> void:
 		if arg.begins_with("--group=") and field and field.game_ui:   # open a Build group's cards, for pictures (F3)
 			field.game_ui.build_group = arg.trim_prefix("--group=")
 			field.game_ui.cards_open = true
+		if arg.begins_with("--showtown=") and field:        # P4: the top bar's town, for pictures (0 = the first town)
+			var st_ids := Towns.ids()
+			var st_i := int(arg.trim_prefix("--showtown="))
+			if st_i < st_ids.size():
+				field.show_town(int(st_ids[st_i]))
 		if arg.begins_with("--production") and field and field.game_ui:   # P2: open the production screen, for pictures: --production=good,span,scope
 			var pa := arg.trim_prefix("--production").trim_prefix("=").split(",")
 			if pa.size() > 1:

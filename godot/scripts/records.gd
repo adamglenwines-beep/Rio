@@ -153,7 +153,7 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 			entry.goods[day_key(good)] = e
 	for w in work.get("why", []):                          # the trades' reasons speak of day goods
 		var c: Dictionary = (w as Dictionary).duplicate()
-		c["key"] = day_key(str(c.good)) if Trades.cfg.goods.has(str(c.good)) else str(c.good)
+		c["key"] = day_key(str(c.good)) if Trades.cfg.goods.has(str(c.good)) and not bool(c.get("stored", false)) else str(c.good)
 		entry.idle.append(c)
 	for w in idle:
 		var c: Dictionary = (w as Dictionary).duplicate()

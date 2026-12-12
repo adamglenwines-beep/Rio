@@ -240,19 +240,29 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.why.append({"good": made_good, "reason": "no_workers", "n": 1, "at": h.at, "id": h.id,
 				"words": "A %s's house stands empty: no family lives there yet" % job})
 		if T.has("makes"):                                   # a stored good (stone)
-			out.made[T.makes] = int(out.made.get(T.makes, 0)) + fishers * int(T.yield)
+			var amount := fishers * int(T.yield)
+			var room := Limits.room(town.get("limits", {}), str(T.makes), int(town.get("stock", {}).get(T.makes, 0)), int(out.made.get(T.makes, 0)))
+			if amount > room:                                   # P4: the town's limit on this good: no more is added to the stock
+				var stopped := mini(fishers, int(ceil(float(amount - room) / maxf(1.0, float(T.yield)))))
+				out.why.append({"good": str(T.makes), "stored": true, "reason": "store_full", "n": stopped, "at": h.at, "id": h.id, "soft": true,   # the player's own choice: no alarm
+					"words": "%d %s famil%s no %s to the stock: it is at its limit (%d)%s" % [stopped, job, "y adds" if stopped == 1 else "ies add", str(T.makes), int(town.limits[T.makes]), " (they still supply the town's hearths)" if T.has("feeds") else ""]})
+				amount = room
+			out.made[T.makes] = int(out.made.get(T.makes, 0)) + amount
 			if fishers > 0:                                     # P3: who makes what, and where
-				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": fishers * int(T.yield)})
+				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
 		if not T.has("feeds"):
 			continue
 		if T.has("uses"):                                    # a workshop: only as many families work as there is material for (G4)
 			var want := int(T.uses.each)
-			var can_work := mini(fishers, int(stock_left.get(T.uses.good, 0)) / maxi(1, want))
+			var kept := int(town.get("reserves", {}).get(T.uses.good, 0))   # P4: the town's reserve of the input is left alone
+			var can_work := mini(fishers, Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) / maxi(1, want))
 			out.goods[T.good].makers += fishers - can_work     # idle families still count as makers in the panel
 			if can_work < fishers:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_work
+				var held_by_reserve := kept > 0 and int(stock_left.get(T.uses.good, 0)) / maxi(1, want) > can_work
 				out.why.append({"good": str(T.good), "reason": "no_input", "n": fishers - can_work, "at": h.at, "id": h.id, "input": str(T.uses.good),
-					"words": "%d %s famil%s idle: no %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", str(T.uses.good)]})
+					"words": ("%d %s famil%s idle: the town keeps a reserve of %d %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", kept, str(T.uses.good)]) if held_by_reserve
+						else "%d %s famil%s idle: no %s" % [fishers - can_work, job, "y" if fishers - can_work == 1 else "ies", str(T.uses.good)]})
 			stock_left[T.uses.good] = int(stock_left.get(T.uses.good, 0)) - can_work * want
 			out.used[T.uses.good] = int(out.used.get(T.uses.good, 0)) + can_work * want
 			if can_work > 0:                                    # P3: who uses what

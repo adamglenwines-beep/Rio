@@ -152,6 +152,20 @@ func _do(s: Dictionary) -> String:
 			if why == "":
 				field.refresh(false)
 			return why
+		"limit":                                            # P4: set the town's limit on a good, or its reserve
+			if s.has("reserve"):
+				while Limits.reserve(b, str(s.good)) < int(s.reserve):
+					if Limits.change_reserve(b, str(s.good), 1) <= 0:
+						return "%s cannot have a reserve" % str(s.good)
+				_say("%s keeps a reserve of %d %s" % [str(b.name), Limits.reserve(b, str(s.good)), str(s.good)])
+			else:
+				Limits.change_limit(b, str(s.good), 1)
+				while Limits.limit(b, str(s.good)) >= 0 and Limits.limit(b, str(s.good)) < int(s.n):
+					Limits.change_limit(b, str(s.good), 1)
+				_say("%s sets a limit of %d on %s (the stock is %d)" % [str(b.name), Limits.limit(b, str(s.good)), str(s.good), int(b.stock.get(s.good, 0))])
+				_limit_days[str(s.good)] = day
+			field.refresh(false)
+			return ""
 		"perk":
 			if int(b.get("points", 0)) <= 0:
 				return "waiting for a development point in %s (town level %d)" % [str(b.name), int(b.get("level", 1))]
@@ -357,6 +371,7 @@ func _ahead(plan: Array) -> void:
 
 
 var _reasons := {}
+var _limit_days := {}               # P4: the day each limit was set (first town)
 
 func _record() -> void:
 	var row := {"day": day, "did": _did.duplicate(), "towns": {}}
@@ -531,6 +546,21 @@ func _report(ms: int, plan_done: bool) -> bool:
 		print("Fresh start: idle on the last day: %s" % ("nobody" if said.is_empty() else " | ".join(said)))
 		for rk in _reasons:                                    # P3
 			print("Fresh start: reason '%s' on %d days, first on day %d: %s" % [str(Records.cfg.idle.get(rk, rk)), (_reasons[rk].days as Dictionary).size(), int(_reasons[rk].first), str(_reasons[rk].example)])
+		for g in _limit_days:                                   # P4: from the day after a limit is set, nothing is made while the stock is at it
+			var lim := Limits.limit(Towns.book(home), g)
+			var broke := 0
+			var held := 0
+			for e in Records.days[home]:
+				if int(e.day) <= int(_limit_days[g]) + 1 or not e.goods.has(g):
+					continue
+				var made_in := int(e.goods[g].by.get("made", 0)) + int(e.goods[g].by.get("outpost", 0))
+				if int(e.goods[g].start) >= lim and made_in > 0:
+					broke += 1
+				if int(e.goods[g].start) + made_in > maxi(lim, int(e.goods[g].start)):
+					broke += 1
+				held += 1 if made_in == 0 else 0
+			print("Fresh start: limit of %d on %s from day %d: %d days checked, nothing made on %d of them, the limit broken on %d" % [lim, g, int(_limit_days[g]), Records.days[home].size() - int(_limit_days[g]) - 1, held, broke])
+			ok = ok and broke == 0
 		var clickable := 0
 		var all_idle := Records.latest_idle(Towns.ids())
 		for w3 in all_idle:
