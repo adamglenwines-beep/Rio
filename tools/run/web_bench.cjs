@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const flags = (process.argv[2] || '').split(' ').filter(Boolean);
 const secs = +(process.argv[3] || 600), W = +(process.argv[4] || 1280), H = +(process.argv[5] || 720), out = process.argv[6] || '';
-const root = path.join(__dirname, '..', '..', 'godot-web');
+const root = process.env.WEB_ROOT || path.join(__dirname, '..', '..', 'godot-web');   // WEB_ROOT=/path: another copy of the build
 const types = { '.html': 'text/html', '.js': 'application/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 const srv = http.createServer((q, r) => {
   const f = path.join(root, q.url === '/' ? 'index.html' : q.url.split('?')[0]);
@@ -24,7 +24,7 @@ const srv = http.createServer((q, r) => {
   const want = ((flags.find(f => f.startsWith('--views=')) || '').slice(8).split(',').filter(Boolean).length) || 1;
   p.on('console', m => {
     const t = m.text();
-    if (/Frame time|Drawn in|Bench|SCRIPT ERROR|Start-up|PASS|FAIL/.test(t)) console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', t.slice(0, 260));
+    if (/Frame time|Script time|Drawn in|Bench|SCRIPT ERROR|Start-up|PASS|FAIL/.test(t)) console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', t.slice(0, 260));
     if (/Frame time in/.test(t) && ++seen >= want) done = true;
   });
   p.on('pageerror', e => console.log('page error', String(e).slice(0, 200)));

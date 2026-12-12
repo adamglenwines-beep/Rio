@@ -129,3 +129,21 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   Capraia and one on Giannutri (500 m apart) working the plan out took about 3 s instead of 0.6 s. Each island's
   lanes now have their own window in the raster (`Plots._wins`): the same step takes about 0.8 s, close to the two
   towns' own times added up.
+
+## Frame time: where it goes (measured 12 Dec 2026, K6, v1.99 → v1.100)
+- **The game's own scripts are a small part of a frame.** Timed part by part with `--scripttime` (headless, the
+  scripted two-town game with a route boat and six show boats, 26 houses), in ms a call: day tick 0.03, fishing
+  boats 0.02, route boats 0.06, trade ships, voyages, outposts and wall courses under 0.01 each, the top bar and
+  panels 2.2 but only twice a second (about 0.07 ms a frame averaged). All together under half a millisecond.
+- **One part was wasteful: building sites.** Each site, each frame, counted the town's jobless families (a walk
+  over every house plus a sort) to set the carrying speed: 1.59 ms a call with a handful of sites. Counted once
+  per town and kept for half a second it is 0.23 ms.
+- **The headless frame total (6.9 ms) is the engine's own frame pacing, not work**: it did not move when the
+  scripts got cheaper. Do not use it as a measure.
+- **`Performance.TIME_PROCESS` includes drawing** when a window is open; it cannot separate scripts from drawing.
+- **The cloud shell's browser draws in software** (no graphics card): 1.2 to 1.8 seconds a frame at 1280x720 for
+  700,000 to 2 million triangles. That says nothing about a real PC except which view is heaviest: the town
+  close-up and the boats view draw about 2 million triangles and 2,000 objects, the wide sea view 0.7 million
+  and 1,300. Frame time on a real graphics card can only be read on Adam's machine (Test tools shows it).
+- `tools/run/web_bench.cjs` runs the exported build in headless Chromium with game flags and reads the game's
+  "Frame time" lines; `WEB_ROOT=dir` points it at another build for a before/after.

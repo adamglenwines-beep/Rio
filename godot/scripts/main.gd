@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.99 · Stand-ins replaced"
+const VERSION := "v1.100 · Frame time and unseen bits"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -539,6 +539,32 @@ func _ready() -> void:
 						print("Cargo show: %s %s at %s" % [model, "loaded" if full else "empty", at])
 					k += 1
 				break
+		if arg == "--frametime" and field:                  # K6: the frame time readout on, for pictures
+			field.show_frame_time()
+		if arg == "--scripttime" and field:                 # K6: the game's own work each frame (scripts, no drawing): run with --headless
+			for i in 60:
+				await get_tree().process_frame
+			var worst := 0.0
+			var sum := 0.0
+			var t_prev := Time.get_ticks_usec()
+			for i in 300:
+				await get_tree().process_frame
+				var t_now := Time.get_ticks_usec()
+				sum += float(t_now - t_prev)
+				worst = maxf(worst, float(t_now - t_prev))
+				t_prev = t_now
+			print("Script time: %.2f ms a frame on average over 300 frames, worst %.1f ms (headless: no drawing; %d boats sailing, %d houses)" % [sum / 300000.0, worst / 1000.0, field._route_boats.size() + field._voyage_boats.size() + field._outpost_boats.size(), field.plots.houses.size()])
+			var parts := {"play tick": func(): field._play_tick(0.016), "fishing boats": field._sail_boats, "trade ships": field._sail_trade_ships, "route boats": field._sail_route_boats,
+				"voyages": field._sail_voyages, "outposts": field._sail_outposts, "courses": field._draw_courses, "building sites": func(): field._build_sites(0.016),
+				"top bar and panels (twice a second in play)": field.game_ui.update, "main scene": func(): _process(0.016), "camera": func(): cam._process(0.016)}
+			var said := PackedStringArray()
+			for pn in parts:
+				var p0 := Time.get_ticks_usec()
+				for i in 100:
+					(parts[pn] as Callable).call()
+				said.append("%s %.3f" % [pn, float(Time.get_ticks_usec() - p0) / 100000.0])
+			print("Script time by part (ms a call): " + ", ".join(said))
+			get_tree().quit()
 		if arg == "--nostalllegs" and field:                # K5: stalls as before v1.99, for comparison pictures
 			Households.cfg.services.stall_legs.on = false
 			field.services_changed()
