@@ -1648,8 +1648,10 @@ func services_changed() -> void:
 				building_hook.call(root, str(S.building))
 			continue
 		var pad: float = float(C.services.pad)
-		if not bool(S.get("own_base", false)):                 # F4: a kit building stands on its own stone base
-			mb.box(str(C.services.get("pad_material", "stone")), root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone)   # G9: cobbled, not a white box
+		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
+		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
+			var pm := str(C.services.get("pad_material", "stone"))
+			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
 		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
 			var tl := float(s.low) - 0.8
 			var tt := float(s.y) - 0.08
