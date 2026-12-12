@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.127 · Portoro"
+const VERSION := "v1.128 · Sea chart"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -261,6 +261,12 @@ var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
 var terrace_walls_more := []             # V3: the same for each other island that is dressed
+var chart_hide := {}                     # X3: island name -> [nodes hidden while it is uncharted]
+var chart_mat: ShaderMaterial = null
+var chart_labels := {}                   # X3: island name -> its "not yet charted" sign
+var map_buttons := {}                    # X3: island name -> its button on the small map
+var _chart_v := -1
+var _crag_args := []
 var other_grids := []                    # V3: [parts, n, half, at, near node] of each other island that is dressed
 var terrace_piece_mat: ShaderMaterial    # the material of the wall pieces
 var crag_mat: ShaderMaterial             # cliff rock pieces (v1.50)
@@ -2390,6 +2396,11 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			(og[4] as Node3D).add_child(tw2)                      # with the island's near ground: gone when it is far off
 			tw2.build(og[0], og[1], og[2])
 			terrace_walls_more.append(tw2)
+			var tw_isle := Island.which_at(og[3])
+			if tw_isle >= 0:
+				var twn := str(Island.isles[tw_isle].name)
+				chart_hide[twn] = (chart_hide.get(twn, []) as Array) + [tw2]
+				_chart_v = -1
 		other_grids = []
 		_rock_look()
 		_vine_look()
@@ -2767,7 +2778,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	f.visible = false
 	add_child(f)
 	other_far_tris += f.mesh.surface_get_array_index_len(0) / 3
-	other_islands.append({"near": near, "far": f, "at": s.at, "half": half, "is_near": true})
+	other_islands.append({"near": near, "far": f, "at": s.at, "half": half, "is_near": true, "name": str(s.name)})
 	if bool(s.get("decoration", false)) and not bool(s.get("stand_in", false)):
 		other_grids.append([parts, n, half, s.at, near])
 
@@ -2834,6 +2845,7 @@ func _island_views() -> void:
 			cam.isle_now = i
 			cam.set_view(isle_views[i]))
 		panel.add_child(b)
+		map_buttons[str(s.name)] = b
 	var all := Button.new()
 	all.text = "Sea"
 	all.tooltip_text = "Show the whole sea"
@@ -2843,6 +2855,57 @@ func _island_views() -> void:
 	all.pressed.connect(func(): cam.set_view(sea_view))
 	panel.add_child(all)
 	sea_map = layer
+
+
+## X3: draw every uncharted island as an old chart (its ground in the chart shader; its rocks,
+## wall stones, vines and marks hidden; a sign over it; "?" on the small map), the rest as usual.
+func _chart_look() -> void:
+	if chart_mat == null:
+		Chart.ready()
+		var L: Dictionary = Chart.cfg.look
+		chart_mat = ShaderMaterial.new()
+		chart_mat.shader = load("res://shaders/chart.gdshader")
+		chart_mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		for key in ["paper", "paper_dark", "ink", "contour"]:
+			chart_mat.set_shader_parameter(key, Vector3(L[key][0], L[key][1], L[key][2]))
+		for key in ["contour_m", "coast_m", "hatch"]:
+			chart_mat.set_shader_parameter(key, float(L[key]))
+	for o in other_islands:
+		var nm := str(o.get("name", ""))
+		var known := Chart.known(nm)
+		var ov: Material = null if known else chart_mat
+		for c in (o.near as Node3D).get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).material_override = ov
+		(o.far as MeshInstance3D).material_override = ov
+		for n in chart_hide.get(nm, []):
+			if is_instance_valid(n):
+				(n as Node3D).visible = known and (not (n is TerraceWalls) or TerraceWalls.on)
+		if not known and not chart_labels.has(nm):
+			var S: Dictionary = Island.isles[Island.index_of(nm)]
+			var lb := Label3D.new()
+			lb.text = "%s\nnot yet charted" % str(S.cfg.get("name", nm)).get_slice(" (", 0)
+			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lb.fixed_size = true
+			lb.pixel_size = 0.0012
+			lb.font_size = 26
+			lb.outline_size = 8
+			lb.modulate = Color(0.95, 0.88, 0.70)
+			lb.outline_modulate = Color(0.30, 0.20, 0.12)
+			lb.no_depth_test = true
+			lb.position = Vector3(S.at.x, 40.0, S.at.y)
+			add_child(lb)
+			chart_labels[nm] = lb
+		if chart_labels.has(nm):
+			chart_labels[nm].visible = not known
+		if map_buttons.has(nm):
+			var mb2: Button = map_buttons[nm]
+			var S3: Dictionary = Island.isles[Island.index_of(nm)]
+			mb2.text = str(S3.cfg.get("name", nm)).left(3) if known else "?"
+			mb2.tooltip_text = ("Go to %s" if known else "%s: not yet charted (send a boat from a dock to explore it). Click to look at the old chart.") % str(S3.cfg.get("name", nm))
+			mb2.modulate = Color(1, 1, 1) if known else Color(0.95, 0.85, 0.6)
+	if not _crag_args.is_empty():
+		_crags_rehide(_crag_args[0], _crag_args[1])
 
 
 ## Which of the other islands are drawn in full detail: the ones the camera is at (sea.json ->
@@ -2875,11 +2938,13 @@ func _island_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3131
-	var mb := MeshBuilder.new()
+	var mbs := {}                                            # X3: one mesh per island, so an uncharted one can hide its rocks
 	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
 		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
 			continue
 		var I: Dictionary = S.cfg.boulders
+		var mb := MeshBuilder.new()
+		mbs[str(S.name)] = mb
 		for i in int(I.tries):
 			var p := (S.at as Vector2) + Vector2(rng.randf_range(-float(S.half), float(S.half)), rng.randf_range(-float(S.half), float(S.half)))
 			var c := Island.coast(p.x, p.y)
@@ -2898,10 +2963,13 @@ func _island_boulders() -> void:
 	bm.roughness = 0.95
 	boulder_mat = bm
 	_rock_look()
-	var mi := MeshInstance3D.new()
-	mi.mesh = mb.commit({"boulder": bm})
-	mi.name = "Boulders"
-	add_child(mi)
+	for nm in mbs:
+		var mi := MeshInstance3D.new()
+		mi.mesh = (mbs[nm] as MeshBuilder).commit({"boulder": bm})
+		mi.name = "Boulders" if nm == str(Island.isles[0].name) else "Boulders_" + str(nm)
+		add_child(mi)
+		chart_hide[str(nm)] = (chart_hide.get(str(nm), []) as Array) + [mi]
+		_chart_v = -1
 
 
 ## PLACEHOLDER lemon trees (G2): a brown stick and a small green blob on each lemon terrace.
@@ -2985,7 +3053,7 @@ func _island_marks() -> void:
 		list.append({"kind": "spring", "at": Vector2(q[0], q[1]), "radius": 0.0})
 	for q in Island.springs():                              # the other islands' own springs (J1)
 		list.append({"kind": "spring", "at": q, "radius": 0.0})
-	var mb := MeshBuilder.new()
+	var mbs := {}                                            # X3: one mesh of rings and tints per island
 	var tint := StandardMaterial3D.new()
 	tint.albedo_color = Color(M.woods_tint[0], M.woods_tint[1], M.woods_tint[2], M.woods_tint[3])
 	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -2993,6 +3061,10 @@ func _island_marks() -> void:
 	var ring_mats := {"tint": tint}
 	for r in list:
 		var at: Vector2 = r.at
+		var r_isle := maxi(Island.which_at(at), 0)
+		if not mbs.has(r_isle):
+			mbs[r_isle] = MeshBuilder.new()
+		var mb: MeshBuilder = mbs[r_isle]
 		var y := maxf(PlotField.height(at.x, at.y), 0.0)
 		var col := Color(M.colours[r.kind][0], M.colours[r.kind][1], M.colours[r.kind][2])
 		var lbl := Label3D.new()
@@ -3007,6 +3079,7 @@ func _island_marks() -> void:
 		lbl.outline_modulate = col.darkened(0.45)
 		lbl.position = Vector3(at.x, y + float(M.height), at.y)
 		lbl.visibility_range_end = float(M.show_within)
+		lbl.set_meta("isle", str(Island.isles[r_isle].name))
 		root.add_child(lbl)
 		if float(r.radius) > 0.0 and r.kind != "woods" and r.kind != "vines":      # a thin ring on the ground (or the water) round the place
 			var segs2 := 48
@@ -3036,10 +3109,14 @@ func _island_marks() -> void:
 						var p := at + Vector2(cos(a), sin(a)) * rr * (0.85 + 0.15 * sin(a * 3.0 + at.x))
 						q.append(Vector3(p.x, PlotField.height(p.x, p.y) + 0.12, p.y))
 					mb.quad("tint", q[0], q[1], q[2], q[3], Vector3.UP)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mb.commit(ring_mats)
-	mi.name = "WoodsTint"
-	root.add_child(mi)
+	for k in mbs:
+		var mi := MeshInstance3D.new()
+		mi.mesh = (mbs[k] as MeshBuilder).commit(ring_mats)
+		mi.name = "WoodsTint" if int(k) == 0 else "WoodsTint_%d" % int(k)
+		root.add_child(mi)
+		var kn := str(Island.isles[int(k)].name)
+		chart_hide[kn] = (chart_hide.get(kn, []) as Array) + [mi]
+		_chart_v = -1
 	# a sign hides when the ground stands between it and the camera (checked four times a second)
 	var tick := Timer.new()
 	tick.wait_time = 0.25
@@ -3059,7 +3136,7 @@ func _island_marks() -> void:
 				if PlotField.height(p.x, p.z) > p.y + 0.5:
 					seen = false
 					break
-			l.visible = seen
+			l.visible = seen and Chart.known(str(l.get_meta("isle", "")))   # X3: nothing marked on an uncharted island
 	tick.timeout.connect(look)
 	look.call_deferred()
 
@@ -3425,10 +3502,12 @@ func _crag_slope(p: Vector2) -> Vector3:
 
 ## Hide crags that stand where the town is built (after every re-plan).
 func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
+	_crag_args = [cfg, cover]
+	var chart_on := field != null and not field.uncharted().is_empty()
 	for b in crag_xf:
 		var mm: MultiMesh = b[0]
 		for i in b[1].size():
-			var built: bool = cover != null and cover.wear_at(b[2][i]) > float(cfg.hide_wear)
+			var built: bool = (cover != null and cover.wear_at(b[2][i]) > float(cfg.hide_wear)) or (chart_on and not field.charted_at(b[2][i]))   # X3: no rocks on a chart
 			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
 
 
@@ -4027,6 +4106,9 @@ func _materials() -> void:
 	var ua := OS.get_cmdline_user_args()
 	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua):
 		Upgrades.auto = true
+	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
+		Chart.on = false
+	Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
 	if not SR.is_empty():
 		var sroof := ShaderMaterial.new()
@@ -4198,6 +4280,9 @@ func _set_time(h: float) -> void:
 
 func _process(delta: float) -> void:
 	_far_islands()
+	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
+		_chart_v = Chart.version
+		_chart_look()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
 	elif sun_follows and Play.on and field:               # F2: in the game the sun follows the day clock
@@ -4657,6 +4742,7 @@ func _ui() -> void:
 			terrace_walls.visible = TerraceWalls.on
 			for tw3 in terrace_walls_more:
 				tw3.visible = TerraceWalls.on
+			Chart.version += 1                                    # X3: an uncharted island keeps its walls hidden
 			_rock_look()
 			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
 		row.add_child(twb)

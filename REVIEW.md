@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.128 | Sea chart | Islands no boat has reached are drawn as an old chart (parchment, contour lines, inked coast, nothing marked) and show "?" on the small map. Send a boat from a dock's Boats page to explore one; a well or a camp can be placed only on a charted island. | Test tools, Sea chart | |
 | v1.127 | Portoro | Portoro is now wanted: a town needs 3 pieces in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's 18 stone must be Portoro. Rules only; no new look. | Test tools, Portoro for the fountain and church | |
 | v1.126 | Docks matter | A dockhouse now does something: its crane loads and lands boats at its town's dock without carriers (4 units a day at level 1, up to 24 at level 5). Stone and timber go by boat only between two docks; they are no longer landed on a beach. | Test tools, Docks matter | |
 | v1.125 | Islands dressed | Giannutri and Palmaria get what Capraia has: cliff rocks, rocks at the water's edge, terrace walls built of stones with vine rows. Palmaria's shaded west cliff is no longer a dark hole. Palmaria's outline is still Claude's stand-in (no map found). | Test tools, Other islands dressed | |
@@ -118,6 +119,28 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.128 · Sea chart
+**See it:** start a new game (hard refresh); the label reads **v1.128 · Sea chart**. Press **M** (or **Sea** on the small map): Giannutri and Palmaria are old charts with "not yet charted" over them, and "?" on the small map. Build a dock, click it, open **Boats**: **Explore Giannutri: send a gozzo (6 coin)**. A few days later the island is charted: the toast says so, and its springs and resources are marked.
+![v1.128 sea chart](godot/screenshots/review/v1.128-chart.jpg)
+*Left: with the chart off (as v1.127). Right: a new game. Top: the whole sea. Bottom: Palmaria from close by.*
+- **What changed (X3):**
+  - **Rules:** a game knows only its home island at first. An island becomes known when a boat gets there: an exploring boat (new, from a dock's Boats page), and also any island that has a town or an outpost on it. A well or an outpost camp can be placed only on a charted island ("That island is not charted yet: send a boat to explore it").
+  - **The exploring boat** is one of the town's own boats (gozzo, else tartana or leudo), away for the days out and as many back (300 m a day for a gozzo, as a founding voyage). While it is away the town has one boat fewer, so a fisher may stand idle. Provisions cost 6 coin.
+  - **The look:** an uncharted island's ground is drawn in a chart shader: parchment mottled with the noise texture, a brown contour line every 3 m of height, an inked coast and hatching on steep ground. Its cliff rocks, rocks at the water's edge, wall stones, vines, resource signs and rings, and spring rings are hidden; a sign "Giannutri, not yet charted" floats over it; the small map shows "?".
+- **Fresh-start game:** now sends a gozzo to chart Palmaria (day 58, 2 days out) before its camp and one to Giannutri (day 65, 3 days out) before founding there. PASS in 99 days (was 97). Coin peak 378, over 300 on 4 days.
+- **Claude's read:** the rule is simple and gives the first boat trip a reason. The chart look reads clearly as "not yet known" from far off. From close by it looks like a sand-coloured relief model more than a paper chart.
+- **Weak points, plainly:**
+  - (a) **The exploring boat is not drawn** on the water (founding boats are). It is in the rules and the dock's pop-up only.
+  - (b) **Close up, the chart is plainly made by code:** smooth parchment with thin lines, the terrace steps still showing as ridges. No old-chart lettering, compass rose or sea monsters.
+  - (c) The shore foam and shallow water round an uncharted island are as usual (sea looks are out of this run).
+  - (d) The scripted test game (`--playtest`) turns the chart off, as it founds towns anywhere without exploring; the fresh-start game keeps it on.
+  - (e) Nothing is saved between sessions (the game has no save yet), so this is per game.
+- **Only you can judge:** whether the parchment look is right or too pale, and whether a well on an unexplored island should be refused or only warned.
+- **Checks:** rule tests 0 failed in 37 files (new `chart_test.gd`, 17 checks). Fresh start PASS. UI checks 0 faults. Download 62493212 bytes (59.6 MiB).
+- **Switch:** Test tools, **Sea chart** (off = every island known, as v1.127). Start-up flag `--nochart`.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.127 · Portoro
 **See it:** open the game (hard refresh); the label reads **v1.127 · Portoro**. Choose **Build**, then **Faith**: the church's card reads "360 coin + 18 stone (3 Portoro)". Click a town's well: when the next level is Borgo, the list of what is missing includes "3 pieces of Portoro for the fountain".

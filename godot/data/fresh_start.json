@@ -20,7 +20,8 @@
   "salted_fish_shipped": "salted fish sold to the trading ship",
   "cloth": "plain cloth sold at a cloth stall (S5)",
   "level4": "a house at level 4 (H1)",
-  "dockhouse": "a dockhouse raised a level, so the dock loads faster (X1)"
+  "dockhouse": "a dockhouse raised a level, so the dock loads faster (X1)",
+  "charted": "an island charted by an exploring boat (X3)"
  },
  "coin": {
   "pile_above": 300,
@@ -621,6 +622,13 @@
    "say": "a lane to the church door"
   },
   {
+   "do": "explore",
+   "town": 0,
+   "island": "palmaria",
+   "boat": "gozzo",
+   "say": "X3: a gozzo sails to chart Palmaria"
+  },
+  {
    "do": "house_level",
    "at_least": 3,
    "say": "a house at level 3"
@@ -650,6 +658,11 @@
    "say": "S2/S3: the shore lane goes on north with more plots, so the town has families to spare for sellers and the boatwright"
   },
   {
+   "do": "charted",
+   "island": "palmaria",
+   "say": "X3: Palmaria must be charted before a camp goes there"
+  },
+  {
    "do": "outpost",
    "town": 0,
    "island": "palmaria",
@@ -661,6 +674,13 @@
    "workers": 3,
    "purse_spare": 10,
    "kind": "outpost"
+  },
+  {
+   "do": "explore",
+   "town": 0,
+   "island": "giannutri",
+   "boat": "gozzo",
+   "say": "X3: a gozzo sails to chart Giannutri"
   },
   {
    "do": "place",
@@ -683,6 +703,11 @@
   },
   {
    "do": "outpost_runs"
+  },
+  {
+   "do": "charted",
+   "island": "giannutri",
+   "say": "X3: Giannutri must be charted before a town is founded there"
   },
   {
    "do": "found_by_boat",

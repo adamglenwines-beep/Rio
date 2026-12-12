@@ -5,6 +5,22 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## X3 · Sea chart (v1.128)
+
+All in `godot/data/chart.json`.
+
+| What it does | Key | Now |
+|---|---|---|
+| The rule on or off | `on` | true |
+| Coin an exploring trip costs | `provisions` | 6 |
+| Boats tried for exploring, in order | `boats` | gozzo, tartana, leudo |
+| Metres of height between contour lines | `look.contour_m` | 3 |
+| Width of the inked coast (metres of height) | `look.coast_m` | 0.9 |
+| How strongly steep ground is hatched | `look.hatch` | 0.55 |
+| Parchment, its darker patches, ink, contour colour (RGB 0 to 1) | `look.paper`, `paper_dark`, `ink`, `contour` | pale tan, darker tan, dark brown, mid brown |
+
+The trip's speed is the boat's `reach` in `boats.json` (gozzo 300 m a day).
+
 ## X2 · Portoro (v1.127)
 
 | What it does | File | Key | Now |
