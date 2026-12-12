@@ -184,14 +184,14 @@ understand and correct the issue." Factorio's production screen is the model.
   to 79%, rich 80% and over) drive plaster condition, shutter paint and tidiness on plastered
   houses, using what the kit and wall paint already have. Behind a switch. *Done when* the three
   bands show side by side in the review pictures.
-- [in progress: run/M6] **M6 · Approve upgrades by hand.** Like Manor Lords: nothing upgrades by itself. A house
+- [x] v1.113 **M6 · Approve upgrades by hand.** Like Manor Lords: nothing upgrades by itself. A house
   that meets the next level's needs shows a small marker and "Ready to upgrade" in its pop-up;
   the player clicks Upgrade and pays the cost from the town's store. A button upgrades every
   ready house in a town. Switch "Upgrades automatic". The fresh-start game approves upgrades.
   *Done when* tests show no house upgrades without approval and approval spends the cost.
 
 ### Part 5: S · Supply chains
-- [ ] **S1 · Bread.** Grain imported at the trade post, a **mill**, a **bakery** making focaccia
+- [in progress: run/S1] **S1 · Bread.** Grain imported at the trade post, a **mill**, a **bakery** making focaccia
   (a food; a level 2 option). *Done when* bread reaches a stall from imported grain.
 - [ ] **S2 · Olive oil.** **Olive terraces** on gentler upper slopes (framework suggestion), an
   **olive press** (the v1.3 model if it fits), olive oil stall. *Done when* oil reaches a stall.
