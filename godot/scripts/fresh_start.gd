@@ -546,6 +546,50 @@ func _report(ms: int, plan_done: bool) -> bool:
 		cl.append("%d m (straight %d m, %d legs)" % [int(SeaLanes.length(c)), int(straight), (c as PackedVector2Array).size() - 1])
 	print("Fresh start: boat courses: %s; %d of %d cross land" % [", ".join(cl), over_land, cl.size()])
 	ok = ok and over_land == 0
+	# C3: the same load by land and by sea, from the first town's dock: right across its island, and a short hop along the shore
+	var h_fn := func(x: float, z: float) -> float: return PlotField.height(x, z)
+	var from: Vector2 = field.haul_spot(int(towns[0]))
+	var mules: bool = field.town_has_mules(int(towns[0]))
+	var hold := int(Routes.cfg.boats.tartana.hold)
+	var best_far := Vector2.INF
+	var best_d := 0.0
+	var lm := Haul.land_map(from, h_fn)                         # everywhere on the island that can be walked to
+	var cell := float(Haul.cfg.cell)
+	for c in lm:                                               # the furthest spot of the island, as the crow flies
+		var d := Vector2(c).length() * cell
+		if d > best_d:
+			best_d = d
+			best_far = from + Vector2(c) * cell
+	if best_far != Vector2.INF:
+		var out_dir := (best_far - from).normalized()
+		var far_effort := float(lm[Vector2i(roundi((best_far.x - from.x) / cell), roundi((best_far.y - from.y) / cell))])
+		var land := Haul.by_land(hold, "stone", far_effort, mules)
+		var sea_m: float = SeaLanes.length(field.sea_path(from, best_far + out_dir * 40.0))
+		var sea := Haul.by_sea(hold, sea_m, hold, true, false)
+		print("Fresh start: %d stone across the island (%d m as the crow flies, %d effort over the hill, %d m round by sea, landing on a beach): %s" % [hold, roundi(best_d), roundi(far_effort), roundi(sea_m), Haul.words(land, sea)])
+		var far_ok: bool = Haul.cheaper(land, sea) == "sea" and float(land.cost) >= 3.0 * float(sea.cost)
+		print("Fresh start: across the island the sea is clearly cheaper (at least three times): %s" % ("yes" if far_ok else "NO"))
+		ok = ok and far_ok
+		var hop := Vector2.INF                                  # a spot on the shore about 150 m away, dry all the way
+		for k in 72:
+			var p2 := from + Vector2.from_angle(TAU * k / 72.0) * 150.0
+			var y2 := float(h_fn.call(p2.x, p2.y))
+			if y2 > 0.2 and y2 < 6.0 and not is_inf(Haul.land_effort(from, p2, h_fn)):
+				hop = p2
+				break
+		if hop != Vector2.INF:
+			var hl := Haul.by_land(4, "stone", Haul.land_effort(from, hop, h_fn), mules)
+			var hs := Haul.by_sea(4, maxf(150.0, SeaLanes.length(field.sea_path(from, hop))), hold, true, false)
+			print("Fresh start: 4 stone a short hop along the shore (150 m): %s" % Haul.words(hl, hs))
+			var hop_ok: bool = Haul.cheaper(hl, hs) == "land"
+			print("Fresh start: the short hop is cheaper by land: %s" % ("yes" if hop_ok else "NO"))
+			ok = ok and hop_ok
+		else:
+			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
+			ok = false
+	for r in Routes.list:
+		if int(r.get("short", 0)) > 0:
+			print("Fresh start: on the last day the route of %s to %s left %d behind for want of carriers" % [str(r.good), str(Towns.book(int(r.to)).name), int(r.short)])
 	# P1: the production records of every town and day add up against the stock, with nothing unexplained
 	var rec := {}
 	var entries := 0

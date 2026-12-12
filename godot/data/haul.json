@@ -1,0 +1,17 @@
+{
+ "about": "C3: land and sea joined up. LOADING: a boat's load is carried to the quay by the sending town's carriers and from the quay by the receiving town's, out of what each town's day left over (carrying.json); what they cannot carry is not shipped. At a dock any carrier can load (dock_effort = the haul it counts as). With no dock the boat is beached: only porters can load it, a haul of beach_effort, and at most beach_most units a day. on=false ('Boat loading free'): boats load and land their whole hold as before. LAND ROUTES: a route can go by land between two towns on one island when the ground between them is dry all the way; it has no boat and no upkeep, and moves what the sending town's carriers can take over that distance (land_free_most a day when carrying is free). The effort over open ground is the easiest way found on a grid of `cell` metres (never through the sea, out to land_reach metres), with every metre counted `rough` times (no lane) plus the climb. COMPARING (the route panel's two lines): by land, hours = effort / walk_per_hour and trips = load weight / what one carrier takes (mule_pack, or porter_pack with no mule stable). By sea, hours = metres / sea_per_hour plus the loading time at each end (load_hours_dock or load_hours_beach) and trips = load / the boat's hold. Cheaper = fewer carrier-hours (trips x hours).",
+ "on": true,
+ "dock_effort": 60,
+ "beach_effort": 160,
+ "beach_most": 4,
+ "land_free_most": 20,
+ "rough": 2.5,
+ "walk_per_hour": 1200,
+ "sea_per_hour": 6000,
+ "mule_pack": 4.0,
+ "porter_pack": 1.0,
+ "load_hours_dock": 0.5,
+ "load_hours_beach": 1.0,
+ "cell": 25.0,
+ "land_reach": 5000.0
+}

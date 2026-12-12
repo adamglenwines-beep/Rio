@@ -22,7 +22,10 @@ func _init() -> void:
 	var books := {0: {"purse": 100, "stock": {"stone": 30}}, 1: {"purse": 0, "stock": {}}, 2: {"purse": 0, "stock": {}}}
 	# setting up
 	ok(R.cannot(0, 0, "fish", "gozzo", docks) != "", "a route needs two towns")
-	ok(R.cannot(0, 2, "fish", "gozzo", docks) != "", "the receiving town needs a dock")
+	Haul.on = false
+	ok(R.cannot(0, 2, "fish", "gozzo", docks) != "", "boat loading free: the receiving town needs a dock, as before C3")
+	Haul.on = true
+	ok(R.cannot(0, 2, "fish", "gozzo", docks) == "", "C3: a boat can go to a town with no dock (it is beached there)")
 	ok(R.cannot(2, 0, "fish", "gozzo", docks) != "", "the sending town needs a dock")
 	ok(R.cannot(0, 1, "gold", "gozzo", docks) != "" and R.cannot(0, 1, "fish", "raft", docks) != "", "unknown goods and boats are refused")
 	var made: Dictionary = R.add(0, 1, "fish", "gozzo", docks)
