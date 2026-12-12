@@ -1848,6 +1848,10 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
+		wm.set_shader_parameter("bare", 1.0)
+		wm.set_shader_parameter("bare_tint", spec.bare_tint)
+		wm.set_shader_parameter("brick_tex", load("res://textures/stone_wall_c.jpg"))
 	Kit.ready()
 	var S: Dictionary = Kit.rules.get("stains", {})
 	if not S.is_empty():

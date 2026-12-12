@@ -37,7 +37,8 @@
    "church": "church_big",
    "trade_post": "trade_post",
    "outpost": "outpost_camp",
-   "pottery_stall": "clothing_stall"
+   "pottery_stall": "clothing_stall",
+   "lime_kiln": "store_house"
   },
   "jobs": {
    "home": "home",
@@ -235,6 +236,7 @@
     "store_house",
     "mule_stable",
     "cart_shed",
+    "lime_kiln",
     "olive_press"
    ],
    "rest": true

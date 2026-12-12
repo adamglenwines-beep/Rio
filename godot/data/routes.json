@@ -63,6 +63,10 @@
    "name": "roof tiles",
    "stored": true
   },
+  "lime": {
+   "name": "lime",
+   "stored": true
+  },
   "coin": {
    "name": "coin",
    "coin": true
@@ -74,7 +78,8 @@
   "fibre": 0,
   "coin": 20,
   "clay": 0,
-  "tiles": 0
+  "tiles": 0,
+  "lime": 0
  },
  "most_routes": 4,
  "sail": {

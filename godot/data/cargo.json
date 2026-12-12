@@ -66,6 +66,10 @@
   "tiles": {
    "prop": "roof_tile_stack",
    "scale": 1.0
+  },
+  "lime": {
+   "prop": "sack",
+   "scale": 1.2
   }
  },
  "boats": {

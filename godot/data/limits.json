@@ -6,7 +6,8 @@
   "wood",
   "fibre",
   "clay",
-  "tiles"
+  "tiles",
+  "lime"
  ],
  "first": 40,
  "step": 10,

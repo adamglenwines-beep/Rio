@@ -980,6 +980,50 @@
     0.26
    ],
    "box_name": "terracotta"
+  },
+  "lime_kiln": {
+   "name": "lime kiln",
+   "serves": "lime for plaster: burns 2 stone with 1 wood into 2 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
+   "needs_spring": false,
+   "props": [
+    {
+     "hut": [
+      3.0,
+      3.4,
+      3.0,
+      1.2
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "prop": "firewood_stack",
+     "at": [
+      2.6,
+      0,
+      0.4
+     ],
+     "yaw": 10
+    },
+    {
+     "prop": "stone_block",
+     "at": [
+      -2.4,
+      0,
+      0.6
+     ],
+     "yaw": 25
+    }
+   ],
+   "box": [
+    0.85,
+    0.85,
+    0.8
+   ],
+   "box_name": "white"
   }
  },
  "springs": {

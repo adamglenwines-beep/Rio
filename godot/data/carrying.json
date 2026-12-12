@@ -17,7 +17,8 @@
   "wood": 1.5,
   "fibre": 1.0,
   "clay": 1.5,
-  "tiles": 1.5
+  "tiles": 1.5,
+  "lime": 1.5
  },
  "queue_days": 3,
  "site_work": 2,

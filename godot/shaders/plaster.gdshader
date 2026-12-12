@@ -21,6 +21,8 @@ uniform vec3 ground_tint : source_color = vec3(0.9, 0.86, 0.78);
 uniform float ground_h = 0.0;        // > 0: ground floor uses ground_tint up to this height
 uniform float base_y = 0.0;
 uniform float top_y = 9.0;
+uniform float bare = 0.0;            // M4: 1 = no plaster at all: brick_tex (a stone wall then) covers the wall
+uniform vec3 bare_tint : source_color = vec3(1.0);
 uniform float wear = 0.35;           // 0 fresh .. 1 very worn
 uniform sampler2D detail_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D brick_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -157,10 +159,10 @@ void fragment() {
 	m -= st_on * (near_open * stain_b.z + is_blank * (1.0 - stain_b.x) * 0.10);
 	float rect_k = mix(1.0, (1.0 - is_front) * mix(1.0, stain_b.x, is_blank), wall_stains);
 	float rain_k = mix(1.0, mix(1.0, stain_b.x, is_blank), wall_stains);
-	float patch_mask = smoothstep(0.685, 0.70, m);
+	float patch_mask = max(smoothstep(0.685, 0.70, m), bare);
 	float rim = smoothstep(0.655, 0.685, m) * (1.0 - patch_mask);
 	vec2 buv = vec2(uv.x, uv.y) * 0.55;
-	vec3 brick = texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04;
+	vec3 brick = mix(texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04, texture(brick_tex, buv * 0.7).rgb * bare_tint, bare);
 	col = mix(col, col * 1.12 + 0.03, rim * 0.6);
 	col = mix(col, brick * 0.85, patch_mask * step(0.5, 1.0 - an.y));
 

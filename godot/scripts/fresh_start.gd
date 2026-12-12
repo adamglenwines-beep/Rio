@@ -608,6 +608,11 @@ func _report(ms: int, plan_done: bool) -> bool:
 		for k in built:
 			bw.append("%d of %s" % [int(built[k]), Origins.name_of(k)])
 		var t0 := Towns.book(int(towns[0]))                       # M3: clay, pots and tiles
+		var lv1 := 0                                              # M4: lime, and who is still in bare stone
+		for h in field.plots.houses:
+			if h.kind != "annex" and int(h.get("level", 1)) <= 1:
+				lv1 += 1
+		print("Fresh start: lime: %d in stock in %s; its kilns' last day: %s; %d houses in all towns are still level 1 (bare stone)" % [int(t0.stock.get("lime", 0)), str(t0.name), str(t0.get("kiln_last", {})), lv1])
 		var tcl: Dictionary = field.town_clay(int(towns[0]))
 		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(bw) if not bw.is_empty() else "none"))

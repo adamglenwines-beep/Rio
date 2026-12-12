@@ -4,37 +4,136 @@
  "keep_days": 400,
  "why_days": 8,
  "spans": [
-  {"name": "Day", "days": 1, "tip": "The last day only, as two bars."},
-  {"name": "Week", "days": 7, "tip": "The last 7 days."},
-  {"name": "Month", "days": 30, "tip": "The last 30 days."},
-  {"name": "All", "days": 400, "tip": "Every day the town remembers (up to 400)."}
+  {
+   "name": "Day",
+   "days": 1,
+   "tip": "The last day only, as two bars."
+  },
+  {
+   "name": "Week",
+   "days": 7,
+   "tip": "The last 7 days."
+  },
+  {
+   "name": "Month",
+   "days": 30,
+   "tip": "The last 30 days."
+  },
+  {
+   "name": "All",
+   "days": 400,
+   "tip": "Every day the town remembers (up to 400)."
+  }
  ],
- "names": {"fuel": "firewood", "coin": "coin"},
+ "names": {
+  "fuel": "firewood",
+  "coin": "coin"
+ },
  "reasons": {
-  "made": {"side": "made", "words": "made by the town's families"},
-  "outpost": {"side": "made", "words": "brought home from outposts"},
-  "rent": {"side": "made", "words": "rent"},
-  "reward": {"side": "made", "words": "rewards for goals reached"},
-  "sold": {"side": "made", "words": "earned from the trading ship"},
-  "workshops": {"side": "used", "words": "used by workshops"},
-  "eaten": {"side": "used", "words": "used at home by the makers"},
-  "bought": {"side": "used", "words": "bought by families at the stalls"},
-  "building": {"side": "used", "words": "spent on buildings"},
-  "homes": {"side": "used", "words": "spent on new homes"},
-  "upkeep": {"side": "used", "words": "upkeep of buildings and the town"},
-  "boats": {"side": "used", "words": "upkeep of boats"},
-  "imports": {"side": "used", "words": "spent at the trading ship"},
-  "route_in": {"side": "in", "words": "brought by your boats"},
-  "ship_in": {"side": "in", "words": "bought from the trading ship"},
-  "founding_in": {"side": "in", "words": "landed by a founding boat"},
-  "back": {"side": "in", "words": "given back when something was taken away"},
-  "route_out": {"side": "out", "words": "sent by your boats"},
-  "ship_out": {"side": "out", "words": "sold to the trading ship"},
-  "founding_out": {"side": "out", "words": "loaded on a founding boat or carried to a new town's site"},
-  "heap_full": {"side": "lost", "words": "lost: no store house, the heap holds no more"},
-  "unsold": {"side": "lost", "words": "left unsold at the end of the day"},
-  "other_in": {"side": "in", "words": "other (not accounted for)"},
-  "other_out": {"side": "out", "words": "other (not accounted for)"}
+  "made": {
+   "side": "made",
+   "words": "made by the town's families"
+  },
+  "outpost": {
+   "side": "made",
+   "words": "brought home from outposts"
+  },
+  "rent": {
+   "side": "made",
+   "words": "rent"
+  },
+  "reward": {
+   "side": "made",
+   "words": "rewards for goals reached"
+  },
+  "sold": {
+   "side": "made",
+   "words": "earned from the trading ship"
+  },
+  "workshops": {
+   "side": "used",
+   "words": "used by workshops"
+  },
+  "eaten": {
+   "side": "used",
+   "words": "used at home by the makers"
+  },
+  "bought": {
+   "side": "used",
+   "words": "bought by families at the stalls"
+  },
+  "building": {
+   "side": "used",
+   "words": "spent on buildings"
+  },
+  "homes": {
+   "side": "used",
+   "words": "spent on new homes"
+  },
+  "upkeep": {
+   "side": "used",
+   "words": "upkeep of buildings and the town"
+  },
+  "boats": {
+   "side": "used",
+   "words": "upkeep of boats"
+  },
+  "imports": {
+   "side": "used",
+   "words": "spent at the trading ship"
+  },
+  "route_in": {
+   "side": "in",
+   "words": "brought by your boats"
+  },
+  "ship_in": {
+   "side": "in",
+   "words": "bought from the trading ship"
+  },
+  "founding_in": {
+   "side": "in",
+   "words": "landed by a founding boat"
+  },
+  "back": {
+   "side": "in",
+   "words": "given back when something was taken away"
+  },
+  "route_out": {
+   "side": "out",
+   "words": "sent by your boats"
+  },
+  "ship_out": {
+   "side": "out",
+   "words": "sold to the trading ship"
+  },
+  "founding_out": {
+   "side": "out",
+   "words": "loaded on a founding boat or carried to a new town's site"
+  },
+  "heap_full": {
+   "side": "lost",
+   "words": "lost: no store house, the heap holds no more"
+  },
+  "unsold": {
+   "side": "lost",
+   "words": "left unsold at the end of the day"
+  },
+  "other_in": {
+   "side": "in",
+   "words": "other (not accounted for)"
+  },
+  "other_out": {
+   "side": "out",
+   "words": "other (not accounted for)"
+  },
+  "kiln_made": {
+   "side": "made",
+   "words": "burnt in the lime kilns"
+  },
+  "kiln": {
+   "side": "used",
+   "words": "burnt in the lime kilns"
+  }
  },
  "idle": {
   "no_workers": "no worker",
