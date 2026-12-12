@@ -195,7 +195,7 @@ understand and correct the issue." Factorio's production screen is the model.
   (a food; a level 2 option). *Done when* bread reaches a stall from imported grain.
 - [x] v1.115 **S2 · Olive oil.** **Olive terraces** on gentler upper slopes (framework suggestion), an
   **olive press** (the v1.3 model if it fits), olive oil stall. *Done when* oil reaches a stall.
-- [in progress: run/S3] **S3 · Boatyard.** A standalone building on the water, **placeholder in code** (a dark box
+- [x] v1.116 **S3 · Boatyard.** A standalone building on the water, **placeholder in code** (a dark box
   with a plain ramp into the sea as the slipway; Adam: "even if it's just a black box"). Staffed
   by a family from a house with no function ("Job: Boatwright"). The player orders a gozzo,
   tartana or leudo; each costs wood and coin and takes days (data). Boats launch into that town's
@@ -203,7 +203,7 @@ understand and correct the issue." Factorio's production screen is the model.
   waits ("fisher idle: no boat"); founding, routes and outposts draw on the town's boats too. A
   new game starts with two or three gozzi. Boats belong to their home town. Switch "Boats free".
   *Done when* the fresh-start game builds boats and still runs.
-- [ ] **S4 · Salted fish.** Fish plus imported salt at a **salting house** (placeable); salted
+- [in progress: run/S4] **S4 · Salted fish.** Fish plus imported salt at a **salting house** (placeable); salted
   fish is a food and a trade good that keeps. *Done when* salted fish reaches a stall and the
   trade post.
 - [ ] **S5 · Needs rebalanced against Manor Lords.** Match Manor Lords at levels 2 and 3 so towns
