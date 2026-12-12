@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## P1 · Town books (v1.101)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| How many days back a town remembers | `records.json` | `keep_days` | 400 |
+| For how many of the latest days the idle lists are kept | `records.json` | `why_days` | 8 |
+| The words for each way a good moves | `records.json` | `reasons.*.words` | text |
+| The short words for each idle reason | `records.json` | `idle` | text |
+
 ## K6 · Frame time (v1.100)
 
 | What it does | File | Key | Now |
