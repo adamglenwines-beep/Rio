@@ -2786,3 +2786,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   slate roofs in M2 while Capraia has tiles). Portoro: one piece in four at its quarry. The trading ship's stone
   is of no known quarry.
 - **Result:** origin test 35 checks, 0 failed; fresh start PASS with 311 Capraia + 193 Palmaria stone at home.
+
+### M2 · Buildings show their stone → v1.109 · Local materials
+- Stonework, bases and placed buildings tinted by their stone; slate roofs where the town holds slate; switch "Local materials".
+- **Readings taken:** "colour or texture of the stone" = the existing stone textures tinted by each kind's colour
+  (no new textures, so the download barely grows). "Slate if the town has slate" = decided the day a building goes
+  up, and kept; slate is not used up (a cost would be a rules change). I added a slight lean of the plaster toward
+  the stone because stone parts alone were nearly invisible from the air.
+- **Result:** origin test 40 checks, 0 failed; fresh start PASS; pictures of both towns and a slate-roof picture.

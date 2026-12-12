@@ -1532,6 +1532,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.109 · Local materials (12 Dec 2026, depth run chunk M2)
+- `Origins.looks` (switch), `Origins.tint(origin, mix)`, `Origins.roof_for(book)`; numbers in `stone.json` → `looks`.
+- `PlotField.look_stone(h)`, `house_roof(h)` (`Play.roof_of`), `building_colours(s)` (a service keeps `roof`);
+  the house key gains "m<stone><roof>" so a house is rebuilt when either changes. `spec.stone_tint` →
+  `main._stone_mat`; `spec.mat_roof = "roof_slate"` (`mats["roof_slate"]`, made in main.gd from `looks.slate_roof`).
+- Hillside bases are batched per stone (`_kit_bases` key "piece/node/origin", `_stone_km`).
+- `PropKit.add` colours may carry `_tint` + `_slots` (multiply those slots) and `_slate` (slots given the slate texture).
+- Picture flags: `--sitesdone` (houses shown finished), `--allslate`, and a `--cam` view named `town` follows `--showtown=N`.
+
 ## v1.108 · Stone origins (12 Dec 2026, depth run chunk M1)
 - `scripts/origins.gd` (`Origins`, rules only) + `data/stone.json`. A "heap" is {origin: pieces}:
   `book.stone_from`, `site.stone_from`, `voyage.stone_from`, `route.stone_from` (the last load).
