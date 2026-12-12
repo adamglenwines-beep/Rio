@@ -191,6 +191,20 @@
    ],
    "radius": 12,
    "placeholder": true
+  },
+  {
+   "kind": "clay",
+   "name": "Red clay bank",
+   "at": [
+    72,
+    -28
+   ],
+   "radius": 9,
+   "colour": [
+    0.72,
+    0.36,
+    0.24
+   ]
   }
  ],
  "marks": {
@@ -238,6 +252,11 @@
     0.62,
     0.7,
     0.82
+   ],
+   "clay": [
+    0.72,
+    0.45,
+    0.3
    ]
   },
   "letters": {
@@ -248,7 +267,8 @@
    "spring": "Spring",
    "shellfish": "Shellfish",
    "lemons": "Lemons",
-   "fibre": "Fibre (placeholder)"
+   "fibre": "Fibre (placeholder)",
+   "clay": "Clay"
   },
   "woods_tint": [
    0.14,

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.109 · Local materials"
+const VERSION := "v1.110 · Clay and pottery"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -801,7 +801,7 @@ func _play_island(nm: String) -> void:
 			var near: Dictionary = th.get("near", {})
 			var dists := PackedStringArray(["sea %d m" % int(round(float(th.get("shore", INF))))])
 			for k in near:
-				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre"]:
+				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre", "clay"]:
 					dists.append("%s %d m" % [k, int(round(float(near[k])))])
 			print(tag, "house at %s made a %s family (%s)%s" % [th.m, tr, ", ".join(dists), "" if whyt == "" else " REFUSED: " + whyt])
 			if whyt != "":

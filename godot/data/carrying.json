@@ -15,7 +15,9 @@
   "default": 0.5,
   "stone": 2.0,
   "wood": 1.5,
-  "fibre": 1.0
+  "fibre": 1.0,
+  "clay": 1.5,
+  "tiles": 1.5
  },
  "queue_days": 3,
  "site_work": 2,

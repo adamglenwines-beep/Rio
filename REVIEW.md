@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.110 | Clay and pottery | A new chain: clay diggers at a marked clay bank, potters who turn clay into pots (and roof tiles as a by-product), a pottery stall. Prosperous (level 3) families now ask for pottery. Each clay bank has a colour and the town's pots take it. | no single switch: see the entry | |
 | v1.109 | Local materials | Buildings show the stone they were built of: stonework, the base under a house and the stone of placed buildings take the stone's colour, and the plaster leans a little toward it. A building put up while its town holds slate gets a slate roof. Looks only. | Test tools, Local materials | |
 | v1.108 | Stone origins | Stone is still one good, but every piece remembers its quarry: Capraia dark stone, Giannutri limestone, Palmaria grey, rare Portoro, slate. The mix travels through stocks, boats and building sites; buildings remember what they are made of. Nothing looks different yet (that is the next version) |
 | v1.107 | Land and sea | Boats are loaded and unloaded by each town's carriers, so a route is as fast as the slower end; a town with no dock can be reached (the boat is beached, a few units a day); routes can go by land on one island; the route panel shows the same load by land and by sea |
@@ -100,6 +101,34 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.110 · Clay and pottery
+**See it:** open the game (hard refresh); the label reads **v1.110 · Clay and pottery**. On Capraia a new map label "Clay" stands just inland of the shore lane. Step by step: (1) give a house within 60 m of it the function **Clay diggers**; (2) give any house the function **Potters**; (3) build a **pottery stall** on the piazza (Build → Food and market, 30 coin); (4) the next rent day pots are on the stall and level-3 families buy them. Click the stall: its pop-up says which clay bank the pots come from. Production → clay / tiles shows the stock.
+![v1.110 pottery](godot/screenshots/review/v1.110-pottery.jpg)
+*The fresh-start game: the pottery stall on the piazza and its pop-up.*
+- **What changed (rules):**
+  - **Clay banks** marked on all three islands, each with a colour: red on Capraia, pale on Giannutri, grey on Palmaria.
+  - **Clay digger** (house function, needs a clay bank within 60 m): 3 clay a day into the town's stock.
+  - **Potter** (house function, workshop on the ground floor, terracotta walls): each working family uses 1 clay a day, makes pots for 10 families, and adds 1 stack of **roof tiles** to the stock. Idle with no clay. Limits and reserves (Production screen) work on clay and tiles.
+  - **Pottery stall** (30 coin, 1 upkeep), sold by a seller family like the other stalls. Its pots are drawn in the colour of the town's clay bank.
+  - **Level 3 families need pottery** as well as clothing. A town without it has less content prosperous families (lower "needs met").
+  - Clay, pottery and roof tiles can go by boat route; the trading ship buys pottery (1.25) and tiles (1) and sells clay (2).
+- **Fresh-start game:** PASS. New pass mark: "pottery sold at a pottery stall" (day 36). The script now makes one clay digger and two potters, builds the stall, and sells tiles and spare pots to the trading ship. 27 of 35 level-3 families had pottery on the last day.
+![production graph](godot/screenshots/review/v1.110-production.png)
+- **Claude's read:** the chain works end to end and was cheap to add because trades are data. The colour of the clay is a small touch you only see on the stall for now.
+- **Weak points, plainly:**
+  - (a) **Roof tiles have no use yet** except selling them to the trading ship. They pile up otherwise (174 in one play-through before I had the script sell them). A use for them (roofs or upgrades) would be a further rules change.
+  - (b) **The economy got tighter.** With a new need, the first play-through stalled: the town saved 5 coin a day instead of 7 and never founded its second town. I raised a potter from 6 to 10 families served and had the script sell tiles; it now passes, but the game's late income is thin (0.1 coin a day all told, as before).
+  - (c) **No new pictures on cards:** the pottery stall card uses the clothing stall's picture, the clay digger the quarry's, the potter the clothing workshop's.
+  - (d) Pottery is at level 3, not level 2 where the design's "later" list had it. One line in `households.json` moves it; I kept the early game as it was.
+  - (e) The clay bank's place on each island is my pick; only Capraia's is exercised by the scripted game.
+  - (f) The second town on Giannutri gets no pottery in the scripted game.
+  - (g) There is no single off switch for this chain (it is content, like the clothing chain). To take the need away, remove "pottery" from level 3's needs in `households.json`.
+- **Only you can judge:** whether pottery belongs at level 2 or 3, what roof tiles should be for, and the clay colours.
+- **Checks:** rule tests 0 failed in 29 files (trade test now 118 checks: clay only near a bank, the idle potter, pots reaching the stall, tiles as a by-product, a limit on tiles, the level-3 need); fresh start PASS; UI pictures 0 faults. Browser file 62362544 bytes.
+- **Switch:** none of its own (see weak point g). The Production screen's limits can stop clay or tiles piling up.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.109 · Local materials
 **See it:** open the game (hard refresh); the label reads **v1.109 · Local materials**. On Capraia the church, the store house and the stone under each house are dark; found a town on Giannutri and its houses stand on pale stone. For slate roofs, put a quarry family within 30 m of the "Slate quarry" spot on Giannutri: houses and buildings put up after the first slate arrives are roofed in grey slate.

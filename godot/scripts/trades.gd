@@ -333,6 +333,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			fishers = can_work
 			if fishers == 0:
 				continue
+			if T.has("also"):                                   # M3: a by-product into the town's stock (the potter's roof tiles)
+				var ag := str(T.also.good)
+				var an := mini(fishers * int(T.also.each), Limits.room(town.get("limits", {}), ag, int(town.get("stock", {}).get(ag, 0)), int(out.made.get(ag, 0))))
+				if an > 0:
+					out.made[ag] = int(out.made.get(ag, 0)) + an
+					out.makers.append({"good": ag, "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": an})
 		var each := supplies(fn, h.get("near", {}))
 		if each > 0:
 			each += int(town.get("yields", {}).get(fn, 0))      # G8: the town's perks

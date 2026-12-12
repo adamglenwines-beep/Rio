@@ -36,7 +36,8 @@
    "church_rustic": "church",
    "church": "church_big",
    "trade_post": "trade_post",
-   "outpost": "outpost_camp"
+   "outpost": "outpost_camp",
+   "pottery_stall": "clothing_stall"
   },
   "jobs": {
    "home": "home",
@@ -47,7 +48,9 @@
    "lemon_grower": "lemon_grower",
    "winemaker": "winemaker",
    "fibre_gatherer": "fibre_gatherer",
-   "clothing_workshop": "clothing_workshop"
+   "clothing_workshop": "clothing_workshop",
+   "clay_digger": "quarry",
+   "potter": "clothing_workshop"
   },
   "bar_short": 92
  },
@@ -110,7 +113,25 @@
    0.32
   ]
  },
- "production": {"about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel).", "width": 1300, "height": 590, "shift_down": -22, "list_width": 230, "who_width": 330, "chart_height": 230, "second_height": 110, "made": "#338ced", "used": "#e76624", "bar_goods": {"coin": "coin", "stone": "stone", "wood": "wood", "food": "fish", "fuel": "fuel"}},
+ "production": {
+  "about": "P2: the production screen. width, height = its size in screen points (the screen is laid out at 1600 x 900 and scaled); shift_down moves it below the top bar; list_width = the goods list; who_width = the column on the right (who makes it, who uses it, what is held back; P3); chart_height, second_height = the two charts. bar_goods = clicking that item of the top bar opens the screen at that good. made, used = the two line colours (checked for colour-blind separation and contrast on the panel).",
+  "width": 1300,
+  "height": 590,
+  "shift_down": -22,
+  "list_width": 230,
+  "who_width": 330,
+  "chart_height": 230,
+  "second_height": 110,
+  "made": "#338ced",
+  "used": "#e76624",
+  "bar_goods": {
+   "coin": "coin",
+   "stone": "stone",
+   "wood": "wood",
+   "food": "fish",
+   "fuel": "fuel"
+  }
+ },
  "min_contrast": {
   "text": 4.5,
   "heading": 3.0
@@ -201,6 +222,7 @@
     "shellfish_stall",
     "lemon_stall",
     "clothing_stall",
+    "pottery_stall",
     "market_stall",
     "osteria"
    ]

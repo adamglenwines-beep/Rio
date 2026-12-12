@@ -475,6 +475,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 		for tid in Towns.ids():
 			if int(Towns.book(tid).get("level", 1)) >= 2:
 				_mark("town_level")
+		if int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)) > 0:   # M3
+			_mark("pottery")
 		if _camp != null:                                       # what the camp's boat has brought home so far
 			_camp.outpost["brought_all"] = int(_camp.outpost.get("brought_all", 0)) + int(_camp.outpost.get("last", {}).get("made", 0))
 		_record()
@@ -605,6 +607,9 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var bw := PackedStringArray()
 		for k in built:
 			bw.append("%d of %s" % [int(built[k]), Origins.name_of(k)])
+		var t0 := Towns.book(int(towns[0]))                       # M3: clay, pots and tiles
+		var tcl: Dictionary = field.town_clay(int(towns[0]))
+		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(bw) if not bw.is_empty() else "none"))
 		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
 		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])

@@ -52,6 +52,17 @@
    "name": "fibre (placeholder)",
    "stored": true
   },
+  "pottery": {
+   "name": "pottery"
+  },
+  "clay": {
+   "name": "clay",
+   "stored": true
+  },
+  "tiles": {
+   "name": "roof tiles",
+   "stored": true
+  },
   "coin": {
    "name": "coin",
    "coin": true
@@ -61,7 +72,9 @@
   "stone": 6,
   "wood": 6,
   "fibre": 0,
-  "coin": 20
+  "coin": 20,
+  "clay": 0,
+  "tiles": 0
  },
  "most_routes": 4,
  "sail": {

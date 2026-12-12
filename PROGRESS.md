@@ -2794,3 +2794,12 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   up, and kept; slate is not used up (a cost would be a rules change). I added a slight lean of the plaster toward
   the stone because stone parts alone were nearly invisible from the air.
 - **Result:** origin test 40 checks, 0 failed; fresh start PASS; pictures of both towns and a slate-roof picture.
+
+### M3 · Clay pit and potter → v1.110 · Clay and pottery
+- Clay banks, clay digger, potter (pots and roof tiles), pottery stall; level 3 needs pottery; pots take the clay's colour.
+- **Readings taken:** "clay pit on a marked clay spot" = a house function (clay digger) that works only near a marked
+  clay bank, like the quarry family, not a separate placed building. Pottery is a level-3 need for now (the design
+  lists it as "later" for level 2). Roof tiles are a stored by-product with no use yet but sale.
+- **What went wrong on the way:** two play-throughs of the fresh start stalled for coin; fixed by a potter serving
+  10 families (was 6) and by the script selling tiles and spare pots.
+- **Result:** trade test 118 checks, 0 failed; fresh start PASS (pottery sold from day 36).
