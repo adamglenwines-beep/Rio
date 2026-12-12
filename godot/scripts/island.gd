@@ -83,9 +83,10 @@ static func _load(name: String, stand_in: Dictionary) -> Dictionary:
 	if bytes.size() != m * m * 12:
 		push_error("Island file %s is %d bytes, expected %d" % [c.file, bytes.size(), m * m * 12])
 		return {}
+	var baked := _bake_natural(bytes.slice(0, m * m * 4).to_float32_array(), bytes.slice(m * m * 4, m * m * 8).to_float32_array(), m, cl, hw, float(name.hash() % 97))   # L3
 	return {"name": name, "cfg": c, "half": hw, "cell": cl, "n": m, "stand_in": false,
-		"h": bytes.slice(0, m * m * 4).to_float32_array(),
-		"tw": bytes.slice(m * m * 4, m * m * 8).to_float32_array(),
+		"h": baked[0],
+		"tw": baked[1],
 		"sd": bytes.slice(m * m * 8, m * m * 12).to_float32_array()}
 
 
@@ -175,6 +176,52 @@ static func parts(x: float, z: float) -> Vector3:
 			var s: Dictionary = isles[i]
 			return Vector3(_at_of(s, s.h, x, z), _at_of(s, s.tw, x, z), 1.0)
 	return Vector3(_at(h, x, z, -float(cfg.sea_depth)), _at(tw, x, z, 0.0), 1.0)
+
+
+## L3: natural terraces (data/ground.json -> terraces_natural). An island's file cuts its
+## terraces at even heights with one strength, which reads as ruled lines. As the file is
+## read, its two grids are reworked once: the height the walls follow is nudged by slow waves,
+## so each wall wanders along the contour; walls are lower on gentle ground and where a second
+## wave says so; and where the terraces fade out their edge wanders and tapers, so runs end
+## raggedly. Everything that reads the ground (the mesh, the wall pieces, the rules) reads
+## these grids, so all get the same answer. Returns [height grid, terrace grid].
+static var natural := true
+static var NT := {}
+static var natural_ms := 0
+static func _bake_natural(hh: PackedFloat32Array, tt: PackedFloat32Array, m: int, cl: float, hw: float, phase: float) -> Array:
+	if NT.is_empty():
+		NT = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json")).terraces_natural
+	if not natural or not bool(NT.on):
+		return [hh, tt]
+	var t0 := Time.get_ticks_msec()
+	var h2 := hh.duplicate()
+	var t2 := tt.duplicate()
+	var wob := float(NT.wobble)
+	var gentle := float(NT.gentle)
+	var span := maxf(0.001, float(NT.steep) - gentle)
+	var low := float(NT.low_wall)
+	var vary := float(NT.vary)
+	var edge_most := float(NT.edge)
+	var taper := float(NT.taper)
+	var e := maxi(1, int(round(float(NT.slope_span) / cl)))
+	for iz in range(e, m - e):
+		var z := iz * cl - hw + phase
+		for ix in range(e, m - e):
+			var k := iz * m + ix
+			var s := tt[k]
+			if s <= 0.0:
+				continue
+			var x := ix * cl - hw + phase * 0.7
+			var w := (sin(x * 0.071 + z * 0.043) + 0.6 * sin(x * 0.153 - z * 0.117 + 1.7) + 0.3 * sin(x * 0.31 + z * 0.27 + 0.6)) / 1.9
+			h2[k] = hh[k] + wob * w * minf(1.0, s * 2.0)
+			var gx := hh[k + e] - hh[k - e]
+			var gz := hh[k + e * m] - hh[k - e * m]
+			var steep := clampf((sqrt(gx * gx + gz * gz) / (2.0 * e * cl) - gentle) / span, 0.0, 1.0)
+			var v := 0.5 + 0.5 * sin(x * 0.09 - z * 0.13 + 2.1)
+			var edge := edge_most * (0.5 + 0.5 * sin(x * 0.21 + z * 0.19) * sin(x * 0.13 - z * 0.17 + 0.9))
+			t2[k] = s * lerpf(low, 1.0, steep) * lerpf(1.0 - vary, 1.0, v) * smoothstep(edge, edge + taper, s)
+	natural_ms += Time.get_ticks_msec() - t0
+	return [h2, t2]
 
 
 ## Metres to the coast: + on land, - at sea.

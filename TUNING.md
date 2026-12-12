@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## L3 · Natural terraces (v1.122)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| How far the walls' height wanders | `ground.json` | `terraces_natural.wobble` | 1.1 m |
+| Slope at which walls are lowest / full height; lowest share | `ground.json` | `terraces_natural.gentle`, `steep`, `low_wall` | 0.12; 0.45; 0.7 |
+| Extra lowering from place to place | `ground.json` | `terraces_natural.vary` | 0.2 |
+| Where runs end, and how quickly they taper | `ground.json` | `terraces_natural.edge`, `taper` | 0.35; 0.25 |
+| A flight of steps about every | `ground.json` | `terraces_natural.steps_every` | 70 m of wall |
+| Least terrace strength and wall height for steps; for vines | `ground.json` | `steps_tw`, `steps_height`, `vines_tw` | 0.5; 0.45; 0.4 |
+
 ## L2 · Piazza size (v1.121)
 
 | What it does | File | Key | Now |

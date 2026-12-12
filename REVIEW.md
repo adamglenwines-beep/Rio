@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.122 | Natural terraces | The islands' terrace walls wander along the contours instead of running as even lines, are lower on gentle ground, vary from place to place, end raggedly where the terraces fade out, and have flights of steps between levels. | Test tools, Natural terraces | |
 | v1.121 | Piazza size | From Village up, a town level asks for a piazza of a least size (150, 350, 700 m²) with buildings round 35% of its edge. The first piazza is 284 m²; the well's pop-up has Enlarge the piazza (three steps, stone and coin). The town panel shows the piazza's size. | Test tools, Piazza size counts | |
 | v1.120 | Piazza levelling | A well's piazza on a slope is now a flat stone platform: a retaining wall on the downhill side, a wall where it is cut into the hill, steps down the steepest drop. You can raise or lower it from the well's pop-up. Levelling a later town's piazza costs stone, more on steeper ground. | Test tools, Piazza levelling | |
 | v1.119 | House levels 4 and 5 | Houses can now reach level 5. A house has its level plus one storeys (two at level 1, six at level 5) and holds as many families as its level. Level 4 asks for olive oil, pottery, a delicacy and a piazza with a fountain; level 5 for an imported luxury. A sixth town level. | Test tools, House levels 4 and 5 | |
@@ -112,6 +113,35 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.122 · Natural terraces
+**See it:** open the game (hard refresh); the label reads **v1.122 · Natural terraces**. Look at the vine terraces on the slope behind the port cove. To compare, Test tools, **Natural terraces: off** rebuilds the scene with the old even terraces (do this before starting a town: ground heights change a little).
+![v1.122 terraces close](godot/screenshots/review/v1.122-terraces-close.jpg)
+*Before (top) and after (bottom), the slope above the first town.*
+![v1.122 terraces slope](godot/screenshots/review/v1.122-terraces-slope.jpg)
+*Before (top) and after (bottom), the whole slope behind the town.*
+- **What changed (drawing and ground):**
+  - **The walls wander.** The height each wall follows is nudged up and down by slow waves (about 1 m), so a wall drifts a few metres in and out along the hill instead of holding one exact contour.
+  - **Wall height varies.** Walls are lowest (70% of full height) on gentle ground and full height on steep ground, and a second slow wave lowers them by up to a fifth from place to place. Terraces were already narrower on steep ground and still are.
+  - **Runs end raggedly.** Where the island file's terraces fade out, the edge now wanders and the walls taper to nothing over a short distance.
+  - **Stairs between levels.** There were none on the island before (the old rule wanted a full-height, full-strength wall and never found one). Now about one flight per 70 m of wall where the wall is at least 45% of full height: 10 flights on Capraia.
+  - The ground itself changes with the walls, so houses, lanes and vines sit on the new terraces; the three islands are all treated the same way.
+- **Fresh-start game:** PASS in 97 days (v1.121: 97).
+![production graph](godot/screenshots/review/v1.122-production.png)
+- **Claude's read:** honestly a modest improvement. The old terraces already followed the contours; what read as "ruled" was their evenness, and that is now broken up. From across the bay the difference is subtle; close up the wandering walls, the lower walls on gentle ground and the ragged ends show.
+- **Weak points, plainly:**
+  - (a) **It is subtle from far away.** If you want a stronger effect, `wobble` (1.1 m) and `vary` (0.2) in `ground.json` are the two numbers to raise.
+  - (b) **Lower walls mean slightly sloping terrace floors** (a wall at 70% height leaves 30% of the slope in the strip above it). Vine rows follow the slope.
+  - (c) "Ends against rock" is not literal: the ends taper where the file's terraces fade, wherever that is, not specifically at rock.
+  - (d) The waves are regular sums of sines; someone looking for a repeat at about 90 m could find one.
+  - (e) Ground heights changed by up to about a metre in terraced areas, so a town built on the old ground would sit differently; the switch warns to use it before building.
+  - (f) Reading the islands' files takes a little longer at start-up (the rework is done once per island).
+  - (g) The valley test ground is unchanged.
+- **Only you can judge:** whether this is natural enough, or whether you want stronger wander, more broken runs, or a different approach.
+- **Checks:** rule tests 0 failed in 34 files. Fresh start PASS. UI checks 0 faults. Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row (old: 713 runs, 649 caps, 0 flights, 645 vine stretches). Download 62451740 bytes.
+- **Switch:** Test tools, **Natural terraces** (off = the even terraces; the scene is rebuilt).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.121 · Piazza size
 **See it:** open the game (hard refresh); the label reads **v1.121 · Piazza size**. Click your town's well. The panel now has a line such as **Piazza: 284 m², buildings round 40% of its edge**, and "Next, Parish: still needs a piazza of 350 m²...". Press **Enlarge the piazza to 415 m² (6 stone, 20 coin)**. It only works while no house stands in the new ring, so **do it early**, before houses crowd the well; plots you approved there but that have no house yet are given up after a second press.

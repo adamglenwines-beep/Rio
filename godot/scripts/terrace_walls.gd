@@ -19,6 +19,13 @@ var ms := 0
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
 
+## L3: with natural terraces on, flights of steps come more often.
+func _steps_every() -> float:
+	if PlotField.land == "island" and Island.natural and not Island.NT.is_empty() and bool(Island.NT.on):
+		return float(Island.NT.steps_every)
+	return float(cfg.steps_every)
+
+
 ## `parts` is the 1 m grid of PlotField.valley_parts over +-half (n by n).
 func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	var t0 := Time.get_ticks_msec()
@@ -183,7 +190,7 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		return
 	var np := maxi(1, int(round(total / plen)))
 	var seg := total / np
-	var next_steps := rng.randf_range(0.3, 1.0) * float(cfg.steps_every)
+	var next_steps := rng.randf_range(0.3, 1.0) * _steps_every()
 	var j := 0
 	var prev := line[0]
 	for i in np:
@@ -223,8 +230,9 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			count.caps += 1
 		# a flight of steps now and then, where the wall is whole and steep enough to take one
 		next_steps -= seg
-		if next_steps <= 0.0 and step_len > 0.0 and parts.y > 0.98 and w < float(cfg.steps_max_run) and hgt > tst * 0.95:
-			next_steps = float(cfg.steps_every) * rng.randf_range(0.7, 1.3)
+		var nat := _steps_every() != float(cfg.steps_every)   # L3: natural terraces have lower walls; a flight is squashed to fit
+		if next_steps <= 0.0 and step_len > 0.0 and parts.y > (float(Island.NT.steps_tw) if nat else 0.98) and w < float(cfg.steps_max_run) * (float(Island.NT.steps_run) if nat else 1.0) and hgt > tst * (float(Island.NT.steps_height) if nat else 0.95):
+			next_steps = _steps_every() * rng.randf_range(0.7, 1.3)
 			var sb := Basis(bx, Vector3.UP * (hgt / tst), out)
 			_add(many, "Flight", cell, bm, Transform3D(sb, Vector3(bm.x, y_foot, bm.y) - bx * (step_len * 0.5)))
 			count.steps += 1
@@ -250,7 +258,7 @@ func _vines(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst:
 		d += float(vcfg.gap)
 		var pr := PlotField.valley_parts(at.x, at.y)
 		var k := pr.x / tst
-		if pr.y < float(vcfg.min_tw) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
+		if pr.y < (float(Island.NT.vines_tw) if PlotField.land == "island" and Island.natural and not Island.NT.is_empty() and bool(Island.NT.on) else float(vcfg.min_tw)) or pr.z < 0.999 or k < level or k - level > wf - 0.03:
 			continue
 		if rng.randf() < float(vcfg.missing):
 			continue

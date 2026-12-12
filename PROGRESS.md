@@ -2911,3 +2911,10 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   buildings round 35% of its edge (draft: half; lowered for harbour piazzas). Thresholds are the draft's.
 - **What got worse:** the fresh-start town stops at Village (it cannot enlarge: houses ring the piazza).
 - Fresh start: PASS first time, 97 days.
+
+### L3 · Terraces follow the contours → v1.122 · Natural terraces
+- The island grids are reworked at load: wandering walls, lower walls on gentle ground, ragged ends, steps.
+- **Reading taken:** the old terraces already followed contours; "unnatural" was their evenness. I changed the
+  ground itself (not only the wall pieces) so rules and drawing agree.
+- First try lost nearly all vine rows and had no steps (both wanted full-strength terraces); thresholds added
+  for natural mode. Fresh start PASS in 97 days.
