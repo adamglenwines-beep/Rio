@@ -2630,7 +2630,13 @@ func _households_turn() -> void:
 			Towns.book(tid)["approval"] = int(approval_by[tid].score)
 	if Play.on:                                               # G8: a town's level, from its families and buildings
 		for tid in Towns.ids():
+			var lv_was := int(Towns.book(tid).get("level", 1))
 			if Towns.raise(Towns.book(tid), town_counts(tid), town_kinds(tid)) > 0:
+				var lux_used := Origins.take_of(Towns.book(tid), str(Origins.cfg.get("luxury", {}).get("origin", "")), Towns.level_portoro(lv_was, int(Towns.book(tid).level)))   # X2: the Portoro goes into the fountain
+				if lux_used > 0:
+					Towns.book(tid).stock["stone"] = int(Towns.book(tid).stock.get("stone", 0)) - lux_used
+					Records.note(tid, "stone", "building", lux_used)
+					level_log.append("%s set %d pieces of Portoro into its fountain" % [str(Towns.book(tid).name), lux_used])
 				level_log.append("%s reached level %d (%s) with %s; the well's look goes to %d" % [str(Towns.book(tid).name), int(Towns.book(tid).level), Towns.level_name(int(Towns.book(tid).level)), str(town_counts(tid)), int(Towns.book(tid).level)])
 				note = "%s is now a %s (town level %d). It has a development point to spend: click its well." % [str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "The town", Towns.level_name(int(Towns.book(tid).level)), int(Towns.book(tid).level)]
 				if game_ui:
@@ -2671,6 +2677,7 @@ func _households_turn() -> void:
 ## G8: what a town's level is counted from: its families, and those at house level 2 and 3 or more.
 func town_counts(tid: int) -> Dictionary:
 	var out := {"families": 0, "l2": 0, "l3": 0, "l4": 0, "l5": 0}
+	out["portoro"] = Origins.luxury_held(Towns.book(tid))      # X2
 	for s in services:                                        # L2: the town's piazza: its size, and how much of its edge is built on
 		if Towns.is_well(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
 			var pts := []
@@ -6418,6 +6425,12 @@ func _ui() -> void:
 	var lim_btn: Button
 	var carry_btn: Button
 	Haul.ready()
+	var lux_btn: Button
+	Origins.ready()
+	lux_btn = _button(more_box, " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off"), "X2: a town needs 3 pieces of Portoro in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's stone must be Portoro. Portoro comes from its quarry spot on Palmaria. Off = neither asks for it, as before v1.127. Needs Stone origins on.", func():
+		Origins.cfg.luxury.on = not bool(Origins.cfg.luxury.on)
+		lux_btn.text = " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off")
+		refresh(false))
 	var dh_btn: Button
 	dh_btn = _button(more_box, " Dockhouse speeds loading: %s " % ("on" if bool(Haul.cfg.dockhouse.on) else "off"), "X1: a town's dockhouse has cranes that load part of each route's cargo at its dock with no carrier, more with each level. Off = only its look changes, as before v1.126", func():
 		Haul.cfg.dockhouse.on = not bool(Haul.cfg.dockhouse.on)

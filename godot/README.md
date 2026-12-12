@@ -1532,6 +1532,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.127 · Portoro (12 Dec 2026, depth run chunk X2)
+- `origins.gd`: `luxury_on()`, `luxury_for(kind)`, `luxury_held(book)`, `take_of(book, origin, n)`.
+- `coin.gd`: price text, `cannot_afford` and `pay` know the church's Portoro. `towns.gd`: `level_missing` reads
+  `levels[].portoro` against `counts.portoro`; `level_portoro(from, to)`. `plot_field.gd`: `town_counts` adds
+  `portoro`; the Portoro is taken when the level is reached; Test tools switch.
+
 ## v1.126 · Dockhouse cranes (12 Dec 2026, depth run chunk X1)
 - `haul.gd`: `cranes(level)`, `dock_factor(level)`, `heavy(good)`; `side()` and `through()` take the
   dockhouse levels; `by_sea()` too. `routes.gd`: `cannot()` refuses heavy goods without two docks; `day()` reads

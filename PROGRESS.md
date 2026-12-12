@@ -2945,3 +2945,8 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   Changed to cranes that load units outright.
 - Readings taken: founding ships and outposts are not routes and are not stopped; the slipway is unchanged.
 - Fresh start PASS in 97 days, with a dockhouse step.
+
+### X2 · Portoro as a luxury stone → v1.127 · Portoro
+- Rules only: the Borgo level asks for 3 Portoro (used up), the grand church for 3 of its 18 stone.
+- The look was not done (no Blender; the stone tint made a dark block). Said so in REVIEW.
+- Fresh start PASS in 97 days; it cannot reach either rule, so it prints and checks them.

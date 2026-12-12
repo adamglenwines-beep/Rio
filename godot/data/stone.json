@@ -104,5 +104,13 @@
    "long": 0.34
   },
   "wall_mix": 0.14
+ },
+ "luxury": {
+  "about": "X2: Portoro as a luxury stone. buildings = how many pieces of the building's stone must be Portoro (the grand church); they are part of its stone price, not extra, and are taken from the town's Portoro when it is built. A town level may ask for Portoro too (towns.json -> town_levels.levels[].portoro: the Borgo, whose fountain is the well's top look): the town must hold that many pieces on the day, and they are used up for the fountain when the level is reached. on=false ('Portoro for the fountain and church: off'): nothing asks for Portoro.",
+  "on": true,
+  "origin": "portoro",
+  "buildings": {
+   "church": 3
+  }
  }
 }
