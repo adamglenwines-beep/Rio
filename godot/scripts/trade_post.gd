@@ -1,0 +1,175 @@
+class_name TradePost
+extends RefCounted
+## The off-map trade post (J6). Rules only; numbers in data/trade_post.json.
+##
+## A town with a trade post chooses goods to export and amounts to import. Every rent day the
+## unsold day goods it exports are put by at the post; every `ship.every_days` days a trading
+## ship calls, buys what waits (and stored goods above the amount the town keeps), and sells
+## the imports the town asked for, while the town's purse lasts. Coin and goods go to that
+## town's own book: the towns stay separate.
+##
+## The post's own state lives in the town's book under "post":
+##   {"export": {good: true}, "import": {good: units a visit}, "waiting": {good: units},
+##    "days": rent days since the last visit, "last": the last visit's result}
+
+static var cfg := {}
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/trade_post.json"))
+
+
+static func blank() -> Dictionary:
+	return {"export": {}, "import": {}, "waiting": {}, "days": 0, "last": {}}
+
+
+## The post of this town's book (made on first use).
+static func of(book: Dictionary) -> Dictionary:
+	if not book.has("post"):
+		book["post"] = blank()
+	return book.post
+
+
+static func can_export(good: String) -> bool:
+	ready()
+	return cfg.goods.has(good) and cfg.goods[good].has("sell")
+
+
+static func can_import(good: String) -> bool:
+	ready()
+	return cfg.goods.has(good) and cfg.goods[good].has("buy")
+
+
+static func stored(good: String) -> bool:
+	ready()
+	return cfg.goods.has(good) and bool(cfg.goods[good].get("stored", false))
+
+
+## Switch exporting of a good on or off. Returns the new setting.
+static func toggle_export(post: Dictionary, good: String) -> bool:
+	if not can_export(good):
+		return false
+	if post.export.has(good):
+		post.export.erase(good)
+		post.waiting.erase(good)
+		return false
+	post.export[good] = true
+	return true
+
+
+## Ask for more (step > 0) or less of an import, a visit. Returns the new amount.
+static func change_import(post: Dictionary, good: String, steps: int) -> int:
+	if not can_import(good):
+		return 0
+	var n := clampi(int(post.import.get(good, 0)) + steps * int(cfg.import_step), 0, int(cfg.import_most))
+	if n == 0:
+		post.import.erase(good)
+	else:
+		post.import[good] = n
+	return n
+
+
+## The end of a rent day: `left` = {good: units of the day's goods left unsold in this town}.
+## What the town exports of them is put by for the ship. Returns true if the ship calls today.
+static func day(post: Dictionary, left: Dictionary) -> bool:
+	ready()
+	for g in post.export:
+		if not stored(g):
+			post.waiting[g] = mini(int(post.waiting.get(g, 0)) + int(left.get(g, 0)), int(cfg.waiting_most))
+	post.days = int(post.days) + 1
+	return int(post.days) >= int(cfg.ship.every_days)
+
+
+## The ship calls. It buys the exports (day goods that wait, and stored goods above what the
+## town keeps), up to its hold; then sells the imports asked for, up to its hold and while
+## the purse lasts. Changes book.purse, book.stock and the post. Returns
+## {"sold": {good: units}, "bought": {good: units}, "earned": coin, "spent": coin}.
+static func visit(book: Dictionary) -> Dictionary:
+	ready()
+	var post := of(book)
+	var out := {"sold": {}, "bought": {}, "earned": 0, "spent": 0}
+	var room := int(cfg.ship.hold)
+	for g in cfg.goods:                                       # exports, in the order of the data file
+		if not post.export.has(g) or room <= 0:
+			continue
+		var have := 0
+		if stored(g):
+			have = maxi(0, int(book.stock.get(g, 0)) - int(cfg.keep.get(g, 0)))
+		else:
+			have = int(post.waiting.get(g, 0))
+		var n := mini(have, room)
+		if n <= 0:
+			continue
+		if stored(g):
+			book.stock[g] = int(book.stock.get(g, 0)) - n
+		else:
+			post.waiting[g] = int(post.waiting.get(g, 0)) - n
+		room -= n
+		out.sold[g] = n
+		out.earned += n * int(cfg.goods[g].sell)
+	book.purse = int(book.purse) + int(out.earned)
+	room = int(cfg.ship.hold)
+	for g in cfg.import_order:                                # imports, while the purse lasts
+		var want := mini(int(post.import.get(g, 0)), room)
+		var price := int(cfg.goods[g].buy)
+		var n := mini(want, int(book.purse) / price if price > 0 else want)
+		if n <= 0:
+			continue
+		book.purse = int(book.purse) - n * price
+		book.stock[g] = int(book.stock.get(g, 0)) + n
+		room -= n
+		out.bought[g] = n
+		out.spent += n * price
+	post.days = 0
+	post.last = out
+	return out
+
+
+## Where the trading ship is on a visit day: `phase` runs 0 (dawn) to 1 (dusk). Returns
+## {"state": "away" | "in" | "docked" | "out", "t": 0..1 along the way in or out}.
+static func ship_at(phase: float) -> Dictionary:
+	ready()
+	var S: Dictionary = cfg.ship.sail
+	if phase < float(S.in_from) or phase >= float(S.out_to):
+		return {"state": "away", "t": 0.0}
+	if phase < float(S.in_to):
+		return {"state": "in", "t": (phase - float(S.in_from)) / maxf(0.001, float(S.in_to) - float(S.in_from))}
+	if phase < float(S.out_from):
+		return {"state": "docked", "t": 1.0}
+	return {"state": "out", "t": (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from))}
+
+
+## One visit in words, for the message and the panel.
+static func words(result: Dictionary) -> String:
+	ready()
+	var sold := []
+	for g in result.get("sold", {}):
+		sold.append("%d %s" % [int(result.sold[g]), str(cfg.goods[g].name)])
+	var bought := []
+	for g in result.get("bought", {}):
+		bought.append("%d %s" % [int(result.bought[g]), str(cfg.goods[g].name)])
+	if sold.is_empty() and bought.is_empty():
+		return "The trading ship called and found nothing to buy or sell."
+	var t := "The trading ship called."
+	if not sold.is_empty():
+		t += " Sold %s for %d coin." % [", ".join(PackedStringArray(sold)), int(result.earned)]
+	if not bought.is_empty():
+		t += " Bought %s for %d coin." % [", ".join(PackedStringArray(bought)), int(result.spent)]
+	return t
+
+
+## The panel's lines for a town's post.
+static func lines(book: Dictionary) -> String:
+	ready()
+	var post := of(book)
+	var t := "A trading ship calls every %d days and carries %d units each way. Next call in %d day%s." % [int(cfg.ship.every_days), int(cfg.ship.hold), maxi(1, int(cfg.ship.every_days) - int(post.days)), "" if int(cfg.ship.every_days) - int(post.days) == 1 else "s"]
+	var w := []
+	for g in post.waiting:
+		if int(post.waiting[g]) > 0:
+			w.append("%d %s" % [int(post.waiting[g]), str(cfg.goods[g].name)])
+	if not w.is_empty():
+		t += "\nWaiting for the ship: %s." % ", ".join(PackedStringArray(w))
+	if not (post.last as Dictionary).is_empty():
+		t += "\nLast call: " + words(post.last).trim_prefix("The trading ship called. ").trim_prefix("The trading ship called and ")
+	return t

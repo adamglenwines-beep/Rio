@@ -1,0 +1,24 @@
+{
+ "about": "J6: the off-map trade post (rules in scripts/trade_post.gd; Manor Lords' trading post is the model). A town with a trade post at its dock chooses what to export and what to import; a trading ship calls every ship.every_days rent days. Goods: sell = coin the town gets for one unit it exports; buy = coin it pays for one unit it imports (a good with no 'buy' cannot be imported, one with no 'sell' cannot be exported). stored = it is kept in the town's stock (stone, wood, fibre); the others are the day's goods (fish, wine...), counted in families supplied: what was left unsold at the end of each day waits at the post for the ship. keep = stored goods the town never exports below this many. ship.hold = units the ship carries each way. import_step and import_most = the size of one click on an import and the most that can be asked for a visit. waiting_most = the most unsold day goods of one kind that wait at the post (the rest spoils). Imports are bought in the order listed in import_order, while the purse lasts. ship.sail: the parts of the visit day (0 dawn to 1 dusk) when the ship comes in, lies at the dock and leaves, and how far off it appears; for show only.",
+ "on": true,
+ "ship": {
+  "every_days": 2,
+  "hold": 40,
+  "sail": {"in_from": 0.15, "in_to": 0.4, "out_from": 0.6, "out_to": 0.85, "from_distance": 260.0, "lie_off": 9.0}
+ },
+ "goods": {
+  "fish": {"name": "fish", "sell": 2},
+  "shellfish": {"name": "shellfish", "sell": 3},
+  "lemons": {"name": "lemons", "sell": 3},
+  "wine": {"name": "wine", "sell": 5},
+  "clothing": {"name": "clothing (placeholder)", "sell": 6},
+  "stone": {"name": "stone", "sell": 2, "buy": 5, "stored": true},
+  "wood": {"name": "wood", "sell": 1, "buy": 3, "stored": true},
+  "fibre": {"name": "fibre (placeholder)", "buy": 2, "stored": true}
+ },
+ "keep": {"stone": 6, "wood": 6},
+ "import_order": ["fibre", "wood", "stone"],
+ "import_step": 5,
+ "import_most": 30,
+ "waiting_most": 40
+}
