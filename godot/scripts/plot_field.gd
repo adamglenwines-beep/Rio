@@ -561,7 +561,7 @@ func records_day() -> void:
 				var K: Dictionary = Outposts.cfg.kinds[s.outpost.kind]
 				var why := str(s.outpost.last.why)
 				var reason := "store_full" if why.contains("at its limit") else "no_workers" if why.begins_with("No ") else ("no_coin" if why.contains("cannot pay") else ("no_boat" if why.contains("dock") else "out_of_reach"))
-				idle.append({"good": str(K.good), "reason": reason, "n": int(s.outpost.workers), "at": s.at, "id": "outpost", "words": "The %s brought nothing home: %s" % [str(K.name), why]})
+				idle.append({"good": str(K.good), "reason": reason, "soft": reason == "store_full", "n": int(s.outpost.workers), "at": s.at, "id": "outpost", "words": "The %s brought nothing home: %s" % [str(K.name), why]})
 		for r in Routes.list:                                  # boats that sailed empty
 			if int(r.from) == tid and bool(r.get("empty", false)):
 				var dock_at: Vector2 = b.at

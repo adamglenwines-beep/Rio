@@ -244,7 +244,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var room := Limits.room(town.get("limits", {}), str(T.makes), int(town.get("stock", {}).get(T.makes, 0)), int(out.made.get(T.makes, 0)))
 			if amount > room:                                   # P4: the town's limit on this good: no more is added to the stock
 				var stopped := mini(fishers, int(ceil(float(amount - room) / maxf(1.0, float(T.yield)))))
-				out.why.append({"good": str(T.makes), "stored": true, "reason": "store_full", "n": stopped, "at": h.at, "id": h.id,
+				out.why.append({"good": str(T.makes), "stored": true, "reason": "store_full", "n": stopped, "at": h.at, "id": h.id, "soft": true,   # the player's own choice: no alarm
 					"words": "%d %s famil%s no %s to the stock: it is at its limit (%d)%s" % [stopped, job, "y adds" if stopped == 1 else "ies add", str(T.makes), int(town.limits[T.makes]), " (they still supply the town's hearths)" if T.has("feeds") else ""]})
 				amount = room
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + amount

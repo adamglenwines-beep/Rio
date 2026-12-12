@@ -233,9 +233,20 @@ func _fill_who(ids: Array) -> void:
 		_who_line("Nobody, on the last day.", [], "")
 	_who_head("Held back")
 	var held := Records.latest_idle_for(ids, good)
+	var lines := {}                                        # the same words from several houses make one line with several places
+	var order := []
 	for w in held:
 		var where := (" (%s)" % str(Towns.book(int(w.town)).name)) if many else ""
-		_who_line(Records.idle_words(w) + where, [w.at] if w.has("at") else [], "Click to go and look.", not bool(w.get("soft", false)))
+		var text := Records.idle_words(w) + where
+		if not lines.has(text):
+			lines[text] = {"places": [], "hard": false}
+			order.append(text)
+		if w.has("at"):
+			lines[text].places.append(w.at)
+		lines[text].hard = bool(lines[text].hard) or not bool(w.get("soft", false))
+	for text in order:
+		var np := (lines[text].places as Array).size()
+		_who_line(text + (" (at %d houses)" % np if np > 1 else ""), lines[text].places, "Click to go and look%s." % (" (click again for the next)" if np > 1 else ""), bool(lines[text].hard))
 	if held.is_empty():
 		_who_line("Nothing: every maker of it worked a full day.", [], "")
 
