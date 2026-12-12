@@ -70,6 +70,19 @@
   "lime": {
    "prop": "sack",
    "scale": 1.2
+  },
+  "grain": {
+   "prop": "sack",
+   "scale": 1.2
+  },
+  "flour": {
+   "prop": "sack",
+   "scale": 1.2
+  },
+  "bread": {
+   "prop": "crate",
+   "variant": "Closed",
+   "scale": 1.2
   }
  },
  "boats": {

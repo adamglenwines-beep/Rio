@@ -38,7 +38,9 @@
    "trade_post": "trade_post",
    "outpost": "outpost_camp",
    "pottery_stall": "clothing_stall",
-   "lime_kiln": "store_house"
+   "lime_kiln": "store_house",
+   "bread_stall": "lemon_stall",
+   "mill": "store_house"
   },
   "jobs": {
    "home": "home",
@@ -51,7 +53,8 @@
    "fibre_gatherer": "fibre_gatherer",
    "clothing_workshop": "clothing_workshop",
    "clay_digger": "quarry",
-   "potter": "clothing_workshop"
+   "potter": "clothing_workshop",
+   "baker": "clothing_workshop"
   },
   "bar_short": 92
  },
@@ -224,6 +227,7 @@
     "lemon_stall",
     "clothing_stall",
     "pottery_stall",
+    "bread_stall",
     "market_stall",
     "osteria"
    ]
@@ -237,6 +241,7 @@
     "mule_stable",
     "cart_shed",
     "lime_kiln",
+    "mill",
     "olive_press"
    ],
    "rest": true

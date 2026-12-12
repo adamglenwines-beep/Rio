@@ -7,7 +7,9 @@
   "fibre",
   "clay",
   "tiles",
-  "lime"
+  "lime",
+  "grain",
+  "flour"
  ],
  "first": 40,
  "step": 10,

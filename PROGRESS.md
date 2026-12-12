@@ -2825,3 +2825,15 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Readings taken:** an approval is for one house and one level and is used up at once (no standing approvals).
   "A button upgrades every ready house in a town" is in the well's pop-up, the town's own panel.
 - **Result:** upgrade test 11 checks, 0 failed; fresh start PASS (296 approvals).
+
+### S1 · Bread → v1.114 · Bread
+- Grain (imported) → mill (placed building, new general "works" rule) → baker family (house function) → bread stall.
+- **Readings taken:** "a mill" is a placed building, "a bakery" is a house function like the potter (workshop
+  below, home above). "A level 2 option" = bread is one more kind of food, so it can be the second food level 2 asks
+  for; it is not a need of its own. Models are stand-ins (no Blender in this session).
+- **Fresh start:** three tries. Bread built before the quarry camp took the camp's free families (FAIL); grain
+  ordered long before the mill drained the purse (FAIL); mill first, grain last, after the second town settles: PASS.
+- **Checks note:** v1.108 and v1.109 were checked in one batch on v1.109's commit (island views, 45 UI lines, tests,
+  fresh start: all clean) and published one after the other. v1.110 to v1.113 are likewise checked in one batch on
+  v1.113's commit; each had its own tests and fresh start on its branch.
+- **Result:** works test 16 checks, 0 failed; all rule tests pass; fresh start PASS (bread day 92).

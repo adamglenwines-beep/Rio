@@ -303,7 +303,7 @@ func _init() -> void:
 	for g in T.cfg.goods:
 		if g != "about" and str(T.cfg.goods[g].need) == "food":
 			foods += 1
-	ok(foods == 3, "there are three foods now: fish, shellfish, lemons")
+	ok(foods == 4, "there are four foods now: fish, shellfish, lemons, bread (S1)")
 	# G3: wine, from the winemaker's cellar to the osteria
 	var V: Dictionary = T.cfg.trades.winemaker
 	ok(T.can("winemaker", INF, {"vines": 5.0}) == "" and T.can("winemaker", INF, {}) != "" and T.can("winemaker", INF, {"vines": float(V.near_within) + 1.0}) != "", "a winemaker must live near the vine terraces")

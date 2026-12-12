@@ -12,7 +12,8 @@
   "trade": "the trade post sold goods",
   "route": "a boat route delivered",
   "outpost": "an outpost's boat brought produce home",
-  "pottery": "pottery sold at a pottery stall"
+  "pottery": "pottery sold at a pottery stall",
+  "bread": "focaccia sold at a bread stall"
  },
  "coin": {
   "pile_above": 300,
@@ -662,6 +663,52 @@
    "do": "settled",
    "town": 1,
    "at_least": 2
+  },
+  {
+   "do": "place",
+   "kind": "mill",
+   "at": [
+    50,
+    -50
+   ],
+   "step": 2.0,
+   "rings": 16,
+   "say": "S1: a mill to grind the grain"
+  },
+  {
+   "do": "place",
+   "kind": "bread_stall",
+   "at": [
+    71.5,
+    -58.5
+   ],
+   "step": 1.5,
+   "rings": 16,
+   "say": "S1: a bread stall on the piazza"
+  },
+  {
+   "do": "function",
+   "trade": "baker",
+   "near": [
+    84,
+    -52
+   ],
+   "keep_plain": 4,
+   "say": "S1: a baker family"
+  },
+  {
+   "do": "import",
+   "goods": {
+    "grain": 1
+   },
+   "say": "S1: ask the trading ship for grain"
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "grain",
+   "n": 20,
+   "say": "S1: no more than 20 grain kept"
   },
   {
    "do": "function",

@@ -70,6 +70,17 @@
   "coin": {
    "name": "coin",
    "coin": true
+  },
+  "bread": {
+   "name": "focaccia"
+  },
+  "grain": {
+   "name": "grain",
+   "stored": true
+  },
+  "flour": {
+   "name": "flour",
+   "stored": true
   }
  },
  "keep": {
@@ -79,7 +90,9 @@
   "coin": 20,
   "clay": 0,
   "tiles": 0,
-  "lime": 0
+  "lime": 0,
+  "grain": 0,
+  "flour": 0
  },
  "most_routes": 4,
  "sail": {

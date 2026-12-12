@@ -1,5 +1,5 @@
 {
- "about": "J6: the off-map trade post (rules in scripts/trade_post.gd; Manor Lords' trading post is the model). A town with a trade post at its dock chooses what to export and what to import; a trading ship calls every ship.every_days rent days. Goods: sell = coin the town gets for one unit it exports; buy = coin it pays for one unit it imports (a good with no 'buy' cannot be imported, one with no 'sell' cannot be exported). stored = it is kept in the town's stock (stone, wood, fibre); the others are the day's goods (fish, wine...), counted in families supplied: what was left unsold at the end of each day waits at the post for the ship. keep = stored goods the town never exports below this many. ship.hold = units the ship carries each way. import_step and import_most = the size of one click on an import and the most that can be asked for a visit. waiting_most = the most unsold day goods of one kind that wait at the post (the rest spoils). Imports are bought in the order listed in import_order, while the purse lasts. ship.sail: the parts of the visit day (0 dawn to 1 dusk) when the ship comes in, lies at the dock and leaves, and how far off it appears; for show only. K1 (v1.95): sell prices cut to parts of a coin (the ship pays whole coin for the lot): at v1.93's prices one call earned 112 coin against a rent of a few coin a day. With a hold of 40 a call now earns about 20 to 30 coin. The post also takes goods that found no stall or sit in a store house, not only what a stall left unsold.",
+ "about": "J6: the off-map trade post (rules in scripts/trade_post.gd; Manor Lords' trading post is the model). A town with a trade post at its dock chooses what to export and what to import; a trading ship calls every ship.every_days rent days. Goods: sell = coin the town gets for one unit it exports; buy = coin it pays for one unit it imports (a good with no 'buy' cannot be imported, one with no 'sell' cannot be exported). stored = it is kept in the town's stock (stone, wood, fibre); the others are the day's goods (fish, wine...), counted in families supplied: what was left unsold at the end of each day waits at the post for the ship. keep = stored goods the town never exports below this many. ship.hold = units the ship carries each way. import_step and import_most = the size of one click on an import and the most that can be asked for a visit. waiting_most = the most unsold day goods of one kind that wait at the post (the rest spoils). Imports are bought in the order listed in import_order, while the purse lasts. ship.sail: the parts of the visit day (0 dawn to 1 dusk) when the ship comes in, lies at the dock and leaves, and how far off it appears; for show only. K1 (v1.95): sell prices cut to parts of a coin (the ship pays whole coin for the lot): at v1.93's prices one call earned 112 coin against a rent of a few coin a day. With a hold of 40 a call now earns about 20 to 30 coin. The post also takes goods that found no stall or sit in a store house, not only what a stall left unsold. S1: grain is bought from the ship for the mill (1 coin each); flour can be bought ready ground at twice the price.",
  "on": true,
  "ship": {
   "every_days": 2,
@@ -70,6 +70,20 @@
    "buy": 3,
    "sell": 1,
    "stored": true
+  },
+  "grain": {
+   "name": "grain",
+   "buy": 1,
+   "stored": true
+  },
+  "flour": {
+   "name": "flour",
+   "buy": 2,
+   "stored": true
+  },
+  "bread": {
+   "name": "focaccia",
+   "sell": 0.5
   }
  },
  "keep": {
@@ -77,6 +91,7 @@
   "wood": 6
  },
  "import_order": [
+  "grain",
   "fibre",
   "wood",
   "stone"

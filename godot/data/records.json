@@ -133,6 +133,14 @@
   "kiln": {
    "side": "used",
    "words": "burnt in the lime kilns"
+  },
+  "mill_made": {
+   "side": "made",
+   "words": "ground at the mills"
+  },
+  "mill": {
+   "side": "used",
+   "words": "ground at the mills"
   }
  },
  "idle": {
