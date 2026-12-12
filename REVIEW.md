@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.115 | Olive oil | Olive terraces above the first town (stand-in trees), olive grower families, the olive press now does something (growers are idle without one), and an oil stall. | Test tools, Olive press needed | |
 | v1.114 | Bread | Grain comes by the trading ship, a mill grinds it into flour, a baker family bakes focaccia and a bread stall sells it. Bread is a fourth food. | Test tools, Mills and works | |
 | v1.113 | Upgrades by hand | Nothing upgrades by itself any more. A house whose families meet every need gets a gold marker and "READY TO UPGRADE" in its pop-up; you click Upgrade and the town pays. The well's pop-up has "Upgrade every ready house". | Test tools, Upgrades automatic | |
 | v1.112 | Wealth on houses | A plastered house shows how its families fare, by your bands: poor (under 30% of needs met), middle (30 to 79%), rich (80% and over). The game already drew this; this version puts it behind a switch, checks the bands, and shows the three side by side. | Test tools, Wealth shown on houses | |
@@ -105,6 +106,32 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.115 · Olive oil
+**See it:** open the game (hard refresh); the label reads **v1.115 · Olive oil**. On Capraia look for the ring marked **Olives** on the slope above the first cove (grey-green stand-in trees). Then: (1) Build, Work and stores, **Olive press** (40 coin); (2) Functions, click a plain house within about 70 m of the olive ring, choose **An olive grower family**; (3) Build, Food and market, **Oil stall** (30 coin). Click the press to see how many growers it has room for. With no press, the grower's house says it is idle and why.
+![v1.115 olive oil](godot/screenshots/review/v1.115-olive-oil.jpg)
+*The end of the fresh-start game. Top: the olive terraces with stand-in trees and the olive press's pop-up. Bottom: the oil stall's pop-up.*
+- **What changed (rules):**
+  - **Olive terraces** are a new marked place on Capraia (one, above the first cove).
+  - An **olive grower family** (house function) makes oil for 6 families, fewer when it lives far from the terraces, like the lemon growers.
+  - **The olive press matters now:** growers only work if their town has a finished press, and one press serves 3 grower families. The reasons list says "no olive press" or "the press is full".
+  - An **oil stall** sells the oil. No family needs oil yet (it becomes a level 4 need in chunk H1), so for now most of it goes to the trading ship at 1.5 coin, the best price of any day good.
+  - The press costs 40 coin (it was 60 when it did nothing).
+- **Fresh-start game:** PASS. Oil first sold on day 107. To find sellers for the two new stalls the script now extends the shore lane north with more plots. New pass mark: olive oil sold at an oil stall.
+![production graph](godot/screenshots/review/v1.115-production.png)
+- **Claude's read:** oil is the first good made mainly to sell abroad, which the thin late economy needed. The press rule is simple and readable.
+- **Weak points, plainly:**
+  - (a) **Olives are never a stored good.** The brief's chain reads olives, then press, then oil; I made the press a condition on the grower rather than a second step with olives in the stock. It was the smaller, safer change; say if you want olives as a good of their own.
+  - (b) **The olive trees are stand-ins** (the lemon trees' sticks and blobs, bigger and grey-green), and the "terraces" are only a marked circle on the existing ground: no new terrace walls. Chunk L3 is where terraces get their shapes.
+  - (c) Only Capraia has olive terraces; the other two islands have none.
+  - (d) In the test game the press could not be placed near the spot I asked for (the building is big and the slope steep) and ended up about 45 m away on the hill. Placing it by hand you will see the same red outlines on steep ground.
+  - (e) The oil stall and the grower's icon reuse other pictures.
+  - (f) **Free families are still the bottleneck**: each new stall needs a seller from a plain home. Without the extra plots the bread and oil stalls stood unstaffed.
+- **Only you can judge:** whether the press should be a condition (as now) or a real step with olives carried to it; where on the islands olive terraces belong.
+- **Checks:** rule tests 0 failed in 32 files (trade test now 126 checks; new: **no press means no oil and a reason given; a press being built does not count; one press serves three families; the switch turns the rule off**). Fresh start PASS. UI checks 0 faults. Download 62395552 bytes.
+- **Switch:** Test tools, **Olive press needed** (off = growers need no press).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.114 · Bread
 **See it:** open the game (hard refresh); the label reads **v1.114 · Bread**. You need a dock and a trade post first. Then: (1) click the trade post and press the **+** beside grain, so the ship brings 5 grain each call (1 coin each); (2) Build, Work and stores, **Mill** (30 coin); (3) Functions, click a plain house, choose **A baker**; (4) Build, Food and market, **Bread stall** (30 coin) near the piazza. After the ship's next call the mill grinds, the baker bakes and the stall sells. Click the mill or the stall to see the day's numbers.

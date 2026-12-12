@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.114 · Bread"
+const VERSION := "v1.115 · Olive oil"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -808,7 +808,7 @@ func _play_island(nm: String) -> void:
 			var near: Dictionary = th.get("near", {})
 			var dists := PackedStringArray(["sea %d m" % int(round(float(th.get("shore", INF))))])
 			for k in near:
-				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre", "clay"]:
+				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre", "clay", "olives"]:
 					dists.append("%s %d m" % [k, int(round(float(near[k])))])
 			print(tag, "house at %s made a %s family (%s)%s" % [th.m, tr, ", ".join(dists), "" if whyt == "" else " REFUSED: " + whyt])
 			if whyt != "":
@@ -2560,6 +2560,7 @@ func _island_ground(mat: Material) -> void:
 	_island_boulders()
 	_island_marks()
 	_placeholder_lemon_trees()
+	_placeholder_lemon_trees("olives")
 	var water := ShaderMaterial.new()
 	water.shader = load("res://shaders/water.gdshader")
 	water.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
@@ -2844,15 +2845,27 @@ func _island_boulders() -> void:
 
 ## PLACEHOLDER lemon trees (G2): a brown stick and a small green blob on each lemon terrace.
 ## Named as placeholders in the scene tree and in data (islands/*.json placeholder_lemon_trees).
-func _placeholder_lemon_trees() -> void:
+func _placeholder_lemon_trees(kind := "lemons") -> void:
 	var L: Dictionary = Island.cfg.get("placeholder_lemon_trees", {})
 	if L.is_empty() or not bool(L.on) or OS.get_cmdline_user_args().has("--nolemontrees"):
 		return
+	var tag := "Lemon"
+	if kind == "olives":                                     # S2: PLACEHOLDER olive trees: the same sticks and blobs, bigger and grey-green (trades.json olive_trees)
+		Trades.ready()
+		var O: Dictionary = Trades.cfg.get("olive_trees", {})
+		if O.is_empty():
+			return
+		L = L.duplicate(true)
+		L.blob = float(L.blob) * float(O.blob_scale)
+		L.trunk = [float(L.trunk[0]) * float(O.trunk_scale), float(L.trunk[1]) * float(O.trunk_scale)]
+		L.spacing = float(L.spacing) * float(O.spacing_scale)
+		L.blob_colour = O.blob_colour
+		tag = "Olive"
 	var spots := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4711
 	var sp := float(L.spacing)
-	for r in Island.resources("lemons"):
+	for r in Island.resources(kind):
 		var c: Vector2 = r.at
 		var rad := float(r.radius)
 		var x := -rad
@@ -2877,7 +2890,7 @@ func _placeholder_lemon_trees() -> void:
 	blob.height = float(L.blob) * 0.85
 	blob.radial_segments = 8
 	blob.rings = 4
-	var parts := [["PLACEHOLDER_LemonTreeSticks", trunk, L.trunk_colour, float(L.trunk[0]) * 0.5], ["PLACEHOLDER_LemonTreeBlobs", blob, L.blob_colour, float(L.trunk[0]) + float(L.blob) * 0.2]]
+	var parts := [["PLACEHOLDER_%sTreeSticks" % tag, trunk, L.trunk_colour, float(L.trunk[0]) * 0.5], ["PLACEHOLDER_%sTreeBlobs" % tag, blob, L.blob_colour, float(L.trunk[0]) + float(L.blob) * 0.2]]
 	for part in parts:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(part[2][0], part[2][1], part[2][2])
@@ -2893,7 +2906,7 @@ func _placeholder_lemon_trees() -> void:
 		mmi.material_override = mat
 		mmi.name = str(part[0])
 		add_child(mmi)
-	print("PLACEHOLDER lemon trees: %d sticks with blobs on %d lemon terraces" % [spots.size(), Island.resources("lemons").size()])
+	print("PLACEHOLDER %s trees: %d sticks with blobs on %d %s terraces" % [tag.to_lower(), spots.size(), Island.resources(kind).size(), tag.to_lower()])
 
 
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always

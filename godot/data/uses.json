@@ -210,6 +210,21 @@
    "tip": "Bakes focaccia from one flour of the town's stock each day: bread for eight families, itself included, carried to the bread stall. Flour comes from a mill, which grinds imported grain. Idle with no flour.",
    "colour_name": "wheat yellow",
    "brush": "baker"
+  },
+  "olive_grower": {
+   "label": "Olive growers",
+   "colour": [
+    0.56,
+    0.62,
+    0.4
+   ],
+   "ground": "workshop",
+   "pick": "An olive grower family (oil store below, home above)",
+   "now": "an olive grower's house",
+   "one": "olive grower's house",
+   "tip": "Grows olives on the olive terraces and has them pressed at the town's olive press: oil for six families, itself included, carried to the oil stall. Only near the olive terraces; idle without an olive press in the town (one press serves three families).",
+   "colour_name": "olive green",
+   "brush": "olive grower"
   }
  },
  "shop": {

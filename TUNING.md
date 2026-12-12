@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## S2 · Olive oil (v1.115)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Families one olive grower supplies (near, and at the edge of reach) | `trades.json` | `trades.olive_grower.feeds`, `least` | 6; 3 |
+| How near the terraces a grower must live; full yield within | `trades.json` | `near_within`, `full_within` | 70 m; 20 m |
+| Grower families one press serves | `trades.json` | `trades.olive_grower.press.each` | 3 |
+| Press needed at all | `trades.json` | `press_on` | true |
+| What the ship pays for oil | `trade_post.json` | `goods.oil.sell` | 1.5 |
+| Cost of the press and the oil stall | `coin.json` | `olive_press`, `oil_stall` | 40; 30 |
+| Where the olive terraces are, and their size | `islands/capraia.json` | `resources` (kind `olives`) | (56, -38), radius 10 |
+| Stand-in olive trees: size, spacing, colour | `trades.json` | `olive_trees` | 1.5 x lemon blobs, grey-green |
+
 ## S1 · Bread (v1.114)
 
 | What it does | File | Key | Now |

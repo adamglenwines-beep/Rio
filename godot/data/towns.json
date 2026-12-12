@@ -9,7 +9,8 @@
   "lemon_stall",
   "clothing_stall",
   "pottery_stall",
-  "bread_stall"
+  "bread_stall",
+  "oil_stall"
  ],
  "piazza_radius": 9.5,
  "well_keep": 3.4,

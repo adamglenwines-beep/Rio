@@ -81,6 +81,9 @@
   "flour": {
    "name": "flour",
    "stored": true
+  },
+  "oil": {
+   "name": "olive oil"
   }
  },
  "keep": {

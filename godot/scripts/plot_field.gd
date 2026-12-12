@@ -5319,6 +5319,19 @@ func _fill_service_popup(s: Dictionary) -> void:
 			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
 		if not Lime.on:
 			body.text += "\nLime is switched off in Test tools: the kiln does nothing."
+	if str(s.kind) == "olive_press" and Play.on:              # S2
+		var ptid := owner_town(s.at)
+		var growers := 0
+		for ph in plots.houses:
+			if ph.kind != "annex" and int(ph.get("town", -1)) == ptid and str(ph.get("use", "home")) == "olive_grower":
+				growers += maxi(1, int(ph.get("families", 1)))
+		var presses := (Towns.book(ptid).get("kept", []) as Array).count("olive_press")
+		var each_p := int(Trades.cfg.trades.olive_grower.press.each)
+		body.text = "Presses the olive growers' olives into oil. One press serves %d grower families.\n%s has %d olive grower famil%s and %d finished press%s (room for %d)." % [each_p, str(Towns.book(ptid).name), growers, "y" if growers == 1 else "ies", presses, "" if presses == 1 else "es", presses * each_p]
+		if growers == 0:
+			body.text += "\nNo olive growers yet: give a house near the olive terraces the function \"An olive grower family\"."
+		if not bool(Trades.cfg.get("press_on", true)):
+			body.text += "\nThe press rule is switched off in Test tools: growers need no press."
 	if Works.is_works(str(s.kind)) and Play.on:               # S1
 		var wb := Towns.book(owner_town(s.at))
 		var W: Dictionary = Works.cfg.works[str(s.kind)]
@@ -5949,6 +5962,11 @@ func _ui() -> void:
 	works_btn = _button(more_box, " Mills and works: %s " % ("on" if Works.on else "off"), "S1: a mill grinds imported grain into flour for the bakers each rent day. Off = mills stand idle (bakers then have no flour unless it is bought ready ground)", func():
 		Works.on = not Works.on
 		works_btn.text = " Mills and works: %s " % ("on" if Works.on else "off")
+		refresh(false))
+	var press_btn: Button
+	press_btn = _button(more_box, " Olive press needed: %s " % ("on" if bool(Trades.cfg.get("press_on", true)) else "off"), "S2: olive grower families make oil only if their town has an olive press (one press serves three families). Off = growers need no press", func():
+		Trades.cfg["press_on"] = not bool(Trades.cfg.get("press_on", true))
+		press_btn.text = " Olive press needed: %s " % ("on" if bool(Trades.cfg.press_on) else "off")
 		refresh(false))
 	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():

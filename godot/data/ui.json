@@ -40,7 +40,8 @@
    "pottery_stall": "clothing_stall",
    "lime_kiln": "store_house",
    "bread_stall": "lemon_stall",
-   "mill": "store_house"
+   "mill": "store_house",
+   "oil_stall": "lemon_stall"
   },
   "jobs": {
    "home": "home",
@@ -54,7 +55,8 @@
    "clothing_workshop": "clothing_workshop",
    "clay_digger": "quarry",
    "potter": "clothing_workshop",
-   "baker": "clothing_workshop"
+   "baker": "clothing_workshop",
+   "olive_grower": "lemon_grower"
   },
   "bar_short": 92
  },
@@ -228,6 +230,7 @@
     "clothing_stall",
     "pottery_stall",
     "bread_stall",
+    "oil_stall",
     "market_stall",
     "osteria"
    ]

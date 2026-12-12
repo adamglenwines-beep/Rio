@@ -15,7 +15,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them. M3: pottery = pots bought at a pottery stall in reach; met only by what the potters bring.",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them. M3: pottery = pots bought at a pottery stall in reach; met only by what the potters bring. S2: oil = olive oil bought at an oil stall in reach; met only by what the olive growers bring. No level asks for it yet (it is for level 4, chunk H1).",
   "water": {
    "from": [
     "fountain",
@@ -100,6 +100,12 @@
   "pottery": {
    "from": [
     "pottery_stall"
+   ],
+   "reach": 220
+  },
+  "oil": {
+   "from": [
+    "oil_stall"
    ],
    "reach": 220
   }
@@ -515,7 +521,7 @@
   },
   "olive_press": {
    "name": "olive press",
-   "serves": "for its looks: no rule yet",
+   "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
    "needs_spring": false,
    "props": [],
    "building": "Press",
@@ -1119,6 +1125,47 @@
     0.6
    ],
    "box_name": "flour"
+  },
+  "oil_stall": {
+   "name": "oil stall",
+   "serves": "olive oil, if an olive grower in reach brings it and a plain home in reach gives a seller. No family needs oil yet (level 4 will); unsold oil goes to the trading ship",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_wine_oil",
+     "at": [
+      0,
+      0.84,
+      0
+     ],
+     "yaw": 0,
+     "variant": "Fill2"
+    },
+    {
+     "prop": "olive_basket",
+     "at": [
+      1.35,
+      0,
+      0.35
+     ],
+     "yaw": 20
+    }
+   ],
+   "box": [
+    0.56,
+    0.62,
+    0.4
+   ],
+   "box_name": "olive green"
   }
  },
  "springs": {
