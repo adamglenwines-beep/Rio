@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.94 | Outposts | A work camp at a quarry rock or wood on another island, with no town: a boat ferries workers out each morning and brings the stone or wood home each evening |
 | v1.93 | Trade post | A trade post by a dock: choose what to export and import; a ship calls every second day, buys your surplus for coin and sells what you ordered |
 | v1.92 | Boat routes | Set up your own routes at a dock: which boat, which good (or coin), to which town; the boat sails daily and the goods show on the receiving town's stall |
 | v1.91 | Founding by boat | Click a dock, choose a boat and its cargo (stone, coin, food, wood) and settler families, then build a well on a spring of another island: the boat sails there, its load founds the town, and the settlers move in |
@@ -84,6 +85,20 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.94 · Outposts
+**See it:** open the game (hard refresh); the label reads **v1.94 · Outposts**. With a dock in your town and a few families with no job: press **M**, click **Pal**; **Build → Harbour → Outpost camp** (40 coin) and click on or beside a **Stone** or **Woods** label there. **Functions → click the camp** to set the boat and the worker families. Watch the sea between the islands early and late in the day; each rent day the toast says what came home.
+![v1.94 outpost](godot/screenshots/review/v1.94-outpost.jpg)
+*Top: the quarry camp on Palmaria (the small pale building at the top of the dark slope) with its pop-up, and the tartana lying off the shore at midday. Bottom: three moments of the boat's day seen from high up, Porto Vecchio left and Palmaria right: mid-morning on the way out, midday at the island, evening on the way home.*
+- **What changed:** a resource on an island with no town can be worked from home. A camp takes its kind from the resource it stands at: quarry camp (stone) or woodcutters' camp (wood). Each worker family brings home 2 a day, up to what the boat holds. Workers are families with no job; if fewer are free than sent, fewer go, and if the town cannot pay the boat nothing sails and the pop-up says why.
+- **The scripted game:** a quarry camp on Palmaria for Porto Vecchio, 357 m from the dock's end; a gozzo was refused ("Too far for a gozzo: the camp is 357 m from the dock and it can serve 300 m"); the tartana ferried 3 families and brought home 6 stone a day, and the town's stone went from 0 to 12 in two days. A camp on the town's own island and one away from any resource were refused with the reason. **The script added 100 coin to Porto Vecchio first** (the camp's 40 and 60 to spare): the town ends its own script with 5 coin, and on the first try the boat could not be paid.
+- **Claude's read:** the rule works and the boat's day shows. The camp itself looks poor: it is the wood store's model on a pale pad, and on Palmaria's steep dark west face it sits perched on the slope.
+- **Weak points, plainly:** (a) **no camp model of its own** (wood store stand-in), and no workers, stone heap or landing place are drawn at the camp. (b) The workers stay drawn at home: nobody is seen boarding, and the boat's deck is empty. (c) The boat sails a straight line from the dock's end to the shore nearest the camp; nothing stops that line crossing land from another dock. (d) The camp can be placed on steep ground. (e) Only stone and wood have camps; fishing grounds, vines and lemons do not. (f) Camp workers still count as free for settling a new town the same day.
+- **Not checked:** two camps for one town in a game (the rule shares the free families between them; tested in the rules only for one), frame rate with several boats.
+- **Only you can judge:** what a camp should look like; the yield (2 a family a day against a quarry house at home).
+- **Checks:** rule tests 0 failed in 18 files (outposts 30 checks); the scripted game PASS; screen check with the camp pop-up open at 1280 and 1920 wide: 0 faults. Played straight after the routes and trade scripts the outpost script fails, rightly: those scripts give every free family a job, so the camp reports "No family at home is free to go".
+- **Switch:** `outposts.json` `on: false` stops the boats (camps already built stay).
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.93 · Trade post
 **See it:** open the game (hard refresh); the label reads **v1.93 · Trade post**. With a dock built: **Build → Harbour → Trade post** (120 coin and 6 stone) and click ground within 45 m of the dock. **Functions → click the trade post**: switch on the goods to export, press **more** on what to import. Every second day, around mid-morning, a ship ties up at the dock's end; the toast says what it bought and sold.

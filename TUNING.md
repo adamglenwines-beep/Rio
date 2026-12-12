@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J5 · Outposts (v1.94)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Which resources give a camp, and what a worker family brings home a day | `outposts.json` | `kinds.<resource>.per_worker` | stone 2 · wood 2 |
+| How far from the resource's edge a camp may stand | `outposts.json` | `kinds.<resource>.within` | 30 m |
+| What each boat ferries (families), brings home (units), how far it serves, coin a day | `outposts.json` | `boats.<type>.crew`, `.hold`, `.reach`, `.upkeep` | gozzo 2 / 6 / 300 m / 1 · tartana 4 / 12 / 600 m / 2 · leudo 6 / 24 / 600 m / 4 |
+| What a new camp starts with | `outposts.json` | `start` | tartana, 2 families |
+| When in the day the boat crosses | `outposts.json` | `sail.out`, `sail.home` | out 0.08 to 0.3 · home 0.68 to 0.92 |
+| Price of a camp | `coin.json` | `costs.outpost` | 40 coin |
+
 ## J6 · Off-map trade post (v1.93)
 
 | What it does | File | Key | Now |

@@ -2577,3 +2577,67 @@ were in the island run.
   (`households.json services.trade_post`).
 - **Not done:** grain imports (no grain in the game); a build-card picture of its own.
 - Prices are first guesses; said in the review that they look too generous.
+
+### J5 · Outposts → v1.94 · Outposts
+- Rules in `outposts.gd` (30 checks). A camp is a placed building with an `outpost` record; it belongs to the town
+  in the top bar. **Reading taken:** the "assigned boat" is chosen in the camp's pop-up by type; it is the camp's
+  own boat, not one of the town's fishing boats or route boats.
+- First scripted try: FAIL, the town could not pay the boat after its own upkeep; the script now adds coin to spare
+  and says so.
+- **Placeholder:** the camp is the wood store's model. Marked in the review.
+
+### End of the weekend run (12 Dec 2026): final report
+
+**Finished and published (19 chunks, v1.76 to v1.94).** Every chunk in `claude/weekend-run-plan.md` is ticked.
+
+| Part | Chunks and versions |
+|---|---|
+| Foundations | F1 v1.76 towns separate · F2 v1.77 time and coin · F3 v1.78 slimmer Build strip · F4 v1.79 Blender buildings |
+| Goods and growth | G1 v1.80 shellfish · G2 v1.81 lemons · G3 v1.82 wine · G4 v1.83 clothing (placeholder chain) · G5 v1.84 church ladder · G6 v1.85 approval · G7 v1.86 house levels · G8 v1.87 town levels and perks · G9 v1.88 tidy-up |
+| Islands and boats | J1 v1.89 three islands in one sea · J2 v1.90 Giannutri and Palmaria · J3 v1.91 founding by boat · J4 v1.92 boat routes · J6 v1.93 trade post · J5 v1.94 outposts |
+
+- **In progress:** nothing. `godot-v1` and `main` are the same commit (v1.94). The `run/*` branches are all merged.
+- **Order:** the last three went out as J4, J6, J5 (the routes branch had been built on the trade post's).
+- **Skipped whole:** nothing.
+- **Parts dropped or left as stand-ins (each is in its `REVIEW.md` entry):**
+  - Palmaria's shape is invented (J2); the outpost camp is the wood store's model (J5); the trade post uses the
+    dockhouse's card picture (J6); lemon trees and the clothing chain are the placeholders the plan allowed.
+  - J4: routes go town to town, not store to store; how often is set by the boat type.
+  - J6: no grain imports (the game has no grain).
+  - J3 and J5: settlers and workers are counted onto boats but not drawn aboard; boats sail straight lines.
+  - G9: trade colours and stall canopies were not changed; the shrine and wood store keep a pale pad.
+- **What got worse:**
+  - Start-up is 1.14 to 1.22 times v1.75's with three islands (limit was 1.5).
+  - Coin is easy with a trade post and a few winemakers (112 coin a call): the v1.77 coin balance is loosened.
+  - The dock's pop-up is long (founding by boat and routes share it).
+  - The two new islands are barer than Capraia (no cliff rocks, terrace walls or vines); Palmaria's west side is
+    dark steep faces.
+  - On a sloping piazza a stall's downhill legs can hang just above the cobbles (v1.88).
+  - Distances to resources in a house's pop-up are measured across islands ("lemons 477 m").
+- **Not seen in a real browser:** everything was checked with the browser's renderer on this machine, never on the
+  live site (it cannot be opened from here). Frame rate with three islands and several boats is unmeasured.
+- **Browser download:** `godot-web/index.pck` is 61,731,800 bytes (61.7 MB, 58.9 MiB); the limit is 100 MiB.
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ and the label should read **v1.94 · Outposts**
+  (hard refresh).
+
+**How to play the new things, step by step**
+1. *A town on Capraia:* Build → Well on a blue spring ring; Roads; Approve plots; Functions to give houses trades
+   (fishing, shellfish, lemon grower, winemaker, quarry, woodcutter); Build → Food and market for the stalls.
+2. *Levels:* keep needs met and houses rise a level (they want two, then three kinds of food, clothing, an
+   osteria); the town's name in the top bar shows "+1" when it has a development point: click its well to spend it.
+3. *A dock:* Build → Harbour → Dock on the shore. Everything by sea starts from a dock.
+4. *Found a town by boat:* Functions → click the dock → "Found a town by boat": set stone, coin, food and settler
+   families, Load the boat. Press M, click Gia or Pal on the small map, Build → Well on a spring there. A day or
+   two later the town is founded; draw a lane and approve plots there and the settlers move in.
+5. *A boat route:* with two towns that each have a dock, Functions → click the sending dock → press Carry, To and
+   Boat until they read right → Set up this route. The receiving town needs a stall for that good.
+6. *A trade post:* Build → Harbour → Trade post within 45 m of the dock. Functions → click it → switch on exports,
+   press "more" on imports. A ship calls every second day.
+7. *An outpost:* with a dock and families with no job, press M, click Pal, Build → Harbour → Outpost camp on a Stone
+   or Woods label. Functions → click the camp to set its boat and workers.
+
+**Where to look:** `REVIEW.md` (one entry per version, newest first, each ending with a Verdict line for you),
+`TUNING.md` (every number worth changing, newest first), `godot/README.md` (what each version added).
+
+**What I would tune next:** trade post prices (too generous); a real camp model and a proper Palmaria; a panel of
+its own for boats (founding, routes, outposts) in place of the long dock pop-up; boats that steer round land.

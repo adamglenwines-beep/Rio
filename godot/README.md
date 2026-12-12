@@ -1507,3 +1507,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   calls, buys them and the stored goods above what the town keeps, and sells the imports ordered.
 - The ship (the leudo under sail) comes in from the open sea, lies across the end of the dock and leaves.
 - `--play --island --playtest --trade` plays four days and prints PASS; `--tradedays=3` stops on a ship day.
+
+## v1.94 · Outposts (12 Dec 2026, weekend run chunk J5)
+- `Outposts` (`scripts/outposts.gd`, numbers in `data/outposts.json`, tests `tests/outposts_test.gd`).
+- Build → Harbour → Outpost camp, placed at a quarry rock or a wood on an island other than the town's own. It
+  belongs to the town shown in the top bar, which needs a dock. Nobody lives there.
+- Each rent day a boat ferries families with no job out in the morning and home in the evening; the day's stone or
+  wood goes into the home town's stock, and the boat is paid from its purse.
+- The camp's pop-up sets the boat and the number of worker families and says what came home yesterday.
+- The camp uses the wood store's model for now. `--play --island --playtest --outpost` plays two days: PASS.

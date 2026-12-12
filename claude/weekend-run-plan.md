@@ -195,7 +195,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   boat, which goods, from which store to which store, how often. Goods and coin move only this
   way (villages stay separate otherwise). A small route panel. *Done when* a route carries fish
   from one town to another and the receiving town's market shows it.
-- [ ] **J5 · Outposts.** A **resource site with no town** (for example a quarry or shellfish
+- [x] v1.94 **J5 · Outposts.** A **resource site with no town** (for example a quarry or shellfish
   spot on another island or a far shore). Workers are **ferried over in the morning and back in
   the evening** by a boat the player assigns; they live in their home town. What they produce
   goes home on the boat. *Done when* an outpost on another island supplies its home town and

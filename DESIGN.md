@@ -354,6 +354,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
   `trade_post.json`.
+- **Outposts** (v1.94): a work camp at a stone or wood resource on another island, with no town; a boat
+  ferries families with no job out each morning and brings the produce home each evening (`outposts.json`).
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
