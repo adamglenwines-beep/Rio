@@ -1532,6 +1532,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.128 · Sea chart (13 Dec 2026, depth run chunk X3)
+- New `scripts/chart.gd` (`Chart`): `seen`, `trips`, `version`, `reset(home)`, `known`, `see`, `cannot`, `send`,
+  `day`, `at`, `boats_away`. Data `data/chart.json`. Test `tests/chart_test.gd` (17 checks). No drawing in it.
+- `plot_field.gd`: `isle_name_at`, `charted_at`, `uncharted`, `explore(tid, isle, boat)`, `charts_day()` (rent day;
+  also marks islands with towns or outposts); `boats_held` counts boats away exploring; wells and outposts refused
+  on uncharted islands; spring rings hidden there; dock Boats page has Explore buttons; Test tools "Sea chart".
+- `main.gd`: `_chart_look()` (run when `Chart.version` changes): chart shader as material override on the island's
+  ground pieces, its nodes in `chart_hide` hidden (boulders now one mesh per island, marks one root mesh per island,
+  terrace walls), a sign, "?" on the small map; `_crags_rehide` hides crag instances on uncharted islands.
+  `--playtest` (without `--chart`) and `--nochart` turn the chart off.
+- New `shaders/chart.gdshader`.
+- `fresh_start.gd`: steps `explore` and `charted`. Download: index.pck 62,493,212 bytes (59.6 MiB).
+
 ## v1.127 · Portoro (12 Dec 2026, depth run chunk X2)
 - `origins.gd`: `luxury_on()`, `luxury_for(kind)`, `luxury_held(book)`, `take_of(book, origin, n)`.
 - `coin.gd`: price text, `cannot_afford` and `pay` know the church's Portoro. `towns.gd`: `level_missing` reads

@@ -2960,3 +2960,13 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   `run/X1`, also never merged). Fable's X1 and this session's X1 were the same idea; this session's was already
   live, so Fable's X1 stays unmerged on its branch, and X2's changes were carried onto `godot-v1` by hand (its
   X1 parts left out) and checked again here: tests and fresh start below.
+
+### X3 · An unexplored sea chart → v1.128 · Sea chart
+- Islands not yet reached are drawn in a chart shader with nothing marked; an exploring boat from a dock charts
+  one; wells and camps only on charted islands. Switch "Sea chart".
+- **Readings taken:** "until a boat sails there" = an exploring trip (new), or a town or outpost on the island.
+  The exploring boat is the town's own and is away out and back. Refusing a well on an uncharted island (rather
+  than warning) so the chart is a rule, not only a look. The look is on by default because it is the chunk's point.
+- **Fresh start, three tries:** (1) PASS but 113 days: the explore step came too early and waited 9 days for coin,
+  and the boat's target on Palmaria was on land (21 days at sea); (2) target moved to the first open water off the
+  island, step moved later: PASS in 99 days; (3) after the look fixes: PASS in 99 days.

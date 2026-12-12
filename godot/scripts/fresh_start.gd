@@ -174,6 +174,22 @@ func _do(s: Dictionary) -> String:
 			if why == "":
 				field.refresh(false)
 			return why
+		"explore":                                          # X3: send a boat to chart an island
+			if Chart.known(str(s.island)):
+				return ""
+			if Chart.going(str(s.island)):
+				return ""
+			var why_e: String = field.explore(tid, str(s.island), str(s.get("boat", "gozzo")))
+			if why_e != "":
+				return "waiting to explore %s: %s" % [str(s.island), why_e]
+			_say("%s sends a %s to chart %s (%d m, %d days out); purse now %d" % [str(b.name), str(s.get("boat", "gozzo")), str(s.island), int(field.explore_metres), int(Chart.trips[-1].out), int(b.purse)])
+			return ""
+		"charted":                                          # X3: wait until a boat has reached the island
+			if not Chart.known(str(s.island)):
+				return "waiting for the exploring boat to reach %s" % str(s.island)
+			_say("%s is charted" % str(s.island))
+			_mark("charted")
+			return ""
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
 			var dh = null

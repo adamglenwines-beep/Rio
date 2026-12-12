@@ -563,6 +563,9 @@ func boats_held(tid: int, skip = null) -> Dictionary:
 			used[str(sv.outpost.boat)] = int(used.get(str(sv.outpost.boat), 0)) + 1
 	if not boat_load.is_empty() and int(boat_load.from) == tid:
 		used[str(boat_load.boat)] = int(used.get(str(boat_load.boat), 0)) + 1
+	var away := Chart.boats_away(tid)                          # X3: boats away exploring
+	for k in away:
+		used[k] = int(used.get(k, 0)) + int(away[k])
 	return used
 
 
@@ -961,6 +964,89 @@ func send_boat(site_at: Vector2) -> String:
 	if game_ui:
 		game_ui.toast(note)
 	return ""
+
+
+## X3: the island a spot is on, by name ("" = open sea or not the island map).
+func isle_name_at(at: Vector2) -> String:
+	if land != "island":
+		return ""
+	var i := Island.which_at(at)
+	return str(Island.isles[i].name) if i >= 0 else ""
+
+
+## X3: is the island under this spot charted (always true off the island map or with the chart off)?
+func charted_at(at: Vector2) -> bool:
+	var nm := isle_name_at(at)
+	return nm == "" or Chart.known(nm)
+
+
+## X3: the islands not yet charted, by name, in the order of the sea's file.
+func uncharted() -> Array:
+	var out := []
+	if land != "island" or not Chart.on:
+		return out
+	for S in Island.isles:
+		if not Chart.known(str(S.name)):
+			out.append(str(S.name))
+	return out
+
+
+var explore_metres := 0.0                                    # X3: the last exploring boat's course, for the scripted game's report
+
+## X3: send one of the town's boats to chart an island. "" or why not.
+func explore(tid: int, isle: String, boat: String) -> String:
+	var d = _dock_of(tid)
+	var has := -1 if not Boatyard.on else int(boat_book(tid).get("boats", {}).get(boat, 0))
+	var why := Chart.cannot(isle, boat, has, int(Towns.book(tid).purse), d != null)
+	if why != "":
+		return why
+	var i := Island.index_of(isle)
+	var S: Dictionary = Island.isles[i]
+	var a: Vector2 = (d.at as Vector2) + (d.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 6.0)
+	var mid: Vector2 = S.at
+	var b: Vector2 = mid + (a - mid).normalized() * float(S.half)   # off the island's near side: the first open water from its middle
+	var dd := 0.0
+	while dd < float(S.half):
+		var q: Vector2 = mid + (a - mid).normalized() * dd
+		if height(q.x, q.y) < -1.0:
+			b = q + (a - mid).normalized() * 8.0
+			break
+		dd += 4.0
+	var course := sea_path(a, b)
+	var days := Voyages.days_for(boat, SeaLanes.length(course) if course.size() >= 2 else a.distance_to(b))
+	var bk := Towns.book(tid)
+	bk.purse = int(bk.purse) - int(Chart.cfg.provisions)
+	Records.note(tid, "coin", "building", int(Chart.cfg.provisions))
+	Chart.send(tid, isle, boat, days, a, b, course)
+	explore_metres = SeaLanes.length(course) if course.size() >= 2 else a.distance_to(b)
+	note = "A %s sails from %s to chart %s: %d day%s out, as many back." % [boat, str(bk.name), str(S.cfg.get("name", isle)), days, "" if days == 1 else "s"]
+	if game_ui:
+		game_ui.toast(note)
+	return ""
+
+
+## X3: the end of a rent day for the exploring boats; every island with a town or an outpost
+## on it counts as reached. Returns what happened ("" = nothing).
+func charts_day() -> String:
+	if land != "island":
+		return ""
+	var res := Chart.day()
+	for tid in Towns.ids():
+		var tn := isle_name_at(Towns.book(tid).at as Vector2)
+		if tn != "":
+			Chart.see(tn)
+	for sv in services:
+		if sv.has("outpost"):
+			var on_ := isle_name_at(sv.at as Vector2)
+			if on_ != "":
+				Chart.see(on_)
+	var said := ""
+	if not res.charted.is_empty():
+		services_changed()                                     # its springs get their rings
+	for nm in res.charted:
+		var S2: Dictionary = Island.isles[Island.index_of(str(nm))]
+		said = "%s is charted: its springs, quarries and fishing grounds are marked now." % str(S2.cfg.get("name", nm))
+	return said
 
 
 ## The end of a rent day for the boats at sea: those that arrive land their load. Stone and
@@ -2813,6 +2899,8 @@ func springs() -> Array:
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 	var clicked := at
+	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
+		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
 	if not chk.ok:
 		return chk.why
@@ -3427,7 +3515,7 @@ func services_changed() -> void:
 		var used := false
 		for s in services:
 			used = used or (s.at as Vector2).distance_to(q) < 0.5
-		if used:
+		if used or not charted_at(q):                          # X3: no spring marked on an uncharted island
 			continue
 		var cen := Vector3(q.x, (height(q.x, q.y) if hill else 0.0) + 0.25, q.y)
 		for k in 16:
@@ -4618,6 +4706,9 @@ func _play_tick(delta: float) -> void:
 		var landed := voyages_day()                               # J3: boats that land today
 		if landed != "":
 			told = landed
+		var charted := charts_day()                               # X3: exploring boats reach an island
+		if charted != "" and told == "":
+			told = charted
 		var camps := outposts_day()                               # J5: the outposts' boats come home
 		if camps != "" and told == "":
 			told = camps
@@ -5042,6 +5133,7 @@ func new_game() -> void:
 	Coin.reset()
 	Trades.reset()
 	Voyages.reset()
+	Chart.reset(str(Island.sea.get("home", "")) if land == "island" else "")   # X3: only the home island is charted
 	boat_load = {}
 	last_fams = []
 	fams_by = {}
@@ -5988,6 +6080,29 @@ func _fill_service_popup(s: Dictionary) -> void:
 		bl.text = town_boat_lines(int(s.get("town", 0)))
 		bl.name = "DockBoats"
 		picker_box.add_child(bl)
+		var etid := int(s.get("town", 0))
+		for t in Chart.trips:                                      # X3: boats away exploring, and more to send
+			if int(t.from) == etid:
+				var el := GameUI.style_label(Label.new(), "quiet")
+				el.text = "A %s is away charting %s: %s." % [str(t.boat), str(Island.isles[Island.index_of(str(t.isle))].cfg.get("name", t.isle)), ("%d day%s to get there" % [int(t.out), "" if int(t.out) == 1 else "s"]) if int(t.out) > 0 else ("home in %d day%s" % [int(t.back), "" if int(t.back) == 1 else "s"])]
+				picker_box.add_child(el)
+		for isle in uncharted():
+			var ename := str(Island.isles[Island.index_of(isle)].cfg.get("name", isle))
+			var eboat := "gozzo"
+			for k in Chart.cfg.boats:
+				if not Boatyard.on or int(boat_book(etid).get("boats", {}).get(k, 0)) > 0:
+					eboat = str(k)
+					break
+			var ewhy := Chart.cannot(isle, eboat, -1 if not Boatyard.on else int(boat_book(etid).get("boats", {}).get(eboat, 0)), int(Towns.book(etid).purse), true)
+			var eb := GameUI.style_button(_button(picker_box, " Explore %s: send a %s (%d coin) " % [ename, eboat, int(Chart.cfg.provisions)], "X3: the boat sails to %s and back. Until a boat gets there the island is an old chart: nothing marked, no well or camp can be placed. The town has one %s fewer while it is away." % [ename, eboat] + ("" if ewhy == "" else " Cannot: " + ewhy), func():
+				var w := explore(etid, isle, eboat)
+				if w != "" and game_ui:
+					game_ui.toast(w)
+				refresh(false)
+				_fill_service_popup(s)))
+			eb.name = "Explore_" + isle
+			eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			eb.disabled = ewhy != ""
 	if is_dock and dock_tab == "found":
 		if bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
 			_boat_panel(s)                                        # J3: found a town by boat
@@ -6472,6 +6587,11 @@ func _ui() -> void:
 	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
+		refresh(false))
+	var chart_btn: Button
+	chart_btn = _button(more_box, " Sea chart: %s " % ("on" if Chart.on else "off"), "X3: islands no boat has reached are an old chart (nothing marked, no well or camp can be placed) until a boat explores them from a dock. Off = every island is known, as before v1.128", func():
+		Chart.on = not Chart.on
+		chart_btn.text = " Sea chart: %s " % ("on" if Chart.on else "off")
 		refresh(false))
 	var docks_btn: Button
 	docks_btn = _button(more_box, " Docks matter: %s " % ("on" if Haul.docks_on else "off"), "X1: a dockhouse makes its town's dock load and land boats faster (more with each level), and stone and timber go by boat only between two docks. Off = a dockhouse is for looks and heavy goods land on a beach, as before v1.126", func():
