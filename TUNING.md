@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K2 · Sea lanes (v1.96)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Size of the squares the sea is cut into (smaller = closer to shore, slower to work out) | `sea_lanes.json` | `cell` | 5 m |
+| How deep the water must be to sail, and how much room each side | `sea_lanes.json` | `depth`, `keep` | 0.7 m · 4 m |
+| How far from a dock's end the nearest sailable water is looked for | `sea_lanes.json` | `snap` | 60 m |
+| Boats steer round land at all | `sea_lanes.json` | `on` | true |
+
+Knock-on: an outpost boat's reach and a founding boat's days are now counted along the course. The quarry camp on
+Palmaria is 357 m from Porto Vecchio's dock either way; Cala dello Spalmatoio is 678 m by sea (510 m straight), so
+the leudo (450 m a day) takes two days, as before.
+
 ## K1 · The fresh-start game (v1.95)
 
 These were retuned so a new town can pay its way from nothing. The fresh-start game

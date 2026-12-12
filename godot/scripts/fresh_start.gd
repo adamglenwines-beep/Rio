@@ -28,6 +28,7 @@ var _camp = null
 var _site = null
 var quiet := false
 var _last_stored := -99
+var _courses := []                # K2: courses of boats that have landed (the founding boat)
 
 
 static func ready() -> void:
@@ -205,6 +206,8 @@ func _do(s: Dictionary) -> String:
 				return why
 			_site = field.services[-1]
 			towns.append(int(_site.town))
+			if not Voyages.list.is_empty():
+				_courses.append(Voyages.list[-1].get("path", PackedVector2Array([Voyages.list[-1].a, Voyages.list[-1].b])))
 			_say("%s loads %s and sends it to found a town on %s; purse now %d" % [str(b.name), Voyages.words(str(s.boat), cargo, int(s.settlers)), str(s.island), int(b.purse)])
 			return ""
 		"founded":
@@ -469,6 +472,16 @@ func _report(ms: int, plan_done: bool) -> bool:
 	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)" % [top, int(C.pile_above), over, int(C.pile_days_most)])
 	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
 	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
+	# K2: every boat course of the game keeps to the water
+	var over_land := 0
+	var cl := PackedStringArray()
+	for c in field.boat_courses() + _courses:
+		var straight: float = (c[0] as Vector2).distance_to(c[-1])
+		if SeaLanes.crosses_land(c) != null:
+			over_land += 1
+		cl.append("%d m (straight %d m, %d legs)" % [int(SeaLanes.length(c)), int(straight), (c as PackedVector2Array).size() - 1])
+	print("Fresh start: boat courses: %s; %d of %d cross land" % [", ".join(cl), over_land, cl.size()])
+	ok = ok and over_land == 0
 	print("Fresh start: top-ups by the script: 0 (it has no way to add any)")
 	print("Fresh start: %s" % ("PASS" if ok and coin_ok else "FAIL (%s)" % ("coin piles up" if ok else "not everything was reached")))
 	var out := FileAccess.open("user://fresh_start_curve.json", FileAccess.WRITE)

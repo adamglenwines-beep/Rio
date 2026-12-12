@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.96 | Sea lanes | Founding, route and outpost boats and the trading ship now steer round headlands and islands over deep water, never across land; a Test tools switch draws their courses |
 | v1.95 | A game you can start | A new game can now be played from one fishing house to a second town across the sea with nothing added by hand: a scripted game does it in 68 days. Upkeep and trade post prices retuned; the town is worked out again every day |
 | v1.94 | Outposts | A work camp at a quarry rock or wood on another island, with no town: a boat ferries workers out each morning and brings the stone or wood home each evening |
 | v1.93 | Trade post | A trade post by a dock: choose what to export and import; a ship calls every second day, buys your surplus for coin and sells what you ordered |
@@ -86,6 +87,24 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.96 · Sea lanes
+**See it:** open the game (hard refresh); the label reads **v1.96 · Sea lanes**. Set up a boat route or found a town by boat, then open **Test tools** and press **Show boat courses**: a pale line on the water shows where each boat sails. Press **M** for the whole sea.
+![v1.96 sea lanes](godot/screenshots/review/v1.96-sea-lanes.jpg)
+*From the fresh-start game on day 61, courses shown. Left: the whole sea, Porto Vecchio's routes to the new town on Giannutri (bottom right) and its quarry camp's boat to Palmaria (top right). Right: the route rounds Giannutri's northern arm and comes into the cove to the dock; the straight line would cross the arm and the town.*
+- **What changed:** boats work out a course over water deep enough to sail, the standard way games do it (a grid over the sea and a shortest-path search, then straightened). The bow swings through each turn. A founding boat's days and an outpost boat's reach are counted along the course sailed.
+- **The test:** a dock's end every 30 degrees round each of the three islands, plus the scripted games' two docks: 36 in all, each sailed to every other. **1,260 courses, none over land.** Straight lines would have crossed land on 904 of them. The most roundabout course is 3.7 times the straight line (opposite sides of Capraia); the longest is 990 m.
+- **The fresh-start game** still passes; its five courses are 357 to 679 m and none crosses land.
+- **Claude's read:** the rule is sound and cheap (a course is worked out once, about 26 thousandths of a second, and kept). In the pictures the turns are sharp corners on the line; the boat itself swings its bow over 8 m, which should look right at boat scale but I have only seen stills.
+- **Weak points, plainly:**
+  - (a) Three routes between the same two docks sail almost on top of each other (the three lines in the picture).
+  - (b) The fishing boats are not changed: they already kept to water with their own rule.
+  - (c) The first and last few metres, between a dock's end and the nearest deep square, are a straight hop; in a very tight cove that hop could touch the shallows (it did not in any of the 1,260 courses).
+  - (d) Boats do not avoid each other or the breakwater pieces.
+- **Only you can judge:** how the turns look in motion, and whether boats should keep further off the shore (`sea_lanes.json keep`).
+- **Checks:** rule tests 0 failed in 19 files (sea lanes 16 checks); fresh-start game PASS; screen check at three sizes 0 faults.
+- **Switch:** Test tools → **Boats steer round land: off**, or `sea_lanes.json` `on: false`, or `--nosealanes`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.95 · A game you can start
 **See it:** open the game (hard refresh); the label reads **v1.95 · A game you can start**. Nothing new on screen: start a new game and play. What changed is that it can now be done without running out of coin.
