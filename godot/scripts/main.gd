@@ -3923,6 +3923,7 @@ func _materials() -> void:
 	roof.shader = load("res://shaders/roof.gdshader")
 	mats["roof"] = roof
 	Origins.ready()                                      # M2: the slate roof of a town that has slate
+	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
 	if not SR.is_empty():
 		var sroof := ShaderMaterial.new()

@@ -33,10 +33,14 @@ static func tint(origin: String, mix: float) -> Color:
 	return Color(1, 1, 1).lerp(Color(c.r / p.r, c.g / p.g, c.b / p.b), clampf(mix, 0.0, 1.0))
 
 
+static var force_slate := false   # for pictures (--allslate)
+
 ## M2: the roof a building gets on the day it is built: "slate" if its town holds slate.
 static func roof_for(book: Dictionary) -> String:
 	if not looks:
 		return "tile"
+	if force_slate:
+		return "slate"
 	return "slate" if roofing(heap(book)) >= int(cfg.looks.get("slate_least", 1)) else "tile"
 
 

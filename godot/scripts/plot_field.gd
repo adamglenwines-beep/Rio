@@ -4758,6 +4758,10 @@ func _sync_houses() -> void:
 		var ls := look_stone(h)                              # M2: its own stone, and slate if the town had it
 		if ls != "":
 			spec["stone_tint"] = Origins.tint(ls, float(Origins.cfg.looks.trim_mix))
+			var wt := Origins.tint(ls, float(Origins.cfg.looks.get("wall_mix", 0.0)))   # the plaster leans a little to the local stone
+			spec["tint"] = (spec.tint as Color) * wt
+			if spec.has("ground_tint"):
+				spec["ground_tint"] = (spec.ground_tint as Color) * wt
 			if house_roof(h) == "slate" and mats.has("roof_slate"):
 				spec["mat_roof"] = "roof_slate"
 		if Uses.cfg.uses[h.use].ground == "workshop":
