@@ -5,6 +5,22 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M3 · Clay and pottery (v1.110)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Clay a digger family digs a day | `trades.json` | `trades.clay_digger.yield` | 3 |
+| How near a clay bank the digger's house must be | `trades.json` | `trades.clay_digger.near_within` | 60 m |
+| Families one potter family supplies | `trades.json` | `trades.potter.feeds` | 10 |
+| Clay a potter family uses a day | `trades.json` | `trades.potter.uses.each` | 1 |
+| Roof tiles a working potter family adds a day | `trades.json` | `trades.potter.also.each` | 1 |
+| Which level needs pottery | `households.json` | `levels.3.needs` | level 3 |
+| How far a family walks to the pottery stall | `households.json` | `needs.pottery.reach` | 220 |
+| Stall cost and upkeep | `coin.json` | `costs.pottery_stall`, `upkeep.pottery_stall` | 30, 1 |
+| Trading ship prices | `trade_post.json` | `goods.pottery.sell`, `goods.tiles.sell`, `goods.clay.buy` | 1.25, 1, 2 |
+| Carrying weight of clay and tiles | `carrying.json` | `weights` | 1.5 each |
+| Each clay bank's place, size and colour | `data/islands/*.json` | resource of kind `clay` | red, pale, grey |
+
 ## M2 · Local materials (v1.109)
 
 | What it does | File | Key | Now |

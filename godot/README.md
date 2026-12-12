@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.110 · Clay and pottery (12 Dec 2026, depth run chunk M3)
+- All data: trades `clay_digger`, `potter` (`also` = by-product into the stock, new in `Trades.work`), stall
+  `pottery_stall`, good `pottery`, stored goods `clay` and `tiles`, need `pottery` at level 3, island resources of
+  kind `clay` with a `colour`.
+- `PlotField.town_clay(tid)`, `clay_colour(tid)`; a service prop with `"clay": true` is painted that colour.
+- Icons are stand-ins (ui.json → icons.cards / jobs).
+- Fresh start: steps for the digger, two potters, the stall and exports; mark `pottery`.
+
 ## v1.109 · Local materials (12 Dec 2026, depth run chunk M2)
 - `Origins.looks` (switch), `Origins.tint(origin, mix)`, `Origins.roof_for(book)`; numbers in `stone.json` → `looks`.
 - `PlotField.look_stone(h)`, `house_roof(h)` (`Play.roof_of`), `building_colours(s)` (a service keeps `roof`);
