@@ -1532,6 +1532,10 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.112 · Wealth on houses (12 Dec 2026, depth run chunk M5)
+- `households.json` → `shows.wealth_on`; `PlotField` sets `h.wealth` to "middle" when it is off.
+- Picture flag `--wealthdemo` (poor, middle, rich house after house). No rules changed.
+
 ## v1.111 · Lime and bare stone (12 Dec 2026, depth run chunk M4)
 - `scripts/lime.gd` (`Lime`, rules only) + `data/lime.json`: `burn(stock, kilns, limits, reserves)`,
   `with_lime(cost, level)`, `upgrade_extra`, `bare(level)`. `PlotField.lime_day(tid)` after `Trades.day`

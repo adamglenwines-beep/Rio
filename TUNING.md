@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## M5 · Wealth on houses (v1.112)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| The look on at start | `households.json` | `shows.wealth_on` | true |
+| Where each band starts (share of needs met) | `households.json` | `bands` | poor 0, getting by 0.3, prosperous 0.8 |
+| Which kit look each band gets | `households.json` | `shows.look` | poor, middle, rich |
+| Plaster wear by look (lowest, highest) | `kit.json` | `rules.house.wear` | poor 0.6–0.9, middle 0.25–0.5, rich 0.08–0.22 |
+| Shutter and door paint by look | `kit.json` | `rules.paint` | fade, wear, trim dirt per look |
+| Wall stains | `kit.json` | `rules.stains` | see file |
+
 ## M4 · Lime and bare stone (v1.111)
 
 | What it does | File | Key | Now |

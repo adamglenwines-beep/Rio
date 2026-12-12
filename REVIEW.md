@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.112 | Wealth on houses | A plastered house shows how its families fare, by your bands: poor (under 30% of needs met), middle (30 to 79%), rich (80% and over). The game already drew this; this version puts it behind a switch, checks the bands, and shows the three side by side. | Test tools, Wealth shown on houses | |
 | v1.111 | Lime and bare stone | A lime kiln burns stone and wood into lime. A home moving up to level 2 now needs 1 lime for its plaster. Level 1 houses are bare rough stone in the colour of their island's rock; plaster arrives with level 2. The kiln is a stand-in model (no Blender in this session). | Test tools, Lime (rules and look); Local materials (look) | |
 | v1.110 | Clay and pottery | A new chain: clay diggers at a marked clay bank, potters who turn clay into pots (and roof tiles as a by-product), a pottery stall. Prosperous (level 3) families now ask for pottery. Each clay bank has a colour and the town's pots take it. | no single switch: see the entry | |
 | v1.109 | Local materials | Buildings show the stone they were built of: stonework, the base under a house and the stone of placed buildings take the stone's colour, and the plaster leans a little toward it. A building put up while its town holds slate gets a slate roof. Looks only. | Test tools, Local materials | |
@@ -102,6 +103,25 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.112 · Wealth on houses
+**See it:** open the game (hard refresh); the label reads **v1.112 · Wealth on houses**. Grow a town until some families are well served and some are not, and look along a lane: poor houses have patchy plaster with brick showing, stained walls and faded, broken plank shutters; middle houses have louvred shutters and a plinth; rich houses have fresh paint, pediments over the windows, corner stones and flower boxes. Test tools → **Wealth shown on houses: off** draws every house as middle.
+![v1.112 wealth](godot/screenshots/review/v1.112-wealth.jpg)
+*The fresh-start town with a picture-only flag that sets houses to poor, middle, rich in turn, so the three stand side by side. Top: the shore lane from the sea. Bottom: closer. The small dark house is a level-1 house in bare Capraia stone (v1.111).*
+- **What changed:** very little code. The kit's three looks (plaster wear and stains, shutter paint and type, surrounds, plinth, cornice, flowers) were already tied to the share of needs met, at exactly your bands (`households.json` → `bands`: 0.3 and 0.8). New: the switch, a check in the household tests that each band maps to its look, and a picture flag.
+- **Fresh-start game:** PASS, unchanged (looks only).
+![production graph](godot/screenshots/review/v1.112-production.png)
+- **Claude's read:** the three bands read clearly at lane level, mostly through shutters and bare brick patches. From high up only the patchiness shows.
+- **Weak points, plainly:**
+  - (a) **This chunk mostly confirms earlier work** rather than adding new looks. "Tidiness" is only what the kit already has (flowers and pots for the rich, laundry and plain openings for the poor); nothing new litters or tidies the street.
+  - (b) A house changes look the moment its band changes, with no easing, so a town on the edge of a band can flicker between looks from day to day.
+  - (c) Level-1 houses (bare stone) show wealth only through shutters and openings, since they have no plaster.
+  - (d) The side-by-side picture uses a flag; in a real game neighbours usually share a band because they share the same stalls.
+- **Only you can judge:** whether the poor look is too ruined or the rich look too grand for a fishing village.
+- **Checks:** rule tests 0 failed in 30 files (household test now 63 checks); fresh start PASS; UI pictures 0 faults. Browser file 62370416 bytes.
+- **Switch:** Test tools, **Wealth shown on houses: on/off**.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.111 · Lime and bare stone
 **See it:** open the game (hard refresh); the label reads **v1.111 · Lime and bare stone**. Start a town: its first houses are bare stone. Build a **lime kiln** (Build → Work and stores, 25 coin). Each rent day it turns 1 stone and 1 wood into 3 lime, up to 6 in stock. When a family is ready for level 2, the upgrade takes 2 stone, 2 wood and 1 lime, and the house is plastered and painted. Click the kiln to see what it made yesterday and why it stood idle.

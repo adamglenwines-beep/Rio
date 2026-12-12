@@ -2287,7 +2287,13 @@ func _households_turn() -> void:
 		var own: Dictionary = plots.houses[h.owner] if h.kind == "annex" and h.has("owner") else h
 		var id := house_id(own)
 		if hh.house_wealth.has(id):
-			h["wealth"] = look[Households.band_of(hh.house_wealth[id])]
+			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
+	if flag("--wealthdemo"):                                # M5, for pictures: poor, middle, rich, house after house
+		var wi := 0
+		for h in plots.houses:
+			if h.kind != "annex":
+				h["wealth"] = ["poor", "middle", "rich"][wi % 3]
+				wi += 1
 	_households_panel()
 
 
@@ -5790,6 +5796,11 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
+	var wl_btn: Button
+	wl_btn = _button(more_box, " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.get("wealth_on", true)) else "off"), "M5: a plastered house shows how its families fare: poor (under 30% of needs met) has worn, stained plaster, faded plank shutters and plain openings; middle (30 to 79%) louvred shutters and a plinth; rich (80% and over) fresh paint, pediments, corner stones and flowers. Off = every house is drawn as middle. Looks only", func():
+		Households.cfg.shows["wealth_on"] = not bool(Households.cfg.shows.get("wealth_on", true))
+		wl_btn.text = " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.wealth_on) else "off")
+		refresh(false))
 	var lime_btn: Button
 	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Local materials on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
 		Lime.on = not Lime.on
