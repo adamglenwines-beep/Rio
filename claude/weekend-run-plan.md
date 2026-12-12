@@ -184,7 +184,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   on Giannutri, stone on Palmaria, whose abandoned quarries once cut Portoro, a black marble
   with golden veins: a good later "luxury stone"). *Done when* both read
   as their real islands in the overview, and the first-playable steps work on each.
-- [ ] **J3 · Founding by boat, with chosen cargo.** Pick a boat at a town's shore or dock,
+- [x] v1.91 **J3 · Founding by boat, with chosen cargo.** Pick a boat at a town's shore or dock,
   **choose what to load** (stone, coin, food, wood; limits by boat type: gozzo small, tartana and
   leudo bigger; numbers in data), and **click where it should land** on another island. A well
   placed on a spring there becomes a construction site, as T2 does; the boat's cargo counts

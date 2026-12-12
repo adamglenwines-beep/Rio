@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.91 | Founding by boat | Click a dock, choose a boat and its cargo (stone, coin, food, wood) and settler families, then build a well on a spring of another island: the boat sails there, its load founds the town, and the settlers move in |
 | v1.90 | Giannutri and Palmaria | Two more islands with their own springs and resources: low crescent Giannutri (fish, shellfish, vines, lemons) and steep Palmaria (stone, wood; **a stand-in shape**); the first steps of a town work on each |
 | v1.89 | Three islands, one sea | The sea now holds three islands; Tab, M and a small map jump the camera between them; far islands are drawn cheaply; start-up 1.14 to 1.22 times v1.75's |
 | v1.88 | Tidy-up | Stalls stand on the piazza's cobbles (no more white blocks); every stall, the osteria, the church and the new jobs have their own icon; no vines among the lemon trees; unspent development points show beside the town's name |
@@ -81,6 +82,22 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.91 · Founding by boat
+**See it:** open the game (hard refresh); the label reads **v1.91 · By boat**. Play Capraia until Porto Vecchio has a dock, a quarry family (the load wants 8 stone), about 90 coin and two families with no job. Then: **Functions → click the dock**; in **Found a town by boat** set the cargo with − and +, press **Load the boat**; press **M**, click **Gia** on the small map; **Build → Well** and click a blue spring ring. The boat sails; a rent day later the town is founded. Draw a lane and approve plots by its well and the settler families move in.
+![v1.91 boat](godot/screenshots/review/v1.91-boat.jpg)
+*Top: the dock's panel (here the town has no stone yet, so Load is greyed and says why). Bottom: the tartana half way to Giannutri.*
+![v1.91 town](godot/screenshots/review/v1.91-town.jpg)
+*Cala dello Spalmatoio on Giannutri after the scripted game: founded by the boat's load, its first two families from Porto Vecchio.*
+- **What changed:** a town on another island is founded by sea. Three boats differ in what they hold: gozzo (8 units, 1 family, slow), tartana (20 units, 3 families), leudo (40 units, 5 families). A unit is 1 stone, 1 wood, 5 coin or 3 family-days of food. Stone and coin count toward the new town's site (it wants 8 stone and 50 coin, as before); anything over, the wood and the food go into the new town's own stock and purse. If one load is not enough the site waits and says so; load another boat and send it from the site's pop-up. A well across the sea with no boat loaded is refused: "That spring is across the sea. Load a boat first".
+- **The scripted game:** the tartana left Porto Vecchio's dock with 8 stone, 50 coin, 6 food and 2 families, crossed 414 m of open sea in one rent day, and Cala dello Spalmatoio was founded on landing. After plots were approved, 2 families moved (Porto Vecchio 20 → 18) and were the new town's first. Porto Vecchio paid 86 coin in all (30 for the well, 50 carried, 6 for food). **The script had to add 51 coin and 8 stone to Porto Vecchio first**: at the end of Capraia's scripted game the town has 35 coin and no stone.
+- **Claude's read:** it works end to end and the boat under sail looks right. The panel is plain rows of − and + buttons.
+- **Weak points, plainly:** (a) the settlers are counted onto the boat but are not taken out of their houses until plots are approved in the new town: they "arrive" then, not when the boat lands, and no figures are drawn on deck. (b) The boat sails a straight line from the dock's end to the shore by the site; from a dock on the far side of an island that line would cross land (not seen from Porto Vecchio to Giannutri: open sea all the way). (c) The loaded boat is not drawn waiting at the dock. (d) The boat is not charged upkeep and is not one of the town's fishing boats: it appears when loaded. (e) A new town starts with 20 coin of its own, as it did before boats.
+- **What got worse:** the dock's pop-up is tall (nine rows more).
+- **Only you can judge:** the holds and what a unit carries; whether founding should cost more by sea.
+- **Checks:** rule tests 0 failed in 15 files (voyages 30 checks); the scripted game PASS; screen check with the dock panel open at 1280 and 1920 wide: 0 faults.
+- **Switch:** none for boats alone; `towns.json` `founding.on: false` makes every well found its town at once.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.90 · Giannutri and Palmaria
 **See it:** open the game (hard refresh); the label reads **v1.90 · New islands**. Press **M**, click **Gia** on the small map, choose **Build → Well** and click a blue spring ring; then Roads, Approve and Functions as on Capraia. (Do this in a fresh game: once Capraia has a town, a well elsewhere is a site that needs a lane to it, which cannot cross the sea. Founding by boat is the next chunk.)

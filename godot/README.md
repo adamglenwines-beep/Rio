@@ -1479,3 +1479,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `--playisland=giannutri` / `=palmaria` play the first steps on that island and print PASS.
 - Ground maps for the shaders are packed per island (`shaders/isles.gdshaderinc`); plants and wear follow a town on
   any island.
+
+## v1.91 · Founding by boat (12 Dec 2026, weekend run chunk J3)
+- `Voyages` (`scripts/voyages.gd`, numbers in `data/boats.json`, tests `tests/voyages_test.gd`): a boat type, a chosen
+  cargo of stone, wood, coin and food, and settler families with no job.
+- A dock's pop-up has a **Found a town by boat** panel. With a boat loaded, a well built on a spring becomes a site
+  supplied by sea (`site.boat`); the cargo leaves the town when the boat sails, and counts toward the site when it lands.
+- A well across the sea with no boat loaded is refused with the reason.
+- The boat is drawn sailing from the dock's end to the shore by the site (`PlotField._sail_voyages`).
+- `--play --island --playtest --playisland=giannutri` founds Giannutri's town by boat from Porto Vecchio and prints
+  PASS; `--boatstop` stops it with the boat half way, for pictures.
