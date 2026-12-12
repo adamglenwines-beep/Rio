@@ -102,6 +102,8 @@ func _init() -> void:
 	ok(is_equal_approx(fam(r, "h").wealth, 0.75) and fam(r, "h").band == "getting_by", "three of four: 75%, getting by")
 	ok(H.band_of(0.29) == "poor" and H.band_of(0.30) == "getting_by", "the poor band ends at 30%")
 	ok(H.band_of(0.79) == "getting_by" and H.band_of(0.80) == "prosperous", "prosperous starts at 80%")
+	var LK: Dictionary = H.cfg.shows.look                    # M5: what each band looks like
+	ok(str(LK[H.band_of(0.1)]) == "poor" and str(LK[H.band_of(0.5)]) == "middle" and str(LK[H.band_of(0.9)]) == "rich" and H.cfg.shows.has("wealth_on"), "a house under 30% is drawn poor, 30 to 79% middle, 80% and over rich, and the look has a switch")
 
 	# 6. every need met: the family moves up a level, and is judged by the new level's needs
 	ok(fam(r, "h").level == 1, "still level 1 with three needs met")

@@ -1143,13 +1143,14 @@
   "unmet_size": 0.7
  },
  "shows": {
-  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless).",
+  "about": "With 'Households: on' (G3): a house's look follows the average wealth of its families. look = which of the kit's three looks each band gets (plaster wear, shutters, surrounds, plants all follow it). growth: with Growth on as well, a new family only arrives while the families already there have at least arrive_wealth of their needs met on average (the first free_families come regardless). M5: wealth_on ('Wealth shown on houses' in Test tools) = a plastered house's plaster wear, stains, shutter and door paint, surrounds and flowers follow its families' band (poor under 30% of needs met, middle 30 to 79%, rich 80% and over; `bands` above, `look` maps a band to the kit's poor / middle / rich). Off = every house is drawn as middle.",
   "look": {
    "poor": "poor",
    "getting_by": "middle",
    "prosperous": "rich"
   },
   "arrive_wealth": 0.5,
-  "free_families": 6
+  "free_families": 6,
+  "wealth_on": true
  }
 }
