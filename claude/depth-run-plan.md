@@ -129,11 +129,11 @@ understand and correct the issue." Factorio's production screen is the model.
   time spans to switch (a day, a week, longer), and a choice of town, island or all. Easy to
   read first. *Done when* the screen works at three sizes and the fresh-start game's graph is in
   the review entry.
-- [in progress: run/P3] **P3 · Who makes, who uses, and why.** Clicking a good lists who makes it and who uses it,
+- [x] v1.103 **P3 · Who makes, who uses, and why.** Clicking a good lists who makes it and who uses it,
   and a plain list of reasons ("2 fishers idle: no boat", "bakery waiting for flour"). Clicking a
   reason jumps the camera to the building. *Done when* a scripted shortage shows the right
   reason.
-- [ ] **P4 · Production limits and reserves.** Manor Lords-style: per good, **per town**, a
+- [in progress: run/P4] **P4 · Production limits and reserves.** Manor Lords-style: per good, **per town**, a
   production limit (stop making above this stock) and a raw-material reserve (do not use input
   below this). Buttons copy a town's setting to every town on the island or to all towns.
   *Done when* tests show making stops at the limit and inputs are kept at the reserve.

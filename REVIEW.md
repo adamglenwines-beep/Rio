@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.105 | Porters and mules | Goods on land now need carrying: makers' own hands for short hauls, families with no function as porters, and mules from a new **mule stable**. What nobody carries waits, and Production says "waiting for a carrier". Rules only: nobody is drawn walking |
 | v1.104 | Limits and reserves | Per town and per good: a limit ("stop making at N") for stone, wood and fibre, and a reserve ("workshops leave N") for goods workshops use. Set on the Production screen; can be copied to the island or all towns |
 | v1.103 | Who and why | The Production screen now lists who makes each good, who uses it, and what is held back and why. Click a line to jump to the building. A red ! marks goods where something stood idle |
 | v1.102 | Production graph | A Production screen: pick a good and see a line for made and a line for used, over a day, a week, a month or the whole game, for this town, this island or all towns |
@@ -95,6 +96,34 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.105 · Porters and mules
+**See it:** open the game (hard refresh); the label reads **v1.105 · Porters and mules**. Play as usual. Once the town has a store house and a dozen families, open **Production**: goods that are stuck show a red ! and "Held back" says what waits for a carrier and where. Then **Build → Work and stores → Mule stable** (70 coin, 1 a day), place it anywhere in the town, and after the next rent day the lines go. Click the stable for the day's carrying sums.
+![v1.105 carrying](godot/screenshots/review/v1.105-carrying.jpg)
+*The fresh-start game. Top: day 14, before any stable: stone is short and the homes go up slowly for want of carriers. Bottom: a mule stable's pop-up on day 34 with the day's carrying sums.*
+- **What changed (rules only, nothing is drawn walking):**
+  - **Every town has so much carrying work a day.** One unit of a good costs its weight (a family's day of food 0.5, fibre 1, wood 1.5, stone 2) times how far it goes: up to 80 of walking effort counts once, 160 twice, and so on.
+  - **Three kinds of carrier, used in this order.** A working family's **own hands** (8 a day, for its own goods only): enough for a fisher anywhere in reach of a stall, not enough for a woodcutter or winemaker far from theirs. **Mules** (40 a day each, three to a stable; a long or steep haul costs them much less than a person). **Porters**: every family with no function that is not selling at a stall (10 a day each).
+  - **What is carried:** makers' goods to the store house or stall; the store house's goods on to the stalls (this was free before; it is now the biggest job in a town); stone, wood and fibre to the town's stock; materials to houses going up; stone to a new town's site.
+  - **What happens when carriers run out:** stone, wood and fibre **wait at the maker's house** (up to three days' making) and go first the next day. Food and other daily goods cannot wait: what is not carried is wasted that day. Houses going up want 2 work a day each from what is left over; with less they go up more slowly, down to 35% speed. A founding site gets at least 2 stone a day.
+  - **You are told:** Production's "Held back" lists each place with goods "waiting for a carrier" (click to go there), and the goods list shows the red !.
+  - **Mule stable:** a new building under Work and stores. It needs no family.
+- **Fresh-start game:** the scripted player now builds a stable when goods have waited three days running. It built one on day 17 in the first town; goods or houses waited for a carrier on 13 days there, on none in the second town. All 58 steps were done by day 82 (68 before carrying: the early town is slower), level 3 on day 44. Without the stables the same game stalls: fish sits in the store house, the stall is empty on 83 days and level 3 is never reached. PASS.
+![production graph](godot/screenshots/review/v1.105-production.png)
+- **Claude's read:** this gives the store house and the layout of a town a cost they did not have, and gives a reason to keep some families without a function. The numbers are a first guess: I expect them to need your hand.
+- **Weak points, plainly:**
+  - (a) **The early game is slower** (plan finished on day 82, was 68). The report's "rent less upkeep late in the game" reads 10 where it read 20, and "coin gained a day" 0 where it read 9. Part of that is the longer game (by day 82 settlers have moved to the second town and the coin boat carries away what is over 20); I did not separate the effects. This is the "what got worse" of this version.
+  - (b) The mule stable has no model or icon of its own: it borrows the olive press building and the store house picture.
+  - (c) Food that is not carried is wasted, not queued. I read "deliveries queue" as applying to goods that keep.
+  - (d) Carrying to and from boats and docks is not counted yet: that is C3. Boat routes, the trade post and outposts load as before.
+  - (e) Houses going up and the founding site share "what is left over" and do not use it up between them: a busy day can promise the same spare work to both.
+  - (f) Mules need no family, no feed and no lane type yet (C2 adds lane types).
+  - (g) Nothing shows the town's carrying at a glance; you see it in Production's reasons or by clicking a stable.
+- **Only you can judge:** whether carrying bites too hard or too little; whether porters (families with no function) feel like a fair default.
+- **Checks:** rule tests 0 failed in 26 files (new: carrying test, 32 checks: a queue forms at a far quarry, is held to three days, clears with porters and fully with a stable; a seller is not a porter; fish does not queue; store to stall; limit and queue together); fresh-start game PASS; UI pictures at three sizes, 0 faults; download file 62,318,556 bytes (59.4 MiB).
+- **Switch:** Test tools, **Carrying free: on/off** (on = as before this version: nothing ever waits).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.104 · Limits and reserves
 **See it:** open the game (hard refresh); the label reads **v1.104 · Limits and reserves**. Open **Production**, choose one town at the top left (not "This island"), and click **Stone**. Under the graphs is a row: **Stop making at  -  no limit  +**. Press + : the limit starts at 40 and moves in tens. When the town's stone reaches it, quarrymen add nothing more and "Held back" says so. Click **Fibre**: a second control, **Workshops leave  -  0  +**, keeps that much fibre in the store that the clothing makers may not touch. **Copy … to This island / All towns** gives the other towns the same numbers.

@@ -1532,6 +1532,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.105 · Porters and mules (12 Dec 2026, depth run chunk C1)
+- `scripts/carrying.gd` (`Carrying`, rules only) + `data/carrying.json`: `start(porters, mules)` makes a town's
+  tally for the day, `move(tally, units, good, effort, own)` carries what it can and takes the work off,
+  `site_speed`, `site_units`, `queue_most`, `words`.
+- `Trades.work` reads `town.carry = {"mules", "queue"}` (absent = free): counts porters after the sellers are
+  chosen, and asks `Carrying.move` for stored goods to the stock, spare goods to a store or stall, and store to
+  stall. It returns `carry` (the tally, with `queue` = what waits at each maker's, by "house id/good").
+  `Trades.day` writes the queue into the book (`carry_queue`).
+- `PlotField`: `carry_for`, `carry_tally`, `site_carry_speed` (houses going up), the founding site's stone in
+  `sites_day`, the stable's pop-up, Test tools "Carrying free".
+- New placeable `mule_stable` (play.json, households.json, coin.json, ui.json): stand-in building and picture.
+- Tests: `tests/carrying_test.gd`. Fresh start: `reflex.carry` builds stables; the report has a carrying line.
+
 ## v1.104 · Limits and reserves (12 Dec 2026, depth run chunk P4)
 - `scripts/limits.gd` (`Limits`, rules only) + `data/limits.json`. A town book carries `limits` and `reserves`
   (good → number). `Limits.room(book, good, stock)` = how much may still be added; `Limits.usable(book, good,
