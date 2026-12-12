@@ -481,3 +481,9 @@ func refresh() -> void:
 		if int(by.get(reason, 0)) != 0:
 			parts.append("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)])
 	summary.text = "Day %d: %s." % [Records.today, ", ".join(parts) if not parts.is_empty() else "nothing moved"]
+	if good == "stone" and Origins.on:                         # M1: where the stone in stock came from
+		var heap := {}
+		for tid in ids:
+			Origins.settle_book(Towns.book(int(tid)))
+			Origins.pour(Origins.heap(Towns.book(int(tid))), heap)
+		summary.text += " In stock: %s." % Origins.words(heap)

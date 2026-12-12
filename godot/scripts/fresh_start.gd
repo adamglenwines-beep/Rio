@@ -587,6 +587,28 @@ func _report(ms: int, plan_done: bool) -> bool:
 		else:
 			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
 			ok = false
+	if Origins.on:                                             # M1: where each town's stone came from; the counts must add up to the stock
+		var seen := {}
+		for tid in towns:
+			var ob := Towns.book(int(tid))
+			Origins.settle_book(ob)
+			var oh := Origins.heap(ob)
+			for k in oh:
+				seen[k] = true
+			var adds: bool = Origins.total(oh) == int(ob.stock.get("stone", 0))
+			print("Fresh start: stone in %s: %d in stock = %s%s" % [str(ob.name), int(ob.stock.get("stone", 0)), Origins.words(oh), "" if adds else "  DOES NOT ADD UP"])
+			ok = ok and adds
+		var built := {}
+		for sv in field.services:
+			if sv.has("stone"):
+				built[str(sv.stone)] = int(built.get(str(sv.stone), 0)) + 1
+		var bw := PackedStringArray()
+		for k in built:
+			bw.append("%d of %s" % [int(built[k]), Origins.name_of(k)])
+		print("Fresh start: placed buildings that took stone: %s" % (", ".join(bw) if not bw.is_empty() else "none"))
+		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
+		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])
+		ok = ok and far_town and seen.size() >= 2
 	for r in Routes.list:
 		if int(r.get("short", 0)) > 0:
 			print("Fresh start: on the last day the route of %s to %s left %d behind for want of carriers" % [str(r.good), str(Towns.book(int(r.to)).name), int(r.short)])

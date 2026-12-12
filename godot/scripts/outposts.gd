@@ -70,8 +70,9 @@ static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) ->
 			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)))
 		book.purse = int(book.purse) - int(B.upkeep)
 		if str(K.good) == "stone" and Origins.on:               # M1: a camp's stone is of its own quarry (o.origin = the spot's kind, o.island = its island)
+			Origins.settle_book(book)
 			for i in int(out.made):
-				Origins.gain(book, Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
+				Origins.add(Origins.heap(book), Origins.quarried(str(o.get("origin", "")), str(o.get("island", "")), int(o.get("pieces", 0))), 1)
 				o["pieces"] = int(o.get("pieces", 0)) + 1
 		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
 		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))

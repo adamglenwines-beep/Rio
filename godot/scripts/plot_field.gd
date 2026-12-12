@@ -5085,6 +5085,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\n" + good_lines(str(Trades.cfg.stalls[s.kind].good))
 	if s.kind == "wood_store" and wood_lines() != "":
 		body.text += "\n" + wood_lines()
+	if Origins.on and s.has("stone"):                          # M1
+		body.text += "\nBuilt of %s." % Origins.name_of(str(s.stone))
 	if s.kind == "mule_stable":                                # C1
 		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
 		body.text += "
@@ -5357,6 +5359,8 @@ func house_lines(h: Dictionary) -> String:
 		t += "\nJob: none (a plain home can give a market seller)"
 	if h.get("use", "home") == "home" and not is_inf(float(h.get("shore", INF))):
 		t += "\nThe sea is %d m away." % int(round(float(h.shore)))
+	if Origins.on and Play.on and Towns.on and land == "island":   # M1
+		t += "\nBuilt of %s." % Origins.name_of(house_stone(h))
 	var nr: Dictionary = h.get("near", {})
 	if nr.has("woods") or nr.has("stone"):
 		t += "\nWoods %d m away, stone %d m away." % [int(round(float(nr.get("woods", 0.0)))), int(round(float(nr.get("stone", 0.0))))]
@@ -5556,10 +5560,14 @@ func _ui() -> void:
 	var lim_btn: Button
 	var carry_btn: Button
 	var haul_btn: Button
+	var stone_btn: Button
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on
 		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
 		refresh(false))
+	stone_btn = _button(more_box, " Stone origins: %s " % ("on" if Origins.on else "off"), "M1: stone remembers which quarry it came from (the island's rock, Portoro, slate), through stores, boats and building sites; buildings remember what they are made of. Off = all stone is plain stone and nothing is tracked", func():
+		Origins.on = not Origins.on
+		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off"))
 	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
