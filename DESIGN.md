@@ -342,6 +342,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
+## One sea, several islands (built as Godot v1.89 to v1.90, 12 Dec 2026)
+- The sea holds **three islands**: Capraia (home), Giannutri (low crescent: fish, shellfish, vines, lemons) and
+  Palmaria (small and steep: stone, wood; its shape is a stand-in). Where each sits is in `godot/data/sea.json`.
+- Each island is its own fixed ground file; a town belongs to the island its well stands on. Villages stay
+  separate: nothing moves between islands except by boats the player sends.
+- An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
+
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.
 - **The game's map is an island**, not the test valley. Island 1 is **Capraia** (Tuscan Archipelago), from

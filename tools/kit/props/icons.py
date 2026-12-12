@@ -336,6 +336,91 @@ def b_quarry():
     IM.pickaxe(TR((-0.80, -0.55, 0.0), (0, 0, -20)) @ TR((0, 0, 0), (-8, 24, 0), scale=1.45))
 
 
+# ---- G9: the goods and buildings added after the first set (stalls, osteria, church, house jobs)
+
+def _stall():
+    imp("props/market/stall_canopy.glb")
+
+
+def dye(objs, slot, rgb):
+    """Give these meshes their own copy of a flat-colour slot in another colour (dyed cloth)."""
+    for o in objs:
+        for k, m in enumerate(o.data.materials):
+            if m and m.name.split(".")[0] == slot:
+                m = m.copy()
+                m.name = "Dyed_" + slot
+                o.data.materials[k] = m
+                col = (*[IM._lin(c) for c in rgb], 1.0)
+                inp = m.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+                if inp.is_linked and inp.links[0].from_node.type == "MIX":
+                    inp.links[0].from_node.inputs[7].default_value = col     # importer: baked shading x colour
+                else:
+                    inp.default_value = col
+
+
+INDIGO = (0.20, 0.33, 0.58)
+MADDER = (0.70, 0.27, 0.20)
+
+
+def b_shellfish_stall():
+    _stall()
+    imp("props/buildings/display_shellfish.glb", loc=(-0.55, 0, 0.84))
+    imp("props/buildings/display_shellfish.glb", loc=(0.55, 0, 0.84), rotz=180)
+    imp("props/harbour/lobster_pot.glb", loc=(-0.75, -1.0, 0), rotz=20, scale=1.5)
+    imp("props/harbour/lobster_pot.glb", loc=(0.15, -1.15, 0), rotz=-50, scale=1.5)
+
+
+def b_lemon_stall():
+    _stall()
+    imp("props/market/display_fruit.glb", keep="Fill2", loc=(-0.52, 0, 0.84))
+    imp("props/market/display_fruit.glb", keep="Fill2", loc=(0.52, 0, 0.84))
+    for x, y, r in ((-0.85, -0.95, 10), (-0.2, -1.1, 70), (0.5, -0.95, -30)):
+        imp("props/resources/lemon_basket.glb", loc=(x, y, 0), rotz=r, scale=1.5)
+
+
+def b_clothing_stall():
+    _stall()
+    imp("props/goods/linen_bolts.glb", keep="Fill2", loc=(-0.6, 0, 0.84), rotz=90)
+    dye(imp("props/goods/linen_bolts.glb", keep="Fill1", loc=(0.45, 0, 0.84), rotz=90), "Linen", INDIGO)
+    dye(imp("props/goods/linen_bolts.glb", keep="Fill1", loc=(0.75, -1.1, 0), rotz=60, scale=1.5), "Linen", MADDER)
+    imp("props/goods/linen_bolts.glb", keep="Fill2", loc=(-0.45, -1.2, 0), rotz=100, scale=1.5)
+
+
+def b_osteria():
+    imp("props/buildings/osteria.glb")
+    cut_below(0.0)
+
+
+def b_church():
+    imp("props/buildings/church_rustic.glb")
+    cut_below(0.0)
+
+
+def b_shellfish():
+    imp("props/harbour/lobster_pot.glb", loc=(0, 0, 0), rotz=20)
+    imp("props/buildings/display_shellfish.glb", loc=(0.25, -0.75, 0), rotz=-12)
+
+
+def b_lemon_grower():
+    imp("props/resources/lemon_basket.glb")
+    imp("props/resources/lemon_basket.glb", loc=(0.5, -0.12, 0), rotz=140, scale=0.8)
+
+
+def b_winemaker():
+    imp("props/resources/wine_cask.glb")
+    imp("props/goods/grape_basket.glb", loc=(0.2, -1.0, 0), rotz=30, scale=1.3)
+
+
+def b_fibre_gatherer():
+    IM.sheaf()
+
+
+def b_clothing_workshop():
+    imp("props/goods/linen_bolts.glb", keep="Fill2")
+    dye(imp("props/goods/linen_bolts.glb", keep="Fill1", loc=(0.78, -0.25, 0), rotz=75), "Linen", INDIGO)
+    dye(imp("props/goods/linen_bolts.glb", keep="Fill0", loc=(0.2, -0.85, 0), rotz=20), "Linen", MADDER)
+
+
 # name: (set, builder, camera azimuth (deg, + = seen from the right), camera elevation,
 #        what it shows, what it was rendered from, extra options)
 ICONS = {
@@ -381,6 +466,27 @@ ICONS = {
                    "new model: icon_models.chopping_block()", {}),
     "quarry": ("B", b_quarry, 28, 22, "A pick leaning on cut stone blocks",
                "godot/kit/props/resources/stone_block.glb + new model: icon_models.pickaxe()", {}),
+    # G9 additions
+    "shellfish_stall": ("B", b_shellfish_stall, -35, 24, "A market stall seen from the left: trays of mussels and scallops on the table, two lobster pots in front",
+                        "godot/kit/props/market/stall_canopy.glb, buildings/display_shellfish.glb, harbour/lobster_pot.glb", {}),
+    "lemon_stall": ("B", b_lemon_stall, 4, 20, "A market stall seen from the front: baskets of fruit on the table, three baskets of lemons in front",
+                    "godot/kit/props/market/stall_canopy.glb, display_fruit.glb (Fill2), resources/lemon_basket.glb", {}),
+    "clothing_stall": ("B", b_clothing_stall, 58, 28, "A market stall seen from its right end: white and blue bolts of cloth on the table, white and red bolts stacked in front",
+                       "godot/kit/props/market/stall_canopy.glb, goods/linen_bolts.glb (some dyed for the picture)", {}),
+    "osteria": ("B", b_osteria, -32, 18, "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
+                "godot/kit/props/buildings/osteria.glb", {}),
+    "church": ("B", b_church, -40, 18, "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",
+               "godot/kit/props/buildings/church_rustic.glb", {}),
+    "shellfish": ("B", b_shellfish, -25, 28, "A domed wicker lobster pot with a tray of mussels and scallops in front",
+                  "godot/kit/props/harbour/lobster_pot.glb, buildings/display_shellfish.glb", {}),
+    "lemon_grower": ("B", b_lemon_grower, 20, 30, "Two wicker baskets heaped with lemons",
+                     "godot/kit/props/resources/lemon_basket.glb", {}),
+    "winemaker": ("B", b_winemaker, -40, 20, "A large wine cask lying on its cradle, a basket of grapes in front",
+                  "godot/kit/props/resources/wine_cask.glb, goods/grape_basket.glb", {}),
+    "fibre_gatherer": ("B", b_fibre_gatherer, 15, 20, "A tied sheaf of pale stalks standing on end, a second one lying beside it (placeholder good)",
+                       "new model: icon_models.sheaf()", {}),
+    "clothing_workshop": ("B", b_clothing_workshop, -30, 30, "Three stacks of rolled bolts of cloth: white, indigo blue and madder red",
+                          "godot/kit/props/goods/linen_bolts.glb (Fill2, Fill1, Fill0; two dyed for the picture)", {}),
 }
 
 
@@ -671,7 +777,7 @@ def main(argv):
     have = [n for n in ICONS if os.path.exists(os.path.join(MASTER, n + ".png"))]
     make_plated(have)
     write_manifest()
-    if len(have) == len(ICONS):
+    if len(have) == len(ICONS) and "--no-sheets" not in argv:
         contact_sheets()
 
 

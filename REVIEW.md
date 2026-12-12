@@ -13,6 +13,9 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.89 | Three islands, one sea | The sea now holds three islands; Tab, M and a small map jump the camera between them; far islands are drawn cheaply; start-up 1.14 to 1.22 times v1.75's |
+| v1.88 | Tidy-up | Stalls stand on the piazza's cobbles (no more white blocks); every stall, the osteria, the church and the new jobs have their own icon; no vines among the lemon trees; unspent development points show beside the town's name |
+| v1.87 | Town levels | A town has a **level, 1 to 5** (Landing, Hamlet, Village, Parish, Borgo) from its families, their house levels and a landmark. Each new level gives a **development point** to spend on one of six **perks**. The well's look follows the level. All in the well's pop-up |
 | v1.86 | House levels | A new home costs the town **1 stone and 2 wood**, carried by families without work. Houses have **three levels**: a family moves up when its level's needs are met and the town can pay the bigger home; each level adds a storey. Wood is in the top bar |
 | v1.85 | Approval | Each town has an **approval** score in the top bar (hover it for the parts). It sets how fast families arrive: none under 35%, up to twice the plain pace at 100%. A town held under 25% for two days loses a family a day |
 | v1.84 | Church ladder | Faith climbs in three steps: a **shrine** for level-1 families, a **chapel** for level 2, a **church** for level 3. A higher step also serves the lower ones. Level-2 houses with every need met now move up to level 3 |
@@ -77,6 +80,48 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.89 · Three islands, one sea
+**See it:** open the game (hard refresh); the label reads **v1.89 · Three islands**. Press **M** for the whole sea, **Tab** for the next island, or click **Gia** or **Pal** on the small map at the bottom right. (This version and v1.90 were published minutes apart; what you see live is v1.90 or later, with the real island shapes.)
+![v1.89 sea](godot/screenshots/review/v1.89-sea.jpg)
+*The whole sea as this chunk left it: Capraia, and two round stand-in mounds where Giannutri (below) and Palmaria (above) go. v1.90 gives them their shapes.*
+- **What changed:** one sea holds several islands, each with its own ground file and its own place (`sea.json`). The camera can jump between them and pull back to 1300 m. An island the camera is away from is drawn as a single coarse piece made from the same ground file. Capraia is exactly where and how it was: its 67 scripted-game lines and its fixed views came out identical.
+- **Claude's read:** the plumbing works and the far islands sit convincingly on the horizon from Capraia. The small map is plain (four buttons on a blue square).
+- **What got worse:** start-up is slower: 3.4 s against 3.0 s without drawing (1.14 times), 3.8 s against 3.1 s with the browser's renderer on this machine (1.22 times); the limit was 1.5 times. Capraia's northernmost tiles can still vanish for a moment where near and far ground swap (an older fault, not new).
+- **Known fault in this version alone, mended in v1.90:** low plants and worn ground did not follow a town on a second island.
+- **Not checked:** frame rate in a real browser with three islands in view; Tab with real key presses (the jumps were tested by calling them).
+- **Only you can judge:** where the islands sit (about 300 m of sea, land to land), and whether the small map wants to be a real map.
+- **Checks:** rule tests 0 failed in 14 files (islands 134 checks); UI check at 1280 wide 0 faults (new game and house pop-up); the full check at three sizes was run on v1.88 and v1.90.
+- **Switch:** `sea.json` `on: false` gives Capraia alone.
+- **Verdict:** `Keep / Tweak / Roll back:`
+
+## v1.88 · Tidy-up
+**See it:** open the game (hard refresh); the label reads **v1.88 · Tidy-up**. Look at a piazza with stalls; open **Build → Food and market** and **Functions → click a house** to see the new pictures; look at the lemon terraces north of the port.
+![v1.88 piazza](godot/screenshots/review/v1.88-piazza.jpg)
+*The port's piazza before (top, v1.87: each stall on a pale block that sticks out of the sloping paving) and after (bottom: stalls on the cobbles).*
+- **What changed:** (a) *Stalls* stand straight on the paving. (b) *Icons:* ten new pictures rendered from the game's models, so the four stalls, the osteria, the churches and the five new house jobs no longer borrow the fish stall's, the store house's, the chapel's and the plain home's. (c) *Lemon terraces:* vine rows are no longer laid inside a lemon area. (d) *Top bar:* a town with a development point to spend shows "+1" after its name. (e) *Words:* the well's pop-up says "Two kinds of food" where it said "Food 2".
+- **Claude's read:** the piazza reads far better. Of the icons, the shellfish stall and the fish stall are still too alike (same canopy, grey-blue goods; only the pots in front and the mirrored view differ), the clothing stall is small in its frame, and the fibre sheaf is just "a bundle of straw", which suits a placeholder. **Not seen with my own eyes in the game:** the new icons on the build cards and in the function list (the check pictures were lost when the machine restarted; the screen check itself reported no faults with them in place), and the lemon terraces without vines (the count of vine stretches fell from 592 to 542, the picture missed them).
+- **What got worse:** on a sloping piazza a stall's downhill legs can hang a few centimetres above the cobbles. The shrine and the wood store still stand on a plain pale pad (a cobbled one looked wrong, bluish, and was taken back).
+- **Not done from the plan's list:** "colours of the new trades that clash" (the five new trades have no wall colour of their own, so nothing clashes; nothing was changed); the stalls still share one red and white canopy.
+- **Only you can judge:** the icons; whether stalls want different canopy colours.
+- **Checks:** all rule tests 0 failed; UI check 0 faults in 28 of the 30 runs at three sizes (the last two were cut off by a machine restart) and 0 faults in a repeat at 1280 wide; scripted games unchanged.
+- **Timings:** browser download given in the progress notes; limit 100 MiB.
+- **Switch:** `households.json` `services.stall_pads: true` puts the pads back; `ground.json` `vines.skip_in: []` puts the vines back.
+- **Verdict:** `Keep / Tweak / Roll back:`
+
+## v1.87 · Town levels
+**See it:** open the game (hard refresh); the label reads **v1.87 · Town levels**. Press **Functions** and click your town's **well**: the pop-up shows the town's level, what the next level still needs, and its perks. Reach 5 families with a shrine and the town becomes a **Hamlet**: a message says so, the well changes, and the pop-up offers six perks with one point to spend. Click one to take it.
+![v1.87 town level](godot/screenshots/review/v1.87-townlevel.jpg)
+*Top: the well's pop-up at Hamlet, with a point to spend. Bottom: the port's piazza at Parish (level 4): the well is the carved fountain on cobbles.*
+- **What changed:** (a) *Levels:* Landing at the start; Hamlet at 5 families and a shrine; Village at 12 families, 4 of them at house level 2 or more, and a chapel; Parish at 25, 10 at level 2 or more, 5 at level 3, and a church; Borgo at 40, 15 at level 3, and a dock. A town never drops a level. (b) *Points and perks:* one point per new level; the perks are Stonemasons (placed buildings cost a quarter less stone), Good nets (each fishing and shellfish family feeds one more), Tended terraces (each lemon grower and winemaker supplies one more), Seasoned timber (one wood less per home and per move up), Word abroad (families arrive a fifth sooner), Thrifty council (the town costs a quarter less to run). Perks belong to the town that took them. (c) *The well:* its five looks follow the town's level instead of the family count. (d) *Screen:* the goal card steps aside while a pop-up lies over it (it used to cover the top of wide pop-ups).
+- **Where it differs from the draft in `claude/town-levels.md`:** piazza size is not a requirement (the piazza is one fixed size); levels do not unlock buildings; Landing is simply the start, with no mooring asked for.
+- **Claude's read:** it gives a town a visible career, and the well changing look is a good reward. The panel is plain text and buttons in the well's pop-up, which is easy to miss: nothing on the main screen says "you have a point to spend" after the message fades. The perks are all small number changes; none changes how the town looks.
+- **What got worse:** the well's pop-up is long now (level, perks, then the old lines). A town of 30 in the scripted game is already Parish; Borgo needs 40 families and 15 at level 3, which the port's plots may not hold.
+- **Only you can judge:** the names and thresholds of the five levels; the perk list (yours to rewrite in data); whether levels should unlock buildings as Manor Lords does.
+- **Checks:** all rule tests 0 failed (town level tests: 35 checks); UI check 0 faults at three sizes; scripted game (`--levels --townlevel`): Hamlet at 14 families, Village at 20, Parish at 30 (16 at level 2 or more, 8 at level 3), the well drawn at look 4 of 5, Good nets taken (points 3 → 2, the catch feeds 25 → 30), Stonemasons taken (a chapel's stone 6 → 5): PASS.
+- **Timings:** browser download 60.3 MB (57.5 MiB); limit 100 MiB.
+- **Switch:** `towns.json` `town_levels.on: false` puts the well's look back on family count and hides levels and perks.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.86 · House levels
 **See it:** open the game (hard refresh); the label reads **v1.86 · House levels**. The top bar has **Wood** beside Stone. Found a town, make one house a **quarry** family and one a **woodcutter**: from the seventh family on, each new home takes 1 stone and 2 wood from the stock (hover **Families** when nobody comes: it says what is missing). Click a house: the pop-up starts "Level 1 of 3 house" and lists what moving up costs and what the next level asks for. Give level-1 families a shrine and a second kind of food and they move up; the house gains a storey.

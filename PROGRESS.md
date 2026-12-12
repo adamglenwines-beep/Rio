@@ -2517,3 +2517,32 @@ were in the island run.
 - **Checks:** rule tests 0 failed; UI 0 faults; `--levels`: 12 families at level 3 in 9 houses (PASS).
 - **Weak:** at level 3 only 4 of 12 families get a third food, 8 clothing, 9 wine. "Better plaster" by level is
   not done. Differences from the framework are listed in `godot/README.md` under v1.86.
+
+### G8 · Town levels, development points and perks → v1.87 · Town levels
+- Five town levels from families, house levels and a landmark; a point per level; six perks; the well's look
+  follows the level; the panel is the well's pop-up; `--townlevel` scripted game.
+- **Picks made without asking:** the level names and counts; six perks (list in `TUNING.md`); a town never drops
+  a level; perks cannot be handed back.
+- **Found by the checks and fixed:** the goal card covered the top of the well's pop-up (it now steps aside).
+- **Checks:** rule tests 0 failed; UI 0 faults; scripted game reaches Parish, spends two points, well look 4: PASS.
+- **Weak:** nothing on the main screen shows an unspent point; perks are number changes only.
+
+### G9 · Tidy-up of Part 2 → v1.88 · Tidy-up
+- Stalls on the paving, ten new icons (helper session, branch `run/G9-assets`), no vines in lemon areas, unspent
+  points beside the town's name, plain need words in the well's pop-up.
+- **Three tries at the pads:** cobble material with the stone tint (still pale), plain cobbles (bluish stripes on the
+  sides), then no pad under stalls (kept). The shrine and wood store keep the old pale pad.
+- **Not done:** trade colour clashes (none found: the new trades have no wall colour); different canopies per stall.
+- **Unchecked by eye:** the new icons in the game, and the lemon terraces without vines. The machine restarted during
+  this chunk's check batch; tests and 28 of 30 screen checks had finished clean and one was repeated after.
+- Meanwhile the island chunks were started in parallel: a helper session built J1 and J2 (`run/J1`, `run/J2`);
+  rules, tests and scripted games for J3 (voyages), J4 (boat routes, PASS between the two Capraia towns) and J6
+  (trade post, PASS) are on their own branches, waiting to be stacked in order.
+
+### J1 · Several islands in one sea → v1.89 · Three islands
+- Built by a helper session on `run/J1` while the Part 2 chunks were being published; merged with v1.88 without a clash.
+- **Reading taken:** islands sit about 300 m apart land to land (Giannutri south-east, Palmaria north-east), far nearer
+  than in life, so each can be seen from the others.
+- Start-up against v1.75: 1.14 times headless, 1.22 times with the browser's renderer (limit 1.5).
+- Other islands have no cliff rocks, fallen rocks, terrace walls or vines (`sea.json islands[].decoration`), to keep
+  the start-up short.

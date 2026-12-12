@@ -1433,7 +1433,7 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   houses keep the heights the plots give them and add a storey per level. Ground-floor uses and terrace extensions
   by level are not in.
 
-## v1.87 · Town levels and perks (12 Dec 2026, weekend run chunk G8)
+## v1.87 · Town levels: levels, points and perks (12 Dec 2026, weekend run chunk G8)
 - **A town has a level, 1 to 5**: Landing, Hamlet, Village, Parish, Borgo (`towns.json town_levels`, from the draft in
   `claude/town-levels.md`). A level asks for a number of families, some of them at house level 2 or 3, and a
   landmark (shrine, chapel, church, dock). Rules: `Towns.level_for`, `level_missing`, `raise`. A town never drops.
@@ -1450,3 +1450,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   buildings; the draft's Landing starts with a fishing house and a mooring, here it is simply the start.
 - Tests: `tests/town_levels_test.gd` (35 checks).
 
+## v1.88 · Tidy-up (12 Dec 2026, weekend run chunk G9)
+- Market stalls stand straight on the piazza's cobbles (`households.json services.stall_pads`); the pad stuck out of
+  a sloping piazza as a white block.
+- No vine rows inside a lemon area (`ground.json vines.skip_in`), so the placeholder lemon trees have terraces of
+  their own.
+- Ten new icons rendered from the models (`tools/kit/props/ICONS.md`): shellfish stall, lemon stall, clothing stall,
+  osteria, church, and the jobs shellfish, lemon grower, winemaker, fibre gatherer, clothing workshop.
+- The town button in the top bar shows unspent development points ("Porto Vecchio +1"); the well's pop-up names
+  needs in plain words ("Two kinds of food 0 of 1").
+- Earlier in the run, for the same reason: the goal card steps aside under a pop-up (v1.87), short top-bar items
+  (v1.86), function buttons without the word "Brush" (v1.83).
+
+## v1.89 · Three islands, one sea (12 Dec 2026, weekend run chunk J1)
+- `godot/data/sea.json` places several islands in one sea; `Island` (`scripts/island.gd`) holds one height field per
+  island and answers in sea metres. Capraia stays at 0, 0, so everything that was there is where it was.
+- Islands other than the one the camera is near are drawn as one coarse piece each (built from the same ground file,
+  not a hand-made copy), swapped by `main.gd _far_islands`.
+- Tab jumps to the next island, Shift+Tab back, M shows the whole sea; a small map bottom right has a button per island.
+- Flags: `--oneisland`, `--isle=NAME`, views `sea`, `isle-<name>`; `tools/run/sea_views.sh OUT`.
+- Tests: `tests/islands_test.gd`. Measured facts in `claude/engine-facts.md`.
