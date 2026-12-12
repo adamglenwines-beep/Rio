@@ -191,9 +191,9 @@ understand and correct the issue." Factorio's production screen is the model.
   *Done when* tests show no house upgrades without approval and approval spends the cost.
 
 ### Part 5: S · Supply chains
-- [in progress: run/S1] **S1 · Bread.** Grain imported at the trade post, a **mill**, a **bakery** making focaccia
+- [x] v1.114 **S1 · Bread.** Grain imported at the trade post, a **mill**, a **bakery** making focaccia
   (a food; a level 2 option). *Done when* bread reaches a stall from imported grain.
-- [ ] **S2 · Olive oil.** **Olive terraces** on gentler upper slopes (framework suggestion), an
+- [in progress: run/S2] **S2 · Olive oil.** **Olive terraces** on gentler upper slopes (framework suggestion), an
   **olive press** (the v1.3 model if it fits), olive oil stall. *Done when* oil reaches a stall.
 - [ ] **S3 · Boatyard.** A standalone building on the water, **placeholder in code** (a dark box
   with a plain ramp into the sea as the slipway; Adam: "even if it's just a black box"). Staffed
