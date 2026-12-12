@@ -1475,7 +1475,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		for c in own + [at]:
 			lo = minf(lo, height(c.x, c.y))
 			hi = maxf(hi, height(c.x, c.y))
-		if lo < float(Households.cfg.services.building_min_y):
+		if lo < float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)):
 			return "Too close to the water for a %s." % Households.cfg.services[kind].name
 		if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
 			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
