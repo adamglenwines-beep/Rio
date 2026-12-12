@@ -32,7 +32,7 @@
    "osteria": "osteria",
    "clothing_stall": "clothing_stall",
    "church_rustic": "church",
-   "church": "church",
+   "church": "church_big",
    "trade_post": "trade_post",
    "outpost": "outpost_camp"
   },

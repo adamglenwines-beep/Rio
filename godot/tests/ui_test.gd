@@ -55,5 +55,27 @@ func _init() -> void:
 	if rest != 1 or (cfg.build_groups as Array).size() > 6:
 		failed += 1
 		print("FAIL: the Build strip wants one group marked rest and at most six groups (one slim row)")
+	# K6: everything the fresh-start game builds must be something a PLAYER can build (the trade post and
+	# the outpost camp were missing from the Build list from v1.93 to v1.99), and every card has its picture
+	var fresh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fresh_start.json"))
+	var icons: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/icons.json")).build_cards
+	var wanted := {}
+	for st in fresh.plan:
+		if str(st.do) == "place":
+			wanted[str(st.kind)] = true
+		elif str(st.do) == "outpost":
+			wanted["outpost"] = true
+	wanted["trade_post"] = true
+	for k in wanted:
+		checks += 1
+		if not (play.services as Array).has(k):
+			failed += 1
+			print("FAIL: the fresh-start game builds a %s, but it is not in the Build list (play.json services)" % k)
+	for k in play.services:
+		checks += 1
+		var pic := str(cfg.icons.cards.get(k, ""))
+		if pic == "" or not icons.has(pic) or not FileAccess.file_exists(str(icons[pic].file)):
+			failed += 1
+			print("FAIL: the Build card for %s has no picture (%s)" % [k, pic])
 	print("UI tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

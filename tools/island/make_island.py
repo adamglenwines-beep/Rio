@@ -94,6 +94,9 @@ tw *= sm(T["site_clear"], T["site_clear"] + 10, np.hypot(X - ceppo["at"][0] * S,
 for cx, cz, cr in T.get("clear", []):
     tw *= sm(cr * S, cr * S + 8, np.hypot(X - cx * S, Z - cz * S))
 tw = np.where(tw > 0.03, tw, 0.0)
+for cx, cz, cr in T.get("add", []):                                    # K6: terraces forced on a spot (a lemon area that lay on a bare slope)
+    add_t = (1 - sm(cr * S, cr * S + 6, np.hypot(X - cx * S, Z - cz * S))) * sm(5, 9, sd) * sm(1.5, 3.0, h)
+    tw = np.maximum(tw, np.where(add_t > 0.03, add_t, 0.0))
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 out = os.path.join(root, "godot", "data", "islands", src["name"] + ".bin")

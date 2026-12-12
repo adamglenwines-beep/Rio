@@ -390,6 +390,11 @@ def b_osteria():
     imp("props/buildings/osteria.glb")
 
 
+def b_church_big():                                     # K6: the big church had the rustic church's picture
+    imp("props/buildings/church.glb")
+    cut_below(0.0)
+
+
 def b_trade_post():                                     # K5
     imp("props/buildings/trade_post.glb")
 
@@ -489,6 +494,8 @@ ICONS = {
                 "godot/kit/props/buildings/osteria.glb", {}),
     "church": ("B", b_church, -40, 18, "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",
                "godot/kit/props/buildings/church_rustic.glb", {}),
+    "church_big": ("B", b_church_big, -40, 18, "The big church seen from the left: dressed stone front, bell tower, long nave",
+                   "godot/kit/props/buildings/church.glb", {}),
     "shellfish": ("B", b_shellfish, -25, 28, "A domed wicker lobster pot with a tray of mussels and scallops in front",
                   "godot/kit/props/harbour/lobster_pot.glb, buildings/display_shellfish.glb", {}),
     "lemon_grower": ("B", b_lemon_grower, 20, 30, "Two wicker baskets heaped with lemons",

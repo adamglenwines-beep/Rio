@@ -301,6 +301,16 @@
       "shows": "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",
       "from": "godot/kit/props/buildings/church_rustic.glb"
     },
+    "church_big": {
+      "file": "res://ui/icons/church_big.png",
+      "master": "godot/ui/icons/master/church_big.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "The big church seen from the left: dressed stone front, bell tower, long nave",
+      "from": "godot/kit/props/buildings/church.glb"
+    },
     "shellfish": {
       "file": "res://ui/icons/shellfish.png",
       "master": "godot/ui/icons/master/shellfish.png",

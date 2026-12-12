@@ -366,7 +366,7 @@
 				26
 			]
 		],
-		"_clear_about": "clear: no terraces within r metres of these spots (x, z, r): the stone and woods of data/islands/capraia.json"
+		"add": [[44, 46, 15]], "_add_about": "add: terraces forced within r metres of these spots (x, z, r), whatever the height band and town clearance say: the second lemon area of data/islands/capraia.json, which lay on a bare slope (K6). Applied by tools/island/add_terraces.py to the existing file, and by make_island.py on a full rebuild.", "_clear_about": "clear: no terraces within r metres of these spots (x, z, r): the stone and woods of data/islands/capraia.json"
 	},
 	"spurs": {
 		"_about": "spurs: ribs of higher ground running down the east slope between the valleys",
