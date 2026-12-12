@@ -589,8 +589,8 @@
   "storey_per_level": 1,
   "max_floors": 5
  },
- "test_islands":{
-  "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3).",
+ "test_islands": {
+  "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock.",
   "brush_side": 6.5,
   "brush_step": 4.0,
   "giannutri": {
@@ -692,6 +692,15 @@
      ]
     ]
    }
+  },
+  "boat": {
+   "boat": "tartana",
+   "cargo": {
+    "stone": 8,
+    "coin": 50,
+    "food": 6
+   },
+   "settlers": 2
   }
  }
 }

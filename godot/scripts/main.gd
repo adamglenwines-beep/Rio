@@ -575,6 +575,43 @@ func _play_island(nm: String) -> void:
 	if second and Coin.cannot_afford("fountain") != "":
 		print(tag, "(the script adds %d coin for the well)" % Coin.cost("fountain"))
 		Coin.purse += Coin.cost("fountain")
+	var from_tid := Towns.active
+	var boat_cargo := {}
+	var boat_settlers := 0
+	if second:                                               # J3: the founding goods go by boat from the first town
+		var BT: Dictionary = TI.get("boat", {})
+		var dock = null
+		for o in field.services:
+			if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:
+				dock = o
+		if dock == null:
+			print(tag, "FAIL: %s has no dock to load a boat at" % str(Towns.book(from_tid).name))
+			return
+		var fb := Towns.book(from_tid)
+		field.boat_plan = {"boat": str(BT.boat), "cargo": (BT.cargo as Dictionary).duplicate(), "settlers": int(BT.settlers)}
+		var free: int = field.jobless_homes(from_tid).size()
+		print(tag, "%s before the boat: %d families (%d with no job), purse %d, stone %d, wood %d" % [str(fb.name), Play.families(from_tid), free, int(fb.purse), int(fb.stock.get("stone", 0)), int(fb.stock.get("wood", 0))])
+		field.boat_plan.settlers = 99
+		print(tag, "asked to take 99 settlers -> ", field.load_boat(dock))
+		field.boat_plan.settlers = int(BT.settlers)
+		var need := Voyages.coin_needed(BT.cargo) + Coin.cost("fountain") - int(fb.purse)
+		var short_stone := int(BT.cargo.get("stone", 0)) - int(fb.stock.get("stone", 0))
+		if need > 0 or short_stone > 0:
+			print(tag, "first try -> ", field.load_boat(dock) if field.load_boat(dock) != "" else "(loads, but the town could not also pay for the well)")
+			field.boat_load = {}
+			print(tag, "(the script adds %d coin and %d stone to %s so the boat can be loaded)" % [maxi(0, need), maxi(0, short_stone), str(fb.name)])
+			fb.purse = int(fb.purse) + maxi(0, need)
+			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + maxi(0, short_stone)
+		print(tag, "a well across the sea with no boat loaded -> ", field.place_service("fountain", well))
+		var lw: String = field.load_boat(dock)
+		print(tag, "the boat is loaded at the dock at %s: %s%s" % [dock.at, Voyages.words(str(BT.boat), BT.cargo, int(BT.settlers)), "" if lw == "" else " REFUSED: " + lw])
+		if lw != "":
+			print(tag, "FAIL")
+			return
+		boat_cargo = BT.cargo
+		boat_settlers = int(BT.settlers)
+		for tid0 in before:                                    # what the town has once the script's own additions are in
+			before[tid0] = [Play.families(tid0), int(Towns.book(tid0).purse), str(Towns.book(tid0).stock)]
 	var why: String = field.place_service("fountain", well)
 	print(tag, "the well on the spring at %s (the island's own %s), ground %.1f m%s" % [well, T.well, PlotField.height(well.x, well.y), "" if why == "" else " REFUSED: " + why])
 	if why != "":
@@ -582,17 +619,24 @@ func _play_island(nm: String) -> void:
 		return
 	var sv: Dictionary = field.services[-1]
 	var tid: int = int(sv.town)
-	if sv.has("site"):                                      # a second town starts as a site: the script brings its goods
-		var loads := 0
-		while not Founding.done(sv.site) and loads < 100:
-			Founding.deliver(sv.site, 100000, 100000, true)
-			loads += 1
-		sv.erase("site")
-		Founding.found(Towns.book(tid), 0)
-		field._save_services()
-		field.services_changed()
-		field.refresh(false)
-		print(tag, "(a second town starts as a building site; the script carried its stone and coin in %d loads, as a boat will)" % loads)
+	if sv.has("site"):                                      # a second town starts as a site; its goods are on the boat (J3)
+		if Voyages.list.is_empty():
+			print(tag, "FAIL: no boat sailed")
+			return
+		var v: Dictionary = Voyages.list[0]
+		print(tag, "the boat sails from %s to %s off the site, %d m, %d rent day%s" % [v.a, v.b, int(round((v.a as Vector2).distance_to(v.b))), int(v.total), "" if int(v.total) == 1 else "s"])
+		var guard := 0
+		while sv.has("site") and guard < 6:
+			var mid: Dictionary = Voyages.at(v, 0.5) if not Voyages.list.is_empty() else {}
+			if not mid.is_empty():
+				print(tag, "  day %d, midday: the boat is at %s, %d%% of the way, sea under it %.1f m" % [guard + 1, mid.at, int(round(float(mid.t) * 100.0)), PlotField.height(mid.at.x, mid.at.y)])
+			field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+			print(tag, "  end of day %d: %s" % [guard + 1, field.note])
+			guard += 1
+		if sv.has("site"):
+			print(tag, "FAIL: the site was not founded by the boat's load")
+			return
+		print(tag, "the new town's book after landing: purse %d, stone %d, food for %d family-days, %d settler famil%s to come" % [int(Towns.book(tid).purse), int(Towns.book(tid).stock.get("stone", 0)), int(Towns.book(tid).food), int(Towns.book(tid).due), "y" if int(Towns.book(tid).due) == 1 else "ies"])
 	field.show_town(tid)
 	var say := func(what: String) -> void:
 		print(tag, "%s -> %s: %d plots outlined there, %d approved, %d families, room %d" % [what, str(Towns.book(tid).name),
@@ -624,6 +668,13 @@ func _play_island(nm: String) -> void:
 				field._paint(false)
 			along += float(TI.brush_step)
 	say.call("the brush dragged along both sides of the lane")
+	if second:                                               # J3: the first families are the settlers from the founding town
+		field.refresh(false)
+		var moved := int(Towns.book(tid).moved)
+		print(tag, "settlers: %d famil%s moved from %s (%d now) to %s (%d now); %d still to come" % [moved, "y" if moved == 1 else "ies", str(Towns.book(from_tid).name), Play.families(from_tid), str(Towns.book(tid).name), Play.families(tid), int(Towns.book(tid).due)])
+		if moved != boat_settlers or Play.families(tid) != boat_settlers:
+			fails += 1
+			print(tag, "FAIL: the first families should be the %d the boat brought" % boat_settlers)
 	if int(Play.room_by.get(tid, 0)) <= 0:
 		fails += 1
 		print(tag, "FAIL: no plot was approved")
@@ -670,8 +721,9 @@ func _play_island(nm: String) -> void:
 	# the towns that were there before: nothing of theirs may have moved
 	for old in before:
 		var bk := Towns.book(old)
-		var same: bool = Play.families(old) == int(before[old][0]) and int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])
-		print(tag, "%s before and after: families %d -> %d, purse %d -> %d, stock %s (%s)" % [str(bk.name), int(before[old][0]), Play.families(old), int(before[old][1]), int(bk.purse), "unchanged" if str(bk.stock) == str(before[old][2]) else "CHANGED", "untouched" if same else "CHANGED"])
+		var gone := boat_settlers if old == from_tid else 0     # J3: only what went on the boat may have left
+		var same: bool = Play.families(old) == int(before[old][0]) - gone and (second or (int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])))
+		print(tag, "%s before and after: families %d -> %d (%d sailed), purse %d -> %d, stock %s -> %s" % [str(bk.name), int(before[old][0]), Play.families(old), gone, int(before[old][1]), int(bk.purse), str(before[old][2]), str(bk.stock)])
 		if not same:
 			fails += 1
 	print(tag, "%s in %d ms" % ["PASS" if fails == 0 else "FAIL (%d)" % fails, Time.get_ticks_msec() - t0])
