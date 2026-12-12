@@ -17,6 +17,7 @@ uniform vec3 deep : source_color = vec3(0.025, 0.12, 0.25);
 // the nearest land or thing standing in the water (scripts/shore_map.gd); shore_rect places it
 // (smallest x, smallest z, 1 / width, 1 / depth). Numbers come from data/water.json.
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
+#include "res://shaders/isles.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float shore_on = 0.0;
 uniform float lagoon = 7.0;
@@ -93,7 +94,8 @@ float roll_calm(vec2 p) {
 	if (shore_on < 0.5) {
 		return 1.0;
 	}
-	float sd = textureLod(shore_tex, (p - shore_rect.xy) * shore_rect.zw, 0.0).r;
+	vec3 spot = isle_spot(p);
+	float sd = spot.z > 0.5 ? textureLod(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw, 0.0).r : 1000.0;
 	return mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, sd));
 }
 
@@ -138,7 +140,8 @@ void fragment() {
 		// ---- the rolling sea ----
 		vec2 uv = wpos.xz;
 		float t = TIME;
-		float sd = texture(shore_tex, (uv - shore_rect.xy) * shore_rect.zw).r;
+		vec3 spot = isle_spot(uv);
+		float sd = spot.z > 0.5 ? texture(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw).r : 1000.0;
 		// colour by distance from land: turquoise shallows, the palette's shallow blue, then its
 		// deep blue. The edges of the zones wander so they do not follow the coast like contour lines.
 		vec3 w1 = texture(noise_tex, uv * 0.011 + vec2(0.37, 0.11)).rgb;
@@ -227,7 +230,8 @@ void fragment() {
 	float calm = 0.0;
 	if (shore_on > 0.5) {
 		// metres to the nearest land; the edge is pushed about a little so it is not a ruled line
-		float sd = texture(shore_tex, (wpos.xz - shore_rect.xy) * shore_rect.zw).r;
+		vec3 spot = isle_spot(wpos.xz);
+		float sd = spot.z > 0.5 ? texture(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw).r : 1000.0;
 		vec3 n3 = texture(noise_tex, uv * 0.37 + vec2(t * 0.011, -t * 0.008)).rgb;
 		float wob = (n2.g - 0.5) * 1.6 + (n3.r - 0.5) * 0.8;
 		float sdw = max(sd + wob * smoothstep(0.0, 3.0, sd), 0.0);

@@ -1,0 +1,104 @@
+extends SceneTree
+## Tests for the sea with several islands (Island, J1). Run from the repo root:
+##   godot --headless --path godot -s tests/islands_test.gd
+
+const I := preload("res://scripts/island.gd")
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	checks += 1
+	if not cond:
+		fails += 1
+		print("FAIL: ", what)
+
+
+func _init() -> void:
+	# the home island alone, as before J1
+	I.reset()
+	I.only_home = true
+	ok(I.ready(), "the home island's file is read")
+	ok(I.isles.size() == 1, "--oneisland: one island")
+	var port := Vector2(74, -78)
+	var h_port: float = I.parts(60, -60).x
+	var h_peak: float = I.parts(0, 0).x
+	var c_port: float = I.coast(60, -60)
+	var res_one := I.resources().size()
+	ok(I.to_map(Vector2(900, 900)) == Vector2(900, 900), "one island: every spot is its own place in the maps")
+	ok(I.pack(0).size == Vector2(384, 384) and I.pack(0).lo == Vector2(-192, -192), "one island: the maps cover its square")
+	# the whole sea
+	I.reset()
+	I.only_home = false
+	ok(I.ready(), "the sea is read")
+	var S: Dictionary = I.sea
+	ok(I.isles.size() == (S.islands as Array).size() and I.isles.size() >= 3, "every island of sea.json is in the sea (%d)" % I.isles.size())
+	ok(str(I.isles[0].name) == "capraia" and I.isles[0].at == Vector2.ZERO, "the home island is first, at 0, 0")
+	ok(I.parts(60, -60).x == h_port and I.parts(0, 0).x == h_peak and I.coast(60, -60) == c_port, "the home island's heights and coast are what they were alone")
+	ok(I.which(port.x, port.y) == 0, "the port cove is on the home island")
+	for i in range(1, I.isles.size()):
+		var s: Dictionary = I.isles[i]
+		var nm := str(s.name)
+		ok(I.index_of(nm) == i, "%s is found by name" % nm)
+		ok(I.which(s.at.x, s.at.y) == i, "%s: its middle is on it" % nm)
+		ok(I.which(s.at.x + s.half - 1.0, s.at.y - s.half + 1.0) == i, "%s: the corner of its square is its own" % nm)
+		ok(I.which(s.at.x + s.half + 1.0, s.at.y) != i, "%s: just outside its square is not" % nm)
+		# no two squares overlap, and there is open sea between them
+		for j in range(0, i):
+			var o: Dictionary = I.isles[j]
+			var gap: float = maxf(absf(s.at.x - o.at.x), absf(s.at.y - o.at.y)) - s.half - o.half
+			ok(gap >= 100.0, "%s and %s have sea between them (%d m between their squares)" % [nm, str(o.name), int(gap)])
+		# heights across the offset: the grid's own middle value comes back at the island's middle
+		var m: int = s.n
+		var mid: float = s.h[(m / 2) * m + m / 2]
+		ok(absf(I.parts(s.at.x, s.at.y).x - mid) < 0.001, "%s: the height at its middle is its file's middle value" % nm)
+		var land := 0
+		var highest := -100.0
+		for k in 400:
+			var p: Vector2 = s.at + Vector2(((k * 37) % 200) / 200.0 - 0.5, ((k * 91) % 200) / 200.0 - 0.5) * 2.0 * s.half * 0.98
+			var y: float = I.parts(p.x, p.y).x
+			highest = maxf(highest, y)
+			if y > 0.0:
+				land += 1
+				ok(I.coast(p.x, p.y) > -3.0, "%s: land at %s is inside its coast" % [nm, p]) if k % 40 == 0 else null
+		ok(land > 20 and land < 380 and highest > 2.0, "%s has land and sea in its square (%d of 400 spots are land, highest %.1f m)" % [nm, land, highest])
+		ok(I.coast(s.at.x - s.half + 2.0, s.at.y - s.half + 2.0) < 0.0, "%s: the corner of its square is sea" % nm)
+		var sv: Array = I.start_view(i)
+		ok(I.which(sv[0], sv[2]) == i, "%s: its opening view looks at it" % nm)
+		for r in I.resources("", i):
+			ok(I.which(r.at.x, r.at.y) == i and int(r.isle) == i, "%s: its %s is on it" % [nm, str(r.kind)])
+		for q in I.springs(i):
+			ok(I.which(q.x, q.y) == i and I.parts(q.x, q.y).x > 0.5 and I.coast(q.x, q.y) > 0.0, "%s: its spring at %s is on dry land" % [nm, q])
+		for st in I.sites(i):
+			ok(I.which(st.at.x, st.at.y) == i and absf(I.coast(st.at.x, st.at.y)) < 8.0, "%s: its place %s is on its shore" % [nm, str(st.label)])
+	# open sea between the islands
+	var a: Dictionary = I.isles[1]
+	var between: Vector2 = a.at * 0.5
+	ok(I.which(between.x, between.y) == -1, "half way to the next island is open sea")
+	ok(I.parts(between.x, between.y).x == -float(I.cfg.sea_depth) and I.coast(between.x, between.y) < -100.0, "and the sea is at its full depth there")
+	ok(I.resources().size() >= res_one and I.resources("", 0).size() == res_one, "the home island's resources are still its own (%d)" % res_one)
+	ok(I.sites(0).size() == (I.cfg.sites as Dictionary).size(), "and its named places")
+	# the packed maps: each island's square has its own room, and a spot comes back from it
+	for which_map in 2:
+		var pk := I.pack(which_map)
+		var rect := Rect2(pk.lo, pk.size)
+		ok(I.to_map(port, which_map) == port, "map %d: the home island keeps its place" % which_map)
+		ok(is_inf(I.to_map(between, which_map).x), "map %d: the open sea has no place" % which_map)
+		var rooms := []
+		for i in I.isles.size():
+			var s: Dictionary = I.isles[i]
+			var mg := float(S.shore_margin) if which_map == 1 else 0.0
+			var c := I.to_map(s.at, which_map)
+			var room := Rect2(c - Vector2(s.half + mg, s.half + mg), Vector2(s.half + mg, s.half + mg) * 2.0)
+			ok(rect.encloses(room), "map %d: %s's square is inside the map" % [which_map, str(s.name)])
+			for r in rooms:
+				ok(not room.intersects(r), "map %d: %s's square overlaps no other" % [which_map, str(s.name)])
+			rooms.append(room)
+			var p: Vector2 = s.at + Vector2(s.half * 0.7, -s.half * 0.4)
+			ok(I.from_map(I.to_map(p, which_map), which_map).distance_to(p) < 0.001, "map %d: a spot on %s comes back from the map" % [which_map, str(s.name)])
+			ok(I.to_map(p, which_map) - p == (I.to_map(s.at, which_map) - s.at) and (I.to_map(p, which_map) - p) == (I.to_map(p, which_map) - p).round(), "map %d: %s is moved whole, by whole metres" % [which_map, str(s.name)])
+		ok(pk.size.x * pk.size.y < 0.75 * 1100.0 * 800.0, "map %d is smaller than the sea it stands for (%d by %d m)" % [which_map, int(pk.size.x), int(pk.size.y)])
+	var sh := I.shader_isles(0)
+	ok(int(sh.n) == I.isles.size() - 1 and (sh.box as Array).size() == int(sh.n) and int(sh.n) <= 4, "the shader is told about the other islands (at most 4)")
+	print("Island tests: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

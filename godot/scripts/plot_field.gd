@@ -46,6 +46,53 @@ var court := PackedFloat32Array()           # per square of the plots raster: th
 var court_draw := PackedFloat32Array()      # the same, spread one square under houses and lanes so no gap shows
 var courts := 0
 static var CUT_HALF := 140.0             # 140 on the test grounds; the island sets its own half-width (main.gd)
+
+
+## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
+## the sea (J1) their squares are packed side by side in one map (Island.pack).
+static func maps_rect() -> Rect2:
+	if land == "island" and Island.isles.size() > 1:
+		var pk := Island.pack(0)
+		return Rect2(pk.lo, pk.size)
+	return Rect2(-CUT_HALF, -CUT_HALF, 2.0 * CUT_HALF, 2.0 * CUT_HALF)
+
+
+## A spot on the ground -> the same spot in those maps (itself with one island; INF, INF in
+## the open sea between islands).
+static func map_spot(p: Vector2) -> Vector2:
+	if land == "island" and Island.isles.size() > 1:
+		return Island.to_map(p, 0)
+	return p
+
+
+## Is a spot on ground the maps cover?
+static func on_maps(p: Vector2) -> bool:
+	if land == "island" and Island.isles.size() > 1:
+		return not is_inf(Island.to_map(p, 0).x)
+	return absf(p.x) < CUT_HALF and absf(p.y) < CUT_HALF
+
+
+## Each island's square of ground and how far it is moved to reach its place in the maps:
+## [[Rect2, Vector2], ...]. One entry, not moved, with one island.
+static func map_windows() -> Array:
+	if land == "island" and Island.isles.size() > 1:
+		var out := []
+		for s in Island.isles:
+			out.append([Rect2(s.at.x - s.half, s.at.y - s.half, 2.0 * s.half, 2.0 * s.half), s.shift[0]])
+		return out
+	return [[maps_rect(), Vector2.ZERO]]
+
+
+## What the ground shader needs to find its way in the maps (shaders/isles.gdshaderinc).
+static func maps_to_shader(m: ShaderMaterial, which_map := 0) -> void:
+	if land == "island" and Island.isles.size() > 1:
+		var d := Island.shader_isles(which_map)
+		m.set_shader_parameter("isle_n", d.n)
+		m.set_shader_parameter("isle_home", d.home)
+		m.set_shader_parameter("isle_box", d.box)
+		m.set_shader_parameter("isle_shift", d.shift)
+	else:
+		m.set_shader_parameter("isle_n", 0)
 const CUT_CELL := 0.25
 var mats := {}
 var build_house: Callable                   # (spec: Dictionary) -> Node3D, supplied by main.gd
@@ -1987,11 +2034,13 @@ func _floors() -> void:
 ## to the wall and the floors below the ground get no windows there. Numbers: plots.json -> hill.
 func _uphill() -> void:
 	yards = []
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
 	cut = PackedByteArray()
-	cut.resize(cells * cells)
+	cut.resize(cells_x * cells_z)
 	dug = PackedByteArray()
-	dug.resize(cells * cells)
+	dug.resize(cells_x * cells_z)
 	if _replanned or _court_cut.size() != cut.size():       # courtyards follow the plan, not what is built so far
 		_courtyards()
 		_court_cut = cut.duplicate()
@@ -2071,9 +2120,10 @@ func _uphill() -> void:
 					_cut_out([p + dir * s0 - out * 0.3, p + dir * s1 - out * 0.3, p + dir * s1 + out * depth, p + dir * s0 + out * depth])
 	_burial()
 	if mats.has("field"):
-		var img := Image.create_from_data(cells, cells, false, Image.FORMAT_R8, cut)
+		var img := Image.create_from_data(cells_x, cells_z, false, Image.FORMAT_R8, cut)
 		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_tex", ImageTexture.create_from_image(img))
-		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_half", CUT_HALF)
+		(mats["field"] as ShaderMaterial).set_shader_parameter("cut_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
+		maps_to_shader(mats["field"])
 
 
 ## Courtyards on a hillside (v1.25). The open ground inside a closed block is made level: one
@@ -2171,7 +2221,9 @@ func _courtyards() -> void:
 			court[k] = arr[arr.size() / 2]
 	# spread one square under houses, and under lanes that are no lower, so no gap shows
 	court_draw = court.duplicate()
-	var cut_cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cut_x := int(mr.size.x / CUT_CELL)
+	var cut_z := int(mr.size.y / CUT_CELL)
 	for iz in nz:
 		for ix in nx:
 			var k := iz * nx + ix
@@ -2195,9 +2247,12 @@ func _courtyards() -> void:
 			if by_lane:
 				continue
 			# the hill is not drawn where a courtyard is
-			for cz in range(maxi(0, int((centre.y - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.y + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
-				for cx in range(maxi(0, int((centre.x - cell * 0.5 + CUT_HALF) / CUT_CELL)), mini(cut_cells, int((centre.x + cell * 0.5 + CUT_HALF) / CUT_CELL) + 1)):
-					cut[cz * cut_cells + cx] = 255
+			var mc := map_spot(centre)
+			if is_inf(mc.x):
+				continue
+			for cz in range(maxi(0, int((mc.y - cell * 0.5 - mr.position.y) / CUT_CELL)), mini(cut_z, int((mc.y + cell * 0.5 - mr.position.y) / CUT_CELL) + 1)):
+				for cx in range(maxi(0, int((mc.x - cell * 0.5 - mr.position.x) / CUT_CELL)), mini(cut_x, int((mc.x + cell * 0.5 - mr.position.x) / CUT_CELL) + 1)):
+					cut[cz * cut_x + cx] = 255
 
 
 ## The level of the courtyard paving at a spot, or NAN where there is no courtyard.
@@ -2351,25 +2406,35 @@ func _burial() -> void:
 
 ## Mark a four-sided piece of ground as dug out, so the hill is not drawn there.
 func _cut_out(poly: Array) -> void:
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	var m0 := map_spot(poly[0])
+	if is_inf(m0.x):
+		return
+	var sh: Vector2 = m0 - poly[0]                         # the whole piece is on one island
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	for q in poly:
-		lo = lo.min(q)
-		hi = hi.max(q)
-	for iz in range(maxi(0, int((lo.y + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.y + CUT_HALF) / CUT_CELL) + 1)):
-		for ix in range(maxi(0, int((lo.x + CUT_HALF) / CUT_CELL)), mini(cells, int((hi.x + CUT_HALF) / CUT_CELL) + 1)):
-			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL - CUT_HALF, (iz + 0.5) * CUT_CELL - CUT_HALF)):
-				cut[iz * cells + ix] = 255
-				dug[iz * cells + ix] = 255
+		lo = lo.min(q + sh)
+		hi = hi.max(q + sh)
+	for iz in range(maxi(0, int((lo.y - mr.position.y) / CUT_CELL)), mini(cells_z, int((hi.y - mr.position.y) / CUT_CELL) + 1)):
+		for ix in range(maxi(0, int((lo.x - mr.position.x) / CUT_CELL)), mini(cells_x, int((hi.x - mr.position.x) / CUT_CELL) + 1)):
+			if Plots._inside(poly, Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh):
+				cut[iz * cells_x + ix] = 255
+				dug[iz * cells_x + ix] = 255
 
 
 ## Has a back yard been dug out at this spot?
 func cut_at(p: Vector2) -> bool:
-	var cells := int(CUT_HALF * 2.0 / CUT_CELL)
-	var ix := int((p.x + CUT_HALF) / CUT_CELL)
-	var iz := int((p.y + CUT_HALF) / CUT_CELL)
-	return ix >= 0 and iz >= 0 and ix < cells and iz < cells and dug.size() > 0 and dug[iz * cells + ix] != 0
+	var mr := maps_rect()
+	var m := map_spot(p)
+	if is_inf(m.x) or m.x < mr.position.x or m.y < mr.position.y:
+		return false
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var ix := int((m.x - mr.position.x) / CUT_CELL)
+	var iz := int((m.y - mr.position.y) / CUT_CELL)
+	return ix < cells_x and iz < int(mr.size.y / CUT_CELL) and dug.size() > 0 and dug[iz * cells_x + ix] != 0
 
 
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along

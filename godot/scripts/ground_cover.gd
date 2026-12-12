@@ -17,7 +17,9 @@ static var on := true                  # plants shown; kept while the scene is r
 var count := 0                         # plants standing after the last build
 var ms := 0                            # how long the last build took
 var _wear := PackedByteArray()
-var _cells := 0
+var _cells := 0                           # squares across the wear map
+var _cells_z := 0                         # and down
+var _lo := Vector2.ZERO                   # its corner
 var _cell := 1.0
 var _noise: Image
 var _meshes := {}                      # kind -> Array of ArrayMesh (a few shapes each)
@@ -72,7 +74,7 @@ func rebuild() -> void:
 # ---------------------------------------------------------------- wear
 
 func _stamp(ix: int, iz: int, v: float) -> void:
-	if ix >= 0 and iz >= 0 and ix < _cells and iz < _cells:
+	if ix >= 0 and iz >= 0 and ix < _cells and iz < _cells_z:
 		var i := iz * _cells + ix
 		var b := int(clampf(v, 0.0, 1.0) * 255.0)
 		if b > _wear[i]:
@@ -81,9 +83,12 @@ func _stamp(ix: int, iz: int, v: float) -> void:
 
 ## How worn the ground is at a spot, 0 to 1 (from the map; under a house it is 1).
 func wear_at(p: Vector2) -> float:
-	var ix := int((p.x + PlotField.CUT_HALF) / _cell)
-	var iz := int((p.y + PlotField.CUT_HALF) / _cell)
-	if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells:
+	var m := PlotField.map_spot(p)
+	if is_inf(m.x) or m.x < _lo.x or m.y < _lo.y:
+		return 0.0
+	var ix := int((m.x - _lo.x) / _cell)
+	var iz := int((m.y - _lo.y) / _cell)
+	if ix >= _cells or iz >= _cells_z:
 		return 0.0
 	return _wear[iz * _cells + ix] / 255.0
 
@@ -91,9 +96,12 @@ func wear_at(p: Vector2) -> float:
 func _paint_wear() -> void:
 	var W: Dictionary = cfg.wear
 	_cell = float(W.cell)
-	_cells = int(PlotField.CUT_HALF * 2.0 / _cell)
+	var mr := PlotField.maps_rect()                          # with several islands: their squares side by side (J1)
+	_lo = mr.position
+	_cells = int(mr.size.x / _cell)
+	_cells_z = int(mr.size.y / _cell)
 	_wear = PackedByteArray()
-	_wear.resize(_cells * _cells)
+	_wear.resize(_cells * _cells_z)
 	var plots := field.plots
 	# beside lanes: full at the lane edge, fading over lane_reach
 	var reach := float(W.lane_reach)
@@ -106,12 +114,15 @@ func _paint_wear() -> void:
 			if p.distance_to(last) < _cell * 0.9:
 				continue
 			last = p
-			var cx := int((p.x + PlotField.CUT_HALF) / _cell)
-			var cz := int((p.y + PlotField.CUT_HALF) / _cell)
+			var pm := PlotField.map_spot(p)
+			if is_inf(pm.x):
+				continue
+			var cx := int((pm.x - _lo.x) / _cell)
+			var cz := int((pm.y - _lo.y) / _cell)
 			for dz in range(-rc, rc + 1):
 				for dx in range(-rc, rc + 1):
-					var q := Vector2((cx + dx + 0.5) * _cell - PlotField.CUT_HALF, (cz + dz + 0.5) * _cell - PlotField.CUT_HALF)
-					var d := q.distance_to(p) - plots.half_w
+					var q := Vector2((cx + dx + 0.5) * _cell + _lo.x, (cz + dz + 0.5) * _cell + _lo.y)
+					var d := q.distance_to(pm) - plots.half_w
 					_stamp(cx + dx, cz + dz, float(W.lane) * (1.0 - smoothstep(0.0, reach, d)))
 	# round houses, and under them
 	var hr := float(W.house_reach)
@@ -127,18 +138,21 @@ func _paint_wear() -> void:
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0:
-		var x0 := maxi(0, int((plots._ox + PlotField.CUT_HALF) / _cell))
-		var z0 := maxi(0, int((plots._oz + PlotField.CUT_HALF) / _cell))
-		var x1 := mini(_cells, int((plots._ox + plots._nx * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
-		var z1 := mini(_cells, int((plots._oz + plots._nz * plots._cell + PlotField.CUT_HALF) / _cell) + 1)
-		for iz in range(z0, z1):
-			for ix in range(x0, x1):
-				if plots.enclosed_at(Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)):
-					_stamp(ix, iz, inside)
+		for win in PlotField.map_windows():                   # each island's square, at its place in the map
+			var wr: Rect2 = win[0]
+			var sh: Vector2 = win[1]
+			var x0 := maxi(int((wr.position.x + sh.x - _lo.x) / _cell), int((plots._ox + sh.x - _lo.x) / _cell))
+			var z0 := maxi(int((wr.position.y + sh.y - _lo.y) / _cell), int((plots._oz + sh.y - _lo.y) / _cell))
+			var x1 := mini(int((wr.end.x + sh.x - _lo.x) / _cell), int((plots._ox + plots._nx * plots._cell + sh.x - _lo.x) / _cell) + 1)
+			var z1 := mini(int((wr.end.y + sh.y - _lo.y) / _cell), int((plots._oz + plots._nz * plots._cell + sh.y - _lo.y) / _cell) + 1)
+			for iz in range(z0, z1):
+				for ix in range(x0, x1):
+					if plots.enclosed_at(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh):
+						_stamp(ix, iz, inside)
 	if ground_mat:
-		var img := Image.create_from_data(_cells, _cells, false, Image.FORMAT_R8, _wear)
+		var img := Image.create_from_data(_cells, _cells_z, false, Image.FORMAT_R8, _wear)
 		ground_mat.set_shader_parameter("wear_tex", ImageTexture.create_from_image(img))
-		ground_mat.set_shader_parameter("wear_half", PlotField.CUT_HALF)
+		ground_mat.set_shader_parameter("wear_rect", Vector4(mr.position.x, mr.position.y, 1.0 / mr.size.x, 1.0 / mr.size.y))
 
 
 ## Wear inside a shape (`inner`) and fading over `reach` metres outside it (from `edge`).
@@ -149,9 +163,13 @@ func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
 		lo = lo.min(q)
 		hi = hi.max(q)
 	var n := poly.size()
-	for iz in range(int((lo.y - reach + PlotField.CUT_HALF) / _cell), int((hi.y + reach + PlotField.CUT_HALF) / _cell) + 1):
-		for ix in range(int((lo.x - reach + PlotField.CUT_HALF) / _cell), int((hi.x + reach + PlotField.CUT_HALF) / _cell) + 1):
-			var p := Vector2((ix + 0.5) * _cell - PlotField.CUT_HALF, (iz + 0.5) * _cell - PlotField.CUT_HALF)
+	var m0 := PlotField.map_spot(poly[0])
+	if is_inf(m0.x):
+		return
+	var sh: Vector2 = m0 - poly[0]                            # the whole shape is on one island
+	for iz in range(int((lo.y + sh.y - reach - _lo.y) / _cell), int((hi.y + sh.y + reach - _lo.y) / _cell) + 1):
+		for ix in range(int((lo.x + sh.x - reach - _lo.x) / _cell), int((hi.x + sh.x + reach - _lo.x) / _cell) + 1):
+			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
 			if Plots._inside(poly, p):
 				_stamp(ix, iz, inner)
 				continue
@@ -194,7 +212,7 @@ func _candidates(mid: Vector2) -> void:
 			var dm := p.distance_to(mid)
 			if dm > extent and k2 > 1.0 - (dm - extent) / fade:
 				continue
-			if absf(p.x) >= PlotField.CUT_HALF or absf(p.y) >= PlotField.CUT_HALF:
+			if not PlotField.on_maps(p):
 				continue
 			# what the ground is like here, from the same noise the ground shader uses
 			var clump := _noise_at(p.x * 0.07 + 0.2, p.y * 0.07 + 0.6)        # plants grow in drifts, not evenly

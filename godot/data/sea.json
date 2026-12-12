@@ -1,0 +1,34 @@
+{
+ "_about": "J1: one sea, several islands. The home island (Capraia) stays at 0, 0 exactly as it was; every other island has `at`: where the middle of its square of ground sits in the sea, in metres (x east, z south). Squares must not overlap. on=false or the flag --oneisland gives Capraia alone, as before J1. An island's ground comes from data/islands/<name>.bin and .json; where those files are missing, `stand_in` makes a plain round mound in their place (half = half the width of its square, radius and height of the mound, in metres).",
+ "on": true,
+ "home": "capraia",
+ "islands": [
+  {"name": "capraia", "at": [0, 0], "decoration": true},
+  {"name": "giannutri", "at": [520, 170], "decoration": false,
+   "stand_in": {"label": "Giannutri (flat stand-in)", "half": 120, "radius": 80, "height": 5, "beach": 14, "start_view": [0, 2, 0, 48, -36, 200, 44]}},
+  {"name": "palmaria", "at": [480, -230], "decoration": false,
+   "stand_in": {"label": "Palmaria (flat stand-in)", "half": 96, "radius": 66, "height": 7, "beach": 14, "start_view": [0, 2, 0, 172, -36, 180, 44]}}
+ ],
+ "decoration_about": "decoration = cliff rocks, fallen rocks in the water, terrace wall pieces with vines. Only the home island has them built; the others show their bare ground and flat terrace faces (to keep the start-up short). Low plants and wear follow the town wherever it is.",
+ "shore_margin": 32,
+ "shore_margin_about": "Metres of sea round each island's square that the shore map (foam, shallow water) covers.",
+ "far": {
+  "about": "How the islands other than the home one are drawn from far off. Within `near_within` metres of an island's square (measured on plan from the camera's turning point and from the camera, whichever is nearer) its ground is drawn in full detail; beyond `near_within` + `margin` it is one piece with a point every `cell` metres, set `drop` metres lower. Between the two it keeps whichever it had. No hand-made copies: both are built from the same ground file.",
+  "near_within": 150,
+  "margin": 30,
+  "cell": 4,
+  "drop": 0.35
+ },
+ "camera_far": 1300,
+ "camera_far_about": "How far the camera can pull back when the sea holds more than one island (Capraia alone: its own camera_far).",
+ "sea_bed_half": 2200,
+ "overview": [250, 0, -20, 0, -62, 1150, 44],
+ "overview_about": "The fixed view of the whole sea: turning point x, y, z, then yaw, pitch, distance, field of view.",
+ "jump": {
+  "about": "Moving between islands: the Tab key goes to the next island's opening view (Shift+Tab the one before), the key in `overview_key` shows the whole sea, and the small map at the bottom right (size `map_px`, `map_margin` pixels from the corner) jumps to the island clicked. map_on=false hides the map.",
+  "overview_key": "M",
+  "map_on": true,
+  "map_px": 150,
+  "map_margin": [14, 96]
+ }
+}
