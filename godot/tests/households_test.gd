@@ -201,7 +201,7 @@ func _init() -> void:
 	# G7: levels 2 and 3, kinds of food, and paying for the bigger home
 	ok(H.cfg.levels["1"].needs == ["water", "food", "fuel", "faith"], "level 1: water, food, fuel, a shrine")
 	ok(H.cfg.levels["2"].needs == ["water", "food", "food2", "fuel", "chapel"], "level 2: water, two foods, fuel, a chapel")
-	ok(H.cfg.levels["3"].needs == ["water", "food", "food2", "food3", "fuel", "church", "clothing", "osteria"], "level 3: a third food, clothing, a church and the osteria as well")
+	ok(H.cfg.levels["3"].needs == ["water", "food", "food2", "food3", "fuel", "church", "clothing", "osteria", "pottery"], "level 3: a third food, clothing, a church, the osteria and (M3) pottery as well")
 	ok(not H.upgrade_cost(2).is_empty() and int(H.upgrade_cost(3).stone) > int(H.upgrade_cost(2).stone) and H.upgrade_cost(1).is_empty(), "moving up costs materials, more for level 3")
 	var hu = H.new()
 	var tu := {"lanes": [ladder_lane], "houses": [{"id": "x", "at": Vector2(20, 4), "y": 0.0, "home_floors": 1, "function": "home"}],
@@ -219,11 +219,12 @@ func _init() -> void:
 	tu.supply["food2"] = {"x/0": "2 kinds of food"}
 	ru = hu.step(tu)
 	ok(ru[0].level == 3, "with two kinds of food (and the church standing in for a chapel) it moves up again")
-	ok(ru[0].of == 8 and ru[0].met == 5, "level 3 asks for eight things; a third food, clothing and the osteria are missing (%d of %d)" % [ru[0].met, ru[0].of])
+	ok(ru[0].of == 9 and ru[0].met == 5, "level 3 asks for nine things; a third food, clothing, the osteria and pottery are missing (%d of %d)" % [ru[0].met, ru[0].of])
 	tu.supply["food3"] = {"x/0": "3 kinds"}
 	tu.supply["clothing"] = {"x/0": "the clothing stall"}
 	tu.supply["osteria"] = {"x/0": "the osteria"}
+	tu.supply["pottery"] = {"x/0": "the pottery stall"}
 	ru = hu.step(tu)
-	ok(ru[0].level == 3 and ru[0].wealth == 1.0 and H.family_floors(3) > H.family_floors(2), "all eight met at level 3: the top")
+	ok(ru[0].level == 3 and ru[0].wealth == 1.0 and H.family_floors(3) > H.family_floors(2), "all nine met at level 3: the top")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
