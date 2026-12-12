@@ -252,11 +252,11 @@ understand and correct the issue." Factorio's production screen is the model.
   strongly (each house a slightly different shade, neighbours differ); plain homes pale lime or
   cream with a small share in soft colour. Check what is already in, finish it for every trade
   this run adds, on by default. *Done when* a town view shows every trade readable at a glance.
-- [in progress: run/V2] **V2 · Pots and plants by rule.** Place the plants pack (pots, window boxes, balcony
+- [x] v1.124 **V2 · Pots and plants by rule.** Place the plants pack (pots, window boxes, balcony
   flowers) on houses, stairs and the piazza by rule (density, slope, clear of doors and routes),
   in the town's clay colour. Behind a switch, more on wealthier houses. *Done when* a street and
   the piazza are dressed in the review pictures.
-- [ ] **V3 · Palmaria traced; new islands dressed.** Trace Palmaria from
+- [in progress: run/V3] **V3 · Palmaria traced; new islands dressed.** Trace Palmaria from
   `Rio-reference/islands/palmaria-map.png` if present, or from a source you can reach (one try);
   otherwise keep the stand-in and say so. Bring Giannutri and Palmaria closer to Capraia's
   dressing (ground textures, wear, low plants, rock), and fix Palmaria's dark west faces. Land
