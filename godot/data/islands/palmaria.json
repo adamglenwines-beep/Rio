@@ -1,0 +1,221 @@
+{
+ "_about": "Island 3: Palmaria (weekend-run-plan.md, J2), the Ligurian island off Portovenere. STAND-IN: there was no map, so the whole outline is Claude's drawing from what is known of the real island. The ground itself is the fixed file palmaria.bin, made once by tools/island/make_island2.py from tools/island/palmaria_source.json; it is not worked out again each game. Same shape as capraia.json (see its _about for what each key means): half and cell must match the file. x is east, z is south, north is up. One key is new: springs, a list of spring spots [x, z]; the first is on the building ground behind the main cove, fit for a well and its round piazza (the game reads Capraia's springs from households.json -> springs.island, so the session that wires this island in moves them where the game looks). Every resource and spring spot is Claude's pick for Adam to review. Checks and numbers: tools/island/ISLANDS23.md (python3 tools/island/check_island.py palmaria).",
+ "name": "Palmaria",
+ "file": "palmaria.bin",
+ "half": 96,
+ "cell": 1.0,
+ "sea_depth": 4.0,
+ "start_view": [
+  -4,
+  2,
+  -46,
+  172,
+  -36,
+  100,
+  44
+ ],
+ "camera_far": 620,
+ "ground": {
+  "tile": 48,
+  "coarse_cell": 4.0,
+  "coarse_beyond": 560.0,
+  "coarse_drop": 0.35
+ },
+ "crags": {
+  "tries": 6500
+ },
+ "boulders": {
+  "tries": 1300,
+  "above_height": 6.0
+ },
+ "sites": {
+  "terrizzo": {
+   "at": [
+    -6,
+    -61
+   ],
+   "label": "Terrizzo",
+   "town_name": "Terrizzo"
+  },
+  "pozzale": {
+   "at": [
+    43,
+    46
+   ],
+   "label": "Cala del Pozzale",
+   "town_name": "Pozzale"
+  }
+ },
+ "resources": [
+  {
+   "kind": "stone",
+   "name": "Portoro quarry",
+   "at": [
+    16,
+    70
+   ],
+   "radius": 10
+  },
+  {
+   "kind": "stone",
+   "name": "Quarry rock",
+   "at": [
+    -14,
+    30
+   ],
+   "radius": 11
+  },
+  {
+   "kind": "woods",
+   "name": "Woods",
+   "at": [
+    28,
+    -4
+   ],
+   "radius": 18
+  },
+  {
+   "kind": "woods",
+   "name": "Woods",
+   "at": [
+    -36,
+    -40
+   ],
+   "radius": 13
+  },
+  {
+   "kind": "fishing",
+   "name": "Fishing ground",
+   "at": [
+    2,
+    -84
+   ],
+   "radius": 16,
+   "catch": [
+    "fish"
+   ]
+  },
+  {
+   "kind": "fishing",
+   "name": "Fishing ground",
+   "at": [
+    86,
+    -46
+   ],
+   "radius": 20,
+   "catch": [
+    "fish"
+   ]
+  },
+  {
+   "kind": "vines",
+   "name": "Vine slopes",
+   "at": [
+    8,
+    24
+   ],
+   "radius": 13
+  },
+  {
+   "kind": "vines",
+   "name": "Vine slopes",
+   "at": [
+    46,
+    -22
+   ],
+   "radius": 15
+  },
+  {
+   "kind": "shellfish",
+   "name": "Shellfish beds",
+   "at": [
+    -6,
+    -68
+   ],
+   "radius": 9
+  }
+ ],
+ "springs": [
+  [
+   -2,
+   -36
+  ],
+  [
+   30,
+   44
+  ],
+  [
+   36,
+   -30
+  ],
+  [
+   50,
+   20
+  ]
+ ],
+ "marks": {
+  "on": true,
+  "height": 7.0,
+  "size": 5.0,
+  "show_within": 320.0,
+  "colours": {
+   "stone": [
+    0.62,
+    0.6,
+    0.56
+   ],
+   "woods": [
+    0.25,
+    0.45,
+    0.22
+   ],
+   "fishing": [
+    0.2,
+    0.45,
+    0.7
+   ],
+   "vines": [
+    0.5,
+    0.3,
+    0.55
+   ],
+   "spring": [
+    0.2,
+    0.6,
+    0.9
+   ],
+   "shellfish": [
+    0.2,
+    0.6,
+    0.62
+   ],
+   "lemons": [
+    0.85,
+    0.75,
+    0.2
+   ],
+   "fibre": [
+    0.62,
+    0.7,
+    0.82
+   ]
+  },
+  "letters": {
+   "stone": "Stone",
+   "woods": "Woods",
+   "fishing": "Fish",
+   "vines": "Vines",
+   "spring": "Spring",
+   "shellfish": "Shellfish",
+   "lemons": "Lemons",
+   "fibre": "Fibre (placeholder)"
+  },
+  "woods_tint": [
+   0.14,
+   0.28,
+   0.1,
+   0.5
+  ],
+  "font": 20
+ }
+}

@@ -1,0 +1,391 @@
+{
+	"_about": "What Island 3 (Palmaria) is built from (tools/island/make_island2.py). STAND-IN: there is no map from Adam, so the whole outline is Claude's drawing from what is known of the real island (roughly triangular; the gentle green north-east side faces Portovenere and the gulf, with the Terrizzo landing on the north and Pozzale cove on the south-east; high cliffs on the west and south-west). About 1/10 scale: 150 m by 180 m. Heights exaggerated as for Capraia (Claude's pick). ridge: runs close behind the western cliffs from the north-west point to the southern cape. knolls: the old Portoro quarries on the south and west.",
+	"name": "palmaria",
+	"scale": 1.0,
+	"half": 96,
+	"cell": 1.0,
+	"sea_depth": 4.0,
+	"contour": 10,
+	"outline": [
+		[
+			-62,
+			-81
+		],
+		[
+			-48,
+			-89
+		],
+		[
+			-34,
+			-85
+		],
+		[
+			-24,
+			-75
+		],
+		[
+			-16,
+			-65
+		],
+		[
+			-4,
+			-61
+		],
+		[
+			8,
+			-65
+		],
+		[
+			18,
+			-75
+		],
+		[
+			32,
+			-83
+		],
+		[
+			46,
+			-91
+		],
+		[
+			60,
+			-93
+		],
+		[
+			70,
+			-85
+		],
+		[
+			72,
+			-71
+		],
+		[
+			66,
+			-57
+		],
+		[
+			68,
+			-41
+		],
+		[
+			76,
+			-27
+		],
+		[
+			76,
+			-11
+		],
+		[
+			66,
+			-1
+		],
+		[
+			58,
+			11
+		],
+		[
+			62,
+			25
+		],
+		[
+			66,
+			35
+		],
+		[
+			60,
+			43
+		],
+		[
+			48,
+			41
+		],
+		[
+			42,
+			47
+		],
+		[
+			44,
+			59
+		],
+		[
+			50,
+			69
+		],
+		[
+			42,
+			81
+		],
+		[
+			28,
+			89
+		],
+		[
+			16,
+			93
+		],
+		[
+			4,
+			85
+		],
+		[
+			-4,
+			73
+		],
+		[
+			-14,
+			67
+		],
+		[
+			-14,
+			55
+		],
+		[
+			-26,
+			45
+		],
+		[
+			-30,
+			31
+		],
+		[
+			-42,
+			23
+		],
+		[
+			-44,
+			9
+		],
+		[
+			-54,
+			-3
+		],
+		[
+			-58,
+			-19
+		],
+		[
+			-68,
+			-31
+		],
+		[
+			-68,
+			-47
+		],
+		[
+			-76,
+			-59
+		],
+		[
+			-72,
+			-73
+		]
+	],
+	"ridge": [
+		[
+			-62,
+			-70,
+			7
+		],
+		[
+			-55,
+			-46,
+			24
+		],
+		[
+			-40,
+			-14,
+			42
+		],
+		[
+			-24,
+			16,
+			40
+		],
+		[
+			-6,
+			46,
+			28
+		],
+		[
+			8,
+			74,
+			14
+		],
+		[
+			20,
+			88,
+			6
+		]
+	],
+	"coves": [
+		{
+			"name": "terrizzo",
+			"site": true,
+			"at": [
+				-6,
+				-61
+			],
+			"valley_to": [
+				-30,
+				-24
+			],
+			"radius": 20,
+			"depth": 0.4,
+			"width": 24
+		},
+		{
+			"name": "pozzale",
+			"site": true,
+			"at": [
+				43,
+				46
+			],
+			"valley_to": [
+				8,
+				38
+			],
+			"radius": 14,
+			"depth": 0.45,
+			"width": 15
+		},
+		{
+			"name": "fornace",
+			"at": [
+				59,
+				11
+			],
+			"valley_to": [
+				-10,
+				4
+			],
+			"radius": 8,
+			"depth": 0.25,
+			"width": 14
+		}
+	],
+	"flats": [
+		{
+			"at": [
+				-2,
+				-34
+			],
+			"radius": 46,
+			"base": 0.5,
+			"grade": 0.075,
+			"from": [
+				-6,
+				-61
+			]
+		},
+		{
+			"at": [
+				30,
+				-48
+			],
+			"radius": 38,
+			"base": 0.5,
+			"grade": 0.075,
+			"from": [
+				-6,
+				-61
+			]
+		},
+		{
+			"at": [
+				32,
+				46
+			],
+			"radius": 17,
+			"base": 0.5,
+			"grade": 0.09,
+			"from": [
+				43,
+				46
+			]
+		}
+	],
+	"west": {
+		"cliff": 0.62,
+		"cliff_width": 5.0,
+		"power": 0.85
+	},
+	"east": {
+		"power": 1.7,
+		"shore_step": 2.2,
+		"shore_step_width": 4.0,
+		"crest_blend": 8.0,
+		"crest_round": 1.5
+	},
+	"noise": {
+		"seed": 37,
+		"amount": 0.12,
+		"rock": 0.9
+	},
+	"terraces": {
+		"from_height": 6.0,
+		"to_height": 28.0,
+		"coast_clear": 12.0,
+		"town_line": [
+			[
+				-30,
+				-52
+			],
+			[
+				-5,
+				-40
+			],
+			[
+				25,
+				-48
+			],
+			[
+				50,
+				-60
+			]
+		],
+		"town_clear": 34.0,
+		"site_clear": 30.0,
+		"clear": [
+			[
+				-14,
+				30,
+				13
+			],
+			[
+				16,
+				70,
+				11
+			],
+			[
+				28,
+				-4,
+				18
+			],
+			[
+				-36,
+				-40,
+				15
+			]
+		],
+		"_clear_about": "clear: no terraces within r metres of these spots (x, z, r): the stone and woods of data/islands/palmaria.json"
+	},
+	"spurs": {
+		"_about": "spurs: ribs of higher ground running down the east slope between the valleys",
+		"amount": 0.18,
+		"spacing": 50.0
+	},
+	"knolls": [
+		[
+			-14,
+			30,
+			8,
+			5.0
+		],
+		[
+			16,
+			70,
+			7,
+			4.0
+		]
+	]
+}
