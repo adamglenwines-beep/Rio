@@ -45,7 +45,8 @@
    "boatyard": "slipway",
    "salted_fish_stall": "fish_stall",
    "salting_house": "store_house",
-   "cloth_stall": "clothing_stall"
+   "cloth_stall": "clothing_stall",
+   "luxury_stall": "clothing_stall"
   },
   "jobs": {
    "home": "home",
@@ -238,7 +239,8 @@
     "oil_stall",
     "salted_fish_stall",
     "market_stall",
-    "osteria"
+    "osteria",
+    "luxury_stall"
    ]
   },
   {

@@ -204,7 +204,7 @@ static func settle(planned: Array, origin: Vector2, cap := Callable(), arrivals 
 		var cost := (h.m as Vector2).distance_to(from) + float(Growth.cfg.jitter) * rng.randf()
 		var most := maxi(1, int(h.floors) - 1)
 		if cap.is_valid():
-			most = mini(most, maxi(1, int(cap.call(h))))
+			most = maxi(1, int(cap.call(h))) if bool(cfg.levels_show.get("level_is_storeys", false)) else mini(most, maxi(1, int(cap.call(h))))   # H1: a level N house holds N families, whatever height the plan drew
 		if not slots.has(t):
 			slots[t] = []
 		for f in range(int(homes.get(plot_id(h), 0)), most):

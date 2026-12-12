@@ -5,6 +5,20 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## H1 · House levels 4 and 5 (v1.119)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Needs and upgrade cost of levels 4 and 5 | `households.json` | `levels.4`, `levels.5` | see file |
+| Top house level allowed | `households.json` | `levels_most` | 99 (no cap) |
+| A house has level + 1 storeys; most storeys | `play.json` | `levels_show.level_is_storeys`, `max_floors` | true; 6 |
+| Foods that count as a delicacy | `households.json` | `needs.delicacy.goods` | shellfish, salted fish |
+| Town level at which the well counts as a piazza fountain; its reach | `households.json` | `needs.piazza.town_level`, `reach` | 3; 200 |
+| Price of luxuries; families one serves; stall cost | `trade_post.json`, `trades.json`, `coin.json` | `goods.luxuries.buy`, `goods.luxuries.serves`, `costs.luxury_stall` | 4; 4; 40 |
+| House level drawn rich whatever its needs | `households.json` | `shows.grand_from` | 5 |
+| What the top town levels ask | `towns.json` | `town_levels.levels[4]`, `[5]` | Borgo: +5 at level 4; Città: 60 families, 20 at level 4, 5 at level 5, a trade post |
+| Fibre a gatherer makes; families one fibre clothes | `trades.json` | `trades.fibre_gatherer.yield`, `goods.fibre.serves` | 5 (was 3); 20 (was 8) |
+
 ## S5 · Needs rebalanced (v1.118)
 
 | What it does | File | Key | Now |

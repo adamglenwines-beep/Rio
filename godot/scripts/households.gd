@@ -247,6 +247,8 @@ func evaluate(town: Dictionary) -> Array:
 				var e: float = eff[need][h.id]
 				var reach := float(cfg.needs[need].reach)
 				var yes := e <= reach
+				if cfg.needs[need].has("town_level") and town.has("town_levels"):   # H1: a piazza with a fountain = the town's well has grown into one
+					yes = yes and int(town.town_levels.get(int(h.get("town", 0)), 1)) >= int(cfg.needs[need].town_level)
 				var entry := {"met": yes, "effort": e, "reach": reach}
 				if supply.has(need):                             # goods: only those actually supplied (v1.59)
 					yes = supply[need].has(key)
@@ -311,7 +313,7 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 ## level's materials from the town's stock; if it says no, the family stays as it is for now.
 func step(town: Dictionary) -> Array:
 	for fam in evaluate(town):
-		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and cfg.levels.has(str(int(fam.level) + 1)):
+		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
 				continue
 			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
@@ -370,6 +372,27 @@ static func summary(fams: Array) -> Dictionary:
 	out.houses = count.size()
 	if fams.size() > 0:
 		out.wealth /= fams.size()
+	return out
+
+
+## H1: the highest house level there is (households.json may be capped: levels_most).
+static func top_level() -> int:
+	ready()
+	var n := 1
+	while cfg.levels.has(str(n + 1)) and n + 1 <= int(cfg.get("levels_most", 99)):
+		n += 1
+	return n
+
+
+## H1: the families who had a delicacy today: any one of needs.delicacy.goods (shellfish or
+## salted fish). `had` = {good: {family key: where from}} (Trades.merge). {family key: words}.
+static func delicacy(had: Dictionary) -> Dictionary:
+	ready()
+	var out := {}
+	for g in cfg.needs.delicacy.goods:
+		for fk in had.get(g, {}):
+			if not out.has(fk):
+				out[fk] = str(g).replace("_", " ")
 	return out
 
 

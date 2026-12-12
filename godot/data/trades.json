@@ -80,7 +80,7 @@
    "name": "fibre gatherer family (placeholder)",
    "job": "Fibre gatherer (placeholder)",
    "makes": "fibre",
-   "yield": 3,
+   "yield": 5,
    "near": "fibre",
    "near_name": "the fibre field (placeholder)",
    "near_within": 60.0
@@ -210,6 +210,12 @@
    "good": "fibre",
    "job": "Market seller",
    "staff_reach": 220.0
+  },
+  "luxury_stall": {
+   "placeholder": true,
+   "good": "luxuries",
+   "job": "Market seller",
+   "staff_reach": 220.0
   }
  },
  "goods": {
@@ -298,7 +304,18 @@
    "place": "cloth stall",
    "verb": "kept",
    "kept": true,
-   "serves": 8
+   "serves": 20
+  },
+  "luxuries": {
+   "placeholder": true,
+   "need": "luxury",
+   "from": "the luxury stall (placeholder)",
+   "name": "luxuries",
+   "maker": "trading ship",
+   "place": "luxury stall",
+   "verb": "kept",
+   "kept": true,
+   "serves": 4
   }
  },
  "colours": {

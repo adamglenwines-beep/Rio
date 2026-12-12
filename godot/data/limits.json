@@ -11,7 +11,8 @@
   "grain",
   "flour",
   "salt",
-  "salted_fish"
+  "salted_fish",
+  "luxuries"
  ],
  "first": 40,
  "step": 10,

@@ -22,7 +22,8 @@
   "grain": 1.0,
   "flour": 1.0,
   "salt": 1.0,
-  "salted_fish": 1.0
+  "salted_fish": 1.0,
+  "luxuries": 1.0
  },
  "queue_days": 3,
  "site_work": 2,

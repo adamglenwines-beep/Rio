@@ -282,7 +282,12 @@ func refresh(replan := true) -> void:
 				if h.kind != "annex":
 					var lv := int(hh.get("house_level", {}).get(house_id(h), 1))
 					h["level"] = lv
-					h.floors = mini(int(h.floors) + (lv - 1) * per, maxi(int(h.floors), int(Play.cfg.levels_show.max_floors)))
+					if bool(Play.cfg.levels_show.get("level_is_storeys", false)):   # H1: house level = storeys minus 1
+						h.floors = mini(lv + 1, int(Play.cfg.levels_show.max_floors))
+					else:
+						h.floors = mini(int(h.floors) + (lv - 1) * per, maxi(int(h.floors), int(Play.cfg.levels_show.max_floors)))
+					if lv >= int(Households.cfg.shows.get("grand_from", 99)):
+						h["grand"] = true
 	elif Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
@@ -2488,6 +2493,11 @@ func _households_turn() -> void:
 				if int(kinds[fk]) >= want:
 					got[fk] = "%d kinds of food" % int(kinds[fk])
 			town["supply"]["food%d" % want] = got
+		town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
+		if Towns.on and bool(Towns.cfg.town_levels.on):
+			town["town_levels"] = {}                             # H1: the piazza need looks at the town's level
+			for tid2 in Towns.ids():
+				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 		households.pay_upgrade = _pay_upgrade
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
@@ -2534,6 +2544,8 @@ func _households_turn() -> void:
 		var id := house_id(own)
 		if hh.house_wealth.has(id):
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
+			if bool(Households.cfg.shows.get("wealth_on", true)) and int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
+				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
 	_draw_ready_marks()                                      # M6
 	if flag("--wealthdemo"):                                # M5, for pictures: poor, middle, rich, house after house
 		var wi := 0
@@ -2546,13 +2558,17 @@ func _households_turn() -> void:
 
 ## G8: what a town's level is counted from: its families, and those at house level 2 and 3 or more.
 func town_counts(tid: int) -> Dictionary:
-	var out := {"families": 0, "l2": 0, "l3": 0}
+	var out := {"families": 0, "l2": 0, "l3": 0, "l4": 0, "l5": 0}
 	for fam in fams_by.get(tid, []):
 		out.families += 1
 		if int(fam.level) >= 2:
 			out.l2 += 1
 		if int(fam.level) >= 3:
 			out.l3 += 1
+		if int(fam.level) >= 4:                                 # H1
+			out.l4 += 1
+		if int(fam.level) >= 5:
+			out.l5 += 1
 	return out
 
 
@@ -5858,7 +5874,7 @@ func house_lines(h: Dictionary) -> String:
 		t += "\nFamily %d, level %d, %s: %s" % [int(fam.floor) + 1, int(fam.level), (fam.band as String).replace("_", " "), ", ".join(parts)]
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
-	if Households.cfg.levels.has(str(top_level + 1)):
+	if top_level < Households.top_level():
 		var up := upgrade_cost_in(int(h.get("town", 0)), top_level + 1)
 		var costs := PackedStringArray()
 		for g in up:
@@ -5882,8 +5898,8 @@ func wood_stock_lines() -> String:
 		t += "\nThe first %d families bring their own stone and wood. After that every new home takes %s from the stock." % [int(Play.cfg.home_cost.free_families), _goods_words(Play.cfg.home_cost.goods)]
 	else:
 		t += "\nEvery new home takes %s from the stock." % _goods_words(hc)
-	for l in [2, 3]:
-		if Households.cfg.levels.has(str(l)):
+	for l in range(2, Households.top_level() + 1):
+		if true:
 			t += "\nA home moving up to level %d takes %s." % [l, _goods_words(upgrade_cost_in(tid, l))]
 	t += "\nFamilies without work carry the materials: with fewer than %d of them a house goes up more slowly, down to %d%% of the usual speed with none (now %d without work)." % [int(Play.cfg.home_cost.carriers_wanted), int(round(float(Play.cfg.home_cost.no_carrier_speed) * 100.0)), jobless_homes(tid).size()]
 	if wood_lines() != "":
@@ -5902,7 +5918,7 @@ func _goods_words(goods: Dictionary) -> String:
 
 ## Needs in plain words ("food2" -> "two kinds of food").
 static func need_words(needs: Array) -> Array:
-	var W := {"cloth": "plain cloth", "food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
+	var W := {"oil": "olive oil", "delicacy": "a delicacy (shellfish or salted fish)", "piazza": "a piazza with a fountain", "luxury": "an imported luxury", "cloth": "plain cloth", "food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
 	return needs.map(func(n): return str(W.get(n, n)))
 
 
@@ -6181,6 +6197,11 @@ func _ui() -> void:
 	boats_btn = _button(more_box, " Boats free: %s " % ("off" if Boatyard.on else "on"), "S3: off = boats are built at a boatyard and belong to their town: each fishing family needs a gozzo, each sea route, camp and founding voyage a boat of its kind. On = boats cost nothing and are never short, as before", func():
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
+		refresh(false))
+	var top_btn: Button
+	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
+		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
+		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
 		refresh(false))
 	var needs_btn: Button
 	needs_btn = _button(more_box, " Needs after Manor Lords: %s " % ("on" if Households.needs_new() else "off"), "S5: level 2 also asks for plain cloth; level 3 for cloth and clothing but not pottery, and moving up to level 3 takes roof tiles (or slate). Off = the needs as they were before v1.118", func():

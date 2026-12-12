@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.119 | House levels 4 and 5 | Houses can now reach level 5. A house has its level plus one storeys (two at level 1, six at level 5) and holds as many families as its level. Level 4 asks for olive oil, pottery, a delicacy and a piazza with a fountain; level 5 for an imported luxury. A sixth town level. | Test tools, House levels 4 and 5 | |
 | v1.118 | Needs rebalanced | Level 2 homes now also ask for plain cloth (a cloth stall selling the town's fibre); level 3 asks for cloth and clothing but no longer pottery, and moving up to level 3 takes 2 roof tiles from the potters (none where the town roofs in slate). | Test tools, Needs after Manor Lords | |
 | v1.117 | Salted fish | A salting house takes a share of the day's catch and imported salt and makes salted fish, a food that keeps: half goes on a salted fish stall, half waits for the trading ship, which pays twice the price of fresh fish. | Test tools, Mills and works | |
 | v1.116 | Boatyard | Boats stop being free. A boatyard (a black box and a ramp, as asked) builds gozzi, tartane and leudi from wood and coin; each fishing family, sea route, camp and founding voyage needs a boat of its town's. A new game starts with 3 gozzi. | Test tools, Boats free | |
@@ -110,6 +111,37 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+## v1.119 · House levels 4 and 5
+**See it:** open the game (hard refresh); the label reads **v1.119 · House levels 4 and 5**. Play a town to level 3 houses as before and keep approving upgrades: a house whose level 3 needs are all met is offered **level 4** (6 stone, 6 wood, 4 roof tiles, plus lime). It grows to five storeys and takes a fourth family. Click it: its needs now include **olive oil** (oil stall), **pottery** (pottery stall), **a delicacy** (a shellfish stall or salted fish stall) and **a piazza with a fountain** (your town must be town level 3, a Village, so its well has become a fountain). Meet those and it is offered **level 5** (8 stone, 8 wood, 6 tiles): six storeys, five families. Level 5 asks for **an imported luxury**: at the trade post press **+** beside luxuries (4 coin each), then Build, Food and market, **Luxury stall** (40 coin).
+![v1.119 levels](godot/screenshots/review/v1.119-levels.jpg)
+*Top: a test picture with the town's houses forced to levels 1 to 5 in turn (two to six storeys), to check the kit. Bottom: the end of the fresh-start game with a level 4 house's pop-up.*
+- **What changed (rules):**
+  - **House level = storeys minus 1.** Level 1 is two storeys with one family; each level adds a storey and a family, up to **six storeys and five families at level 5**. Before, a house's height came partly from the drawn plan and stopped at five storeys.
+  - **Six storeys checked:** I drew every house at level 5 and at mixed levels; walls, windows, cornices and roofs come out clean, so the cap is six storeys (five levels), as the brief preferred.
+  - **Level 4 (merchant or captain's family):** level 3's needs plus olive oil, pottery, a delicacy (the family had shellfish or salted fish that day) and a piazza with a fountain (the town's well in reach, and the town at level 3 or more).
+  - **Level 5 (placeholder name "great family"):** level 4 plus an imported luxury. **Luxuries** are one placeholder good standing for glass, lace and spices: only the trading ship brings them (4 coin), a luxury stall sells them from the stock, one serves 4 families a day.
+  - **Its reward:** a level 5 house is always drawn with the kit's richest look (fresh plaster, painted shutters, surrounds, flowers), whatever its families' needs that day.
+  - **Upgrade costs rise:** level 4: 6 stone, 6 wood, 4 tiles; level 5: 8 stone, 8 wood, 6 tiles (no tiles in a slate town).
+  - **Town levels move up a step:** a Borgo now also asks for 5 families at house level 4; a new sixth town level, **Città**, asks for 60 families, 20 at house level 4, 5 at level 5, and a trade post.
+  - Fibre retuned because towns hold more families now: a gatherer makes 5 a day (was 3) and one fibre is plain cloth for 20 families (was 8).
+- **Fresh-start game:** PASS in 103 days (v1.118: 121). First house at level 3 on day 62, **first at level 4 on day 63**. New pass mark: a house at level 4. No house reaches level 5 in the script (it never imports luxuries or meets all level 4 needs for long enough); level 5 is covered by the rule tests.
+![production graph](godot/screenshots/review/v1.119-production.png)
+- **Claude's read:** the tall, mixed skyline is the most visible change of the run so far, and it now means something: height shows level. Level 4 arrives a day after level 3 in the script, which says level 4 is too easy to *reach* (see weak point a).
+- **Weak points, plainly:**
+  - (a) **A house moves up when its present level's needs are met**, as it always has. So reaching level 4 only takes level 3's needs; olive oil, pottery and the rest are what a level 4 family is then *judged* on (and what it must meet to reach level 5). The brief's "level 4 = level 3 plus oil..." is honoured in that sense. If you want oil and pottery to be the gate *into* level 4, that is a different rule and a bigger change.
+  - (b) **Every house can now become a six-storey tower**, even on a small plot or a steep slope where the plan drew a low house. The plan's drawn height no longer limits anything.
+  - (c) **More families per house** means bigger towns on the same plots: the script's town had 68 families where it had 57. Food and fibre ran short in my first try for that reason.
+  - (d) Luxuries are one good, not three, and the luxury stall is a canopy with cloth bolts. No picture of a working luxury stall: the script does not build one.
+  - (e) The "piazza with a fountain" is the town's level, not something you build: there is no piazza to lay out yet.
+  - (f) Level 5's upgrade takes roof tiles, not Portoro marble; Portoro is not a separate good in the rules yet.
+  - (g) The level 5 "rich look" is not confirmed by a picture of real play; in the forced test picture the houses' families have few needs met and the look was set before my override ran.
+  - (h) Città has no sixth well model: the well keeps its fifth look.
+- **Only you can judge:** whether six-storey houses everywhere is right, or the tallest should be rarer; whether level 4 should be gated by its own needs (a).
+- **Checks:** rule tests 0 failed in 33 files (household test now 79 checks, town level test 38; new: **levels 4 and 5 can be switched off; a level N house holds N families; costs rise; level 4's thirteen needs; the piazza needs town level 3; a delicacy is shellfish or salted fish, not plain fish; level 5 needs the luxury; Borgo needs level 4 families; Città needs level 5 families and a trade post**). Fresh start PASS. UI checks 0 faults. Download 62430684 bytes.
+- **Switch:** Test tools, **House levels 4 and 5** (off = level 3 is the top again; houses already higher stay). The storey rule is `play.json levels_show.level_is_storeys` (no button).
+
+Verdict: Keep / Tweak / Roll back:
+
 ## v1.118 · Needs rebalanced
 **See it:** open the game (hard refresh); the label reads **v1.118 · Needs rebalanced**. Build a town to level 2 homes as before (well, fish stall, wood store, shrine, lime kiln, then a second food). Click a level 2 house: its list of needs now has **plain cloth**. To meet it: (1) give a home the job **Fibre gatherer**; (2) Build, Food and market, **Cloth stall** (10 coin); it needs a seller like any stall. For level 3 a home still wants a third food, a church, clothing and the osteria, and the house pop-up now says the bigger home takes **stone, wood, lime and 2 roof tiles**: you need a clay digger and a potter before any house can move up to level 3.
 ![v1.118 needs](godot/screenshots/review/v1.118-needs.jpg)
@@ -132,7 +164,7 @@ layout buttons draw a ready-made town.
   - (e) Plain cloth has no model of its own: the stall is a canopy with linen bolts on it.
   - (f) The slate rule (no tiles) is tested in the rule tests only; the fresh-start game's first town holds dark Capraia stone, so it always pays tiles.
 - **Only you can judge:** whether level 2 feels too demanding now; whether tiles at level 3 are a welcome gate or an annoyance.
-- **Checks:** rule tests 0 failed in 33 files (trade test now 138 checks, household test 69, upgrade test mended for the new need; new: **three families get cloth from one fibre; a reserve keeps fibre for the stall; no fibre, no cloth; level 3 costs tiles; the switch gives the old needs back**). Records add up. Fresh start PASS. UI checks 0 faults. Download 62423548 bytes.
+- **Checks:** rule tests 0 failed in 33 files (trade test now 138 checks, household test 66, upgrade test mended for the new need; new: **three families get cloth from one fibre; a reserve keeps fibre for the stall; no fibre, no cloth; level 3 costs tiles; the switch gives the old needs back**). Records add up. Fresh start PASS. UI checks 0 faults. Download 62423548 bytes.
 - **Switch:** Test tools, **Needs after Manor Lords** (off = levels 2 and 3 ask what they did in v1.117, and level 3 costs no tiles).
 
 Verdict: Keep / Tweak / Roll back:

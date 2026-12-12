@@ -2882,3 +2882,15 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Fresh start, four tries:** (1) FAIL, coin too thin with the cloth stall late and tiles not exported;
   (2) FAIL, no free family for the boatwright; (3) PASS in 168 days with a longer north lane; (4) cloth stall
   moved early: PASS in 121 days (v1.117: 96). The game is slower: noted in REVIEW as the main weak point.
+
+### H1 · House levels 4 and 5 → v1.119 · House levels 4 and 5
+- Five house levels; level = storeys minus 1; level 4 and 5 needs; luxuries; sixth town level.
+- **Kit check:** six storeys draw cleanly (forced pictures at level 5 and mixed), so the cap is six storeys.
+- **Readings taken:** a house still moves up when its *present* level's needs are met, so "level 4 = level 3
+  plus..." are the needs a level 4 family is judged on. "A piazza with a fountain in reach" = the town well in
+  reach and the town at level 3. The three luxuries are one placeholder good. "Portoro or roof tiles at the top"
+  = roof tiles. "Town levels move up a step" = Borgo asks for level 4 families and a sixth level, Città, is added.
+- **Fresh start, three tries:** (1) FAIL: no level 4 house because all level 3 families lacked clothing (fibre
+  short in the bigger town); (2) the same run with a clearer wait message; (3) fibre yield 5, cloth serves 20,
+  second gatherer: PASS in 103 days, level 4 on day 63.
+- S5 note corrected here: the household test had 66 checks at v1.118, not 69 as its review entry says.
