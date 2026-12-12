@@ -5,6 +5,22 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## C3 · Land and sea (v1.107)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Whole system on at start (off = "Boat loading free") | `haul.json` | `on` | true |
+| The haul that loading at a dock counts as | `haul.json` | `dock_effort` | 60 |
+| The haul that loading a beached boat counts as (porters only) | `haul.json` | `beach_effort` | 160 |
+| Most units a beached boat loads or lands a day | `haul.json` | `beach_most` | 4 |
+| How many times a metre of open ground counts (no lane) | `haul.json` | `rough` | 2.5 |
+| Effort a loaded carrier walks in an hour | `haul.json` | `walk_per_hour` | 1200 |
+| Metres a boat sails in an hour | `haul.json` | `sea_per_hour` | 6000 |
+| Weight a mule / a porter takes a trip (stone weighs 2) | `haul.json` | `mule_pack`, `porter_pack` | 4, 1 |
+| Loading time at a dock / on a beach, each end | `haul.json` | `load_hours_dock`, `load_hours_beach` | 0.5 h, 1 h |
+| Grid of the overland search, and how far it looks | `haul.json` | `cell`, `land_reach` | 25 m, 5000 m |
+| A land route's daily load when carrying is free | `haul.json` | `land_free_most` | 20 |
+
 ## C2 · Carts and ramps (v1.106)
 
 | What it does | File | Key | Now |
