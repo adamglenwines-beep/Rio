@@ -1,8 +1,8 @@
 {
  "about": "M4: lime. A lime kiln (a placed building) burns kiln.stone stone with kiln.wood wood into kiln.lime lime each rent day, as long as the town holds less than keep_most lime (or the town's own limit on lime, set on the Production screen) and has the stone and wood above its reserves. upgrade = what a home moving up to that level needs on top of the cost in households.json: lime for its plaster. bare_up_to = houses up to this level are bare rough stone with no plaster (a look, shown only with 'Local materials' on; bare_shade darkens or lightens the stone on the wall). on=false ('Lime: off'): no home needs lime, kilns stand idle and every house is plastered as before v1.111.",
  "on": true,
- "kiln": {"stone": 2, "wood": 1, "lime": 2},
- "keep_most": 8,
+ "kiln": {"stone": 1, "wood": 1, "lime": 3},
+ "keep_most": 6,
  "upgrade": {"2": {"lime": 1}},
  "bare_up_to": 1,
  "bare_shade": 1.25

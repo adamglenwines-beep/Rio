@@ -983,7 +983,7 @@
   },
   "lime_kiln": {
    "name": "lime kiln",
-   "serves": "lime for plaster: burns 2 stone with 1 wood into 2 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
+   "serves": "lime for plaster: burns 1 stone with 1 wood into 3 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
    "needs_spring": false,
    "props": [
     {
