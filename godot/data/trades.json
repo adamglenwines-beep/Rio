@@ -111,7 +111,7 @@
    "name": "potter family",
    "job": "Potter",
    "good": "pottery",
-   "feeds": 6,
+   "feeds": 10,
    "uses": {
     "good": "clay",
     "each": 1

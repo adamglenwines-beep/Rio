@@ -192,7 +192,7 @@
    "pick": "A potter (workshop below, home above)",
    "now": "a potter's workshop",
    "one": "potter's workshop",
-   "tip": "Turns one clay from the town's stock into pots for six families each day, itself included, and carries them to the pottery stall. Each working family also adds one stack of roof tiles to the town's stock. Idle with no clay.",
+   "tip": "Turns one clay from the town's stock into pots for ten families each day, itself included, and carries them to the pottery stall. Each working family also adds one stack of roof tiles to the town's stock. Idle with no clay.",
    "colour_name": "terracotta",
    "brush": "potter"
   }
