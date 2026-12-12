@@ -22,12 +22,19 @@ static func ready() -> void:
 
 ## How many of `n` units the carriers of one town get between its store and the boat. `tally` =
 ## that town's carrying tally for the day ({} = carrying is free); `dock` = it has a dock.
-static func side(n: int, good: String, tally: Dictionary, dock: bool) -> int:
+static func side(n: int, good: String, tally: Dictionary, dock: bool, house := 0) -> int:
 	ready()
 	if not on or n <= 0:
 		return maxi(n, 0)
 	if dock:
-		return n if tally.is_empty() else Carrying.move(tally, n, good, float(cfg.dock_effort))
+		if tally.is_empty():
+			return n
+		var crane := mini(n, cranes(house))                     # X1: the dockhouse's cranes load these with no carrier
+		return crane + Carrying.move(tally, n - crane, good, float(cfg.dock_effort))
+	if heavy(good):                                            # X1: stone and timber cannot go through the surf
+		if not tally.is_empty():
+			tally.waiting = int(tally.get("waiting", 0)) + n
+		return 0
 	var m := mini(n, int(cfg.beach_most))                       # beached: porters wade out with small loads
 	if tally.is_empty():
 		return m
@@ -41,8 +48,38 @@ static func side(n: int, good: String, tally: Dictionary, dock: bool) -> int:
 
 
 ## What a boat really carries of `n`: loaded at one end and landed at the other.
-static func through(n: int, good: String, tally_a: Dictionary, dock_a: bool, tally_b: Dictionary, dock_b: bool) -> int:
-	return side(side(n, good, tally_a, dock_a), good, tally_b, dock_b)
+static func through(n: int, good: String, tally_a: Dictionary, dock_a: bool, tally_b: Dictionary, dock_b: bool, house_a := 0, house_b := 0) -> int:
+	if heavy(good) and on and not (dock_a and dock_b):         # X1: nothing is loaded that could not be landed
+		return 0
+	return side(side(n, good, tally_a, dock_a, house_a), good, tally_b, dock_b, house_b)
+
+
+## X1: how many units a day a dockhouse of this level loads or lands of each route's cargo by
+## crane, with no carrier (0 = no dockhouse, or the rule is off).
+static func cranes(level: int) -> int:
+	ready()
+	var D: Dictionary = cfg.get("dockhouse", {})
+	if level <= 0 or not bool(D.get("on", false)):
+		return 0
+	var e: Array = D.crane_units
+	return int(e[clampi(level, 0, e.size() - 1)])
+
+
+## X1: the share of the loading time left at a dock with a dockhouse of this level (1 = none).
+static func dock_factor(level: int) -> float:
+	ready()
+	var D: Dictionary = cfg.get("dockhouse", {})
+	if level <= 0 or not bool(D.get("on", false)):
+		return 1.0
+	var e: Array = D.load_time
+	return float(e[clampi(level, 0, e.size() - 1)])
+
+
+## X1: is this a good that needs a dock at both ends (too heavy for a beached boat)?
+static func heavy(good: String) -> bool:
+	ready()
+	var H: Dictionary = cfg.get("heavy", {})
+	return bool(H.get("on", false)) and good in (H.get("goods", []) as Array)
 
 
 ## What goes overland of `n` units in a day over `effort`, by the sending town's carriers.
@@ -121,10 +158,10 @@ static func by_land(units: int, good: String, effort: float, mules: bool) -> Dic
 
 
 ## The same by sea over `metres` of course in a boat with this hold.
-static func by_sea(units: int, metres: float, hold: int, dock_a: bool, dock_b: bool) -> Dictionary:
+static func by_sea(units: int, metres: float, hold: int, dock_a: bool, dock_b: bool, house_a := 0, house_b := 0) -> Dictionary:
 	ready()
 	var trips := maxi(1, int(ceil(float(units) / float(maxi(1, hold)))))
-	var hours := metres / float(cfg.sea_per_hour) + float(cfg.load_hours_dock if dock_a else cfg.load_hours_beach) + float(cfg.load_hours_dock if dock_b else cfg.load_hours_beach)
+	var hours := metres / float(cfg.sea_per_hour) + (float(cfg.load_hours_dock) * dock_factor(house_a) if dock_a else float(cfg.load_hours_beach)) + (float(cfg.load_hours_dock) * dock_factor(house_b) if dock_b else float(cfg.load_hours_beach))
 	return {"can": true, "hours": hours, "trips": trips, "cost": float(trips) * hours}
 
 

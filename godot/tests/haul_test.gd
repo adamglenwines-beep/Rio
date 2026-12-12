@@ -25,7 +25,7 @@ func _initialize() -> void:
 	var hold := int(R.cfg.boats.tartana.hold)
 	# 1. loading at a dock: any carrier; the load is what the carriers at BOTH ends can take
 	ok(Haul.side(hold, "stone", {}, true) == hold, "carrying free: a dock loads the whole hold")
-	ok(Haul.side(hold, "stone", {}, false) == int(H.beach_most), "carrying free, no dock: a beached boat loads %d a day" % int(H.beach_most))
+	ok(Haul.side(hold, "fish", {}, false) == int(H.beach_most), "carrying free, no dock: a beached boat loads %d a day" % int(H.beach_most))
 	var rich := Carrying.start(0, 3)
 	ok(Haul.side(hold, "stone", rich, true) == hold and float(rich.mule) < 3.0 * float(Carrying.cfg.mule_work), "three mules load %d stone at a dock and their work is used" % hold)
 	var poor := Carrying.start(1, 0)
@@ -37,15 +37,37 @@ func _initialize() -> void:
 	ok(got == few, "plenty of mules at the sending end, one porter at the far end: only %d get through (as fast as the slower end)" % got)
 	# 2. no dock: only porters, small loads
 	var mules_only := Carrying.start(0, 6)
-	ok(Haul.side(hold, "stone", mules_only, false) == 0, "a beached boat cannot be loaded by mules")
+	ok(Haul.side(hold, "fish", mules_only, false) == 0, "a beached boat cannot be loaded by mules")
 	var porters := Carrying.start(6, 0)
-	var beach := Haul.side(hold, "stone", porters, false)
-	ok(beach > 0 and beach <= int(H.beach_most), "six porter families load %d stone on a beach (at most %d)" % [beach, int(H.beach_most)])
+	var beach := Haul.side(hold, "fish", porters, false)
+	ok(beach > 0 and beach <= int(H.beach_most), "six porter families load %d fish on a beach (at most %d)" % [beach, int(H.beach_most)])
 	porters = Carrying.start(6, 0)
-	ok(Haul.side(hold, "stone", porters, true) > beach, "the same porters at a dock load more (%d): a dock speeds loading" % Haul.side(hold, "stone", Carrying.start(6, 0), true))
+	ok(Haul.side(hold, "fish", porters, true) > beach, "the same porters at a dock load more (%d): a dock speeds loading" % Haul.side(hold, "fish", Carrying.start(6, 0), true))
 	Haul.on = false
 	ok(Haul.side(hold, "stone", Carrying.start(0, 0), false) == hold, "'Boat loading free': the whole hold, as before")
 	Haul.on = true
+	# X1: heavy goods need a dock; a dockhouse makes loading lighter work
+	ok(Haul.heavy("stone") and Haul.heavy("wood") and not Haul.heavy("fish"), "stone and wood are heavy goods, fish is not")
+	var strong := Carrying.start(6, 0)
+	ok(Haul.side(hold, "stone", strong, false) == 0 and int(strong.waiting) == hold, "no stone is loaded onto a beached boat, however many porters; it waits")
+	ok(Haul.side(hold, "stone", {}, false) == 0, "nor with carrying free")
+	ok(Haul.through(hold, "stone", Carrying.start(0, 3), true, Carrying.start(6, 0), false) == 0, "stone is not loaded at a dock for a town where it could not be landed")
+	Haul.cfg.heavy.on = false
+	ok(Haul.side(hold, "stone", {}, false) == int(H.beach_most) and not Haul.heavy("stone"), "'Heavy goods need a dock' off: stone loads at a beach as before")
+	Haul.cfg.heavy.on = true
+	ok(Haul.cranes(0) == 0 and Haul.cranes(1) > 0 and Haul.cranes(5) > Haul.cranes(1) and Haul.cranes(9) == Haul.cranes(5) and Haul.dock_factor(5) < Haul.dock_factor(1) and Haul.dock_factor(0) == 1.0, "a dockhouse has cranes, more with each level")
+	var plain := Haul.side(hold, "stone", Carrying.start(1, 0), true)
+	var housed := Haul.side(hold, "stone", Carrying.start(1, 0), true, 1)
+	var grand := Haul.side(hold, "stone", Carrying.start(1, 0), true, 5)
+	ok(plain < housed and housed < grand, "one porter family loads %d stone at a bare dock, %d with a dockhouse, %d with one of level 5" % [plain, housed, grand])
+	ok(Haul.side(hold, "fish", Carrying.start(6, 0), false, 5) == beach, "a dockhouse does nothing for a beached boat")
+	var slow := Haul.through(hold, "stone", Carrying.start(0, 3), true, Carrying.start(1, 0), true)
+	var quick := Haul.through(hold, "stone", Carrying.start(0, 3), true, Carrying.start(1, 0), true, 0, 3)
+	ok(quick > slow, "a dockhouse at the receiving end lets more through (%d, was %d)" % [quick, slow])
+	ok(float(Haul.by_sea(hold, 1400.0, hold, true, true, 5, 5).hours) < float(Haul.by_sea(hold, 1400.0, hold, true, true).hours), "and the comparison counts less loading time")
+	Haul.cfg.dockhouse.on = false
+	ok(Haul.side(hold, "stone", Carrying.start(1, 0), true, 5) == plain, "'Dockhouse speeds loading' off: as a bare dock")
+	Haul.cfg.dockhouse.on = true
 	# 3. the route rules use it
 	R.reset()
 	var docks := {0: true, 1: true}
@@ -60,9 +82,10 @@ func _initialize() -> void:
 	ok(int(trips[0].units) == hold, "a day worked out without tallies (old callers) loads the whole hold")
 	# a town with no dock at the far end
 	R.reset()
-	ok(R.cannot(0, 2, "stone", "tartana", docks) == "" and R.cannot(2, 0, "stone", "tartana", docks) != "", "a boat can be sent to a town with no dock, not from one")
-	R.add(0, 2, "stone", "tartana", docks)
-	books[0].stock.stone = 100
+	ok(R.cannot(0, 2, "fish", "tartana", docks) == "" and R.cannot(2, 0, "fish", "tartana", docks) != "", "a boat can be sent to a town with no dock, not from one")
+	ok(R.cannot(0, 2, "stone", "tartana", docks).contains("too heavy") and R.cannot(0, 1, "stone", "tartana", docks) == "", "but not with stone: both towns need a dock for that")
+	R.add(0, 2, "clay", "tartana", docks)
+	books[0].stock["clay"] = 100
 	trips = R.day(books, {0: {}, 1: {}, 2: {}}, {}, {"carry": {0: Carrying.start(0, 3), 2: Carrying.start(6, 0)}, "docks": docks})
 	ok(int(trips[0].units) == beach, "it lands only %d a day there: porters wade out to the beached boat" % int(trips[0].units))
 	# 4. a route by land

@@ -2937,3 +2937,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Palmaria's dark west face: flat terrace faces were darkened for wall pieces that were not there (now they
   are); cliff rock away from Capraia gets own light 0.45.
 - Fresh start PASS in 97 days.
+
+### X1 · Dockhouse and slipway in the game → v1.126 · Dockhouse cranes
+- Both were already placeable (B1). Added the rules the brief names: dockhouse levels speed loading (cranes:
+  units a day with no carrier), heavy goods (stone, wood) need a dock at both ends of a route.
+- First try (a smaller haul effort) did nothing: the carrying rule already counts a dock as the easiest haul.
+  Changed to cranes that load units outright.
+- Readings taken: founding ships and outposts are not routes and are not stopped; the slipway is unchanged.
+- Fresh start PASS in 97 days, with a dockhouse step.

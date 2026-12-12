@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.126 | Dockhouse cranes | A dockhouse's cranes load part of each route's cargo with no carrier (2, 4, 6, 8, 12 units a day by level). Stone and wood can no longer be loaded or landed on a beach: a route for them needs a dock in both towns. | Test tools, Dockhouse speeds loading; Heavy goods need a dock | |
 | v1.125 | Islands dressed | Giannutri and Palmaria get what Capraia has: cliff rocks, rocks at the water's edge, terrace walls built of stones with vine rows. Palmaria's shaded west cliff is no longer a dark hole. Palmaria's outline is still Claude's stand-in (no map found). | Test tools, Other islands dressed | |
 | v1.124 | Pots by rule | Pots stand round each piazza's rim by rule (more as the town rises a level; clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well. Every pot in a town, on houses too, is the colour of its clay. | Test tools, Pots by rule | |
 | v1.123 | Trade colours finished | Every trade has its own wall colour (baker rose, potter orange now distinct); neighbours of the same trade never share a shade; a bare stone house shows its trade on its shutters; the Functions row has a colour key under each trade's button. | Test tools, Trade colours | |
@@ -116,6 +117,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.126 · Dockhouse cranes
+**See it:** open the game (hard refresh); the label reads **v1.126 · Dockhouse cranes**. Build, **Dockhouse**, click near the end of a dock. Click the dockhouse: the pop-up says what its cranes do and what the next level gives.
+![v1.126 dockhouse](godot/screenshots/review/v1.126-dockhouse.jpg)
+*The dockhouse's pop-up at the end of the fresh-start game: level 1, its cranes load 2 units a day of each route's cargo; the next level 4.*
+- **What was already in** (B1, v1.61 on): docks, slipways and dockhouses can be placed; a dockhouse works as a store house at the water and can be raised to level 5 (only its look changed); with no dock a boat is beached and only porters load it, 4 units a day at most (C3).
+- **What changed (rules):**
+  - **Cranes.** Of each route's load at a town's dock, the town's dockhouse loads or lands **2 / 4 / 6 / 8 / 12 units a day** (levels 1 to 5) with no carrier. The rest is carried by the town's porters, mules and carts as before. It helps at whichever end the dockhouse stands, and does nothing for a beached boat. The route panel's "by sea" time counts less loading time too.
+  - **Heavy goods need a dock.** Stone and wood cannot go through the surf. A route for them is refused unless **both** towns have a dock ("Stone is too heavy to carry through the surf: both towns need a dock."), and a route that loses its dock carries none of them. Everything else still lands on a beach.
+  - **Not touched:** a founding ship still lands its stone and wood on the beach (it is not a route, and a town could not be founded otherwise). Outposts' own boats are not routes either.
+- **Fresh-start game:** PASS in 97 days. New step: Porto Vecchio builds a dockhouse on day 89. The report prints: one porter family loads 5 of a tartana's 20 stone at a bare dock, 7 with a dockhouse, 17 at level 5; a stone route to a town with no dock is refused.
+![production graph](godot/screenshots/review/v1.126-production.png)
+- **Claude's read:** the dockhouse now does something a player can count, and it scales with its price. The heavy-goods rule gives the dock a second reason to exist.
+- **Weak points, plainly:**
+  - (a) **In the fresh-start game the cranes change little**: its routes carry 8 units in a gozzo and the town has carriers to spare, so loading was not the limit. The rule matters when carriers are short.
+  - (b) **The cranes count per route**, so a town with four routes gets four times the help. Simple, but generous.
+  - (c) **The heavy rule can strand a second town**: if you found a town and want to send it stone before it has a dock, the route is refused. The reason is shown, but the order (dock first) is now forced.
+  - (d) "Large stone" and "timber" are not separate goods; the rule applies to all stone and all wood.
+  - (e) The slipway got no new rule (it still lets a fishing house land its whole catch, B1).
+  - (f) The dockhouse pop-up is tall: with the Functions row open its last button sits behind the message bar. Tidied in the last chunk if there is time.
+- **Only you can judge:** the crane numbers, and whether the heavy rule should also stop founding ships or outposts.
+- **Checks:** rule tests 0 failed in 35 files (loading test now 40 checks; new: **stone and wood are heavy, fish is not; no stone onto a beached boat however many porters; none loaded for a town where it cannot land; off = as before; cranes rise with level; a porter family loads more with a dockhouse and more again at level 5; nothing for a beached boat; a dockhouse at the receiving end lets more through; less loading time in the comparison; a stone route to a town with no dock is refused**). Fresh start PASS. UI checks 0 faults. Download 62472120 bytes.
+- **Switches:** Test tools, **Dockhouse speeds loading** and **Heavy goods need a dock** (each off = as before v1.126). **Boat loading free** still turns all of loading off.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.125 · Islands dressed
 **See it:** open the game (hard refresh); the label reads **v1.125 · Islands dressed**. Press **Tab** to go to the next island (or click it on the small map, bottom right) and look at Giannutri and Palmaria.

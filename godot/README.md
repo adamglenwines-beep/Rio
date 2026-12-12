@@ -1532,6 +1532,12 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.126 · Dockhouse cranes (12 Dec 2026, depth run chunk X1)
+- `haul.gd`: `cranes(level)`, `dock_factor(level)`, `heavy(good)`; `side()` and `through()` take the
+  dockhouse levels; `by_sea()` too. `routes.gd`: `cannot()` refuses heavy goods without two docks; `day()` reads
+  `opts.dockhouses`. `plot_field.gd`: `dockhouses_by_town()`, pop-up text, two Test tools switches.
+- `fresh_start.json`: a dockhouse step; `fresh_start.gd` prints the X1 numbers and fails if they do not hold.
+
 ## v1.125 · Islands dressed (12 Dec 2026, depth run chunk V3)
 - `sea.json`: `decoration: true` for Giannutri and Palmaria; `Island.dress_others` (Test tools "Other islands
   dressed", `--bareislands`) turns it off.

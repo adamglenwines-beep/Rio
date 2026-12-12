@@ -1585,6 +1585,15 @@ func docks_by_town() -> Dictionary:
 	return out
 
 
+## X1: the level of each town's dockhouse ({town id: level}; towns with none are left out).
+func dockhouses_by_town() -> Dictionary:
+	var out := {}
+	for s in services:
+		if str(s.kind) == "dockhouse" and not s.has("site"):
+			out[int(s.get("town", 0))] = maxi(int(out.get(int(s.get("town", 0)), 0)), int(s.get("level", 1)))
+	return out
+
+
 ## J4: every town's name by id, for the route lines.
 func town_names() -> Dictionary:
 	var out := {}
@@ -1619,7 +1628,7 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
-	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town()})
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "dockhouses": dockhouses_by_town()})
 	if trips.is_empty():
 		return ""
 	var names := town_names()
@@ -2071,7 +2080,7 @@ func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String
 	var B: Dictionary = Routes.cfg.boats[boat]
 	var units := int(B.hold)
 	var land := Haul.by_land(units, good, land_effort_between(from_t, to_t), town_has_mules(from_t))
-	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null)
+	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null, int(dockhouses_by_town().get(from_t, 0)), int(dockhouses_by_town().get(to_t, 0)))
 	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
 
 
@@ -5986,12 +5995,18 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var LV: Array = harbour_cfg().dockhouse.levels
 		var said := GameUI.style_label(Label.new(), "text")
 		said.text = "Level %d of %d." % [lv, LV.size()]
+		if Play.on and Haul.on and Haul.cranes(lv) > 0:          # X1: what it does
+			said.text += "\nIts cranes load or land %d units a day of each route's cargo\nat this town's dock, with no carrier needed." % Haul.cranes(lv)
+			if lv < LV.size():
+				said.text += " Next level: %d." % Haul.cranes(lv + 1)
+			if _dock_of(int(s.get("town", 0))) == null:
+				said.text += "\nThis town has no dock yet, so it does nothing so far."
 		picker_box.add_child(said)
 		if lv < LV.size():
 			var c := int(LV[lv].coin)
 			var st := int(LV[lv].stone)
 			var can := (not Play.on) or (Coin.purse >= c and int(Trades.stock.get("stone", 0)) >= st)
-			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes. Only the look changes for now.", func():
+			var ub := GameUI.style_button(_button(picker_box, " Raise to level %d (%d coin + %d stone) " % [lv + 1, c, st], "A bigger dockhouse with more cranes: they load more of each boat without carriers.", func():
 				if Play.on:
 					Coin.purse -= c
 					Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) - st
@@ -6402,6 +6417,15 @@ func _ui() -> void:
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	var lim_btn: Button
 	var carry_btn: Button
+	Haul.ready()
+	var dh_btn: Button
+	dh_btn = _button(more_box, " Dockhouse speeds loading: %s " % ("on" if bool(Haul.cfg.dockhouse.on) else "off"), "X1: a town's dockhouse has cranes that load part of each route's cargo at its dock with no carrier, more with each level. Off = only its look changes, as before v1.126", func():
+		Haul.cfg.dockhouse.on = not bool(Haul.cfg.dockhouse.on)
+		dh_btn.text = " Dockhouse speeds loading: %s " % ("on" if bool(Haul.cfg.dockhouse.on) else "off"))
+	var hv_btn: Button
+	hv_btn = _button(more_box, " Heavy goods need a dock: %s " % ("on" if bool(Haul.cfg.heavy.on) else "off"), "X1: stone and wood cannot be loaded onto or landed from a beached boat: a route for them needs a dock in both towns. Off = they load at a beach like anything else, as before v1.126", func():
+		Haul.cfg.heavy.on = not bool(Haul.cfg.heavy.on)
+		hv_btn.text = " Heavy goods need a dock: %s " % ("on" if bool(Haul.cfg.heavy.on) else "off"))
 	var haul_btn: Button
 	var stone_btn: Button
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():

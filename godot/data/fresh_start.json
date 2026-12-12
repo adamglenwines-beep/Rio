@@ -1010,6 +1010,17 @@
    "good": "stone",
    "n": 60,
    "say": "P4: a limit of 60 on stone (the heap is far above it: the quarrymen and the camp stop adding to it)"
+  },
+  {
+   "do": "place",
+   "kind": "dockhouse",
+   "at": [
+    84,
+    -66
+   ],
+   "step": 3.0,
+   "rings": 12,
+   "say": "X1: a dockhouse by the dock: its cranes help load the boats"
   }
  ],
  "reflex": {

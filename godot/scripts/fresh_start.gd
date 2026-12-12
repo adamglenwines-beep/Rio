@@ -667,6 +667,17 @@ func _report(ms: int, plan_done: bool) -> bool:
 		else:
 			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
 			ok = false
+	if Haul.on:                                                # X1: the dockhouse's cranes and the heavy-goods rule, in numbers
+		var x1_hold := int(Routes.cfg.boats.tartana.hold)
+		var x1_bare := Haul.side(x1_hold, "stone", Carrying.start(1, 0), true)
+		var x1_one := Haul.side(x1_hold, "stone", Carrying.start(1, 0), true, 1)
+		var x1_five := Haul.side(x1_hold, "stone", Carrying.start(1, 0), true, 5)
+		print("Fresh start: X1: one porter family loads %d of a tartana's %d stone at a bare dock, %d with a dockhouse, %d with a dockhouse of level 5" % [x1_bare, x1_hold, x1_one, x1_five])
+		var x1_why := Routes.cannot(int(Towns.ids()[0]), 987654, "stone", "gozzo", field.docks_by_town())
+		print("Fresh start: X1: a stone route to a town with no dock is refused: %s" % (x1_why if x1_why != "" else "NO, it was allowed"))
+		var x1_ok: bool = (not bool(Haul.cfg.dockhouse.on) or (x1_bare < x1_one and x1_one < x1_five)) and (not bool(Haul.cfg.heavy.on) or x1_why.contains("too heavy"))
+		print("Fresh start: X1 rules hold: %s" % ("yes" if x1_ok else "NO"))
+		ok = ok and x1_ok
 	if Origins.on:                                             # M1: where each town's stone came from; the counts must add up to the stock
 		var seen := {}
 		for tid in towns:

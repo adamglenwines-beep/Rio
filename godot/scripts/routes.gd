@@ -65,6 +65,8 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 			return "The sending town needs a dock."
 		if not docks.has(to) and not Haul.on:                   # C3: with no dock at the far end the boat is beached and porters unload it
 			return "The receiving town needs a dock."
+		if Haul.on and Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1
+			return "%s is too heavy to carry through the surf: both towns need a dock." % str(cfg.goods[good].name).capitalize()
 	if from_town(from).size() >= int(cfg.most_routes):
 		return "A town can send %d routes at most." % int(cfg.most_routes)
 	for r in list:
@@ -200,7 +202,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			if is_land(r):
 				n = Haul.overland(n, g, ta, float(r.get("effort", INF)))
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)))
+				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), int(opts.get("dockhouses", {}).get(int(r.from), 0)), int(opts.get("dockhouses", {}).get(int(r.to), 0)))
 			r["short"] = (want - n) if is_land(r) or has_docks else 0   # what the carriers could not take; it stays in the stock
 			if g == "stone" and Origins.on:                      # M1: the stone keeps its origin across the sea
 				var parts := Origins.spend(a, n)
@@ -217,7 +219,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			if is_land(r):
 				n = Haul.overland(n, g, ta, float(r.get("effort", INF)))
 			elif has_docks:
-				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)))
+				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), int(opts.get("dockhouses", {}).get(int(r.from), 0)), int(opts.get("dockhouses", {}).get(int(r.to), 0)))
 			r["short"] = (want2 - n) if is_land(r) or has_docks else 0   # day goods left on the quay are lost
 			if n > 0 and k3 and r.has("to_store"):
 				if not b.has("brought_store"):
