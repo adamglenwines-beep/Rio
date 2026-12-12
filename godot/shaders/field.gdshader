@@ -56,6 +56,7 @@ uniform float pebble_amount = 0.8;
 uniform float pebble_tile = 1.6;
 uniform float pebble_contrast = 1.0;  // above 1 the stones stand out more
 uniform float pebble_tile_far = 9.0;
+uniform float rock_fill_other = 0.0;  // V3: own light on cliff rock of the islands other than the home one, as a share of its colour, so a cliff in shade is not a black hole
 uniform float painted_rows = 1.0;    // the painted green on worked terraces; less when real vine rows stand there (v1.49)
 varying vec3 wn;
 varying vec3 wp;
@@ -116,6 +117,7 @@ void fragment() {
 	vec3 own = mix(mix(scrub_mean, dry_mean, w_dry), soil_mean, w_soil);
 	vec3 nh = mix(mix(nh_scrub, nh_dry, w_dry), nh_soil, w_soil);
 	vec2 nm = nh.rg * 2.0 - 1.0;
+	float rock_w = 0.0;         // how much of this spot is cliff rock
 	float ground_w = 1.0;       // how much of this spot is still open ground (not rock, sand or bushes)
 	c *= mix(0.82 + 0.36 * n3, 0.92 + 0.16 * n3, tex_amount);
 	// ---- wear: trodden ground. The edge is broken up by noise, and the high points of the
@@ -165,7 +167,8 @@ void fragment() {
 			vec3 tr = mix(rock * mix(vec3(1.0), rvar, rock_contrast), rp_mean.rgb * rrel * (lum_r / dot(rp_mean.rgb, vec3(0.3, 0.55, 0.15))), rock_hue);
 			rock = mix(rock, tr, rock_amount);
 		}
-		c = mix(c, rock, relief * smoothstep(0.13, 0.26, steep));
+		rock_w = relief * smoothstep(0.13, 0.26, steep);
+		c = mix(c, rock, rock_w);
 		vec3 sand = vec3(0.70, 0.64, 0.52) * (0.85 + 0.3 * n3);
 		if (rock_amount > 0.0) {
 			// shingle: pebbles on the beach, strongest in a band above the wet sand
@@ -190,5 +193,8 @@ void fragment() {
 	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = c;
+	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {
+		EMISSION = c * rock_fill_other * rock_w;
+	}
 	ROUGHNESS = 0.96;
 }

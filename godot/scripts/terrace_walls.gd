@@ -14,6 +14,7 @@ var _vmany := {}
 var cfg := {}
 var mat: Material                     # the terrace wall material (main.gd -> terrace_mat)
 var cover: GroundCover                # for "is this spot built on"
+var origin := Vector2.ZERO            # V3: where this island's middle is in the sea (the home island: 0, 0)
 var count := {"runs": 0, "caps": 0, "steps": 0, "vines": 0}
 var ms := 0
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
@@ -156,7 +157,7 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 
 
 func _corner(ix: int, iz: int, which: int, half: float) -> Vector2:
-	return Vector2(-half + ix + (1 if which == 1 or which == 2 else 0), -half + iz + (1 if which >= 2 else 0))
+	return origin + Vector2(-half + ix + (1 if which == 1 or which == 2 else 0), -half + iz + (1 if which >= 2 else 0))
 
 
 ## The uphill direction of the smooth ground (before terracing), and its steepness in .length().

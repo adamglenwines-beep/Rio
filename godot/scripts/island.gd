@@ -20,6 +20,7 @@ static var sd := PackedFloat32Array()     # metres to the coast, + on land, - at
 
 static var sea := {}                      # data/sea.json
 static var isles: Array = []              # every island in the sea, the home island first: {name, cfg, at, half, cell, n, h, tw, sd, stand_in, decoration, shift: [Vector2, Vector2]}
+static var dress_others := true           # V3: the other islands get cliff rocks, shore boulders and terrace wall pieces too (sea.json -> decoration); --bareislands
 static var only_home := false             # --oneisland: the home island alone, as before J1
 static var _packs := [{}, {}]             # where the islands' squares sit in the shared ground maps (see pack)
 
@@ -52,7 +53,7 @@ static func ready(name := "capraia") -> bool:
 				if s.is_empty():
 					continue
 				s["at"] = Vector2(e.at[0], e.at[1])
-				s["decoration"] = bool(e.get("decoration", false))
+				s["decoration"] = bool(e.get("decoration", false)) and dress_others
 				isles.append(s)
 	for i in isles.size():
 		isles[i]["shift"] = [_shift(i, 0), _shift(i, 1)]

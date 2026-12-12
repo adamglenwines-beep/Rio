@@ -46,7 +46,9 @@
 		"boulder": {
 			"scale": 0.35,
 			"gain": 1.45
-		}
+		},
+		"fill_other_islands": 0.45,
+		"fill_other_islands_about": "V3: own light on the cliff rock of the islands other than the home one, as a share of its colour, so a cliff that faces away from the sun (Palmaria's west face) is not a dark hole. 0 = as before v1.125. Capraia is not touched."
 	},
 	"terrace_walls": {
 		"_about": "Terrace walls built of kit pieces (v1.48, scripts/terrace_walls.gd, tools/kit/terrace.py). piece_len: metres per piece. overlap: pieces are this much longer than their slot, so bends do not open. min_tw: no wall where the terraces have faded below this (0 to 1). min_height: nor where the wall would be lower than this (m). cap_min: capping stones only on walls at least this high. sink: metres the foot is set into the ground. stand_out: metres the pieces stand in front of the flat face, so it never shows through. flat_gain: brightness of the flat faces while pieces are on (they show only far off and beside houses), set to match the built walls. steps_every: about one flight of steps per this many metres of wall; steps_max_run: none where the wall face lies back further than this (m). hide_wear: pieces on ground more trodden than this (houses, yards, lanes) are hidden. chunk_m: size of the squares the pieces are grouped in; range_pc / range_web: metres beyond which a square's pieces are not drawn (the flat face shows). cap_range: the same for capping stones. lod_bias: how soon Godot swaps in its reduced versions of the pieces (1 = its default, which is hundreds of metres; 0.1 = ten times sooner; the furthest version of a wall stretch is a single flat face).",

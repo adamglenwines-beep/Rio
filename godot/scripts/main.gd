@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.124 · Pots by rule"
+const VERSION := "v1.125 · Islands dressed"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -260,6 +260,8 @@ var foam_mat: StandardMaterial3D         # the hand-laid foam patches round the 
 var rock_cfg: Dictionary = {}            # data/ground.json -> rock (v1.47)
 var terrace_grid := []                   # [valley_parts on the 1 m grid, n, half] for the terrace wall pieces (v1.48)
 var terrace_walls: TerraceWalls
+var terrace_walls_more := []             # V3: the same for each other island that is dressed
+var other_grids := []                    # V3: [parts, n, half, at, near node] of each other island that is dressed
 var terrace_piece_mat: ShaderMaterial    # the material of the wall pieces
 var crag_mat: ShaderMaterial             # cliff rock pieces (v1.50)
 var far_cfg := {}                        # data/ground.json -> far_ridges (v1.50)
@@ -289,6 +291,8 @@ func _ready() -> void:
 	Props.lamp_points.clear()
 	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
 		Island.natural = false
+	if OS.get_cmdline_user_args().has("--bareislands"):     # V3: the other islands bare, as before v1.125
+		Island.dress_others = false
 	if OS.get_cmdline_user_args().has("--oneisland"):       # J1: the home island alone in the sea, as before
 		Island.only_home = true
 	for arg in OS.get_cmdline_user_args():
@@ -2374,12 +2378,27 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			TerraceWalls.on = false
 		add_child(terrace_walls)
 		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
+		terrace_walls_more = []
+		for og in other_grids:                                 # V3: the other islands' terraces get their wall pieces too
+			var tw2 := TerraceWalls.new()
+			tw2.cfg = gcfg.terrace_walls
+			tw2.vcfg = gcfg.vines
+			tw2.mat = terrace_piece_mat
+			tw2.cover = cover
+			tw2.origin = og[3]
+			tw2.visible = TerraceWalls.on
+			(og[4] as Node3D).add_child(tw2)                      # with the island's near ground: gone when it is far off
+			tw2.build(og[0], og[1], og[2])
+			terrace_walls_more.append(tw2)
+		other_grids = []
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
 		field.after_refresh = func():
 			cover.rebuild()
 			terrace_walls.rehide()
+			for tw3 in terrace_walls_more:
+				tw3.rehide()
 			_crags_rehide(gcfg.crags, cover)
 	field.panel_extra = cover.add_button
 	field.palette_changed = _palette_env
@@ -2749,6 +2768,8 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	add_child(f)
 	other_far_tris += f.mesh.surface_get_array_index_len(0) / 3
 	other_islands.append({"near": near, "far": f, "at": s.at, "half": half, "is_near": true})
+	if bool(s.get("decoration", false)) and not bool(s.get("stand_in", false)):
+		other_grids.append([parts, n, half, s.at, near])
 
 
 ## J1: a fixed view of the whole sea ("sea") and one of each island ("isle-<name>"), for
@@ -2852,23 +2873,26 @@ func _far_islands() -> void:
 ## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
 func _island_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
-	var I: Dictionary = Island.cfg.boulders
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3131
 	var mb := MeshBuilder.new()
-	for i in int(I.tries):
-		var p := Vector2(rng.randf_range(-Island.half, Island.half), rng.randf_range(-Island.half, Island.half))
-		var c := Island.coast(p.x, p.y)
-		if c > 0.5 or c < -5.0:
-			continue                                         # only in the water's edge
-		var inl := p - Island.seaward(p.x, p.y) * 12.0
-		if PlotField.height(inl.x, inl.y) < float(I.above_height):
-			continue                                         # beaches and the low shore stay clear
-		var r := lerpf(float(B.size_from), float(B.size_to), pow(rng.randf(), 2.0))
-		var y := maxf(PlotField.height(p.x, p.y), -0.6)
-		var g := rng.randf_range(0.30, 0.46)
-		mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
-			Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
+	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
+		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
+			continue
+		var I: Dictionary = S.cfg.boulders
+		for i in int(I.tries):
+			var p := (S.at as Vector2) + Vector2(rng.randf_range(-float(S.half), float(S.half)), rng.randf_range(-float(S.half), float(S.half)))
+			var c := Island.coast(p.x, p.y)
+			if c > 0.5 or c < -5.0:
+				continue                                         # only in the water's edge
+			var inl := p - Island.seaward(p.x, p.y) * 12.0
+			if PlotField.height(inl.x, inl.y) < float(I.above_height):
+				continue                                         # beaches and the low shore stay clear
+			var r := lerpf(float(B.size_from), float(B.size_to), pow(rng.randf(), 2.0))
+			var y := maxf(PlotField.height(p.x, p.y), -0.6)
+			var g := rng.randf_range(0.30, 0.46)
+			mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
+				Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
 	var bm := StandardMaterial3D.new()
 	bm.vertex_color_use_as_albedo = true
 	bm.roughness = 0.95
@@ -3220,6 +3244,8 @@ func _vine_look() -> void:
 		return
 	var vines: bool = TerraceWalls.vines_on and bool(terrace_walls.vcfg.on)
 	terrace_walls._vine_holder.visible = vines
+	for tw3 in terrace_walls_more:
+		tw3._vine_holder.visible = vines
 	if field_mat != null:
 		field_mat.set_shader_parameter("painted_rows", float(terrace_walls.vcfg.paint) if vines else 1.0)
 
@@ -3229,6 +3255,7 @@ func _vine_look() -> void:
 func _rock_look() -> void:
 	if field_mat != null:
 		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+		field_mat.set_shader_parameter("rock_fill_other", float(rock_cfg.get("fill_other_islands", 0.0)) if Island.dress_others else 0.0)   # V3
 	if crag_mat != null:
 		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 	if terrace_mat != null:
@@ -3283,10 +3310,21 @@ func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void:
 	var count := 0
 	var runs := 0
 	var isle := PlotField.land == "island"                 # the island: cliffs anywhere on it, not along one shore line
-	for i in (int(Island.cfg.crags.tries) if isle else int(cfg.tries)):
+	var home_tries := int(Island.cfg.crags.tries) if isle else int(cfg.tries)
+	var more := PackedInt32Array()                         # V3: one entry per try on another island that is dressed
+	if isle:
+		for oi in range(1, Island.isles.size()):
+			var os: Dictionary = Island.isles[oi]
+			if bool(os.get("decoration", false)) and os.cfg.has("crags"):
+				for t in int(os.cfg.crags.tries):
+					more.append(oi)
+	for i in home_tries + more.size():
 		var p := Vector2(rng.randf_range(-138.0, 138.0), rng.randf_range(shore - float(cfg.inland), shore + float(cfg.seaward)))
 		if isle:
 			p = Vector2(rng.randf_range(-Island.half, Island.half), rng.randf_range(-Island.half, Island.half))
+			if i >= home_tries:
+				var os2: Dictionary = Island.isles[more[i - home_tries]]
+				p = (os2.at as Vector2) + Vector2(rng.randf_range(-float(os2.half), float(os2.half)), rng.randf_range(-float(os2.half), float(os2.half)))
 			if Island.coast(p.x, p.y) < 0.0:
 				continue
 		var y0 := PlotField.height(p.x, p.y)
@@ -4617,6 +4655,8 @@ func _ui() -> void:
 		twb.pressed.connect(func():
 			TerraceWalls.on = not TerraceWalls.on
 			terrace_walls.visible = TerraceWalls.on
+			for tw3 in terrace_walls_more:
+				tw3.visible = TerraceWalls.on
 			_rock_look()
 			twb.text = " Terrace walls: pieces " if TerraceWalls.on else " Terrace walls: flat ")
 		row.add_child(twb)
