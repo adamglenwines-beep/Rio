@@ -2715,3 +2715,13 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Found by looking:** the Trade post and Outpost camp cards were missing from Build since v1.93 (fixed, with a
   test); the two churches shared a card picture (fixed); the second lemon grove had no terraces (added).
 - **Result:** before/after timings in the review entry; browser after: sea 1175 ms, boats 1492 ms, town 1840 ms (the same within noise: drawing, not scripts, fills these frames).
+
+### P1 · Record the numbers → v1.101 · Town books
+- `Records`: per town and per good each day: made, used, in, out, lost, stock, with a reason for every move, and a
+  list of idle makers with reasons. Rules only; one entry a day per town.
+- **Readings taken:** "add up against the stock" = each stock change is noted where the rule makes it, and the
+  day's entry keeps any difference as "other"; tests and the fresh-start game demand that "other" is nothing.
+  "Store full" = the loose heap's cap (the only limit there is until P4). "No boat" = fishers with no slipway or
+  dock (beached boat, smaller catch) and an outpost whose home town has no dock. Makers working below their full
+  yield are listed with the idle ones. Coin is kept as a good too.
+- **Result:** records tests 141 checks, 0 failed; fresh-start game: 80 town-days written, 0 that do not add up.

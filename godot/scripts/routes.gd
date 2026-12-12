@@ -12,6 +12,7 @@ extends RefCounted
 static var cfg := {}
 static var list: Array = []
 static var _next := 1
+static var took := {}           # P1: {town: {day good: units put by for the boats today}}, for the records
 
 
 static func ready() -> void:
@@ -135,6 +136,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 	for tid in left:
 		spare[tid] = (left[tid] as Dictionary).duplicate()
 	var sspare: Dictionary = store_left.duplicate(true)
+	took = {}
 	var k3 := bool(cfg.get("store_routes", true))             # off = every route runs quay to stalls, as before v1.97
 	for r in list:
 		if not books.has(int(r.from)) or not books.has(int(r.to)):
@@ -148,6 +150,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 			var take := mini(have, int(B.hold) - int(r.waiting))
 			if take > 0:
 				r.waiting = int(r.waiting) + take
+				if not took.has(int(r.from)):
+					took[int(r.from)] = {}
+				took[int(r.from)][g] = int(took[int(r.from)].get(g, 0)) + take
 				spare[int(r.from)][g] = int(spare[int(r.from)].get(g, 0)) - take
 				if k3 and r.has("from_store"):
 					sspare[int(r.from)][str(r.from_store)][g] = int(sspare[int(r.from)][str(r.from_store)].get(g, 0)) - take
@@ -162,10 +167,14 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 			n = clampi(int(a.purse) - int(cfg.keep.get("coin", 0)), 0, int(B.hold))
 			a.purse = int(a.purse) - n
 			b.purse = int(b.purse) + n
+			Records.note(int(r.from), "coin", "route_out", n)
+			Records.note(int(r.to), "coin", "route_in", n)
 		elif stored(g):
 			n = clampi(int(a.stock.get(g, 0)) - int(cfg.keep.get(g, 0)), 0, int(B.hold))
 			a.stock[g] = int(a.stock.get(g, 0)) - n
 			b.stock[g] = int(b.stock.get(g, 0)) + n
+			Records.note(int(r.from), g, "route_out", n)
+			Records.note(int(r.to), g, "route_in", n)
 		else:
 			n = int(r.waiting)
 			r.waiting = 0
@@ -180,6 +189,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 					b["brought"] = {}
 				b.brought[g] = int(b.brought.get(g, 0)) + n
 		r.last = n
+		r["empty"] = n == 0                                    # P1: it sailed with nothing aboard
 		if n > 0:
 			trips.append({"id": int(r.id), "from": int(r.from), "to": int(r.to), "good": g, "units": n})
 	return trips

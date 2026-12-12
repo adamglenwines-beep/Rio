@@ -60,6 +60,7 @@ static func found(b: Dictionary, jobless: int) -> void:
 	b.moved = 0
 	b.founded = true
 	b.purse = int(b.purse) + int(cfg().get("start_purse", 0))
+	Records.note(int(b.id), "coin", "founding_in", int(cfg().get("start_purse", 0)))
 
 
 ## One settler moves to the town of book `b`: a family leaves `from` and joins `to` (plot ids)

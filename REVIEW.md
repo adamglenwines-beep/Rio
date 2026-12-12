@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.101 | Town books | Every rent day each town writes down what it made, used, brought in, sent out and lost of every good, and why makers stood idle. Nothing to see in the game yet: the production screen (next) reads these |
 | v1.100 | Frame time | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
 | v1.99 | Stand-ins replaced | The outpost camp is a proper model that sits into a slope; the trade post and the camp have their own Build card pictures; stall legs reach the ground on a sloping piazza |
 | v1.98 | Cargo on deck | Founding, route and outpost boats and the trading ship show what they carry: stone blocks, firewood, barrels, sacks, fish crates, baskets, chests. Empty boats sail empty |
@@ -91,6 +92,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.101 · Town books
+**See it:** open the game (hard refresh); the label reads **v1.101 · Town books**. There is nothing new on screen yet: this chunk is the record keeping under the production screen that comes next. What it records is in the picture: the fresh-start game's own books, drawn outside the game.
+![v1.101 production](godot/screenshots/review/v1.101-production.jpg)
+*The first town of the fresh-start game, 68 days: for each good, what was made or brought in each day (blue) and what was used or sent away (orange).*
+- **What changed:**
+  - **Each town keeps books.** At the end of every rent day it writes, for every good: made, used, brought in, sent out, lost, and in stock. Stone, wood and fibre are counted in pieces; fish, lemons, wine and the rest in families supplied; coin is kept too (rent, upkeep, building, boats, trade).
+  - **Every change has a reason.** Wherever the rules move a good (a building bought, a new home, a workshop, a route boat, the trading ship, a founding boat, an outpost, a heap that is full) the move is noted with its reason. The day's entry must add up: start + made + in - used - out - lost = stock. Anything unexplained would show as "other".
+  - **Why makers stand idle.** Each day's entry lists every maker, stall, store, outpost and boat that stood idle or held back, with a plain reason and its place on the map: no worker (a stall with no seller, an empty maker's house, an outpost nobody is free for), no input (a workshop with no fibre, homes waiting for stone or wood), store full (stone lost from a full heap shows in the lost column), no boat (fishers with no slipway or dock), no carrier (homes going up slowly), out of reach (no stall or store in carrying reach, far from the woods), nothing to sell, no coin.
+  - Kept for 400 days per town; the idle lists for the last 8.
+- **What the graph shows (my reading):** food goods track each other closely: almost everything made is eaten, which says the town is never far from short. Stone and wood are the opposite: after day 45 the town makes about 18 stone and 10 wood a day and uses half, ending with 368 stone and 148 wood nobody needs. The spikes at day 42 to 46 are the level 3 homes and the founding boat. Wine loses 107 families' worth early (made before the osteria had a seller). Fish loses 96, mostly around day 25 to 30.
+- **Claude's read:** the bookkeeping is sound and cheap (once a day, a few dozen numbers). Its value depends on the screens in the next two chunks.
+- **Weak points, plainly:**
+  - (a) Nothing in the game shows any of this yet.
+  - (b) "Store full" exists only as the loose stone heap with no store house; stores have no size limit, so nothing else can be full. Production limits (chunk P4) will add a real "stopped at the limit" reason.
+  - (c) Makers that work but make less than they could (far from the woods, beached boat) are listed with the idle ones. It may be too chatty: on the last day of the fresh-start game there are about ten such lines.
+  - (d) A route boat and the trading ship can both be credited with the same unsold fish on one day (an old rule: both read the same leftovers). The books cap the total at what was really left, so they add up, but the split between the two is rough.
+  - (e) Day goods and stored goods use different units, so they cannot share one scale. Wood shows twice: "wood" (pieces in stock) and "firewood" (families' hearths).
+- **Only you can judge:** nothing yet; wait for the production screen.
+- **Checks:** rule tests 0 failed in 22 files (new: 141 checks that the records add up, that an unexplained change is caught, that day goods balance, that the switch writes nothing); fresh-start game PASS with a new step: 80 town-days written, 0 that do not add up against the stock; UI pictures at three sizes, 0 faults; download file 62271580 bytes (59.4 MiB), under the 100 MiB limit.
+- **Switch:** Test tools, **Production records: on/off**. Off = nothing is written.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.100 · Frame time
 **See it:** open the game (hard refresh); the label reads **v1.100 · Frame time**. Open **Build**, then **Harbour** and **Faith**, and look at the cards. Open **Test tools** and press **Frame time shown**: the bottom left corner then shows frames a second on your machine. The lemon groves are on Capraia's east slope above the first town.

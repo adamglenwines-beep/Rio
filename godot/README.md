@@ -1532,6 +1532,23 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.101 · Town books (12 Dec 2026, depth run chunk P1)
+- `Records` (`scripts/records.gd`, numbers and words in `data/records.json`, tests `tests/records_test.gd`), rules
+  only. `note(town, good, reason, n)` is called wherever a rule changes a stock or a purse (`Coin.pay`, `refund`,
+  `rent_day`, `check_goals`; `Trades.day`; `Routes.day`; `TradePost.visit`; `Voyages.sail` and `unload`;
+  `Outposts.day`; `Founding`'s starting purse; and in `plot_field.gd` the homes' materials, the dockhouse's levels,
+  the site deliveries and what comes back when something is taken away). `close(town, day, stock, purse, work,
+  idle, shipped)` writes the day's entry and keeps what no note explains as "other". `fault(entry)` says if an
+  entry does not add up. `series`, `keys`, `latest_by`, `latest_idle`, `idle_words` are for the screens to come.
+- Day goods come from the day's work: `Trades.work` now also returns `why` (idle makers, stalls and stores with a
+  reason, a place and plain words) and counts goods a route landed in a store (`goods[g].brought_store`).
+- `Routes.took` and the trade post's `took` say what the boats put by from the day's leftovers; a route that sailed
+  with nothing sets `empty`.
+- `PlotField.records_day()` runs at the end of each rent day: it adds the outposts', routes' and building sites'
+  reasons and closes every town's day. `Records.today` is the island's day number.
+- The fresh-start game checks every entry and writes the records into its curve file;
+  `tools/run/production_chart.py` draws them.
+
 ## v1.100 · Frame time (12 Dec 2026, depth run chunk K6)
 - `play.json` `services` gains `trade_post` and `outpost` (left out since v1.93); `ui_test.gd` checks that the
   fresh-start game builds only what a player can, and that every card has a picture.

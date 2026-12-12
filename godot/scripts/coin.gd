@@ -43,6 +43,7 @@ static func reset() -> void:
 	ready()
 	Towns.reset_books()
 	Routes.reset()
+	Records.reset()
 	purse = int(cfg.start)
 	clock = 0.0
 
@@ -89,8 +90,10 @@ static func pay(kind: String, tid := -1) -> bool:
 		return false
 	var b := Towns.book(tid)
 	b.purse = int(b.purse) - cost(kind)
+	Records.note(int(b.id), "coin", "building", cost(kind))
 	if cost_stone(kind) > 0:
 		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
+		Records.note(int(b.id), "stone", "building", cost_stone(kind))
 	return true
 
 
@@ -129,6 +132,7 @@ static func refund(kind: String, tid := -1) -> int:
 	var back := int(floor(cost(kind) * float(cfg.refund_share)))
 	var b := Towns.book(tid)
 	b.purse = int(b.purse) + back
+	Records.note(int(b.id), "coin", "back", back)
 	return back
 
 
@@ -169,7 +173,10 @@ static func rent_day(fams: Array, tid := -1) -> int:
 	var b := Towns.book(tid)
 	b.last_rent = rent(fams)
 	b.last_upkeep = upkeep(b.kept) + int(floor(upkeep_town(fams.size()) * Towns.effect("town_upkeep_factor", tid)))
+	var before := int(b.purse)
 	b.purse = maxi(0, int(b.purse) + int(b.last_rent) - int(b.last_upkeep))
+	Records.note(int(b.id), "coin", "rent", int(b.last_rent))
+	Records.note(int(b.id), "coin", "upkeep", before + int(b.last_rent) - int(b.purse))   # what was really paid: the purse stops at nothing
 	b.rent_days = int(b.rent_days) + 1
 	return int(b.last_rent)
 
@@ -211,6 +218,7 @@ static func check_goals(fams: Array, tid := -1) -> Array:
 	var list := goals_of(tid)
 	while int(b.goal) < list.size() and goal_state(list[int(b.goal)], fams).done:
 		b.purse = int(b.purse) + int(list[int(b.goal)].get("reward", 0))
+		Records.note(int(b.id), "coin", "reward", int(list[int(b.goal)].get("reward", 0)))
 		reached.append(str(list[int(b.goal)].name))
 		b.goal = int(b.goal) + 1
 	return reached

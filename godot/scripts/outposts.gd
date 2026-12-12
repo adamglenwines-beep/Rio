@@ -64,6 +64,8 @@ static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) ->
 		out.made = mini(out.workers * int(K.per_worker), int(B.hold))
 		book.purse = int(book.purse) - int(B.upkeep)
 		book.stock[K.good] = int(book.stock.get(K.good, 0)) + int(out.made)
+		Records.note(int(book.get("id", 0)), "coin", "boats", int(B.upkeep))
+		Records.note(int(book.get("id", 0)), str(K.good), "outpost", int(out.made))
 	o.last = out
 	return out
 
