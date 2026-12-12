@@ -597,6 +597,10 @@ func _sail_outposts() -> void:
 			if float_boat.is_valid():
 				float_boat.call(boat)
 		var node: Node3D = _outpost_boats[key]
+		var oload := {}                                          # K4: loaded on the way home and at the dock in the evening
+		if str(w.state) == "back" or (str(w.state) == "home" and phase > 0.5):
+			oload[str(Outposts.cfg.kinds[s.outpost.kind].good)] = int(s.outpost.get("last", {}).get("made", int(s.outpost.workers) * int(Outposts.cfg.kinds[s.outpost.kind].per_worker)))
+		_show_cargo(node, model, oload)
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -794,6 +798,7 @@ func _sail_voyages() -> void:
 			if float_boat.is_valid():
 				float_boat.call(boat)
 		var node: Node3D = _voyage_boats[id]
+		_show_cargo(node, str(Voyages.cfg.boats[v.boat].get("model", v.boat)), v.cargo)   # K4
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -804,6 +809,30 @@ func _sail_voyages() -> void:
 			if is_instance_valid(_voyage_boats[id]):
 				_voyage_boats[id].queue_free()
 			_voyage_boats.erase(id)
+
+
+## K4: put a boat's load on its deck (crates, stone, barrels; Cargo works out which and where).
+## Rebuilt only when what is shown changes. An empty `cargo` clears the deck.
+func _show_cargo(boat: Node3D, model: String, cargo: Dictionary) -> void:
+	var sig := Cargo.signature(model, cargo)
+	if str(boat.get_meta("cargo_sig", "")) == sig:
+		return
+	boat.set_meta("cargo_sig", sig)
+	var old := boat.get_node_or_null("Cargo")
+	if old:
+		boat.remove_child(old)
+		old.queue_free()
+	var ps := Cargo.pieces(model, cargo)
+	if ps.is_empty():
+		return
+	var hold := Node3D.new()
+	hold.name = "Cargo"
+	boat.add_child(hold)
+	for p in ps:
+		var cols := {}
+		for slot in p.get("colours", {}):
+			cols[slot] = Color(float(p.colours[slot][0]), float(p.colours[slot][1]), float(p.colours[slot][2]))
+		PropKit.add(hold, str(p.prop), p.at, float(p.yaw), str(p.variant), cols, float(p.scale))
 
 
 ## The dock's panel for founding a town by boat: the boat, its cargo, the settlers, and Load.
@@ -1393,6 +1422,10 @@ func _sail_route_boats() -> void:
 			if float_boat.is_valid():
 				float_boat.call(boat)
 		var node: Node3D = _route_boats[int(r.id)]
+		var rload := {}                                          # K4: loaded on the way out, empty coming home
+		if st == "out" or (st == "moored" and phase < float(S.out_from)):
+			rload[str(r.good)] = maxi(int(r.last), int(r.waiting))
+		_show_cargo(node, str(Routes.cfg.boats[r.boat].get("model", r.boat)), rload)
 		var tf := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, tf)
@@ -1552,6 +1585,10 @@ func _sail_trade_ships() -> void:
 			if float_boat.is_valid():
 				float_boat.call(ship)
 		var node: Node3D = _trade_ships[tid]
+		var sload := {}                                          # K4: it comes with what the town imports and leaves with what it exports
+		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
+			sload[g] = 10
+		_show_cargo(node, "leudo", sload)
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():
 			move_boat.call(node, t)
@@ -5195,6 +5232,11 @@ func _ui() -> void:
 	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
 		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
 		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
+	Cargo.ready()
+	var cargo_btn: Button
+	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():
+		Cargo.cfg.on = not bool(Cargo.cfg.on)
+		cargo_btn.text = " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"))
 	lanes_btn = _button(more_box, " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"), "K2: founding, route and outpost boats and the trading ship follow a course over deep water round the islands. Off = straight lines, as before v1.96.", func():
 		SeaLanes.cfg.on = not bool(SeaLanes.cfg.on)
 		SeaLanes._paths = {}
