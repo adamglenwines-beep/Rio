@@ -40,6 +40,7 @@ var _toast_t := 0.0
 var clock_lbl: Label
 var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
+var production: ProductionUI            # P2: the production screen
 
 
 static var icon_list := {}
@@ -155,6 +156,9 @@ func _ready() -> void:
 	_tool_bar()
 	_hover()
 	_toast()
+	production = ProductionUI.new()                        # P2
+	production.field = field
+	add_child(production)
 	update()
 
 
@@ -201,6 +205,8 @@ func _top_bar() -> void:
 			set_icon(b, id, int(cfg.icons.bar))
 			b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if cfg.production.bar_goods.has(id):                # P2: a click opens the production screen at that good
+			b.pressed.connect(func(): production.open(str(cfg.production.bar_goods[id])))
 		b.mouse_entered.connect(func():
 			_hover_id = id
 			_hover_t = 0.0)
@@ -286,7 +292,12 @@ func _tool_bar() -> void:
 	tool_bar.add_child(row)
 	for t in cfg.tools:
 		var b := _button(row, str(t.name), str(t.tip), func():
-			if t.id == "boxes":
+			if t.id == "production":                        # P2: the production screen opens over the game
+				if production.visible:
+					production.visible = false
+				else:
+					production.open()
+			elif t.id == "boxes":
 				field.set_view("houses" if field.view == "boxes" else "boxes")
 			else:
 				field.set_tool(t.id)
@@ -480,10 +491,12 @@ func update() -> void:
 		b.add_theme_color_override("font_hover_color", col("problem" if low else "text"))
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+	if production != null and production.visible:
+		production.refresh()
 	pace_btn.text = "Families arrive: %s" % Growth.speed
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
-		style_button(tool_buttons[id], (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
+		style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
 	_fill_strip()
 	_fill_goal()
 
@@ -610,7 +623,7 @@ func _process(delta: float) -> void:
 	if _hover_id != "":
 		_hover_t += delta
 		if _hover_t >= float(cfg.hover_delay):
-			hover_label.text = detail(_hover_id)
+			hover_label.text = detail(_hover_id) + ("\nClick for the production graph." if cfg.production.bar_goods.has(_hover_id) else "")
 			hover_panel.visible = true
 			hover_panel.reset_size()
 			var b: Button = bar_items[_hover_id]
