@@ -2641,3 +2641,29 @@ were in the island run.
 
 **What I would tune next:** trade post prices (too generous); a real camp model and a proper Palmaria; a panel of
 its own for boats (founding, routes, outposts) in place of the long dock pop-up; boats that steer round land.
+
+## Depth run (12 Dec 2026 on, Claude Code, unattended): `claude/depth-run-plan.md`
+
+Setup in this session: Godot 4.7.2 and the web templates from the GitHub release, `bpy` and matplotlib by pip,
+xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/` folder** (no Palmaria map).
+
+### K1 · The fresh-start game, no top-ups → v1.95 · A game you can start
+- `scripts/fresh_start.gd` + `data/fresh_start.json` + `tools/run/fresh_start.sh` + `tools/run/fresh_chart.py`.
+- **Found:** at v1.94 a new game could not be played without top-ups (broke by day 5, upkeep above rent for good).
+- **Also found:** the families' day was only worked out when someone arrived or something was placed. Now every
+  rent day (`play.json day_turn`).
+- **Readings taken without asking:**
+  - "Starts from one fishing house" = the first house to go up is made a fishing house.
+  - The scripted player follows a fixed plan but also has a "reflex": when three or more families go short of
+    something a trade makes, it gives one more plain home that trade, and one more quarry family when the next
+    step waits for stone (at most four). Without it the plan would have to guess every house in advance.
+  - It approves plots in five stages, as a player would, not all at once (arrivals outran food otherwise).
+  - It skips the chapel: the rustic church serves level 2 as well. A shrine first, then the church.
+  - The route it sets up carries wood, stone and coin to the new town, not fish: the new town cannot build its
+    seventh home without stone and wood, so that is the route a player would want first.
+  - "Coin does not pile up" is measured as: the first town's purse over 300 coin on at most 6 days, and at the late
+    income the dearest building takes at least 8 days to save for. Numbers in `fresh_start.json coin`.
+- **Retuned:** building upkeep, the town's cost per family, trade post sell prices (see `TUNING.md`).
+- `tests/coin_tuning_test.gd`'s "five days to save for the dearest building" was loosened to two: that test plays
+  by sums with one stall feeding everyone and earns far more than a real town. The fresh-start game is the measure now.
+- **Result:** PASS in 68 game days (about 80 s of machine time), purse peak 212.

@@ -1516,3 +1516,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   wood goes into the home town's stock, and the boat is paid from its purse.
 - The camp's pop-up sets the boat and the number of worker families and says what came home yesterday.
 - The camp uses the wood store's model for now. `--play --island --playtest --outpost` plays two days: PASS.
+
+## v1.95 · A game you can start (12 Dec 2026, depth run chunk K1)
+- `FreshStart` (`scripts/fresh_start.gd`, the plan in `data/fresh_start.json`): a scripted player that starts a new
+  game and plays it day by day on the game's own clock. It can only do what a player can do; it has no way to add
+  coin, stone, wood or families. `godot --headless --path godot -- --play --freshstart` (or
+  `tools/run/fresh_start.sh`) prints each step, one line a town a day, what was reached, the coin curve and PASS or
+  FAIL, then quits. `--freshdays=N` stops after N days; `--freshquiet` prints the steps only.
+- It writes its curve to `user://fresh_start_curve.json`; `tools/run/fresh_chart.py` draws it.
+- **It is the yardstick of the depth run**: every later chunk adds its step to the plan and must leave it passing.
+- Rules changed so the game can be played from nothing:
+  - Every rent day the town is worked out again (`play.json day_turn`). Before, families were only re-counted when
+    someone arrived or something was placed, so a full town stood still and a workshop never noticed new material.
+  - Upkeep roughly halved and the town's own cost per family cut (`coin.json upkeep`).
+  - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
+  - The trade post and the boat routes also take goods that found no stall or sit in a store house.
