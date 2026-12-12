@@ -5203,9 +5203,17 @@ func _fill_picker() -> void:
 	var ask := GameUI.style_label(Label.new(), "quiet")
 	ask.text = "Its function"
 	picker_box.add_child(ask)
+	var fn_box: Container = picker_box                      # M6: with many functions, two columns, so the list clears the bottom bar
+	if function_list().size() > 8:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.name = "FunctionGrid"
+		picker_box.add_child(grid)
+		fn_box = grid
 	for use in function_list():
 		var why := Uses.can(h, use)
-		var b := GameUI.style_button(_button(picker_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
+		var b := GameUI.style_button(_button(fn_box, "", str(Uses.cfg.uses[use].tip), func(): choose_function(use)), use == h.use)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.text = (" »  %s   (chosen) " if use == h.use else "     %s ") % Uses.cfg.uses[use].pick
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		GameUI.set_icon(b, str(GameUI.cfg.icons.jobs.get(use, "")), int(GameUI.cfg.icons.job))
