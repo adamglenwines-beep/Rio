@@ -2847,3 +2847,16 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Fresh start:** first try FAIL (bread and oil stalls had no seller: no plain homes left). Added a lane north with
   more plots before the bread steps: PASS (bread day 94, oil day 107).
 - **Result:** trade test 126 checks, 0 failed; fresh start PASS.
+
+### S3 · Boatyard → v1.116 · Boatyard
+- Boats are owned by towns and built at a boatyard by a boatwright family; fishers, sea routes, camps and
+  founding voyages each need one. Placeholder box and ramp drawn in code. Switch "Boats free".
+- **Readings taken:** "a new game starts with two or three gozzi": 3. A town founded later gets 2 gozzi (its
+  settlers' own) so it can fish before it has a yard. The founding boat stays with the new town. Boats cost wood
+  and coin, paid at order. The boatwright is the nearest free family; it is not exclusive (said in REVIEW).
+- **Fresh start, eight tries:** (1) script error; (2) no free family for the boatwright, camp boat never built;
+  (3) stuck saving coin for the founding; (4) same with cheaper boats; (5) with more days: income flat at 4 a day,
+  families capped by plots; (6) plots opened earlier: founded day 95 but out of days; (7) exporting spare stone:
+  finished in 95 days but the purse passed 500 (FAIL: coin piles up); (8) stone at half a coin, stone only: PASS in
+  93 days. Changes outside the chunk: stone price halved, script exports stone, script limits loosened.
+- **Result:** boatyard test 23 checks, 0 failed; all rule tests pass (33 files); fresh start PASS.

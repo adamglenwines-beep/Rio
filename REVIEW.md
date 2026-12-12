@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.116 | Boatyard | Boats stop being free. A boatyard (a black box and a ramp, as asked) builds gozzi, tartane and leudi from wood and coin; each fishing family, sea route, camp and founding voyage needs a boat of its town's. A new game starts with 3 gozzi. | Test tools, Boats free | |
 | v1.115 | Olive oil | Olive terraces above the first town (stand-in trees), olive grower families, the olive press now does something (growers are idle without one), and an oil stall. | Test tools, Olive press needed | |
 | v1.114 | Bread | Grain comes by the trading ship, a mill grinds it into flour, a baker family bakes focaccia and a bread stall sells it. Bread is a fourth food. | Test tools, Mills and works | |
 | v1.113 | Upgrades by hand | Nothing upgrades by itself any more. A house whose families meet every need gets a gold marker and "READY TO UPGRADE" in its pop-up; you click Upgrade and the town pays. The well's pop-up has "Upgrade every ready house". | Test tools, Upgrades automatic | |
@@ -106,6 +107,35 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.116 · Boatyard
+**See it:** open the game (hard refresh); the label reads **v1.116 · Boatyard**. Start a new game: the town owns **3 gozzi**. Give a fourth house the fishing function and click it: one family is "idle: no boat". Then: (1) Build, Harbour, **Boatyard** (20 coin), click on the shore; (2) click the boatyard and press **Build a gozzo: 2 wood, 3 coin, 2 days**; (3) two rent days later a note says a gozzo is launched and the fourth family fishes. The same pop-up lists the town's boats and how many are in use. A sea route, an outpost camp and a founding voyage each say "the town has no leudo (or tartana, gozzo): order one at a boatyard" until one is built.
+![v1.116 boatyard](godot/screenshots/review/v1.116-boatyard.jpg)
+*Day 27 of the fresh-start game. Top: the placeholder boatyard (a dark box and a plain ramp into the sea) with the town's six gozzi. Bottom: its pop-up, with the three boats that can be ordered.*
+- **What changed (rules):**
+  - **Each town owns its boats.** The first town starts with 3 gozzi. A town founded later starts with 2 gozzi of its settlers' own; a town founded by boat also keeps the boat that carried the settlers.
+  - **A boatyard builds boats**: gozzo 2 wood + 3 coin, 2 days; tartana 6 wood + 10 coin, 4 days; leudo 10 wood + 20 coin, 6 days. Paid when ordered. One yard works on one boat at a time; up to 4 on order.
+  - **The boatyard needs a boatwright**: a family from a house with no function. With none free, nothing is built and the pop-up says so. That house shows "Job: Boatwright".
+  - **Fishing:** each fishing family needs one gozzo. Families beyond the town's gozzi are "idle: no boat" (a new reason in the list).
+  - **Sea routes, camps, founding voyages** each hold one boat of their kind. A route cannot be set up and a founding boat cannot be loaded without one; a camp whose town has no boat for it brings nothing home and says why. The founding boat leaves its home town for good.
+  - **Stone sells for half a coin** at the trade post (it was 1). See weak point (b).
+- **Fresh-start game:** PASS, in 93 days. The script builds a boatyard on day 9, then orders a boat whenever a fisher is idle or a step needs one: 12 boats in all (10 gozzi, the camp's tartana, the founding leudo), and a second boatyard in the second town. New pass mark: a boat built and launched.
+![production graph](godot/screenshots/review/v1.116-production.png)
+- **Claude's read:** this is the first rule that makes the sea cost something, and it reads clearly in play: you can see the boats, count them, and the reasons list tells you when you are one short. Wood finally has a second use.
+- **Weak points, plainly:**
+  - (a) **It took eight tries to get the test game through**, and what broke it each time was not boats but **free families and coin**. The boatwright is one more job for a plain home; the town had none left, so the camp's tartana sat unbuilt for 30 days. I changed the script (it now keeps two plain homes back per boatyard and opens more plots earlier), not the rule.
+  - (b) **I changed two things outside this chunk to make the economy carry boats:** the script now exports spare stone, and I halved stone's price so that does not flood the purse (at 1 coin the purse passed 500). The first town was holding over 1,000 unused stone and wood by the end; that pile-up is the real problem and is still there for wood.
+  - (c) The test game's limits were loosened: it may now run 200 days (was 160) and wait 50 days on one step (was 30). It finishes in 93, so the looser limits are slack, not need.
+  - (d) **The boatwright is not exclusive.** The same free family can also count as a porter or a camp worker on the same day. Sellers are exclusive; boatwrights are not.
+  - (e) A camp keeps its place when its boat is taken by a route set up later: whichever was there first wins by the order they were built, and nothing in the camp's own pop-up lets you choose. Fishing families get whatever gozzi the routes and camps leave.
+  - (f) Boats cannot be sold, scrapped or moved between towns, and they never wear out.
+  - (g) The boatyard's Build card reuses the slipway's picture; the model is the placeholder you asked for.
+  - (h) Old test scripts (the earlier play tests) run with their towns' starting boats only; they pass, but they were written when boats were free.
+- **Only you can judge:** whether 3 starting gozzi is right, whether boat prices feel fair against houses (a home is 2 stone and 2 wood), and whether the boatwright should be a house function instead of a borrowed family.
+- **Checks:** rule tests 0 failed in 33 files (new: boatyard test, 23 checks: **nothing is built without a boatwright however long it waits; an order is paid once, at once; one yard builds one boat at a time; a founding boat leaves home and belongs to the new town; three fisher families with two gozzi leave one idle, with a reason**). Fresh start PASS. UI checks 0 faults. Download 62410924 bytes.
+- **Switch:** Test tools, **Boats free** (on = as before: no boat is ever short).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.115 · Olive oil
 **See it:** open the game (hard refresh); the label reads **v1.115 · Olive oil**. On Capraia look for the ring marked **Olives** on the slope above the first cove (grey-green stand-in trees). Then: (1) Build, Work and stores, **Olive press** (40 coin); (2) Functions, click a plain house within about 70 m of the olive ring, choose **An olive grower family**; (3) Build, Food and market, **Oil stall** (30 coin). Click the press to see how many growers it has room for. With no press, the grower's house says it is idle and why.

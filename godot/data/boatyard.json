@@ -1,0 +1,14 @@
+{
+ "about": "S3: boats are built, not free (rules in scripts/boatyard.gd). on = boats must be owned (false = the Test tools switch 'Boats free': everything works as before v1.116). start = the boats the first town has when a game begins. found_with = the boats a newly founded town has (its settlers' own), on top of the boat that carried them. build = what each boat costs at a boatyard (stored goods and coin, paid when ordered) and how many rent days of work it takes. A boatyard works on one boat at a time, and only while a family with no function is free to be its boatwright. queue_most = orders a town may have waiting. Each fishing family needs one gozzo; each sea route, outpost camp and founding voyage needs one boat of its kind.",
+ "on": true,
+ "start": {"gozzo": 3},
+ "found_with": {"gozzo": 2},
+ "build": {
+  "gozzo": {"name": "gozzo", "wood": 2, "coin": 3, "days": 2},
+  "tartana": {"name": "tartana", "wood": 6, "coin": 10, "days": 4},
+  "leudo": {"name": "leudo", "wood": 10, "coin": 20, "days": 6}
+ },
+ "queue_most": 4,
+ "job": "Boatwright",
+ "box": {"size": [7.0, 4.0, 9.0], "colour": [0.1, 0.1, 0.11], "ramp": [5.0, 0.4, 12.0], "ramp_colour": [0.42, 0.4, 0.38], "back": 5.0}
+}

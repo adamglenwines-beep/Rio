@@ -30,7 +30,8 @@
   "lime_kiln": 25,
   "bread_stall": 30,
   "mill": 30,
-  "oil_stall": 30
+  "oil_stall": 30,
+  "boatyard": 20
  },
  "refund_share": 0.5,
  "rent": {
@@ -104,7 +105,8 @@
   "lime_kiln": 1,
   "bread_stall": 1,
   "mill": 1,
-  "oil_stall": 1
+  "oil_stall": 1,
+  "boatyard": 1
  },
  "goals_later": [
   {

@@ -41,7 +41,8 @@
    "lime_kiln": "store_house",
    "bread_stall": "lemon_stall",
    "mill": "store_house",
-   "oil_stall": "lemon_stall"
+   "oil_stall": "lemon_stall",
+   "boatyard": "slipway"
   },
   "jobs": {
    "home": "home",
@@ -265,6 +266,7 @@
    "kinds": [
     "dock",
     "slipway",
+    "boatyard",
     "dockhouse",
     "boat_house_tall",
     "boat_house",

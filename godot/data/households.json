@@ -1166,6 +1166,20 @@
     0.4
    ],
    "box_name": "olive green"
+  },
+  "boatyard": {
+   "name": "boatyard",
+   "serves": "boats: builds gozzi, tartane and leudi for its town from wood and coin, worked by a family with no function. PLACEHOLDER MODEL",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "boatyard",
+   "props": [],
+   "box": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "box_name": "black"
   }
  },
  "springs": {

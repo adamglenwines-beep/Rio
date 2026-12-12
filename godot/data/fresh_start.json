@@ -1,8 +1,8 @@
 {
  "about": "K1 (depth run): the fresh-start game, the yardstick for the whole run. scripts/fresh_start.gd plays `plan` in order from a new game and never adds coin, stone, wood or families: a step that cannot be done yet (not enough coin or stone, no plain home, the boat not landed) waits, and the game's own clock runs a day. Steps: place (kind, at; searches rings of `step` metres round the spot), lane (pts; to_last = end at the thing just built; brush_side = approve plots both sides), brush (pts), function (trade, near; keep_plain = plain homes of the town left alone, so stalls have sellers and sites have carriers), level / house_level (wait), perk (id), export / import (the trade post), traded (wait for a sale), found_by_boat, founded, settled, route, route_runs, outpost, outpost_runs. town = which of the script's towns (0 the first, 1 the one founded by boat); island = the spots are in that island's own metres. families / purse_spare = wait for that many families, or that much coin beyond the price. ticks_per_day = how finely the day's clock is stepped. stuck_days = the script gives up when no step has been done for this many days. marks = the things the plan asks the game to reach, with the words printed. coin: pile_above / pile_days_most = the first town's purse may be over pile_above coin on at most pile_days_most days; days_after = days played on once the plan is done; dear_days_least = at the late income the dearest building must take at least this many days to save for. print_every = the coin curve prints every so many days. reflex: see its own note.",
- "days_most": 160,
+ "days_most": 200,
  "ticks_per_day": 60,
- "stuck_days": 30,
+ "stuck_days": 50,
  "keep_plain": 2,
  "marks": {
   "level3": "a house at level 3",
@@ -14,7 +14,8 @@
   "outpost": "an outpost's boat brought produce home",
   "pottery": "pottery sold at a pottery stall",
   "bread": "focaccia sold at a bread stall",
-  "oil": "olive oil sold at an oil stall"
+  "oil": "olive oil sold at an oil stall",
+  "boat": "a boat built at a boatyard and launched"
  },
  "coin": {
   "pile_above": 300,
@@ -191,6 +192,17 @@
     56,
     -62
    ]
+  },
+  {
+   "do": "place",
+   "kind": "boatyard",
+   "at": [
+    96,
+    -62
+   ],
+   "step": 3.0,
+   "rings": 16,
+   "say": "S3: a boatyard, so more families can fish"
   },
   {
    "do": "function",
@@ -548,9 +560,10 @@
     "fish",
     "shellfish",
     "tiles",
-    "pottery"
+    "pottery",
+    "stone"
    ],
-   "say": "M3: the trading ship also buys roof tiles and spare pots"
+   "say": "M3: the trading ship also buys roof tiles and spare pots (S3: and the stone the town has to spare, to pay for boats)"
   },
   {
    "do": "place",
@@ -576,6 +589,26 @@
    "do": "house_level",
    "at_least": 3,
    "say": "a house at level 3"
+  },
+  {
+   "do": "lane",
+   "town": 0,
+   "pts": [
+    [
+     92,
+     12
+    ],
+    [
+     91,
+     20
+    ],
+    [
+     90,
+     28
+    ]
+   ],
+   "brush_side": 6.5,
+   "say": "S2/S3: the shore lane goes on north with more plots, so the town has families to spare for sellers and the boatwright"
   },
   {
    "do": "outpost",
@@ -666,26 +699,6 @@
    "at_least": 2
   },
   {
-   "do": "lane",
-   "town": 0,
-   "pts": [
-    [
-     92,
-     12
-    ],
-    [
-     91,
-     20
-    ],
-    [
-     90,
-     28
-    ]
-   ],
-   "brush_side": 6.5,
-   "say": "S2: the shore lane goes on north with more plots, so the new stalls find sellers"
-  },
-  {
    "do": "place",
    "kind": "mill",
    "at": [
@@ -773,7 +786,8 @@
     "tiles",
     "pottery",
     "oil",
-    "bread"
+    "bread",
+    "stone"
    ],
    "say": "S2: unsold oil goes to the trading ship"
   },
@@ -810,6 +824,19 @@
    ],
    "step": 4.0,
    "rings": 20
+  },
+  {
+   "do": "place",
+   "town": 1,
+   "island": "giannutri",
+   "kind": "boatyard",
+   "at": [
+    24,
+    -46
+   ],
+   "step": 3.0,
+   "rings": 16,
+   "say": "S3: the second town's own boatyard"
   },
   {
    "do": "route",

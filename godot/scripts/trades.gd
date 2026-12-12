@@ -268,6 +268,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var sv: Dictionary = services[stalls[l.stall].service]
 				var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
 				l["cart"] = INF if a2[0] < 0 else float(a2[1]) + cd[a2[0]]
+	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
 	var press_have := {}
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
@@ -317,6 +318,19 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
 		if not T.has("feeds"):
 			continue
+		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
+			var hk := str(T.get("boat", "gozzo"))
+			var can_sail := mini(fishers, maxi(0, int(hulls_left.get(hk, 0)) / maxi(1, int(T.boats_per_family))))
+			out.goods[T.good].makers += fishers - can_sail
+			if can_sail < fishers:
+				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_sail
+				out.why.append({"good": str(T.good), "reason": "no_hull", "n": fishers - can_sail, "at": h.at, "id": h.id,
+					"words": "%d fisher famil%s idle: no boat (every %s of the town is in use; order one at a boatyard)" % [fishers - can_sail, "y" if fishers - can_sail == 1 else "ies", hk]})
+			hulls_left[hk] = int(hulls_left.get(hk, 0)) - can_sail * int(T.boats_per_family)
+			out["hulls_used"] = int(out.get("hulls_used", 0)) + can_sail * int(T.boats_per_family)
+			fishers = can_sail
+			if fishers == 0:
+				continue
 		if T.has("press") and bool(cfg.get("press_on", true)):   # S2: a trade that needs a building in its town (the olive press); each building serves press.each families
 			var pk := "%s/%d" % [str(T.press.kind), int(h.get("town", -1))]
 			if not press_room.has(pk):
