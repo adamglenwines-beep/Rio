@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## S4 · Salted fish (v1.117)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Salt and fish a salting house takes a day; salted fish it makes | `works.json` | `works.salting_house.takes`, `takes_spare`, `makes` | 2 salt, fish for 6 → 6 |
+| Salted fish in the town at which it stops | `works.json` | `works.salting_house.keep_most` | 40 |
+| Part of the stock put on the stall each day | `trades.json` | `goods.salted_fish.stall_share` | 0.5 |
+| Price of salt; what the ship pays for salted fish | `trade_post.json` | `goods.salt.buy`, `goods.salted_fish.sell` | 1; 1 |
+| Cost and upkeep of the salting house and its stall | `coin.json` | `salting_house`, `salted_fish_stall` | 30 and 1 each |
+
 ## S3 · Boatyard (v1.116)
 
 | What it does | File | Key | Now |

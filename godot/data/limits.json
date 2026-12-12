@@ -9,7 +9,9 @@
   "tiles",
   "lime",
   "grain",
-  "flour"
+  "flour",
+  "salt",
+  "salted_fish"
  ],
  "first": 40,
  "step": 10,

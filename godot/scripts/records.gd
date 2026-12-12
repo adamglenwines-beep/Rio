@@ -139,12 +139,15 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 	# the day goods, from the day's work: made = caught + brought; used = at home + sold;
 	# out = what the boats took of the rest; lost = the rest of the rest
 	for good in work.get("goods", {}):
+		if bool(Trades.cfg.goods.get(good, {}).get("kept", false)):   # S4: a good that keeps is in the stock and has its notes already
+			continue
 		var G: Dictionary = work.goods[good]
 		var e := _blank()
 		_add(e, "made", int(G.get("caught", 0)))
 		_add(e, "route_in", int(G.get("brought", 0)) + int(G.get("brought_store", 0)))
 		_add(e, "eaten", int(G.get("own", 0)))
 		_add(e, "bought", int(G.get("sold", 0)))
+		_add(e, "salting", int(G.get("set_aside", 0)))       # S4: taken by the salting houses
 		var rest := int(G.get("left", 0)) + int(G.get("no_stall", 0)) + int(G.get("in_store", 0))
 		var gone := mini(rest, int(shipped.get(good, 0)))
 		_add(e, "route_out", gone)

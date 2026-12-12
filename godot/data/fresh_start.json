@@ -15,7 +15,9 @@
   "pottery": "pottery sold at a pottery stall",
   "bread": "focaccia sold at a bread stall",
   "oil": "olive oil sold at an oil stall",
-  "boat": "a boat built at a boatyard and launched"
+  "boat": "a boat built at a boatyard and launched",
+  "salted_fish": "salted fish sold at a stall",
+  "salted_fish_shipped": "salted fish sold to the trading ship"
  },
  "coin": {
   "pile_above": 300,
@@ -790,6 +792,59 @@
     "stone"
    ],
    "say": "S2: unsold oil goes to the trading ship"
+  },
+  {
+   "do": "place",
+   "kind": "salting_house",
+   "at": [
+    78,
+    -70
+   ],
+   "step": 2.0,
+   "rings": 20,
+   "say": "S4: a salting house near the shore"
+  },
+  {
+   "do": "import",
+   "goods": {
+    "grain": 1,
+    "salt": 1
+   },
+   "say": "S4: ask the trading ship for salt"
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "salt",
+   "n": 10,
+   "say": "S4: no more than 10 salt kept"
+  },
+  {
+   "do": "place",
+   "kind": "salted_fish_stall",
+   "at": [
+    66.5,
+    -60.5
+   ],
+   "step": 1.5,
+   "rings": 16,
+   "say": "S4: a salted fish stall"
+  },
+  {
+   "do": "export",
+   "goods": [
+    "wine",
+    "lemons",
+    "fish",
+    "shellfish",
+    "tiles",
+    "pottery",
+    "oil",
+    "bread",
+    "stone",
+    "salted_fish"
+   ],
+   "say": "S4: salted fish goes to the trading ship too"
   },
   {
    "do": "function",

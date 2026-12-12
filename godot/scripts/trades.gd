@@ -78,7 +78,7 @@ static func day(w: Dictionary, tid := -1) -> void:
 	var st: Dictionary = Towns.book(tid).stock
 	var rid := int(Towns.book(tid).id)
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
-		Records.note(rid, g, "workshops", mini(int(st.get(g, 0)), int(w.used[g])))
+		Records.note(rid, g, "bought" if bool(cfg.goods.get(g, {}).get("kept", false)) else "workshops", mini(int(st.get(g, 0)), int(w.used[g])))   # S4: a kept good is sold from the stock
 		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
 	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
 		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
@@ -269,6 +269,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
 				l["cart"] = INF if a2[0] < 0 else float(a2[1]) + cd[a2[0]]
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
+	var aside_left: Dictionary = (town.get("set_aside", {}) as Dictionary).duplicate()   # S4
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
 	var press_have := {}
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
@@ -397,6 +398,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f]):
 				out.supplied[need_of]["%s/%d" % [h.id, f]] = str(T.own)
 		var spare := fishers * (each - 1)
+		if int(aside_left.get(T.good, 0)) > 0 and spare > 0:   # S4: a works takes a share of the catch before it goes to the stalls (town.set_aside = {good: wanted today}): one share from each family
+			var give := mini(mini(int(aside_left[T.good]), fishers), spare)
+			spare -= give
+			aside_left[T.good] = int(aside_left[T.good]) - give
+			G["set_aside"] = int(G.get("set_aside", 0)) + give
 		var to := -1
 		var td := float(T.carry_reach)
 		for k in stalls.size():
@@ -478,6 +484,20 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		else:
 			stalls[to].stock += n
 			stalls[to]["brought"] = int(stalls[to].get("brought", 0)) + n
+	# 2d. S4: a good that keeps (goods.kept: salted fish) is sold straight from the town's stock:
+	# its stall_share of it is on its stall each day, and what is not sold stays in the stock
+	for good in cfg.goods:
+		if good == "about" or not bool(cfg.goods[good].get("kept", false)):
+			continue
+		var have := int(ceil(int(stock_left.get(good, 0)) * float(cfg.goods[good].get("stall_share", 1.0))))   # stall_share: the part of the stock put out each day (the rest waits for the trading ship)
+		var to := -1
+		for k in stalls.size():
+			if stalls[k].good == good and (to < 0 or (stalls[k].staffed and not stalls[to].staffed)):
+				to = k
+		if to < 0 or have <= 0:
+			continue
+		stalls[to].stock += have
+		stalls[to]["from_stock"] = int(stalls[to].get("from_stock", 0)) + have
 	# 3. sales: every other family buys at a staffed stall in reach of its door, the nearest served first
 	var pairs := []
 	for k in stalls.size():
@@ -512,7 +532,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			st.sold += 1
 			out.goods[st.good].sold += 1
 	for st in stalls:
-		out.goods[st.good].left += st.stock - st.sold
+		var back := mini(int(st.get("from_stock", 0)), st.stock - st.sold)   # S4: a kept good goes back into the stock unsold
+		if int(st.get("from_stock", 0)) > 0:
+			out.used[st.good] = int(out.used.get(st.good, 0)) + int(st.from_stock) - back
+			out.goods[st.good]["kept_back"] = int(out.goods[st.good].get("kept_back", 0)) + back
+		out.goods[st.good].left += st.stock - st.sold - back
 		var sname := str(cfg.goods[st.good].get("place", "%s stall" % st.good))
 		if not st.staffed:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),

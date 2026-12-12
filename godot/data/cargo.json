@@ -87,6 +87,14 @@
   "oil": {
    "prop": "barrel",
    "scale": 0.9
+  },
+  "salt": {
+   "prop": "sack",
+   "scale": 1.2
+  },
+  "salted_fish": {
+   "prop": "barrel",
+   "scale": 0.9
   }
  },
  "boats": {

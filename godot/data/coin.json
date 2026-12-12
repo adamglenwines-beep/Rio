@@ -31,7 +31,9 @@
   "bread_stall": 30,
   "mill": 30,
   "oil_stall": 30,
-  "boatyard": 20
+  "boatyard": 20,
+  "salted_fish_stall": 30,
+  "salting_house": 30
  },
  "refund_share": 0.5,
  "rent": {
@@ -106,7 +108,9 @@
   "bread_stall": 1,
   "mill": 1,
   "oil_stall": 1,
-  "boatyard": 1
+  "boatyard": 1,
+  "salted_fish_stall": 1,
+  "salting_house": 1
  },
  "goals_later": [
   {

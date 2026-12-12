@@ -1532,6 +1532,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.117 · Salted fish (12 Dec 2026, depth run chunk S4)
+- `works.gd`: `takes_spare` (day goods set aside for the works) and `Works.wants(stock, kept, limits, reserves)`;
+  `trades.gd`: `town.set_aside` {good: wanted} takes one share from each maker family before the stalls
+  (`goods[g].set_aside`); goods with `kept: true` are sold from the town's stock (step 2d, `stall_share`,
+  `kept_back`), their sales go through `out.used` and are noted as `bought`.
+- `records.gd`: kept goods are skipped in the day-goods ledger; fish set aside is noted as `salting`.
+- Data: works `salting_house`; goods `salt`, `salted_fish`; stall `salted_fish_stall`.
+- Fresh start: salting house, salt import, stall, export; marks `salted_fish`, `salted_fish_shipped`.
+
 ## v1.116 · Boatyard (12 Dec 2026, depth run chunk S3)
 - `scripts/boatyard.gd` (`Boatyard`, rules only) + `data/boatyard.json`: a town's `book.boats` and
   `book.boat_orders`; `cannot_take`, `order`, `day(book, staffed_yards)`, `sail_away`, `found`.

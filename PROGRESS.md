@@ -2860,3 +2860,14 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   finished in 95 days but the purse passed 500 (FAIL: coin piles up); (8) stone at half a coin, stone only: PASS in
   93 days. Changes outside the chunk: stone price halved, script exports stone, script limits loosened.
 - **Result:** boatyard test 23 checks, 0 failed; all rule tests pass (33 files); fresh start PASS.
+
+### S4 · Salted fish → v1.117 · Salted fish
+- Salting house (a works) takes a share of the catch plus imported salt; salted fish is a stored food sold from
+  the stock at its own stall (half) and to the trading ship.
+- **Readings taken:** "keeps" = it is a stored good, never left unsold. One stall per good, so it has its own
+  stall. The salting house needs no worker family.
+- **Fresh start, five tries:** (1) no unsold fish, nothing salted; (2) more fishers added: broke the boatyard's
+  boatwright and still nothing salted; rule changed to take a share of the catch first; (3) reached the stall but
+  not the ship (all of it sold in town): half of the stock is now put out, half kept for the ship; (4) records did
+  not add up (salted fish was counted as a day good too): fixed; (5) PASS.
+- **Result:** works test 25 checks, trade test 133, 0 failed; fresh start PASS; records add up.
