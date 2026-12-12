@@ -195,7 +195,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var e: float = INF if a2[0] < 0 or int(sv.get("town", -1)) != int(s.get("town", -1)) else float(a2[1]) + dist[a2[0]]
 			if e <= float(cfg.stores[s.kind].supply_reach):
 				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
-		stores.append({"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0})
+		var st0 := {"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0, "gave": {}, "left": {}, "key": str(s.at)}
+		for g in town.get("brought_store", {}).get(str(s.at), {}):   # K3: what a boat route landed in this store yesterday
+			st0.stock[g] = int(town.brought_store[str(s.at)][g])
+			st0["brought"] = int(st0.get("brought", 0)) + int(st0.stock[g])
+		stores.append(st0)
 	# 1. sellers: each stall takes the nearest house with no function within staffing reach;
 	#    a house gives one seller, to one stall
 	var busy := {}
@@ -292,6 +296,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
 				stalls[to_stalls[i].stall].stock += share
 				stalls[to_stalls[i].stall]["from_store"] = int(stalls[to_stalls[i].stall].get("from_store", 0)) + share
+				st.gave["%s/%d" % [good, int(to_stalls[i].stall)]] = share
 			st.passed[good] = n
 	out["stores"] = stores
 	# 2c. what the town's boat routes brought yesterday goes on its stall of that good (J4)
@@ -344,6 +349,21 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.goods[st.good].sold += 1
 	for st in stalls:
 		out.goods[st.good].left += st.stock - st.sold
+	# K3: what each store has left of each good: what it holds with no stall to pass it to, and
+	# what the stalls it supplied did not sell of its share (a stall sells a store's goods last)
+	var stall_left := []
+	for st in stalls:
+		stall_left.append(int(st.stock) - int(st.sold))
+	for st in stores:
+		for good in st.stock:
+			if not st.passed.has(good):
+				st.left[good] = int(st.stock[good])
+		for gk in st.gave:
+			var good := str(gk).get_slice("/", 0)
+			var k := int(str(gk).get_slice("/", 1))
+			var n := mini(int(st.gave[gk]), int(stall_left[k]))
+			stall_left[k] = int(stall_left[k]) - n
+			st.left[good] = int(st.left.get(good, 0)) + n
 	out.stalls = stalls
 	out.fed = out.supplied.get("food", {})
 	if out.goods.has("fish"):

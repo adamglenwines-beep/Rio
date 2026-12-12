@@ -655,6 +655,16 @@
    "boat": "gozzo"
   },
   {
+   "do": "route",
+   "town": 0,
+   "to": 1,
+   "good": "fish",
+   "boat": "gozzo",
+   "from_store": true,
+   "every": 2,
+   "say": "K3: fish from the store house, every 2 days"
+  },
+  {
    "do": "route_runs",
    "to": 1,
    "good": "wood"

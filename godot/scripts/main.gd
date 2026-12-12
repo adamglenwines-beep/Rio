@@ -519,6 +519,15 @@ func _ready() -> void:
 			fs.run(field, fdays)
 			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
 				get_tree().quit()
+		if arg.begins_with("--popup=") and field:           # K3: open the pop-up of the first thing of a kind (for pictures): --popup=dock,routes
+			var pp := arg.trim_prefix("--popup=").split(",")
+			for sv in field.services:
+				if str(sv.kind) == pp[0] and not sv.has("site"):
+					if pp.size() > 1:
+						field.dock_tab = pp[1]
+					field.set_tool("use")
+					field._fill_service_popup(sv)
+					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
 	for arg in OS.get_cmdline_user_args():

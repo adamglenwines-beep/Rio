@@ -1,5 +1,5 @@
 {
- "about": "J4: the player's own boat routes (rules in scripts/routes.gd). A route carries ONE good from one of the player's towns to another, by a boat of a chosen type. Both towns need a dock. Goods and coin move between towns only this way (and by the founding boat, J3): the towns stay separate otherwise. boats: hold = the most units a boat of that type carries each trip (also used for the founding boat's cargo, J3); days = rent days one trip takes; upkeep = coin a day the SENDING town pays for the route. goods: what a route may carry; stored = it is kept in the towns' stock (stone, wood, fibre); the others are day goods (fish, wine...), counted in families supplied: each day what the sending town left unsold is put by for the boat (up to its hold), and what arrives is put on the receiving town's stall of that good the next day (it needs such a stall and a seller). 'coin' moves purse to purse. keep = stored goods (and coin) the sending town never sends below this many. most_routes = the most routes one town may send.",
+ "about": "J4: the player's own boat routes (rules in scripts/routes.gd). A route carries ONE good from one of the player's towns to another, by a boat of a chosen type. Both towns need a dock. Goods and coin move between towns only this way (and by the founding boat, J3): the towns stay separate otherwise. boats: hold = the most units a boat of that type carries each trip (also used for the founding boat's cargo, J3); days = rent days one trip takes; upkeep = coin a day the SENDING town pays for the route. goods: what a route may carry; stored = it is kept in the towns' stock (stone, wood, fibre); the others are day goods (fish, wine...), counted in families supplied: each day what the sending town left unsold is put by for the boat (up to its hold), and what arrives is put on the receiving town's stall of that good the next day (it needs such a stall and a seller). 'coin' moves purse to purse. keep = stored goods (and coin) the sending town never sends below this many. most_routes = the most routes one town may send. K3: a route may name a sending and a receiving STORE HOUSE (store to store): it then takes only what that store has left unsold, and lands its load in the receiving store, which passes it to the stalls it supplies. Without stores it runs quay to stall as before. The player sets how often it sails (`every` days, from the boat's own trip time `days` up to every_most); a boat that sails less often costs less a day.",
  "on": true,
  "boats": {
   "gozzo": {
@@ -67,5 +67,6 @@
  "sail": {
   "stand_off": 45,
   "about": "How a route's boat is drawn: it leaves its dock straight out for stand_off metres, crosses to the same distance off the other dock, and comes in. It uses the fishing boats' hours (trades.json boats.sail). model = which boat model each type shows."
- }
+ },
+ "every_most": 7
 }

@@ -1318,7 +1318,12 @@ func routes_day() -> String:
 		var goods: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {}).get("goods", {})
 		for g in goods:
 			left[tid][g] = int(goods[g].get("left", 0)) + int(goods[g].get("no_stall", 0)) + int(goods[g].get("in_store", 0))   # K1: as the trade post
-	var trips := Routes.day(books, left)
+	var store_left := {}                                       # K3: what each store house has left, for store-to-store routes
+	for tid in Towns.ids():
+		store_left[tid] = {}
+		for st in trade_by.get(tid, trade if tid == Towns.active else {}).get("stores", []):
+			store_left[tid][str(st.get("key", ""))] = (st.get("left", {}) as Dictionary).duplicate()
+	var trips := Routes.day(books, left, store_left)
 	if trips.is_empty():
 		return ""
 	var names := town_names()
@@ -1408,7 +1413,69 @@ func _dock_of(tid: int):
 	return null
 
 
-var route_pick := {"good": "fish", "to": -1, "boat": "gozzo"}   # what the dock's panel is about to set up (J4)
+var route_pick := {"good": "fish", "to": -1, "boat": "gozzo", "from_store": "", "to_store": "", "every": 0}   # what the dock's panel is about to set up (J4, K3)
+var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
+
+
+## K3: the store houses of a town, as [{"key": its place as text, "name": "store house 2"}].
+func town_stores(tid: int) -> Array:
+	var out := []
+	for sv in services:
+		if Trades.cfg.get("stores", {}).has(sv.kind) and not sv.has("site") and int(sv.get("town", 0)) == tid:
+			out.append({"key": str(sv.at), "name": "%s %d" % [str(Households.cfg.services[sv.kind].name), out.size() + 1]})
+	return out
+
+
+## K3: a store's name from its key ("" = the quay / the stalls).
+func store_name(tid: int, key: String, none: String) -> String:
+	for st in town_stores(tid):
+		if str(st.key) == key:
+			return str(st.name)
+	return none
+
+
+## K3: one route in two short lines for the dock's panel.
+func route_lines(r: Dictionary, names: Dictionary) -> String:
+	var B: Dictionary = Routes.cfg.boats[r.boat]
+	var e := Routes.every(r)
+	var day_good: bool = not Routes.stored(str(r.good)) and not Routes.is_coin(str(r.good))
+	var plain := "purse" if Routes.is_coin(str(r.good)) else "stock"
+	var t := "%s: %s → %s, %s" % [str(Routes.cfg.goods[r.good].name).capitalize(), store_name(int(r.from), str(r.get("from_store", "")), "quay" if day_good else plain), str(names.get(int(r.to), "a town")), store_name(int(r.to), str(r.get("to_store", "")), "stalls" if day_good else plain)]
+	t += "
+%s, up to %d a trip, every %s, %d coin a day" % [str(B.name).capitalize(), int(B.hold), "day" if e == 1 else "%d days" % e, Routes.route_upkeep(r)]
+	if int(r.last) > 0:
+		t += "; last trip %d" % int(r.last)
+	if int(r.waiting) > 0:
+		t += "; %d waiting" % int(r.waiting)
+	return t
+
+
+## K3: every boat that works for a town, in words, for the dock's Boats page.
+func town_boat_lines(tid: int) -> String:
+	var names := town_names()
+	var t := PackedStringArray()
+	var tr: Dictionary = trade_by.get(tid, trade if tid == Towns.active else {})
+	var fishing := 0
+	for id in tr.get("boats", {}):
+		fishing += int(tr.boats[id])
+	t.append("Fishing boats: %d" % fishing)
+	var rs := Routes.from_town(tid)
+	t.append("Route boats: %d%s" % [rs.size(), "" if rs.is_empty() else " (%d coin a day)" % Routes.upkeep(tid)])
+	for r in rs:
+		t.append("  %s: %s to %s" % [str(Routes.cfg.boats[r.boat].name), str(Routes.cfg.goods[r.good].name), str(names.get(int(r.to), "a town"))])
+	var outs := 0
+	for sv in services:
+		if sv.has("outpost") and int(sv.outpost.home) == tid:
+			outs += 1
+			t.append("  %s to the %s: %d worker famil%s" % [str(Outposts.cfg.boats[sv.outpost.boat].name), str(Outposts.cfg.kinds[sv.outpost.kind].name), int(sv.outpost.workers), "y" if int(sv.outpost.workers) == 1 else "ies"])
+	t.insert(t.size() - outs, "Outpost boats: %d" % outs)
+	var vs := Voyages.list.filter(func(v): return int(v.get("from", -1)) == tid)
+	t.append("Founding boats at sea: %d" % vs.size())
+	for v in vs:
+		t.append("  %s, lands in %d day%s" % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), int(v.days), "" if int(v.days) == 1 else "s"])
+	if not boat_load.is_empty():
+		t.append("A %s is loaded and waits for a site (New town page)." % str(Voyages.cfg.boats[boat_load.boat].name))
+	return "\n".join(t)
 var ship_note := ""
 var _trade_ships := {}                  # town id -> the trading ship's node (J6)
 
@@ -1792,7 +1859,7 @@ func _households_turn() -> void:
 				if int(town.services[si].get("town", 0)) == tid:
 					idx.append(si)
 					svs.append(town.services[si])
-			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}}, households)
+			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {}}, households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -4676,7 +4743,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
 	if s.kind == "dock" and Play.on and not s.has("site"):   # J4
 		Routes.ready()
-		body.text = "A dock. Boat routes from %s start here: each carries one good, or coin, to another of your towns that has a dock." % (str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town")
+		body.text = "The dock of %s: its boats, its routes to your other towns, and boats to found a new town." % (str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town")
 	if s.has("outpost") and Play.on:                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
@@ -4734,8 +4801,29 @@ func _fill_service_popup(s: Dictionary) -> void:
 				game_ui.toast(swhy)
 			_fill_service_popup(s)))
 		sb.name = "SendBoat"
-	if s.kind == "dock" and Play.on and bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
-		_boat_panel(s)                                          # J3: found a town by boat
+	var is_dock: bool = s.kind == "dock" and Play.on and not s.has("site")
+	if is_dock:                                                # K3: one panel, three pages
+		var tabs := HBoxContainer.new()
+		picker_box.add_child(tabs)
+		for tb in [["boats", " Boats "], ["routes", " Routes "], ["found", " New town "]]:
+			GameUI.style_button(_button(tabs, str(tb[1]), "Show this page of the dock's panel.", func():
+				dock_tab = str(tb[0])
+				_fill_service_popup(s)), dock_tab == str(tb[0])).name = "DockTab_" + str(tb[0])
+	if is_dock and dock_tab == "boats":
+		Routes.ready()
+		Voyages.ready()
+		Outposts.ready()
+		var bl := GameUI.style_label(Label.new(), "text")
+		bl.text = town_boat_lines(int(s.get("town", 0)))
+		bl.name = "DockBoats"
+		picker_box.add_child(bl)
+	if is_dock and dock_tab == "found":
+		if bool(Founding.cfg().on) and bool(Towns.book(int(s.get("town", 0))).founded):
+			_boat_panel(s)                                        # J3: found a town by boat
+		else:
+			var fl := GameUI.style_label(Label.new(), "quiet")
+			fl.text = "Founding towns is switched off." if not bool(Founding.cfg().on) else "This town is not yet founded itself."
+			picker_box.add_child(fl)
 	if s.has("outpost") and Play.on:                           # J5: the boat and the workers
 		var o2: Dictionary = s.outpost
 		var B2: Dictionary = Outposts.cfg.boats[o2.boat]
@@ -4776,39 +4864,82 @@ func _fill_service_popup(s: Dictionary) -> void:
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
-	if Play.on and str(s.kind) == "dock" and not s.has("site") and bool(Routes.cfg.on):   # J4: this town's boat routes
+	if is_dock and dock_tab == "routes" and not bool(Routes.cfg.on):
+		var offl := GameUI.style_label(Label.new(), "quiet")
+		offl.text = "Boat routes are switched off (Test tools)."
+		picker_box.add_child(offl)
+	if is_dock and dock_tab == "routes" and bool(Routes.cfg.on):   # J4, K3: this town's boat routes
 		var from_t := int(s.get("town", 0))
 		var names := town_names()
 		for r in Routes.from_town(from_t):
-			var rb := _button(picker_box, " ✕ %s " % Routes.words(r, names), "Click to take this route away.", func():
+			var rrow := HBoxContainer.new()
+			picker_box.add_child(rrow)
+			GameUI.style_button(_button(rrow, " ✕ ", "Take this route away.", func():
 				Routes.remove(int(r.id))
-				_fill_service_popup(s))
-			rb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			rb.name = "Route_%d" % int(r.id)
-		var others: Array = Towns.ids().filter(func(t): return t != from_t)
+				_fill_service_popup(s))).name = "Route_%d" % int(r.id)
+			for by in [-1, 1]:
+				GameUI.style_button(_button(rrow, " − " if by < 0 else " + ", "Sail more often (costs more a day)." if by < 0 else "Sail less often (costs less a day).", func():
+					Routes.change_every(r, by)
+					_fill_service_popup(s))).name = "RouteEvery%s_%d" % ["Less" if by < 0 else "More", int(r.id)]
+			var rl := GameUI.style_label(Label.new(), "text")
+			rl.text = " " + route_lines(r, names).replace("\n", "\n ")
+			rrow.add_child(rl)
+		var others: Array = Towns.ids().filter(func(t): return t != from_t and docks_by_town().has(t))
 		if others.is_empty():
 			var nl := GameUI.style_label(Label.new(), "quiet")
-			nl.text = "Boat routes: found a second town with a dock to send goods or coin between your towns."
+			nl.text = "Found a second town and give it a dock to send goods or coin between your towns."
 			picker_box.add_child(nl)
 		else:
 			if not others.has(int(route_pick.to)):
 				route_pick.to = others[0]
-			var row2 := HBoxContainer.new()
-			picker_box.add_child(row2)
+				route_pick.to_store = ""
+			var nh := GameUI.style_label(Label.new(), "heading")
+			nh.text = "A new route"
+			picker_box.add_child(nh)
 			var gk: Array = (Routes.cfg.goods as Dictionary).keys()
 			var bk2: Array = (Routes.cfg.boats as Dictionary).keys()
+			var day_good: bool = not Routes.stored(str(route_pick.good)) and not Routes.is_coin(str(route_pick.good))
+			var fs: Array = [""] + town_stores(from_t).map(func(x): return str(x.key))
+			var ts: Array = [""] + town_stores(int(route_pick.to)).map(func(x): return str(x.key))
+			if not day_good or not fs.has(str(route_pick.from_store)):
+				route_pick.from_store = ""
+			if not day_good or not ts.has(str(route_pick.to_store)):
+				route_pick.to_store = ""
+			var bdays := int(Routes.cfg.boats[route_pick.boat].days)
+			route_pick.every = clampi(int(route_pick.every), bdays, int(Routes.cfg.every_most))
+			var row2 := HBoxContainer.new()
+			picker_box.add_child(row2)
 			_button(row2, " Carry: %s › " % str(Routes.cfg.goods[route_pick.good].name), "What the new route carries. Click for the next good.", func():
 				route_pick.good = gk[(gk.find(route_pick.good) + 1) % gk.size()]
 				_fill_service_popup(s)).name = "RouteGood"
-			_button(row2, " To: %s › " % str(names.get(int(route_pick.to), "?")), "Which of your towns receives it. Click for the next town.", func():
+			_button(row2, " From: %s › " % store_name(from_t, str(route_pick.from_store), "the quay"), "Where the boat loads. The quay takes whatever the whole town left unsold; a store house sends only what that store has left. (Stone, wood and coin always come from the town's stock.)", func():
+				route_pick.from_store = fs[(fs.find(str(route_pick.from_store)) + 1) % fs.size()]
+				_fill_service_popup(s)).name = "RouteFrom"
+			var row3 := HBoxContainer.new()
+			picker_box.add_child(row3)
+			_button(row3, " To: %s › " % str(names.get(int(route_pick.to), "?")), "Which of your towns receives it. Click for the next town.", func():
 				route_pick.to = others[(others.find(int(route_pick.to)) + 1) % others.size()]
+				route_pick.to_store = ""
 				_fill_service_popup(s)).name = "RouteTo"
-			_button(row2, " Boat: %s (%d) › " % [str(Routes.cfg.boats[route_pick.boat].name), int(Routes.cfg.boats[route_pick.boat].hold)], "Which boat sails it; the number is how much it carries a trip. Click for the next boat.", func():
+			_button(row3, " Into: %s › " % store_name(int(route_pick.to), str(route_pick.to_store), "its stalls" if day_good else "its stock"), "Where the load lands. A store house passes it on to the stalls it supplies.", func():
+				route_pick.to_store = ts[(ts.find(str(route_pick.to_store)) + 1) % ts.size()]
+				_fill_service_popup(s)).name = "RouteInto"
+			var row4 := HBoxContainer.new()
+			picker_box.add_child(row4)
+			_button(row4, " Boat: %s (%d) › " % [str(Routes.cfg.boats[route_pick.boat].name), int(Routes.cfg.boats[route_pick.boat].hold)], "Which boat sails it; the number is how much it carries a trip. Click for the next boat.", func():
 				route_pick.boat = bk2[(bk2.find(route_pick.boat) + 1) % bk2.size()]
 				_fill_service_popup(s)).name = "RouteBoat"
-			var why_r := Routes.cannot(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town())
-			var sb2 := _button(picker_box, " Set up this route " if why_r == "" else " Cannot set it up: %s " % why_r, "Starts a boat route from this town. The sending town pays the boat each day.", func():
-				Routes.add(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town())
+			_button(row4, " Sails every %s › " % ("day" if int(route_pick.every) == 1 else "%d days" % int(route_pick.every)), "How often the boat sails. Less often costs less a day. Click for the next.", func():
+				route_pick.every = int(route_pick.every) + 1 if int(route_pick.every) < int(Routes.cfg.every_most) else bdays
+				_fill_service_popup(s)).name = "RouteEvery"
+			var ropts := {"every": int(route_pick.every)}
+			if str(route_pick.from_store) != "":
+				ropts["from_store"] = str(route_pick.from_store)
+			if str(route_pick.to_store) != "":
+				ropts["to_store"] = str(route_pick.to_store)
+			var why_r := Routes.cannot(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
+			var sb2 := _button(picker_box, " Set up this route " if why_r == "" else " Cannot: %s " % why_r, "Starts a boat route from this town. The sending town pays the boat each day.", func():
+				Routes.add(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
 				_fill_service_popup(s))
 			sb2.disabled = why_r != ""
 			sb2.name = "RouteAdd"
