@@ -5,6 +5,14 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K3 · One boat panel (v1.97)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| The longest gap between a route's sailings | `routes.json` | `every_most` | 7 days |
+| Store-to-store routes and set frequencies on at the start | `routes.json` | `store_routes` | true |
+| What a route boat costs a day when it sails as often as it can (less often = this × trip days ÷ gap, rounded up, at least 1) | `routes.json` | `boats.<boat>.upkeep` | see file |
+
 ## K2 · Sea lanes (v1.96)
 
 | What it does | File | Key | Now |

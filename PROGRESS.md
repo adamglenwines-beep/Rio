@@ -2675,3 +2675,14 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   pairs. Fishing boats left alone (they had their own keep-to-water rule). Distances that rules use (voyage days,
   outpost reach) now follow the course.
 - **Result:** 1,260 courses, 0 over land (904 straight lines would cross). Fresh-start game PASS.
+
+### K3 · One boat panel → v1.97 · One boat panel
+- The dock pop-up became three pages; routes can run store house to store house and sail every 1 to 7 days.
+- **Readings taken:** "store to store" applies to the day's goods (fish, wine and so on), which are what store
+  houses hold; stone, wood and coin stay stock to stock. A store is named by its building order ("store house 1").
+  "The town's boats" = a page listing fishing, route, outpost and founding boats. A less frequent boat costs less
+  a day (upkeep × trip days ÷ gap, rounded up, at least 1): my choice, so that frequency is a real decision.
+- Added Test tools switches for boat routes as a whole (J4 had none) and for the K3 rules.
+- Fresh-start plan: one more step, a fish route from Porto Vecchio's store house every 2 days.
+- **Result:** route tests 37 checks, trade tests 108, 0 failed; fresh-start PASS in 68 days; dock panel 0 faults at
+  the three sizes.

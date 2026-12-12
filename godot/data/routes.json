@@ -68,5 +68,6 @@
   "stand_off": 45,
   "about": "How a route's boat is drawn: it leaves its dock straight out for stand_off metres, crosses to the same distance off the other dock, and comes in. It uses the fishing boats' hours (trades.json boats.sail). model = which boat model each type shows."
  },
- "every_most": 7
+ "every_most": 7,
+ "store_routes": true
 }

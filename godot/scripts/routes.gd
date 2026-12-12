@@ -91,6 +91,8 @@ static func drop_town(tid: int) -> void:
 ## How often a route sails: every this many days (K3; the player sets it).
 static func every(r: Dictionary) -> int:
 	ready()
+	if not bool(cfg.get("store_routes", true)):               # K3 switched off: every boat sails as often as it can
+		return int(cfg.boats[r.boat].days)
 	return maxi(int(cfg.boats[r.boat].days), int(r.get("every", int(cfg.boats[r.boat].days))))
 
 
@@ -133,6 +135,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 	for tid in left:
 		spare[tid] = (left[tid] as Dictionary).duplicate()
 	var sspare: Dictionary = store_left.duplicate(true)
+	var k3 := bool(cfg.get("store_routes", true))             # off = every route runs quay to stalls, as before v1.97
 	for r in list:
 		if not books.has(int(r.from)) or not books.has(int(r.to)):
 			continue
@@ -140,13 +143,13 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 		var g := str(r.good)
 		if not stored(g) and not is_coin(g):                  # the day's unsold goods wait on the quay
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
-			if r.has("from_store"):                              # only what that store has left
+			if k3 and r.has("from_store"):                              # only what that store has left
 				have = mini(have, int(sspare.get(int(r.from), {}).get(str(r.from_store), {}).get(g, 0)))
 			var take := mini(have, int(B.hold) - int(r.waiting))
 			if take > 0:
 				r.waiting = int(r.waiting) + take
 				spare[int(r.from)][g] = int(spare[int(r.from)].get(g, 0)) - take
-				if r.has("from_store"):
+				if k3 and r.has("from_store"):
 					sspare[int(r.from)][str(r.from_store)][g] = int(sspare[int(r.from)][str(r.from_store)].get(g, 0)) - take
 		r.days = int(r.days) + 1
 		if int(r.days) < every(r):
@@ -166,7 +169,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}) -> Array:
 		else:
 			n = int(r.waiting)
 			r.waiting = 0
-			if n > 0 and r.has("to_store"):
+			if n > 0 and k3 and r.has("to_store"):
 				if not b.has("brought_store"):
 					b["brought_store"] = {}
 				if not b.brought_store.has(str(r.to_store)):

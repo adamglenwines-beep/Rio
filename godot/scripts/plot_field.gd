@@ -5186,6 +5186,15 @@ func _ui() -> void:
 		refresh(false))
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
 	var lanes_btn: Button
+	Routes.ready()
+	var routes_btn: Button
+	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():
+		Routes.cfg.on = not bool(Routes.cfg.on)
+		routes_btn.text = " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"))
+	var sroutes_btn: Button
+	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
+		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
+		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
 	lanes_btn = _button(more_box, " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"), "K2: founding, route and outpost boats and the trading ship follow a course over deep water round the islands. Off = straight lines, as before v1.96.", func():
 		SeaLanes.cfg.on = not bool(SeaLanes.cfg.on)
 		SeaLanes._paths = {}

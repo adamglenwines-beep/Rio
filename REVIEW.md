@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.97 | One boat panel | The dock's long pop-up is now one tidy panel with three pages (Boats, Routes, New town). A route can load at one store house and land in another, and you set how often it sails |
 | v1.96 | Sea lanes | Founding, route and outpost boats and the trading ship now steer round headlands and islands over deep water, never across land; a Test tools switch draws their courses |
 | v1.95 | A game you can start | A new game can now be played from one fishing house to a second town across the sea with nothing added by hand: a scripted game does it in 68 days. Upkeep and trade post prices retuned; the town is worked out again every day |
 | v1.94 | Outposts | A work camp at a quarry rock or wood on another island, with no town: a boat ferries workers out each morning and brings the stone or wood home each evening |
@@ -87,6 +88,31 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.97 · One boat panel
+**See it:** open the game (hard refresh); the label reads **v1.97 · One boat panel**. Click a dock with the Functions tool. The panel has three pages: **Boats**, **Routes**, **New town**.
+![v1.97 boat panel](godot/screenshots/review/v1.97-boat-panel.jpg)
+*The three pages, from the scripted two-town game at 1600 x 900.*
+- **What changed:**
+  - **Boats** lists every boat that works for the town: fishing boats, route boats, outpost boats, founding boats at sea.
+  - **Routes** lists the town's routes, each with ✕ (take away) and − / + (sail more or less often), and below them the buttons for a new route: Carry, From, To, Into, Boat, Sails every.
+  - **New town** is the old "found a town by boat" part, unchanged.
+  - **Store to store:** "From" can be the quay (whatever the whole town left unsold, as before) or one of the town's store houses (only what that store has left). "Into" can be the other town's stalls (as before) or one of its store houses, which passes the load to the stalls it supplies. Stone, wood and coin still go from stock to stock.
+  - **Frequency:** a route sails every 1 to 7 days (never more often than its boat can). A boat that sails less often costs less a day; what waits is put by on the quay until it sails.
+- **The test:** a route from one store house to another, every 3 days: it puts by only its own store's leftovers (2 of the town's 9 each day), stays in port two days, sails on the third with 6, and the 6 land in the receiving store house, not on the stalls (`tests/routes_test.gd`, 37 checks). The store then passes them to its stall and families buy them (`tests/trades_test.gd`).
+- **The fresh-start game** still passes in 68 days. It now also sets up a fish route from Porto Vecchio's store house every 2 days.
+- **Claude's read:** the panel is much easier to read than the old one and the rules are small and safe. Whether a player understands "From: the quay / store house 1" without help I cannot tell.
+- **Weak points, plainly:**
+  - (a) Store houses have no names of their own; the panel calls them "store house 1", "store house 2" in the order they were built, and nothing on the map shows which is which.
+  - (b) Choices are still made by clicking a button to step to the next one (Carry: fish ›), not from a list.
+  - (c) In the fresh-start game the store-house fish route carries little: Porto Vecchio's stalls sell nearly all its fish.
+  - (d) The picture comes from the scripted game, which has no store-to-store route in it.
+  - (e) Saving: a route's stores are remembered by the store's place; if a store house is taken away, its routes carry nothing until the route is removed (no warning yet).
+- **Only you can judge:** whether three pages is the right split, and whether 7 days is the right longest gap.
+- **Checks:** rule tests 0 failed in 19 files; fresh-start game PASS; the dock panel's three pages at 1280 x 720, 1600 x 900 and 1920 x 1080: 0 faults; the usual screen check at three sizes: 0 faults.
+- **Switch:** Test tools, **Routes from store houses, at a set frequency: on/off** (off = every route runs quay to stalls as often as its boat can). New too: **Boat routes: on/off**.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.96 · Sea lanes
 **See it:** open the game (hard refresh); the label reads **v1.96 · Sea lanes**. Set up a boat route or found a town by boat, then open **Test tools** and press **Show boat courses**: a pale line on the water shows where each boat sails. Press **M** for the whole sea.

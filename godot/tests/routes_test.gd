@@ -101,5 +101,15 @@ func _init() -> void:
 	ok((kb[1].brought_store as Dictionary).is_empty(), "the next day clears what the store was brought")
 	var k2: Dictionary = R.add(0, 1, "stone", "gozzo", docks, {"every": 2}).route
 	ok(R.every(k2) == 2 and not k2.has("from_store"), "an old-style route (quay to stock) still works, with a frequency")
+	# the K3 switch off: a store route runs like an old one
+	R.reset()
+	C["store_routes"] = false
+	var kb2 := {0: {"purse": 0, "stock": {}}, 1: {"purse": 0, "stock": {}}}
+	var k3r: Dictionary = R.add(0, 1, "fish", "gozzo", docks, {"from_store": "(1, 2)", "to_store": "(8, 9)", "every": 5}).route
+	ok(R.every(k3r) == int(C.boats.gozzo.days), "switched off: the boat sails as often as it can")
+	for i in int(C.boats.gozzo.days):
+		R.day(kb2, {0: {"fish": 4}, 1: {}}, {0: {"(1, 2)": {"fish": 1}}})
+	ok(int(kb2[1].get("brought", {}).get("fish", 0)) >= 4 and (kb2[1].get("brought_store", {}) as Dictionary).is_empty(), "switched off: it takes the town's leftovers and lands them on the stalls")
+	C["store_routes"] = true
 	print("Route tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
