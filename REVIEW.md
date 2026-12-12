@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.120 | Piazza levelling | A well's piazza on a slope is now a flat stone platform: a retaining wall on the downhill side, a wall where it is cut into the hill, steps down the steepest drop. You can raise or lower it from the well's pop-up. Levelling a later town's piazza costs stone, more on steeper ground. | Test tools, Piazza levelling | |
 | v1.119 | House levels 4 and 5 | Houses can now reach level 5. A house has its level plus one storeys (two at level 1, six at level 5) and holds as many families as its level. Level 4 asks for olive oil, pottery, a delicacy and a piazza with a fountain; level 5 for an imported luxury. A sixth town level. | Test tools, House levels 4 and 5 | |
 | v1.118 | Needs rebalanced | Level 2 homes now also ask for plain cloth (a cloth stall selling the town's fibre); level 3 asks for cloth and clothing but no longer pottery, and moving up to level 3 takes 2 roof tiles from the potters (none where the town roofs in slate). | Test tools, Needs after Manor Lords | |
 | v1.117 | Salted fish | A salting house takes a share of the day's catch and imported salt and makes salted fish, a food that keeps: half goes on a salted fish stall, half waits for the trading ship, which pays twice the price of fresh fish. | Test tools, Mills and works | |
@@ -110,6 +111,35 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.120 · Piazza levelling
+**See it:** open the game (hard refresh); the label reads **v1.120 · Piazza levelling**. Start a new game and put the well on the spring: the piazza is a level platform, with a stone wall where the land falls to the shore and a flight of steps down it. Click the well: the pop-up says the height it is levelled at and has **Raise the piazza 0.5 m** and **Lower the piazza 0.5 m**, each with its price in stone. When you found a second town, its site's pop-up says how much extra stone the levelling takes.
+![v1.120 piazza](godot/screenshots/review/v1.120-piazza.jpg)
+*Top: the first town's piazza from above, with the well's pop-up and its two new buttons. Bottom: the same piazza from the side: the retaining wall and the steps to the shore.*
+- **What changed (rules):**
+  - **The piazza is flat.** Out to one metre past its paved rim the ground is one height for every rule: stalls, the well, lanes that cross it, and the houses beside it all read the platform, not the slope.
+  - **Its height** is the average of the ground under it, unless you raise or lower it (half a metre a press, never above the highest or below the lowest ground under it).
+  - **Levelling costs stone**: the average depth the ground has to be filled or cut, times 10, rounded (at most 40). Flat ground is free. Building at the top or the bottom of a slope costs more than in the middle.
+  - **The first well of a game is levelled for nothing** (the town has no stone yet). A later town's site wants the levelling stone on top of its 8: the script's second town needed 3 more.
+  - Raising or lowering a standing piazza takes the difference in stone from the town's stock; lowering the cost gives nothing back.
+- **What changed (drawing):** a stone kerb round the paving; a retaining wall wherever the land is more than 35 cm below the platform; a wall and a stony bank where the platform is cut into the hill (the hill is no longer drawn inside it); a sloping apron where the difference is small; steps down the steepest side when the drop is a metre or more.
+- **Fresh-start game:** PASS in 97 days (v1.119: 103).
+![production graph](godot/screenshots/review/v1.120-production.png)
+- **Claude's read:** the platform with its wall and steps to the shore looks like a real harbour piazza, and stalls no longer stand on a tilt. This is the first time a building changes the ground.
+- **Weak points, plainly:**
+  - (a) **Only the piazza disc is flat.** Houses next to it sit on the hill as before, so beside a high wall a house's door can be well above or below the paving; there is no ramp or stair from each house to the piazza.
+  - (b) **Lanes are not reshaped.** A lane that crosses the rim jumps from the hill to the platform height in one go; it is drawn as a short steep stretch, not as steps. The one flight of steps is placed on the steepest side, not where your lane arrives.
+  - (c) **Everything is round and regular**: the wall is a 48-sided ring in the rubble texture, with no coping or parapet. It reads as stone, not yet as crafted masonry.
+  - (d) The steps can run out over the beach or into shallow water if the steepest side faces the sea (they do in the first town; I think it looks right there, but it is luck).
+  - (e) The well's own stone apron is partly covered by the new paving at the centre.
+  - (f) The first well being free means levelling never costs anything in the first town unless you raise or lower it.
+  - (g) Bushes and grass that grew where the platform now stands are not removed outside the paved ring.
+  - (h) The script's boat now carries less food and coin to make room for the levelling stone (the leudo holds 40).
+- **Only you can judge:** the look of the wall and steps; whether a round platform is right or it should follow the block; whether the first piazza should cost stone too.
+- **Checks:** rule tests 0 failed in 34 files (new levelling test, 14 checks: **flat ground is free; cost rises with slope; capped; the default height is the average; top or bottom costs more than the middle; the chosen height stays in range; inside the platform every rule sees one height, outside the hill's own; walls and steps by drop; off costs nothing; a site wants the levelling stone**). Fresh start PASS. UI checks 0 faults. Download 62442380 bytes.
+- **Switch:** Test tools, **Piazza levelling** (off = the piazza lies on the slope as before and costs no stone).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.119 · House levels 4 and 5
 **See it:** open the game (hard refresh); the label reads **v1.119 · House levels 4 and 5**. Play a town to level 3 houses as before and keep approving upgrades: a house whose level 3 needs are all met is offered **level 4** (6 stone, 6 wood, 4 roof tiles, plus lime). It grows to five storeys and takes a fourth family. Click it: its needs now include **olive oil** (oil stall), **pottery** (pottery stall), **a delicacy** (a shellfish stall or salted fish stall) and **a piazza with a fountain** (your town must be town level 3, a Village, so its well has become a fountain). Meet those and it is offered **level 5** (8 stone, 8 wood, 6 tiles): six storeys, five families. Level 5 asks for **an imported luxury**: at the trade post press **+** beside luxuries (4 coin each), then Build, Food and market, **Luxury stall** (40 coin).

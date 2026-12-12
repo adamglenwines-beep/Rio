@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## L1 · Piazza levelling (v1.120)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Stone per metre of average fill or cut; ground free under; most stone | `levelling.json` | `stone_per_metre`, `free_under`, `stone_most` | 10; 0.15 m; 40 |
+| How far past the paved rim the ground is flat | `levelling.json` | `margin` | 1.0 m |
+| One press of Raise or Lower | `levelling.json` | `nudge` | 0.5 m |
+| Drop that gets a wall; drop that gets steps | `levelling.json` | `wall_from`, `steps_from` | 0.35 m; 1.0 m |
+| Step rise, tread and width | `levelling.json` | `step_rise`, `step_tread`, `step_width` | 0.18, 0.32, 2.4 m |
+
 ## H1 · House levels 4 and 5 (v1.119)
 
 | What it does | File | Key | Now |

@@ -1532,6 +1532,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.120 · Piazza levelling (12 Dec 2026, depth run chunk L1)
+- New rule class `scripts/levelling.gd` + `data/levelling.json` + `tests/levelling_test.gd`: `spots`, `spread`,
+  `default_y`, `clamp_y`, `cost`, `apply`, `wants_wall`, `wants_steps`; `Levelling.pads` = the platforms.
+- `PlotField.height()` now = `height_raw()` (the land) with the platforms applied. A well keeps `pad_y`;
+  `sync_pads()` rebuilds the list at each refresh; `level_heights`, `level_cost`, `nudge_piazza`.
+- `Founding.wants` adds `site.level_stone`. `_draw_pad` (kerb, walls, bank, apron, steps) and `_cut_pads`
+  (the hill is not drawn where it stands above a platform).
+- Fresh start: the founding boat also carries the levelling stone (cargo food 2, coin 140).
+
 ## v1.119 · House levels 4 and 5 (12 Dec 2026, depth run chunk H1)
 - `households.json`: levels 4 and 5, needs `delicacy` (goods list), `piazza` (`town_level`), `luxury`;
   `levels_most`; `shows.grand_from`. `Households.top_level()`, `Households.delicacy(had)`; `evaluate` reads

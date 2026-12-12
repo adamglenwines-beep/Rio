@@ -693,11 +693,12 @@
    "boat": "leudo",
    "cargo": {
     "stone": 8,
-    "coin": 150,
-    "food": 6
+    "coin": 140,
+    "food": 2
    },
    "settlers": 2,
-   "purse_left": 10
+   "purse_left": 10,
+   "say": " (L1: less food aboard, to make room for the stone that levels the new piazza)"
   },
   {
    "do": "founded",

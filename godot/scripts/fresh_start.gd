@@ -236,6 +236,10 @@ func _do(s: Dictionary) -> String:
 			if fbw != "":
 				return fbw
 			var cargo: Dictionary = (s.cargo as Dictionary).duplicate()
+			var lv_stone: int = field.level_cost(_v(s.well, str(s.island)))   # L1: the boat also carries the stone to level the piazza
+			if lv_stone > 0:
+				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
+				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
 			field.boat_plan = {"boat": str(s.boat), "cargo": cargo, "settlers": int(s.settlers)}
 			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
 			if int(b.purse) < need:
