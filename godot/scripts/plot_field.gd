@@ -1839,12 +1839,57 @@ func _show_site(s: Dictionary) -> void:
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
+var frame_label: Label  # K6: frames a second, for the player to read on their own machine (Test tools)
+var _frame_age := 0.0
+var _frame_n := 0
+
+## Switch the frame time readout on or off; true if it is now on.
+func show_frame_time() -> bool:
+	if frame_label == null:
+		var ft_layer := CanvasLayer.new()
+		ft_layer.layer = 50
+		add_child(ft_layer)
+		frame_label = Label.new()
+		frame_label.position = Vector2(8, 60)
+		frame_label.add_theme_color_override("font_color", Color(1, 1, 0.6))
+		frame_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+		frame_label.add_theme_constant_override("outline_size", 4)
+		frame_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame_label.visible = false
+		ft_layer.add_child(frame_label)
+	frame_label.visible = not frame_label.visible
+	return frame_label.visible
+
+
+func _frame_time(delta: float) -> void:
+	if frame_label == null or not frame_label.visible:
+		return
+	_frame_age += delta
+	_frame_n += 1
+	if _frame_age >= 0.5:
+		var info := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		frame_label.position = Vector2(10, get_viewport().get_visible_rect().size.y - 34)
+		frame_label.text = "%d frames a second · %.1f ms a frame · %d things drawn" % [roundi(_frame_n / _frame_age), 1000.0 * _frame_age / _frame_n, info]
+		_frame_age = 0.0
+		_frame_n = 0
+
+
+var _carry := {}        # K6: each town's carrying speed, kept for half a second
+var _carry_age := 0.0
+
 func _build_sites(delta: float) -> void:
+	_carry_age += delta
+	if _carry_age > 0.5:
+		_carry_age = 0.0
+		_carry.clear()
 	for i in range(sites.size() - 1, -1, -1):
 		var s: Dictionary = sites[i]
-		var carry := 1.0                                        # G7: families with no job carry the materials; fewer hands, slower building
-		if Towns.on and not Play.home_cost(Play.families(int(house_town.get(s.id, 0))) - 1).is_empty():
-			carry = Play.carry_speed(jobless_homes(int(house_town.get(s.id, 0))).size())
+		var tid := int(house_town.get(s.id, 0))                 # G7: families with no job carry the materials; fewer hands, slower building
+		if not _carry.has(tid):                                 # K6: counted once per town, twice a second, not per site per frame
+			_carry[tid] = 1.0
+			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
+				_carry[tid] = Play.carry_speed(jobless_homes(tid).size())
+		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
 			(s.root as Node).queue_free()
@@ -3586,6 +3631,7 @@ func _draw_empty() -> void:
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
+	_frame_time(delta)
 	if Play.on:
 		_play_tick(delta)
 		_sail_boats()
@@ -5256,6 +5302,9 @@ func _ui() -> void:
 		Households.cfg.services.stall_legs.on = not bool(Households.cfg.services.stall_legs.on)
 		legs_btn.text = " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off")
 		services_changed())
+	var ft_btn: Button
+	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
+		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	Cargo.ready()
 	var cargo_btn: Button
 	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():

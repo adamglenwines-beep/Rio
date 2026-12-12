@@ -1532,6 +1532,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.100 · Frame time (12 Dec 2026, depth run chunk K6)
+- `play.json` `services` gains `trade_post` and `outpost` (left out since v1.93); `ui_test.gd` checks that the
+  fresh-start game builds only what a player can, and that every card has a picture.
+- `church_big` card picture (`tools/kit/props/icons.py`); `ui.json` points the church at it.
+- `tools/island/add_terraces.py` patches only the terrace grid of `data/islands/capraia.bin` from
+  `capraia_source.json` `terraces.add` (`make_island.py` applies the same list on a full rebuild).
+- `PlotField._build_sites` keeps each town's carrying speed for half a second instead of counting jobless families
+  per site per frame (1.59 to 0.23 ms a call).
+- `PlotField.show_frame_time()` (Test tools; `--frametime` for pictures); `--scripttime` (headless: per-part script
+  timings); `tools/run/web_bench.cjs` (the exported build in headless Chromium, with game flags).
+- Findings are in `claude/engine-facts.md` ("Frame time: where it goes").
+
 ## v1.99 · Stand-ins replaced (12 Dec 2026, depth run chunk K5)
 - `tools/kit/props/camp.py` builds `kit/props/buildings/outpost_camp.glb` (10,188 triangles, 809 KB, no new
   textures) and `data/kit_camp.json`; `PropKit` reads that list too.

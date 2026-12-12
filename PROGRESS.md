@@ -2703,3 +2703,15 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   flatter ground because the fresh-start camp had landed on a peak and was half buried. The camp also got its own
   card picture (it had the wood store's).
 - **Result:** sit tests 57 checks, 0 failed; pictures of all three in the review entry.
+
+### K6 · Frame rate and unseen bits → v1.100 · Frame time
+- Measured the browser build (software drawing only: no graphics card here) and the game's own per-frame work;
+  cut the building sites' cost; added a frame time readout for Adam's machine.
+- **Readings taken:** "three islands and several boats moving" = the scripted two-town game on the three-island
+  map with a route boat and six show boats (the third island is drawn, unsettled). "If poor, find the cost" = the
+  browser numbers here cannot say if it is poor on a real PC, so I timed the scripts part by part, cut the one
+  wasteful part, and gave Adam a readout. The version after v1.99 is named v1.100 (not v2.00), to keep the run's
+  numbering in one line.
+- **Found by looking:** the Trade post and Outpost camp cards were missing from Build since v1.93 (fixed, with a
+  test); the two churches shared a card picture (fixed); the second lemon grove had no terraces (added).
+- **Result:** before/after timings in the review entry; browser after: sea 1175 ms, boats 1492 ms, town 1840 ms (the same within noise: drawing, not scripts, fills these frames).

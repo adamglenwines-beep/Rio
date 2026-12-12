@@ -5,6 +5,15 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K6 · Frame time (v1.100)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Which buildings a player may place (trade post and outpost were missing) | `play.json` | `services` | list |
+| Where extra terraces are cut on Capraia: x, z, radius in metres (needs the island file rebuilt: ask Claude) | `tools/island/capraia_source.json` | `terraces.add` | [[44, 46, 15]] |
+
+No new game numbers in this chunk.
+
 ## K5 · Stand-ins replaced (v1.99)
 
 | What it does | File | Key | Now |

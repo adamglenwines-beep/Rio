@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.100 | Frame time | Trade post and outpost camp can be built again (their cards had gone missing); the big church has its own card picture; the second lemon grove stands on terraces; a frame time readout in Test tools; building sites cost less each frame |
 | v1.99 | Stand-ins replaced | The outpost camp is a proper model that sits into a slope; the trade post and the camp have their own Build card pictures; stall legs reach the ground on a sloping piazza |
 | v1.98 | Cargo on deck | Founding, route and outpost boats and the trading ship show what they carry: stone blocks, firewood, barrels, sacks, fish crates, baskets, chests. Empty boats sail empty |
 | v1.97 | One boat panel | The dock's long pop-up is now one tidy panel with three pages (Boats, Routes, New town). A route can load at one store house and land in another, and you set how often it sails |
@@ -90,6 +91,39 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.100 · Frame time
+**See it:** open the game (hard refresh); the label reads **v1.100 · Frame time**. Open **Build**, then **Harbour** and **Faith**, and look at the cards. Open **Test tools** and press **Frame time shown**: the bottom left corner then shows frames a second on your machine. The lemon groves are on Capraia's east slope above the first town.
+![v1.100 cards and terraces](godot/screenshots/review/v1.100-cards-terraces.jpg)
+*Top: the Harbour and Faith cards now. Bottom: the second lemon grove before (bare slope) and after (terraced).*
+- **What changed:**
+  - **A fault found and fixed: the Trade post and Outpost camp cards were missing from Build.** Since v1.93 the list of things a player may build left them out, so they could only be built by the scripted test game. They are back under Harbour. A test now fails if the fresh-start game builds anything a player cannot.
+  - **Card pictures (the v1.88 icons, looked at for the first time):** all read clearly at card size. One fault: Rustic Church and Church shared a picture. The big church now has its own.
+  - **Lemon terraces:** the first grove stood on terraces as meant. The second stood on a bare slope: the island file had no terraces there. Terraces added under it (about 900 m² of ground changed; nothing else on the island moved).
+  - **Frame time:** see the timings below. The game's own work each frame is small; one wasteful part (building sites) was cut to a seventh.
+  - **Frame time readout:** Test tools, **Frame time shown**. Frames a second, milliseconds a frame, and how many things are drawn.
+- **Timings, before and after:**
+
+  | Measure | Before (v1.99) | After (v1.100) |
+  |---|---|---|
+  | Building sites, each frame (game's own work) | 1.59 ms | 0.23 ms |
+  | All the game's own work each frame, added up | about 1.8 ms | about 0.4 ms |
+  | Browser build, software drawing, 1280x720 | sea 1249 ms, boats 1457 ms, town 1829 ms | sea 1175 ms, boats 1492 ms, town 1840 ms (the same within noise: drawing, not scripts, fills these frames) |
+
+  The browser numbers come from a cloud machine with **no graphics card**, so they are hundreds of times slower than a real PC and mostly measure drawing. They are useful only to compare views: the town close-up and the boats view draw about 2 million triangles in 2,000 objects; the wide sea view 0.7 million in 1,300.
+- **Claude's read:** the missing cards were the important find: without them a player could not trade or quarry abroad at all. The frame-rate work is honest but modest: the scripts were never the problem, and whether drawing is too slow can only be read on your machine with the new readout.
+- **Weak points, plainly:**
+  - (a) I could not measure frame time on a real graphics card. If your readout shows under 40 frames a second in the town close-up, tell me the three numbers and I will cut drawing (fewer objects, shorter view distance for props).
+  - (b) The scene timed has two towns and seven boats, not three settled islands; the third island is drawn but empty.
+  - (c) Vine rows appear on the fringe of the new terraces outside the lemon circle.
+  - (d) A saw-tooth edge shows on one terrace wall near the second grove, from one close angle. Not fixed.
+  - (e) Both boat houses share the plain home's card picture, and the olive press shares the store house's. Left as they are.
+  - (f) In the Food hover panel a goal message can cover the top line for a few seconds.
+- **Only you can judge:** how the game runs on your PC (the readout), and whether the terraced second grove looks right from the town.
+- **Checks:** rule tests 0 failed in 21 files (UI tests now 95 checks: every fresh-start building is on a Build card, every card has a picture); fresh-start game PASS; UI pictures at three sizes, 0 faults (the first batch found the top bar 14 px too wide at 1600x900 because this version's name was longer; the name was shortened and the label now clips); island views made; download file 62,252,996 bytes (59.4 MiB), under the 100 MiB limit.
+- **Switch:** Test tools, **Frame time shown: on/off**. The card and terrace fixes are repairs and have no switch.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.99 · Stand-ins replaced
 **See it:** open the game (hard refresh); the label reads **v1.99 · Stand-ins replaced**. Open **Build** and look at the Trade post and Outpost camp cards. Build an outpost camp at a quarry rock or wood on another island and zoom in. Look at a stall on a piazza that slopes.
