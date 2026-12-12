@@ -166,11 +166,11 @@ understand and correct the issue." Factorio's production screen is the model.
   **Giannutri** pale limestone, **Palmaria** grey stone with **Portoro** (black and gold) as a
   rare kind, and a **slate** quarry spot on one island (Ligurian roofs are slate from inland
   quarries). *Done when* tests show origin carried through stores, boats and building sites.
-- [in progress: run/M2] **M2 · Buildings show their stone.** Houses and placed buildings use the colour or texture
+- [x] v1.109 **M2 · Buildings show their stone.** Houses and placed buildings use the colour or texture
   of the stone they were built with (from the CC0 library, tinted where needed). **Roofs:** slate
   if the town has slate, terracotta tiles otherwise. Behind a switch "Local materials". *Done
   when* the review pictures show towns on different islands looking a little different.
-- [ ] **M3 · Clay pit and potter.** Clay pit on a marked clay spot; a **potter** house function
+- [in progress: run/M3] **M3 · Clay pit and potter.** Clay pit on a marked clay spot; a **potter** house function
   (ground floor workshop, own colour) makes pottery and roof tiles. Pottery stall. Each clay pit
   has a colour, which the town's pots take. *Done when* pottery reaches a stall and tests cover
   it.
