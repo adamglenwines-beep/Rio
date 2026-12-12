@@ -694,6 +694,8 @@ func _report(ms: int, plan_done: bool) -> bool:
 				lv1 += 1
 		print("Fresh start: lime: %d in stock in %s; its kilns' last day: %s; %d houses in all towns are still level 1 (bare stone)" % [int(t0.stock.get("lime", 0)), str(t0.name), str(t0.get("kiln_last", {})), lv1])
 		print("Fresh start: bread: sold to %d families on the last day; in stock %d grain, %d flour; the mills' last day: %s" % [int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)), int(t0.stock.get("grain", 0)), int(t0.stock.get("flour", 0)), str(t0.get("works_last", {}))])   # S1
+		for ptid in Towns.ids():                                # L2
+			print("Fresh start: town level of %s: %s" % [str(Towns.book(ptid).name), Towns.level_lines(Towns.book(ptid), field.town_counts(ptid), field.town_kinds(ptid)).replace("\n", " | ")])
 		print("Fresh start: olive oil: made for %d families on the last day, sold to %d at the stall" % [int(field.trade.get("goods", {}).get("oil", {}).get("caught", 0)), int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0))])   # S2
 		var boat_words := PackedStringArray()                             # S3
 		for bt in towns:

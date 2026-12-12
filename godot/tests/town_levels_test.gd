@@ -20,6 +20,7 @@ func _init() -> void:
 	T.ready()
 	C.ready()
 	var L: Array = T.cfg.town_levels.levels
+	T.cfg.piazza.counts = false                               # L2: the older checks run with piazza size switched off
 	ok(L.size() == 6 and (T.cfg.levels as Array).size() == 5, "six town levels (H1); the well has five looks")
 	ok(T.level_name(1) == "Landing" and T.level_name(5) == "Borgo", "from Landing to Borgo")
 	# the ladder
@@ -85,5 +86,43 @@ func _init() -> void:
 	ok(int(T.book(0).last_upkeep) == int(floor(up0 * 0.75)), "thrifty council: running %d families costs %d, not %d" % [n, int(T.book(0).last_upkeep), up0])
 	var txt := T.level_lines(T.book(0), {"families": 30, "l2": 12, "l3": 6}, all)
 	ok(txt.contains("Parish") and txt.contains("Borgo") and txt.contains("Stonemasons"), "the panel names the level, the next one and the perks held")
+	# L2: piazza size counts from Village up
+	T.cfg.piazza.counts = true
+	var base_area: int = T.area_of(float(T.cfg.piazza_radius))
+	var vil := {"families": int(L[2].families), "l2": int(L[2].level2)}
+	var chapel2 := {"shrine": true, "chapel": true}
+	ok(not L[1].has("piazza") and int(L[2].piazza) > 0 and int(L[3].piazza) > int(L[2].piazza) and int(L[4].piazza) > int(L[3].piazza), "the Hamlet asks for no piazza; Village, Parish and Borgo each ask for a bigger one")
+	ok(T.level_for(vil, chapel2) == 2, "with piazza size on, a town with no piazza counted stays a Hamlet")
+	ok(T.level_for(vil.merged({"piazza_area": base_area, "piazza_front": 0.1}), chapel2) == 2, "a big enough piazza with almost nothing built round it does not count")
+	ok(T.level_for(vil.merged({"piazza_area": base_area, "piazza_front": float(T.cfg.piazza.front_share)}), chapel2) == 3, "the first piazza (%d m²) with buildings round enough of its edge makes a Village" % base_area)
+	var par := {"families": int(L[3].families), "l2": int(L[3].level2), "l3": int(L[3].level3), "piazza_front": 1.0}
+	var all2 := {"shrine": true, "chapel": true, "church_rustic": true, "dock": true}
+	ok(base_area < int(L[3].piazza) and T.level_for(par.merged({"piazza_area": base_area}), all2) == 3, "the first piazza is too small for a Parish")
+	var n1: Dictionary = T.next_size(float(T.cfg.piazza_radius))
+	ok(T.area_of(float(n1.r)) >= int(L[3].piazza) and T.level_for(par.merged({"piazza_area": T.area_of(float(n1.r))}), all2) == 4, "enlarged once (%d m²) it is big enough" % T.area_of(float(n1.r)))
+	var miss2: Array = T.level_missing(4, par.merged({"piazza_area": base_area}), all2)
+	ok(miss2.size() == 1 and str(miss2[0]).contains("piazza of %d" % int(L[3].piazza)) and str(miss2[0]).contains("now %d" % base_area), "what is missing names the piazza wanted and the one there is: %s" % str(miss2))
+	var sizes: Array = T.cfg.piazza.sizes
+	ok(T.area_of(float(sizes[-1].r)) >= int(L[4].piazza) and T.next_size(float(sizes[-1].r)).is_empty() and int(sizes[1].stone) > int(sizes[0].stone), "the largest size is enough for a Borgo, there is none beyond it, and each step costs more")
+	var lines2 := T.level_lines({"level": 3}, par.merged({"piazza_area": base_area}), all2)
+	ok(lines2.contains("Piazza: %d m²" % base_area), "the town panel shows the piazza's size")
+	# how much of the edge is built on
+	var wat := Vector2(100, 50)
+	var rr := float(T.cfg.piazza_radius)
+	var round_pts := []
+	for k in 40:
+		round_pts.append(wat + Vector2(cos(TAU * k / 40.0), sin(TAU * k / 40.0)) * (rr + 4.0))
+	ok(is_equal_approx(T.fronted(wat, rr, round_pts), 1.0), "houses all round: the whole edge is fronted")
+	ok(is_equal_approx(T.fronted(wat, rr, round_pts.slice(0, 20)), 0.5), "houses round half of it: half")
+	ok(T.fronted(wat, rr, [wat + Vector2(rr + float(T.cfg.piazza.front_within) + 5.0, 0)]) == 0.0 and T.fronted(wat, rr, [wat + Vector2(2, 0)]) == 0.0, "a house far off, or a thing in the middle of the piazza, fronts nothing")
+	# an enlarged piazza is bigger for every rule
+	T.set_radii([{"kind": "fountain", "at": wat, "piazza_r": float(n1.r)}])
+	ok(is_equal_approx(T.radius_at(wat), float(n1.r)) and is_equal_approx(T.radius_at(Vector2(0, 0)), rr), "an enlarged well's piazza has its new radius; others keep the usual one")
+	ok(T.town_at(wat + Vector2(rr + 1.0, 0), [{"kind": "fountain", "at": wat}]) == 0, "a spot just past the old rim is now on the piazza (a stall may stand there)")
+	T.set_radii([])
+	ok(T.town_at(wat + Vector2(rr + 1.0, 0), [{"kind": "fountain", "at": wat}]) == -1, "and is not when the piazza has its first size")
+	T.cfg.piazza.counts = false
+	ok(T.level_for(vil, chapel2) == 3, "switched off, town levels ignore the piazza again")
+	T.cfg.piazza.counts = true
 	print("Town level tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

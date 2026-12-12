@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## L2 · Piazza size (v1.121)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Radius of the first piazza | `towns.json` | `piazza_radius` | 9.5 m (284 m²) |
+| Sizes it can be enlarged to, and each step's cost | `towns.json` | `piazza.sizes` | 11.5, 13.5, 15.5 m; 6/20, 10/40, 16/80 stone/coin |
+| Piazza area each town level asks | `towns.json` | `town_levels.levels[n].piazza` | Village 150, Parish 350, Borgo 700, Città 700 |
+| Share of the edge that must be built on | `towns.json` | `piazza.front_share` | 0.35 |
+| How far beyond the rim a building still fronts it; slices of edge | `towns.json` | `piazza.front_within`, `sectors` | 12 m; 20 |
+| Whether piazza size counts at all | `towns.json` | `piazza.counts` | true |
+
 ## L1 · Piazza levelling (v1.120)
 
 | What it does | File | Key | Now |

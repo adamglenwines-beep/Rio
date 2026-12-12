@@ -2904,3 +2904,10 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   not reshaped (weak points a, b).
 - **Fresh start, four tries:** three FAILs because the founding boat was over its hold once it carried 3 more
   stone (cargo trimmed: food 6 → 2, coin 150 → 140), then PASS in 97 days.
+
+### L2 · Piazza size counts for town level → v1.121 · Piazza size
+- Piazza sizes (enlarge from the well), the built-round measure, thresholds per town level, panel line, switch.
+- **Readings taken:** "the largest qualifying piazza" = the town's one piazza round its well. "Qualifying" =
+  buildings round 35% of its edge (draft: half; lowered for harbour piazzas). Thresholds are the draft's.
+- **What got worse:** the fresh-start town stops at Village (it cannot enlarge: houses ring the piazza).
+- Fresh start: PASS first time, 97 days.

@@ -168,7 +168,7 @@ static func wells(services: Array) -> Array:
 ## The town (its well's place in `services`) whose piazza holds this spot, or -1.
 static func town_at(at: Vector2, services: Array) -> int:
 	for i in wells(services):
-		if (services[i].at as Vector2).distance_to(at) <= float(cfg.piazza_radius):
+		if (services[i].at as Vector2).distance_to(at) <= radius_at(services[i].at):
 			return i
 	return -1
 
@@ -198,7 +198,7 @@ static func stall_check(kind: String, at: Vector2, services: Array, pad: float) 
 	var d := (services[t].at as Vector2).distance_to(at)
 	if d < float(cfg.well_keep) + pad:
 		return "Too close to the well: leave room to draw water."
-	if d > float(cfg.piazza_radius) - pad:
+	if d > radius_at(services[t].at) - pad:
 		return "Too near the edge of the piazza: click a little closer to the well."
 	return ""
 
@@ -217,7 +217,8 @@ static func front_town(at: Vector2, services: Array) -> int:
 	var bd := INF
 	for i in wells(services):
 		var d := (services[i].at as Vector2).distance_to(at)
-		if d >= float(F.from) and d <= float(F.to) and d < bd:
+		var grown := radius_at(services[i].at) - float(cfg.piazza_radius)   # L2: a bigger piazza pushes its fronting ring out
+		if d >= float(F.from) + grown and d <= float(F.to) + grown and d < bd:
 			bd = d
 			best = i
 	return best
@@ -283,11 +284,70 @@ static func looks(services: Array, fams: Array) -> Dictionary:
 	return out
 
 
+# ---- L2: piazza size (towns.json piazza) ----
+
+static var well_r := {}                 # "x,z" of a well -> its piazza's radius, where the player enlarged it
+
+
+static func _rkey(at: Vector2) -> String:
+	return "%d,%d" % [int(round(at.x * 10.0)), int(round(at.y * 10.0))]
+
+
+## The radius of the piazza round the well at `at` (the usual one unless it was enlarged).
+static func radius_at(at: Vector2) -> float:
+	ready()
+	return float(well_r.get(_rkey(at), cfg.piazza_radius))
+
+
+## The game tells the rules how big each well's piazza is (plot_field, at each refresh).
+static func set_radii(services: Array) -> void:
+	well_r = {}
+	for s in services:
+		if is_well(str(s.kind)) and s.has("piazza_r"):
+			well_r[_rkey(s.at)] = float(s.piazza_r)
+
+
+static func area_of(r: float) -> int:
+	return int(round(PI * r * r))
+
+
+## The next size up from radius `r`: {"r", "stone", "coin"}, or {} at the largest.
+static func next_size(r: float) -> Dictionary:
+	ready()
+	var sizes: Array = cfg.piazza.sizes
+	for i in sizes.size():
+		if float(sizes[i].r) > r + 0.01:
+			return sizes[i]
+	return {}
+
+
+## The share (0 to 1) of a piazza's edge with a building at it: the edge is cut into
+## cfg.piazza.sectors slices; a slice is fronted when one of `points` (the middles of houses
+## and placed buildings) lies in it, between the rim and front_within metres beyond.
+static func fronted(at: Vector2, r: float, points: Array) -> float:
+	ready()
+	var n := int(cfg.piazza.sectors)
+	var hit := {}
+	for p in points:
+		var v: Vector2 = (p as Vector2) - at
+		var d := v.length()
+		if d >= r - 1.0 and d <= r + float(cfg.piazza.front_within):
+			hit[int(floor(fposmod(v.angle(), TAU) / TAU * n)) % n] = true
+	return float(hit.size()) / float(n)
+
+
+## Does the piazza count for a town level asking `want` square metres? Size, and enough of
+## its edge fronted by buildings.
+static func piazza_counts(area: int, share: float, want: int) -> bool:
+	ready()
+	return want <= 0 or not bool(cfg.piazza.counts) or (area >= want and share >= float(cfg.piazza.front_share) - 0.0001)
+
+
 ## The piazza's outline as a polygon (for keeping houses out), `extra` metres wider.
 static func piazza(at: Vector2, extra := 0.0) -> Array:
 	ready()
 	var out := []
-	var r := (float(cfg.piazza_radius) + extra) / cos(PI / 12.0)
+	var r := (radius_at(at) + extra) / cos(PI / 12.0)
 	for k in 12:
 		out.append(at + Vector2(cos(TAU * k / 12.0), sin(TAU * k / 12.0)) * r)
 	return out
@@ -322,6 +382,8 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 		var have := int(counts.get(k[0], 0))
 		if have < want:
 			out.append("%d %s (now %d)" % [want, str(k[2]) % ("y" if want == 1 else "ies"), have])
+	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
+		out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
 	if W.has("landmark"):
 		var found := false
 		for kind in W.landmark.kinds:
@@ -412,9 +474,11 @@ static func level_lines(b: Dictionary, counts: Dictionary, kinds: Dictionary) ->
 	var lv := int(b.get("level", 1))
 	var n := (cfg.town_levels.levels as Array).size()
 	var t := "Town level %d of %d: %s." % [lv, n, level_name(lv)]
+	if counts.has("piazza_area") and bool(cfg.piazza.counts):   # L2
+		t += "\nPiazza: %d m², buildings round %d%% of its edge." % [int(counts.piazza_area), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))]
 	if lv < n:
 		var miss := level_missing(lv + 1, counts, kinds)
-		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + "; ".join(PackedStringArray(miss))]
+		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + ";\n   ".join(PackedStringArray(miss))]
 	var held := PackedStringArray()
 	for id in b.get("perks", []):
 		held.append(str(perk(str(id)).get("name", id)))

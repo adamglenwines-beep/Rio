@@ -464,8 +464,10 @@ func town_lines(tid: int) -> String:
 	var s: Dictionary = town_sum.get(tid, {})
 	var n := int(s.get("families", 0))
 	var t := "%s: %d famil%s. Purse %d coin, stone %d." % [str(b.name) if str(b.name) != "" else "This town", n, "y" if n == 1 else "ies", int(b.purse), int(b.stock.get("stone", 0))]
+	var on_line := 0                                          # L2: four needs to a line (the list grew with levels 4 and 5)
 	for need in s.get("needs", {}):
-		t += " %s %d of %d." % [str(need_words([need])[0]).trim_prefix("a ").capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
+		t += "%s%s %d of %d." % ["\n" if on_line % 4 == 0 else " ", str(need_words([need])[0]).trim_prefix("a ").trim_prefix("an ").capitalize().replace(" (shellfish Or Salted Fish)", ""), int(s.needs[need][0]), int(s.needs[need][1])]
+		on_line += 1
 	if int(b.food) > 0:
 		t += "\nFood they brought: enough for %d more family-days." % int(b.food)
 	if int(b.due) > 0:
@@ -1343,7 +1345,7 @@ static func dock_length() -> float:
 ## tripod, and the stone that has been carried there in a heap. Drawn by code.
 func _draw_town_site(root: Node3D, s: Dictionary, mb: MeshBuilder) -> void:
 	var o := root.position
-	var r := float(Towns.cfg.piazza_radius)
+	var r := Towns.radius_at(s.at)
 	if bool(Founding.cfg().get("kit", true)):                 # F4: the Blender-made site (stakes and rope, the shaft, stone, the coin chest)
 		PropKit.ready()
 		for k in 16:
@@ -1878,13 +1880,64 @@ func level_cost(at: Vector2, y := NAN) -> int:
 
 ## L1: the platforms that stand, from the wells (called before anything reads the ground).
 func sync_pads() -> void:
+	Towns.set_radii(services)                                # L2: each well's piazza size
 	Levelling.ready()
 	Levelling.pads = []
 	if not Levelling.on or not hill:
 		return
 	for s in services:
 		if s.has("pad_y") and Towns.is_well(str(s.kind)):
-			Levelling.pads.append({"at": s.at, "r": Levelling.radius(), "y": float(s.pad_y)})
+			Levelling.pads.append({"at": s.at, "r": Levelling.radius(s.at), "y": float(s.pad_y)})
+
+
+## L2: make a town's piazza one size bigger. Houses that stand in the way stop it; approved
+## plots with no house yet are given up (the second press agrees). Costs stone and coin, and
+## any extra levelling. "" or why not.
+var _grow_warn := Vector2.INF
+func enlarge_piazza(s: Dictionary) -> String:
+	var nx := Towns.next_size(Towns.radius_at(s.at))
+	if nx.is_empty():
+		return "The piazza is as large as a piazza gets."
+	var clear := float(Households.cfg.services.clear)
+	var ring := []
+	for k in 16:
+		ring.append((s.at as Vector2) + Vector2(cos(TAU * k / 16.0), sin(TAU * k / 16.0)) * (float(nx.r) + clear) / cos(PI / 16.0))
+	var in_way := 0
+	for h in plots.houses:
+		if Plots._overlap(h.poly, ring):
+			in_way += 1
+	if in_way > 0:
+		return "%d house%s in the way: a piazza can only grow over open ground and plots with no house yet." % [in_way, " stands" if in_way == 1 else "s stand"]
+	for o in services:
+		var d := (o.at as Vector2).distance_to(s.at)
+		if o != s and not Towns.is_stall(str(o.kind)) and d < float(nx.r) + clear + 2.0 and not (Towns.fronts(str(o.kind)) and d >= float(Towns.cfg.fronting.from) + float(nx.r) - float(Towns.cfg.piazza_radius)):
+			return "The %s is in the way." % str(Households.cfg.services[o.kind].name)
+	var b := Towns.book(int(s.get("town", 0)))
+	var stone := int(nx.stone)
+	if Levelling.on and hill and s.has("pad_y"):               # L1: the bigger platform's levelling, less what was paid
+		var was := level_cost(s.at, float(s.pad_y))
+		Towns.well_r[Towns._rkey(s.at)] = float(nx.r)
+		stone += maxi(0, level_cost(s.at, float(s.pad_y)) - was)
+		Towns.set_radii(services)
+	if Play.on and (stone > int(b.stock.get("stone", 0)) or int(nx.coin) > int(b.purse)):
+		return "A piazza of %d m² takes %d stone and %d coin; %s has %d stone and %d coin." % [Towns.area_of(float(nx.r)), stone, int(nx.coin), str(b.name), int(b.stock.get("stone", 0)), int(b.purse)]
+	var taken := approved_under(ring) if Play.on else []
+	if not taken.is_empty() and _grow_warn != s.at:
+		_grow_warn = s.at
+		return "That would take %d approved plot%s with no house yet. Press again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
+	_grow_warn = Vector2.INF
+	for h in taken:
+		Play.unapprove(h)
+	if Play.on:
+		Origins.spend(b, stone)
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - stone
+		b.purse = int(b.purse) - int(nx.coin)
+		Records.note(int(b.id), "stone", "building", stone)
+		Records.note(int(b.id), "coin", "building", int(nx.coin))
+	s["piazza_r"] = float(nx.r)
+	_save_services()
+	refresh(true)
+	return ""
 
 
 ## L1: raise or lower a founded town's piazza by one press; the extra levelling is paid in
@@ -2605,6 +2658,16 @@ func _households_turn() -> void:
 ## G8: what a town's level is counted from: its families, and those at house level 2 and 3 or more.
 func town_counts(tid: int) -> Dictionary:
 	var out := {"families": 0, "l2": 0, "l3": 0, "l4": 0, "l5": 0}
+	for s in services:                                        # L2: the town's piazza: its size, and how much of its edge is built on
+		if Towns.is_well(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+			var pts := []
+			for h in plots.houses:
+				pts.append(h.m)
+			for o in services:
+				if not Towns.is_stall(str(o.kind)) and not Towns.is_well(str(o.kind)) and not o.has("site"):
+					pts.append(o.at)
+			out["piazza_area"] = Towns.area_of(Towns.radius_at(s.at))
+			out["piazza_front"] = Towns.fronted(s.at, Towns.radius_at(s.at), pts)
 	for fam in fams_by.get(tid, []):
 		out.families += 1
 		if int(fam.level) >= 2:
@@ -2994,8 +3057,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
-	var R := Levelling.radius()
-	var r_in := float(Towns.cfg.piazza_radius) - 0.25
+	var R := Levelling.radius(at)
+	var r_in := Towns.radius_at(at) - 0.25
 	var segs := 48
 	var stone := Color(0.93, 0.9, 0.86)
 	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
@@ -3093,7 +3156,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 					mi.set_surface_override_material(i, _paving_mat(lvl, true))
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
-	var r_out := float(Towns.cfg.piazza_radius)
+	var r_out := Towns.radius_at(s.at)
 	var r_in := 2.6
 	var rings := 8
 	var segs := 40
@@ -6002,6 +6065,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 					game_ui.toast(nwhy)
 				_fill_service_popup(s)))
 			nb2.name = "PiazzaUp" if up else "PiazzaDown"
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site"):   # L2: a bigger piazza
+		var nxs := Towns.next_size(Towns.radius_at(s.at))
+		if not nxs.is_empty():
+			var gb := GameUI.style_button(_button(picker_box, " Enlarge the piazza to %d m² (%d stone, %d coin) " % [Towns.area_of(float(nxs.r)), int(nxs.stone), int(nxs.coin)], "The piazza grows by one size. It can only grow over open ground and plots with no house yet, so enlarge it before houses ring it. The higher town levels ask for a bigger piazza. On a slope the extra levelling takes more stone.", func():
+				var gwhy := enlarge_piazza(s)
+				if gwhy != "" and game_ui:
+					game_ui.toast(gwhy)
+				_fill_service_popup(s)))
+			gb.name = "PiazzaGrow"
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)
@@ -6367,6 +6439,11 @@ func _ui() -> void:
 	boats_btn = _button(more_box, " Boats free: %s " % ("off" if Boatyard.on else "on"), "S3: off = boats are built at a boatyard and belong to their town: each fishing family needs a gozzo, each sea route, camp and founding voyage a boat of its kind. On = boats cost nothing and are never short, as before", func():
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
+		refresh(false))
+	var psz_btn: Button
+	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
+		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
+		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
 		refresh(false))
 	var pad_btn: Button
 	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():

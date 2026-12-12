@@ -184,7 +184,8 @@
       "church_rustic",
       "church"
      ]
-    }
+    },
+    "piazza": 150
    },
    {
     "name": "Parish",
@@ -197,7 +198,8 @@
       "church_rustic",
       "church"
      ]
-    }
+    },
+    "piazza": 350
    },
    {
     "name": "Borgo",
@@ -209,7 +211,8 @@
       "dock"
      ]
     },
-    "level4": 5
+    "level4": 5,
+    "piazza": 700
    },
    {
     "name": "Città",
@@ -221,7 +224,8 @@
      "kinds": [
       "trade_post"
      ]
-    }
+    },
+    "piazza": 700
    }
   ]
  },
@@ -279,5 +283,29 @@
     }
    }
   ]
+ },
+ "piazza": {
+  "about": "L2: piazza size. sizes = the sizes a piazza can be enlarged to from the well's pop-up (radius in metres, and the stone and coin that step costs); the first piazza has piazza_radius (283 m²). A town level's `piazza` (town_levels.levels) = the least area in m² it asks for; the piazza only counts when buildings stand round at least front_share of its edge (the edge is cut into `sectors` slices; a slice is fronted when the middle of a house or placed building lies within front_within metres beyond the rim). counts=false: town levels ignore the piazza. After claude/town-levels.md (150, 350, 700 m²; its 'half the edge fronted' is 35% here because a harbour piazza has the sea on one side).",
+  "counts": true,
+  "sizes": [
+   {
+    "r": 11.5,
+    "stone": 6,
+    "coin": 20
+   },
+   {
+    "r": 13.5,
+    "stone": 10,
+    "coin": 40
+   },
+   {
+    "r": 15.5,
+    "stone": 16,
+    "coin": 80
+   }
+  ],
+  "front_within": 12.0,
+  "front_share": 0.35,
+  "sectors": 20
  }
 }

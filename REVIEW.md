@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.121 | Piazza size | From Village up, a town level asks for a piazza of a least size (150, 350, 700 m²) with buildings round 35% of its edge. The first piazza is 284 m²; the well's pop-up has Enlarge the piazza (three steps, stone and coin). The town panel shows the piazza's size. | Test tools, Piazza size counts | |
 | v1.120 | Piazza levelling | A well's piazza on a slope is now a flat stone platform: a retaining wall on the downhill side, a wall where it is cut into the hill, steps down the steepest drop. You can raise or lower it from the well's pop-up. Levelling a later town's piazza costs stone, more on steeper ground. | Test tools, Piazza levelling | |
 | v1.119 | House levels 4 and 5 | Houses can now reach level 5. A house has its level plus one storeys (two at level 1, six at level 5) and holds as many families as its level. Level 4 asks for olive oil, pottery, a delicacy and a piazza with a fountain; level 5 for an imported luxury. A sixth town level. | Test tools, House levels 4 and 5 | |
 | v1.118 | Needs rebalanced | Level 2 homes now also ask for plain cloth (a cloth stall selling the town's fibre); level 3 asks for cloth and clothing but no longer pottery, and moving up to level 3 takes 2 roof tiles from the potters (none where the town roofs in slate). | Test tools, Needs after Manor Lords | |
@@ -111,6 +112,32 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.121 · Piazza size
+**See it:** open the game (hard refresh); the label reads **v1.121 · Piazza size**. Click your town's well. The panel now has a line such as **Piazza: 284 m², buildings round 40% of its edge**, and "Next, Parish: still needs a piazza of 350 m²...". Press **Enlarge the piazza to 415 m² (6 stone, 20 coin)**. It only works while no house stands in the new ring, so **do it early**, before houses crowd the well; plots you approved there but that have no house yet are given up after a second press.
+![v1.121 piazza size](godot/screenshots/review/v1.121-piazza-size.jpg)
+*Top: the well's pop-up with the piazza line and the Enlarge button. Bottom: a test picture of the first town with its piazza forced to the third size (573 m²) to show the bigger platform; in a real game the houses there would have stopped it.*
+- **What changed (rules):**
+  - **A piazza has a size.** The first is 9.5 m in radius (284 m²). It can be enlarged three times: 415 m² (6 stone, 20 coin), 573 m² (10 stone, 40 coin), 755 m² (16 stone, 80 coin), plus any extra levelling stone on a slope. Stalls may use the new ground; houses keep out of it; the osteria's ring moves out with it.
+  - **Town levels ask for it**, as `claude/town-levels.md` drafts: Village 150 m², Parish 350 m², Borgo and Città 700 m². Hamlet asks for none.
+  - **It only counts if it is built round**: buildings (houses or placed buildings, not stalls) must stand round at least **35%** of its edge. The draft said half; I lowered it because a harbour piazza has the sea on one side (the script's town reaches 40%).
+  - Houses in the way stop an enlargement. There is no way to pull a house down.
+- **Fresh-start game:** PASS in 97 days (v1.120: 97). The first town now stops at **Village**: its piazza is ringed by houses from the first days, so it cannot be enlarged and cannot become a Parish. Before this chunk it went higher.
+![production graph](godot/screenshots/review/v1.121-production.png)
+- **Claude's read:** the rule works and the panel explains it, but it punishes a player who did not know to enlarge early. That is the main thing to judge here.
+- **Weak points, plainly:**
+  - (a) **You cannot enlarge a piazza once houses ring it, and you cannot remove houses.** A town built tight round its first piazza is locked at Village. The script's own town is in that position. A fair fix would be a way to clear houses (they move elsewhere), or choosing the size when placing the well; neither is in.
+  - (b) **The script does not enlarge a piazza**, so enlargement is covered by rule tests and a forced test picture only, not by the fresh-start game.
+  - (c) The piazza is always round, and there is one per well. The draft's "largest qualifying piazza" among several, and piazzas the player lays out freely, are not built.
+  - (d) "Fronted" is measured from the middles of buildings within 12 m of the rim, in 20 slices: a rough measure. Long buildings count once.
+  - (e) The draft's "with a fountain" for the Borgo piazza is not checked separately (the well is the fountain by then).
+  - (f) The top two town levels both ask 700 m².
+- **Only you can judge:** whether to keep this before houses can be cleared; the three thresholds; 35% against the draft's 50%.
+- **Found and fixed while checking:** the well's pop-up had grown to 2,680 pixels wide at the end of a game, because its one line of needs got longer with levels 4 and 5 (so this fault was already in v1.119 and v1.120). The needs are now listed four to a line and the pop-up fits again.
+- **Checks:** rule tests 0 failed in 34 files (town level test now 54 checks; new: **no piazza counted, no Village; a bare piazza does not count; the first piazza makes a Village but not a Parish; enlarged once it does; the missing line names both sizes; the largest size is enough for a Borgo; the panel shows the size; fronted all round, half, not at all; an enlarged piazza is bigger for stalls; the switch**). Fresh start PASS. UI checks 0 faults. Download 62447868 bytes.
+- **Switch:** Test tools, **Piazza size counts** (off = town levels ignore the piazza, as before v1.121; enlarging still works).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.120 · Piazza levelling
 **See it:** open the game (hard refresh); the label reads **v1.120 · Piazza levelling**. Start a new game and put the well on the spring: the piazza is a level platform, with a stone wall where the land falls to the shore and a flight of steps down it. Click the well: the pop-up says the height it is levelled at and has **Raise the piazza 0.5 m** and **Lower the piazza 0.5 m**, each with its price in stone. When you found a second town, its site's pop-up says how much extra stone the levelling takes.
