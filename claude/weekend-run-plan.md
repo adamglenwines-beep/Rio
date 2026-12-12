@@ -200,7 +200,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   the evening** by a boat the player assigns; they live in their home town. What they produce
   goes home on the boat. *Done when* an outpost on another island supplies its home town and
   the boat's daily trips show in a few frames.
-- [ ] **J6 · Off-map trade post.** A placeable **trade post** at a dock, Manor Lords
+- [x] v1.93 **J6 · Off-map trade post.** A placeable **trade post** at a dock, Manor Lords
   trading-post style: set goods to import or export, at prices in data; a trading ship comes and
   goes off the edge of the map. Imports can feed the placeholder clothing chain (G4) and bring
   goods the islands lack (for example grain); exports sell wine, lemons and fish. Coin goes to

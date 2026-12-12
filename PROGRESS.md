@@ -2569,3 +2569,11 @@ were in the island run.
   therefore published in the order J4, J6, J5.**
 - After the first picture the route boat was changed: it rowed straight between the docks, over the headland;
   it now goes out 45 m, across and in, under sail (`routes.json sail.stand_off`).
+
+### J6 · Off-map trade post → v1.93 · Trade post
+- Rules in `trade_post.gd` (32 checks); scripted trade PASS (purse 5 → 157 over two calls).
+- **Three tries at placing it by the dock:** refused as too close to the water and too steep everywhere near Porto
+  Vecchio's crowded dock; it now has its own lowest ground, allowed drop and a built terrace
+  (`households.json services.trade_post`).
+- **Not done:** grain imports (no grain in the game); a build-card picture of its own.
+- Prices are first guesses; said in the review that they look too generous.
