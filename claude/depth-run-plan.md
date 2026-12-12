@@ -139,13 +139,13 @@ understand and correct the issue." Factorio's production screen is the model.
   *Done when* tests show making stops at the limit and inputs are kept at the reserve.
 
 ### Part 3: C · Carrying (rules only, nothing drawn)
-- [in progress: run/C1] **C1 · Porters and mules.** Every movement of goods on land (to stores, stalls, building
+- [x] v1.105 **C1 · Porters and mules.** Every movement of goods on land (to stores, stalls, building
   sites, docks) uses carrying capacity. **Porters:** families with no function, small loads,
   slow (the default). **Mules:** from a placeable **mule stable** (in the framework doc); several
   times a porter's load, good on stepped lanes. Not enough capacity means deliveries queue. The
   production screen shows "waiting for a carrier". Switch "Carrying free". *Done when* tests show
   queues forming and clearing as carriers are added, and the fresh-start game still runs.
-- [ ] **C2 · Carts and lane types.** Carts carry the most but **only on ramped or flat lanes,
+- [in progress: run/C2] **C2 · Carts and lane types.** Carts carry the most but **only on ramped or flat lanes,
   never steps** (both lane types exist from the slope test). A cart shed or similar placeable
   (Claude's pick). *Done when* a test shows a cart route blocked by steps and opened by a ramp.
 - [ ] **C3 · Land and sea joined up; sea usually the efficient choice.** Goods reach a boat by
