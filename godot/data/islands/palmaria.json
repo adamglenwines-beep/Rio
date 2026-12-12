@@ -134,6 +134,20 @@
     -68
    ],
    "radius": 9
+  },
+  {
+   "kind": "clay",
+   "name": "Grey clay bank",
+   "at": [
+    -10,
+    10
+   ],
+   "radius": 8,
+   "colour": [
+    0.6,
+    0.5,
+    0.44
+   ]
   }
  ],
  "springs": [
@@ -199,6 +213,11 @@
     0.62,
     0.7,
     0.82
+   ],
+   "clay": [
+    0.72,
+    0.45,
+    0.3
    ]
   },
   "letters": {
@@ -209,7 +228,8 @@
    "spring": "Spring",
    "shellfish": "Shellfish",
    "lemons": "Lemons",
-   "fibre": "Fibre (placeholder)"
+   "fibre": "Fibre (placeholder)",
+   "clay": "Clay"
   },
   "woods_tint": [
    0.14,

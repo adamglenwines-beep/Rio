@@ -165,6 +165,36 @@
    "tip": "PLACEHOLDER. Turns one fibre from the town's stock into clothing for five families each day, itself included, and carries it to the clothing stall. Idle with no fibre.",
    "colour_name": "blue",
    "brush": "clothing workshop"
+  },
+  "clay_digger": {
+   "label": "Clay diggers",
+   "colour": [
+    0.66,
+    0.5,
+    0.38
+   ],
+   "ground": "workshop",
+   "pick": "A clay digger family",
+   "now": "a clay digger's house",
+   "one": "clay digger's house",
+   "tip": "Digs clay at a clay bank: three loads for the town every rent day. Only near a clay bank. The clay's colour is the colour of the town's pots.",
+   "colour_name": "clay brown",
+   "brush": "clay digger"
+  },
+  "potter": {
+   "label": "Potters",
+   "colour": [
+    0.78,
+    0.42,
+    0.26
+   ],
+   "ground": "workshop",
+   "pick": "A potter (workshop below, home above)",
+   "now": "a potter's workshop",
+   "one": "potter's workshop",
+   "tip": "Turns one clay from the town's stock into pots for six families each day, itself included, and carries them to the pottery stall. Each working family also adds one stack of roof tiles to the town's stock. Idle with no clay.",
+   "colour_name": "terracotta",
+   "brush": "potter"
   }
  },
  "shop": {

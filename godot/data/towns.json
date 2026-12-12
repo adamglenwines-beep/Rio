@@ -7,7 +7,8 @@
   "market_stall",
   "shellfish_stall",
   "lemon_stall",
-  "clothing_stall"
+  "clothing_stall",
+  "pottery_stall"
  ],
  "piazza_radius": 9.5,
  "well_keep": 3.4,

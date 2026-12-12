@@ -15,7 +15,7 @@
   "prosperous": 0.8
  },
  "needs": {
-  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them.",
+  "about": "Each need: which buildings serve it, and how much walking effort counts as in reach. A3: in the game (game rules on) food is only what the trades supply, that is fish; a market stall in reach does not feed anyone there (tests/coin_tuning_test.gd checks it). The market stall counts as food only with the game rules off, for the old looks tests. G3: osteria = wine at an osteria in reach; in the game it is met only by wine the winemakers bring (trades.json). G4: clothing (placeholder) = clothing bought at a clothing stall in reach; met only by what the workshops bring. G5: the church ladder. faith (level 1) is met by a shrine, a chapel or a church; chapel (level 2) by a chapel or a church; church (level 3) only by a church (the rustic church or the parish church). G7: food2 and food3 = the family had two (three) kinds of food today (fish, shellfish, lemons); the game works them out from what the stalls sold, so no building 'serves' them. M3: pottery = pots bought at a pottery stall in reach; met only by what the potters bring.",
   "water": {
    "from": [
     "fountain",
@@ -94,10 +94,16 @@
    "from": [],
    "reach": 220,
    "kinds": 3
+  },
+  "pottery": {
+   "from": [
+    "pottery_stall"
+   ],
+   "reach": 220
   }
  },
  "levels": {
-  "about": "Needs per household level (G7, after Manor Lords). Level 1: water, food, fuel, a shrine. Level 2: water, two kinds of food, fuel, a chapel. Level 3: level 2's needs with a third kind of food, clothing, a church in place of the chapel, and the osteria. family_floors = how many floors of a house may hold families at this level. upgrade = stored goods the town pays when a family moves up to this level (the bigger home); a family whose needs are all met waits until the town has them. 'later' lists the framework's needs that wait for goods.",
+  "about": "Needs per household level (G7, after Manor Lords). Level 1: water, food, fuel, a shrine. Level 2: water, two kinds of food, fuel, a chapel. Level 3: level 2's needs with a third kind of food, clothing, a church in place of the chapel, and the osteria. family_floors = how many floors of a house may hold families at this level. upgrade = stored goods the town pays when a family moves up to this level (the bigger home); a family whose needs are all met waits until the town has them. 'later' lists the framework's needs that wait for goods. M3: level 3 also asks for pottery (level 2's `later` list names it; it is at level 3 for now so the early game is no longer).",
   "1": {
    "name": "Fisher or peasant family",
    "needs": [
@@ -125,7 +131,7 @@
    },
    "later": [
     "bread as one of the foods",
-    "pottery"
+    "pottery (at level 3 for now)"
    ]
   },
   "3": {
@@ -138,7 +144,8 @@
     "fuel",
     "church",
     "clothing",
-    "osteria"
+    "osteria",
+    "pottery"
    ],
    "family_floors": 3,
    "upgrade": {
@@ -930,6 +937,49 @@
     0.13,
     0.08
    ]
+  },
+  "pottery_stall": {
+   "name": "pottery stall",
+   "serves": "pottery, if a potter in reach brings it and a plain home in reach gives a seller (level-3 families ask for it). The pots take the colour of the town's clay",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "stall_canopy",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_pottery",
+     "at": [
+      0,
+      0.84,
+      0
+     ],
+     "yaw": 0,
+     "variant": "Fill2",
+     "clay": true
+    },
+    {
+     "prop": "pot_stack",
+     "at": [
+      1.35,
+      0,
+      0.35
+     ],
+     "yaw": 20,
+     "clay": true
+    }
+   ],
+   "box": [
+    0.78,
+    0.42,
+    0.26
+   ],
+   "box_name": "terracotta"
   }
  },
  "springs": {

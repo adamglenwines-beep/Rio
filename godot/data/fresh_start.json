@@ -11,7 +11,8 @@
   "founded": "a town founded by boat and settled",
   "trade": "the trade post sold goods",
   "route": "a boat route delivered",
-  "outpost": "an outpost's boat brought produce home"
+  "outpost": "an outpost's boat brought produce home",
+  "pottery": "pottery sold at a pottery stall"
  },
  "coin": {
   "pile_above": 300,
@@ -486,6 +487,35 @@
     71.5,
     -63.5
    ]
+  },
+  {
+   "do": "function",
+   "trade": "clay_digger",
+   "near": [
+    88,
+    -30
+   ],
+   "keep_plain": 5,
+   "say": "M3: a clay digger by the red clay bank"
+  },
+  {
+   "do": "function",
+   "trade": "potter",
+   "near": [
+    88,
+    -44
+   ],
+   "keep_plain": 5
+  },
+  {
+   "do": "place",
+   "kind": "pottery_stall",
+   "at": [
+    66,
+    -72
+   ],
+   "step": 1.5,
+   "rings": 16
   },
   {
    "do": "function",

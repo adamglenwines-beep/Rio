@@ -358,5 +358,32 @@ func _init() -> void:
 	wk = T.work(tk, hh)
 	ok(int(wk.goods.clothing.caught) == int(CW.feeds) and int(wk.idle.clothing_workshop) == 1 and int(wk.goods.clothing.makers) == 2, "one fibre keeps one of two workshop families working")
 	T.reset()
+	# M3: clay -> potter -> pottery stall, with roof tiles as a by-product
+	var PT: Dictionary = T.cfg.trades.potter
+	var CD: Dictionary = T.cfg.trades.clay_digger
+	ok(T.can("clay_digger", INF, {"clay": 5.0}) == "" and T.can("clay_digger", INF, {}) != "", "clay is dug only near a clay bank")
+	ok(T.can("potter", INF, {}) == "", "a potter can be anywhere in town")
+	var cd := house("cd", 10, "clay_digger")
+	cd["near"] = {"clay": 0.0}
+	var pk := {"lanes": [lane(0, 900)], "houses": [cd, house("po", 14, "potter"), house("a", 20), house("b", 28), house("c", 36)], "services": [svc("pottery_stall", 30)], "stock": {}}
+	Towns.reset_books()
+	var pw: Dictionary = T.work(pk, hh)
+	ok(int(pw.made.get("clay", 0)) == int(CD.yield) and int(pw.goods.pottery.caught) == 0 and int(pw.idle.get("potter", 0)) == 1 and int(pw.made.get("tiles", 0)) == 0, "with no clay in stock the potter stands idle and makes no tiles while the digger digs")
+	T.day(pw)
+	ok(int(T.stock.get("clay", 0)) == int(CD.yield), "the day's clay goes into the town's stock")
+	pk.stock = T.stock
+	pw = T.work(pk, hh)
+	ok(int(pw.goods.pottery.caught) == int(PT.feeds) and int(pw.used.clay) == int(PT.uses.each), "with clay the potter makes pottery for %d and uses %d clay" % [int(PT.feeds), int(PT.uses.each)])
+	ok(pw.supplied.pottery.has("po/0") and pw.supplied.pottery.has("c/0") and int(pw.goods.pottery.sold) == 4, "pottery reaches the pottery stall and is sold there")
+	ok(int(pw.made.get("tiles", 0)) == int(PT.also.each), "each working potter family adds %d roof tiles to the stock" % int(PT.also.each))
+	T.day(pw)
+	ok(int(T.stock.get("tiles", 0)) == int(PT.also.each), "the tiles are in the town's stock the next day")
+	pk.stock = {"clay": 5, "tiles": 0}
+	pk["limits"] = {"tiles": 0}
+	pw = T.work(pk, hh)
+	ok(int(pw.made.get("tiles", 0)) == 0 and int(pw.goods.pottery.caught) == int(PT.feeds), "a limit of 0 on tiles stops the tiles, not the pots")
+	var HH3: Dictionary = Households.cfg.levels["3"]
+	ok((HH3.needs as Array).has("pottery") and (Households.cfg.needs.pottery.from as Array).has("pottery_stall"), "level-3 families ask for pottery, met at a pottery stall")
+	T.reset()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

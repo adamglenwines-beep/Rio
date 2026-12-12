@@ -1643,6 +1643,28 @@ func look_stone(h: Dictionary) -> String:
 	return house_stone(h) if Play.on and Origins.looks else ""
 
 
+## M3: the clay a town's pots are made of: the clay bank nearest its first clay digger's house,
+## or with no digger the bank nearest its well. {} with no clay bank in the sea.
+func town_clay(tid: int) -> Dictionary:
+	var from: Vector2 = Towns.book(tid).at
+	for h in plots.houses:
+		if str(h.get("function", "home")) == "clay_digger" and int(house_town.get(house_id(h), 0)) == tid:
+			from = h.m
+			break
+	var best := {}
+	for r in Island.resources("clay"):
+		if best.is_empty() or (r.at as Vector2).distance_to(from) < (best.at as Vector2).distance_to(from):
+			best = r
+	return best
+
+
+func clay_colour(tid: int) -> Color:
+	var c := town_clay(tid)
+	if c.is_empty() or not c.has("colour"):
+		return Color(0.74, 0.40, 0.26)
+	return Color(c.colour[0], c.colour[1], c.colour[2])
+
+
 ## M2: PropKit colours for a placed building: its stone parts tinted, its roof slate or tile.
 func building_colours(s: Dictionary) -> Dictionary:
 	if not (Play.on and Origins.looks) or not s.has("stone"):
@@ -2766,7 +2788,11 @@ func services_changed() -> void:
 					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
-				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, building_colours(s), float(pr.get("scale", 1.0)))
+				var pcols := building_colours(s)
+				if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
+					pcols = pcols.duplicate()
+					pcols["Terracotta"] = clay_colour(owner_town(s.at))
+				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
@@ -5152,6 +5178,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\n" + wood_lines()
 	if Origins.on and s.has("stone"):                          # M1
 		body.text += "\nBuilt of %s." % Origins.name_of(str(s.stone))
+	if str(s.kind) == "pottery_stall" and Play.on:            # M3
+		var tc := town_clay(owner_town(s.at))
+		if not tc.is_empty():
+			body.text += "\nIts pots are made of clay from the %s." % str(tc.name).to_lower()
 	if s.kind == "mule_stable":                                # C1
 		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
 		body.text += "

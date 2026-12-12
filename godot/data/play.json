@@ -144,7 +144,9 @@
   "quarry",
   "winemaker",
   "fibre_gatherer",
-  "clothing_workshop"
+  "clothing_workshop",
+  "clay_digger",
+  "potter"
  ],
  "functions_about": "What the function picker offers while the game rules are on (uses.json has their words and colours).",
  "services": [
@@ -154,6 +156,7 @@
   "shellfish_stall",
   "lemon_stall",
   "clothing_stall",
+  "pottery_stall",
   "osteria",
   "wood_store",
   "store_house",

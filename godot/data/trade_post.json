@@ -50,6 +50,20 @@
    "name": "fibre (placeholder)",
    "buy": 2,
    "stored": true
+  },
+  "pottery": {
+   "name": "pottery",
+   "sell": 1.25
+  },
+  "clay": {
+   "name": "clay",
+   "buy": 2,
+   "stored": true
+  },
+  "tiles": {
+   "name": "roof tiles",
+   "sell": 1,
+   "stored": true
   }
  },
  "keep": {

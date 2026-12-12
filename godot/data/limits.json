@@ -1,7 +1,13 @@
 {
  "about": "P4 (depth run): production limits and reserves, per good and per town (rules in scripts/limits.gd; a town's settings are kept in its book). A LIMIT on a stored good: the town's makers of it (quarrymen, woodcutters, fibre gatherers, and its outposts) add no more to the stock once it holds that much. A family that also supplies a day good (woodcutters: firewood) goes on doing that. A RESERVE on a stored good: workshops leave that much in the stock (building and new homes may still use it). on = the whole system. limit_goods = goods that can have a limit. first = the limit a first click on + gives; step = each further click; least = below this a click on - takes the limit away. reserve_step = each click on the reserve's + or -; reserve_most = the highest reserve.",
  "on": true,
- "limit_goods": ["stone", "wood", "fibre"],
+ "limit_goods": [
+  "stone",
+  "wood",
+  "fibre",
+  "clay",
+  "tiles"
+ ],
  "first": 40,
  "step": 10,
  "least": 10,

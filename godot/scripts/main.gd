@@ -801,7 +801,7 @@ func _play_island(nm: String) -> void:
 			var near: Dictionary = th.get("near", {})
 			var dists := PackedStringArray(["sea %d m" % int(round(float(th.get("shore", INF))))])
 			for k in near:
-				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre"]:
+				if k in ["woods", "stone", "shellfish", "lemons", "vines", "fibre", "clay"]:
 					dists.append("%s %d m" % [k, int(round(float(near[k])))])
 			print(tag, "house at %s made a %s family (%s)%s" % [th.m, tr, ", ".join(dists), "" if whyt == "" else " REFUSED: " + whyt])
 			if whyt != "":
