@@ -132,7 +132,7 @@ layout buttons draw a ready-made town.
   - (e) Plain cloth has no model of its own: the stall is a canopy with linen bolts on it.
   - (f) The slate rule (no tiles) is tested in the rule tests only; the fresh-start game's first town holds dark Capraia stone, so it always pays tiles.
 - **Only you can judge:** whether level 2 feels too demanding now; whether tiles at level 3 are a welcome gate or an annoyance.
-- **Checks:** rule tests 0 failed in 33 files (trade test now 138 checks, household test 69; new: **three families get cloth from one fibre; a reserve keeps fibre for the stall; no fibre, no cloth; level 3 costs tiles; the switch gives the old needs back**). Records add up. Fresh start PASS. UI checks 0 faults. Download 62423548 bytes.
+- **Checks:** rule tests 0 failed in 33 files (trade test now 138 checks, household test 69, upgrade test mended for the new need; new: **three families get cloth from one fibre; a reserve keeps fibre for the stall; no fibre, no cloth; level 3 costs tiles; the switch gives the old needs back**). Records add up. Fresh start PASS. UI checks 0 faults. Download 62423548 bytes.
 - **Switch:** Test tools, **Needs after Manor Lords** (off = levels 2 and 3 ask what they did in v1.117, and level 3 costs no tiles).
 
 Verdict: Keep / Tweak / Roll back:
