@@ -464,8 +464,10 @@ func town_lines(tid: int) -> String:
 	var s: Dictionary = town_sum.get(tid, {})
 	var n := int(s.get("families", 0))
 	var t := "%s: %d famil%s. Purse %d coin, stone %d." % [str(b.name) if str(b.name) != "" else "This town", n, "y" if n == 1 else "ies", int(b.purse), int(b.stock.get("stone", 0))]
+	var on_line := 0                                          # L2: four needs to a line (the list grew with levels 4 and 5)
 	for need in s.get("needs", {}):
-		t += " %s %d of %d." % [str(need_words([need])[0]).trim_prefix("a ").capitalize(), int(s.needs[need][0]), int(s.needs[need][1])]
+		t += "%s%s %d of %d." % ["\n" if on_line % 4 == 0 else " ", str(need_words([need])[0]).trim_prefix("a ").trim_prefix("an ").capitalize().replace(" (shellfish Or Salted Fish)", ""), int(s.needs[need][0]), int(s.needs[need][1])]
+		on_line += 1
 	if int(b.food) > 0:
 		t += "\nFood they brought: enough for %d more family-days." % int(b.food)
 	if int(b.due) > 0:

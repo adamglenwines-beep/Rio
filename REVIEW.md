@@ -133,6 +133,7 @@ layout buttons draw a ready-made town.
   - (e) The draft's "with a fountain" for the Borgo piazza is not checked separately (the well is the fountain by then).
   - (f) The top two town levels both ask 700 m².
 - **Only you can judge:** whether to keep this before houses can be cleared; the three thresholds; 35% against the draft's 50%.
+- **Found and fixed while checking:** the well's pop-up had grown to 2,680 pixels wide at the end of a game, because its one line of needs got longer with levels 4 and 5 (so this fault was already in v1.119 and v1.120). The needs are now listed four to a line and the pop-up fits again.
 - **Checks:** rule tests 0 failed in 34 files (town level test now 54 checks; new: **no piazza counted, no Village; a bare piazza does not count; the first piazza makes a Village but not a Parish; enlarged once it does; the missing line names both sizes; the largest size is enough for a Borgo; the panel shows the size; fronted all round, half, not at all; an enlarged piazza is bigger for stalls; the switch**). Fresh start PASS. UI checks 0 faults. Download 62447868 bytes.
 - **Switch:** Test tools, **Piazza size counts** (off = town levels ignore the piazza, as before v1.121; enlarging still works).
 

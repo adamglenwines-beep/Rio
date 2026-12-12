@@ -383,7 +383,7 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 		if have < want:
 			out.append("%d %s (now %d)" % [want, str(k[2]) % ("y" if want == 1 else "ies"), have])
 	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
-		out.append("a piazza of %d m² with buildings round %d%% of its edge (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+		out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
 	if W.has("landmark"):
 		var found := false
 		for kind in W.landmark.kinds:
@@ -478,7 +478,7 @@ static func level_lines(b: Dictionary, counts: Dictionary, kinds: Dictionary) ->
 		t += "\nPiazza: %d m², buildings round %d%% of its edge." % [int(counts.piazza_area), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))]
 	if lv < n:
 		var miss := level_missing(lv + 1, counts, kinds)
-		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + "; ".join(PackedStringArray(miss))]
+		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + ";\n   ".join(PackedStringArray(miss))]
 	var held := PackedStringArray()
 	for id in b.get("perks", []):
 		held.append(str(perk(str(id)).get("name", id)))
