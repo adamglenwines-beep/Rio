@@ -596,7 +596,15 @@ func records_day() -> void:
 				var reason := "store_full" if why.contains("at its limit") else "no_workers" if why.begins_with("No ") else ("no_coin" if why.contains("cannot pay") else ("no_boat" if why.contains("dock") else "out_of_reach"))
 				idle.append({"good": str(K.good), "reason": reason, "soft": reason == "store_full", "n": int(s.outpost.workers), "at": s.at, "id": "outpost", "words": "The %s brought nothing home: %s" % [str(K.name), why]})
 		for r in Routes.list:                                  # boats that sailed empty
-			if int(r.from) == tid and bool(r.get("empty", false)):
+			if int(r.from) == tid and int(r.get("short", 0)) > 0:    # C3: the carriers could not load or land it all
+				var q_at: Vector2 = b.at
+				var qd = _dock_of(tid)
+				if qd != null:
+					q_at = qd.at
+				var sg := str(r.good)
+				idle.append({"good": sg if Records.is_stored(sg) else Records.day_key(sg), "reason": "no_carrier", "n": int(r.short), "at": q_at, "id": "route %d" % int(r.id),
+					"words": ("%d %s for %s stayed behind: waiting for a carrier on the way" if Routes.is_land(r) else "%d %s for %s stayed on the quay: waiting for a carrier to load or land it") % [int(r.short), str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name)]})
+			if int(r.from) == tid and bool(r.get("empty", false)) and int(r.get("short", 0)) == 0:
 				var dock_at: Vector2 = b.at
 				for s in services:
 					if str(s.kind) == "dock" and int(s.get("town", 0)) == tid and not s.has("site"):
@@ -724,7 +732,7 @@ func boat_courses() -> Array:
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da != null and db != null:
+		if da != null and db != null and not Routes.is_land(r):
 			var off := dock_length() + 5.0 + 3.0 * (int(r.id) % 3)
 			out.append(sea_path((da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off))
 	for s in services:
@@ -1446,7 +1454,10 @@ func routes_day() -> String:
 		store_left[tid] = {}
 		for st in trade_by.get(tid, trade if tid == Towns.active else {}).get("stores", []):
 			store_left[tid][str(st.get("key", ""))] = (st.get("left", {}) as Dictionary).duplicate()
-	var trips := Routes.day(books, left, store_left)
+	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
+	for tid in Towns.ids():
+		tallies[tid] = carry_tally(tid)
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town()})
 	if trips.is_empty():
 		return ""
 	var names := town_names()
@@ -1467,7 +1478,7 @@ func _sail_route_boats() -> void:
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da == null or db == null:
+		if da == null or db == null or Routes.is_land(r):
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
@@ -1540,7 +1551,7 @@ func _dock_of(tid: int):
 	return null
 
 
-var route_pick := {"good": "fish", "to": -1, "boat": "gozzo", "from_store": "", "to_store": "", "every": 0}   # what the dock's panel is about to set up (J4, K3)
+var route_pick := {"good": "fish", "to": -1, "boat": "gozzo", "from_store": "", "to_store": "", "every": 0, "land": false}   # what the dock's panel is about to set up (J4, K3)
 var dock_tab := "routes"                                     # K3: which page of the dock's panel shows: boats / routes / found
 
 
@@ -1562,7 +1573,46 @@ func store_name(tid: int, key: String, none: String) -> String:
 
 
 ## K3: one route in two short lines for the dock's panel.
+## C3: where a town's goods leave from and land: its dock, or its well with no dock.
+func haul_spot(tid: int) -> Vector2:
+	var d = _dock_of(tid)
+	return (d.at as Vector2) if d != null else (Towns.book(tid).at as Vector2)
+
+
+## C3: the effort of going overland between two towns (INF = the sea lies between).
+func land_effort_between(a: int, b: int) -> float:
+	var key := "%s>%s" % [str(haul_spot(a).snapped(Vector2.ONE)), str(haul_spot(b).snapped(Vector2.ONE))]
+	if not _land_effort.has(key):                              # worked out once: it searches the island
+		_land_effort[key] = Haul.land_effort(haul_spot(a), haul_spot(b), func(x: float, z: float) -> float: return PlotField.height(x, z))
+	return float(_land_effort[key])
+
+
+var _land_effort := {}
+
+
+## C3: has this town mules?
+func town_has_mules(tid: int) -> bool:
+	return services.any(func(s): return str(s.kind) == "mule_stable" and int(s.get("town", 0)) == tid and not s.has("site"))
+
+
+## C3: the two lines of the route panel: the same load by land and by sea.
+func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String:
+	var B: Dictionary = Routes.cfg.boats[boat]
+	var units := int(B.hold)
+	var land := Haul.by_land(units, good, land_effort_between(from_t, to_t), town_has_mules(from_t))
+	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null)
+	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
+
+
 func route_lines(r: Dictionary, names: Dictionary) -> String:
+	if Routes.is_land(r):                                      # C3
+		var lt := "%s: %s → %s, by land" % [str(Routes.cfg.goods[r.good].name).capitalize(), str(names.get(int(r.from), "?")), str(names.get(int(r.to), "?"))]
+		lt += "\nPorters and mules, what they can carry each day, no upkeep"
+		if int(r.last) > 0:
+			lt += "; last day %d" % int(r.last)
+		if int(r.get("short", 0)) > 0:
+			lt += "; %d stayed behind" % int(r.short)
+		return lt
 	var B: Dictionary = Routes.cfg.boats[r.boat]
 	var e := Routes.every(r)
 	var day_good: bool = not Routes.stored(str(r.good)) and not Routes.is_coin(str(r.good))
@@ -1574,6 +1624,8 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 		t += "; last trip %d" % int(r.last)
 	if int(r.waiting) > 0:
 		t += "; %d waiting" % int(r.waiting)
+	if int(r.get("short", 0)) > 0:                             # C3
+		t += "; %d stayed on the quay (no carrier)" % int(r.short)
 	return t
 
 
@@ -5098,7 +5150,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var rl := GameUI.style_label(Label.new(), "text")
 			rl.text = " " + route_lines(r, names).replace("\n", "\n ")
 			rrow.add_child(rl)
-		var others: Array = Towns.ids().filter(func(t): return t != from_t and docks_by_town().has(t))
+		var others: Array = Towns.ids().filter(func(t): return t != from_t and (docks_by_town().has(t) or Haul.on) and not Towns.book(t).has("site"))   # C3: a town with no dock can be reached too (the boat is beached there)
 		if others.is_empty():
 			var nl := GameUI.style_label(Label.new(), "quiet")
 			nl.text = "Found a second town and give it a dock to send goods or coin between your towns."
@@ -5146,7 +5198,23 @@ func _fill_service_popup(s: Dictionary) -> void:
 			_button(row4, " Sails every %s › " % ("day" if int(route_pick.every) == 1 else "%d days" % int(route_pick.every)), "How often the boat sails. Less often costs less a day. Click for the next.", func():
 				route_pick.every = int(route_pick.every) + 1 if int(route_pick.every) < int(Routes.cfg.every_most) else bdays
 				_fill_service_popup(s)).name = "RouteEvery"
+			var l_eff := land_effort_between(from_t, int(route_pick.to))   # C3: the same load by land and by sea, and the choice
+			if is_inf(l_eff) or Routes.is_coin(str(route_pick.good)) or not Haul.on:
+				route_pick.land = false
+			var cmp := GameUI.style_label(Label.new(), "quiet")
+			cmp.name = "RouteCompare"
+			cmp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cmp.custom_minimum_size.x = 520.0
+			cmp.text = route_compare(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat))
+			picker_box.add_child(cmp)
+			if not is_inf(l_eff) and Haul.on and not Routes.is_coin(str(route_pick.good)):
+				_button(picker_box, " Goes by: %s › " % ("land (porters and mules, no boat)" if bool(route_pick.land) else "sea"), "Choose how this route goes. By land needs no boat and costs nothing a day, but moves only what the town's carriers have left over.", func():
+					route_pick.land = not bool(route_pick.land)
+					_fill_service_popup(s)).name = "RouteBy"
 			var ropts := {"every": int(route_pick.every)}
+			if bool(route_pick.land):
+				ropts["land"] = true
+				ropts["land_effort"] = l_eff
 			if str(route_pick.from_store) != "":
 				ropts["from_store"] = str(route_pick.from_store)
 			if str(route_pick.to_store) != "":
@@ -5419,9 +5487,14 @@ func _ui() -> void:
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	var lim_btn: Button
 	var carry_btn: Button
+	var haul_btn: Button
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on
 		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
+		refresh(false))
+	haul_btn = _button(more_box, " Boat loading free: %s " % ("off" if Haul.on else "on"), "C3: with this off (the game's rule), a boat's load is carried to and from the quay by each town's carriers, a boat with no dock is beached and loads a few units a day, and routes can go by land. On = boats load and land their whole hold, as before v1.107", func():
+		Haul.on = not Haul.on
+		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
 		refresh(false))
 	lim_btn = _button(more_box, " Production limits and reserves: %s " % ("on" if Limits.on else "off"), "P4: a town's limit on a stored good stops its makers adding to the stock above it; a reserve keeps workshops from using the last of an input. Set them on the Production screen. Off = every setting is ignored", func():
 		Limits.on = not Limits.on

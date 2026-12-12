@@ -1532,6 +1532,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.107 · Land and sea (12 Dec 2026, depth run chunk C3)
+- `scripts/haul.gd` (`Haul`, rules only) + `data/haul.json`: `side`/`through` (what carriers load and land),
+  `overland`, `land_map`/`land_effort` (a search over dry ground on a grid), `by_land`, `by_sea`, `cheaper`,
+  `words`.
+- `Routes.day(books, left, store_left, opts)`: `opts.carry` = each town's tally, `opts.docks`; a route keeps
+  `short` (what stayed behind). `Routes.add(..., {"land": true, "land_effort": e})` makes a land route
+  (`Routes.is_land`); `cannot` lets a boat go to a town with no dock while `Haul.on`.
+- `PlotField`: `haul_spot`, `land_effort_between` (kept once worked out), `town_has_mules`, `route_compare`;
+  the Routes page shows the compare line and "Goes by"; land routes are not drawn or given a course.
+- Tests: `tests/haul_test.gd`; the fresh-start report measures two hauls and fails if the sea is not at least
+  three times cheaper across the island or the short hop is not cheaper by land.
+
 ## v1.106 · Carts and ramps (12 Dec 2026, depth run chunk C2)
 - `Households.set_lanes` keeps each lane link's slope for a cart (taken over `effort.cart_span` metres; -1 at a
   junction). `effort_map(kinds, services, max_grade)` leaves out links steeper than `max_grade` (-1 = all).
