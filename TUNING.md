@@ -5,6 +5,21 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## S3 · Boatyard (v1.116)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Boats the first town starts with | `boatyard.json` | `start` | 3 gozzi |
+| Boats a newly founded town has | `boatyard.json` | `found_with` | 2 gozzi |
+| Cost and days of work for each boat | `boatyard.json` | `build.gozzo`, `tartana`, `leudo` | 2 wood 3 coin 2 days; 6, 10, 4; 10, 20, 6 |
+| Orders that may wait at once | `boatyard.json` | `queue_most` | 4 |
+| Boats must be built at all | `boatyard.json` | `on` | true |
+| Cost and upkeep of a boatyard | `coin.json` | `boatyard` | 20; 1 |
+| Size and colours of the placeholder box and ramp | `boatyard.json` | `box` | 7 x 4 x 9 m, near black |
+| What the ship pays for stone | `trade_post.json` | `goods.stone.sell` | 0.5 (was 1) |
+| Test game: days it may run; days it may wait on one step | `fresh_start.json` | `days_most`, `stuck_days` | 200; 50 |
+| Test game: plain homes kept back per boatyard | `fresh_start.json` | `reflex.boatwright_homes` | 2 (default in code) |
+
 ## S2 · Olive oil (v1.115)
 
 | What it does | File | Key | Now |

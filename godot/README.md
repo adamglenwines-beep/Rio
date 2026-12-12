@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.116 · Boatyard (12 Dec 2026, depth run chunk S3)
+- `scripts/boatyard.gd` (`Boatyard`, rules only) + `data/boatyard.json`: a town's `book.boats` and
+  `book.boat_orders`; `cannot_take`, `order`, `day(book, staffed_yards)`, `sail_away`, `found`.
+- `trades.gd`: `town.hulls` {kind: boats left for fishing} caps fishing families (reason `no_hull`).
+- `PlotField`: `boat_book`, `boats_held`, `boats_used`, `hulls_for_fishing`, `boat_free_why`, `town_boatyards`,
+  `boatwrights`, `boatyard_day`, `order_boat`; route set-up, `load_boat`, `send_boat`, `voyages_day` and the camps'
+  day check the town's boats. `_draw_harbour` draws the placeholder (`PLACEHOLDER_BoatyardBox`, `...Ramp`).
+- Service `boatyard` (shore piece). Test tools: "Boats free". Tests: `tests/boatyard_test.gd` (23).
+- Fresh start: `_want_boat(tid, kind)` orders boats; boatyards in both towns; exports stone; mark `boat`.
+
 ## v1.115 · Olive oil (12 Dec 2026, depth run chunk S2)
 - `trades.gd`: a trade with `press` {kind, each, name} works only if its town has that building (finished), `each`
   families per building; reason `no_press`; switch `cfg.press_on`.

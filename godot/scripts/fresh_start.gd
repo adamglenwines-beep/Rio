@@ -101,6 +101,26 @@ func _brush_lane(lane: Array, side: float, step_m: float) -> void:
 
 
 ## One step of the plan. Returns "" when it is done, else why it must wait.
+## S3: the script wants one more boat of this kind at work in this town. "" = one is free; else
+## it orders one at the boatyard (if none of that kind is on order) and says what it waits for.
+var boats_ordered := 0
+func _want_boat(tid: int, kind: String) -> String:
+	if not Boatyard.on or field.boat_free_why(tid, kind) == "":
+		return ""
+	var b := Towns.book(tid)
+	if field.town_boatyards(tid).is_empty():
+		return "waiting for a boatyard in %s to build a %s" % [str(b.name), kind]
+	for o in Boatyard.orders(b):
+		if str(o.kind) == kind:
+			return "waiting for the boatyard of %s to finish a %s (%d days of work left; %d boatwright(s), %d free families, %d on order)" % [str(b.name), kind, int(o.left), field.boatwrights(tid).size(), field.jobless_homes(tid).size(), Boatyard.orders(b).size()]
+	var why: String = field.order_boat(tid, kind)
+	if why != "":
+		return "cannot order a %s in %s: %s" % [kind, str(b.name), why]
+	boats_ordered += 1
+	_say("%s orders a %s at its boatyard; it now has %s" % [str(b.name), kind, Boatyard.words(b, field.boats_used(tid))])
+	return "waiting for the boatyard of %s to build a %s" % [str(b.name), kind]
+
+
 func _do(s: Dictionary) -> String:
 	if bool(s.get("_done", false)):
 		return ""
@@ -141,7 +161,7 @@ func _do(s: Dictionary) -> String:
 			return ""
 		"function":
 			var plain := _plain(tid, _v(s.near, str(s.get("island", ""))))
-			if plain.size() <= int(s.get("keep_plain", cfg.keep_plain)):
+			if plain.size() <= int(s.get("keep_plain", cfg.keep_plain)) + _staff_wanted(tid):
 				return "waiting for a plain home to make a %s family (%s has %d plain homes; %d are kept for selling and carrying)" % [str(s.trade), str(b.name), plain.size(), int(s.get("keep_plain", cfg.keep_plain))]
 			var why := "no plain home"
 			for h in plain:
@@ -206,6 +226,9 @@ func _do(s: Dictionary) -> String:
 			var dock = field._dock_of(tid)
 			if dock == null:
 				return "no dock"
+			var fbw := _want_boat(tid, str(s.boat))
+			if fbw != "":
+				return fbw
 			var cargo: Dictionary = (s.cargo as Dictionary).duplicate()
 			field.boat_plan = {"boat": str(s.boat), "cargo": cargo, "settlers": int(s.settlers)}
 			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
@@ -239,6 +262,10 @@ func _do(s: Dictionary) -> String:
 			_mark("founded")
 			return ""
 		"route":
+			if not bool(s.get("land", false)):
+				var rb := _want_boat(tid, str(s.boat))
+				if rb != "":
+					return rb
 			var to := int(towns[int(s.to)])
 			var ropts := {}                                        # K3: store to store, at a set frequency
 			if s.has("every"):
@@ -272,6 +299,9 @@ func _do(s: Dictionary) -> String:
 			_mark("trade")
 			return ""
 		"outpost":
+			var ob := _want_boat(tid, str(s.boat))
+			if ob != "":
+				return ob
 			field.show_town(tid)
 			var poor := Coin.cannot_afford("outpost", tid)
 			if poor != "":
@@ -305,6 +335,10 @@ func _reflex() -> void:
 	var R: Dictionary = cfg.reflex
 	var RC: Dictionary = R.get("carry", {})                    # C1: goods wait for a carrier several days running: a mule stable
 	for tid in towns:
+		for wy in field.trade_by.get(int(tid), {}).get("why", []):   # S3: fisher families with no boat: order a gozzo
+			if str(wy.reason) == "no_hull":
+				_want_boat(int(tid), "gozzo")
+				break
 		var tally: Dictionary = field.carry_tally(int(tid))
 		var short: bool = not tally.is_empty() and (int(tally.waiting) > 0 or field.site_carry_speed(int(tid)) < 1.0)
 		_carry_short[tid] = (int(_carry_short.get(tid, 0)) + 1) if short else 0
@@ -352,12 +386,15 @@ func _reflex() -> void:
 			if not needs.has(need) or int(needs[need][1]) - int(needs[need][0]) < int(R.short_by):
 				continue
 			var plain := _plain(tid, Towns.book(tid).at)
-			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)):
+			if plain.size() <= int(R.keep_plain) + int(Play.families(tid) * float(R.keep_share)) + _staff_wanted(tid):
 				break
 			var done := false
 			for tr in R.needs[need]:
 				if need != "food" and need != "fuel" and not _stall_for(tid, str(tr)):
 					continue                                         # no stall for it yet: a maker would sell nothing
+				if str(tr) == "fishing" and Boatyard.on and field.boat_free_why(tid, "gozzo") != "":
+					_want_boat(tid, "gozzo")                         # S3: no gozzo for one more fishing family: order one, and try the next trade meanwhile
+					continue
 				plain.reverse()                                     # the houses furthest out first (the middle keeps its sellers)
 				for h in plain:
 					field.picked = h.m
@@ -371,6 +408,14 @@ func _reflex() -> void:
 			if done:
 				field.refresh(false)
 				break
+
+
+## S3: plain homes the town's boatyards need on top of the script's usual reserve (one family
+## each for a boatwright), counted only while boats must be built.
+func _staff_wanted(tid: int) -> int:
+	if not Boatyard.on:
+		return 0
+	return field.town_boatyards(tid).size() * int(cfg.reflex.get("boatwright_homes", 2))
 
 
 func _stall_for(tid: int, trade: String) -> bool:
@@ -488,6 +533,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 			_mark("pottery")
 		if int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)) > 0:     # S1
 			_mark("bread")
+		if boats_ordered > 0 and Boatyard.owned(Towns.book(int(towns[0])), "gozzo") > int(Boatyard.cfg.start.gozzo):   # S3
+			_mark("boat")
 		if int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0)) > 0:       # S2
 			_mark("oil")
 		if _camp != null:                                       # what the camp's boat has brought home so far
@@ -630,9 +677,13 @@ func _report(ms: int, plan_done: bool) -> bool:
 		print("Fresh start: lime: %d in stock in %s; its kilns' last day: %s; %d houses in all towns are still level 1 (bare stone)" % [int(t0.stock.get("lime", 0)), str(t0.name), str(t0.get("kiln_last", {})), lv1])
 		print("Fresh start: bread: sold to %d families on the last day; in stock %d grain, %d flour; the mills' last day: %s" % [int(field.trade.get("goods", {}).get("bread", {}).get("sold", 0)), int(t0.stock.get("grain", 0)), int(t0.stock.get("flour", 0)), str(t0.get("works_last", {}))])   # S1
 		print("Fresh start: olive oil: made for %d families on the last day, sold to %d at the stall" % [int(field.trade.get("goods", {}).get("oil", {}).get("caught", 0)), int(field.trade.get("goods", {}).get("oil", {}).get("sold", 0))])   # S2
+		var boat_words := PackedStringArray()                             # S3
+		for bt in towns:
+			boat_words.append("%s: %s" % [str(Towns.book(int(bt)).name), Boatyard.words(Towns.book(int(bt)), field.boats_used(int(bt)))])
+		print("Fresh start: boats: the script ordered %d; %s; boats free is %s" % [boats_ordered, "; ".join(boat_words), "off" if Boatyard.on else "on"])
 		var tcl: Dictionary = field.town_clay(int(towns[0]))
 		print("Fresh start: pottery: sold to %d families on the last day; in stock %d clay, %d roof tiles; the pots are of %s" % [int(field.trade.get("goods", {}).get("pottery", {}).get("sold", 0)), int(t0.stock.get("clay", 0)), int(t0.stock.get("tiles", 0)), str(tcl.get("name", "no clay bank")).to_lower()])
-		print("Fresh start: placed buildings that took stone: %s" % (", ".join(bw) if not bw.is_empty() else "none"))
+		print("Fresh start: placed buildings that took stone: %s" % (", ".join(boat_words) if not boat_words.is_empty() else "none"))
 		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
 		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])
 		ok = ok and far_town and seen.size() >= 2

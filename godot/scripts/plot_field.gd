@@ -532,6 +532,101 @@ func jobless_homes(tid: int) -> Array:
 	return out.map(func(e): return e[1])
 
 
+## ---- S3: boats are built at a boatyard and belong to their town (rules in boatyard.gd) ----
+func boat_book(tid: int) -> Dictionary:
+	var b := Towns.book(tid)
+	var ids := Towns.ids()
+	Boatyard.fleet(b, not ids.is_empty() and int(ids[0]) == tid)
+	return b
+
+
+## The town's boats held by its sea routes and outpost camps: {kind: n}. skip = a camp not to count.
+func boats_held(tid: int, skip = null) -> Dictionary:
+	var used := {}
+	for r in Routes.from_town(tid):
+		if not Routes.is_land(r):
+			used[str(r.boat)] = int(used.get(str(r.boat), 0)) + 1
+	for sv in services:
+		if sv.has("outpost") and int(sv.outpost.home) == tid and not (skip != null and is_same(sv, skip)):
+			used[str(sv.outpost.boat)] = int(used.get(str(sv.outpost.boat), 0)) + 1
+	if not boat_load.is_empty() and int(boat_load.from) == tid:
+		used[str(boat_load.boat)] = int(used.get(str(boat_load.boat), 0)) + 1
+	return used
+
+
+## All the town's boats in use, the fishing families' gozzi too.
+func boats_used(tid: int) -> Dictionary:
+	var used := boats_held(tid)
+	var fishing := int(trade_by.get(tid, {}).get("hulls_used", 0))
+	if fishing > 0:
+		used["gozzo"] = int(used.get("gozzo", 0)) + fishing
+	return used
+
+
+## What is left for the fishing families: {kind: n}.
+func hulls_for_fishing(tid: int) -> Dictionary:
+	var b := boat_book(tid)
+	var held := boats_held(tid)
+	var out := {}
+	for k in Boatyard.fleet(b):
+		out[k] = maxi(0, int(b.boats[k]) - int(held.get(k, 0)))
+	return out
+
+
+## "" if the town can put one more boat of this kind to work, else why not.
+func boat_free_why(tid: int, kind: String) -> String:
+	return Boatyard.cannot_take(boat_book(tid), kind, boats_used(tid))
+
+
+func town_boatyards(tid: int) -> Array:
+	return services.filter(func(sv): return str(sv.kind) == "boatyard" and int(sv.get("town", 0)) == tid and not sv.has("site"))
+
+
+## The plain homes that give the town's boatyards their boatwrights: {plot id: true}; one
+## family for each yard, the nearest free one.
+func boatwrights(tid: int) -> Dictionary:
+	var out := {}
+	var free := jobless_homes(tid)
+	for y in town_boatyards(tid):
+		var best := ""
+		var bd := INF
+		for h in plots.houses:
+			var pid := Play.plot_id(h)
+			if h.kind == "annex" or not free.has(pid) or out.has(pid):
+				continue
+			var d := (h.m as Vector2).distance_to(y.at)
+			if d < bd:
+				bd = d
+				best = pid
+		if best != "":
+			out[best] = true
+	return out
+
+
+## One rent day at the town's boatyards.
+func boatyard_day(tid: int) -> void:
+	if not Boatyard.on:
+		return
+	var b := boat_book(tid)
+	var staffed := boatwrights(tid).size()
+	b["yards_staffed"] = staffed
+	var out := Boatyard.day(b, staffed)
+	for k in out:
+		note = "%s: a new %s is launched from the boatyard." % [str(b.name), str(Boatyard.cfg.build[k].name)]
+		if game_ui:
+			game_ui.toast(note)
+
+
+func order_boat(tid: int, kind: String) -> String:
+	var b := boat_book(tid)
+	var B: Dictionary = Boatyard.cfg.build.get(kind, {})
+	var why := Boatyard.order(b, kind, town_boatyards(tid).size())
+	if why == "":
+		Records.note(tid, "wood", "boat_built", int(B.wood))
+		Records.note(tid, "coin", "boat_built", int(B.coin))
+	return why
+
+
 ## ---- J5: outposts (rules in outposts.gd, numbers in data/outposts.json) ----
 var _outpost_boats := {}                # the camp's place as text -> the boat's node
 var _outpost_ab := {}                   # the camp's place as text -> [dock end, landing]
@@ -647,6 +742,7 @@ func outposts_day() -> String:
 		return ""
 	var said := PackedStringArray()
 	var used := {}                                            # home town -> families already out at another camp
+	var camp_boats := {}
 	for s in services:
 		if not s.has("outpost"):
 			continue
@@ -656,6 +752,18 @@ func outposts_day() -> String:
 		if not o.has("island"):                                # M1: where its stone is from
 			o["island"] = isle_name(s.at)
 			o["origin"] = stone_spot_origin(s.at)
+		var bk := "%d/%s" % [home, str(o.boat)]                  # S3: the camp needs a boat of its home town's
+		camp_boats[bk] = int(camp_boats.get(bk, 0)) + 1
+		if Boatyard.on:
+			var route_boats := 0
+			for rt in Routes.from_town(home):
+				if not Routes.is_land(rt) and str(rt.boat) == str(o.boat):
+					route_boats += 1
+			if Boatyard.owned(boat_book(home), str(o.boat)) - route_boats < int(camp_boats[bk]):
+				var nwhy := "no boat: %s has no free %s (order one at a boatyard)" % [str(Towns.book(home).name), str(Outposts.cfg.boats[o.boat].name)]
+				o["last"] = {"made": 0, "workers": 0, "why": nwhy, "good": str(Outposts.cfg.kinds[o.kind].good)}
+				said.append("nothing from the %s (%s)" % [str(Outposts.cfg.kinds[o.kind].name), nwhy])
+				continue
 		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free)
 		used[home] = int(used.get(home, 0)) + int(r.workers)
 		if int(r.made) > 0:
@@ -792,6 +900,9 @@ func load_boat(dock: Dictionary) -> String:
 	var tid := int(dock.get("town", 0))
 	var p := boat_plan_now()
 	var why := Voyages.cannot(str(p.boat), p.cargo, int(p.settlers), Towns.book(tid), jobless_homes(tid).size())
+	if why == "":
+		boat_load = {}
+		why = boat_free_why(tid, str(p.boat))                   # S3: the boat must be one of the town's
 	if why != "":
 		return why
 	boat_load = {"from": tid, "dock": (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * dock_length(),
@@ -824,6 +935,7 @@ func send_boat(site_at: Vector2) -> String:
 	if str(r.why) != "":
 		return str(r.why)
 	var v: Dictionary = r.voyage
+	Boatyard.sail_away(boat_book(tid), str(boat_load.boat))    # S3: the boat leaves for good
 	boat_load = {}
 	note = "%s has sailed from %s. It lands in %d day%s." % [Voyages.words(str(v.boat), v.cargo, int(v.settlers)), str(fb.name), int(v.total), "" if int(v.total) == 1 else "s"]
 	if game_ui:
@@ -849,14 +961,19 @@ func voyages_day() -> String:
 			fb.purse = int(fb.purse) + int(v.cargo.get("coin", 0))
 			Records.note(int(fb.id), "coin", "back", int(v.cargo.get("coin", 0)))
 			said = "The boat found no site to land at and brought its load home to %s." % str(fb.name)
+			if Boatyard.on:
+				Boatyard.add(boat_book(int(v.from)), str(v.boat))
 			continue
 		var nb := Towns.book(int(s.town))
+		if Boatyard.on:                                          # S3: the boat stays with the town it landed at
+			Boatyard.add(boat_book(int(s.town)), str(v.boat))
 		var free := jobless_homes(int(v.from)).size()
 		if s.has("site"):
 			var got := Voyages.unload(v, s.site, Founding.wants(s.site), nb)
 			if Founding.done(s.site):
 				s.erase("site")
 				Founding.found(nb, free)
+				Boatyard.found(boat_book(int(s.town)), "")
 				nb.due = mini(int(nb.get("boat_settlers", 0)), free)
 				nb.food = int(nb.get("boat_food", 0))
 				said = "%s is founded by boat! %d settler famil%s from %s will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies", str(fb.name)]
@@ -1024,6 +1141,7 @@ func sites_day() -> String:
 			s.erase("site")
 			var nb := Towns.book(int(s.town))
 			Founding.found(nb, free)
+			Boatyard.found(boat_book(int(s.town)), "")
 			said = "%s is founded! %d famil%s with no job will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies"]
 			_save_services()
 			services_changed()
@@ -1289,6 +1407,34 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			var sh := PropKit.add(root, "dock_pile_shaft", top, 0.0)
 			if sh:
 				sh.scale = Vector3(1.0, maxf(0.1, top.y - bed), 1.0)
+	if what == "boatyard":                                    # S3: PLACEHOLDER in code: a dark box on the shore and a plain ramp into the sea
+		Boatyard.ready()
+		var BX: Dictionary = Boatyard.cfg.box
+		var box := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(float(BX.size[0]), float(BX.size[1]), float(BX.size[2]))
+		box.mesh = bm
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(BX.colour[0], BX.colour[1], BX.colour[2])
+		bmat.roughness = 1.0
+		box.material_override = bmat
+		box.name = "PLACEHOLDER_BoatyardBox"
+		var w0: Vector3 = root.transform * Vector3(0, 0, -float(BX.back))
+		box.position = Vector3(0, maxf(height(w0.x, w0.z), 0.3) + float(BX.size[1]) * 0.5 - 0.3, -float(BX.back))
+		root.add_child(box)
+		var ramp := MeshInstance3D.new()
+		var rm2 := BoxMesh.new()
+		rm2.size = Vector3(float(BX.ramp[0]), float(BX.ramp[1]), float(BX.ramp[2]))
+		ramp.mesh = rm2
+		var rmat := StandardMaterial3D.new()
+		rmat.albedo_color = Color(BX.ramp_colour[0], BX.ramp_colour[1], BX.ramp_colour[2])
+		rmat.roughness = 1.0
+		ramp.material_override = rmat
+		ramp.name = "PLACEHOLDER_BoatyardRamp"
+		ramp.position = Vector3(0, 0.05, float(BX.ramp[2]) * 0.5 - 1.5)
+		ramp.rotation.x = 0.13                                  # down into the sea
+		root.add_child(ramp)
+		return
 	if what == "dock":
 		var z := 0.0
 		PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
@@ -2291,7 +2437,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)), households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -4068,6 +4214,7 @@ func _play_tick(delta: float) -> void:
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
 			lime_day(tid)                                         # M4: the kilns burn
 			works_day(tid)                                        # S1: the mills grind
+			boatyard_day(tid)                                     # S3: the boatwrights work
 			Origins.settle_book(b)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
@@ -5319,6 +5466,28 @@ func _fill_service_popup(s: Dictionary) -> void:
 			body.text += "\n%d kiln%s stood idle: %s." % [int(kl.idle), "" if int(kl.idle) == 1 else "s", str(kl.why)]
 		if not Lime.on:
 			body.text += "\nLime is switched off in Test tools: the kiln does nothing."
+	if str(s.kind) == "boatyard" and Play.on:                 # S3
+		var ytid := int(s.get("town", 0))
+		var yb := boat_book(ytid)
+		var wrights := boatwrights(ytid).size()
+		body.text = "Builds boats for %s. PLACEHOLDER MODEL (a dark box and a ramp).\nThe town's boats: %s." % [str(yb.name), Boatyard.words(yb, boats_used(ytid))]
+		body.text += "\nEach fishing family needs a gozzo; each sea route, outpost camp and founding voyage needs a boat of its kind."
+		if s.has("site"):
+			body.text += "\nStill being built."
+		elif wrights < town_boatyards(ytid).size():
+			body.text += "\nNO BOATWRIGHT: no family with no function is free. Nothing is built until one is."
+		else:
+			body.text += "\nBoatwright: a family from a plain home."
+		var oq: Array = Boatyard.orders(yb)
+		if oq.is_empty():
+			body.text += "\nNothing on order."
+		else:
+			var ol := PackedStringArray()
+			for od in oq:
+				ol.append("%s (%d day%s of work left)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s"])
+			body.text += "\nOn order: %s." % ", ".join(ol)
+		if not Boatyard.on:
+			body.text += "\nBoats are free (Test tools): no boat needs building."
 	if str(s.kind) == "olive_press" and Play.on:              # S2
 		var ptid := owner_town(s.at)
 		var growers := 0
@@ -5442,6 +5611,20 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var wl := GameUI.style_label(Label.new(), "text")
 		wl.text = " Worker families: %d" % int(o2.workers)
 		wrow.add_child(wl)
+	if str(s.kind) == "boatyard" and Play.on and Boatyard.on and not s.has("site"):   # S3: order a boat
+		var ytid2 := int(s.get("town", 0))
+		for bkind in Boatyard.cfg.build:
+			var BB: Dictionary = Boatyard.cfg.build[bkind]
+			var ywhy := Boatyard.cannot_order(boat_book(ytid2), str(bkind), town_boatyards(ytid2).size())
+			var ob := GameUI.style_button(_button(picker_box, " Build a %s: %d wood, %d coin, %d days " % [str(BB.name), int(BB.wood), int(BB.coin), int(BB.days)], "Paid now from the town's stock and purse. " + ("" if ywhy == "" else "Cannot: " + ywhy), func():
+				var said_o := order_boat(ytid2, str(bkind))
+				if said_o != "" and game_ui:
+					game_ui.toast(said_o)
+				refresh(false)
+				_fill_service_popup(s)))
+			ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			ob.disabled = ywhy != ""
+			ob.name = "BuildBoat_" + str(bkind)
 	if s.kind == "dockhouse":                                  # raise it a level (B1)
 		var lv := int(s.get("level", 1))
 		var LV: Array = harbour_cfg().dockhouse.levels
@@ -5554,6 +5737,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 			if str(route_pick.to_store) != "":
 				ropts["to_store"] = str(route_pick.to_store)
 			var why_r := Routes.cannot(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
+			if why_r == "" and not bool(route_pick.land):         # S3: the route needs a boat of the town's
+				why_r = boat_free_why(from_t, str(route_pick.boat))
 			var sb2 := _button(picker_box, " Set up this route " if why_r == "" else " Cannot: %s " % why_r, "Starts a boat route from this town. The sending town pays the boat each day.", func():
 				Routes.add(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat), docks_by_town(), ropts)
 				_fill_service_popup(s))
@@ -5626,6 +5811,8 @@ func house_lines(h: Dictionary) -> String:
 	var id := house_id(h)
 	if trade.get("jobs", {}).has(id):
 		t += "\nJob: %s" % trade.jobs[id]
+	elif Play.on and Boatyard.on and boatwrights(int(h.get("town", 0))).has(Play.plot_id(h)):   # S3
+		t += "\nJob: %s (one family works at the boatyard)" % str(Boatyard.cfg.job)
 		if trade.get("boats", {}).has(id):
 			t += " (%d boat%s at the shore)" % [int(trade.boats[id]), "" if int(trade.boats[id]) == 1 else "s"]
 	else:
@@ -5967,6 +6154,11 @@ func _ui() -> void:
 	press_btn = _button(more_box, " Olive press needed: %s " % ("on" if bool(Trades.cfg.get("press_on", true)) else "off"), "S2: olive grower families make oil only if their town has an olive press (one press serves three families). Off = growers need no press", func():
 		Trades.cfg["press_on"] = not bool(Trades.cfg.get("press_on", true))
 		press_btn.text = " Olive press needed: %s " % ("on" if bool(Trades.cfg.press_on) else "off")
+		refresh(false))
+	var boats_btn: Button
+	boats_btn = _button(more_box, " Boats free: %s " % ("off" if Boatyard.on else "on"), "S3: off = boats are built at a boatyard and belong to their town: each fishing family needs a gozzo, each sea route, camp and founding voyage a boat of its kind. On = boats cost nothing and are never short, as before", func():
+		Boatyard.on = not Boatyard.on
+		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
 	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
