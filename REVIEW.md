@@ -108,7 +108,7 @@ layout buttons draw a ready-made town.
 ## v1.113 · Upgrades by hand
 **See it:** open the game (hard refresh); the label reads **v1.113 · Upgrades by hand**. Play until a family has water, food, fuel and a shrine (and the town has a lime kiln, 2 stone, 2 wood and 1 lime). A gold "▲ upgrade" marker appears over the house and a note says how many houses are ready. Then either (1) click the house (Functions tool) and press **Upgrade to level 2**, or (2) click the town's well and press **Upgrade every ready house (n)**. If the town cannot pay, the note says what is missing and the house stays ready.
 ![v1.113 upgrades](godot/screenshots/review/v1.113-upgrades.jpg)
-*The fresh-start game on day 14 with the script's approvals held back: markers over the ready houses, and a ready house's pop-up with its Upgrade button.*
+*The fresh-start game on day 14 with the script's approvals held back. Top: gold markers over the ready houses. Bottom: a ready house's pop-up with its Upgrade button and the function list in two columns.*
 - **What changed (rules):**
   - A family that meets every need of its level no longer moves up by itself. Its house is **ready**; it moves up only when approved, and the approval is used up whether or not the town could pay.
   - One approval is one level for the families of that house that are ready.
