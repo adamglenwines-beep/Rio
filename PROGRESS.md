@@ -2725,3 +2725,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   dock (beached boat, smaller catch) and an outpost whose home town has no dock. Makers working below their full
   yield are listed with the idle ones. Coin is kept as a good too.
 - **Result:** records tests 141 checks, 0 failed; fresh-start game: 80 town-days written, 0 that do not add up.
+
+### P2 · Production graph → v1.102 · Production graph
+- A Production screen (bottom bar, and from the top bar's goods): made against used per good, spans Day / Week /
+  Month / All, this town / this island / all towns, a stock or lost graph below, a plain sentence above.
+- **Readings taken:** "a day" = the Day span shows the last day as two bars (records are kept once a day, so a line
+  has nothing to show within one day). "Made" includes brought in and "used" includes sent away, so the two lines
+  explain the stock. Stock gets its own small graph on its own scale, not a second axis on the main one.
+- **Result:** production screen tests 52 checks, 0 failed; the fresh-start game's graph is in the review entry.

@@ -119,8 +119,9 @@ func _draw() -> void:
 		var pts := PackedVector2Array()
 		for i in (s.values as Array).size():
 			pts.append(Vector2(_x(i, n, r), y_of.call(float(s.values[i]))))
-		if pts.size() >= 2:
-			draw_polyline(pts, s.colour, 2.0, false)
+		for i in range(1, pts.size()):                        # each piece on its own: a long polyline breaks up on steep pieces
+			draw_line(pts[i - 1], pts[i], s.colour, 2.0, true)
+			draw_circle(pts[i], 1.0, s.colour)
 		if pts.size() <= 12:
 			for p in pts:
 				draw_circle(p, 4.0, s.colour)

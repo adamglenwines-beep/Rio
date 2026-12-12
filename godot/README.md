@@ -1532,6 +1532,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.102 · Production graph (12 Dec 2026, depth run chunk P2)
+- `ProductionUI` (`scripts/production_ui.gd`): the screen. It reads `Records.series`, `keys` and `latest_by`; no
+  rule lives in it. `open(good)`, `refresh()` (called by `GameUI.update` while open; rebuilds only when the day, the
+  town or a choice changed), `towns()` (this town / this island by `Island.which` / all).
+- `LineChart` (`scripts/line_chart.gd`): a small chart control: any number of series on one scale from zero, round
+  level lines (`scale_for`), bars when there is one day, a read-out of the day under the mouse.
+- `GameUI`: a sixth tool, Production (`ui.json` `tools`); the top bar's Coin, Stone, Wood, Food and Fuel open the
+  screen (`production.bar_goods`).
+- `Records.series` no longer starts before the oldest of the chosen towns' first days. `records.json` `spans`.
+- `--production=good,span,scope,days_back` opens the screen for pictures; `tools/run/ui_shots.sh` takes it at each
+  size, three weeks into the fresh-start game. Tests: `tests/production_test.gd`.
+
 ## v1.101 · Town books (12 Dec 2026, depth run chunk P1)
 - `Records` (`scripts/records.gd`, numbers and words in `data/records.json`, tests `tests/records_test.gd`), rules
   only. `note(town, good, reason, n)` is called wherever a rule changes a stock or a purse (`Coin.pay`, `refund`,

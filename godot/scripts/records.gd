@@ -202,7 +202,11 @@ static func series(tids: Array, key: String, field: String, span: int) -> Dictio
 	for tid in tids:
 		for e in days.get(tid, []):
 			newest = maxi(newest, int(e.day))
-	var first := maxi(1, newest - span + 1)
+	var oldest := newest
+	for tid in tids:
+		if not (days.get(tid, []) as Array).is_empty():
+			oldest = mini(oldest, int(days[tid][0].day))
+	var first := maxi(maxi(1, oldest), newest - span + 1)     # not before the oldest of these towns' first days
 	for tid in tids:
 		for e in days.get(tid, []):
 			if int(e.day) < first or not e.goods.has(key):

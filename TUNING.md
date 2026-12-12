@@ -5,6 +5,16 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## P2 · Production graph (v1.102)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| The time spans offered, in days | `records.json` | `spans` | 1, 7, 30, 400 |
+| Size of the screen (the game is laid out at 1600 x 900) | `ui.json` | `production.width`, `height` | 1080 x 590 |
+| Height of the main graph and the small one | `ui.json` | `production.chart_height`, `second_height` | 230, 110 |
+| Colour of the made line and the used line | `ui.json` | `production.made`, `used` | blue #338ced, orange #e76624 |
+| Which good each top-bar item opens | `ui.json` | `production.bar_goods` | Food opens fish |
+
 ## P1 · Town books (v1.101)
 
 | What it does | File | Key | Now |
