@@ -90,7 +90,7 @@ New:
 ## The checklist
 
 ### Part 1: K · Playable without help (fixes from v1.94)
-- [ ] **K1 · The fresh-start game, no top-ups.** A scripted game that starts a new game from one
+- [in progress: run/K1] **K1 · The fresh-start game, no top-ups.** A scripted game that starts a new game from one
   fishing house and plays forward with **no coin, stone or makers added by hand**: grows a town,
   reaches house level 3 in some houses, raises the town a level, spends a development point,
   founds a town by boat, sets a route, uses the trade post and runs an outpost. Retune coin, costs
