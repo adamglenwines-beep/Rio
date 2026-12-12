@@ -2761,3 +2761,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Result:** carrying test 32 checks, 0 failed; fresh start finishes on day 82 (was 68) with one stable
   built by the script; without stables it stalls at step 37.
 - **Got worse:** slower early game; less coin left over late on.
+
+### C2 · Carts and lane types → v1.106 · Carts and ramps
+- Cart shed; carts only along lanes at or under 20 cm a metre (the line at which lanes are drawn as steps).
+- **Readings taken:** "lane types" = a lane's slope, as the game already draws steps on steep lanes; there is no
+  separate ramp tool: a ramp is a gentler lane the player draws. The slope is taken over 4 m so one step does
+  not stop a cart (found by measuring the scripted town: single half-metre steps in level streets blocked it).
+- **Result:** cart test 18 checks, 0 failed. In the fresh-start town the cart carries nothing (store house above
+  steps); reported as a weak point, not papered over.

@@ -46,16 +46,29 @@ static func mules(stables: int) -> int:
 	return stables * int(cfg.mules_per_stable)
 
 
-## A town's tally for one day.
-static func start(porters: int, mule_count: int) -> Dictionary:
+static func carts(sheds: int) -> int:
 	ready()
-	return {"porters": porters, "mules": mule_count, "porter": float(porters) * float(cfg.porter_work), "mule": float(mule_count) * float(cfg.mule_work),
-		"want": 0.0, "used": 0.0, "waiting": 0}
+	return sheds * int(cfg.carts_per_shed)
+
+
+## The same for a cart, over the effort of the way a cart can take (no steps).
+static func cart_factor(cart_effort: float) -> float:
+	return 1.0 + (factor(cart_effort) - 1.0) * float(cfg.cart_slope_share)
+
+
+## A town's tally for one day. C2: "cart" = cart work left, "by_cart" = units that went by cart,
+## "cart_blocked" = units a cart would have taken had steps not closed the way.
+static func start(porters: int, mule_count: int, cart_count := 0) -> Dictionary:
+	ready()
+	return {"porters": porters, "mules": mule_count, "carts": cart_count, "porter": float(porters) * float(cfg.porter_work), "mule": float(mule_count) * float(cfg.mule_work),
+		"cart": float(cart_count) * float(cfg.cart_work), "want": 0.0, "used": 0.0, "waiting": 0, "by_cart": 0, "cart_blocked": 0}
 
 
 ## Carry up to `units` of a good over `effort`. `own` = [work the maker's own hands have left]
 ## (a one-entry list, so it can be drawn down; [] or [0.0] for none). Returns the units carried.
-static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = []) -> int:
+## C2: `cart_effort` = the effort of the way a cart can take between the two ends (INF = steps
+## close every way; -1 = not worked out, no cart).
+static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0) -> int:
 	if units <= 0:
 		return 0
 	var w := weight(good)
@@ -68,6 +81,16 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 		own[0] = float(own[0]) - float(n) * each
 		left -= n
 		tally.used = float(tally.used) + float(n) * each
+	if left > 0 and float(tally.get("cart", 0.0)) > 0.0 and cart_effort >= 0.0:
+		if is_inf(cart_effort):
+			tally.cart_blocked = int(tally.cart_blocked) + left
+		else:
+			var each_cart := w * cart_factor(cart_effort)
+			var nc := mini(left, int(floor(float(tally.cart) / each_cart + 0.0001)))
+			tally.cart = float(tally.cart) - float(nc) * each_cart
+			left -= nc
+			tally.by_cart = int(tally.by_cart) + nc
+			tally.used = float(tally.used) + float(nc) * each
 	if left > 0 and float(tally.mule) > 0.0:
 		var n2 := mini(left, int(floor(float(tally.mule) / each_mule + 0.0001)))
 		tally.mule = float(tally.mule) - float(n2) * each_mule
@@ -86,7 +109,7 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 static func left(tally: Dictionary) -> float:
 	if tally.is_empty():
 		return INF
-	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0))
+	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) + float(tally.get("cart", 0.0))
 
 
 ## How fast houses go up, as a share of the plain speed, when `sites` of them are going up and
@@ -116,7 +139,11 @@ static func queue_most(a_day: int) -> int:
 static func words(tally: Dictionary) -> String:
 	if tally.is_empty():
 		return "Carrying is free (Test tools)."
-	var t := "Carriers: %d porter famil%s (no function, not selling) and %d mule%s." % [int(tally.porters), "y" if int(tally.porters) == 1 else "ies", int(tally.mules), "" if int(tally.mules) == 1 else "s"]
+	var t := "Carriers: %d porter famil%s (no function, not selling), %d mule%s and %d cart%s." % [int(tally.porters), "y" if int(tally.porters) == 1 else "ies", int(tally.mules), "" if int(tally.mules) == 1 else "s", int(tally.get("carts", 0)), "" if int(tally.get("carts", 0)) == 1 else "s"]
+	if int(tally.get("carts", 0)) > 0:
+		t += "\nBy cart today: %d." % int(tally.by_cart)
+		if int(tally.cart_blocked) > 0:
+			t += " Steps closed the way for %d more: a cart needs a lane with no steps from end to end (draw a gentler one)." % int(tally.cart_blocked)
 	t += "\nToday's carrying: %d wanted, %d done" % [roundi(float(tally.want)), roundi(float(tally.used))]
 	t += "; %d left waiting." % int(tally.waiting) if int(tally.waiting) > 0 else "; nothing waits."
 	return t

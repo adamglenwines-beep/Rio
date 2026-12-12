@@ -1532,6 +1532,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.106 · Carts and ramps (12 Dec 2026, depth run chunk C2)
+- `Households.set_lanes` keeps each lane link's slope for a cart (taken over `effort.cart_span` metres; -1 at a
+  junction). `effort_map(kinds, services, max_grade)` leaves out links steeper than `max_grade` (-1 = all).
+- `Carrying.start(porters, mules, carts)`, `move(..., cart_effort)`: INF = steps close every way (counted in
+  `cart_blocked`), -1 = no cart. `Trades.work` works out the cart maps only when the town has a cart.
+- New placeable `cart_shed` (stand-in building and picture). Tests: `tests/carts_test.gd`.
+
 ## v1.105 · Porters and mules (12 Dec 2026, depth run chunk C1)
 - `scripts/carrying.gd` (`Carrying`, rules only) + `data/carrying.json`: `start(porters, mules)` makes a town's
   tally for the day, `move(tally, units, good, effort, own)` carries what it can and takes the work off,

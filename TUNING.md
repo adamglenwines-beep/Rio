@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## C2 · Carts and ramps (v1.106)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Work a cart does a day | `carrying.json` | `cart_work` | 120 |
+| Carts per shed | `carrying.json` | `carts_per_shed` | 1 |
+| Steepest lane a cart takes (metres up per metre along) | `carrying.json` | `cart_grade` | 0.2 |
+| How much of a long haul's extra cost a cart feels | `carrying.json` | `cart_slope_share` | 0.25 |
+| Metres of lane over which a cart's slope is taken | `households.json` | `effort.cart_span` | 4 |
+| Price and upkeep of a cart shed | `coin.json` | `cart_shed` (twice) | 90, 1 a day |
+
 ## C1 · Porters and mules (v1.105)
 
 | What it does | File | Key | Now |

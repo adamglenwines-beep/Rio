@@ -544,6 +544,16 @@
    "say": "a second wood store for the far end of the lane"
   },
   {
+   "do": "place",
+   "kind": "cart_shed",
+   "at": [
+    64,
+    -44
+   ],
+   "town": 0,
+   "say": "C2: a cart shed by the store house"
+  },
+  {
    "do": "outpost_runs"
   },
   {
