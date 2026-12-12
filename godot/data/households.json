@@ -166,7 +166,8 @@
    "boat_house_tall",
    "boat_house",
    "olive_press",
-   "mule_stable"
+   "mule_stable",
+   "cart_shed"
   ],
   "gap": 3.0,
   "pad": 1.6,
@@ -469,6 +470,22 @@
     0.62,
     0.5,
     0.42
+   ]
+  },
+  "cart_shed": {
+   "name": "cart shed",
+   "serves": "1 cart: carries the most, but only along lanes with no steps",
+   "needs_spring": false,
+   "props": [],
+   "building": "Press",
+   "half": [
+    6.0,
+    3.5
+   ],
+   "box": [
+    0.45,
+    0.4,
+    0.34
    ]
   },
   "mule_stable": {

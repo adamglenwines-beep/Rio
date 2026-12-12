@@ -64,7 +64,7 @@ func set_lanes(lanes: Array) -> void:
 		for i in pts.size():
 			_p.append(pts[i])
 			_y.append(float(ys[i]) if i < ys.size() else 0.0)
-			_nb.append([PackedInt32Array(), PackedFloat32Array()])
+			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedByteArray()])   # C2: third = 1 for a junction between two lanes
 			lane_of.append(li)
 			if i > 0:
 				_link(_p.size() - 2, _p.size() - 1)
@@ -84,15 +84,17 @@ func set_lanes(lanes: Array) -> void:
 			for dz in [-1, 0, 1]:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
-						_link(i, j)
+						_link(i, j, true)
 
 
-func _link(a: int, b: int) -> void:
+func _link(a: int, b: int, junction := false) -> void:
 	var e := effort(_p[a], _y[a], _p[b], _y[b])
 	_nb[a][0].append(b)
 	_nb[a][1].append(e)
+	_nb[a][2].append(1 if junction else 0)
 	_nb[b][0].append(a)
 	_nb[b][1].append(e)
+	_nb[b][2].append(1 if junction else 0)
 
 
 ## The nearest lane point to a spot off the lanes, and the effort of getting to it:
@@ -112,7 +114,9 @@ func _attach(at: Vector2, y: float) -> Array:
 
 ## Least effort from every lane point to the nearest of the given services (INF = none can be
 ## reached). Works outward from all of them at once.
-func effort_map(kinds: Array, services: Array) -> PackedFloat64Array:
+## C2: with max_grade >= 0, links steeper than that (metres up per metre along) are left out:
+## the map a cart can use (stepped lanes are closed to it).
+func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat64Array:
 	var dist := PackedFloat64Array()                      # 64-bit: a 32-bit copy can round below the number just pushed
 	dist.resize(_p.size())
 	dist.fill(INF)
@@ -132,6 +136,8 @@ func effort_map(kinds: Array, services: Array) -> PackedFloat64Array:
 		var nb: PackedInt32Array = _nb[i][0]
 		var ne: PackedFloat32Array = _nb[i][1]
 		for k in nb.size():
+			if max_grade >= 0.0 and _nb[i][2][k] == 0 and absf(_y[nb[k]] - _y[i]) > max_grade * maxf(_p[nb[k]].distance_to(_p[i]), 0.01) + 0.0001:
+				continue                                         # steps: no cart
 			var d: float = top[0] + ne[k]
 			if d < dist[nb[k]]:
 				dist[nb[k]] = d

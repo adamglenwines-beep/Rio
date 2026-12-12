@@ -715,6 +715,16 @@
    "good": "fibre",
    "reserve": 10,
    "say": "P4: workshops leave 10 fibre"
+  },
+  {
+   "do": "place",
+   "kind": "cart_shed",
+   "at": [
+    64,
+    -44
+   ],
+   "town": 0,
+   "say": "C2: a cart shed by the store house"
   }
  ],
  "reflex": {

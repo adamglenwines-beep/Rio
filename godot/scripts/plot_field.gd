@@ -488,10 +488,13 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 	if not Carrying.on or not Towns.on:
 		return {}
 	var stables := 0
+	var sheds := 0
 	for s in svs:
 		if str(s.kind) == "mule_stable" and not s.has("site"):
 			stables += 1
-	return {"carry": {"mules": Carrying.mules(stables), "queue": Towns.book(tid).get("carry_queue", {})}}
+		if str(s.kind) == "cart_shed" and not s.has("site"):
+			sheds += 1
+	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {})}}
 
 
 ## C1: the carrying tally of a town's latest day ({} = free).
@@ -4966,6 +4969,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
 		body.text += "
 " + Carrying.words(carry_tally(int(s.get("town", 0))))
+	if s.kind == "cart_shed":                                  # C2
+		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
+		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	if Trades.cfg.get("stores", {}).has(s.kind):                # a store house (A2): what it holds and which stalls it supplies
 		body.text = "Producers in reach carry their goods here, and it passes them to the stalls you choose below."

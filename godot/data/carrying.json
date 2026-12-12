@@ -1,10 +1,14 @@
 {
- "about": "C1: carrying on land. Every day each town has so much carrying work it can do. A working family carries its own goods with its own hands (own_work a day, for its own goods only). Families with no function are porters (porter_work each a day; a family that sells at a stall is busy). Each mule stable gives mules_per_stable mules (mule_work each a day). One unit of a good costs its weight times the distance factor: effort up to easy_effort counts as 1, twice that as 2, and so on. For mules the part over 1 counts only mule_slope_share (they are good on steps and long hauls). Mules are used first, then porters. Stored goods (stone, wood, fibre) that are not carried wait at the maker's and go first the next day, up to queue_days days' making; food and other daily goods cannot wait and are wasted. A house going up wants site_work a day from what is left over; with less it goes up more slowly (never under play.json home_cost.no_carrier_speed). A founding site's stone costs its weight per piece from the same left-over (never less than site_least pieces a day). on=false ('Carrying free'): nothing is limited, as before C1.",
+ "about": "C1: carrying on land. Every day each town has so much carrying work it can do. A working family carries its own goods with its own hands (own_work a day, for its own goods only). Families with no function are porters (porter_work each a day; a family that sells at a stall is busy). Each mule stable gives mules_per_stable mules (mule_work each a day). One unit of a good costs its weight times the distance factor: effort up to easy_effort counts as 1, twice that as 2, and so on. For mules the part over 1 counts only mule_slope_share (they are good on steps and long hauls). Mules are used first, then porters. Stored goods (stone, wood, fibre) that are not carried wait at the maker's and go first the next day, up to queue_days days' making; food and other daily goods cannot wait and are wasted. A house going up wants site_work a day from what is left over; with less it goes up more slowly (never under play.json home_cost.no_carrier_speed). A founding site's stone costs its weight per piece from the same left-over (never less than site_least pieces a day). on=false ('Carrying free'): nothing is limited, as before C1. C2: each cart shed gives carts_per_shed carts (cart_work each a day). A cart goes only along lanes no steeper than cart_grade (metres up per metre along; steeper lanes are built as steps), so it is used only where such a way joins the two ends; the distance it counts is along that way, and the part over 1 counts only cart_slope_share. Carts are used before mules. Where steps close the way, the cart stands idle for that delivery and the mule stable's and cart shed's pop-ups say how many deliveries that was.",
  "on": true,
  "own_work": 8,
  "porter_work": 10,
  "mule_work": 40,
  "mules_per_stable": 3,
+ "cart_work": 120,
+ "carts_per_shed": 1,
+ "cart_grade": 0.2,
+ "cart_slope_share": 0.25,
  "easy_effort": 80,
  "mule_slope_share": 0.4,
  "weights": {

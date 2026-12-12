@@ -240,7 +240,34 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		for h in houses:
 			if str(h.get("function", "home")) == "home" and not busy.has(h.id):
 				porters += int(h.get("home_floors", 1))
-		tally = Carrying.start(porters, int(town.carry.get("mules", 0)))
+		tally = Carrying.start(porters, int(town.carry.get("mules", 0)), int(town.carry.get("carts", 0)))
+	# C2: the ways a cart can take (no steps) from every door to each stall and store, and from each
+	# store to its stalls. Only worked out when the town has a cart.
+	var carted: bool = limited and int(tally.get("carts", 0)) > 0
+	var cart_eff := []
+	var cart_store_eff := []
+	if carted:
+		var grade := float(Carrying.cfg.cart_grade)
+		for k in stalls.size():
+			var s: Dictionary = services[stalls[k].service]
+			var cd := hh.effort_map([s.kind], [s], grade)
+			var per := {}
+			for h in houses:
+				var a: Array = at[h.id]
+				per[h.id] = INF if a[0] < 0 or is_inf(efforts[k][h.id]) else a[1] + cd[a[0]]
+			cart_eff.append(per)
+		for k in stores.size():
+			var s: Dictionary = services[stores[k].service]
+			var cd := hh.effort_map([s.kind], [s], grade)
+			var per := {}
+			for h in houses:
+				var a: Array = at[h.id]
+				per[h.id] = INF if a[0] < 0 or is_inf(store_eff[k][h.id]) else a[1] + cd[a[0]]
+			cart_store_eff.append(per)
+			for l in stores[k].links:
+				var sv: Dictionary = services[stalls[l.stall].service]
+				var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
+				l["cart"] = INF if a2[0] < 0 else float(a2[1]) + cd[a2[0]]
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
 	for h in houses:
 		var fn := str(h.get("function", "home"))
@@ -268,9 +295,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var waits := int(queue_in.get(qk, 0))
 				var send := mini(amount + waits, maxi(room, 0))
 				var se := INF
+				var ce := -1.0
 				for k in stores.size():
-					se = minf(se, float(store_eff[k][h.id]))
-				var moved := Carrying.move(tally, send, str(T.makes), se, own)
+					if float(store_eff[k][h.id]) < se:
+						se = float(store_eff[k][h.id])
+						ce = float(cart_store_eff[k][h.id]) if carted else -1.0
+				if carted and stores.is_empty():
+					ce = 0.0                                        # the heap is beside the maker
+				var moved := Carrying.move(tally, send, str(T.makes), se, own, ce)
 				var stays := mini(amount + waits - moved, Carrying.queue_most(fishers * int(T.yield)))
 				if stays > 0:
 					queue_out[qk] = stays
@@ -336,7 +368,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				sd = store_eff[k][h.id]
 				store = k
 		if limited and spare > 0 and (store >= 0 or to >= 0):    # C1: what nobody carries is wasted today
-			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own)
+			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]))
 			if got < spare:
 				G.no_stall += spare - got
 				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
@@ -374,7 +406,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			for i in to_stalls.size():
 				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
 				if limited and share > 0:                           # C1: from the store to the stall
-					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort))
+					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)))
 					if got < share:
 						held += share - got
 					share = got
