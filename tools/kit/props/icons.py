@@ -388,6 +388,14 @@ def b_clothing_stall():
 
 def b_osteria():
     imp("props/buildings/osteria.glb")
+
+
+def b_trade_post():                                     # K5
+    imp("props/buildings/trade_post.glb")
+
+
+def b_outpost_camp():                                   # K5
+    imp("props/buildings/outpost_camp.glb")
     cut_below(0.0)
 
 
@@ -473,6 +481,10 @@ ICONS = {
                     "godot/kit/props/market/stall_canopy.glb, display_fruit.glb (Fill2), resources/lemon_basket.glb", {}),
     "clothing_stall": ("B", b_clothing_stall, 58, 28, "A market stall seen from its right end: white and blue bolts of cloth on the table, white and red bolts stacked in front",
                        "godot/kit/props/market/stall_canopy.glb, goods/linen_bolts.glb (some dyed for the picture)", {}),
+    "trade_post": ("B", b_trade_post, -32, 20, "The trade post: a stone customs shed with a wide plank door, a hoist over the loft door, a tiled lean-to and a red pennant",
+                   "godot/kit/props/buildings/trade_post.glb", {}),
+    "outpost_camp": ("B", b_outpost_camp, -28, 24, "An outpost camp: a plank-roofed lean-to on poles on a dry-stone platform, with a cooking fire",
+                     "godot/kit/props/buildings/outpost_camp.glb", {}),
     "osteria": ("B", b_osteria, -32, 18, "The osteria seen from the left: ochre house with an open arched door, a sign, and a vine pergola with a table",
                 "godot/kit/props/buildings/osteria.glb", {}),
     "church": ("B", b_church, -40, 18, "The rustic stone church seen from the left: gable front with a wheel window, long nave with buttresses",

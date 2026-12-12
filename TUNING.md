@@ -5,6 +5,17 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## K5 · Stand-ins replaced (v1.99)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| How far the camp may move from the click to find flatter ground | `households.json` | `services.outpost.sit.search` | 16 m |
+| How much fall it gives up per metre moved (higher = stays nearer the click) | `households.json` | `services.outpost.sit.near_weight` | 0.02 |
+| The most the camp's floor may stand above the lowest ground under it (its base is 1.6 m deep) | `households.json` | `services.outpost.sit.most_drop` | 1.5 m |
+| The steepest ground a camp may be placed on (fall across its floor) | `households.json` | `services.outpost.drop` | 6 m |
+| Size and place of the stone or log stack on the camp | `households.json` | `services.outpost.props` | see file |
+| Stall legs: thickness and colour of the added legs | `households.json` | `services.stall_legs.thick`, `.colour` | 0.055 m, dark brown |
+
 ## K4 · Cargo on deck (v1.98)
 
 | What it does | File | Key | Now |
