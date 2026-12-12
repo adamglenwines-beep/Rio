@@ -233,12 +233,12 @@ understand and correct the issue." Factorio's production screen is the model.
   game gets at least one house to level 4 and tests cover level 5.
 
 ### Part 7: L · Piazza and land
-- [in progress: run/L1] **L1 · Piazza levelling.** Placing a well's piazza on a slope makes a flat platform at the
+- [x] v1.120 **L1 · Piazza levelling.** Placing a well's piazza on a slope makes a flat platform at the
   height the player chooses, with a stone retaining wall on the downhill side and steps where the
   drop is steep, blended into the ground at the edges. The rules see the flattened ground, so
   houses line it. Levelling costs stone, more on steeper ground. *Done when* a piazza on a slope
   is flat, houses front it, and the cost rises with slope in tests.
-- [ ] **L2 · Piazza size counts for town level.** As `claude/town-levels.md` drafts: the largest
+- [in progress: run/L2] **L2 · Piazza size counts for town level.** As `claude/town-levels.md` drafts: the largest
   qualifying piazza's area is one requirement from the middle levels up (not the lowest one or
   two). Thresholds in data. *Done when* the town-level panel shows piazza size and tests cover it.
 - [ ] **L3 · Terraces follow the contours.** Adam dislikes the "unnatural, perfectly straight"
