@@ -180,11 +180,11 @@ understand and correct the issue." Factorio's production screen is the model.
   houses are local stone). Upgrading to level 2 needs lime plaster. The look goes behind the
   "Local materials" switch. *Done when* a level 1 house is bare stone, its upgrade uses lime, and
   tests cover it.
-- [in progress: run/M5] **M5 · Wealth shown in the plaster.** Adam's bands (poor under 30% of needs met, middle 30
+- [x] v1.112 **M5 · Wealth shown in the plaster.** Adam's bands (poor under 30% of needs met, middle 30
   to 79%, rich 80% and over) drive plaster condition, shutter paint and tidiness on plastered
   houses, using what the kit and wall paint already have. Behind a switch. *Done when* the three
   bands show side by side in the review pictures.
-- [ ] **M6 · Approve upgrades by hand.** Like Manor Lords: nothing upgrades by itself. A house
+- [in progress: run/M6] **M6 · Approve upgrades by hand.** Like Manor Lords: nothing upgrades by itself. A house
   that meets the next level's needs shows a small marker and "Ready to upgrade" in its pop-up;
   the player clicks Upgrade and pays the cost from the town's store. A button upgrades every
   ready house in a town. Switch "Upgrades automatic". The fresh-start game approves upgrades.
