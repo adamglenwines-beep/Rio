@@ -191,7 +191,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   toward it. Jobless families can sail with it as settlers (as T2's move, but by boat). Boats
   sail visibly between islands on the rolling sea. *Done when* the scripted game founds a town
   on Giannutri by boat, and its first families came from the founding town.
-- [ ] **J4 · Your own boat routes.** The player sets **routes between their own towns**: which
+- [x] v1.92 **J4 · Your own boat routes.** The player sets **routes between their own towns**: which
   boat, which goods, from which store to which store, how often. Goods and coin move only this
   way (villages stay separate otherwise). A small route panel. *Done when* a route carries fish
   from one town to another and the receiving town's market shows it.
@@ -200,7 +200,7 @@ spend a development point, and (from J3) found a town on another island by boat.
   the evening** by a boat the player assigns; they live in their home town. What they produce
   goes home on the boat. *Done when* an outpost on another island supplies its home town and
   the boat's daily trips show in a few frames.
-- [ ] **J6 · Off-map trade post.** A placeable **trade post** at a dock, Manor Lords
+- [x] v1.93 **J6 · Off-map trade post.** A placeable **trade post** at a dock, Manor Lords
   trading-post style: set goods to import or export, at prices in data; a trading ship comes and
   goes off the edge of the map. Imports can feed the placeholder clothing chain (G4) and bring
   goods the islands lack (for example grain); exports sell wine, lemons and fish. Coin goes to

@@ -350,6 +350,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - An island the camera is away from is drawn as one coarse piece made by the game from the same ground file.
 - **A town on another island is founded by boat** (v1.91): the player loads a boat at a dock with stone, coin,
   food and settler families, and builds the new well on a spring; the load founds the town when it lands.
+- **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
+  each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
+  the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
+  `trade_post.json`.
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.

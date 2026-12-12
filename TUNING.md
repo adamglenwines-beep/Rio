@@ -5,6 +5,32 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## J6 · Off-map trade post (v1.93)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| Days between the trading ship's calls; units it carries each way | `trade_post.json` | `ship.every_days`, `ship.hold` | 2 days · 40 |
+| What the ship pays for each good | `trade_post.json` | `prices.<good>.sell` | fish 2 · shellfish 3 · lemons 3 · wine 5 · clothing 6 · stone 2 · wood 1 |
+| What the town pays to import | `trade_post.json` | `prices.<good>.buy` | stone 5 · wood 3 · fibre 2 |
+| Stock of a stored good the town keeps back from export | `trade_post.json` | `keep` | stone 6 · wood 6 |
+| One press of "more" on an import; the most a call | `trade_post.json` | `import_step`, `import_most` | 5 · 30 |
+| Most unsold goods the post holds waiting for the ship | `trade_post.json` | `waiting_most` | 40 |
+| When in the day the ship comes in and leaves | `trade_post.json` | `ship.sail` | in 0.15 to 0.4, out 0.6 to 0.85 |
+| Price, stone and upkeep of the building | `coin.json` | `costs.trade_post`, `stone_costs`, `upkeep` | 120 coin · 6 stone · 3 a day |
+| How near a dock it must stand | `households.json` | `services.trade_post.near_kind.within` | 45 m |
+
+## J4 · Your own boat routes (v1.92)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| What a route's boat carries a trip, how often it sails, coin a day | `routes.json` | `boats.<type>.hold`, `.days`, `.upkeep` | gozzo 8, daily, 1 · tartana 20, daily, 2 · leudo 40, every 2 days, 4 |
+| What a route may carry | `routes.json` | `goods` | the market goods, stone, wood, coin |
+| How much of a stored good the sending town keeps back | `routes.json` | `keep` | see file |
+| Most routes from one town | `routes.json` | `most_routes` | 4 |
+| How far out to sea the boat goes before it crosses | `routes.json` | `sail.stand_off` | 45 m |
+
+The holds here match `boats.json` (founding by boat) but are kept apart: change both if a boat's size changes.
+
 ## J3 · Founding by boat (v1.91)
 
 | What it does | File | Key | Now |

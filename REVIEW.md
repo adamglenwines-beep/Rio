@@ -13,6 +13,8 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.93 | Trade post | A trade post by a dock: choose what to export and import; a ship calls every second day, buys your surplus for coin and sells what you ordered |
+| v1.92 | Boat routes | Set up your own routes at a dock: which boat, which good (or coin), to which town; the boat sails daily and the goods show on the receiving town's stall |
 | v1.91 | Founding by boat | Click a dock, choose a boat and its cargo (stone, coin, food, wood) and settler families, then build a well on a spring of another island: the boat sails there, its load founds the town, and the settlers move in |
 | v1.90 | Giannutri and Palmaria | Two more islands with their own springs and resources: low crescent Giannutri (fish, shellfish, vines, lemons) and steep Palmaria (stone, wood; **a stand-in shape**); the first steps of a town work on each |
 | v1.89 | Three islands, one sea | The sea now holds three islands; Tab, M and a small map jump the camera between them; far islands are drawn cheaply; start-up 1.14 to 1.22 times v1.75's |
@@ -82,6 +84,34 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.93 · Trade post
+**See it:** open the game (hard refresh); the label reads **v1.93 · Trade post**. With a dock built: **Build → Harbour → Trade post** (120 coin and 6 stone) and click ground within 45 m of the dock. **Functions → click the trade post**: switch on the goods to export, press **more** on what to import. Every second day, around mid-morning, a ship ties up at the dock's end; the toast says what it bought and sold.
+![v1.93 trade](godot/screenshots/review/v1.93-trade.jpg)
+*Top: the trade post's pop-up after the scripted game (four exports on, fibre ordered). Bottom: the trading ship lying across the end of Porto Vecchio's dock on a call day.*
+- **What changed:** a town can sell beyond the islands. It exports only what its own families did not buy that day (so trade never starves the market) and stored stone or wood above 6. Imports are ordered a call at a time and paid for on delivery; if the purse is short the ship brings what the coin covers. Coin and goods go to that town only.
+- **The scripted game:** over four days the ship called twice: "Sold 16 wine, 16 stone for 112 coin. Bought 10 fibre for 20 coin", then "Sold 16 wine for 80 coin. Bought 10 fibre for 20 coin". Purse 5 → 157. **The script first gave six plain homes a trade (four winemakers, two lemon growers) and put 20 stone in the stock**: at the end of its own script the town sells everything it makes and has nothing to export.
+- **Claude's read:** the rule is easy to follow in the panel, and the ship at the dock is the nicest new sight of the evening. Wine at 5 coin makes exporting much the best earner in the game so far (112 coin a call against a rent of a few coin a day): **the prices are first guesses and probably too generous.**
+- **Weak points, plainly:** (a) the trade post uses the dockhouse's picture on its build card and its building was not looked at close up (in the bottom picture it is among the houses behind the piazza). (b) **Grain is not imported**: the game has no grain or bread yet, so the imports are stone, wood and the placeholder fibre. (c) The ship appears 260 m out and sails straight in; from a dock inside a narrow cove it could cross land. (d) No ship is drawn on days it does not call, and nothing is carried between the post and the dock.
+- **What got worse:** coin is now easy to come by with a few winemakers, which loosens the coin balance tuned at v1.76.
+- **Only you can judge:** prices, how often the ship calls, and whether trade should wait for a later town level.
+- **Checks:** rule tests 0 failed in 17 files (trade post 32 checks); the scripted trade PASS; screen check with the trade post pop-up open at 1280 and 1920 wide: 0 faults.
+- **Switch:** `trade_post.json` `on: false`.
+- **Verdict:** `Keep / Tweak / Roll back:`
+
+## v1.92 · Boat routes
+**See it:** open the game (hard refresh); the label reads **v1.92 · Boat routes**. You need two towns, each with a dock, and the receiving town needs a stall for the good. **Functions → click the sending town's dock**; at the bottom press **Carry**, **To** and **Boat** until they read what you want, then **Set up this route**. The next rent day the toast says what the boats carried; click the other town's stall to see "brought by boat".
+![v1.92 routes](godot/screenshots/review/v1.92-routes.jpg)
+*Top: the dock's pop-up with one fish route running (the line with ✕) and the three buttons for another. Bottom: the route's gozzo under sail off the headland between Cala del Ceppo's dock (left) and Porto Vecchio's (right); the rowing boats are the fishers.*
+- **What changed:** goods move between your towns only where you set up a route. A route carries one good, or coin, one way; the boat's type sets how much a trip (gozzo 8, tartana 20, leudo 40) and what it costs a day (1, 2, 4 coin). It takes only what the sending town did not sell that day, or stored goods above what the town keeps back. What arrives is sold from the receiving town's stall beside its own.
+- **The scripted game:** a gozzo carried 7 fish a day from Porto Vecchio to Cala del Ceppo, whose fish stall then had "fish for 7, sold 5 (7 of it brought by boat from another town)" though the town has no fishing family. A route to a town with no dock was refused with the reason.
+- **Claude's read:** the rule is simple and reads clearly in the stall's lines. The panel is three cycling buttons, quick to make but slow to use with many towns and goods.
+- **Weak points, plainly:** (a) "from which store to which store" in the plan became **from which town to which town**: the goods come off the sending town's unsold surplus and go onto the receiving town's stall for that good; store houses are not chosen. (b) "How often" is fixed by the boat's type (the leudo sails every second day), not set freely. (c) The dock's pop-up is now long: founding by boat and the routes share it. (d) The route was proved between two towns on Capraia, not across to another island (the rule does not care, but it was not played). (e) The boat keeps the fishing boats' hours and is drawn making one crossing out and one back each day whatever was carried.
+- **Also in this build:** the **trade post** (Build → Harbour) is already there; it is the next entry, v1.93.
+- **Only you can judge:** the holds and upkeep; whether routes want a proper panel of their own.
+- **Checks:** rule tests 0 failed in 17 files (routes 23 checks); the scripted game PASS; screen check with the dock pop-up open at 1280 and 1920 wide: 0 faults.
+- **Switch:** `routes.json` `on: false`.
+- **Verdict:** `Keep / Tweak / Roll back:`
 
 ## v1.91 · Founding by boat
 **See it:** open the game (hard refresh); the label reads **v1.91 · By boat**. Play Capraia until Porto Vecchio has a dock, a quarry family (the load wants 8 stone), about 90 coin and two families with no job. Then: **Functions → click the dock**; in **Found a town by boat** set the cargo with − and +, press **Load the boat**; press **M**, click **Gia** on the small map; **Build → Well** and click a blue spring ring. The boat sails; a rent day later the town is founded. Draw a lane and approve plots by its well and the settler families move in.
