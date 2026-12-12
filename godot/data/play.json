@@ -167,7 +167,8 @@
   "boat_house",
   "trade_post",
   "outpost",
-  "olive_press"
+  "olive_press",
+  "mule_stable"
  ],
  "services_about": "What the Place button offers while the game rules are on. The old market stall (food without limit) stays in the test field.",
  "test_island": {

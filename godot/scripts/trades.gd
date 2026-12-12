@@ -80,6 +80,8 @@ static func day(w: Dictionary, tid := -1) -> void:
 	for g in w.get("used", {}):                              # G4: what the workshops used up today
 		Records.note(rid, g, "workshops", mini(int(st.get(g, 0)), int(w.used[g])))
 		st[g] = maxi(0, int(st.get(g, 0)) - int(w.used[g]))
+	if w.has("carry"):                                       # C1: what still waits at the makers' for a carrier
+		Towns.book(tid)["carry_queue"] = (w.carry.get("queue", {}) as Dictionary).duplicate()
 	for g in w.get("made", {}):
 		st[g] = int(st.get(g, 0)) + int(w.made[g])
 		Records.note(rid, g, "made", int(w.made[g]))
@@ -226,6 +228,19 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			stalls[k].staffed = true
 			busy[best] = true
 			out.jobs[best] = str(cfg.stalls[stalls[k].kind].job)
+	# C1: the town's carrying for the day. town.carry = {"mules": n, "queue": {"house id/good": units
+	# waiting at the maker's}}; without it carrying is free. Porters = families with no function
+	# that are not selling.
+	var limited: bool = town.has("carry")
+	var tally := {}
+	var queue_in: Dictionary = town.get("carry", {}).get("queue", {})
+	var queue_out := {}
+	if limited:
+		var porters := 0
+		for h in houses:
+			if str(h.get("function", "home")) == "home" and not busy.has(h.id):
+				porters += int(h.get("home_floors", 1))
+		tally = Carrying.start(porters, int(town.carry.get("mules", 0)))
 	# 2. the catch: each fishing family feeds itself, and carries the rest to the nearest stall in reach
 	for h in houses:
 		var fn := str(h.get("function", "home"))
@@ -233,6 +248,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			continue
 		var T: Dictionary = cfg.trades[fn]
 		var fishers := int(h.get("home_floors", 1))
+		var own := [float(fishers) * float(Carrying.cfg.own_work)] if limited else []   # C1: the family's own hands, for its own goods
 		out.jobs[h.id] = str(T.job)
 		var job := str(T.job).to_lower().trim_suffix(" (placeholder)")
 		var made_good := str(T.get("good", T.get("makes", "")))
@@ -247,6 +263,21 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				out.why.append({"good": str(T.makes), "stored": true, "reason": "store_full", "n": stopped, "at": h.at, "id": h.id, "soft": true,   # the player's own choice: no alarm
 					"words": "%d %s famil%s no %s to the stock: it is at its limit (%d)%s" % [stopped, job, "y adds" if stopped == 1 else "ies add", str(T.makes), int(town.limits[T.makes]), " (they still supply the town's hearths)" if T.has("feeds") else ""]})
 				amount = room
+			if limited:                                         # C1: to the town's store, by hand, mule or porter; what is not carried waits here
+				var qk := "%s/%s" % [h.id, str(T.makes)]
+				var waits := int(queue_in.get(qk, 0))
+				var send := mini(amount + waits, maxi(room, 0))
+				var se := INF
+				for k in stores.size():
+					se = minf(se, float(store_eff[k][h.id]))
+				var moved := Carrying.move(tally, send, str(T.makes), se, own)
+				var stays := mini(amount + waits - moved, Carrying.queue_most(fishers * int(T.yield)))
+				if stays > 0:
+					queue_out[qk] = stays
+				if moved < send:
+					out.why.append({"good": str(T.makes), "stored": true, "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
+						"words": "%d %s at a %s's house waiting for a carrier" % [stays, str(T.makes), job]})
+				amount = moved
 			out.made[T.makes] = int(out.made.get(T.makes, 0)) + amount
 			if fishers > 0:                                     # P3: who makes what, and where
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount})
@@ -304,6 +335,13 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if store_eff[k][h.id] <= sd:
 				sd = store_eff[k][h.id]
 				store = k
+		if limited and spare > 0 and (store >= 0 or to >= 0):    # C1: what nobody carries is wasted today
+			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own)
+			if got < spare:
+				G.no_stall += spare - got
+				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
+					"words": "%s for %d families left at a %s's house: waiting for a carrier" % [str(cfg.goods[T.good].get("name", T.good)).capitalize(), spare - got, job]})
+			spare = got
 		if store >= 0:
 			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
 			stores[store].carriers += 1
@@ -326,6 +364,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 					to_stalls.append(l)
 			to_stalls.sort_custom(func(a, b): return a.effort < b.effort)
 			var n := int(st.stock[good])
+			var held := 0
 			if to_stalls.is_empty():
 				out.goods[good].in_store = int(out.goods[good].get("in_store", 0)) + n
 				if n > 0:
@@ -334,10 +373,21 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				continue
 			for i in to_stalls.size():
 				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
+				if limited and share > 0:                           # C1: from the store to the stall
+					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort))
+					if got < share:
+						held += share - got
+					share = got
 				stalls[to_stalls[i].stall].stock += share
 				stalls[to_stalls[i].stall]["from_store"] = int(stalls[to_stalls[i].stall].get("from_store", 0)) + share
 				st.gave["%s/%d" % [good, int(to_stalls[i].stall)]] = share
-			st.passed[good] = n
+			st.passed[good] = n - held
+			if held > 0:
+				st["held"] = st.get("held", {})
+				st.held[good] = held
+				out.goods[good].in_store = int(out.goods[good].get("in_store", 0)) + held
+				out.why.append({"good": good, "reason": "no_carrier", "n": held, "at": services[st.service].at, "id": "service %d" % int(st.service),
+					"words": "%s for %d families waits in a store house for a carrier" % [str(cfg.goods[good].get("name", good)).capitalize(), held]})
 	out["stores"] = stores
 	# 2c. what the town's boat routes brought yesterday goes on its stall of that good (J4)
 	for good in town.get("brought", {}):
@@ -405,6 +455,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		for good in st.stock:
 			if not st.passed.has(good):
 				st.left[good] = int(st.stock[good])
+			elif int(st.get("held", {}).get(good, 0)) > 0:
+				st.left[good] = int(st.held[good])
 		for gk in st.gave:
 			var good := str(gk).get_slice("/", 0)
 			var k := int(str(gk).get_slice("/", 1))
@@ -412,6 +464,9 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			stall_left[k] = int(stall_left[k]) - n
 			st.left[good] = int(st.left.get(good, 0)) + n
 	out.stalls = stalls
+	if limited:
+		tally["queue"] = queue_out
+		out["carry"] = tally
 	out.fed = out.supplied.get("food", {})
 	if out.goods.has("fish"):
 		var F: Dictionary = out.goods.fish

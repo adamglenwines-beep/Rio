@@ -482,6 +482,36 @@ func site_connected(s: Dictionary) -> bool:
 
 ## The families of a town with no job: plain homes that are not a stall's seller (T2).
 ## Returns plot ids, the furthest from the town's well first.
+## C1: what a town's day needs to know about its carriers: its mules (from mule stables that are
+## built) and what waits at its makers' houses. {} while "Carrying free" is on.
+func carry_for(tid: int, svs: Array) -> Dictionary:
+	if not Carrying.on or not Towns.on:
+		return {}
+	var stables := 0
+	for s in svs:
+		if str(s.kind) == "mule_stable" and not s.has("site"):
+			stables += 1
+	return {"carry": {"mules": Carrying.mules(stables), "queue": Towns.book(tid).get("carry_queue", {})}}
+
+
+## C1: the carrying tally of a town's latest day ({} = free).
+func carry_tally(tid: int) -> Dictionary:
+	return (trade_by.get(tid, {}) as Dictionary).get("carry", {})
+
+
+## C1: how fast this town's houses go up (a share of the plain speed).
+func site_carry_speed(tid: int) -> float:
+	if Play.home_cost(Play.families(tid) - 1).is_empty():
+		return 1.0
+	var tally := carry_tally(tid)
+	if tally.is_empty():
+		return 1.0 if Carrying.on == false else Play.carry_speed(jobless_homes(tid).size())
+	var n := 0
+	for s in sites:
+		n += 1 if int(house_town.get(s.id, 0)) == tid else 0
+	return Carrying.site_speed(tally, n, float(Play.cfg.home_cost.no_carrier_speed))
+
+
 func jobless_homes(tid: int) -> Array:
 	var sellers := {}
 	for st in trade.get("stalls", []):
@@ -579,7 +609,11 @@ func records_day() -> void:
 			waiting += 1 if int(house_town.get(s.id, 0)) == tid else 0
 		if waiting > 0 and not Play.home_cost(Play.families(tid) - 1).is_empty():
 			var hands := jobless_homes(tid).size()
-			if Play.carry_speed(hands) < 1.0:
+			if not carry_tally(tid).is_empty():                 # C1: from what the day's carrying left over
+				if site_carry_speed(tid) < 1.0:
+					idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
+						"words": "%d home%s going up at %d%% speed: waiting for a carrier (porters and mules have %d work left, the sites want %d)" % [waiting, "" if waiting == 1 else "s", roundi(site_carry_speed(tid) * 100.0), roundi(Carrying.left(carry_tally(tid))), waiting * int(Carrying.cfg.site_work)]})
+			elif Carrying.on and Play.carry_speed(hands) < 1.0:
 				idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
 					"words": "%d home%s going up slowly: %d famil%s free to carry, %d wanted" % [waiting, "" if waiting == 1 else "s", hands, "y" if hands == 1 else "ies", int(Play.cfg.home_cost.carriers_wanted)]})
 		var shipped := {}
@@ -960,7 +994,10 @@ func sites_day() -> String:
 				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Load one at a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
 		var conn := site_connected(s)
-		var got := Founding.deliver(s.site, int(fb.stock.get("stone", 0)), int(fb.purse), conn)
+		var can_stone := int(fb.stock.get("stone", 0))             # C1: the stone goes with what the day's carrying left over
+		if conn and not carry_tally(from).is_empty():
+			can_stone = Carrying.site_units(carry_tally(from), can_stone, "stone")
+		var got := Founding.deliver(s.site, can_stone, int(fb.purse), conn)
 		fb.stock["stone"] = int(fb.stock.get("stone", 0)) - int(got.stone)
 		fb.purse = int(fb.purse) - int(got.coin)
 		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
@@ -1942,7 +1979,7 @@ func _build_sites(delta: float) -> void:
 		if not _carry.has(tid):                                 # K6: counted once per town, twice a second, not per site per frame
 			_carry[tid] = 1.0
 			if Towns.on and not Play.home_cost(Play.families(tid) - 1).is_empty():
-				_carry[tid] = Play.carry_speed(jobless_homes(tid).size())
+				_carry[tid] = site_carry_speed(tid)
 		var carry := float(_carry[tid])
 		s.t = float(s.t) + delta * float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0)) * carry
 		if float(s.t) >= float(Play.cfg.building.seconds) or not stages_on():
@@ -1996,7 +2033,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}, households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -4925,6 +4962,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\n" + good_lines(str(Trades.cfg.stalls[s.kind].good))
 	if s.kind == "wood_store" and wood_lines() != "":
 		body.text += "\n" + wood_lines()
+	if s.kind == "mule_stable":                                # C1
+		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
+		body.text += "
+" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	if Trades.cfg.get("stores", {}).has(s.kind):                # a store house (A2): what it holds and which stalls it supplies
 		body.text = "Producers in reach carry their goods here, and it passes them to the stalls you choose below."
@@ -5371,6 +5412,11 @@ func _ui() -> void:
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
 	var lim_btn: Button
+	var carry_btn: Button
+	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
+		Carrying.on = not Carrying.on
+		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
+		refresh(false))
 	lim_btn = _button(more_box, " Production limits and reserves: %s " % ("on" if Limits.on else "off"), "P4: a town's limit on a stored good stops its makers adding to the stock above it; a reserve keeps workshops from using the last of an input. Set them on the Production screen. Off = every setting is ignored", func():
 		Limits.on = not Limits.on
 		lim_btn.text = " Production limits and reserves: %s " % ("on" if Limits.on else "off")
