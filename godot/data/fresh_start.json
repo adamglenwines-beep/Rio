@@ -528,6 +528,18 @@
    "rings": 16
   },
   {
+   "do": "export",
+   "goods": [
+    "wine",
+    "lemons",
+    "fish",
+    "shellfish",
+    "tiles",
+    "pottery"
+   ],
+   "say": "M3: the trading ship also buys roof tiles and spare pots"
+  },
+  {
    "do": "function",
    "trade": "quarry",
    "near": [
