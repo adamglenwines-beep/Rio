@@ -170,11 +170,11 @@ understand and correct the issue." Factorio's production screen is the model.
   of the stone they were built with (from the CC0 library, tinted where needed). **Roofs:** slate
   if the town has slate, terracotta tiles otherwise. Behind a switch "Local materials". *Done
   when* the review pictures show towns on different islands looking a little different.
-- [in progress: run/M3] **M3 · Clay pit and potter.** Clay pit on a marked clay spot; a **potter** house function
+- [x] v1.110 **M3 · Clay pit and potter.** Clay pit on a marked clay spot; a **potter** house function
   (ground floor workshop, own colour) makes pottery and roof tiles. Pottery stall. Each clay pit
   has a colour, which the town's pots take. *Done when* pottery reaches a stall and tests cover
   it.
-- [ ] **M4 · Lime kiln; level 1 is rough stone.** A placeable **lime kiln** (stone + fuel makes
+- [in progress: run/M4] **M4 · Lime kiln; level 1 is rough stone.** A placeable **lime kiln** (stone + fuel makes
   lime; Blender model, gozzo treatment). **Level 1 houses are rough stone with no plaster** (Adam
   asked whether level 1 could be non-lime; Claude's pick: stone, not brick, as Cinque Terre
   houses are local stone). Upgrading to level 2 needs lime plaster. The look goes behind the
