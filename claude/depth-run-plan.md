@@ -174,13 +174,13 @@ understand and correct the issue." Factorio's production screen is the model.
   (ground floor workshop, own colour) makes pottery and roof tiles. Pottery stall. Each clay pit
   has a colour, which the town's pots take. *Done when* pottery reaches a stall and tests cover
   it.
-- [in progress: run/M4] **M4 · Lime kiln; level 1 is rough stone.** A placeable **lime kiln** (stone + fuel makes
+- [x] v1.111 **M4 · Lime kiln; level 1 is rough stone.** A placeable **lime kiln** (stone + fuel makes
   lime; Blender model, gozzo treatment). **Level 1 houses are rough stone with no plaster** (Adam
   asked whether level 1 could be non-lime; Claude's pick: stone, not brick, as Cinque Terre
   houses are local stone). Upgrading to level 2 needs lime plaster. The look goes behind the
   "Local materials" switch. *Done when* a level 1 house is bare stone, its upgrade uses lime, and
   tests cover it.
-- [ ] **M5 · Wealth shown in the plaster.** Adam's bands (poor under 30% of needs met, middle 30
+- [in progress: run/M5] **M5 · Wealth shown in the plaster.** Adam's bands (poor under 30% of needs met, middle 30
   to 79%, rich 80% and over) drive plaster condition, shutter paint and tidiness on plastered
   houses, using what the kit and wall paint already have. Behind a switch. *Done when* the three
   bands show side by side in the review pictures.
