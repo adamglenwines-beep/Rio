@@ -2547,7 +2547,7 @@ were in the island run.
 - Other islands have no cliff rocks, fallen rocks, terrace walls or vines (`sea.json islands[].decoration`), to keep
   the start-up short.
 
-### J2 · Giannutri and Palmaria → v1.90 · Giannutri, Palmaria
+### J2 · Giannutri and Palmaria → v1.90 · New islands
 - Built by the same helper session on `run/J2`. **Palmaria is a stand-in** (invented outline); said so in `REVIEW.md`.
 - **Reading taken:** "first-playable steps on each" = a first town founded there in a fresh game, by script
   (`--playisland=NAME`); reaching them from Capraia's town is J3.

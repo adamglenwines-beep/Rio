@@ -83,7 +83,7 @@ layout buttons draw a ready-made town.
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
 ## v1.90 · Giannutri and Palmaria
-**See it:** open the game (hard refresh); the label reads **v1.90 · Giannutri, Palmaria**. Press **M**, click **Gia** on the small map, choose **Build → Well** and click a blue spring ring; then Roads, Approve and Functions as on Capraia. (Do this in a fresh game: once Capraia has a town, a well elsewhere is a site that needs a lane to it, which cannot cross the sea. Founding by boat is the next chunk.)
+**See it:** open the game (hard refresh); the label reads **v1.90 · New islands**. Press **M**, click **Gia** on the small map, choose **Build → Well** and click a blue spring ring; then Roads, Approve and Functions as on Capraia. (Do this in a fresh game: once Capraia has a town, a well elsewhere is a site that needs a lane to it, which cannot cross the sea. Founding by boat is the next chunk.)
 ![v1.90 sea](godot/screenshots/review/v1.90-sea.jpg)
 *The three islands from 900 m up: Capraia left, Palmaria (stand-in) top right, Giannutri bottom right.*
 ![v1.90 Giannutri](godot/screenshots/review/v1.90-giannutri.jpg)
