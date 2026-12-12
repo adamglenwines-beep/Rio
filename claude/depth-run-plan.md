@@ -238,10 +238,10 @@ understand and correct the issue." Factorio's production screen is the model.
   drop is steep, blended into the ground at the edges. The rules see the flattened ground, so
   houses line it. Levelling costs stone, more on steeper ground. *Done when* a piazza on a slope
   is flat, houses front it, and the cost rises with slope in tests.
-- [in progress: run/L2] **L2 · Piazza size counts for town level.** As `claude/town-levels.md` drafts: the largest
+- [x] v1.121 **L2 · Piazza size counts for town level.** As `claude/town-levels.md` drafts: the largest
   qualifying piazza's area is one requirement from the middle levels up (not the lowest one or
   two). Thresholds in data. *Done when* the town-level panel shows piazza size and tests cover it.
-- [ ] **L3 · Terraces follow the contours.** Adam dislikes the "unnatural, perfectly straight"
+- [in progress: run/L3] **L3 · Terraces follow the contours.** Adam dislikes the "unnatural, perfectly straight"
   terraces. Terrace lines follow the hill's contours with a gentle wobble, wall height varies with
   steepness, terraces are narrower where it is steep, runs end in irregular tapering shapes
   against rock, and there is the odd stair between levels. Behind a switch "Natural terraces".
