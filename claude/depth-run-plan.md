@@ -248,11 +248,11 @@ understand and correct the issue." Factorio's production screen is the model.
   *Done when* before/after views of the terraces are in the review entry.
 
 ### Part 8: V · Looks, as switches
-- [in progress: run/V1] **V1 · Trade colours, finished.** Adam's decision: each trade sets its house colour
+- [x] v1.123 **V1 · Trade colours, finished.** Adam's decision: each trade sets its house colour
   strongly (each house a slightly different shade, neighbours differ); plain homes pale lime or
   cream with a small share in soft colour. Check what is already in, finish it for every trade
   this run adds, on by default. *Done when* a town view shows every trade readable at a glance.
-- [ ] **V2 · Pots and plants by rule.** Place the plants pack (pots, window boxes, balcony
+- [in progress: run/V2] **V2 · Pots and plants by rule.** Place the plants pack (pots, window boxes, balcony
   flowers) on houses, stairs and the piazza by rule (density, slope, clear of doors and routes),
   in the town's clay colour. Behind a switch, more on wealthier houses. *Done when* a street and
   the piazza are dressed in the review pictures.
