@@ -3134,7 +3134,7 @@ Checklist:
 - [x] 4. Issue 21, a founding well is free → v1.143
 - [x] 5. Issue 19, goods keep for different times → v1.144
 - [x] 6. Issue 1, well on a slope shows the sea → v1.145
-- [ ] 7. Tools: issues 2 (→ v1.146), 14, 6, 7, 5
+- [ ] 7. Tools: issues 2 (→ v1.146), 14 (→ v1.147), 6, 7, 5
 - [ ] 8. Information: issues 10, 9
 - [ ] 9. Issue 4, boats float
 
@@ -3188,3 +3188,12 @@ Checklist:
 - **Decided without asking:** the neutral tool opens what is clicked (the same pop-ups as Functions), so a player
   can always look at things without risk; one Esc both gives up what is in progress and comes back to it.
 - Checked: `--esctest` PASS, UI check at 1600 x 900 0 faults, full fresh start PASS, rule tests 0 failed.
+
+### v1.147 · Build ghost, turn and snap (issue 14)
+- **Decided without asking:** turning is in quarter turns, so footprints stay square to the map and no overlap rule
+  had to change (free turning would need turned footprints everywhere). Snapping puts the building's side against
+  the nearest lane within 6 m; it does not turn it to face the lane (buildings have no known front yet). The ghost
+  is drawn through houses so a red one is never hidden. Steeper ground is left to item A of the follow-on run.
+- Found on the way: the picture code hid every preview, so the ghost could not be photographed; pictures with
+  `--ghost=` now keep it.
+- Checked: `--ghosttest` PASS, full fresh start PASS, rule tests 0 failed.

@@ -2,6 +2,7 @@
  "autosave": true,
  "quick_save_slot": "1",
  "replan_match_m": 3.0,
+ "place": {"about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). snap = a whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.", "snap": true, "snap_m": 6.0, "snap_gap": 0.6, "ghost_step": 0.4, "ok_colour": [0.4, 0.95, 0.45, 0.45], "no_colour": [0.95, 0.3, 0.25, 0.45]},
  "replan_about": "Issue 12: when the plan is worked out again, each house (its families, their levels, roof, stone, approvals) goes to the nearest new plot within replan_match_m metres.",
  "saving_about": "v1.141: autosave = the game saves itself to the Autosave slot every rent day. quick_save_slot = where Ctrl+S saves. Saves are in user://saves (the browser keeps them in its own storage for the site).",
  "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",

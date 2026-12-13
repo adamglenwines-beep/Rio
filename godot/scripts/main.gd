@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.146 · No tool until you pick one (Esc)"
+const VERSION := "v1.147 · Build ghost, turn and snap"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -598,6 +598,92 @@ func _ready() -> void:
 						(nd as Node3D).visible = false
 						hid += 1
 			print("Hide sea: %d meshes hidden" % hid)
+		if arg.begins_with("--ghost=") and field:           # issue 14, for pictures: the Build tool's ghost for kind:x:z:turn
+			var gp := arg.trim_prefix("--ghost=").split(":")
+			field.place_kind = gp[0]
+			field.set_tool("place")
+			field.place_turn = int(gp[3]) if gp.size() > 3 else 0
+			field._hover = Vector2(float(gp[1]), float(gp[2])) if gp[1] != "lane" else Vector2.ZERO
+			field._hover_ok = true
+			if gp[1] == "lane":                                  # the first spot beside the first lane where it can go
+				var ln: Array = Array(field.plots.lines[0].pts)
+				Towns.book(0).purse = int(Towns.book(0).purse) + 500
+				for i in range(2, ln.size() * 2 - 4):
+					var li := 2 + i / 2
+					if li >= ln.size() - 1:
+						break
+					var dq: Vector2 = ((ln[li + 1] as Vector2) - (ln[li - 1] as Vector2)).normalized()
+					var hv: Vector2 = (ln[li] as Vector2) + Vector2(-dq.y, dq.x) * 5.0 * (1.0 if i % 2 == 0 else -1.0)
+					if field.place_service(gp[0], field.place_spot(gp[0], hv), false, true) == "":
+						field._hover = hv
+						break
+			field._update_ghost()
+			field._draw_preview()
+			print("Ghost: %s at %s: %s (preview surfaces %d)" % [gp[0], field._ghost.get("at"), field._ghost.get("why"), field.preview_mi.mesh.get_surface_count() if field.preview_mi.mesh else -1])
+			for fr in 30:
+				await get_tree().process_frame
+			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
+			var c3 := get_viewport().get_camera_3d()
+			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg == "--ghosttest" and field:                  # issue 14 (with --freshstart --freshdays=N): ghost, snap to a lane, turn, dry run
+			var res := []
+			var ok := true
+			var kind := "store_house"
+			for kk in Households.cfg.services:
+				var SK = Households.cfg.services[kk]
+				if SK is Dictionary and SK.has("half") and PlotField.can_turn(kk) and not is_equal_approx(float(SK.half[0]), float(SK.half[1])) and Coin.cost_stone(kk) < 30:
+					kind = kk
+					break
+			res.append("building: " + kind)
+			var b0 := Towns.book(0)
+			b0.purse = int(b0.purse) + 1000
+			b0.stock["stone"] = int(b0.stock.get("stone", 0)) + 200
+			b0.stock["wood"] = int(b0.stock.get("wood", 0)) + 200
+			var lane: Array = Array(field.plots.lines[0].pts)
+			var found := {}
+			for i in range(2, lane.size() - 2, 3):
+				var q: Vector2 = lane[i]
+				var dq: Vector2 = ((lane[i + 1] as Vector2) - (lane[i - 1] as Vector2)).normalized()
+				for sd in [1.0, -1.0]:
+					for turn in [0, 1]:
+						if found.has(turn):
+							continue
+						field.place_turn = turn
+						var hov: Vector2 = q + Vector2(-dq.y, dq.x) * sd * 5.0
+						var spot: Vector2 = field.place_spot(kind, hov)
+						var n0: int = field.services.size()
+						var p0: int = int(b0.purse)
+						var why: String = field.place_service(kind, spot, false, true)
+						if field.services.size() != n0 or int(b0.purse) != p0:
+							ok = false
+							res.append("a dry run changed the town!")
+						if why != "":
+							continue
+						var nd: Dictionary = field.plots.nearest(spot)
+						var sq: Array = PlotField.service_keep(kind, spot, 0.0, turn)
+						var gap := 1e9
+						for c in sq:
+							gap = minf(gap, float(field.plots.nearest(c).dist))
+						var real: String = field.place_service(kind, spot)
+						var sv: Dictionary = field.services[-1]
+						res.append("turn %d: snapped %.1f m from the lane's middle, nearest corner %.1f m from it, dry run ok, real placing '%s', turn kept %d" % [turn, float(nd.dist), gap, real, int(sv.get("turn", 0))])
+						ok = ok and real == "" and int(sv.get("turn", 0)) == turn and gap >= field.plots.half_w - 0.05 and gap < field.plots.half_w + 2.0
+						found[turn] = true
+			if found.size() < 2:
+				ok = false
+				res.append("found no spot to try")
+			var S: Dictionary = Households.cfg.services[kind]
+			var k1: Array = PlotField.service_keep(kind, Vector2.ZERO, 0.0, 1)
+			ok = ok and is_equal_approx(absf((k1[0] as Vector2).x), float(S.half[1])) and is_equal_approx(absf((k1[0] as Vector2).y), float(S.half[0]))
+			res.append("a quarter turn swaps width and depth: %s" % str(k1))
+			var hh: Dictionary = field.plots.houses[0]
+			field.place_turn = 0
+			var n1: int = field.services.size()
+			var why2: String = field.place_service(kind, hh.c, false, true)
+			ok = ok and why2 != "" and field.services.size() == n1
+			res.append("on a house: '%s'" % why2)
+			print("Ghost test: %s: %s" % ["PASS" if ok else "FAIL", " | ".join(res)])
+			get_tree().quit()
 		if arg == "--esctest" and field:                    # issue 2: the game opens on the neutral tool; Esc comes back to it from any tool
 			var res := ["start " + field.tool]
 			for t in ["draw", "approve", "place", "use", "delete"]:
@@ -5217,7 +5303,7 @@ func _shots(dir: String) -> void:
 		sea_map.visible = with_ui
 	if field:
 		field.get_node("PlotUI").visible = with_ui
-		field.preview_mi.visible = false
+		field.preview_mi.visible = " --ghost=" in " " + " ".join(OS.get_cmdline_user_args())   # issue 14: pictures of the Build tool's ghost
 		if field.game_ui:                                    # the game's screen: only in pictures that ask for it
 			field.game_ui.hidden = not with_ui
 			field.game_ui.set_test(field.game_ui.test_open)

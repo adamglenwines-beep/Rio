@@ -1540,6 +1540,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.147 · Build ghost, turn and snap (13 Dec 2026, unattended run, item 7: issue 14)
+- **Ghost:** with Build chosen, the footprint of the building follows the mouse, green where it can go and red where
+  it cannot; the reason ("There is a house there.", "The ground is too steep...") is in the hint above the tool bar.
+  It is a dry run of `place_service(kind, at, false, true)`: every check, nothing changed (`dry` returns just before
+  anything is paid or placed). Worked out again when the mouse has moved `play.json place.ghost_step` (0.4 m).
+  Drawn on top of houses and roofs (`ghost_mat`, no depth test) so it is never hidden.
+- **Snap to roads:** a whole building within `place.snap_m` (6 m) of a lane goes against it, its side
+  `place.snap_gap` (0.6 m) from the lane's edge (`place_spot`). Wells, harbour pieces and stalls are placed as before.
+- **Turn:** R and T turn a whole building a quarter turn either way (`place_turn`; saved as the service's `turn`).
+  Width and depth swap, so every footprint stays square to the map and all the overlap rules hold
+  (`service_keep(kind, at, extra, turn)`); the drawn building, its terrace and its footing over water turn with it.
+  Buildings that already face something by rule (osteria, trade post, harbour pieces, camps) are not turned.
+- **Not done here:** steeper ground for buildings: that is item A of the follow-on run (`claude/follow-on-run-plan.md`).
+- Checks: `--play --freshstart --freshdays=15 --ghosttest` (a dry run changes nothing; snapped next to the lane at
+  both turns; placed for real with the turn kept; a quarter turn swaps width and depth; a dry run on a house says
+  no): PASS. Pictures: `--ghost=kind:x:z:turn` (or `kind:lane:0:turn` for the first good spot by the first lane);
+  previews now show in pictures taken with it (`docs/progress/v1.147/`).
+
 ## v1.146 · No tool until you pick one (13 Dec 2026, unattended run, item 7: issue 2)
 - The game opens on a neutral tool, `select`: a click on a house or building opens it (as Functions does), and
   nothing is drawn or placed. Roads, Approve plots, Build and Functions are chosen from the tool bar as before;

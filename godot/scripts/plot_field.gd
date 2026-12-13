@@ -102,6 +102,7 @@ var yards_mi := MeshInstance3D.new()
 var plots_mi := MeshInstance3D.new()
 var preview_mi := MeshInstance3D.new()
 var preview_mat := StandardMaterial3D.new()
+var ghost_mat: StandardMaterial3D                  # issue 14: the Build tool's ghost, seen through houses and roofs
 var flat_mat := StandardMaterial3D.new()
 var status: Label
 var draw_btn: Button
@@ -231,6 +232,9 @@ func _ready() -> void:
 	preview_mat.vertex_color_use_as_albedo = true
 	preview_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	preview_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ghost_mat = preview_mat.duplicate()
+	ghost_mat.no_depth_test = true
+	ghost_mat.render_priority = 10
 	flat_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	flat_mat.vertex_color_use_as_albedo = true
 	preview_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1379,13 +1383,13 @@ static func service_square(at: Vector2, extra := 0.0) -> Array:
 
 
 ## The ground a placed thing keeps free of houses: its square, or for a town's well the whole piazza (W1).
-static func service_keep(kind: String, at: Vector2, extra := 0.0) -> Array:
+static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> Array:
 	if Towns.is_well(kind):
 		return Towns.piazza(at, extra)
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	if S is Dictionary and S.has("half"):                       # a whole building (B1): its own footprint, [half wide, half deep]
-		var hx := float(S.half[0]) + extra
-		var hz := float(S.half[1]) + extra
+		var hx := float(S.half[turn % 2]) + extra               # issue 14: a quarter turn swaps width and depth
+		var hz := float(S.half[(turn + 1) % 2]) + extra
 		return [at + Vector2(-hx, -hz), at + Vector2(hx, -hz), at + Vector2(hx, hz), at + Vector2(-hx, hz)]
 	return service_square(at, extra)
 
@@ -1399,7 +1403,7 @@ func _keep_clear(list: Array) -> Array:
 		return list
 	var squares := []
 	for s in services:
-		squares.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear)))
+		squares.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear), int(s.get("turn", 0))))
 	var gone := {}
 	for i in list.size():
 		for sq in squares:
@@ -2974,8 +2978,9 @@ func springs() -> Array:
 ## there. Returns "" or the reason it may not.
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
-func place_service(kind: String, at: Vector2, take_plots := false) -> String:
+func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	var clicked := at
+	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
 	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
@@ -3034,10 +3039,11 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		if best < 0:
 			return str(NK.why)
 		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
-	var own := service_keep(kind, at)
+	var own := service_keep(kind, at, 0.0, turn)
+	dry_at = at
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if whole_building(kind) or whole_building(str(s.kind)):
-			if Plots._overlap(own, service_keep(str(s.kind), s.at)):
+			if Plots._overlap(own, service_keep(str(s.kind), s.at, 0.0, int(s.get("turn", 0)))):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var over_water := {}                                       # X4: it stands out over the water on a footing
 	if whole_building(kind) and hill:                         # and they want fairly level, dry ground
@@ -3056,7 +3062,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 				return "Too close to the water for a %s." % Households.cfg.services[kind].name
 			if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
 				return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
-	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
+	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0, turn)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
 			if Towns.is_well(kind):
@@ -3064,7 +3070,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
 	var taken := approved_under(sq) if Play.on else []        # F3: approved plots are never taken silently
 	if not taken.is_empty() and not take_plots:
-		_take_warn = {"kind": kind, "at": clicked}
+		if not dry:
+			_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
 	if not over_water.is_empty():                              # X4: on its footing, floor above the sea
@@ -3074,7 +3081,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		var fz := float(Households.cfg.services[kind].half[1])
 		placed.y = height(at.x, at.y + fz)
 		placed["low"] = placed.y
-		for c in service_keep(kind, at):
+		for c in service_keep(kind, at, 0.0, turn):
 			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
@@ -3104,6 +3111,8 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			return poor
 		if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
 			return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
+		if dry:                                                 # issue 14: the ghost asks "could it go here?" and changes nothing
+			return ""
 		if not free_well:
 			Coin.pay(kind, payer)
 		else:
@@ -3137,6 +3146,10 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 					send_boat(at)
 			elif not later_well:
 				show_town(0)
+	if dry:
+		return ""
+	if turn != 0:
+		placed["turn"] = turn
 	placed.merge(extra)
 	if placed.has("pad_y"):
 		Levelling.pads.append({"at": at, "r": Levelling.radius(), "y": float(placed.pad_y)})
@@ -3154,6 +3167,49 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 
 ## Is this placed thing a whole building with its own footprint (B1's piazza-scene buildings,
 ## F4's Blender-made ones)? They keep clear of other placed things and want fairly level ground.
+## Issue 14: the place tool's ghost follows the mouse: where a click would put the building, and
+## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
+## when the mouse has moved a little or the building was turned.
+func _update_ghost() -> void:
+	var spot := place_spot(place_kind, _hover)
+	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
+		return
+	dry_at = spot
+	var why := place_service(place_kind, spot, false, true)
+	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
+	note = why
+	if game_ui:
+		game_ui.update.call_deferred()
+
+
+## Issue 14: can this kind be turned with R / T? Whole buildings that do not face something by rule.
+static func can_turn(kind: String) -> bool:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return S.has("half") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") and not Towns.is_well(kind) and not bool(S.get("own_base", false))
+
+
+## Issue 14: where a click with the Build tool puts a whole building: next to the nearest lane if
+## one is within snap metres (its side against the lane's edge), else where the mouse is.
+func place_spot(kind: String, at: Vector2) -> Vector2:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	var P: Dictionary = Play.cfg.get("place", {})
+	if not S.has("half") or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty() or not bool(P.get("snap", true)):
+		return at
+	var n := plots.nearest(at)
+	if n.path < 0 or float(n.dist) > float(P.get("snap_m", 6.0)):
+		return at
+	var q: Vector2 = n.point
+	var dir := at - q
+	if dir.length() < 0.01:
+		return at
+	dir = dir.normalized()
+	var t := place_turn if can_turn(kind) else 0
+	var hx := float(S.half[t % 2])
+	var hz := float(S.half[(t + 1) % 2])
+	var reach := absf(dir.x) * hx + absf(dir.y) * hz            # how far the footprint reaches towards the lane
+	return q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + reach)
+
+
 static func whole_building(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	return S.has("building") or bool(S.get("own_base", false))
@@ -3240,7 +3296,7 @@ func remove_service(at: Vector2) -> bool:
 			if game_ui:
 				game_ui.toast(note)
 			return false
-	var sq := service_keep(str(gone.kind), gone.at, float(Households.cfg.services.clear))
+	var sq := service_keep(str(gone.kind), gone.at, float(Households.cfg.services.clear), int(gone.get("turn", 0)))
 	if Play.on:
 		if gone.has("site"):                                    # what was carried there goes back to the town that sent it
 			var fb := Towns.book(int(gone.site.get("from", 0)))
@@ -3364,6 +3420,9 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 		pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": R}
 
 
+var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
+var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
+var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
 
@@ -3601,15 +3660,20 @@ func services_changed() -> void:
 		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
 			var tl := float(s.low) - 0.8
 			var tt := float(s.y) - 0.08
-			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
+			var th := int(s.get("turn", 0)) % 2
+			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), Basis.IDENTITY, stone)
 		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 			var hw: Array = S.get("half", [pad, pad])
+			if int(s.get("turn", 0)) % 2 == 1:
+				hw = [hw[1], hw[0]]
 			var fb := float(s.over_water.bed) - 0.6
 			var ft := float(s.y) - 0.04
 			var wc: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
 			mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), Basis.IDENTITY, Color(wc[0], wc[1], wc[2]))
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
+		if int(s.get("turn", 0)) != 0 and not S.has("sit"):     # issue 14: turned by the player when placed
+			root.rotation.y += int(s.turn) * PI * 0.5
 		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
 			var LG: Dictionary = C.services.stall_legs
 			var lg := Sit.legs(s.at, LG.feet, height)
@@ -5824,6 +5888,27 @@ func _draw_preview() -> void:
 			var q0 := _hover + Vector2(cos(a0), sin(a0)) * (r - 0.3)
 			var q1 := _hover + Vector2(cos(a1), sin(a1)) * (r - 0.3)
 			mb.quad("preview", _g3(p0, 0.2), _g3(p1, 0.2), _g3(q1, 0.2), _g3(q0, 0.2), Vector3.UP, ring)
+	elif tool == "place" and not _ghost.is_empty():           # issue 14: the building's footprint where a click would put it
+		var ok := str(_ghost.why) == ""
+		var gc: Array = (Play.cfg.get("place", {}) as Dictionary).get("ok_colour" if ok else "no_colour", [0.4, 0.95, 0.45, 0.5] if ok else [0.95, 0.3, 0.25, 0.5])
+		var col := Color(gc[0], gc[1], gc[2], gc[3])
+		var sq := service_keep(str(_ghost.kind), _ghost.at, 0.0, int(_ghost.turn))
+		var lift := 0.25
+		for k in sq.size():
+			var a: Vector2 = sq[k]
+			var b: Vector2 = sq[(k + 1) % sq.size()]
+			var nn := Vector2(-(b - a).y, (b - a).x).normalized() * 0.18
+			mb.quad("ghost", _g3(a - nn, lift), _g3(a + nn, lift), _g3(b + nn, lift), _g3(b - nn, lift), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
+		if sq.size() == 4:
+			mb.quad("ghost", _g3(sq[0], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[3], lift - 0.05), Vector3.UP, col)
+			mb.quad("ghost", _g3(sq[3], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[0], lift - 0.05), Vector3.UP, col)
+		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
+			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
+			var S2: Dictionary = Households.cfg.services[str(_ghost.kind)]
+			var reach := float(S2.half[(int(_ghost.turn) + 1) % 2])
+			var fc: Vector2 = (_ghost.at as Vector2) + fwd * (reach + 0.6)
+			var side := Vector2(-fwd.y, fwd.x) * 1.2
+			mb.quad("ghost", _g3(fc - side, lift), _g3(fc + side, lift), _g3(fc + side + fwd * 0.5, lift), _g3(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
 	elif tool == "delete" and _hover_ok:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
@@ -5838,7 +5923,7 @@ func _draw_preview() -> void:
 			var n := Vector2(-(b - a).y, (b - a).x).normalized() * 0.22
 			mb.quad("preview", _v3(a - n, lift), _v3(a + n, lift), _v3(b + n, lift), _v3(b - n, lift), Vector3.UP, Color(1.0, 0.9, 0.2, 0.95))
 		mb.box("preview", _v3(ph.c, lift + float(ph.floors) * 3.0 + 4.0 if show_houses else lift + 1.2), Vector3(1.1, 1.1, 1.1), Basis(Vector3.UP, PI / 4) * Basis(Vector3.RIGHT, PI / 4), Color(1.0, 0.9, 0.2, 0.95))
-	preview_mi.mesh = mb.commit({"preview": preview_mat})
+	preview_mi.mesh = mb.commit({"preview": preview_mat, "ghost": ghost_mat})
 
 
 # ---------------------------------------------------------------- mouse and keys
@@ -5858,6 +5943,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			_ground_under(e.position)
+			if tool == "place" and _hover_ok:                     # issue 14: the ghost follows the mouse
+				_update_ghost()
 			_draw_preview()
 		elif tool == "approve" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
 			_ground_under(e.position)                         # dragging the brush over the plots
@@ -5898,6 +5985,13 @@ func _unhandled_input(e: InputEvent) -> void:
 					set_tool("select")
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
+			KEY_R, KEY_T:
+				if tool == "place" and can_turn(place_kind) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
+					_ghost = {}
+					if _hover_ok:
+						_update_ghost()
+					_draw_preview()
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
@@ -5917,8 +6011,10 @@ func _click() -> void:
 		_paint(Input.is_key_pressed(KEY_SHIFT))
 		return
 	if tool == "place":
+		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
 		var again: bool = not _take_warn.is_empty() and str(_take_warn.kind) == place_kind and (_take_warn.at as Vector2).distance_to(_hover) <= float(Play.cfg.approve.take_again)
-		note = place_service(place_kind, _hover, again)       # a second click on the same spot agrees to give the plots up (F3)
+		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
+		_ghost = {}
 		if note == "":
 			note = "Placed a %s." % Households.cfg.services[place_kind].name
 		_status()
