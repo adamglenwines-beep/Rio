@@ -3335,5 +3335,5 @@ Checklist:
 - Not built (differs from the mockup): no street name (houses have none), no "+1 storey" wording beyond one line, pips
   are one per need (a "two kinds of food" need is one pip, not two), and the reason for a short material is the
   game's own words, not a build hint.
-- Checked: `--housecard` (click the house, three tabs by clicks, on-screen check, Upgrade by a click) PASS;
+- Checked: `--housecard` (click the house, three tabs by clicks, on-screen check, Upgrade by a click) PASS; fresh start PASS; rule tests 0 failed;
   `--laddertest` PASS; pictures at 1280x720, 1600x900, 1920x1080 on the PC renderer.
