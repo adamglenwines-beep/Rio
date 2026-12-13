@@ -1540,6 +1540,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.164 · Town card, store lines, carrying (13 Dec 2026, overnight run, item 10)
+- **The well's card (issue 17)** in the house card's style: the town's picture with its level badge, its name, level
+  and families; a banner for the next level (amber with how many things it still wants, green when everything is
+  there); tiles for its houses at L2+, L3+, L4+ and L5, its families, coin and stone, each edged red until it meets what
+  the next level wants; the missing things as short red lines; and a bar per need (the share of families who have it,
+  green from 80%, amber from 50%, red below). A second tab, **Piazza and perks**, holds the piazza's height, its Raise,
+  Lower and Enlarge buttons and the perks (two to a row; the perk's text is in its tooltip). "Take it away" and "Close"
+  share a row. Words in `ui.json house_card.well_words`.
+- **The coin tooltip (issue 17)** now says first: "Poor families pay 0 rent: n of your N families are poor", then the
+  other bands' rent.
+- **Store house lines (issue 15):** each stall in a store's reach says what it got today ("got fish for 30 families
+  today"), or why nothing ("nothing today: no plain cloth came into this store"), or that it is switched off, and how
+  much more waited for a carrier. Words in `ui.json store_words`.
+- **Carrying per good (issue 13):** the carrying tally now counts each good by how it went (its makers' own hands,
+  porters, mules, carts) and how much waited; the production screen shows that line for the chosen good under the
+  day's summary. Words in `ui.json carry_words`.
+- Checks through the clicks: `--wellclick` (the tiles match the town's counts, the second tab opens by a click, the
+  card is on screen), `--storeclick` (places a store house, reads each stall's line, switches the first off by a click),
+  `--carrycheck` (opens Production by its button, clicks the most-carried good, compares the line with the tally; reads
+  the coin tooltip).
+
 ## v1.163 · The house card (13 Dec 2026, overnight run, item 9, first round)
 - Clicking a house opens a new card, laid out after Adam's mockup ("Borgo house card"): a gold-framed panel with the
   job's picture and a level badge (L1-L5), the house's name, town, level, floors and families, and a banner saying how

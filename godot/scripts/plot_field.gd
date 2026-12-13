@@ -202,6 +202,7 @@ var clear_btn: Button
 var head_lbl: Label
 var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
 static var saved_services := []              # placed things, kept while the scene is reloaded: {"land", "kind", "at"}
+var well_tab := 0                            # issue 17: the town card's open tab (0 town, 1 piazza and perks)
 var card_tab := 0                            # overnight 9: the house card's open tab (0 needs, 1 families, 2 function)
 var _card_for := ""
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
@@ -7042,12 +7043,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				(bt as Button).custom_minimum_size.x = (float(GameUI.cfg.house_card.width) - 8.0) * 0.5
 				(bt as Button).tooltip_text = (bt as Button).text.strip_edges() + "\n" + (bt as Button).tooltip_text
-			if str(group[0]) == "Perk_":                          # the perks scroll with the needs
-				var list: Node = picker_box.find_child("CardBody", true, false).get_child(0)
-				picker_box.remove_child(grid)
-				var ph := HouseCard._label(list, str(GameUI.cfg.house_card.well_words.get("perks_head", "Perks")), "heading")
-				ph.name = "PerksHead"
-				list.add_child(grid)
+
 		var last := picker_box.get_children().filter(func(c): return c is Button)   # Take it away and Close side by side
 		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains("Take it away"):
 			var row := HBoxContainer.new()
@@ -7056,6 +7052,43 @@ func _fill_service_popup(s: Dictionary) -> void:
 				picker_box.remove_child(bt)
 				row.add_child(bt)
 				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var wc: Node = picker_box.find_child("WellCard", true, false)   # the Piazza and perks tab: the levelling, the piazza's buttons, the perks
+		var part := VBoxContainer.new()
+		part.name = "PiazzaPart"
+		part.add_theme_constant_override("separation", 8)
+		for c in picker_box.get_children():
+			if c == body and body.visible or str(c.name) in ["PiazzaGrid", "PiazzaUp", "PiazzaDown", "PiazzaGrow", "Perk_Grid"] or str(c.name).begins_with("Perk_"):
+				if str(c.name) in ["Perk_Grid"] or str(c.name).begins_with("Perk_"):
+					if part.find_child("PerksHead", false, false) == null:
+						HouseCard._label(part, str(GameUI.cfg.house_card.well_words.get("perks_head", "Perks")), "heading").name = "PerksHead"
+				picker_box.remove_child(c)
+				part.add_child(c)
+		if part.get_child_count() > 0:
+			wc.add_child(part)
+			var tabs := HBoxContainer.new()
+			tabs.name = "Tabs"
+			wc.add_child(tabs)
+			wc.move_child(tabs, wc.get_node("TownPart").get_index())
+			var names: Array = GameUI.cfg.house_card.well_words.get("tabs", ["TOWN", "PIAZZA AND PERKS"])
+			for i in names.size():
+				var tb := _button(tabs, " %s " % str(names[i]), "", func():
+					well_tab = i
+					_fill_service_popup(s))
+				tb.name = "Tab%d" % i
+				tb.flat = true
+				tb.add_theme_font_size_override("font_size", 13)
+				tb.add_theme_color_override("font_color", GameUI.col("heading") if i == well_tab else GameUI.col("quiet"))
+				if i == well_tab:
+					var u := StyleBoxFlat.new()
+					u.bg_color = Color(0, 0, 0, 0)
+					u.border_color = HouseCard.colour("frame")
+					u.border_width_bottom = 2
+					u.content_margin_left = 8
+					u.content_margin_right = 8
+					for st in ["normal", "hover", "pressed"]:
+						tb.add_theme_stylebox_override(st, u)
+			(wc.get_node("TownPart") as Control).visible = well_tab == 0
+			part.visible = well_tab == 1
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 	picker.visible = true
 

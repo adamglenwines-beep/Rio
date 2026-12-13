@@ -603,6 +603,11 @@ static func well(field, tid: int, box: VBoxContainer) -> void:
 	banner.add_theme_stylebox_override("panel", bns)
 	card.add_child(banner)
 	_label(banner, btxt, "text", colour("banner_text"))
+	var town_part := VBoxContainer.new()                       # the Town tab; plot_field adds the Piazza tab beside it
+	town_part.name = "TownPart"
+	town_part.add_theme_constant_override("separation", 8)
+	card.add_child(town_part)
+	card = town_part
 	# houses by level, with what the next level wants
 	var W: Dictionary = (Towns.cfg.town_levels.levels as Array)[mini(lv, top - 1)] if lv < top else {}
 	var tiles := HBoxContainer.new()

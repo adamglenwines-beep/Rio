@@ -859,6 +859,18 @@ func _ready() -> void:
 				if wa.begins_with("--wellshot="):
 					await get_tree().process_frame
 					get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--wellshot="))
+			var t1 := field.picker_box.find_child("Tab1", true, false) as Button   # the second tab, by a click
+			if t1 != null:
+				await _click_control(t1)
+				await get_tree().process_frame
+				var pp := field.picker_box.find_child("PiazzaPart", true, false) as Control
+				okw = okw and field.well_tab == 1 and pp != null and pp.is_visible_in_tree() and field.game_ui.check(field.picker) == 0
+				for wa in OS.get_cmdline_user_args():
+					if wa.begins_with("--wellshot="):
+						get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--wellshot=").replace(".png", "_tab2.png"))
+				var t0 := field.picker_box.find_child("Tab0", true, false) as Button
+				if t0 != null:
+					await _click_control(t0)
 			print("Well click: %s: %s" % ["PASS" if okw else "FAIL", (txt.substr(txt.find("Town level"), 300) if txt.find("Town level") >= 0 else txt.left(300)).replace("\n", " | ")])
 			get_tree().quit()
 		if arg == "--storeclick" and field:                 # issue 15: a store house's line per stall, through the clicks
@@ -937,7 +949,7 @@ func _ready() -> void:
 							gb = bt
 					if gb == null:
 						ok = false
-						notes.append("no button for " + best)
+						notes.append("no button for %s (screen open %s, %d goods: %s; Production button at %s)" % [best, str(pr.visible), pr.goods_box.get_child_count(), str(pr.goods_box.get_children().map(func(c): return c.text if c is Button else c.name).slice(0, 4)), str(pbtn.get_global_rect())])
 					else:
 						await _click_control(gb)
 						await get_tree().process_frame

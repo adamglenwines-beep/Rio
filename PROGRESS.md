@@ -3337,3 +3337,10 @@ Checklist:
   game's own words, not a build hint.
 - Checked: `--housecard` (click the house, three tabs by clicks, on-screen check, Upgrade by a click) PASS; fresh start PASS; rule tests 0 failed;
   `--laddertest` PASS; pictures at 1280x720, 1600x900, 1920x1080 on the PC renderer.
+
+### v1.164 · Town card, store lines, carrying (item 10: issues 17, 15, 13)
+- **Decided without asking:** issue 17's "other pop-ups" were done for the well only (as the brief put it first); the
+  dock, stalls and workshops keep their text pop-ups. The well card's piazza buttons and perks went to a second tab, as
+  on one card they pushed it off a 900-pixel screen. The store lines count a stall's goods in families, as the rest of
+  the game does. Carrying is shown for the last day only (no chart yet).
+- Checked: `--wellclick`, `--storeclick`, `--carrycheck` PASS (see README); fresh start PASS; rule tests 0 failed.

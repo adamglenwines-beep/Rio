@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.164 | Town card, store lines, carrying | The well opens a town card like the house card (tiles, bars per need, a Piazza and perks tab). The coin tooltip says first that poor families pay 0 rent. Store houses say what each stall got today or why not. The production screen says how the chosen good was carried. | none | |
 | v1.163 | The house card | Clicking a house opens a gold-framed card after your mockup: picture with a level badge, a banner (how many needs missing, or ready), tabs for needs, families and function, needs with pictures, reason lines and pips, cost tiles, an L1-L5 ladder, the auto-upgrade tick box and one Upgrade button. | none (the old text pop-up is gone in the game; the test field keeps it) | |
 | v1.162 | Cloth, clothes and luxuries | New Blender-made table displays: dyed cloth bolts (one unrolled over the edge), folded garment stacks, and a luxury display (open spice chest, glass bottles and goblets, lace). | none | |
 | v1.161 | Props put to use | The bread stall shows focaccia and bread; an oil jar at the oil stall, the olive mill at the press, a wine press and amphorae at the osteria, a lime bin, a salt tub, a vegetable crate and chestnuts. | none | |

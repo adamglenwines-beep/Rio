@@ -645,7 +645,11 @@
    "due": "%d settler famil%s still to come: approve plots round this well.",
    "perks": "Perks: %s. Points to spend: %d.",
    "no_perks": "none yet",
-   "perks_head": "Perks (one development point each)"
+   "perks_head": "Perks (one development point each)",
+   "tabs": [
+    "TOWN",
+    "PIAZZA AND PERKS"
+   ]
   }
  },
  "coin_tip": "Poor families pay %d rent: %d of your %d families are poor. Getting by pays %d a rent day, prosperous %d.",
