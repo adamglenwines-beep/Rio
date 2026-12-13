@@ -1006,15 +1006,16 @@ func _ready() -> void:
 			var w0: Vector2 = Towns.book(htid).at
 			var best := Vector2.RIGHT
 			var bh := -INF
-			for k in 32:
+			for k in 32:                                         # the way the ground climbs highest within 100 m
 				var d := Vector2.from_angle(TAU * k / 32.0)
-				var q := w0 + d * 40.0
-				if field.height(q.x, q.y) > bh:
-					bh = field.height(q.x, q.y)
-					best = d
-			var lane := []                                       # up from the well to about 15 m...
+				for r in [40.0, 70.0, 100.0]:
+					var q: Vector2 = w0 + d * float(r)
+					if field.height(q.x, q.y) > bh:
+						bh = field.height(q.x, q.y)
+						best = d
+			var lane := []                                       # up from the well to about 15 m (or where it stops climbing)...
 			var p0 := w0 + best * 12.0
-			while field.height(p0.x, p0.y) < 15.0 and p0.distance_to(w0) < 200.0:
+			while field.height(p0.x, p0.y) < 15.0 and p0.distance_to(w0) < 200.0 and field.height(p0.x + best.x * 5.0, p0.y + best.y * 5.0) > field.height(p0.x, p0.y) - 0.5:
 				lane.append(p0)
 				p0 += best * 5.0
 			lane.append(p0)

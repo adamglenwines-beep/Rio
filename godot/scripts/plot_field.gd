@@ -4939,7 +4939,28 @@ func _draw_bases() -> void:
 						mb.quad("stone", _v3(a0, top - bh), _v3(a1, top - bh), _v3(a1, top + 0.01), _v3(a0, top + 0.01), out3, band)
 						mb.quad("stone", _v3(p0, top + 0.01), _v3(p1, top + 0.01), _v3(a1, top + 0.01), _v3(a0, top + 0.01), Vector3.UP, band)
 						mb.quad("stone", _v3(p0, top - bh), _v3(p1, top - bh), _v3(a1, top - bh), _v3(a0, top - bh), Vector3.DOWN, band.darkened(0.3))
-				if not lane or w.len < 3.0:
+				if w.len < 3.0:
+					continue
+				if not lane:                                   # v1.168: a tall base facing away from the lanes: barred vents high up
+					if str(w.get("face", "")) == "party" or not B.has("back_vent_from"):
+						continue
+					var dir3b := Vector3(w.dir.x, 0, w.dir.y)
+					var basis_b := Basis(dir3b, Vector3.UP, out3)
+					var last_u := -INF
+					for kb in segs:
+						var hb: float = minf(hs[kb], hs[kb + 1])
+						var ub := (float(kb) + 0.5) / segs * float(w.len)
+						if hb < float(B.back_vent_from) or ub < 0.9 or ub > float(w.len) - 0.9 or ub - last_u < float(B.back_vent_every):
+							continue
+						var ctrb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ub
+						var vyb: float = fy - float(B.back_vent_below)
+						var offb: float = 0.07 + minf(float(B.batter_max), lean * (fy - vyb + 0.4)) + 0.02
+						var c3b := _v3(ctrb + (w.out as Vector2) * offb, vyb)
+						mb.box("stone", c3b, Vector3(0.74, 0.54, 0.10), basis_b, band)
+						mb.box("hole", c3b + out3 * 0.03, Vector3(0.52, 0.32, 0.08), basis_b)
+						for bar in 3:
+							mb.box("stone", c3b + out3 * 0.06 + dir3b * (-0.13 + 0.13 * bar), Vector3(0.025, 0.32, 0.03), basis_b, Color(0.16, 0.15, 0.14))
+						last_u = ub
 					continue
 				# openings in a base that faces a lane: one cellar door where it is tall enough,
 				# otherwise small vents
@@ -5058,7 +5079,23 @@ func _kit_bases() -> void:
 					put.call("base_2400", names[rng.randi() % names.size()], xf.translated(Vector3(0, -drop, 0) + out3 * (0.0 if party else minf(float(B.batter_max), lean * drop))))
 				if most > float(B.band_from) and not party:
 					put.call("base_2400", P.band, xf)
-			if not lane or w.len < 3.0:
+			if w.len < 3.0:
+				continue
+			if not lane:                                       # v1.168: a tall base facing away from the lanes (the valley side of a hillside house): barred vents high up
+				if str(w.get("face", "")) == "party" or not B.has("back_vent_from"):
+					continue
+				var basis_b := Basis(x3, Vector3.UP, out3)
+				var last_u := -INF
+				for kb in segs:
+					var hb: float = minf(hs[kb], hs[kb + 1])
+					var ub := (float(kb) + 0.5) / segs * float(w.len)
+					if hb < float(B.back_vent_from) or ub < 0.9 or ub > float(w.len) - 0.9 or ub - last_u < float(B.back_vent_every):
+						continue
+					var ctrb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ub
+					var vyb: float = fy - float(B.back_vent_below)
+					var offb: float = top_out + minf(float(B.batter_max), lean * (fy - vyb))
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis_b, _v3(ctrb + (w.out as Vector2) * offb, vyb)), km)
+					last_u = ub
 				continue
 			# openings in a base that faces a lane: one cellar door where it is tall enough,
 			# otherwise small vents

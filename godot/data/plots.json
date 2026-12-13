@@ -139,7 +139,7 @@
   "wall_min": 0.9,
   "wall_thick": 0.36,
   "base": {
-   "about": "The stone base under a house on a slope (v1.24). batter: how far the foot leans out per metre of height (batter_lane on a wall facing a lane, so the lane stays clear), up to batter_max. A stone band band_h high, standing band_out proud, runs along the top wherever more than band_from of base shows. On a lane: a cellar door door_w by door_h where at least door_from of base shows; where between vent_from and door_from shows, a barred vent every few metres with chance vent_chance.",
+   "about": "The stone base under a house on a slope (v1.24). batter: how far the foot leans out per metre of height (batter_lane on a wall facing a lane, so the lane stays clear), up to batter_max. A stone band band_h high, standing band_out proud, runs along the top wherever more than band_from of base shows. On a lane: a cellar door door_w by door_h where at least door_from of base shows; where between vent_from and door_from shows, a barred vent every few metres with chance vent_chance. v1.168: a base facing away from every lane (the valley side of a house on a steep hillside) gets a small barred vent every back_vent_every metres, back_vent_below under the floor line, where more than back_vent_from of it shows, so a tall blank wall reads as a store below the house.",
    "batter": 0.09,
    "batter_lane": 0.04,
    "batter_max": 0.32,
@@ -150,7 +150,10 @@
    "door_w": 1.0,
    "door_h": 1.7,
    "vent_from": 0.95,
-   "vent_chance": 0.5
+   "vent_chance": 0.5,
+   "back_vent_from": 2.2,
+   "back_vent_every": 3.0,
+   "back_vent_below": 0.9
   },
   "court": {
    "about": "Courtyards on a slope (v1.25). The open ground inside a closed block, if at least min_area, is levelled: at one height when the hill rises no more than one_level_max across it, otherwise in straight terraces across the slope, about `terrace` apart in height and between strip_min and strip_max wide, each held by a rubble wall.",
