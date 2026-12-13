@@ -934,7 +934,8 @@ func _ready() -> void:
 				var pr = field.game_ui.production
 				if not pr.visible:
 					ok = false
-					notes.append("the Production button did not open the screen")
+					var hov := get_viewport().gui_get_hovered_control()
+					notes.append("the Production button did not open the screen (mouse at %s, under it %s, modal %s, disabled %s)" % [str(get_viewport().get_mouse_position()), str(hov.get_path()) if hov else "nothing", str(get_viewport().gui_get_focus_owner()), str(pbtn.disabled)])
 				var best := ""
 				var bn := 0
 				for g in field.trade_by.get(0, {}).get("carry", {}).get("goods", {}):
