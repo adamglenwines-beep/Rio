@@ -966,6 +966,32 @@ func send_boat(site_at: Vector2) -> String:
 	return ""
 
 
+## X5: gather the depth run's switches at the end of the Test tools, in groups under headings
+## (data/ui.json test_groups). Only the order changes; every button keeps what it does.
+func _group_test_switches() -> void:
+	var G: Dictionary = GameUI.cfg.get("test_groups", {})
+	if G.is_empty():
+		G = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui.json")).get("test_groups", {})
+	var moved := 0
+	var wanted := 0
+	for grp in G.get("groups", []):
+		var head := Label.new()
+		head.text = str(grp.heading)
+		head.name = "TestGroup_" + str(grp.heading).get_slice(" ", 0) + str(grp.heading).get_slice(" ", 1)
+		GameUI.style_label(head, "heading")
+		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		head.custom_minimum_size.x = 200.0
+		more_box.add_child(head)
+		for st in grp.starts:
+			for c in more_box.get_children():
+				if c is Button and (c as Button).text.strip_edges().begins_with(str(st)) and c.get_index() < head.get_index():
+					more_box.move_child(c, more_box.get_child_count() - 1)
+					moved += 1
+					break
+			wanted += 1
+	print("Test tools: %d of %d depth-run switches grouped" % [moved, wanted])
+
+
 ## X3: the island a spot is on, by name ("" = open sea or not the island map).
 func isle_name_at(at: Vector2) -> String:
 	if land != "island":
@@ -6796,6 +6822,7 @@ func _ui() -> void:
 	more_btn = _button(box, " Test tools + " if Play.on else " Test tools - ", "The switches and ready-made layouts used for testing the look of the town. Folded away while the game rules are on.", func():
 		more_box.visible = not more_box.visible
 		more_btn.text = " Test tools - " if more_box.visible else " Test tools + ")
+	_group_test_switches()
 	box.add_child(more_box)
 	more_box.visible = not Play.on
 	box = more_box                                           # everything below goes into the fold

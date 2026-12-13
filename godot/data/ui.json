@@ -283,5 +283,51 @@
    ]
   }
  ],
- "_build_groups_about": "F3: the Build strip is one slim row of these groups; clicking one opens only its cards, and picking a card closes them again so the ground is clear for placing. kinds = the placeable things in the group; a thing no group names goes to the one marked rest. sizes.group_button and group_height = the size of a group's button."
+ "_build_groups_about": "F3: the Build strip is one slim row of these groups; clicking one opens only its cards, and picking a card closes them again so the ground is clear for placing. kinds = the placeable things in the group; a thing no group names goes to the one marked rest. sizes.group_button and group_height = the size of a group's button.",
+ "test_groups": {
+  "_about": "X5: the switches the depth run added (v1.95 to v1.129) are gathered at the end of the Test tools panel in these groups and this order, under these headings. A button is matched by the start of its words. Switches not listed stay where they were.",
+  "groups": [
+   {
+    "heading": "Game rules of the depth run (off = as before that version)",
+    "starts": [
+     "Carrying free",
+     "Boat loading free",
+     "Docks matter",
+     "Boats free",
+     "Boat routes",
+     "Routes from store houses",
+     "Boats steer round land",
+     "Sea chart",
+     "Building over water",
+     "Upgrades automatic",
+     "Needs after Manor Lords",
+     "House levels 4 and 5",
+     "Lime",
+     "Mills and works",
+     "Olive press needed",
+     "Stone origins",
+     "Portoro for the fountain and church",
+     "Piazza levelling",
+     "Piazza size counts",
+     "Production limits and reserves",
+     "Production records"
+    ]
+   },
+   {
+    "heading": "Looks of the depth run",
+    "starts": [
+     "Trade colours",
+     "Local materials",
+     "Wealth shown on houses",
+     "Pots by rule",
+     "Natural terraces",
+     "Other islands dressed",
+     "Cargo on deck",
+     "Stall legs reach the ground",
+     "Show boat courses",
+     "Frame time shown"
+    ]
+   }
+  ]
+ }
 }

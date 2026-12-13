@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.130 · Tidy-up (13 Dec 2026, depth run chunk X5)
+- `plot_field.gd`: `_group_test_switches()` (called once the Test tools are built) moves the depth run's switches
+  to the end of `more_box` under headings from `ui.json` `test_groups`; prints how many it grouped.
+- `main.gd`: `sea_map_panel`, shifted left by the Test tools panel's width while that panel is visible.
+- `TUNING.md`: a table of every switch of the depth run.
+- Checks: rule tests 0 failed in 38 files; fresh start PASS in 99 days (in a separate copy, on v1.129's commit;
+  this version changes no rules); UI pictures 0 faults. Download: index.pck 62501200 bytes.
+
 ## v1.129 · Over the water (13 Dec 2026, depth run chunk X4)
 - New `scripts/water_build.gd` (`WaterBuild`): `allows(kind)`, `check(kind, lo, hi, min_y)`, `stone(lo, floor)`.
   Data `data/water_build.json`. Test `tests/water_build_test.gd` (9 checks).

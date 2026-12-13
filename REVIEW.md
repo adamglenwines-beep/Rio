@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.130 | Tidy-up | The depth run's 31 switches are gathered at the end of Test tools under two headings (game rules, looks); the small sea map no longer hides under the Test tools panel; `TUNING.md` opens with a table of every switch the run added. | none (only the order changes) | |
 | v1.129 | Over the water | A store house, boat house, osteria or trade post can now stand partly over shallow water (up to 3 m deep) with one side on the shore. It sits on a stone footing that costs 3 stone a metre from the sea bed to its floor; deeper water is refused with the depth. | Test tools, Building over water | |
 | v1.128 | Sea chart | Islands no boat has reached are drawn as an old chart (parchment, contour lines, inked coast, nothing marked) and show "?" on the small map. Send a boat from a dock's Boats page to explore one; a well or a camp can be placed only on a charted island. | Test tools, Sea chart | |
 | v1.127 | Portoro | Portoro is now wanted: a town needs 3 pieces in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's 18 stone must be Portoro. Rules only; no new look. | Test tools, Portoro for the fountain and church | |
@@ -120,6 +121,29 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.130 · Tidy-up
+**See it:** open the game (hard refresh); the label reads **v1.130 · Tidy-up**. Open **Test tools** and scroll to the bottom: the switches this run added stand under **Game rules of the depth run** and **Looks of the depth run**.
+![v1.130 tidy-up](godot/screenshots/review/v1.130-tidy.jpg)
+*Left: v1.128 at 1280x720 with Test tools open: the small sea map ("Pal", "Cap", "Gia", "Sea") shows through the bottom of the panel. Right: v1.130: the map moves left of the panel while it is open.*
+- **What changed (X5):**
+  - **Test tools:** the 31 switches added from v1.95 to v1.129 were scattered through the list in the order they were made. They now sit at the end under two headings, rules first (the ones to turn off when isolating a problem), then looks. Only the order changed; the order and the headings are data (`ui.json` `test_groups`).
+  - **The small sea map** moves left of the Test tools panel while the panel is open (it was hidden under it at every screen size).
+  - **`TUNING.md`** now opens with one table of every switch the depth run added: what each turns off, and since which version.
+  - Checked at 1280x720 with the new parts open: the dock's Boats page with both Explore buttons (picture below), the dockhouse's pop-up, Test tools. 0 faults from the screen check.
+![dock boats page](godot/screenshots/review/v1.130-dock-boats.jpg)
+- **Fresh-start game:** unchanged by this; PASS (see Checks).
+- **Claude's read:** a small, safe tidy-up. The Test tools list is still very long (it scrolls); a proper settings screen with tabs would be the next step.
+- **Weak points, plainly:**
+  - (a) The headings are plain labels; there is no folding of a group.
+  - (b) At 1280x720 the moved small map sits close to the "Sun follows the game clock" tick box.
+  - (c) The goal card's heading reads "every goal reached" without the town's name in one picture (not changed here; noticed only).
+  - (d) Not done: a tidy-up of the pop-ups' wording across the run (each was checked when it was made).
+- **Only you can judge:** whether the grouped switches are easy to find with a mouse on your screen.
+- **Checks:** rule tests 0 failed in 38 files. Fresh start PASS in 99 days (rules unchanged since v1.129). UI check 0 faults on the pictures above. Download 62501200 bytes (59.6 MiB).
+- **Switch:** none (only the order of the buttons and the map's place change).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.129 · Over the water
 **See it:** open the game (hard refresh); the label reads **v1.129 · Over the water**. Choose Build and a **store house** (or a boat house, the osteria or the trade post) and click at the water's edge: it can now stand half out over the sea, on a stone footing. Click further out, where it is deep, to see the reason it gives.
