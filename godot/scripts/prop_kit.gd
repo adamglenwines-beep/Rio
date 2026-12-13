@@ -14,7 +14,7 @@ static var hull_profile := PackedFloat32Array()        # the gozzo's half-width 
 const PROFILE_STEP := 0.25
 const PROFILE_N := 29         # samples from -3.5 m to +3.5 m along the boat
 
-const ROUGH := {"Water": 0.08, "Iron": 0.5, "Marble": 0.35, "Glass": 0.1, "HullPaint": 0.55, "HullTrim": 0.55}
+const ROUGH := {"Water": 0.08, "Iron": 0.5, "Marble": 0.35, "Glass": 0.1, "GlassGreen": 0.12, "GlassBlue": 0.12, "Brass": 0.4, "HullPaint": 0.55, "HullTrim": 0.55}
 # Scene colours where the Blender preview colour sits badly in this scene's light.
 const TINT := {
 	"Stone": Color(0.66, 0.63, 0.58), "Wood": Color(0.50, 0.37, 0.25), "Rope": Color(0.70, 0.60, 0.43),

@@ -198,6 +198,311 @@
      }
     },
     "far_of": "linen_bolts_tex"
+   },
+   "cloth_bolts_tex": {
+    "file": "kit/props/textured/cloth_bolts_tex.glb",
+    "description": "Overnight 8: table display for the cloth stall: bolts of dyed and undyed cloth (madder red, saffron, woad green, indigo, natural, bleached) with a visible weave, the top one unrolled over the front edge. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "Rope",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.65,
+     "h": 0.19,
+     "min_z": 0.0
+    },
+    "tris": 4288,
+    "file_kb": 638,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.11,
+       "min_z": 0.0
+      },
+      "tris": 580
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.65,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 1452
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.65,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 2256
+     }
+    },
+    "far": "cloth_bolts_tex_far"
+   },
+   "cloth_bolts_tex_far": {
+    "file": "kit/props/textured/cloth_bolts_tex_far.glb",
+    "description": "Low-detail distance version of cloth_bolts_tex (same nodes and footprint).",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.64,
+     "h": 0.19,
+     "min_z": 0.0
+    },
+    "tris": 666,
+    "file_kb": 94,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.1,
+       "min_z": 0.0
+      },
+      "tris": 72
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.64,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 252
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.64,
+       "h": 0.19,
+       "min_z": 0.0
+      },
+      "tris": 342
+     }
+    },
+    "far_of": "cloth_bolts_tex"
+   },
+   "garments_tex": {
+    "file": "kit/props/textured/garments_tex.glb",
+    "description": "Overnight 8: table display for the clothing stall: folded shirts, skirts and shawls in coloured stacks, a striped shawl over the front edge at Fill2. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.64,
+     "h": 0.14,
+     "min_z": 0.0
+    },
+    "tris": 1410,
+    "file_kb": 456,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.08,
+       "min_z": 0.0
+      },
+      "tris": 128
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.11,
+       "min_z": 0.0
+      },
+      "tris": 296
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.64,
+       "h": 0.14,
+       "min_z": 0.0
+      },
+      "tris": 986
+     }
+    },
+    "far": "garments_tex_far"
+   },
+   "garments_tex_far": {
+    "file": "kit/props/textured/garments_tex_far.glb",
+    "description": "Low-detail distance version of garments_tex (same nodes and footprint).",
+    "slots": [
+     "Wood",
+     "Linen",
+     "LinenEnd",
+     "LinenStripe"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.63,
+     "h": 0.14,
+     "min_z": 0.0
+    },
+    "tris": 422,
+    "file_kb": 66,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.08,
+       "min_z": 0.0
+      },
+      "tris": 40
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.11,
+       "min_z": 0.0
+      },
+      "tris": 96
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.63,
+       "h": 0.14,
+       "min_z": 0.0
+      },
+      "tris": 286
+     }
+    },
+    "far_of": "garments_tex"
+   },
+   "luxury_display": {
+    "file": "kit/props/textured/luxury_display.glb",
+    "description": "Overnight 8: table display for the luxury stall: an open spice chest with six spices, green and blue glass bottles and goblets, lace on a board. Fill0-2.",
+    "slots": [
+     "Wood",
+     "Brass",
+     "Saffron",
+     "Pepper",
+     "Cinnamon",
+     "Clove",
+     "Nutmeg",
+     "GlassGreen",
+     "Cork",
+     "GlassBlue",
+     "Turmeric",
+     "Lace"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.58,
+     "h": 0.42,
+     "min_z": -0.12
+    },
+    "tris": 3816,
+    "file_kb": 212,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.24,
+       "min_z": -0.12
+      },
+      "tris": 632
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.42,
+       "min_z": -0.12
+      },
+      "tris": 1232
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.42,
+       "min_z": -0.12
+      },
+      "tris": 1952
+     }
+    },
+    "far": "luxury_display_far"
+   },
+   "luxury_display_far": {
+    "file": "kit/props/textured/luxury_display_far.glb",
+    "description": "Low-detail distance version of luxury_display (same nodes and footprint).",
+    "slots": [
+     "Wood",
+     "Brass",
+     "Saffron",
+     "Pepper",
+     "Cinnamon",
+     "Clove",
+     "Nutmeg",
+     "GlassGreen",
+     "Cork",
+     "GlassBlue",
+     "Turmeric",
+     "Lace"
+    ],
+    "size_m": {
+     "w": 0.88,
+     "d": 0.58,
+     "h": 0.42,
+     "min_z": -0.12
+    },
+    "tris": 3144,
+    "file_kb": 142,
+    "variants": {
+     "Fill0": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.24,
+       "min_z": -0.12
+      },
+      "tris": 408
+     },
+     "Fill1": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.42,
+       "min_z": -0.12
+      },
+      "tris": 1008
+     },
+     "Fill2": {
+      "size_m": {
+       "w": 0.88,
+       "d": 0.58,
+       "h": 0.42,
+       "min_z": -0.12
+      },
+      "tris": 1728
+     }
+    },
+    "far_of": "luxury_display"
    }
   }
  }

@@ -159,6 +159,27 @@ def focaccia(out, quick):
     shot(cam, tables + [pr], (0.15, -1.0, 0.7), os.path.join(out, "focaccia-game-distance.jpg"), lens=50, margin=0.06)
 
 
+def stallgoods(out, quick):
+    """Overnight 8: the cloth, clothing and luxury displays, each at Fill2 on a stall table, and their fill levels."""
+    TABLE_H = 0.84
+    names = ["cloth_bolts_tex", "garments_tex", "luxury_display"]
+    tops = {}
+    for i, nm in enumerate(names):
+        x = -1.3 + i * 1.3
+        load(os.path.join(P, "market", "stall_table.glb"), (x, 0, 0), keep="Plain")
+        tops[nm] = load(os.path.join(P, "textured", nm + ".glb"), (x, 0, TABLE_H + 0.004), keep="Fill2")
+    fills = []
+    for j, nm in enumerate(names):
+        for i in range(3):
+            fills += load(os.path.join(P, "textured", nm + ".glb"), (-1.1 + i * 1.1, -3.0 - j * 1.0, 0.0), keep=f"Fill{i}")
+    cam = C.setup_render_scene(res=(1800, 1100), samples=24 if quick else 48)
+    hook_ao()
+    for nm in names:
+        shot(cam, tops[nm], (0.25, -1.0, 0.8), os.path.join(out, nm + "-close.jpg"), lens=60)
+    shot(cam, sum(tops.values(), []), (0.1, -1.0, 0.7), os.path.join(out, "stallgoods-row.jpg"), lens=50, margin=0.05)
+    shot(cam, fills, (0.0, -0.8, 1.2), os.path.join(out, "stallgoods-fills.jpg"), lens=60, margin=0.03)
+
+
 def linen(out, quick):
     new = load(os.path.join(P, "textured", "linen_bolts_tex.glb"), (1.0, 0, 0), keep="Fill2")
     old = load(os.path.join(P, "goods", "linen_bolts.glb"), (-1.0, 0, 0), keep="Fill2")
@@ -202,4 +223,4 @@ if __name__ == "__main__":
     which, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    {"focaccia": focaccia, "linen": linen, "lod": lod}[which](out, "--quick" in sys.argv)
+    {"focaccia": focaccia, "linen": linen, "lod": lod, "stallgoods": stallgoods}[which](out, "--quick" in sys.argv)

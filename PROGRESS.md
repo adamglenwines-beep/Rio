@@ -3317,3 +3317,9 @@ Checklist:
   yet); the vegetable crate and chestnut basket at the market stall. End cap, quay corner and street steps not
   placed (reasons in the README).
 - Checked: `--propcheck` (every prop present); fresh start PASS; rule tests 0 failed; before/after pictures.
+
+### v1.162 · Cloth, clothes and luxuries on the stalls (item 8)
+- **Decided without asking:** two cloth displays on the cloth stall's table, two garment displays on the clothing
+  stall's, one luxury display on the luxury stall's; dyes chosen as old Ligurian ones (madder, saffron, woad, walnut,
+  indigo). The luxury stall shows glassware, spices and lace rather than cloth.
+- Checked: Blender renders from the files; in the game on the PC renderer; fresh start PASS; rule tests 0 failed.

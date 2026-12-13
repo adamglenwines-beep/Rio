@@ -4047,6 +4047,8 @@ func services_changed() -> void:
 					continue
 				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
 					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
+					if flag("--fullstalls"):                       # for pictures: every stall shown full
+						variant = pr.variant_by_stock[(pr.variant_by_stock as Array).size() - 1]
 				var pcols := building_colours(s)
 				if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
 					pcols = pcols.duplicate()

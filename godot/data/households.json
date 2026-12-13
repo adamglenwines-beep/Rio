@@ -848,13 +848,28 @@
      "yaw": 0
     },
     {
-     "prop": "linen_bolts",
+     "prop": "garments_tex",
      "at": [
-      0,
+      -0.5,
       0.84,
       0
      ],
-     "yaw": 0
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "garments_tex",
+     "at": [
+      0.5,
+      0.84,
+      0
+     ],
+     "yaw": 0,
+     "variant": "Fill1"
     },
     {
      "prop": "basket_stack",
@@ -1508,14 +1523,32 @@
      "yaw": 0
     },
     {
-     "prop": "linen_bolts",
+     "prop": "cloth_bolts_tex",
      "at": [
-      0,
+      -0.5,
       0.84,
       0
      ],
      "yaw": 0,
-     "variant": "Fill2"
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "cloth_bolts_tex",
+     "at": [
+      0.5,
+      0.84,
+      0
+     ],
+     "yaw": 180,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     }
    ],
    "box": [
@@ -1541,14 +1574,18 @@
      "yaw": 0
     },
     {
-     "prop": "linen_bolts",
+     "prop": "luxury_display",
      "at": [
       0,
       0.84,
       0
      ],
      "yaw": 0,
-     "variant": "Fill2"
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
     }
    ],
    "box": [
@@ -1763,5 +1800,6 @@
    "5": 80
   }
  },
- "props_about_overnight7": "Overnight 7 (v1.161): goods props made earlier and never placed, now set out by the buildings that use them (props lists): focaccia and bread displays and a bread board at the bread stall (it showed no bread before); an oil jar at the oil stall; the olive mill in front of the olive press; a wine press and amphorae at the osteria; a lime bin at the lime kiln; a salt tub at the salting house; a vegetable crate and a chestnut basket at the market stall. The charcoal heap is kept for later (no charcoal burner yet)."
+ "props_about_overnight7": "Overnight 7 (v1.161): goods props made earlier and never placed, now set out by the buildings that use them (props lists): focaccia and bread displays and a bread board at the bread stall (it showed no bread before); an oil jar at the oil stall; the olive mill in front of the olive press; a wine press and amphorae at the osteria; a lime bin at the lime kiln; a salt tub at the salting house; a vegetable crate and a chestnut basket at the market stall. The charcoal heap is kept for later (no charcoal burner yet).",
+ "props_about_overnight8": "Overnight 8 (v1.162): the cloth, clothing and luxury stalls show new table displays made in Blender with the textured-cloth method (tools/kit/props/textured.py): cloth_bolts_tex (dyed and undyed bolts, one unrolled over the edge), garments_tex (folded stacks, a striped shawl), luxury_display (an open spice chest, glass bottles and goblets, lace). They replace the plain linen_bolts on those stalls."
 }

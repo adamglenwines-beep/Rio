@@ -1540,6 +1540,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.162 · Cloth, clothes and luxuries on the stalls (13 Dec 2026, overnight run, item 8)
+- Three new table displays in Blender with the textured-cloth method of `linen_bolts_tex` (v1.46; one woven texture,
+  colour multiplied into the baked shading), in `tools/kit/props/textured.py`, listed in `kit_textured.json`, files in
+  `kit/props/textured/`:
+  - `cloth_bolts_tex` (cloth stall): bolts in madder red, saffron, woad green, indigo, walnut, natural and bleached,
+    with the weave showing, tied with twine; the top one unrolled over the table's front edge, its folded end hanging.
+    580 / 1,452 / 2,256 triangles at Fill0-2.
+  - `garments_tex` (clothing stall): folded shirts, skirts and shawls in coloured stacks; a striped shawl over the edge
+    at Fill2. 128 / 296 / 986 triangles.
+  - `luxury_display` (luxury stall): an open spice chest with a brass band and six spices (saffron, pepper, cinnamon,
+    clove, nutmeg, turmeric), green and blue glass bottles with corks, two blue goblets, and lace on a dark board.
+    632 / 1,232 / 1,952 triangles. Glass and brass get a little shine (`prop_kit.gd ROUGH`).
+- The stalls use them by stock (`households.json services.*_stall.props`), replacing the plain `linen_bolts`.
+- `python3 tools/kit/props/textured_render.py stallgoods OUT` renders them from the exported files. Contact sheet and
+  close-ups (Blender) and the stalls in the game (PC renderer) in `docs/progress/v1.162/`.
+- Honest read: the bolts read best; the garment stacks look a little like books from above (flat folds, dark edges);
+  the lace is a plain scalloped mat (no openwork). Picture flags added: `--placelater=kind:x:z,...` (after the scripted
+  game, looking round the well for a free spot), `--fullstalls` (every stall drawn full).
+
 ## v1.161 · Props put to use (13 Dec 2026, overnight run, item 7)
 - Goods props made earlier and never placed now stand by the buildings that use them (`households.json`
   `services.<kind>.props`; `props_about_overnight7`): the **bread stall** shows bread at last (the focaccia display

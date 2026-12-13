@@ -510,6 +510,11 @@ LINEN_TINTS = {
     "greige": (0.42, 0.36, 0.27),      # darker raw linen
     "bleached": (0.86, 0.83, 0.74),
     "indigo": (0.07, 0.13, 0.30),      # blue of Genoa
+    # overnight 8: dyed cloth for the cloth and clothing stalls (madder, saffron, woad, walnut)
+    "madder": (0.42, 0.07, 0.05),
+    "saffron": (0.66, 0.42, 0.07),
+    "woad": (0.10, 0.25, 0.20),
+    "walnut": (0.25, 0.15, 0.08),
 }
 
 
@@ -840,9 +845,175 @@ def linen_bolts_tex():
     return roots
 
 
+# ================================================================ stall goods (overnight 8)
+
+def _table_board(p, w, d, rng):
+    """A low board the goods sit on, on the stall's table (pivot at the table top)."""
+    p.tone = rng.uniform(0.92, 1.05)
+    p.box("Wood", (-w / 2, -d / 2, 0.0), (w / 2, d / 2, 0.018), bevel=Q["bevel"])
+    p.tone = None
+
+
+def cloth_bolts_tex():
+    """Table display for the cloth stall: dyed and undyed bolts with the weave texture, the top
+    front bolt left partly unrolled over the front edge with its folded end hanging down."""
+    mats = linen_textures()
+    roots = []
+    R = 0.052
+    looks = ["madder", "natural", "indigo", "saffron", "bleached", "woad", "greige", "madder"]
+    plans = {0: [2], 1: [3, 1], 2: [4, 3]}
+    for L, layers in plans.items():
+        rng = random.Random(400 + L)
+        root = node(f"Fill{L}")
+        p = Part(f"Fill{L}_cloth")
+        _table_board(p, 0.88, 0.58, rng)
+        k = 0
+        front = None
+        for li, cnt in enumerate(layers):
+            for j in range(cnt):
+                y = -0.20 + j * 0.122 + li * 0.061 + rng.uniform(-0.004, 0.004)
+                z = 0.018 + 0.9 * R * 0.85 + li * 0.083
+                tint = looks[k % len(looks)]
+                k += 1
+                kind = "LinenStripe" if (L == 2 and k == 5) else "Linen"
+                top_front = li == len(layers) - 1 and j == 0
+                if top_front:
+                    front = (y, z)
+                bolt(p, M((rng.uniform(-0.03, 0.03), y, z), (0, 0, rng.uniform(-3, 3))), rng, tint, kind,
+                     L=rng.uniform(0.40, 0.46), r=R * rng.uniform(0.95, 1.04), flat=0.85,
+                     ledge_at=math.radians(100) if (top_front and L >= 1) else None, ties=not (top_front and L >= 1))
+        if L >= 1 and front:
+            y_t, z_t = front
+            tint = looks[(sum(layers) - layers[-1]) % len(looks)]
+            path = [(y_t + 0.01, z_t + 0.9 * R), (y_t - 0.05, z_t + 0.03), (-0.29, 0.03), (-0.31, 0.0), (-0.32, -0.08), (-0.325, -0.19)]
+            drape(p, M((0.0, 0, 0)), rng, path, tint, "Linen", width=0.30, wave=0.016)
+        ob = p.finish(parent=root, name=f"Fill{L}_mesh")
+        bake_ao(ob, dist=0.12, rays=20, strength=0.9, floor=0.3)
+        finish_cloth(ob, mats)
+        roots.append(root)
+    return roots
+
+
+def garments_tex():
+    """Table display for the clothing stall: folded shirts, skirts and shawls in stacks, and a
+    striped shawl over the front edge."""
+    mats = linen_textures()
+    roots = []
+    looks = ["bleached", "indigo", "madder", "natural", "woad", "saffron", "walnut", "bleached", "indigo", "greige", "madder", "natural"]
+    plans = {0: [2], 1: [3, 3], 2: [4, 3, 4]}
+    for L, stacks in plans.items():
+        rng = random.Random(500 + L)
+        root = node(f"Fill{L}")
+        p = Part(f"Fill{L}_garments")
+        _table_board(p, 0.88, 0.58, rng)
+        k = 0
+        xs = {1: [0.0], 2: [-0.2, 0.2], 3: [-0.28, 0.0, 0.28]}[len(stacks)]
+        for si, n in enumerate(stacks):
+            for h in range(n):
+                tint = looks[k % len(looks)]
+                k += 1
+                w, d = (0.26, 0.22) if si % 2 == 0 else (0.24, 0.24)
+                folded(p, M((xs[si] + rng.uniform(-0.01, 0.01), 0.05 + rng.uniform(-0.01, 0.01), 0.018 + h * 0.03),
+                            (0, 0, rng.uniform(-5, 5))), rng, tint, "Linen", w=w, d=d, h=0.028)
+        if L == 2:
+            path = [(0.10, 0.018 + 4 * 0.03), (-0.05, 0.05), (-0.29, 0.03), (-0.31, 0.0), (-0.315, -0.12), (-0.32, -0.22)]
+            drape(p, M((-0.28, 0, 0)), rng, path, "bleached", "LinenStripe", width=0.22, wave=0.014)
+        ob = p.finish(parent=root, name=f"Fill{L}_mesh")
+        bake_ao(ob, dist=0.12, rays=20, strength=0.9, floor=0.3)
+        finish_cloth(ob, mats)
+        roots.append(root)
+    return roots
+
+
+SPICES = [("Saffron", (0.62, 0.16, 0.04)), ("Pepper", (0.06, 0.05, 0.04)), ("Cinnamon", (0.45, 0.22, 0.10)),
+          ("Clove", (0.22, 0.10, 0.06)), ("Nutmeg", (0.55, 0.40, 0.25)), ("Turmeric", (0.72, 0.50, 0.06))]
+
+
+def luxury_display():
+    """Table display for the luxury stall: an open spice chest (six compartments heaped with
+    spices), coloured glass bottles and goblets, and a piece of lace on a board."""
+    for nm, col in SPICES:
+        C.COLOURS.setdefault(nm, (col, 0.9, {}))
+    C.COLOURS.setdefault("GlassGreen", ((0.10, 0.28, 0.14), 0.1, {}))
+    C.COLOURS.setdefault("GlassBlue", ((0.08, 0.16, 0.38), 0.1, {}))
+    C.COLOURS.setdefault("Brass", ((0.62, 0.45, 0.16), 0.35, {}))
+    C.COLOURS.setdefault("Lace", ((0.90, 0.88, 0.82), 0.9, {}))
+    roots = []
+    for L in range(3):
+        rng = random.Random(600 + L)
+        root = node(f"Fill{L}")
+        p = Part(f"Fill{L}_luxury")
+        _table_board(p, 0.88, 0.58, rng)
+        # the spice chest: walls, five dividers, a brass rim, the lid open and leaning back
+        cx, cy, cw, cd, ch = -0.18, 0.02, 0.36, 0.24, 0.10
+        z0 = 0.018
+        p.box("Wood", (cx - cw / 2, cy - cd / 2, z0), (cx + cw / 2, cy + cd / 2, z0 + 0.012), bevel=Q["bevel"])
+        for sx in (-1, 1):
+            p.box("Wood", (cx + sx * cw / 2 - (0.012 if sx > 0 else 0), cy - cd / 2, z0), (cx + sx * cw / 2 + (0.012 if sx < 0 else 0), cy + cd / 2, z0 + ch), bevel=Q["bevel"])
+        for sy in (-1, 1):
+            p.box("Wood", (cx - cw / 2, cy + sy * cd / 2 - (0.012 if sy > 0 else 0), z0), (cx + cw / 2, cy + sy * cd / 2 + (0.012 if sy < 0 else 0), z0 + ch), bevel=Q["bevel"])
+        p.box("Wood", (cx - 0.004, cy - cd / 2, z0), (cx + 0.004, cy + cd / 2, z0 + ch * 0.8))
+        for xx in (-cw / 6, cw / 6):
+            p.box("Wood", (cx + xx - cw / 6 - 0.003, cy - cd / 2, z0), (cx + xx - cw / 6 + 0.003, cy + cd / 2, z0 + ch * 0.8)) if False else None
+        for gx in (-cw / 3, cw / 3):
+            p.box("Wood", (cx + gx / 2 - 0.003, cy - cd / 2, z0), (cx + gx / 2 + 0.003, cy + cd / 2, z0 + ch * 0.8))
+        for (lo_, hi_) in (((cx - cw / 2 - 0.003, cy - cd / 2 - 0.003), (cx + cw / 2 + 0.003, cy - cd / 2 + 0.010)),
+                           ((cx - cw / 2 - 0.003, cy + cd / 2 - 0.010), (cx + cw / 2 + 0.003, cy + cd / 2 + 0.003)),
+                           ((cx - cw / 2 - 0.003, cy - cd / 2), (cx - cw / 2 + 0.010, cy + cd / 2)),
+                           ((cx + cw / 2 - 0.010, cy - cd / 2), (cx + cw / 2 + 0.003, cy + cd / 2))):
+            p.box("Brass", (lo_[0], lo_[1], z0 + ch - 0.006), (hi_[0], hi_[1], z0 + ch + 0.003))   # a brass band round the open top
+        lid = M((cx, cy + cd / 2, z0 + ch), (-100, 0, 0))
+        p.box("Wood", (-cw / 2, 0, 0), (cw / 2, cd, 0.014), m=lid, bevel=Q["bevel"])
+        filled = (3, 5, 6)[L]
+        k = 0
+        for row in (0, 1):
+            for col in range(3):
+                if k >= filled:
+                    break
+                nm = SPICES[k][0]
+                k += 1
+                mx = cx - cw / 3 + col * cw / 3
+                my = cy - cd / 4 + row * cd / 2
+                p.sphere(nm, radius=(cw / 6 - 0.012, cd / 4 - 0.012, 0.035), segs=10, rings=5, m=M((mx, my, z0 + ch * 0.55)),
+                         deform=lambda d: 0.3 if d.z < 0 else 1.0 + 0.06 * math.sin(d.x * 9.0 + d.y * 7.0))   # a heap: flat below, lumpy on top
+        # glassware on the right
+        bottles = [(0.16, 0.10, "GlassGreen", 0.26), (0.28, 0.14, "GlassBlue", 0.22), (0.36, -0.02, "GlassGreen", 0.18)][: (0, 2, 3)[L]]
+        for (bx, by, gl, bh) in bottles:
+            prof = [(0.0, 0.0), (0.040, 0.0), (0.045, 0.01), (0.045, bh * 0.55), (0.030, bh * 0.72), (0.012, bh * 0.80), (0.011, bh * 0.98), (0.014, bh), (0.0, bh)]
+            p.lathe(gl, prof, segs=12, m=M((bx, by, z0)), cap_bottom=False)
+            p.cyl("Cork", 0.010, 0.02, segs=8, m=M((bx, by, z0 + bh)))
+        if L == 2:
+            for (gx, gy) in ((0.14, -0.16), (0.25, -0.18)):
+                prof = [(0.0, 0.0), (0.035, 0.0), (0.035, 0.006), (0.006, 0.012), (0.005, 0.07), (0.030, 0.09), (0.042, 0.13), (0.040, 0.135), (0.0, 0.10)]
+                p.lathe("GlassBlue", prof, segs=12, m=M((gx, gy, z0)))
+            # lace on a small dark board: a scalloped white panel
+            p.box("Wood", (-0.40, -0.26, z0), (-0.04, -0.10, z0 + 0.008))
+            pts = []
+            n = 24
+            for i in range(n):
+                t = i / n
+                ang = TAU * t
+                rr = 1.0 + 0.08 * math.cos(ang * 12)
+                pts.append((-0.22 + 0.15 * rr * math.cos(ang), -0.18 + 0.06 * rr * math.sin(ang), z0 + 0.010))
+            p.add("Lace", pts + [(-0.22, -0.18, z0 + 0.010)], [(i, (i + 1) % n, n) for i in range(n)], None, False)
+        ob = p.finish(parent=root, name=f"Fill{L}_mesh")
+        bake_ao(ob, dist=0.10, rays=20, strength=0.9, floor=0.3)
+        roots.append(root)
+    return roots
+
+
 # ================================================================ run
 
 PIECES = [
+    C.Piece("cloth_bolts_tex", cloth_bolts_tex,
+            "Overnight 8: table display for the cloth stall: bolts of dyed and undyed cloth (madder red, saffron, woad "
+            "green, indigo, natural, bleached) with a visible weave, the top one unrolled over the front edge. Fill0-2."),
+    C.Piece("garments_tex", garments_tex,
+            "Overnight 8: table display for the clothing stall: folded shirts, skirts and shawls in coloured stacks, "
+            "a striped shawl over the front edge at Fill2. Fill0-2."),
+    C.Piece("luxury_display", luxury_display,
+            "Overnight 8: table display for the luxury stall: an open spice chest with six spices, green and blue "
+            "glass bottles and goblets, lace on a board. Fill0-2."),
     C.Piece("display_focaccia_tex", display_focaccia_tex,
             "Table display: focaccia genovese with painted textures. A slab in its baking tin, a slab cut "
             "into squares, stacked slabs. Fill0-2. Same footprint as market/display_focaccia."),

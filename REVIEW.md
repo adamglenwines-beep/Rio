@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.162 | Cloth, clothes and luxuries | New Blender-made table displays: dyed cloth bolts (one unrolled over the edge), folded garment stacks, and a luxury display (open spice chest, glass bottles and goblets, lace). | none | |
 | v1.161 | Props put to use | The bread stall shows focaccia and bread; an oil jar at the oil stall, the olive mill at the press, a wine press and amphorae at the osteria, a lime bin, a salt tub, a vegetable crate and chestnuts. | none | |
 | v1.160 | Test tools in one window | Test tools open as one window with tabs (Look, Sea, Rules, Time, Debug) and a filter box; nothing else covers the game. | --oldtesttools | |
 | v1.159 | Map layers | A Map button (top right) with tick boxes: resource spots, springs, reach rings, boat courses. Zoomed right out, resource spots show as round icons; hover one for its name. | Map button | |

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.161 · Props put to use"
+const VERSION := "v1.162 · Cloth, clothes and luxuries on the stalls"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -652,6 +652,25 @@ func _ready() -> void:
 							todo.append_array(nd.get_children())
 					print("Prop check: %s: %s" % [kd, ", ".join(names)])
 			get_tree().quit()
+		if arg.begins_with("--placelater=") and field:      # for pictures: like --placeat (kind:x:z,...), after the scripted game; the town is given the price
+			for one in arg.trim_prefix("--placelater=").split(","):
+				var pb2 := one.split(":")
+				Towns.book(Towns.active).purse = int(Towns.book(Towns.active).purse) + 500
+				var spot := Vector2(float(pb2[1]), float(pb2[2]))
+				if field.place_service(pb2[0], spot, false, true) != "":      # look round the well for a free spot on the piazza
+					var w0: Vector2 = Towns.book(Towns.active).at
+					for rr in [4.0, 5.5, 7.0, 3.0, 8.5]:
+						var found := false
+						for k in 16:
+							var q: Vector2 = w0 + Vector2.from_angle(TAU * k / 16.0) * rr
+							if field.place_service(pb2[0], q, false, true) == "":
+								spot = q
+								found = true
+								break
+						if found:
+							break
+				print("Place later: %s -> '%s'" % [one, field.place_service(pb2[0], spot)])
+			field.refresh()
 		if arg.begins_with("--camat=") and field:           # for pictures: one close view of the first of each kind named (kind,kind,...)
 			var dd := 9.0
 			var cyaw := 205.0
