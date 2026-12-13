@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -852,6 +852,9 @@ func _ready() -> void:
 			var okw := txt.contains("Houses at level 2 or more") and txt.contains("Town level")
 			print("Well click: %s: %s" % ["PASS" if okw else "FAIL", (txt.substr(txt.find("Town level"), 300) if txt.find("Town level") >= 0 else txt.left(300)).replace("\n", " | ")])
 			get_tree().quit()
+		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures
+			await _house_card_test(arg.trim_prefix("--housecard").trim_prefix("="))
+			get_tree().quit()
 		if arg == "--laddertest" and field:                 # overnight 1: a ready house, through the clicks: one level on its card, one Upgrade, one payment
 			field.set_tool("select")
 			var ids: Array = field.ready_houses(0)
@@ -883,16 +886,19 @@ func _ready() -> void:
 				await get_tree().process_frame
 				var card: String = ""
 				var ups := []
-				for c in field.picker_box.get_children():
-					if c is Label:
+				var todo: Array = field.picker_box.get_children()
+				while not todo.is_empty():
+					var c: Node = todo.pop_front()
+					todo.append_array(c.get_children())
+					if c is Label and (c as Label).is_visible_in_tree():
 						card += (c as Label).text + "\n"
-					if c is Button and (c as Button).text.contains("Upgrade"):
+					if c is Button and (c as Button).text.contains("Upgrade") and not c is CheckBox:
 						ups.append(c)
-				var levels_on_card := card.count("Level %d of" % lv0)
+				var levels_on_card := card.count("L%d " % lv0)
 				var stock0: Dictionary = b0.stock.duplicate()
 				var purse0 := int(b0.purse)
 				if ups.size() == 1:
-					(ups[0] as Button).pressed.emit()
+					await _click_control(ups[0])
 				await get_tree().process_frame
 				var lv1 := int(field.households.house_levels.get(hid, 1))
 				var spent := {}
@@ -5961,6 +5967,145 @@ func _all_label_text(root: Node) -> String:
 		elif nd is RichTextLabel and (nd as RichTextLabel).is_visible_in_tree():
 			out += (nd as RichTextLabel).get_parsed_text() + "\n"
 	return out
+
+
+## Overnight 9: a left click on a control, through the viewport as the mouse would give it.
+func _click_control(c: Control) -> void:
+	var at := c.get_global_rect().get_center()
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	get_viewport().push_input(mv)
+	await get_tree().process_frame
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = at
+		ev.global_position = at
+		ev.pressed = pressed
+		get_viewport().push_input(ev)
+		await get_tree().process_frame
+
+
+## Overnight 9: open a house's card with a click on the house, as the mouse does.
+func _open_house(h: Dictionary) -> void:
+	field.set_tool("select")
+	cam.set_view({"target": Vector3((h.m as Vector2).x, float(h.get("floor_y", 0.0)) + 4.0, (h.m as Vector2).y), "yaw": 30.0, "pitch": -40.0, "dist": 30.0, "fov": 50.0})
+	for fr in 5:
+		await get_tree().process_frame
+	var c3 := get_viewport().get_camera_3d()
+	var sp := c3.unproject_position(Vector3((h.c as Vector2).x, float(h.get("floor_y", 0.0)) + 3.0, (h.c as Vector2).y))
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = sp
+		ev.pressed = pressed
+		field._unhandled_input(ev)
+	for fr in 3:
+		await get_tree().process_frame
+
+
+func _card_node(nm: String) -> Node:
+	return field.picker_box.find_child(nm, true, false)
+
+
+## Overnight 9, --housecard[=folder]: the house with the most families: its card shows one level badge,
+## a need row per need of the top family, the banner, three tabs that switch by click, the card on the
+## screen with no cut text; then a ready house: Upgrade is pressed by a click and the house moves up
+## one level. Pictures of each tab go to the folder, if given.
+func _house_card_test(shots: String) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var best = null
+	var bn := -1
+	for hq in field.plots.houses:
+		var n: int = field.fam_by_house.get(field.house_id(hq), []).size()
+		if str(hq.get("kind", "")) != "annex" and int(hq.get("town", 0)) == 0 and n > bn:
+			best = hq
+			bn = n
+	var faults := []
+	if best == null:
+		print("House card test: FAIL: no house")
+		return
+	await _open_house(best)
+	var hid: String = field.house_id(best)
+	if not picked_ok(field, hid):
+		faults.append("the click did not open the card")
+	var lv := int(field.households.house_level_of(hid))
+	var badge := _card_node("LevelBadge") as Label
+	if badge == null or badge.text.strip_edges() != "L%d" % lv:
+		faults.append("badge %s, level %d" % [badge.text if badge else "missing", lv])
+	var fams: Array = field.fam_by_house.get(hid, [])
+	var topf: Dictionary = fams[0]
+	for fm in fams:
+		if int(fm.floor) < int(topf.floor):
+			topf = fm
+	var rows := 0
+	for nd in field.picker_box.find_children("Need_*", "", true, false):
+		rows += 1
+	var missing_lower := 0
+	for fm in fams:
+		if int(fm.floor) != int(topf.floor):
+			for nd in fm.needs:
+				missing_lower += 0 if bool(fm.needs[nd].met) else 1
+	if rows != topf.needs.size() + missing_lower:
+		faults.append("%d need rows, want %d" % [rows, topf.needs.size() + missing_lower])
+	if _card_node("Banner") == null:
+		faults.append("no banner")
+	var ub := _card_node("UpgradeHouse") as Button
+	if lv < Households.top_level() and (ub == null or ub.disabled == Upgrades.ready.has(hid)):
+		faults.append("Upgrade button state")
+	await get_tree().process_frame
+	var f0: int = field.game_ui.check(field.picker)
+	if f0 > 0:
+		faults.append("%d on-screen faults on the needs tab" % f0)
+	if shots != "":
+		DirAccess.make_dir_recursive_absolute(shots)
+		get_viewport().get_texture().get_image().save_png(shots + "/card_%dx%d_needs.png" % [int(view.x), int(view.y)])
+	for t in [1, 2, 0]:
+		var tb := _card_node("Tab%d" % t) as Button
+		if tb == null:
+			faults.append("no tab %d" % t)
+			continue
+		await _click_control(tb)
+		await get_tree().process_frame
+		if field.card_tab != t:
+			faults.append("tab %d did not open" % t)
+		if t == 2 and _card_node("FunctionGrid") == null:
+			faults.append("no functions on the function tab")
+		var ft: int = field.game_ui.check(field.picker)
+		if ft > 0:
+			faults.append("%d on-screen faults on tab %d" % [ft, t])
+		if shots != "" and t != 0:
+			get_viewport().get_texture().get_image().save_png(shots + "/card_%dx%d_%s.png" % [int(view.x), int(view.y), ["needs", "families", "function"][t]])
+	var res := "house %s, level %d, %d families, %d need rows" % [hid, lv, fams.size(), rows]
+	var ids: Array = field.ready_houses(0)                  # a ready house: Upgrade, by a click
+	if not ids.is_empty() and not Upgrades.auto:
+		var rid := str(ids[0])
+		var rh = null
+		for hq in field.plots.houses:
+			if field.house_id(hq) == rid:
+				rh = hq
+		var b0 := Towns.book(0)
+		b0.purse = int(b0.purse) + 500
+		for g in ["stone", "wood", "lime", "tiles", "clay"]:
+			b0.stock[g] = int(b0.stock.get(g, 0)) + 50
+		await _open_house(rh)
+		var rl := int(field.households.house_level_of(rid))
+		var rb := _card_node("UpgradeHouse") as Button
+		if rb == null or rb.disabled:
+			faults.append("ready house %s: Upgrade missing or locked" % rid)
+		else:
+			if shots != "":
+				get_viewport().get_texture().get_image().save_png(shots + "/card_%dx%d_ready.png" % [int(view.x), int(view.y)])
+			await _click_control(rb)
+			await get_tree().process_frame
+			var rl2 := int(field.households.house_level_of(rid))
+			if rl2 != rl + 1:
+				faults.append("ready house %s: level %d after Upgrade, was %d" % [rid, rl2, rl])
+			res += "; ready house %s moved %d -> %d by a click" % [rid, rl, rl2]
+	else:
+		res += "; no ready house to upgrade"
+	print("House card test at %dx%d: %s: %s%s" % [int(view.x), int(view.y), "PASS" if faults.is_empty() else "FAIL", res, "" if faults.is_empty() else " | " + "; ".join(faults)])
 
 
 ## Overnight 1, --laddertest: did the click open the card of this house?

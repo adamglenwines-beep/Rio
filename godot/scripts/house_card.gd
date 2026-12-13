@@ -1,0 +1,467 @@
+class_name HouseCard
+extends RefCounted
+## Overnight 9 (v1.163): the house card, after Adam's mockup. Drawing only: it reads what the
+## field already knows (the families and their needs, the house's level, the cost of the next
+## one) and lays it out. Every colour, size and word is in data/ui.json "house_card".
+## Under the ladder rule a house has one level; its families are the rungs below it.
+
+static func C() -> Dictionary:
+	GameUI.ready()
+	return GameUI.cfg.house_card
+
+
+static func W(key: String) -> Variant:
+	return C().words[key]
+
+
+static func colour(key: String, alpha := 1.0) -> Color:
+	var c: Array = C()[key]
+	return Color(float(c[0]), float(c[1]), float(c[2]), alpha)
+
+
+static func _arr_col(c: Array) -> Color:
+	return Color(float(c[0]), float(c[1]), float(c[2]))
+
+
+## The card's frame: the game's panel with a gold edge.
+static func frame_style() -> StyleBoxFlat:
+	var sb := GameUI.panel_style(true)
+	sb.bg_color = colour("panel", float(C().get("alpha", 0.95)))
+	sb.border_color = colour("frame")
+	sb.set_border_width_all(int(C().frame_width))
+	sb.set_corner_radius_all(8)
+	sb.set_content_margin_all(12)
+	return sb
+
+
+static func _label(parent: Control, text: String, kind := "text", col = null) -> Label:
+	var l := GameUI.style_label(Label.new(), kind)
+	l.text = text
+	if col is Color:
+		l.add_theme_color_override("font_color", col)
+	parent.add_child(l)
+	return l
+
+
+static func _wrap(l: Label) -> Label:
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.custom_minimum_size.x = 40
+	return l
+
+
+## A row of diamond pips: `have` filled of `want`.
+static func pips(have: int, want: int) -> Control:
+	var s := float(C().pip)
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(want * (s + 5.0) + 2.0, s * 1.6)
+	c.name = "Pips"
+	c.set_meta("have", have)
+	c.set_meta("want", want)
+	var on := colour("pip_on")
+	var off := colour("pip_off")
+	c.draw.connect(func():
+		for i in want:
+			var mid := Vector2(i * (s + 5.0) + s * 0.5 + 1.0, c.size.y * 0.5)
+			var pts := PackedVector2Array([mid + Vector2(0, -s * 0.6), mid + Vector2(s * 0.6, 0), mid + Vector2(0, s * 0.6), mid + Vector2(-s * 0.6, 0)])
+			if i < have:
+				c.draw_colored_polygon(pts, on)
+			var ring := pts.duplicate()
+			ring.append(pts[0])
+			c.draw_polyline(ring, on if i < have else off, 1.5, true))
+	return c
+
+
+## One need, as in the mockup: its picture, its name, a coloured line saying why (or where from), pips.
+static func need_row(field, need: String, n: Dictionary, h: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Need_" + need
+	row.add_theme_constant_override("separation", 10)
+	var tex := GameUI.icon(str(C().need_icons.get(need, "")))
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2(26, 26)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.texture = tex
+	if not bool(n.met):
+		pic.modulate = Color(1, 1, 1, 0.55)
+	row.add_child(pic)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 0)
+	row.add_child(col)
+	_label(col, str(field.need_words([need])[0]).capitalize(), "text")
+	var why := ""
+	if bool(n.met):
+		why = str(W("met_from")) % str(n.from) if str(n.get("from", "")) != "" else str(W("met"))
+	else:
+		why = Households.why_not(need, n, field.need_context(need, h))
+		if why == "":
+			why = "not met"
+	_wrap(_label(col, why, "quiet", colour("good") if bool(n.met) else colour("bad"))).name = "Why"
+	var p := pips(1 if bool(n.met) else 0, 1)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(p)
+	return row
+
+
+## The L1-L5 ladder: a bar per level, filled up to the house's level, the next one edged,
+## the ones after it locked.
+static func ladder(level: int, top: int) -> Control:
+	var L: Array = C().ladder
+	var c := Control.new()
+	c.name = "Ladder"
+	c.custom_minimum_size = Vector2(0, float(L[0]) + float(L[1]) * top + 18.0)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var gold := colour("pip_on")
+	var off := colour("pip_off")
+	var dim := colour("tile_bg")
+	var font := ThemeDB.fallback_font
+	var txt := GameUI.col("text")
+	var quiet := GameUI.col("quiet")
+	c.draw.connect(func():
+		var cell := c.size.x / float(top)
+		var base := c.size.y - 16.0
+		for i in top:
+			var n := i + 1
+			var hgt := float(L[0]) + float(L[1]) * n
+			var r := Rect2(cell * i + cell * 0.5 - 13.0, base - hgt, 26.0, hgt)
+			c.draw_rect(r, gold if n <= level else (dim if n > level + 1 else Color(gold, 0.25)))
+			c.draw_rect(r, gold if n <= level + 1 else off, false, 1.0)
+			if n > level + 1:                                   # a padlock: its shackle and body
+				var m := r.get_center() + Vector2(0, 2)
+				c.draw_arc(m + Vector2(0, -4), 3.5, PI, TAU, 10, off, 1.5, true)
+				c.draw_rect(Rect2(m + Vector2(-5, -4), Vector2(10, 8)), off)
+			c.draw_string(font, Vector2(cell * i, c.size.y - 2.0), "L%d" % n, HORIZONTAL_ALIGNMENT_CENTER, cell, 12, txt if n <= level + 1 else quiet))
+	return c
+
+
+## One cost tile: the good, how much the level takes, how much the town holds; edged green or red.
+static func cost_tile(parent: Control, good: String, need: int, held: int) -> void:
+	var p := PanelContainer.new()
+	p.name = "Cost_" + good
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = colour("tile_bg")
+	sb.border_color = colour("tile_ok") if held >= need else colour("tile_short")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(5)
+	sb.set_content_margin_all(6)
+	p.add_theme_stylebox_override("panel", sb)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	p.add_child(v)
+	_label(v, good.replace("_", " ").capitalize(), "quiet")
+	var hb := HBoxContainer.new()
+	v.add_child(hb)
+	_label(hb, str(need), "heading", GameUI.col("text") if held >= need else colour("bad"))
+	_label(hb, str(W("held")) % held, "quiet").size_flags_vertical = Control.SIZE_SHRINK_END
+	parent.add_child(p)
+
+
+## Fill `box` with the card for house `h`. `tab` is 0 needs, 1 families, 2 function.
+static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
+	var cfg := C()
+	box.custom_minimum_size.x = float(cfg.width)
+	box.add_theme_constant_override("separation", 8)
+	var id: String = field.house_id(h)
+	var tid := int(h.get("town", 0))
+	var fams: Array = field.fam_by_house.get(id, [])
+	var level := int(field.hh.get("house_level", {}).get(id, 1))
+	if Households.ladder():
+		level = int(field.households.house_level_of(id))
+	var top := Households.top_level()
+	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+	# --- header: portrait with its level badge, name, the place and the counts, close
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	box.add_child(head)
+	var ps := float(cfg.portrait)
+	var port := Control.new()
+	port.custom_minimum_size = Vector2(ps + 6.0, ps + 6.0)
+	head.add_child(port)
+	var bg := Panel.new()
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = colour("portrait_bg")
+	bsb.set_corner_radius_all(6)
+	bsb.border_color = colour("frame")
+	bsb.set_border_width_all(1)
+	bg.add_theme_stylebox_override("panel", bsb)
+	bg.size = Vector2(ps, ps)
+	port.add_child(bg)
+	var pic := TextureRect.new()
+	pic.texture = GameUI.icon(str(GameUI.cfg.icons.jobs.get(str(h.get("use", "home")), "home")))
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.position = Vector2(4, 4)
+	pic.size = Vector2(ps - 8.0, ps - 8.0)
+	port.add_child(pic)
+	var badge := Label.new()
+	badge.name = "LevelBadge"
+	badge.text = " L%d " % level
+	badge.add_theme_font_size_override("font_size", 13)
+	badge.add_theme_color_override("font_color", colour("badge_text"))
+	var gsb := StyleBoxFlat.new()
+	gsb.bg_color = colour("badge")
+	gsb.set_corner_radius_all(9)
+	badge.add_theme_stylebox_override("normal", gsb)
+	badge.position = Vector2(ps - 22.0, ps - 14.0)
+	port.add_child(badge)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_theme_constant_override("separation", 0)
+	head.add_child(names)
+	var title := _label(names, (Uses.cfg.uses[h.use].now as String).capitalize(), "big")
+	title.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.heading) + 5)
+	var tname := str(Towns.book(tid).name) if Towns.on else ""
+	_wrap(_label(names, str(W("sub")) % [tname if tname != "" else "Borgo", level, int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"], "quiet"))
+	var x: Button = field._button(head, " × ", str(W("close_tip")), field.close_picker)
+	x.name = "CloseCard"
+	x.flat = true
+	x.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	x.add_theme_font_size_override("font_size", 20)
+	x.add_theme_color_override("font_color", GameUI.col("quiet"))
+	# --- the banner: how far from the next level
+	var missing := 0
+	for fam in fams:
+		for need in fam.needs:
+			if not bool(fam.needs[need].met):
+				missing += 1
+	var ready: bool = Upgrades.ready.has(id)
+	var bkey := "banner_top" if level >= top else ("banner_ready" if ready else "banner_wait")
+	var btxt := ""
+	if level >= top:
+		btxt = str(W("top")) % level
+	elif ready:
+		btxt = str(W("ready_auto" if Upgrades.auto else "ready")) % (level + 1)
+	else:
+		btxt = str(W("missing")) % [missing, "" if missing == 1 else "s", level + 1]
+	var banner := PanelContainer.new()
+	banner.name = "Banner"
+	var bns := StyleBoxFlat.new()
+	bns.bg_color = _arr_col(cfg[bkey][0])
+	bns.border_color = _arr_col(cfg[bkey][1])
+	bns.set_border_width_all(1)
+	bns.set_corner_radius_all(5)
+	bns.content_margin_left = 10
+	bns.content_margin_right = 10
+	bns.content_margin_top = 6
+	bns.content_margin_bottom = 6
+	banner.add_theme_stylebox_override("panel", bns)
+	box.add_child(banner)
+	_label(banner, btxt, "text", colour("banner_text"))
+	# --- the tabs
+	var tabs := HBoxContainer.new()
+	tabs.name = "Tabs"
+	box.add_child(tabs)
+	var tnames: Array = W("tabs")
+	for i in tnames.size():
+		var tb: Button = field._button(tabs, " %s " % str(tnames[i]), "", func():
+			field.card_tab = i
+			field._fill_picker())
+		tb.name = "Tab%d" % i
+		tb.flat = true
+		tb.add_theme_font_size_override("font_size", 13)
+		tb.add_theme_color_override("font_color", GameUI.col("heading") if i == tab else GameUI.col("quiet"))
+		if i == tab:
+			var u := StyleBoxFlat.new()
+			u.bg_color = Color(0, 0, 0, 0)
+			u.border_color = colour("frame")
+			u.border_width_bottom = 2
+			u.content_margin_left = 8
+			u.content_margin_right = 8
+			for st in ["normal", "hover", "pressed"]:
+				tb.add_theme_stylebox_override(st, u)
+	# --- the tab's body, in a scroll so the card always fits the screen
+	var scroll := ScrollContainer.new()
+	scroll.name = "CardBody"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 6)
+	scroll.add_child(body)
+	if tab == 0:
+		_needs_tab(field, h, fams, level, top, body)
+	elif tab == 1:
+		_families_tab(field, h, fams, body)
+	else:
+		_function_tab(field, h, body)
+	# --- the next level's cost, the ladder, automatic, Upgrade
+	if level < top and Play.on:
+		var cost: Dictionary = Towns.trim(field.upgrade_cost_in(tid, level + 1), tid) if Towns.on else field.upgrade_cost_in(tid, level + 1)
+		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var cbox := VBoxContainer.new()
+		cbox.name = "CostBox"
+		box.add_child(cbox)
+		var ch := HBoxContainer.new()
+		cbox.add_child(ch)
+		_label(ch, str(W("cost_head")), "heading").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_label(ch, str(W("cost_sub")), "quiet")
+		var tiles := HBoxContainer.new()
+		tiles.add_theme_constant_override("separation", 6)
+		cbox.add_child(tiles)
+		var b := Towns.book(tid)
+		var short := PackedStringArray()
+		for g in cost:
+			var held := int(b.stock.get(g, 0))
+			cost_tile(tiles, str(g), int(cost[g]), held)
+			if held < int(cost[g]):
+				short.append(str(g).replace("_", " "))
+		if coin > 0:
+			cost_tile(tiles, str(W("coin")), coin, int(b.purse))
+			if int(b.purse) < coin:
+				short.append(str(W("coin")))
+		if not short.is_empty():
+			_wrap(_label(cbox, str(W("short")) % " and ".join(short), "quiet", colour("bad"))).name = "Short"
+	box.add_child(ladder(level, top))
+	if level < top and Play.on:
+		var auto := CheckBox.new()
+		auto.name = "AutoUpgrade"
+		auto.text = str(W("auto"))
+		auto.tooltip_text = str(W("auto_tip"))
+		auto.focus_mode = Control.FOCUS_NONE
+		auto.button_pressed = Upgrades.auto
+		auto.add_theme_color_override("font_color", GameUI.col("text"))
+		auto.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
+		auto.toggled.connect(func(v: bool):
+			Upgrades.auto = v
+			if field.up_btn:
+				field.up_btn.text = " Upgrades automatic: %s " % ("on" if v else "off")
+			if v:
+				field.refresh(false)
+			field._fill_picker())
+		box.add_child(auto)
+		var ub: Button = field._button(box, "", str(W("button_tip")), func():
+			var why: String = field.approve_upgrade(id)
+			if field.game_ui:
+				field.game_ui.toast("The house moved up a level." if why == "" else why)
+			field._fill_picker())
+		ub.name = "UpgradeHouse"
+		ub.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		GameUI.style_button(ub, ready)
+		if ready:
+			ub.text = " %s " % (str(W("button")) % (level + 1))
+		else:
+			ub.text = " %s " % (str(W("button_wait")) % [level + 1, missing, "" if missing == 1 else "s"])
+			ub.disabled = true
+		ub.custom_minimum_size.y = 36
+
+
+## The top family's needs in full, in reach and from the market; the families below only for what
+## they miss (their needs are fewer, and most are the same); then what the next level brings.
+static func _needs_tab(field, h: Dictionary, fams: Array, level: int, top: int, body: VBoxContainer) -> void:
+	if fams.is_empty():
+		_wrap(_label(body, field.house_lines(h), "text"))
+		return
+	var market: Array = C().market
+	var hd := HBoxContainer.new()
+	body.add_child(hd)
+	var first: Dictionary = fams[0]
+	for fam in fams:
+		if int(fam.floor) < int(first.floor):
+			first = fam
+	_label(hd, str(W("needs_head")) % int(first.level), "heading").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var got := 0
+	for need in first.needs:
+		got += 1 if bool(first.needs[need].met) else 0
+	var tally := HBoxContainer.new()
+	hd.add_child(tally)
+	_label(tally, "%d / %d " % [got, first.needs.size()], "quiet")
+	for part in [["in_reach", false], ["from_market", true]]:
+		var rows := []
+		for need in first.needs:
+			if market.has(need) == bool(part[1]):
+				rows.append(need)
+		if rows.is_empty():
+			continue
+		_label(body, str(W(part[0])), "quiet").add_theme_font_size_override("font_size", 11)
+		for need in rows:
+			body.add_child(need_row(field, need, first.needs[need], h))
+	for fam in fams:
+		if int(fam.floor) == int(first.floor):
+			continue
+		var miss := []
+		for need in fam.needs:
+			if not bool(fam.needs[need].met):
+				miss.append(need)
+		var lh := HBoxContainer.new()
+		body.add_child(lh)
+		_label(lh, str(W("lower")) % [int(fam.floor) + 1, int(fam.level)], "text").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var p := pips(fam.needs.size() - miss.size(), fam.needs.size())
+		lh.add_child(p)
+		if miss.is_empty():
+			_label(body, "  " + str(W("lower_all")) % fam.needs.size(), "quiet", colour("good"))
+		for need in miss:
+			body.add_child(need_row(field, need, fam.needs[need], h))
+	if level < top:
+		_label(body, str(W("brings_head")) % (level + 1), "heading")
+		var br: Array = W("brings")
+		var now: Array = Households.cfg.levels[str(level)].needs
+		var new_needs: Array = (Households.cfg.levels[str(level + 1)].needs as Array).filter(func(n): return not now.has(n))
+		for i in br.size():
+			var line := str(br[i])
+			if line.contains("%s"):
+				if new_needs.is_empty():
+					continue
+				line = line % ", ".join(PackedStringArray(field.need_words(new_needs)))
+			_wrap(_label(body, "•  " + line, "quiet"))
+
+
+## Each family: its rung, band and needs in a line; then the house's other facts (job, sea, stone).
+static func _families_tab(field, h: Dictionary, fams: Array, body: VBoxContainer) -> void:
+	var sorted := fams.duplicate()
+	sorted.sort_custom(func(a, b): return int(a.floor) < int(b.floor))
+	for fam in sorted:
+		var lh := HBoxContainer.new()
+		body.add_child(lh)
+		_label(lh, str(W("family")) % [int(fam.floor) + 1, int(fam.level), str(fam.band).replace("_", " ")], "text").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var met := 0
+		for need in fam.needs:
+			met += 1 if bool(fam.needs[need].met) else 0
+		lh.add_child(pips(met, fam.needs.size()))
+		var yes := PackedStringArray()
+		var no := PackedStringArray()
+		for need in fam.needs:
+			(yes if bool(fam.needs[need].met) else no).append(str(field.need_words([need])[0]))
+		if not yes.is_empty():
+			_wrap(_label(body, "  has: " + ", ".join(yes), "quiet", colour("good")))
+		if not no.is_empty():
+			_wrap(_label(body, "  lacks: " + ", ".join(no), "quiet", colour("bad")))
+	var facts: String = field.house_facts(h)
+	if facts != "":
+		_wrap(_label(body, facts, "quiet"))
+
+
+## The functions this house can take, two to a row.
+static func _function_tab(field, h: Dictionary, body: VBoxContainer) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.name = "FunctionGrid"
+	body.add_child(grid)
+	for use in field.function_list():
+		var why := Uses.can(h, use)
+		var b := GameUI.style_button(field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use)), use == h.use)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.text = " %s " % str(Uses.cfg.uses[use].pick).get_slice(" (", 0)   # the bracket is in the tooltip
+		b.tooltip_text = str(Uses.cfg.uses[use].pick) + "\n" + b.tooltip_text
+		b.clip_text = true
+		b.custom_minimum_size.x = (float(C().width) - 8.0) * 0.5
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		GameUI.set_icon(b, str(GameUI.cfg.icons.jobs.get(use, "")), 30)
+		if why != "":
+			b.disabled = true
+			b.tooltip_text = why + "\n" + b.tooltip_text
+
+
+## After the card is built: the body scrolls if the whole card would not fit between the top bar and
+## the build bar.
+static func fit(box: VBoxContainer, view_h: float) -> void:
+	var scroll := box.get_node_or_null("CardBody") as ScrollContainer
+	if scroll == null:
+		return
+	var body := scroll.get_child(0) as Control
+	var want := body.get_combined_minimum_size().y
+	var rest := box.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
+	var room := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - float(C().bottom_reserve) - rest - 24.0
+	scroll.custom_minimum_size.y = clampf(want, 60.0, maxf(60.0, room))

@@ -3323,3 +3323,17 @@ Checklist:
   stall's, one luxury display on the luxury stall's; dyes chosen as old Ligurian ones (madder, saffron, woad, walnut,
   indigo). The luxury stall shows glassware, spices and lace rather than cloth.
 - Checked: Blender renders from the files; in the game on the PC renderer; fresh start PASS; rule tests 0 failed.
+
+
+### v1.163 · The house card (item 9, first round)
+- Built from Adam's mockup in the claude.ai artifact "Borgo house card" (it opened: one artboard, 440 px wide).
+- **Decided without asking:** the mockup's colours are warm brown and gold, the same as the rest of the game's panels,
+  so the card uses those with a gold frame, not the "dark navy" the brief's words describe (one line in
+  `ui.json house_card.panel` changes it). Needs are those of the top family's level (the ladder rule: the house is
+  ready when every family meets its own level); the families below are shown only for what they lack. The "Upgrade
+  automatically" tick box is the one game-wide setting (the same as Test tools' switch), now kept in saves.
+- Not built (differs from the mockup): no street name (houses have none), no "+1 storey" wording beyond one line, pips
+  are one per need (a "two kinds of food" need is one pip, not two), and the reason for a short material is the
+  game's own words, not a build hint.
+- Checked: `--housecard` (click the house, three tabs by clicks, on-screen check, Upgrade by a click) PASS;
+  `--laddertest` PASS; pictures at 1280x720, 1600x900, 1920x1080 on the PC renderer.

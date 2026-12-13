@@ -202,6 +202,8 @@ var clear_btn: Button
 var head_lbl: Label
 var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
 static var saved_services := []              # placed things, kept while the scene is reloaded: {"land", "kind", "at"}
+var card_tab := 0                            # overnight 9: the house card's open tab (0 needs, 1 families, 2 function)
+var _card_for := ""
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
@@ -6500,6 +6502,16 @@ func _fill_picker() -> void:
 		picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		picker.grow_horizontal = Control.GROW_DIRECTION_END
 		picker.grow_vertical = Control.GROW_DIRECTION_END
+		var cid := house_id(h)                                  # overnight 9: the house card, after Adam's mockup
+		if cid != _card_for:
+			card_tab = 0
+			_card_for = cid
+		picker.add_theme_stylebox_override("panel", HouseCard.frame_style())
+		HouseCard.fill(self, h, picker_box, card_tab)
+		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+		picker.visible = true
+		picker.reset_size()
+		return
 	var title := GameUI.style_label(Label.new(), "heading")
 	title.text = (Uses.cfg.uses[h.use].now as String).capitalize()
 	picker_box.add_child(title)
@@ -6542,6 +6554,9 @@ func _fill_picker() -> void:
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
+	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))   # overnight 9: the house card has its own frame and width
+	picker_box.custom_minimum_size.x = 0
+	_card_for = ""
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
 		c.queue_free()
@@ -7001,12 +7016,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 
 
 ## What the picker says about a house under its heading.
-func house_lines(h: Dictionary) -> String:
+## Overnight 9: the house's facts other than its families and level (job, sea, stone, woods), for
+## the house card's Families tab and the old pop-up text.
+func house_facts(h: Dictionary) -> String:
 	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-	var t := "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
-	if not Play.on:
-		return t
 	var id := house_id(h)
+	var t := ""
 	if trade.get("jobs", {}).has(id):
 		t += "\nJob: %s" % trade.jobs[id]
 	elif Play.on and Boatyard.on and boatwrights(int(h.get("town", 0))).has(Play.plot_id(h)):   # S3
@@ -7026,6 +7041,16 @@ func house_lines(h: Dictionary) -> String:
 		t += "\nIts wood warms %d families." % (Trades.supplies("woodcutter", nr) * homes)
 	if h.get("use", "home") == "quarry":
 		t += "\nIt cuts %d stone every rent day." % (int(Trades.cfg.trades.quarry.yield) * homes)
+	return t.strip_edges()
+
+
+func house_lines(h: Dictionary) -> String:
+	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+	var t := "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
+	if not Play.on:
+		return t
+	var id := house_id(h)
+	t += "\n" + house_facts(h)
 	for fam in fam_by_house.get(id, []):
 		var parts := PackedStringArray()
 		for need in fam.needs:

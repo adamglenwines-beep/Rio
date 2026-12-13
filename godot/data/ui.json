@@ -444,5 +444,190 @@
     "salt"
    ]
   }
+ },
+ "house_card": {
+  "about": "Overnight 9 (v1.163): the house card, after Adam's mockup (claude.ai artifact 'Borgo house card'). width: the card's width in pixels; frame: the gold frame's colour and width; panel: its background (alpha: how solid); banner_wait / banner_ready / banner_top: the amber line under the title (background, edge); good / bad: the colours of a met and a missing need's reason line; pip_on / pip_off: the diamond pips (filled = met); pip: a pip's size; portrait: the picture's size and the colour behind it; badge: the level badge's colour; ladder: bar height for L1 and the step per level; tile_ok / tile_short: a cost tile's edge when the town holds enough or not; bottom_reserve: pixels kept clear at the bottom of the screen (the build bar); need_icons: a picture for each need (names from data/icons.json); market: needs counted as 'from the market' (the others are 'in reach'); words: every line the card shows.",
+  "width": 400,
+  "frame": [
+   0.85,
+   0.66,
+   0.3
+  ],
+  "frame_width": 2,
+  "panel": [
+   0.165,
+   0.145,
+   0.125
+  ],
+  "banner_wait": [
+   [
+    0.29,
+    0.227,
+    0.11
+   ],
+   [
+    0.63,
+    0.48,
+    0.2
+   ]
+  ],
+  "banner_ready": [
+   [
+    0.2,
+    0.3,
+    0.16
+   ],
+   [
+    0.5,
+    0.68,
+    0.36
+   ]
+  ],
+  "banner_top": [
+   [
+    0.22,
+    0.2,
+    0.17
+   ],
+   [
+    0.45,
+    0.4,
+    0.32
+   ]
+  ],
+  "banner_text": [
+   0.95,
+   0.85,
+   0.64
+  ],
+  "good": [
+   0.62,
+   0.75,
+   0.54
+  ],
+  "bad": [
+   0.9,
+   0.6,
+   0.48
+  ],
+  "pip_on": [
+   0.85,
+   0.64,
+   0.25
+  ],
+  "pip_off": [
+   0.49,
+   0.42,
+   0.33
+  ],
+  "pip": 9,
+  "portrait": 58,
+  "portrait_bg": [
+   0.23,
+   0.42,
+   0.55
+  ],
+  "badge": [
+   0.85,
+   0.64,
+   0.25
+  ],
+  "badge_text": [
+   0.15,
+   0.12,
+   0.08
+  ],
+  "ladder": [
+   10,
+   5
+  ],
+  "tile_ok": [
+   0.42,
+   0.55,
+   0.34
+  ],
+  "tile_short": [
+   0.6,
+   0.32,
+   0.24
+  ],
+  "tile_bg": [
+   0.2,
+   0.18,
+   0.155
+  ],
+  "bottom_reserve": 110,
+  "need_icons": {
+   "water": "water",
+   "food": "food",
+   "food2": "food",
+   "food3": "food",
+   "fuel": "fuel",
+   "faith": "faith",
+   "chapel": "chapel",
+   "church": "church",
+   "market": "fish_stall",
+   "osteria": "osteria",
+   "clothing": "clothing_stall",
+   "cloth": "fibre_gatherer",
+   "oil": "lemon_grower",
+   "pottery": "store_house",
+   "delicacy": "shellfish",
+   "piazza": "well",
+   "luxury": "trade_post"
+  },
+  "market": [
+   "food",
+   "food2",
+   "food3",
+   "fuel",
+   "market",
+   "clothing",
+   "cloth",
+   "oil",
+   "pottery",
+   "delicacy",
+   "luxury",
+   "osteria"
+  ],
+  "words": {
+   "sub": "%s · Level %d · %d floor%s · %d famil%s",
+   "missing": "%d need%s missing before level %d",
+   "ready": "Ready for level %d: click Upgrade",
+   "ready_auto": "Ready for level %d: moves up when the town can pay",
+   "top": "Top level: level %d",
+   "tabs": [
+    "NEEDS",
+    "FAMILIES",
+    "FUNCTION"
+   ],
+   "needs_head": "Needs at level %d",
+   "needs_sub": "met / wanted",
+   "in_reach": "IN REACH",
+   "from_market": "FROM THE MARKET",
+   "met_from": "from %s",
+   "met": "in reach",
+   "lower": "Family on floor %d · level %d",
+   "lower_all": "all %d needs of its level met",
+   "cost_head": "Upgrade cost",
+   "cost_sub": "paid from the town's store, once",
+   "held": "/ %d held",
+   "short": "Short of %s.",
+   "coin": "coin",
+   "brings_head": "Level %d brings",
+   "brings": [
+    "one more floor, and room for one more family",
+    "every family in the house moves up a level",
+    "then it asks for: %s"
+   ],
+   "auto": "Upgrade every house automatically when ready",
+   "auto_tip": "One switch for every house (the same as 'Upgrades automatic' in Test tools). Off: a ready house waits for you to click Upgrade.",
+   "button": "Upgrade to level %d",
+   "button_wait": "Upgrade to level %d · %d need%s missing",
+   "button_tip": "The house moves up a level. The town pays the cost above from its store, once.",
+   "family": "Floor %d family · level %d · %s",
+   "close_tip": "Close (Esc)"
+  },
+  "alpha": 0.985
  }
 }
