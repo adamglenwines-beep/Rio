@@ -3068,3 +3068,23 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Download 63,249,800 bytes (60.3 MiB). Browser frame time harbour 1956 -> 2067 ms, far 1531 -> 1596 ms, open sea
   957 -> 1054 ms.
 - On by default: no view is worse; the far view and the low views towards the sun are better.
+
+### End of session, 13 Dec 2026 (Opus): the ocean run is finished
+- **Finished:** W1 → v1.131 Sea by depth; W2 → v1.132 Painted sea floor; W3 → v1.133 Open sea. Every chunk of
+  `claude/ocean-run-plan.md` is ticked. Nothing is in progress. Branches `run/ocean-W1`, `run/ocean-W2`,
+  `run/ocean-W3` hold each chunk's work (all merged).
+- **Skipped:** nothing. Parts not done: a boat's floor shadow is an oval, not its outline; no glitter from moon or
+  lamps; the piazza test scene keeps the old water (no depth map there).
+- **What got worse:** under the west cliffs the turquoise band is much thinner (asked for: a steep coast); the
+  water costs more to draw (browser build, software drawing: up to +17% in a close-up over shallow floor, +4 to
+  +10% elsewhere); v1.132 shipped a sliver bug in open water, fixed in v1.133.
+- **Frame times (browser build in the cloud's software renderer, compare only):** harbour 2034 (v1.130) -> 2076
+  (v1.131) -> 2050 (v1.132) -> 2067 ms (v1.133); far view 1487 -> 1399 -> 1473 -> 1596 ms; boats close-up 877
+  (v1.131) -> 1030 ms (v1.132); open sea 957 (v1.132) -> 1054 ms (v1.133).
+- **Download:** index.pck 63,249,800 bytes (60.3 MiB; v1.130 was 59.6 MiB).
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ with the label **v1.133 · Open sea** (hard refresh).
+- **Switches to compare old and new water** (Test tools, in the row of sea buttons): **Sea: depth colour** (off =
+  v1.130's colour by distance), **Sea: painted floor** (off = v1.131's plain floor), **Sea: open-sea polish** (off =
+  v1.132's open sea). All three off = v1.130's water. Flags `--nodepthsea`, `--nopaintedfloor`, `--nopolish`.
+- **Next to tune (Claude's view):** the caustics' strength and the sets' height once seen moving; the even dark edge
+  of the drop-off in places; the far sea's long regular wave bands (the six wave trains are evenly spaced).

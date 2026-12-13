@@ -187,6 +187,8 @@ the net of sunlight.*
     none on the floor.
   - (c) The floor does not show under the water in the piazza test scene (no depth map there).
   - (d) Moving: the caustics and the floor's wobble have not been seen moving by anyone (stills only).
+  - (e) *Found later (fixed in v1.133):* in some views a thin pale sliver of "shallow floor" showed in open water
+    near the edge of an island's map square.
 - **Only you can judge:** how the caustics look moving and how strong they should be (`caustic_amount`), and the
   shadow strength.
 - **Checks:** rule tests 0 failed in 39 files. Fresh start PASS in 99 days. Browser build frame time (software drawing, for comparison only): harbour 2076 -> 2050 ms, far view 1399 -> 1473 ms, the boats close-up 877 -> 1030 ms (+17%: the new work is all in the water over shallow floor, which fills that view). Download 63240696 bytes (60.3 MiB).
