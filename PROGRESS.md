@@ -3226,3 +3226,17 @@ Checklist:
 ### End of the run
 - Handoff: `claude/handoff-2026-12-13-saving-run.md`. Live: v1.149. Next: the follow-on run
   (`claude/follow-on-run-plan.md`), started straight after this one.
+
+## Run: the follow-on run (13 Dec 2026, Claude Code, unattended; brief in claude/follow-on-run-plan.md)
+- Corrections noted: the browser build is for testing, looks and frame rate judged on the PC renderer; issues 16
+  and 18 left alone; issue 1 was already fixed in v1.145 (Adam's repro), with the `--cutcheck` flag he asked for.
+
+### v1.150 · Steeper ground (item A)
+- **Decided without asking:** houses' too_steep is 0.46, not 0.5: at 0.5 the fresh start failed its coin check
+  (purse over 300 on 11 days, 6 allowed); 0.46 passes. Slope for buildings is measured between the highest and
+  lowest points of the footprint (corners and side middles). Only the code-built whole buildings had the 2.4 m
+  rule; the others (store house, mule stable, chapel, osteria) keep their own rules.
+- Checked: PC-renderer before/after of the aerial, a close view and the second island; a cart shed on 4.4 m of fall;
+  full fresh start PASS; rule tests 0 failed.
+- What got worse: the town is bigger and taller sooner on the shore (more plots); a tall green and red row stands
+  right at the water in the close view, which some may find too much.

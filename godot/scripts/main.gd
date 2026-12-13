@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.149 · Boats ride the drawn sea"
+const VERSION := "v1.150 · Steeper ground"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -625,6 +625,44 @@ func _ready() -> void:
 			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
 			var c3 := get_viewport().get_camera_3d()
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg == "--slopetest" and field:                  # follow-on A: where each building may stand, old rule against new
+			var b0 := Towns.book(0)
+			b0.purse = int(b0.purse) + 5000
+			for g in ["stone", "wood", "lime", "tiles"]:
+				b0.stock[g] = int(b0.stock.get(g, 0)) + 500
+			var SR: Dictionary = Households.cfg.services.slope_rule
+			var centre: Vector2 = Towns.book(0).at
+			var best := {}
+			for kind in ["store_house", "mule_stable", "cart_shed", "osteria", "olive_press", "chapel"]:
+				var n_old := 0
+				var n_new := 0
+				var tried := 0
+				for r in range(14, 70, 6):
+					for k in 24:
+						var p: Vector2 = centre + Vector2.from_angle(TAU * k / 24.0) * r
+						tried += 1
+						SR.on = false
+						var w_old: String = field.place_service(kind, p, false, true)
+						SR.on = true
+						var w_new: String = field.place_service(kind, p, false, true)
+						n_old += 1 if w_old == "" else 0
+						n_new += 1 if w_new == "" else 0
+						if w_new == "" and w_old != "":
+							var lo := 1e9
+							var hi := -1e9
+							for c in PlotField.service_keep(kind, p):
+								lo = minf(lo, field.height(c.x, c.y))
+								hi = maxf(hi, field.height(c.x, c.y))
+							if hi - lo > float(best.get(kind, {}).get("fall", 0.0)):
+								best[kind] = {"at": p, "fall": hi - lo}
+				print("Slope test: %s: %d of %d spots before, %d now%s" % [kind, n_old, tried, n_new, (", steepest newly allowed: %.1f m of fall at %s" % [float(best[kind].fall), best[kind].at]) if best.has(kind) else ""])
+			print("Slope test: done")
+			if "--shots" in " ".join(OS.get_cmdline_user_args()):      # for pictures: put the steepest of each down for real
+				for kind in best:
+					print("Slope test: placed %s at %s: '%s'" % [kind, best[kind].at, field.place_service(kind, best[kind].at)])
+				field.refresh()
+			else:
+				get_tree().quit()
 		if arg == "--floatcheck" and field:                 # issue 4: hull sizes, and old float height against the drawn surface
 			for fr in 20:
 				await get_tree().process_frame

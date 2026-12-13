@@ -3046,12 +3046,23 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			if Plots._overlap(own, service_keep(str(s.kind), s.at, 0.0, int(s.get("turn", 0)))):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var over_water := {}                                       # X4: it stands out over the water on a footing
+	var base := {}                                             # follow-on A: on a slope, its floor at the uphill side and a stone base below
 	if whole_building(kind) and hill:                         # and they want fairly level, dry ground
 		var lo := 1e9
 		var hi := -1e9
-		for c in own + [at]:
-			lo = minf(lo, height(c.x, c.y))
-			hi = maxf(hi, height(c.x, c.y))
+		var p_lo := at
+		var p_hi := at
+		var probe: Array = own + [at]
+		for k in own.size():                                    # the middles of its sides too
+			probe.append(((own[k] as Vector2) + (own[(k + 1) % own.size()] as Vector2)) * 0.5)
+		for c in probe:
+			var gc := height(c.x, c.y)
+			if gc < lo:
+				lo = gc
+				p_lo = c
+			if gc > hi:
+				hi = gc
+				p_hi = c
 		var wb := WaterBuild.check(kind, lo, hi, float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)))   # X4
 		if bool(wb.over):
 			if str(wb.why) != "":
@@ -3060,8 +3071,16 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		else:
 			if lo < float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)):
 				return "Too close to the water for a %s." % Households.cfg.services[kind].name
-			if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
-				return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
+			var SR: Dictionary = Households.cfg.services.get("slope_rule", {})
+			var S0: Dictionary = Households.cfg.services[kind]
+			if bool(SR.get("on", false)) and not S0.has("sit") and not bool(S0.get("terrace", false)) and not bool(S0.get("own_base", false)):
+				var slope := (hi - lo) / maxf(0.5, p_hi.distance_to(p_lo))
+				if slope > float(SR.get("too_steep", 0.42)) or hi - lo > float(SR.get("base_most", 4.5)):
+					return "The ground is too steep there for a %s (%.2f m up per metre; at most %.2f): it needs a gentler spot." % [S0.name, slope, float(SR.get("too_steep", 0.42))]
+				if hi - lo > float(SR.get("base_from", 0.3)):
+					base = {"y": hi, "low": lo}
+			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
+				return "The ground is too steep there for a %s: it needs a flatter spot." % S0.name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0, turn)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
@@ -3074,6 +3093,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if not base.is_empty():                                   # follow-on A: level at the uphill side, on a stone base
+		placed.y = float(base.y)
+		placed["base_low"] = float(base.low)
 	if not over_water.is_empty():                              # X4: on its footing, floor above the sea
 		placed.y = float(over_water.floor)
 		placed["over_water"] = {"depth": snappedf(float(over_water.depth), 0.1), "stone": int(over_water.stone), "bed": -float(over_water.depth)}
@@ -3644,7 +3666,10 @@ func services_changed() -> void:
 			continue
 		if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
 			var hf: Array = S.half
-			mb.box("stone", root.position + Vector3(0, -1.5, 0), Vector3(float(hf[0]) * 2.0 + 0.3, 3.04, float(hf[1]) * 2.0 + 0.3), Basis.IDENTITY, stone)
+			if int(s.get("turn", 0)) % 2 == 1:                  # issue 14: turned a quarter
+				hf = [hf[1], hf[0]]
+			var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
+			mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), Basis.IDENTITY, Color.WHITE if s.has("base_low") else stone)
 			if s.has("over_water"):                            # X4: down to the sea bed
 				var bfb := float(s.over_water.bed) - 0.6
 				var wc2: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
@@ -3657,11 +3682,11 @@ func services_changed() -> void:
 		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 			var pm := str(C.services.get("pad_material", "stone"))
 			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
-		if bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0:   # G7: the terrace under a church on a slope (code-drawn stone)
-			var tl := float(s.low) - 0.8
+		if s.has("base_low") or (bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0):   # G7: the terrace under a church on a slope; follow-on A: under any building on a slope
+			var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
 			var tt := float(s.y) - 0.08
 			var th := int(s.get("turn", 0)) % 2
-			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), Basis.IDENTITY, stone)
+			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), Basis.IDENTITY, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 			var hw: Array = S.get("half", [pad, pad])
 			if int(s.get("turn", 0)) % 2 == 1:
@@ -3763,7 +3788,7 @@ func services_changed() -> void:
 		if ResourceLoader.exists("res://textures/roof_tiles_c.jpg"):
 			hr.albedo_texture = load("res://textures/roof_tiles_c.jpg")
 		mats["hut_roof"] = hr
-	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"]})
+	springs_mi.mesh = mb.commit({"stone": stone_mat, "cobble": mats.get("cobble", stone_mat), "preview": preview_mat, "hut_roof": mats["hut_roof"], "rubble": mats.get("rubble", stone_mat)})
 	springs_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	draw_pots()
 	_draw_reach()

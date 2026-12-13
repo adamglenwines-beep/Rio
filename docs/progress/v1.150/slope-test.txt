@@ -1,0 +1,7 @@
+Slope test: store_house: 61 of 240 spots before, 61 now
+Slope test: mule_stable: 17 of 240 spots before, 17 now
+Slope test: cart_shed: 9 of 240 spots before, 32 now, steepest newly allowed: 4.4 m of fall at (34.8873, -97.11269)
+Slope test: osteria: 10 of 240 spots before, 10 now
+Slope test: olive_press: 9 of 240 spots before, 32 now, steepest newly allowed: 4.4 m of fall at (34.8873, -97.11269)
+Slope test: chapel: 23 of 240 spots before, 23 now
+Slope test: done

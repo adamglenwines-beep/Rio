@@ -1540,6 +1540,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.150 · Steeper ground (13 Dec 2026, follow-on run, item A)
+- **Buildings:** a whole building (the code-built ones: boat houses, cart shed, olive press) may stand on ground as
+  steep as houses were allowed: `households.json services.slope_rule.too_steep` 0.42 m up per metre, measured
+  between the highest and lowest of its corners and side middles, in place of the old 2.4 m `building_drop`.
+  Its floor is level with the highest ground under it and a rubble stone base fills down to the ground
+  (`base_from` 0.3 m, never taller than `base_most` 4.5 m); the base uses the piazza walls' rubble stone. Churches
+  keep their terrace, the camp its own base, the osteria its own. `slope_rule.on: false` = the old rule.
+  `--slopetest` counts the spots each kind may take round the town: cart shed and olive press 9 -> 32 of 240,
+  steepest newly allowed 4.4 m of fall (`docs/progress/v1.150/`).
+- **Houses one notch steeper:** `plots.json slope.steep` 0.3 -> 0.36, `too_steep` 0.42 -> **0.46**. Adam asked for
+  about 0.5; at 0.5 the fresh-start town grew rich enough that its purse was over 300 coin on 11 days (at most 6),
+  failing that check; at 0.46 it passes (0 days). The shore row of Porto Vecchio, empty before, is now built
+  (`close-before-after-pc.png`). No silly bases seen in the aerial and close PC views.
+- Ghost, R/T and snap are from v1.147.
+
 ## v1.149 · Boats ride the drawn sea (13 Dec 2026, unattended run, item 9: issue 4)
 - `Sea.height_at(p, t, drawn = true)` now gives the surface as the shader draws it: each wave scaled by the same
   `fit` as the shader (waves shorter than 4 to 8 of the grid's squares at that spot are left out, and the squares

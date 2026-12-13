@@ -83,10 +83,10 @@
   "apron": 1.4
  },
  "slope": {
-  "about": "Plot rules that know about steepness (v1.27). The slope of the land is measured about 4 m behind the lane's edge, in metres up per metre along. Up to `gentle` nothing changes; from there to `steep` house fronts shrink towards width_scale of their flat-ground width and depths towards depth_scale; on moderate slopes a house has taller_chance of one more floor; from 0.7 of the way to `steep`, at most steep_floors_max floors. A front is kept short enough that the lane climbs no more than front_rise along it. Land steeper than too_steep gets no house.",
+  "about": "Plot rules that know about steepness (v1.27). The slope of the land is measured about 4 m behind the lane's edge, in metres up per metre along. Up to `gentle` nothing changes; from there to `steep` house fronts shrink towards width_scale of their flat-ground width and depths towards depth_scale; on moderate slopes a house has taller_chance of one more floor; from 0.7 of the way to `steep`, at most steep_floors_max floors. A front is kept short enough that the lane climbs no more than front_rise along it. Land steeper than too_steep gets no house. Follow-on A (v1.150): one notch steeper, steep 0.3 -> 0.36 and too_steep 0.42 -> 0.46 (Adam asked for about 0.5, no further than a notch; 0.5 made the fresh-start town big enough that its purse piled up over 300 coin on 11 days, failing that check; 0.46 passes).",
   "gentle": 0.08,
-  "steep": 0.3,
-  "too_steep": 0.42,
+  "steep": 0.36,
+  "too_steep": 0.46,
   "width_scale": 0.72,
   "depth_scale": 0.8,
   "front_rise": 1.3,

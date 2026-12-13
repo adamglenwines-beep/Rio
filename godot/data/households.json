@@ -1443,6 +1443,13 @@
    ],
    "box_name": "spice purple",
    "placeholder": true
+  },
+  "slope_rule": {
+   "about": "Follow-on A (v1.150): a whole building may stand on ground as steep as a house may (plots.json slope.too_steep, copied here as too_steep: metres up per metre, from its lowest to its highest corner or side). Its floor is level with the highest ground under it and a stone base fills down to the ground on the low side, once the fall is more than base_from metres; never a base taller than base_most metres. on: false = the old rule (building_drop metres at most, no base). Churches keep their terrace and the camp its own base.",
+   "on": true,
+   "too_steep": 0.42,
+   "base_from": 0.3,
+   "base_most": 4.5
   }
  },
  "springs": {
