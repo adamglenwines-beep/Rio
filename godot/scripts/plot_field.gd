@@ -6985,7 +6985,8 @@ func _status() -> void:
 		for u in function_list():
 			t += "\n%s: %s" % [Uses.cfg.uses[u].colour_name, (Uses.cfg.uses[u].label as String).to_lower()]
 		for k in service_order():
-			t += "\n%s: %s" % [Households.cfg.services[k].box_name, Households.cfg.services[k].name]
+			var sv: Dictionary = Households.cfg.services.get(k, {})
+			t += "\n%s: %s" % [sv.get("box_name", "grey"), sv.get("name", k)]
 		t += "\noutline: a plot with no house yet"
 	elif view == "uses":
 		t += "\n\nUse colours\nsand: homes\nred: shop on the ground floor\nblue: workshop on the ground floor"

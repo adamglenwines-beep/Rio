@@ -555,7 +555,7 @@
     0.62,
     0.5,
     0.42
-   ]
+   ], "box_name": "warm timber"
   },
   "boat_house": {
    "name": "boat house",
@@ -571,7 +571,7 @@
     0.62,
     0.5,
     0.42
-   ]
+   ], "box_name": "warm timber"
   },
   "cart_shed": {
    "name": "cart shed",
@@ -587,7 +587,7 @@
     0.45,
     0.4,
     0.34
-   ]
+   ], "box_name": "dark brown"
   },
   "mule_stable": {
    "name": "mule stable",
@@ -603,7 +603,7 @@
     0.5,
     0.42,
     0.3
-   ]
+   ], "box_name": "hay brown"
   },
   "olive_press": {
    "name": "olive press",
@@ -619,7 +619,7 @@
     0.62,
     0.5,
     0.42
-   ]
+   ], "box_name": "olive wood"
   },
   "building_drop": 2.4,
   "building_min_y": 0.8,

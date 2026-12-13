@@ -1532,6 +1532,11 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.136 · Boxes view fix (13 Dec 2026)
+- The boxes view crashed in the game (`plot_field.gd _status`): five services had no `box_name` (boat houses, olive
+  press, mule stable, cart shed). Names added in `data/households.json`; the label now uses `.get()` so a missing
+  name shows "grey" instead of stopping the game.
+
 ## v1.135 · Close-up water (13 Dec 2026, built in a chat)
 - `shaders/water.gdshader`, painted-floor path, behind `close_on` (`main.gd close_water`, button **Sea: close-up
   water**, flag `--noclosewater`, numbers `data/water.json -> close`).

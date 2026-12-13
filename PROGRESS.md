@@ -3109,3 +3109,6 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Tries: (1) caustics at 0.28 looked flat and milky; (2) 0.38.
 - Checks: rule tests 40 files, 0 failed. PC renderer close-up fine. Browser build exported.
 - What got worse: the water near the edge is a little duller without the bright caustic net.
+
+## v1.136 · Boxes view fix (13 Dec 2026, in a chat)
+- Adam: clicking the boxes view crashed (Invalid access to 'box_name'). Reproduced with `--play --playtest --town2 --boxes` (180 errors before, 0 after).
