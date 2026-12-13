@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -901,6 +901,50 @@ func _ready() -> void:
 				oks = good_words and off_ok
 				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
 			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
+			get_tree().quit()
+		if arg == "--carrycheck" and field and field.game_ui:   # issues 13 and 17: the carrying line by clicks; the coin tooltip
+			var ok := true
+			var notes := []
+			var coin_tip: String = field.game_ui.detail("coin")
+			if not coin_tip.split("\n")[2].contains("Poor families pay 0 rent"):
+				ok = false
+				notes.append("coin tip third line: " + coin_tip.split("\n")[2])
+			var pbtn: Button = null
+			for bt in field.game_ui.find_children("*", "Button", true, false):
+				if (bt as Button).text.strip_edges() == "Production" and (bt as Button).is_visible_in_tree():
+					pbtn = bt
+			if pbtn == null:
+				ok = false
+				notes.append("no Production button")
+			else:
+				await _click_control(pbtn)
+				await get_tree().process_frame
+				var pr = field.game_ui.production
+				var best := ""
+				var bn := 0
+				for g in field.trade_by.get(0, {}).get("carry", {}).get("goods", {}):
+					var G: Dictionary = field.trade_by[0].carry.goods[g]
+					var n := int(G.own) + int(G.porter) + int(G.mule) + int(G.cart)
+					if n > bn:
+						best = str(g)
+						bn = n
+				if best == "":
+					notes.append("nothing carried on the last day")
+				else:
+					var gb: Button = null
+					for bt in pr.goods_box.get_children():
+						if bt is Button and (bt as Button).text.begins_with(pr._title(best)):
+							gb = bt
+					if gb == null:
+						ok = false
+						notes.append("no button for " + best)
+					else:
+						await _click_control(gb)
+						await get_tree().process_frame
+						var want: String = pr.carry_line([0], best)
+						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
+						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
+			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
 			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures
 			await _house_card_test(arg.trim_prefix("--housecard").trim_prefix("="))

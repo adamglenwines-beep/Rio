@@ -7026,6 +7026,36 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 40
+		for group in [["Perk_", 2], ["Piazza", 2]]:              # perks two to a row; raise and lower side by side
+			var bs := picker_box.get_children().filter(func(c): return c is Button and str(c.name).begins_with(str(group[0])) and str(c.name) != "PiazzaGrow")
+			if bs.size() < 2:
+				continue
+			var grid := GridContainer.new()
+			grid.columns = int(group[1])
+			grid.name = str(group[0]) + "Grid"
+			picker_box.add_child(grid)
+			picker_box.move_child(grid, (bs[0] as Node).get_index())
+			for bt in bs:
+				picker_box.remove_child(bt)
+				grid.add_child(bt)
+				(bt as Button).clip_text = true
+				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				(bt as Button).custom_minimum_size.x = (float(GameUI.cfg.house_card.width) - 8.0) * 0.5
+				(bt as Button).tooltip_text = (bt as Button).text.strip_edges() + "\n" + (bt as Button).tooltip_text
+			if str(group[0]) == "Perk_":                          # the perks scroll with the needs
+				var list: Node = picker_box.find_child("CardBody", true, false).get_child(0)
+				picker_box.remove_child(grid)
+				var ph := HouseCard._label(list, str(GameUI.cfg.house_card.well_words.get("perks_head", "Perks")), "heading")
+				ph.name = "PerksHead"
+				list.add_child(grid)
+		var last := picker_box.get_children().filter(func(c): return c is Button)   # Take it away and Close side by side
+		if last.size() >= 2 and (last[-1] as Button).text.contains("Close") and (last[-2] as Button).text.contains("Take it away"):
+			var row := HBoxContainer.new()
+			picker_box.add_child(row)
+			for bt in [last[-2], last[-1]]:
+				picker_box.remove_child(bt)
+				row.add_child(bt)
+				(bt as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 	picker.visible = true
 
