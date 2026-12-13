@@ -1540,6 +1540,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.149 · Boats ride the drawn sea (13 Dec 2026, unattended run, item 9: issue 4)
+- `Sea.height_at(p, t, drawn = true)` now gives the surface as the shader draws it: each wave scaled by the same
+  `fit` as the shader (waves shorter than 4 to 8 of the grid's squares at that spot are left out, and the squares
+  grow away from the camera: `Sea.drawn_square`), and the moving surface faded out between `wave_far_from` and
+  `wave_far_to` from the camera. The wave sets were already in both. Before, a boat far off rocked to waves that
+  were not drawn there.
+- Every floating boat uses its own hull: `main.gd _hull_half` measures the drawn meshes below 1.5 m (not masts or
+  sails). Gozzo 2.7 x 1.0 m (half length x half beam; the old fixed value was 2.6 x 0.9 for every boat), tartana
+  7.3 x 2.0, leudo 7.7 x 2.4. Big boats no longer pitch and roll like a small one on short waves.
+- `--floatcheck` prints each floating boat's hull and the difference between the old and the drawn height over 10 s:
+  0 near the camera, up to 0.11 m (rms) at 70 to 120 m (`docs/progress/v1.149/float-check.txt`).
+
 ## v1.148 · Why not, in words (13 Dec 2026, unattended run, item 8: issues 10 and 9)
 - **Issue 10, house card:** after each "NO" a short reason, from `Households.why_not(need, entry, ctx)` (rules) with
   the words in `households.json why_not`; `PlotField.need_context` gathers what the game knows (what serves the

@@ -3136,7 +3136,7 @@ Checklist:
 - [x] 6. Issue 1, well on a slope shows the sea → v1.145
 - [x] 7. Tools: issues 2 (→ v1.146), 14 (→ v1.147); 6, 7, 5 parked (see below)
 - [x] 8. Information: issues 10, 9 → v1.148
-- [ ] 9. Issue 4, boats float
+- [x] 9. Issue 4, boats float → v1.149
 
 ### v1.141 · Saving; house levels kept
 - Done as in `godot/README.md` (v1.141). Checked: save tests at 15, 70, 80 (voyage at sea) and 130 days; load in a
@@ -3214,3 +3214,11 @@ Checklist:
   data so Adam can reword them.
 - Checked: household tests 89 checks 0 failed (7 new for the reasons), full fresh start PASS, UI check 0 faults,
   pictures in `docs/progress/v1.148/`.
+
+### v1.149 · Boats ride the drawn sea (issue 4)
+- Without the issue's own words, read as: boats should move with the waves that are drawn under them, sets
+  included. Near the camera they already did (the difference measured 0); far off and for the big boats they did
+  not. Fixed both (details in `godot/README.md`).
+- Not checked by eye: movement cannot be judged in a still, and the cloud shell cannot record a film at a useful
+  frame rate. Worth a look on Adam's PC: a tartana on a route in a swell.
+- Checked: full fresh start PASS, rule tests 0 failed.

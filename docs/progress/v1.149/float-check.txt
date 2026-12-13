@@ -1,0 +1,17 @@
+Float check: gozzo45 hull 2.7 x 1.0 m (half), 49 m from the camera
+Float check: gozzo46 hull 2.7 x 1.0 m (half), 48 m from the camera
+Float check: gozzo47 hull 2.7 x 1.0 m (half), 82 m from the camera
+Float check: gozzo48 hull 2.7 x 1.0 m (half), 74 m from the camera
+Float check: gozzo49 hull 2.7 x 1.0 m (half), 60 m from the camera
+Float check: gozzo50 hull 2.7 x 1.0 m (half), 63 m from the camera
+Float check: old minus drawn height, rms over 10 s: near boats [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], far boats []
+Float check: gozzo51 hull 2.7 x 1.0 m (half), 49 m from the camera
+Float check: gozzo52 hull 2.7 x 1.0 m (half), 47 m from the camera
+Float check: gozzo_vela hull 2.8 x 1.0 m (half), 110 m from the camera
+Float check: gozzo_vela2 hull 2.8 x 1.0 m (half), 119 m from the camera
+Float check: tartana hull 7.3 x 2.0 m (half), 89 m from the camera
+Float check: tartana2 hull 7.3 x 2.0 m (half), 100 m from the camera
+Float check: leudo hull 7.7 x 2.4 m (half), 70 m from the camera
+Float check: leudo2 hull 7.7 x 2.4 m (half), 83 m from the camera
+Float check: RouteBoat_1 hull 2.8 x 1.0 m (half), 84 m from the camera
+Float check: old minus drawn height, rms over 10 s: near boats [0.0, 0.0, 0.03, 0.11, 0.02, 0.07, 0.02, 0.06, 0.01], far boats []

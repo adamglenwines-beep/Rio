@@ -206,15 +206,22 @@ func calm_at(p: Vector2) -> float:
 ## Height of the water's surface at the spot (x, z) of the world, now (or at time t).
 ## The waves slide the water sideways as well as lifting it, so the answer is found by stepping
 ## back to the water that has been carried to this spot (two steps is plenty).
-func height_at(p: Vector2, t := -1.0) -> float:
+## Issue 4 (v1.149): `drawn` = only the waves the sea's grid actually shows there (the shader leaves out
+## waves shorter than a few of its squares, and the moving surface stops far from the camera), so a
+## boat rides the surface that is drawn, not waves nobody can see. false = every wave, as before.
+func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	if not rolling():
 		return rest_y
 	if t < 0.0:
 		t = now()
 	var q := p
 	var h := 0.0
+	var sp := drawn_square(p) if drawn else 0.0
+	var far := 1.0
+	if drawn and polish and float(mat.get_shader_parameter("polish_on")) > 0.5 and _cam_seen:
+		far = 1.0 - smoothstep(float(mat.get_shader_parameter("wave_far_from")), float(mat.get_shader_parameter("wave_far_to")), p.distance_to(_cam_xz))
 	for step in 3:
-		var calm := calm_at(q)
+		var calm := calm_at(q) * far
 		var off := Vector2.ZERO
 		h = 0.0
 		var env := 1.0
@@ -222,16 +229,37 @@ func height_at(p: Vector2, t := -1.0) -> float:
 			env = 1.0 + set_amount * sin(set_k * set_dir.dot(q) - set_w * t + 0.4)
 		for w in waves:
 			var f: float = w[1] * w[0].dot(q) - w[4] * t + w[5]
-			var amp: float = w[2] * calm
+			var amp: float = w[2] * calm * (smoothstep(4.0 * sp, 8.0 * sp, float(w[6])) if drawn else 1.0)   # as the shader's `fit`
 			off += w[0] * (w[3] * amp * cos(f))
 			h += amp * (env if float(w[6]) >= set_from else 1.0) * sin(f)
 		q = p - off
 	return rest_y + h
 
 
+## Issue 4: the size of the sea grid's squares at p (metres), as the shader sees it (UV.x * roll_zoom).
+func drawn_square(p: Vector2) -> float:
+	var m: Dictionary = cfg.get("mesh", {})
+	var cell := float(m.get("cell", 1.0))
+	var inner := float(m.get("inner", 56.0))
+	var grow := float(m.get("grow", 1.07))
+	var lx := absf(p.x - position.x) / _zoom
+	var lz := absf(p.y - position.z) / _zoom
+	var d := maxf(lx, lz)
+	var step := cell if d < inner else cell + (d - inner) * (grow - 1.0)
+	return step * _zoom
+
+
+var _cam_xz := Vector2.ZERO
+var _cam_seen := false
+
+
 func _process(_delta: float) -> void:
 	if mat == null:
 		return
+	var cam3 := get_viewport().get_camera_3d()
+	if cam3:
+		_cam_xz = Vector2(cam3.global_position.x, cam3.global_position.z)
+		_cam_seen = true
 	if Engine.get_process_frames() != _clock_frame:      # once a frame, however many seas there are
 		_clock_frame = Engine.get_process_frames()
 		_clock += _delta

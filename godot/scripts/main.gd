@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.148 · Why not, in words"
+const VERSION := "v1.149 · Boats ride the drawn sea"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -625,6 +625,26 @@ func _ready() -> void:
 			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
 			var c3 := get_viewport().get_camera_3d()
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg == "--floatcheck" and field:                 # issue 4: hull sizes, and old float height against the drawn surface
+			for fr in 20:
+				await get_tree().process_frame
+			var seas: Array = [valley_sea] if valley_sea else []
+			for sea in seas:
+				var near := []
+				var farr := []
+				for f in sea.floats:
+					if not is_instance_valid(f.node):
+						continue
+					var c: Vector2 = Vector2((f.base as Transform3D).origin.x, (f.base as Transform3D).origin.z)
+					print("Float check: %s hull %.1f x %.1f m (half), %.0f m from the camera" % [str(f.node.name), float(f.half_len), float(f.half_wid), c.distance_to(sea._cam_xz)])
+					var sq := 0.0
+					for k in 40:
+						var t: float = float(sea.now()) + k * 0.25
+						var dd: float = sea.height_at(c, t, false) - sea.height_at(c, t, true)
+						sq += dd * dd
+					(near if c.distance_to(sea._cam_xz) < 150.0 else farr).append(sqrt(sq / 40.0))
+				print("Float check: old minus drawn height, rms over 10 s: near boats %s, far boats %s" % [str(near.map(func(x): return snappedf(x, 0.01))), str(farr.map(func(x): return snappedf(x, 0.01)))])
+			get_tree().quit()
 		if arg == "--whyno" and field:                      # issue 10: every reason the house cards give for a NO, counted
 			var seen := {}
 			for hq in field.plots.houses:
@@ -2652,7 +2672,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
 		if valley_sea:
-			valley_sea.add_float(boat, 2.6, 0.9)
+			var hh := _hull_half(boat)                           # issue 4: each boat its own length and beam
+			valley_sea.add_float(boat, hh.x, hh.y)
 	field.move_boat = func(boat: Node3D, t: Transform3D) -> void:   # and sail on it (C1)
 		boat.transform = t
 		if valley_sea:
@@ -3514,7 +3535,8 @@ func _shore_bake() -> void:
 			town_sea.set_shore(r.img, r.rect)
 			for b in afloat_boats:
 				if is_instance_valid(b):
-					town_sea.add_float(b, 2.6, 0.9)
+					var hb := _hull_half(b)
+					town_sea.add_float(b, hb.x, hb.y)
 			afloat_boats.clear()
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (town): ", r.lines, " lines, ", r.ms, " ms")
@@ -5373,6 +5395,30 @@ func _shots(dir: String) -> void:
 ## and palettes without house colours ("Before") are left as they are.
 const PAL_SLOTS := 12
 var _pal_n := 0
+## Issue 4: half the length (along the boat's z) and half the beam (x) of a boat, from its drawn
+## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
+## a gozzo's 2.6 x 0.9 m.
+func _hull_half(boat: Node3D) -> Vector2:
+	var box := AABB()
+	var any := false
+	var todo: Array = [boat]
+	var inv := boat.global_transform.affine_inverse() if boat.is_inside_tree() else Transform3D.IDENTITY
+	while not todo.is_empty():
+		var nd: Node = todo.pop_back()
+		todo.append_array(nd.get_children())
+		if nd is MeshInstance3D and (nd as MeshInstance3D).mesh and (nd as MeshInstance3D).visible:
+			var mi := nd as MeshInstance3D
+			var tf: Transform3D = (inv * mi.global_transform) if boat.is_inside_tree() else mi.transform
+			var b: AABB = tf * mi.get_aabb()
+			if b.position.y > 1.5:                             # masts, yards and sails are not hull
+				continue
+			box = b if not any else box.merge(b)
+			any = true
+	if not any or box.size.z < 1.0:
+		return Vector2(2.6, 0.9)
+	return Vector2(clampf(box.size.z * 0.4, 1.5, 14.0), clampf(box.size.x * 0.45, 0.6, 5.0))
+
+
 static var _save_test_before := ""
 
 
