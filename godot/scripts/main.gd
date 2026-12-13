@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.154 · Placeholder movers"
+const VERSION := "v1.155 · House levels on a ladder"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -629,6 +629,62 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--laddertest" and field:                 # overnight 1: a ready house, through the clicks: one level on its card, one Upgrade, one payment
+			field.set_tool("select")
+			var ids: Array = field.ready_houses(0)
+			var res := "no ready house"
+			var ok := false
+			if not ids.is_empty():
+				var hid := str(ids[0])
+				var h = null
+				for hq in field.plots.houses:
+					if field.house_id(hq) == hid:
+						h = hq
+				var b0 := Towns.book(0)
+				b0.purse = int(b0.purse) + 500
+				for g in ["stone", "wood", "lime", "tiles", "clay"]:
+					b0.stock[g] = int(b0.stock.get(g, 0)) + 50
+				var lv0 := int(field.households.house_levels.get(hid, 1))
+				var fams0: int = field.fam_by_house.get(hid, []).size()
+				cam.set_view({"target": Vector3((h.m as Vector2).x, float(h.get("floor_y", 0.0)) + 4.0, (h.m as Vector2).y), "yaw": 30.0, "pitch": -40.0, "dist": 30.0, "fov": 50.0})
+				for fr in 5:
+					await get_tree().process_frame
+				var c3 := get_viewport().get_camera_3d()
+				var sp := c3.unproject_position(Vector3((h.c as Vector2).x, float(h.get("floor_y", 0.0)) + 3.0, (h.c as Vector2).y))
+				for pressed in [true, false]:
+					var ev := InputEventMouseButton.new()
+					ev.button_index = MOUSE_BUTTON_LEFT
+					ev.position = sp
+					ev.pressed = pressed
+					field._unhandled_input(ev)
+				await get_tree().process_frame
+				var card: String = ""
+				var ups := []
+				for c in field.picker_box.get_children():
+					if c is Label:
+						card += (c as Label).text + "\n"
+					if c is Button and (c as Button).text.contains("Upgrade"):
+						ups.append(c)
+				var levels_on_card := card.count("Level %d of" % lv0)
+				var stock0: Dictionary = b0.stock.duplicate()
+				var purse0 := int(b0.purse)
+				if ups.size() == 1:
+					(ups[0] as Button).pressed.emit()
+				await get_tree().process_frame
+				var lv1 := int(field.households.house_levels.get(hid, 1))
+				var spent := {}
+				for g in stock0:
+					if int(stock0[g]) != int(b0.stock.get(g, 0)):
+						spent[g] = int(stock0[g]) - int(b0.stock.get(g, 0))
+				var want := {}
+				var wc: Dictionary = field.upgrade_cost_in(0, lv0 + 1)
+				for g in wc:
+					want[g] = int(wc[g])
+				var coin := purse0 - int(b0.purse)
+				ok = picked_ok(field, hid) and levels_on_card == 1 and ups.size() == 1 and lv1 == lv0 + 1 and spent == want and coin == int(Households.cfg.ladder.coin.get(str(lv0 + 1), 0))
+				res = "house %s level %d with %d families: card shows the level %d time(s) and %d Upgrade button(s); after Upgrade level %d, paid %s and %d coin (the cost is %s once)" % [hid, lv0, fams0, levels_on_card, ups.size(), lv1, str(spent), coin, str(want)]
+			print("Ladder test: %s: %s" % ["PASS" if ok else "FAIL", res])
+			get_tree().quit()
 		if arg == "--moverscheck" and field:               # follow-on D: how many movers at each hour, and what they cost a frame
 			MoversView.on = true
 			field.movers.dirty = true
@@ -5551,6 +5607,11 @@ func _shots(dir: String) -> void:
 ## and palettes without house colours ("Before") are left as they are.
 const PAL_SLOTS := 12
 var _pal_n := 0
+## Overnight 1, --laddertest: did the click open the card of this house?
+func picked_ok(f: PlotField, hid: String) -> bool:
+	return f.picked != null and f.house_id(f.picked_house()) == hid if f.picked_house() != null else false
+
+
 ## Issue 4: half the length (along the boat's z) and half the beam (x) of a boat, from its drawn
 ## meshes; the hull, not the yard or the bowsprit: the middle 80% of the length is taken. Falls back to
 ## a gozzo's 2.6 x 0.9 m.
@@ -5637,7 +5698,25 @@ func _level_list() -> Array:
 			ls.append(int(field.households.levels.get("%s/%d" % [Play.plot_id(h), f], 0)))
 		out.append([(h.m as Vector2).x, (h.m as Vector2).y, ls])
 	out.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	_level_spots = out
 	return out.map(func(e): return e[2])
+
+
+## Each house of `now` against the nearest house of `was` (within 3 m): how many have other levels.
+static var _level_spots := []
+func _level_diff(was: Array, now: Array) -> int:
+	var bad := 0
+	for e in now:
+		var best = null
+		var bd := 3.0
+		for w in was:
+			var d := Vector2(e[0], e[1]).distance_to(Vector2(w[0], w[1]))
+			if d < bd:
+				bd = d
+				best = w
+		if best == null or str(best[2]) != str(e[2]):
+			bad += 1
+	return bad
 
 
 static var _level_before := ""
@@ -5660,6 +5739,7 @@ func _level_test() -> void:
 		get_tree().quit()
 		return
 	var before := _level_list()
+	var before_spots: Array = _level_spots.duplicate(true)
 	var ups := 0
 	for lv in before:
 		for x in lv:
@@ -5681,7 +5761,7 @@ func _level_test() -> void:
 		if str(up) == "grow" and why != "":                         # it asks again before giving up approved plots
 			why = field.enlarge_piazza(well)
 		var now := _level_list()
-		var same := str(now) == str(before)
+		var same := _level_diff(before_spots, _level_spots) == 0
 		ok = ok and same
 		print("Level test: piazza %s to %.1f m, %.1f m across, %d plots moved: %s%s" % [str(up) if str(up) == "grow" else ("up" if up else "down"), float(well.pad_y), Towns.radius_at(well.at), field.last_moved, "levels kept" if same else "LEVELS CHANGED", ("" if why == "" else " (" + why + ")")])
 		if not same:

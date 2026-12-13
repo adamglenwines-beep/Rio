@@ -1540,6 +1540,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.155 · House levels on a ladder (13 Dec 2026, overnight run, item 1; Adam's rule)
+- `Households.house_levels`: a house has one level (its top family's). Its families stand on a ladder below it
+  (`Households.rung(level, floor)`: the top family at the house's level, each one below one less, never below 1; a
+  level 3 house holds 3, 2, 1), each judged at its own level. `Households.step`: the house is ready when every
+  family meets its own level's needs; the player approves (Upgrade on the card, or the well's "every ready house");
+  the house pays the next level's goods **once** and moves up; every family moves up one rung; the new storey's floor
+  takes a newcomer at level 1. A family that leaves is replaced on its rung. Rent unchanged (by wealth band).
+- **Coin for the builders:** under the ladder the lower rungs meet their easier needs, families are better off, and
+  the fresh-start town's purse piled up (over 300 coin on 10 days; 6 allowed). Rent stays as it is; instead the house
+  also pays its builders once per step: `households.json ladder.coin` 15/30/50/80 coin for levels 2 to 5.
+  Fresh start PASS; first level 3 house on day 54 (was 59), first level 4 on day 60 (was 66).
+- **Old saves** (v1.141 to v1.154) load: a house with no stored level takes its highest family's level and the ladder
+  is rebuilt below it (`Households.house_level_of`). House levels are saved and follow plots that move.
+- Production "wanted" lines follow the ladder by themselves (they count each family's own level's needs).
+- `ladder.on: false` = each family its own level, as before.
+- Checks: household tests (7 new: 1 -> 2 -> 3 gives 3, 2, 1 with one payment a step; one rung short = not ready, no
+  payment; a leaver is replaced on its rung; an old save's level), `--laddertest` through the clicks (click a ready
+  house, its card shows one level and one Upgrade button, press it: the house moves up one level and the town pays the
+  cost once, plus the builders' coin): PASS. Save test and level test PASS (the level test now matches each house with
+  its nearest, since ground-shaped piazzas really move plots).
+
 ## v1.154 · Placeholder movers (13 Dec 2026, follow-on run, item D)
 - Adam's idea, "just to get a bit of a visual": the trips the rules already work out, drawn as plain blocks moving
   along the real lanes. People (water carriers, sellers, porters) brown 0.5 x 0.5 x 1.7 m, mules red 0.6 x 1.8 x

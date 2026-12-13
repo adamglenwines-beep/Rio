@@ -161,7 +161,8 @@ func _init() -> void:
 	ok(not H.place_check("shrine", Vector2(11, 11), sp, placed, false).ok, "a shrine on top of the fountain is refused")
 	ok(H.place_check("shrine", Vector2(16, 10), sp, placed, false).ok, "a shrine a few metres off is fine, and needs no spring")
 
-	# 12. the town in a few numbers, and what G3 hangs on them
+	# 12. the town in a few numbers, and what G3 hangs on them (each family its own level: the rule before the ladder)
+	H.cfg.ladder.on = false
 	hh = H.new()
 	town = {"lanes": [lane(0, 400)], "houses": [house("a", 10, 4.0, 0.0, 2), house("b", 390)],
 		"services": [svc("fountain", 12), svc("shrine", 14), svc("wood_store", 16), svc("market_stall", 18)]}
@@ -171,6 +172,7 @@ func _init() -> void:
 	ok(sm.house_level["a"] == 2 and sm.house_level["b"] == 1, "house a's families moved up, house b's did not")
 	ok(is_equal_approx(sm.house_wealth["a"], 0.5) and sm.house_wealth["b"] == 0.0, "house wealth is the average of its families")
 	ok(sm.bands.getting_by == 2 and sm.bands.poor == 1, "two families getting by (level 2 wants more), one poor")
+	H.cfg.ladder.on = true
 	ok(H.family_floors(1) == 1 and H.family_floors(2) == 2, "one family floor at level 1, two at level 2")
 	ok(H.family_arrives(2, 0.0), "the first few families come whatever the town is like")
 	ok(not H.family_arrives(50, 0.2) and H.family_arrives(50, 0.6), "later ones come only when needs are being met")
@@ -281,5 +283,41 @@ func _init() -> void:
 	ok(H.why_not("water", {"met": false, "effort": 150, "reach": 140}, {"name": "well", "exists": true, "straight": 120.0}).contains("too far"), "150 effort for 120 m: too far")
 	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": true, "left": 0}).contains("sold out"), "in reach but sold out")
 	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": false}).contains("no seller"), "in reach but no seller")
+	# overnight 1: the ladder. One house, upgraded from 1 to 3: families 3, 2, 1, one payment a step
+	ok(H.ladder(), "the ladder rule is on")
+	var hl = H.new()
+	var full := {}
+	for need in ["food", "food2", "cloth", "food3", "clothing", "osteria"]:
+		full[need] = {"x/0": "yes", "x/1": "yes", "x/2": "yes"}
+	var tl := {"lanes": [ladder_lane], "houses": [{"id": "x", "at": Vector2(20, 4), "y": 0.0, "home_floors": 1, "function": "home"}],
+		"services": [{"kind": "fountain", "at": Vector2(22, -3), "y": 0.0}, {"kind": "church", "at": Vector2(30, -3), "y": 0.0}, {"kind": "wood_store", "at": Vector2(26, -3), "y": 0.0}],
+		"supply": full}
+	var pays := []
+	hl.pay_upgrade = func(_f: Dictionary, lv: int) -> bool:
+		pays.append(lv)
+		return true
+	var rl: Array = hl.step(tl)
+	ok(int(hl.house_levels.x) == 2 and pays == [2], "level 1 to 2: paid once: %s" % str(pays))
+	tl.houses[0].home_floors = 2                                 # a newcomer moves into the new floor
+	rl = hl.evaluate(tl)
+	ok(rl.map(func(f): return int(f.level)) == [2, 1], "a level 2 house holds families at 2 and 1: %s" % str(rl.map(func(f): return int(f.level))))
+	rl = hl.step(tl)
+	tl.houses[0].home_floors = 3
+	rl = hl.evaluate(tl)
+	ok(int(hl.house_levels.x) == 3 and pays == [2, 3], "level 2 to 3: paid once more, not once per family: %s" % str(pays))
+	ok(rl.map(func(f): return int(f.level)) == [3, 2, 1], "a level 3 house holds 3, 2, 1: %s" % str(rl.map(func(f): return int(f.level))))
+	(tl.supply.food2 as Dictionary).erase("x/1")                 # the level 2 family (floor 1) goes without a second food
+	pays.clear()
+	hl.step(tl)
+	ok(pays.is_empty() and int(hl.house_levels.x) == 3, "one rung short: the house is not ready, nobody pays")
+	tl.supply.food2["x/1"] = "yes"
+	tl.houses[0].home_floors = 2                                 # a family leaves
+	var before: Array = hl.evaluate(tl).map(func(f): return int(f.level))
+	tl.houses[0].home_floors = 3                                 # and a newcomer takes the empty rung
+	var after: Array = hl.evaluate(tl).map(func(f): return int(f.level))
+	ok(before == [3, 2] and after == [3, 2, 1] and int(hl.house_levels.x) == 3, "a family that leaves is replaced on its rung; the house keeps its level")
+	var old = H.new()                                            # an old save: per-family levels, no house level
+	old.levels = {"y/0": 1, "y/1": 3}
+	ok(old.house_level_of("y") == 3, "an old save's house takes its highest family's level")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

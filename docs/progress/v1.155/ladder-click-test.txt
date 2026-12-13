@@ -1,0 +1,1 @@
+Ladder test: PASS: house 74.7,-56.7 level 1 with 1 families: card shows the level 1 time(s) and 1 Upgrade button(s); after Upgrade level 2, paid { "wood": 2, "stone": 2, "lime": 1 } and 15 coin (the cost is { "stone": 2, "wood": 2, "lime": 1 } once)

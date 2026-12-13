@@ -1375,6 +1375,7 @@ func follow_plots(moved: Dictionary) -> void:
 		return
 	Play.follow_plots(moved)
 	households.levels = Play.rekey(households.levels, moved, true)
+	households.house_levels = Play.rekey(households.house_levels, moved)   # overnight 1
 	_built = Play.rekey(_built, moved)
 	house_town = Play.rekey(house_town, moved)
 	if hh.has("house_level"):
@@ -5299,19 +5300,28 @@ func other_food_lines() -> String:
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
 	if not Upgrades.may(str(fam.house), level):              # M6: nothing moves up until the player approves the house
+		if fam.has("house_families"):                          # overnight 1: the whole house is ready
+			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
 		return false
 	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
 	if cost.is_empty() or not Towns.on:
 		return true
 	var b := Towns.book(tid)
+	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0)) if Households.ladder() else 0   # overnight 1: the builders' wages, once per house
+	if coin > int(b.purse):
+		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
+		return false
 	var up_parts := Origins.spend(b, int(cost.get("stone", 0))) if Play.can_pay_goods(cost, b.stock) else {}   # M1
 	if Play.pay_goods(cost, b.stock):
+		if coin > 0:
+			b.purse = int(b.purse) - coin
+			Records.note(tid, "coin", "homes", coin)
 		for g in cost:
 			Records.note(tid, g, "homes", int(cost[g]))
 		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
 		upgrade_short.erase(tid)
 		return true
-	upgrade_short[tid] = "A family is ready for level %d, but %s." % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
+	upgrade_short[tid] = ("A house is ready for level %d, but %s." if Households.ladder() else "A family is ready for level %d, but %s.") % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
 	return false
 
 
@@ -6811,7 +6821,10 @@ func house_lines(h: Dictionary) -> String:
 		for g in up:
 			costs.append("%d %s" % [int(up[g]), g])
 		if Upgrades.ready.has(id):                              # M6
-			t += "\nREADY TO UPGRADE to level %d: %d famil%s every need. Click Upgrade below; each family's bigger home takes %s from the town's stock." % [int(Upgrades.ready[id].level), int(Upgrades.ready[id].n), "y meets" if int(Upgrades.ready[id].n) == 1 else "ies meet", " and ".join(costs)]
+			if Households.ladder():                                # overnight 1: one house, one payment
+				t += "\nREADY TO UPGRADE to level %d: every family meets the needs of its own level. Click Upgrade below; the house takes %s from the town's stock, once. Every family moves up a level and a new family can move into the new floor." % [int(Upgrades.ready[id].level), " and ".join(costs)]
+			else:
+				t += "\nREADY TO UPGRADE to level %d: %d famil%s every need. Click Upgrade below; each family's bigger home takes %s from the town's stock." % [int(Upgrades.ready[id].level), int(Upgrades.ready[id].n), "y meets" if int(Upgrades.ready[id].n) == 1 else "ies meet", " and ".join(costs)]
 		elif Upgrades.auto:
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:

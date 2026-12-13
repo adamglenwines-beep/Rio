@@ -1637,5 +1637,15 @@
   "sold_out": "nothing left at the %s: it sold out to nearer families",
   "not_reached": "the %s did not reach this house today",
   "kinds": "it needs %d kinds of food; the stalls in reach gave fewer"
+ },
+ "ladder": {
+  "about": "Overnight 1 (v1.155, Adam's 'ladder' rule): a house has one level, its top family's; its families form a ladder below it (a level N house holds families at N, N-1 ... 1), each judged at its own level. The house is ready when every family meets its own level's needs; the player approves; the house pays the next level's cost once; every family moves up one; the house gains a storey and a new family moves into the new floor at level 1. A family that leaves is replaced by a newcomer on the same rung. Old saves: a house's level is its highest family's. on: false = each family its own level, as v1.141 to v1.154. coin = what the house also pays its builders in coin to move up to each level (paid once, with the goods), so that the richer ladder towns have something to spend on: without it the fresh-start town's purse piled up over 300 coin on 10 days (at most 6).",
+  "on": true,
+  "coin": {
+   "2": 15,
+   "3": 30,
+   "4": 50,
+   "5": 80
+  }
  }
 }

@@ -82,7 +82,7 @@ static func collect(field: Node) -> Dictionary:
 		"upgrades": {"approved": Upgrades.approved},
 		"uses": Uses.choices,
 		"growth": {"families": Growth.families, "speed": Growth.speed},
-		"field": {"levels": field.households.levels, "built": field._built, "arrivals": field._arrivals,
+		"field": {"levels": field.households.levels, "house_levels": field.households.house_levels, "built": field._built, "arrivals": field._arrivals,
 			"upgrades_today": field.upgrades_today, "level_log": field.level_log, "boat_load": field.boat_load,
 			"well_looks": field.well_looks},
 	}
@@ -194,6 +194,7 @@ static func take_pending(field: Node) -> bool:
 		return false
 	field.households.levels = Play.rekey(F.get("levels", {}), moved, true) if F.has("levels") else {}
 	field._built = Play.rekey(F.get("built", {}), moved)
+	field.households.house_levels = Play.rekey(F.get("house_levels", {}), moved)   # overnight 1; a save from before has none: each house then takes its highest family's level
 	moved = {}
 	field._arrivals = F.get("arrivals", {})
 	field.upgrades_today = F.get("upgrades_today", {})

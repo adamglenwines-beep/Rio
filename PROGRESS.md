@@ -3274,3 +3274,12 @@ Checklist:
 - Checked: fresh start PASS (and with --movers on for 40 days, 0 script errors), rule tests 0 failed; pictures.
 - Frame cost: 0.3 ms of script for the real town; 2.5 ms with about 250 movers out (stress). PC frame rate not
   measured (software drawing here).
+
+## Run: the overnight run (13 Dec 2026 night, Claude Code, unattended; brief in claude/overnight-run-plan-2026-12-13.md)
+
+### v1.155 · House levels on a ladder (item 1)
+- **Decided without asking:** to keep the fresh start's coin check passing without touching rent (Adam: rent
+  unchanged), each step up also costs the house coin for its builders (15/30/50/80, data). The well's "every ready
+  house" button works as before (each house pays once). The top family is the one on the top floor.
+- Checked: household tests 97 checks 0 failed; `--laddertest` PASS through the clicks; save test, level test, fresh
+  start PASS; rule tests 0 failed.

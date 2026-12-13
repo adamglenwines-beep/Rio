@@ -21,6 +21,33 @@ static var cfg := {}
 static var on := false                # G3: house looks and growth follow the households (off = as before)
 
 var levels := {}                      # "house id/floor" -> the level that family has reached
+var house_levels := {}                # overnight 1, the ladder: house id -> the house's one level (its top family's)
+
+
+## Overnight 1: is the ladder rule on? A house has one level; its families stand on a ladder below it.
+static func ladder() -> bool:
+	ready()
+	return bool(cfg.get("ladder", {}).get("on", false))
+
+
+## The ladder's rung for a family: the top family (floor 0) is at the house's level, each one below
+## one less, never below 1 (a level 3 house holds 3, 2, 1).
+static func rung(house_level: int, floor: int) -> int:
+	return maxi(1, house_level - floor)
+
+
+## The house's level under the ladder; a house not yet known (an old save, or a new house) takes the
+## highest level any of its families had (1 for a new house).
+func house_level_of(id: String) -> int:
+	if house_levels.has(id):
+		return int(house_levels[id])
+	var best := 1
+	var pre := id + "/"
+	for k in levels:
+		if str(k).begins_with(pre):
+			best = maxi(best, int(levels[k]))
+	house_levels[id] = best
+	return best
 var pay_upgrade := Callable()         # G7: asked before a family moves up; see step()
 var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
@@ -251,9 +278,10 @@ func evaluate(town: Dictionary) -> Array:
 	var supply: Dictionary = town.get("supply", {})
 	var out := []
 	for h in town.get("houses", []):
+		var hl := house_level_of(str(h.id)) if ladder() else 0
 		for f in int(h.get("home_floors", 1)):
 			var key := "%s/%d" % [h.id, f]
-			var level: int = levels.get(key, 1)
+			var level: int = rung(hl, f) if ladder() else levels.get(key, 1)   # overnight 1: the family's rung
 			levels[key] = level
 			var L: Dictionary = cfg.levels[str(level)]
 			var needs := {}
@@ -362,6 +390,26 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 ## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
 ## level's materials from the town's stock; if it says no, the family stays as it is for now.
 func step(town: Dictionary) -> Array:
+	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
+		var by_house := {}
+		for fam in evaluate(town):
+			if not by_house.has(fam.house):
+				by_house[fam.house] = []
+			by_house[fam.house].append(fam)
+		for id in by_house:
+			var fams: Array = by_house[id]
+			var hl := house_level_of(str(id))
+			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
+				continue
+			var top: Dictionary = fams[0]
+			for f in fams:
+				if int(f.floor) < int(top.floor):
+					top = f
+			top["house_families"] = fams.size()
+			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
+				continue
+			house_levels[id] = hl + 1
+		return evaluate(town)
 	for fam in evaluate(town):
 		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
