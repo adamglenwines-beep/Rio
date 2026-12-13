@@ -3295,10 +3295,12 @@ func _shore_bake() -> void:
 ## Each boat is the float the sea already keeps (scripts/sea.gd): its place, the way its hull
 ## points (its own z axis) and the hull's half length and half width.
 func _floor_light() -> void:
-	if valley_water == null or not (depth_sea and painted_floor and depth_ready):
+	if valley_water == null:
 		return
-	if sun:
+	if sun:                                                 # W2 floor and W3 glitter
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
+	if not (depth_sea and painted_floor and depth_ready):
+		return
 	if valley_sea == null:
 		return
 	var cam := get_viewport().get_camera_3d()
@@ -3388,6 +3390,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
 			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
@@ -4880,6 +4883,15 @@ func _ui() -> void:
 			_shore_switch()
 			pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor ")
 		row.add_child(pfb)
+		var opb := Button.new()
+		opb.text = " Sea: open-sea polish " if Sea.polish else " Sea: open sea as v1.132 "
+		opb.tooltip_text = "Ocean run W3: the long waves come in sets (groups of higher waves, then calmer ones; boats ride them too), three clean ripple layers (broad swell, chop, fine glitter), the sun glittering on the water, and the far sea fading into the horizon haze with its waves stilled. Off = the open sea of v1.132. Needs Sea: rolling. Numbers in data/water.json under rolling, polish; flag --nopolish"
+		opb.focus_mode = Control.FOCUS_NONE
+		opb.pressed.connect(func():
+			Sea.polish = not Sea.polish
+			_shore_switch()
+			opb.text = " Sea: open-sea polish " if Sea.polish else " Sea: open sea as v1.132 ")
+		row.add_child(opb)
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "

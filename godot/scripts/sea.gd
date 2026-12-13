@@ -24,6 +24,7 @@ static var _meshes := {}             # the grid, built once per set of mesh numb
 static var preset := ""              # which named sea is in use (data: rolling.preset; flag --sea=name)
 static var _clock := 0.0             # the sea's own clock: game time, so it keeps step when a film is recorded
 static var _clock_frame := -1
+static var polish := true              # ocean run W3: wave sets and the open-sea look (data: rolling.polish; Test tools, Sea: open-sea polish; flag --nopolish)
 
 var mat: ShaderMaterial
 var rest_y := 0.0
@@ -37,6 +38,12 @@ var map_spot := Callable()           # optional: (Vector2) -> the spot's place i
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
 var _zoom := 1.0
+var set_on := false                  # W3: the long waves rise and fall in sets (the shader does the same sums)
+var set_dir := Vector2(0, -1)
+var set_k := 0.0
+var set_w := 0.0
+var set_amount := 0.0
+var set_from := 25.0
 
 
 static func numbers() -> Dictionary:
@@ -123,6 +130,33 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	mat.set_shader_parameter("roll_bump", float(c.get("bump", 1.0)))
 	mat.set_shader_parameter("whitecaps", float(c.get("whitecaps", 0.0)))
 	mat.set_shader_parameter("cap_at", float(c.get("cap_at", 0.5)))
+	# W3: sets. Groups of higher and lower long waves, waves_per_set of the longest wave to a group,
+	# travelling the longest wave's way at half its speed (the speed of a group of real waves).
+	var P: Dictionary = cfg.get("polish", {})
+	if not bool(P.get("on", true)) or OS.get_cmdline_user_args().has("--nopolish"):
+		polish = false
+	set_amount = float(P.get("set_amount", 0.0)) if waves.size() > 0 else 0.0
+	set_from = float(P.get("set_from", 25.0))
+	if waves.size() > 0:
+		var w0: Array = waves[0]
+		set_dir = w0[0]
+		set_k = float(w0[1]) / float(P.get("waves_per_set", 7.0))
+		set_w = set_k * 0.5 * float(w0[4]) / float(w0[1])
+	mat.set_shader_parameter("set_dir", set_dir)
+	mat.set_shader_parameter("set_k", set_k)
+	mat.set_shader_parameter("set_w", set_w)
+	mat.set_shader_parameter("set_amount", set_amount)
+	mat.set_shader_parameter("set_from", set_from)
+	for key in P:
+		var v = P[key]
+		if key.begins_with("_") or key in ["on", "set_amount", "set_from", "waves_per_set"]:
+			continue
+		if key == "glitter_turn_deg":
+			mat.set_shader_parameter("glitter_turn", Vector2(cos(deg_to_rad(float(v))), sin(deg_to_rad(float(v)))))
+		elif v is Array:
+			mat.set_shader_parameter(key, Color(v[0], v[1], v[2]))
+		else:
+			mat.set_shader_parameter(key, float(v))
 	mesh = _grid(cfg.get("mesh", {}))
 	material_override = mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -181,11 +215,14 @@ func height_at(p: Vector2, t := -1.0) -> float:
 		var calm := calm_at(q)
 		var off := Vector2.ZERO
 		h = 0.0
+		var env := 1.0
+		if polish and set_amount > 0.0 and float(mat.get_shader_parameter("polish_on")) > 0.5:   # W3: sets, as the shader
+			env = 1.0 + set_amount * sin(set_k * set_dir.dot(q) - set_w * t + 0.4)
 		for w in waves:
 			var f: float = w[1] * w[0].dot(q) - w[4] * t + w[5]
 			var amp: float = w[2] * calm
 			off += w[0] * (w[3] * amp * cos(f))
-			h += amp * sin(f)
+			h += amp * (env if float(w[6]) >= set_from else 1.0) * sin(f)
 		q = p - off
 	return rest_y + h
 

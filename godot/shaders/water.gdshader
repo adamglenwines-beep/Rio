@@ -139,6 +139,40 @@ uniform vec2 caustic_fade = vec2(0.04, 0.14); // and gone where a dot of the scr
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
+// Ocean run W3: open-sea polish (data/water.json -> rolling -> polish). polish_on = 0 gives v1.132's open sea.
+// Sets: a slow swell of the swell. Every wave at least set_from metres long is lifted and lowered by
+// 1 + set_amount x sin(set_k x (set_dir . spot) - set_w x time): groups of higher waves pass, then calmer
+// ones. Only the height changes (not how far the water slides), so crests never fold. sea.gd does the same.
+uniform float polish_on = 0.0;
+uniform vec2 set_dir = vec2(0.0, -1.0);
+uniform float set_k = 0.02;
+uniform float set_w = 0.05;
+uniform float set_amount = 0.0;
+uniform float set_from = 25.0;
+// Three ripple layers, each a different size and never two copies of one picture at nearby sizes:
+// a broad swell (the slope of the soft noise, swell_tile metres a copy), the medium chop (the ripple
+// picture, ripple_tile), fine glitter (the ripple picture again but glitter_ratio times smaller and turned).
+uniform float swell_tile = 200.0;
+uniform float swell_amount = 0.35;
+uniform float chop_amount = 1.0;
+uniform float glitter_ratio = 5.6;
+uniform vec2 glitter_turn = vec2(0.7986, 0.6018);    // cos and sin of the turn (37 degrees)
+uniform float glitter_amount = 0.5;
+// Sun glitter: tiny facets that catch the sun, a sharp sparkle close by and a broad path of light far off.
+uniform float sparkle = 1.2;
+uniform float sparkle_power = 900.0;
+uniform float sparkle_far_power = 70.0;
+uniform vec3 sparkle_colour : source_color = vec3(1.0, 0.94, 0.82);
+// Far off the sea fades into the horizon haze, and the surface stops moving (its waves are too small to see).
+uniform vec3 haze_colour : source_color = vec3(0.64, 0.75, 0.83);
+uniform float haze_from = 450.0;
+uniform float haze_to = 1500.0;
+uniform float haze_amount = 0.8;
+uniform float haze_glow = 0.45;
+uniform float haze_flatten = 0.7;             // how much of the waves' shape is left out of the light there
+uniform float wave_far_from = 400.0;
+uniform float wave_far_to = 1000.0;
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
@@ -152,6 +186,17 @@ float roll_calm(vec2 p) {
 	return mix(roll_shore_min, 1.0, smoothstep(roll_calm_from, roll_calm_to, sd));
 }
 
+// W2: metres of water over the floor at a spot of the world (depth_far where no map covers it)
+float floor_depth(vec2 p) {
+	vec3 sp = isle_spot(p);
+	return sp.z > 0.5 ? max(-textureLod(depth_tex, (sp.xy - shore_rect.xy) * shore_rect.zw, 0.0).r, 0.0) : depth_far;
+}
+
+// W3: how much the long waves are raised (over 1) or lowered (under 1) by the sets here and now
+float roll_set(vec2 p) {
+	return polish_on > 0.5 ? 1.0 + set_amount * sin(set_k * dot(set_dir, p) - set_w * roll_time + 0.4) : 1.0;
+}
+
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	rest = w.xz;
@@ -159,13 +204,17 @@ void vertex() {
 		float calm = roll_calm(w.xz);
 		float sp = UV.x * roll_zoom;                    // size of the grid's squares here, in metres
 		vec3 off = vec3(0.0);
+		float env = roll_set(w.xz);
+		if (polish_on > 0.5) {                          // W3: no moving surface far out, only its light
+			calm *= 1.0 - smoothstep(wave_far_from, wave_far_to, length(w.xz - CAMERA_POSITION_WORLD.xz));
+		}
 		for (int i = 0; i < roll_count; i++) {
 			// a wave shorter than a few squares cannot be shaped by the grid: leave it to the light
 			float fit = smoothstep(4.0 * sp, 8.0 * sp, roll_b[i].w);
 			float f = roll_a[i].z * dot(roll_a[i].xy, w.xz) - roll_b[i].y * roll_time + roll_b[i].z;
 			float amp = roll_a[i].w * fit * calm;
 			off.xz += roll_a[i].xy * (roll_b[i].x * amp * cos(f));
-			off.y += amp * sin(f);
+			off.y += amp * (roll_b[i].w >= set_from ? env : 1.0) * sin(f);
 		}
 		w += off;
 		VERTEX += vec3(off.x / roll_zoom, off.y, off.z / roll_zoom);
@@ -232,7 +281,7 @@ void fragment() {
 				float hit_d = -1.0;
 				for (int i = 1; i <= floor_steps; i++) {
 					float r = reach * float(i) / float(floor_steps);          // the ray's depth at this step
-					float g = max(-textureLod(depth_tex, (isle_spot(uv + per_m * r).xy - shore_rect.xy) * shore_rect.zw, 0.0).r, 0.0);
+					float g = floor_depth(uv + per_m * r);
 					if (g <= r) {
 						float a = (prev_g - prev_r) / max((prev_g - prev_r) - (g - r), 0.001);
 						hit = mix(prev_r, r, clamp(a, 0.0, 1.0));
@@ -246,8 +295,12 @@ void fragment() {
 					hit = reach;                                // not met within reach: stop there (deep water)
 				}
 				fq = uv + per_m * hit + rs * ripple_shift * min(hit, 4.0);
-				fuv = (isle_spot(fq).xy - shore_rect.xy) * shore_rect.zw;
-				fdep = hit_d >= 0.0 ? max(-textureLod(depth_tex, fuv, 0.0).r, 0.0) : max(prev_g, dep);
+				vec3 fsp = isle_spot(fq);
+				fuv = (fsp.xy - shore_rect.xy) * shore_rect.zw;
+				fdep = fsp.z < 0.5 ? depth_far : (hit_d >= 0.0 ? max(-textureLod(depth_tex, fuv, 0.0).r, 0.0) : max(prev_g, dep));
+				if (fsp.z < 0.5) {
+					fuv = suv;                                  // off the map: no rock or drop to find there
+				}
 				path = depth_path * 0.5 * (1.0 + 1.0 / max(ct, 0.3));     // straight down and back up at the slant
 			}
 			float e = 2.5 * shore_rect.z;                 // 2.5 m in the map
@@ -336,12 +389,14 @@ void fragment() {
 		vec2 gs = vec2(0.0);
 		float den = 1.0;
 		float gh = 0.0;
+		float env = roll_set(rest);
 		for (int i = 0; i < roll_count; i++) {
 			float f = roll_a[i].z * dot(roll_a[i].xy, rest) - roll_b[i].y * roll_time + roll_b[i].z;
 			float amp = roll_a[i].w * rc * smoothstep(2.5 * px, 7.0 * px, roll_b[i].w);
-			gs += roll_a[i].xy * (roll_a[i].z * amp * cos(f));
+			float e = roll_b[i].w >= set_from ? env : 1.0;
+			gs += roll_a[i].xy * (roll_a[i].z * amp * e * cos(f));
 			den -= roll_a[i].z * roll_b[i].x * amp * sin(f);
-			gh += amp * sin(f);
+			gh += amp * e * sin(f);
 		}
 		vec2 slope = gs / max(den, 0.35) * roll_bump;
 		float hsum = clamp(gh / roll_total * 2.2, -1.0, 1.0);
@@ -358,6 +413,19 @@ void fragment() {
 		vec2 r2 = vec2(q2.x * 0.9511 + q2.y * 0.3090, -q2.x * 0.3090 + q2.y * 0.9511);
 		float gust = mix(0.35, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, uv * 0.0067 + vec2(t * 0.0021, t * 0.0013)).b));
 		vec2 rip = (r1 + r2 * 0.6) * ripple_amount * gust * (0.45 + 0.55 * rc);
+		if (polish_on > 0.5) {
+			// W3: three clean layers in place of the two above
+			vec2 su = uv / swell_tile + vec2(t * 0.0009, -t * 0.0006);
+			float s0 = texture(noise_tex, su).g;
+			float sx = texture(noise_tex, su + vec2(4.0 / swell_tile, 0.0)).g;
+			float sz = texture(noise_tex, su + vec2(0.0, 4.0 / swell_tile)).g;
+			vec2 broad = vec2(sx - s0, sz - s0) * swell_tile * 0.25 * swell_amount * 0.1;
+			vec2 gu = vec2(uv.x * glitter_turn.x - uv.y * glitter_turn.y, uv.x * glitter_turn.y + uv.y * glitter_turn.x);
+			vec2 g2 = texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(t * 0.041, -t * 0.029)).rg - 0.5;
+			vec2 fine = vec2(g2.x * glitter_turn.x + g2.y * glitter_turn.y, -g2.x * glitter_turn.y + g2.y * glitter_turn.x);
+			fine *= 1.0 - smoothstep(0.03, 0.12, px);   // too small to see far off: leave it to the sparkle's broad path
+			rip = (broad + (r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust) * (0.45 + 0.55 * rc);
+		}
 		// a thread of light along the tops, broken by the ripples
 		col += vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
 
@@ -393,6 +461,12 @@ void fragment() {
 		col = mix(col, foam_colour, foam);
 
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
+		float hz = 0.0;
+		if (polish_on > 0.5) {                          // W3: far off, calmer to the eye and fading to the haze's colour
+			hz = smoothstep(haze_from, haze_to, length(wpos - CAMERA_POSITION_WORLD)) * haze_amount;
+			wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), hz * haze_flatten));
+			col = mix(col, haze_colour, hz);
+		}
 		NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 		ALBEDO = col;
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * mirror;
@@ -400,6 +474,17 @@ void fragment() {
 		SPECULAR = mix(gloss, 1.0, fres) * (1.0 - 0.7 * foam);
 		METALLIC = (metal + 0.75 * fres) * (1.0 - foam);
 		EMISSION = col * glow * (1.0 - foam);
+		if (polish_on > 0.5) {
+			// W3: sun glitter, then the haze far out
+			vec3 wv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+			float far_k = smoothstep(0.03, 1.5, px);
+			float rs2 = max(dot(reflect(-wv, wn), normalize(sun_dir)), 0.0);
+			float glints = smoothstep(0.55, 0.85, texture(noise_tex, uv * 0.9 + vec2(t * 0.05, -t * 0.037)).r);   // separate sparkles close by
+			float gl = pow(rs2, mix(sparkle_power, sparkle_far_power, far_k)) * sparkle * mix(glints * 2.0, 0.12, far_k);
+			EMISSION += sparkle_colour * gl * (1.0 - foam) * smoothstep(0.02, 0.2, sun_dir.y);
+			EMISSION = mix(EMISSION, haze_colour * haze_glow, hz);
+			SPECULAR *= 1.0 - 0.5 * hz;
+		}
 	} else {
 	// ---- the flat sea of v1.40 and before ----
 	vec2 uv = wpos.xz;
