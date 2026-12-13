@@ -3222,3 +3222,7 @@ Checklist:
 - Not checked by eye: movement cannot be judged in a still, and the cloud shell cannot record a film at a useful
   frame rate. Worth a look on Adam's PC: a tartana on a route in a swell.
 - Checked: full fresh start PASS, rule tests 0 failed.
+
+### End of the run
+- Handoff: `claude/handoff-2026-12-13-saving-run.md`. Live: v1.149. Next: the follow-on run
+  (`claude/follow-on-run-plan.md`), started straight after this one.
