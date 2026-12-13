@@ -190,6 +190,27 @@ func _do(s: Dictionary) -> String:
 			_say("%s is charted" % str(s.island))
 			_mark("charted")
 			return ""
+		"place_over_water":                                 # X4: a building partly over the water, on a footing
+			field.show_town(tid)
+			var poor_w := Coin.cannot_afford(str(s.kind), tid)
+			if poor_w != "":
+				return poor_w
+			var why_w := "no spot by the water was found"
+			var at0 := _v(s.at, str(s.get("island", "")))
+			for ring in range(0, int(s.get("rings", 14)) + 1):
+				for k in (1 if ring == 0 else 16):
+					var q: Vector2 = at0 + Vector2.from_angle(TAU * k / 16.0) * float(s.get("step", 2.0)) * ring
+					var w: String = field.place_service(str(s.kind), q)
+					if w == "":
+						var sv: Dictionary = field.services[-1]
+						if sv.has("over_water") and int(sv.get("town", tid)) == tid:
+							_say("%s builds a %s out over %.1f m of water at %s (footing %d stone); purse now %d" % [str(b.name), str(s.kind), float(sv.over_water.depth), sv.at, int(sv.over_water.stone), int(b.purse)])
+							_mark("over_water")
+							return ""
+						field.remove_service(sv.at)
+					elif w.contains("stone more"):
+						why_w = w
+			return "waiting: %s" % why_w
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
 			var dh = null

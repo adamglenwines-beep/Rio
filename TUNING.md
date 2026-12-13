@@ -5,6 +5,19 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## X4 · Over the water (v1.129)
+
+All in `godot/data/water_build.json`.
+
+| What it does | Key | Now |
+|---|---|---|
+| The rule on or off | `on` | true |
+| Which buildings may stand over the water | `kinds` | store house, boat house, tall boat house, osteria, trade post |
+| Deepest water under a corner | `max_depth` | 3 m |
+| How high its highest corner must be (one side on the shore) | `land_least` | 0.3 m |
+| Lowest floor over the water | `floor_least` | 1.2 m |
+| Stone per metre of footing (sea bed to floor) | `stone_per_m` | 3 |
+
 ## X3 · Sea chart (v1.128)
 
 All in `godot/data/chart.json`.

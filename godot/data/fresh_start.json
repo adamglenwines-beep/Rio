@@ -21,7 +21,8 @@
   "cloth": "plain cloth sold at a cloth stall (S5)",
   "level4": "a house at level 4 (H1)",
   "dockhouse": "a dockhouse raised a level, so the dock loads faster (X1)",
-  "charted": "an island charted by an exploring boat (X3)"
+  "charted": "an island charted by an exploring boat (X3)",
+  "over_water": "a building put up partly over the water (X4)"
  },
  "coin": {
   "pile_above": 300,
@@ -1054,6 +1055,18 @@
    "town": 0,
    "n": 2,
    "say": "X1: raise it to level 2, so boats load faster"
+  },
+  {
+   "do": "place_over_water",
+   "town": 0,
+   "kind": "store_house",
+   "at": [
+    96,
+    -60
+   ],
+   "step": 2.0,
+   "rings": 16,
+   "say": "X4: a store house out over the water by the cove"
   }
  ],
  "reflex": {

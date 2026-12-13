@@ -2962,16 +2962,23 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		if whole_building(kind) or whole_building(str(s.kind)):
 			if Plots._overlap(own, service_keep(str(s.kind), s.at)):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
+	var over_water := {}                                       # X4: it stands out over the water on a footing
 	if whole_building(kind) and hill:                         # and they want fairly level, dry ground
 		var lo := 1e9
 		var hi := -1e9
 		for c in own + [at]:
 			lo = minf(lo, height(c.x, c.y))
 			hi = maxf(hi, height(c.x, c.y))
-		if lo < float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)):
-			return "Too close to the water for a %s." % Households.cfg.services[kind].name
-		if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
-			return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
+		var wb := WaterBuild.check(kind, lo, hi, float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)))   # X4
+		if bool(wb.over):
+			if str(wb.why) != "":
+				return str(wb.why)
+			over_water = wb
+		else:
+			if lo < float(Households.cfg.services[kind].get("min_y", Households.cfg.services.building_min_y)):
+				return "Too close to the water for a %s." % Households.cfg.services[kind].name
+			if hi - lo > float(Households.cfg.services[kind].get("drop", Households.cfg.services.building_drop)):
+				return "The ground is too steep there for a %s: it needs a flatter spot." % Households.cfg.services[kind].name
 	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
@@ -2983,6 +2990,9 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if not over_water.is_empty():                              # X4: on its footing, floor above the sea
+		placed.y = float(over_water.floor)
+		placed["over_water"] = {"depth": snappedf(float(over_water.depth), 0.1), "stone": int(over_water.stone), "bed": -float(over_water.depth)}
 	if hill and bool(Households.cfg.services[kind].get("terrace", false)):   # G7: a church stands on a built terrace, its door at ground level
 		var fz := float(Households.cfg.services[kind].half[1])
 		placed.y = height(at.x, at.y + fz)
@@ -3013,7 +3023,15 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 		var poor := Coin.cannot_afford(kind, payer)             # it costs coin (v1.60)
 		if poor != "":
 			return poor
+		if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
+			return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 		Coin.pay(kind, payer)
+		if not over_water.is_empty():
+			var pb := Towns.book(payer)
+			pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)
+			if Origins.on:
+				Origins.spend(pb, int(over_water.stone))
+			Records.note(payer, "stone", "building", int(over_water.stone))
 		if Coin.last_stone != "":
 			placed["stone"] = Coin.last_stone                    # M1: what it is built of
 			placed["roof"] = Origins.roof_for(Towns.book(payer))   # M2: slate if the paying town holds slate
@@ -3431,6 +3449,10 @@ func services_changed() -> void:
 		if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
 			var hf: Array = S.half
 			mb.box("stone", root.position + Vector3(0, -1.5, 0), Vector3(float(hf[0]) * 2.0 + 0.3, 3.04, float(hf[1]) * 2.0 + 0.3), Basis.IDENTITY, stone)
+			if s.has("over_water"):                            # X4: down to the sea bed
+				var bfb := float(s.over_water.bed) - 0.6
+				var wc2: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
+				mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), Basis.IDENTITY, Color(wc2[0], wc2[1], wc2[2]))
 			if building_hook.is_valid():
 				building_hook.call(root, str(S.building))
 			continue
@@ -3443,6 +3465,12 @@ func services_changed() -> void:
 			var tl := float(s.low) - 0.8
 			var tt := float(s.y) - 0.08
 			mb.box("stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[0]) * 2.0 + 1.2, tt - tl, float(S.half[1]) * 2.0 + 1.2), Basis.IDENTITY, stone)
+		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
+			var hw: Array = S.get("half", [pad, pad])
+			var fb := float(s.over_water.bed) - 0.6
+			var ft := float(s.y) - 0.04
+			var wc: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
+			mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), Basis.IDENTITY, Color(wc[0], wc[1], wc[2]))
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
 		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
@@ -6588,6 +6616,10 @@ func _ui() -> void:
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
 		refresh(false))
+	var wb_btn: Button
+	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, boat house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
+		WaterBuild.on = not WaterBuild.on
+		wb_btn.text = " Building over water: %s " % ("on" if WaterBuild.on else "off"))
 	var chart_btn: Button
 	chart_btn = _button(more_box, " Sea chart: %s " % ("on" if Chart.on else "off"), "X3: islands no boat has reached are an old chart (nothing marked, no well or camp can be placed) until a boat explores them from a dock. Off = every island is known, as before v1.128", func():
 		Chart.on = not Chart.on
