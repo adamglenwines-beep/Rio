@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.169 | Plots round the piazza | Outlined plots now appear round the piazza facing onto it, as along a lane, except on the side open to the sea and where lanes come in; approve them with the brush as usual. Plots also fit round stalls and shrines instead of leaving gaps. | the scripted town grows a little faster (purse over 300 coin on 5 days, 6 allowed) | |
 | v1.168 | Steeper plots inland | Lanes that climb the hillside now get houses on steeper ground (up to 0.55); the shore keeps today's limit, so no more tall rows at the water. Tall bases on the valley side get small barred vents. | you only see it where you draw a lane up the hill (the scripted towns stay on the shore) | |
 | v1.167 | No sea inside the boats | Every boat in the game now hides the sea inside its hull (your gozzo shows its floorboards), calm or rolling; each kind of boat its own outline. | a faint streak at the very tip of a rocking gozzo's stern | |
 | v1.166 | Carriers for sites and boats | With Movers on (Menu), carriers now walk materials to every house going up, unload what boats landed at the dock, and carry stone to a new town's site. | none (movers off by default) | |

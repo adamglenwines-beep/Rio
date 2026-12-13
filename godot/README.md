@@ -1540,6 +1540,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.169 · Plots round the piazza (14 Dec 2026; Adam's item 3, issue 5)
+- House plots now show round each well's piazza as they do along a lane. Each edge of the piazza (its natural
+  outline, or the round one cut into 16 straight edges) is a frontage: the planner lays a strip of plots facing it,
+  0.75 m out, by the same rules as along one side of a lane (widths, depths, shared walls, slopes, the corner
+  filling). The frontage is not a lane: nobody walks it and it is not drawn; its plots carry `front`.
+- Left without plots: the edges that open to the sea or fall away (6 m out the ground is below the sea or more than
+  1.2 m below the piazza: in practice the downhill side), and wherever a lane enters (no plot stands on a lane).
+- No plot may cover a piazza, and (new) plots are fitted round every placed building instead of being laid and then
+  set aside because a stall or shrine touched them, which left gaps (`fit_round_buildings`). Numbers in
+  `plots.json piazza_front`; flag `--nopiazzaplots` = as before.
+- `--piazzaplots` checks each piazza: how many edges are open, how many plots face it, none on a piazza or a lane,
+  no two plots overlapping; then a brush stroke over them through the mouse's way in approves them. With
+  `--piazzanudge` it raises the piazza first. Results: day 12, 3 plots facing Porto Vecchio's piazza (3 of 6 edges
+  open, to the sea); after raising it 0.5 m, the same; day 110, 2 and 4 on the two towns' piazzas; the round piazza
+  too. Plan views and PC pictures (young and grown town) in `docs/progress/v1.169/`.
+
 ## v1.168 · Steeper plots inland, the shore as it was (14 Dec 2026; Adam's item 2)
 - The slope rule is split. A plot whose lane edge stands more than 6 m above the sea is inland and may be built on
   ground up to 0.55 m up per metre (narrower, shallower houses from 0.42); nearer the water the limits stay v1.150's
