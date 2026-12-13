@@ -281,6 +281,7 @@ func refresh(replan := true) -> void:
 		if old_at.is_empty() and not SaveGame.spots.is_empty():  # the first plan after a load: the saved plan's plots
 			old_at = SaveGame.spots
 			SaveGame.spots = {}
+		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
 		plots.generate()
 		_planned = plots.houses
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
@@ -2353,6 +2354,49 @@ func _shape_piazzas() -> void:
 				jn[-1 if int(e[5]) > 0 else 0] = Vector2(float(e[0]), float(e[1]))
 				joins[int(e[4])] = jn
 	plots.joins = joins
+
+
+## v1.169 (Adam, issue 5): every well's piazza, for the planner: its outline (natural or round) as a frontage
+## that plots face onto, with the edges that open to the sea or fall away left without plots, and the
+## piazza (grown by services.clear) as ground no plot may cover. Numbers: plots.json piazza_front.
+func _set_piazza_fronts() -> void:
+	plots.fronts = []
+	plots.keep_out = []
+	var PF: Dictionary = plots.cfg.get("piazza_front", {})
+	if not bool(PF.get("on", false)) or not Play.on or flag("--nopiazzaplots"):
+		return
+	Households.ready()
+	plots.front_gap = maxf(float(PF.get("gap", 0.75)), float(Households.cfg.services.clear) + 0.15)   # clear of the keep-clear line houses are held to
+	for s in services:
+		if not Towns.is_well(str(s.kind)) or s.has("site"):
+			continue
+		var at: Vector2 = s.at
+		var poly := Towns.shape_of(at)
+		if poly.is_empty():
+			var rr := Towns.radius_at(at) / cos(PI / float(int(PF.get("round_sides", 16))))
+			for k in int(PF.get("round_sides", 16)):
+				poly.append(at + Vector2.from_angle(TAU * k / float(int(PF.get("round_sides", 16)))) * rr)
+		poly = PiazzaShape._ccw(poly.duplicate())
+		var y := float(s.get("pad_y", height(at.x, at.y)))
+		var open := []
+		for i in poly.size():
+			var a: Vector2 = poly[i]
+			var b: Vector2 = poly[(i + 1) % poly.size()]
+			var o := Vector2((b - a).y, -(b - a).x).normalized()
+			var falls := false
+			for f in [0.25, 0.5, 0.75]:
+				var q: Vector2 = a.lerp(b, f) + o * float(PF.get("open_reach", 6.0))
+				var g := height_raw(q.x, q.y)
+				falls = falls or g < float(PF.get("sea_below", 0.3)) or y - g > float(PF.get("open_drop", 1.2))
+				if flag("--piazzaplots"):
+					print("Piazza plots: edge %d, 6 m out at %s the ground is %.1f m (piazza %.1f m)" % [i, str(q.snapped(Vector2(0.1, 0.1))), g, y])
+			open.append(falls)
+		plots.fronts.append({"poly": poly, "open": open, "at": at})
+		plots.keep_out.append(Towns.piazza(at, float(Households.cfg.services.clear)))
+	if bool(PF.get("fit_round_buildings", true)):            # plots are fitted round every placed building, not laid and then set aside
+		for s in services:
+			if not Towns.is_well(str(s.kind)) and not s.has("site"):
+				plots.keep_out.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear), int(s.get("turn", 0))))
 
 
 ## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.

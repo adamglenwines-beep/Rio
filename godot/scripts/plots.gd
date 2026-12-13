@@ -23,6 +23,9 @@ static var saved := []           # the paths, kept while the scene is reloaded o
 
 var cfg := {}
 var paths := []                  # {"id": int, "pts": Array of Vector2, "closed": bool}
+var fronts := []                 # v1.169: piazzas whose edges plots face onto: [{"poly": convex outline, counter-clockwise, "open": [bool per edge: no plots]}]
+var keep_out := []               # v1.169: outlines no plot may overlap (the piazzas, grown by services.clear)
+var front_gap := 0.6             # v1.169: metres between a piazza's edge and the fronts of the plots facing it
 var joins := {}                  # v1.165: path index -> {0: point, last: point}: a lane drawn on to a piazza's corner
 var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
 var houses := []
@@ -402,6 +405,7 @@ func generate() -> void:
 	for pi in lines.size():
 		for side in [1.0, -1.0]:
 			_strip(pi, side)
+	_front_strips()
 	if fill_on and cfg.has("fill"):
 		_stretch_backs()
 		_fill_pockets()
@@ -411,6 +415,68 @@ func generate() -> void:
 	for h in houses:
 		if h.kind == "strip" and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
 			h.kind = "edge"
+
+
+## v1.169 (Adam, issue 5): plots round a piazza, as along a lane. Each run of a piazza's edges that is not
+## open is a frontage: a line `front_gap` metres out from the edge, its corners mitred, along which a strip
+## of plots is laid on the outer side only, exactly as along one side of a lane (the same widths, depths,
+## shared walls and slope rules). The lines are taken away again afterwards (they are not lanes); their
+## houses keep "front": true and path -1.
+func _front_strips() -> void:
+	var n_lanes := lines.size()
+	var first_new := houses.size()
+	var step: float = cfg.lane.sample_step
+	for fr in fronts:
+		var poly: PackedVector2Array = fr.poly
+		var open: Array = fr.get("open", [])
+		var n := poly.size()
+		if n < 3:
+			continue
+		var sh := []                                         # each edge pushed out to where the line runs
+		for i in n:
+			var a: Vector2 = poly[i]
+			var b: Vector2 = poly[(i + 1) % n]
+			var o := Vector2((b - a).y, -(b - a).x).normalized()   # outward for a counter-clockwise outline
+			var g := front_gap - half_w                           # the strip's fronts stand half a lane out from its line
+			sh.append([a + o * g, b + o * g])
+		var joint := func(i: int) -> Vector2:                     # where edge i-1 and edge i meet, pushed out
+			var e0: Array = sh[(i - 1 + n) % n]
+			var e1: Array = sh[i]
+			var hit = Geometry2D.line_intersects_line(e0[0], (e0[1] as Vector2) - e0[0], e1[0], (e1[1] as Vector2) - e1[0])
+			return hit if hit != null else (e1[0] as Vector2)
+		var closed := not open.has(true)
+		var runs := []
+		if closed:
+			var ring := []
+			for i in n:
+				ring.append(joint.call(i))
+			ring.append(ring[0])
+			runs.append([ring, true])
+		else:
+			var start := open.find(true)
+			var run := []
+			for k in range(1, n + 1):
+				var i := (start + k) % n
+				if bool(open[i]):
+					if not run.is_empty():
+						run.append(sh[(i - 1 + n) % n][1])
+						runs.append([run, false])
+					run = []
+					continue
+				run.append(sh[i][0] if run.is_empty() else joint.call(i))
+			if not run.is_empty():
+				run.append(sh[(start - 1 + n) % n][1])
+				runs.append([run, false])
+		for r in runs:
+			var pts := PackedVector2Array(r[0])
+			if pts.size() < 2:
+				continue
+			lines.append(_line(_resample(pts, step), bool(r[1])))
+			_strip(lines.size() - 1, -1.0)                       # the left of a counter-clockwise outline is inside: plots on the other side
+	for i in range(first_new, houses.size()):
+		houses[i]["front"] = true
+		houses[i]["path"] = -1
+	lines.resize(n_lanes)
 
 
 static func _at(off: PackedVector2Array, cum: PackedFloat32Array, s: float) -> Vector2:
@@ -511,6 +577,9 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 	var small := []
 	for q in poly:
 		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+	for ko in keep_out:                                      # v1.169: never on a piazza (the whole plot, as the game checks it)
+		if _overlap(poly, ko):
+			return false
 	for i in houses.size():
 		if i == ignore:
 			continue

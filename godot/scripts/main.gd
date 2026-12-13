@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1075,6 +1075,98 @@ func _ready() -> void:
 			fo.store_string(JSON.stringify({"houses": hs, "inland_spots": field.plots.inland_spots, "too_steep": field.plots.too_steep, "wells": Towns.ids().map(func(t): return [Towns.book(t).at.x, Towns.book(t).at.y, str(Towns.book(t).name)])}))
 			fo.close()
 			print("Plot dump: %d houses, %d spots judged inland, %d too steep" % [hs.size(), field.plots.inland_spots, field.plots.too_steep])
+			get_tree().quit()
+		if arg == "--piazzaplots" and field:                 # v1.169: plots facing each piazza; none on a piazza or a lane
+			var okp := true
+			for fr in field.plots.fronts:
+				var facing := 0
+				var bad := 0
+				for hq in field._usable:                              # the plots the game keeps (clear of placed things)
+					if not bool(hq.get("front", false)):
+						continue
+					if PiazzaShape.edge_dist(fr.poly, hq.m) > 6.0:
+						continue
+					facing += 1
+					var small := (hq.poly as Array).map(func(q): return (q as Vector2) + ((hq.c as Vector2) - q).normalized() * 0.12)
+					for ko in field.plots.keep_out:
+						if Plots._overlap(small, ko):
+							bad += 1
+					for q2 in [hq.m, hq.c]:
+						if field.plots.lane_at(q2) != 0:
+							bad += 1
+				var opens := (fr.open as Array).count(true)
+				okp = okp and facing > 0 and bad == 0
+				print("Piazza plots: piazza at %.0f,%.0f: %d of %d edges open, %d plots facing it, %d on the piazza or a lane" % [(fr.at as Vector2).x, (fr.at as Vector2).y, opens, (fr.open as Array).size(), facing, bad])
+			var all_front := 0
+			var fronts_list := []
+			for hq in field._usable:
+				all_front += 1 if bool(hq.get("front", false)) else 0
+				if bool(hq.get("front", false)):
+					fronts_list.append(hq)
+			for hq in field._planned:                              # frontage plots the game set aside, and what they touch
+				if bool(hq.get("front", false)) and not field._usable.has(hq):
+					var why := []
+					for sv in field.services:
+						if Plots._overlap(hq.poly, PlotField.service_keep(str(sv.kind), sv.at, float(Households.cfg.services.clear), int(sv.get("turn", 0)))):
+							why.append(str(sv.kind))
+					print("Piazza plots: a plot facing a piazza at %s is set aside: it touches %s" % [str((hq.m as Vector2).snapped(Vector2(0.1, 0.1))), str(why)])
+			var overl := 0                                        # no two plots overlap
+			for i in field._planned.size():
+				for j in range(i + 1, field._planned.size()):
+					var A: Dictionary = field._planned[i]
+					var B: Dictionary = field._planned[j]
+					if not (bool(A.get("front", false)) or bool(B.get("front", false))) or (A.c as Vector2).distance_to(B.c) > float(A.r) + float(B.r):
+						continue
+					var sa := (A.poly as Array).map(func(q): return (q as Vector2) + ((A.c as Vector2) - q).normalized() * 0.12)
+					if Plots._overlap(sa, B.poly):
+						overl += 1
+			okp = okp and overl == 0
+			print("Piazza plots: %d overlaps between a plot facing a piazza and another plot" % overl)
+			if not fronts_list.is_empty():                       # approved with the brush, through the mouse's way in
+				var c0: Vector2 = fronts_list[0].m
+				cam.set_view({"target": Vector3(c0.x, field.height(c0.x, c0.y), c0.y), "yaw": 0.0, "pitch": -85.0, "dist": 60.0, "fov": 50.0})
+				for fr2 in 5:
+					await get_tree().process_frame
+				field.set_tool("approve")
+				var c3 := get_viewport().get_camera_3d()
+				var spots: Array = fronts_list.map(func(hq): return c3.unproject_position(Vector3((hq.c as Vector2).x, field.height((hq.c as Vector2).x, (hq.c as Vector2).y), (hq.c as Vector2).y)))
+				var dn := InputEventMouseButton.new()
+				dn.button_index = MOUSE_BUTTON_LEFT
+				dn.pressed = true
+				dn.position = spots[0]
+				var mv0 := InputEventMouseMotion.new()             # through the viewport: the game's own pointer moves with it
+				mv0.position = spots[0]
+				get_viewport().push_input(mv0, true)
+				await get_tree().process_frame
+				get_viewport().push_input(dn, true)
+				for sp in spots:
+					var mv := InputEventMouseMotion.new()
+					mv.position = sp
+					mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+					get_viewport().push_input(mv, true)
+					await get_tree().process_frame
+					await get_tree().process_frame
+				var up := InputEventMouseButton.new()
+				up.button_index = MOUSE_BUTTON_LEFT
+				up.pressed = false
+				up.position = spots[-1]
+				get_viewport().push_input(up, true)
+				for fr2 in 3:
+					await get_tree().process_frame
+				var appr := fronts_list.filter(func(hq): return Play.is_approved(hq)).size()
+				print("Piazza plots: a brush stroke over the %d plots facing the piazza -> %d of them approved; %s" % [fronts_list.size(), appr, field.note])
+				okp = okp and appr > 0
+			var dump := {"plots": [], "lanes": [], "fronts": []}     # a plan view, drawn outside the game
+			for hq in field._planned:
+				dump.plots.append({"poly": (hq.poly as Array).map(func(q): return [q.x, q.y]), "front": bool(hq.get("front", false)), "kind": str(hq.get("kind", ""))})
+			for ln in field.plots.lines:
+				dump.lanes.append(Array(ln.pts).map(func(q): return [q.x, q.y]))
+			for fr in field.plots.fronts:
+				dump.fronts.append({"poly": Array(fr.poly).map(func(q): return [q.x, q.y]), "open": fr.open, "at": [fr.at.x, fr.at.y]})
+			var fo := FileAccess.open("user://piazza_plots.json", FileAccess.WRITE)
+			fo.store_string(JSON.stringify(dump))
+			fo.close()
+			print("Piazza plots: %s (%d piazzas, %d plots facing piazzas, %d plots in all)" % ["PASS" if okp and not field.plots.fronts.is_empty() else "FAIL", field.plots.fronts.size(), all_front, field._planned.size()])
 			get_tree().quit()
 		if arg.begins_with("--cornerlane=") and field:       # v1.165: a lane drawn out from the well at this angle (degrees), as a player would (before --cornercheck or --shots)
 			var w0: Vector2 = Towns.book(0).at
