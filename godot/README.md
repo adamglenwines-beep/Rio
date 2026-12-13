@@ -1540,6 +1540,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.163 · The house card (13 Dec 2026, overnight run, item 9, first round)
+- Clicking a house opens a new card, laid out after Adam's mockup ("Borgo house card"): a gold-framed panel with the
+  job's picture and a level badge (L1-L5), the house's name, town, level, floors and families, and a banner saying how
+  far it is from the next level (amber), that it is ready (green) or that it is at the top.
+- Three tabs. **Needs**: the needs of the top family's level, split into *in reach* (water, faith, piazza) and *from
+  the market* (foods, fuel, cloth...), each with its picture, a green line saying where it comes from or a red line
+  saying why not (issue 10's reasons), and a gold diamond pip; then the families below, only for what they lack; then
+  what the next level brings. **Families**: each family's rung, band and pips, what it has and lacks, and the house's
+  job, stone and distances. **Function**: the jobs the house can take, two to a row.
+- Under the tabs: the next level's cost once, as tiles (amount wanted / held, green edge if the town has enough, red
+  if not, with the builders' coin), an L1-L5 ladder (filled up to the house's level, the next edged, later ones
+  padlocked), the "upgrade every house automatically" tick box (the game-wide setting, now kept in saves) and one
+  Upgrade button, locked with "n needs missing" until the house is ready.
+- The card's body scrolls when the screen is short, so the card always stays between the top bar and the toasts.
+  Every colour, size and word is in `data/ui.json` `house_card`; the drawing is `scripts/house_card.gd`.
+- `--housecard[=folder]`: clicks a house, checks the badge, a row per need, the banner and the Upgrade button's
+  state, clicks each tab, checks the card is on screen with no cut text, then clicks Upgrade on a ready house and
+  checks it moved up one level; pictures of each tab go to the folder. Pictures in `docs/progress/v1.163/`.
+
 ## v1.162 · Cloth, clothes and luxuries on the stalls (13 Dec 2026, overnight run, item 8)
 - Three new table displays in Blender with the textured-cloth method of `linen_bolts_tex` (v1.46; one woven texture,
   colour multiplied into the baked shading), in `tools/kit/props/textured.py`, listed in `kit_textured.json`, files in

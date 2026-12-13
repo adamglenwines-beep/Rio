@@ -340,6 +340,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		auto.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
 		auto.add_theme_icon_override("unchecked", tick_icon(false))
 		auto.add_theme_icon_override("checked", tick_icon(true))
+		auto.add_theme_constant_override("h_separation", 8)
 		auto.toggled.connect(func(v: bool):
 			Upgrades.auto = v
 			if field.up_btn:

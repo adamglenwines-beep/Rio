@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.163 | The house card | Clicking a house opens a gold-framed card after your mockup: picture with a level badge, a banner (how many needs missing, or ready), tabs for needs, families and function, needs with pictures, reason lines and pips, cost tiles, an L1-L5 ladder, the auto-upgrade tick box and one Upgrade button. | none (the old text pop-up is gone in the game; the test field keeps it) | |
 | v1.162 | Cloth, clothes and luxuries | New Blender-made table displays: dyed cloth bolts (one unrolled over the edge), folded garment stacks, and a luxury display (open spice chest, glass bottles and goblets, lace). | none | |
 | v1.161 | Props put to use | The bread stall shows focaccia and bread; an oil jar at the oil stall, the olive mill at the press, a wine press and amphorae at the osteria, a lime bin, a salt tub, a vegetable crate and chestnuts. | none | |
 | v1.160 | Test tools in one window | Test tools open as one window with tabs (Look, Sea, Rules, Time, Debug) and a filter box; nothing else covers the game. | --oldtesttools | |
