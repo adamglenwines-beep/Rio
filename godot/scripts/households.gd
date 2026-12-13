@@ -274,6 +274,41 @@ func evaluate(town: Dictionary) -> Array:
 	return out
 
 
+## Issue 10 (v1.148): why a family's need is not met, in a few plain words ("" if it is met).
+## `entry` is the need as evaluate() gives it ({"met", "effort", "reach"}); `ctx` is what the game
+## knows about the town: "name" (what serves it, in words), "exists" (one stands in the town),
+## "straight" (metres in a straight line to the nearest one), "town_level" and "town_needs" (for a
+## need that asks the town to grow), "supplied" (a good that stalls hand out), "staffed" (a stall
+## of it has a seller), "left" (units left on those stalls at the end of the day).
+static func why_not(need: String, entry: Dictionary, ctx: Dictionary) -> String:
+	ready()
+	if bool(entry.get("met", false)):
+		return ""
+	var W: Dictionary = cfg.get("why_not", {})
+	var name := str(ctx.get("name", need))
+	var N: Dictionary = cfg.needs.get(need, {})
+	if N.has("town_level") and int(ctx.get("town_level", 1)) < int(N.town_level):
+		return str(W.get("town_level", "the town must grow to level %d")) % int(N.town_level)
+	if N.has("kinds"):
+		return str(W.get("kinds", "it needs %d kinds of food")) % int(N.kinds)
+	var e := float(entry.get("effort", INF))
+	var reach := float(entry.get("reach", N.get("reach", 0)))
+	if is_inf(e):
+		if not bool(ctx.get("exists", false)):
+			return str(W.get("none", "no %s yet")) % name
+		return str(W.get("no_lane", "no lane joins this house to the %s")) % name
+	if e > reach:
+		var climb := e > float(ctx.get("straight", e)) * float(W.get("climb_ratio", 2.0))
+		return str(W.get("climb" if climb else "far", "the %s is %d effort away (limit %d)")) % [name, roundi(e), roundi(reach)]
+	if bool(ctx.get("supplied", false)):
+		if not bool(ctx.get("staffed", true)):
+			return str(W.get("no_seller", "the %s has no seller")) % name
+		if int(ctx.get("left", 0)) <= 0:
+			return str(W.get("sold_out", "nothing left at the %s")) % name
+		return str(W.get("not_reached", "the %s did not reach this house")) % name
+	return ""
+
+
 ## Where a new service would go, and whether it may. `springs`: the ground's springs (Vector2).
 ## Returns {"ok": bool, "at": Vector2 (moved onto the spring if it needs one), "why": String}.
 ## Houses and lanes are the caller's business; this knows only springs and other services.

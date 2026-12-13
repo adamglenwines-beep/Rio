@@ -1,0 +1,5 @@
+Why no: 4 x three kinds of food NO: it needs 3 kinds of food; the stalls in reach gave fewer
+Why no: 6 x two kinds of food NO: it needs 2 kinds of food; the stalls in reach gave fewer
+Why no: 11 x fuel NO: nothing left at the wood store: it sold out to nearer families
+Why no: 1 x getting by: water NO: the well is 143 effort away (limit 140): too far
+Why no: 1 x getting by: water NO: the well is 141 effort away (limit 140): too far

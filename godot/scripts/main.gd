@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.147 · Build ghost, turn and snap"
+const VERSION := "v1.148 · Why not, in words"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -625,6 +625,21 @@ func _ready() -> void:
 			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
 			var c3 := get_viewport().get_camera_3d()
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg == "--whyno" and field:                      # issue 10: every reason the house cards give for a NO, counted
+			var seen := {}
+			for hq in field.plots.houses:
+				if str(hq.get("kind", "")) == "annex":
+					continue
+				for ln in field.house_lines(hq).split("\n"):
+					for part in ln.split(", "):
+						if part.contains(" NO: "):
+							var key := part.get_slice(": ", part.get_slice_count(": ") - 1) if false else part.substr(part.find(" NO: ") - 12 if part.find(" NO: ") > 12 else 0)
+							seen[part.strip_edges()] = int(seen.get(part.strip_edges(), 0)) + 1
+						elif part.ends_with(" NO") or part.contains(" NO,"):
+							seen["(no reason) " + part.strip_edges()] = int(seen.get("(no reason) " + part.strip_edges(), 0)) + 1
+			for k in seen:
+				print("Why no: %d x %s" % [seen[k], k])
+			get_tree().quit()
 		if arg == "--ghosttest" and field:                  # issue 14 (with --freshstart --freshdays=N): ghost, snap to a lane, turn, dry run
 			var res := []
 			var ok := true

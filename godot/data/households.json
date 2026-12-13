@@ -6,7 +6,8 @@
   "off_lane": 2.0,
   "join": 3.5,
   "max_off_lane": 30.0,
-  "cart_span": 4.0, "piazza_edge": 3.0
+  "cart_span": 4.0,
+  "piazza_edge": 3.0
  },
  "bands": {
   "about": "Wealth = the share of the current level's needs met. A band starts at its number (framework: poor under 30%, getting by 30 to 79%, prosperous 80% and over).",
@@ -555,7 +556,8 @@
     0.62,
     0.5,
     0.42
-   ], "box_name": "warm timber"
+   ],
+   "box_name": "warm timber"
   },
   "boat_house": {
    "name": "boat house",
@@ -571,7 +573,8 @@
     0.62,
     0.5,
     0.42
-   ], "box_name": "warm timber"
+   ],
+   "box_name": "warm timber"
   },
   "cart_shed": {
    "name": "cart shed",
@@ -587,20 +590,35 @@
     0.45,
     0.4,
     0.34
-   ], "box_name": "dark brown"
+   ],
+   "box_name": "dark brown"
   },
   "mule_stable": {
    "name": "mule stable",
    "serves": "3 mules that carry goods to stores, stalls and building sites",
    "needs_spring": false,
-   "props": [{"prop": "mule_stable", "at": [0, 0, 0], "yaw": 0}],
-   
-   "half": [4.7, 2.7], "own_base": true,
+   "props": [
+    {
+     "prop": "mule_stable",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "half": [
+    4.7,
+    2.7
+   ],
+   "own_base": true,
    "box": [
     0.5,
     0.42,
     0.3
-   ], "box_name": "hay brown"
+   ],
+   "box_name": "hay brown"
   },
   "olive_press": {
    "name": "olive press",
@@ -616,7 +634,8 @@
     0.62,
     0.5,
     0.42
-   ], "box_name": "olive wood"
+   ],
+   "box_name": "olive wood"
   },
   "building_drop": 2.4,
   "building_min_y": 0.8,
@@ -1598,5 +1617,18 @@
    ]
   }
  },
- "levels_most": 99
+ "levels_most": 99,
+ "why_not": {
+  "about": "Issue 10 (v1.148): the short reason a house card gives after 'NO'. %s and %d are filled in by Households.why_not; climb_ratio = an effort more than this many times the straight distance is put down to climbing (or a long way round), not to distance.",
+  "climb_ratio": 2.0,
+  "none": "no %s in the town yet",
+  "no_lane": "no lane joins this house to the %s",
+  "far": "the %s is %d effort away (limit %d): too far",
+  "climb": "the %s is %d effort away (limit %d): too much climbing or a long way round",
+  "town_level": "the town's well must grow into a fountain first (town level %d)",
+  "no_seller": "the %s has no seller (a plain home in reach gives one)",
+  "sold_out": "nothing left at the %s: it sold out to nearer families",
+  "not_reached": "the %s did not reach this house today",
+  "kinds": "it needs %d kinds of food; the stalls in reach gave fewer"
+ }
 }

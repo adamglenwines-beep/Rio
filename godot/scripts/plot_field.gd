@@ -6662,7 +6662,8 @@ func house_lines(h: Dictionary) -> String:
 		var parts := PackedStringArray()
 		for need in fam.needs:
 			var n: Dictionary = fam.needs[need]
-			parts.append("%s %s%s" % [str(need_words([need])[0]), "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else ""])
+			var why := "" if n.met else Households.why_not(need, n, need_context(need, h))   # issue 10: why not, in plain words
+			parts.append("%s %s%s%s" % [str(need_words([need])[0]), "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else "", (": " + why) if why != "" else ""])
 		t += "\nFamily %d, level %d, %s: %s" % [int(fam.floor) + 1, int(fam.level), (fam.band as String).replace("_", " "), ", ".join(parts)]
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
@@ -6709,6 +6710,62 @@ func _goods_words(goods: Dictionary) -> String:
 
 
 ## Needs in plain words ("food2" -> "two kinds of food").
+## Issue 9: for the production screen, the families of these towns who want the need a good (or
+## a records key) meets, and how many of them had it today: {"wanted", "got", "need", "words"}.
+func need_tally(tids: Array, key: String) -> Dictionary:
+	Trades.ready()
+	var need := ""
+	if Trades.cfg.goods.has(key) and Trades.cfg.goods[key] is Dictionary:
+		need = str(Trades.cfg.goods[key].get("need", ""))
+	elif Households.cfg.needs.has(key):
+		need = key
+	if need == "":
+		return {}
+	var wanted := 0
+	var got := 0
+	for hid in fam_by_house:
+		if not tids.has(int(house_town.get(hid, 0))):
+			continue
+		for fam in fam_by_house[hid]:
+			if (fam.needs as Dictionary).has(need):
+				wanted += 1
+				got += 1 if bool(fam.needs[need].met) else 0
+	return {"wanted": wanted, "got": got, "need": need, "words": str(need_words([need])[0])}
+
+
+## Issue 10: what the house card needs to say why a need is not met (see Households.why_not).
+func need_context(need: String, h: Dictionary) -> Dictionary:
+	var N: Dictionary = Households.cfg.needs.get(need, {})
+	var kinds: Array = N.get("from", [])
+	var tid := int(h.get("town", 0))
+	var names := PackedStringArray()
+	for k in kinds:
+		var nm := str(Households.cfg.services.get(k, {}).get("name", k))
+		if not names.has(nm) and names.size() < 2:
+			names.append(nm)
+	var ctx := {"name": " or ".join(names) if not names.is_empty() else str(need_words([need])[0]), "exists": false, "straight": INF,
+		"town_level": int(Towns.book(tid).get("level", 1)) if Towns.on else 1}
+	for s in services:
+		if kinds.has(str(s.kind)) and not s.has("site") and (not Play.on or int(s.get("town", 0)) == tid):
+			ctx.exists = true
+			ctx.straight = minf(float(ctx.straight), (s.at as Vector2).distance_to(h.m))
+			ctx.name = str(Households.cfg.services.get(s.kind, {}).get("name", s.kind)) if float(ctx.straight) == (s.at as Vector2).distance_to(h.m) else ctx.name
+	var work: Dictionary = trade_by.get(tid, trade)
+	var stalls: Array = work.get("stalls", [])
+	var mine := stalls.filter(func(st): return kinds.has(str(st.get("kind", ""))))
+	if not mine.is_empty() and need != "market":
+		ctx["supplied"] = true
+		ctx["staffed"] = mine.any(func(st): return bool(st.get("staffed", false)) or str(st.get("seller", "")) != "")
+		var left := 0
+		for st in mine:
+			left += maxi(0, int(st.get("stock", 0)) - int(st.get("sold", 0)))
+		ctx["left"] = left
+	elif need == "fuel" or need == "food":
+		ctx["supplied"] = true
+		ctx["left"] = 0
+	return ctx
+
+
 static func need_words(needs: Array) -> Array:
 	var W := {"oil": "olive oil", "delicacy": "a delicacy (shellfish or salted fish)", "piazza": "a piazza with a fountain", "luxury": "an imported luxury", "cloth": "plain cloth", "food2": "two kinds of food", "food3": "three kinds of food", "faith": "a shrine", "chapel": "a chapel", "church": "a church", "osteria": "wine at the osteria"}
 	return needs.map(func(n): return str(W.get(n, n)))

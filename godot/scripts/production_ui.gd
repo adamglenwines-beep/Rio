@@ -446,7 +446,7 @@ func refresh() -> void:
 	var unit := "coin" if good == "coin" else ("pieces" if stored else "families supplied")
 	var whose := tname if scope == "town" else ("this island's towns" if scope == "island" else "all towns")
 	var up_words := "Made or brought in" if good != "coin" else "Coin in"
-	var down_words := "Used or sent away" if good != "coin" else "Coin out"
+	var down_words := "Used (makers' own use too) or sent away" if good != "coin" else "Coin out"   # issue 9: it counts what the makers keep for themselves
 	legend.add_child(_swatch(made_c, up_words))
 	legend.add_child(_swatch(used_c, down_words))
 	chart.show_data([{"name": up_words, "colour": made_c, "values": up}, {"name": down_words, "colour": used_c, "values": down}], int(made.first), unit)
@@ -471,11 +471,19 @@ func refresh() -> void:
 		head.text = "%s in %s on the last day: %s %s, %s %s (%s). %s." % [_title(good), whose, LineChart._num(avg_up), up_words.to_lower(), LineChart._num(avg_down), down_words.to_lower(), unit, verdict]
 	else:
 		head.text = "%s in %s over %d days: %s a day %s, %s a day %s (%s). %s." % [_title(good), whose, n, LineChart._num(avg_up), up_words.to_lower(), LineChart._num(avg_down), down_words.to_lower(), unit, verdict]
+	if field != null:                                          # issue 9: how many families want what this good gives, and how many went without today
+		var tally: Dictionary = field.need_tally(ids, good)
+		if int(tally.get("wanted", 0)) > 0:
+			var short := int(tally.wanted) - int(tally.got)
+			var line := "Wanted by families: %d a day (%s)." % [int(tally.wanted), str(tally.words)]
+			if short > 0:
+				line = "Short: %d famil%s got no %s today. " % [short, "y" if short == 1 else "ies", str(tally.words)] + line
+			head.text = line + "\n" + head.text
 	if stored:
 		second_head.text = "In stock (%s)" % unit
 		second.show_data([{"name": "In stock", "colour": GameUI.col("quiet"), "values": stock}], int(made.first), unit)
 	else:
-		second_head.text = ("Lost: left unsold at the end of the day (%s)" if Keeping.keeps(good) == 1 else "Lost: spoiled (%s); it " + Keeping.words(good)) % unit
+		second_head.text = ("Lost: left unsold at the end of the day (%s)" if Keeping.keeps(good) == 1 else ("Lost (%s): none, it never spoils; what is left is kept for the next day" if Keeping.keeps(good) < 0 else "Lost: spoiled (%s); it " + Keeping.words(good))) % unit
 		second.show_data([{"name": "Lost", "colour": GameUI.col("quiet"), "values": lost}], int(made.first), unit)
 	var by := Records.latest_by(ids, good)
 	var parts := PackedStringArray()

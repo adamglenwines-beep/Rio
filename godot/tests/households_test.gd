@@ -272,5 +272,14 @@ func _init() -> void:
 	tu.supply["luxury"] = {"x/0": "the luxury stall"}
 	ru = hu.step(tu)
 	ok(ru[0].level == 5 and ru[0].wealth == 1.0, "with the luxury all fourteen are met at level 5: the top")
+	# issue 10: the reasons a house card gives for a NO
+	ok(H.why_not("water", {"met": true}, {}) == "", "a met need gives no reason")
+	ok(H.why_not("water", {"met": false, "effort": INF, "reach": 140}, {"name": "well", "exists": false}).contains("no well"), "no well at all")
+	ok(H.why_not("water", {"met": false, "effort": INF, "reach": 140}, {"name": "well", "exists": true}).contains("no lane"), "a well but no lane to it")
+	var wc: String = H.why_not("water", {"met": false, "effort": 180, "reach": 140}, {"name": "well", "exists": true, "straight": 40.0})
+	ok(wc.contains("180 effort") and wc.contains("limit 140") and wc.contains("climbing"), "180 effort for a well 40 m away: climbing: " + wc)
+	ok(H.why_not("water", {"met": false, "effort": 150, "reach": 140}, {"name": "well", "exists": true, "straight": 120.0}).contains("too far"), "150 effort for 120 m: too far")
+	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": true, "left": 0}).contains("sold out"), "in reach but sold out")
+	ok(H.why_not("food", {"met": false, "effort": 50, "reach": 220}, {"name": "fish stall", "exists": true, "straight": 30.0, "supplied": true, "staffed": false}).contains("no seller"), "in reach but no seller")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

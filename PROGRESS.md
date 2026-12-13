@@ -3135,7 +3135,7 @@ Checklist:
 - [x] 5. Issue 19, goods keep for different times → v1.144
 - [x] 6. Issue 1, well on a slope shows the sea → v1.145
 - [x] 7. Tools: issues 2 (→ v1.146), 14 (→ v1.147); 6, 7, 5 parked (see below)
-- [ ] 8. Information: issues 10, 9
+- [x] 8. Information: issues 10, 9 → v1.148
 - [ ] 9. Issue 4, boats float
 
 ### v1.141 · Saving; house levels kept
@@ -3207,3 +3207,10 @@ Checklist:
   where too deep)** are each a new tool (a path search round house footprints; a dock made of several drawn
   straight pieces, with boats, routes and voyages finding its end). Parked so the rest of the list and the
   follow-on run get done; each is a good chunk for a run of its own.
+
+### v1.148 · Why not, in words (issues 10 and 9)
+- **Decided without asking:** "Wanted by families" counts every family whose level asks for the need the good meets
+  (for fish: food), since any food meets it; "Short" is those of them who went without today. The reason words are
+  data so Adam can reword them.
+- Checked: household tests 89 checks 0 failed (7 new for the reasons), full fresh start PASS, UI check 0 faults,
+  pictures in `docs/progress/v1.148/`.

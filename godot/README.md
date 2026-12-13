@@ -1540,6 +1540,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.148 · Why not, in words (13 Dec 2026, unattended run, item 8: issues 10 and 9)
+- **Issue 10, house card:** after each "NO" a short reason, from `Households.why_not(need, entry, ctx)` (rules) with
+  the words in `households.json why_not`; `PlotField.need_context` gathers what the game knows (what serves the
+  need, whether one stands in the town, how far in a straight line, the town's level, the stalls' sellers and what
+  they had left). Examples from the scripted game (`docs/progress/v1.148/why-no-day60.txt`): "water NO: the well
+  is 143 effort away (limit 140): too far", "fuel NO: nothing left at the wood store: it sold out to nearer
+  families", "two kinds of food NO: it needs 2 kinds of food; the stalls in reach gave fewer". An effort more than
+  `climb_ratio` (2) times the straight distance is put down to "too much climbing or a long way round".
+- **Issue 9, production screen:** a first line "Wanted by families: N a day (need)" (families whose level asks for
+  what the good gives), led by "Short: N families got no (need) today." when some went without
+  (`PlotField.need_tally`). "Used or sent away" now reads "Used (makers' own use too) or sent away". A good that
+  never spoils says so under its "Lost" chart.
+- `--whyno` (with `--play --freshstart --freshdays=N`) prints every reason the house cards give, counted.
+- Not done (left for a later run, as asked): the house card redesign (8), carrying view (13), store house lines (15),
+  the pop-up restyle (17).
+
 ## v1.147 · Build ghost, turn and snap (13 Dec 2026, unattended run, item 7: issue 14)
 - **Ghost:** with Build chosen, the footprint of the building follows the mouse, green where it can go and red where
   it cannot; the reason ("There is a house there.", "The ground is too steep...") is in the hint above the tool bar.
