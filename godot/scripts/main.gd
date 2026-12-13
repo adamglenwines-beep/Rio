@@ -6079,14 +6079,16 @@ func _all_label_text(root: Node) -> String:
 	return out
 
 
-## Overnight 9: a left click on a control, through Input as the operating system gives the mouse.
-## (v1.164: Viewport.push_input did not reach the bottom bar's buttons; Input.parse_input_event does.)
+## Overnight 9: a left click on a control. Measured in v1.164 (xvfb, scripted run): the pointer's move
+## must go in through the viewport (Input.parse_input_event alone left the mouse where it was), and the
+## bottom bar's buttons answer the press only through Input.parse_input_event; this pair works everywhere.
 func _click_control(c: Control) -> void:
 	var at := c.get_global_rect().get_center()
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
-	Input.parse_input_event(mv)
+	get_viewport().push_input(mv, true)
+	await get_tree().process_frame
 	await get_tree().process_frame
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
