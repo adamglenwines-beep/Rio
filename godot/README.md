@@ -1540,6 +1540,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.139 · Market stall (13 Dec 2026)
+- New stall model after Adam's target picture: `market_stall` in `tools/kit/props/buildings3.py` (written to
+  `kit/props/buildings/market_stall.glb`, listed in `data/kit_buildings3.json`). Planked trestle table 2.4 x 0.9 m, top
+  0.84 m (the displays sit on it as before), red and cream striped linen awning on four poles with a scalloped hem,
+  poles and rails kept under the fabric (Adam), rope ties, a brass hanging scale, tub, basket, stool, sack, rope coil.
+  Stripe slots `BldStripeRed` and `BldLinen` (can be recoloured per stall later). 4,290 triangles, 324 KB.
+- Every stall in `data/households.json` now uses `market_stall` in place of `stall_canopy`.
+- The ground props reach about 0.6 m past the old stall's footprint (tub on the left, rope coil in front).
+
 ## v1.137 · Easier building clicks (13 Dec 2026)
 - With Functions on, a click anywhere on a placed building opens it: `plot_field.gd service_under()` tests the line of
   sight against each building's drawn box (grown 0.4 m); where boxes nest (stalls on a piazza) the smallest wins; a

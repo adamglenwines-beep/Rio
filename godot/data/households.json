@@ -335,7 +335,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -406,7 +406,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -626,7 +626,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -686,7 +686,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -773,7 +773,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1034,7 +1034,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1121,7 +1121,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1215,7 +1215,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1270,7 +1270,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1365,7 +1365,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,
@@ -1398,7 +1398,7 @@
    "needs_spring": false,
    "props": [
     {
-     "prop": "stall_canopy",
+     "prop": "market_stall",
      "at": [
       0,
       0,

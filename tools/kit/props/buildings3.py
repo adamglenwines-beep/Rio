@@ -28,6 +28,8 @@ MANIFEST = os.path.join(C.GODOT, "data", "kit_buildings3.json")
 
 B.MATS.update({
     "BldHay": dict(factor=(0.62, 0.50, 0.26), rough=0.95, tile=1.0, src="flat colour (loose hay and straw)", double=True),
+    "BldLinen": dict(B.MATS["BldCloth"], factor=(0.86, 0.80, 0.66)),
+    "BldStripeRed": dict(B.MATS["BldCloth"], factor=(0.55, 0.06, 0.05)),
     "BldLeather": dict(factor=(0.26, 0.13, 0.06), rough=0.55, tile=1.0, src="flat colour (saddle leather)"),
 })
 
@@ -279,6 +281,133 @@ def mule_stable(parent, rng):
     return B.finish(p, parent, rng)
 
 
+def market_stall(parent, rng):
+    """Adam's target (13 Dec): a trestle table under a red and cream striped linen awning on four rough
+    poles, scalloped hem tied at the corners, a brass hanging scale, a tub, a basket, a stool, a sack and a
+    coiled rope on the ground. The table top is 0.84 m, 2.4 x 0.9 m, so the game's displays sit on it."""
+    p = BPart("market_stall")
+    W, D, TH = 2.4, 0.9, 0.84
+    # ---- table: planked top, two trestles with a stretcher
+    p.tone = 1.0
+    n = 5
+    for k in range(n):
+        y0 = -D / 2 + D * k / n + 0.004
+        p.tone = 1.0 + rng.uniform(-0.12, 0.08)
+        p.box("BldTimber", (-W / 2 + rng.uniform(-0.02, 0.02), y0, TH - 0.045), (W / 2 + rng.uniform(-0.02, 0.02), y0 + D / n - 0.008, TH), bevel=0.006)
+    p.tone = 0.85
+    for x in (-0.82, 0.82):
+        p.box("BldTimber", (x - 0.05, -D / 2 + 0.04, TH - 0.12), (x + 0.05, D / 2 - 0.04, TH - 0.045), bevel=0.005)
+        for sy in (-1, 1):
+            beam(p, "BldTimber", Vector((x, sy * 0.06, TH - 0.1)), Vector((x + 0.0, sy * 0.40, 0.0)), 0.06, bevel=0.005)
+            beam(p, "BldTimber", Vector((x, sy * 0.06, TH - 0.1)), Vector((x + sy * 0.0, sy * 0.40, 0.0)), 0.06, bevel=0.005)
+    beam(p, "BldTimber", Vector((-0.82, 0, 0.32)), Vector((0.82, 0, 0.32)), 0.05, bevel=0.005)
+    p.tone = None
+    # ---- four poles: back ones taller, the awning slopes down to the front
+    PX, PYF, PYB, ZF, ZB = 1.32, -0.62, 0.62, 2.05, 2.32
+    tops = {}
+    for sx in (-1, 1):
+        for fy, zt in ((PYF, ZF), (PYB, ZB)):
+            a = Vector((sx * PX, fy, 0.0))
+            b = Vector((sx * PX + rng.uniform(-0.015, 0.015), fy, zt - 0.03))
+            pole(p, a, b, 0.042, rng, taper=0.8)
+            tops[(sx, fy)] = Vector((sx * PX, fy, zt))
+            p.tone = 0.8
+            p.box("BldStone", (sx * PX - 0.09, fy - 0.09, -0.04), (sx * PX + 0.09, fy + 0.09, 0.03), bevel=0.015)
+            p.tone = None
+        # side rail that braces each pair, and a ridge pole along the back and front
+        beam(p, "BldTimber", Vector((sx * PX, PYF, ZF - 0.12)), Vector((sx * PX, PYB, ZB - 0.12)), 0.055, bevel=0.005)
+        beam(p, "BldTimber", Vector((sx * PX, PYF, 0.5)), Vector((sx * PX, PYB, 0.5)), 0.045, bevel=0.005)
+    for fy, zt in ((PYF, ZF), (PYB, ZB)):
+        pole(p, Vector((-PX + 0.05, fy, zt - 0.17)), Vector((PX - 0.05, fy, zt - 0.17)), 0.035, rng, taper=0.95)
+    # ---- the awning: stripes run front to back, sagging between the poles, past the poles at each side
+    OX, OB, OF = 0.12, 0.12, 0.05
+    X0, X1 = -PX - OX, PX + OX
+    Y0, Y1 = PYB + OB, PYF - OF
+    ns = 9
+    sw = (X1 - X0) / ns
+
+    def zc(x, y):
+        v = (Y0 - y) / (Y0 - Y1)
+        base = ZB + 0.07 + (ZF - ZB) * v
+        u = (x - X0) / (X1 - X0)
+        return base - 0.07 * math.sin(PI * u) * math.sin(PI * min(1.0, v)) - 0.015 * math.sin(PI * u * ns) ** 2
+    nv = 8
+    for i in range(ns):
+        mat = "BldStripeRed" if i % 2 == 0 else "BldLinen"
+        for sub in range(2):
+            xa = X0 + sw * (i + sub / 2)
+            xb = xa + sw / 2
+            for j in range(nv):
+                ya = Y0 + (Y1 - Y0) * j / nv
+                yb = Y0 + (Y1 - Y0) * (j + 1) / nv
+                p.tone = 1.0 + rng.uniform(-0.04, 0.03)
+                quad(p, mat, [(xa, ya, zc(xa, ya)), (xb, ya, zc(xb, ya)), (xb, yb, zc(xb, yb)), (xa, yb, zc(xa, yb))], (0, 0, 1))
+    p.tone = None
+    # scalloped valance hanging from the front edge and down both sides
+    drop, sc = 0.2, 0.08
+
+    def hem(pts_top, nrm, mats):
+        for k in range(len(pts_top) - 1):
+            a, b = Vector(pts_top[k]), Vector(pts_top[k + 1])
+            mat = mats(k)
+            segs = 5
+            for s_ in range(segs):
+                t0, t1 = s_ / segs, (s_ + 1) / segs
+                pa, pb = a.lerp(b, t0), a.lerp(b, t1)
+                da = drop - sc * (1 - math.sin(PI * t0))
+                db = drop - sc * (1 - math.sin(PI * t1))
+                quad(p, mat, [pa, pb, pb - Vector((0, 0, db)), pa - Vector((0, 0, da))], nrm)
+    front = [(X0 + sw * i, Y1, zc(X0 + sw * i, Y1)) for i in range(ns + 1)]
+    hem(front, (0, -1, 0), lambda k: "BldStripeRed" if k % 2 == 0 else "BldLinen")
+    for sx, xx in ((-1, X0), (1, X1)):
+        nside = 4
+        side = [(xx, Y0 + (Y1 - Y0) * k / nside, zc(xx, Y0 + (Y1 - Y0) * k / nside)) for k in range(nside + 1)]
+        hem(side, (sx, 0, 0), lambda k: "BldStripeRed")
+    # rope ties at the four corners
+    for (sx, fy), t in tops.items():
+        lash(p, t - Vector((0, 0, 0.3)), (0, 0, 1), 0.04, rng, turns=3)
+    for sx in (-1, 1):
+        a = Vector((sx * X1, Y1, zc(sx * X1, Y1) - 0.02))
+        rope(p, sag(a, (sx * (PX + 0.02), PYF, ZF - 0.25), 0.03, n=5), r=0.008)
+    # ---- brass scale hanging from an arm on the front-right pole
+    arm0 = Vector((PX, PYF, 1.62))
+    arm1 = Vector((PX + 0.0, PYF - 0.32, 1.62))
+    beam(p, "BldTimberDark", arm0, arm1, 0.04, bevel=0.004)
+    hook = arm1 + Vector((0, 0.03, -0.02))
+    p.tone = 0.9
+    rod(p, "BldIron", hook, hook - Vector((0, 0, 0.14)), 0.006, segs=5)
+    bar0, bar1 = hook - Vector((0.13, 0, 0.14)), hook + Vector((0.13, 0, -0.14))
+    rod(p, "BldBronze", bar0, bar1, 0.008, segs=6)
+    for end in (bar0, bar1):
+        for dx, dy in ((0.07, 0), (-0.035, 0.06), (-0.035, -0.06)):
+            rod(p, "BldIron", end, end + Vector((dx, dy, -0.22)), 0.0025, segs=3)
+        pan = end - Vector((0, 0, 0.24))
+        p.lathe("BldBronze", [(0.0, 0.0), (0.06, 0.004), (0.085, 0.03), (0.088, 0.034)], segs=14, m=Matrix.Translation(pan))
+    p.tone = None
+    # ---- on the ground: a stave tub, a wicker basket, a stool, a sack, a coil of rope
+    barrel(p, Matrix.Translation((-PX - 0.42, -0.1, 0)), rng, h=0.36, r=0.25)
+    bm = Matrix.Translation((-PX - 0.2, -0.62, 0))
+    p.tone = 1.0
+    p.lathe("BldWicker", [(0.13, 0.0), (0.17, 0.12), (0.19, 0.28), (0.18, 0.3)], segs=16, m=bm)
+    p.lathe("BldWicker", [(0.0, 0.02), (0.13, 0.02)], segs=16, m=bm, smooth=False)
+    p.sweep("BldWicker", [Vector((-0.17, 0, 0.29)), Vector((-0.12, 0, 0.45)), Vector((0, 0, 0.5)), Vector((0.12, 0, 0.45)), Vector((0.17, 0, 0.29))], radius=0.012, segs=4, m=bm)
+    sm = Matrix.Translation((0.25, -0.95, 0))
+    p.tone = 0.95
+    p.box("BldTimber", (-0.16, -0.12, 0.36), (0.16, 0.12, 0.41), bevel=0.01, m=sm)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam(p, "BldTimber", sm @ Vector((sx * 0.11, sy * 0.07, 0.37)), sm @ Vector((sx * 0.14, sy * 0.10, 0.0)), 0.03, bevel=0.003)
+    beam(p, "BldTimber", sm @ Vector((-0.12, 0, 0.14)), sm @ Vector((0.12, 0, 0.14)), 0.022, bevel=0.002)
+    p.tone = None
+    sack(p, Matrix.Translation((PX + 0.2, -0.2, 0)) @ Matrix.Rotation(1.3, 4, "Z"), rng, s=0.9)
+    cm = Matrix.Translation((PX - 0.35, -1.05, 0))
+    for k in range(4):
+        r = 0.16 - k * 0.012
+        pts = [Vector((r * math.cos(2 * PI * i / 16), r * math.sin(2 * PI * i / 16), 0.014 + k * 0.022)) for i in range(17)]
+        p.sweep("BldRope", pts, radius=0.013, segs=5, m=cm)
+    return B.finish(p, parent, rng)
+
+
 PIECES = [
     ("mule_stable", mule_stable, dict(
         desc="Mule stable (stalla) for the town's mules, after Adam's reference picture, cut to his footprint: a two-storey "
@@ -294,12 +423,23 @@ PIECES = [
                "and its flagged floor goes 0.3 m down: it wants level ground",
         notes="Fronts face +Z. The trough and the setts reach 0.6 m in front of the wall; the hoist beam sticks out 1.0 m at "
               "about 4.8 m up. No mules are modelled (the game draws no animals yet).")),
+    ("market_stall", market_stall, dict(
+        desc="Market stall after Adam's target picture (13 Dec 2026): 2.4 x 0.9 m planked trestle table (top 0.84 m) under a "
+             "red and cream striped linen awning on four rough poles on stone pads, scalloped hem front and sides, rope ties, "
+             "a brass hanging scale on an arm, a stave tub, a wicker basket, a stool, a sack and a coiled rope.",
+        pivot="centre of the table at ground level", ground=True, ao_dist=0.35, rays=24,
+        notes="Fronts face +Z. Displays go on the table at y 0.84, x = +-0.55. Stripes: slots BldStripeRed (red) and BldLinen (cream).")),
 ]
+
+
+ONLY = [a.split('=')[1] for a in sys.argv if a.startswith('--only=')]
 
 
 def main():
     entries = {}
     for name, fn, info in PIECES:
+        if ONLY and name not in ONLY:
+            continue
         B.register_slots()
         C.clear_scene()
         B.register_slots()

@@ -4,6 +4,7 @@
   "BldCoppo",
   "BldDoorGreen",
   "BldIron",
+  "BldLinen",
   "BldPlasterOchre",
   "BldPlinth",
   "BldRope",
@@ -11,6 +12,7 @@
   "BldSack",
   "BldStone",
   "BldStoneDark",
+  "BldStripeRed",
   "BldTimber",
   "BldTimberDark",
   "BldWicker"
@@ -28,11 +30,14 @@
   "BldIron": "Metal041B",
   "BldRope": "Rope001",
   "BldSack": "Fabric044",
+  "BldBronze": "flat colour (bell bronze)",
   "BldGlass": "flat colour (dark window glass)",
   "BldDark": "flat colour (dark inside)",
   "BldWicker": "Rope001",
   "BldVine": "flat colour (vine leaves)",
   "BldHay": "flat colour (loose hay and straw)",
+  "BldLinen": "Fabric044",
+  "BldStripeRed": "Fabric044",
   "BldLeather": "flat colour (saddle leather)"
  },
  "texture_files": {
@@ -87,6 +92,7 @@
    "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
    "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
   },
+  "BldBronze": {},
   "BldGlass": {},
   "BldDark": {},
   "BldWicker": {
@@ -95,6 +101,14 @@
   },
   "BldVine": {},
   "BldHay": {},
+  "BldLinen": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldStripeRed": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
   "BldLeather": {}
  },
  "material_factors": {
@@ -128,6 +142,11 @@
    0.86,
    0.78
   ],
+  "BldBronze": [
+   0.42,
+   0.3,
+   0.13
+  ],
   "BldGlass": [
    0.045,
    0.07,
@@ -153,6 +172,16 @@
    0.5,
    0.26
   ],
+  "BldLinen": [
+   0.86,
+   0.8,
+   0.66
+  ],
+  "BldStripeRed": [
+   0.55,
+   0.06,
+   0.05
+  ],
   "BldLeather": [
    0.26,
    0.13,
@@ -172,7 +201,9 @@
   "BldIron": 0.9,
   "BldRope": 0.25,
   "BldSack": 0.9,
-  "BldWicker": 0.22
+  "BldWicker": 0.22,
+  "BldLinen": 0.6,
+  "BldStripeRed": 0.6
  },
  "paving_height_maps": {},
  "new_textures": [],
@@ -227,6 +258,47 @@
     "notes": "Fronts face +Z. The trough and the setts reach 0.6 m in front of the wall; the hoist beam sticks out 1.0 m at about 4.8 m up. No mules are modelled (the game draws no animals yet).",
     "plinth": "plain stone base from y = -1.2 to 0 under the 6 x 4.2 m stone block; the lean-to posts stand on stone pads and its flagged floor goes 0.3 m down: it wants level ground",
     "node": "mule_stable.001"
+   },
+   "market_stall": {
+    "file": "kit/props/buildings/market_stall.glb",
+    "description": "Market stall after Adam's target picture (13 Dec 2026): 2.4 x 0.9 m planked trestle table (top 0.84 m) under a red and cream striped linen awning on four rough poles on stone pads, scalloped hem front and sides, rope ties, a brass hanging scale on an arm, a stave tub, a wicker basket, a stool, a sack and a coiled rope.",
+    "pivot": "centre of the table at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.69,
+     "d": 1.96,
+     "h": 2.43,
+     "min_y": -0.04,
+     "max_y": 2.39,
+     "aabb_godot": {
+      "min": [
+       -1.99,
+       -0.04,
+       -0.74
+      ],
+      "max": [
+       1.7,
+       2.39,
+       1.22
+      ]
+     }
+    },
+    "tris": 4290,
+    "file_kb": 324,
+    "materials": [
+     "BldTimber",
+     "BldStone",
+     "BldStripeRed",
+     "BldLinen",
+     "BldRope",
+     "BldTimberDark",
+     "BldIron",
+     "BldBronze",
+     "BldWicker",
+     "BldSack"
+    ],
+    "notes": "Fronts face +Z. Displays go on the table at y 0.84, x = +-0.55. Stripes: slots BldStripeRed (red) and BldLinen (cream).",
+    "node": "market_stall.001"
    }
   }
  }
