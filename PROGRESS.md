@@ -3029,3 +3029,20 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Checks: rule tests 0 failed in 39 files (new sea_floor_test.gd). Fresh start PASS in 99 days, coin as v1.130.
   Download 63,229,304 bytes (60.3 MiB, +0.7 MB). Browser frame time harbour 2034 -> 2076 ms, far 1487 -> 1399 ms.
 - On by default: the fixed views are clearly no worse (coves and cliff feet better; open sea and far view the same).
+
+### W2 · Sea floor painted inside the water → v1.132 · Painted sea floor
+- **Readings taken:** "works out the sea-floor colour from the island height grid" = from W1's depth map (the same
+  heights, laid out for the water). "Ground textures (pebble, sand, rock, weed)" = pictures already in the game:
+  pebbles_c, Ground081 (gravel sand), rock_pebble (rock), Ground063 (scrub, darkened for sea grass); no new files.
+  "Shifted slightly by ripples and depth" = refraction along the line of sight plus a ripple wobble.
+  "Hull outline" = a pointed oval from each float's half length and width (sea.gd already keeps them).
+- First try: two fixed-point steps for the bent ray. It overshot where the floor rises towards the shore, so a cove
+  seen from the sea turned turquoise to the horizon of the drop. Replaced by a 6-step march down the ray.
+- Caustics first used a 2.4 m net: invisible from 30 m (lines a few cm wide). Now a 4.5 m net, fading out with
+  distance, amount 0.5. Boat shadows 0.75.
+- New picture flag `--floorshow` (three gozzi in the shallows by the first dock), used by `ocean_views.sh`.
+- Third fix: the pebbles at the edge came out as a dark gritty band in the PC renderer; they now keep the sand's
+  brightness and show only the pebble pattern.
+- Checks: rule tests 0 failed in 39 files; fresh start PASS in 99 days (no rules changed). Download 63,240,696 bytes
+  (60.3 MiB). Browser frame time harbour 2076 -> 2050 ms, far 1399 -> 1473 ms, boats close-up 877 -> 1030 ms.
+- On by default: close up clearly better; from town height a little better (shallows textured), no view worse.

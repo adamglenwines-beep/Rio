@@ -267,7 +267,7 @@ void fragment() {
 			// W2: the floor painted from ground pictures (gravel sand, pebbles at the edge, rock, sea grass)
 			vec3 sg = texture(floor_sand_tex, fq / sand_tile).rgb;
 			vec3 sand = floor_sand * pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast));
-			vec3 peb = pow(texture(bed_tex, fq / bed_tile).rgb * 1.6, vec3(floor_contrast)) * 0.8;
+			vec3 peb = floor_sand * pow(texture(bed_tex, fq / bed_tile).rgb / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast));
 			sand = mix(peb, sand, smoothstep(pebble_depth * 0.4, pebble_depth, fdep));
 			float rl = dot(texture(floor_rock_tex, fq / rock_tile).rgb, vec3(0.35, 0.45, 0.2));
 			vec3 rockc = floor_rock * (0.45 + 1.3 * rl);

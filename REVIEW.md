@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.132 | Painted sea floor | In shallow water you now see the sea floor itself: pebbles and gravel sand, sea grass and rock, seen through the water at the right slant; boats cast shadows on the floor; a moving net of sunlight (caustics) plays over it in the shallows. | Test tools, Sea: painted floor | |
 | v1.131 | Sea by depth | The sea floor now drops steeply: a few metres of turquoise shelf over pale sand, then deep blue within 10 to 20 m (as on the Ligurian coast). The water's colour, the sea grass and rock you see through it, and where the waves break all come from that real depth. | Test tools, Sea: depth colour | |
 | v1.130 | Tidy-up | The depth run's 31 switches are gathered at the end of Test tools under two headings (game rules, looks); the small sea map no longer hides under the Test tools panel; `TUNING.md` opens with a table of every switch the run added. | none (only the order changes) | |
 | v1.129 | Over the water | A store house, boat house, osteria or trade post can now stand partly over shallow water (up to 3 m deep) with one side on the shore. It sits on a stone footing that costs 3 stone a metre from the sea bed to its floor; deeper water is refused with the depth. | Test tools, Building over water | |
@@ -122,6 +123,41 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.132 · Painted sea floor
+**See it:** open the game (hard refresh); the label reads **v1.132 · Painted sea floor**. Zoom in on shallow water
+near the dock or in a cove, ideally with a boat in it.
+![v1.132 painted floor](godot/screenshots/review/v1.132-painted-floor.jpg)
+*Three gozzi moored in the shallows by the town's dock (placed for the picture with `--floorshow`), browser
+renderer. Left: v1.131 (plain colours). Right: v1.132: pebbles and gravel on the floor, the boats' shadows on it,
+the net of sunlight.*
+![v1.132 cove](godot/screenshots/review/v1.132-cove.jpg)
+*Cala del Ceppo. Left v1.131, right v1.132: the shelf shows its floor; the edge of the drop is a softer fade.*
+- **What changed (ocean run W2):**
+  - **The floor is painted inside the water** from ground pictures already in the game: pebbles at the edge, gravel
+    sand, sea grass and rock (tinted olive under water, as your landscape brief describes).
+  - **It sits where you would see it:** light bends where it leaves the water, so the floor you see lies further
+    along your line of sight, more so the deeper it is and the lower you look; the ripples wobble it a little.
+  - **Boats' shadows on the floor**, cast by the real sun (they move with the time of day), softer in deeper water.
+    The 16 boats nearest the camera have one.
+  - **Caustics:** a moving net of bright lines in water 0.5 to 3 m deep, none in a shadow or at night, fading out
+    far from the camera so they do not turn to grain.
+- **Fresh-start game:** PASS (no rules changed).
+- **Claude's read:** close up this is the biggest step for the water so far: it now reads as clear Mediterranean
+  water over a real bottom. From the usual town height the change is smaller: the shallows get a fine texture.
+- **Weak points, plainly:**
+  - (a) The caustics are one picture drifting in two layers; close up and moving you may see it repeat.
+  - (b) A boat's shadow is a pointed oval from its length and width, not its real outline; masts and sails cast
+    none on the floor.
+  - (c) The floor does not show under the water in the piazza test scene (no depth map there).
+  - (d) Moving: the caustics and the floor's wobble have not been seen moving by anyone (stills only).
+- **Only you can judge:** how the caustics look moving and how strong they should be (`caustic_amount`), and the
+  shadow strength.
+- **Checks:** rule tests 0 failed in 39 files. Fresh start PASS in 99 days. Browser build frame time (software drawing, for comparison only): harbour 2076 -> 2050 ms, far view 1399 -> 1473 ms, the boats close-up 877 -> 1030 ms (+17%: the new work is all in the water over shallow floor, which fills that view). Download 63240696 bytes (60.3 MiB).
+- **Tune:** `TUNING.md` W2 (`water.json` -> `floor`).
+- **Switch:** Test tools, **Sea: painted floor** (click: *plain floor* = v1.131). Flag `--nopaintedfloor`.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.131 · Sea by depth
 **See it:** open the game (hard refresh); the label reads **v1.131 · Sea by depth**. Look at any shore of Capraia from
