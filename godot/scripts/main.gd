@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.158 · How to found a town"
+const VERSION := "v1.159 · Map layers"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -629,6 +629,50 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--layersclick" and field and field.game_ui:   # overnight 5: the Map layers button and its boxes, through the clicks
+			var g = field.game_ui
+			var res := []
+			var okl := true
+			(g.map_btn as Button).pressed.emit()
+			await get_tree().process_frame
+			okl = okl and g.map_panel.visible
+			res.append("panel %s" % ("open" if g.map_panel.visible else "SHUT"))
+			var box = func(k: String) -> CheckBox: return g.map_panel.find_child("Layer_" + k, true, false)
+			box.call("springs").button_pressed = false
+			box.call("resources").button_pressed = false
+			box.call("reach").button_pressed = true
+			box.call("courses").button_pressed = true
+			for fr in 30:
+				await get_tree().process_frame
+			var marks = get_node_or_null("IslandMarks")
+			var res_lbl := 0
+			if marks:
+				for c in marks.get_children():
+					if c is Label3D and (c as Label3D).visible and str(c.get_meta("layer", "")) == "resources":
+						res_lbl += 1
+			res.append("springs drawn %s, resource signs shown %d, reach view %s, courses %s" % [field.springs_mi.visible, res_lbl, field.reach_view, field.show_courses])
+			okl = okl and not field.springs_mi.visible and res_lbl == 0 and field.reach_view == "all" and field.show_courses
+			box.call("springs").button_pressed = true
+			box.call("resources").button_pressed = true
+			box.call("reach").button_pressed = false
+			box.call("courses").button_pressed = false
+			cam.set_view({"target": Vector3(40, 0, -20), "yaw": 20.0, "pitch": -60.0, "dist": 320.0, "fov": 45.0})   # zoomed right out
+			for fr in 40:
+				await get_tree().process_frame
+			var shown := 0
+			var hover := ""
+			for sp in map_icons:
+				if is_instance_valid(sp) and (sp as Sprite3D).visible and (sp as Sprite3D).modulate.a > 0.5:
+					shown += 1
+					if hover == "" and not cam.is_position_behind((sp as Sprite3D).global_position):
+						var spos := cam.unproject_position((sp as Sprite3D).global_position)
+						Input.warp_mouse(spos)
+						hover = map_icon_under(spos)
+			res.append("zoomed out: %d icons shown, hover reads '%s'; reach back %s" % [shown, hover, field.reach_view])
+			okl = okl and shown > 0 and hover != "" and field.reach_view == "off"
+			print("Layers click: %s: %s" % ["PASS" if okl else "FAIL", " | ".join(res)])
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+				get_tree().quit()
 		if arg == "--foundclick" and field:                # overnight 4: founding a town, found through the clicks
 			var b0 := Towns.book(0)
 			Boatyard.owned(b0, "tartana")
@@ -3012,6 +3056,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		field.lanes_plain = true
 	if OS.get_cmdline_user_args().has("--movers"):         # follow-on D: the placeholder movers on
 		MoversView.on = true
+	field.map_icon_query = func(pos: Vector2) -> String: return map_icon_under(pos)   # overnight 5
 	field.reload = func():
 		if SaveGame.pending.is_empty() and Play.on:          # issue 12: a rebuild keeps the families' levels (a load has set its own)
 			SaveGame.keep_for_reload(field)
@@ -3673,7 +3718,9 @@ func _island_marks() -> void:
 		lbl.position = Vector3(at.x, y + float(M.height), at.y)
 		lbl.visibility_range_end = float(M.show_within)
 		lbl.set_meta("isle", str(Island.isles[r_isle].name))
+		lbl.set_meta("layer", "springs" if r.kind == "spring" else "resources")   # overnight 5: Map layers
 		root.add_child(lbl)
+		_map_icon(root, r, Vector3(at.x, y + float(M.height), at.y), col, str(Island.isles[r_isle].name))
 		if float(r.radius) > 0.0 and r.kind != "woods" and r.kind != "vines":      # a thin ring on the ground (or the water) round the place
 			var segs2 := 48
 			for isg in segs2:
@@ -3710,6 +3757,7 @@ func _island_marks() -> void:
 		var kn := str(Island.isles[int(k)].name)
 		chart_hide[kn] = (chart_hide.get(kn, []) as Array) + [mi]
 		_chart_v = -1
+		mi.set_meta("layer", "resources")                     # overnight 5: the rings and woods tint
 	# a sign hides when the ground stands between it and the camera (checked four times a second)
 	var tick := Timer.new()
 	tick.wait_time = 0.25
@@ -3719,9 +3767,21 @@ func _island_marks() -> void:
 		if cam == null:
 			return
 		var from := cam.global_position
+		MapLayers.ready()
+		var far := smoothstep(float(MapLayers.cfg.icons_from), float(MapLayers.cfg.icons_full), float(cam.dist))   # overnight 5: icons when zoomed out
 		for c in root.get_children():
+			if c is MeshInstance3D and c.has_meta("layer"):
+				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
+			if c is Sprite3D:
+				var sp := c as Sprite3D
+				sp.visible = far > 0.01 and MapLayers.shown(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
+				sp.modulate.a = far
+				continue
 			var l := c as Label3D
 			if l == null:
+				continue
+			if not MapLayers.shown(str(l.get_meta("layer", "resources"))) or far > 0.99:
+				l.visible = false
 				continue
 			var seen := true
 			for i in range(1, 12):
@@ -3732,6 +3792,70 @@ func _island_marks() -> void:
 			l.visible = seen and Chart.known(str(l.get_meta("isle", "")))   # X3: nothing marked on an uncharted island
 	tick.timeout.connect(look)
 	look.call_deferred()
+
+
+## Overnight 5: a resource spot's round map icon, seen when zoomed out (Map layers).
+var map_icons: Array = []
+func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void:
+	MapLayers.ready()
+	var sp := Sprite3D.new()
+	var file := str((MapLayers.cfg.icon_files as Dictionary).get(str(r.kind), ""))
+	var src: Image = null
+	if file != "" and ResourceLoader.exists(file):
+		src = (load(file) as Texture2D).get_image()
+		if src.is_compressed():
+			src.decompress()
+		src.convert(Image.FORMAT_RGBA8)
+		src.resize(64, 64, Image.INTERPOLATE_BILINEAR)
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)   # round: the icon in a disc with a dark rim (no icon: the spot's colour)
+	for yy in 64:
+		for xx in 64:
+			var d := Vector2(xx - 31.5, yy - 31.5).length()
+			var c := Color(0, 0, 0, 0)
+			if d < 28.0:
+				c = Color(0.93, 0.89, 0.8, 1.0).lerp(Color(col.r, col.g, col.b, 1.0), 0.35)
+				if src != null:
+					var ic := src.get_pixel(int(clampf(32 + (xx - 32) * 1.25, 0, 63)), int(clampf(32 + (yy - 32) * 1.25, 0, 63)))
+					c = c.lerp(Color(ic.r, ic.g, ic.b, 1.0), ic.a)
+			elif d < 31.5:
+				c = col.darkened(0.45)
+			img.set_pixel(xx, yy, c)
+	sp.texture = ImageTexture.create_from_image(img)
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.fixed_size = true
+	sp.pixel_size = float(MapLayers.cfg.icon_px)
+	sp.no_depth_test = true
+	sp.render_priority = 5
+	sp.position = at + Vector3(0, 4.0, 0)
+	var nm := str((Island.cfg.marks.get("letters", {}) as Dictionary).get(r.kind, str(r.kind).capitalize()))
+	if r.has("origin") and str(r.get("origin", "")) != "":
+		nm += " (%s)" % str(r.origin)
+	var rich := bool(r.get("rich", false)) or str(r.get("origin", "")).to_lower().contains("portoro")
+	sp.set_meta("label", ("♛ " if rich else "") + nm + ((" — " + str(MapLayers.cfg.rich)) if rich else ""))
+	sp.set_meta("layer", "springs" if r.kind == "spring" else "resources")
+	sp.set_meta("isle", isle)
+	sp.visible = false
+	root.add_child(sp)
+	map_icons.append(sp)
+
+
+## Overnight 5: the name of the map icon under the mouse, or "".
+func map_icon_under(pos: Vector2) -> String:
+	if cam == null:
+		return ""
+	var best := ""
+	var bd := float(MapLayers.cfg.get("hover_px", 26))
+	for sp in map_icons:
+		if not is_instance_valid(sp) or not (sp as Sprite3D).visible or (sp as Sprite3D).modulate.a < 0.3:
+			continue
+		var p3: Vector3 = (sp as Sprite3D).global_position
+		if (cam as Camera3D).is_position_behind(p3):
+			continue
+		var d := (cam as Camera3D).unproject_position(p3).distance_to(pos)
+		if d < bd:
+			bd = d
+			best = str(sp.get_meta("label", ""))
+	return best
 
 
 ## The numbers of data/water.json, onto a water material (v1.39).

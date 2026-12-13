@@ -1540,6 +1540,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.159 · Map layers (13 Dec 2026, overnight run, item 5)
+- A **Map** button in the top bar (next to Menu) opens tick boxes, like Manor Lords' overlay menu: resource spots,
+  springs, reach rings (the old Reach view, all needs), boat courses and sea lanes. State: `MapLayers`
+  (`scripts/map_layers.gd`), defaults and names in `data/map_layers.json`. The Test tools switches for reach and
+  courses still work; the Map boxes drive the same things.
+- **Resources by zoom:** zoomed out beyond `icons_from` (160 m camera distance; fully at `icons_full` 230 m) every
+  resource spot shows as a round map icon (the game's own icons from `ui/icons/` where one fits, cut into a disc;
+  else a disc in the spot's colour), and the letter signs fade; zoomed in, the icons go and the spot's own look and
+  sign carry it. Hover an icon for its name (a crown for a rich spot such as Portoro).
+- `--layersclick` presses Map, unticks/ticks each box and checks each layer follows, then zooms out and hovers an
+  icon: PASS ("21 icons shown, hover reads 'Stone'").
+- Honest read of `docs/progress/v1.159/zoomed-out-icons.png`: reads as a map. Fish, clay, vines and olives have no icon
+  of their own yet (plain discs).
+- Sea lanes are shown as the boats' courses (the lane grid itself is not drawn).
+
 ## v1.158 · How to found a town (13 Dec 2026, overnight run, item 4)
 - Adam could not work out how to found a town (he expected to click the boat or the island). Now:
   - **Click a boat of the town's at its dock** (`moored_under`, within 60 px of it on screen): the dock's pop-up opens

@@ -3300,3 +3300,9 @@ Checklist:
   asking first); signs only over springs on charted islands, not the loading town's own island.
 - Checked: `--foundclick` PASS (days 40 and 70); fresh start PASS; rule tests 0 failed. A crash found by the click
   check (moored boats before any voyage) fixed.
+
+### v1.159 · Map layers (item 5)
+- **Decided without asking:** the Map button sits in the top bar beside Menu (the bottom bar holds tools). "Sea
+  lanes" and "boat courses" are one box (the lanes are shown as the courses the boats take). Plain discs for spots
+  with no icon yet.
+- Checked: `--layersclick` PASS; fresh start PASS; rule tests 0 failed.

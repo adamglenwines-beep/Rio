@@ -1,0 +1,1 @@
+Layers click: PASS: panel open | springs drawn false, resource signs shown 0, reach view all, courses true | zoomed out: 21 icons shown, hover reads 'Stone'; reach back off

@@ -1849,6 +1849,25 @@ func _draw_moored(delta: float) -> void:
 				float_boat.call(boat)
 
 
+## Overnight 5: the Map layers that this node draws: springs, reach view, boat courses.
+func _apply_layers() -> void:
+	if MapLayers.version == _layers_v:
+		return
+	MapLayers.ready()
+	_layers_v = MapLayers.version
+	springs_mi.visible = MapLayers.shown("springs")
+	var rv := "all" if MapLayers.shown("reach") else "off"
+	if rv != reach_view and (rv == "off" or reach_view == "off"):
+		reach_view = rv
+		if reach_btn:
+			reach_btn.text = " Reach: %s " % reach_view
+		_draw_reach()
+	if show_courses != MapLayers.shown("courses"):
+		show_courses = MapLayers.shown("courses")
+		if courses_btn:
+			courses_btn.text = " Show boat courses: %s " % ("on" if show_courses else "off")
+
+
 ## Overnight 4: the moored boat under a screen spot (within moored.click_px of its middle), or null:
 ## {"town", "kind", "loaded"}.
 func moored_under(pos: Vector2):
@@ -3700,6 +3719,8 @@ var mat_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var surf_btn: Button
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
+var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
+var _layers_v := -1
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
@@ -5172,6 +5193,7 @@ func _process(delta: float) -> void:
 		_build_sites(delta)
 		_draw_moored(delta)                                    # overnight 3
 		_draw_found_hints()                                    # overnight 4
+		_apply_layers()                                        # overnight 5
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return

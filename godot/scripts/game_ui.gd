@@ -31,7 +31,10 @@ var goal_body: Label
 var goal_next: Label
 var menu: PanelContainer
 var saves_box: VBoxContainer
-var movers_btn: Button                       # follow-on D: Menu, Movers on/off                 # v1.141: the save and load buttons in the menu
+var movers_btn: Button                       # follow-on D: Menu, Movers on/off
+var map_btn: Button                          # overnight 5: Map layers
+var map_panel: PanelContainer
+var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
 var pace_btn: Button
 var reach_btn: Button
@@ -227,8 +230,47 @@ func _top_bar() -> void:
 		menu.visible = not menu.visible
 		if menu.visible:
 			_fill_saves())
+	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+		map_panel.visible = not map_panel.visible)
+	map_btn.name = "MapLayersButton"
 	test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
 		set_test(not test_open))
+	# overnight 5: the Map layers panel drops from the top right, like the menu
+	MapLayers.ready()
+	map_panel = PanelContainer.new()
+	map_panel.name = "MapLayers"
+	map_panel.anchor_left = 1.0
+	map_panel.anchor_right = 1.0
+	map_panel.offset_top = float(cfg.sizes.bar_height) + 6
+	map_panel.offset_right = -12
+	map_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_panel.add_theme_stylebox_override("panel", panel_style())
+	map_panel.visible = false
+	add_child(map_panel)
+	var lb := VBoxContainer.new()
+	map_panel.add_child(lb)
+	var lh := style_label(Label.new(), "heading")
+	lh.text = "Map layers"
+	lb.add_child(lh)
+	for key in MapLayers.cfg.layers:
+		var cb := CheckBox.new()
+		cb.text = str(MapLayers.cfg.names.get(key, key))
+		cb.button_pressed = MapLayers.shown(str(key))
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.name = "Layer_" + str(key)
+		var k: String = str(key)
+		cb.toggled.connect(func(v: bool): MapLayers.set_layer(k, v))
+		lb.add_child(cb)
+	var ln := style_label(Label.new(), "quiet")
+	ln.text = "Zoom right out: resource spots turn into round icons; hover one for its name."
+	ln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ln.custom_minimum_size.x = 260
+	lb.add_child(ln)
+	map_tip = style_label(Label.new(), "text")                # the name of the map icon under the mouse
+	map_tip.name = "MapTip"
+	map_tip.visible = false
+	map_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(map_tip)
 	# the menu drops from the top right
 	menu = PanelContainer.new()
 	menu.name = "Menu"
@@ -666,6 +708,13 @@ func _process(delta: float) -> void:
 	if _tick > 0.5:
 		_tick = 0.0
 		update()
+	if map_tip and field.map_icon_query.is_valid():           # overnight 5: hover a map icon for its name
+		var mp := get_viewport().get_mouse_position()
+		var nm: String = field.map_icon_query.call(mp)
+		map_tip.visible = nm != ""
+		if nm != "":
+			map_tip.text = nm
+			map_tip.position = mp + Vector2(16, 12)
 	if _toast_t > 0.0:
 		if strip and strip.visible:                      # sit just above the strip, however tall it is
 			toast_panel.offset_bottom = strip.position.y - get_viewport().get_visible_rect().size.y - 10.0
