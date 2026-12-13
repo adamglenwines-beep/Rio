@@ -1540,6 +1540,13 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.143 · A new town's well is free (13 Dec 2026, unattended run, item 4: issue 21)
+- The well that founds a second or later town costs nothing (`coin.json founding_well_free`, default true). Before,
+  its price came out of the purse of the town shown in the top bar, though towns share no gold. The founding
+  town still sends what it chooses: the boat's load and the levelling stone the site asks for.
+- The Build card shows "free: founds a new town" once the first town stands (`Coin.price`).
+- Fresh start: Porto Vecchio's purse after the founding boat is 202, not 172.
+
 ## v1.142 · Water from the piazza's edge (13 Dec 2026, unattended run, item 3: issue 20)
 - Adam: a house right beside the well had "water NO". Two causes in `Households` (rules):
   - The well joined the lanes at the **nearest** lane point, even one up a slope, and every metre of climb costs 8

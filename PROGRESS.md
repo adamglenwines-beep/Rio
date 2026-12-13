@@ -3131,7 +3131,7 @@ Checklist:
 - [x] 1. Saving → v1.141
 - [x] 2. Issue 12, lost levels → v1.141 (together with saving: the same plot matching serves both)
 - [x] 3. Issue 20, water reach next to the well → v1.142
-- [ ] 4. Issue 21, a founding well is free
+- [x] 4. Issue 21, a founding well is free → v1.143
 - [ ] 5. Issue 19, goods keep for different times
 - [ ] 6. Issue 1, well on a slope shows the sea
 - [ ] 7. Tools: issues 2, 14, 6, 7, 5
@@ -3162,3 +3162,9 @@ Checklist:
 - **Decided without asking:** "least effort" joining applies to doors too, not only wells (the same reasoning; in the
   scripted town it changed efforts by 1 or 2). The edge allowance is 3 m (data).
 - Checked: household tests 82 checks, 0 failed; full fresh start PASS.
+
+### v1.143 · A new town's well is free (issue 21)
+- **Decided without asking:** only the well's own price is dropped. The boat's load and the site's levelling stone
+  are still sent by the founding town, because the player chooses to send them (switch: `coin.json
+  founding_well_free`).
+- Checked: full fresh start PASS (founding on day 79 as before; purse 202 instead of 172 after loading the boat).

@@ -3069,6 +3069,7 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
+		var free_well := later_well and bool(Coin.cfg.get("founding_well_free", true))   # issue 21: a new town's well costs nothing; no town pays for another's
 		var payer := Towns.active if (later_well or extra.has("outpost")) else owner_town(at)   # a new town is founded and paid for by the town shown in the top bar
 		if Towns.is_stall(kind) or Towns.fronts(kind):
 			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
@@ -3082,18 +3083,22 @@ func place_service(kind: String, at: Vector2, take_plots := false) -> String:
 			var bwhy := Voyages.cannot(str(boat_load.boat), boat_load.cargo, int(boat_load.settlers), Towns.book(payer), jobless_homes(payer).size())
 			if bwhy != "":
 				return bwhy
-			if Voyages.coin_needed(boat_load.cargo) + Coin.cost(kind) > int(Towns.book(payer).purse):
-				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), Coin.cost(kind), Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
+			var well_coin := 0 if free_well else Coin.cost(kind)
+			if Voyages.coin_needed(boat_load.cargo) + well_coin > int(Towns.book(payer).purse):
+				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
 		elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
 			return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
 		if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-		var poor := Coin.cannot_afford(kind, payer)             # it costs coin (v1.60)
+		var poor := "" if free_well else Coin.cannot_afford(kind, payer)   # it costs coin (v1.60)
 		if poor != "":
 			return poor
 		if not over_water.is_empty() and int(Towns.book(payer).stock.get("stone", 0)) < Coin.cost_stone(kind) + int(over_water.stone):   # X4
 			return "Its footing in the water takes %d stone more (%.1f m deep); %s has %d stone in all." % [int(over_water.stone), float(over_water.depth), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
-		Coin.pay(kind, payer)
+		if not free_well:
+			Coin.pay(kind, payer)
+		else:
+			Coin.last_stone = ""
 		if not over_water.is_empty():
 			var pb := Towns.book(payer)
 			pb.stock["stone"] = int(pb.stock.get("stone", 0)) - int(over_water.stone)

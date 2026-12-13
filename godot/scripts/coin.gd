@@ -67,6 +67,8 @@ static func cost_stone(kind: String) -> int:
 
 ## "30 coin" or "120 coin + 6 stone".
 static func price(kind: String) -> String:
+	if Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed) and bool(cfg.get("founding_well_free", true)):
+		return "free: founds a new town"                      # issue 21
 	var t := "%d coin" % cost(kind)
 	if cost_stone(kind) > 0:
 		t += " + %d stone" % cost_stone(kind)
