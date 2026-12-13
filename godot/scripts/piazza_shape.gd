@@ -141,13 +141,14 @@ static func entries(poly: PackedVector2Array, lanes: Array, merge: float, reach 
 			var nxt: Vector2 = L0[1 if end == 0 else L0.size() - 2]
 			if Geometry2D.is_point_in_polygon(q, poly):
 				continue
+			var head := (q - nxt).normalized()                      # only a lane heading at the piazza arrives: straight on from its end
 			var best := Vector2.INF
 			for j in poly.size():
-				var c := Geometry2D.get_closest_point_to_segment(q, poly[j], poly[(j + 1) % poly.size()])
-				if q.distance_to(c) < q.distance_to(best):
-					best = c
-			if q.distance_to(best) <= reach:
-				out.append({"p": best, "out": (nxt - best).normalized(), "lane": li, "end": end})
+				var hit = Geometry2D.segment_intersects_segment(q, q + head * reach, poly[j], poly[(j + 1) % poly.size()])
+				if hit != null and q.distance_to(hit) < q.distance_to(best):
+					best = hit
+			if best != Vector2.INF:
+				out.append({"p": best, "out": -head, "lane": li, "end": end})
 	for pts in lanes:
 		var L: PackedVector2Array = pts
 		for i in L.size() - 1:

@@ -968,6 +968,15 @@ func _ready() -> void:
 							notes.append("goods %s | carry %s" % [str(field.trade_by[0].get("goods", {}).get(best, {})), str(field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
 			get_tree().quit()
+		if arg.begins_with("--cornerlane=") and field:       # v1.165: a lane drawn out from the well at this angle (degrees), as a player would (before --cornercheck or --shots)
+			var w0: Vector2 = Towns.book(0).at
+			var ang := deg_to_rad(float(arg.trim_prefix("--cornerlane=")))
+			var lane := []
+			for k in 9:
+				lane.append(w0 + Vector2.from_angle(ang) * (2.0 + k * 5.0))
+			field.plots.add_path(lane, false)
+			field.refresh()
+			field.refresh(false)
 		if arg == "--cornercheck" and field:                 # v1.165: do lanes meet each piazza at a corner?
 			var okc := true
 			var lines := []
@@ -999,6 +1008,16 @@ func _ready() -> void:
 					var ds: Array = pa.pts.map(func(q): return snappedf((q as Vector2).distance_to(w), 0.1))
 					print("Corner check: path of %d points, distances from the well %s, closed %s" % [pa.pts.size(), str(ds.slice(0, 12)), str(pa.closed)])
 				print("Corner check: outline ", str(Towns.shape_of(Towns.book(0).at)))
+				var dump := {"lanes": [], "wells": []}               # for a plan view drawn outside the game
+				for ln in field.plots.lines:
+					dump.lanes.append(Array(ln.pts).map(func(q): return [q.x, q.y]))
+				for sv in field.services:
+					if Towns.is_well(str(sv.kind)) and sv.has("piazza_poly"):
+						dump.wells.append({"at": [sv.at.x, sv.at.y], "base": Array(sv.get("piazza_base", sv.piazza_poly)).map(func(q): return [q.x, q.y]), "poly": Array(sv.piazza_poly).map(func(q): return [q.x, q.y]), "entries": sv.get("lane_entries", [])})
+				var fo := FileAccess.open("user://corner_dump.json", FileAccess.WRITE)
+				fo.store_string(JSON.stringify(dump))
+				fo.close()
+				print("Corner check: plan written to ", ProjectSettings.globalize_path("user://corner_dump.json"))
 			print("Corner check: %s" % ("PASS" if okc and not lines.is_empty() else "FAIL"))
 			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures

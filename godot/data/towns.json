@@ -333,7 +333,7 @@
   "max_loss": 0.12,
   "entry_bump": 1.0,
   "lane_corners": 4,
-  "about_lanes": "v1.165: lanes meet the piazza at its corners (meet_lanes). Where a lane crosses the outline, the nearer corner of that edge moves along the outline to the crossing, so the outline only shrinks; if both corners are taken, a new corner is made there, pushed out entry_bump metres (at most lane_corners more corners). No change that leaves it not convex, puts the well within well_clear of an edge, or loses more than max_loss of the ground-made area. Crossings nearer than entry_merge metres count as one. The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps. A lane that ends outside the piazza within entry_reach metres of its edge arrives there too, and is drawn on to its corner (the path as drawn is kept).",
+  "about_lanes": "v1.165: lanes meet the piazza at its corners (meet_lanes). Where a lane crosses the outline, the nearer corner of that edge moves along the outline to the crossing (the piazza only loses a little ground); if neither can move, a new corner is made there, set out entry_bump metres (the piazza gains a sliver; at most lane_corners more corners). No change that leaves it not convex, puts the well within well_clear of an edge, or loses more than max_loss of the ground-made area. Crossings nearer than entry_merge metres count as one. A lane that ends outside the piazza and, carried straight on, would reach its edge within entry_reach metres arrives there too and is drawn on to its corner (the path as drawn is kept); a lane passing alongside is left alone. The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps.",
   "entry_reach": 6.0
  }
 }
