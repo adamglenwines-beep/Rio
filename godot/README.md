@@ -1540,6 +1540,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.145 · Piazza walls on the uphill side (13 Dec 2026, unattended run, item 6: issue 1)
+- Adam's repro: a new game, the first well on Porto Vecchio's spring; on the uphill back edge the ground is cut
+  away but no wall is drawn and the sea shows through. Reproduced (`docs/progress/v1.145/before-*.png`; with the sea
+  hidden the patch shows the sky: `--hidesea`).
+- Cause, in `_draw_pad()`: `Levelling.wants_wall` takes the height difference without its sign, so on the uphill
+  side (where the ground **rises** above the piazza) the code took the "land falls away" branch: a wall from the
+  pad up to 0.4 m *under* the ground, facing outwards, with no wall top and no bank; only 2 of 48 rim segments got
+  the proper "cut into the hill" wall. Seen from the piazza that wall's back face had the outward normal, so it was
+  lit from behind and shone like water. `_cut_pads()` was right all along.
+- Fixed: the "falls away" wall only where the land falls (`drop > rise`); the back face of every two-sided piece of
+  piazza stonework faces its own way; on a levelled piazza the paving's rim is neither tucked down nor wobbly (both
+  left a sliver of cut ground showing between paving and kerb).
+- `--play --cutcheck` places that well through the game's rules and fails if any cut ground cell is left with
+  nothing over it: inside a metre of the rim where the hill stands a wall's height above the paving, it must have
+  the wall up to the hill. Old rule: 374 such cells, FAIL; now 0, PASS. `--cutdebug` prints the ground round it.
+
 ## v1.144 · Goods keep for different times (13 Dec 2026, unattended run, item 5: issue 19)
 - `Keeping` (`scripts/keeping.gd`, rules only, tests `tests/keeping_test.gd`). Each day good has
   `trades.json goods.<good>.keeps_days`: 1 = only the day it is made (as before), 7 = a week, -1 = never spoils.

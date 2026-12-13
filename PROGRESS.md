@@ -3133,7 +3133,7 @@ Checklist:
 - [x] 3. Issue 20, water reach next to the well → v1.142
 - [x] 4. Issue 21, a founding well is free → v1.143
 - [x] 5. Issue 19, goods keep for different times → v1.144
-- [ ] 6. Issue 1, well on a slope shows the sea
+- [x] 6. Issue 1, well on a slope shows the sea → v1.145
 - [ ] 7. Tools: issues 2, 14, 6, 7, 5
 - [ ] 8. Information: issues 10, 9
 - [ ] 9. Issue 4, boats float
@@ -3175,3 +3175,11 @@ Checklist:
 - **Decided without asking:** goods Adam did not name keep one day as before (wine, oil, bread, pottery,
   clothing): for him to set. A cap of 200 units carried per good (firewood never spoils). Leftovers carried over go
   back on the same good's stall (a staffed one first); goods with no stall wait and age all the same.
+
+### v1.145 · Piazza walls on the uphill side (issue 1)
+- Reproduced with Adam's steps (his note arrived during this run: new game, first well on Porto Vecchio's spring).
+  Cause and fix in `godot/README.md` (v1.145). Pictures before and after (browser and PC renderer) in
+  `docs/progress/v1.145/`. Checked: `--cutcheck` PASS (FAIL on the old rule), rule tests 0 failed, full fresh start
+  PASS.
+- What got worse: nothing seen. The cut wall is now 2 to 3 m of rubble on the uphill side of a hillside piazza,
+  which is heavier-looking than before (before it was a hole).

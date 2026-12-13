@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.144 · Goods keep for different times"
+const VERSION := "v1.145 · Piazza walls on the uphill side"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -584,6 +584,40 @@ func _ready() -> void:
 			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
 		if arg == "--webload" and field:                    # v1.141: browser check, after the page is reloaded: is the save still there?
 			print("Web save: after reload: " + ("PASS found " + SaveGame.describe("webtest") if SaveGame.describe("webtest") != "" else "FAIL not found"))
+		if arg == "--hidesea":                             # issue 1, for pictures: every mesh drawn with the water shader hidden
+			var todo: Array = [get_tree().root]
+			var hid := 0
+			while not todo.is_empty():
+				var nd: Node = todo.pop_back()
+				todo.append_array(nd.get_children())
+				if nd is GeometryInstance3D:
+					var gm: Material = (nd as GeometryInstance3D).material_override
+					if gm == null and nd is MeshInstance3D and (nd as MeshInstance3D).mesh and (nd as MeshInstance3D).mesh.get_surface_count() > 0:
+						gm = (nd as MeshInstance3D).mesh.surface_get_material(0)
+					if gm is ShaderMaterial and (gm as ShaderMaterial).shader and str((gm as ShaderMaterial).shader.resource_path).contains("water"):
+						(nd as Node3D).visible = false
+						hid += 1
+			print("Hide sea: %d meshes hidden" % hid)
+		if arg == "--cutcheck" and field:                   # issue 1: a new game, the first well on Porto Vecchio's spring; every cut cell covered?
+			var why: String = field.place_service("fountain", Vector2(66, -66))
+			field.refresh()
+			var cc: Array = field.cut_check()
+			print("Cut check: well placed (%s); %d cut cells near piazzas, %d with no paving or wall over them %s" % ["ok" if why == "" else why, cc[0], cc[1], str(cc[2])])
+			if OS.get_cmdline_user_args().has("--cutdebug"):
+				var mr: Rect2 = field.maps_rect()
+				var cx := int(mr.size.x / PlotField.CUT_CELL)
+				for k in 16:
+					var line := ""
+					for rr in [8.0, 10.0, 10.5, 11.0, 12.0, 13.0, 14.0, 15.0]:
+						var q: Vector2 = Vector2(66, -66) + Vector2.from_angle(TAU * k / 16.0) * float(rr)
+						var m: Vector2 = PlotField.map_spot(q)
+						var ci := int((m.y - mr.position.y) / PlotField.CUT_CELL) * cx + int((m.x - mr.position.x) / PlotField.CUT_CELL)
+						line += " %s%.1f" % ["X" if field.cut[ci] != 0 else ".", PlotField.height_raw(q.x, q.y)]
+					print("Cut debug: angle %3d:%s" % [k * 360 / 16, line])
+				print("Cut debug: pad y %.2f, pads %s, segs with a wall to the hill %s" % [float(field.services[-1].get("pad_y", 0)), str(Levelling.pads), str(field.pad_walls)])
+			print("Cut check: %s" % ("PASS" if cc[1] == 0 and why == "" else "FAIL"))
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+				get_tree().quit()
 		if arg == "--waterdebug" and field:                 # issue 20: houses near a well, their water effort and why
 			var town: Dictionary = field.households_town()
 			var eff: Dictionary = field.households.house_efforts(town)

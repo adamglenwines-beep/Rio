@@ -3304,10 +3304,12 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 	var stone := Color(0.93, 0.9, 0.86)
 	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
 		pm.quad("rubble", a - off, b - off, c - off, d - off, n, col)
-		pm.quad("rubble", d - off, c - off, b - off, a - off, n, col)
+		pm.quad("rubble", d - off, c - off, b - off, a - off, -n, col)   # issue 1: the back face faces the other way (it was lit from behind and shone like the sea)
 	var worst := -1
 	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
+	var rise_walls := {}                                       # issue 1: the segments with a wall up to the cut hill (for --cutcheck)
+	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls}
 	for k in segs:                                            # paving under the well's own apron, where the hill was cut away
 		var c0 := Vector2(cos(TAU * k / segs), sin(TAU * k / segs)) * 2.75
 		var c1 := Vector2(cos(TAU * (k + 1) / segs), sin(TAU * (k + 1) / segs)) * 2.75
@@ -3324,12 +3326,13 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 		two.call(_v3(at + d0 * r_in, y + 0.05), _v3(at + d1 * r_in, y + 0.05), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3.UP, stone)   # the kerb ring
 		var drop := y - minf(g0, g1)
 		var rise := maxf(g0, g1) - y
-		if Levelling.wants_wall(drop):                          # the land falls away: a wall down to it
+		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
 			two.call(_v3(at + d0 * R, g0 - 0.4), _v3(at + d1 * R, g1 - 0.4), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3(dm.x, 0, dm.y), Color.WHITE)
 			if drop > worst_drop:
 				worst_drop = drop
 				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
+			rise_walls[k] = true
 			var t := float(C.wall_thick)
 			two.call(_v3(at + d0 * R, y), _v3(at + d1 * R, y), _v3(at + d1 * R, g1 + 0.12), _v3(at + d0 * R, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), Color.WHITE)
 			two.call(_v3(at + d0 * R, g0 + 0.12), _v3(at + d1 * R, g1 + 0.12), _v3(at + d1 * (R + t), g1 + 0.12), _v3(at + d0 * (R + t), g0 + 0.12), Vector3.UP, stone)
@@ -3358,6 +3361,53 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 				break
 			i += 1
 		pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": R}
+
+
+var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
+
+
+## Issue 1 (--cutcheck): every cell of ground cut away round a levelled piazza must be covered:
+## inside the kerb by the paving, outside it by a wall up to the hill (and its bank) within a metre.
+## Returns [cut cells looked at, cells with nothing over them, a few of them as text].
+func cut_check() -> Array:
+	var mr := maps_rect()
+	var cells_x := int(mr.size.x / CUT_CELL)
+	var cells_z := int(mr.size.y / CUT_CELL)
+	var seen := 0
+	var bad := 0
+	var where := []
+	for i in services.size():
+		var s: Dictionary = services[i]
+		if not (Towns.is_well(str(s.kind)) and s.has("pad_y")):
+			continue
+		var at: Vector2 = s.at
+		var W: Dictionary = pad_walls.get(i, {})
+		var R := float(W.get("R", Levelling.radius(at)))
+		var reach := R + float(Levelling.cfg.wall_thick) + 1.6 + 1.0
+		var m0 := map_spot(at)
+		var sh: Vector2 = m0 - at
+		for iz in range(maxi(0, int((m0.y - reach - 4.0 - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + reach + 4.0 - mr.position.y) / CUT_CELL) + 1)):
+			for ix in range(maxi(0, int((m0.x - reach - 4.0 - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + reach + 4.0 - mr.position.x) / CUT_CELL) + 1)):
+				if cut[iz * cells_x + ix] == 0 or dug[iz * cells_x + ix] != 0:
+					continue
+				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
+				var d := w.distance_to(at)
+				if d > R + 4.0:
+					continue
+				seen += 1
+				var ang := fposmod(atan2(w.y - at.y, w.x - at.x), TAU)
+				var k := int(ang / TAU * int(W.get("segs", 48))) % int(W.get("segs", 48))
+				var walled := (W.get("rise", {}) as Dictionary).has(k)
+				if d <= R - 1.0:
+					continue                                       # under the paving, away from the rim
+				if d <= R - 0.05 and (walled or not Levelling.wants_wall(height_raw(w.x, w.y) - float(s.pad_y))):
+					continue                                       # by the rim: fine if the hill there is low, or walled
+				if d > R - 0.05 and walled and d <= reach:
+					continue
+				bad += 1
+				if where.size() < 6:
+					where.append("%.1f,%.1f (%.1f m from the well, R %.1f)" % [w.x, w.y, d, R])
+	return [seen, bad, where]
 
 
 ## L1: the hill is not drawn where it stands above a levelled piazza (the cut on the uphill side).
@@ -3405,16 +3455,17 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 	var segs := 40
 	var edge := float(L.edge)
 	var at: Vector2 = s.at
+	var padded: bool = s.has("pad_y") and Levelling.on and hill
 	var pt := func(k: int, j: int) -> Vector3:
 		var a := TAU * (k % segs) / segs
 		var t := float(j) / rings
 		var r := lerpf(r_in, r_out, t)
-		if j == rings and edge > 0.0:                          # a worn, uneven rim for the early looks
+		if j == rings and edge > 0.0 and not padded:           # a worn, uneven rim for the early looks (issue 1: a levelled piazza's rim meets its kerb)
 			r += edge * (sin(a * 3.0 + at.x) * 0.5 + sin(a * 7.0 + at.y * 1.7) * 0.3 + sin(a * 13.0) * 0.2) - edge * 0.5
 		var p := at + Vector2(cos(a), sin(a)) * r
 		var y := (height(p.x, p.y) if hill else 0.0) + (0.065 if j > 0 else 0.0)
-		if j == rings:
-			y -= 0.08                                           # the rim tucks into the ground
+		if j == rings and not padded:
+			y -= 0.08                                           # the rim tucks into the ground (issue 1: not on a levelled piazza, where there is no ground under it)
 		return Vector3(p.x, y, p.y) - root.position
 	for j in rings:
 		for k in segs:
