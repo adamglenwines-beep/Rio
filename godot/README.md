@@ -1540,6 +1540,33 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.166 · Carriers for building sites and boats (14 Dec 2026)
+- The placeholder movers (v1.154; Menu: Movers, off by default) now also show the carrying that was not drawn:
+  materials from the town's store (its first store house, else the heap at the well) to every house going up; what
+  the town's boats landed that day from the dock (or the trading post, for the trading ship's goods) to the store,
+  and what they loaded the other way (from the records' route_in/route_out, ship_in/ship_out, founding_in/out); and
+  stone and coin carried overland to a new town's site. Each goes by cart, mule or porter like a store's delivery.
+  Numbers in `movers.json hauls` (each kind can be switched off).
+- `--moverscheck` now counts trips by what they are for. Scripted game, day 130: 103 water/seller, 32 store, 91 to
+  the 53 houses going up, 9 boat; 0.27 to 0.44 ms a frame to move them (was 0.25 to 0.46 at v1.154 with fewer).
+  Working the day's trips out takes 173 ms when the town changes (128 ms at day 80): a short hitch, once a day.
+
+## v1.165 · Lanes meet the piazza at its corners (14 Dec 2026)
+- A natural piazza's outline (v1.151) now knows the lanes. Where a lane crosses its edge, the nearer corner of that
+  edge moves along the outline to the crossing; if neither corner can move, a new corner is made there, 1 m out.
+  Never a change that leaves it not convex, puts the well within 3.5 m of an edge, or loses more than 12% of the
+  ground-made area. A lane that ends just outside and, carried straight on, would reach the edge within 6 m arrives
+  there too and is drawn on to the corner (the path as drawn is kept); a lane passing alongside is left alone.
+- The ground-made outline is kept (`piazza_base`) and the corners are worked out again from it whenever the lanes
+  change, so drawing and removing lanes never wears the piazza down. Saves from before keep their outline as the base.
+- The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps; otherwise down the
+  steepest side as before.
+- Numbers in `towns.json natural_piazza` (meet_lanes, entry_reach, entry_merge, max_loss, entry_bump, lane_corners).
+  Flag `--nomeet` = as before. `--cornercheck` (with `--cornerlane=degrees` to draw a lane out from the well, as a
+  player would) checks every crossing is at a corner, the outline convex and the area kept.
+- Plan views from the game's own data in `docs/progress/v1.165/`: lanes drawn at 0, 60 and 200 degrees (96%, 100%
+  and 103% of the area). The scripted town's own lane runs alongside its piazza, so its piazza does not change.
+
 ## v1.164 · Town card, store lines, carrying (13 Dec 2026, overnight run, item 10)
 - **The well's card (issue 17)** in the house card's style: the town's picture with its level badge, its name, level
   and families; a banner for the next level (amber with how many things it still wants, green when everything is

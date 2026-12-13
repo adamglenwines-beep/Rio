@@ -3344,3 +3344,20 @@ Checklist:
   on one card they pushed it off a 900-pixel screen. The store lines count a stall's goods in families, as the rest of
   the game does. Carrying is shown for the last day only (no chart yet).
 - Checked: `--wellclick`, `--storeclick`, `--carrycheck` PASS (see README); `--housecard`, `--laddertest` and the save test PASS again; fresh start PASS; rule tests 0 failed. Found: under the scripted virtual display the first click on the bottom bar is swallowed (no window focus), so `--carrycheck` clicks again and says so; the pointer must be moved through the viewport and the press sent through Input (written in the click helper).
+
+## Run: lanes at piazza corners, carriers (14 Dec 2026, Claude Code; Adam's two items from the follow-on run's next steps)
+
+### v1.165 · Lanes meet the piazza at its corners
+- **Decided without asking:** a corner moves along the outline to the lane (the piazza shrinks a little rather than
+  grow into houses); a new corner is set out 1 m only if no corner can move (a sliver grows). A lane that stops
+  short counts only if it is heading at the piazza: the first try took the nearest point on the edge, and on the
+  scripted town (whose lane runs alongside the piazza) it drew a backward hook (picture in docs/progress/v1.165/).
+  The scripted town's piazza therefore does not change; the rule shows with lanes drawn out from the well.
+- Checked: `--cornercheck` PASS (lanes at 0, 60, 200 degrees); fresh start PASS; save test PASS; rule tests 0 failed.
+
+### v1.166 · Carriers for building sites and boats
+- **Decided without asking:** materials go from the town's first store house, else the heap at the well; a fixed 6
+  units a day per site (data), not the site's real cost; boats unload between the dock and the store by the day's
+  records; the trading ship's goods go via the trading post.
+- Checked: `--moverscheck` at day 80 and 130 (site and boat trips counted); fresh start PASS; rule tests 0 failed.
+
