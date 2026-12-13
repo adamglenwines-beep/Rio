@@ -261,30 +261,30 @@
    },
    "market_stall": {
     "file": "kit/props/buildings/market_stall.glb",
-    "description": "Market stall after Adam's target picture (13 Dec 2026): 2.4 x 0.9 m planked trestle table (top 0.84 m) under a red and cream striped linen awning on four rough poles on stone pads, scalloped hem front and sides, rope ties, a brass hanging scale on an arm, a stave tub, a wicker basket, a stool, a sack and a coiled rope.",
+    "description": "Market stall after Adam's target picture (13 Dec 2026): 2.4 x 0.9 m planked trestle table (top 0.84 m) under a red and cream striped linen awning on four rough poles on stone pads, scalloped hem front and sides, rope ties, a brass hanging scale on an arm, a basket and a sack under the table; nothing outside the awning's footprint.",
     "pivot": "centre of the table at ground level",
     "front": "+Z in Godot",
     "size_m": {
-     "w": 3.69,
-     "d": 1.96,
+     "w": 2.89,
+     "d": 1.45,
      "h": 2.43,
      "min_y": -0.04,
      "max_y": 2.39,
      "aabb_godot": {
       "min": [
-       -1.99,
+       -1.45,
        -0.04,
        -0.74
       ],
       "max": [
-       1.7,
+       1.45,
        2.39,
-       1.22
+       0.71
       ]
      }
     },
-    "tris": 4290,
-    "file_kb": 324,
+    "tris": 3006,
+    "file_kb": 235,
     "materials": [
      "BldTimber",
      "BldStone",

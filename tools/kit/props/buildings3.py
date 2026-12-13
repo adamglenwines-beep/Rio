@@ -371,7 +371,7 @@ def market_stall(parent, rng):
         rope(p, sag(a, (sx * (PX + 0.02), PYF, ZF - 0.25), 0.03, n=5), r=0.008)
     # ---- brass scale hanging from an arm on the front-right pole
     arm0 = Vector((PX, PYF, 1.62))
-    arm1 = Vector((PX + 0.0, PYF - 0.32, 1.62))
+    arm1 = Vector((PX - 0.26, PYF, 1.62))
     beam(p, "BldTimberDark", arm0, arm1, 0.04, bevel=0.004)
     hook = arm1 + Vector((0, 0.03, -0.02))
     p.tone = 0.9
@@ -384,27 +384,13 @@ def market_stall(parent, rng):
         pan = end - Vector((0, 0, 0.24))
         p.lathe("BldBronze", [(0.0, 0.0), (0.06, 0.004), (0.085, 0.03), (0.088, 0.034)], segs=14, m=Matrix.Translation(pan))
     p.tone = None
-    # ---- on the ground: a stave tub, a wicker basket, a stool, a sack, a coil of rope
-    barrel(p, Matrix.Translation((-PX - 0.42, -0.1, 0)), rng, h=0.36, r=0.25)
-    bm = Matrix.Translation((-PX - 0.2, -0.62, 0))
+    # ---- under the table only (Adam: the stall keeps the old stall's footprint): a basket and a sack
+    bm = Matrix.Translation((-0.45, 0.12, 0))
     p.tone = 1.0
     p.lathe("BldWicker", [(0.13, 0.0), (0.17, 0.12), (0.19, 0.28), (0.18, 0.3)], segs=16, m=bm)
     p.lathe("BldWicker", [(0.0, 0.02), (0.13, 0.02)], segs=16, m=bm, smooth=False)
-    p.sweep("BldWicker", [Vector((-0.17, 0, 0.29)), Vector((-0.12, 0, 0.45)), Vector((0, 0, 0.5)), Vector((0.12, 0, 0.45)), Vector((0.17, 0, 0.29))], radius=0.012, segs=4, m=bm)
-    sm = Matrix.Translation((0.25, -0.95, 0))
-    p.tone = 0.95
-    p.box("BldTimber", (-0.16, -0.12, 0.36), (0.16, 0.12, 0.41), bevel=0.01, m=sm)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            beam(p, "BldTimber", sm @ Vector((sx * 0.11, sy * 0.07, 0.37)), sm @ Vector((sx * 0.14, sy * 0.10, 0.0)), 0.03, bevel=0.003)
-    beam(p, "BldTimber", sm @ Vector((-0.12, 0, 0.14)), sm @ Vector((0.12, 0, 0.14)), 0.022, bevel=0.002)
     p.tone = None
-    sack(p, Matrix.Translation((PX + 0.2, -0.2, 0)) @ Matrix.Rotation(1.3, 4, "Z"), rng, s=0.9)
-    cm = Matrix.Translation((PX - 0.35, -1.05, 0))
-    for k in range(4):
-        r = 0.16 - k * 0.012
-        pts = [Vector((r * math.cos(2 * PI * i / 16), r * math.sin(2 * PI * i / 16), 0.014 + k * 0.022)) for i in range(17)]
-        p.sweep("BldRope", pts, radius=0.013, segs=5, m=cm)
+    sack(p, Matrix.Translation((0.4, 0.1, 0)) @ Matrix.Rotation(0.3, 4, "Z"), rng, s=0.85)
     return B.finish(p, parent, rng)
 
 
@@ -426,7 +412,7 @@ PIECES = [
     ("market_stall", market_stall, dict(
         desc="Market stall after Adam's target picture (13 Dec 2026): 2.4 x 0.9 m planked trestle table (top 0.84 m) under a "
              "red and cream striped linen awning on four rough poles on stone pads, scalloped hem front and sides, rope ties, "
-             "a brass hanging scale on an arm, a stave tub, a wicker basket, a stool, a sack and a coiled rope.",
+             "a brass hanging scale on an arm, a basket and a sack under the table; nothing outside the awning's footprint.",
         pivot="centre of the table at ground level", ground=True, ao_dist=0.35, rays=24,
         notes="Fronts face +Z. Displays go on the table at y 0.84, x = +-0.55. Stripes: slots BldStripeRed (red) and BldLinen (cream).")),
 ]

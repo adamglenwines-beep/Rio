@@ -1540,6 +1540,10 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.140 · Market stall, trimmed (13 Dec 2026)
+- Adam: the stall keeps the old stall's footprint (2.9 x 1.45 m). Tub, stool and rope coil gone; a basket and a sack
+  under the table; the scale hangs inside the front-right post. 3,006 triangles, 235 KB.
+
 ## v1.139 · Market stall (13 Dec 2026)
 - New stall model after Adam's target picture: `market_stall` in `tools/kit/props/buildings3.py` (written to
   `kit/props/buildings/market_stall.glb`, listed in `data/kit_buildings3.json`). Planked trestle table 2.4 x 0.9 m, top
