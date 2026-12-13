@@ -3119,3 +3119,37 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 
 ## v1.138 · Mule stable (13 Dec 2026, in a chat)
 - Adam's reference picture and footprint; Blender model with the gozzo treatment (textures, baked contact shading, detail). Checked: Blender renders from four sides, and placed on Capraia from above in the game. Not yet seen on a slope in the game (it wants level ground like the trade post).
+
+## Run: saving and the issue list (13 Dec 2026, Claude Code, unattended)
+Brief from Adam's prompt (items 1 to 9, in order). Started from v1.140 and `run/save-wip` (07707bb).
+
+**Note:** the prompt names `claude/handoff-2026-12-13.md` and `claude/update-2026-12-13-evening.md` (with the
+numbered issue list). Neither file is in the repository (any branch) and this session cannot read the claude.ai
+project, so each issue was worked from the prompt's own description of it.
+
+Checklist:
+- [x] 1. Saving → v1.141
+- [x] 2. Issue 12, lost levels → v1.141 (together with saving: the same plot matching serves both)
+- [ ] 3. Issue 20, water reach next to the well
+- [ ] 4. Issue 21, a founding well is free
+- [ ] 5. Issue 19, goods keep for different times
+- [ ] 6. Issue 1, well on a slope shows the sea
+- [ ] 7. Tools: issues 2, 14, 6, 7, 5
+- [ ] 8. Information: issues 10, 9
+- [ ] 9. Issue 4, boats float
+
+### v1.141 · Saving; house levels kept
+- Done as in `godot/README.md` (v1.141). Checked: save tests at 15, 70, 80 (voyage at sea) and 130 days; load in a
+  newly opened game; the level test; the browser build keeps a save across closing the browser; 40 rule test
+  files, 0 failed; the full fresh start PASS.
+- **Decided without asking:**
+  - Building sites of houses are not saved: they come back finished. They are only the picture of a house going up;
+    the family already lives there and nothing in the rules waits on them. Town-founding sites are saved.
+  - Items 1 and 2 are one version: the load needed the same "follow the plot that moved" matching as issue 12, and
+    shipping the save without it would have lost levels on load.
+  - The save test and load test slots ("test", "webtest") are not listed in the menu.
+- **Found and fixed on the way:** every reload (also Test tools' Crooked and Colours) lost each piazza's height and
+  size, footings over water, camps, the chart of explored islands, and every family's level.
+- **Not reproduced:** Adam's exact case of a piazza nudge moving plots: in the scripted town no plot moved when the
+  piazza was raised or lowered. The test therefore also pretends every plot moved 0.4 m; without the fix that loses
+  levels, with it none are lost.

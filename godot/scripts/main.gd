@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.140 · Market stall, trimmed"
+const VERSION := "v1.141 · Saving; house levels kept"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -562,7 +562,7 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--freshstart" and field and _save_test_before == "":                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "":                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -570,7 +570,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -580,6 +580,12 @@ func _ready() -> void:
 				await get_tree().process_frame
 				print("Load test: " + _save_sum())
 				get_tree().quit()
+		if arg == "--websave" and field:                    # v1.141: browser check, first page load: save the new game to slot "webtest"
+			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
+		if arg == "--webload" and field:                    # v1.141: browser check, after the page is reloaded: is the save still there?
+			print("Web save: after reload: " + ("PASS found " + SaveGame.describe("webtest") if SaveGame.describe("webtest") != "" else "FAIL not found"))
+		if arg == "--leveltest" and field:                  # issue 12 (v1.142): with --freshstart: raise and lower the piazza, levels must stay
+			_level_test()
 		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare
 			_save_test()
 		if arg == "--cargoshow" and field:                  # K4: each working boat loaded and empty, in a row off the first dock (for pictures)
@@ -727,6 +733,9 @@ func _ready() -> void:
 			if pa.size() > 3:                                    # the day under a pretend mouse: so many days back
 				field.game_ui.production.chart._hover = maxi(0, field.game_ui.production.chart.count() - 1 - int(pa[3]))
 				field.game_ui.production.chart.queue_redraw()
+		if arg == "--menu" and field and field.game_ui:      # v1.141: the menu open (save and load), for pictures
+			field.game_ui.menu.visible = true
+			field.game_ui._fill_saves()
 		if arg.begins_with("--hover=") and field and field.game_ui:   # open a top-bar hover panel, for pictures
 			field.game_ui._hover_id = arg.trim_prefix("--hover=")
 		if arg == "--uicheck" and field and field.game_ui:   # is anything off the screen or cut off? (U1)
@@ -2489,6 +2498,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if OS.get_cmdline_user_args().has("--notradecolours"):
 		Play.colours = false
 	field.reload = func():
+		if SaveGame.pending.is_empty() and Play.on:          # issue 12: a rebuild keeps the families' levels (a load has set its own)
+			SaveGame.keep_for_reload(field)
 		keep_time = time_h
 		keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
 		get_tree().reload_current_scene()
@@ -4307,7 +4318,8 @@ func _materials() -> void:
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
-	Chart.reset(str(Island.sea.get("home", "capraia")))
+	if not _opened:                                      # v1.141: only when the game first opens; a reload or a load keeps the chart
+		Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
 	if not SR.is_empty():
 		var sroof := ShaderMaterial.new()
@@ -4467,6 +4479,8 @@ func _apply_time() -> void:
 
 
 func _rebuild() -> void:
+	if field and Play.on and SaveGame.pending.is_empty():     # issue 12: a rebuild keeps the families' levels
+		SaveGame.keep_for_reload(field)
 	keep_time = time_h
 	keep_view = {"target": cam.target, "yaw": rad_to_deg(cam.yaw), "pitch": rad_to_deg(cam.pitch), "dist": cam.dist, "fov": cam.fov}
 	get_tree().reload_current_scene()
@@ -5204,15 +5218,20 @@ static var _save_test_before := ""
 ## height and size), approved plots, families, each family level, routes, voyages, camps, and each
 ## town's purse, stock and boats.
 func _save_sum() -> String:
-	var lv := {}
+	var lv: Variant = {}
 	for k in field.households.levels:
 		lv[int(field.households.levels[k])] = int(lv.get(int(field.households.levels[k]), 0)) + 1
 	var tw := []
+	var lvk: Array = lv.keys()
+	lvk.sort()
+	lv = str(lvk.map(func(k): return "%d: %d" % [k, lv[k]]))
 	for t in Towns.ids():
 		var b := Towns.book(t)
 		var sk: Array = b.stock.keys()
 		sk.sort()
-		tw.append("%s purse %d level %d boats %s stock %s" % [str(b.name), int(b.purse), int(b.get("level", 1)), str(b.get("boats", {})),
+		var bk: Array = b.get("boats", {}).keys()
+		bk.sort()
+		tw.append("%s purse %d level %d boats %s stock %s" % [str(b.name), int(b.purse), int(b.get("level", 1)), str(bk.map(func(k): return "%s=%d" % [k, int(b.boats[k])])),
 			str(sk.map(func(k): return "%s=%d" % [k, int(b.stock[k])]))])
 	var wells := []
 	var camps := 0
@@ -5224,9 +5243,82 @@ func _save_sum() -> String:
 			camps += 1
 		if sv.has("site"):
 			sites += 1
-	return "paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
-		field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
+	var lk: Array = field.households.levels.keys()
+	lk.sort()
+	var lmap := ",".join(lk.map(func(k): return "%s=%d" % [k, int(field.households.levels[k])]))
+	return "level map %s | paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
+		str(lmap.hash()), field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
 		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw)]
+
+
+## Issue 12 (v1.142): the families' levels by house, as "x,z=level,level;..." sorted by place,
+## so a plan that moved a plot a little still compares by order.
+func _level_list() -> Array:
+	var out := []
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) == "annex":
+			continue
+		var ls := []
+		for f in int(h.get("home_floors", 1)):
+			ls.append(int(field.households.levels.get("%s/%d" % [Play.plot_id(h), f], 0)))
+		out.append([(h.m as Vector2).x, (h.m as Vector2).y, ls])
+	out.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	return out.map(func(e): return e[2])
+
+
+static var _level_before := ""
+
+func _level_test() -> void:
+	if _level_before != "":                                          # after the rebuild
+		await get_tree().process_frame
+		var same := str(_level_list()) == _level_before
+		print("Level test: after a scene rebuild: %s" % ("levels kept" if same else "LEVELS CHANGED"))
+		print("Level test: %s" % ("PASS" if same else "FAIL"))
+		get_tree().quit()
+		return
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and sv.has("pad_y"):
+			well = sv
+			break
+	if well == null:
+		print("Level test: FAIL no levelled piazza")
+		get_tree().quit()
+		return
+	var before := _level_list()
+	var ups := 0
+	for lv in before:
+		for x in lv:
+			ups += 1 if int(x) > 1 else 0
+	print("Level test: before: %d houses, %d families above level 1, plots %s" % [before.size(), ups, str(SaveGame.collect(field).plot_spots.size())])
+	var b := Towns.book(int(well.get("town", 0)))
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 500           # the test pays for the levelling
+	var ok := true
+	b.purse = int(b.purse) + 500
+	var shift := {}                                                  # pretend the plan had every plot 0.4 m to one side, as a replan can
+	for h in field._planned:
+		if str(h.get("kind", "")) != "annex":
+			var old := Play.plot_id(h)
+			h.m = (h.m as Vector2) + Vector2(0.4, 0.0)
+			shift[old] = Play.plot_id(h)
+	field.follow_plots(shift)
+	for up in [true, false, false, true, "grow"]:
+		var why: String = field.enlarge_piazza(well) if str(up) == "grow" else field.nudge_piazza(well, up)
+		if str(up) == "grow" and why != "":                         # it asks again before giving up approved plots
+			why = field.enlarge_piazza(well)
+		var now := _level_list()
+		var same := str(now) == str(before)
+		ok = ok and same
+		print("Level test: piazza %s to %.1f m, %.1f m across, %d plots moved: %s%s" % [str(up) if str(up) == "grow" else ("up" if up else "down"), float(well.pad_y), Towns.radius_at(well.at), field.last_moved, "levels kept" if same else "LEVELS CHANGED", ("" if why == "" else " (" + why + ")")])
+		if not same:
+			print("Level test:   was " + str(before))
+			print("Level test:   now " + str(now))
+	if not ok:
+		print("Level test: FAIL")
+		get_tree().quit()
+		return
+	_level_before = str(_level_list())
+	field.reload.call()                                             # a rebuild, as Test tools' Crooked or Colours do
 
 
 ## v1.141: play `days` days of the game's own clock (no player moves), for the save test.

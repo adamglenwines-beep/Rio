@@ -1540,6 +1540,34 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.141 · Saving; house levels kept (13 Dec 2026, unattended run, items 1 and 2)
+- **Saving** (`scripts/save_game.gd`, class `SaveGame`): Menu → Save to slot 1, 2 or 3; Menu → Load lists the
+  slots in use and the Autosave (written every rent day; `play.json autosave`). **Ctrl+S** saves to slot 1
+  (`play.json quick_save_slot`) and shows "Saved to Slot 1." A load shows "Loaded ...".
+- A save is one text file, `user://saves/<slot>.save` (Godot's `var_to_str`). In the browser `user://` is the
+  browser's own storage for the site: it survives closing the tab and the browser, not clearing the site's data.
+- Loading puts the saved values back into the static state and rebuilds the scene from it, as the game already does
+  for a reload. Houses under construction come back finished (they were only a picture: the families already live
+  there). Towns still being founded (sites) and boats at sea are saved and carry on.
+- **Fixed on the way:** a scene reload (a load, or a Test tools switch such as Crooked or Colours) kept only five
+  details of each placed thing, so a piazza's height and size, footings over water and camps were lost; now every
+  detail is kept. The chart of explored islands was reset by every reload; now only when the game first opens.
+- **Issue 12, house levels lost:** a plot is known by where the middle of its front is. A plan worked out again
+  (a piazza raised, lowered or enlarged, a lane added) can move a front a little, and every family on a moved plot
+  lost its home and level. Now `Play.match_ids` pairs each old plot with the nearest new one within
+  `play.json replan_match_m` (3 m), closest first, and the families, their levels, roof, stone and approvals go
+  with it (`PlotField.follow_plots`). A load uses the same matching (the save holds the plan's plot places). A scene
+  rebuild from Test tools (Crooked, Colours) also lost every level; it now keeps them (`SaveGame.keep_for_reload`).
+- Tests (flags, with `--play --freshstart --freshdays=N --freshquiet`):
+  `--savetest` saves, plays 5 days, loads, checks the town is exactly as saved (level of every family, wells'
+  height and size, purses, stock, boats, routes, voyages, chart), plays the same 5 days and compares: PASS at 15, 70
+  (after the chart fix), 80 with `--freshturn` (a founding voyage at sea and a site) and 130 days (two towns, four
+  routes). `--play --loadtest=test` loads in a newly opened game: matches. `--leveltest` raises and lowers the
+  piazza, enlarges it, pretends every plot moved 0.4 m, and rebuilds the scene: levels kept (with the matching
+  off, every step loses levels). Browser: `node tools/run/web_save.cjs` saves, closes the browser, opens it again
+  and finds the save; Ctrl+S does not open the browser's own "save page".
+- `--menu` opens the menu (for pictures); `--freshturn` stops the scripted game after the player's last turn.
+
 ## v1.140 · Market stall, trimmed (13 Dec 2026)
 - Adam: the stall keeps the old stall's footprint (2.9 x 1.45 m). Tub, stool and rope coil gone; a basket and a sack
   under the table; the scale hangs inside the front-right post. 3,006 triangles, 235 KB.

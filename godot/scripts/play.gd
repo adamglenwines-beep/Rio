@@ -61,6 +61,62 @@ static func plot_id(h: Dictionary) -> String:
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
+## Issue 12 (v1.142): a plan worked out again (a piazza raised or lowered, a lane added) can put a
+## plot's front a little to one side, and a plot is known by where its front is. This pairs each
+## old plot id with the nearest new one within `most` metres, closest pairs first, each used once.
+## old_at / new_at: {plot id: Vector2}. Returns {old id: new id} for the ids that moved.
+static func match_ids(old_at: Dictionary, new_at: Dictionary, most: float) -> Dictionary:
+	var pairs := []
+	for o in old_at:
+		if new_at.has(o):
+			pairs.append([0.0, o, o])
+			continue
+		for n in new_at:
+			var d := (old_at[o] as Vector2).distance_to(new_at[n] as Vector2)
+			if d <= most:
+				pairs.append([d, o, n])
+	pairs.sort_custom(func(a, b): return a[0] < b[0])
+	var used_o := {}
+	var used_n := {}
+	var out := {}
+	for p in pairs:
+		if used_o.has(p[1]) or used_n.has(p[2]):
+			continue
+		used_o[p[1]] = true
+		used_n[p[2]] = true
+		if p[1] != p[2]:
+			out[p[1]] = p[2]
+	return out
+
+
+## Give `d`'s keys their new ids. A key is a plot id, or "plot id/floor" when `floors` is true.
+static func rekey(d: Dictionary, moved: Dictionary, floors := false) -> Dictionary:
+	if moved.is_empty():
+		return d
+	var out := {}
+	for k in d:
+		var id := str(k).get_slice("/", 0) if floors else str(k)
+		if moved.has(id):
+			out[str(moved[id]) + ("/" + str(k).get_slice("/", 1) if floors else "")] = d[k]
+	for k in d:                                              # keys that did not move keep theirs, unless a moved one took it
+		var id := str(k).get_slice("/", 0) if floors else str(k)
+		if not moved.has(id) and not out.has(k):
+			out[k] = d[k]
+	return out
+
+
+## Every record the game keeps by plot follows the plots that moved (issue 12).
+static func follow_plots(moved: Dictionary) -> void:
+	if moved.is_empty():
+		return
+	homes = rekey(homes, moved)
+	home_town = rekey(home_town, moved)
+	roof_of = rekey(roof_of, moved)
+	stone_of = rekey(stone_of, moved)
+	Upgrades.approved = rekey(Upgrades.approved, moved)
+	Upgrades.ready = rekey(Upgrades.ready, moved)
+
+
 static func is_approved(h: Dictionary) -> bool:
 	for a in approved:
 		if Plots._inside(h.poly, a):

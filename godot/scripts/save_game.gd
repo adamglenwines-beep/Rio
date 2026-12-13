@@ -21,6 +21,8 @@ const SLOTS := ["auto", "1", "2", "3"]
 
 static var pending := {}             # what the new scene must take over after a load (levels and the like)
 static var last_note := ""           # what the last save or load did, in words
+static var spots := {}               # issue 12: the saved plan's plots {id: front middle}, for the first plan after a load
+static var moved := {}               # and what that first plan moved: {old id: new id}
 
 
 static func path(slot: String) -> String:
@@ -66,6 +68,7 @@ static func collect(field: Node) -> Dictionary:
 		"land": PlotField.land,
 		"hill": PlotField.hill,
 		"paths": Plots.saved,
+		"plot_spots": field._plot_spots(field._planned),
 		"services": PlotField.saved_services,
 		"play": {"approved": Play.approved, "approved_town": Play.approved_town, "homes": Play.homes,
 			"home_town": Play.home_town, "waiting_by": Play.waiting_by, "room_by": Play.room_by,
@@ -86,6 +89,15 @@ static func collect(field: Node) -> Dictionary:
 	return _clean(d)
 
 
+## Issue 12 (v1.142): a scene rebuild that is not a load (a Test tools switch such as Crooked or
+## Colours) keeps the families' levels and the rest of the per-scene state the same way a load does.
+static func keep_for_reload(field: Node) -> void:
+	var d := collect(field)
+	pending = d.field
+	spots = d.plot_spots
+	moved = {}
+
+
 static func save(field: Node, slot: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	var f := FileAccess.open(path(slot), FileAccess.WRITE)
@@ -103,10 +115,10 @@ static func describe(slot: String) -> String:
 	var d := read(slot)
 	if d.is_empty():
 		return ""
-	var names: Array = d.get("town_names", [])
+	var names: Array = (d.get("town_names", []) as Array).filter(func(n): return str(n) != "")
 	var when := str(d.get("when", "")).replace("T", " ")
 	return "%s: day %d, %s, %d families (%s)" % [slot_name(slot), int(d.get("day", 0)),
-		", ".join(names.filter(func(n): return str(n) != "")) if not names.is_empty() else "no town yet",
+		", ".join(names) if not names.is_empty() else "no town yet",
 		int(d.get("families", 0)), when.substr(5, 11)]
 
 
@@ -165,6 +177,8 @@ static func load_into_statics(slot: String) -> bool:
 	Growth.families = int(d.growth.families)
 	Growth.speed = str(d.growth.speed)
 	pending = d.field
+	spots = d.get("plot_spots", {})
+	moved = {}
 	last_note = "Loaded %s." % slot_name(slot)
 	return true
 
@@ -176,38 +190,14 @@ static func take_pending(field: Node) -> bool:
 		return false
 	var F := pending
 	pending = {}
-	field.households.levels = match_levels(F.get("levels", {}), field.plots.houses)
-	field._built = F.get("built", {})
+	if not F.has("levels"):
+		return false
+	field.households.levels = Play.rekey(F.get("levels", {}), moved, true) if F.has("levels") else {}
+	field._built = Play.rekey(F.get("built", {}), moved)
+	moved = {}
 	field._arrivals = F.get("arrivals", {})
 	field.upgrades_today = F.get("upgrades_today", {})
 	field.level_log = F.get("level_log", [])
 	field.boat_load = F.get("boat_load", {})
 	field.well_looks = F.get("well_looks", {})
 	return true
-
-
-## The families' levels are kept under "plot id/floor", and a plot id is where the middle of the
-## plot's front is. A plan worked out again can put a front a little to one side, so each saved
-## level goes to the nearest house now standing (within `most` metres), floor for floor.
-static func match_levels(saved: Dictionary, houses: Array, most := 3.0) -> Dictionary:
-	var ids := {}
-	for h in houses:
-		if str(h.get("kind", "")) != "annex":
-			ids[Play.plot_id(h)] = h.m
-	var out := {}
-	for key in saved:
-		var parts := str(key).split("/")
-		if parts.size() != 2:
-			continue
-		var xz := parts[0].split(",")
-		var at := Vector2(float(xz[0]), float(xz[1]))
-		var best := ""
-		var bd := most
-		for id in ids:
-			var d := at.distance_to(ids[id] as Vector2)
-			if d <= bd:
-				bd = d
-				best = id
-		if best != "":
-			out[best + "/" + parts[1]] = saved[key]
-	return out
