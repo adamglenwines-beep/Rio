@@ -68,10 +68,10 @@
  "most_movers": 2000,
  "hauls": {
   "about": "v1.165: more carrying drawn. sites: materials from the town's store (its first store house, else the heap at the well) to each house going up, site_units units a day. boats: what the town's boats landed today (route_in, founding_in) from its dock to the store, and what they loaded (route_out, founding_out) the other way; the trading ship's goods (ship_in, ship_out) between the trading post and the store. founding: stone and coin carried overland from the old town's well to a new town's site, founding_units a day. Each goes by cart, mule or porter like a store's delivery.",
-  "sites": true,
+  "sites": false,
   "site_units": 6,
-  "boats": true,
-  "founding": true,
+  "boats": false,
+  "founding": false,
   "founding_units": 6
  }
 }
