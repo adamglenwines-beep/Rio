@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.160 · Test tools in one window"
+const VERSION := "v1.161 · Props put to use"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -635,6 +635,38 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--propcheck" and field:                  # overnight 7: which props each building of these kinds carries
+			await get_tree().process_frame
+			for root in field.services_node.get_children():
+				var kd := str(root.get_meta("svc_kind", ""))
+				if kd in ["bread_stall", "oil_stall", "olive_press", "osteria", "lime_kiln", "salting_house", "market_stall"]:
+					var names := []
+					var todo: Array = root.get_children()
+					while not todo.is_empty():
+						var nd: Node = todo.pop_front()
+						if nd.has_meta("prop"):
+							names.append(str(nd.get_meta("prop")))
+						elif nd is Node3D and nd.get_child_count() > 0 and nd.scene_file_path != "":
+							names.append(nd.scene_file_path.get_file().get_basename())
+						else:
+							todo.append_array(nd.get_children())
+					print("Prop check: %s: %s" % [kd, ", ".join(names)])
+			get_tree().quit()
+		if arg.begins_with("--camat=") and field:           # for pictures: one close view of the first of each kind named (kind,kind,...)
+			var dd := 9.0
+			var cyaw := 205.0
+			for a3 in OS.get_cmdline_user_args():
+				if a3.begins_with("--camdist="):
+					dd = float(a3.trim_prefix("--camdist="))
+				if a3.begins_with("--camyaw="):
+					cyaw = float(a3.trim_prefix("--camyaw="))
+			views = []
+			for kd in arg.trim_prefix("--camat=").split(","):
+				for sv in field.services:
+					if str(sv.kind) == kd:
+						views.append({"name": kd, "target": Vector3((sv.at as Vector2).x, float(sv.get("y", 0.0)) + 0.8, (sv.at as Vector2).y), "yaw": cyaw, "pitch": -26.0, "dist": dd, "fov": 50.0})
+						break
+			print("Cam at: %d views: %s" % [views.size(), ", ".join(views.map(func(v): return str(v.name)))])
 		if arg == "--layersclick" and field and field.game_ui:   # overnight 5: the Map layers button and its boxes, through the clicks
 			var g = field.game_ui
 			var res := []

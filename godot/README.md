@@ -1540,6 +1540,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.161 · Props put to use (13 Dec 2026, overnight run, item 7)
+- Goods props made earlier and never placed now stand by the buildings that use them (`households.json`
+  `services.<kind>.props`; `props_about_overnight7`): the **bread stall** shows bread at last (the focaccia display
+  with painted textures and the bread display on its table, by stock, and a baker's board beside it); an **oil jar** at
+  the oil stall; the **olive mill** in front of the olive press (code-built buildings can now carry props, set on the
+  ground); a **wine press** and **amphorae** at the osteria; a **lime bin** at the lime kiln; a **salt tub** at the
+  salting house; a **vegetable crate** and a **chestnut basket** at the market stall (no market stall in the scripted
+  game, so not pictured). The **charcoal heap** is kept for later (no charcoal burner yet).
+- Not placed, and why: the **street steps** pieces have 3 or 6 fixed risers, while the lanes' steps are built by code
+  to fit each slope; the **dock end cap** is for a walkway with no head, and every dock ends in a head; the **quay
+  corner** needs a built quay, which the island does not have yet.
+- `--propcheck` lists the props each such building carries (all present); `--camat=kind,...` (with `--camyaw`,
+  `--camdist`) gives one close view per kind for pictures. Before/after in `docs/progress/v1.161/`: the bread, oil and
+  wine props read well; the mill, lime bin and salt tub are small from these angles.
+
 ## v1.160 · Test tools in one window (13 Dec 2026, overnight run, item 6)
 - Adam: the Test tools were "stupidly busy" (a row of look switches across the top, a time strip at the bottom, a
   long right-hand panel mixing game tools and test switches). In the game they are now **one window**, closed by

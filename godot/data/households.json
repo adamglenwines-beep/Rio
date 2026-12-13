@@ -361,6 +361,24 @@
       0
      ],
      "yaw": 0
+    },
+    {
+     "prop": "vegetable_crate",
+     "at": [
+      1.3,
+      0,
+      0.4
+     ],
+     "yaw": 12
+    },
+    {
+     "prop": "chestnut_basket",
+     "at": [
+      -1.3,
+      0,
+      0.45
+     ],
+     "yaw": -8
     }
    ],
    "box": [
@@ -624,7 +642,17 @@
    "name": "olive press",
    "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
    "needs_spring": false,
-   "props": [],
+   "props": [
+    {
+     "prop": "olive_mill",
+     "at": [
+      2.2,
+      0,
+      5.0
+     ],
+     "yaw": 10
+    }
+   ],
    "building": "Press",
    "half": [
     6.0,
@@ -771,6 +799,25 @@
       0
      ],
      "yaw": 0
+    },
+    {
+     "prop": "wine_press",
+     "at": [
+      3.9,
+      0,
+      1.2
+     ],
+     "yaw": -80
+    },
+    {
+     "prop": "amphora_group",
+     "at": [
+      -3.8,
+      0,
+      1.6
+     ],
+     "yaw": 95,
+     "variant": "Fill2"
     }
    ],
    "half": [
@@ -1125,6 +1172,16 @@
       0.6
      ],
      "yaw": 25
+    },
+    {
+     "prop": "lime_bin",
+     "at": [
+      0.3,
+      0,
+      2.5
+     ],
+     "yaw": 0,
+     "variant": "Fill2"
     }
    ],
    "box": [
@@ -1166,6 +1223,44 @@
      ],
      "yaw": -10,
      "variant": "Closed"
+    },
+    {
+     "prop": "display_focaccia_tex",
+     "at": [
+      -0.52,
+      0.84,
+      0
+     ],
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "display_bread",
+     "at": [
+      0.52,
+      0.84,
+      0
+     ],
+     "yaw": 0,
+     "variant_by_stock": [
+      "Fill0",
+      "Fill1",
+      "Fill2"
+     ]
+    },
+    {
+     "prop": "bread_board",
+     "at": [
+      0.2,
+      0,
+      0.75
+     ],
+     "yaw": 5,
+     "variant": "Fill2"
     }
    ],
    "box": [
@@ -1260,6 +1355,16 @@
       0.35
      ],
      "yaw": 20
+    },
+    {
+     "prop": "oil_jar",
+     "at": [
+      -1.35,
+      0,
+      0.35
+     ],
+     "yaw": -15,
+     "variant": "Closed"
     }
    ],
    "box": [
@@ -1369,6 +1474,16 @@
      ],
      "yaw": 0,
      "variant": "Full"
+    },
+    {
+     "prop": "salt_tub",
+     "at": [
+      -2.6,
+      0,
+      -0.8
+     ],
+     "yaw": 30,
+     "variant": "Fill2"
     }
    ],
    "box": [
@@ -1647,5 +1762,6 @@
    "4": 50,
    "5": 80
   }
- }
+ },
+ "props_about_overnight7": "Overnight 7 (v1.161): goods props made earlier and never placed, now set out by the buildings that use them (props lists): focaccia and bread displays and a bread board at the bread stall (it showed no bread before); an oil jar at the oil stall; the olive mill in front of the olive press; a wine press and amphorae at the osteria; a lime bin at the lime kiln; a salt tub at the salting house; a vegetable crate and a chestnut basket at the market stall. The charcoal heap is kept for later (no charcoal burner yet)."
 }

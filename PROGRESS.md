@@ -3311,3 +3311,9 @@ Checklist:
 - **Decided without asking:** switches are moved (not copied) into the window, sorted onto tabs by keywords in data;
   the old layout stays behind `--oldtesttools`. The Movers switch stays in the Menu (Adam's item D said Menu).
 - Checked: `--switchtest` PASS through the window; UI check 0 faults; fresh start PASS; rule tests 0 failed.
+
+### v1.161 · Props put to use (item 7)
+- **Decided without asking:** the wine press and amphorae go at the osteria (houses of winemakers have no cellar door
+  yet); the vegetable crate and chestnut basket at the market stall. End cap, quay corner and street steps not
+  placed (reasons in the README).
+- Checked: `--propcheck` (every prop present); fresh start PASS; rule tests 0 failed; before/after pictures.

@@ -3958,6 +3958,13 @@ func services_changed() -> void:
 				mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), Basis.IDENTITY, Color(wc2[0], wc2[1], wc2[2]))
 			if building_hook.is_valid():
 				building_hook.call(root, str(S.building))
+			for pr0 in S.get("props", []):                       # overnight 7: a code-built building's own props (the olive press's mill)
+				if pr0.has("prop"):
+					var o0 := Vector3(float(pr0.at[0]), float(pr0.at[1]), float(pr0.at[2]))
+					var placed0 := PropKit.add(root, str(pr0.prop), o0, float(pr0.get("yaw", 0)), str(pr0.get("variant", "")))
+					if placed0 and hill:                            # set on the ground where it stands
+						var wp := root.to_global(o0)
+						placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 			continue
 		var pad: float = float(C.services.pad)
 		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
