@@ -5975,7 +5975,7 @@ func _click_control(c: Control) -> void:
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
-	get_viewport().push_input(mv)
+	get_viewport().push_input(mv, true)
 	await get_tree().process_frame
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
@@ -5983,7 +5983,7 @@ func _click_control(c: Control) -> void:
 		ev.position = at
 		ev.global_position = at
 		ev.pressed = pressed
-		get_viewport().push_input(ev)
+		get_viewport().push_input(ev, true)
 		await get_tree().process_frame
 
 
@@ -6014,7 +6014,7 @@ func _card_node(nm: String) -> Node:
 ## screen with no cut text; then a ready house: Upgrade is pressed by a click and the house moves up
 ## one level. Pictures of each tab go to the folder, if given.
 func _house_card_test(shots: String) -> void:
-	var view := get_viewport().get_visible_rect().size
+	var view := Vector2(DisplayServer.window_get_size())      # the window; the interface is laid out at 1600x900 and scaled to it
 	var best = null
 	var bn := -1
 	for hq in field.plots.houses:
