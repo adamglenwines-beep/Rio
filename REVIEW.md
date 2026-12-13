@@ -129,9 +129,9 @@ layout buttons draw a ready-made town.
 **See it:** open the game (hard refresh); the label reads **v1.133 · Open sea**. Look out over the open sea, low
 down, ideally towards the sun late in the day (the sun follows the game clock).
 ![v1.133 open sea](godot/screenshots/review/v1.133-open-sea.jpg)
-*W3_CAPTION_1*
+*The far view, browser renderer. Left: v1.132 (regular bright bands of waves out to the horizon; the small pale sliver at the bottom right is the v1.132 bug fixed here). Right: v1.133: the far sea calmer and softer, the long waves uneven in sets.*
 ![v1.133 glitter](godot/screenshots/review/v1.133-glitter.jpg)
-*W3_CAPTION_2*
+*Low over the sea towards the evening sun (game clock 17:30). Left: v1.132, one smooth streak of reflected sun. Right: v1.133, the reflection broken into glitter by the fine ripples, with separate sparkles close by.*
 - **What changed (ocean run W3):**
   - **Wave sets.** The long waves now rise and fall in groups: about seven bigger waves, then calmer ones, the
     groups travelling in at half the waves' speed, as real swell does. Boats ride the same sets.
@@ -143,8 +143,8 @@ down, ideally towards the sun late in the day (the sun follows the game clock).
     400 m, so it fades into the horizon haze instead of ending in bright stripes.
   - **Fix:** v1.132 drew a thin sliver of "shallow floor" on the open sea in some views (a bug in its floor search
     near the edge of an island's map). Gone.
-- **Fresh-start game:** W3_FRESH
-- **Claude's read:** W3_READ
+- **Fresh-start game:** PASS in 99 days (no rules changed; boats ride the sets).
+- **Claude's read:** the open sea is less mechanical: the bands of waves far off are gone into a soft haze, and the sun glitters. It is the smallest change of the three steps in a still picture; most of it (sets, glitter moving) shows only in motion.
 - **Weak points, plainly:**
   - (a) **Sets can only really be judged moving.** A still shows only that some stretches of sea have taller waves.
   - (b) The glitter is the sun's reflection only: no glitter from the moon or lamps at night.
@@ -154,7 +154,7 @@ down, ideally towards the sun late in the day (the sun follows the game clock).
     with the time of day (the game's fog on top of it does).
 - **Only you can judge:** how the sets feel moving (height `set_amount`, length `waves_per_set`), how much glitter
   you want, and frame rate on your PC.
-- **Checks:** W3_CHECKS
+- **Checks:** rule tests 0 failed in 40 files (new `sea_sets_test.gd`, 4 checks). Fresh start PASS. Browser build frame time (software drawing, for comparison only): harbour 1956 -> 2067 ms, far view 1531 -> 1596 ms, open sea 957 -> 1054 ms (4 to 10 percent slower). Download 63249800 bytes (60.3 MiB).
 - **Tune:** `TUNING.md` W3 (`water.json` -> `rolling` -> `polish`).
 - **Switch:** Test tools, **Sea: open-sea polish** (click: *open sea as v1.132*). Flag `--nopolish`.
 
