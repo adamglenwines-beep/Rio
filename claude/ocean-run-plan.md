@@ -37,7 +37,7 @@ plainly says stop. Only one session pushes at a time.
   renderers. Report frame time before and after each chunk in the browser build.
 
 ## Checklist
-- [in progress: run/W1] **W1 · Depth-driven sea.** In `tools/island/make_island.py`, give the sea floor a steeper,
+- [in progress: run/ocean-W1] **W1 · Depth-driven sea.** In `tools/island/make_island.py`, give the sea floor a steeper,
   varied drop: a few metres of turquoise shelf, then down to 15-30 m quickly, with rocky lumps
   and dark weed patches (Ligurian coasts drop steeply; the water is very clear). Bake a **depth
   map** next to the existing distance map (`ShoreMap`). Drive from depth instead of distance:
