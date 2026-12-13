@@ -11,7 +11,19 @@ In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each 
 
 | Switch | What it turns off | Since |
 |---|---|---|
+| Sea: painted floor / plain floor | the floor drawn from ground pictures along the bent line of sight, boats' shadows on it, caustics (off = v1.131's plain colours); flag `--nopaintedfloor` | v1.132 |
 | Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
+
+## W2 · Painted sea floor (v1.132)
+All in `godot/data/water.json` -> `floor`.
+- **How much the floor shows its pattern:** `floor_contrast` (1 = the pictures as they are; 1.5 now).
+- **Which pictures:** `floor_sand_tex`, `floor_rock_tex`, `floor_weed_tex` (file names in `godot/textures/`), and
+  how many metres one copy covers: `sand_tile`, `rock_tile`, `weed_tile`. Pebbles give way to sand at `pebble_depth`.
+- **Bending of light:** `refract_index` (1 = the floor straight under each spot; 1.33 is real water),
+  `ripple_shift` (how much the ripples wobble the floor).
+- **Boat shadows:** `shadow_amount` (0 none, 1 black), `shadow_soft` (softer per metre of depth).
+- **Caustics:** `caustic_amount` (0 = none), `caustic_tile` (bigger = larger net), `caustic_speed`,
+  `caustic_depth` (strongest between these two depths).
 
 ## W1 · Depth-driven sea (v1.131)
 - **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it

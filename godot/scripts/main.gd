@@ -3194,6 +3194,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
+		elif key == "floor_steps":
+			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
 	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth

@@ -1532,6 +1532,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.132 · Painted sea floor (13 Dec 2026, ocean run chunk W2)
+- `water.gdshader`, inside W1's depth path, `floor_on`: the floor seen at a spot is found **along the line of sight
+  bent at the surface** (Snell's law with `refract_index` 1.33; two steps: depth at the surface, then at the first
+  guess), shifted by the ripples (`ripple_shift` m per m of depth). Its colour comes from ground pictures:
+  `Ground081_c` (gravel sand, tinted to `depth.floor_sand`), the pebble picture until `pebble_depth`, `rock_pebble`
+  (rock, tinted olive), `Ground063_c` (sea grass, tinted dark green), made more contrasty (`floor_contrast`). The
+  rock and grass masks are broken up by the pictures. The light's path in the water follows the slant
+  (`0.5 x (1 + 1 / cos)`), so the floor fades sooner at a low angle.
+- **Boat shadows on the floor:** for each floor spot, the sun's ray up to the surface (`sun_dir`); if it meets a
+  hull (a pointed ellipse from the float's half length and half width), the floor is darker by `shadow_amount`,
+  softer with depth. `main.gd` `_floor_light()` sends the sun's direction and the 16 floats nearest the camera
+  (from `valley_sea.floats`: fishing, route, outpost and voyage boats all ride the sea there) every frame.
+- **Caustics:** two layers of the foam-net picture (`foam_lace.png`, a Voronoi net) drifting across each other,
+  brightening the floor, strongest between `caustic_depth` 0.5 and 3 m, none in a boat's shadow or at night.
+- Numbers: `water.json` -> `floor`. Switch: Test tools, **Sea: painted floor / plain floor**; flag
+  `--nopaintedfloor`. Picture flag `--floorshow`: three gozzi moored in the shallows by the first dock.
+  `tools/run/ocean_views.sh` now also takes `o-dock` and `o-boats` with them (`BOATS=0` skips).
+- Three more textures in the water material (nine in all), all already in the game: no download change from them.
+
 ## v1.131 · Sea by depth (13 Dec 2026, ocean run chunk W1)
 - **The sea floor** (`tools/island/sea_floor.py`, used by `make_island.py` and `make_island2.py` when the source file
   has a `sea_floor` block): a shelf about 6 m wide (wider in the coves, narrower under the west cliffs) sloping to

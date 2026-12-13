@@ -135,6 +135,9 @@ uniform float floor_contrast = 1.5;           // the floor pictures' light and d
 uniform float caustic_tile = 2.4;
 uniform float caustic_speed = 0.02;
 uniform vec2 caustic_depth = vec2(0.5, 3.0);  // strongest between these depths
+uniform vec2 caustic_fade = vec2(0.04, 0.14); // and gone where a dot of the screen covers this many metres (far off)
+uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
+uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
@@ -220,11 +223,31 @@ void fragment() {
 				vec2 away = si > 0.001 ? -wv.xz / si : vec2(0.0);
 				vec2 per_m = away * (st / ct);
 				vec2 rs = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
-				fq = uv + per_m * dep + rs * ripple_shift * min(dep, 4.0);
-				float d1 = max(-textureLod(depth_tex, (isle_spot(fq).xy - shore_rect.xy) * shore_rect.zw, 0.0).r, 0.0);
-				fq = uv + per_m * d1 + rs * ripple_shift * min(d1, 4.0);
+				// march down the bent ray until it meets the floor (a floor rising towards the shore is met
+				// sooner than the depth under the surface spot says); floor_steps steps, then one in between
+				float reach = min(dep, floor_reach);
+				float prev_r = 0.0;
+				float prev_g = dep;
+				float hit = reach;
+				float hit_d = -1.0;
+				for (int i = 1; i <= floor_steps; i++) {
+					float r = reach * float(i) / float(floor_steps);          // the ray's depth at this step
+					float g = max(-textureLod(depth_tex, (isle_spot(uv + per_m * r).xy - shore_rect.xy) * shore_rect.zw, 0.0).r, 0.0);
+					if (g <= r) {
+						float a = (prev_g - prev_r) / max((prev_g - prev_r) - (g - r), 0.001);
+						hit = mix(prev_r, r, clamp(a, 0.0, 1.0));
+						hit_d = hit;
+						break;
+					}
+					prev_r = r;
+					prev_g = g;
+				}
+				if (hit_d < 0.0) {
+					hit = reach;                                // not met within reach: stop there (deep water)
+				}
+				fq = uv + per_m * hit + rs * ripple_shift * min(hit, 4.0);
 				fuv = (isle_spot(fq).xy - shore_rect.xy) * shore_rect.zw;
-				fdep = max(-textureLod(depth_tex, fuv, 0.0).r, 0.0);
+				fdep = hit_d >= 0.0 ? max(-textureLod(depth_tex, fuv, 0.0).r, 0.0) : max(prev_g, dep);
 				path = depth_path * 0.5 * (1.0 + 1.0 / max(ct, 0.3));     // straight down and back up at the slant
 			}
 			float e = 2.5 * shore_rect.z;                 // 2.5 m in the map
@@ -276,6 +299,7 @@ void fragment() {
 			float c1 = texture(lace_tex, fq / caustic_tile + vec2(t * caustic_speed, t * caustic_speed * 0.6)).r;
 			float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57)).r;
 			float caus = smoothstep(0.18, 0.7, min(c1, c2) * 0.6 + max(c1, c2) * 0.5) * smoothstep(caustic_depth.x * 0.3, caustic_depth.x, fdep) * (1.0 - smoothstep(caustic_depth.y, caustic_depth.y * 2.2, fdep));
+			caus *= 1.0 - smoothstep(caustic_fade.x, caustic_fade.y, length(dFdx(uv)) + length(dFdy(uv)));
 			fl *= 1.0 - shadow_amount * shade * sun_up;
 			fl += fl * caustic_amount * caus * sun_up * (1.0 - shade) * 2.0;
 		} else {
