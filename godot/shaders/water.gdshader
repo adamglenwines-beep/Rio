@@ -53,8 +53,10 @@ uniform vec4 boats[32];
 uniform vec4 boat_tilt[32];
 uniform float hulls[174];
 uniform float hull_steps[6];
-uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the low side per radian
-uniform float tilt_grow = 0.25;       // metres it grows per radian
+uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the low side per radian of roll
+uniform float pitch_shift = 0.0;      // the same along the boat, per radian of pitch
+uniform float tilt_grow = 0.25;       // metres it grows per radian, where the hull is wide (not at its ends)
+uniform float edge_grow = 0.03;       // metres it always grows where the hull is wide
 
 // The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
 // falls: a few long waves added together, worked out from the spot's place in the world, so the
@@ -276,12 +278,13 @@ void fragment() {
 		float roll = boat_tilt[i].y;
 		float pitch = boat_tilt[i].z;
 		lx += roll * tilt_shift;
-		lz += pitch * tilt_shift;
-		float grow = (abs(roll) + abs(pitch)) * tilt_grow;
+		lz += pitch * pitch_shift;
 		float f = lz / max(hull_steps[kind], 0.01) + 14.0;
 		if (f > 0.0 && f < 28.0) {
 			int k = int(floor(f));
-			if (abs(lx) < mix(hulls[kind * 29 + k], hulls[kind * 29 + k + 1], fract(f)) - 0.015 + grow) {
+			float half = mix(hulls[kind * 29 + k], hulls[kind * 29 + k + 1], fract(f));
+			float grow = ((abs(roll) + abs(pitch)) * tilt_grow + edge_grow) * smoothstep(0.15, 0.6, half);
+			if (abs(lx) < half - 0.015 + grow) {
 				discard;
 			}
 		}
