@@ -1,4 +1,5 @@
 {
+ "autosave": true,
  "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",
  "approve": {
   "about": "The brush that approves plots. radius = metres round the mouse: every outlined plot whose middle is inside it is approved (or taken back, with Shift held or the brush set to 'take back'). colour = approved plots waiting for a family: red, green, blue and how solid the fill is. F3: take_again = a second click within this many metres of a refused spot agrees to give up the approved plots a building would take.",

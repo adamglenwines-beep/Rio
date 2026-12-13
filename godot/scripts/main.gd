@@ -562,7 +562,7 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--freshstart" and field:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "":                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -570,8 +570,18 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest"):
 				get_tree().quit()
+		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
+			if _save_test_before == "":
+				_save_test_before = "loading"
+				field.load_game(arg.trim_prefix("--loadtest="))
+			else:
+				await get_tree().process_frame
+				print("Load test: " + _save_sum())
+				get_tree().quit()
+		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare
+			_save_test()
 		if arg == "--cargoshow" and field:                  # K4: each working boat loaded and empty, in a row off the first dock (for pictures)
 			for sv in field.services:
 				if str(sv.kind) != "dock" or sv.has("site"):
@@ -5187,6 +5197,47 @@ func _shots(dir: String) -> void:
 ## and palettes without house colours ("Before") are left as they are.
 const PAL_SLOTS := 12
 var _pal_n := 0
+static var _save_test_before := ""
+
+
+## v1.141: the town in a few numbers, for the save test: lanes, placed things, approved plots,
+## families, each family level, and each town's purse and stock.
+func _save_sum() -> String:
+	var lv := {}
+	for k in field.households.levels:
+		lv[int(field.households.levels[k])] = int(lv.get(int(field.households.levels[k]), 0)) + 1
+	var tw := []
+	for t in Towns.ids():
+		var b := Towns.book(t)
+		var sk: Array = b.stock.keys()
+		sk.sort()
+		tw.append("%s purse %d stock %s" % [str(b.name), int(b.purse), str(sk.map(func(k): return "%s=%s" % [k, b.stock[k]]))])
+	var keys: Array = field.households.levels.keys()
+	keys.sort()
+	print("Save test: level keys " + str(keys))
+	return "paths %d | services %d | approved %d | homes %d | families %d | day %d | levels %s | houses %d | %s" % [
+		field.plots.paths.size(), field.services.size(), Play.approved.size(), Play.homes.size(), Play.arrived,
+		Records.today, str(lv), field.plots.houses.size(), "; ".join(tw)]
+
+
+func _save_test() -> void:
+	if _save_test_before == "":
+		_save_test_before = _save_sum()
+		print("Save test: before: " + _save_test_before)
+		if not SaveGame.save(field, "test"):
+			print("Save test: FAIL: " + SaveGame.last_note)
+			get_tree().quit()
+			return
+		print("Save test: file %d bytes" % FileAccess.get_file_as_string(SaveGame.path("test")).length())
+		field.load_game("test")
+		return
+	await get_tree().process_frame
+	var after := _save_sum()
+	print("Save test: after:  " + after)
+	print("Save test: %s" % ("PASS" if after == _save_test_before else "FAIL (differs)"))
+	get_tree().quit()
+
+
 static var town_presses := -1
 
 func _pal(spec: Dictionary) -> Dictionary:

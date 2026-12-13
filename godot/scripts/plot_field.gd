@@ -247,6 +247,8 @@ func _ready() -> void:
 		Households.on = true
 		Uses.auto = false
 	refresh()
+	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
+		refresh(false)
 
 
 # ---------------------------------------------------------------- drawing what plots.gd worked out
@@ -4749,6 +4751,8 @@ func _play_tick(delta: float) -> void:
 			for k in going:
 				if family_leaves(tid):
 					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
+		if bool(Play.cfg.get("autosave", true)):                # v1.141: the game is saved every rent day
+			SaveGame.save(self, "auto")
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
 		if route_said != "" and ship_note == "":
 			ship_note = route_said
@@ -5176,6 +5180,26 @@ func _play_buttons() -> void:
 	for b in [view_btn, hh_btn, forget_btn, clear_btn]:
 		b.visible = not Play.on
 	head_lbl.text = "Borgo: build a village" if Play.on else "Paths and plots"
+
+
+## v1.141: save to a slot ("auto", "1" to "3"); the note says how it went.
+func save_game(slot: String) -> void:
+	SaveGame.save(self, slot)
+	note = SaveGame.last_note
+	if game_ui:
+		game_ui.update()
+
+
+## v1.141: load a slot: the saved state goes back and the scene is rebuilt from it.
+func load_game(slot: String) -> void:
+	close_picker()
+	if not SaveGame.load_into_statics(slot):
+		note = SaveGame.last_note
+		if game_ui:
+			game_ui.update()
+		return
+	if reload.is_valid():
+		reload.call_deferred()
 
 
 ## A new game: no lanes, nothing placed, nobody living anywhere.
