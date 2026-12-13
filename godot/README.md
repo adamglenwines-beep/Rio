@@ -1540,6 +1540,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.168 · Steeper plots inland, the shore as it was (14 Dec 2026; Adam's item 2)
+- The slope rule is split. A plot whose lane edge stands more than 6 m above the sea is inland and may be built on
+  ground up to 0.55 m up per metre (narrower, shallower houses from 0.42); nearer the water the limits stay v1.150's
+  0.46 / 0.36. Numbers in `plots.json slope.inland` (from_height, steep, too_steep). A plot beside a lane along the
+  shore is a shore plot however steep the hill behind it: the hillside gets its houses along lanes that climb it.
+- Tall stone bases that face away from every lane (the valley side of a house on a steep hillside) now get a small
+  barred vent every 3 m near their top where more than 2.2 m shows, so a tall blank wall reads as a store under the
+  house (`plots.json hill.base.back_vent_*`; cellar doors on lanes as before).
+- The scripted game draws its lanes along the shore, so its towns do not change (53 houses, all 2.9 to 4.9 m above
+  the sea; fresh start PASS with the same purse). `--hilllane[=town]` draws a lane up from a town's well to about
+  15 m and along the hillside (`--hillhouses` approves its plots with a family in each, `--hillshots=folder` takes an
+  aerial and a close picture): Porto Vecchio's gets 17 plots (6 before), Cala dello Spalmatoio's 37 (37 before: the
+  freed spots there did not make room for a whole plot). Flag `--noinland` = as before. Pictures in
+  `docs/progress/v1.168/`.
+
 ## v1.167 · No sea inside the boats (14 Dec 2026; Adam's item 1)
 - Adam saw the sea in the bottom of his gozzo. The water shader could already leave the sea out inside a hull, but only
   the old test scene told it where boats were; the game told it nothing. Now every boat the game floats (fishing

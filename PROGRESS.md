@@ -3371,3 +3371,14 @@ Checklist:
   tilted waterline instead.
 - What is left: a faint streak at the very tip of a rocking gozzo's stern (close-up picture).
 - Checked: `--hullshow` before/after on the PC renderer (gozzo calm and rolling, tartana, leudo); fresh start PASS.
+
+### v1.168 · Steeper plots inland, the shore as it was (item 2)
+- **Decided without asking:** "near the water" is the height of the plot's lane edge (more than 6 m above the sea =
+  inland), so a plot on a shore lane is a shore plot whatever rises behind it. Inland 0.42 / 0.55 as Adam suggested.
+  Tall bases facing away from lanes get barred vents high up (they were blank walls up to 4 m tall).
+- Found: the scripted game only draws lanes along the shore, so it does not change at all (fresh start PASS, purse
+  over 300 on 3 days as before; the coin check did not need loosening). The effect shows only along a lane that
+  climbs the hill: a straight lane up the slope gets no houses (the lane climbs too steeply along their fronts), a
+  lane along the contour does.
+- Checked: `--hilllane` on both towns (17 plots against 6 on Capraia's; 37 and 37 on the second town's), PC pictures
+  aerial and close; fresh start PASS; rule tests 0 failed.
