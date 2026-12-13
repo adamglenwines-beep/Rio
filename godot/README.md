@@ -1540,6 +1540,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.154 · Placeholder movers (13 Dec 2026, follow-on run, item D)
+- Adam's idea, "just to get a bit of a visual": the trips the rules already work out, drawn as plain blocks moving
+  along the real lanes. People (water carriers, sellers, porters) brown 0.5 x 0.5 x 1.7 m, mules red 0.6 x 1.8 x
+  1.4 m, carts black 1.4 x 2.5 x 1.2 m (`data/movers.json`).
+- `Movers` (`scripts/movers.gd`, rules only): the day's trips from the town as the rules left it: each house whose
+  water is met sends one person to its well twice a day (`water_hours`); each stall's seller walks from home in the
+  morning, stands at the stall and walks home at dusk; each store house's delivery to a stall goes in loads (`per_trip`)
+  by cart (only on a way with no steps, and only if the town has a cart shed), else by mule (if it has a stable), else
+  a porter, spread over `carry_hours`, at most `most_trips` loads. Each trip follows the least-effort way over the lane
+  points (`Movers.route`, the same graph the reach rules use). `Movers.where(trip, hour)`: out, wait, back.
+- `MoversView` (`scripts/movers_view.gd`): three MultiMeshes, one draw each; the trips are worked out again after each
+  refresh; heights along each way are worked out once.
+- **Off by default.** Menu: **Movers (placeholder): on/off**; flag `--movers`. `--dayphase=0.4` sets the hour for
+  pictures. `--moverscheck [--moverstress=N]` prints the movers out at six hours and the update's cost.
+- **Cost** (`docs/progress/v1.154/movers-cost.txt`): the scripted town at day 80 has 77 trips, 7 to 19 movers out at
+  once, 0.25 to 0.46 ms a frame of script. Stressed to 2,310 trips (about 250 out at once): about 2.5 ms a frame in this
+  cloud shell's slow CPU. The draw is 3 calls whatever the number. **Frame rate on the PC renderer was not measured**:
+  the cloud shell draws in software, so its frame time says nothing about Adam's machine (engine-facts.md).
+- Not modelled: sellers stand at the middle of their stall, not behind it; mules and carts carry only store-to-stall
+  deliveries (building sites and boats are not drawn yet).
+
 ## v1.153 · Dirt first, paving later (13 Dec 2026, follow-on run, item C)
 - `LaneSurface` (`scripts/lane_surface.gd`, rules only; numbers in `play.json lane_surface`): each half metre of lane
   takes the average level of the houses on that lane whose fronts are within 14 m, turned into one of the piazza's

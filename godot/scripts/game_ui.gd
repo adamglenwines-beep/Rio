@@ -30,7 +30,8 @@ var goal_head: Label
 var goal_body: Label
 var goal_next: Label
 var menu: PanelContainer
-var saves_box: VBoxContainer                 # v1.141: the save and load buttons in the menu
+var saves_box: VBoxContainer
+var movers_btn: Button                       # follow-on D: Menu, Movers on/off                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
 var pace_btn: Button
 var reach_btn: Button
@@ -244,6 +245,9 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		field.new_game())
+	movers_btn = _button(mb, "", "Follow-on D: placeholder movers. The trips the carrying rules work out, drawn as plain blocks on the real lanes: people brown, mules red, carts black. Off by default until Adam has seen it; flag --movers.", func():
+		MoversView.on = not MoversView.on
+		update())
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
@@ -505,6 +509,8 @@ func update() -> void:
 	if not Play.on:
 		return
 	Coin.ready()
+	if movers_btn:
+		movers_btn.text = "Movers (placeholder): %s" % ("on" if MoversView.on else "off")
 	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
 	(bar_items.families as Button).text = "Families  %d" % Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var tb := Towns.book()

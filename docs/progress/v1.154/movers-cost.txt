@@ -1,0 +1,15 @@
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: 77 trips worked out in 33 ms
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 7.6 h: { "people": 11, "mule": 0, "cart": 0 }, update 310 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 8.9 h: { "people": 15, "mule": 0, "cart": 1 }, update 362 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 10.8 h: { "people": 7, "mule": 1, "cart": 0 }, update 249 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 13.4 h: { "people": 7, "mule": 1, "cart": 0 }, update 373 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 15.9 h: { "people": 7, "mule": 0, "cart": 1 }, update 320 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv.log:Movers: at 17.8 h: { "people": 19, "mule": 0, "cart": 0 }, update 461 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: 77 trips worked out in 45 ms
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: stress: 2310 trips
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 7.6 h: { "people": 140, "mule": 6, "cart": 16 }, update 1694 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 8.9 h: { "people": 143, "mule": 8, "cart": 18 }, update 2144 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 10.8 h: { "people": 120, "mule": 12, "cart": 16 }, update 2164 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 13.4 h: { "people": 183, "mule": 7, "cart": 6 }, update 2421 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 15.9 h: { "people": 219, "mule": 0, "cart": 3 }, update 2462 us a frame
+/tmp/claude-0/s/884895245520/scratchpad/mv2.log:Movers: at 17.8 h: { "people": 238, "mule": 0, "cart": 0 }, update 2597 us a frame

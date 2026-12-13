@@ -3266,3 +3266,11 @@ Checklist:
   match.
 - Checked: fresh start PASS, rule tests 0 failed; pictures in browser and PC renderers.
 - Found: four PC-renderer picture runs at once ran the shell out of memory; two at a time at most.
+
+### v1.154 · Placeholder movers (item D)
+- **Decided without asking:** the trips drawn are water fetching, sellers, and store-to-stall deliveries (the carrying
+  rules' deliveries); building-site and dock carrying are not drawn yet. Carts only where the whole way has no steps
+  and the town has a cart shed. Each way is the least-effort path on the lanes the reach rules use. Off by default.
+- Checked: fresh start PASS (and with --movers on for 40 days, 0 script errors), rule tests 0 failed; pictures.
+- Frame cost: 0.3 ms of script for the real town; 2.5 ms with about 250 movers out (stress). PC frame rate not
+  measured (software drawing here).

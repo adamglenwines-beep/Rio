@@ -239,6 +239,10 @@ func _ready() -> void:
 	flat_mat.vertex_color_use_as_albedo = true
 	preview_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ui()
+	movers = MoversView.new()                                  # follow-on D
+	movers.name = "Movers"
+	movers.field = self
+	add_child(movers)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land:
@@ -352,6 +356,8 @@ func refresh(replan := true) -> void:
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
+	if movers:
+		movers.dirty = true                                   # follow-on D: the day's trips follow the town
 	if after_refresh.is_valid():
 		after_refresh.call()
 	_fill_picker()
@@ -3525,6 +3531,7 @@ var needs_btn: Button
 var mat_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var surf_btn: Button
+var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 

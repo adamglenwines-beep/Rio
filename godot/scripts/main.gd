@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.153 · Dirt first, paving later"
+const VERSION := "v1.154 · Placeholder movers"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -627,6 +627,32 @@ func _ready() -> void:
 			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
 			var c3 := get_viewport().get_camera_3d()
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
+			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--moverscheck" and field:               # follow-on D: how many movers at each hour, and what they cost a frame
+			MoversView.on = true
+			field.movers.dirty = true
+			for fr in 3:
+				await get_tree().process_frame
+			print("Movers: %d trips worked out in %d ms" % [field.movers.trips.size(), field.movers.build_ms])
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--moverstress="):            # many movers: every trip repeated N times through the day
+					var base: Array = field.movers.trips.duplicate()
+					for k in range(1, int(a2.trim_prefix("--moverstress="))):
+						for t in base:
+							var c: Dictionary = t.duplicate()
+							c.start = fmod(float(t.start) + k * 0.37, 12.0) + 6.0
+							c.end = float(c.start) + float(t.end) - float(t.start)
+							field.movers.trips.append(c)
+					field.movers.dirty = false
+					print("Movers: stress: %d trips" % field.movers.trips.size())
+			var day_s := float(Coin.cfg.rent.every_seconds)
+			for ph in [0.05, 0.15, 0.3, 0.5, 0.7, 0.85]:
+				Coin.clock = ph * day_s
+				for fr in 3:
+					await get_tree().process_frame
+				print("Movers: at %.1f h: %s, update %d us a frame" % [field.day_hour(), str(field.movers.counts()), field.movers.frame_us])
+			get_tree().quit()
 		if arg == "--switchtest" and field and field.game_ui:   # Adam's bug 2: press every Test tools switch twice (on, then back)
 			field.game_ui.set_test(true)
 			for fr in 3:
@@ -2806,6 +2832,8 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		Play.colours = false
 	if OS.get_cmdline_user_args().has("--plainlanes"):     # follow-on C: every lane cobbled as before
 		field.lanes_plain = true
+	if OS.get_cmdline_user_args().has("--movers"):         # follow-on D: the placeholder movers on
+		MoversView.on = true
 	field.reload = func():
 		if SaveGame.pending.is_empty() and Play.on:          # issue 12: a rebuild keeps the families' levels (a load has set its own)
 			SaveGame.keep_for_reload(field)
