@@ -1532,6 +1532,35 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.131 · Sea by depth (13 Dec 2026, ocean run chunk W1)
+- **The sea floor** (`tools/island/sea_floor.py`, used by `make_island.py` and `make_island2.py` when the source file
+  has a `sea_floor` block): a shelf about 6 m wide (wider in the coves, narrower under the west cliffs) sloping to
+  about 2.2 m, then a drop over about 14 m to a floor that wanders between 15 and 30 m, with rocky lumps (never
+  above 1.2 m under the surface), settling on a flat bed at 24 m (`sea_depth`, was 4) from about 34 m out. Its noise
+  has its own seed, so **land is unchanged bit for bit** (checked) and the coast stays where it was.
+- **Depth files** `data/islands/<name>_floor.bin`: the floor's height at the middle of every 1 m square of the
+  island's square plus `shore_margin` (32 m) of sea round it, as half floats (Capraia 448 x 448, 401 KB). The grid
+  itself ends 4 m past Capraia's tips, which is why the floor is worked out on the wider square.
+- `main.gd` `_depth_bake(w, h)`: blits each island's depth file into one image laid out exactly like the shore map
+  (same size, `shore_rect`, `Island.pack(1)`); a stand-in island uses its own grid. 2 to 4 ms. Passed to the water
+  as `depth_tex`.
+- Ground tiles stop where the floor is deeper than `mesh_floor` (6 m, island json): the water is solid, so nothing
+  below is seen. Island ground 121,976 triangles (was 119,702).
+- `water.gdshader`, rolling path, `depth_on`: the colour is the floor seen through the water, `floor x
+  exp(-absorb x depth x path) + water colour x (1 - that)`, per colour (red fades first, so pale floor reads
+  turquoise). The floor is sand and pebbles, sea grass meadows (noise, between two depths) and rock (where a lump
+  stands up from the floor round it, or the floor is steep: four extra reads of the depth map, 2.5 m apart). The
+  water's own colour goes from the palette's shallow to its deep (richer) by depth. The break zone is where the
+  waves' height (twice the root of their heights squared, x `break_scale`) is over `break_ratio` (0.78) x depth.
+  The flat sea and the colour by distance are untouched below it.
+- Numbers: `water.json` -> `depth`. Switch: Test tools, **Sea: depth colour / colour by distance**; flag
+  `--nodepthsea` (`--depthsea` forces it on). The town scene's harbour (piazza test) has no depth map and keeps
+  the colour by distance.
+- Test `tests/sea_floor_test.gd` (23 checks): depth files the right size, no floor above the surface, no land
+  sunk, shelf under 3 m at 2 m out, over 12 m deep at 20 m out, the port cove still shallow enough to build over
+  (X4), deep water near it (K2).
+- New fixed views `tools/run/ocean_views.sh` (harbour, cove, open sea, cliff foot, far view; browser or pc).
+
 ## v1.130 · Tidy-up (13 Dec 2026, depth run chunk X5)
 - `plot_field.gd`: `_group_test_switches()` (called once the Test tools are built) moves the depth run's switches
   to the end of `more_box` under headings from `ui.json` `test_groups`; prints how many it grouped.

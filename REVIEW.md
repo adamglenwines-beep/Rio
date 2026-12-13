@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.131 | Sea by depth | The sea floor now drops steeply: a few metres of turquoise shelf over pale sand, then deep blue within 10 to 20 m (as on the Ligurian coast). The water's colour, the sea grass and rock you see through it, and where the waves break all come from that real depth. | Test tools, Sea: depth colour | |
 | v1.130 | Tidy-up | The depth run's 31 switches are gathered at the end of Test tools under two headings (game rules, looks); the small sea map no longer hides under the Test tools panel; `TUNING.md` opens with a table of every switch the run added. | none (only the order changes) | |
 | v1.129 | Over the water | A store house, boat house, osteria or trade post can now stand partly over shallow water (up to 3 m deep) with one side on the shore. It sits on a stone footing that costs 3 stone a metre from the sea bed to its floor; deeper water is refused with the depth. | Test tools, Building over water | |
 | v1.128 | Sea chart | Islands no boat has reached are drawn as an old chart (parchment, contour lines, inked coast, nothing marked) and show "?" on the small map. Send a boat from a dock's Boats page to explore one; a well or a camp can be placed only on a charted island. | Test tools, Sea chart | |
@@ -121,6 +122,49 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.131 · Sea by depth
+**See it:** open the game (hard refresh); the label reads **v1.131 · Sea by depth**. Look at any shore of Capraia from
+above, for example the cove south of the town (Cala del Ceppo) or the port cove under the piazza.
+![v1.131 sea by depth](godot/screenshots/review/v1.131-sea-by-depth.jpg)
+*Cala del Ceppo, browser renderer. Left: v1.130 (colour by distance from land; the dark shapes were painted, not on
+the floor). Right: v1.131: a turquoise shelf over pale sand with dark sea grass patches, an olive-dark edge where
+the floor drops away, deep blue beyond.*
+![v1.131 harbour](godot/screenshots/review/v1.131-harbour.jpg)
+*The port cove under the piazza. The cove stays shallow (it is a sandy bay), so it stays turquoise; it turns deep
+blue at its mouth.*
+- **What changed (ocean run W1):**
+  - **A real sea floor.** Before, the sea bottom sloped gently to 4 m everywhere. Now each island has a shelf a few
+    metres wide (wider in the coves, very narrow under the west cliffs) at about 2 m, then a quick drop to a floor
+    between 15 and 30 m deep, with rocky lumps. Land, towns, lanes and terraces are unchanged (checked bit for bit).
+  - **Colour from depth.** The water's colour is now light coming off the floor through the water: red fades first,
+    so pale sand in a metre or two of water reads turquoise, and by about 15 m you see only the water's own deep
+    blue (your palette's sea colours, the deep one pushed a little towards a richer blue).
+  - **What lies on the floor shows through:** sand and pebbles, dark patches of sea grass, olive rock on the lumps
+    and on the steep drop.
+  - **Waves break where it is shallow enough:** the white break lines now sit where the waves are taller than
+    0.78 times the depth, so a narrow band under the cliffs, a wider one in sandy coves.
+- **Fresh-start game:** PASS in 99 days, coin the same as v1.130. Its store house over the water stands over 0.4 m
+  (was 0.3 m).
+- **Claude's read:** the coves and the cliff feet now look like the Ligurian photos (turquoise only where it is
+  shallow, deep blue right off the rocks). The open sea and the far view are unchanged: that is step W3.
+- **Weak points, plainly:**
+  - (a) The edge where the floor drops away is a fairly even dark band along most of the coast; real drop-offs are
+    more broken.
+  - (b) The sea grass patches come from a noise picture, not from where sea grass grows; some patches look blotchy.
+  - (c) The floor is drawn as colour only (no texture of rock or weed yet, no shift with the ripples): that is W2.
+  - (d) Under the west cliffs the shallow band is now very thin, so the cliffs' foot has less turquoise than before.
+    That is what the plan asked for, but it is a change you may not like.
+  - (e) The piazza test scene (Back to the town) keeps the old colour by distance: it has no sea floor map.
+- **Only you can judge:** whether the shelf should be wider or the drop gentler (one number each, below), and how it
+  looks moving.
+- **Checks:** rule tests 0 failed in 39 files (new `sea_floor_test.gd`, 23 checks; X4 and K2 tests pass). Fresh
+  start PASS. Island start-up: depth map 2 to 4 ms. Browser build frame time (software drawing in the cloud, for comparison only): harbour 2034 -> 2076 ms, far view 1487 -> 1399 ms, start-up 9.6 -> 9.7 s. Download 63229304 bytes (60.3 MiB).
+- **Tune:** `TUNING.md` W1 (sea floor shape in `tools/island/<island>_source.json` -> `sea_floor`; colour in
+  `water.json` -> `depth`).
+- **Switch:** Test tools, **Sea: depth colour** (click: *colour by distance* = v1.130's water). Flag `--nodepthsea`.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.130 · Tidy-up
 **See it:** open the game (hard refresh); the label reads **v1.130 · Tidy-up**. Open **Test tools** and scroll to the bottom: the switches this run added stand under **Game rules of the depth run** and **Looks of the depth run**.

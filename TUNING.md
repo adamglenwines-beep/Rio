@@ -5,6 +5,27 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## The ocean run's switches (from v1.131)
+
+In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each is one click back to the old water.
+
+| Switch | What it turns off | Since |
+|---|---|---|
+| Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
+
+## W1 · Depth-driven sea (v1.131)
+- **The shape of the sea floor:** `tools/island/<island>_source.json` -> `sea_floor` (shelf width and depth, how fast it
+  drops, how deep it gets, rocky lumps). After a change run `python3 tools/island/make_island.py
+  tools/island/capraia_source.json` (Capraia) or `make_island2.py` (Giannutri, Palmaria), then rebuild the browser
+  version. Land does not change.
+- **The colour:** `godot/data/water.json` -> `depth`. `absorb` (red, green, blue: higher = that colour is lost sooner;
+  red highest gives turquoise over pale sand), `path`, `body_depth` (where the palette's shallow blue turns to its
+  deep blue), `deep_rich` and `deep_rich_mix` (how far the deep colour is pushed to a rich blue).
+- **What lies on the floor:** `floor_sand`, `floor_pebble`, `floor_weed`, `weed_amount`, `weed_size`, `weed_depth`,
+  `floor_rock`, `rock_relief`, `rock_steep`.
+- **Where waves break:** `break_ratio` (0.78: a wave breaks where it is higher than 0.78 times the depth) and
+  `break_scale` (more = the white break line reaches out over deeper water).
+
 ## Every switch the depth run added (v1.95 to v1.130)
 
 All are in **Test tools**. Since v1.130 they are gathered at the end of its list under two headings. "Off" means

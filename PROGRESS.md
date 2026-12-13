@@ -3004,3 +3004,28 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Fresh-start game (v1.130):** PASS, 91 of 91 steps in 99 days, no top-ups. Coin: d10 26, d30 25, d50 70, d70
   124, d90 85; peak 395, over 300 on 4 days. Graph: `godot/screenshots/review/v1.130-production.png`.
 - **Switches:** the table at the top of `TUNING.md`. Review entries: `REVIEW.md` v1.125 to v1.130.
+
+## Ocean run (13 Dec 2026 on, Claude Code, unattended): `claude/ocean-run-plan.md`
+
+### Session start, 13 Dec 2026 (Opus)
+- Set up from scratch (Godot 4.7.2 and web templates from GitHub, mesa Vulkan, xvfb, scipy). Baseline pictures, rule
+  tests (38 files, 0 failed) and the fresh start (PASS, 99 days) taken on v1.130 in a separate copy.
+- **Branch names:** `run/W1` already exists on GitHub from the island run (v1.68), so this run's chunks use
+  `run/ocean-W1`, `run/ocean-W2`, `run/ocean-W3`.
+- New fixed views for this run: `tools/run/ocean_views.sh` (o-harbour, o-cove, o-open, o-cliffs, o-far).
+
+### W1 · Depth-driven sea → v1.131 · Sea by depth
+- **Readings taken:** "a few metres of turquoise shelf" = a shelf about 6 m wide at about 2.2 m deep (wider in coves,
+  narrow under the west cliffs), then down to 15-30 m within about 14 m. "Bake a depth map next to the distance
+  map" = the depth is worked out once by the island tool (it needs the sea round the grid, which ends 4 m past
+  Capraia's tips) and saved as `<name>_floor.bin`; the game lays the files out like the shore map at start-up
+  (2-4 ms). "Weed patches" are drawn in the shader (noise between two depths), not stored. "Reef shapes from the
+  real sea floor" = rock where a lump stands up from the floor round it, or where the floor is steep.
+  "Wave height" for the break line = crest to trough of the rolling sea (twice the root of the squared heights).
+- `sea_depth` in the island files is now the flat bed far out (24 m); ground tiles stop at 6 m (`mesh_floor`),
+  since the solid water hides everything below. The roll calm-down near land stays by distance (sea.gd unchanged).
+- Tuning after the first pictures: shallows too pale and minty -> red absorbed faster, sand a little darker;
+  scattered white in the port cove -> break_scale 0.8.
+- Checks: rule tests 0 failed in 39 files (new sea_floor_test.gd). Fresh start PASS in 99 days, coin as v1.130.
+  Download 63,229,304 bytes (60.3 MiB, +0.7 MB). Browser frame time harbour 2034 -> 2076 ms, far 1487 -> 1399 ms.
+- On by default: the fixed views are clearly no worse (coves and cliff feet better; open sea and far view the same).
