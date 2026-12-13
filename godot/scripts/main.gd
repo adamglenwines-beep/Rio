@@ -253,6 +253,8 @@ static var wcfg := {}                    # data/water.json
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
+static var depth_sea := true             # ocean run W1: the sea coloured by its depth (data/water.json -> depth); off = by distance from land
+var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
 var town_sea: Sea                        # the harbour's sea
 var valley_sea: Sea                      # the valley's sea on the paths test
 var afloat_boats: Array = []             # kit boats on the water, handed to the sea so they ride it
@@ -2564,6 +2566,8 @@ func _island_ground(mat: Material) -> void:
 	var n := Island.n
 	var half := Island.half
 	var depth := float(Island.cfg.sea_depth)
+	var bed_depth := depth                                  # W1: the flat sea bed far out; the tiles stop at mesh_floor (the solid water hides the rest)
+	depth = minf(depth, float(Island.cfg.get("mesh_floor", depth)))
 	var parts := PackedVector3Array()
 	var hf := PackedFloat32Array()                          # the finished height at every point
 	parts.resize(n * n)
@@ -2621,7 +2625,7 @@ func _island_ground(mat: Material) -> void:
 	# one flat sea bed under everything, out to the horizon
 	var bed := MeshBuilder.new()
 	var s := 1400.0 if Island.isles.size() <= 1 else float(Island.sea.get("sea_bed_half", 2200.0))
-	bed.quad("field", Vector3(-s, -depth - 0.05, s), Vector3(s, -depth - 0.05, s), Vector3(s, -depth - 0.05, -s), Vector3(-s, -depth - 0.05, -s), Vector3.UP)
+	bed.quad("field", Vector3(-s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, s), Vector3(s, -bed_depth - 0.05, -s), Vector3(-s, -bed_depth - 0.05, -s), Vector3.UP)
 	var bi := MeshInstance3D.new()
 	bi.mesh = bed.commit({"field": mat})
 	bi.name = "IslandSeaBed"
@@ -2747,7 +2751,7 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 	var F: Dictionary = Island.sea.far
 	var n: int = s.n
 	var half: float = s.half
-	var depth := float(s.cfg.sea_depth)
+	var depth := minf(float(s.cfg.sea_depth), float(s.cfg.get("mesh_floor", s.cfg.sea_depth)))     # W1: tiles stop at mesh_floor
 	var parts := PackedVector3Array()
 	var hf := PackedFloat32Array()
 	parts.resize(n * n)
@@ -3156,11 +3160,27 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			pc_water = false
 		if not bool(wcfg.get("rolling", {}).get("on", true)) or OS.get_cmdline_user_args().has("--flatsea"):
 			rolling = false
+		if not bool(wcfg.get("depth", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nodepthsea"):
+			depth_sea = false
+		if OS.get_cmdline_user_args().has("--depthsea"):
+			depth_sea = true
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
 		m.set_shader_parameter(key, Color(wcfg[key][0], wcfg[key][1], wcfg[key][2]))
 	m.set_shader_parameter("bed_tex", load("res://textures/pebbles_c.jpg"))
+	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth
+	for key in D:
+		var v = D[key]
+		if key.begins_with("_") or key == "on":
+			continue
+		var sk: String = "depth_" + key if key in ["far", "absorb", "path"] else key
+		if v is Array and v.size() == 3:
+			m.set_shader_parameter(sk, Vector3(v[0], v[1], v[2]) if key == "absorb" else Color(v[0], v[1], v[2]))
+		elif v is Array and v.size() == 2:
+			m.set_shader_parameter(sk, Vector2(v[0], v[1]))
+		else:
+			m.set_shader_parameter(sk, float(v))
 	for key in wcfg.waves:
 		if not key in ["_about", "on", "town"]:
 			m.set_shader_parameter(key, float(wcfg.waves[key]))
@@ -3215,6 +3235,12 @@ func _shore_bake() -> void:
 			r = ShoreMap.build(self, 0.0, Vector2(-512.0, sz - 40.0), Vector2i(int(1024.0 / cell), int(128.0 / cell)), cell, [sea, field])
 		valley_water.set_shader_parameter("shore_tex", r.tex)
 		valley_water.set_shader_parameter("shore_rect", r.rect)
+		if PlotField.land == "island":                      # W1: the sea floor's height, laid out as the shore map
+			var t0 := Time.get_ticks_msec()
+			valley_water.set_shader_parameter("depth_tex", _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height()))
+			depth_ready = true
+			if OS.get_cmdline_user_args().has("--timing"):
+				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
 		if valley_sea:
 			valley_sea.set_shore(r.img, r.rect)
 		if OS.get_cmdline_user_args().has("--timing"):
@@ -3233,6 +3259,40 @@ func _shore_bake() -> void:
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (town): ", r.lines, " lines, ", r.ms, " ms")
 	_shore_switch()
+
+
+## Ocean run W1: the sea floor's height (metres, under 0 = under water) for every square of the shore
+## map, in the same layout (one 1 m square per pixel; each island's square with sea.json's
+## shore_margin of sea round it, packed as Island.pack(1)). Each island's depth file
+## (data/islands/<name>_floor.bin, made by tools/island/sea_floor.py) covers exactly that square;
+## an island without one (a stand-in) uses its own height grid. Elsewhere: the flat sea bed.
+func _depth_bake(w: int, h: int) -> ImageTexture:
+	var img := Image.create(w, h, false, Image.FORMAT_RF)
+	img.fill(Color(-float(Island.cfg.sea_depth), 0, 0))
+	img.convert(Image.FORMAT_RH)
+	var mg := float(Island.sea.get("shore_margin", 32.0))
+	var lo0 := Vector2(-(Island.half + mg), -(Island.half + mg))
+	for i in Island.isles.size():
+		var isl: Dictionary = Island.isles[i]
+		var hw: float = float(isl.half) + mg
+		var side := int(round(2.0 * hw))
+		var sq: Image = null
+		var path := "res://data/islands/%s_floor.bin" % str(isl.name)
+		if FileAccess.file_exists(path):
+			var bytes := FileAccess.get_file_as_bytes(path)
+			if bytes.size() == side * side * 2:
+				sq = Image.create_from_data(side, side, false, Image.FORMAT_RH, bytes)
+			else:
+				push_warning("%s is %d bytes; a %d x %d map was wanted (shore_margin changed? run tools/island again)" % [path, bytes.size(), side, side])
+		var at: Vector2 = (isl.at as Vector2) - Vector2(hw, hw)
+		if sq == null:                                   # a stand-in: its own grid, inside the margin
+			var m: int = isl.n
+			sq = Image.create_from_data(m, m, false, Image.FORMAT_RF, (isl.h as PackedFloat32Array).to_byte_array())
+			sq.convert(Image.FORMAT_RH)
+			at += Vector2(mg, mg)
+		var to: Vector2 = at + (isl.shift[1] as Vector2) - lo0 if Island.isles.size() > 1 else at - lo0
+		img.blit_rect(sq, Rect2i(0, 0, sq.get_width(), sq.get_height()), Vector2i(int(round(to.x)), int(round(to.y))))
+	return ImageTexture.create_from_image(img)
 
 
 ## The PC renderer's own water numbers (v1.41, water.json -> pc); off = the browser's.
@@ -3258,6 +3318,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("shore_on", 1.0 if shore_new else 0.0)
 			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
 			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
+			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
@@ -4730,6 +4791,16 @@ func _ui() -> void:
 		_shore_switch()
 		rlb.text = " Sea: rolling " if rolling else " Sea: flat ")
 	row.add_child(rlb)
+	if PlotField.land == "island":
+		var dsb := Button.new()
+		dsb.text = " Sea: depth colour " if depth_sea else " Sea: colour by distance "
+		dsb.tooltip_text = "Ocean run W1: the water's colour, the rock and sea grass seen through it and where waves break all come from the real depth of the sea floor (a shelf, then a steep drop to deep blue). Colour by distance = the look of v1.130. Needs Sea: rolling. Numbers in data/water.json under depth; flag --nodepthsea"
+		dsb.focus_mode = Control.FOCUS_NONE
+		dsb.pressed.connect(func():
+			depth_sea = not depth_sea
+			_shore_switch()
+			dsb.text = " Sea: depth colour " if depth_sea else " Sea: colour by distance ")
+		row.add_child(dsb)
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "

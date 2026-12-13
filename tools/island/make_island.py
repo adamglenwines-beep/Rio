@@ -79,7 +79,19 @@ for k in src.get("knolls", []):                                          # rock 
 h = np.where(beach > 0.02, h * (1 - beach) + np.minimum(h, 0.35 + 0.085 * dc) * beach, h)   # coves shelve gently
 depth = float(src["sea_depth"])
 shelf = 7.0 + 16.0 * ndimage.gaussian_filter(beach, 3)
-h = np.where(sd > 0, np.maximum(h, 0.05), -depth * sm(0, 1, -sd / shelf))
+floor_map = None
+if "sea_floor" in src:                                                   # ocean run W1: a steep, varied sea floor (tools/island/sea_floor.py)
+    import sea_floor
+    def beach_at(XX, ZZ):
+        b = np.zeros(XX.shape)
+        for c in src["coves"]:
+            if c["radius"] > 0:
+                ax, az = np.array(c["at"]) * S
+                b = np.maximum(b, np.exp(-(np.hypot(XX - ax, ZZ - az) / (c["radius"] * S)) ** 2))
+        return b
+    h, floor_map, floor_n = sea_floor.apply(src, np.maximum(h, 0.05), sd, beach_at, side, half, cell, outline, ss)
+else:
+    h = np.where(sd > 0, np.maximum(h, 0.05), -depth * sm(0, 1, -sd / shelf))
 
 # farm terraces on the east slopes
 T = src["terraces"]
@@ -103,6 +115,11 @@ out = os.path.join(root, "godot", "data", "islands", src["name"] + ".bin")
 with open(out, "wb") as f:
     for g in (h, tw, sd):
         f.write(g.astype("<f4").tobytes())
+if floor_map is not None:                                                # the depth map the game's water reads (W1)
+    fo = os.path.join(root, "godot", "data", "islands", src["name"] + "_floor.bin")
+    with open(fo, "wb") as f:
+        f.write(floor_map.tobytes())
+    print("wrote", fo, os.path.getsize(fo), "bytes;", floor_n, "x", floor_n, "half floats; deepest", round(float(-floor_map.min()), 1), "m")
 print("wrote", out, os.path.getsize(out), "bytes; grid", n, "x", n, "; highest", round(float(h.max()), 1), "m; land", int((sd > 0).sum() * cell * cell), "m2")
 
 # preview: shaded relief, terraces green, north up
@@ -111,6 +128,10 @@ rgb = np.zeros(X.shape + (3,))
 rgb[...] = np.array([0.62, 0.56, 0.42]) * lx[..., None]
 rgb[tw > 0.5] = np.array([0.45, 0.6, 0.3]) * lx[tw > 0.5][:, None]
 rgb[sd <= 0] = np.array([0.2, 0.55, 0.7]) * (0.6 + 0.4 * sm(-12, 0, sd[sd <= 0]))[:, None]
+if floor_map is not None:                                                # W1: the sea by depth (turquoise shelf, deep blue)
+    dd = np.clip(-h[sd <= 0], 0, 40)
+    k = sm(0, 1, dd / 3.0)[:, None]; k2 = sm(3, 16, dd)[:, None]
+    rgb[sd <= 0] = (np.array([0.45, 0.85, 0.80]) * (1 - k) + np.array([0.12, 0.45, 0.68]) * k) * (1 - k2) + np.array([0.04, 0.14, 0.40]) * k2
 for lev in range(10, 70, 10):
     edge = (h >= lev) ^ ndimage.binary_erosion(h >= lev); rgb[edge & (sd > 0)] *= 0.72
 pv = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).resize((n * 2, n * 2), Image.LANCZOS)

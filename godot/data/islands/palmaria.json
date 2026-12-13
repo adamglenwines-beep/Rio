@@ -4,7 +4,9 @@
  "file": "palmaria.bin",
  "half": 96,
  "cell": 1.0,
- "sea_depth": 4.0,
+ "sea_depth": 24.0,
+ "mesh_floor": 6.0,
+ "sea_depth_about": "W1 (ocean run): metres to the flat sea bed far out (the island's file drops to it; tools/island/sea_floor.py). The ground tiles stop where the floor is deeper than mesh_floor: the water is solid, and the water shader paints the floor below from the depth map.",
  "start_view": [
   -4,
   2,

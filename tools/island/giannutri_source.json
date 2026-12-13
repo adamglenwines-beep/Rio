@@ -4,7 +4,8 @@
 	"scale": 1.0,
 	"half": 120,
 	"cell": 1.0,
-	"sea_depth": 4.0,
+	"sea_depth": 24.0,
+	"sea_floor": {"_about": "Ocean run W1 (tools/island/sea_floor.py): the sea floor, in metres. A shelf shelf_width wide (plus cove_shelf in the coves, less by the share cliff_narrow under the west cliffs) sloping to shelf_depth; then a drop over drop_width (plus cove_drop in coves) to a deep floor wandering between deep_min and deep_max; wander_size: how big the patches of that wandering are. Rocky lumps up to `lumps` high, about lump_size across, starting lump_from out and never above lump_top under the surface. From flat_from (over flat_width) the floor settles on sea_depth, the flat sea bed under the whole sea. margin: metres of sea round the grid the depth map covers (= data/sea.json shore_margin).", "margin": 32, "shelf_width": 6.0, "cove_shelf": 16.0, "cliff_narrow": 0.65, "shelf_depth": 2.2, "drop_width": 14.0, "cove_drop": 14.0, "deep_min": 15.0, "deep_max": 30.0, "wander_size": 14.0, "lumps": 7.0, "lump_size": 3.5, "lump_from": 4.0, "lump_top": 1.2, "flat_from": 34.0, "flat_width": 14.0},
 	"contour": 5,
 	"outline": [
 		[

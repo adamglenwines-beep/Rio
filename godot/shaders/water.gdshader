@@ -86,6 +86,32 @@ uniform float lace_tile = 5.0;        // metres one copy of the foam net covers
 uniform float foam_spread = 3.5;      // the net of foam reaches this many foam widths out from the land
 uniform float crest_glint = 0.2;      // a thread of light along the wave tops
 
+// Ocean run W1: the sea by depth. depth_tex holds the sea floor's height (metres; under 0 is under
+// water) for every square of the shore map, laid out the same way (shore_rect, isle_spot), from each
+// island's depth file (tools/island/sea_floor.py). depth_on = 0 gives the look by distance above.
+// The colour is light off the sea floor seen through the water: each colour of light fades with
+// depth at its own rate (absorb; red goes first, so pale pebbles read turquoise in a metre or two),
+// mixed with the water's own colour (the palette's shallow, then its deep made richer).
+uniform sampler2D depth_tex : repeat_disable, filter_linear;
+uniform float depth_on = 0.0;
+uniform float depth_far = 24.0;               // metres of water where no map covers (between islands)
+uniform vec3 depth_absorb = vec3(0.50, 0.16, 0.12);   // how fast red, green and blue fade, per metre
+uniform float depth_path = 1.3;               // light goes down and back up, at a slant: this many times the depth
+uniform vec3 floor_sand : source_color = vec3(0.80, 0.76, 0.64);
+uniform float floor_pebble = 0.5;             // how much of the pebble picture shows in the sand
+uniform vec3 floor_rock : source_color = vec3(0.20, 0.19, 0.14);
+uniform vec3 floor_weed : source_color = vec3(0.07, 0.12, 0.06);
+uniform float weed_amount = 0.6;              // dark meadows of sea grass on the sandy floor
+uniform vec2 weed_depth = vec2(1.5, 26.0);    // between these depths
+uniform float weed_size = 22.0;               // metres across a patch, roughly
+uniform float rock_relief = 0.5;              // metres a lump stands above the floor round it to read as rock
+uniform float rock_steep = 0.55;              // slope (rise over run) from which the floor is bare rock
+uniform vec2 body_depth = vec2(2.0, 16.0);    // the water's own colour goes from the palette's shallow to its deep
+uniform vec3 deep_rich : source_color = vec3(0.02, 0.09, 0.30);
+uniform float deep_rich_mix = 0.35;           // the deep colour pushed this far towards a rich blue (not grey-green)
+uniform float break_ratio = 0.78;             // a wave breaks where its height is more than this times the depth
+uniform float break_scale = 1.0;              // the waves' height (from the rolling numbers) taken as this much for breaking
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
@@ -142,21 +168,55 @@ void fragment() {
 		float t = TIME;
 		vec3 spot = isle_spot(uv);
 		float sd = spot.z > 0.5 ? texture(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw).r : 1000.0;
+		vec2 suv = (spot.xy - shore_rect.xy) * shore_rect.zw;
+		float dep = -1.0;                                 // metres of water (W1); -1 = the look by distance
+		vec3 bed = texture(bed_tex, uv / bed_tile).rgb;
+		vec3 col;
+		vec3 pale = mix(shallow, lagoon_colour, lagoon_mix);
+		if (depth_on > 0.5) {
+		// ---- the sea by depth (ocean run W1) ----
+		dep = depth_far;
+		float relief = 0.0;
+		float steep = 0.0;
+		if (spot.z > 0.5) {
+			float e = 2.5 * shore_rect.z;                 // 2.5 m in the map
+			float e2 = 2.5 * shore_rect.w;
+			dep = max(-textureLod(depth_tex, suv, 0.0).r, 0.0);
+			float dx1 = -textureLod(depth_tex, suv + vec2(e, 0.0), 0.0).r;
+			float dx0 = -textureLod(depth_tex, suv - vec2(e, 0.0), 0.0).r;
+			float dz1 = -textureLod(depth_tex, suv + vec2(0.0, e2), 0.0).r;
+			float dz0 = -textureLod(depth_tex, suv - vec2(0.0, e2), 0.0).r;
+			relief = (dx1 + dx0 + dz1 + dz0) * 0.25 - dep;      // + where the floor stands up from what is round it
+			steep = length(vec2(dx1 - dx0, dz1 - dz0)) / 5.0;
+		}
+		// what lies on the floor: pale sand and pebbles, dark sea-grass meadows, rock on lumps and drops
+		vec3 sand = mix(floor_sand, bed * 1.25, floor_pebble);
+		float wn1 = texture(noise_tex, uv / (weed_size * 6.0) + vec2(0.53, 0.29)).r * 0.65 + texture(noise_tex, uv / (weed_size * 1.7) + vec2(0.17, 0.71)).g * 0.35;
+		float weed = smoothstep(0.50, 0.56, wn1) * smoothstep(weed_depth.x, weed_depth.x + 1.0, dep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, dep)) * weed_amount;
+		float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief), smoothstep(rock_steep, rock_steep * 1.8, steep));
+		rock = clamp(rock * smoothstep(0.3, 1.2, dep) + 0.0, 0.0, 1.0);
+		float rn = texture(noise_tex, uv * 0.31 + vec2(0.41, 0.07)).b;
+		vec3 fl = mix(sand, floor_weed * (0.8 + 0.4 * rn), weed);
+		fl = mix(fl, floor_rock * (0.7 + 0.6 * rn), rock);
+		// seen through the water: each colour fades at its own rate on the way down and back
+		vec3 trans = exp(-depth_absorb * dep * depth_path);
+		vec3 body = mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, dep));
+		col = fl * trans + body * (1.0 - trans);
+		} else {
 		// colour by distance from land: turquoise shallows, the palette's shallow blue, then its
 		// deep blue. The edges of the zones wander so they do not follow the coast like contour lines.
 		vec3 w1 = texture(noise_tex, uv * 0.011 + vec2(0.37, 0.11)).rgb;
 		vec3 w2 = texture(noise_tex, uv * 0.047 + vec2(0.71, 0.53)).rgb;
 		float sdw = max(sd + ((w1.r - 0.5) * zone_wobble + (w2.g - 0.5) * zone_wobble * 0.4) * smoothstep(0.0, 8.0, sd), 0.0);
-		vec3 pale = mix(shallow, lagoon_colour, lagoon_mix);
-		vec3 col = mix(pale, shallow, smoothstep(zone_shallow * 0.15, zone_shallow, sdw));
+		col = mix(pale, shallow, smoothstep(zone_shallow * 0.15, zone_shallow, sdw));
 		col = mix(col, deep * deep_gain, smoothstep(zone_shallow * 0.8, deep_at, sdw));
 		// rock and weed on the sea floor, seen through the shallows
 		float rk = texture(noise_tex, uv * 0.043 + vec2(0.19, 0.83)).g * 0.6 + texture(noise_tex, uv * 0.127).b * 0.4;
 		float reef = smoothstep(0.55, 0.64, rk) * (1.0 - smoothstep(reef_reach * 0.45, reef_reach, sd)) * smoothstep(0.8, 3.5, sd);
 		col = mix(col, col * vec3(0.50, 0.74, 0.62), reef * reef_amount);
 		// the pebbled bed at the very edge
-		vec3 bed = texture(bed_tex, uv / bed_tile).rgb;
 		col = mix(col, bed * 1.25 * mix(vec3(1.0), pale * 2.2, 0.35), bed_amount * (1.0 - smoothstep(0.0, bed_reach, sdw)));
+		}
 
 		// the waves: their true slope for the light, their height for colour
 		float rc = roll_calm(rest);
@@ -202,6 +262,16 @@ void fragment() {
 		// breaking lines travelling in to the shore (as v1.40), now as lace too
 		float ph = fract(sd / break_length + t / break_period + n1.g * 0.55);
 		float zone = smoothstep(0.15, 1.2, sd) * (1.0 - smoothstep(break_reach * 0.45, break_reach, sd));
+		if (dep >= 0.0) {
+			// W1: where the water is shallow enough for the waves to break: height > break_ratio x depth.
+			// The waves' height is twice the root of their heights squared (crest to trough of the sea).
+			float hh = 0.0;
+			for (int i = 0; i < roll_count; i++) {
+				hh += roll_a[i].w * roll_a[i].w;
+			}
+			float hb = 2.0 * sqrt(hh) * break_scale / break_ratio;    // the depth where breaking starts
+			zone = smoothstep(0.05, 0.3, dep) * smoothstep(0.15, 0.8, sd) * (1.0 - smoothstep(hb * 0.75, hb, dep));
+		}
 		float along = smoothstep(0.36, 0.62, texture(noise_tex, uv * 0.045 + vec2(t * 0.004, 0.0)).r);
 		float brk = max(1.0 - smoothstep(0.03, 0.12, ph), (1.0 - smoothstep(0.0, 0.32, ph)) * 0.62) * zone * along * break_amount;
 		// and on the sharpest crests of the open sea
