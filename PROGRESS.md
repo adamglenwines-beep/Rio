@@ -3306,3 +3306,8 @@ Checklist:
   lanes" and "boat courses" are one box (the lanes are shown as the courses the boats take). Plain discs for spots
   with no icon yet.
 - Checked: `--layersclick` PASS; fresh start PASS; rule tests 0 failed.
+
+### v1.160 · Test tools in one window (item 6)
+- **Decided without asking:** switches are moved (not copied) into the window, sorted onto tabs by keywords in data;
+  the old layout stays behind `--oldtesttools`. The Movers switch stays in the Menu (Adam's item D said Menu).
+- Checked: `--switchtest` PASS through the window; UI check 0 faults; fresh start PASS; rule tests 0 failed.

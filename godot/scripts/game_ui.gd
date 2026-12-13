@@ -33,6 +33,9 @@ var menu: PanelContainer
 var saves_box: VBoxContainer
 var movers_btn: Button                       # follow-on D: Menu, Movers on/off
 var map_btn: Button                          # overnight 5: Map layers
+var test_window: PanelContainer              # overnight 6: the Test tools, one window with tabs
+var test_tabs: TabContainer
+var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
@@ -468,10 +471,103 @@ func set_test(on: bool) -> void:
 	test_open = on
 	if test_btn:
 		style_button(test_btn, on)
+	if test_window != null:                                   # overnight 6: one window; nothing else spread over the game
+		test_window.visible = on and not hidden
+		if field and field.old_panel:
+			field.old_panel.visible = not Play.on
+		if test_tools.is_valid():
+			test_tools.call(not Play.on and not hidden)
+		return
 	if field and field.old_panel:
 		field.old_panel.visible = on or not Play.on
 	if test_tools.is_valid():
 		test_tools.call((on or not Play.on) and not hidden)
+
+
+## Overnight 6: gather every test switch (the row across the top, the time strip, the old right-hand
+## panel) into one window with tabs and a filter. The controls are moved, not copied, so each keeps
+## what it does. `exclude`: the game's own tools (they are on the bottom bar).
+func build_test_window(sources: Array, exclude: Array) -> void:
+	var T: Dictionary = cfg.get("test_window", {})
+	test_window = PanelContainer.new()
+	test_window.name = "TestToolsWindow"
+	test_window.set_anchors_preset(Control.PRESET_CENTER)
+	var sz := Vector2(float(T.get("size", [860, 560])[0]), float(T.get("size", [860, 560])[1]))
+	test_window.custom_minimum_size = sz
+	test_window.offset_left = -sz.x * 0.5
+	test_window.offset_top = -sz.y * 0.5
+	test_window.offset_right = sz.x * 0.5
+	test_window.offset_bottom = sz.y * 0.5
+	test_window.add_theme_stylebox_override("panel", panel_style())
+	test_window.visible = false
+	add_child(test_window)
+	var v := VBoxContainer.new()
+	test_window.add_child(v)
+	var top := HBoxContainer.new()
+	v.add_child(top)
+	var title := style_label(Label.new(), "heading")
+	title.text = "Test tools"
+	top.add_child(title)
+	test_filter = LineEdit.new()
+	test_filter.placeholder_text = "Filter: type part of a switch's name"
+	test_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	test_filter.name = "TestFilter"
+	top.add_child(test_filter)
+	_button(top, "Close", "Close the test tools (they stay as they are).", func(): set_test(false))
+	test_tabs = TabContainer.new()
+	test_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	test_tabs.name = "TestTabs"
+	v.add_child(test_tabs)
+	var pages := {}
+	for tab in T.get("tabs", ["Look", "Sea", "Rules", "Time", "Debug"]):
+		var sc := ScrollContainer.new()
+		sc.name = str(tab)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		test_tabs.add_child(sc)
+		var flow := HFlowContainer.new()
+		flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(flow)
+		pages[str(tab)] = flow
+	var found := []
+	for src in sources:
+		var todo: Array = [src]
+		while not todo.is_empty():
+			var nd: Node = todo.pop_front()
+			if nd is BaseButton or nd is Range:
+				if not exclude.has(nd):
+					found.append(nd)
+				continue
+			if nd is Label and str(nd.name) == "TimeLabel":
+				found.append(nd)
+				continue
+			todo.append_array(nd.get_children())
+	for c in found:
+		var tab := _test_tab(c, T)
+		(c as Node).get_parent().remove_child(c)
+		(pages[tab] as Node).add_child(c)
+	test_filter.text_changed.connect(func(t: String):
+		var q := t.strip_edges().to_lower()
+		for tab2 in pages:
+			for c2 in (pages[tab2] as Node).get_children():
+				var tx := str(c2.get("text") if c2.get("text") != null else "") + " " + str(c2.get("tooltip_text") if c2.get("tooltip_text") != null else "")
+				(c2 as Control).visible = q == "" or tx.to_lower().contains(q))
+
+
+## Overnight 6: which tab a test switch goes on, by words in its name and tip (ui.json test_window).
+func _test_tab(c: Node, T: Dictionary) -> String:
+	if c is Range or str(c.name) == "TimeLabel":
+		return "Time"
+	var tx := (str(c.get("text")) + " " + str(c.get("tooltip_text"))).to_lower()
+	var name := str(c.get("text")).to_lower()
+	for tab in ["Time", "Sea", "Look", "Rules"]:
+		for w in (T.get("words", {}) as Dictionary).get(tab, []):
+			if name.contains(str(w)):
+				return tab
+	for tab in ["Sea", "Look", "Rules"]:
+		for w in (T.get("words", {}) as Dictionary).get(tab, []):
+			if tx.contains(str(w)):
+				return tab
+	return "Debug"
 
 
 ## The share of families with a need met, or -1 with no families.
@@ -547,7 +643,7 @@ func update() -> void:
 		return
 	visible = Play.on and not hidden
 	if field.old_panel:
-		field.old_panel.visible = test_open or not Play.on
+		field.old_panel.visible = (test_open and test_window == null) or not Play.on   # overnight 6: in the game its switches live in the Test tools window
 	if not Play.on:
 		return
 	Coin.ready()

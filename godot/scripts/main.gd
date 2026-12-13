@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.159 · Map layers"
+const VERSION := "v1.160 · Test tools in one window"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -427,6 +427,12 @@ func _ready() -> void:
 			if l:
 				l.visible = on
 		field.game_ui.set_test(OS.get_cmdline_user_args().has("--testtools"))
+		if Play.on and not OS.get_cmdline_user_args().has("--oldtesttools"):   # overnight 6: one Test tools window with tabs
+			var gu = field.game_ui
+			var make := func():
+				gu.build_test_window([get_node("UI"), field.old_panel], [field.draw_btn, field.delete_btn, field.approve_btn, field.use_btn, field.place_btn])
+				gu.set_test(OS.get_cmdline_user_args().has("--testtools"))
+			make.call_deferred()
 	if opening and Play.on:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
 		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
@@ -876,11 +882,30 @@ func _ready() -> void:
 				print("Movers: at %.1f h: %s, update %d us a frame" % [field.day_hour(), str(field.movers.counts()), field.movers.frame_us])
 			get_tree().quit()
 		if arg == "--switchtest" and field and field.game_ui:   # Adam's bug 2: press every Test tools switch twice (on, then back)
-			field.game_ui.set_test(true)
 			for fr in 3:
 				await get_tree().process_frame
+			if field.game_ui.test_window != null and not field.game_ui.test_window.visible:
+				(field.game_ui.test_btn as Button).pressed.emit()        # overnight 6: opened through its button, as the mouse does
+			else:
+				field.game_ui.set_test(true)
+			for fr in 3:
+				await get_tree().process_frame
+			if field.game_ui.test_window != null and _sw_count == 0:     # the filter box: only matching switches stay
+				var tf: LineEdit = field.game_ui.test_filter
+				tf.text = "sea"
+				tf.text_changed.emit("sea")
+				var shown := 0
+				var wrong := 0
+				for b2 in field.game_ui.test_window.find_children("*", "BaseButton", true, false):
+					if b2.get_parent().get_parent() is ScrollContainer and (b2 as Control).visible:
+						shown += 1
+						if not ((b2 as Button).text + " " + (b2 as Button).tooltip_text).to_lower().contains("sea"):
+							wrong += 1
+				print("Switch test: filter 'sea' leaves %d switches, %d of them without 'sea'" % [shown, wrong])
+				tf.text = ""
+				tf.text_changed.emit("")
 			var skip := ["Back to the town", "Paths and plots", "New game", "Game rules", "Quit", "Close", "Load", "Save", "Slot", "Autosave"]
-			var roots: Array = [field.get_node("PlotUI"), get_node("UI")]
+			var roots: Array = [field.game_ui.test_window] if field.game_ui.test_window != null else [field.get_node("PlotUI"), get_node("UI")]
 			var found := []
 			while not roots.is_empty():
 				var nd: Node = roots.pop_back()
@@ -5453,6 +5478,7 @@ func _ui() -> void:
 		play.text = " Pause " if time_playing else " Play day ")
 	trow.add_child(play)
 	time_label = Label.new()
+	time_label.name = "TimeLabel"                            # overnight 6: it goes on the Test tools' Time tab
 	time_label.add_theme_color_override("font_color", Color(1, 1, 1))
 	time_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	trow.add_child(time_label)

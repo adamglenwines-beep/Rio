@@ -1,0 +1,3 @@
+Switch test: filter 'sea' leaves 14 switches, 0 of them without 'sea'
+Switch test: 63 buttons pressed twice each, 4 rebuilt the scene (Ground: island (Capraia), Other islands dressed: on, Natural terraces: on, Crooked: off)
+Switch test: done (any SCRIPT ERROR above is a fault)

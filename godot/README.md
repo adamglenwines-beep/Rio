@@ -1540,6 +1540,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.160 · Test tools in one window (13 Dec 2026, overnight run, item 6)
+- Adam: the Test tools were "stupidly busy" (a row of look switches across the top, a time strip at the bottom, a
+  long right-hand panel mixing game tools and test switches). In the game they are now **one window**, closed by
+  default (Test tools button), centred, with a **filter box** and tabs **Look, Sea, Rules, Time, Debug**. Nothing else
+  is spread over the game view. The game's own tools (roads, approve, build, functions) are only on the bottom bar.
+- `GameUI.build_test_window(sources, exclude)` moves every switch (button or slider) from the old row, the time strip
+  and the old panel into the window, so each keeps its handler; the tab is chosen by words in its name, then its tip
+  (`ui.json test_window.words`); anything else goes on Debug. `--oldtesttools` keeps the old layout. The test
+  scenes (not the game) are unchanged.
+- `--switchtest` now opens the window with its button, checks the filter ("sea" leaves 14 switches, all matching) and
+  presses every switch in it on and back off: 63 switches, 0 script errors (four rebuild the scene; the test carries on).
+- Honest read: some tab choices are by keyword and will be imperfect (a "6" view button sits on Look); the filter
+  finds anything.
+
 ## v1.159 · Map layers (13 Dec 2026, overnight run, item 5)
 - A **Map** button in the top bar (next to Menu) opens tick boxes, like Manor Lords' overlay menu: resource spots,
   springs, reach rings (the old Reach view, all needs), boat courses and sea lanes. State: `MapLayers`

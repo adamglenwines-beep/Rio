@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.160 | Test tools in one window | Test tools open as one window with tabs (Look, Sea, Rules, Time, Debug) and a filter box; nothing else covers the game. | --oldtesttools | |
 | v1.159 | Map layers | A Map button (top right) with tick boxes: resource spots, springs, reach rings, boat courses. Zoomed right out, resource spots show as round icons; hover one for its name. | Map button | |
 | v1.158 | How to found a town | Click your boat at the dock to get its page; while a boat is loaded, gold "found a town here" signs stand over free springs on charted islands; clicking an uncharted island tells you to explore it and opens the dock; a "How:" line on the dock's New town page. | none | |
 | v1.157 | Your boats at the dock | Boats your town owns but is not using lie at its dock (or off its boatyard); a boat loaded to found a town waits there with its cargo on deck. | none | |
