@@ -5200,8 +5200,9 @@ var _pal_n := 0
 static var _save_test_before := ""
 
 
-## v1.141: the town in a few numbers, for the save test: lanes, placed things, approved plots,
-## families, each family level, and each town's purse and stock.
+## v1.141: the town in a few numbers, for the save test: lanes, placed things (with each piazza's
+## height and size), approved plots, families, each family level, routes, voyages, camps, and each
+## town's purse, stock and boats.
 func _save_sum() -> String:
 	var lv := {}
 	for k in field.households.levels:
@@ -5211,14 +5212,38 @@ func _save_sum() -> String:
 		var b := Towns.book(t)
 		var sk: Array = b.stock.keys()
 		sk.sort()
-		tw.append("%s purse %d stock %s" % [str(b.name), int(b.purse), str(sk.map(func(k): return "%s=%s" % [k, b.stock[k]]))])
-	var keys: Array = field.households.levels.keys()
-	keys.sort()
-	print("Save test: level keys " + str(keys))
-	return "paths %d | services %d | approved %d | homes %d | families %d | day %d | levels %s | houses %d | %s" % [
-		field.plots.paths.size(), field.services.size(), Play.approved.size(), Play.homes.size(), Play.arrived,
-		Records.today, str(lv), field.plots.houses.size(), "; ".join(tw)]
+		tw.append("%s purse %d level %d boats %s stock %s" % [str(b.name), int(b.purse), int(b.get("level", 1)), str(b.get("boats", {})),
+			str(sk.map(func(k): return "%s=%d" % [k, int(b.stock[k])]))])
+	var wells := []
+	var camps := 0
+	var sites := 0
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)):
+			wells.append("%.1f/%.1f" % [float(sv.get("pad_y", -99.0)), Towns.radius_at(sv.at)])
+		if sv.has("outpost"):
+			camps += 1
+		if sv.has("site"):
+			sites += 1
+	return "paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
+		field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
+		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw)]
 
+
+## v1.141: play `days` days of the game's own clock (no player moves), for the save test.
+func _save_test_days(days: int) -> void:
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	for d in days:
+		var d0 := Coin.rent_days
+		var guard := 0
+		while Coin.rent_days == d0 and guard < 180:
+			guard += 1
+			field._play_tick(day_s / 60.0)
+
+
+## v1.141 (--play --freshstart --freshdays=N --savetest): save, play 5 more days, load the save
+## (the scene is rebuilt from it), check the town is as it was when saved, play the same 5 days
+## again and compare. PASS = the loaded town matches; the 5-day comparison is printed as well.
+static var _save_test_after := ""
 
 func _save_test() -> void:
 	if _save_test_before == "":
@@ -5229,12 +5254,26 @@ func _save_test() -> void:
 			get_tree().quit()
 			return
 		print("Save test: file %d bytes" % FileAccess.get_file_as_string(SaveGame.path("test")).length())
+		_save_test_days(5)
+		_save_test_after = _save_sum()
 		field.load_game("test")
 		return
 	await get_tree().process_frame
 	var after := _save_sum()
-	print("Save test: after:  " + after)
-	print("Save test: %s" % ("PASS" if after == _save_test_before else "FAIL (differs)"))
+	print("Save test: loaded: " + after)
+	var ok := after == _save_test_before
+	if not ok:
+		var a := _save_test_before.split(" | ")
+		var b := after.split(" | ")
+		for k in mini(a.size(), b.size()):
+			if a[k] != b[k]:
+				print("Save test: differs: was [%s] now [%s]" % [a[k], b[k]])
+	_save_test_days(5)
+	var later := _save_sum()
+	print("Save test: 5 days on, kept game:   " + _save_test_after)
+	print("Save test: 5 days on, loaded game: " + later)
+	print("Save test: the next 5 days %s" % ("match" if later == _save_test_after else "differ (see above)"))
+	print("Save test: %s" % ("PASS" if ok else "FAIL (differs)"))
 	get_tree().quit()
 
 

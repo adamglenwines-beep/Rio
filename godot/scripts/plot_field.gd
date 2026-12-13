@@ -239,8 +239,8 @@ func _ready() -> void:
 	for s in saved_services:
 		if s.land == land:
 			var back := {"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])}
-			for k in ["dir", "level", "town", "site"]:
-				if s.has(k):
+			for k in s:                                       # v1.141: every saved detail (piazza height and size, footings, outposts...)
+				if k != "land":
 					back[k] = s[k]
 			services.append(back)
 	if Play.on:
@@ -3129,9 +3129,11 @@ func _save_services() -> void:
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
-		for k in ["dir", "level", "town", "site"]:
-			if s.has(k):
-				keep[k] = s[k]
+		for k in s:                                           # v1.141: every detail that can be written (was: dir, level, town, site)
+			if not keep.has(k):
+				var c: Variant = SaveGame._clean(s[k])
+				if c != null:
+					keep[k] = c
 		saved_services.append(keep)
 
 
