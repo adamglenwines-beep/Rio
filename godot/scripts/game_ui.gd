@@ -602,8 +602,10 @@ func detail(id: String) -> String:
 	Households.ready()
 	var hh: Dictionary = field.shown()
 	if id == "coin":
-		var t: String = "Coin%s\nIn the purse: %d\n%s" % [_of_town(), Coin.purse, field.coin_lines().split("\n")[1]]
-		t += "\nRent by family: poor %d, getting by %d, prosperous %d" % [int(Coin.cfg.rent.poor), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]
+		var bands: Dictionary = hh.get("bands", {})
+		var t: String = "Coin%s\nIn the purse: %d" % [_of_town(), Coin.purse]
+		t += "\n" + str(cfg.get("coin_tip", "Poor families pay %d rent: %d of %d are poor. Getting by pays %d, prosperous %d.")) % [int(Coin.cfg.rent.poor), int(bands.get("poor", 0)), int(hh.get("families", 0)), int(Coin.cfg.rent.getting_by), int(Coin.cfg.rent.prosperous)]   # issue 17: up front
+		t += "\n%s" % field.coin_lines().split("\n")[1]
 		t += "\n\nCosts"
 		for k in field.service_order():
 			t += "\n  %s: %s, upkeep %d" % [str(Households.cfg.services[k].name), Coin.price(k), Coin.upkeep([k])]

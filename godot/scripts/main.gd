@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -849,8 +849,58 @@ func _ready() -> void:
 			var txt := _all_label_text(field.picker_box) if field.picker_box else ""
 			if txt == "":
 				print("Well click: picker shown %s, note '%s', hover %s ok %s, well at %s" % [field.picker.visible if field.picker else false, field.note, field._hover, field._hover_ok, w])
-			var okw := txt.contains("Houses at level 2 or more") and txt.contains("Town level")
+			var cnt: Dictionary = field.town_counts(0)              # issue 17: the town card's tiles match the town's counts
+			var okw := txt.contains("Town level") and field.picker_box.find_child("WellCard", true, false) != null
+			for k in ["l2", "l3", "l4", "l5", "families"]:
+				var tile: Node = field.picker_box.find_child("Count_" + k, true, false)
+				okw = okw and tile != null and int(tile.get_meta("have", -1)) == int(cnt.get(k, 0))
+			okw = okw and field.game_ui.check(field.picker) == 0
+			for wa in OS.get_cmdline_user_args():
+				if wa.begins_with("--wellshot="):
+					await get_tree().process_frame
+					get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--wellshot="))
 			print("Well click: %s: %s" % ["PASS" if okw else "FAIL", (txt.substr(txt.find("Town level"), 300) if txt.find("Town level") >= 0 else txt.left(300)).replace("\n", " | ")])
+			get_tree().quit()
+		if arg == "--storeclick" and field:                 # issue 15: a store house's line per stall, through the clicks
+			var b0 := Towns.book(0)
+			b0.purse = int(b0.purse) + 2000
+			b0.stock["stone"] = int(b0.stock.get("stone", 0)) + 200
+			b0.stock["wood"] = int(b0.stock.get("wood", 0)) + 200
+			var w0: Vector2 = b0.at
+			var put := Vector2.INF
+			for r in [30.0, 40.0, 50.0, 60.0, 75.0, 90.0]:
+				for k in 12:
+					var at: Vector2 = w0 + Vector2.from_angle(TAU * k / 12.0) * r
+					if field.place_service("store_house", at) == "":
+						put = at
+						break
+				if put != Vector2.INF:
+					break
+			var msg := "no store house could be placed"
+			var oks := false
+			if put != Vector2.INF:
+				field.refresh(false)                                 # the day's trades are worked out again with the store in place
+				var sv: Dictionary = {}
+				for s2 in field.services:
+					if str(s2.kind) == "store_house":
+						sv = s2
+				field.set_tool("select")
+				await _click_world(Vector3((sv.at as Vector2).x, field.height(sv.at.x, sv.at.y) + 1.0, (sv.at as Vector2).y))
+				var lines := []
+				for bt in field.picker_box.find_children("Supply_*", "Button", true, false):
+					lines.append((bt as Button).text.strip_edges())
+				var good_words := lines.all(func(t): return t.contains("got ") or t.contains("nothing today") or t.contains("switched off"))
+				var off_ok := true
+				if not lines.is_empty():
+					var first: Button = field.picker_box.find_children("Supply_*", "Button", true, false)[0]
+					var nm := first.name
+					await _click_control(first)
+					await get_tree().process_frame
+					var again := field.picker_box.find_child(nm, true, false) as Button
+					off_ok = again != null and again.text.contains("switched off")
+				oks = good_words and off_ok
+				msg = "%d stall line(s): %s; after a click on the first: %s" % [lines.size(), " | ".join(PackedStringArray(lines)), "switched off" if off_ok else "NOT switched off"]
+			print("Store click: %s: %s" % ["PASS" if oks else "FAIL", msg])
 			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures
 			await _house_card_test(arg.trim_prefix("--housecard").trim_prefix("="))

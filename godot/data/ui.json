@@ -628,6 +628,42 @@
    "family": "Floor %d family · level %d · %s",
    "close_tip": "Close (Esc)"
   },
-  "alpha": 0.985
+  "alpha": 0.985,
+  "well_words": {
+   "about": "Issue 17 (v1.164): the words of the town card at the well.",
+   "unnamed": "This town",
+   "sub": "Town level %d of %d · %s · %d famil%s",
+   "missing": "Next, %s: %d thing%s still wanted",
+   "ready": "Next, %s: everything is there",
+   "top": "Top town level: %d",
+   "houses": "Houses %s",
+   "families": "Families",
+   "purse": "Coin",
+   "stone": "Stone",
+   "needs_head": "Families who have each need",
+   "food": "Food they brought: %d family-days.",
+   "due": "%d settler famil%s still to come: approve plots round this well.",
+   "perks": "Perks: %s. Points to spend: %d.",
+   "no_perks": "none yet"
+  }
+ },
+ "coin_tip": "Poor families pay %d rent: %d of your %d families are poor. Getting by pays %d a rent day, prosperous %d.",
+ "store_words": {
+  "about": "Issue 15 (v1.164): a store house's line for each stall in its reach.",
+  "off": "switched off (press to supply it)",
+  "got": "got %s for %d families today",
+  "none_in": "nothing today: no %s came into this store",
+  "none": "nothing today",
+  "waited": "; %d more waited for a carrier"
+ },
+ "carry_words": {
+  "about": "Issue 13 (v1.164): the production screen's carrying line for the chosen good (units carried on the last day).",
+  "head": "Carried on the last day: %s.",
+  "own": "%d by the makers themselves",
+  "porter": "%d by porters (families with no work)",
+  "mule": "%d by mule",
+  "cart": "%d by cart",
+  "nothing": "nothing",
+  "waited": "%d waited for a carrier."
  }
 }

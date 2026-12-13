@@ -6602,6 +6602,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
 				body.text += "\nThat town has no stone to send: it needs quarry families."
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
+	elif Towns.is_well(str(s.kind)) and Play.on and bool(Towns.cfg.town_levels.on) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
+		title.visible = false
+		body.text = ""
+		body.visible = false
+		picker.add_theme_stylebox_override("panel", HouseCard.frame_style())
+		HouseCard.well(self, int(s.get("town", 0)), picker_box)
 	elif Towns.is_well(str(s.kind)) and Play.on:                # each town's own numbers (T2)
 		body.text = town_lines(int(s.get("town", 0)))
 		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
@@ -6701,6 +6707,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
+	var store_mine := {}
 	if Trades.cfg.get("stores", {}).has(s.kind):                # a store house (A2): what it holds and which stalls it supplies
 		body.text = "Producers in reach carry their goods here, and it passes them to the stalls you choose below."
 		var mine := {}
@@ -6715,6 +6722,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				held.append("%s for %d families (%d passed on)" % [g, int(mine.stock[g]), int(mine.passed.get(g, 0))])
 			body.text += "\nBrought by %d producer famil%s: %s" % [int(mine.carriers), "y" if int(mine.carriers) == 1 else "ies", ", ".join(held) if not held.is_empty() else "nothing yet"]
 			store_links = mine.links
+			store_mine = mine
 		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
 		if store_links.is_empty():
 			body.text += "\nNo stall is within its reach."
@@ -6732,7 +6740,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			refresh(false)
 			_fill_service_popup(s)), bool(l.on))
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), "supplied" if l.on else "NOT supplied"]
+		lb.text = " %s  %s, %d m by lane: %s " % ["»" if l.on else " ", str(Households.cfg.services[sv.kind].name).capitalize(), int(round(float(l.effort))), store_link_words(store_mine, l)]
 		lb.name = "Supply_%d" % int(l.stall)
 	if s.has("site") and bool(s.site.get("boat", false)) and not boat_load.is_empty():   # J3: another boat for this site
 		var sb := GameUI.style_button(_button(picker_box, " Send the loaded %s here " % str(Voyages.cfg.boats[boat_load.boat].name), "The boat waiting at the dock sails to this site.", func():
@@ -6970,7 +6978,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 			var held: bool = (tb.get("perks", []) as Array).has(pk.id)
 			if not held and int(tb.get("points", 0)) < 1:
 				continue
-			var pb := GameUI.style_button(_button(picker_box, " %s %s: %s " % ["✓" if held else "Take", str(pk.name), str(pk.text)], "A perk costs one development point. A town earns a point with each new level.", func():
+			var short_perk: bool = picker_box.find_child("WellCard", true, false) != null   # issue 17: on the town card, the name only; the rest in the tooltip
+			var pb := GameUI.style_button(_button(picker_box, (" %s %s " % ["✓" if held else "Take", str(pk.name)]) if short_perk else (" %s %s: %s " % ["✓" if held else "Take", str(pk.name), str(pk.text)]), ("%s: %s\n" % [str(pk.name), str(pk.text)] if short_perk else "") + "A perk costs one development point. A town earns a point with each new level.", func():
 				take_perk(int(s.get("town", 0)), str(pk.id))
 				_fill_service_popup(s)), held)
 			pb.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -6989,6 +6998,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var lh := level_heights(s.at)
 		var lsp := Levelling.spread(lh)
 		body.text += "\nThe piazza is levelled at %.1f m (the ground under it runs from %.1f to %.1f m)." % [float(s.pad_y), float(lsp.lo), float(lsp.hi)]
+		body.text = body.text.strip_edges()
+		body.visible = true
 		for up in [true, false]:
 			var ny := Levelling.clamp_y(lh, float(s.pad_y) + (1.0 if up else -1.0) * float(Levelling.cfg.nudge))
 			var more := maxi(0, Levelling.cost(lh, ny) - Levelling.cost(lh, float(s.pad_y)))
@@ -7012,7 +7023,33 @@ func _fill_service_popup(s: Dictionary) -> void:
 			remove_service(s.at)
 			close_picker()))
 	GameUI.style_button(_button(picker_box, " Close  (Esc) ", "Close this.", close_picker))
+	if picker_box.find_child("WellCard", true, false) != null:   # issue 17: the town card's needs list scrolls so it all fits
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.custom_minimum_size.x = 40
+		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 	picker.visible = true
+
+
+## Issue 15: a store house's line for one stall: what arrived today, or why nothing did.
+func store_link_words(st: Dictionary, l: Dictionary) -> String:
+	var W: Dictionary = GameUI.cfg.get("store_words", {})
+	var good := str(trade.stalls[l.stall].get("good", ""))
+	var gname := str(Trades.cfg.goods.get(good, {}).get("name", good)) if Trades.cfg.goods.get(good, {}) is Dictionary else good
+	if not bool(l.on):
+		return str(W.get("off", "switched off (press to supply it)"))
+	var key := "%s/%d" % [good, int(l.stall)]
+	var got := int(st.get("gave", {}).get(key, 0))
+	var waited := int(st.get("short", {}).get(key, 0))
+	var t := ""
+	if got > 0:
+		t = str(W.get("got", "got %s for %d families today")) % [gname, got]
+	elif int(st.get("stock", {}).get(good, 0)) <= 0:
+		t = str(W.get("none_in", "nothing today: no %s came into this store")) % gname
+	else:
+		t = str(W.get("none", "nothing today"))
+	if waited > 0:
+		t += str(W.get("waited", "; %d more waited for a carrier")) % waited
+	return t
 
 
 ## What the picker says about a house under its heading.

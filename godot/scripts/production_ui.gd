@@ -328,6 +328,29 @@ func _fill_limits() -> void:
 			said.call(Limits.copy(Towns.book(), all), "in all"))
 
 
+## Issue 13: one line on how a good was carried on the last day in these towns: by its makers, by
+## porters (families with no work), by mule, by cart, and how much waited. "" if nothing was carried.
+func carry_line(ids: Array, key: String) -> String:
+	if field == null or not Carrying.on:
+		return ""
+	var sum := {"own": 0, "porter": 0, "mule": 0, "cart": 0, "waited": 0}
+	for tid in ids:
+		var g: Dictionary = field.trade_by.get(int(tid), {}).get("carry", {}).get("goods", {}).get(key, {})
+		for k in sum:
+			sum[k] = int(sum[k]) + int(g.get(k, 0))
+	var W: Dictionary = GameUI.cfg.get("carry_words", {})
+	var parts := PackedStringArray()
+	for k in ["own", "porter", "mule", "cart"]:
+		if int(sum[k]) > 0:
+			parts.append(str(W.get(k, "%d " + k)) % int(sum[k]))
+	if parts.is_empty() and int(sum.waited) == 0:
+		return ""
+	var t := str(W.get("head", "Carried on the last day: %s.")) % (", ".join(parts) if not parts.is_empty() else str(W.get("nothing", "nothing")))
+	if int(sum.waited) > 0:
+		t += " " + str(W.get("waited", "%d waited for a carrier.")) % int(sum.waited)
+	return t
+
+
 static func _clear(box: Control) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
@@ -491,6 +514,9 @@ func refresh() -> void:
 		if int(by.get(reason, 0)) != 0:
 			parts.append("%d %s" % [int(by[reason]), str(Records.cfg.reasons[reason].words)])
 	summary.text = "Day %d: %s." % [Records.today, ", ".join(parts) if not parts.is_empty() else "nothing moved"]
+	var cl := carry_line(ids, good)                          # issue 13: how this good was carried today
+	if cl != "":
+		summary.text += "\n" + cl
 	if good == "stone" and Origins.on:                         # M1: where the stone in stock came from
 		var heap := {}
 		for tid in ids:

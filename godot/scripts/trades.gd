@@ -457,6 +457,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)))
 					if got < share:
 						held += share - got
+						st["short"] = st.get("short", {})                # issue 15: what waited, by stall
+						st.short["%s/%d" % [good, int(to_stalls[i].stall)]] = share - got
 					share = got
 				stalls[to_stalls[i].stall].stock += share
 				stalls[to_stalls[i].stall]["from_store"] = int(stalls[to_stalls[i].stall].get("from_store", 0)) + share

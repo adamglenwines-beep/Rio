@@ -76,10 +76,16 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 	var each_mule := w * mule_factor(effort)
 	tally.want = float(tally.want) + float(units) * each
 	var left := units
+	if not tally.has("goods"):                                 # issue 13: how each good moved today
+		tally["goods"] = {}
+	if not tally.goods.has(good):
+		tally.goods[good] = {"own": 0, "cart": 0, "mule": 0, "porter": 0, "waited": 0}
+	var G: Dictionary = tally.goods[good]
 	if not own.is_empty() and float(own[0]) > 0.0:
 		var n := mini(left, int(floor(float(own[0]) / each + 0.0001)))
 		own[0] = float(own[0]) - float(n) * each
 		left -= n
+		G.own = int(G.own) + n
 		tally.used = float(tally.used) + float(n) * each
 	if left > 0 and float(tally.get("cart", 0.0)) > 0.0 and cart_effort >= 0.0:
 		if is_inf(cart_effort):
@@ -89,18 +95,22 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 			var nc := mini(left, int(floor(float(tally.cart) / each_cart + 0.0001)))
 			tally.cart = float(tally.cart) - float(nc) * each_cart
 			left -= nc
+			G.cart = int(G.cart) + nc
 			tally.by_cart = int(tally.by_cart) + nc
 			tally.used = float(tally.used) + float(nc) * each
 	if left > 0 and float(tally.mule) > 0.0:
 		var n2 := mini(left, int(floor(float(tally.mule) / each_mule + 0.0001)))
 		tally.mule = float(tally.mule) - float(n2) * each_mule
 		left -= n2
+		G.mule = int(G.mule) + n2
 		tally.used = float(tally.used) + float(n2) * each       # counted at the hand rate, so want and used compare
 	if left > 0 and float(tally.porter) > 0.0:
 		var n3 := mini(left, int(floor(float(tally.porter) / each + 0.0001)))
 		tally.porter = float(tally.porter) - float(n3) * each
 		left -= n3
+		G.porter = int(G.porter) + n3
 		tally.used = float(tally.used) + float(n3) * each
+	G.waited = int(G.waited) + left
 	tally.waiting = int(tally.waiting) + left
 	return units - left
 
