@@ -57,6 +57,7 @@ uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the lo
 uniform float pitch_shift = 0.0;      // the same along the boat, per radian of pitch
 uniform float tilt_grow = 0.25;       // metres it grows per radian, where the hull is wide (not at its ends)
 uniform float edge_grow = 0.03;       // metres it always grows where the hull is wide
+uniform float hull_draft = 0.25;      // where the boat's tilt lifts its hull more than this, the hull is out of the water there: the sea stays
 
 // The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
 // falls: a few long waves added together, worked out from the spot's place in the world, so the
@@ -277,6 +278,9 @@ void fragment() {
 		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
 		float roll = boat_tilt[i].y;
 		float pitch = boat_tilt[i].z;
+		if (lz * sin(pitch) + lx * sin(roll) > hull_draft) {
+			continue;                         // this end or side is lifted out of the water: the sea is under it
+		}
 		lx += roll * tilt_shift;
 		lz += pitch * pitch_shift;
 		float f = lz / max(hull_steps[kind], 0.01) + 14.0;

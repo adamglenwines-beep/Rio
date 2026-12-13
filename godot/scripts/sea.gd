@@ -294,6 +294,7 @@ func _feed_hulls() -> void:
 	mat.set_shader_parameter("tilt_grow", float(H.get("tilt_grow", 0.25)))
 	mat.set_shader_parameter("pitch_shift", float(H.get("pitch_shift", 0.0)))
 	mat.set_shader_parameter("edge_grow", float(H.get("edge_grow", 0.03)))
+	mat.set_shader_parameter("hull_draft", float(H.get("draft", 0.25)))
 
 
 ## Move a floating thing: it rides the sea at its new place from the next frame (C1).
