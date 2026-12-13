@@ -13,6 +13,18 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.152 | Three bugs fixed | Wells can be placed on Palmaria and Giannutri again (clicks more than 380 m from Capraia were thrown away); the Test tools switches no longer stop the game when pressed (their buttons were empty when the label was updated); straight after loading, houses are drawn at their real level instead of bare stone. | none (fixes) | |
+| v1.151 | Piazzas follow the ground | A new well's piazza is no longer a perfect circle: same area, levelled, a few straight edges, stretched along the slope and leaning to the downhill side. Walls, paving, pots and reach all follow the outline. | Test tools, Piazza shape | |
+| v1.150 | Steeper ground | Boat houses, cart sheds and olive presses can stand on slopes as steep as houses could (a rubble stone base fills the low side); houses one notch steeper (0.46 instead of 0.5: 0.5 made the scripted town pile up coin). | Test tools: none (data: households.json slope_rule.on) | |
+| v1.149 | Boats ride the drawn sea | Boats move with the waves that are actually drawn under them (far boats rocked to invisible waves), and each boat tips by its own size (tartana and leudo were treated as small gozzi). | none | |
+| v1.148 | Why not, in words | House cards say why after each NO ("the well is 143 effort away (limit 140): too far"); the production screen says "Wanted by families: N a day" and "Short: N families got no fuel today". | none | |
+| v1.147 | Build ghost, turn and snap | With Build chosen, a green or red outline of the building follows the mouse with the reason; it snaps beside a lane; R and T turn it a quarter. | none | |
+| v1.146 | No tool until you pick one | The game opens with no tool: a click only looks. Esc always comes back to it. | none | |
+| v1.145 | Piazza walls on the uphill side | The first well on a slope no longer shows the sea through a hole at the back: a proper retaining wall holds the cut hillside. | none (fix) | |
+| v1.144 | Goods keep | Fish and shellfish keep a day, lemons a week, firewood never spoils: leftovers go back on the stall until they spoil. | data: trades.json keeping.on | |
+| v1.143 | A new town's well is free | The well that founds a new town costs nothing. | data: coin.json founding_well_free | |
+| v1.142 | Water from the piazza's edge | A house at the edge of the piazza always reaches the well. | data: households.json effort.piazza_edge (-1 = off) | |
+| v1.141 | Saving | Menu: save to slots 1 to 3, load, autosave every rent day, Ctrl+S quick save. House levels are kept when the piazza is changed. | data: play.json autosave | |
 | v1.135 | Close-up water | Close up in the shallows: the pebbles under the water have real depth (the v1.7 parallax trick, seen through the water) with dark gaps between them; the floor blurs the deeper it lies; the caustics are weaker and softer, so it no longer looks like resin over gravel; the beach pebbles on land repeat less. | Test tools, Sea: close-up water | |
 | v1.134 | Soft shore | The shore from a distance: no more speckled foam and pebble glitter; a clean, softer foam line, strongest on exposed points and faint in coves; the thinnest water darkens to match the wet sand, so the stepped edge where water meets land shows far less; wider wet sand on land. | Test tools, Sea: soft shore | |
 | v1.133 | Open sea | The open sea: the long waves come in sets (a group of higher waves, then calmer ones; boats ride them), three clean layers of ripples (no tartan), the sun glittering on the water with a path of light towards it, and the far sea calmer and fading into the haze. Also fixes a sliver of "shallow floor" v1.132 drew in open water. | Test tools, Sea: open-sea polish | |

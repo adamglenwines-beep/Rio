@@ -253,7 +253,8 @@ func _ready() -> void:
 		tool = "select"                                        # issue 2: the game opens on the neutral tool: a click looks, nothing is drawn
 	refresh()
 	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
-		refresh(false)
+		_households_turn()                                     # Adam's bug 3: the houses' storeys and looks come from this summary,
+		refresh(false)                                         # so it is worked out with the restored levels before the redraw
 		if game_ui:
 			game_ui.toast.call_deferred(SaveGame.last_note)
 
@@ -3489,6 +3490,39 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
+# Adam's bug 2 (v1.152): the Test tools switches' buttons are members, so each switch's handler can update its own
+# label (as locals they were captured by the handler while still empty, and the label update crashed).
+var lanes_btn: Button
+var routes_btn: Button
+var sroutes_btn: Button
+var legs_btn: Button
+var ft_btn: Button
+var lim_btn: Button
+var carry_btn: Button
+var lux_btn: Button
+var haul_btn: Button
+var stone_btn: Button
+var look_btn: Button
+var wb_btn: Button
+var chart_btn: Button
+var docks_btn: Button
+var rec_btn: Button
+var cargo_btn: Button
+var courses_btn: Button
+var up_btn: Button
+var wl_btn: Button
+var lime_btn: Button
+var works_btn: Button
+var press_btn: Button
+var boats_btn: Button
+var isl_btn: Button
+var nat_btn: Button
+var pot_btn: Button
+var psz_btn: Button
+var pad_btn: Button
+var top_btn: Button
+var needs_btn: Button
+var mat_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
@@ -6010,7 +6044,7 @@ func _ground_under(pos: Vector2) -> bool:
 		return false
 	var p: Vector3 = g
 	_hover = Vector2(p.x, p.z)
-	_hover_ok = absf(p.x) < 380.0 and absf(p.z) < 380.0
+	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0)   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
 	return _hover_ok
 
 
@@ -7016,34 +7050,24 @@ func _ui() -> void:
 		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
 		refresh(false))
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
-	var lanes_btn: Button
 	Routes.ready()
-	var routes_btn: Button
 	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():
 		Routes.cfg.on = not bool(Routes.cfg.on)
 		routes_btn.text = " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"))
-	var sroutes_btn: Button
 	sroutes_btn = _button(more_box, " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"), "K3: a route may load at one store house and land in another, and sails as often as the player set. Off = every route runs quay to stalls as often as its boat can, as before v1.97.", func():
 		Routes.cfg.store_routes = not bool(Routes.cfg.store_routes)
 		sroutes_btn.text = " Routes from store houses, at a set frequency: %s " % ("on" if bool(Routes.cfg.store_routes) else "off"))
-	var legs_btn: Button
 	legs_btn = _button(more_box, " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off"), "K5: on a sloping piazza a stall stands level and gets longer legs. Off = it stands at the ground under its middle, as before v1.99.", func():
 		Households.cfg.services.stall_legs.on = not bool(Households.cfg.services.stall_legs.on)
 		legs_btn.text = " Stall legs reach the ground: %s " % ("on" if bool(Households.cfg.services.stall_legs.on) else "off")
 		services_changed())
-	var ft_btn: Button
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
-	var lim_btn: Button
-	var carry_btn: Button
-	var lux_btn: Button
 	Origins.ready()
 	lux_btn = _button(more_box, " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off"), "X2: a town needs 3 pieces of Portoro in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's stone must be Portoro. Portoro comes from its quarry spot on Palmaria. Off = neither asks for it, as before v1.127. Needs Stone origins on.", func():
 		Origins.cfg.luxury.on = not bool(Origins.cfg.luxury.on)
 		lux_btn.text = " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off")
 		refresh(false))
-	var haul_btn: Button
-	var stone_btn: Button
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on
 		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
@@ -7057,7 +7081,6 @@ func _ui() -> void:
 		Towns.natural_off = not Towns.natural_off
 		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
 		refresh(true))
-	var look_btn: Button
 	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
 		Origins.looks = not bool(Origins.cfg.looks.on)
 		look_btn.text = " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off")
@@ -7068,16 +7091,13 @@ func _ui() -> void:
 		Haul.on = not Haul.on
 		haul_btn.text = " Boat loading free: %s " % ("off" if Haul.on else "on")
 		refresh(false))
-	var wb_btn: Button
 	wb_btn = _button(more_box, " Building over water: %s " % ("on" if WaterBuild.on else "off"), "X4: a store house, boat house, osteria or trade post may stand partly over shallow water (up to 3 m deep) with one side on the shore, on a stone footing that costs stone by depth. Off = they want dry ground, as before v1.129", func():
 		WaterBuild.on = not WaterBuild.on
 		wb_btn.text = " Building over water: %s " % ("on" if WaterBuild.on else "off"))
-	var chart_btn: Button
 	chart_btn = _button(more_box, " Sea chart: %s " % ("on" if Chart.on else "off"), "X3: islands no boat has reached are an old chart (nothing marked, no well or camp can be placed) until a boat explores them from a dock. Off = every island is known, as before v1.128", func():
 		Chart.on = not Chart.on
 		chart_btn.text = " Sea chart: %s " % ("on" if Chart.on else "off")
 		refresh(false))
-	var docks_btn: Button
 	docks_btn = _button(more_box, " Docks matter: %s " % ("on" if Haul.docks_on else "off"), "X1: a dockhouse makes its town's dock load and land boats faster (more with each level), and stone and timber go by boat only between two docks. Off = a dockhouse is for looks and heavy goods land on a beach, as before v1.126", func():
 		Haul.docks_on = not Haul.docks_on
 		docks_btn.text = " Docks matter: %s " % ("on" if Haul.docks_on else "off")
@@ -7086,12 +7106,10 @@ func _ui() -> void:
 		Limits.on = not Limits.on
 		lim_btn.text = " Production limits and reserves: %s " % ("on" if Limits.on else "off")
 		refresh(false))
-	var rec_btn: Button
 	rec_btn = _button(more_box, " Production records: %s " % ("on" if Records.on else "off"), "P1: every rent day each town writes down what it made, used and holds of each good, and why makers stood idle. Off = nothing is written (the production screen then stays empty)", func():
 		Records.on = not Records.on
 		rec_btn.text = " Production records: %s " % ("on" if Records.on else "off"))
 	Cargo.ready()
-	var cargo_btn: Button
 	cargo_btn = _button(more_box, " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"), "K4: founding, route and outpost boats and the trading ship show what they carry. For show only.", func():
 		Cargo.cfg.on = not bool(Cargo.cfg.on)
 		cargo_btn.text = " Cargo on deck: %s " % ("on" if bool(Cargo.cfg.on) else "off"))
@@ -7101,7 +7119,6 @@ func _ui() -> void:
 		_outpost_ab = {}
 		_courses_sig = ""
 		lanes_btn.text = " Boats steer round land: %s " % ("on" if bool(SeaLanes.cfg.on) else "off"))
-	var courses_btn: Button
 	courses_btn = _button(more_box, " Show boat courses: off ", "K2: draws a pale line on the water along the course of every route, founding and outpost boat.", func():
 		show_courses = not show_courses
 		courses_btn.text = " Show boat courses: %s " % ("on" if show_courses else "off"))
@@ -7165,77 +7182,63 @@ func _ui() -> void:
 		anywhere_btn.text = " Fountains: anywhere " if fountains_anywhere else " Fountains: on springs ")
 	var look_text := func() -> String:
 		return " Well look: by families " if Towns.look == 0 else " Well look: %d of 5 " % Towns.look
-	var up_btn: Button
 	up_btn = _button(more_box, " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off"), "M6: off (the game's rule) = a house that meets its needs is only marked ready; it moves up when you click Upgrade in its pop-up, or 'Upgrade every ready house' at the well. On = ready families move up by themselves, as before v1.113", func():
 		Upgrades.auto = not Upgrades.auto
 		up_btn.text = " Upgrades automatic: %s " % ("on" if Upgrades.auto else "off")
 		refresh(false))
-	var wl_btn: Button
 	wl_btn = _button(more_box, " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.get("wealth_on", true)) else "off"), "M5: a plastered house shows how its families fare: poor (under 30% of needs met) has worn, stained plaster, faded plank shutters and plain openings; middle (30 to 79%) louvred shutters and a plinth; rich (80% and over) fresh paint, pediments, corner stones and flowers. Off = every house is drawn as middle. Looks only", func():
 		Households.cfg.shows["wealth_on"] = not bool(Households.cfg.shows.get("wealth_on", true))
 		wl_btn.text = " Wealth shown on houses: %s " % ("on" if bool(Households.cfg.shows.wealth_on) else "off")
 		refresh(false))
-	var lime_btn: Button
 	lime_btn = _button(more_box, " Lime: %s " % ("on" if Lime.on else "off"), "M4: a home moving up to level 2 needs lime for its plaster, made in a lime kiln from stone and wood; level 1 houses are bare stone (with Local materials on). Off = no home needs lime, kilns stand idle, every house is plastered", func():
 		Lime.on = not Lime.on
 		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
 		repaint()
 		refresh(false))
-	var works_btn: Button
 	works_btn = _button(more_box, " Mills and works: %s " % ("on" if Works.on else "off"), "S1: a mill grinds imported grain into flour for the bakers each rent day. Off = mills stand idle (bakers then have no flour unless it is bought ready ground)", func():
 		Works.on = not Works.on
 		works_btn.text = " Mills and works: %s " % ("on" if Works.on else "off")
 		refresh(false))
-	var press_btn: Button
 	press_btn = _button(more_box, " Olive press needed: %s " % ("on" if bool(Trades.cfg.get("press_on", true)) else "off"), "S2: olive grower families make oil only if their town has an olive press (one press serves three families). Off = growers need no press", func():
 		Trades.cfg["press_on"] = not bool(Trades.cfg.get("press_on", true))
 		press_btn.text = " Olive press needed: %s " % ("on" if bool(Trades.cfg.press_on) else "off")
 		refresh(false))
-	var boats_btn: Button
 	boats_btn = _button(more_box, " Boats free: %s " % ("off" if Boatyard.on else "on"), "S3: off = boats are built at a boatyard and belong to their town: each fishing family needs a gozzo, each sea route, camp and founding voyage a boat of its kind. On = boats cost nothing and are never short, as before", func():
 		Boatyard.on = not Boatyard.on
 		boats_btn.text = " Boats free: %s " % ("off" if Boatyard.on else "on")
 		refresh(false))
-	var isl_btn: Button
 	isl_btn = _button(more_box, " Other islands dressed: %s " % ("on" if Island.dress_others else "off"), "V3: Giannutri and Palmaria get cliff rocks, rocks at the water's edge and terrace walls built of stones with vines, as Capraia has. Off = their bare ground and flat, dark terrace faces as before v1.125. Switching rebuilds the whole scene.", func():
 		Island.dress_others = not Island.dress_others
 		Island.reset()
 		if rebuild_hook.is_valid():
 			rebuild_hook.call())
-	var nat_btn: Button
 	nat_btn = _button(more_box, " Natural terraces: %s " % ("on" if Island.natural else "off"), "L3: terrace walls wander along the hill's contours, are lower on gentle ground, end raggedly and have more steps. Off = the even, ruled terraces. Switching rebuilds the whole scene and changes ground heights a little: do it before you start a town.", func():
 		Island.natural = not Island.natural
 		Island.reset()
 		if rebuild_hook.is_valid():
 			rebuild_hook.call())
-	var pot_btn: Button
 	Dressing.ready()
 	pot_btn = _button(more_box, " Pots by rule: %s " % ("on" if Dressing.on else "off"), "V2: pots stand round each piazza's rim (more as the town rises a level, clear of lanes, house fronts and stalls), on a levelled piazza's steps and, from level 4, round the well; every pot in a town is the colour of its clay. Off = no pots on the piazza and plain terracotta, as before v1.124", func():
 		Dressing.on = not Dressing.on
 		pot_btn.text = " Pots by rule: %s " % ("on" if Dressing.on else "off")
 		refresh(false)
 		services_changed())
-	var psz_btn: Button
 	psz_btn = _button(more_box, " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off"), "L2: from Village up a town level asks for a piazza of a least size with buildings round part of its edge. Off = town levels ask what they did before v1.121", func():
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
 		refresh(false))
-	var pad_btn: Button
 	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
 		Levelling.on = not Levelling.on
 		pad_btn.text = " Piazza levelling: %s " % ("on" if Levelling.on else "off")
 		refresh(true))
-	var top_btn: Button
 	top_btn = _button(more_box, " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off"), "H1: houses can move up to level 4 (merchant or captain) and 5. Off = level 3 is the top again; houses already higher stay as they are", func():
 		Households.cfg["levels_most"] = 3 if Households.top_level() > 3 else 99
 		top_btn.text = " House levels 4 and 5: %s " % ("on" if Households.top_level() > 3 else "off")
 		refresh(false))
-	var needs_btn: Button
 	needs_btn = _button(more_box, " Needs after Manor Lords: %s " % ("on" if Households.needs_new() else "off"), "S5: level 2 also asks for plain cloth; level 3 for cloth and clothing but not pottery, and moving up to level 3 takes roof tiles (or slate). Off = the needs as they were before v1.118", func():
 		Households.set_needs_new(not Households.needs_new())
 		needs_btn.text = " Needs after Manor Lords: %s " % ("on" if Households.needs_new() else "off")
 		refresh(false))
-	var mat_btn: Button
 	mat_btn = _button(box, look_text.call(), "W1: the look of each town's well and piazza. By families: it grows with the town (thresholds in data/towns.json). Press to step through the five looks.", func():
 		Towns.look = (Towns.look + 1) % 6
 		mat_btn.text = look_text.call()

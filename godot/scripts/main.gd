@@ -562,7 +562,9 @@ func _ready() -> void:
 		if arg.begins_with("--playtest") and field:         # the game, played by script (v1.58)
 			_play_test(arg.trim_prefix("--playtest").trim_prefix("="))
 	for arg in OS.get_cmdline_user_args():
-		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "":                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
+			_sw_rebuilt.append(_sw_last)
+		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "" and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -570,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -625,6 +627,90 @@ func _ready() -> void:
 			var gat: Vector2 = field._ghost.get("at", Vector2.ZERO)
 			var c3 := get_viewport().get_camera_3d()
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
+		if arg == "--switchtest" and field and field.game_ui:   # Adam's bug 2: press every Test tools switch twice (on, then back)
+			field.game_ui.set_test(true)
+			for fr in 3:
+				await get_tree().process_frame
+			var skip := ["Back to the town", "Paths and plots", "New game", "Game rules", "Quit", "Close", "Load", "Save", "Slot", "Autosave"]
+			var roots: Array = [field.get_node("PlotUI"), get_node("UI")]
+			var found := []
+			while not roots.is_empty():
+				var nd: Node = roots.pop_back()
+				roots.append_array(nd.get_children())
+				if nd is Button:
+					found.append(nd)
+			var tree := get_tree()
+			for bt in found:
+				if not is_instance_valid(bt):
+					break
+				var tx := (bt as Button).text.strip_edges()
+				var id := str(bt.get_path()) + "|" + tx.get_slice(":", 0)
+				if skip.any(func(w): return tx.begins_with(w)) or _sw_done.has(id):
+					continue
+				_sw_done[id] = true
+				_sw_count += 1
+				for twice in 2:
+					_sw_last = tx
+					(bt as Button).pressed.emit()          # a switch that rebuilds the scene ends this loop; the new scene carries on
+					await tree.process_frame
+					if not is_instance_valid(self) or not is_inside_tree():
+						return
+			print("Switch test: %d buttons pressed twice each, %d rebuilt the scene (%s)" % [_sw_count, _sw_rebuilt.size(), ", ".join(_sw_rebuilt)])
+			print("Switch test: done (any SCRIPT ERROR above is a fault)")
+			get_tree().quit()
+		if arg == "--isleclick" and field:                 # Adam's bug 1: a well on another island, placed through the mouse path
+			var b0 := Towns.book(0)
+			b0.purse = int(b0.purse) + 2000
+			b0.stock["stone"] = int(b0.stock.get("stone", 0)) + 100
+			Boatyard.owned(b0, "tartana")
+			b0.boats["tartana"] = int(b0.boats.get("tartana", 0)) + 1      # a spare boat for the test (the town's are all at work)
+			var target := Vector2.INF
+			var tname := ""
+			for sp in Island.springs():
+				var ii := Island.which(sp.x, sp.y)
+				if ii > 0 and Chart.known(str(Island.isles[ii].name)) and field.services.all(func(o): return (o.at as Vector2).distance_to(sp) > 1.0):
+					target = sp
+					tname = str(Island.isles[ii].name)
+					break
+			var res := ""
+			if target == Vector2.INF:
+				res = "no free spring on a charted other island"
+			else:
+				var dock = field._dock_of(0)
+				var kind := ""
+				var lw := "no dock"
+				for k in ["tartana", "leudo", "gozzo"]:
+					if dock == null:
+						break
+					kind = k
+					field.boat_plan = {"boat": k, "cargo": {"stone": 4}, "settlers": 1}
+					lw = field.load_boat(dock)
+					if lw == "":
+						break
+				field.place_kind = "fountain"
+				field.set_tool("place")
+				cam.set_view({"target": Vector3(target.x, field.height(target.x, target.y), target.y), "yaw": 30.0, "pitch": -50.0, "dist": 60.0, "fov": 50.0})
+				for fr in 5:
+					await get_tree().process_frame
+				var c3 := get_viewport().get_camera_3d()
+				var sp2 := c3.unproject_position(Vector3(target.x, field.height(target.x, target.y), target.y))
+				var n0: int = field.services.size()
+				var mv := InputEventMouseMotion.new()
+				mv.position = sp2
+				field._unhandled_input(mv)
+				var hov := field._hover
+				var pr := InputEventMouseButton.new()
+				pr.button_index = MOUSE_BUTTON_LEFT
+				pr.position = sp2
+				pr.pressed = true
+				field._unhandled_input(pr)
+				var rl := pr.duplicate()
+				rl.pressed = false
+				field._unhandled_input(rl)
+				var placed: bool = field.services.size() > n0 and Towns.is_well(str(field.services[-1].kind)) and Island.which((field.services[-1].at as Vector2).x, (field.services[-1].at as Vector2).y) > 0
+				res = "%s: spring %s on %s, boat %s loaded ('%s'), mouse on the ground at %s (hover ok %s), note '%s'" % ["PASS" if placed else "FAIL", target, tname, kind, lw, hov, field._hover_ok, field.note]
+			print("Island click: " + res)
+			get_tree().quit()
 		if arg == "--slopetest" and field:                  # follow-on A: where each building may stand, old rule against new
 			var b0 := Towns.book(0)
 			b0.purse = int(b0.purse) + 5000
@@ -5459,6 +5545,10 @@ func _hull_half(boat: Node3D) -> Vector2:
 	return Vector2(clampf(box.size.z * 0.4, 1.5, 14.0), clampf(box.size.x * 0.45, 0.6, 5.0))
 
 
+static var _sw_done := {}                 # --switchtest: buttons already pressed (kept through a scene rebuild)
+static var _sw_count := 0
+static var _sw_last := ""
+static var _sw_rebuilt := []
 static var _save_test_before := ""
 
 
@@ -5494,8 +5584,14 @@ func _save_sum() -> String:
 	var lk: Array = field.households.levels.keys()
 	lk.sort()
 	var lmap := ",".join(lk.map(func(k): return "%s=%d" % [k, int(field.households.levels[k])]))
-	return "level map %s | paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
-		str(lmap.hash()), field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
+	var drawn := {}                                          # Adam's bug 3: the level each house is drawn at
+	for hq in field.plots.houses:
+		if str(hq.get("kind", "")) != "annex":
+			drawn[int(hq.get("level", 1))] = int(drawn.get(int(hq.get("level", 1)), 0)) + 1
+	var dk: Array = drawn.keys()
+	dk.sort()
+	return "drawn at %s | level map %s | paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
+		str(dk.map(func(k): return "L%d=%d" % [k, drawn[k]])), str(lmap.hash()), field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
 		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw)]
 
 
