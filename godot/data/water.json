@@ -75,6 +75,26 @@
 		"break_ratio": 0.78,
 		"break_scale": 0.8
 	},
+	"floor": {
+		"_about": "Ocean run W2: the sea floor painted inside the water (needs depth.on). on: off (Test tools, Sea: plain floor; flag --nopaintedfloor) gives v1.131's plain colours. The floor seen at each spot is found along the line of sight, bent at the surface by refract_index (1 = not bent), and shifted by the ripples ripple_shift metres per metre of depth. Pictures (in godot/textures): floor_sand_tex (tinted to depth.floor_sand), floor_rock_tex (tinted to depth.floor_rock), floor_weed_tex (tinted to depth.floor_weed); the pebble picture shows at the edge until pebble_depth. Metres one copy of each covers: sand_tile, rock_tile, weed_tile. Boats' shadows on the floor: shadow_amount (0 = none, 1 = black), getting softer by shadow_soft a metre of depth; the 16 boats nearest the camera have one. floor_contrast: the floor pictures' light and dark made stronger (1 = as they are). Caustics, the moving net of light on the floor: caustic_amount, caustic_tile (metres a net covers), caustic_speed, strongest between the two caustic_depth depths.",
+		"on": true,
+		"floor_sand_tex": "Ground081_c.jpg",
+		"floor_rock_tex": "rock_pebble.png",
+		"floor_weed_tex": "Ground063_c.jpg",
+		"sand_tile": 4.0,
+		"rock_tile": 5.0,
+		"weed_tile": 3.0,
+		"pebble_depth": 1.6,
+		"refract_index": 1.33,
+		"ripple_shift": 0.05,
+		"shadow_amount": 0.75,
+		"shadow_soft": 0.06,
+		"caustic_amount": 0.6,
+		"floor_contrast": 1.5,
+		"caustic_tile": 4.5,
+		"caustic_speed": 0.02,
+		"caustic_depth": [0.5, 3.0]
+	},
 	"pc": {
 		"_about": "The PC renderer with Lighting: new (v1.41). rough: how blurred the reflected sky is when the water is looked down on (the browser uses 0.08); gloss: how strongly it mirrors then (browser 0.5); glow: the water's own colour added as light, so deep water stays vivid under the PC's darker ambient light; mirror: how fully the water turns to a clear mirror at low angles, which is what lets houses, boats and the quay reflect in it.",
 		"rough": 0.25,

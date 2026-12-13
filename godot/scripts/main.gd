@@ -253,6 +253,7 @@ static var wcfg := {}                    # data/water.json
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
+static var painted_floor := true         # ocean run W2: the sea floor painted inside the water, with boat shadows and caustics (data/water.json -> floor); off = W1's plain colours
 static var depth_sea := true             # ocean run W1: the sea coloured by its depth (data/water.json -> depth); off = by distance from land
 var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
 var town_sea: Sea                        # the harbour's sea
@@ -554,6 +555,19 @@ func _ready() -> void:
 						field._show_cargo(boat, model, loads[model] if full else {})
 						print("Cargo show: %s %s at %s" % [model, "loaded" if full else "empty", at])
 					k += 1
+				break
+		if arg == "--floorshow" and field:                  # ocean run W2: three gozzi in the shallows by the first dock (for pictures of their shadows)
+			for sv in field.services:
+				if str(sv.kind) != "dock" or sv.has("site"):
+					continue
+				var out2: Vector2 = (sv.get("dir", Vector2(1, 0)) as Vector2).normalized()
+				var side2 := Vector2(-out2.y, out2.x)
+				for k2 in 3:
+					var at2: Vector2 = (sv.at as Vector2) + out2 * (6.0 + 5.0 * k2) + side2 * (7.0 + 3.0 * k2)
+					var boat2 := PropKit.add(field, "gozzo_vela", Vector3(at2.x, 0.0, at2.y), rad_to_deg(atan2(out2.x, out2.y)) + 20.0 * k2, "Moored")
+					if field.float_boat.is_valid():
+						field.float_boat.call(boat2)
+					print("Floor show: a gozzo at %s over %.1f m of water" % [at2, -PlotField.height(at2.x, at2.y)])
 				break
 		if arg == "--frametime" and field:                  # K6: the frame time readout on, for pictures
 			field.show_frame_time()
@@ -3164,11 +3178,24 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			depth_sea = false
 		if OS.get_cmdline_user_args().has("--depthsea"):
 			depth_sea = true
+		if not bool(wcfg.get("floor", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nopaintedfloor"):
+			painted_floor = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
 		m.set_shader_parameter(key, Color(wcfg[key][0], wcfg[key][1], wcfg[key][2]))
 	m.set_shader_parameter("bed_tex", load("res://textures/pebbles_c.jpg"))
+	var FL: Dictionary = wcfg.get("floor", {})               # W2: the painted floor
+	for key in FL:
+		var fv = FL[key]
+		if key.begins_with("_") or key == "on":
+			continue
+		if fv is String:
+			m.set_shader_parameter(key, load("res://textures/" + fv))
+		elif fv is Array and fv.size() == 2:
+			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
+		else:
+			m.set_shader_parameter(key, float(fv))
 	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth
 	for key in D:
 		var v = D[key]
@@ -3261,6 +3288,45 @@ func _shore_bake() -> void:
 	_shore_switch()
 
 
+## Ocean run W2: what the painted sea floor needs every frame: the direction of the sun, and the
+## boats riding the island's sea nearest the camera (up to 16) for their shadows on the floor.
+## Each boat is the float the sea already keeps (scripts/sea.gd): its place, the way its hull
+## points (its own z axis) and the hull's half length and half width.
+func _floor_light() -> void:
+	if valley_water == null or not (depth_sea and painted_floor and depth_ready):
+		return
+	if sun:
+		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
+	if valley_sea == null:
+		return
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam else Vector3.ZERO
+	var near := []
+	for f in valley_sea.floats:
+		var nv = f.node
+		if not is_instance_valid(nv) or not (nv as Node3D).is_visible_in_tree():
+			continue
+		var nd: Node3D = nv
+		var p := nd.global_position
+		near.append([Vector2(p.x - eye.x, p.z - eye.z).length_squared(), nd, f])
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	var pos := []
+	var size := []
+	for i in mini(near.size(), 16):
+		var nd: Node3D = near[i][1]
+		var z := nd.global_transform.basis.z
+		var d := Vector2(z.x, z.z)
+		d = d.normalized() if d.length() > 0.001 else Vector2(0, 1)
+		pos.append(Vector4(nd.global_position.x, nd.global_position.z, d.x, d.y))
+		size.append(Vector2(float(near[i][2].half_len), float(near[i][2].half_wid)))
+	valley_water.set_shader_parameter("shadow_count", pos.size())
+	if OS.get_cmdline_user_args().has("--timing") and Engine.get_process_frames() % 120 == 1:
+		print("Floor light: sun towards %s, %d boat shadows" % [sun.global_transform.basis.z.normalized() if sun else Vector3.ZERO, pos.size()])
+	if pos.size() > 0:
+		valley_water.set_shader_parameter("shadow_boats", pos)
+		valley_water.set_shader_parameter("shadow_size", size)
+
+
 ## Ocean run W1: the sea floor's height (metres, under 0 = under water) for every square of the shore
 ## map, in the same layout (one 1 m square per pixel; each island's square with sea.json's
 ## shore_margin of sea round it, packed as Island.pack(1)). Each island's depth file
@@ -3319,6 +3385,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("waves_on", 1.0 if shore_new and waves_on else 0.0)
 			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
 			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
@@ -4344,6 +4411,7 @@ func _set_time(h: float) -> void:
 
 func _process(delta: float) -> void:
 	_far_islands()
+	_floor_light()
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
 		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
 		if absf(sea_map_shift - shift) > 0.5:
@@ -4801,6 +4869,15 @@ func _ui() -> void:
 			_shore_switch()
 			dsb.text = " Sea: depth colour " if depth_sea else " Sea: colour by distance ")
 		row.add_child(dsb)
+		var pfb := Button.new()
+		pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor "
+		pfb.tooltip_text = "Ocean run W2: the sea floor painted inside the water from ground pictures (pebbles, sand, rock, sea grass), seen along the line of sight as light bends at the surface, with boats' shadows on it and moving caustics in the shallows. Plain floor = v1.131's flat colours. Needs Sea: depth colour. Numbers in data/water.json under floor; flag --nopaintedfloor"
+		pfb.focus_mode = Control.FOCUS_NONE
+		pfb.pressed.connect(func():
+			painted_floor = not painted_floor
+			_shore_switch()
+			pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor ")
+		row.add_child(pfb)
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "
