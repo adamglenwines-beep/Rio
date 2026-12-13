@@ -50,7 +50,7 @@ plainly says stop. Only one session pushes at a time.
   **boat shadows on the sea floor** (hull outline shifted by sun direction x depth) and
   **caustics** (moving light nets, strongest at 0.5-3 m). *Done when* a harbour close-up shows
   the bottom, boat shadows and caustics, in both renderers.
-- [in progress: run/ocean-W3] **W3 · Open-sea polish.** Wave sets (a slow envelope raising and lowering the long waves;
+- [x] v1.133 **W3 · Open-sea polish.** Wave sets (a slow envelope raising and lowering the long waves;
   `sea.gd` matches it), three clean ripple layers (broad swell, medium chop, fine glitter; never
   two copies of one texture at nearby scales, which caused the tartan), sun glitter (a
   micro-facet sparkle that catches the sun), and far sea fading into the horizon haze with the
