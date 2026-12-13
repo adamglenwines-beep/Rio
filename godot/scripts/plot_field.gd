@@ -3523,6 +3523,8 @@ var pad_btn: Button
 var top_btn: Button
 var needs_btn: Button
 var mat_btn: Button
+var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
+var surf_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
@@ -5691,6 +5693,16 @@ func _draw_lanes() -> void:
 	var hw := plots.half_w
 	var pale := Color(0.80, 0.76, 0.69)
 	var tread_col := Color(0.76, 0.73, 0.67)
+	var LS: Dictionary = Play.cfg.get("lane_surface", {})      # follow-on C: dirt first, paving as the houses along a lane rise
+	var surf_on: bool = Play.on and bool(LS.get("on", false)) and not lanes_plain
+	var by_lane := {}                                          # lane -> [[front middle, house level], ...]
+	if surf_on:
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and h.has("path"):
+				if not by_lane.has(int(h.path)):
+					by_lane[int(h.path)] = []
+				by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
+	var lane_mats := {}
 	for pi in plots.lines.size():
 		var ln: Dictionary = plots.lines[pi]
 		var pts: PackedVector2Array = ln.pts
@@ -5716,10 +5728,15 @@ func _draw_lanes() -> void:
 				up = Vector3(na.x, 0, na.y).cross(along).normalized()
 				if up.y < 0.0:
 					up = -up
+			var look := 0
+			if surf_on:
+				look = LaneSurface.look_at((a + b) * 0.5, by_lane.get(pi, []), LS)
+				if not lane_mats.has(look):
+					lane_mats[look] = _paving_mat(look, false)
 			if stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
 			else:
-				mb.quad("cobble_warm", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
+				mb.quad("cobble_warm" if look == 0 else "lane_%d" % look, _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
 			if prev_end > -1e8 and absf(prev_end - ya) > 0.01:
 				var lo := minf(prev_end, ya) + 0.05
@@ -5738,10 +5755,15 @@ func _draw_lanes() -> void:
 				# a pale stone band down each edge, left out where another lane joins and on steps
 				if stepped or plots.lane_at((a + b) * 0.5 + (na + nb) * (0.5 * side * (hw + 0.15))) & others != 0:
 					continue
+				if look > 0 and look < int(LS.get("kerb_from", 3)):   # follow-on C: an earth or rough lane has no kerb stones
+					continue
 				var i0 := a + na * (side * (hw - 0.26))
 				var i1 := b + nb * (side * (hw - 0.26))
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
-	lanes_mi.mesh = mb.commit(mats)
+	var lm := mats.duplicate()
+	for k in lane_mats:
+		lm["lane_%d" % k] = lane_mats[k]
+	lanes_mi.mesh = mb.commit(lm)
 
 
 func _draw_yards() -> void:
@@ -7077,6 +7099,10 @@ func _ui() -> void:
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
 		repaint()
 		services_changed())
+	surf_btn = _button(more_box, " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled"), "Follow-on C: a lane starts as beaten earth and is paved as the houses along it rise (earth, rough stone, paving, cobbles; the piazza's own looks). All cobbled = as before v1.152. Numbers in data/play.json lane_surface; flag --plainlanes", func():
+		lanes_plain = not lanes_plain
+		surf_btn.text = " Lanes: %s " % ("as the houses rise" if not lanes_plain else "all cobbled")
+		_draw_lanes())
 	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
 		Towns.natural_off = not Towns.natural_off
 		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")

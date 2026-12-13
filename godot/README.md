@@ -1540,6 +1540,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.153 · Dirt first, paving later (13 Dec 2026, follow-on run, item C)
+- `LaneSurface` (`scripts/lane_surface.gd`, rules only; numbers in `play.json lane_surface`): each half metre of lane
+  takes the average level of the houses on that lane whose fronts are within 14 m, turned into one of the piazza's
+  five paving looks (`towns.json levels`: beaten earth, rough paving, stone paving, cobbles, marble) by
+  `looks` (house level 1 -> earth, 2 -> rough, 3 -> paving, 4 and 5 -> cobbles). Stretches with no house near are
+  beaten earth. Lanes below `kerb_from` (3) lose the pale kerb stones. Steps stay stone. The piazza follows the town
+  level as before (unchanged).
+- Test tools: **Lanes: as the houses rise / all cobbled**; flag `--plainlanes`.
+- Pictures (`docs/progress/v1.153/`): a young (day 12) and an older (day 80) town, old rule left, new right. Honest
+  read: the difference shows most where a lane runs past empty plots (earth, no kerb); in a built-up street the
+  houses hide most of the lane from above.
+
 ## v1.152 · Three bugs fixed (13 Dec 2026, Adam's bugs from playing v1.141)
 - **Wells on Palmaria and Giannutri:** `_ground_under()` threw away every click more than 380 m from Capraia's
   middle, so a spring on another island showed no ring, no message and placed nothing. It now accepts any island's

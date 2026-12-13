@@ -3258,3 +3258,11 @@ Checklist:
    fixed, and the save test now checks the drawn levels.
 - Lesson noted for every later item: a check through the same input path as the mouse, not only through the rules.
 - Checked: fresh start PASS, rule tests 0 failed, save test PASS.
+
+### v1.153 · Dirt first, paving later (item C)
+- **Decided without asking:** a lane's look is worked out per half metre from the houses within 14 m on that lane
+  (so one lane can change from cobbles to earth past its last house); levels 4 and 5 both give cobbles (Adam's list
+  ends at cobbles; marble stays the piazza's top look). The same five textures as the piazza, so lanes and piazza
+  match.
+- Checked: fresh start PASS, rule tests 0 failed; pictures in browser and PC renderers.
+- Found: four PC-renderer picture runs at once ran the shell out of memory; two at a time at most.
