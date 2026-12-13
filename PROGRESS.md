@@ -3134,7 +3134,7 @@ Checklist:
 - [x] 4. Issue 21, a founding well is free → v1.143
 - [x] 5. Issue 19, goods keep for different times → v1.144
 - [x] 6. Issue 1, well on a slope shows the sea → v1.145
-- [ ] 7. Tools: issues 2 (→ v1.146), 14 (→ v1.147), 6, 7, 5
+- [x] 7. Tools: issues 2 (→ v1.146), 14 (→ v1.147); 6, 7, 5 parked (see below)
 - [ ] 8. Information: issues 10, 9
 - [ ] 9. Issue 4, boats float
 
@@ -3197,3 +3197,13 @@ Checklist:
 - Found on the way: the picture code hid every preview, so the ghost could not be photographed; pictures with
   `--ghost=` now keep it.
 - Checked: `--ghosttest` PASS, full fresh start PASS, rule tests 0 failed.
+
+### Item 7: issues 5, 6 and 7 parked
+- **Issue 5 (plots outline round the well/piazza):** without the issue list (see the note at the top of this run) the
+  complaint is unclear. In the scripted town the outlines near the piazza look as intended. If it means plots
+  should be trimmed to the piazza's edge instead of dropped, that needs houses that are not four-sided: a bigger job.
+  Question for Adam in the handoff.
+- **Issue 6 (new roads route round existing houses)** and **issue 7 (docks drawn like roads, straight segments, red
+  where too deep)** are each a new tool (a path search round house footprints; a dock made of several drawn
+  straight pieces, with boats, routes and voyages finding its end). Parked so the rest of the list and the
+  follow-on run get done; each is a good chunk for a run of its own.
