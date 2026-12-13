@@ -3382,3 +3382,15 @@ Checklist:
   lane along the contour does.
 - Checked: `--hilllane` on both towns (17 plots against 6 on Capraia's; 37 and 37 on the second town's), PC pictures
   aerial and close; fresh start PASS; rule tests 0 failed.
+
+### v1.169 · Plots round the piazza (item 3, issue 5)
+- **Decided without asking:** the piazza's edges are frontages for the same strip rules as a lane's side (so the
+  plots look and join like lane plots); "open to the sea" = 6 m out the ground is below the sea or 1.2 m below the
+  piazza. Plots are now fitted round every placed building in the planner (they used to be laid and then dropped
+  when a stall or shrine touched them, which left gaps and, round the piazza, most of the new plots).
+- Found: the planner allowed a plot 0.12 m closer to the piazza than the game does, so most piazza plots were laid
+  and then dropped; fronts now stand at least 0.15 m beyond the game's line, and the planner checks the whole plot.
+- What got worse: the scripted town grows a little faster (levels a day or two sooner; purse over 300 coin on 5 days,
+  6 allowed; it was 3).
+- Checked: `--piazzaplots` (natural and round piazzas, after raising one, both towns at day 110; none on a piazza or
+  lane, no overlaps, brush approves them through the mouse's way in); fresh start PASS; save test PASS; rule tests.
