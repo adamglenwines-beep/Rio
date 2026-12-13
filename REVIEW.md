@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.134 | Soft shore | The shore from a distance: no more speckled foam and pebble glitter; a clean, softer foam line, strongest on exposed points and faint in coves; the thinnest water darkens to match the wet sand, so the stepped edge where water meets land shows far less; wider wet sand on land. | Test tools, Sea: soft shore | |
 | v1.133 | Open sea | The open sea: the long waves come in sets (a group of higher waves, then calmer ones; boats ride them), three clean layers of ripples (no tartan), the sun glittering on the water with a path of light towards it, and the far sea calmer and fading into the haze. Also fixes a sliver of "shallow floor" v1.132 drew in open water. | Test tools, Sea: open-sea polish | |
 | v1.132 | Painted sea floor | In shallow water you now see the sea floor itself: pebbles and gravel sand, sea grass and rock, seen through the water at the right slant; boats cast shadows on the floor; a moving net of sunlight (caustics) plays over it in the shallows. | Test tools, Sea: painted floor | |
 | v1.131 | Sea by depth | The sea floor now drops steeply: a few metres of turquoise shelf over pale sand, then deep blue within 10 to 20 m (as on the Ligurian coast). The water's colour, the sea grass and rock you see through it, and where the waves break all come from that real depth. | Test tools, Sea: depth colour | |
@@ -124,6 +125,30 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.134 · Soft shore
+**See it:** open the game (hard refresh); the label reads **v1.134 · Soft shore**. Zoom out over the coast by town A,
+then zoom in to the beach by the Shellfish beds south of the town. Flip **Sea: soft shore** in Test tools to compare.
+![v1.134 soft shore](godot/screenshots/review/v1.134-soft-shore.jpg)
+*Browser renderer, from high to close up. Left: v1.133. Right: v1.134.*
+- **What changed (built in a chat with Adam, 13 Dec 2026):**
+  - **Two looks by distance.** Where one dot of the screen covers more than about 2 to 9 cm, the fine foam net,
+    breaking lines and the pebble and gravel pictures under the water give way to a smooth foam band and plain sand
+    with broad light and dark patches. Far off this removes the "TV static" along the coast.
+  - **Calmer foam:** less white, never solid, strongest where the coast sticks out and faint in sheltered coves
+    (worked out from the shore map: in a cove, the water round a spot is closer to land than the spot is). Its width
+    also varies along the coast.
+  - **Wet edge:** the thinnest water (under about 0.9 m) darkens and takes the wet sand's colour, and the wet sand
+    on land now reaches 1.6 m above the sea (was 0.6 m), so the seam where water meets ground blends in.
+  - **Beach pebbles on land** lose most of their speckle far off.
+- **Claude's read:** the far and middle views are clearly better: the static is gone and the land reads apart from
+  the water. Close up it is a little calmer and the edge blends. The stepped edge is softened, not removed (it comes
+  from the ground's mesh). Foam may now be too faint in coves for your taste; that is one number (`soft_cove`).
+- **Only you can judge:** how the foam looks moving, and whether there is now too little of it.
+- **Not touched (Job 2):** caustics, blur with depth, parallax on the pebbles, the bank's gravel repeat.
+- **Switch:** Test tools, **Sea: soft shore** (off = v1.133's shore); flag `--nosoftshore`. Numbers in
+  `data/water.json` under `soft`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.133 · Open sea
 **See it:** open the game (hard refresh); the label reads **v1.133 · Open sea**. Look out over the open sea, low

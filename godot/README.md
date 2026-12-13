@@ -1532,6 +1532,20 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.134 · Soft shore (13 Dec 2026, built in a chat)
+- `shaders/water.gdshader`, rolling sea branch, behind `soft_on` (`main.gd soft_shore`, button **Sea: soft shore**,
+  flag `--nosoftshore`, numbers `data/water.json -> soft`, loaded with the floor's numbers).
+- `sfar` = smoothstep(`soft_far`) of the metres one screen dot covers: far off, the lace foam is replaced by a smooth
+  band (`soft_far_width`, `soft_far_foam`), breaking lines fade, whitecaps calm, and the floor pictures' grain is
+  flattened (`soft_flat`). Broad sand patches (`soft_patch`, `soft_patch_size`) near and far.
+- `expo` (exposure): the shore distance `soft_reach` metres round a spot, averaged, minus its own: low in coves,
+  high on points; scales foam amount and width (`soft_cove`, `soft_expose`, `soft_width`). Foam colour
+  `soft_foam_colour`, at most `soft_foam_max`.
+- Wet edge: floor darkened over `soft_edge_depth` (`soft_edge_dark`) and the colour mixed to `soft_wet_colour` by
+  `soft_wet_mix` in the thinnest water. On land (`field.gdshader`): `wet_height` from `soft` (1.6 m) and
+  `pebble_far_flat`.
+- Views: `tools/run/shore_views.sh` (s-high, s-mid, s-low, s-near, o-cove, o-far).
+
 ## v1.133 · Open sea (13 Dec 2026, ocean run chunk W3)
 - **Wave sets:** every wave at least `set_from` (25 m) long is raised and lowered by `1 + set_amount x sin(set_k x
   (dir . spot) - set_w x time)`: groups `waves_per_set` (7) of the longest wave long, moving its way at half its

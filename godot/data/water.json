@@ -101,6 +101,28 @@
 		"break_ratio": 0.78,
 		"break_scale": 0.8
 	},
+	"soft": {
+		"_about": "Soft shore (13 Dec 2026; shaders/water.gdshader and field.gdshader). on: off (Test tools, Sea: shore as v1.133; flag --nosoftshore) gives v1.133's shore. Far off the shore swaps to a simpler look: soft_far = metres one dot of the screen covers where it starts and where it is complete. soft_foam_colour and soft_foam_max (1 = solid): the foam, calmer and never pure white; soft_far_foam: the smooth band's strength far off. The foam is strongest where the coast is exposed: soft_reach metres round each spot are compared with it (a cove has land closer on several sides); soft_expose from sheltered to exposed; soft_cove = share of foam left in the most sheltered coves; soft_width = how much the foam's width swings along the coast. soft_edge_depth and soft_edge_dark: the thinnest water darkens like wet stone; soft_wet_colour and soft_wet_mix: and takes on the wet sand's colour, so the seam with the land does not show. soft_flat: far off, this share of the sea floor pictures' grain is flattened; soft_patch and soft_patch_size: broad light and dark sand patches in the shallows. On land: wet_height = the wet sand reaches this high above the sea (in place of the 0.6 below); pebble_far_flat = far off, this share of the beach pebbles' speckle is flattened.",
+		"on": true,
+		"soft_far": [0.02, 0.09],
+		"soft_foam_colour": [0.80, 0.86, 0.86],
+		"soft_foam_max": 0.7,
+		"soft_far_foam": 0.9,
+		"soft_far_width": 1.6,
+		"soft_reach": 12.0,
+		"soft_expose": [-4.0, 6.0],
+		"soft_cove": 0.4,
+		"soft_width": 0.6,
+		"soft_edge_depth": 0.9,
+		"soft_edge_dark": 0.62,
+		"soft_wet_colour": [0.46, 0.42, 0.34],
+		"soft_wet_mix": 0.75,
+		"soft_flat": 0.85,
+		"soft_patch": 0.22,
+		"soft_patch_size": 38.0,
+		"wet_height": 1.6,
+		"pebble_far_flat": 0.7
+	},
 	"floor": {
 		"_about": "Ocean run W2: the sea floor painted inside the water (needs depth.on). on: off (Test tools, Sea: plain floor; flag --nopaintedfloor) gives v1.131's plain colours. The floor seen at each spot is found along the line of sight, bent at the surface by refract_index (1 = not bent), and shifted by the ripples ripple_shift metres per metre of depth. Pictures (in godot/textures): floor_sand_tex (tinted to depth.floor_sand), floor_rock_tex (tinted to depth.floor_rock), floor_weed_tex (tinted to depth.floor_weed); the pebble picture shows at the edge until pebble_depth. Metres one copy of each covers: sand_tile, rock_tile, weed_tile. Boats' shadows on the floor: shadow_amount (0 = none, 1 = black), getting softer by shadow_soft a metre of depth; the 16 boats nearest the camera have one. floor_contrast: the floor pictures' light and dark made stronger (1 = as they are). Caustics, the moving net of light on the floor: caustic_amount, caustic_tile (metres a net covers), caustic_speed, strongest between the two caustic_depth depths, fading out where a dot of the screen covers caustic_fade metres (far off). The floor is found by floor_steps steps down the bent line of sight, at most floor_reach metres deep.",
 		"on": true,

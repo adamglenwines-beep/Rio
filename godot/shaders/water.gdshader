@@ -172,6 +172,29 @@ uniform float haze_glow = 0.45;
 uniform float haze_flatten = 0.7;
 uniform vec2 haze_steep = vec2(0.25, 0.6);    // and only where the sea is seen at a low slant (none looking down from above)             // how much of the waves' shape is left out of the light there
 uniform float wave_far_from = 400.0;
+// Soft shore (13 Dec 2026, data/water.json -> soft). soft_on = 0 gives v1.133's shore.
+// Far off, the fine foam net and the pebble pictures turn into noise, so the shore swaps to a simpler
+// look by how many metres one dot of the screen covers (soft_far): a smooth foam band and flat sand.
+// The foam is calmer and less white, strongest where the coast is exposed (points and headlands) and
+// faint in sheltered coves; the thin water at the very edge darkens like wet stones, matching the wet
+// sand on land, so the seam where water meets ground does not show as a bright stepped line.
+uniform float soft_on = 0.0;
+uniform vec2 soft_far = vec2(0.035, 0.16);    // metres per screen dot where the far look starts and is complete
+uniform vec3 soft_foam_colour : source_color = vec3(0.80, 0.86, 0.86);
+uniform float soft_foam_max = 0.62;           // the most foam covers the water (1 = solid)
+uniform float soft_far_foam = 0.55;           // how strong the smooth band is from far off
+uniform float soft_far_width = 2.2;          // metres wide the smooth band is from far off (on exposed coast)
+uniform float soft_reach = 12.0;              // metres out to look for whether a stretch of coast is a cove or a point
+uniform vec2 soft_expose = vec2(-4.0, 6.0);   // from sheltered (cove) to exposed (point)
+uniform float soft_cove = 0.25;               // share of the foam left in the most sheltered coves
+uniform float soft_width = 0.6;               // how much the foam's width swings along the coast (0 = even)
+uniform float soft_edge_depth = 0.45;         // metres of water over which the edge darkens like wet stone
+uniform float soft_edge_dark = 0.62;          // how dark (1 = no change)
+uniform vec3 soft_wet_colour : source_color = vec3(0.46, 0.42, 0.34);   // the thinnest water takes on the wet sand's colour on land
+uniform float soft_wet_mix = 0.75;            // how much, right at the edge
+uniform float soft_flat = 0.85;               // far off, how much of the floor pictures' grain is flattened away
+uniform float soft_patch = 0.22;              // broad light and dark patches of sand in the shallows (both near and far)
+uniform float soft_patch_size = 38.0;         // metres across a patch, roughly
 uniform float wave_far_to = 1000.0;
 
 varying vec3 wpos;
@@ -246,6 +269,16 @@ void fragment() {
 		vec3 spot = isle_spot(uv);
 		float sd = spot.z > 0.5 ? texture(shore_tex, (spot.xy - shore_rect.xy) * shore_rect.zw).r : 1000.0;
 		vec2 suv = (spot.xy - shore_rect.xy) * shore_rect.zw;
+		float sfar = soft_on * smoothstep(soft_far.x, soft_far.y, max(length(dFdx(uv)), length(dFdy(uv))));
+		float expo = 1.0;
+		if (soft_on > 0.5 && spot.z > 0.5 && sd < soft_reach * 2.0) {
+			// a cove has land on several sides, so the spots round it are nearer land than it is; a point the opposite
+			float ex = soft_reach * shore_rect.z;
+			float ez = soft_reach * shore_rect.w;
+			float ar = (textureLod(shore_tex, suv + vec2(ex, 0.0), 0.0).r + textureLod(shore_tex, suv - vec2(ex, 0.0), 0.0).r
+				+ textureLod(shore_tex, suv + vec2(0.0, ez), 0.0).r + textureLod(shore_tex, suv - vec2(0.0, ez), 0.0).r) * 0.25;
+			expo = mix(soft_cove, 1.0, smoothstep(soft_expose.x, soft_expose.y, ar - sd));
+		}
 		float dep = -1.0;                                 // metres of water (W1); -1 = the look by distance
 		vec3 bed = texture(bed_tex, uv / bed_tile).rgb;
 		vec3 col;
@@ -320,12 +353,19 @@ void fragment() {
 		if (floor_on > 0.5) {
 			// W2: the floor painted from ground pictures (gravel sand, pebbles at the edge, rock, sea grass)
 			vec3 sg = texture(floor_sand_tex, fq / sand_tile).rgb;
-			vec3 sand = floor_sand * pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast));
-			vec3 peb = floor_sand * pow(texture(bed_tex, fq / bed_tile).rgb / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast));
+			float flat_k = sfar * soft_flat;
+			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
+			vec3 peb = floor_sand * mix(pow(texture(bed_tex, fq / bed_tile).rgb / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
+			if (soft_on > 0.5) {
+				float pn = texture(noise_tex, fq / soft_patch_size + vec2(0.61, 0.23)).g * 0.7 + texture(noise_tex, fq / (soft_patch_size * 0.37) + vec2(0.13, 0.87)).r * 0.3;
+				float pk = 1.0 + soft_patch * (pn - 0.5) * 2.0;
+				sand *= pk;
+				peb *= pk;
+			}
 			sand = mix(peb, sand, smoothstep(pebble_depth * 0.4, pebble_depth, fdep));
-			float rl = dot(texture(floor_rock_tex, fq / rock_tile).rgb, vec3(0.35, 0.45, 0.2));
+			float rl = mix(dot(texture(floor_rock_tex, fq / rock_tile).rgb, vec3(0.35, 0.45, 0.2)), 0.4, sfar * soft_flat);
 			vec3 rockc = floor_rock * (0.45 + 1.3 * rl);
-			float wl = dot(texture(floor_weed_tex, fq / weed_tile).rgb, vec3(0.3, 0.5, 0.2));
+			float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile).rgb, vec3(0.3, 0.5, 0.2)), 0.4, sfar * soft_flat);
 			vec3 weedc = floor_weed * (0.5 + 1.4 * wl);
 			float weed = smoothstep(0.50, 0.56, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 			float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
@@ -365,9 +405,15 @@ void fragment() {
 			fl = mix(fl, floor_rock * (0.7 + 0.6 * rn), rock);
 		}
 		// seen through the water: each colour fades at its own rate on the way down and back
+		if (soft_on > 0.5) {
+			fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
+		}
 		vec3 trans = exp(-depth_absorb * fdep * path);
 		vec3 body = mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, fdep));
 		col = fl * trans + body * (1.0 - trans);
+		if (soft_on > 0.5) {
+			col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
+		}
 		} else {
 		// colour by distance from land: turquoise shallows, the palette's shallow blue, then its
 		// deep blue. The edges of the zones wander so they do not follow the coast like contour lines.
@@ -438,6 +484,9 @@ void fragment() {
 		vec3 n3 = texture(noise_tex, uv * 0.37 + vec2(t * 0.011, -t * 0.008)).rgb;
 		float beat = 0.5 + 0.5 * sin(t * 6.2832 / surf_period + n1.r * 9.0 + n3.g * 3.0);
 		float fw = foam_width * (1.0 + surf * beat * beat);
+		if (soft_on > 0.5) {
+			fw *= mix(1.0 - soft_width, 1.0 + soft_width, expo * smoothstep(0.25, 0.75, n1.b));
+		}
 		float edge = sd + (n3.g - 0.5) * fw * 0.8;
 		float amt = pow(1.0 - smoothstep(fw * 0.1, fw * foam_spread, edge), 1.6) * 0.86;
 		// breaking lines travelling in to the shore (as v1.40), now as lace too
@@ -457,9 +506,23 @@ void fragment() {
 		float brk = max(1.0 - smoothstep(0.03, 0.12, ph), (1.0 - smoothstep(0.0, 0.32, ph)) * 0.62) * zone * along * break_amount;
 		// and on the sharpest crests of the open sea
 		float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
-		amt = max(amt, max(brk, capf));
-		float foam = smoothstep(1.0 - amt - 0.14, 1.0 - amt + 0.14, lace) * smoothstep(0.0, 0.1, amt) * 0.95;
-		col = mix(col, foam_colour, foam);
+		float foam;
+		if (soft_on > 0.5) {
+			// calmer foam: less of it in coves, never solid white; from far off a smooth band in place of the net
+			amt *= expo;
+			brk *= expo * (1.0 - sfar);
+			capf *= 1.0 - 0.8 * sfar;
+			float a2 = max(amt, max(brk, capf));
+			float near_f = smoothstep(1.0 - a2 - 0.14, 1.0 - a2 + 0.14, lace) * smoothstep(0.0, 0.1, a2);
+			float band = 1.0 - smoothstep(0.0, soft_far_width * mix(0.45, 1.0, expo) * mix(0.7, 1.3, n1.b), sd + (n3.g - 0.5) * 0.6);
+			float far_f = max(a2, band * expo) * soft_far_foam + zone * along * break_amount * expo * 0.18;
+			foam = mix(near_f, far_f, sfar) * soft_foam_max;
+			col = mix(col, soft_foam_colour, foam);
+		} else {
+			amt = max(amt, max(brk, capf));
+			foam = smoothstep(1.0 - amt - 0.14, 1.0 - amt + 0.14, lace) * smoothstep(0.0, 0.1, amt) * 0.95;
+			col = mix(col, foam_colour, foam);
+		}
 
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 		float hz = 0.0;

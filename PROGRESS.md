@@ -3088,3 +3088,16 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   v1.132's open sea). All three off = v1.130's water. Flags `--nodepthsea`, `--nopaintedfloor`, `--nopolish`.
 - **Next to tune (Claude's view):** the caustics' strength and the sets' height once seen moving; the even dark edge
   of the drop-off in places; the far sea's long regular wave bands (the six wave trains are evenly spaced).
+
+## Soft shore (13 Dec 2026, in a chat with Adam) → v1.134 · Soft shore
+- Adam: the shore looks bad far away (speckled foam, pebble glitter, stepped white edge). Agreed split: Job 1 = shore
+  from a distance and less white overall (this); Job 2 = close-up water (caustics, blur with depth, parallax pebbles,
+  the bank's gravel repeat), not started.
+- Found: the foam net (5 m) and pebble picture (3 m) had no distance swap; foam near solid white; the pale stepped
+  edge is the very shallow water (pale floor) against the ground mesh; wet sand on land was set but only 0.6 m high.
+- Tries: (1) far swap and exposure: static gone but almost no foam line far off; (2) a smooth far band of set width,
+  wet sand checked by a test render with it nearly black (it works), wet-coloured edge water; (3) tuned thresholds.
+- Checks: rule tests 40 files, 0 failed (no rules changed). PC renderer picture of s-low fine. Download 63,256,824
+  bytes (60.3 MiB). Browser frame times (software, compare only): s-near 3493 ms before.
+- What got worse: foam in sheltered coves is faint; the stepped edge is softened, not gone.
+- Next (Claude): Job 2; the open sea's long bright streaks seen from high up (s-high) are the next far-view problem.
