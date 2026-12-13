@@ -233,7 +233,11 @@ func house_efforts(town: Dictionary) -> Dictionary:
 				per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
 				if edge >= 0.0:                                     # issue 20: a door at a piazza's edge walks straight across to its well
 					for s in mine:
-						if s.has("edge_r") and (cfg.needs[need].from as Array).has(s.kind) and (h.at as Vector2).distance_to(s.at) <= float(s.edge_r) + edge:
+						var er := float(s.get("edge_r", 0.0))
+						if s.has("rim"):                                # follow-on B: a piazza shaped by the ground, its edge in 48 directions
+							var rims: PackedFloat32Array = s.rim
+							er = rims[int(round(fposmod(((h.at as Vector2) - (s.at as Vector2)).angle(), TAU) / TAU * rims.size())) % rims.size()]
+						if s.has("edge_r") and (cfg.needs[need].from as Array).has(s.kind) and (h.at as Vector2).distance_to(s.at) <= er + edge:
 							per[h.id] = minf(per[h.id], effort(h.at, float(h.get("y", 0.0)), s.at, float(s.get("y", 0.0))))
 		out[need] = per
 	return out

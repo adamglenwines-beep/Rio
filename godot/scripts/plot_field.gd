@@ -396,6 +396,10 @@ func households_town() -> Dictionary:
 			if s.has("pad_y") and Levelling.on and hill:
 				c["y"] = float(s.pad_y)
 			c["edge_r"] = Towns.radius_at(s.at)
+			var rims := PackedFloat32Array()                       # follow-on B: the edge in 48 directions
+			for k in 48:
+				rims.append(Towns.rim(s.at, TAU * k / 48.0))
+			c["rim"] = rims
 		svs.append(c)
 	return {"lanes": lanes, "houses": houses, "services": svs}
 
@@ -2093,13 +2097,46 @@ func level_cost(at: Vector2, y := NAN) -> int:
 ## L1: the platforms that stand, from the wells (called before anything reads the ground).
 func sync_pads() -> void:
 	Towns.set_radii(services)                                # L2: each well's piazza size
+	_shape_piazzas()
 	Levelling.ready()
 	Levelling.pads = []
 	if not Levelling.on or not hill:
 		return
 	for s in services:
 		if s.has("pad_y") and Towns.is_well(str(s.kind)):
-			Levelling.pads.append({"at": s.at, "r": Levelling.radius(s.at), "y": float(s.pad_y)})
+			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
+
+
+## Follow-on B: the levelled platform of a piazza, for Levelling: a circle, or its own outline.
+func pad_of(at: Vector2, y: float) -> Dictionary:
+	var sh := Towns.shape_of(at)
+	if sh.is_empty():
+		return {"at": at, "r": Levelling.radius(at), "y": y}
+	var g := PackedVector2Array()                             # the same 48 directions the walls are drawn in
+	for k in 48:
+		var a := TAU * k / 48.0
+		g.append(at + Vector2.from_angle(a) * (Towns.rim(at, a) + float(Levelling.cfg.margin)))
+	var far := 0.0
+	for q in g:
+		far = maxf(far, at.distance_to(q))
+	return {"at": at, "r": far + 0.01, "y": y, "poly": g}
+
+
+## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
+## saved); worked out again when its size changes. Ground before levelling (height_raw).
+func _shape_piazzas() -> void:
+	if not Towns.natural() or not hill:
+		return
+	var C: Dictionary = Towns.cfg.natural_piazza
+	for s in services:
+		if not Towns.is_well(str(s.kind)):
+			continue
+		var area := PI * pow(Towns.radius_at(s.at), 2.0)
+		if s.has("piazza_poly") and absf(float(s.get("piazza_area", 0.0)) - area) < 0.5:
+			continue
+		s["piazza_poly"] = PiazzaShape.make(s.at, area, func(x, z): return height_raw(x, z), C)
+		s["piazza_area"] = area
+		Towns.set_shape(s.at, s.piazza_poly)
 
 
 ## L2: make a town's piazza one size bigger. Houses that stand in the way stop it; approved
@@ -2987,6 +3024,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if not chk.ok:
 		return chk.why
 	at = chk.at
+	if Towns.is_well(kind) and Towns.natural() and hill:       # follow-on B: its outline from the ground, before anything is measured against it
+		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
 	var extra := {}
 	if bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
 		var snap := shore_snap(at)
@@ -3174,7 +3213,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["turn"] = turn
 	placed.merge(extra)
 	if placed.has("pad_y"):
-		Levelling.pads.append({"at": at, "r": Levelling.radius(), "y": float(placed.pad_y)})
+		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
 	for h in taken:                                           # the player agreed: these plots lose their approval
 		Play.unapprove(h)
 	_take_warn = {}
@@ -3378,7 +3417,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
 	var R := Levelling.radius(at)
-	var r_in := Towns.radius_at(at) - 0.25
+	var margin := float(C.margin)
 	var segs := 48
 	var stone := Color(0.93, 0.9, 0.86)
 	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
@@ -3388,7 +3427,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
 	var rise_walls := {}                                       # issue 1: the segments with a wall up to the cut hill (for --cutcheck)
-	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls}
+	pad_walls[services.find(s)] = {"segs": segs, "R": R, "rise": rise_walls, "at": at}
 	for k in segs:                                            # paving under the well's own apron, where the hill was cut away
 		var c0 := Vector2(cos(TAU * k / segs), sin(TAU * k / segs)) * 2.75
 		var c1 := Vector2(cos(TAU * (k + 1) / segs), sin(TAU * (k + 1) / segs)) * 2.75
@@ -3400,31 +3439,36 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 		var d0 := Vector2(cos(a0), sin(a0))
 		var d1 := Vector2(cos(a1), sin(a1))
 		var dm := ((d0 + d1) * 0.5).normalized()
-		var g0 := height_raw(at.x + d0.x * (R + 0.3), at.y + d0.y * (R + 0.3))
-		var g1 := height_raw(at.x + d1.x * (R + 0.3), at.y + d1.y * (R + 0.3))
-		two.call(_v3(at + d0 * r_in, y + 0.05), _v3(at + d1 * r_in, y + 0.05), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3.UP, stone)   # the kerb ring
+		var R0 := Towns.rim(at, a0) + margin                    # follow-on B: the edge in each direction
+		var R1 := Towns.rim(at, a1) + margin
+		var ri0 := R0 - margin - 0.25
+		var ri1 := R1 - margin - 0.25
+		var g0 := height_raw(at.x + d0.x * (R0 + 0.3), at.y + d0.y * (R0 + 0.3))
+		var g1 := height_raw(at.x + d1.x * (R1 + 0.3), at.y + d1.y * (R1 + 0.3))
+		two.call(_v3(at + d0 * ri0, y + 0.05), _v3(at + d1 * ri1, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3.UP, stone)   # the kerb ring
 		var drop := y - minf(g0, g1)
 		var rise := maxf(g0, g1) - y
 		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
-			two.call(_v3(at + d0 * R, g0 - 0.4), _v3(at + d1 * R, g1 - 0.4), _v3(at + d1 * R, y + 0.05), _v3(at + d0 * R, y + 0.05), Vector3(dm.x, 0, dm.y), Color.WHITE)
+			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), Color.WHITE)
 			if drop > worst_drop:
 				worst_drop = drop
 				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
 			rise_walls[k] = true
 			var t := float(C.wall_thick)
-			two.call(_v3(at + d0 * R, y), _v3(at + d1 * R, y), _v3(at + d1 * R, g1 + 0.12), _v3(at + d0 * R, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), Color.WHITE)
-			two.call(_v3(at + d0 * R, g0 + 0.12), _v3(at + d1 * R, g1 + 0.12), _v3(at + d1 * (R + t), g1 + 0.12), _v3(at + d0 * (R + t), g0 + 0.12), Vector3.UP, stone)
-			var b0 := at + d0 * (R + t + 1.6)                      # a stony bank behind the wall covers the edge of the cut
-			var b1 := at + d1 * (R + t + 1.6)
-			two.call(_v3(at + d0 * (R + t), g0 + 0.12), _v3(at + d1 * (R + t), g1 + 0.12), _v3(b1, height_raw(b1.x, b1.y) - 0.05), _v3(b0, height_raw(b0.x, b0.y) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
+			two.call(_v3(at + d0 * R0, y), _v3(at + d1 * R1, y), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d0 * R0, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), Color.WHITE)
+			two.call(_v3(at + d0 * R0, g0 + 0.12), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(at + d0 * (R0 + t), g0 + 0.12), Vector3.UP, stone)
+			var b0 := at + d0 * (R0 + t + 1.6)                      # a stony bank behind the wall covers the edge of the cut
+			var b1 := at + d1 * (R1 + t + 1.6)
+			two.call(_v3(at + d0 * (R0 + t), g0 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(b1, height_raw(b1.x, b1.y) - 0.05), _v3(b0, height_raw(b0.x, b0.y) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
 		else:                                                    # nearly level: an apron melts into the ground
-			var e0 := height_raw(at.x + d0.x * (R + 1.4), at.y + d0.y * (R + 1.4)) - 0.03
-			var e1 := height_raw(at.x + d1.x * (R + 1.4), at.y + d1.y * (R + 1.4)) - 0.03
-			two.call(_v3(at + d0 * R, y + 0.05), _v3(at + d1 * R, y + 0.05), _v3(at + d1 * (R + 1.4), e1), _v3(at + d0 * (R + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
+			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
+			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
+			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
 	if worst >= 0 and Levelling.wants_steps(worst_drop):       # steps down the steepest side
 		var am := TAU * (worst + 0.5) / segs
 		var out := Vector2(cos(am), sin(am))
+		R = Towns.rim(at, am) + margin                         # follow-on B
 		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
 		var i := 1
 		while i < 80:
@@ -3445,6 +3489,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
+var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
 
@@ -3480,6 +3525,8 @@ func cut_check() -> Array:
 				var ang := fposmod(atan2(w.y - at.y, w.x - at.x), TAU)
 				var k := int(ang / TAU * int(W.get("segs", 48))) % int(W.get("segs", 48))
 				var walled := (W.get("rise", {}) as Dictionary).has(k)
+				R = Towns.rim(at, ang) + float(Levelling.cfg.margin)    # follow-on B
+				reach = R + float(Levelling.cfg.wall_thick) + 1.6 + 1.0
 				if d <= R - 1.0:
 					continue                                       # under the paving, away from the rim
 				if d <= R - 0.05 and (walled or not Levelling.wants_wall(height_raw(w.x, w.y) - float(s.pad_y))):
@@ -3509,7 +3556,10 @@ func _cut_pads() -> void:
 		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
 			for ix in range(maxi(0, int((m0.x - r - mr.position.x) / CUT_CELL)), mini(cells_x, int((m0.x + r - mr.position.x) / CUT_CELL) + 1)):
 				var w := Vector2((ix + 0.5) * CUT_CELL + mr.position.x, (iz + 0.5) * CUT_CELL + mr.position.y) - sh
-				if w.distance_to(at) <= r and height_raw(w.x, w.y) > float(p.y) - 0.02:
+				var inside := w.distance_to(at) <= r
+				if inside and p.has("poly"):                        # follow-on B: its own outline
+					inside = PiazzaShape.edge_dist(p.poly, w) <= -0.05
+				if inside and height_raw(w.x, w.y) > float(p.y) - 0.02:
 					cut[iz * cells_x + ix] = 255
 
 
@@ -3541,7 +3591,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 	var pt := func(k: int, j: int) -> Vector3:
 		var a := TAU * (k % segs) / segs
 		var t := float(j) / rings
-		var r := lerpf(r_in, r_out, t)
+		var r := lerpf(r_in, Towns.rim(at, a) if not Towns.shape_of(at).is_empty() else r_out, t)   # follow-on B: out to its own edge
 		if j == rings and edge > 0.0 and not padded:           # a worn, uneven rim for the early looks (issue 1: a levelled piazza's rim meets its kerb)
 			r += edge * (sin(a * 3.0 + at.x) * 0.5 + sin(a * 7.0 + at.y * 1.7) * 0.3 + sin(a * 13.0) * 0.2) - edge * 0.5
 		var p := at + Vector2(cos(a), sin(a)) * r
@@ -3627,7 +3677,7 @@ func draw_pots() -> void:
 		var seed := int(at.x * 31.0 + at.y * 17.0)
 		var cols := HousePlants.colours(seed)
 		cols.merge(slots, true)
-		for q in Dressing.piazza(at, float(job.r), int(job.level), seed, lanes, walls, things, rise):
+		for q in Dressing.piazza(at, float(job.r), int(job.level), seed, lanes, walls, things, rise, (func(a): return Towns.rim(at, a)) if not Towns.shape_of(at).is_empty() else Callable()):
 			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
 		for q in Dressing.well(at, int(job.level), seed, lanes):
 			HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, y_of.call(q.at)), cols, float(q.yaw))
@@ -7003,6 +7053,10 @@ func _ui() -> void:
 		stone_btn.text = " Stone origins: %s " % ("on" if Origins.on else "off")
 		repaint()
 		services_changed())
+	shape_btn = _button(more_box, " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round"), "Follow-on B: a well's piazza follows the ground (same area, levelled, a few straight edges, stretched along the slope and open to the downhill side) instead of a perfect circle. Round = as before v1.151. Numbers in data/towns.json natural_piazza; flag --roundpiazza", func():
+		Towns.natural_off = not Towns.natural_off
+		shape_btn.text = " Piazza shape: %s " % ("from the ground" if Towns.natural() else "round")
+		refresh(true))
 	var look_btn: Button
 	look_btn = _button(more_box, " Local materials: %s " % ("on" if Origins.cfg.looks.on else "off"), "M2: a house's stonework and the base under it, and the stone parts of placed buildings, take the colour of the stone they were built of; a building put up while its town holds slate gets a slate roof. Off = every building looks as it did before v1.109. Changes looks only, no rules", func():
 		Origins.looks = not bool(Origins.cfg.looks.on)

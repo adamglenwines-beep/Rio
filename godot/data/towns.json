@@ -308,5 +308,18 @@
   "front_within": 12.0,
   "front_share": 0.35,
   "sectors": 20
+ },
+ "natural_piazza": {
+  "about": "Follow-on B (v1.151, scripts/piazza_shape.gd): a piazza shaped by the ground instead of a circle, of the same area. It grows from the well over cells of `cell` metres, cheapest first: level_weight x metres of levelling the cell needs + distance_weight x its distance in piazza radii - open_weight where it lies downhill (the open side); never over ground lower than min_y or further than reach radii; it stops at fill of the area, is straightened into a convex outline of at most `corners` corners and scaled back to the exact area. If the well would be nearer than well_clear metres to an edge, it stays round. on: false (or Test tools: Piazza shape: round; --roundpiazza) = round as before.",
+  "on": true,
+  "cell": 1.0,
+  "reach": 2.2,
+  "level_weight": 1.0,
+  "distance_weight": 1.2,
+  "open_weight": 0.5,
+  "min_y": 0.8,
+  "fill": 0.8,
+  "corners": 6,
+  "well_clear": 3.5
  }
 }

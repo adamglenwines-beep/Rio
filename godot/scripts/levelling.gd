@@ -25,10 +25,10 @@ static func radius(at = null) -> float:
 ## The spots whose heights describe the ground under a piazza at `at`: the centre and rings.
 static func spots(at: Vector2) -> Array:
 	var out := [at]
-	var r := radius(at)
 	for ring in [0.35, 0.7, 1.0]:
 		for k in 12:
 			var a := TAU * k / 12.0
+			var r := (Towns.rim(at, a) + float(cfg.margin)) if at != null else radius(at)   # follow-on B: out to its own edge
 			out.append(at + Vector2(cos(a), sin(a)) * r * ring)
 	return out
 
@@ -76,6 +76,10 @@ static func apply(x: float, z: float, ground: float) -> float:
 		var at: Vector2 = p.at
 		var dx := x - at.x
 		var dz := z - at.y
+		if p.has("poly"):                                        # follow-on B: a piazza shaped by the ground
+			if dx * dx + dz * dz <= float(p.r) * float(p.r) and Geometry2D.is_point_in_polygon(Vector2(x, z), p.poly):
+				return float(p.y)
+			continue
 		if dx * dx + dz * dz <= float(p.r) * float(p.r):
 			return float(p.y)
 	return ground

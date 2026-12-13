@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.150 · Steeper ground"
+const VERSION := "v1.151 · Piazzas follow the ground"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -4540,6 +4540,8 @@ func _materials() -> void:
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
 		Chart.on = false
+	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
+		Towns.natural_off = true
 	if not _opened:                                      # v1.141: only when the game first opens; a reload or a load keeps the chart
 		Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})

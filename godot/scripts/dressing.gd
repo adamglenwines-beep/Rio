@@ -70,7 +70,7 @@ static func _allowed(list: Array, level: int) -> Array:
 ## The pots round a piazza's rim: [{at, prop, variant, yaw (degrees), gate}].
 ## `level`: the town's level (1 to 6). `rise_at`: (Vector2) -> metres the ground there is above
 ## the piazza's middle (0 everywhere on flat or levelled ground).
-static func piazza(at: Vector2, r: float, level: int, seed: int, lanes: Array, walls: Array, things: Array, rise_at := Callable()) -> Array:
+static func piazza(at: Vector2, r: float, level: int, seed: int, lanes: Array, walls: Array, things: Array, rise_at := Callable(), rim := Callable()) -> Array:
 	ready()
 	var out := []
 	if not on:
@@ -81,7 +81,7 @@ static func piazza(at: Vector2, r: float, level: int, seed: int, lanes: Array, w
 	var why := []
 	for k in n:
 		var a := TAU * k / n
-		var p := at + Vector2(cos(a), sin(a)) * ring
+		var p := at + Vector2(cos(a), sin(a)) * ((float(rim.call(a)) - float(P.inset)) if rim.is_valid() else ring)   # follow-on B: along its own edge
 		why.append(blocked(p, lanes, walls, things, float(rise_at.call(p)) if rise_at.is_valid() else 0.0))
 	var free := []
 	var gates := []

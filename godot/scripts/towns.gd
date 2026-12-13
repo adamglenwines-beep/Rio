@@ -168,7 +168,7 @@ static func wells(services: Array) -> Array:
 ## The town (its well's place in `services`) whose piazza holds this spot, or -1.
 static func town_at(at: Vector2, services: Array) -> int:
 	for i in wells(services):
-		if (services[i].at as Vector2).distance_to(at) <= radius_at(services[i].at):
+		if on_piazza(services[i].at, at):
 			return i
 	return -1
 
@@ -198,7 +198,7 @@ static func stall_check(kind: String, at: Vector2, services: Array, pad: float) 
 	var d := (services[t].at as Vector2).distance_to(at)
 	if d < float(cfg.well_keep) + pad:
 		return "Too close to the well: leave room to draw water."
-	if d > radius_at(services[t].at) - pad:
+	if d > rim(services[t].at, ((at - (services[t].at as Vector2)) as Vector2).angle()) - pad:
 		return "Too near the edge of the piazza: click a little closer to the well."
 	return ""
 
@@ -286,6 +286,8 @@ static func looks(services: Array, fams: Array) -> Dictionary:
 
 # ---- L2: piazza size (towns.json piazza) ----
 
+static var shapes := {}                    # follow-on B: "x,z" of a well -> its piazza's outline (PackedVector2Array), when natural
+static var natural_off := false              # Test tools: the round piazza as before (flag --roundpiazza)
 static var well_r := {}                 # "x,z" of a well -> its piazza's radius, where the player enlarged it
 
 
@@ -302,9 +304,43 @@ static func radius_at(at: Vector2) -> float:
 ## The game tells the rules how big each well's piazza is (plot_field, at each refresh).
 static func set_radii(services: Array) -> void:
 	well_r = {}
+	shapes = {}
 	for s in services:
 		if is_well(str(s.kind)) and s.has("piazza_r"):
 			well_r[_rkey(s.at)] = float(s.piazza_r)
+		if is_well(str(s.kind)) and s.has("piazza_poly"):
+			shapes[_rkey(s.at)] = PackedVector2Array(s.piazza_poly)
+
+
+## Follow-on B: are piazzas shaped by the ground (towns.json natural_piazza.on and not switched off)?
+static func natural() -> bool:
+	ready()
+	return bool(cfg.get("natural_piazza", {}).get("on", false)) and not natural_off
+
+
+## The outline of the piazza round the well at `at`, or an empty array when it is round.
+static func shape_of(at: Vector2) -> PackedVector2Array:
+	if not natural():
+		return PackedVector2Array()
+	return shapes.get(_rkey(at), PackedVector2Array())
+
+
+static func set_shape(at: Vector2, poly: PackedVector2Array) -> void:
+	shapes[_rkey(at)] = poly
+
+
+## How far from the well the piazza's edge is in the direction of angle `a` (the radius when round).
+static func rim(at: Vector2, a: float) -> float:
+	var sh := shape_of(at)
+	return radius_at(at) if sh.is_empty() else PiazzaShape.rim(sh, at, a)
+
+
+## Is `p` on the piazza round the well at `at` (within `extra` metres of it)?
+static func on_piazza(at: Vector2, p: Vector2, extra := 0.0) -> bool:
+	var sh := shape_of(at)
+	if sh.is_empty():
+		return at.distance_to(p) <= radius_at(at) + extra
+	return PiazzaShape.edge_dist(sh, p) <= extra
 
 
 static func area_of(r: float) -> int:
@@ -346,6 +382,9 @@ static func piazza_counts(area: int, share: float, want: int) -> bool:
 ## The piazza's outline as a polygon (for keeping houses out), `extra` metres wider.
 static func piazza(at: Vector2, extra := 0.0) -> Array:
 	ready()
+	var sh := shape_of(at)
+	if not sh.is_empty():                                     # follow-on B: its own outline
+		return Array(PiazzaShape.grown(sh, extra))
 	var out := []
 	var r := (radius_at(at) + extra) / cos(PI / 12.0)
 	for k in 12:

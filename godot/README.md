@@ -1540,6 +1540,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.151 · Piazzas follow the ground (13 Dec 2026, follow-on run, item B)
+- `PiazzaShape` (`scripts/piazza_shape.gd`, rules only; numbers in `towns.json natural_piazza`). A well's piazza
+  keeps the round one's area but grows from the well over 1 m cells, cheapest first: metres of levelling the cell
+  needs + its distance (in piazza radii) - a little where it lies downhill (the open side). It stops at 80% of the
+  area, becomes a convex outline of at most 6 corners (fewest-area corners dropped first) and is scaled back to the
+  exact area. On a slope it stretches along the contours; on flat ground it comes out near round. If the well
+  would be nearer than 3.5 m to an edge it stays round.
+- Kept with the well (`piazza_poly`, `piazza_area`; so it is saved) and worked out again when the piazza is
+  enlarged. `Towns.rim(at, angle)` (distance to the edge in a direction), `Towns.on_piazza`, `Towns.shape_of` are
+  what everything else asks: paving, kerb, retaining walls and steps (`_draw_pad`, 48 directions), the cut
+  (`_cut_pads`), the flat platform (`Levelling` pads carry the 48-sided outline that is drawn), the height samples,
+  plots kept clear (`Towns.piazza`), stalls on the piazza, pots round the rim, and the water reach from its edge.
+- Test tools: **Piazza shape: from the ground / round**; flag `--roundpiazza`. On by default: no view was worse
+  (PC renderer, day 60, both towns built with `--sitesdone`).
+- Not done: lanes meeting the piazza at its corners and ends (the outline does not know the lanes); the fronting
+  ring of the osteria and the "built round" share still measure a circle.
+- Checks: `--cutcheck` PASS with the new shape (the first version left 47 cells at a sharp corner: the flat area used
+  a mitred outline, the walls the drawn one; now both use the drawn one); save test PASS at 30 days; fresh start PASS.
+
 ## v1.150 · Steeper ground (13 Dec 2026, follow-on run, item A)
 - **Buildings:** a whole building (the code-built ones: boat houses, cart shed, olive press) may stand on ground as
   steep as houses were allowed: `households.json services.slope_rule.too_steep` 0.42 m up per metre, measured

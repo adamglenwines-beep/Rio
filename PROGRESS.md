@@ -3240,3 +3240,11 @@ Checklist:
   full fresh start PASS; rule tests 0 failed.
 - What got worse: the town is bigger and taller sooner on the shore (more plots); a tall green and red row stands
   right at the water in the close view, which some may find too much.
+
+### v1.151 · Piazzas follow the ground (item B)
+- **Decided without asking:** convex outlines only (at most 6 straight edges): wedges, trapezoids and long slots
+  come out of the ground; a concave L-shape cannot. The "open to the sea" lean is a small preference for the
+  downhill side, not a rule. Lanes are not yet made to meet the piazza at corners. On by default (no view worse).
+- Found: picture runs of the fresh-start game show houses still going up as bare walls depending on how many frames
+  were drawn; comparisons must use `--sitesdone`.
+- Checked: cut check PASS, save test PASS, fresh start PASS, rule tests 0 failed, PC pictures in docs/progress/v1.151/.
