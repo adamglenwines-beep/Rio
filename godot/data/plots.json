@@ -93,7 +93,7 @@
   "taller_chance": 0.5,
   "steep_floors_max": 3,
   "inland": {
-   "about": "Adam, 14 Dec (v1.168): more houses on the hillside, not more at the water. Where the ground at a plot's lane edge and 4 m behind it both stand more than from_height metres above the sea (the island's sea is at 0), these limits are used instead of steep / too_steep above, which stay as the shore's (v1.150's 0.36 / 0.46).",
+   "about": "Adam, 14 Dec (v1.168): more houses on the hillside, not more at the water. Where the ground at a plot's lane edge stands more than from_height metres above the sea (the island's sea is at 0), these limits are used instead of steep / too_steep above, which stay as the shore's (v1.150's 0.36 / 0.46). A plot beside a lane along the shore is a shore plot however steep the hill behind it; the hillside gets its houses along lanes that climb it.",
    "from_height": 6.0,
    "steep": 0.42,
    "too_steep": 0.55

@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1001,6 +1001,69 @@ func _ready() -> void:
 					DirAccess.make_dir_recursive_absolute(out_dir)
 					get_viewport().get_texture().get_image().save_png(out_dir + "/%s.png" % str(show[i][3]))
 			get_tree().quit()
+		if arg.begins_with("--hilllane") and field:          # v1.168: a lane up from a town's well and along the hillside (--hilllane=town id), for the inland plots' check and pictures
+			var htid := int(arg.trim_prefix("--hilllane").trim_prefix("=")) if arg.contains("=") else 0
+			var w0: Vector2 = Towns.book(htid).at
+			var best := Vector2.RIGHT
+			var bh := -INF
+			for k in 32:
+				var d := Vector2.from_angle(TAU * k / 32.0)
+				var q := w0 + d * 40.0
+				if field.height(q.x, q.y) > bh:
+					bh = field.height(q.x, q.y)
+					best = d
+			var lane := []                                       # up from the well to about 15 m...
+			var p0 := w0 + best * 12.0
+			while field.height(p0.x, p0.y) < 15.0 and p0.distance_to(w0) < 200.0:
+				lane.append(p0)
+				p0 += best * 5.0
+			lane.append(p0)
+			var y0: float = field.height(p0.x, p0.y)
+			var side := Vector2(-best.y, best.x)                 # ...then across the hillside, along the contour, 100 m
+			var q0 := p0
+			for k in 20:
+				var g := Vector2(field.height(q0.x + 1.0, q0.y) - field.height(q0.x - 1.0, q0.y), field.height(q0.x, q0.y + 1.0) - field.height(q0.x, q0.y - 1.0)) * 0.5
+				var t := Vector2(-g.y, g.x).normalized() if g.length() > 0.01 else side
+				if t.dot(side) < 0.0:
+					t = -t
+				side = t
+				q0 += t * 5.0
+				q0 += g.normalized() * clampf((y0 - field.height(q0.x, q0.y)) / maxf(g.length(), 0.05), -2.0, 2.0) if g.length() > 0.01 else Vector2.ZERO
+				lane.append(q0)
+			field.plots.add_path(lane, false)
+			field.refresh()
+			var hl: Array = lane.map(func(q): return snappedf(field.height(q.x, q.y), 0.1))
+			print("Hill lane: up towards %s, then along the hill at %.1f m; ground along it %s" % [str(best), y0, str(hl)])
+			var lone := 0
+			for hq in field._planned:                              # every plot planned, approved or not
+				var on := false
+				for q in lane:
+					on = on or (hq.m as Vector2).distance_to(q) < 9.0
+				lone += 1 if on and str(hq.get("kind", "")) != "annex" else 0
+			print("Hill lane: %d plots along it; %d lane spots judged inland, %d too steep" % [lone, field.plots.inland_spots, field.plots.too_steep])
+			if "--hillhouses" in OS.get_cmdline_user_args():      # for pictures: every plot along it approved with a family in it
+				for hq in field._planned:
+					var on2 := false
+					for q in lane:
+						on2 = on2 or (hq.m as Vector2).distance_to(q) < 9.0
+					if on2 and str(hq.get("kind", "")) != "annex":
+						Play.approved.append(hq.m)
+						Play.approved_town.append(htid)
+						Play.homes[Play.plot_id(hq)] = 1
+				field.refresh()
+				field.refresh(false)
+			for a4 in OS.get_cmdline_user_args():
+				if a4.begins_with("--hillshots="):                # an aerial and a close look, uphill, at the middle of the hillside lane
+					var dir4 := a4.trim_prefix("--hillshots=")
+					DirAccess.make_dir_recursive_absolute(dir4)
+					var mid4: Vector2 = lane[mini(lane.size() - 1, lane.size() * 2 / 3)]
+					var up_yaw := rad_to_deg(atan2(-best.x, -best.y))
+					for v4 in [["aerial", -52.0, 95.0], ["close", -18.0, 34.0]]:
+						cam.set_view({"target": Vector3(mid4.x, field.height(mid4.x, mid4.y) + 2.0, mid4.y), "yaw": up_yaw, "pitch": float(v4[1]), "dist": float(v4[2]), "fov": 50.0})
+						for fr in 15:
+							await get_tree().process_frame
+						get_viewport().get_texture().get_image().save_png(dir4 + "/town%d_%s.png" % [htid, str(v4[0])])
+					get_tree().quit()
 		if arg.begins_with("--plotdump=") and field:         # v1.168: every house with its place, floor and base height, for choosing pictures
 			var hs := []
 			for hq in field.plots.houses:

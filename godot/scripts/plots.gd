@@ -660,7 +660,7 @@ func _strip(pi: int, side: float) -> void:
 			var lim_too := float(S.too_steep)                       # Adam, 14 Dec (v1.168): the shore keeps these; inland may be steeper
 			var lim_steep := float(S.steep)
 			var IL: Dictionary = S.get("inland", {})
-			if not IL.is_empty() and not inland_off and minf(float(ground.call(a)), float(ground.call(c))) > float(IL.get("from_height", 6.0)):
+			if not IL.is_empty() and not inland_off and float(ground.call(a)) > float(IL.get("from_height", 6.0)):
 				lim_too = float(IL.get("too_steep", lim_too))
 				lim_steep = float(IL.get("steep", lim_steep))
 				inland_spots += 1
