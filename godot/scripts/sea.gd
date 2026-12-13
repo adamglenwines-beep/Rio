@@ -153,6 +153,8 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 			continue
 		if key == "glitter_turn_deg":
 			mat.set_shader_parameter("glitter_turn", Vector2(cos(deg_to_rad(float(v))), sin(deg_to_rad(float(v)))))
+		elif v is Array and v.size() == 2:
+			mat.set_shader_parameter(key, Vector2(v[0], v[1]))
 		elif v is Array:
 			mat.set_shader_parameter(key, Color(v[0], v[1], v[2]))
 		else:

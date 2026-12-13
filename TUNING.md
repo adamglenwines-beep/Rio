@@ -11,8 +11,21 @@ In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each 
 
 | Switch | What it turns off | Since |
 |---|---|---|
+| Sea: open-sea polish / open sea as v1.132 | wave sets (boats ride them too), three clean ripple layers, sun glitter, the far sea calmer and fading to haze (off = v1.132's open sea); flag `--nopolish` | v1.133 |
 | Sea: painted floor / plain floor | the floor drawn from ground pictures along the bent line of sight, boats' shadows on it, caustics (off = v1.131's plain colours); flag `--nopaintedfloor` | v1.132 |
 | Sea: depth colour / colour by distance | the water coloured by the sea floor's real depth, the sea grass and rock seen through it, the break line by depth (off = v1.130's colour by distance from land); flag `--nodepthsea` | v1.131 |
+
+## W3 · Open sea (v1.133)
+All in `godot/data/water.json` -> `rolling` -> `polish`.
+- **Sets:** `set_amount` (0 = none; 0.35 = the long waves 35% higher, then 35% lower), `waves_per_set` (how long a
+  group is, in waves), `set_from` (only waves at least this long rise and fall in sets).
+- **Ripples:** `swell_tile` and `swell_amount` (the broad soft swell), `chop_amount` (the middle ripples),
+  `glitter_ratio`, `glitter_turn_deg`, `glitter_amount` (the finest ripples). Keep `glitter_ratio` well away from 1
+  to 3: two copies of one picture at close sizes make the tartan.
+- **Sun glitter:** `sparkle` (brightness), `sparkle_power` (higher = smaller sparkles close by),
+  `sparkle_far_power` (lower = a wider path far off), `sparkle_colour`.
+- **Far sea:** `haze_from`, `haze_to` (metres from the camera), `haze_amount`, `haze_colour`, `haze_flatten`,
+  `haze_glow`; `wave_far_from`, `wave_far_to` (where the surface stops moving).
 
 ## W2 · Painted sea floor (v1.132)
 All in `godot/data/water.json` -> `floor`.

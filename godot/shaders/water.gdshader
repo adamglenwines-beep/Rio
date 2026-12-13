@@ -169,7 +169,8 @@ uniform float haze_from = 450.0;
 uniform float haze_to = 1500.0;
 uniform float haze_amount = 0.8;
 uniform float haze_glow = 0.45;
-uniform float haze_flatten = 0.7;             // how much of the waves' shape is left out of the light there
+uniform float haze_flatten = 0.7;
+uniform vec2 haze_steep = vec2(0.25, 0.6);    // and only where the sea is seen at a low slant (none looking down from above)             // how much of the waves' shape is left out of the light there
 uniform float wave_far_from = 400.0;
 uniform float wave_far_to = 1000.0;
 
@@ -463,7 +464,8 @@ void fragment() {
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 		float hz = 0.0;
 		if (polish_on > 0.5) {                          // W3: far off, calmer to the eye and fading to the haze's colour
-			hz = smoothstep(haze_from, haze_to, length(wpos - CAMERA_POSITION_WORLD)) * haze_amount;
+			float look_down = normalize(CAMERA_POSITION_WORLD - wpos).y;          // 1 = straight down, 0 = along the sea
+			hz = smoothstep(haze_from, haze_to, length(wpos - CAMERA_POSITION_WORLD)) * haze_amount * (1.0 - smoothstep(haze_steep.x, haze_steep.y, look_down));
 			wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), hz * haze_flatten));
 			col = mix(col, haze_colour, hz);
 		}

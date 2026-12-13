@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.133 | Open sea | The open sea: the long waves come in sets (a group of higher waves, then calmer ones; boats ride them), three clean layers of ripples (no tartan), the sun glittering on the water with a path of light towards it, and the far sea calmer and fading into the haze. Also fixes a sliver of "shallow floor" v1.132 drew in open water. | Test tools, Sea: open-sea polish | |
 | v1.132 | Painted sea floor | In shallow water you now see the sea floor itself: pebbles and gravel sand, sea grass and rock, seen through the water at the right slant; boats cast shadows on the floor; a moving net of sunlight (caustics) plays over it in the shallows. | Test tools, Sea: painted floor | |
 | v1.131 | Sea by depth | The sea floor now drops steeply: a few metres of turquoise shelf over pale sand, then deep blue within 10 to 20 m (as on the Ligurian coast). The water's colour, the sea grass and rock you see through it, and where the waves break all come from that real depth. | Test tools, Sea: depth colour | |
 | v1.130 | Tidy-up | The depth run's 31 switches are gathered at the end of Test tools under two headings (game rules, looks); the small sea map no longer hides under the Test tools panel; `TUNING.md` opens with a table of every switch the run added. | none (only the order changes) | |
@@ -123,6 +124,41 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.133 · Open sea
+**See it:** open the game (hard refresh); the label reads **v1.133 · Open sea**. Look out over the open sea, low
+down, ideally towards the sun late in the day (the sun follows the game clock).
+![v1.133 open sea](godot/screenshots/review/v1.133-open-sea.jpg)
+*W3_CAPTION_1*
+![v1.133 glitter](godot/screenshots/review/v1.133-glitter.jpg)
+*W3_CAPTION_2*
+- **What changed (ocean run W3):**
+  - **Wave sets.** The long waves now rise and fall in groups: about seven bigger waves, then calmer ones, the
+    groups travelling in at half the waves' speed, as real swell does. Boats ride the same sets.
+  - **Three clean ripple layers:** a broad soft swell tens of metres across, the middle chop (as before), and fine
+    glitter ripples, each a different size, so no two copies of one picture cross at close sizes (that caused the
+    tartan Adam saw on 10 Dec).
+  - **Sun glitter:** separate sparkles close by and a path of light towards the sun further off.
+  - **The far sea** turns calmer and softer in colour from about 350 m away and its surface stops moving from about
+    400 m, so it fades into the horizon haze instead of ending in bright stripes.
+  - **Fix:** v1.132 drew a thin sliver of "shallow floor" on the open sea in some views (a bug in its floor search
+    near the edge of an island's map). Gone.
+- **Fresh-start game:** W3_FRESH
+- **Claude's read:** W3_READ
+- **Weak points, plainly:**
+  - (a) **Sets can only really be judged moving.** A still shows only that some stretches of sea have taller waves.
+  - (b) The glitter is the sun's reflection only: no glitter from the moon or lamps at night.
+  - (c) Far off, the waves still show as long even bands in the light (the six wave trains are regular); only the
+    sets and the haze break them up.
+  - (d) The haze colour is a fixed grey-blue in data, not taken from the sky or the palette, so it does not change
+    with the time of day (the game's fog on top of it does).
+- **Only you can judge:** how the sets feel moving (height `set_amount`, length `waves_per_set`), how much glitter
+  you want, and frame rate on your PC.
+- **Checks:** W3_CHECKS
+- **Tune:** `TUNING.md` W3 (`water.json` -> `rolling` -> `polish`).
+- **Switch:** Test tools, **Sea: open-sea polish** (click: *open sea as v1.132*). Flag `--nopolish`.
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.132 · Painted sea floor
 **See it:** open the game (hard refresh); the label reads **v1.132 · Painted sea floor**. Zoom in on shallow water

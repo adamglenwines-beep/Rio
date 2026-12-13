@@ -3046,3 +3046,25 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - Checks: rule tests 0 failed in 39 files; fresh start PASS in 99 days (no rules changed). Download 63,240,696 bytes
   (60.3 MiB). Browser frame time harbour 2076 -> 2050 ms, far 1399 -> 1473 ms, boats close-up 877 -> 1030 ms.
 - On by default: close up clearly better; from town height a little better (shallows textured), no view worse.
+
+### W3 · Open-sea polish → v1.133 · Open sea
+- **Readings taken:** "a slow envelope raising and lowering the long waves" = waves 25 m and longer scaled in
+  height (not in sideways slide, so they never fold) by 1 ± 0.35 in groups seven of the longest wave long, moving
+  at half its speed. "Three clean ripple layers" = the broad swell from the soft noise's slope (200 m a copy), the
+  chop (the ripple picture as before) and fine glitter (the same picture 5.6 times smaller, turned 37 degrees),
+  replacing the two copies 3.4 times apart. "Far sea fading into the horizon haze" = colour and wave light calmed
+  from 350 m out where the sea is seen at a low slant; the game's fog already fades the horizon itself.
+  "Vertex waves dropped far out" = the surface stops moving between 400 and 1000 m from the camera.
+- Tries: (1) the haze as a bright colour made a white fog band at the horizon (0.84 against the old 0.62): the
+  game's fog was already doing that job, so the haze became a soft grey-blue with the waves' light flattened;
+  (2) the haze by distance alone turned the whole overview (seen from 900 m straight down) pale: it now applies
+  only to a low line of sight; the far glitter was a thin bright streak: now a wide soft path far off, separate
+  sparkles close by.
+- **Bug found and fixed (from W2, live in v1.132):** the floor search read the depth map at a wrong place when it
+  stepped off an island's mapped square, drawing slivers of "shallow floor" in open water near the squares' edges.
+- New test `tests/sea_sets_test.gd` (4 checks): sea.gd and the shader get the same set numbers; with sets the
+  water at one spot is clearly higher in some quarters of a set than others; switched off, the old waves.
+- Checks: rule tests 0 failed in 40 files; fresh start PASS in 99 days.
+- Download 63,249,800 bytes (60.3 MiB). Browser frame time harbour 1956 -> 2067 ms, far 1531 -> 1596 ms, open sea
+  957 -> 1054 ms.
+- On by default: no view is worse; the far view and the low views towards the sun are better.

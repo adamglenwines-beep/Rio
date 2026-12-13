@@ -1532,6 +1532,27 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.133 · Open sea (13 Dec 2026, ocean run chunk W3)
+- **Wave sets:** every wave at least `set_from` (25 m) long is raised and lowered by `1 + set_amount x sin(set_k x
+  (dir . spot) - set_w x time)`: groups `waves_per_set` (7) of the longest wave long, moving its way at half its
+  speed (a wave group's speed). Only the height is scaled, not the sideways slide, so crests never fold.
+  `sea.gd` sets the numbers on the material and `height_at` does the same sums (boats ride the sets). Test
+  `tests/sea_sets_test.gd` (4 checks).
+- **Three ripple layers** in place of v1.132's two copies of one picture 3.4 times apart: the broad swell (slope of
+  the soft noise, 200 m a copy), the chop (the ripple picture, 7 m, as before) and fine glitter (the ripple picture
+  5.6 times smaller and turned 37 degrees; it fades out where too small to see).
+- **Sun glitter:** `reflect(view, normal) . sun` to a high power, as light added to the water, masked by a fine
+  noise into separate sparkles close by and widening to a soft path far off (`sparkle_power`, `sparkle_far_power`).
+- **Far sea:** from `haze_from` to `haze_to` metres from the camera the colour drifts to a soft grey-blue and the
+  waves' shape leaves the light (`haze_flatten`); the game's own fog then takes it into the horizon. The surface
+  stops moving between `wave_far_from` and `wave_far_to` (the boats near the camera are unaffected; `sea.gd` does
+  not do this part, as nothing it carries is that far out and seen).
+- **Fix (W2's floor):** the search down the line of sight read the depth map at a wrong place when it stepped off
+  an island's mapped square, painting a sliver of shallow floor in open water near the squares' edges (seen in
+  v1.132's far view). `floor_depth()` now gives the open sea's depth there.
+- Numbers: `water.json` -> `rolling` -> `polish`. Switch: Test tools, **Sea: open-sea polish / open sea as
+  v1.132**; flag `--nopolish`. The town scene's harbour is not changed.
+
 ## v1.132 · Painted sea floor (13 Dec 2026, ocean run chunk W2)
 - `water.gdshader`, inside W1's depth path, `floor_on`: the floor seen at a spot is found **along the line of sight
   bent at the surface** (Snell's law with `refract_index` 1.33; two steps: depth at the surface, then at the first
