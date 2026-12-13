@@ -509,6 +509,8 @@ var _carry_days := {}               # C1: such days in the whole game, per town
 var _stable_day := {}               # C1: the day each town built its first mule stable
 var _limit_days := {}               # P4: the day each limit was set (first town)
 
+var _town_level_seen := {}
+
 func _record() -> void:
 	var row := {"day": day, "did": _did.duplicate(), "towns": {}}
 	for tid in Towns.ids():
@@ -525,6 +527,11 @@ func _record() -> void:
 		row.towns[tid] = {"name": str(b.name), "families": Play.families(tid), "levels": sum.get("levels", {}), "needs": int(round(float(sum.get("wealth", 0.0)) * 100.0)),
 			"approval": int(b.get("approval", 0)), "rent": int(b.last_rent), "upkeep": int(b.last_upkeep), "purse": int(b.purse),
 			"stone": int(b.stock.get("stone", 0)), "wood": int(b.stock.get("wood", 0)), "town_level": int(b.get("level", 1)), "goods": goods}
+	for tid in row.towns:                                         # overnight 2: the day each town reached each level
+		var tl := int(row.towns[tid].town_level)
+		if tl > int(_town_level_seen.get(tid, 1)):
+			_town_level_seen[tid] = tl
+			print("Fresh start: day %d: %s reaches town level %d" % [day, str(row.towns[tid].name), tl])
 	curve.append(row)
 	for w2 in Records.latest_idle(Towns.ids()):               # P3: which reasons came up, on how many days, with one example each
 		var rk := str(w2.reason)

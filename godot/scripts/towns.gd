@@ -416,11 +416,13 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 		return []
 	var W: Dictionary = L[level - 1]
 	var out := []
-	for k in [["families", "families", "famil%s"], ["l2", "level2", "famil%s at house level 2 or more"], ["l3", "level3", "famil%s at house level 3 or more"], ["l4", "level4", "famil%s at house level 4 or more"], ["l5", "level5", "famil%s at house level 5"]]:
+	var hs := bool(cfg.town_levels.get("count_houses", false))   # overnight 2: houses at each level, not families
+	for k in [["families", "families", "famil%s"], ["l2", "level2", "house%s at level 2 or more" if hs else "famil%s at house level 2 or more"], ["l3", "level3", "house%s at level 3 or more" if hs else "famil%s at house level 3 or more"], ["l4", "level4", "house%s at level 4 or more" if hs else "famil%s at house level 4 or more"], ["l5", "level5", "house%s at level 5" if hs else "famil%s at house level 5"]]:
 		var want := int(W.get(k[1], 0))
 		var have := int(counts.get(k[0], 0))
 		if have < want:
-			out.append("%d %s (now %d)" % [want, str(k[2]) % ("y" if want == 1 else "ies"), have])
+			var plural := ("" if want == 1 else "s") if str(k[2]).begins_with("house") else ("y" if want == 1 else "ies")
+			out.append("%d %s (now %d)" % [want, str(k[2]) % plural, have])
 	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
 		out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
 	if int(W.get("portoro", 0)) > 0 and Origins.luxury_on() and int(counts.get("portoro", 0)) < int(W.portoro):   # X2
@@ -527,6 +529,8 @@ static func level_lines(b: Dictionary, counts: Dictionary, kinds: Dictionary) ->
 	var lv := int(b.get("level", 1))
 	var n := (cfg.town_levels.levels as Array).size()
 	var t := "Town level %d of %d: %s." % [lv, n, level_name(lv)]
+	if bool(cfg.town_levels.get("count_houses", false)):      # overnight 2: the houses it is counted by
+		t += "\nHouses at level 2 or more: %d; level 3+: %d; level 4+: %d; level 5: %d. Families: %d." % [int(counts.get("l2", 0)), int(counts.get("l3", 0)), int(counts.get("l4", 0)), int(counts.get("l5", 0)), int(counts.get("families", 0))]
 	if counts.has("piazza_area") and bool(cfg.piazza.counts):   # L2
 		t += "\nPiazza: %d m², buildings round %d%% of its edge." % [int(counts.piazza_area), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))]
 	if lv < n:

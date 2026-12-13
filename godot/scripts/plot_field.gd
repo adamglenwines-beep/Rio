@@ -2932,16 +2932,22 @@ func town_counts(tid: int) -> Dictionary:
 					pts.append(o.at)
 			out["piazza_area"] = Towns.area_of(Towns.radius_at(s.at))
 			out["piazza_front"] = Towns.fronted(s.at, Towns.radius_at(s.at), pts)
+	var top := {}                                             # overnight 2: each house's level (its top family's)
 	for fam in fams_by.get(tid, []):
 		out.families += 1
-		if int(fam.level) >= 2:
-			out.l2 += 1
-		if int(fam.level) >= 3:
-			out.l3 += 1
-		if int(fam.level) >= 4:                                 # H1
-			out.l4 += 1
-		if int(fam.level) >= 5:
-			out.l5 += 1
+		top[fam.house] = maxi(int(top.get(fam.house, 1)), int(fam.level))
+	var by_houses: bool = bool(Towns.cfg.town_levels.get("count_houses", false))
+	for fam in fams_by.get(tid, []):                          # before: families at each house level or more
+		if by_houses:
+			break
+		for k in [2, 3, 4, 5]:
+			if int(fam.level) >= k:
+				out["l%d" % k] = int(out["l%d" % k]) + 1
+	if by_houses:                                             # now (Adam): houses at each level or more, as Manor Lords counts burgage plots
+		for id in top:
+			for k in [2, 3, 4, 5]:
+				if int(top[id]) >= k:
+					out["l%d" % k] = int(out["l%d" % k]) + 1
 	return out
 
 

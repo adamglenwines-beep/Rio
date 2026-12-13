@@ -1540,6 +1540,19 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.156 · Town levels count houses (13 Dec 2026, overnight run, item 2; Adam)
+- `towns.json town_levels.count_houses`: a town level's "level 2" to "level 5" numbers count **houses** at that
+  level or more (a house's level is its top family's), as Manor Lords counts burgage plots; the total of families
+  is still counted. Retuned for the ladder: Village 4 houses at 2+ (as before), Parish 8 at 2+ and 4 at 3+ (was 10
+  and 5 families), Borgo 10 at 3+ and 4 at 4+ (was 15 and 5), Città 12 at 4+ and 4 at 5 (was 20 and 5).
+- Fresh start: Hamlet day 9, Village day 53, the second town Hamlet day 90: the same days as with families. Parish and
+  above are not reached in the scripted game (it is held by the piazza's size), so their numbers are a reasoned
+  guess, not measured.
+- The town pop-up (the well) says "Houses at level 2 or more: 16; level 3+: 2 ... Families: 48" and the next level's
+  needs in houses. `--wellclick` clicks the well as the mouse does and reads its pop-up: PASS.
+- Goals by band ("half of them prosperous"): under the ladder the lower rungs meet their easier needs more often, so
+  such goals come a little easier; left as they are.
+
 ## v1.155 · House levels on a ladder (13 Dec 2026, overnight run, item 1; Adam's rule)
 - `Households.house_levels`: a house has one level (its top family's). Its families stand on a ladder below it
   (`Households.rung(level, floor)`: the top family at the house's level, each one below one less, never below 1; a

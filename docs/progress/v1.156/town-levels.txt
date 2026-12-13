@@ -1,0 +1,8 @@
+Fresh start: day 9: Porto Vecchio reaches town level 2
+Fresh start: day 53: Porto Vecchio reaches town level 3
+Fresh start: day 90: Cala dello Spalmatoio reaches town level 2
+(houses:)
+Fresh start: day 9: Porto Vecchio reaches town level 2
+Fresh start: day 53: Porto Vecchio reaches town level 3
+Fresh start: day 90: Cala dello Spalmatoio reaches town level 2
+Well click: PASS: Town level 3 of 6: Village. | Houses at level 2 or more: 16; level 3+: 2; level 4+: 0; level 5: 0. Families: 48. | Piazza: 284 m², buildings round 35% of its edge. | Next, Parish: still needs 4 houses at level 3 or more (now 2); |    a piazza of 350 m², 35% built round (now 284 m², 35%). | Perks: Good nets. D

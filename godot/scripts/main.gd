@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.155 · House levels on a ladder"
+const VERSION := "v1.156 · Town levels count houses"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -629,6 +629,16 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--wellclick" and field:                  # overnight 2: click the town's well; its pop-up counts houses
+			field.set_tool("select")
+			var w: Vector2 = Towns.book(0).at
+			await _click_world(Vector3(w.x, field.height(w.x, w.y) + 1.0, w.y))
+			var txt := _all_label_text(field.picker_box) if field.picker_box else ""
+			if txt == "":
+				print("Well click: picker shown %s, note '%s', hover %s ok %s, well at %s" % [field.picker.visible if field.picker else false, field.note, field._hover, field._hover_ok, w])
+			var okw := txt.contains("Houses at level 2 or more") and txt.contains("Town level")
+			print("Well click: %s: %s" % ["PASS" if okw else "FAIL", (txt.substr(txt.find("Town level"), 300) if txt.find("Town level") >= 0 else txt.left(300)).replace("\n", " | ")])
+			get_tree().quit()
 		if arg == "--laddertest" and field:                 # overnight 1: a ready house, through the clicks: one level on its card, one Upgrade, one payment
 			field.set_tool("select")
 			var ids: Array = field.ready_houses(0)
@@ -5607,6 +5617,39 @@ func _shots(dir: String) -> void:
 ## and palettes without house colours ("Before") are left as they are.
 const PAL_SLOTS := 12
 var _pal_n := 0
+## Checks through the clicks: aim the camera at a spot in the world and click it with the left
+## button, as the mouse does (press and release on the game's own input handler).
+func _click_world(p: Vector3) -> void:
+	cam.set_view({"target": p, "yaw": 30.0, "pitch": -85.0, "dist": 25.0, "fov": 50.0})
+	for fr in 5:
+		await get_tree().process_frame
+	var sp := get_viewport().get_camera_3d().unproject_position(p)
+	var mv := InputEventMouseMotion.new()
+	mv.position = sp
+	field._unhandled_input(mv)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = sp
+		ev.pressed = pressed
+		field._unhandled_input(ev)
+	await get_tree().process_frame
+
+
+## Every label's text under a node (to read what a pop-up says).
+func _all_label_text(root: Node) -> String:
+	var out := ""
+	var todo: Array = [root]
+	while not todo.is_empty():
+		var nd: Node = todo.pop_back()
+		todo.append_array(nd.get_children())
+		if nd is Label and (nd as Label).is_visible_in_tree():
+			out += (nd as Label).text + "\n"
+		elif nd is RichTextLabel and (nd as RichTextLabel).is_visible_in_tree():
+			out += (nd as RichTextLabel).get_parsed_text() + "\n"
+	return out
+
+
 ## Overnight 1, --laddertest: did the click open the card of this house?
 func picked_ok(f: PlotField, hid: String) -> bool:
 	return f.picked != null and f.house_id(f.picked_house()) == hid if f.picked_house() != null else false

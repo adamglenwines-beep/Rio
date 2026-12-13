@@ -3283,3 +3283,9 @@ Checklist:
   house" button works as before (each house pays once). The top family is the one on the top floor.
 - Checked: household tests 97 checks 0 failed; `--laddertest` PASS through the clicks; save test, level test, fresh
   start PASS; rule tests 0 failed.
+
+### v1.156 · Town levels count houses (item 2)
+- **Decided without asking:** the total family count each level asks for stays (only the per-level counts became
+  houses). Numbers for Parish and up lowered for the ladder (reasoned, not measured: the scripted game stops at
+  Village). Band goals left alone (slightly easier under the ladder).
+- Checked: fresh start PASS with the same level days; `--wellclick` PASS; rule tests 0 failed.
