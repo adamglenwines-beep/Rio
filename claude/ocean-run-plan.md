@@ -44,7 +44,7 @@ plainly says stop. Only one session pushes at a time.
   water colour (turquoise over pale pebbles, rich deep blue beyond, not grey-green), reef shapes
   from the real sea floor, and the painted break line where wave height > 0.78 x depth. Rebuild
   all three islands. *Done when* the views show a steep drop to deep blue and X4 / K2 tests pass.
-- [ ] **W2 · Sea floor painted inside the water.** The solid water shader works out the sea-floor
+- [in progress: run/ocean-W2] **W2 · Sea floor painted inside the water.** The solid water shader works out the sea-floor
   colour itself from the island height grid and ground textures (pebble, sand, rock, weed) under
   each pixel, shifted slightly by ripples and depth, faded into the water colour by depth. Add
   **boat shadows on the sea floor** (hull outline shifted by sun direction x depth) and
