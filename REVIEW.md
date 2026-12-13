@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.135 | Close-up water | Close up in the shallows: the pebbles under the water have real depth (the v1.7 parallax trick, seen through the water) with dark gaps between them; the floor blurs the deeper it lies; the caustics are weaker and softer, so it no longer looks like resin over gravel; the beach pebbles on land repeat less. | Test tools, Sea: close-up water | |
 | v1.134 | Soft shore | The shore from a distance: no more speckled foam and pebble glitter; a clean, softer foam line, strongest on exposed points and faint in coves; the thinnest water darkens to match the wet sand, so the stepped edge where water meets land shows far less; wider wet sand on land. | Test tools, Sea: soft shore | |
 | v1.133 | Open sea | The open sea: the long waves come in sets (a group of higher waves, then calmer ones; boats ride them), three clean layers of ripples (no tartan), the sun glittering on the water with a path of light towards it, and the far sea calmer and fading into the haze. Also fixes a sliver of "shallow floor" v1.132 drew in open water. | Test tools, Sea: open-sea polish | |
 | v1.132 | Painted sea floor | In shallow water you now see the sea floor itself: pebbles and gravel sand, sea grass and rock, seen through the water at the right slant; boats cast shadows on the floor; a moving net of sunlight (caustics) plays over it in the shallows. | Test tools, Sea: painted floor | |
@@ -125,6 +126,25 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.135 · Close-up water
+**See it:** hard refresh; the label reads **v1.135 · Close-up water**. Zoom right in on the shallows by the
+Shellfish beds south of town A (a few metres up) and tilt the camera. Flip **Sea: close-up water** to compare.
+![v1.135 close-up water](godot/screenshots/review/v1.135-close-water.jpg)
+*Browser renderer. Left: v1.134. Right: v1.135. Top to bottom: pebbles from 3.5 m, the water's edge, the bank, the beach from 16 m.*
+- **What changed (Job 2, built in a chat with Adam, 13 Dec 2026):**
+  - **Pebbles with depth:** the pebble picture's own height map (Poly Haven ganges_river_pebbles, the set it came
+    from) shifts each pebble along the line of sight as it bends at the surface, and the gaps between pebbles are
+    shaded. It fades out beyond a few metres, where it cannot be seen.
+  - **Blur with depth:** the sea floor (sand, pebbles, rock, weed and the caustics) loses detail the deeper it lies.
+  - **Caustics** weaker and with softer edges.
+  - **Beach pebbles on land** mixed from two copies at different sizes and turns, so the 1.6 m repeat shows less.
+- **Claude's read:** the pebbles look solid and the water reads as water over stones rather than resin. On the PC
+  renderer the pebbles look best. The caustics may now be too quiet for your taste (one number, `close_caus_amount`).
+- **Only you can judge:** how the parallax looks while the camera moves (it can swim slightly at a low angle).
+- **Switch:** Test tools, **Sea: close-up water** (off = v1.134); flag `--noclosewater`. Numbers in `data/water.json`
+  under `close`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.134 · Soft shore
 **See it:** open the game (hard refresh); the label reads **v1.134 · Soft shore**. Zoom out over the coast by town A,

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.134 · Soft shore"
+const VERSION := "v1.135 · Close-up water"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -253,6 +253,7 @@ static var wcfg := {}                    # data/water.json
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
+static var close_water := true          # close-up water (13 Dec 2026): pebbles with depth, blur with depth, softer caustics (data/water.json -> close); off = v1.134
 static var soft_shore := true           # soft shore (13 Dec 2026): calmer foam, a simpler shore far off, wet edges (data/water.json -> soft); off = v1.133's shore
 static var painted_floor := true         # ocean run W2: the sea floor painted inside the water, with boat shadows and caustics (data/water.json -> floor); off = W1's plain colours
 static var depth_sea := true             # ocean run W1: the sea coloured by its depth (data/water.json -> depth); off = by distance from land
@@ -3183,6 +3184,8 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			painted_floor = false
 		if not bool(wcfg.get("soft", {}).get("on", true)) or OS.get_cmdline_user_args().has("--nosoftshore"):
 			soft_shore = false
+		if not bool(wcfg.get("close", {}).get("on", true)) or OS.get_cmdline_user_args().has("--noclosewater"):
+			close_water = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
@@ -3192,6 +3195,9 @@ func _water_numbers(m: ShaderMaterial) -> void:
 	for key in wcfg.get("soft", {}):                         # soft shore: its numbers go to the water shader the same way
 		if key.begins_with("soft_"):
 			FL[key] = wcfg.soft[key]
+	for key in wcfg.get("close", {}):                        # close-up water likewise
+		if not key.begins_with("_") and key != "on" and key != "pebble_mix":
+			FL[key] = wcfg.close[key]
 	for key in FL:
 		var fv = FL[key]
 		if key.begins_with("_") or key == "on":
@@ -3398,6 +3404,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("roll_on", 1.0 if shore_new and waves_on and rolling else 0.0)
 			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("soft_on", 1.0 if soft_shore and shore_new and waves_on and rolling and m == valley_water else 0.0)
 			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
@@ -3407,6 +3414,7 @@ func _shore_switch() -> void:
 		var sw: Dictionary = wcfg.get("soft", {}) if soft_shore else {}
 		field_mat.set_shader_parameter("wet_height", float(sw.get("wet_height", wcfg.wet_height)) if shore_new and not wcfg.is_empty() else 0.0)
 		field_mat.set_shader_parameter("pebble_far_flat", float(sw.get("pebble_far_flat", 0.0)))
+		field_mat.set_shader_parameter("pebble_mix", float(wcfg.get("close", {}).get("pebble_mix", 0.0)) if close_water else 0.0)
 		if not wcfg.is_empty():
 			field_mat.set_shader_parameter("wet_dark", float(wcfg.wet_dark))
 
@@ -4912,6 +4920,15 @@ func _ui() -> void:
 			_shore_switch()
 			ssb.text = " Sea: soft shore " if soft_shore else " Sea: shore as v1.133 ")
 		row.add_child(ssb)
+		var cwb := Button.new()
+		cwb.text = " Sea: close-up water " if close_water else " Sea: close-up as v1.134 "
+		cwb.tooltip_text = "Close-up water (13 Dec 2026): pebbles under the water have real depth (parallax, seen along the bent line of sight) with shaded gaps; the sea floor blurs the deeper it lies; the caustics are weaker and softer; the beach pebbles on land are mixed from two copies so their repeat does not show. Off = v1.134. Needs Sea: painted floor. Numbers in data/water.json under close; flag --noclosewater"
+		cwb.focus_mode = Control.FOCUS_NONE
+		cwb.pressed.connect(func():
+			close_water = not close_water
+			_shore_switch()
+			cwb.text = " Sea: close-up water " if close_water else " Sea: close-up as v1.134 ")
+		row.add_child(cwb)
 	if PlotField.hill:
 		var hb := Button.new()
 		hb.text = " Hillside stone: pieces " if PlotField.kit_bases else " Hillside stone: drawn "

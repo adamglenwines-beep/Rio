@@ -1532,6 +1532,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.135 · Close-up water (13 Dec 2026, built in a chat)
+- `shaders/water.gdshader`, painted-floor path, behind `close_on` (`main.gd close_water`, button **Sea: close-up
+  water**, flag `--noclosewater`, numbers `data/water.json -> close`).
+- Parallax occlusion on the pebbles under water: 12 steps along `ray_m` (the bent line of sight's sideways move per
+  metre down, from W2) through a layer `peb_depth` deep, height map `textures/pebbles_h.jpg` (1024, from
+  `assets/textures/ganges_river_pebbles`), fading by `peb_fade`; gaps darkened by `peb_gap_dark`.
+- Blur with depth: mip bias `fdep x blur_rate` (max `blur_max`) on all floor pictures and the caustics.
+- Caustics: edge `close_caus`, strength `close_caus_amount` in place of `floor.caustic_amount`.
+- Land (`field.gdshader`): `pebble_mix`, a second turned copy of the beach pebbles mixed in by noise patches.
+- Views: `tools/run/close_views.sh` (c-edge, c-pebbles, c-bank, s-near).
+
 ## v1.134 · Soft shore (13 Dec 2026, built in a chat)
 - `shaders/water.gdshader`, rolling sea branch, behind `soft_on` (`main.gd soft_shore`, button **Sea: soft shore**,
   flag `--nosoftshore`, numbers `data/water.json -> soft`, loaded with the floor's numbers).

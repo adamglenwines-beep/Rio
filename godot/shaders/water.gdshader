@@ -195,6 +195,18 @@ uniform float soft_wet_mix = 0.75;            // how much, right at the edge
 uniform float soft_flat = 0.85;               // far off, how much of the floor pictures' grain is flattened away
 uniform float soft_patch = 0.22;              // broad light and dark patches of sand in the shallows (both near and far)
 uniform float soft_patch_size = 38.0;         // metres across a patch, roughly
+// Close-up water (13 Dec 2026, data/water.json -> close). close_on = 0 gives v1.134's close-up.
+// Pebbles under the water get real depth by parallax (the v1.7 trick, here along the bent line of sight),
+// with their gaps shaded; the floor blurs with depth; the caustics are weaker and softer.
+uniform float close_on = 0.0;
+uniform sampler2D peb_hgt : repeat_enable, filter_linear_mipmap;
+uniform float peb_depth = 0.06;               // metres between pebble tops and the gaps between them
+uniform vec2 peb_fade = vec2(0.006, 0.02);    // metres per screen dot where the depth starts to fade, and is gone
+uniform float peb_gap_dark = 0.55;            // how dark the gaps between pebbles are (1 = no change)
+uniform float blur_rate = 0.8;                // the floor blurs this many steps of detail per metre of water
+uniform float blur_max = 3.0;
+uniform vec2 close_caus = vec2(0.10, 0.95);   // the caustics' soft edge (v1.134: 0.18 to 0.70)
+uniform float close_caus_amount = 0.38;       // in place of caustic_amount
 uniform float wave_far_to = 1000.0;
 
 varying vec3 wpos;
@@ -289,6 +301,7 @@ void fragment() {
 		float relief = 0.0;
 		float steep = 0.0;
 		vec2 fq = uv;                                     // the spot of sea floor seen here (W2: moved by the bend of light)
+		vec2 ray_m = vec2(0.0);                           // close-up: how far the line of sight moves sideways per metre down
 		float fdep = depth_far;                           // and the depth of water over it
 		float path = depth_path;
 		if (spot.z > 0.5) {
@@ -305,6 +318,7 @@ void fragment() {
 				float ct = sqrt(1.0 - st * st);
 				vec2 away = si > 0.001 ? -wv.xz / si : vec2(0.0);
 				vec2 per_m = away * (st / ct);
+				ray_m = per_m;
 				vec2 rs = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
 				// march down the bent ray until it meets the floor (a floor rising towards the shore is met
 				// sooner than the depth under the surface spot says); floor_steps steps, then one in between
@@ -352,10 +366,37 @@ void fragment() {
 		vec3 fl;
 		if (floor_on > 0.5) {
 			// W2: the floor painted from ground pictures (gravel sand, pebbles at the edge, rock, sea grass)
-			vec3 sg = texture(floor_sand_tex, fq / sand_tile).rgb;
+			float fb = close_on * min(fdep * blur_rate, blur_max);      // close-up: blur with depth
+			vec3 sg = texture(floor_sand_tex, fq / sand_tile, fb).rgb;
+			vec2 pq = fq / bed_tile;
+			float gap = 1.0;
+			vec2 pgx = dFdx(pq) * exp2(fb);
+			vec2 pgy = dFdy(pq) * exp2(fb);
+			if (close_on > 0.5) {
+				// parallax under water: step down the bent line of sight through the layer of pebbles until it meets one
+				float pk = 1.0 - smoothstep(peb_fade.x, peb_fade.y, max(length(dFdx(fq)), length(dFdy(fq))));
+				if (pk > 0.0) {
+					vec2 dstep = ray_m * peb_depth * pk / bed_tile / 12.0;
+					vec2 hgx = dFdx(pq);
+					vec2 hgy = dFdy(pq);
+					vec2 pp = pq;
+					float ray = 0.0;
+					float hd = 1.0 - textureGrad(peb_hgt, pp, hgx, hgy).r;
+					for (int i = 0; i < 12; i++) {
+						if (ray >= hd) {
+							break;
+						}
+						pp += dstep;
+						ray += 1.0 / 12.0;
+						hd = 1.0 - textureGrad(peb_hgt, pp, hgx, hgy).r;
+					}
+					pq = pp;
+					gap = mix(1.0, mix(peb_gap_dark, 1.0, smoothstep(0.15, 0.6, 1.0 - hd)), pk);
+				}
+			}
 			float flat_k = sfar * soft_flat;
 			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
-			vec3 peb = floor_sand * mix(pow(texture(bed_tex, fq / bed_tile).rgb / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
+			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 			if (soft_on > 0.5) {
 				float pn = texture(noise_tex, fq / soft_patch_size + vec2(0.61, 0.23)).g * 0.7 + texture(noise_tex, fq / (soft_patch_size * 0.37) + vec2(0.13, 0.87)).r * 0.3;
 				float pk = 1.0 + soft_patch * (pn - 0.5) * 2.0;
@@ -363,9 +404,9 @@ void fragment() {
 				peb *= pk;
 			}
 			sand = mix(peb, sand, smoothstep(pebble_depth * 0.4, pebble_depth, fdep));
-			float rl = mix(dot(texture(floor_rock_tex, fq / rock_tile).rgb, vec3(0.35, 0.45, 0.2)), 0.4, sfar * soft_flat);
+			float rl = mix(dot(texture(floor_rock_tex, fq / rock_tile, fb).rgb, vec3(0.35, 0.45, 0.2)), 0.4, sfar * soft_flat);
 			vec3 rockc = floor_rock * (0.45 + 1.3 * rl);
-			float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile).rgb, vec3(0.3, 0.5, 0.2)), 0.4, sfar * soft_flat);
+			float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile, fb).rgb, vec3(0.3, 0.5, 0.2)), 0.4, sfar * soft_flat);
 			vec3 weedc = floor_weed * (0.5 + 1.4 * wl);
 			float weed = smoothstep(0.50, 0.56, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 			float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
@@ -390,12 +431,13 @@ void fragment() {
 			}
 			float sun_up = smoothstep(0.05, 0.3, sun_dir.y);
 			// caustics: the ripples gather sunlight into a moving net of bright lines on the floor
-			float c1 = texture(lace_tex, fq / caustic_tile + vec2(t * caustic_speed, t * caustic_speed * 0.6)).r;
-			float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57)).r;
-			float caus = smoothstep(0.18, 0.7, min(c1, c2) * 0.6 + max(c1, c2) * 0.5) * smoothstep(caustic_depth.x * 0.3, caustic_depth.x, fdep) * (1.0 - smoothstep(caustic_depth.y, caustic_depth.y * 2.2, fdep));
+			float c1 = texture(lace_tex, fq / caustic_tile + vec2(t * caustic_speed, t * caustic_speed * 0.6), fb * 0.7).r;
+			float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57), fb * 0.7).r;
+			vec2 cedge = close_on > 0.5 ? close_caus : vec2(0.18, 0.7);
+			float caus = smoothstep(cedge.x, cedge.y, min(c1, c2) * 0.6 + max(c1, c2) * 0.5) * smoothstep(caustic_depth.x * 0.3, caustic_depth.x, fdep) * (1.0 - smoothstep(caustic_depth.y, caustic_depth.y * 2.2, fdep));
 			caus *= 1.0 - smoothstep(caustic_fade.x, caustic_fade.y, length(dFdx(uv)) + length(dFdy(uv)));
 			fl *= 1.0 - shadow_amount * shade * sun_up;
-			fl += fl * caustic_amount * caus * sun_up * (1.0 - shade) * 2.0;
+			fl += fl * (close_on > 0.5 ? close_caus_amount : caustic_amount) * caus * sun_up * (1.0 - shade) * 2.0;
 		} else {
 			vec3 sand = mix(floor_sand, bed * 1.25, floor_pebble);
 			float weed = smoothstep(0.50, 0.56, wn1) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;

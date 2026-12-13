@@ -56,6 +56,7 @@ uniform float pebble_amount = 0.8;
 uniform float pebble_tile = 1.6;
 uniform float pebble_contrast = 1.0;  // above 1 the stones stand out more
 uniform float pebble_tile_far = 9.0;
+uniform float pebble_mix = 0.0;       // close-up (13 Dec 2026): a second turned copy of the beach pebbles mixed in by patches
 uniform float pebble_far_flat = 0.0;  // soft shore (13 Dec 2026): far off, this share of the pebbles' speckle is flattened away
 uniform float rock_fill_other = 0.0;  // V3: own light on cliff rock of the islands other than the home one, as a share of its colour, so a cliff in shade is not a black hole
 uniform float painted_rows = 1.0;    // the painted green on worked terraces; less when real vine rows stand there (v1.49)
@@ -173,7 +174,13 @@ void fragment() {
 		vec3 sand = vec3(0.70, 0.64, 0.52) * (0.85 + 0.3 * n3);
 		if (rock_amount > 0.0) {
 			// shingle: pebbles on the beach, strongest in a band above the wet sand
-			float pb = mix(texture(rock_tex, wp.xz / pebble_tile).a, texture(rock_tex, mat2(vec2(0.819, 0.574), vec2(-0.574, 0.819)) * wp.xz / pebble_tile_far).a, far * 0.75) / rp_mean.a;
+			float pb_n = texture(rock_tex, wp.xz / pebble_tile).a;
+			if (pebble_mix > 0.0) {
+				// close-up: a second copy, turned and at another size, mixed in by broad patches, so the 1.6 m repeat does not show
+				float pb2 = texture(rock_tex, mat2(vec2(0.574, -0.819), vec2(0.819, 0.574)) * wp.xz / (pebble_tile * 1.37) + vec2(0.27, 0.61)).a;
+				pb_n = mix(pb_n, pb2, smoothstep(0.35, 0.65, texture(noise_tex, wp.xz * 0.11 + vec2(0.71, 0.19)).g) * pebble_mix);
+			}
+			float pb = mix(pb_n, texture(rock_tex, mat2(vec2(0.819, 0.574), vec2(-0.574, 0.819)) * wp.xz / pebble_tile_far).a, far * 0.75) / rp_mean.a;
 			float band = mix(0.6, 1.0, smoothstep(0.25, 0.75, n2));
 			pb = mix(pb, 1.0, far * pebble_far_flat);
 			sand *= mix(1.0, pow(pb, pebble_contrast), clamp(pebble_amount * band * rock_amount, 0.0, 1.0));

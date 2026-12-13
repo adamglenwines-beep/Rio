@@ -123,6 +123,19 @@
 		"wet_height": 1.6,
 		"pebble_far_flat": 0.7
 	},
+	"close": {
+		"_about": "Close-up water (13 Dec 2026; shaders/water.gdshader and field.gdshader). on: off (Test tools, Sea: close-up as v1.134; flag --noclosewater) gives v1.134. peb_hgt: the pebbles' height map (Poly Haven ganges_river_pebbles, the same set as pebbles_c.jpg); peb_depth: metres between pebble tops and the gaps; the depth fades out between the two peb_fade numbers (metres one screen dot covers); peb_gap_dark: how dark the gaps are (1 = no change). blur_rate: the sea floor loses this many steps of detail per metre of water, at most blur_max. close_caus: the caustics' soft edge; close_caus_amount: their strength (in place of floor.caustic_amount). On land: pebble_mix = how much of a second, turned copy of the beach pebbles is mixed in by patches, so the repeat does not show.",
+		"on": true,
+		"peb_hgt": "pebbles_h.jpg",
+		"peb_depth": 0.06,
+		"peb_fade": [0.006, 0.02],
+		"peb_gap_dark": 0.55,
+		"blur_rate": 0.8,
+		"blur_max": 3.0,
+		"close_caus": [0.10, 0.95],
+		"close_caus_amount": 0.38,
+		"pebble_mix": 0.8
+	},
 	"floor": {
 		"_about": "Ocean run W2: the sea floor painted inside the water (needs depth.on). on: off (Test tools, Sea: plain floor; flag --nopaintedfloor) gives v1.131's plain colours. The floor seen at each spot is found along the line of sight, bent at the surface by refract_index (1 = not bent), and shifted by the ripples ripple_shift metres per metre of depth. Pictures (in godot/textures): floor_sand_tex (tinted to depth.floor_sand), floor_rock_tex (tinted to depth.floor_rock), floor_weed_tex (tinted to depth.floor_weed); the pebble picture shows at the edge until pebble_depth. Metres one copy of each covers: sand_tile, rock_tile, weed_tile. Boats' shadows on the floor: shadow_amount (0 = none, 1 = black), getting softer by shadow_soft a metre of depth; the 16 boats nearest the camera have one. floor_contrast: the floor pictures' light and dark made stronger (1 = as they are). Caustics, the moving net of light on the floor: caustic_amount, caustic_tile (metres a net covers), caustic_speed, strongest between the two caustic_depth depths, fading out where a dot of the screen covers caustic_fade metres (far off). The floor is found by floor_steps steps down the bent line of sight, at most floor_reach metres deep.",
 		"on": true,

@@ -3101,3 +3101,11 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   bytes (60.3 MiB). Browser frame times (software, compare only): s-near 3493 ms before.
 - What got worse: foam in sheltered coves is faint; the stepped edge is softened, not gone.
 - Next (Claude): Job 2; the open sea's long bright streaks seen from high up (s-high) are the next far-view problem.
+
+## Close-up water, Job 2 (13 Dec 2026, in a chat with Adam) → v1.135 · Close-up water
+- Pebble height map from the Poly Haven set already in `assets/` (checked: same picture as pebbles_c.jpg, correlation
+  0.9999). Parallax along the refracted ray, blur with depth by mip bias, softer and weaker caustics, two-copy beach
+  pebbles on land.
+- Tries: (1) caustics at 0.28 looked flat and milky; (2) 0.38.
+- Checks: rule tests 40 files, 0 failed. PC renderer close-up fine. Browser build exported.
+- What got worse: the water near the edge is a little duller without the bright caustic net.
