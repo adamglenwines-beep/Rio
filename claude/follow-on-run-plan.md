@@ -42,3 +42,14 @@ character and animal models. Ocean round 2 and information-and-feel roadmaps.
 
 ## End
 Handoff in claude/ and the project: done, worse, next, tick-box questions for Adam including the streams choice.
+
+## Extra chunk (Adam, during the run): three bugs from playing v1.141; do after item B, before the final handoff
+1. Wells cannot be placed on Palmaria or Giannutri: `_ground_under()` drops every click more than 380 m from
+   Capraia's middle (`_hover_ok = absf(p.x) < 380.0 and absf(p.z) < 380.0`). Accept any island's ground; add a check
+   through the click path (`_ground_under` then `_click`) on a spring on another island.
+2. Test tools switches crash ("Invalid assignment of property 'text' ... on Nil"): handlers update a local
+   `var x_btn: Button` the lambda captured while still null (about 30 in plot_field.gd). Fix all; click every Test
+   tools switch once in a scripted check.
+3. Straight after loading, houses at level 2+ are drawn bare (level 1 look) until the next day's redraw. Check whether
+   v1.141's level keeping fixed it; if not, redraw with the restored levels.
+Report each in PROGRESS.md and REVIEW.md.
