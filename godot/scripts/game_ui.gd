@@ -848,7 +848,7 @@ func _place_popup() -> void:
 	half = maxf(absf(edge.x - mid.x), 24.0)
 	p.reset_size()
 	var top := float(cfg.sizes.bar_height) + 8.0
-	var bottom := view.y - 150.0
+	var bottom := view.y - (float(HouseCard.C().bottom_reserve) if field.picked != null else 150.0)   # overnight 9: the house card stays clear of the toasts
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x

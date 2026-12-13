@@ -90,7 +90,8 @@ static func need_row(field, need: String, n: Dictionary, h: Dictionary) -> Contr
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 0)
 	row.add_child(col)
-	_label(col, str(field.need_words([need])[0]).capitalize(), "text")
+	var nw := str(field.need_words([need])[0])
+	_label(col, nw.left(1).to_upper() + nw.substr(1), "text")
 	var why := ""
 	if bool(n.met):
 		why = str(W("met_from")) % str(n.from) if str(n.get("from", "")) != "" else str(W("met"))
@@ -134,6 +135,19 @@ static func ladder(level: int, top: int) -> Control:
 				c.draw_rect(Rect2(m + Vector2(-5, -4), Vector2(10, 8)), off)
 			c.draw_string(font, Vector2(cell * i, c.size.y - 2.0), "L%d" % n, HORIZONTAL_ALIGNMENT_CENTER, cell, 12, txt if n <= level + 1 else quiet))
 	return c
+
+
+## The tick box's box, drawn in the frame's gold so it shows on the dark card.
+static func tick_icon(on: bool) -> Texture2D:
+	var n := 18
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var gold := colour("frame")
+	for y in n:
+		for x in n:
+			var edge := x < 2 or y < 2 or x >= n - 2 or y >= n - 2
+			var inner := on and x >= 5 and y >= 5 and x < n - 5 and y < n - 5
+			img.set_pixel(x, y, gold if edge or inner else Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(img)
 
 
 ## One cost tile: the good, how much the level takes, how much the town holds; edged green or red.
@@ -324,6 +338,8 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		auto.button_pressed = Upgrades.auto
 		auto.add_theme_color_override("font_color", GameUI.col("text"))
 		auto.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.quiet))
+		auto.add_theme_icon_override("unchecked", tick_icon(false))
+		auto.add_theme_icon_override("checked", tick_icon(true))
 		auto.toggled.connect(func(v: bool):
 			Upgrades.auto = v
 			if field.up_btn:
@@ -443,7 +459,8 @@ static func _function_tab(field, h: Dictionary, body: VBoxContainer) -> void:
 		var why := Uses.can(h, use)
 		var b := GameUI.style_button(field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use)), use == h.use)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.text = " %s " % str(Uses.cfg.uses[use].pick).get_slice(" (", 0)   # the bracket is in the tooltip
+		var short := str(Uses.cfg.uses[use].pick).get_slice(" (", 0).trim_prefix("A ").trim_prefix("An ")   # the bracket is in the tooltip
+		b.text = " %s " % (short.left(1).to_upper() + short.substr(1))
 		b.tooltip_text = str(Uses.cfg.uses[use].pick) + "\n" + b.tooltip_text
 		b.clip_text = true
 		b.custom_minimum_size.x = (float(C().width) - 8.0) * 0.5

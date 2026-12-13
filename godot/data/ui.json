@@ -556,7 +556,7 @@
    0.18,
    0.155
   ],
-  "bottom_reserve": 110,
+  "bottom_reserve": 190,
   "need_icons": {
    "water": "water",
    "food": "food",
