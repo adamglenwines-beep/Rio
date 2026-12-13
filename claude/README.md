@@ -1,6 +1,8 @@
 # Claude's working notes (copies)
 
-**Newest (13 Dec 2026, overnight):** `handoff-2026-12-13-overnight-run.md` (v1.155 to v1.164: ladder rule, house and town cards, and the rest of the overnight brief `overnight-run-plan-2026-12-13.md`). Before it the same day: `handoff-2026-12-13-follow-on-run.md` (v1.150 to v1.154) and `handoff-2026-12-13-saving-run.md` (v1.141 to v1.149).
+**Newest (14 Dec 2026):** `handoff-2026-12-14-run.md` (v1.165 to v1.169: lanes at piazza corners, carriers, and Adam's three items of 14 Dec, brief `adam-items-2026-12-14-morning.md`).
+
+**Before it (13 Dec 2026, overnight):** `handoff-2026-12-13-overnight-run.md` (v1.155 to v1.164: ladder rule, house and town cards, and the rest of the overnight brief `overnight-run-plan-2026-12-13.md`). Before it the same day: `handoff-2026-12-13-follow-on-run.md` (v1.150 to v1.154) and `handoff-2026-12-13-saving-run.md` (v1.141 to v1.149).
 
 These are copies of the notes kept in the Rio project on claude.ai, put here on 9 Dec 2026 so
 that a session that only has the repository can read them. The project copies are the
