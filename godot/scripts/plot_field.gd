@@ -3462,6 +3462,8 @@ func services_changed() -> void:
 		var root := Node3D.new()
 		root.name = s.kind
 		root.position = Vector3(s.at.x, s.y, s.at.y)
+		root.set_meta("svc_kind", str(s.kind))
+		root.set_meta("svc_at", s.at)                          # so a click on the drawn building finds it (service_under)
 		services_node.add_child(root)
 		if s.has("site"):                                      # a town being founded (T2)
 			_draw_town_site(root, s, mb)
@@ -5809,8 +5811,8 @@ func _click() -> void:
 func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
-		var near = null                                       # a placed building under the click? (U1)
-		if _hover_ok:
+		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
+		if near == null and _hover_ok:
 			for s in services:
 				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):
 					near = s
@@ -6476,6 +6478,56 @@ static func need_words(needs: Array) -> Array:
 
 ## The house the mouse is on: the first house the line of sight enters, walls and roof
 ## included, or failing that the house whose plot the ground point lies in.
+## The placed building whose drawn shape the line of sight through `pos` meets first, or null.
+## Each building's box is taken from its drawn meshes, grown by a little so thin pieces are easy to hit.
+## Where boxes nest (stalls on a piazza), the smallest one hit is taken.
+func service_under(pos: Vector2):
+	if cam == null or services_node == null:
+		return null
+	var from := cam.project_ray_origin(pos)
+	var dir := cam.project_ray_normal(pos)
+	var best = null
+	var bd := INF
+	for root in services_node.get_children():
+		if not (root is Node3D) or not root.has_meta("svc_at"):
+			continue
+		var box := _drawn_box(root)
+		if Towns.is_well(str(root.get_meta("svc_kind", ""))):                     # a well: the well itself, not its whole piazza (the piazza's paving falls back to the ground test)
+			box = AABB(root.global_position + Vector3(-2.5, -0.5, -2.5), Vector3(5.0, 5.0, 5.0))
+		if box.size == Vector3.ZERO:
+			continue
+		var hit = box.grow(0.4).intersects_ray(from, dir)
+		if hit == null:
+			continue
+		var d := box.get_volume() + from.distance_to(hit) * 0.001   # the smallest box hit wins: a stall on the piazza before the piazza's well
+		if d < bd:
+			var at: Vector2 = root.get_meta("svc_at")
+			for sv in services:
+				if (sv.at as Vector2).is_equal_approx(at):
+					best = sv
+					bd = d
+					break
+	return best
+
+
+## The world box round everything drawn under a node (empty when nothing is).
+func _drawn_box(n: Node) -> AABB:
+	var out := AABB()
+	var first := true
+	var todo: Array = [n]
+	while not todo.is_empty():
+		var c: Node = todo.pop_back()
+		todo.append_array(c.get_children())
+		if c is VisualInstance3D and (c as Node3D).is_visible_in_tree() and not (c is Light3D):
+			var b: AABB = (c as VisualInstance3D).global_transform * (c as VisualInstance3D).get_aabb()
+			if first:
+				out = b
+				first = false
+			else:
+				out = out.merge(b)
+	return out
+
+
 func house_under(pos: Vector2):
 	if cam != null:
 		var from := cam.project_ray_origin(pos)

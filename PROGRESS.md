@@ -3112,3 +3112,7 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 
 ## v1.136 · Boxes view fix (13 Dec 2026, in a chat)
 - Adam: clicking the boxes view crashed (Invalid access to 'box_name'). Reproduced with `--play --playtest --town2 --boxes` (180 errors before, 0 after).
+
+## v1.137 · Easier building clicks (13 Dec 2026, in a chat)
+- Adam: the boatyard was almost impossible to click. Clicks now test each building's drawn box; see godot/README.md.
+- Well hole (Issue 1) not reproduced in four tries (pictures in the chat); new flags --services=...:pad and --placeat= kept for it.

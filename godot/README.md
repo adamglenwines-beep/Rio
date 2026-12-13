@@ -1532,6 +1532,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.137 · Easier building clicks (13 Dec 2026)
+- With Functions on, a click anywhere on a placed building opens it: `plot_field.gd service_under()` tests the line of
+  sight against each building's drawn box (grown 0.4 m); where boxes nest (stalls on a piazza) the smallest wins; a
+  well uses a 5 m box round the well itself, so the piazza's paving does not swallow its stalls. The old ground test
+  (within 3.5 m of the building's centre) stays as the fallback. Adam: the boatyard was almost impossible to click.
+- Check flag `--svcclick`: clicks the top of every building in view and prints what it found (16 of 17 in the
+  two-town play test; the one miss is the check aiming at the piazza's middle, where a stall stands nearer).
+- Picture flags (for reproducing): `--services=kind:x:z:pad` (and `pad-2` = 2 m lower) gives a levelled piazza;
+  `--placeat=kind:x:z` places through the game's own rules.
+
 ## v1.136 · Boxes view fix (13 Dec 2026)
 - The boxes view crashed in the game (`plot_field.gd _status`): five services had no `box_name` (boat houses, olive
   press, mule stable, cart shed). Names added in `data/households.json`; the label now uses `.get()` so a missing

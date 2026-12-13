@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.136 · Boxes view fix"
+const VERSION := "v1.137 · Easier building clicks"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -492,10 +492,44 @@ func _ready() -> void:
 			for part in arg.trim_prefix("--services=").split(","):
 				var b := part.split(":")
 				var at := Vector2(float(b[1]), float(b[2]))
-				field.services.append({"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0})
+				var sv := {"kind": b[0], "at": at, "y": PlotField.height(at.x, at.y) if PlotField.hill else 0.0}
+				if b.size() > 3 and b[3].begins_with("pad") and PlotField.hill:   # a levelled piazza, as placing a well on a slope gives (for pictures); pad-2 = 2 m lower
+					var hs := field.level_heights(at)
+					sv["pad_y"] = Levelling.clamp_y(hs, Levelling.default_y(hs) + float(b[3].trim_prefix("pad")) if b[3].length() > 3 else Levelling.default_y(hs))
+				field.services.append(sv)
 			field.services_changed()
 			if Households.on or Towns.on:
 				field.refresh(false)
+		if arg.begins_with("--placeat=") and field:         # place something through the game's own rules (for pictures): kind:x:z
+			var pb := arg.trim_prefix("--placeat=").split(":")
+			print("Place at: %s -> %s" % [arg, field.place_service(pb[0], Vector2(float(pb[1]), float(pb[2])))])
+			field.refresh()
+		if arg == "--svcclick" and field:                     # check: a click on the top of each drawn building finds that building
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var cam3 := get_viewport().get_camera_3d()
+			var ok := 0
+			var all := 0
+			for root in field.services_node.get_children():
+				if not root.has_meta("svc_at"):
+					continue
+				var box: AABB = field._drawn_box(root)
+				if box.size == Vector3.ZERO:
+					continue
+				var top := box.get_center() + Vector3(0, box.size.y * 0.45, 0)
+				if cam3.is_position_behind(top):
+					continue
+				var sp := cam3.unproject_position(top)
+				if sp.x < 0 or sp.y < 0 or sp.x > get_viewport().get_visible_rect().size.x or sp.y > get_viewport().get_visible_rect().size.y:
+					continue
+				all += 1
+				var got = field.service_under(sp)
+				var want: Vector2 = root.get_meta("svc_at")
+				var good: bool = got != null and (got.at as Vector2).is_equal_approx(want)
+				if good:
+					ok += 1
+				print("Service click: %s at %s -> %s" % [root.name, want, "found" if good else ("found " + str(got.kind) if got != null else "nothing")])
+			print("Service click: %d of %d buildings in view found by a click on their top" % [ok, all])
 		if arg.begins_with("--reach=") and field:           # the reach view: all / water / food / fuel / faith
 			field.reach_view = arg.trim_prefix("--reach=")
 			field.services_changed()
