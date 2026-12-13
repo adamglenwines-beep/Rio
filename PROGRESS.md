@@ -2985,3 +2985,22 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   longer sits under the Test tools panel; TUNING.md opens with a table of every switch of the run.
 - **Reading taken:** "tidy-up across everything this run added" = check each new panel at 1280x720 (dock Boats
   page, dockhouse pop-up, Test tools) and fix what is broken, not a redesign. Only the map overlap was broken.
+
+### End of session, 13 Dec 2026 (Opus, morning Sydney): the depth run is finished
+- **Finished this session:** V3 → v1.125 Islands dressed (built by Fable, checked again and published here);
+  X1 → v1.126 Docks matter; X2 → v1.127 Portoro (built by Fable on run/X2, carried over without its X1);
+  X3 → v1.128 Sea chart; X4 → v1.129 Over the water; X5 → v1.130 Tidy-up. **Every chunk of
+  `claude/depth-run-plan.md` is ticked (K1 to X5, v1.95 to v1.130).** Nothing is in progress.
+- **Branches left unmerged on purpose:** `run/X1` and `run/X2` are the Fable session's (its X1 was the same idea as
+  v1.126; X2 went in by hand). `run/X1-opus` and `run/X2-opus` are this session's copies of what was merged.
+- **Skipped or partly done:** X2's look (fountain and church in Portoro colours: not done, rules only); X3's
+  exploring boat is not drawn on the water; X4 is for placed buildings only, not houses; X5 grouped the switches
+  but made no settings screen.
+- **What got worse:** the fresh start takes 99 days, not 97 (two exploring trips); stone and wood routes need a
+  dock at both ends; a Borgo now needs Portoro from Palmaria, so it is much harder; close up, the uncharted
+  islands and the water footings look made by code.
+- **Download:** index.pck 62,501,200 bytes (59.6 MiB), under the 100 MiB limit.
+- **Live:** https://adamglenwines-beep.github.io/Rio/godot-web/ with the label **v1.130 · Tidy-up** (hard refresh).
+- **Fresh-start game (v1.130):** PASS, 91 of 91 steps in 99 days, no top-ups. Coin: d10 26, d30 25, d50 70, d70
+  124, d90 85; peak 395, over 300 on 4 days. Graph: `godot/screenshots/review/v1.130-production.png`.
+- **Switches:** the table at the top of `TUNING.md`. Review entries: `REVIEW.md` v1.125 to v1.130.
