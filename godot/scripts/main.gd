@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.156 · Town levels count houses"
+const VERSION := "v1.157 · Your boats at the dock"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -629,6 +629,32 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--mooredcheck" and field:               # overnight 3: idle owned boats moored; a tartana loaded for founding shows at the dock with cargo
+			var b0 := Towns.book(0)
+			Boatyard.owned(b0, "tartana")
+			b0.boats["tartana"] = int(b0.boats.get("tartana", 0)) + 1   # Adam's case: a tartana built at the yard
+			b0.purse = int(b0.purse) + 500
+			var dock = field._dock_of(0)
+			field.boat_plan = {"boat": "tartana", "cargo": {"stone": 6, "wood": 4}, "settlers": 1}
+			var lw: String = field.load_boat(dock) if dock != null else "no dock"
+			for fr in 60:
+				await get_tree().process_frame
+			var n := 0
+			var loaded_ok := false
+			var kinds := {}
+			if field.moored_node:
+				for c in field.moored_node.get_children():
+					if c.is_queued_for_deletion():
+						continue
+					n += 1
+					var e: Dictionary = c.get_meta("moored", {})
+					kinds[str(e.get("kind", "?"))] = int(kinds.get(str(e.get("kind", "?")), 0)) + 1
+					if bool(e.get("loaded", false)) and c.get_node_or_null("Cargo") != null:
+						loaded_ok = true
+			var okm := n > 0 and loaded_ok and lw == ""
+			print("Moored check: %s: %d boats moored %s; the loaded tartana with cargo on deck: %s (load: '%s')" % ["PASS" if okm else "FAIL", n, str(kinds), loaded_ok, lw])
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()):
+				get_tree().quit()
 		if arg == "--wellclick" and field:                  # overnight 2: click the town's well; its pop-up counts houses
 			field.set_tool("select")
 			var w: Vector2 = Towns.book(0).at

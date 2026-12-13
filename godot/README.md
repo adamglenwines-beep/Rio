@@ -1540,6 +1540,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.157 · Your boats at the dock (13 Dec 2026, overnight run, item 3)
+- A boat a town owns but is not using (not fishing, on a route, at a camp, exploring) is now drawn: moored alongside
+  the town's dock, the biggest first, alternate sides, from the dock's end towards the shore; what does not fit lies
+  at anchor just beyond the dock's end; with no dock, off the boatyard's shore. A boat loaded to found a town is
+  moored first with its cargo on deck. They ride the sea like the other boats. Numbers: `boatyard.json moored`.
+  Rules: `PlotField.moored_boats()` (owned minus in use, per town); drawing `_draw_moored()` (redrawn only when what is
+  moored changes, looked at twice a second).
+- Adam's case, `--mooredcheck` (a tartana built and loaded for founding): PASS, the loaded tartana shows at the dock
+  with its cargo. Honest read of the picture: the first dock is about 10 m long, so the 18 m tartanas lie at anchor
+  off its end rather than alongside.
+
 ## v1.156 · Town levels count houses (13 Dec 2026, overnight run, item 2; Adam)
 - `towns.json town_levels.count_houses`: a town level's "level 2" to "level 5" numbers count **houses** at that
   level or more (a house's level is its top family's), as Manor Lords counts burgage plots; the total of families

@@ -1744,6 +1744,104 @@ func _draw_boats() -> void:
 				float_boat.call(boat)
 
 
+## Overnight 3: the boats a town owns but is not using, moored alongside its dock (or off its
+## boatyard's shore if it has no dock), and the boat loaded for founding with its cargo on deck.
+## Numbers: data/boatyard.json moored. Drawn again only when what is moored changes.
+var moored_node: Node3D
+var _moored_sig := ""
+var _moored_t := 0.0
+
+func moored_boats() -> Array:
+	var out := []                                             # [{"town", "kind", "loaded"}]
+	if not Play.on or not Boatyard.on:
+		return out
+	for tid in Towns.ids():
+		var b := boat_book(tid)
+		var used := boats_used(tid)
+		if not boat_load.is_empty() and int(boat_load.from) == tid:
+			out.append({"town": tid, "kind": str(boat_load.boat), "loaded": true})
+			used[str(boat_load.boat)] = int(used.get(str(boat_load.boat), 0)) - 1
+		for k in Boatyard.fleet(b):
+			for n in maxi(0, int(b.boats[k]) - int(used.get(k, 0))):
+				out.append({"town": tid, "kind": str(k), "loaded": false})
+	return out
+
+
+func _draw_moored(delta: float) -> void:
+	_moored_t += delta
+	if _moored_t < 0.5:
+		return
+	_moored_t = 0.0
+	var list := moored_boats()
+	var docks := []
+	for s in services:
+		if str(s.kind) in ["dock", "boatyard"] and not s.has("site"):
+			docks.append([s.kind, s.at, s.get("dir", Vector2.ZERO), int(s.get("town", 0))])
+	var sig := str(list) + str(docks) + str(boat_load.get("cargo", {}))
+	if sig == _moored_sig:
+		return
+	_moored_sig = sig
+	if moored_node == null:
+		moored_node = Node3D.new()
+		moored_node.name = "MooredBoats"
+		add_child(moored_node)
+	for c in moored_node.get_children():
+		c.queue_free()
+	var M: Dictionary = Boatyard.cfg.get("moored", {})
+	var by_town := {}
+	for e in list:
+		if not by_town.has(e.town):
+			by_town[e.town] = []
+		by_town[e.town].append(e)
+	for tid in by_town:
+		var boats: Array = by_town[tid]
+		boats.sort_custom(func(a, b): return bool(a.loaded) or (not bool(b.loaded) and float(M.get("length", {}).get(a.kind, 7.0)) > float(M.get("length", {}).get(b.kind, 7.0))))
+		var dock = _dock_of(tid)
+		var a: Vector2
+		var dir: Vector2
+		var room := 0.0
+		if dock != null:
+			a = dock.at
+			dir = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			room = dock_length()
+		else:
+			var yards := town_boatyards(tid)
+			if yards.is_empty():
+				continue
+			var sp = shore_point(yards[0].at)
+			if sp == null:
+				continue
+			a = sp
+			dir = ((sp as Vector2) - (yards[0].at as Vector2)).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		var used_along := [0.0, 0.0]
+		var beyond := 0.0
+		for i in boats.size():
+			var e: Dictionary = boats[i]
+			var ln := float(M.get("length", {}).get(e.kind, 7.0))
+			var bm := float(M.get("beam", {}).get(e.kind, 2.2))
+			var sd := i % 2
+			var at: Vector2
+			var yaw := rad_to_deg(atan2(dir.x, dir.y))
+			if used_along[sd] + ln + float(M.get("gap", 2.0)) <= room - float(M.get("shore_keep", 4.0)):
+				var along: float = room - float(M.get("end_keep", 1.5)) - used_along[sd] - ln * 0.5   # from the dock's end towards the shore
+				at = a + dir * along + side * (1.0 if sd == 0 else -1.0) * (bm * 0.5 + float(M.get("off", 1.6)))
+				used_along[sd] = float(used_along[sd]) + ln + float(M.get("gap", 2.0))
+			else:                                                 # no room alongside: at anchor beyond the dock's end
+				at = a + dir * (room + 6.0 + beyond + ln * 0.5) + side * (bm * 1.5 * (1.0 if i % 2 == 0 else -1.0))
+				beyond += ln + float(M.get("gap", 2.0))
+			var model := str(Voyages.cfg.boats.get(e.kind, {}).get("model", e.kind))
+			var boat := PropKit.add(moored_node, model, Vector3(at.x, 0.0, at.y), yaw, str(M.get("variant", "Afloat")))
+			if boat == null:
+				continue
+			boat.name = "Moored_%s_%d" % [e.kind, i]
+			boat.set_meta("moored", e)
+			if bool(e.loaded):
+				_show_cargo(boat, model, boat_load.get("cargo", {}))
+			if float_boat.is_valid():
+				float_boat.call(boat)
+
+
 ## True if p is within `keep` metres of a placed dock (boats sail round it, C1).
 func _by_dock(p: Vector2, keep: float) -> bool:
 	for s in services:
@@ -5009,6 +5107,7 @@ func _process(delta: float) -> void:
 		_sail_outposts()
 		_draw_courses()
 		_build_sites(delta)
+		_draw_moored(delta)                                    # overnight 3
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return

@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.157 | Your boats at the dock | Boats your town owns but is not using lie at its dock (or off its boatyard); a boat loaded to found a town waits there with its cargo on deck. | none | |
 | v1.156 | Town levels count houses | A town's next level asks for houses at level 2, 3, 4 or 5 (not families); the well's pop-up counts them. | data: towns.json town_levels.count_houses | |
 | v1.155 | House levels on a ladder | A house has one level; its families are a ladder below it (a level 3 house holds families at 3, 2 and 1). It is ready when every family has its own level's needs; you approve; the house pays once (goods plus builders' coin) and everyone moves up a step, with a new family moving into the new floor. | data: households.json ladder.on | |
 | v1.154 | Placeholder movers | Brown blocks (people), red (mules) and black (carts) walk the real lanes: families fetching water morning and evening, sellers going to their stalls and standing there, store houses sending loads to stalls. Off by default: Menu, Movers. | Menu: Movers (placeholder) | |

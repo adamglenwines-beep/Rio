@@ -3289,3 +3289,8 @@ Checklist:
   houses). Numbers for Parish and up lowered for the ladder (reasoned, not measured: the scripted game stops at
   Village). Band goals left alone (slightly easier under the ladder).
 - Checked: fresh start PASS with the same level days; `--wellclick` PASS; rule tests 0 failed.
+
+### v1.157 · Your boats at the dock (item 3)
+- **Decided without asking:** idle gozzi moor too (not only tartane and leudi). Boats that do not fit alongside lie at
+  anchor beyond the dock's end. Furled-sail look (`Afloat`).
+- Checked: `--mooredcheck` PASS (Adam's case); fresh start PASS; rule tests 0 failed; PC picture.

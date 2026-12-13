@@ -1,0 +1,1 @@
+Moored check: PASS: 2 boats moored { "tartana": 2 }; the loaded tartana with cargo on deck: true (load: '')
