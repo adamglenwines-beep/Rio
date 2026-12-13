@@ -1077,6 +1077,16 @@ func _ready() -> void:
 			print("Plot dump: %d houses, %d spots judged inland, %d too steep" % [hs.size(), field.plots.inland_spots, field.plots.too_steep])
 			get_tree().quit()
 		if arg == "--piazzaplots" and field:                 # v1.169: plots facing each piazza; none on a piazza or a lane
+			if "--piazzanudge" in OS.get_cmdline_user_args():   # after raising the first piazza (the Raise button's own call)
+				for sv in field.services:
+					if Towns.is_well(str(sv.kind)) and sv.has("pad_y") and not sv.has("site"):
+						var b0n := Towns.book(int(sv.get("town", 0)))
+						b0n.purse = int(b0n.purse) + 500
+						b0n.stock["stone"] = int(b0n.stock.get("stone", 0)) + 200
+						var y0n := float(sv.pad_y)
+						print("Piazza plots: raising the piazza: %s; %.1f m -> %.1f m" % [field.nudge_piazza(sv, true), y0n, float(sv.pad_y)])
+						break
+				field.refresh()
 			var okp := true
 			for fr in field.plots.fronts:
 				var facing := 0
