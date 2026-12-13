@@ -73,6 +73,9 @@ func _build() -> void:
 				var k := int(str(gk).get_slice("/", 1))
 				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk])})
+		for dv0 in deliveries:
+			dv0["why"] = "store"
+		deliveries.append_array(extra_hauls(tid, idx))          # v1.165: building sites, boats, a new town's site
 		var tally: Dictionary = work.get("carry", {})
 		trips.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid))
 	var ys_of := {}                                           # one height list per way (trips share ways)
@@ -86,6 +89,61 @@ func _build() -> void:
 		t["ys"] = ys_of[key]
 	build_ms = Time.get_ticks_msec() - t0
 	dirty = false
+
+
+## v1.165: the town's other carrying as deliveries {from, to, units, why}: materials from the town's
+## store (its first store house, else the well's heap) to each house going up; what its boats landed
+## today from the dock (or the trading post) to the store, and what they loaded the other way; and stone
+## and coin carried overland to a new town's site. Numbers: movers.json "hauls".
+func extra_hauls(tid: int, idx: Array) -> Array:
+	var H: Dictionary = Movers.cfg.get("hauls", {})
+	var out := []
+	var b := Towns.book(tid)
+	var store: Vector2 = b.at
+	var dock = null
+	var post = null
+	for i in idx:
+		var sv: Dictionary = field.services[i]
+		if sv.has("site"):
+			continue
+		if Trades.cfg.get("stores", {}).has(str(sv.kind)) and store == b.at:
+			store = sv.at
+		if str(sv.kind) == "dock" and dock == null:
+			dock = sv.at
+		if str(sv.kind) == "trade_post" and post == null:
+			post = sv.at
+	if bool(H.get("sites", true)):
+		for st in field.sites:
+			if int(field.house_town.get(st.id, 0)) != tid:
+				continue
+			for h in field.plots.houses:
+				if field.house_id(h) == str(st.id):
+					out.append({"from": store, "to": h.m, "units": int(H.get("site_units", 6)), "why": "site"})
+					break
+	if bool(H.get("boats", true)) and (dock != null or post != null):
+		var landed := {"dock": 0, "post": 0}
+		var loaded := {"dock": 0, "post": 0}
+		for g in Records.keys([tid]):
+			if str(g) == "coin":
+				continue
+			var by: Dictionary = Records.latest_by([tid], str(g))
+			landed.dock += int(by.get("route_in", 0)) + int(by.get("founding_in", 0))
+			landed.post += int(by.get("ship_in", 0))
+			loaded.dock += absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0)))
+			loaded.post += absi(int(by.get("ship_out", 0)))
+		for w in ["dock", "post"]:
+			var at = dock if w == "dock" else post
+			if at == null:
+				at = dock if dock != null else post
+			if int(landed[w]) > 0:
+				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
+			if int(loaded[w]) > 0:
+				out.append({"from": store, "to": at, "units": int(loaded[w]), "why": "boat"})
+	if bool(H.get("founding", true)):
+		for sv in field.services:
+			if sv.has("site") and int(sv.site.get("from", -1)) == tid and not bool(sv.site.get("boat", false)):
+				out.append({"from": b.at, "to": sv.at, "units": int(H.get("founding_units", 6)), "why": "founding"})
+	return out
 
 
 func _process(_delta: float) -> void:

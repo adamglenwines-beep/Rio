@@ -23,6 +23,7 @@ static var saved := []           # the paths, kept while the scene is reloaded o
 
 var cfg := {}
 var paths := []                  # {"id": int, "pts": Array of Vector2, "closed": bool}
+var joins := {}                  # v1.165: path index -> {0: point, last: point}: a lane drawn on to a piazza's corner
 var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
 var houses := []
 var wedges := []                 # each: Array of 4 Vector2
@@ -382,9 +383,17 @@ func generate() -> void:
 	yard_rows.clear()
 	blocks = 0
 	var step: float = cfg.lane.sample_step
-	for p in paths:
+	for pi0 in paths.size():
+		var p: Dictionary = paths[pi0]
 		var closed: bool = p.closed and p.pts.size() > 2
-		lines.append(_line(smooth(p.pts, closed, step), closed))
+		var pts: Array = p.pts
+		if joins.has(pi0) and not closed:                     # v1.165: on to the piazza's corner
+			pts = pts.duplicate()
+			if (joins[pi0] as Dictionary).has(0):
+				pts.push_front(joins[pi0][0])
+			if (joins[pi0] as Dictionary).has(-1):
+				pts.push_back(joins[pi0][-1])
+		lines.append(_line(smooth(pts, closed, step), closed))
 	_raster()
 	_wedge_houses()
 	for pi in lines.size():

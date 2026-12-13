@@ -2317,17 +2317,51 @@ func pad_of(at: Vector2, y: float) -> Dictionary:
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).
 func _shape_piazzas() -> void:
 	if not Towns.natural() or not hill:
+		plots.joins = {}
 		return
 	var C: Dictionary = Towns.cfg.natural_piazza
+	var joins := {}
 	for s in services:
 		if not Towns.is_well(str(s.kind)):
 			continue
 		var area := PI * pow(Towns.radius_at(s.at), 2.0)
-		if s.has("piazza_poly") and absf(float(s.get("piazza_area", 0.0)) - area) < 0.5:
-			continue
-		s["piazza_poly"] = PiazzaShape.make(s.at, area, func(x, z): return height_raw(x, z), C)
-		s["piazza_area"] = area
-		Towns.set_shape(s.at, s.piazza_poly)
+		if not (s.has("piazza_poly") and absf(float(s.get("piazza_area", 0.0)) - area) < 0.5):
+			s["piazza_base"] = PiazzaShape.make(s.at, area, func(x, z): return height_raw(x, z), C)
+			s["piazza_area"] = area
+			s.erase("lanes_sig")
+		if not s.has("piazza_base"):                             # a save from before v1.165: its outline is the ground-made one
+			s["piazza_base"] = PackedVector2Array(s.piazza_poly)
+		var base: PackedVector2Array = s.piazza_base
+		var ents := PiazzaShape.entries(base, piazza_lanes(), float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0))) if bool(C.get("meet_lanes", false)) else []   # v1.165
+		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
+		if not (s.has("piazza_poly") and str(s.get("lanes_sig", "")) == sig):
+			s["piazza_poly"] = PiazzaShape.meet(base, s.at, ents, C) if not ents.is_empty() else base.duplicate()
+			var poly: PackedVector2Array = s.piazza_poly
+			var kept := []
+			for e in ents:                                        # each arrival at the corner it got (or where it meets the edge)
+				var ep: Vector2 = e.p
+				for v in poly:
+					if ep.distance_to(v) < float(C.get("entry_bump", 1.0)) + 0.6:
+						ep = v
+				kept.append([ep.x, ep.y, (e.out as Vector2).x, (e.out as Vector2).y, int(e.get("lane", -1)), int(e.get("end", 0))])
+			s["lane_entries"] = kept
+			s["lanes_sig"] = sig
+			Towns.set_shape(s.at, s.piazza_poly)
+		for e in s.get("lane_entries", []):                      # a lane that stopped short is drawn on to its corner
+			if e.size() > 5 and int(e[4]) >= 0:
+				var jn: Dictionary = joins.get(int(e[4]), {})
+				jn[-1 if int(e[5]) > 0 else 0] = Vector2(float(e[0]), float(e[1]))
+				joins[int(e[4])] = jn
+	plots.joins = joins
+
+
+## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.
+func piazza_lanes() -> Array:
+	var out := []
+	var step := float(plots.cfg.lane.sample_step) if not plots.cfg.is_empty() else 1.0
+	for p in plots.paths:
+		out.append(Plots.smooth(p.pts, bool(p.closed) and p.pts.size() > 2, step))
+	return out
 
 
 ## L2: make a town's piazza one size bigger. Houses that stand in the way stop it; approved
@@ -3662,16 +3696,25 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
 			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
-	if worst >= 0 and Levelling.wants_steps(worst_drop):       # steps down the steepest side
+	var flights := []                                          # v1.165: down where a lane arrives at a corner, if the drop there wants steps
+	for e in s.get("lane_entries", []):
+		var ep := Vector2(float(e[0]), float(e[1]))
+		var eo := Vector2(float(e[2]), float(e[3]))
+		var foot := ep + eo * (margin + 1.0)
+		if Levelling.wants_steps(y - height_raw(foot.x, foot.y)):
+			flights.append([ep + eo * margin, eo])
+	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
 		var am := TAU * (worst + 0.5) / segs
-		var out := Vector2(cos(am), sin(am))
-		R = Towns.rim(at, am) + margin                         # follow-on B
+		flights.append([at + Vector2(cos(am), sin(am)) * (Towns.rim(at, am) + margin), Vector2(cos(am), sin(am))])   # follow-on B
+	for fl in flights:
+		var top: Vector2 = fl[0]
+		var out: Vector2 = fl[1]
 		var side := Vector2(-out.y, out.x) * float(C.step_width) * 0.5
 		var i := 1
 		while i < 80:
 			var ty := y + 0.05 - i * float(C.step_rise)
-			var f0 := at + out * (R + (i - 1) * float(C.step_tread))
-			var f1 := at + out * (R + i * float(C.step_tread))
+			var f0 := top + out * ((i - 1) * float(C.step_tread))
+			var f1 := top + out * (i * float(C.step_tread))
 			two.call(_v3(f0 - side, ty + float(C.step_rise)), _v3(f0 + side, ty + float(C.step_rise)), _v3(f0 + side, ty), _v3(f0 - side, ty), Vector3(out.x, 0, out.y), Color(0.8, 0.78, 0.74))
 			two.call(_v3(f0 - side, ty), _v3(f0 + side, ty), _v3(f1 + side, ty), _v3(f1 - side, ty), Vector3.UP, stone)
 			var gy := height_raw(f1.x, f1.y)
@@ -3680,7 +3723,8 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 			if ty <= gy + 0.02:
 				break
 			i += 1
-		pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": R}
+		if not pad_flights.has(services.find(s)):
+			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 
 
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
@@ -3919,7 +3963,7 @@ func draw_pots() -> void:
 		var F: Dictionary = job.flight
 		if padded and not F.is_empty():
 			var LC: Dictionary = Levelling.cfg
-			for q in Dressing.flight(at + (F.out as Vector2) * float(F.r), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed):
+			for q in Dressing.flight(F.get("top", at + (F.out as Vector2) * float(F.r)), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed):
 				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop)), cols, 0.0)
 
 

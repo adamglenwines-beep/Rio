@@ -112,7 +112,9 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			kind = "mule" if int(carriers.get("mules", 0)) > 0 else "people"
 		var trips := clampi(int(ceil(float(dv.units) / float(cfg.per_trip.get(kind, 2)))), 1, int(cfg.most_trips))
 		for k in trips:
-			out.append(_trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell)))
+			var tr := _trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell))
+			tr["why"] = str(dv.get("why", "store"))             # v1.165: what the trip is for (store, site, boat, founding)
+			out.append(tr)
 		if out.size() > int(cfg.most_movers):
 			break
 	return out

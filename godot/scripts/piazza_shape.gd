@@ -126,6 +126,121 @@ static func grown(poly: PackedVector2Array, by: float) -> PackedVector2Array:
 	return res[0] if not res.is_empty() else poly
 
 
+## Where lanes cross an outline: [{"p": Vector2 on the edge, "out": the lane's direction going out}],
+## crossings nearer than `merge` metres taken as one. `lanes`: Array of PackedVector2Array (smoothed).
+static func entries(poly: PackedVector2Array, lanes: Array, merge: float, reach := 0.0) -> Array:
+	var out := []
+	if poly.size() < 3:
+		return out
+	for li in lanes.size():                                   # a lane that ends just outside the edge arrives there too
+		var L0: PackedVector2Array = lanes[li]
+		if L0.size() < 2 or reach <= 0.0:
+			continue
+		for end in [0, L0.size() - 1]:
+			var q: Vector2 = L0[end]
+			var nxt: Vector2 = L0[1 if end == 0 else L0.size() - 2]
+			if Geometry2D.is_point_in_polygon(q, poly):
+				continue
+			var best := Vector2.INF
+			for j in poly.size():
+				var c := Geometry2D.get_closest_point_to_segment(q, poly[j], poly[(j + 1) % poly.size()])
+				if q.distance_to(c) < q.distance_to(best):
+					best = c
+			if q.distance_to(best) <= reach:
+				out.append({"p": best, "out": (nxt - best).normalized(), "lane": li, "end": end})
+	for pts in lanes:
+		var L: PackedVector2Array = pts
+		for i in L.size() - 1:
+			var a: Vector2 = L[i]
+			var b: Vector2 = L[i + 1]
+			for j in poly.size():
+				var hit = Geometry2D.segment_intersects_segment(a, b, poly[j], poly[(j + 1) % poly.size()])
+				if hit == null:
+					continue
+				var dir := (b - a).normalized()
+				if Geometry2D.is_point_in_polygon(b, poly) and not Geometry2D.is_point_in_polygon(a, poly):
+					dir = -dir                                      # the lane comes in here: going out is the other way
+				var near := false
+				for e in out:
+					near = near or (e.p as Vector2).distance_to(hit) < merge
+				if not near:
+					out.append({"p": hit, "out": dir})
+	return out
+
+
+## Lanes meet the piazza at its corners: for each crossing, the nearer corner of the edge it crosses is
+## moved along the outline to the crossing (so the outline only ever shrinks, never grows into a house);
+## if both are taken, a new corner is made there, pushed out by `bump` metres. A change that would leave
+## the outline not convex, put the well within `well_clear` of an edge, or lose more than `max_loss` of
+## the ground-made area is not made (that lane meets an edge as before). C: towns.json natural_piazza.
+static func meet(base: PackedVector2Array, at: Vector2, ents: Array, C: Dictionary) -> PackedVector2Array:
+	var poly := base.duplicate()
+	if poly.size() < 3 or poly.size() > int(C.get("corners", 6)) + 8:   # a round piazza (24 sides) has no corners to move
+		return poly
+	var a0 := absf(_area(base))
+	var used := []                                            # corners already given to a lane (by position)
+	var taken := func(q: PackedVector2Array, v: int) -> bool:
+		return used.any(func(u): return (u as Vector2).distance_to(q[v]) < 0.05)
+	var ok := func(q: PackedVector2Array) -> bool:
+		return _convex(q) and Geometry2D.is_point_in_polygon(at, q) and absf(_area(q)) >= a0 * (1.0 - float(C.get("max_loss", 0.12))) \
+			and edge_dist(q, at) <= -float(C.get("well_clear", 3.5))
+	for e in ents:
+		var p: Vector2 = e.p
+		var j := 0
+		var bd := INF
+		for i in poly.size():
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]))
+			if d < bd:
+				bd = d
+				j = i
+		var k := (j + 1) % poly.size()
+		var order := [j, k] if p.distance_to(poly[j]) <= p.distance_to(poly[k]) else [k, j]
+		var done := false
+		for v in order:
+			if p.distance_to(poly[v]) < 0.3:
+				used.append(poly[v])
+				done = true
+				break
+		if done:
+			continue
+		for v in order:
+			if taken.call(poly, v):
+				continue
+			var q := poly.duplicate()
+			q[v] = p
+			if ok.call(q):
+				poly = q
+				used.append(p)
+				done = true
+				break
+		if done:
+			continue
+		var nrm := (poly[k] - poly[j]).rotated(-PI * 0.5).normalized()
+		if nrm.dot(p - at) < 0.0:
+			nrm = -nrm
+		var np := p + nrm * float(C.get("entry_bump", 1.0))
+		var q2 := poly.duplicate()
+		q2.insert(j + 1, np)
+		if ok.call(q2) and q2.size() <= int(C.get("corners", 6)) + int(C.get("lane_corners", 4)):
+			poly = q2
+			used.append(np)
+	return poly
+
+
+static func _convex(p: PackedVector2Array) -> bool:
+	var sgn := 0
+	for i in p.size():
+		var c := (p[(i + 1) % p.size()] - p[i]).cross(p[(i + 2) % p.size()] - p[(i + 1) % p.size()])
+		if absf(c) < 1e-6:
+			continue
+		var s := 1 if c > 0.0 else -1
+		if sgn == 0:
+			sgn = s
+		elif s != sgn:
+			return false
+	return true
+
+
 static func _area(p: PackedVector2Array) -> float:
 	var a := 0.0
 	for i in p.size():

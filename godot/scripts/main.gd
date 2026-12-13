@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -968,6 +968,39 @@ func _ready() -> void:
 							notes.append("goods %s | carry %s" % [str(field.trade_by[0].get("goods", {}).get(best, {})), str(field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
 			get_tree().quit()
+		if arg == "--cornercheck" and field:                 # v1.165: do lanes meet each piazza at a corner?
+			var okc := true
+			var lines := []
+			for sv in field.services:
+				if not Towns.is_well(str(sv.kind)) or not sv.has("piazza_poly") or sv.has("site"):
+					continue
+				var poly: PackedVector2Array = sv.piazza_poly
+				var base: PackedVector2Array = sv.get("piazza_base", poly)
+				var at_corner := 0
+				var ents: Array = sv.get("lane_entries", [])
+				for e in ents:
+					var ep := Vector2(float(e[0]), float(e[1]))
+					var best := INF
+					for v in poly:
+						best = minf(best, ep.distance_to(v))
+					at_corner += 1 if best < 1.5 else 0
+				var a_b := absf(PiazzaShape._area(base))
+				var a_p := absf(PiazzaShape._area(poly))
+				var conv := PiazzaShape._convex(poly)
+				okc = okc and conv and a_p >= a_b * 0.87
+				var fl: Dictionary = field.pad_flights.get(field.services.find(sv), {})
+				lines.append("well at %.0f,%.0f: %d corners (was %d), %d of %d lane crossings at a corner, area %.0f%% of the ground-made one, convex %s, steps %s" % [
+					(sv.at as Vector2).x, (sv.at as Vector2).y, poly.size(), base.size(), at_corner, ents.size(), a_p / maxf(a_b, 1.0) * 100.0, str(conv), "at a lane" if fl.has("top") and ents.any(func(e): return Vector2(float(e[0]), float(e[1])).distance_to(fl.top) < 3.0) else ("down the steepest side" if not fl.is_empty() else "none")])
+			for l in lines:
+				print("Corner check: ", l)
+			if "--cornerdebug" in OS.get_cmdline_user_args():
+				for pa in field.plots.paths:
+					var w: Vector2 = Towns.book(0).at
+					var ds: Array = pa.pts.map(func(q): return snappedf((q as Vector2).distance_to(w), 0.1))
+					print("Corner check: path of %d points, distances from the well %s, closed %s" % [pa.pts.size(), str(ds.slice(0, 12)), str(pa.closed)])
+				print("Corner check: outline ", str(Towns.shape_of(Towns.book(0).at)))
+			print("Corner check: %s" % ("PASS" if okc and not lines.is_empty() else "FAIL"))
+			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures
 			await _house_card_test(arg.trim_prefix("--housecard").trim_prefix("="))
 			get_tree().quit()
@@ -1036,6 +1069,11 @@ func _ready() -> void:
 			for fr in 3:
 				await get_tree().process_frame
 			print("Movers: %d trips worked out in %d ms" % [field.movers.trips.size(), field.movers.build_ms])
+			var whys := {}                                        # v1.165: what the trips are for
+			for t in field.movers.trips:
+				var wy := str(t.get("why", "water or seller"))
+				whys[wy] = int(whys.get(wy, 0)) + 1
+			print("Movers: trips by what they are for: %s; houses going up %d" % [str(whys), field.sites.size()])
 			for a2 in OS.get_cmdline_user_args():
 				if a2.begins_with("--moverstress="):            # many movers: every trip repeated N times through the day
 					var base: Array = field.movers.trips.duplicate()
@@ -5158,6 +5196,9 @@ func _materials() -> void:
 		Chart.on = false
 	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
 		Towns.natural_off = true
+	if not _opened and "--nomeet" in OS.get_cmdline_user_args():   # v1.165: lanes meet piazzas mid-edge, as before
+		Towns.ready()
+		Towns.cfg.natural_piazza.meet_lanes = false
 	if not _opened:                                      # v1.141: only when the game first opens; a reload or a load keeps the chart
 		Chart.reset(str(Island.sea.get("home", "capraia")))
 	var SR: Dictionary = Origins.cfg.get("looks", {}).get("slate_roof", {})
