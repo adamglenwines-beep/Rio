@@ -280,7 +280,7 @@ func _feed_hulls() -> void:
 		var t: Transform3D = e[2]
 		var fz := Vector2((e[1].base as Transform3D).basis.z.x, (e[1].base as Transform3D).basis.z.z).normalized()
 		bs.append(Vector4(t.origin.x, t.origin.z, fz.y, fz.x))
-		tl.append(Vector4(float(e[1].hull), float(e[1].get("roll", 0.0)), float(e[1].get("pitch", 0.0)), 0.0))
+		tl.append(Vector4(float(e[1].hull), float(e[1].get("roll", 0.0)), float(e[1].get("pitch", 0.0)), t.origin.y))
 	var n := bs.size()
 	while bs.size() < 32:
 		bs.append(Vector4(0, -9999, 1, 0))
@@ -295,6 +295,7 @@ func _feed_hulls() -> void:
 	mat.set_shader_parameter("pitch_shift", float(H.get("pitch_shift", 0.0)))
 	mat.set_shader_parameter("edge_grow", float(H.get("edge_grow", 0.03)))
 	mat.set_shader_parameter("hull_draft", float(H.get("draft", 0.25)))
+	mat.set_shader_parameter("hull_flare", float(H.get("flare", 0.8)))
 
 
 ## Move a floating thing: it rides the sea at its new place from the next frame (C1).

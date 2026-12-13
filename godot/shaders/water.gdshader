@@ -57,7 +57,8 @@ uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the lo
 uniform float pitch_shift = 0.0;      // the same along the boat, per radian of pitch
 uniform float tilt_grow = 0.25;       // metres it grows per radian, where the hull is wide (not at its ends)
 uniform float edge_grow = 0.03;       // metres it always grows where the hull is wide
-uniform float hull_draft = 0.25;      // where the boat's tilt lifts its hull more than this, the hull is out of the water there: the sea stays
+uniform float hull_draft = 0.25;      // where the sea is more than this below the boat's waterline, the hull is above it: the sea stays
+uniform float hull_flare = 0.8;       // metres the hull widens per metre above its waterline (and narrows below it)
 
 // The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
 // falls: a few long waves added together, worked out from the spot's place in the world, so the
@@ -278,8 +279,10 @@ void fragment() {
 		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
 		float roll = boat_tilt[i].y;
 		float pitch = boat_tilt[i].z;
-		if (lz * sin(pitch) + lx * sin(roll) > hull_draft) {
-			continue;                         // this end or side is lifted out of the water: the sea is under it
+		// how far this bit of sea stands above (+) or below (-) the boat's waterline here, the boat tilted
+		float dy = wpos.y - (boat_tilt[i].w + lz * sin(pitch) + lx * sin(roll));
+		if (dy < -hull_draft) {
+			continue;                         // the hull is above the sea here: the sea is under it
 		}
 		lx += roll * tilt_shift;
 		lz += pitch * pitch_shift;
@@ -288,7 +291,7 @@ void fragment() {
 			int k = int(floor(f));
 			float half = mix(hulls[kind * 29 + k], hulls[kind * 29 + k + 1], fract(f));
 			float grow = ((abs(roll) + abs(pitch)) * tilt_grow + edge_grow) * smoothstep(0.15, 0.6, half);
-			if (abs(lx) < half - 0.015 + grow) {
+			if (abs(lx) < max(half + dy * hull_flare * smoothstep(0.15, 0.6, half), 0.0) - 0.015 + grow) {
 				discard;
 			}
 		}
