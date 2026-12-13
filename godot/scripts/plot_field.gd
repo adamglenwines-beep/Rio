@@ -764,18 +764,26 @@ func records_day() -> void:
 			elif Carrying.on and Play.carry_speed(hands) < 1.0:
 				idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
 					"words": "%d home%s going up slowly: %d famil%s free to carry, %d wanted" % [waiting, "" if waiting == 1 else "s", hands, "y" if hands == 1 else "ies", int(Play.cfg.home_cost.carriers_wanted)]})
-		var shipped := {}
-		for g in Routes.took.get(tid, {}):
-			shipped[g] = int(shipped.get(g, 0)) + int(Routes.took[tid][g])
-		for g in (b.get("post", {}) as Dictionary).get("took", {}):
-			shipped[g] = int(shipped.get(g, 0)) + int(b.post.took[g])
+		var shipped := shipped_today(tid)
 		var work: Dictionary = (trade_by.get(tid, {}) as Dictionary).duplicate()
+		work["kept"] = b.get("carry_note", {})                 # issue 19
 		var makers: Array = (work.get("makers", []) as Array).duplicate()
 		for s in services:                                    # P3: the outposts that brought something home are makers too
 			if s.has("outpost") and int(s.outpost.home) == tid and int(s.outpost.get("last", {}).get("made", 0)) > 0:
 				makers.append({"good": str(s.outpost.last.good), "stored": true, "job": "The %s" % str(Outposts.cfg.kinds[s.outpost.kind].name), "id": "outpost", "at": s.at, "n": 0, "made": int(s.outpost.last.made)})
 		work["makers"] = makers
 		Records.close(tid, Records.today, b.stock, int(b.purse), work, idle, shipped)
+
+
+## What the boats and the trade post took today of a town's unsold day goods: {good: units}.
+func shipped_today(tid: int) -> Dictionary:
+	var b := Towns.book(tid)
+	var shipped := {}
+	for g in Routes.took.get(tid, {}):
+		shipped[g] = int(shipped.get(g, 0)) + int(Routes.took[tid][g])
+	for g in (b.get("post", {}) as Dictionary).get("took", {}):
+		shipped[g] = int(shipped.get(g, 0)) + int(b.post.took[g])
+	return shipped
 
 
 func outposts_day() -> String:
@@ -2755,7 +2763,7 @@ func _households_turn() -> void:
 				if int(town.services[si].get("town", 0)) == tid:
 					idx.append(si)
 					svs.append(town.services[si])
-			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
+			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
@@ -4827,6 +4835,9 @@ func _play_tick(delta: float) -> void:
 			note = told
 			if game_ui:
 				game_ui.toast(told)
+		for ktid in Towns.ids():                                # issue 19: what is left keeps until it spoils
+			if trade_by.has(ktid):
+				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
 		records_day()                                           # P1: every town writes the day down
 		if bool(Play.cfg.get("day_turn", true)):                # K1: every family's day is worked out again each rent day
 			var keep_note := note                                 # (it used to wait for an arrival or a new building)

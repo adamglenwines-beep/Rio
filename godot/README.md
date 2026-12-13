@@ -1540,6 +1540,22 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.144 · Goods keep for different times (13 Dec 2026, unattended run, item 5: issue 19)
+- `Keeping` (`scripts/keeping.gd`, rules only, tests `tests/keeping_test.gd`). Each day good has
+  `trades.json goods.<good>.keeps_days`: 1 = only the day it is made (as before), 7 = a week, -1 = never spoils.
+  Adam's numbers: fish 1 (to be dried later so it keeps), shellfish 1, lemons 7, firewood never. Every other day
+  good (wine, oil, bread, pottery, clothing) is left at 1 for Adam to choose. Stone, timber, salted fish and cloth
+  were already kept in the stock and are not touched.
+- What is left at the end of a day (after the boats and the trade post have taken theirs) goes back on its stall
+  the next morning, the oldest sold first, until it spoils (`book.carry`: batches with their age; saved with the
+  game). `keeping.most_units` (200) caps how much of one good a town carries, so firewood cannot pile up forever.
+  `keeping.on: false` = everything lost each evening, as before.
+- Records: new reasons `kept_in` / `kept_out` (kept from earlier days / for tomorrow) and `spoiled` (the only
+  "lost" now). The production screen leaves kept units out of "made" and "used", its second chart is "Lost:
+  spoiled", and its verdict says how long the good keeps. `Records.series` can also give one reason's numbers.
+- Seen in the scripted game: 13 lemons a day were carried from day 34 and all sold on day 38 when more families
+  could reach the stall (`docs/progress/v1.144/production-lemons.png`).
+
 ## v1.143 · A new town's well is free (13 Dec 2026, unattended run, item 4: issue 21)
 - The well that founds a second or later town costs nothing (`coin.json founding_well_free`, default true). Before,
   its price came out of the purse of the town shown in the top bar, though towns share no gold. The founding

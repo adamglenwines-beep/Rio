@@ -153,6 +153,18 @@
   "salting": {
    "side": "used",
    "words": "used at the salting houses"
+  },
+  "kept_in": {
+   "side": "in",
+   "words": "kept from earlier days (it has not spoiled yet)"
+  },
+  "kept_out": {
+   "side": "out",
+   "words": "kept for tomorrow (it has not spoiled yet)"
+  },
+  "spoiled": {
+   "side": "lost",
+   "words": "spoiled: kept as long as it lasts, then thrown away"
   }
  },
  "idle": {

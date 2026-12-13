@@ -404,7 +404,7 @@ func refresh() -> void:
 		for w in Records.latest_idle_for(ids, key):
 			stopped = stopped or not bool(w.get("soft", false))
 		var b := _pick(goods_box, "%s   %s%s" % [_title(key), tail, "   !" if stopped else ""], key == good,
-			("Show %s. The number is the last day's change in the stock: made and brought in, less used and sent away." if Records.is_stored(key) else "Show %s. The numbers are the last day's made (or brought in) / used (or sent away), in families supplied. What is left over at the end of a day is lost.") % Records.name_of(key), func():
+			("Show %s. The number is the last day's change in the stock: made and brought in, less used and sent away." if Records.is_stored(key) else "Show %s. The numbers are the last day's made (or brought in) / used (or sent away), in families supplied. What is left over at the end of a day is kept until it spoils (fish: one day).") % Records.name_of(key), func():
 			good = key
 			refresh())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -437,9 +437,11 @@ func refresh() -> void:
 	var stock: Array = Records.series(ids, good, "stock", days).values
 	var up := []
 	var down := []
+	var kin: Array = Records.series(ids, good, "kept_in", days).values     # issue 19: what was kept from one day to the next is neither
+	var kout: Array = Records.series(ids, good, "kept_out", days).values   # brought in nor sent away
 	for i in (made.values as Array).size():
-		up.append(float(made.values[i]) + float(inn[i]))
-		down.append(float(used[i]) + float(out[i]))
+		up.append(float(made.values[i]) + float(inn[i]) - float(kin[i]))
+		down.append(float(used[i]) + float(out[i]) - float(kout[i]))
 	var stored := Records.is_stored(good)
 	var unit := "coin" if good == "coin" else ("pieces" if stored else "families supplied")
 	var whose := tname if scope == "town" else ("this island's towns" if scope == "island" else "all towns")
@@ -462,7 +464,7 @@ func refresh() -> void:
 		avg_down += float(down[i]) / n
 	var verdict := "About even"
 	if avg_up > avg_down * 1.08 + 0.3:
-		verdict = "More comes in than is used: the stock grows" if stored else "More is made than is used: the rest is lost each day"
+		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest is lost each day" if Keeping.keeps(good) == 1 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good))
 	elif avg_down > avg_up * 1.08 + 0.3:
 		verdict = "More is used than comes in: the stock is falling"
 	if n == 1:
@@ -473,7 +475,7 @@ func refresh() -> void:
 		second_head.text = "In stock (%s)" % unit
 		second.show_data([{"name": "In stock", "colour": GameUI.col("quiet"), "values": stock}], int(made.first), unit)
 	else:
-		second_head.text = "Lost: left unsold at the end of the day (%s)" % unit
+		second_head.text = ("Lost: left unsold at the end of the day (%s)" if Keeping.keeps(good) == 1 else "Lost: spoiled (%s); it " + Keeping.words(good)) % unit
 		second.show_data([{"name": "Lost", "colour": GameUI.col("quiet"), "values": lost}], int(made.first), unit)
 	var by := Records.latest_by(ids, good)
 	var parts := PackedStringArray()

@@ -151,7 +151,11 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 		var rest := int(G.get("left", 0)) + int(G.get("no_stall", 0)) + int(G.get("in_store", 0))
 		var gone := mini(rest, int(shipped.get(good, 0)))
 		_add(e, "route_out", gone)
-		_add(e, "unsold", rest - gone)
+		var K: Dictionary = (work.get("kept", {}) as Dictionary).get(good, {})   # issue 19: kept for tomorrow, or spoiled
+		_add(e, "kept_in", int(G.get("kept_in", 0)))
+		var keep_out := mini(rest - gone, int(K.get("kept", 0)))
+		_add(e, "kept_out", keep_out)
+		_add(e, "spoiled" if bool(Trades.cfg.get("keeping", {}).get("on", true)) else "unsold", rest - gone - keep_out)
 		if int(e.made) + int(e.in) + int(e.used) + int(e.out) + int(e.lost) > 0:
 			entry.goods[day_key(good)] = e
 	for w in work.get("why", []):                          # the trades' reasons speak of day goods
@@ -218,6 +222,7 @@ static func keys(tids: Array) -> Array:
 ## One number per day for the last `span` days (fewer if the towns are younger), oldest first,
 ## added up over `tids`: `field` is "made", "used", "in", "out", "lost" or "stock".
 ## Returns {"first": the first day's number, "values": [...]}.
+## `field` is a side ("made", "used", "in", "out", "lost", "stock") or a reason ("kept_in").
 static func series(tids: Array, key: String, field: String, span: int) -> Dictionary:
 	var by_day := {}
 	var newest := 0
@@ -233,7 +238,8 @@ static func series(tids: Array, key: String, field: String, span: int) -> Dictio
 		for e in days.get(tid, []):
 			if int(e.day) < first or not e.goods.has(key):
 				continue
-			by_day[int(e.day)] = float(by_day.get(int(e.day), 0.0)) + float(e.goods[key][field])
+			var v := float(e.goods[key][field]) if e.goods[key].has(field) else float((e.goods[key].get("by", {}) as Dictionary).get(field, 0))   # a side, or one reason (issue 19)
+			by_day[int(e.day)] = float(by_day.get(int(e.day), 0.0)) + v
 	var values := []
 	if newest > 0:
 		for d in range(first, newest + 1):

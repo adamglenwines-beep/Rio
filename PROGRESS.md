@@ -3132,7 +3132,7 @@ Checklist:
 - [x] 2. Issue 12, lost levels → v1.141 (together with saving: the same plot matching serves both)
 - [x] 3. Issue 20, water reach next to the well → v1.142
 - [x] 4. Issue 21, a founding well is free → v1.143
-- [ ] 5. Issue 19, goods keep for different times
+- [x] 5. Issue 19, goods keep for different times → v1.144
 - [ ] 6. Issue 1, well on a slope shows the sea
 - [ ] 7. Tools: issues 2, 14, 6, 7, 5
 - [ ] 8. Information: issues 10, 9
@@ -3168,3 +3168,10 @@ Checklist:
   are still sent by the founding town, because the player chooses to send them (switch: `coin.json
   founding_well_free`).
 - Checked: full fresh start PASS (founding on day 79 as before; purse 202 instead of 172 after loading the boat).
+
+### v1.144 · Goods keep for different times (issue 19)
+- Done as in `godot/README.md` (v1.144). Checked: keeping tests 13 checks, all rule tests 0 failed, full fresh
+  start PASS with 0 days that do not add up, save test PASS at 45 days (the carried goods are saved).
+- **Decided without asking:** goods Adam did not name keep one day as before (wine, oil, bread, pottery,
+  clothing): for him to set. A cap of 200 units carried per good (firewood never spoils). Leftovers carried over go
+  back on the same good's stall (a staffed one first); goods with no stall wait and age all the same.

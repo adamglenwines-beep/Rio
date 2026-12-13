@@ -484,6 +484,20 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		else:
 			stalls[to].stock += n
 			stalls[to]["brought"] = int(stalls[to].get("brought", 0)) + n
+	# 2c'. issue 19: what was left on earlier days and has not spoiled goes back on its stall (Keeping)
+	for good in town.get("kept_in", {}):
+		if not out.goods.has(good):
+			continue
+		var n := int(town.kept_in[good])
+		var to := -1
+		for k in stalls.size():
+			if stalls[k].good == good and (to < 0 or (stalls[k].staffed and not stalls[to].staffed)):
+				to = k
+		out.goods[good]["kept_in"] = n
+		if to < 0:
+			out.goods[good].no_stall += n
+		else:
+			stalls[to].stock += n
 	# 2d. S4: a good that keeps (goods.kept: salted fish) is sold straight from the town's stock:
 	# its stall_share of it is on its stall each day, and what is not sold stays in the stock
 	for good in cfg.goods:
