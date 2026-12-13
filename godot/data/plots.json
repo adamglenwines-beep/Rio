@@ -91,7 +91,13 @@
   "depth_scale": 0.8,
   "front_rise": 1.3,
   "taller_chance": 0.5,
-  "steep_floors_max": 3
+  "steep_floors_max": 3,
+  "inland": {
+   "about": "Adam, 14 Dec (v1.168): more houses on the hillside, not more at the water. Where the ground at a plot's lane edge and 4 m behind it both stand more than from_height metres above the sea (the island's sea is at 0), these limits are used instead of steep / too_steep above, which stay as the shore's (v1.150's 0.36 / 0.46).",
+   "from_height": 6.0,
+   "steep": 0.42,
+   "too_steep": 0.55
+  }
  },
  "valley": {
   "about": "The fixed valley by the sea (v1.30). The sea is to the south at height 0; shore_z is where the valley floor meets it. The valley floor winds (wind metres either side, one full swing every 6.3 x wind_length metres), is floor_half_width wide each side of its middle, stands floor_at_shore above the sea at the shore and climbs floor_grade per metre inland, more steeply (floor_steepens) beyond 60 m. The sides climb side_grade per metre at the foot and steepen by side_steepens, levelling off into ridges about `ridge` high, and stand `headland` times higher again where they reach the sea. From terraces_from metres out from the middle the slopes are cut into farm terraces terrace_step high. At the coast the land falls to sea_depth below the water within 14 m, which makes cliffs where it is high. v1.31: the terrace walls take up the last (1 - wall_from) of each step. The coast falls over cliff_width metres, in cliff_ledges rock ledges where the land is high (ledge_riser: the share of each ledge that is its steep face); coast_wiggle makes the coastline irregular. boulders: fallen rocks along the foot of the cliffs, one try every `every` metres where the land above is higher than above_height, from size_from to size_to across.",

@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1000,6 +1000,17 @@ func _ready() -> void:
 				if out_dir != "":
 					DirAccess.make_dir_recursive_absolute(out_dir)
 					get_viewport().get_texture().get_image().save_png(out_dir + "/%s.png" % str(show[i][3]))
+			get_tree().quit()
+		if arg.begins_with("--plotdump=") and field:         # v1.168: every house with its place, floor and base height, for choosing pictures
+			var hs := []
+			for hq in field.plots.houses:
+				if str(hq.get("kind", "")) == "annex":
+					continue
+				hs.append({"m": [hq.m.x, hq.m.y], "floor_y": float(hq.get("floor_y", 0.0)), "low_y": float(hq.get("low_y", 0.0)), "town": int(hq.get("town", 0)), "floors": int(hq.get("floors", 2)), "built": field.house_nodes.has(str(hq.get("key", "")))})
+			var fo := FileAccess.open(arg.trim_prefix("--plotdump="), FileAccess.WRITE)
+			fo.store_string(JSON.stringify({"houses": hs, "inland_spots": field.plots.inland_spots, "too_steep": field.plots.too_steep, "wells": Towns.ids().map(func(t): return [Towns.book(t).at.x, Towns.book(t).at.y, str(Towns.book(t).name)])}))
+			fo.close()
+			print("Plot dump: %d houses, %d spots judged inland, %d too steep" % [hs.size(), field.plots.inland_spots, field.plots.too_steep])
 			get_tree().quit()
 		if arg.begins_with("--cornerlane=") and field:       # v1.165: a lane drawn out from the well at this angle (degrees), as a player would (before --cornercheck or --shots)
 			var w0: Vector2 = Towns.book(0).at
@@ -5253,6 +5264,7 @@ func _materials() -> void:
 		Chart.on = false
 	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
 		Towns.natural_off = true
+	Plots.inland_off = "--noinland" in OS.get_cmdline_user_args()   # v1.168
 	if "--nohulls" in OS.get_cmdline_user_args():                   # v1.167: the sea as before, inside boats too
 		Sea.numbers()
 		Sea.cfg["hulls"] = {"on": false}

@@ -65,6 +65,8 @@ var _lane_polys := []            # the lanes as short overlapping outlines: [Rec
 var ground := Callable()         # (Vector2) -> height of the land there; not set on flat ground. Supplied by whoever knows the land (v1.27)
 static var slope_on := true      # steepness rules (v1.27) on or off; kept while the scene is switched
 var too_steep := 0               # how many spots along lanes were left empty for being too steep
+var inland_spots := 0            # v1.168: how many spots were judged by the inland (steeper) limits
+static var inland_off := false   # v1.168: flag --noinland: every plot by the shore's limits, as before
 static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
 
@@ -376,6 +378,7 @@ func path_bit(index: int) -> int:
 
 func generate() -> void:
 	too_steep = 0
+	inland_spots = 0
 	lines.clear()
 	houses.clear()
 	wedges.clear()
@@ -654,11 +657,18 @@ func _strip(pi: int, side: float) -> void:
 			var gx: float = (float(ground.call(c + Vector2(2, 0))) - float(ground.call(c - Vector2(2, 0)))) / 4.0
 			var gz: float = (float(ground.call(c + Vector2(0, 2))) - float(ground.call(c - Vector2(0, 2)))) / 4.0
 			var grade := Vector2(gx, gz).length()
-			if grade > float(S.too_steep):
+			var lim_too := float(S.too_steep)                       # Adam, 14 Dec (v1.168): the shore keeps these; inland may be steeper
+			var lim_steep := float(S.steep)
+			var IL: Dictionary = S.get("inland", {})
+			if not IL.is_empty() and not inland_off and minf(float(ground.call(a)), float(ground.call(c))) > float(IL.get("from_height", 6.0)):
+				lim_too = float(IL.get("too_steep", lim_too))
+				lim_steep = float(IL.get("steep", lim_steep))
+				inland_spots += 1
+			if grade > lim_too:
 				too_steep += 1
 				s += 0.5
 				continue
-			steep = clampf((grade - float(S.gentle)) / maxf(float(S.steep) - float(S.gentle), 0.001), 0.0, 1.0)
+			steep = clampf((grade - float(S.gentle)) / maxf(lim_steep - float(S.gentle), 0.001), 0.0, 1.0)
 			var tang := Vector2(-out_v.y, out_v.x)
 			var along := absf(float(ground.call(a + tang * 3.0)) - float(ground.call(a - tang * 3.0))) / 6.0
 			w0 *= lerpf(1.0, float(S.width_scale), steep)
