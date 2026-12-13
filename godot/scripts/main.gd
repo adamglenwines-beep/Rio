@@ -932,6 +932,10 @@ func _ready() -> void:
 				await _click_control(pbtn)
 				await get_tree().process_frame
 				var pr = field.game_ui.production
+				if not pr.visible:                                   # under xvfb the window has no focus, and the first click on the bar is swallowed
+					notes.append("first click swallowed, clicked again")
+					await _click_control(pbtn)
+					await get_tree().process_frame
 				if not pr.visible:
 					ok = false
 					var hov := get_viewport().gui_get_hovered_control()
