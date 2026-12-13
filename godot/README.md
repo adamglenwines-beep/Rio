@@ -1540,6 +1540,21 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.158 · How to found a town (13 Dec 2026, overnight run, item 4)
+- Adam could not work out how to found a town (he expected to click the boat or the island). Now:
+  - **Click a boat of the town's at its dock** (`moored_under`, within 60 px of it on screen): the dock's pop-up opens
+    on that boat's page (New town if it is loaded, Boats otherwise).
+  - **While a boat is loaded**, a gold "found a town here" sign stands over every free spring of a charted island
+    other than the loading town's (`_draw_found_hints`). With the well tool, the ghost over a spring says
+    "Click to build here: free: founds a new town." (the ghost now names the price wherever a thing can go).
+  - **Click an uncharted island** (the old chart): "Not charted: send a boat from a dock to explore it", and the
+    dock's Boats page opens (where the explorers are sent from).
+  - The dock's **New town** page starts with a "How:" line. Words in `towns.json founding.how`.
+- `--foundclick` goes through the clicks: click the dock, open New town (how-to line there), choose the tartana,
+  press Load; count the signs (as many as free springs on charted islands); click the loaded boat (New town page);
+  hover a spring with the well tool (the price); click an uncharted island (the message): PASS at day 70 and day 40.
+  It found a crash on the way: the mooring code read the boats' list before any voyage had loaded it; fixed.
+
 ## v1.157 · Your boats at the dock (13 Dec 2026, overnight run, item 3)
 - A boat a town owns but is not using (not fishing, on a route, at a camp, exploring) is now drawn: moored alongside
   the town's dock, the biggest first, alternate sides, from the dock's end towards the shore; what does not fit lies

@@ -3294,3 +3294,9 @@ Checklist:
 - **Decided without asking:** idle gozzi moor too (not only tartane and leudi). Boats that do not fit alongside lie at
   anchor beyond the dock's end. Furled-sail look (`Afloat`).
 - Checked: `--mooredcheck` PASS (Adam's case); fresh start PASS; rule tests 0 failed; PC picture.
+
+### v1.158 · How to found a town (item 4)
+- **Decided without asking:** clicking an uncharted island opens the dock's Boats page straight away (rather than
+  asking first); signs only over springs on charted islands, not the loading town's own island.
+- Checked: `--foundclick` PASS (days 40 and 70); fresh start PASS; rule tests 0 failed. A crash found by the click
+  check (moored boats before any voyage) fixed.

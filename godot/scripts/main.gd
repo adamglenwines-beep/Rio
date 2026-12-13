@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.157 · Your boats at the dock"
+const VERSION := "v1.158 · How to found a town"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -572,7 +572,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -629,6 +629,92 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--foundclick" and field:                # overnight 4: founding a town, found through the clicks
+			var b0 := Towns.book(0)
+			Boatyard.owned(b0, "tartana")
+			b0.boats["tartana"] = int(b0.boats.get("tartana", 0)) + 1
+			b0.purse = int(b0.purse) + 500
+			field.set_tool("select")
+			var res := []
+			var okf := true
+			var dock = field._dock_of(0)
+			var tip: Vector2 = (dock.at as Vector2) + (dock.dir as Vector2).normalized() * PlotField.dock_length() * 0.6
+			await _click_world(Vector3(tip.x, 0.6, tip.y))           # 1. click the dock
+			var tab = field.picker_box.find_child("DockTab_found", true, false)
+			okf = okf and tab != null
+			res.append("dock pop-up %s" % ("opened" if tab != null else "NOT opened"))
+			if tab:
+				(tab as Button).pressed.emit()                           # 2. its New town page: the how-to line, then Load
+				await get_tree().process_frame
+				var how = field.picker_box.find_child("HowToFound", true, false)
+				res.append("how-to line %s" % ("shown" if how != null else "MISSING"))
+				okf = okf and how != null
+				var kb = field.picker_box.find_child("BoatKind", true, false)
+				for k in 3:                                           # the tartana, as Adam
+					if kb == null or str(field.boat_plan_now().boat) == "tartana":
+						break
+					(kb as Button).pressed.emit()
+					await get_tree().process_frame
+					kb = field.picker_box.find_child("BoatKind", true, false)
+				var lb = field.picker_box.find_child("BoatLoad", true, false)
+				if lb:
+					(lb as Button).pressed.emit()
+				await get_tree().process_frame
+				res.append("loaded %s" % str(field.boat_load.get("boat", "nothing")))
+				okf = okf and not field.boat_load.is_empty()
+			for fr in 40:
+				await get_tree().process_frame
+			var hints: int = field._found_hints.get_child_count() if field._found_hints else 0
+			var want_hints := 0
+			for sp0 in Island.springs():
+				if Island.which(sp0.x, sp0.y) > 0 and field.charted_at(sp0) and field.services.all(func(o): return (o.at as Vector2).distance_to(sp0) > 1.0):
+					want_hints += 1
+			res.append("%d \"found a town here\" signs (%d free springs on charted islands)" % [hints, want_hints])
+			okf = okf and hints == want_hints
+			field.close_picker()
+			var moored = null
+			for c in field.moored_node.get_children() if field.moored_node else []:
+				if not c.is_queued_for_deletion() and bool(c.get_meta("moored", {}).get("loaded", false)):
+					moored = c
+			if moored != null:                                    # 3. click the loaded boat: the dock's New town page
+				await _click_world((moored as Node3D).global_position + Vector3(0, 1.5, 0))
+				var txt := _all_label_text(field.picker_box)
+				res.append("boat click: %s" % ("New town page" if txt.contains("Loaded:") else "WRONG PAGE"))
+				okf = okf and txt.contains("Loaded:")
+			else:
+				okf = false
+				res.append("no loaded boat moored")
+			var target := Vector2.INF                                # 4. the well tool over a hinted spring: ghost and cost
+			for sp in Island.springs():
+				var ii := Island.which(sp.x, sp.y)
+				if ii > 0 and field.charted_at(sp) and field.services.all(func(o): return (o.at as Vector2).distance_to(sp) > 1.0):
+					target = sp
+					break
+			if target != Vector2.INF:
+				field.place_kind = "fountain"
+				field.set_tool("place")
+				cam.set_view({"target": Vector3(target.x, field.height(target.x, target.y), target.y), "yaw": 30.0, "pitch": -60.0, "dist": 40.0, "fov": 50.0})
+				for fr in 5:
+					await get_tree().process_frame
+				var mv := InputEventMouseMotion.new()
+				mv.position = get_viewport().get_camera_3d().unproject_position(Vector3(target.x, field.height(target.x, target.y), target.y))
+				field._unhandled_input(mv)
+				res.append("well ghost over the spring: '%s'" % field.note)
+				okf = okf and str(field.note).contains("free")
+			var un := ""                                              # 5. an uncharted island, clicked
+			for i in range(1, Island.isles.size()):
+				if not Chart.known(str(Island.isles[i].name)):
+					un = str(Island.isles[i].name)
+					var ua: Vector2 = Island.isles[i].at
+					field.set_tool("select")
+					await _click_world(Vector3(ua.x, field.height(ua.x, ua.y), ua.y))
+					res.append("click on uncharted %s: '%s'" % [un, field.note])
+					okf = okf and str(field.note).begins_with("Not charted")
+					break
+			if un == "":
+				res.append("(every island is charted by now: the uncharted click was not tried)")
+			print("Found click: %s: %s" % ["PASS" if okf else "FAIL", " | ".join(res)])
+			get_tree().quit()
 		if arg == "--mooredcheck" and field:               # overnight 3: idle owned boats moored; a tartana loaded for founding shows at the dock with cargo
 			var b0 := Towns.book(0)
 			Boatyard.owned(b0, "tartana")

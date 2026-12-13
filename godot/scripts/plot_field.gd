@@ -1235,6 +1235,12 @@ func _boat_panel(s: Dictionary) -> void:
 	var head := GameUI.style_label(Label.new(), "heading")
 	head.text = "Found a town by boat"
 	picker_box.add_child(head)
+	var how := GameUI.style_label(Label.new(), "quiet")         # overnight 4: how it goes, in one line
+	how.text = str(Founding.cfg().get("how", {}).get("line", "How: choose a boat and what it carries, press Load, then Build > Well on a spring of a charted island."))
+	how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how.custom_minimum_size.x = 320
+	how.name = "HowToFound"
+	picker_box.add_child(how)
 	var again := func(): _fill_service_popup(s)
 	if not boat_load.is_empty():
 		var lt := GameUI.style_label(Label.new(), "text")
@@ -1788,6 +1794,7 @@ func _draw_moored(delta: float) -> void:
 	for c in moored_node.get_children():
 		c.queue_free()
 	var M: Dictionary = Boatyard.cfg.get("moored", {})
+	Voyages.ready()                                           # (the boats' models; not loaded yet before any voyage)
 	var by_town := {}
 	for e in list:
 		if not by_town.has(e.town):
@@ -1840,6 +1847,62 @@ func _draw_moored(delta: float) -> void:
 				_show_cargo(boat, model, boat_load.get("cargo", {}))
 			if float_boat.is_valid():
 				float_boat.call(boat)
+
+
+## Overnight 4: the moored boat under a screen spot (within moored.click_px of its middle), or null:
+## {"town", "kind", "loaded"}.
+func moored_under(pos: Vector2):
+	if moored_node == null or cam == null:
+		return null
+	var best = null
+	var bd := float(Boatyard.cfg.get("moored", {}).get("click_px", 60.0))
+	for c in moored_node.get_children():
+		if c.is_queued_for_deletion() or not c.has_meta("moored"):
+			continue
+		var p3: Vector3 = (c as Node3D).global_position + Vector3(0, 1.5, 0)
+		if (cam as Camera3D).is_position_behind(p3):
+			continue
+		var d := (cam as Camera3D).unproject_position(p3).distance_to(pos)
+		if d < bd:
+			bd = d
+			best = c.get_meta("moored")
+	return best
+
+
+## Overnight 4: while a boat is loaded to found a town, "found a town here" over every free spring
+## of a charted island other than the loading town's own.
+var _found_hints: Node3D = null
+var _found_sig := ""
+func _draw_found_hints() -> void:
+	var sig := str(boat_load.get("from", -1)) + str(boat_load.is_empty()) + str(services.size()) + str(Chart.version)
+	if sig == _found_sig:
+		return
+	_found_sig = sig
+	if _found_hints != null:
+		_found_hints.queue_free()
+		_found_hints = null
+	if boat_load.is_empty() or land != "island":
+		return
+	_found_hints = Node3D.new()
+	_found_hints.name = "FoundHints"
+	add_child(_found_hints)
+	var home := Island.which(Towns.book(int(boat_load.from)).at.x, Towns.book(int(boat_load.from)).at.y)
+	for sp in springs():
+		var ii := Island.which(sp.x, sp.y)
+		if ii == home or not charted_at(sp) or services.any(func(o): return (o.at as Vector2).distance_to(sp) < 1.0):
+			continue
+		var l := Label3D.new()
+		l.text = str(Founding.cfg().get("how", {}).get("hint", "found a town here"))
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.font_size = 30
+		l.outline_size = 10
+		l.fixed_size = true                                    # the same size on screen however far
+		l.pixel_size = 0.0011
+		l.modulate = Color(1.0, 0.85, 0.35)
+		l.position = Vector3(sp.x, height(sp.x, sp.y) + 14.0, sp.y)
+		l.name = "FoundHint"
+		_found_hints.add_child(l)
 
 
 ## True if p is within `keep` metres of a placed dock (boats sail round it, C1).
@@ -3350,7 +3413,7 @@ func _update_ghost() -> void:
 	dry_at = spot
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
-	note = why
+	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
 	if game_ui:
 		game_ui.update.call_deferred()
 
@@ -5108,6 +5171,7 @@ func _process(delta: float) -> void:
 		_draw_courses()
 		_build_sites(delta)
 		_draw_moored(delta)                                    # overnight 3
+		_draw_found_hints()                                    # overnight 4
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
@@ -6300,6 +6364,16 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	var mb = moored_under(_click_pos)                          # overnight 4: a boat of the town's at its dock: the dock's boat page
+	if mb != null:
+		var dk = _dock_of(int(mb.town))
+		if dk != null:
+			picked = null
+			dock_tab = "found" if bool(mb.loaded) else "boats"
+			note = ""
+			_fill_service_popup(dk)
+			_status()
+			return
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
@@ -6311,6 +6385,16 @@ func _click_use() -> void:
 			picked = null
 			note = ""
 			_fill_service_popup(near)
+			_status()
+			return
+		if _hover_ok and land == "island" and not charted_at(_hover):   # overnight 4: the old chart of an island no boat has reached
+			note = str(Founding.cfg().get("how", {}).get("uncharted", "Not charted: send a boat from a dock (Boats page)."))
+			var dk2 = _dock_of(Towns.active)
+			if dk2 != null:                                    # and the dock's Boats page, where the explorers are sent from
+				dock_tab = "boats"
+				_fill_service_popup(dk2)
+			if game_ui:
+				game_ui.toast(note)
 			_status()
 			return
 		note = "No house or building there."

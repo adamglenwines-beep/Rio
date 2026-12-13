@@ -68,6 +68,7 @@
   "off": 1.6,
   "end_keep": 1.5,
   "shore_keep": 4.0,
-  "variant": "Afloat"
+  "variant": "Afloat",
+  "click_px": 60
  }
 }

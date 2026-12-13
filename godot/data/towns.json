@@ -34,7 +34,13 @@
   "settlers": 3,
   "food_family_days": 18,
   "start_purse": 20,
-  "kit": true
+  "kit": true,
+  "how": {
+   "about": "Overnight 4 (v1.158): words that show how to found a town. line = on the dock's New town page; hint = over every free spring of a charted island while a boat is loaded; uncharted = when the old chart of an island no boat has reached is clicked (the dock's Boats page opens).",
+   "line": "How: choose a boat and what it carries here, press Load; then Build > Town and water > Well, and click a spring on a charted island (the gold \"found a town here\" signs). The boat sails there and the town is founded when the goods arrive.",
+   "hint": "found a town here",
+   "uncharted": "Not charted: send a boat from a dock to explore it (the dock's Boats page is open)."
+  }
  },
  "levels": [
   {
