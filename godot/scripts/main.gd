@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.151 · Piazzas follow the ground"
+const VERSION := "v1.152 · Three bugs fixed"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -644,9 +644,9 @@ func _ready() -> void:
 				if not is_instance_valid(bt):
 					break
 				var tx := (bt as Button).text.strip_edges()
-				var id := str(bt.get_path()) + "|" + tx.get_slice(":", 0)
-				if skip.any(func(w): return tx.begins_with(w)) or _sw_done.has(id):
-					continue
+				var id := tx.get_slice(":", 0).strip_edges()          # by its label: node paths change when the scene is rebuilt
+				if skip.any(func(w): return tx.begins_with(w)) or _sw_done.has(id) or not tx.contains(":"):
+					continue                                            # only switches ("Name: state"); not layouts, views or actions
 				_sw_done[id] = true
 				_sw_count += 1
 				for twice in 2:

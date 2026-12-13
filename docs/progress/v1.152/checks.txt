@@ -1,0 +1,5 @@
+Island click: PASS: spring (522.0, 114.0) on giannutri, boat tartana loaded (''), mouse on the ground at (522.0, 114.0) (hover ok true), note 'Placed a well.'
+(old line:)
+Island click: FAIL: spring (522.0, 114.0) on giannutri, boat tartana loaded (''), mouse on the ground at (522.0, 114.0) (hover ok false), note ''
+Switch test: 66 buttons pressed twice each, 4 rebuilt the scene (Crooked: off, Ground: island (Capraia), Other islands dressed: on, Natural terraces: on)
+Switch test: done (any SCRIPT ERROR above is a fault)

@@ -3248,3 +3248,13 @@ Checklist:
 - Found: picture runs of the fresh-start game show houses still going up as bare walls depending on how many frames
   were drawn; comparisons must use `--sitesdone`.
 - Checked: cut check PASS, save test PASS, fresh start PASS, rule tests 0 failed, PC pictures in docs/progress/v1.151/.
+
+### v1.152 · Three bugs fixed (Adam's, from playing v1.141)
+1. **Wells on other islands:** clicks beyond 380 m from Capraia were dropped. Fixed; `--isleclick` goes through the
+   mouse path and passes (it failed with the old line, exactly as Adam saw).
+2. **Test tools switches:** the local-button pattern fixed in 32 places (31 in plot_field.gd, 1 in ground_cover.gd);
+   `--switchtest` presses all 66 switches on and off: 0 errors. It also caught a crash on flat ground (rubble stone).
+3. **Looks after a load:** v1.141's level keeping had not fixed it (the summary that sets the look lagged a pass);
+   fixed, and the save test now checks the drawn levels.
+- Lesson noted for every later item: a check through the same input path as the mouse, not only through the rules.
+- Checked: fresh start PASS, rule tests 0 failed, save test PASS.

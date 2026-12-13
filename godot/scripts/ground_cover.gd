@@ -50,8 +50,9 @@ func _ready() -> void:
 
 
 ## The panel's on/off button for the plants.
+var btn: Button                        # Adam's bug 2: a member, so the handler below can reach it
+
 func add_button(box: Control) -> void:
-	var btn: Button
 	btn = field._button(box, " Ground plants: on " if on else " Ground plants: off ", "Tufts of dry grass, weeds and low scrub on the open ground. Turn off if the game runs slowly.", func():
 		on = not on
 		btn.text = " Ground plants: on " if on else " Ground plants: off "

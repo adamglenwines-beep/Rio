@@ -1540,6 +1540,24 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.152 · Three bugs fixed (13 Dec 2026, Adam's bugs from playing v1.141)
+- **Wells on Palmaria and Giannutri:** `_ground_under()` threw away every click more than 380 m from Capraia's
+  middle, so a spring on another island showed no ring, no message and placed nothing. It now accepts any island's
+  ground (`Island.which(x, z) >= 0`). Check through the mouse path: `--play --freshstart --freshdays=70 --isleclick`
+  aims the camera at a spring on a charted other island, loads a boat at the dock, and sends mouse motion, press and
+  release to the game's input handler: PASS ("Placed a well." on Giannutri); with the old line, hover off and no
+  message, as Adam saw.
+- **Test tools switches crashing:** 31 switches in `plot_field.gd` (and Ground plants in `ground_cover.gd`) updated a
+  local button variable that their handler had captured while it was still empty. They are members now.
+  `--switchtest` (headless is quickest: `godot --headless --path godot -- --play --freshstart --freshdays=12
+  --freshquiet --switchtest`) opens Test tools and presses every switch ("Name: state" buttons) on and back off,
+  carrying on through the four that rebuild the scene: 66 switches, 0 script errors. It also found the piazza drawing
+  asking for rubble stone on flat ground (after Ground: flat); fixed.
+- **House looks straight after a load:** a house's storeys and look come from the household summary, which used to
+  be worked out after the houses were drawn; the first redraw after a load used the all-level-1 summary. The summary
+  is now worked out with the restored levels before that redraw. The save test now also compares the level each
+  house is drawn at: it failed before ("13 at level 2" became "all at level 1") and passes now.
+
 ## v1.151 · Piazzas follow the ground (13 Dec 2026, follow-on run, item B)
 - `PiazzaShape` (`scripts/piazza_shape.gd`, rules only; numbers in `towns.json natural_piazza`). A well's piazza
   keeps the round one's area but grows from the well over 1 m cells, cheapest first: metres of levelling the cell

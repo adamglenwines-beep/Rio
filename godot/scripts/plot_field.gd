@@ -3641,7 +3641,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 		_draw_pad(pm, s, root.position)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats["rubble"]})
+	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat))})   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 
@@ -4737,7 +4737,7 @@ func _kit_km() -> Dictionary:
 			sm.albedo_color = pair[1]
 			sm.roughness = 0.9
 			mats[pair[0]] = sm
-	return {"Rubble": mats["rubble"], "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
+	return {"Rubble": mats.get("rubble", flat_mat), "Stone": mats["kit_stone"], "Iron": mats["kit_iron"], "Interior": mats["kit_interior"], "Wood": mats["kit_wood"]}
 
 
 func _kit_bases() -> void:
