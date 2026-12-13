@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.145 · Piazza walls on the uphill side"
+const VERSION := "v1.146 · No tool until you pick one (Esc)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -598,6 +598,20 @@ func _ready() -> void:
 						(nd as Node3D).visible = false
 						hid += 1
 			print("Hide sea: %d meshes hidden" % hid)
+		if arg == "--esctest" and field:                    # issue 2: the game opens on the neutral tool; Esc comes back to it from any tool
+			var res := ["start " + field.tool]
+			for t in ["draw", "approve", "place", "use", "delete"]:
+				field.set_tool(t)
+				if t == "draw":
+					field.drawing = [Vector2(80, -50)]
+				var ev := InputEventKey.new()
+				ev.keycode = KEY_ESCAPE
+				ev.pressed = true
+				field._unhandled_input(ev)
+				res.append("%s->%s%s" % [t, field.tool, "" if field.drawing.is_empty() else " (path kept!)"])
+			var good: bool = res[0] == "start select" and res.slice(1).all(func(x): return str(x).ends_with("->select"))
+			print("Esc test: %s: %s" % ["PASS" if good else "FAIL", ", ".join(res)])
+			get_tree().quit()
 		if arg == "--cutcheck" and field:                   # issue 1: a new game, the first well on Porto Vecchio's spring; every cut cell covered?
 			var why: String = field.place_service("fountain", Vector2(66, -66))
 			field.refresh()

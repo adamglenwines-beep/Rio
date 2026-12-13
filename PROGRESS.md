@@ -3134,7 +3134,7 @@ Checklist:
 - [x] 4. Issue 21, a founding well is free → v1.143
 - [x] 5. Issue 19, goods keep for different times → v1.144
 - [x] 6. Issue 1, well on a slope shows the sea → v1.145
-- [ ] 7. Tools: issues 2, 14, 6, 7, 5
+- [ ] 7. Tools: issues 2 (→ v1.146), 14, 6, 7, 5
 - [ ] 8. Information: issues 10, 9
 - [ ] 9. Issue 4, boats float
 
@@ -3183,3 +3183,8 @@ Checklist:
   PASS.
 - What got worse: nothing seen. The cut wall is now 2 to 3 m of rubble on the uphill side of a hillside piazza,
   which is heavier-looking than before (before it was a hole).
+
+### v1.146 · No tool until you pick one (issue 2)
+- **Decided without asking:** the neutral tool opens what is clicked (the same pop-ups as Functions), so a player
+  can always look at things without risk; one Esc both gives up what is in progress and comes back to it.
+- Checked: `--esctest` PASS, UI check at 1600 x 900 0 faults, full fresh start PASS, rule tests 0 failed.

@@ -339,7 +339,7 @@ func _tool_bar() -> void:
 			elif t.id == "boxes":
 				field.set_view("houses" if field.view == "boxes" else "boxes")
 			else:
-				field.set_tool(t.id)
+				field.set_tool("select" if field.tool == t.id and Play.on else t.id)   # issue 2: the chosen tool again = back to looking
 			update())
 		b.custom_minimum_size = Vector2(128, 40)
 		tool_buttons[t.id] = b

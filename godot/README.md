@@ -1540,6 +1540,16 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.146 · No tool until you pick one (13 Dec 2026, unattended run, item 7: issue 2)
+- The game opens on a neutral tool, `select`: a click on a house or building opens it (as Functions does), and
+  nothing is drawn or placed. Roads, Approve plots, Build and Functions are chosen from the tool bar as before;
+  clicking the chosen tool's button again, or **Esc** from any tool, comes back to `select` (Esc also gives up a
+  lane being drawn and closes a pop-up, as before).
+- `--play --esctest` checks it: opens on select, and Esc from draw (with a lane begun), approve, place, functions
+  and delete each comes back to select with the lane given up. PASS.
+- Not changed: the old `--brushtest` approves 0 plots on the island (it was written for the valley); the same
+  before this version.
+
 ## v1.145 · Piazza walls on the uphill side (13 Dec 2026, unattended run, item 6: issue 1)
 - Adam's repro: a new game, the first well on Porto Vecchio's spring; on the uphill back edge the ground is cut
   away but no wall is drawn and the sea shows through. Reproduced (`docs/progress/v1.145/before-*.png`; with the sea

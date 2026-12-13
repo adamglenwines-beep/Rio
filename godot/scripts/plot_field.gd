@@ -246,6 +246,7 @@ func _ready() -> void:
 	if Play.on:
 		Households.on = true
 		Uses.auto = false
+		tool = "select"                                        # issue 2: the game opens on the neutral tool: a click looks, nothing is drawn
 	refresh()
 	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
 		refresh(false)
@@ -5893,6 +5894,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ESCAPE:
 				cancel_path()
 				close_picker()
+				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
+					set_tool("select")
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_Z:
@@ -5905,7 +5908,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _click() -> void:
-	if tool == "use":
+	if tool == "use" or tool == "select":                    # issue 2: the neutral tool opens what is clicked, like Functions
 		_click_use()
 		return
 	if not _hover_ok:
@@ -6715,7 +6718,7 @@ func set_tool(t: String) -> void:
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
 	if approve_btn:
 		approve_btn.text = " » Approve plots (brush) " if tool == "approve" else " Approve plots (brush) "
-	if tool != "use":
+	if tool != "use" and tool != "select":
 		close_picker()
 	_brush_set = 0
 	_brush_skip = {}
@@ -7121,6 +7124,8 @@ func tool_hint() -> String:
 		t = "Click the ground to start a path; click a lane to branch off it." if drawing.is_empty() else "%d point%s. Enter, a double-click or a right-click finishes; Esc gives it up." % [drawing.size(), "" if drawing.size() == 1 else "s"]
 	elif tool == "use":
 		t = "Click a house or a placed building to see it. For a house, choose its function from the list."
+	elif tool == "select":
+		t = "Click a house or a building to see it. Choose a tool below to build; Esc comes back here."
 	elif tool == "paint":
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "approve":
@@ -7144,7 +7149,7 @@ func _status() -> void:
 			t = "Click the ground to start a path. Click on a lane to branch off it."
 		else:
 			t = "%d point%s. Keep clicking; finish with Enter, a double-click or a right-click (Esc gives it up). Click the first point to close a loop, or an existing lane to join it." % [drawing.size(), "" if drawing.size() == 1 else "s"]
-	elif tool == "use":
+	elif tool == "use" or tool == "select":
 		t = "Click a house: a list opens with what it is and what it can be. Click a line to choose."
 		if note != "":
 			t += "\n" + note
