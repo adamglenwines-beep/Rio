@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.167 | No sea inside the boats | Every boat in the game now hides the sea inside its hull (your gozzo shows its floorboards), calm or rolling; each kind of boat its own outline. | a faint streak at the very tip of a rocking gozzo's stern | |
 | v1.166 | Carriers for sites and boats | With Movers on (Menu), carriers now walk materials to every house going up, unload what boats landed at the dock, and carry stone to a new town's site. | none (movers off by default) | |
 | v1.165 | Lanes meet piazza corners | A lane drawn into a natural piazza now arrives at one of its corners (a corner moves to meet it); the steps go down where a lane arrives. | the piazza loses up to 12% of its ground where a corner moves | |
 | v1.164 | Town card, store lines, carrying | The well opens a town card like the house card (tiles, bars per need, a Piazza and perks tab). The coin tooltip says first that poor families pay 0 rent. Store houses say what each stall got today or why not. The production screen says how the chosen good was carried. | none | |

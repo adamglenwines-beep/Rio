@@ -1540,6 +1540,25 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.167 · No sea inside the boats (14 Dec 2026; Adam's item 1)
+- Adam saw the sea in the bottom of his gozzo. The water shader could already leave the sea out inside a hull, but only
+  the old test scene told it where boats were; the game told it nothing. Now every boat the game floats (fishing
+  gozzi, idle moored boats, route boats, exploring/founding/outpost boats, the trading ship: everything that rides
+  the sea in `sea.gd`) tells the sea each frame where it is, which way it points, how it rolls and pitches and how
+  high it rides; the 32 nearest the camera are used (the shader held 12 before).
+- Each boat model gets its own waterline outline, measured once when its first boat is floated: the gozzo's
+  watermask (as before), and for the others the widest point of the hull at each step along its length, between
+  0.12 m below and 0.18 m above the waterline (up to six models; 29 steps each, spaced to the boat's length).
+- On a swell the sea beside and inside a boat is not at the boat's waterline. Each bit of sea is compared with the
+  boat's tilted waterline above it: where it stands higher the outline widens (the hull is wider there), where it
+  stands lower it narrows, and where it is more than 0.25 m lower the hull is above it and nothing is cut. Numbers in
+  `water.json rolling.hulls` (on, most, band_low, band_high, flare, draft, edge_grow; tilt_shift, pitch_shift and
+  tilt_grow are kept at 0: moving the outline by the tilt left a wedge of sea cut away beside a rocking stern).
+- `--hullshow=folder` puts a gozzo in the harbour, a tartana, a leudo and a gozzo in open water on the sea, the way the
+  game floats its boats, and takes a close picture of each; `--nohulls` = the sea as before. Pictures (PC renderer)
+  in `docs/progress/v1.167/`: before, the gozzo is full of sea, calm or rolling; after, its floorboards show. The
+  tartana and leudo are decked, so no sea showed in them before either.
+
 ## v1.166 · Carriers for building sites and boats (14 Dec 2026)
 - The placeholder movers (v1.154; Menu: Movers, off by default) now also show the carrying that was not drawn:
   materials from the town's store (its first store house, else the heap at the well) to every house going up; what

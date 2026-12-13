@@ -3361,3 +3361,13 @@ Checklist:
   records; the trading ship's goods go via the trading post.
 - Checked: `--moverscheck` at day 80 and 130 (site and boat trips counted); fresh start PASS; rule tests 0 failed.
 
+## Run: Adam's three items of 14 Dec (brief in claude/adam-items-2026-12-14-morning.md)
+
+### v1.167 · No sea inside the boats (item 1)
+- **Decided without asking:** the sea is fed from `sea.gd`'s list of floating boats (every boat the game floats is in
+  it), nearest the camera first, 32 at most. Outlines for the tartana and leudo come from their hull meshes at the
+  waterline (they have no watermask). Two tries that moved the outline with the boat's roll and pitch left a wedge
+  of sea cut away beside a rocking gozzo's stern; the cut-out now follows the height of the sea against the boat's
+  tilted waterline instead.
+- What is left: a faint streak at the very tip of a rocking gozzo's stern (close-up picture).
+- Checked: `--hullshow` before/after on the PC renderer (gozzo calm and rolling, tartana, leudo); fresh start PASS.
