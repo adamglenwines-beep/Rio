@@ -1540,6 +1540,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
 - Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
 
+## v1.142 · Water from the piazza's edge (13 Dec 2026, unattended run, item 3: issue 20)
+- Adam: a house right beside the well had "water NO". Two causes in `Households` (rules):
+  - The well joined the lanes at the **nearest** lane point, even one up a slope, and every metre of climb costs 8
+    (`households.json effort.climb`). `_attach` now takes the lane point that is **least effort** to walk to, for
+    wells and doors alike.
+  - The well's height was the ground under it, not its levelled piazza: wells now count at `pad_y`.
+- And a direct rule: a door within `effort.piazza_edge` (3 m) of a piazza's edge walks straight across to the well
+  (metres plus climb, no lane needed). `-1` turns it off. Plain wells in tests without a piazza (no `edge_r`) keep
+  the old "only along the lanes" rule; the woods' straight-line reach is unchanged.
+- `--waterdebug` prints, for each well, where it joins the lanes, and for each house near it the water effort.
+- Test: `households_test.gd` 3b (a door at the edge of a 7 m piazza, on a lane that never joins the well's: reached).
+
 ## v1.141 · Saving; house levels kept (13 Dec 2026, unattended run, items 1 and 2)
 - **Saving** (`scripts/save_game.gd`, class `SaveGame`): Menu → Save to slot 1, 2 or 3; Menu → Load lists the
   slots in use and the Autosave (written every rent day; `play.json autosave`). **Ctrl+S** saves to slot 1

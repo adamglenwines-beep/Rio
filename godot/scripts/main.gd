@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.141 · Saving; house levels kept"
+const VERSION := "v1.142 · Water from the piazza's edge"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -584,6 +584,19 @@ func _ready() -> void:
 			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
 		if arg == "--webload" and field:                    # v1.141: browser check, after the page is reloaded: is the save still there?
 			print("Web save: after reload: " + ("PASS found " + SaveGame.describe("webtest") if SaveGame.describe("webtest") != "" else "FAIL not found"))
+		if arg == "--waterdebug" and field:                 # issue 20: houses near a well, their water effort and why
+			var town: Dictionary = field.households_town()
+			var eff: Dictionary = field.households.house_efforts(town)
+			for sv in field.services:
+				if not Towns.is_well(str(sv.kind)):
+					continue
+				var a: Array = field.households._attach(sv.at, float(sv.get("y", 0.0)))
+				print("Water: well at %s ground y %.2f pad %.2f r %.1f; lane point %d at %s y %.2f, attach effort %.0f" % [sv.at, float(sv.get("y", 0.0)), float(sv.get("pad_y", -1)), Towns.radius_at(sv.at), a[0], field.households._p[a[0]] if a[0] >= 0 else Vector2.ZERO, field.households._y[a[0]] if a[0] >= 0 else 0.0, a[1]])
+				for h in town.houses:
+					var d := (h.at as Vector2).distance_to(sv.at)
+					if d < Towns.radius_at(sv.at) + 12.0:
+						var ha: Array = field.households._attach(h.at, float(h.y))
+						print("Water:   house %s %.1f m from the well, floor y %.2f, water effort %.0f (reach %d); its lane point %d y %.2f attach %.0f" % [h.id, d, float(h.y), float(eff.water.get(h.id, INF)), int(Households.cfg.needs.water.reach), ha[0], field.households._y[ha[0]] if ha[0] >= 0 else 0.0, ha[1]])
 		if arg == "--leveltest" and field:                  # issue 12 (v1.142): with --freshstart: raise and lower the piazza, levels must stay
 			_level_test()
 		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare

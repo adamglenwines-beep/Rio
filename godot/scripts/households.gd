@@ -115,19 +115,25 @@ func _link(a: int, b: int, slope: float) -> void:
 	_nb[b][2].append(slope)
 
 
-## The nearest lane point to a spot off the lanes, and the effort of getting to it:
+## The lane point to go to from a spot off the lanes, and the effort of getting to it:
 ## [point, effort], or [-1, INF] if no lane is near enough.
+## Issue 20 (v1.142): the lane point that is least effort to walk to (climb counted), not simply
+## the nearest one; a well below a lane that climbs past it joins where the lane is level with it.
 func _attach(at: Vector2, y: float) -> Array:
 	var best := -1
-	var bd := float(cfg.effort.max_off_lane)
+	var be := INF
+	var most := float(cfg.effort.max_off_lane)
+	var off := float(cfg.effort.off_lane)
 	for i in _p.size():
-		var d := at.distance_to(_p[i])
-		if d < bd:
-			bd = d
+		if at.distance_to(_p[i]) > most:
+			continue
+		var e := effort(at, y, _p[i], _y[i], off)
+		if e < be:
+			be = e
 			best = i
 	if best < 0:
 		return [-1, INF]
-	return [best, effort(at, y, _p[best], _y[best], float(cfg.effort.off_lane))]
+	return [best, be]
 
 
 ## Least effort from every lane point to the nearest of the given services (INF = none can be
@@ -219,11 +225,16 @@ func house_efforts(town: Dictionary) -> Dictionary:
 			if towns.size() > 1 or tn != -1:                       # F1: a house with a town is served by that town's buildings only
 				mine = mine.filter(func(s): return int(s.get("town", -1)) == tn)
 			var dist := effort_map(cfg.needs[need].from, mine)
+			var edge := float(cfg.effort.get("piazza_edge", -1.0))
 			for h in town.get("houses", []):
 				if int(h.get("town", -1)) != tn:
 					continue
 				var a: Array = at[h.id]
 				per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+				if edge >= 0.0:                                     # issue 20: a door at a piazza's edge walks straight across to its well
+					for s in mine:
+						if s.has("edge_r") and (cfg.needs[need].from as Array).has(s.kind) and (h.at as Vector2).distance_to(s.at) <= float(s.edge_r) + edge:
+							per[h.id] = minf(per[h.id], effort(h.at, float(h.get("y", 0.0)), s.at, float(s.get("y", 0.0))))
 		out[need] = per
 	return out
 

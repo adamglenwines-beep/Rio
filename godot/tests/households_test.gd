@@ -72,6 +72,15 @@ func _init() -> void:
 	town = {"lanes": [a, b], "houses": [house("other_lane", 15, 15.0)], "services": [svc("fountain", 15, -3.0)]}
 	r = hh.evaluate(town)
 	ok(not fam(r, "other_lane").needs.water.met, "a fountain on a lane that does not join yours is out of reach, however close")
+	# 3b. issue 20: the same fountain as a piazza's well (edge_r): a door at the piazza's edge walks straight across
+	var hh3 = H.new()
+	var pw := svc("well", 15, 6.0, 0.5)
+	pw["edge_r"] = 7.0
+	var town3 := {"lanes": [a, b], "houses": [house("edge", 15, 15.0, 1.0), house("beyond", 29, 40.0, 1.0)], "services": [pw]}
+	var r3: Array = hh3.evaluate(town3)
+	ok(fam(r3, "edge").needs.water.met, "a door 9 m from a well with a 7 m piazza reaches it across the piazza: effort %s" % fam(r3, "edge").needs.water.effort)
+	ok(fam(r3, "edge").needs.water.effort < 20.0, "and the walk is short")
+	ok(not fam(r3, "beyond").needs.water.met or fam(r3, "beyond").needs.water.effort > 30.0, "a house well beyond the edge still goes by the lanes")
 	var link := {"pts": [], "ys": []}
 	for i in 13:
 		link.pts.append(Vector2(30.0, i))

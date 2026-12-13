@@ -386,6 +386,11 @@ func households_town() -> Dictionary:
 			c.kind = "site"
 		if Play.on and not s.has("town"):
 			c["town"] = 0
+		if Towns.is_well(str(s.kind)) and not s.has("site"):    # issue 20: the well stands on its levelled piazza, and its edge can be walked to
+			c = c.duplicate() if c == s else c
+			if s.has("pad_y") and Levelling.on and hill:
+				c["y"] = float(s.pad_y)
+			c["edge_r"] = Towns.radius_at(s.at)
 		svs.append(c)
 	return {"lanes": lanes, "houses": houses, "services": svs}
 

@@ -3130,7 +3130,7 @@ project, so each issue was worked from the prompt's own description of it.
 Checklist:
 - [x] 1. Saving → v1.141
 - [x] 2. Issue 12, lost levels → v1.141 (together with saving: the same plot matching serves both)
-- [ ] 3. Issue 20, water reach next to the well
+- [x] 3. Issue 20, water reach next to the well → v1.142
 - [ ] 4. Issue 21, a founding well is free
 - [ ] 5. Issue 19, goods keep for different times
 - [ ] 6. Issue 1, well on a slope shows the sea
@@ -3153,3 +3153,12 @@ Checklist:
 - **Not reproduced:** Adam's exact case of a piazza nudge moving plots: in the scripted town no plot moved when the
   piazza was raised or lowered. The test therefore also pretends every plot moved 0.4 m; without the fix that loses
   levels, with it none are lost.
+
+### v1.142 · Water from the piazza's edge (issue 20)
+- Not reproduced exactly: in the scripted town the houses by the well reach it easily (effort 39 to 51 of 140). The
+  causes were found by reading the rules: the well joined the lanes at the nearest lane point even up a slope (climb
+  counts 8 a metre) and at the ground's height, not the piazza's. Both fixed, and a door within 3 m of the piazza's
+  edge now always walks straight across (details in `godot/README.md`).
+- **Decided without asking:** "least effort" joining applies to doors too, not only wells (the same reasoning; in the
+  scripted town it changed efforts by 1 or 2). The edge allowance is 3 m (data).
+- Checked: household tests 82 checks, 0 failed; full fresh start PASS.

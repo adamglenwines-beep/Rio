@@ -1,12 +1,12 @@
 {
  "about": "Household rules, first slice (G1 v1.52, G2 v1.53, G3 v1.54). All numbers are guesses. The design is claude/game-framework.md. No goods yet: a need is met when a building that serves it is in reach, measured in walking effort along the lanes.",
  "effort": {
-  "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off. C2: cart_span = the metres of lane over which a cart's slope is taken (one step in a level street does not stop it; a flight of steps does).",
+  "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off. C2: cart_span = the metres of lane over which a cart's slope is taken (one step in a level street does not stop it; a flight of steps does). Issue 20 (v1.142): piazza_edge = a door within this many metres of a piazza's edge walks straight across the piazza to its well (metres plus climb, no lane needed); -1 = only along the lanes.",
   "climb": 8.0,
   "off_lane": 2.0,
   "join": 3.5,
   "max_off_lane": 30.0,
-  "cart_span": 4.0
+  "cart_span": 4.0, "piazza_edge": 3.0
  },
  "bands": {
   "about": "Wealth = the share of the current level's needs met. A band starts at its number (framework: poor under 30%, getting by 30 to 79%, prosperous 80% and over).",
