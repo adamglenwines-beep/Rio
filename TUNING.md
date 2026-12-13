@@ -5,6 +5,51 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## Every switch the depth run added (v1.95 to v1.130)
+
+All are in **Test tools**. Since v1.130 they are gathered at the end of its list under two headings. "Off" means
+as it was before that version, so you can turn one system off at a time when something looks wrong.
+
+| Switch | What it turns off | Since |
+|---|---|---|
+| Carrying free | porters, mules and carts limiting every movement of goods (on = nothing waits) | v1.105 |
+| Boat loading free | carriers loading and landing boats; beached boats; land routes (on = whole hold) | v1.107 |
+| Docks matter | dockhouse cranes; stone and wood needing a dock at both ends | v1.126 |
+| Boats free | towns owning their boats; the boatyard (on = no boat is ever short) | v1.116 |
+| Boat routes | boat routes between towns | J4 |
+| Routes from store houses, at a set frequency | store-to-store routes and the sailing frequency | v1.97 |
+| Boats steer round land | sea lanes round the islands | v1.96 |
+| Sea chart | uncharted islands; exploring boats | v1.128 |
+| Building over water | buildings standing partly over shallow water | v1.129 |
+| Upgrades automatic | approving house upgrades by hand (on = automatic, as before) | v1.113 |
+| Needs after Manor Lords | the level 2 and 3 needs of v1.118 | v1.118 |
+| House levels 4 and 5 | the two top house levels | v1.119 |
+| Lime | lime plaster for level 2; bare stone at level 1 | v1.111 |
+| Mills and works | the mill and the salting house | v1.114 |
+| Olive press needed | the press for olive growers | v1.115 |
+| Stone origins | stone remembering its quarry (and the looks and Portoro that follow from it) | v1.108 |
+| Portoro for the fountain and church | the Borgo's and the grand church's Portoro | v1.127 |
+| Piazza levelling | flat, levelled piazzas and their stone | v1.120 |
+| Piazza size counts | piazza size in town levels | v1.121 |
+| Production limits and reserves | limits and reserves set on the Production screen | v1.104 |
+| Production records | the records behind the Production screen | v1.101 |
+| Trade colours | house colours by trade | v1.123 |
+| Local materials | stone colour and slate roofs by origin; bare stone look | v1.109 |
+| Wealth shown on houses | plaster, shutters and tidiness by wealth | v1.112 |
+| Pots by rule | pots round the piazza and its steps, clay colour | v1.124 |
+| Natural terraces | wandering terrace walls | v1.122 |
+| Other islands dressed | rocks, wall stones and vines on Giannutri and Palmaria | v1.125 |
+| Cargo on deck | goods drawn on boats | v1.98 |
+| Stall legs reach the ground | longer stall legs on slopes | v1.99 |
+| Show boat courses | (a view) lines along every boat's course | v1.96 |
+| Frame time shown | (a view) the frame time on screen | v1.100 |
+
+## X5 · Interface tidy-up (v1.130)
+
+| What it does | File | Key | Now |
+|---|---|---|---|
+| The groups, headings and order of the depth run's switches in Test tools | `ui.json` | `test_groups` | two groups, as the table above |
+
 ## X4 · Over the water (v1.129)
 
 All in `godot/data/water_build.json`.

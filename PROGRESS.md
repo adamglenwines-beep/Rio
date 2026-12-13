@@ -2979,3 +2979,9 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
   water. Salting house left out: it is not a whole building (no footprint check).
 - **Fresh start:** PASS first time (99 days); the store house waited one day for its footing's stone.
 - A darker footing colour in data did not show in the picture (the stone material ignores the tint); left as is.
+
+### X5 · Final interface tidy-up → v1.130 · Tidy-up
+- Grouped the run's 31 switches in Test tools under two headings (data: ui.json test_groups); the small sea map no
+  longer sits under the Test tools panel; TUNING.md opens with a table of every switch of the run.
+- **Reading taken:** "tidy-up across everything this run added" = check each new panel at 1280x720 (dock Boats
+  page, dockhouse pop-up, Test tools) and fix what is broken, not a redesign. Only the map overlap was broken.

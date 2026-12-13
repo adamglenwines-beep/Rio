@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.129 · Over the water"
+const VERSION := "v1.130 · Tidy-up"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -264,7 +264,9 @@ var terrace_walls_more := []             # V3: the same for each other island th
 var chart_hide := {}                     # X3: island name -> [nodes hidden while it is uncharted]
 var chart_mat: ShaderMaterial = null
 var chart_labels := {}                   # X3: island name -> its "not yet charted" sign
-var map_buttons := {}                    # X3: island name -> its button on the small map
+var map_buttons := {}
+var sea_map_panel: Panel = null           # X5: moved left of the Test tools panel while that is open
+var sea_map_shift := 0.0                    # X3: island name -> its button on the small map
 var _chart_v := -1
 var _crag_args := []
 var other_grids := []                    # V3: [parts, n, half, at, near node] of each other island that is dressed
@@ -2821,6 +2823,7 @@ func _island_views() -> void:
 	panel.size = Vector2(px, px)
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	panel.position = Vector2(-px - float(J.map_margin[0]), -px - float(J.map_margin[1]))
+	sea_map_panel = panel
 	panel.self_modulate = Color(0.55, 0.75, 0.9, 0.85)
 	panel.tooltip_text = "The sea. Click an island to go there (Tab: next island; %s: the whole sea)." % str(J.get("overview_key", "M"))
 	layer.add_child(panel)
@@ -4280,6 +4283,12 @@ func _set_time(h: float) -> void:
 
 func _process(delta: float) -> void:
 	_far_islands()
+	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
+		var shift := (field.old_panel.size.x + 8.0) if field.old_panel.visible else 0.0
+		if absf(sea_map_shift - shift) > 0.5:
+			sea_map_panel.offset_left += sea_map_shift - shift
+			sea_map_panel.offset_right += sea_map_shift - shift
+			sea_map_shift = shift
 	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = Chart.version
 		_chart_look()
