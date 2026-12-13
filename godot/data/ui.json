@@ -663,7 +663,7 @@
  },
  "carry_words": {
   "about": "Issue 13 (v1.164): the production screen's carrying line for the chosen good (units carried on the last day).",
-  "head": "Carried on the last day: %s.",
+  "head": "Carried on the last day, into the town's stock and to the stalls (each trip counted): %s.",
   "own": "%d by the makers themselves",
   "porter": "%d by porters (families with no work)",
   "mule": "%d by mule",

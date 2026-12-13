@@ -964,6 +964,8 @@ func _ready() -> void:
 						var want: String = pr.carry_line([0], best)
 						ok = ok and pr.good == best and want != "" and pr.summary.text.contains(want)
 						notes.append("%s: '%s'" % [best, pr.summary.text.replace("\n", " | ")])
+						if "--carrydebug" in OS.get_cmdline_user_args():
+							notes.append("goods %s | carry %s" % [str(field.trade_by[0].get("goods", {}).get(best, {})), str(field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
 			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures

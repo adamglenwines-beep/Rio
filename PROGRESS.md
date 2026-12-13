@@ -3343,4 +3343,4 @@ Checklist:
   dock, stalls and workshops keep their text pop-ups. The well card's piazza buttons and perks went to a second tab, as
   on one card they pushed it off a 900-pixel screen. The store lines count a stall's goods in families, as the rest of
   the game does. Carrying is shown for the last day only (no chart yet).
-- Checked: `--wellclick`, `--storeclick`, `--carrycheck` PASS (see README); fresh start PASS; rule tests 0 failed.
+- Checked: `--wellclick`, `--storeclick`, `--carrycheck` PASS (see README); `--housecard`, `--laddertest` and the save test PASS again; fresh start PASS; rule tests 0 failed. Found: under the scripted virtual display the first click on the bottom bar is swallowed (no window focus), so `--carrycheck` clicks again and says so; the pointer must be moved through the viewport and the press sent through Input (written in the click helper).

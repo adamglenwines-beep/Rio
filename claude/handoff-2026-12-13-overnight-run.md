@@ -25,9 +25,11 @@ Brief: `claude/overnight-run-plan-2026-12-13.md`. Live: **v1.164 · Town card, s
   brief's words said navy: one line in `ui.json house_card.panel` changes it); no street name (houses have none);
   one pip per need, even for "two kinds of food"; the "Level N brings" lines are short. At 1280x720 the needs list
   scrolls after five rows. The card is laid out at 1600x900 and scaled to your window, as the whole interface is.
-- Town card (17): tiles and bars read at a glance; on a crowded town the need bars scroll. Only the well was redone:
+- Town card (17): tiles and bars read at a glance; on a crowded town the need bars scroll. On the second tab the
+  Raise button's cost is cut off ("Raise the piazza 0.5 m ("): it is in the tooltip; shorter words next round. Only the well was redone:
   the dock, stalls and workshops still have text pop-ups.
-- Store lines (15) and carrying (13): words only, one day at a time; no chart.
+- Store lines (15) and carrying (13): words only, one day at a time; no chart. The carrying line counts every trip:
+  wood goes both into the building stock and to the wood store, so its number is larger than the wood made.
 
 ## What got worse
 - The house card is taller than the old pop-up and covers more of the town on small screens.
