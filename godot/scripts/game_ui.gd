@@ -30,6 +30,7 @@ var goal_head: Label
 var goal_body: Label
 var goal_next: Label
 var menu: PanelContainer
+var saves_box: VBoxContainer                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
 var pace_btn: Button
 var reach_btn: Button
@@ -222,7 +223,9 @@ func _top_bar() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	row.add_child(clock_lbl)
 	menu_btn = _button(row, "Menu", "New game, how fast families arrive, the reach view, the keys.", func():
-		menu.visible = not menu.visible)
+		menu.visible = not menu.visible
+		if menu.visible:
+			_fill_saves())
 	test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
 		set_test(not test_open))
 	# the menu drops from the top right
@@ -241,6 +244,8 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		field.new_game())
+	saves_box = VBoxContainer.new()                        # v1.141: save and load
+	mb.add_child(saves_box)
 	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
 		field.speed_btn.pressed.emit()
 		update())
@@ -250,6 +255,40 @@ func _top_bar() -> void:
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)
+
+
+## v1.141: the save and load buttons in the menu, worked out afresh each time it opens.
+func _fill_saves() -> void:
+	for c in saves_box.get_children():
+		c.queue_free()
+	var head := style_label(Label.new(), "quiet")
+	head.text = "Save to:"
+	saves_box.add_child(head)
+	var row := HBoxContainer.new()
+	saves_box.add_child(row)
+	for slot in ["1", "2", "3"]:
+		var sl: String = slot
+		var said := SaveGame.describe(sl)
+		_button(row, " Slot %s " % sl, ("Overwrites " + said) if said != "" else "An empty slot.", func():
+			menu.visible = false
+			field.save_game(sl))
+	var head2 := style_label(Label.new(), "quiet")
+	head2.text = "Load:"
+	saves_box.add_child(head2)
+	var any := false
+	for slot in SaveGame.SLOTS:
+		var sl: String = slot
+		var said := SaveGame.describe(sl)
+		if said == "":
+			continue
+		any = true
+		_button(saves_box, said, "Load this save. The game as it is now is lost unless you saved it.", func():
+			menu.visible = false
+			field.load_game(sl))
+	if not any:
+		var none := style_label(Label.new(), "quiet")
+		none.text = "No saves yet. The game also saves itself every rent day."
+		saves_box.add_child(none)
 
 
 func _goal_card() -> void:

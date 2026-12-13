@@ -572,6 +572,8 @@ func run(f: PlotField, days_most := -1) -> bool:
 			step_i += 1
 			last_done_day = day
 		_reflex()
+		if day == most and "--freshturn" in OS.get_cmdline_user_args():   # v1.141: stop after the player's turn (a boat just sent is still at sea)
+			break
 		# the game's own clock, one day
 		var d0 := Coin.rent_days
 		var guard := 0

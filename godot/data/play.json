@@ -1,4 +1,9 @@
 {
+ "autosave": true,
+ "quick_save_slot": "1",
+ "replan_match_m": 3.0,
+ "replan_about": "Issue 12: when the plan is worked out again, each house (its families, their levels, roof, stone, approvals) goes to the nearest new plot within replan_match_m metres.",
+ "saving_about": "v1.141: autosave = the game saves itself to the Autosave slot every rent day. quick_save_slot = where Ctrl+S saves. Saves are in user://saves (the browser keeps them in its own storage for the site).",
  "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",
  "approve": {
   "about": "The brush that approves plots. radius = metres round the mouse: every outlined plot whose middle is inside it is approved (or taken back, with Shift held or the brush set to 'take back'). colour = approved plots waiting for a family: red, green, blue and how solid the fill is. F3: take_again = a second click within this many metres of a refused spot agrees to give up the approved plots a building would take.",

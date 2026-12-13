@@ -239,14 +239,18 @@ func _ready() -> void:
 	for s in saved_services:
 		if s.land == land:
 			var back := {"kind": s.kind, "at": s.at, "y": height(s.at.x, s.at.y) if hill else 0.0, "off": s.get("off", [])}
-			for k in ["dir", "level", "town", "site"]:
-				if s.has(k):
+			for k in s:                                       # v1.141: every saved detail (piazza height and size, footings, outposts...)
+				if k != "land":
 					back[k] = s[k]
 			services.append(back)
 	if Play.on:
 		Households.on = true
 		Uses.auto = false
 	refresh()
+	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
+		refresh(false)
+		if game_ui:
+			game_ui.toast.call_deferred(SaveGame.last_note)
 
 
 # ---------------------------------------------------------------- drawing what plots.gd worked out
@@ -260,8 +264,18 @@ func refresh(replan := true) -> void:
 	_replanned = replan or _planned.is_empty()
 	if _replanned:
 		plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
+		var old_at := _plot_spots(_planned)
+		if old_at.is_empty() and not SaveGame.spots.is_empty():  # the first plan after a load: the saved plan's plots
+			old_at = SaveGame.spots
+			SaveGame.spots = {}
 		plots.generate()
 		_planned = plots.houses
+		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
+			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
+			last_moved = Play.match_ids(old_at, _plot_spots(_planned), 3.0).size()   # (for the level test, also with matching off)
+			follow_plots(mv)
+			if not SaveGame.pending.is_empty():
+				SaveGame.moved = mv
 	_empty = []
 	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
 	_usable = usable
@@ -1313,6 +1327,29 @@ func _move_settlers(usable: Array) -> void:
 			k += 1
 		if from.is_empty() and int(nb.due) > 0:                   # nobody is free to go after all
 			nb.due = 0
+
+
+## {plot id: middle of its front} for every plot of a plan (no annexes).
+func _plot_spots(plan: Array) -> Dictionary:
+	var out := {}
+	for h in plan:
+		if str(h.get("kind", "")) != "annex":
+			out[Play.plot_id(h)] = h.m
+	return out
+
+
+## Issue 12 (v1.142): after a replan, everything kept by plot id goes with its plot.
+var last_moved := 0                         # how many plots the last replan moved (for the level test)
+
+func follow_plots(moved: Dictionary) -> void:
+	if moved.is_empty():
+		return
+	Play.follow_plots(moved)
+	households.levels = Play.rekey(households.levels, moved, true)
+	_built = Play.rekey(_built, moved)
+	house_town = Play.rekey(house_town, moved)
+	if hh.has("house_level"):
+		hh["house_level"] = Play.rekey(hh.house_level, moved)
 
 
 ## Plots approved for a town still being founded: nobody settles there yet (T2, F1).
@@ -3127,9 +3164,11 @@ func _save_services() -> void:
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
-		for k in ["dir", "level", "town", "site"]:
-			if s.has(k):
-				keep[k] = s[k]
+		for k in s:                                           # v1.141: every detail that can be written (was: dir, level, town, site)
+			if not keep.has(k):
+				var c: Variant = SaveGame._clean(s[k])
+				if c != null:
+					keep[k] = c
 		saved_services.append(keep)
 
 
@@ -4749,6 +4788,8 @@ func _play_tick(delta: float) -> void:
 			for k in going:
 				if family_leaves(tid):
 					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
+		if bool(Play.cfg.get("autosave", true)):                # v1.141: the game is saved every rent day
+			SaveGame.save(self, "auto")
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
 		if route_said != "" and ship_note == "":
 			ship_note = route_said
@@ -5176,6 +5217,28 @@ func _play_buttons() -> void:
 	for b in [view_btn, hh_btn, forget_btn, clear_btn]:
 		b.visible = not Play.on
 	head_lbl.text = "Borgo: build a village" if Play.on else "Paths and plots"
+
+
+## v1.141: save to a slot ("auto", "1" to "3"); the note says how it went.
+func save_game(slot: String) -> void:
+	SaveGame.save(self, slot)
+	note = SaveGame.last_note
+	print(SaveGame.last_note)
+	if game_ui:
+		game_ui.toast(SaveGame.last_note)
+		game_ui.update()
+
+
+## v1.141: load a slot: the saved state goes back and the scene is rebuilt from it.
+func load_game(slot: String) -> void:
+	close_picker()
+	if not SaveGame.load_into_statics(slot):
+		note = SaveGame.last_note
+		if game_ui:
+			game_ui.update()
+		return
+	if reload.is_valid():
+		reload.call_deferred()
 
 
 ## A new game: no lanes, nothing placed, nobody living anywhere.
@@ -5763,6 +5826,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_Z:
 				if e.ctrl_pressed or e.meta_pressed:
 					undo_point()
+			KEY_S:
+				if (e.ctrl_pressed or e.meta_pressed) and Play.on:   # v1.141: quick save to slot 1
+					save_game(str(Play.cfg.get("quick_save_slot", "1")))
+					get_viewport().set_input_as_handled()
 
 
 func _click() -> void:

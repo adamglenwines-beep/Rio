@@ -216,7 +216,7 @@
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up.  Ctrl+S: quick save (slot 1); Menu: save and load.",
  "build_groups": [
   {
    "id": "town",
