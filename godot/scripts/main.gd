@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -967,6 +967,39 @@ func _ready() -> void:
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(field.trade_by[0].get("goods", {}).get(best, {})), str(field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
+			get_tree().quit()
+		if arg.begins_with("--hullshow") and field and valley_sea:   # v1.167: one of each boat on the water, close up (before/after: --nohulls)
+			var out_dir := arg.trim_prefix("--hullshow").trim_prefix("=")
+			var w0: Vector2 = Towns.book(0).at
+			var spots := []                                    # water a few metres deep near the town, then open water further out
+			for r in range(20, 400, 4):
+				for k in 24:
+					var q := w0 + Vector2.from_angle(TAU * k / 24.0) * float(r)
+					if field.height(q.x, q.y) < -2.5 and spots.size() < 3 and spots.all(func(o): return (o as Vector2).distance_to(q) > 26.0):
+						spots.append(q)
+				if spots.size() >= 3:
+					break
+			var far := (spots[0] as Vector2) + ((spots[0] as Vector2) - w0).normalized() * 140.0 if not spots.is_empty() else w0
+			var show := [["gozzo", "Afloat", spots[0] if spots.size() > 0 else w0, "gozzo_calm"], ["tartana", "Afloat", spots[1] if spots.size() > 1 else w0, "tartana"],
+				["leudo", "Afloat", spots[2] if spots.size() > 2 else w0, "leudo"], ["gozzo", "Afloat", far, "gozzo_swell"]]
+			var nodes := []
+			for e in show:
+				var bt := PropKit.add(field, str(e[0]), Vector3((e[2] as Vector2).x, 0.0, (e[2] as Vector2).y), 35.0, str(e[1]))
+				if field.float_boat.is_valid():
+					field.float_boat.call(bt)
+				nodes.append(bt)
+			for fr in 20:
+				await get_tree().process_frame
+			print("Hull show: boats at %s; the sea is fed %d boats" % [str(show.map(func(e): return [e[3], e[2]])), int(valley_sea.mat.get_shader_parameter("boat_count"))])
+			for i in show.size():
+				var at: Vector2 = show[i][2]
+				var dist := 9.0 if str(show[i][0]) == "gozzo" else 17.0
+				cam.set_view({"target": Vector3(at.x, 0.3, at.y), "yaw": 200.0, "pitch": -38.0, "dist": dist, "fov": 50.0})
+				for fr in 12:
+					await get_tree().process_frame
+				if out_dir != "":
+					DirAccess.make_dir_recursive_absolute(out_dir)
+					get_viewport().get_texture().get_image().save_png(out_dir + "/%s.png" % str(show[i][3]))
 			get_tree().quit()
 		if arg.begins_with("--cornerlane=") and field:       # v1.165: a lane drawn out from the well at this angle (degrees), as a player would (before --cornercheck or --shots)
 			var w0: Vector2 = Towns.book(0).at
@@ -5057,8 +5090,13 @@ func _prop_dressing() -> void:
 		water_mat.set_shader_parameter("boat_count", packed.size())
 		while packed.size() < 12:
 			packed.append(Vector4(0, -9999, 1, 0))
+		while packed.size() < 32:
+			packed.append(Vector4(0, -9999, 1, 0))
 		water_mat.set_shader_parameter("boats", packed)
-		water_mat.set_shader_parameter("hull", PropKit.profile())
+		var hl := PackedFloat32Array(PropKit.profile())                 # v1.167: the shader takes six kinds; the test scene has one
+		hl.resize(174)
+		water_mat.set_shader_parameter("hulls", hl)
+		water_mat.set_shader_parameter("hull_steps", PackedFloat32Array([0.25, 0.25, 0.25, 0.25, 0.25, 0.25]))
 	# stern lines up to bollards on the quay
 	for k in 3:
 		var bp: Vector3 = afloat[k][0]
@@ -5215,6 +5253,9 @@ func _materials() -> void:
 		Chart.on = false
 	if not _opened and "--roundpiazza" in OS.get_cmdline_user_args():   # follow-on B: the round piazza as before
 		Towns.natural_off = true
+	if "--nohulls" in OS.get_cmdline_user_args():                   # v1.167: the sea as before, inside boats too
+		Sea.numbers()
+		Sea.cfg["hulls"] = {"on": false}
 	if not _opened and "--nomeet" in OS.get_cmdline_user_args():   # v1.165: lanes meet piazzas mid-edge, as before
 		Towns.ready()
 		Towns.cfg.natural_piazza.meet_lanes = false

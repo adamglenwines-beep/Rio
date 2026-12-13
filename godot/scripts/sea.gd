@@ -174,7 +174,124 @@ func set_shore(img: Image, rect: Vector4) -> void:
 
 ## Something that floats: it rises, falls and tips with the water under it.
 func add_float(node: Node3D, half_len: float, half_wid: float) -> void:
-	floats.append({"node": node, "base": node.transform, "half_len": half_len, "half_wid": half_wid})
+	floats.append({"node": node, "base": node.transform, "half_len": half_len, "half_wid": half_wid, "hull": hull_kind(node), "roll": 0.0, "pitch": 0.0})
+
+
+static var hull_keys := {}                    # v1.167: a boat model's file -> its kind number in the shader's hull table
+static var hull_table := PackedFloat32Array() # 6 kinds x 29 half-widths
+static var hull_step_table := PackedFloat32Array()
+const HULL_N := 29
+
+
+## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_outline).
+static func hull_kind(node: Node3D) -> int:
+	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.name)
+	if hull_keys.has(key):
+		return int(hull_keys[key])
+	if hull_table.is_empty():
+		hull_table.resize(6 * HULL_N)
+		hull_step_table.resize(6)
+		hull_step_table.fill(0.25)
+	var k := mini(hull_keys.size(), 5)                    # a seventh kind shares the sixth's outline (none yet)
+	if hull_keys.size() < 6:
+		var o := hull_outline(node)
+		for i in HULL_N:
+			hull_table[k * HULL_N + i] = float((o.half as PackedFloat32Array)[i])
+		hull_step_table[k] = float(o.step)
+	hull_keys[key] = k
+	return k
+
+
+## v1.167: a boat's waterline outline, in the boat's own frame: the half-width at HULL_N steps along
+## its length, centred on the boat's middle. The model's watermask if it has one (the gozzo), else the
+## widest point of its visible meshes between band_low and band_high metres of the waterline.
+static func hull_outline(boat: Node3D) -> Dictionary:
+	var H: Dictionary = cfg.get("hulls", {})
+	var lo := float(H.get("band_low", -0.12))
+	var hi := float(H.get("band_high", 0.18))
+	var pts := PackedVector2Array()                        # (x, z) of the points at the waterline
+	var inv := boat.global_transform.affine_inverse() if boat.is_inside_tree() else Transform3D.IDENTITY
+	var mask := boat.find_child("*watermask*", true, false) as MeshInstance3D
+	var meshes: Array = [mask] if mask != null and mask.mesh != null else boat.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		if mask == null:                                   # only what is shown (the other variants are hidden)
+			var shown := true
+			var n: Node = mi
+			while n != null and n != boat:
+				if n is Node3D and not (n as Node3D).visible:
+					shown = false
+				n = n.get_parent()
+			if not shown:
+				continue
+		var tf: Transform3D = (inv * mi.global_transform) if boat.is_inside_tree() else mi.transform
+		for sidx in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(sidx)
+			if arr.is_empty():
+				continue
+			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var w: Vector3 = tf * v
+				if mask != null or (w.y >= lo and w.y <= hi):
+					pts.append(Vector2(w.x, w.z))
+	var half := PackedFloat32Array()
+	half.resize(HULL_N)
+	var far := 0.0
+	for q in pts:
+		far = maxf(far, absf(q.y))
+	if far < 0.5:
+		return {"half": half, "step": 0.25}
+	var step := far * 2.0 / float(HULL_N - 1) * 1.001
+	for q in pts:
+		var k := int(round(q.y / step)) + HULL_N / 2
+		if k >= 0 and k < HULL_N:
+			half[k] = maxf(half[k], absf(q.x))
+	var last := -1                                          # fill steps that no point fell in, between two that have one
+	for i in HULL_N:
+		if half[i] > 0.0:
+			if last >= 0 and i - last > 1:
+				for j in range(last + 1, i):
+					half[j] = lerpf(half[last], half[i], float(j - last) / float(i - last))
+			last = i
+	return {"half": half, "step": step}
+
+
+## v1.167: tell the sea where the boats are, so it is left out inside them: the nearest to the camera
+## first, at most hulls.most (the shader holds 32).
+func _feed_hulls() -> void:
+	var H: Dictionary = cfg.get("hulls", {})
+	if mat == null:
+		return
+	if not bool(H.get("on", true)) or floats.is_empty():
+		mat.set_shader_parameter("boat_count", 0)
+		return
+	var near := []
+	for f in floats:
+		if not is_instance_valid(f.node):
+			continue
+		var t: Transform3D = (f.node as Node3D).global_transform if (f.node as Node3D).is_inside_tree() else (f.node as Node3D).transform
+		near.append([Vector2(t.origin.x, t.origin.z).distance_squared_to(_cam_xz), f, t])
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	var most := mini(int(H.get("most", 32)), 32)
+	var bs := PackedVector4Array()
+	var tl := PackedVector4Array()
+	for e in near.slice(0, most):
+		var t: Transform3D = e[2]
+		var fz := Vector2((e[1].base as Transform3D).basis.z.x, (e[1].base as Transform3D).basis.z.z).normalized()
+		bs.append(Vector4(t.origin.x, t.origin.z, fz.y, fz.x))
+		tl.append(Vector4(float(e[1].hull), float(e[1].get("roll", 0.0)), float(e[1].get("pitch", 0.0)), 0.0))
+	var n := bs.size()
+	while bs.size() < 32:
+		bs.append(Vector4(0, -9999, 1, 0))
+		tl.append(Vector4.ZERO)
+	mat.set_shader_parameter("boat_count", n)
+	mat.set_shader_parameter("boats", bs)
+	mat.set_shader_parameter("boat_tilt", tl)
+	mat.set_shader_parameter("hulls", hull_table)
+	mat.set_shader_parameter("hull_steps", hull_step_table)
+	mat.set_shader_parameter("tilt_shift", float(H.get("tilt_shift", 0.35)))
+	mat.set_shader_parameter("tilt_grow", float(H.get("tilt_grow", 0.25)))
 
 
 ## Move a floating thing: it rides the sea at its new place from the next frame (C1).
@@ -266,6 +383,7 @@ func _process(_delta: float) -> void:
 	mat.set_shader_parameter("roll_time", now())
 	_follow_camera()
 	if floats.is_empty():
+		_feed_hulls()
 		return
 	var bob: Dictionary = cfg.get("bob", {})
 	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
@@ -281,6 +399,8 @@ func _process(_delta: float) -> void:
 		var base: Transform3D = f.base
 		if follow <= 0.0:
 			node.transform = base
+			f.roll = 0.0
+			f.pitch = 0.0
 			continue
 		var c := Vector2(base.origin.x, base.origin.z)
 		var fw: Vector2 = Vector2(base.basis.z.x, base.basis.z.z).normalized() * float(f.half_len)
@@ -296,6 +416,9 @@ func _process(_delta: float) -> void:
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift
 		node.transform = t
+		f.roll = roll
+		f.pitch = pitch
+	_feed_hulls()
 
 
 ## Keep the fine middle of the grid under what the camera is looking at.

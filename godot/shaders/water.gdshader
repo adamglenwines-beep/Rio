@@ -45,10 +45,16 @@ uniform float surf = 1.3;             // how far the foam at the edge surges out
 uniform float surf_period = 3.4;
 
 // Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw), using the
-// hull's half-width along its length at the waterline (29 samples, 0.25 m apart).
+// hull's half-width along its length at the waterline: 29 samples, hull_steps[kind] metres apart,
+// for up to 6 kinds of boat (hulls[kind * 29 + k]). boat_tilt: kind, roll, pitch (radians; v1.167):
+// a rolling or pitching boat's waterline moves towards its low side and grows a little.
 uniform int boat_count = 0;
-uniform vec4 boats[12];
-uniform float hull[29];
+uniform vec4 boats[32];
+uniform vec4 boat_tilt[32];
+uniform float hulls[174];
+uniform float hull_steps[6];
+uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the low side per radian
+uniform float tilt_grow = 0.25;       // metres it grows per radian
 
 // The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
 // falls: a few long waves added together, worked out from the spot's place in the world, so the
@@ -266,10 +272,16 @@ void fragment() {
 		vec2 dv = wpos.xz - boats[i].xy;
 		float lx = dv.x * boats[i].z - dv.y * boats[i].w;
 		float lz = dv.x * boats[i].w + dv.y * boats[i].z;
-		float f = lz / 0.25 + 14.0;
+		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
+		float roll = boat_tilt[i].y;
+		float pitch = boat_tilt[i].z;
+		lx += roll * tilt_shift;
+		lz += pitch * tilt_shift;
+		float grow = (abs(roll) + abs(pitch)) * tilt_grow;
+		float f = lz / max(hull_steps[kind], 0.01) + 14.0;
 		if (f > 0.0 && f < 28.0) {
 			int k = int(floor(f));
-			if (abs(lx) < mix(hull[k], hull[k + 1], fract(f)) - 0.015) {
+			if (abs(lx) < mix(hulls[kind * 29 + k], hulls[kind * 29 + k + 1], fract(f)) - 0.015 + grow) {
 				discard;
 			}
 		}
