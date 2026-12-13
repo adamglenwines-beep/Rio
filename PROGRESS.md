@@ -2970,3 +2970,12 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 - **Fresh start, three tries:** (1) PASS but 113 days: the explore step came too early and waited 9 days for coin,
   and the boat's target on Palmaria was on land (21 days at sea); (2) target moved to the first open water off the
   island, step moved later: PASS in 99 days; (3) after the look fixes: PASS in 99 days.
+
+### X4 · Building out over the water → v1.129 · Over the water
+- Store house, boat houses, osteria and trade post may stand partly over water up to 3 m deep, one side on the
+  shore, on a stone footing paid by depth. Switch "Building over water".
+- **Readings taken:** "limited by depth (rules first)" = a depth limit and a stone cost that grows with depth, with
+  a placeholder footing drawn in code. Houses (plots) are left out: they follow lanes, so it would need lanes over
+  water. Salting house left out: it is not a whole building (no footprint check).
+- **Fresh start:** PASS first time (99 days); the store house waited one day for its footing's stone.
+- A darker footing colour in data did not show in the picture (the stone material ignores the tint); left as is.

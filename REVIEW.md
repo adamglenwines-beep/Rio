@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.129 | Over the water | A store house, boat house, osteria or trade post can now stand partly over shallow water (up to 3 m deep) with one side on the shore. It sits on a stone footing that costs 3 stone a metre from the sea bed to its floor; deeper water is refused with the depth. | Test tools, Building over water | |
 | v1.128 | Sea chart | Islands no boat has reached are drawn as an old chart (parchment, contour lines, inked coast, nothing marked) and show "?" on the small map. Send a boat from a dock's Boats page to explore one; a well or a camp can be placed only on a charted island. | Test tools, Sea chart | |
 | v1.127 | Portoro | Portoro is now wanted: a town needs 3 pieces in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's 18 stone must be Portoro. Rules only; no new look. | Test tools, Portoro for the fountain and church | |
 | v1.126 | Docks matter | A dockhouse now does something: its crane loads and lands boats at its town's dock without carriers (4 units a day at level 1, up to 24 at level 5). Stone and timber go by boat only between two docks; they are no longer landed on a beach. | Test tools, Docks matter | |
@@ -119,6 +120,27 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.129 · Over the water
+**See it:** open the game (hard refresh); the label reads **v1.129 · Over the water**. Choose Build and a **store house** (or a boat house, the osteria or the trade post) and click at the water's edge: it can now stand half out over the sea, on a stone footing. Click further out, where it is deep, to see the reason it gives.
+![v1.129 over the water](godot/screenshots/review/v1.129-over-water.jpg)
+*The fresh-start town on day 93: the new store house (middle, tiled roof) stands at the cove's edge on its footing, beside the dock. The black box on the left is the boatyard's placeholder from v1.116.*
+- **What changed (X4, rules first):**
+  - A building of one of these kinds (store house, boat houses, osteria, trade post; list in data) may stand partly over the water when one side is on the shore and the water under its deepest corner is at most **3 m** deep.
+  - It stands on a **stone footing** from the sea bed to its floor (floor at least 1.2 m above the sea). The footing costs **3 stone a metre** of that height, paid on top of the building's price. Too little stone: *"Its footing in the water takes 7 stone more (1.1 m deep); Porto Vecchio has 2 stone in all."* Too deep: *"The water is too deep there to build over (3.4 m; at most 3.0 m)."* All out at sea: *"A building over the water must reach back to the shore."*
+  - The footing is drawn as a plain stone block (placeholder in code).
+- **Fresh-start game:** now puts a store house out over the water by the cove (day 91; 0.3 m of water, 6 stone of footing; it first waited a day for stone). PASS in 99 days. Coin peak 395, over 300 on 4 days.
+- **Claude's read:** the rule is small and clear and opens the shoreline to building. The look is the weak part.
+- **Weak points, plainly:**
+  - (a) **The footing looks made by code:** a pale block, the same colour as the other code-drawn pads (a darker tint in data did not show; the stone material seems to ignore it). No arches, piles or wet stone.
+  - (b) **Houses cannot be built over the water**, only placed buildings: houses grow on plots along lanes, and plots over water would need lanes over water too (a bigger change; not tried).
+  - (c) The fresh-start building is only 0.3 m out over the water: the script takes the first spot that counts as over water. The tests cover 1 to 3 m.
+  - (d) Nothing about the water itself changed (sea looks are out of this run).
+- **Only you can judge:** the depth limit (3 m), the stone cost, and which buildings should be allowed (a quay house, a fish market or a church on the water are easy to add to the list).
+- **Checks:** rule tests 0 failed in 38 files (new `water_build_test.gd`, 9 checks). Fresh start PASS. Download 62498800 bytes (59.6 MiB).
+- **Switch:** Test tools, **Building over water** (off = they want dry ground, as v1.128).
+
+Verdict: Keep / Tweak / Roll back:
 
 ## v1.128 · Sea chart
 **See it:** start a new game (hard refresh); the label reads **v1.128 · Sea chart**. Press **M** (or **Sea** on the small map): Giannutri and Palmaria are old charts with "not yet charted" over them, and "?" on the small map. Build a dock, click it, open **Boats**: **Explore Giannutri: send a gozzo (6 coin)**. A few days later the island is charted: the toast says so, and its springs and resources are marked.

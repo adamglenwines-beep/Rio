@@ -1532,6 +1532,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.129 · Over the water (13 Dec 2026, depth run chunk X4)
+- New `scripts/water_build.gd` (`WaterBuild`): `allows(kind)`, `check(kind, lo, hi, min_y)`, `stone(lo, floor)`.
+  Data `data/water_build.json`. Test `tests/water_build_test.gd` (9 checks).
+- `plot_field.gd` `place_service`: whole buildings ask `WaterBuild.check` before the "too close to the water" and
+  "too steep" checks; an over-water building gets `placed.over_water` {depth, stone, bed} and its floor height;
+  the footing's stone is checked and paid with the price (origins too). Drawn as a stone box down to the sea bed.
+  Test tools "Building over water".
+- `fresh_start.gd`: step `place_over_water`. Download: index.pck 62,498,800 bytes (59.6 MiB).
+
 ## v1.128 · Sea chart (13 Dec 2026, depth run chunk X3)
 - New `scripts/chart.gd` (`Chart`): `seen`, `trips`, `version`, `reset(home)`, `known`, `see`, `cannot`, `send`,
   `day`, `at`, `boats_away`. Data `data/chart.json`. Test `tests/chart_test.gd` (17 checks). No drawing in it.
