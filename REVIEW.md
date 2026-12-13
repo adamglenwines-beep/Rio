@@ -13,6 +13,8 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.154 | Placeholder movers | Brown blocks (people), red (mules) and black (carts) walk the real lanes: families fetching water morning and evening, sellers going to their stalls and standing there, store houses sending loads to stalls. Off by default: Menu, Movers. | Menu: Movers (placeholder) | |
+| v1.153 | Dirt first, paving later | A lane is beaten earth where no house stands and is paved as the houses along it rise: rough stone, paving, cobbles (the piazza's own looks). | Test tools, Lanes | |
 | v1.152 | Three bugs fixed | Wells can be placed on Palmaria and Giannutri again (clicks more than 380 m from Capraia were thrown away); the Test tools switches no longer stop the game when pressed (their buttons were empty when the label was updated); straight after loading, houses are drawn at their real level instead of bare stone. | none (fixes) | |
 | v1.151 | Piazzas follow the ground | A new well's piazza is no longer a perfect circle: same area, levelled, a few straight edges, stretched along the slope and leaning to the downhill side. Walls, paving, pots and reach all follow the outline. | Test tools, Piazza shape | |
 | v1.150 | Steeper ground | Boat houses, cart sheds and olive presses can stand on slopes as steep as houses could (a rubble stone base fills the low side); houses one notch steeper (0.46 instead of 0.5: 0.5 made the scripted town pile up coin). | Test tools: none (data: households.json slope_rule.on) | |
