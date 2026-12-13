@@ -1,0 +1,233 @@
+{
+ "about": "Buildings pack 3: the mule stable, made like packs 1 and 2 (tools/kit/props/buildings3.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files). New flat colours: BldHay (double-sided), BldLeather.",
+ "textured_slots": [
+  "BldCoppo",
+  "BldDoorGreen",
+  "BldIron",
+  "BldPlasterOchre",
+  "BldPlinth",
+  "BldRope",
+  "BldRubble",
+  "BldSack",
+  "BldStone",
+  "BldStoneDark",
+  "BldTimber",
+  "BldTimberDark",
+  "BldWicker"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlinth": "stone_wall",
+  "BldPlasterOchre": "Plaster003",
+  "BldStone": "rock_face_03",
+  "BldStoneDark": "rock_face_03",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldDoorGreen": "PaintedWood009B",
+  "BldIron": "Metal041B",
+  "BldRope": "Rope001",
+  "BldSack": "Fabric044",
+  "BldGlass": "flat colour (dark window glass)",
+  "BldDark": "flat colour (dark inside)",
+  "BldWicker": "Rope001",
+  "BldVine": "flat colour (vine leaves)",
+  "BldHay": "flat colour (loose hay and straw)",
+  "BldLeather": "flat colour (saddle leather)"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlinth": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterOchre": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldStoneDark": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldCoppo": {
+   "c": "kit/props/buildings/tex/BldCoppo_c.jpg",
+   "n": "kit/props/buildings/tex/BldCoppo_n.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldDoorGreen": {
+   "c": "kit/props/dockhouse/dockhouse_DockDoor_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockDoor_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldRope": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldSack": {
+   "c": "kit/props/dockhouse/dockhouse_DockSack_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockSack_n.jpg"
+  },
+  "BldGlass": {},
+  "BldDark": {},
+  "BldWicker": {
+   "c": "kit/props/dockhouse/dockhouse_DockRope_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRope_n.jpg"
+  },
+  "BldVine": {},
+  "BldHay": {},
+  "BldLeather": {}
+ },
+ "material_factors": {
+  "BldPlinth": [
+   0.74,
+   0.72,
+   0.7
+  ],
+  "BldPlasterOchre": [
+   0.88,
+   0.64,
+   0.36
+  ],
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldStoneDark": [
+   0.3,
+   0.33,
+   0.35
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldDoorGreen": [
+   0.8,
+   0.86,
+   0.78
+  ],
+  "BldGlass": [
+   0.045,
+   0.07,
+   0.12
+  ],
+  "BldDark": [
+   0.016,
+   0.014,
+   0.012
+  ],
+  "BldWicker": [
+   0.92,
+   0.74,
+   0.46
+  ],
+  "BldVine": [
+   0.13,
+   0.26,
+   0.05
+  ],
+  "BldHay": [
+   0.62,
+   0.5,
+   0.26
+  ],
+  "BldLeather": [
+   0.26,
+   0.13,
+   0.06
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlinth": 2.4,
+  "BldPlasterOchre": 3.0,
+  "BldStone": 1.5,
+  "BldStoneDark": 1.5,
+  "BldCoppo": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8,
+  "BldDoorGreen": 1.6,
+  "BldIron": 0.9,
+  "BldRope": 0.25,
+  "BldSack": 0.9,
+  "BldWicker": 0.22
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings3": {
+   "mule_stable": {
+    "file": "kit/props/buildings/mule_stable.glb",
+    "description": "Mule stable (stalla) for the town's mules, after Adam's reference picture, cut to his footprint: a two-storey Ligurian building 6 x 4.2 m, rubble stone below with three open stalls under one heavy timber lintel (two posts with knee braces, plank gates on the outer stalls, mangers, hay racks and hay inside), ochre plaster with fallen patches on the hay loft above, a loft door with one leaf open and bales inside, a hoist beam with a pulley, rope and hook, shuttered windows, a stone trough, a lantern, a vine on the corner, terracotta tile roof and chimney. On -X a tiled lean-to on three posts over hay bales, two pack saddles on a rail, a barrel and sacks.",
+    "pivot": "centre of the whole footprint (stone block plus lean-to) at ground level: the stone block is x = -1.7 to 4.3, the lean-to x = -4.3 to -1.7, z = -2.1 to 2.1 (Godot)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 9.3,
+     "d": 5.72,
+     "h": 8.14,
+     "min_y": -1.2,
+     "max_y": 6.94,
+     "aabb_godot": {
+      "min": [
+       -4.63,
+       -1.2,
+       -2.62
+      ],
+      "max": [
+       4.67,
+       6.94,
+       3.1
+      ]
+     }
+    },
+    "tris": 14707,
+    "file_kb": 1127,
+    "materials": [
+     "BldPlinth",
+     "BldRubble",
+     "BldPlasterOchre",
+     "BldStone",
+     "BldTimberDark",
+     "BldTimber",
+     "BldStoneDark",
+     "BldHay",
+     "BldIron",
+     "BldWicker",
+     "BldRope",
+     "BldDoorGreen",
+     "BldDark",
+     "BldGlass",
+     "BldCoppo",
+     "BldLeather",
+     "BldSack",
+     "BldVine"
+    ],
+    "notes": "Fronts face +Z. The trough and the setts reach 0.6 m in front of the wall; the hoist beam sticks out 1.0 m at about 4.8 m up. No mules are modelled (the game draws no animals yet).",
+    "plinth": "plain stone base from y = -1.2 to 0 under the 6 x 4.2 m stone block; the lean-to posts stand on stone pads and its flagged floor goes 0.3 m down: it wants level ground",
+    "node": "mule_stable.001"
+   }
+  }
+ }
+}

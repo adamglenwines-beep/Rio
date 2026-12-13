@@ -3116,3 +3116,6 @@ xvfb. `Rio-reference` was already cloned beside the repo; it has **no `islands/`
 ## v1.137 · Easier building clicks (13 Dec 2026, in a chat)
 - Adam: the boatyard was almost impossible to click. Clicks now test each building's drawn box; see godot/README.md.
 - Well hole (Issue 1) not reproduced in four tries (pictures in the chat); new flags --services=...:pad and --placeat= kept for it.
+
+## v1.138 · Mule stable (13 Dec 2026, in a chat)
+- Adam's reference picture and footprint; Blender model with the gozzo treatment (textures, baked contact shading, detail). Checked: Blender renders from four sides, and placed on Capraia from above in the game. Not yet seen on a slope in the game (it wants level ground like the trade post).

@@ -1532,6 +1532,14 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   - Trade post prices are parts of a coin (`trade_post.json goods.<good>.sell`); the ship pays whole coin for the lot.
   - The trade post and the boat routes also take goods that found no stall or sit in a store house.
 
+## v1.138 · Mule stable (13 Dec 2026)
+- The mule stable is a Blender model now (was the code-drawn press box): `tools/kit/props/buildings3.py`, list
+  `data/kit_buildings3.json` (loaded by `prop_kit.gd`), file `kit/props/buildings/mule_stable.glb` (14,707 triangles,
+  1.1 MB, no new textures). From Adam's reference picture cut to his marked footprint: two storeys, three open stalls
+  under a timber lintel, plastered hay loft with a hoist, a lean-to on -X with bales and pack saddles. No mules drawn.
+- `households.json` mule_stable: `props` = the model, `half` [4.7, 2.7], `own_base` true (the code box is gone).
+- Pictures: `screenshots/buildings/mule_stable.jpg`; renders: `python3 tools/kit/props/buildings3_render.py OUT`.
+
 ## v1.137 · Easier building clicks (13 Dec 2026)
 - With Functions on, a click anywhere on a placed building opens it: `plot_field.gd service_under()` tests the line of
   sight against each building's drawn box (grown 0.4 m); where boxes nest (stalls on a piazza) the smallest wins; a
