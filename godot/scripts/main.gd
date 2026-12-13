@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.163 · The house card"
+const VERSION := "v1.164 · Town card, store lines, carrying"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -932,6 +932,9 @@ func _ready() -> void:
 				await _click_control(pbtn)
 				await get_tree().process_frame
 				var pr = field.game_ui.production
+				if not pr.visible:
+					ok = false
+					notes.append("the Production button did not open the screen")
 				var best := ""
 				var bn := 0
 				for g in field.trade_by.get(0, {}).get("carry", {}).get("goods", {}):
@@ -6075,13 +6078,14 @@ func _all_label_text(root: Node) -> String:
 	return out
 
 
-## Overnight 9: a left click on a control, through the viewport as the mouse would give it.
+## Overnight 9: a left click on a control, through Input as the operating system gives the mouse.
+## (v1.164: Viewport.push_input did not reach the bottom bar's buttons; Input.parse_input_event does.)
 func _click_control(c: Control) -> void:
 	var at := c.get_global_rect().get_center()
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
-	get_viewport().push_input(mv, true)
+	Input.parse_input_event(mv)
 	await get_tree().process_frame
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
@@ -6089,7 +6093,8 @@ func _click_control(c: Control) -> void:
 		ev.position = at
 		ev.global_position = at
 		ev.pressed = pressed
-		get_viewport().push_input(ev, true)
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
 		await get_tree().process_frame
 
 
