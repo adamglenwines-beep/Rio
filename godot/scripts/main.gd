@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.187 · Markets on piazzettas"
+const VERSION := "v1.188 · No paving behind houses"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1628,6 +1628,10 @@ func _ready() -> void:
 			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
 			PlotField.face_on = false
+		if arg == "--backpaving":                            # A4: as v1.179 to v1.187: a back wall with a lane behind it is paved
+			Plots.back_paving = true
+		if (arg == "--backlanetest" or arg == "--backlaneonly") and field:   # A4 (v1.188): with --freshstart: a lane drawn behind a built row paves nothing at the backs
+			_backlane_test(arg == "--backlaneonly")
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
@@ -6988,6 +6992,134 @@ func _block_test() -> void:
 	PlotField.block_paving = was
 	print("Block test: %s" % ("PASS" if ok else "FAIL"))
 	get_tree().quit()
+
+
+## A4: the ground behind each of these houses' back walls, out to `reach` metres or the lane: spots paved.
+func _back_paved(row: Array, reach: float, was := {}, keep := {}) -> Array:
+	var P: Plots = field.plots
+	var spots := 0
+	var paved := 0
+	for h in row:
+		var cnt: int = (h.poly as Array).size()
+		var p: Vector2 = h.poly[2]
+		var q: Vector2 = h.poly[3 % cnt]
+		var out: Vector2 = h.back
+		for f in [0.15, 0.32, 0.5, 0.68, 0.85]:
+			var t := 0.15
+			while t <= reach:
+				var at := p.lerp(q, f) + out * t
+				if P.lane_dist(at) <= P.half_w:
+					break
+				spots += 1
+				for w in P.wedges:
+					if Geometry2D.point_is_inside_triangle(at, w[0], w[1], w[2]) or Geometry2D.point_is_inside_triangle(at, w[0], w[2], w[3]):
+						keep[at.snapped(Vector2(0.01, 0.01))] = true
+						if was.has(at.snapped(Vector2(0.01, 0.01))):
+							break                                   # it was paved before the lane was drawn: not this lane's doing
+						paved += 1
+						if OS.get_cmdline_user_args().has("--backlanedebug") and not Plots.back_paving:
+							print("BL paved: house %s kind %s f=%.2f t=%.2f at %s" % [str(h.get("pid", "-")), str(h.kind), f, t, str(at.snapped(Vector2(0.1, 0.1)))])
+						break
+				t += 0.3
+	return [spots, paved]
+
+
+## A4: find a row of built houses with open ground behind, draw a lane close behind their backs, and count
+## the paving at the backs: with the old rule (Plots.back_paving) and with the new one. Fronts stay as they were.
+func _backlane_test(only: bool) -> void:
+	if Engine.has_meta("bl_done"):
+		return
+	Engine.set_meta("bl_done", true)
+	var P: Plots = field.plots
+	var by := {}
+	for h in P.houses:
+		if h.has("pid") and (h.poly as Array).size() == 4 and not str(h.kind) in ["through", "wedge", "annex", "infill"] and int(h.get("path", -1)) >= 0:
+			var free := true                                   # open ground behind: no lane, no house
+			for t in [1.0, 2.5, 4.0, 6.0]:
+				var at: Vector2 = ((h.poly[2] as Vector2) + h.poly[3]) * 0.5 + (h.back as Vector2) * t
+				free = free and P.lane_dist(at) > P.half_w + 1.0 and field.height_raw(at.x, at.y) > 0.6
+				for o in P.houses:
+					free = free and not Plots._inside(o.poly, at)
+			if free:
+				var key := "%d/%d" % [int(h.path), int(h.get("side", 1))]
+				if not by.has(key):
+					by[key] = []
+				(by[key] as Array).append(h)
+	var row := []
+	for key in by:
+		var arr: Array = by[key]
+		arr.sort_custom(func(a, b): return float(a.get("s0", 0.0)) < float(b.get("s0", 0.0)))
+		var run := [arr[0]]
+		for i in range(1, arr.size()):
+			if ((arr[i].c as Vector2).distance_to(arr[i - 1].c)) < 12.0 and (arr[i].back as Vector2).dot(run[0].back) > 0.985 and run.size() < 6:   # a straight stretch
+				run.append(arr[i])
+			else:
+				if run.size() > row.size():
+					row = run
+				run = [arr[i]]
+		if run.size() > row.size():
+			row = run
+	if row.size() < 2:
+		print("Back lane test: FAIL no row of 2 built houses with open ground behind was found")
+		if not only:
+			get_tree().quit()
+		return
+	var before_f := _apron_gaps()
+	var behind := 0.9                                         # the lane's edge this far behind the backs
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--backlanegap="):
+			behind = float(wa.trim_prefix("--backlanegap="))
+	var gap := P.half_w + behind
+	var pts := []
+	var first: Dictionary = row[0]
+	var last: Dictionary = row[-1]
+	var d0: Vector2 = ((first.poly[2] as Vector2) - first.poly[3]).normalized()
+	var m0: Vector2 = ((first.poly[2] as Vector2) + first.poly[3]) * 0.5 + (first.back as Vector2) * gap
+	var m1: Vector2 = ((last.poly[2] as Vector2) + last.poly[3]) * 0.5 + (last.back as Vector2) * gap
+	if (m1 - m0).dot(d0) < 0.0:
+		d0 = -d0
+	pts.append(m0 - d0 * 8.0)
+	var deep := 0.0                                           # the lane runs evenly behind the deepest house of the row
+	for h in row:
+		deep = maxf(deep, (((h.poly[2] as Vector2) + h.poly[3]) * 0.5).distance_to(((h.poly[0] as Vector2) + h.poly[1]) * 0.5))
+	for h in row:
+		pts.append(((h.poly[0] as Vector2) + h.poly[1]) * 0.5 + (h.back as Vector2) * (deep + gap))
+	pts[0] = (pts[1] as Vector2) - d0 * 8.0
+	pts.append((pts[-1] as Vector2) + d0 * 8.0)
+	var polys := {}
+	for h in P.houses:
+		if h.has("pid"):
+			polys[str(h.pid)] = PackedVector2Array(h.poly)
+	var was := {}
+	_back_paved(row, 6.0, {}, was)                          # what was paved behind them already
+	field.plots.add_path(pts, false)
+	var flag_was := Plots.back_paving
+	var res := {}
+	var fronts := {}
+	for old in [true, false]:
+		Plots.back_paving = old
+		field.refresh()
+		res[old] = _back_paved(row, 6.0, was)
+		fronts[old] = _apron_gaps()
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--backlaneshot="):
+				var c3: Vector2 = (m0 + m1) * 0.5
+				await _click_world(Vector3(c3.x, field.height(c3.x, c3.y) + 1.0, c3.y))
+				for i in 8:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--backlaneshot=").replace(".png", "_old.png" if old else "_new.png"))
+	Plots.back_paving = flag_was
+	field.refresh()
+	print("Back lane test: the row is round (%.0f, %.0f), height %.1f" % [((m0 + m1) * 0.5).x, ((m0 + m1) * 0.5).y, field.height(((m0 + m1) * 0.5).x, ((m0 + m1) * 0.5).y)])
+	var same := true
+	for h in P.houses:
+		if h.has("pid") and polys.has(str(h.pid)):
+			same = same and PackedVector2Array(h.poly) == (polys[str(h.pid)] as PackedVector2Array)
+	var ok: bool = (int(res[true][1]) > 0 or behind > 1.3) and int(res[false][1]) == 0 and int(fronts[false].bare) <= int(before_f.bare) and same
+	print("Back lane test: %s: a lane drawn %.1f m behind a row of %d built houses; by the old rule %d of %d spots behind their backs were paved; now %d of %d; bare spots before house fronts: %d before the lane, %d after (of %d); every built house kept its outline: %s" %
+		["PASS" if ok else "FAIL", behind, row.size(), int(res[true][1]), int(res[true][0]), int(res[false][1]), int(res[false][0]), int(before_f.bare), int(fronts[false].bare), int(fronts[false].spots), "yes" if same else "NO"])
+	if not only:
+		get_tree().quit()
 
 
 ## R7: the ground between each house front and its lane, spot by spot: paved or bare.

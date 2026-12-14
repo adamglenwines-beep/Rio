@@ -248,7 +248,7 @@ Read from `godot/scripts/plots.gd`, `plot_field.gd`, `play.gd`, `kit_house.gd` a
 
 38. **What each wall faces.** Three spots along each wall are tested. Another plot 0.9 m out at two of them: a shared wall. A lane 1.3 m out at two: a lane front. Else side or back. [`_faces`]
 39. **Doors.** One door, on the front. A second lane front gets none here (hill rules may add one). A wedge has its door in the nose with a balcony over it. An annex has none.
-40. **Paving before a front (v1.179).** From every lane-facing wall, paving runs out to the lane edge where the lane is within 4.0 m (`fill.apron_max`); beyond that it is a plain 1.4 m strip (`fill.apron`). Long paving stops at stored plots but runs under plots that are only planned. [`_apron`]
+40. **Paving before a front (v1.179; changed in v1.188, A4).** Since v1.188 a back wall (the wall opposite the front) is never paved, whatever lane is drawn behind it, and leftover ground along house backs is left as ground; only a plot planned to run through from lane to lane has a front on both. As first written: From every lane-facing wall, paving runs out to the lane edge where the lane is within 4.0 m (`fill.apron_max`); beyond that it is a plain 1.4 m strip (`fill.apron`). Long paving stops at stored plots but runs under plots that are only planned. [`_apron`]
 41. **Enclosed blocks.** Ground that cannot be reached from outside without crossing a lane is "enclosed". A strip plot whose back looks onto enclosed ground is renamed **edge**. The inside of a block is not paved or levelled (`fill.block_paving` false). [`_yards`]
 
 ## 10. Slopes

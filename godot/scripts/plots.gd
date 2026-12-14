@@ -71,6 +71,7 @@ static var slope_on := true      # steepness rules (v1.27) on or off; kept while
 var too_steep := 0               # how many spots along lanes were left empty for being too steep
 var inland_spots := 0            # v1.168: how many spots were judged by the inland (steeper) limits
 static var inland_off := false   # v1.168: flag --noinland: every plot by the shore's limits, as before
+static var back_paving := false  # A4 (v1.188): true (flag --backpaving) = as v1.179 to v1.187: a back wall with a lane behind it is paved out to that lane
 static var apron_reach := true  # R7 (v1.179): paving from a house front runs out to its lane's edge; off (flag --shortapron) = a fixed fill.apron
 static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
@@ -1059,8 +1060,14 @@ func _faces() -> void:
 					if j != i and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
 						hits += 1
 						break
+			# A4 (v1.188, Adam): the wall opposite the front is the back. A lane drawn behind it later never makes
+			# it a front: no paving, no second door. Only a plot planned to run through from lane to lane
+			# (kind "through") has a front on both lanes. Side walls are as before.
+			var is_back := e >= 2 and e <= cnt - 2 and str(h.kind) != "through" and not back_paving
 			if hits >= 2:
 				faces.append("party")
+			elif lanes >= 2 and is_back:
+				faces.append("back")
 			elif lanes >= 2:
 				faces.append("lane")
 				if fill_on and cfg.has("fill"):
@@ -1784,6 +1791,7 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var open_best := 0.0
 	var shared := {}
 	var fronts := {}
+	var back_len := 0.0                                         # A4: how much of the leftover lies along house backs
 	var closed_len := 0.0
 	for e in n:
 		var p: Vector2 = poly[e]
@@ -1817,6 +1825,12 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 			var o2: Dictionary = houses[hit]
 			if Geometry2D.get_closest_point_to_segment(probe, o2.poly[0], o2.poly[1]).distance_to(probe) < 0.7:
 				fronts[hit] = fronts.get(hit, 0.0) + seg
+			var oc: int = (o2.poly as Array).size()               # A4: is this the house's back wall (the one opposite its front)?
+			if oc >= 4 and str(o2.kind) != "through" and str(o2.kind) != "wedge":
+				for be in range(2, oc - 1):
+					if Geometry2D.get_closest_point_to_segment(probe, o2.poly[be], o2.poly[(be + 1) % oc]).distance_to(probe) < 0.7:
+						back_len += seg
+						break
 		lane_len += e_lane
 		closed_len += ln - e_open
 		if e_lane > lane_best:
@@ -1840,14 +1854,15 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	elif owner >= 0 and sh >= float(F.annex_shared) and area >= float(F.annex_area) and fat >= float(F.annex_fat) \
 			and fronts.get(owner, 0.0) < sh * 0.5 and (lane_len > 0.3 or area < float(F.yard_area)):
 		kind = "annex"
+	var at_backs := back_len > 0.3 and not back_paving         # A4 (Adam): the ground behind a house is never paved, whatever lane is drawn there
 	if kind == "":
-		if lane_len > 0.3:
+		if lane_len > 0.3 and not at_backs:
 			_pave(poly)
 		return
 	var tips := []
 	var shape := _blunt(poly, float(F.sharp), float(F.blunt_width), tips)
 	if _min_corner(shape) < float(F.sharp) - 0.5 or shape.size() < 3:
-		if lane_len > 0.3:
+		if lane_len > 0.3 and not at_backs:
 			_pave(poly)
 		return
 	for t in tips:

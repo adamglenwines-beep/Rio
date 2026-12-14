@@ -2620,6 +2620,31 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.188 · No paving behind houses (14 Dec 2026; carrying and markets plan, A4)
+
+- **The fault (Adam, 14 Dec).** A lane drawn behind a built row paved all the ground between the backs of the
+  houses and the new lane.
+- **Two causes, both fixed.** (1) Since v1.179 paving ran out to a lane from every wall that faced one, the
+  back wall included. (2) The thin strip of ground left between the backs and the new lane counted as a
+  "leftover pocket", and leftover pockets that touch a lane are paved. The plan named only the first; the
+  second did most of the paving in the test.
+- **The rule now.** The back is the wall opposite the front. A back wall gets no paving and no second front,
+  whatever lane is later drawn behind it, and leftover ground that lies along house backs is left as the
+  island's ground. Fronts and side walls are paved out to their lane as in v1.179. A plot that was planned to
+  run through from lane to lane (kind "through") still has a front on both lanes. A stored plot keeps the
+  front and the kind it was stored with.
+- **Where it is.** `Plots._faces` (`is_back`), `Plots._fill_pockets` (`back_len`, `at_backs`).
+- **Off switch.** Test tools, "No paving behind houses", or `--backpaving` (as v1.179 to v1.187).
+- **Checked.** In the scripted game at day 30 (`--backlanetest`): a lane 0.9 m behind a straight row of 5 built
+  houses. By the old rule 110 of 113 spots behind their backs were paved; now 0. No bare spot before any
+  house front, before or after. Every built house kept its outline. Every rule test 0 failed; fresh-start
+  game PASS; save test PASS; the R7 test (`--aprontest`) still PASS.
+- **Not done / honest notes.** Where a row bends, a lane behind it can come close to a neighbour's side wall,
+  and that side wall is paved out to the lane (sides are allowed): in a 12-house row round a bend 7 of 429
+  spots behind backs were still paved for that reason. With the lane 3 m behind, neither the old rule nor the
+  new paved anything. The pictures are of low houses on sandy ground, so the paved band is pale on pale.
+- **Pictures:** `docs/progress/v1.188/lane-behind-row-before.jpg` and `lane-behind-row-after.jpg`.
+
 ## v1.187 · Markets on piazzettas (14 Dec 2026; carrying and markets plan, B2)
 
 - **Stalls on a piazzetta.** A stall can be placed on a piazzetta's paving (not at its very edge), by hand as on

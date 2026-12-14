@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.188 · No paving behind houses (A4)
+- **What:** a back wall is never paved and never becomes a front when a lane is drawn behind it; leftover ground along house backs stays ground. Fronts, sides and through plots as before.
+- **Checked:** `--backlanetest` PASS (110 of 113 spots paved by the old rule, 0 now); rule tests 0 failed; fresh-start game PASS; save test PASS; `--aprontest` PASS.
+- **Worse / not done:** round a bend a neighbour's side wall can still be paved towards a lane behind (7 of 429 spots in one case).
+- **Slip on the way:** the first fix (the wall rule the plan named) left 168 of 193 spots paved. The leftover-pocket paving was the larger cause.
+- **Would tune next:** decide whether a side wall should be paved only towards the lane its own front is on.
+
 ### v1.187 · Markets on piazzettas (B2)
 - **What:** stalls may stand on a piazzetta; each piazzetta is its own market with its own cap list on its card; reach is from the stall; store houses share between markets by each one's cap.
 - **Checked:** `piazzetta_market_test.gd` 16 checks; `--pzmarkettest` at day 60 PASS; every rule test 0 failed; fresh-start game PASS, save test PASS, A1 market test PASS.

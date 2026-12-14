@@ -318,7 +318,7 @@ shipping"); "sent away by boat" / "arrived by boat" lines on the production scre
   town with no stone and no dock gets stone by gozzo and can then build), and an old save's bigger-boat route to a dockless town
   stops with the reason and no error.
 
-- [ ] **A4 · Fix a fault in R7: paving runs from a house's front and sides, never its back.**
+- [x] v1.188 **A4 · Fix a fault in R7: paving runs from a house's front and sides, never its back.**
   Adam, 14 Dec, playing a build with v1.179 in it: "this fill in is terrible ... I meant the paving on the ground
   at the BACK of the buildings when I built a new road." He drew a new lane behind a built row, and the game paved
   all the ground between the backs of the houses and the new lane.

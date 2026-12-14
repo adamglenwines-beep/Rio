@@ -337,6 +337,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
   across the paving (v1.176); a path may start or end at its edge.
 - The ground inside a block of lanes is left as the island's own ground: no paving, no levelling (v1.178).
+- **Paving runs from a house's front and sides, never its back (v1.188).** A lane drawn behind a house later does
+  not turn its back into a front and paves nothing there; the ground behind a house stays the island's ground.
+  Only a plot planned to run through from lane to lane has a front on both.
 - **A piazzetta is a market of its own (v1.187).** Stalls placed on it by hand serve the houses in reach of them,
   and the piazzetta has its own list of how much of each good it may sell in a day, separate from the main
   piazza's. This is how houses far from the main piazza are fed.
