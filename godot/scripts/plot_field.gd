@@ -551,7 +551,79 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 			stables += 1
 		if str(s.kind) == "cart_shed" and not s.has("site"):
 			sheds += 1
-	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {})}}
+	var keys := {}                                           # mules plan C1: locks hold only for buildings that still stand
+	for s in svs:
+		if not s.has("site"):
+			keys[Carrying.key_service(s.at)] = true
+	for h in plots.houses:
+		if h.has("pid"):
+			keys[Carrying.key_house(house_id(h))] = true
+	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
+		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables))}}
+
+
+## Mules plan C1: how many mules a town has.
+func town_mules(tid: int) -> int:
+	var n := 0
+	for s in services:
+		if str(s.kind) == "mule_stable" and not s.has("site") and int(s.get("town", 0)) == tid:
+			n += 1
+	return Carrying.mules(n)
+
+
+## Mules plan C1: can a mule be locked to this placed thing? A store house, a stall of any kind, a dock.
+func lockable(kind: String) -> bool:
+	Trades.ready()
+	return Carrying.on and bool(Carrying.cfg.get("locks", true)) and (Trades.sells(kind) or Trades.cfg.get("stores", {}).has(kind))
+
+
+## Mules plan C1: the line "Mules locked here: N" with - and +, for a building's card. `key` = the building's
+## lock key; `again` redraws the card. Nothing is added when the town has no mules.
+func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> void:
+	var all := town_mules(tid)
+	if all <= 0 or not Carrying.on or not bool(Carrying.cfg.get("locks", true)) or not Play.on:
+		return
+	var b := Towns.book(tid)
+	var here := int(b.get("mule_locks", {}).get(key, 0))
+	var free := all - Carrying.locked_count(b)
+	var row := HBoxContainer.new()
+	row.name = "MuleLock"
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var lb := HouseCard._label(row, "Mules locked here: %d  (%d of %d roam)" % [here, free, all], "text")
+	lb.name = "MuleLockText"
+	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
+		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
+		refresh(false)
+		again.call()))
+	less.name = "MuleLess"
+	less.disabled = here <= 0
+	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
+		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
+		refresh(false)
+		again.call()))
+	more.name = "MuleMore"
+	more.disabled = free <= 0
+
+
+## Mules plan C1: where a town's mules are locked, in words, for the stable's card.
+func mule_lock_lines(tid: int) -> String:
+	var b := Towns.book(tid)
+	var parts := PackedStringArray()
+	for k in b.get("mule_locks", {}):
+		var what := "a building"
+		for s in services:
+			if Carrying.key_service(s.at) == str(k):
+				what = "the " + str(Households.cfg.services[s.kind].name)
+		for h in plots.houses:
+			if h.has("pid") and Carrying.key_house(house_id(h)) == str(k):
+				var fn := str(h.get("use", "home"))
+				what = "a %s's house" % (str(Trades.cfg.trades[fn].job).to_lower() if Trades.cfg.trades.has(fn) else "family")
+		parts.append("%d to %s" % [int(b.mule_locks[k]), what])
+	if parts.is_empty():
+		return "No mule is locked to a building: all roam. Lock one from the card of a store house, a stall or a maker's house."
+	return "Locked: " + ", ".join(parts) + ". The rest roam."
 
 
 ## C1: the carrying tally of a town's latest day ({} = free).
@@ -7356,6 +7428,8 @@ func _fill_picker() -> void:
 			_card_for = cid
 		picker.add_theme_stylebox_override("panel", HouseCard.frame_style())
 		HouseCard.fill(self, h, picker_box, card_tab)
+		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
+			mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 		picker.visible = true
 		picker.reset_size()
@@ -7551,6 +7625,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
 		body.text += "
 " + Carrying.words(carry_tally(int(s.get("town", 0))))
+		if bool(Carrying.cfg.get("locks", true)) and Play.on:
+			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
 		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
@@ -7783,6 +7859,11 @@ func _fill_service_popup(s: Dictionary) -> void:
 					game_ui.toast(gwhy)
 				_fill_service_popup(s)))
 			gb.name = "PiazzaGrow"
+	if Trades.cfg.get("stores", {}).has(str(s.kind)):          # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.custom_minimum_size.x = 560
+	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
+		mule_lock_row(picker_box, int(s.get("town", 0)), Carrying.key_service(s.at), func(): _fill_service_popup(s))
 	if Play.on:
 		GameUI.style_button(_button(picker_box, " Take it away (%d coin back) " % int(floor(Coin.cost(s.kind) * float(Coin.cfg.refund_share))), "Removes this building; part of its cost comes back.", func():
 			remove_service(s.at)
@@ -8526,6 +8607,11 @@ func _ui() -> void:
 	sw_btn = _button(more_box, " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"), "B4: a well placed on a spring near a town brings the question: a new town, or a second well for that town. Off = never asked; a later well always founds a town", func():
 		Towns.cfg.second_well.on = not bool(Towns.cfg.second_well.on)
 		sw_btn.text = " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"))
+	var ml_btn: Button
+	ml_btn = _button(more_box, " Mule locks: %s " % ("on" if bool(Carrying.cfg.get("locks", true)) else "off"), "Mules plan C1: a mule can be locked to one building from that building's card; it then carries only that building's goods. Off = every lock is ignored and all mules roam", func():
+		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
+		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
+		refresh(false))
 	Trades.ready()
 	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():

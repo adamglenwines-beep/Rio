@@ -165,7 +165,7 @@ static func carry_today(field, tid: int) -> Dictionary:
 			waited[Records.day_key(str(g)) if not Records.is_stored(str(g)) else str(g)] = int(t.goods[g].waited)
 	return {"porters": int(t.get("porters", 0)), "mules": int(t.get("mules", 0)), "carts": int(t.get("carts", 0)),
 		"busy_porters": busy.call(int(t.get("porters", 0)), float(t.get("porter", 0.0)), float(Carrying.cfg.porter_work)),
-		"busy_mules": busy.call(int(t.get("mules", 0)), float(t.get("mule", 0.0)), float(Carrying.cfg.mule_work)),
+		"busy_mules": busy.call(int(t.get("mules", 0)), float(t.get("mule", 0.0)) + Carrying.locked_left(t), float(Carrying.cfg.mule_work)),   # locked mules count (mules plan C1)
 		"busy_carts": busy.call(int(t.get("carts", 0)), float(t.get("cart", 0.0)), float(Carrying.cfg.cart_work)),
 		"by_cart": int(t.get("by_cart", 0)), "cart_blocked": int(t.get("cart_blocked", 0)), "waiting": int(t.get("waiting", 0)), "waited": waited}
 

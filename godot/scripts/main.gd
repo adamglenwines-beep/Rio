@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.190 · A second well, or a new town"
+const VERSION := "v1.191 · Lock a mule to a building"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1660,6 +1660,11 @@ func _ready() -> void:
 			_piazzetta_test(arg == "--piazzettaonly")
 		if arg == "--pzmarkettest" and field:                 # B2 (v1.187): with --freshstart: houses out of reach of the main piazza are fed from a stall on a piazzetta
 			_pzmarket_test()
+		if arg == "--mulelocktest" and field:                 # mules plan C1 (v1.191): with --freshstart: lock a mule to the store house from its card
+			_mulelock_test()
+		if arg == "--nomulelocks":                            # mules plan C1: every lock ignored
+			Carrying.ready()
+			Carrying.cfg["locks"] = false
 		if arg == "--nosecondwells":                          # B4: never asked: a later well always founds a town
 			Towns.ready()
 			Towns.cfg.second_well.on = false
@@ -7614,6 +7619,82 @@ func _piazzetta_test(only: bool) -> void:
 	print("Piazzetta test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
 	if not only:
 		get_tree().quit()
+
+
+## Mules plan C1: the first town gets a mule stable if it has none. On the store house's card "+" locks a mule
+## to it; the town's day then has that mule at the store house only; the stable's card names the lock; "-"
+## frees it. The numbers of the day before and after are printed.
+func _mulelock_test() -> void:
+	if Engine.has_meta("ml_done"):
+		return
+	Engine.set_meta("ml_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	var notes := PackedStringArray()
+	var store = null
+	var stable = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site"):
+			if Trades.cfg.get("stores", {}).has(str(sv.kind)) and store == null:
+				store = sv
+			if str(sv.kind) == "mule_stable":
+				stable = sv
+	var ok: bool = store != null
+	if ok and stable == null:
+		b.purse = int(b.purse) + 200
+		for k in 24:
+			if stable == null:
+				var q: Vector2 = (store.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * 16.0
+				if field.place_service("mule_stable", q) == "":
+					stable = field.services[-1]
+		ok = stable != null
+		field.refresh(false)
+	if not ok:
+		print("Mule lock test: FAIL the town has no store house, or no room for a stable")
+		get_tree().quit()
+		return
+	var all: int = field.town_mules(tid)
+	var t0: Dictionary = field.carry_tally(tid)
+	var fish0 := int(t0.get("goods", {}).get("fish", {}).get("waited", 0))
+	notes.append("%s has %d mules; before: %d units waited for a carrier (%d of them fish)" % [str(b.name), all, int(t0.get("waiting", 0)), fish0])
+	field.set_tool("select")
+	var sa: Vector2 = store.at
+	await _click_world(Vector3(sa.x, field.height(sa.x, sa.y) + 1.0, sa.y))
+	field._fill_service_popup(store)
+	for i in 3:
+		await get_tree().process_frame
+	var more := field.picker_box.find_child("MuleMore", true, false) as Button
+	var faults: int = field.game_ui.check(field.picker)
+	ok = ok and more != null and not more.disabled and faults == 0
+	if more != null:
+		more.pressed.emit()
+	for i in 3:
+		await get_tree().process_frame
+	var key := Carrying.key_service(store.at)
+	var t1: Dictionary = field.carry_tally(tid)
+	var txt := field.picker_box.find_child("MuleLockText", true, false) as Label
+	var locked: bool = int(b.get("mule_locks", {}).get(key, 0)) == 1 and int(t1.get("lock_n", {}).get(key, 0)) == 1 and is_equal_approx(float(t1.mules), float(all))
+	ok = ok and locked and txt != null and txt.text.contains("locked here: 1")
+	notes.append("+ on the store house's card (%d layout faults): %s; the card says '%s'; that day %d units waited (%d fish) and the locked mule carried %d" % [faults, "one mule is locked to it" if locked else "NOT locked", txt.text if txt else "?", int(t1.get("waiting", 0)), int(t1.get("goods", {}).get("fish", {}).get("waited", 0)), int(t1.get("lock_did", {}).get(key, 0))])
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--muleshot="):
+			for i in 4:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--muleshot="))
+	var lines: String = field.mule_lock_lines(tid)
+	ok = ok and lines.contains("1 to the store house")
+	notes.append("the stable's card says '%s'" % lines)
+	var chain_ok := true
+	var less := field.picker_box.find_child("MuleLess", true, false) as Button
+	if less != null:
+		less.pressed.emit()
+	for i in 3:
+		await get_tree().process_frame
+	var freed: bool = not (b.get("mule_locks", {}) as Dictionary).has(key) and (field.carry_tally(tid).get("lock_n", {}) as Dictionary).is_empty()
+	ok = ok and freed and chain_ok
+	notes.append("- frees it: %s" % ("yes" if freed else "NO"))
+	print("Mule lock test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	get_tree().quit()
 
 
 ## B4: a town is put on one of Giannutri's two closest springs. A well on the other must bring the question;

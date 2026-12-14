@@ -404,7 +404,7 @@ on a rough estimate about 9 fit, so one piazza is nearly full once most goods ex
 Today (`godot/data/carrying.json`, `godot/scripts/carrying.gd`): 3 mules per stable, one town-wide pool, used
 before porters; no locks and no carrying order.
 
-- [ ] **C1 · Pool plus locks.**
+- [x] v1.191 **C1 · Pool plus locks.**
   Mules roam to any job by default (as now). The player can **lock a mule to one building** (a store house, a
   quarry, any building that sends or receives goods), as Manor Lords does with oxen. A locked mule carries only
   that building's goods, in or out, and nothing else, even when idle. Lock and unlock from the building's card and

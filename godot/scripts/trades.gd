@@ -262,7 +262,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		for h in houses:
 			if str(h.get("function", "home")) == "home" and not busy.has(h.id):
 				porters += int(h.get("home_floors", 1))
-		tally = Carrying.start(porters, int(town.carry.get("mules", 0)), int(town.carry.get("carts", 0)))
+		tally = Carrying.start(porters, int(town.carry.get("mules", 0)), int(town.carry.get("carts", 0)), town.carry.get("locks", {}))   # mules plan C1: locks = {building key: mules}
 	# C2: the ways a cart can take (no steps) from every door to each stall and store, and from each
 	# store to its stalls. Only worked out when the town has a cart.
 	var carted: bool = limited and int(tally.get("carts", 0)) > 0
@@ -319,13 +319,15 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				var send := mini(amount + waits, maxi(room, 0))
 				var se := INF
 				var ce := -1.0
+				var ends := [Carrying.key_house(h.id)]              # mules plan C1: a mule locked to this house or to that store carries it
 				for k in stores.size():
 					if float(store_eff[k][h.id]) < se:
 						se = float(store_eff[k][h.id])
 						ce = float(cart_store_eff[k][h.id]) if carted else -1.0
+						ends = [Carrying.key_house(h.id), Carrying.key_service(services[stores[k].service].at)]
 				if carted and stores.is_empty():
 					ce = 0.0                                        # the heap is beside the maker
-				var moved := Carrying.move(tally, send, str(T.makes), se, own, ce)
+				var moved := Carrying.move(tally, send, str(T.makes), se, own, ce, ends)
 				var stays := mini(amount + waits - moved, Carrying.queue_most(fishers * int(T.yield)))
 				if stays > 0:
 					queue_out[qk] = stays
@@ -469,7 +471,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				sd = store_eff[k][h.id]
 				store = k
 		if limited and spare > 0 and (store >= 0 or to >= 0):    # C1: what nobody carries is wasted today
-			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]))
+			var got := Carrying.move(tally, spare, str(T.good), sd if store >= 0 else td, own, -1.0 if not carted else float(cart_store_eff[store][h.id]) if store >= 0 else float(cart_eff[to][h.id]),
+				[Carrying.key_house(h.id)] + ([Carrying.key_service(services[stores[store].service].at)] if store >= 0 else ([Carrying.key_service(services[stalls[to].service].at)] if to >= 0 else [])))
 			if got < spare:
 				G.no_stall += spare - got
 				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
@@ -539,7 +542,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			for i in to_stalls.size():
 				var share := int(shares[i])
 				if limited and share > 0:                           # C1: from the store to the stall
-					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)))
+					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)),
+						[Carrying.key_service(services[st.service].at), Carrying.key_service(services[stalls[to_stalls[i].stall].service].at)])
 					if got < share:
 						held += share - got
 						st["short"] = st.get("short", {})                # issue 15: what waited, by stall

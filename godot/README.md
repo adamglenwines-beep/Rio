@@ -2620,6 +2620,37 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.191 · Lock a mule to a building (14 Dec 2026; carrying and markets plan, C1)
+
+- **The rule.** Mules roam to any job, as before. A mule can now be **locked to one building**. A locked mule
+  carries only goods going into or out of that building and nothing else, even when it has nothing to do. Its
+  building's loads go to it first, before any cart, roaming mule or porter.
+- **Where to lock.** On the card of a store house, any stall (the wood store included) or a maker's house
+  (fisher, woodcutter, quarryman and so on): "Mules locked here: 1 (5 of 6 roam)" with - and +. + is greyed
+  out when no mule roams free. One building per mule; no locking to a whole chain.
+- **On the stable's card.** "Locked: 1 to the store house. The rest roam.", and the day's line says how much
+  the locked mules carried.
+- **The production chain screen** still shows mules as "X of Y busy"; locked mules are counted.
+- **Kept safe.** A lock on a building that is taken away is dropped; if a stable goes, locks shrink to the
+  mules left. Locks are kept in the town's book (`mule_locks`) and so in a save.
+- **Also fixed: the store house's card ran off the screen.** A busy store's "Brought by ..." line was one long
+  unwrapped line (the card was 2,119 pixels wide on a 1,600 screen). It now wraps. Found by this chunk's test.
+- **Where it is.** `Carrying.start` (locks), `Carrying.move` (`at`: the building at each end of the load),
+  `Carrying.lock / locks_live / key_house / key_service`; `Trades.work` passes the two ends of every load;
+  `PlotField.mule_lock_row / mule_lock_lines / town_mules`; `data/carrying.json` `locks`.
+- **Off switch.** Test tools, "Mule locks", or `--nomulelocks`: every lock is ignored and all mules roam.
+- **Checked.** New `tests/mule_locks_test.gd` (17 checks). It repeats Adam's shortage: 14 woodcutter houses
+  far from the store take the day's carrying, and with 3 roaming mules only 3 of 8 fish reach the stall while 5
+  wait in the store house for a carrier; with one mule locked to the store house all 8 reach the stall. In
+  the scripted game at day 60 (`--mulelocktest`): + on the store house's card locked one of 6 mules, which
+  carried 23 units that day; the stable's card named it; - freed it; no layout fault. Every rule test 0 failed
+  (51 files); fresh-start game PASS; save test PASS.
+- **Not done / honest notes.** The shortage was repeated in the rule test, not in the scripted game, where
+  nothing waited for a carrier on the day tested. Loading and unloading boats at a dock does not use locked
+  mules. A locked mule with a light day does not help anywhere else: that is the rule, and it can waste a
+  mule. The lock row sits at the foot of the house card, below its tabs.
+- **Picture:** `docs/progress/v1.191/store-house-mule-lock.jpg`.
+
 ## v1.190 · A second well, or a new town (14 Dec 2026; carrying and markets plan, B4)
 
 - **The question.** Place a well on a free spring within 80 m of a founded town's well (on the same island)

@@ -340,6 +340,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Paving runs from a house's front and sides, never its back (v1.188).** A lane drawn behind a house later does
   not turn its back into a front and paves nothing there; the ground behind a house stays the island's ground.
   Only a plot planned to run through from lane to lane has a front on both.
+- **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
+  building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
+  building's goods, in or out, even when idle.
 - **A second spring near a town (v1.190).** A town is defined by its water source. A well placed on a spring near
   a town (80 m, same island) is the player's choice each time: a second well for that town, with its own
   piazza and water but no new purse, name or book, or a new town. Its piazza counts in the town's total.

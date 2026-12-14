@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.191 · Lock a mule to a building (C1)
+- **What:** a mule can be locked to a store house, a stall or a maker's house from its card; it carries only that building's goods. The stable's card lists the locks.
+- **Checked:** `mule_locks_test.gd` 17 checks (Adam's fish shortage: 3 of 8 without a lock, 8 of 8 with one); `--mulelocktest` at day 60 PASS; every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Also fixed:** the store house's card was wider than the screen in a busy town.
+- **Worse / not done:** docks do not use locked mules; the shortage was not seen in the scripted game itself.
+- **Would tune next:** C2, the fixed carrying order, which changes who gets the roaming carriers first.
+
 ### v1.190 · A second well, or a new town (B4)
 - **What:** a well on a spring within 80 m of a founded town's well brings a question each time: a second well for that town (own piazza, water, area counts, no new town) or a new town.
 - **Checked:** towns rule test 69 checks; `--secondwelltest` PASS on Giannutri's closest springs (37 m); both answers saved and loaded (save test PASS twice); every rule test 0 failed; fresh-start game PASS.

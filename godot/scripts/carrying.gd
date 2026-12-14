@@ -58,9 +58,23 @@ static func cart_factor(cart_effort: float) -> float:
 
 ## A town's tally for one day. C2: "cart" = cart work left, "by_cart" = units that went by cart,
 ## "cart_blocked" = units a cart would have taken had steps not closed the way.
-static func start(porters: int, mule_count: int, cart_count := 0) -> Dictionary:
+## Mules plan C1 (v1.191): `locks` = {building key: mules locked to it}. A locked mule's work is kept apart
+## ("locked": {key: work left}) and is spent only on goods going into or out of that building; the rest of
+## the mules roam ("mule"). No more mules are locked than the town has.
+static func start(porters: int, mule_count: int, cart_count := 0, locks := {}) -> Dictionary:
 	ready()
-	return {"porters": porters, "mules": mule_count, "carts": cart_count, "porter": float(porters) * float(cfg.porter_work), "mule": float(mule_count) * float(cfg.mule_work),
+	var locked := {}
+	var lock_n := {}
+	var taken := 0
+	if bool(cfg.get("locks", true)):
+		for k in locks:
+			var n := clampi(int(locks[k]), 0, mule_count - taken)
+			if n > 0:
+				locked[k] = float(n) * float(cfg.mule_work)
+				lock_n[k] = n
+				taken += n
+	return {"porters": porters, "mules": mule_count, "carts": cart_count, "porter": float(porters) * float(cfg.porter_work), "mule": float(mule_count - taken) * float(cfg.mule_work),
+		"locked": locked, "lock_n": lock_n, "lock_did": {},
 		"cart": float(cart_count) * float(cfg.cart_work), "want": 0.0, "used": 0.0, "waiting": 0, "by_cart": 0, "cart_blocked": 0}
 
 
@@ -68,7 +82,9 @@ static func start(porters: int, mule_count: int, cart_count := 0) -> Dictionary:
 ## (a one-entry list, so it can be drawn down; [] or [0.0] for none). Returns the units carried.
 ## C2: `cart_effort` = the effort of the way a cart can take between the two ends (INF = steps
 ## close every way; -1 = not worked out, no cart).
-static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0) -> int:
+## Mules plan C1: `at` = the keys of the buildings this load leaves or reaches (see key_house, key_service):
+## a mule locked to one of them carries it, before any cart, roaming mule or porter.
+static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0, at: Array = []) -> int:
 	if units <= 0:
 		return 0
 	var w := weight(good)
@@ -87,6 +103,16 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 		left -= n
 		G.own = int(G.own) + n
 		tally.used = float(tally.used) + float(n) * each
+	for k in at:                                               # mules locked to a building at either end
+		if left <= 0 or float(tally.get("locked", {}).get(k, 0.0)) <= 0.0:
+			continue
+		var nl := mini(left, int(floor(float(tally.locked[k]) / each_mule + 0.0001)))
+		tally.locked[k] = float(tally.locked[k]) - float(nl) * each_mule
+		left -= nl
+		G.mule = int(G.mule) + nl
+		G["locked"] = int(G.get("locked", 0)) + nl
+		tally.lock_did[k] = int(tally.lock_did.get(k, 0)) + nl
+		tally.used = float(tally.used) + float(nl) * each
 	if left > 0 and float(tally.get("cart", 0.0)) > 0.0 and cart_effort >= 0.0:
 		if is_inf(cart_effort):
 			tally.cart_blocked = int(tally.cart_blocked) + left
@@ -115,11 +141,75 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 	return units - left
 
 
+## Mules plan C1: a building's key for a lock: a house by its id, a placed thing by where it stands.
+static func key_house(id) -> String:
+	return "h:" + str(id)
+
+
+static func key_service(at: Vector2) -> String:
+	return "s:%d,%d" % [int(round(at.x * 10.0)), int(round(at.y * 10.0))]
+
+
+## The work the locked mules have left, all together.
+static func locked_left(tally: Dictionary) -> float:
+	var t := 0.0
+	for k in tally.get("locked", {}):
+		t += float(tally.locked[k])
+	return t
+
+
+## How many mules are locked, by a town's book (book.mule_locks = {key: n}).
+static func locked_count(book: Dictionary) -> int:
+	var n := 0
+	for k in book.get("mule_locks", {}):
+		n += int(book.mule_locks[k])
+	return n
+
+
+## Lock one more mule to a building (steps +1) or free one (-1). `mules` = all the town has. Returns how
+## many are locked to it now. A mule is only locked while one roams free.
+static func lock(book: Dictionary, key: String, steps: int, mules: int) -> int:
+	ready()
+	if not book.has("mule_locks"):
+		book["mule_locks"] = {}
+	var now := int(book.mule_locks.get(key, 0))
+	var free := mules - locked_count(book)
+	var next := clampi(now + steps, 0, now + maxi(0, free))
+	if next <= 0:
+		book.mule_locks.erase(key)
+	else:
+		book.mule_locks[key] = next
+	return maxi(0, next)
+
+
+## The locks that still hold: only for buildings that still stand (`keys` = {key: true}), and never more
+## than the town's mules (a stable taken away frees the last locked first). Stale ones are dropped.
+static func locks_live(book: Dictionary, keys: Dictionary, mules: int) -> Dictionary:
+	ready()
+	var out := {}
+	if not bool(cfg.get("locks", true)):
+		return out
+	var left := mules
+	var L: Dictionary = book.get("mule_locks", {})
+	for k in L.keys():
+		if not keys.has(k):
+			L.erase(k)
+			continue
+		var n := mini(int(L[k]), left)
+		if n <= 0:
+			L.erase(k)
+			continue
+		L[k] = n
+		out[k] = n
+		left -= n
+	return out
+
+
 ## The work left over in a tally, by hand.
 static func left(tally: Dictionary) -> float:
 	if tally.is_empty():
 		return INF
-	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) + float(tally.get("cart", 0.0))
+	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) + float(tally.get("cart", 0.0))   # a locked mule's spare work is not the town's to use
 
 
 ## How fast houses go up, as a share of the plain speed, when `sites` of them are going up and
@@ -154,6 +244,14 @@ static func words(tally: Dictionary) -> String:
 		t += "\nBy cart today: %d." % int(tally.by_cart)
 		if int(tally.cart_blocked) > 0:
 			t += " Steps closed the way for %d more: a cart needs a lane with no steps from end to end (draw a gentler one)." % int(tally.cart_blocked)
+	var ln := 0
+	for k in tally.get("lock_n", {}):
+		ln += int(tally.lock_n[k])
+	if ln > 0:
+		var did := 0
+		for k in tally.get("lock_did", {}):
+			did += int(tally.lock_did[k])
+		t += "\n%d of the mules %s locked to a building (%d roam free); the locked carried %d today." % [ln, "is" if ln == 1 else "are", int(tally.mules) - ln, did]
 	t += "\nToday's carrying: %d wanted, %d done" % [roundi(float(tally.want)), roundi(float(tally.used))]
 	t += "; %d left waiting." % int(tally.waiting) if int(tally.waiting) > 0 else "; nothing waits."
 	return t
