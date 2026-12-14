@@ -33,6 +33,7 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
    icons, a good tracked on the map).
 9. **G · Changing plots by hand** (added 14 Dec, after Part T: pick plots, reshape, merge, delete; then Fewer
    plots and More plots).
+10. **M · A small mule stable** (added 14 Dec, the very last: half the footprint, one mule, a third of the price).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -726,6 +727,35 @@ by this tool (R1 stands).
 
 **Left out on purpose (do not build):** drawing a new plot from nothing on bare ground; changing a plot that is
 approved or has a house; curved plot edges.
+
+---
+
+## Part M · A small mule stable (the very last, after Part G)
+
+Added by Adam on 14 Dec 2026: "I need a smaller footprint mule stable for really steep terrain, maybe half
+current size, similar to lime kiln or this photo." His photo is `docs/progress/small-stable/adam-reference.png`:
+a tiled building seen from above, with a black box he drew round about half of it. The stable today
+(`kit_buildings3.json`) is 9.3 x 5.7 m with its lean-to, holds `mules_per_stable` 3 mules and costs 70 coin.
+
+- [ ] **M1 · The small mule stable.**
+  - A second building beside the big stable, which stays as it is. Its own name in the build menu (Claude's
+    pick: "small mule stable").
+  - **About half the footprint** (Adam): roughly 4.5 x 5.5 m all in, about the lime kiln's ground. No lean-to.
+    Check it against the lime kiln's real size once Part E is merged.
+  - **One mule** (Adam). **A third of the big stable's price** (Adam), rounded, and its upkeep worked out the
+    same way from the big one's; both as data.
+  - A new model made the way the big one was (`tools/kit/props/buildings3.py`, same conventions, the shared
+    outside textures, no new texture files): the same family of building, one open stall under a timber lintel,
+    a small hay loft over it, tiled roof. Solid rubble footing down the slope, as the other buildings, since
+    steep ground is what it is for.
+  - It counts as a mule stable everywhere the rules ask for one (carrying, C1's pool and locks, the pop-up, the
+    top bar's mules free, the fresh-start town's own choice of when to build one): read mules from each stable's
+    own number, not one number for every stable.
+  - It snaps to the lane with its door facing it and can be placed on ground too steep for the big one (R8's
+    rules; say in the review how steep each will take).
+  *Done when* pictures show it beside the big stable and beside a house for size, on a steep lane in a real town,
+  a town with one small stable has 1 mule and carries what 1 mule should, a town with one of each has 4, and an
+  old save loads with its stables unchanged.
 
 ---
 
