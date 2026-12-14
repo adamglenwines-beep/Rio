@@ -263,7 +263,7 @@ unapproved plots are planned.
 
 ## Part A · Market rules
 
-- [ ] **A1 · Daily selling cap per good, per market.**
+- [x] v1.183 **A1 · Daily selling cap per good, per market.**
   Each market has a list of goods with one whole number each: the most it may sell in a day.
   Blank = no limit (as now). Zero = that good is not sold at this market at all. No percentages, no fractions.
   What is not sold stays in the store house, so a boat route can take it.

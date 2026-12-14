@@ -2620,6 +2620,29 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.183 · A market can hold goods back for the boats (14 Dec 2026; carrying and markets plan, A1)
+
+- **What it is.** Each town's market has a list: the most it may sell of each good in a day. No number means no
+  limit, as before. Zero means that good is not sold there at all. What is not sold stays in the store house (or
+  on the stall if the town has no store house), so a boat route or the trade post can take it.
+- **Where to set it.** Click the town's well. The town card has a third tab, MARKET. It lists every good the town
+  has a stall for, with its picture, how many were sold today, and - and + buttons. From "no limit", + gives 5 and
+  - gives "not sold". The x button takes the cap away.
+- **The rule.** `scripts/market.gd`; numbers in `data/market.json` (first click, step, highest cap). The caps are
+  kept in the town's book (`caps`) and so in the save. `Trades.work` stops selling a good once the day's cap is
+  reached, and a store house passes no more than the cap on to the stalls. A family that makes the good still
+  eats its own. A good kept in the town's stock (salted fish, plain cloth, luxuries) simply stays in the stock.
+- **Off switch.** Test tools, "Market selling caps", or `--nocaps`.
+- **Checked.** `tests/market_test.gd` (29 checks): a capped good sells no more than its cap, a zero good does not
+  sell, a blank good sells as before, and the held lemons leave on a boat route. In the scripted game
+  (`--markettest`): fish in Porto Vecchio sold 24 with no cap, 0 with a cap of 0, 2 with a cap of 2 (22 left for
+  the boats), the cap was found in the save, and 24 again once cleared. Fresh-start game PASS, save test PASS.
+- **Not done / honest notes.** One list per town for now; part B gives each piazzetta its own. The test presses
+  the card's buttons directly, not with the mouse: mouse clicks on the town card's tabs do not land in a headless
+  run, and the older `--wellclick` test fails for the same reason (it failed before this version too). Lemons kept
+  under a cap for more than a week still spoil if no boat comes.
+- **Picture:** `docs/progress/v1.183/market-tab.jpg`.
+
 ## v1.182 · A house and its annex are one box (14 Dec 2026; carrying and markets plan, R10)
 Adam: a small triangle beside a house "seems to show a tiny little triangle house, but I think it's actually part
 of the other one ... drawing these two as one box would be good."

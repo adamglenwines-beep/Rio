@@ -3521,6 +3521,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.183 · A market can hold goods back for the boats (A1)
+- **What:** a daily selling cap per good for each town's market, set on a new MARKET tab of the town card (click the well). Blank = no limit, 0 = not sold. What is over the cap stays in the store house for a boat route.
+- **Readings taken:** (1) one list per town until part B makes each piazzetta a market; (2) a family that makes the good still eats its own, the cap is on what the stalls sell; (3) from "no limit" the + button gives 5 and the - button gives 0; (4) a store house passes only the cap's worth on to the stalls, so carriers are not used for goods that will not be sold; (5) a good kept in the town's stock stays in the stock.
+- **Checked:** `tests/market_test.gd` 29 checks, 0 failed; `--markettest` PASS (fish 24 / 0 / 2 / 24, cap found in the save); every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Worse / not done:** the in-game test presses buttons directly because mouse clicks on the card's tabs do not land in a headless run; `--wellclick` fails for that reason and did before this version. Not fixed.
+
 ### Planner review (P1) · report only, no new version
 - **What:** `claude/planner-review.md`: every rule the plot planner follows, in plain words and in order (46 rules); a picture of each odd case with its cause; Adam's two examples explained; ten tick-box questions. Pictures in `docs/progress/planner-review/`.
 - **Changed in the game:** nothing. The label stays v1.182.
