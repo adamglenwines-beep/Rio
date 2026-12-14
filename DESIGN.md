@@ -387,6 +387,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   outpost, the trade ship) come and go from beyond it, and carriers bring their goods to its pier's landing.
   A harbour with no dockhouse uses the far end of its first dock or pier, so a young town is not stuck. A
   dockhouse from an old save stays where it is and counts. Quays are left for a later town level.
+- **The top bar (v1.201).** One thin row of pictures with numbers, after Manor Lords: no words, no headings.
+  The town's name and level on a plate in the middle. Left of it people and needs: families with the free
+  ones in green, room for more, porters and mules free of total, boats free by kind, approval, and water,
+  food, fuel, faith as percentages. Right of it coin with its change a day, the building materials as what
+  is spare (held less promised), a count of things that are stuck (hidden at zero), the clock, Menu and Map.
+  Green = free; orange = short or missing. Each item has a short hover panel whose lines can be clicked to go
+  to the cause. Test tools is in the Menu.
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
   both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at

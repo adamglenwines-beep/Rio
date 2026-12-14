@@ -1229,13 +1229,21 @@ func _bar_fill_hover(id: String) -> void:
 		n += 1
 
 
+var _mouse := Vector2(-1, -1)             # where the mouse last was, from its own events
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouse:
+		_mouse = (e as InputEventMouse).position
+
+
 ## The hover panel: it opens under the item after a short wait and stays while the mouse is on the item or
 ## on the panel, so its lines can be clicked.
 func _bar_hover(delta: float) -> void:
 	if _hover_id == "":
 		return
 	var b: Button = bar_items[_hover_id]
-	var mp := get_viewport().get_mouse_position()
+	var mp := _mouse
 	var keep := float(TownBar.cfg.keep)
 	var on_item := b.is_visible_in_tree() and b.get_global_rect().grow(2.0).has_point(mp)
 	var on_panel := hover_panel.visible and hover_panel.get_global_rect().grow(keep).has_point(mp)

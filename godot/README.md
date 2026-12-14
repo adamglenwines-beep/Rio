@@ -2620,6 +2620,83 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.201 · The new top bar (14 Dec 2026; carrying and markets plan, T1)
+
+- **One thin row of pictures with numbers, no words.** The town's name is on a plate in the middle with its
+  level beside it. The bar shows the town you are in; a click on the name plate goes to the next town, as
+  before.
+- **Left of the name, in this order:**
+  - **Families**: the total, and beside it in green how many are **free** (no trade, and not at the
+    boatyard or in an outpost crew).
+  - **Room for more** (house picture): how many more families the approved plots and houses can take.
+    Orange at 0.
+  - **Porters** and **mules**: free of total today ("4/6").
+  - **Boats by kind**: gozzo, tartana, leudo, each free of total. A kind the town has none of is left out.
+  - **Approval**, then **water, food, fuel, faith** as percentages.
+- **Right of the name:**
+  - **Coin**, with yesterday's change beside it, green if up and orange if down.
+  - **Stone, wood, lime, tiles**: what is **spare** = held, less what is promised. Promised = the goods
+    for houses you have approved to move up, and the stone still owed to a town being founded. (Everything
+    else in the game is paid at once, so nothing else is ever owed.)
+  - **Stuck**: a count of things that cannot go on (a route with no free berth, families waiting with no
+    room, a house short of a material, goods waiting for a carrier, and the rest of the day's reasons).
+    Hidden at zero.
+  - The clock, Menu and Map.
+- **Colours:** a free count is green; a number that is short or missing is orange (`ui.json` colours `good`
+  and `short`, both checked for contrast).
+- **Hover panels**, plain and short. Families: the count by trade, the free ones, room for more. Boats:
+  each kind by what it is doing (fishing, on which route, serving an outpost, free) and the berths in use.
+  Materials: held, promised and spare for each. The name: its level and each thing the next level still
+  asks for with how far along it is. Stuck: one line for each thing.
+- **The panel stays open while the mouse is on it**, so its lines can be clicked. A line with a place takes
+  the camera there; a material's line opens the Production screen at that good.
+- **A click on a number:** families goes to a free family's house (click again for the next); a boat goes
+  to the dock; coin, stone, wood, lime, tiles, food and fuel open the Production screen; stuck goes to the
+  first cause, then the next.
+- **Claude's picks (questions for Adam):** no headings over the groups; **Test tools moved into the Menu**;
+  no day number on the bar. The version label on the bar is cut to its number ("v1.201"); hover it, or open
+  the Menu, for the full name.
+- **Stand-ins until T2:** porter, mule, tartana, leudo, lime, tiles, approval and stuck have no picture
+  yet, so a few letters stand in ("Por", "Mul", "Tar", "Leu", "Lim", "Til", "App", "!"). The gozzo uses the
+  `fishing` picture and room uses `home`. T2 (next) makes the pictures.
+- **Where it is in the code:** the numbers are rules with no drawing in `scripts/town_bar.gd`;
+  `PlotField.bar_facts(town)` gathers the facts; `game_ui.gd` draws them. Every size, order and word is in
+  `data/ui.json` `top_bar`.
+- **Tested through the real screen by input events:** `--bartest`, in a real window after the whole
+  scripted game: **PASS**. It checks the bar at four window sizes (1280 x 720,
+  1600 x 900, 1908 x 1000, 1920 x 1080): one row, nothing cut off, room to spare. It counts the free
+  families, the carriers and the boats another way and compares them with the bar. It opens every hover
+  panel with the mouse, clicks a stuck line and the stuck number (the camera moves to the cause), clicks
+  stone (the Production screen opens at stone), clicks families (the camera goes to a free family's house),
+  opens the Menu and clicks Test tools, and clicks the name plate (the bar changes to the next town).
+- **What that run did not prove (honest).** Porto Vecchio had no free family at the end of the scripted game
+  (77 families, 4 with no trade, all 4 at a post), so the click on families had nowhere to go there; the
+  second town showed 9 free. Nothing was promised in that game, so spare equalled held on the screen; spare
+  = held less promised with real amounts is checked in the rule test.
+- **Also checked.** `tests/town_bar_test.gd` 26 checks (free families, free of total, boats by kind, spare
+  = held less promised, the stuck list, every hover panel's words, the two colours' contrast); every rule
+  test 0 failed (59 files); fresh-start game PASS. Working the bar's numbers out takes about 1 ms for a
+  town of 77 families (`--bartime`), twice a second.
+- **Off switch:** `--oldbar`, or `ui.json` `top_bar.on` false: the bar from before v1.201.
+- **Also in this version:** the scripted game's side pier is 19.2 m (was 12 m). Since v1.200 the dockhouse
+  takes the berth at the dock's head, which left Porto Vecchio one berth short and one route waiting every
+  day. The dock panel no longer says "5 of 4 berths in use"; it says at most "4 of 4".
+- **What got worse, and what is not done (honest).**
+  - Letters stand in for eight pictures until T2.
+  - "Promised" is small in this game: only approved upgrades and founding sites. A new house's goods are
+    paid when the family arrives, so they are never shown as promised.
+  - Porters and mules "free" is today's count from the carrying rules (total less those whose day is used),
+    so it changes once a day, not as carriers walk.
+  - The free count takes off boatyard families and outpost crews. Porters are the same families as the
+    free ones: a family with no trade carries goods and is still counted as free.
+  - "Stuck" lists every reason the day's records hold, so it also counts milder things such as "the boat
+    sailed empty: no spare fish".
+  - Room for more, porters, mules and approval have no click action; water and faith neither.
+  - The hover panel covers the goal card while it is open.
+  - The name plate cuts a long name short when the plate is full ("Cala dello Spalmatoio").
+- **Pictures:** `docs/progress/v1.201/` (`bar-at-four-window-sizes.png`, `window-*.jpg`, `hover-*.jpg`,
+  `after-stuck-click.jpg`, `menu.jpg`, `second-town.jpg`).
+
 ## v1.200 · The dockhouse stands on a pier (14 Dec 2026; carrying and markets plan, H3)
 
 - **Where it goes.** The dockhouse is no longer placed on the shore. It stands on a dock or a pier: click

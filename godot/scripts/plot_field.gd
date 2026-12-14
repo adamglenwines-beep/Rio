@@ -2453,7 +2453,7 @@ func berth_words(tid: int) -> String:
 	var parts := []
 	for k in Routes.cfg.boats:
 		parts.append("%s %d" % [str(Routes.cfg.boats[k].name), int(B.by[k])])
-	return "Berths: %d of %d in use. Deep enough for: %s. The deepest berth has %s m of water." % [int(B.used), int(B.total), ", ".join(parts), Routes._m(float(B.deepest))]
+	return "Berths: %d of %d in use. Deep enough for: %s. The deepest berth has %s m of water." % [mini(int(B.used), int(B.total)), int(B.total), ", ".join(parts), Routes._m(float(B.deepest))]
 
 
 ## B1, X1: raise a dockhouse one level, paid from the active town's purse and stone. "" or why not.

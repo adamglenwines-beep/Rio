@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.200 · The dockhouse stands on a pier"
+const VERSION := "v1.201 · The new top bar"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1716,6 +1716,16 @@ func _ready() -> void:
 		if arg == "--nopiers":                                # plan H1: no Pier tool
 			Piers.ready()
 			Piers.cfg.on = false
+		if arg == "--bartime" and field and not Engine.has_meta("bt"):   # plan T1: with --freshstart, no window: what the bar's numbers cost to work out
+			Engine.set_meta("bt", true)
+			for t_id in Towns.ids():
+				var t0 := Time.get_ticks_usec()
+				for k in 20:
+					field.bar_facts(int(t_id))
+				var F: Dictionary = field.bar_facts(int(t_id))
+				print("Bar time: %s: %.2f ms for the bar's numbers (20 goes); families %d free %d; stuck %d: %s; %s" % [str(Towns.book(int(t_id)).name), (Time.get_ticks_usec() - t0) / 20000.0, int(F.families.total), int(F.families.free), (F.stuck as Array).size(), str((F.stuck as Array).map(func(x): return str(x.words).left(70))), str(F.boats.berths).left(60)])
+		if arg == "--bartest" and field:                      # plan T1 (v1.201): with --freshstart (the whole scripted game), under xvfb (screen 1920x1080): the top bar by input events
+			_bar_test()
 		if arg == "--dockhousetest" and field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
 			_dockhouse_test()
 		if arg == "--dockhouserules" and field:               # plan H3: with --freshstart --freshdays=12, no window: an old save's shore dockhouse still counts
@@ -8886,6 +8896,256 @@ func _dockhouse_test() -> void:
 	out.append("Remove tool: a click on the pier under the dockhouse: %s ('%s'); a click on the dockhouse: %s" % ["kept" if kept else "TAKEN", kept_words, "taken away" if gone else "STILL THERE"])
 	field.set_tool("select")
 	print("Dockhouse test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
+func _bar_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--barshots="):
+			for i in 5:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--barshots=") + tag + ".png")
+
+
+## Move the mouse onto a bar item and wait for its hover panel; returns its lines' words joined by " | ".
+func _bar_hover(id: String) -> String:
+	var gu: GameUI = field.game_ui
+	await _in_move(Vector2(800, 450))
+	for fr in 3:
+		await get_tree().process_frame
+	var b: Button = gu.bar_items[id]
+	await _in_move(b.get_global_rect().get_center())
+	await _in_move(b.get_global_rect().get_center() + Vector2(1, 0))
+	for fr in 8:
+		await get_tree().process_frame
+	if not gu.hover_panel.visible:
+		return ""
+	var t := PackedStringArray()
+	for c in gu.hover_box.get_children():
+		t.append(str(c.get("text")))
+	return " | ".join(t)
+
+
+func _bar_num(id: String, part := "a") -> String:
+	return str((field.game_ui.bar_parts[id][part] as Label).text)
+
+
+## Plan T1 (v1.201): the new top bar in the whole scripted game, by input events. --barshots=<prefix>.
+func _bar_test() -> void:
+	if Engine.has_meta("bar_done"):
+		return
+	Engine.set_meta("bar_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var gu: GameUI = field.game_ui
+	field.set_tool("select")
+	field.close_picker()
+	field.show_town(0)
+	gu.update()
+	for fr in 6:
+		await get_tree().process_frame
+	var tid: int = Towns.active
+	# 1. one row, nothing cut off, at each window size
+	var bar: Control = gu.find_child("TopBar", true, false)
+	for sz in [Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1908, 1000), Vector2i(1920, 1080)]:
+		get_window().size = sz
+		for fr in 10:
+			await get_tree().process_frame
+		gu.update()
+		for fr in 4:
+			await get_tree().process_frame
+		var view := get_viewport().get_visible_rect().size
+		var faults: int = gu.check(bar)
+		var ys := {}
+		var right_end := 0.0
+		var shown := 0
+		for id in gu.bar_items:
+			var bi: Button = gu.bar_items[id]
+			if bi.is_visible_in_tree():
+				shown += 1
+				ys[int(round(bi.global_position.y))] = true
+				right_end = maxf(right_end, bi.get_global_rect().end.x)
+				var bx: Control = gu.bar_parts[id].box if gu.bar_parts.has(id) else null
+				if bx != null and bx.get_combined_minimum_size().x > bi.size.x + 0.5:
+					faults += 1
+		var spare_px: float = (gu.find_child("Left", true, false) as Control).size.x - (gu.find_child("Left", true, false) as HBoxContainer).get_combined_minimum_size().x \
+			+ (gu.find_child("Right", true, false) as Control).size.x - (gu.find_child("Right", true, false) as HBoxContainer).get_combined_minimum_size().x
+		var good: bool = faults == 0 and ys.size() == 1 and bar.size.y <= float(GameUI.cfg.sizes.bar_height) + 0.5 and (gu.map_btn as Control).get_global_rect().end.x <= view.x + 0.5 and spare_px > 40.0
+		ok = ok and good and get_window().size == sz
+		out.append("window %d x %d (laid out at %d x %d): %d items in %d row, bar %d high, %d faults, %d points to spare: %s" % [get_window().size.x, get_window().size.y, int(view.x), int(view.y), shown, ys.size(), int(bar.size.y), faults, int(spare_px), "fits" if good else "DOES NOT FIT"])
+		await _bar_shot("size-%dx%d" % [sz.x, sz.y])
+	get_window().size = Vector2i(1600, 900)
+	for fr in 10:
+		await get_tree().process_frame
+	gu.update()
+	# 2. the numbers against the town's real ones, counted here another way
+	var sellers := {}
+	for stl in field.trade.get("stalls", []):
+		sellers[str(stl.seller)] = true
+	var no_trade := 0
+	for h in field.plots.houses:
+		if h.kind != "annex" and str(h.get("use", "")) == "home" and int(h.get("town", 0)) == tid and not sellers.has(field.house_id(h)):
+			no_trade += int(Play.homes.get(Play.plot_id(h), 0))
+	var posts := 0
+	for sv in field.services:
+		if str(sv.kind) == "boatyard" and int(sv.get("town", 0)) == tid and not sv.has("site"):
+			posts += 1
+		if sv.has("outpost") and int(sv.outpost.home) == tid:
+			posts += int(sv.outpost.get("workers", 0))
+	var free_real: int = maxi(0, no_trade - mini(posts, no_trade))
+	var g_fam: bool = _bar_num("families") == str(Play.families(tid)) and _bar_num("families", "b") == str(free_real)
+	ok = ok and g_fam
+	out.append("families: the bar says %s, free %s; counted here: %d families, %d with no trade less %d at a post = %d free: %s" % [_bar_num("families"), _bar_num("families", "b"), Play.families(tid), no_trade, posts, free_real, "match" if g_fam else "DIFFER"])
+	var ct: Dictionary = Chain.carry_today(field, tid)
+	var g_car: bool = _bar_num("porters") == str(int(ct.porters) - int(ct.busy_porters)) and _bar_num("porters", "b") == "/%d" % int(ct.porters) and _bar_num("mules") == str(int(ct.mules) - int(ct.busy_mules)) and _bar_num("mules", "b") == "/%d" % int(ct.mules)
+	ok = ok and g_car
+	out.append("carriers: the bar says porters %s%s, mules %s%s; today's carrying: %d of %d porters busy, %d of %d mules busy: %s" % [_bar_num("porters"), _bar_num("porters", "b"), _bar_num("mules"), _bar_num("mules", "b"), int(ct.busy_porters), int(ct.porters), int(ct.busy_mules), int(ct.mules), "match" if g_car else "DIFFER"])
+	var owned: Dictionary = field.boat_book(tid).get("boats", {})
+	var busy := {}
+	for r in Routes.list:
+		if int(r.from) == tid and not Routes.is_land(r):
+			busy[str(r.boat)] = int(busy.get(str(r.boat), 0)) + 1
+	for sv in field.services:
+		if sv.has("outpost") and int(sv.outpost.home) == tid:
+			busy[str(sv.outpost.boat)] = int(busy.get(str(sv.outpost.boat), 0)) + 1
+	var away: Dictionary = Chart.boats_away(tid)
+	for k in away:
+		busy[k] = int(busy.get(k, 0)) + int(away[k])
+	busy["gozzo"] = int(busy.get("gozzo", 0)) + int(field.trade_by.get(tid, {}).get("hulls_used", 0))
+	var g_boat := true
+	var boat_words := PackedStringArray()
+	for kind in TownBar.cfg.boats:
+		var bi2: Button = gu.bar_items[kind]
+		var n_own := int(owned.get(kind, 0))
+		if n_own <= 0:
+			g_boat = g_boat and not bi2.visible
+			boat_words.append("%s: none, left out" % kind)
+		else:
+			var fr_real: int = clampi(n_own - int(busy.get(kind, 0)), 0, n_own)
+			g_boat = g_boat and bi2.visible and _bar_num(kind) == str(fr_real) and _bar_num(kind, "b") == "/%d" % n_own
+			boat_words.append("%s: bar %s%s, counted %d free of %d" % [kind, _bar_num(kind), _bar_num(kind, "b"), fr_real, n_own])
+	ok = ok and g_boat
+	out.append("boats: %s: %s" % ["; ".join(boat_words), "match" if g_boat else "DIFFER"])
+	# spare = held less promised: a house approved to move up promises its goods
+	var bk := Towns.book(tid)
+	var before := {}
+	for g in TownBar.cfg.materials:
+		before[g] = int(bk.stock.get(g, 0))
+	var promised: Dictionary = field.bar_promised(tid)
+	var g_sp := true
+	var sp_words := PackedStringArray()
+	for g in TownBar.cfg.materials:
+		var want: int = int(before[g]) - int(promised.get(g, 0))
+		g_sp = g_sp and _bar_num(g) == TownBar.short(want)
+		sp_words.append("%s held %d promised %d bar %s" % [g, int(before[g]), int(promised.get(g, 0)), _bar_num(g)])
+	ok = ok and g_sp
+	out.append("building materials, spare = held less promised: %s: %s" % ["; ".join(sp_words), "match" if g_sp else "DIFFER"])
+	var g_coin: bool = _bar_num("coin") == TownBar.short(int(bk.purse))
+	ok = ok and g_coin
+	out.append("coin: bar %s %s, purse %d: %s" % [_bar_num("coin"), _bar_num("coin", "b"), int(bk.purse), "match" if g_coin else "DIFFER"])
+	# 3. each hover panel, opened by the mouse
+	var reads := true
+	for want in [["families", "Families"], ["room", "Families"], ["porters", "Porters:"], ["mules", "Mules:"], ["gozzo", "Gozzo:"], ["approval", "Approval"], ["water", "Water"], ["food", "Food"], ["fuel", "Fuel"], ["faith", "Faith"],
+			["town", "level %d of" % int(bk.get("level", 1))], ["coin", "Coin"], ["stone", "Stone: held"], ["wood", "Wood: held"], ["lime", "Lime: held"], ["tiles", "Tiles: held"]]:
+		if not (gu.bar_items[want[0]] as Control).is_visible_in_tree():
+			continue
+		var words := await _bar_hover(str(want[0]))
+		var good2: bool = words.contains(str(want[1])) and gu.check(gu.hover_panel) == 0
+		reads = reads and good2
+		if not good2 or str(want[0]) in ["families", "gozzo", "stone", "town"]:
+			out.append("hover %s: %s: '%s'" % [str(want[0]), "reads right" if good2 else "WRONG", words.left(330)])
+		if str(want[0]) in ["families", "gozzo", "stone", "town"]:
+			await _bar_shot("hover-" + str(want[0]))
+	ok = ok and reads
+	out.append("every hover panel opened by the mouse and read right: %s" % reads)
+	# 4. stuck: a click on a line moves the camera to its cause
+	var F: Dictionary = gu.bar_facts
+	var stuck_n: int = (F.stuck as Array).size()
+	if stuck_n == 0:                                          # nothing is stuck in this game: stop a route's berth so one thing is
+		for r in Routes.list:
+			if int(r.from) == tid and not Routes.is_land(r) and stuck_n == 0:
+				r["no_berth"] = true
+				r["berth_town"] = tid
+				stuck_n = 1
+		gu.update()
+		for fr in 3:
+			await get_tree().process_frame
+		F = gu.bar_facts
+	var g_st := false
+	var st_words := "nothing stuck"
+	if (F.stuck as Array).size() > 0 and (gu.bar_items["stuck"] as Control).is_visible_in_tree():
+		cam.target = Vector3(-300, 0, -300)
+		var sw := await _bar_hover("stuck")
+		await _bar_shot("hover-stuck")
+		var line: Button = null
+		for c in gu.hover_box.get_children():
+			if c is Button and line == null:
+				line = c
+		if line != null:
+			var want_words: String = line.text
+			var at := Vector2.ZERO
+			for s2 in F.stuck:
+				if str(s2.words) == want_words and s2.has("at"):
+					at = s2.at
+			var target: Vector2 = line.get_global_rect().get_center()
+			await _in_move(target)
+			await _in_click(target)
+			for fr in 4:
+				await get_tree().process_frame
+			var moved: bool = Vector2(cam.target.x, cam.target.z).distance_to(at) < 1.0
+			cam.target = Vector3(-300, 0, -300)
+			await _in_click((gu.bar_items["stuck"] as Button).get_global_rect().get_center())
+			for fr in 4:
+				await get_tree().process_frame
+			var moved2: bool = Vector2(cam.target.x, cam.target.z).distance_to(Vector2(-300, -300)) > 50.0
+			g_st = moved and moved2 and _bar_num("stuck") == str((F.stuck as Array).size()) and sw.contains("Cannot go on")
+			st_words = "the bar says %s; the panel has one line each (%d); a click on the line '%s' moved the camera to its cause: %s; a click on the number moved it too: %s" % [_bar_num("stuck"), (F.stuck as Array).size(), want_words.left(90), moved, moved2]
+			await _bar_shot("after-stuck-click")
+	ok = ok and g_st
+	out.append("stuck: %s" % st_words)
+	# 5. a click on a number opens the right screen; a free family's house
+	await _in_click((gu.bar_items["stone"] as Button).get_global_rect().get_center())
+	for fr in 5:
+		await get_tree().process_frame
+	var g_prod: bool = gu.production.visible and str(gu.production.good) == "stone"
+	gu.production.visible = false
+	var g_free := true
+	if not (F.families.free_at as Array).is_empty():
+		cam.target = Vector3(-300, 0, -300)
+		await _in_click((gu.bar_items["families"] as Button).get_global_rect().get_center())
+		for fr in 4:
+			await get_tree().process_frame
+		g_free = Vector2(cam.target.x, cam.target.z).distance_to(F.families.free_at[0]) < 1.0
+	ok = ok and g_prod and g_free
+	out.append("a click on stone opened the production screen at stone: %s; a click on families went to a free family's house: %s" % [g_prod, g_free])
+	# 6. Test tools is in the Menu; the name plate switches town
+	await _in_move(Vector2(800, 450))
+	await _in_click((gu.menu_btn as Control).get_global_rect().get_center())
+	for fr in 4:
+		await get_tree().process_frame
+	var tt: Button = gu.menu.find_child("TestTools", true, false)
+	var g_menu: bool = gu.menu.visible and tt != null and tt.is_visible_in_tree() and gu.find_child("TopBar", true, false).find_child("TestTools", true, false) == null
+	await _bar_shot("menu")
+	if g_menu:
+		await _in_click(tt.get_global_rect().get_center())
+		for fr in 6:
+			await get_tree().process_frame
+		g_menu = gu.test_open
+		gu.set_test(false)
+	gu.menu.visible = false
+	var fam0 := _bar_num("families")
+	var name0: String = gu.town_btn.text
+	await _in_click((gu.town_btn as Control).get_global_rect().get_center())
+	for fr in 6:
+		await get_tree().process_frame
+	gu.update()
+	for fr in 3:
+		await get_tree().process_frame
+	var g_town: bool = Towns.active != tid and gu.town_btn.text != name0 and _bar_num("families") == str(Play.families(Towns.active))
+	ok = ok and g_menu and g_town
+	out.append("Menu: Test tools is there and opens by a click, and is no longer on the bar: %s; a click on the name plate went from '%s' (families %s) to '%s' (families %s): %s" % [g_menu, name0, fam0, gu.town_btn.text, _bar_num("families"), g_town])
+	await _bar_shot("second-town")
+	print("Bar test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

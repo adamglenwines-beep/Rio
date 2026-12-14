@@ -608,7 +608,7 @@ unassigned families and unassigned livestock shown beside the totals, goods fold
 hover, total against surplus) and Foundation (the same in grouped boxes; a right-click on a resource tracks it in
 the world).
 
-- [ ] **T1 · The new top bar.**
+- [x] v1.201 **T1 · The new top bar.**
   One thin row, **icons with numbers, not words** (Adam, of a first mockup with labels: "this is very text heavy";
   he then sent Manor Lords' bar as the example). The game's own icons (`godot/ui/icons/`). The town's name in a
   plate in the middle with its level beside it. Left of the name, people and needs; right of it, coin and goods,
