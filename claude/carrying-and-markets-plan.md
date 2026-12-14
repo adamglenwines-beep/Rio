@@ -26,6 +26,7 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 3. **C · Mules.**
 4. **D · Carts and cart roads.**
 5. **E · Lime kiln model and smoke** (merge branch `kit-limekiln`; added 14 Dec).
+6. **S · Speed review** (read-only, the very last chunk; added 14 Dec; brief in `claude/speed-review-brief.md`).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -456,6 +457,28 @@ Added by Adam on 14 Dec 2026. The work is already built on branch `kit-limekiln`
   - Publish as its own version, "Lime kiln and its smoke". Details are in the branch's `godot/README.md` section.
   *Done when* the merge is on `godot-v1`, the smoke check passes, the pictures are in the review entry with an
   honest note on the puffs, and a kiln is seen smoking on a real burn day.
+
+---
+
+## Part S · Speed review (read-only, the very last chunk)
+
+Added by Adam on 14 Dec 2026, to be done at the end of this run. He is enjoying the game, but "running performance
+and lag makes it unplayable": a long three-town game slowed right down until he reloaded it, there is a long hang
+every night, and approving a single plot hung for 5 to 6 seconds.
+
+- [ ] **S1 · Measure, report and suggest. Change nothing in the game.**
+  The whole brief is `claude/speed-review-brief.md`: read it and do what it says. It was written for a separate
+  session, so read its "Rules" this way for this run: this chunk is read-only for the game (no change to game code
+  or data reaches `godot-v1` or `main`, no new version label); temporary measuring code stays on a scratch branch
+  (`scratch/speed-review`) and is not merged; the only things published are the report `claude/speed-review.md`,
+  its logs and pictures under `docs/progress/speed-review/`, and anything newly measured in
+  `claude/engine-facts.md`.
+  Measure on the newest `godot-v1`, with everything this run has built in it, and say which of this run's chunks
+  made the night pause or the hang after approving a plot better or worse (R1 changed how plots are stored; R3
+  changed the reach network; R6 took away the paving inside blocks).
+  *Done when* `claude/speed-review.md` is published with the numbers, the causes most costly first, suggestions
+  with the time each should save, its risk and its size, and a tick-box question for each; the game's version label
+  is unchanged; and the handoff asks Adam to copy the report to the project.
 
 ---
 
