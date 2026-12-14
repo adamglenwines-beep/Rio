@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.186 · Draw a piazzetta (B1)
+- **What:** a new tool draws a small rectangular square by three clicks. Levelled, walled where cut, paved, paid by its town (20 coin, 4 stone per 100 square metres, plus levelling stone). Plots line its edges. Never over a house, plot, building or lane.
+- **Checked:** `--piazzettatest` at day 30 PASS (flat and slope; houses and family levels unchanged; over a house refused); save test with both built PASS; every rule test 0 failed; fresh-start game PASS.
+- **Worse / not done:** drawing by mouse not seen by eye (script only); two odd wedge-shaped paved patches beside the flat one; no stall on it and no town-level credit until B2 and B3.
+- **Slip on the way:** the test said no plots faced the piazzetta. The plots were there; the test was counting built houses, not planned plots.
+- **Would tune next:** look at the wedge patches; let the tool take a fourth click for a slanted side if Adam wants shapes other than rectangles.
+
 ### v1.185 · A town with no dock is reached by gozzo (A3)
 - **What:** either end of a sea route with no dock = gozzo only, beached, 4 units a day by porters. Stone and timber no longer need a dock. A bigger-boat route to a dockless town stops and says why.
 - **Readings taken (ask Adam):** (a) a town with no dock may also SEND by gozzo from its beach; since it has no dock to click, the route panel is on a new Boats tab of its town card; (b) beached stone and timber load at the same rate as other goods, 4 a day at each beached end (fewer if the town has few porters: stone is heavy to carry); (c) "harbour" means a dock, a boat ramp does not count; (d) founding boats, outposts, the trading ship and land routes are not changed; (e) with "Boat loading free" switched on (Test tools) the old rule applies, because beaching belongs to the loading rules.

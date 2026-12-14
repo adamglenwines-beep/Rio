@@ -425,6 +425,12 @@
    ],
    "box_name": "brown"
   },
+  "piazzetta": {
+   "name": "piazzetta",
+   "serves": "more room for market stalls; draw it with three clicks",
+   "needs_spring": false,
+   "drawn": true
+  },
   "fish_stall": {
    "name": "fish stall",
    "serves": "fish, if fishing families in reach bring a catch and a plain home in reach gives a seller",

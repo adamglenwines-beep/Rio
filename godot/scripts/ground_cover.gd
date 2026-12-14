@@ -132,7 +132,7 @@ func _paint_wear() -> void:
 		_stamp_poly(h.poly, hr, float(W.house), 1.0)
 	# a town's piazza: paved, nothing grows (W1)
 	for s in field.services:
-		if Towns.is_well(str(s.kind)):
+		if Towns.has_piazza(str(s.kind)):
 			_stamp_poly(Towns.piazza(s.at), 1.5, 1.0, 1.0)
 	# back yards dug into the hill
 	for y in field.yards:

@@ -2620,6 +2620,37 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.186 · Draw a piazzetta (14 Dec 2026; carrying and markets plan, B1)
+
+- **The tool.** Build menu, Town group, "Piazzetta". Three clicks: the two ends of one side, then how deep it
+  goes. A rectangle follows the pointer and the panel shows the price, or the reason it cannot go there.
+  Right-click or Escape starts again.
+- **What the game does.** It levels the ground inside to one height, builds retaining walls wherever the ground
+  was cut or filled, and paves it in the look of its town's main piazza. No well stands on it.
+- **What it costs.** 20 coin, 4 stone for each 100 square metres of paving, and stone for the levelling by the
+  same rule as the main piazza. Paid from the purse and stock of the town it belongs to (the town placed things
+  already go to).
+- **Limits (all in `data/towns.json` `piazzetta`).** Each side 6 to 22 m, no more than 320 square metres, no
+  longer than 2.5 times its width, not in the sea, and not on ground that falls more than 7 m across it.
+- **Houses are never touched.** A piazzetta is refused if it would cover a built house, an approved plot,
+  another building, or cut across a lane. Houses beside it keep their outline and their level.
+- **Plots line its edges** as they do the main piazza (v1.169), except an edge that looks out over a drop or
+  the sea.
+- **Removing it** is refused while a stall stands on it (stalls on piazzettas come with B2).
+- **Where it is.** `PlotField.piazzetta_rect / piazzetta_plan / piazzetta_price / place_piazzetta`;
+  `Towns.is_piazzetta`, `Towns.has_piazza` (a well or a piazzetta: everything that has paving).
+- **Off switch.** Test tools, "Piazzettas", or `--nopiazzettas`: no new one can be drawn; built ones stay.
+- **Checked.** In the scripted game at day 30 (`--piazzettatest`): one on flat ground (0.8 m fall) cost 20 coin
+  and 7 stone, level, 5 plots face it; one on a slope (4.3 m fall), 11 m from a house, cost 20 coin and 14 stone
+  (9 of it levelling), level, 21 stretches of wall, 6 plots face it; all 25 built houses kept their outlines and
+  all 40 families their levels; one drawn over a house was refused. Save test with both built PASS. Every rule
+  test 0 failed; fresh-start game PASS.
+- **Not done / honest notes.** The tool was tested by calling it from a script, not by mouse clicks, so the
+  three-click drawing itself has not been seen working by eye. Beside the flat piazzetta the picture shows two
+  wedge-shaped paved patches where the plots meet at a corner; they look odd. The piazzetta does not count for
+  the town level yet (B3) and cannot hold a stall yet (B2). It is always a rectangle.
+- **Pictures:** `docs/progress/v1.186/piazzetta-flat.jpg`, `piazzetta-slope.jpg`.
+
 ## v1.185 · A town with no dock is reached by gozzo (14 Dec 2026; carrying and markets plan, A3)
 
 - **The rule.** Where either end of a boat route has no dock, the boat must be a gozzo. It is run up the beach

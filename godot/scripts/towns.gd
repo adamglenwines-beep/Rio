@@ -150,6 +150,17 @@ static func is_well(kind: String) -> bool:
 	return on and kind == str(cfg.well)
 
 
+## B1 (v1.186): a piazzetta, a small square the player draws. It has a piazza and no well.
+static func is_piazzetta(kind: String) -> bool:
+	ready()
+	return on and bool(cfg.get("piazzetta", {}).get("on", false)) and kind == str(cfg.piazzetta.kind)
+
+
+## Does this placed thing carry a piazza (levelled, walled, paved, fronted by plots)? A well or a piazzetta.
+static func has_piazza(kind: String) -> bool:
+	return is_well(kind) or is_piazzetta(kind)
+
+
 static func is_stall(kind: String) -> bool:
 	ready()
 	return on and (cfg.stalls as Array).has(kind)
@@ -306,9 +317,9 @@ static func set_radii(services: Array) -> void:
 	well_r = {}
 	shapes = {}
 	for s in services:
-		if is_well(str(s.kind)) and s.has("piazza_r"):
+		if has_piazza(str(s.kind)) and s.has("piazza_r"):
 			well_r[_rkey(s.at)] = float(s.piazza_r)
-		if is_well(str(s.kind)) and s.has("piazza_poly"):
+		if has_piazza(str(s.kind)) and s.has("piazza_poly"):
 			shapes[_rkey(s.at)] = PackedVector2Array(s.piazza_poly)
 
 

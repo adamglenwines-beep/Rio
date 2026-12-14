@@ -337,6 +337,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
   across the paving (v1.176); a path may start or end at its edge.
 - The ground inside a block of lanes is left as the island's own ground: no paving, no levelling (v1.178).
+- **Piazzettas (v1.186).** A small square drawn by hand as a rectangle anywhere in a town: levelled, walled where
+  the ground is cut, paved, paid for in coin and stone by its town, and lined by plots like the main piazza. It
+  goes beside houses, never over them: no house is moved, cut or lowered a level by one.
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
   both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at

@@ -316,6 +316,19 @@
   "front_share": 0.35,
   "sectors": 20
  },
+ "piazzetta": {
+  "about": "B1 (v1.186): a piazzetta is a small square the player draws: three clicks (two corners of one side, then how deep). It is levelled, walled on its cut edges and paved like the main piazza, plots line its edges, and it belongs to the town a placed thing there would belong to. It is NOT a town: no well, no book. It never goes over a house or an approved plot. kind = its name among the placed things. side_min / side_max = metres a side may be; area_max = m²; aspect_max = the longer side over the shorter. coin = what it costs; stone_per_100m2 = paving stone for every 100 m² (rounded up), on top of the levelling stone the slope asks for (levelling.json, as the main piazza). sea_above = it must stand on ground at least this high (metres above the sea) at every corner; drop_max = the most the ground may fall across it. on = the tool is offered (Test tools, 'Piazzettas').",
+  "on": true,
+  "kind": "piazzetta",
+  "side_min": 6.0,
+  "side_max": 22.0,
+  "area_max": 320,
+  "aspect_max": 2.5,
+  "coin": 20,
+  "stone_per_100m2": 4,
+  "sea_above": 0.5,
+  "drop_max": 7.0
+ },
  "natural_piazza": {
   "about": "Follow-on B (v1.151, scripts/piazza_shape.gd): a piazza shaped by the ground instead of a circle, of the same area. It grows from the well over cells of `cell` metres, cheapest first: level_weight x metres of levelling the cell needs + distance_weight x its distance in piazza radii - open_weight where it lies downhill (the open side); never over ground lower than min_y or further than reach radii; it stops at fill of the area, is straightened into a convex outline of at most `corners` corners and scaled back to the exact area. If the well would be nearer than well_clear metres to an edge, it stays round. on: false (or Test tools: Piazza shape: round; --roundpiazza) = round as before.",
   "on": true,

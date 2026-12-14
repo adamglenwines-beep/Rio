@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.185 · A town with no dock is reached by gozzo"
+const VERSION := "v1.186 · Draw a piazzetta"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1652,6 +1652,11 @@ func _ready() -> void:
 		if arg == "--anybeach":                              # A3: as before v1.185: any boat may be beached, the sender needs a dock
 			Routes.ready()
 			Routes.cfg.beach.on = false
+		if (arg == "--piazzettatest" or arg == "--piazzettaonly") and field:   # B1 (v1.186): with --freshstart: a piazzetta on flat ground and one on a slope, beside the houses
+			_piazzetta_test(arg == "--piazzettaonly")
+		if arg == "--nopiazzettas":                          # B1: the piazzetta tool off
+			Towns.ready()
+			Towns.cfg.piazzetta.on = false
 		if arg == "--nocaps":                                # A1: market selling caps off
 			Market.ready()
 			Market.on = false
@@ -7358,6 +7363,108 @@ func _gozzo_test() -> void:
 			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--gozzoshot="))
 	print("Gozzo test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
 	get_tree().quit()
+
+
+## B1: draw a piazzetta on the flattest ground beside the town's houses and one on a slope. Each must be
+## paid for, level, walled where the ground was cut, and lined by plots; and no house may change (issue 12).
+func _piazzetta_test(only: bool) -> void:
+	if Engine.has_meta("pz_done"):          # once only: a load in the same run must not build more
+		return
+	Engine.set_meta("pz_done", true)
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+			well = sv
+			break
+	var tid := int(well.get("town", 0))
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 200
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	var stored := []
+	for h in field.plots.houses:
+		if h.has("pid"):
+			stored.append(h)
+	var pick := {"flat": {}, "slope": {}}
+	for dist in range(20, 90, 5):
+		for k in 36:
+			for turn in 3:
+				var c: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 36.0) * float(dist)
+				var u := Vector2.from_angle(PI * turn / 6.0)
+				var n := Vector2(-u.y, u.x)
+				var a0 := c - u * 6.0 - n * 5.0
+				var poly := PlotField.piazzetta_rect(a0, a0 + u * 12.0, a0 + n * 10.0)
+				var plan: Dictionary = field.piazzetta_plan(poly)
+				if str(plan.why) != "":
+					continue
+				var lo := INF
+				var hi := -INF
+				for q in poly:
+					lo = minf(lo, field.height_raw(q.x, q.y))
+					hi = maxf(hi, field.height_raw(q.x, q.y))
+				var near := INF
+				for h in stored:
+					near = minf(near, (h.c as Vector2).distance_to(c))
+				var kind := "flat" if hi - lo < 0.9 else ("slope" if hi - lo >= 2.0 and hi - lo <= 5.0 else "")
+				if kind != "" and near < float(pick[kind].get("near", INF)):
+					pick[kind] = {"poly": poly, "near": near, "drop": hi - lo, "plan": plan}
+	var before_levels: Dictionary = field.households.levels.duplicate()
+	var before_polys := {}
+	for h in stored:
+		before_polys[str(h.pid)] = PackedVector2Array(h.poly)
+	var before_fams := Play.families(tid)
+	var ok := true
+	var notes := PackedStringArray()
+	for kind in ["flat", "slope"]:
+		if (pick[kind] as Dictionary).is_empty():
+			ok = false
+			notes.append("%s: no spot found" % kind)
+			continue
+		var poly: PackedVector2Array = pick[kind].poly
+		var plan: Dictionary = pick[kind].plan
+		var purse0 := int(b.purse)
+		var stone0 := int(b.stock.get("stone", 0))
+		var why: String = field.place_piazzetta(poly)
+		var paid_c := purse0 - int(b.purse)
+		var paid_s := stone0 - int(b.stock.get("stone", 0))
+		var sv: Dictionary = field.services[-1]
+		var at: Vector2 = sv.at
+		var level := true
+		var worst := 0.0
+		for q in PiazzaShape.grown(poly, -1.2):                 # the paving is at one height
+			worst = maxf(worst, absf(field.height(q.x, q.y) - float(sv.get("pad_y", field.height(at.x, at.y)))))
+		worst = maxf(worst, absf(field.height(at.x, at.y) - float(sv.get("pad_y", field.height(at.x, at.y)))))
+		level = worst < 0.08
+		var W: Dictionary = field.pad_walls.get(field.services.size() - 1, {})
+		var walls := (W.get("rise", {}) as Dictionary).size()
+		var lined := 0
+		for h in field._usable:                                # the plots the game keeps
+			if bool(h.get("front", false)) and not before_polys.has(str(h.get("pid", "-"))) and PiazzaShape.edge_dist(poly, h.m) < 6.5 and not Geometry2D.is_point_in_polygon(h.m, poly):   # h.m is the middle of the house: its front is half a depth nearer
+				lined += 1
+		var this_ok: bool = why == "" and paid_c == int(plan.coin) and paid_s == int(plan.stone) + int(plan.level_stone) and level and lined > 0 and (kind == "flat" or (walls > 0 and int(plan.level_stone) > 0))
+		ok = ok and this_ok
+		notes.append("%s ground (falls %.1f m, %.0f m from the nearest house) at (%.0f, %.0f): %s; paid %d coin and %d stone (%d of it levelling); level to %.2f m; %d wall stretches where the ground was cut; %d new plots face it" % [kind, float(pick[kind].drop), float(pick[kind].near), at.x, at.y, "built" if why == "" else why, paid_c, paid_s, int(plan.level_stone), worst, walls, lined])
+	# issue 12: no house moved, changed shape or lost a level
+	var same := true
+	var after := {}
+	for h in field.plots.houses:
+		if h.has("pid"):
+			after[str(h.pid)] = PackedVector2Array(h.poly)
+	for pid in before_polys:
+		same = same and after.has(pid) and (after[pid] as PackedVector2Array) == (before_polys[pid] as PackedVector2Array)
+	var lv_same := true
+	for key in before_levels:
+		lv_same = lv_same and int(field.households.levels.get(key, -1)) == int(before_levels[key])
+	ok = ok and same and lv_same and Play.families(tid) == before_fams
+	notes.append("the %d stored houses kept their outlines: %s; every family kept its level (%d families): %s" % [before_polys.size(), "yes" if same else "NO", before_levels.size(), "yes" if lv_same else "NO"])
+	# and one over a house is refused
+	if not stored.is_empty():
+		var hc: Vector2 = stored[0].c
+		var over: Dictionary = field.piazzetta_plan(PlotField.piazzetta_rect(hc - Vector2(5, 5), hc + Vector2(5, -5), hc + Vector2(0, 5)))
+		ok = ok and str(over.why) != ""
+		notes.append("drawn over a house: refused ('%s')" % str(over.why))
+	print("Piazzetta test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	if not only:
+		get_tree().quit()
 
 
 ## A1: the town card's Market tab: set a cap by clicks, see the day's sales follow it, and find it in a save.

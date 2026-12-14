@@ -15,6 +15,7 @@
   "job": 52,
   "cards": {
    "fountain": "well",
+   "piazzetta": "well",
    "shrine": "shrine",
    "fish_stall": "fish_stall",
    "wood_store": "wood_store",
@@ -262,7 +263,8 @@
    "id": "town",
    "name": "Town and water",
    "kinds": [
-    "fountain"
+    "fountain",
+    "piazzetta"
    ]
   },
   {

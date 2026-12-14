@@ -408,7 +408,7 @@ func households_town() -> Dictionary:
 			c.kind = "site"
 		if Play.on and not s.has("town"):
 			c["town"] = 0
-		if Towns.is_well(str(s.kind)) and not s.has("site"):    # issue 20: the well stands on its levelled piazza, and its edge can be walked to
+		if Towns.has_piazza(str(s.kind)) and not s.has("site"):    # issue 20: the well stands on its levelled piazza, and its edge can be walked to (B1: a piazzetta too)
 			c = c.duplicate() if c == s else c
 			if s.has("pad_y") and Levelling.on and hill:
 				c["y"] = float(s.pad_y)
@@ -1419,7 +1419,7 @@ static func service_square(at: Vector2, extra := 0.0) -> Array:
 
 ## The ground a placed thing keeps free of houses: its square, or for a town's well the whole piazza (W1).
 static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> Array:
-	if Towns.is_well(kind):
+	if Towns.has_piazza(kind):
 		return Towns.piazza(at, extra)
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	if S is Dictionary and S.has("half"):                       # a whole building (B1): its own footprint, [half wide, half deep]
@@ -2510,7 +2510,7 @@ func sync_pads() -> void:
 	if not Levelling.on or not hill:
 		return
 	for s in services:
-		if s.has("pad_y") and Towns.is_well(str(s.kind)):
+		if s.has("pad_y") and Towns.has_piazza(str(s.kind)):
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
 
 
@@ -2538,9 +2538,11 @@ func _shape_piazzas() -> void:
 	var C: Dictionary = Towns.cfg.natural_piazza
 	var joins := {}
 	for s in services:
-		if not Towns.is_well(str(s.kind)):
+		if not Towns.has_piazza(str(s.kind)):
 			continue
 		var area := PI * pow(Towns.radius_at(s.at), 2.0)
+		if Towns.is_piazzetta(str(s.kind)):                      # B1: drawn by the player; its outline is never made from the ground
+			area = float(s.get("piazza_area", area))
 		if not (s.has("piazza_poly") and absf(float(s.get("piazza_area", 0.0)) - area) < 0.5):
 			s["piazza_base"] = PiazzaShape.make(s.at, area, func(x, z): return height_raw(x, z), C)
 			s["piazza_area"] = area
@@ -2583,7 +2585,7 @@ func _set_piazza_fronts() -> void:
 	Households.ready()
 	plots.front_gap = maxf(float(PF.get("gap", 0.75)), float(Households.cfg.services.clear) + 0.15)   # clear of the keep-clear line houses are held to
 	for s in services:
-		if not Towns.is_well(str(s.kind)) or s.has("site"):
+		if not Towns.has_piazza(str(s.kind)) or s.has("site"):
 			continue
 		var at: Vector2 = s.at
 		var poly := Towns.shape_of(at)
@@ -2610,7 +2612,7 @@ func _set_piazza_fronts() -> void:
 		plots.keep_out.append(Towns.piazza(at, float(Households.cfg.services.clear)))
 	if bool(PF.get("fit_round_buildings", true)):            # plots are fitted round every placed building, not laid and then set aside
 		for s in services:
-			if not Towns.is_well(str(s.kind)) and not s.has("site"):
+			if not Towns.has_piazza(str(s.kind)) and not s.has("site"):
 				plots.keep_out.append(service_shape(s, float(Households.cfg.services.clear)))
 
 
@@ -3426,7 +3428,7 @@ func town_counts(tid: int) -> Dictionary:
 			for h in plots.houses:
 				pts.append(h.m)
 			for o in services:
-				if not Towns.is_stall(str(o.kind)) and not Towns.is_well(str(o.kind)) and not o.has("site"):
+				if not Towns.is_stall(str(o.kind)) and not Towns.has_piazza(str(o.kind)) and not o.has("site"):
 					pts.append(o.at)
 			out["piazza_area"] = Towns.area_of(Towns.radius_at(s.at))
 			out["piazza_front"] = Towns.fronted(s.at, Towns.radius_at(s.at), pts)
@@ -3759,6 +3761,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 ## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
 ## when the mouse has moved a little or the building was turned.
 func _update_ghost() -> void:
+	if Towns.is_piazzetta(place_kind):                         # B1: drawn, not placed: it has no ghost
+		_ghost = {}
+		return
 	var spot := place_spot(place_kind, _hover)
 	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
 		return
@@ -3906,6 +3911,13 @@ func remove_service(at: Vector2) -> bool:
 			if game_ui:
 				game_ui.toast(note)
 			return false
+	if Towns.is_piazzetta(str(gone.kind)):                     # B1: not while stalls stand on it
+		for o in services:
+			if o != gone and Towns.is_stall(str(o.kind)) and Towns.on_piazza(gone.at, o.at):
+				note = "Take its stalls away first: a piazzetta cannot go while stalls stand on it."
+				if game_ui:
+					game_ui.toast(note)
+				return false
 	var sq := service_shape(gone, float(Households.cfg.services.clear))
 	if Play.on:
 		if gone.has("site"):                                    # what was carried there goes back to the town that sent it
@@ -3932,6 +3944,201 @@ func remove_service(at: Vector2) -> bool:
 	else:
 		services_changed()
 	return true
+
+
+# ---- B1 (v1.186): piazzettas, small squares the player draws ----
+
+var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
+
+## The square three points make: `a` to `b` is one side, `c` says how deep and on which side. Sides are
+## held between the shortest and longest a piazzetta may have (towns.json piazzetta). Counter-clockwise.
+static func piazzetta_rect(a: Vector2, b: Vector2, c: Vector2) -> PackedVector2Array:
+	var Z: Dictionary = Towns.cfg.piazzetta
+	var side := b - a
+	if side.length() < 0.05:
+		return PackedVector2Array()
+	var u := side.normalized()
+	var w := clampf(side.length(), float(Z.side_min), float(Z.side_max))
+	var n := Vector2(-u.y, u.x)
+	var d := (c - a).dot(n)
+	var deep := clampf(absf(d), float(Z.side_min), float(Z.side_max))
+	deep = clampf(deep, w / float(Z.aspect_max), w * float(Z.aspect_max))
+	deep = minf(deep, float(Z.area_max) / w)
+	var nn := n * (deep if d >= 0.0 else -deep)
+	return PiazzaShape._ccw(PackedVector2Array([a, a + u * w, a + u * w + nn, a + nn]))
+
+
+## Whether a piazzetta may be built on this outline, whose town it would be, and what it costs:
+## {"why": "" or the reason, "poly", "at", "area", "town", "coin", "stone", "level_stone", "pad_y"}.
+func piazzetta_plan(poly: PackedVector2Array) -> Dictionary:
+	Towns.ready()
+	Households.ready()
+	var Z: Dictionary = Towns.cfg.piazzetta
+	var out := {"why": "", "poly": poly, "coin": int(Z.coin), "stone": 0, "level_stone": 0, "town": Towns.active}
+	if not bool(Z.get("on", true)):
+		out.why = "Piazzettas are switched off (Test tools)."
+		return out
+	if poly.size() != 4:
+		out.why = "Click two corners of one side, then how deep it goes."
+		return out
+	var w := poly[0].distance_to(poly[1])
+	var d := poly[1].distance_to(poly[2])
+	var at := (poly[0] + poly[1] + poly[2] + poly[3]) * 0.25
+	out["at"] = at
+	out["area"] = w * d
+	if minf(w, d) < float(Z.side_min) - 0.01:
+		out.why = "A piazzetta is at least %d m on each side." % int(Z.side_min)
+		return out
+	if Towns.wells(services).is_empty():
+		out.why = "Found a town first: a piazzetta belongs to a town."
+		return out
+	var clear := float(Households.cfg.services.clear)
+	var grown := PiazzaShape.grown(poly, clear)
+	var lo := INF
+	var hi := -INF
+	for i in 4:                                                # the ground under it: corners, the middles of its sides, its middle
+		for q in [poly[i], (poly[i] + poly[(i + 1) % 4]) * 0.5, at]:
+			var gy := height_raw(q.x, q.y) if hill else 0.0
+			lo = minf(lo, gy)
+			hi = maxf(hi, gy)
+	if hill and lo < float(Z.sea_above):
+		out.why = "Part of it would be in the sea."
+		return out
+	if hill and hi - lo > float(Z.drop_max):
+		out.why = "The ground falls %.0f m across it: too steep to level (at most %d m)." % [hi - lo, int(Z.drop_max)]
+		return out
+	for h in plots.houses:                                     # never over a house or an approved plot (issue 12, R1)
+		if (h.has("pid") or h.has("of_pid")) and Plots._overlap(h.poly, Array(grown)):
+			out.why = "A house or an approved plot stands there: a piazzetta goes beside houses, never over them."
+			return out
+	for o in services:
+		if Plots._overlap(service_shape(o, clear), Array(poly)):
+			out.why = "Too close to the %s." % ("piazza" if Towns.is_well(str(o.kind)) else str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind)))
+			return out
+	var LP: Dictionary = plots.cfg.get("lane", {}).get("paving", {}) if not plots.cfg.is_empty() else {}
+	var inner := PiazzaShape.grown(poly, -float(LP.get("edge", 1.0)) - plots.half_w)
+	if inner.size() >= 3:
+		for ln in plots.lines:
+			for piece in Geometry2D.intersect_polyline_with_polygon(ln.pts, inner):
+				var run := 0.0
+				for i in piece.size() - 1:
+					run += piece[i].distance_to(piece[i + 1])
+				if run >= float(LP.get("least", 1.0)):
+					out.why = "A lane runs across it. Draw it beside the lane, or up to the lane's edge."
+					return out
+	var tid := owner_town(at) if Play.on else Towns.active
+	if not bool(Towns.book(tid).founded):
+		tid = 0
+	out.town = tid
+	out.stone = int(ceil(float(out.area) / 100.0 * float(Z.stone_per_100m2)))
+	if Levelling.on and hill:                                  # the levelling, as the main piazza: the stone the slope asks for
+		var key := Towns._rkey(at)
+		var had = Towns.shapes.get(key)
+		var had_r = Towns.well_r.get(key)
+		Towns.shapes[key] = poly
+		Towns.well_r[key] = sqrt(float(out.area) / PI)
+		var hs := level_heights(at)
+		out["pad_y"] = Levelling.default_y(hs)
+		out.level_stone = Levelling.cost(hs, float(out.pad_y))
+		if had == null:
+			Towns.shapes.erase(key)
+		else:
+			Towns.shapes[key] = had
+		if had_r == null:
+			Towns.well_r.erase(key)
+		else:
+			Towns.well_r[key] = had_r
+	if Play.on:
+		var b := Towns.book(tid)
+		var nm := str(b.name) if str(b.name) != "" else "the town"
+		if int(out.coin) > int(b.purse):
+			out.why = "It costs %d coin and %s has %d." % [int(out.coin), nm, int(b.purse)]
+		elif int(out.stone) + int(out.level_stone) > int(b.stock.get("stone", 0)):
+			out.why = "It takes %d stone (%d to pave it, %d to level the slope) and %s has %d." % [int(out.stone) + int(out.level_stone), int(out.stone), int(out.level_stone), nm, int(b.stock.get("stone", 0))]
+	return out
+
+
+## The price in words: "20 coin + 5 stone (2 of it to level the slope)".
+static func piazzetta_price(plan: Dictionary) -> String:
+	var st := int(plan.get("stone", 0)) + int(plan.get("level_stone", 0))
+	var t := "%d coin" % int(plan.get("coin", 0))
+	if st > 0:
+		t += " + %d stone" % st
+		if int(plan.get("level_stone", 0)) > 0:
+			t += " (%d of it to level the slope)" % int(plan.level_stone)
+	return t
+
+
+## Build a piazzetta on this outline: paid for by its town, levelled, walled and paved by the next
+## refresh, and the plots replanned round it (built houses stay as they are). "" or why not.
+func place_piazzetta(poly: PackedVector2Array) -> String:
+	var plan := piazzetta_plan(poly)
+	if str(plan.why) != "":
+		return str(plan.why)
+	var at: Vector2 = plan.at
+	var tid := int(plan.town)
+	var placed := {"kind": str(Towns.cfg.piazzetta.kind), "at": at, "y": height(at.x, at.y) if hill else 0.0, "town": tid,
+		"piazza_poly": poly, "piazza_base": poly.duplicate(), "piazza_area": float(plan.area), "piazza_r": sqrt(float(plan.area) / PI)}
+	if plan.has("pad_y"):
+		placed["pad_y"] = float(plan.pad_y)
+		placed.y = float(plan.pad_y)
+	if Play.on:
+		var b := Towns.book(tid)
+		var st := int(plan.stone) + int(plan.level_stone)
+		b.purse = int(b.purse) - int(plan.coin)
+		Records.note(int(b.id), "coin", "building", int(plan.coin))
+		if st > 0:
+			if Origins.on:
+				Origins.spend(b, st)
+			b.stock["stone"] = int(b.stock.get("stone", 0)) - st
+			Records.note(int(b.id), "stone", "building", st)
+		placed["paid"] = {"coin": int(plan.coin), "stone": st}
+	services.append(placed)
+	_save_services()
+	refresh(true)
+	return ""
+
+
+func _piazzetta_click() -> void:
+	if pz_pts.size() < 2:
+		if pz_pts.size() == 1 and (pz_pts[0] as Vector2).distance_to(_hover) < 0.5:
+			return
+		pz_pts.append(_hover)
+		note = "Now click the other end of that side." if pz_pts.size() == 1 else "Now click how deep it goes."
+	else:
+		var why := place_piazzetta(piazzetta_rect(pz_pts[0], pz_pts[1], _hover))
+		pz_pts = []
+		note = why if why != "" else "Built a piazzetta. Stalls can stand on it."
+		if why != "" and game_ui:
+			game_ui.toast(why)
+	_draw_preview()
+	_status()
+
+
+func _piazzetta_preview(mb: MeshBuilder) -> void:
+	for q in pz_pts:
+		_dot(mb, q, 0.8, Color(1.0, 0.85, 0.2, 0.95))
+	if not _hover_ok or pz_pts.is_empty():
+		if _hover_ok:
+			_dot(mb, _hover, 0.9, Color(1, 1, 1, 0.9))
+			note = "Piazzetta: click one corner."
+		return
+	if pz_pts.size() == 1:
+		var side := PackedVector2Array([pz_pts[0], _hover])
+		_ribbon(mb, side, 0.25, 0.15, Color(1, 1, 1, 0.8))
+		note = "Piazzetta: %.0f m. Click the other end of this side." % (pz_pts[0] as Vector2).distance_to(_hover)
+		return
+	var poly := piazzetta_rect(pz_pts[0], pz_pts[1], _hover)
+	if poly.size() != 4:
+		return
+	var plan := piazzetta_plan(poly)
+	var good := str(plan.why) == ""
+	var col := Color(1, 1, 1, 0.85) if good else Color(0.95, 0.2, 0.12, 0.9)
+	var ring := poly.duplicate()
+	ring.append(poly[0])
+	_ribbon(mb, ring, 0.25, 0.15, col)
+	note = ("Piazzetta: %.0f by %.0f m (%d m²). Click to build: %s." % [poly[0].distance_to(poly[1]), poly[1].distance_to(poly[2]), int(round(float(plan.get("area", 0.0)))), PlotField.piazzetta_price(plan)]) if good else str(plan.why)
+	_status()
 
 
 ## The paving of a town's piazza for one look (W1): the town paving shader with that look's
@@ -4105,7 +4312,7 @@ func cut_check() -> Array:
 	var where := []
 	for i in services.size():
 		var s: Dictionary = services[i]
-		if not (Towns.is_well(str(s.kind)) and s.has("pad_y")):
+		if not (Towns.has_piazza(str(s.kind)) and s.has("pad_y")):
 			continue
 		var at: Vector2 = s.at
 		var W: Dictionary = pad_walls.get(i, {})
@@ -4164,12 +4371,14 @@ func _cut_pads() -> void:
 
 
 ## A town's well at its look, and the piazza laid on the ground round it (W1).
-func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
+func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> void:
 	var L: Dictionary = Towns.cfg.levels[lvl - 1]
-	var scn: PackedScene = load(L.model)
-	var inst := scn.instantiate()
-	root.add_child(inst)
-	var todo: Array = [inst]
+	var todo: Array = []
+	if with_well:
+		var scn: PackedScene = load(L.model)
+		var inst := scn.instantiate()
+		root.add_child(inst)
+		todo = [inst]
 	while not todo.is_empty():
 		var n: Node = todo.pop_back()
 		todo.append_array(n.get_children())
@@ -4182,7 +4391,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int) -> void:
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
 	var r_out := Towns.radius_at(s.at)
-	var r_in := 2.6
+	var r_in := 2.6 if with_well else 0.05                     # B1: a piazzetta is paved right across
 	var rings := 8
 	var segs := 40
 	var edge := float(L.edge)
@@ -4312,6 +4521,10 @@ func services_changed() -> void:
 			continue
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
+			continue
+		if Towns.is_piazzetta(str(s.kind)):                    # B1: paving and walls as its town's piazza has them, and no well
+			var pw := Towns.well_of(int(s.get("town", 0)), services)
+			_draw_well(root, s, int(well_looks.get(pw, 1)), false)
 			continue
 		if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
 			_draw_harbour(root, s)
@@ -6718,6 +6931,8 @@ func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void:
 func _draw_preview() -> void:
 	var mb := MeshBuilder.new()
 	var hw := plots.half_w
+	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: the square as it will be, white if it may be built, red if not
+		_piazzetta_preview(mb)
 	if tool == "draw":
 		var pts := drawing.duplicate()
 		var closing := false
@@ -6873,6 +7088,9 @@ func _click() -> void:
 		return
 	if tool == "approve":
 		_paint(Input.is_key_pressed(KEY_SHIFT))
+		return
+	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: drawn with three clicks
+		_piazzetta_click()
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
@@ -7944,7 +8162,7 @@ func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 		return r
 	var line := Plots.smooth(r.pts, closed, 0.5)
 	for s in services:
-		if not Towns.is_well(str(s.kind)) or s.has("site"):
+		if not Towns.has_piazza(str(s.kind)) or s.has("site"):
 			continue
 		var inner := PackedVector2Array(Towns.piazza(s.at, -float(P.get("edge", 1.0))))
 		if inner.size() < 3:
@@ -7979,7 +8197,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 		for s in services:
 			var kind := str(s.kind)
 			var S: Dictionary = Households.cfg.services.get(kind, {})
-			if Towns.is_well(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
+			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
 			shapes.append(service_shape(s))
 		var lanes := []
@@ -8020,6 +8238,7 @@ func undo_point() -> void:
 
 func cancel_path() -> void:
 	drawing = []
+	pz_pts = []
 	_draw_preview()
 	_status()
 
@@ -8164,6 +8383,11 @@ func _ui() -> void:
 		Routes.cfg.beach.on = not bool(Routes.cfg.beach.on)
 		gozzo_btn.text = " Dockless towns by gozzo only: %s " % ("on" if bool(Routes.cfg.beach.on) else "off")
 		refresh(false))
+	Towns.ready()
+	var pz_btn: Button
+	pz_btn = _button(more_box, " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"), "B1: a small square you draw as a rectangle; it is levelled, walled and paved and plots line its edges. Off = no new piazzetta can be drawn (ones already built stay)", func():
+		Towns.cfg.piazzetta.on = not bool(Towns.cfg.piazzetta.on)
+		pz_btn.text = " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"))
 	Trades.ready()
 	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():

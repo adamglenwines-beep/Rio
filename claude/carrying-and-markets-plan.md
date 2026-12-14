@@ -323,7 +323,7 @@ shipping"); "sent away by boat" / "arrived by boat" lines on the production scre
 A town is defined by its **water source**, not its market: each well on a spring founds a town (as built, W1).
 That frees markets: one town may have its main piazza market plus markets on piazzettas. A piazzetta is not a town.
 
-- [ ] **B1 · Draw a piazzetta.**
+- [x] v1.186 **B1 · Draw a piazzetta.**
   A new tool: draw a small square anywhere, Manor Lords marketplace style. The game flattens the ground and charges
   stone, as the main piazza does (L1 levelling), with retaining walls on every cut edge (issue 1 must stay fixed).
   It belongs to a town by the rule placed things already use. Plots line its edges as they do the main piazza

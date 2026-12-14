@@ -6,6 +6,7 @@
  "costs": {
   "about": "What each placed thing costs, in coin. Lanes and approving plots are free.",
   "fountain": 30,
+  "piazzetta": 20,
   "shrine": 35,
   "fish_stall": 30,
   "market_stall": 30,
