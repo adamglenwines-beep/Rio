@@ -3521,6 +3521,24 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.181 · Boats use the boat ramp (R9)
+- One fishing boat lives on each ramp near a fishing house: rests on it, slides off in the morning, is hauled
+  back in the afternoon. The fixed boat is gone; a ramp with no fishing house near stands empty.
+- The ramp is solid underneath (rubble to the beach and sea bed) and has a paved landing behind its top.
+- **Checked:** ramp rules 16 checks 0 failed; `--ramptest` PASS; fresh-start game PASS; `--savetest` (30 days)
+  PASS; all rule tests 0 failed. Pictures in `docs/progress/v1.181/`.
+- **Not as the plan asked:**
+  - The frames are separate runs at chosen times of day, not frames a second apart from one run.
+  - "Where the ground behind is higher, cut in with a short retaining wall" was not built. A ramp is always set
+    at the water's edge, so its top (1.2 m up) starts above the ground; on the steeper shore tried the ground
+    came up to it within 1.5 m and the landing simply ends there. If a shore rises faster than that, the hill
+    covers the back of the landing rather than being cut away.
+  - The steps at the back of a landing (ground not met within 8 m) are written but did not come up at either
+    test spot, so they were not seen in a picture.
+  - R8 with a ramp, and a dock piece beside a ramp, were not tried; the deck height they share was not changed.
+- **What got worse:** the boats that moor off the shore still sit close beside the ramp; on a shallow beach
+  the boat slides the last metres through water only ankle deep.
+
 ### v1.180 · Buildings face the road (R8)
 - A building placed beside a lane turns to the lane's angle with its door towards it; R / T turn it by hand
   from there; kept in the save. Old saves and buildings away from a lane are as before.

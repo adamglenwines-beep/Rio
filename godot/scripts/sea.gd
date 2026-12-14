@@ -306,6 +306,14 @@ func set_float_base(node: Node3D, base: Transform3D) -> void:
 			return
 
 
+## R9: how far out of the water a floating thing is: 1 = on a boat ramp (the sea leaves it be), 0 = afloat.
+func set_float_dry(node: Node3D, dry: float) -> void:
+	for f in floats:
+		if f.node == node:
+			f["dry"] = dry
+			return
+
+
 func rolling() -> bool:
 	return mat != null and float(mat.get_shader_parameter("roll_on")) > 0.5
 
@@ -401,7 +409,8 @@ func _process(_delta: float) -> void:
 		if not is_instance_valid(node):
 			continue
 		var base: Transform3D = f.base
-		if follow <= 0.0:
+		var wet := 1.0 - float(f.get("dry", 0.0))
+		if follow * wet <= 0.0:
 			node.transform = base
 			f.roll = 0.0
 			f.pitch = 0.0
@@ -413,9 +422,9 @@ func _process(_delta: float) -> void:
 		var h_stern := height_at(c - fw)
 		var h_right := height_at(c + sd)
 		var h_left := height_at(c - sd)
-		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow
-		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most)
-		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most)
+		var lift := ((h_bow + h_stern + h_right + h_left) * 0.25 - rest_y) * follow * wet
+		var pitch := clampf(atan2(h_bow - h_stern, 2.0 * float(f.half_len)) * tip, -most, most) * wet
+		var roll := clampf(atan2(h_right - h_left, 2.0 * float(f.half_wid)) * tip, -most, most) * wet
 		var t := base
 		t.basis = base.basis * Basis.from_euler(Vector3(-pitch, 0.0, roll))
 		t.origin.y += lift

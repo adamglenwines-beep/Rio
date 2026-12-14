@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.180 · Buildings face the road"
+const VERSION := "v1.181 · Boats use the boat ramp"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1622,6 +1622,8 @@ func _ready() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
+		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
+			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
 			PlotField.face_on = false
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
@@ -1634,6 +1636,8 @@ func _ready() -> void:
 			_apron_test()
 		if arg == "--facetest" and field:                    # R8 (v1.180): with --freshstart: buildings placed beside a slanting lane face it
 			_face_test()
+		if arg == "--ramptest" and field:                    # R9 (v1.181): with --freshstart: a fishing boat lives on a boat ramp
+			_ramp_test()
 		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
 			_block_test()
 		if arg == "--pavingtest" and field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
@@ -3551,6 +3555,9 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		if valley_sea:
 			var hh := _hull_half(boat)                           # issue 4: each boat its own length and beam
 			valley_sea.add_float(boat, hh.x, hh.y)
+	field.dry_boat = func(boat: Node3D, dry: float) -> void:        # R9: on a boat ramp the sea leaves it be
+		if valley_sea:
+			valley_sea.set_float_dry(boat, dry)
 	field.move_boat = func(boat: Node3D, t: Transform3D) -> void:   # and sail on it (C1)
 		boat.transform = t
 		if valley_sea:
@@ -7229,6 +7236,107 @@ func _face_saved(d: Variant) -> Array:
 		for v in d:
 			out.append_array(_face_saved(v))
 	return out
+
+
+## R9: a ramp by a fishing house (its boat lives on it), and one far from any (it stands empty).
+func _ramp_test() -> void:
+	var boats: Dictionary = field.trade.get("boats", {})
+	var fishers := []
+	for h in field.plots.houses:
+		if h.kind != "annex" and boats.has(field.house_id(h)):
+			fishers.append(h)
+	if fishers.is_empty():
+		print("Ramp test: FAIL no fishing family in this town yet")
+		get_tree().quit()
+		return
+	for tid in Towns.ids():
+		Towns.book(tid).purse = 99999
+		Towns.book(tid).stock["stone"] = 999
+		Towns.book(tid).stock["wood"] = 999
+	var ok := true
+	var first: Dictionary = fishers[0]
+	var sp = field.shore_point(first.m)
+	var why: String = field.place_service("slipway", sp, true)
+	var near_ramp: Dictionary = field.services[-1] if why == "" else {}
+	print("Ramp test: a ramp on the shore by the fishing house at %s: %s" % [str(first.m), "placed at " + str(near_ramp.get("at")) if why == "" else "NOT placed: " + why])
+	ok = ok and why == ""
+	# a second ramp, further than landing reach from every fishing house
+	var reach := float(field.harbour_cfg().landing_within)
+	var far_ramp := {}
+	for k in 72:
+		if not far_ramp.is_empty():
+			break
+		for dist in [160.0, 220.0, 300.0, 400.0]:
+			var q: Vector2 = (first.m as Vector2) + Vector2.from_angle(TAU * k / 72.0) * float(dist)
+			var sq = field.shore_point(q)
+			if sq == null:
+				continue
+			var clear := true
+			for h in fishers:
+				clear = clear and (h.m as Vector2).distance_to(sq) > reach + 5.0
+			if clear and field.place_service("slipway", sq, true) == "":
+				far_ramp = field.services[-1]
+				break
+	print("Ramp test: a second ramp %s" % ("placed at %s, further than %d m from every fishing house" % [str(far_ramp.at), int(reach)] if not far_ramp.is_empty() else "could NOT be placed away from the fishing houses"))
+	ok = ok and not far_ramp.is_empty()
+	field._boats_sig = ""
+	field._draw_boats()
+	var on_ramp := []
+	var afloat := 0
+	for b in field.boats_node.get_children():
+		if b.is_queued_for_deletion():
+			continue
+		if b.has_meta("ramp"):
+			on_ramp.append(b)
+		else:
+			afloat += 1
+	var fixed := 0                                            # the old boat drawn as part of the ramp
+	for c in field.services_node.get_children():
+		if str(c.get_meta("svc_kind", "")) == "slipway" and not c.is_queued_for_deletion():
+			for g in c.get_children():
+				fixed += 1 if str(g.name).to_lower().contains("gozzo") else 0
+			print("Ramp test: the ramp at %s: landing %.1f m back from its top, %s" % [str(c.get_meta("svc_at")), float(c.get_meta("landing_back", -1.0)),
+				"meeting the ground" if bool(c.get_meta("landing_met", false)) else "ending in steps (the ground was not met)"])
+			ok = ok and c.has_meta("landing_back") and c.get_node_or_null("RampStone") != null
+	print("Ramp test: %d fishing families with boats; %d boat(s) live on a ramp, %d moored off the shore as before; %d fixed boats drawn on ramps" % [fishers.size(), on_ramp.size(), afloat, fixed])
+	ok = ok and on_ramp.size() == 1 and fixed == 0
+	if on_ramp.size() == 1:
+		var boat: Node3D = on_ramp[0]
+		var R: Dictionary = boat.get_meta("ramp")
+		ok = ok and (R.at as Vector2).distance_to(near_ramp.at) < 0.01
+		print("Ramp test: its ramp is the one by the fishing house: %s; it floats free %.0f m out; it %s" % [str((R.at as Vector2).distance_to(near_ramp.at) < 0.01), float(R.launch),
+			"sails to fish" if bool(boat.get_meta("sails")) else "CANNOT sail from here (no deep course)"])
+		ok = ok and bool(boat.get_meta("sails"))
+		var S: Dictionary = Trades.cfg.boats.sail
+		var o0 := float(S.out_from)
+		var o1 := float(S.out_to)
+		var b0 := float(S.back_from)
+		var b1 := float(S.back_to)
+		var sh := float(S.ramp_share)
+		var day := float(Coin.cfg.rent.every_seconds)
+		var was := Coin.clock
+		var seen := []
+		for st in [["before dawn", 0.03], ["sliding down", o0 + sh * (o1 - o0) * 0.5], ["sailing out", (o0 + o1) * 0.5 + 0.03], ["fishing", (o1 + b0) * 0.5], ["hauled up", b1 - sh * (b1 - b0) * 0.5], ["evening", b1 + 0.05]]:
+			Coin.clock = float(st[1]) * day
+			field._sail_boats()
+			var base: Transform3D = boat.transform
+			var off := Vector2(base.origin.x, base.origin.z).distance_to(R.at)
+			var pitch := rad_to_deg(asin(clampf(-base.basis.z.y, -1.0, 1.0)))
+			seen.append([off, base.origin.y, pitch])
+			print("Ramp test: %s (%.2f of the day): %.1f m from the ramp's top, %.2f m above the sea, bow down %.1f degrees" % [str(st[0]), float(st[1]), off, base.origin.y, pitch])
+		Coin.clock = was
+		field._sail_boats()
+		ok = ok and absf(float(seen[0][0]) - 3.0) < 0.2 and float(seen[0][1]) > 0.5 and float(seen[0][2]) > 15.0          # at rest on the stone
+		ok = ok and float(seen[1][0]) > 3.2 and float(seen[1][0]) < float(R.launch)                                         # part way down
+		ok = ok and float(seen[2][0]) > float(R.launch) and absf(float(seen[2][1])) < 0.5                                  # away, afloat
+		ok = ok and float(seen[3][0]) > 15.0
+		ok = ok and float(seen[4][0]) > 3.0 and float(seen[4][0]) < float(R.launch) + 0.1                                  # coming back up
+		ok = ok and absf(float(seen[5][0]) - 3.0) < 0.2 and float(seen[5][2]) > 15.0
+	if OS.get_cmdline_user_args().has("--ramponly"):                    # for pictures
+		print("Ramp test: ramps at %s and %s; sea-ward %s and %s" % [str(near_ramp.get("at")), str(far_ramp.get("at")), str(near_ramp.get("dir")), str(far_ramp.get("dir"))])
+		return
+	print("Ramp test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
 
 
 func _paving_test() -> void:

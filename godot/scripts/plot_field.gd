@@ -182,6 +182,8 @@ var _shore := {}                             # house id -> metres to the sea (wo
 var trade_props: Node3D                      # log piles and stone stacks by the trades' doors (A1)
 var boats_node := Node3D.new()               # the fishing families' boats
 var _boats_sig := ""
+var dry_boat := Callable()                   # R9: supplied by main.gd: (node, 0..1) how far out of the water a boat on a ramp is
+static var ramps_on := true                  # R9 (v1.181): boats use the boat ramps, and a ramp is solid with a landing; off = flag --noramps
 var move_boat := Callable()                  # supplied by main.gd: (node, transform) moves a boat that rides the sea (C1)
 var sites_node := Node3D.new()               # building sites: new houses going up in stages (C1)
 var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
@@ -1713,12 +1715,117 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
 		PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
-		if bool(H.slipway.boat):
+		if ramps_on:
+			_ramp_stone(root, deck)
+		if bool(H.slipway.boat) or not ramps_on:
 			var boat := PropKit.add(root, "gozzo", Vector3(0, deck - 3.0 * tan(deg_to_rad(16.7)) + 0.05, 3.0), 0.0, "Beached")
 			if boat:
 				boat.rotation_degrees.x = 16.7
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
+
+
+## R9 (v1.181): the stone a boat ramp stands on, drawn in the ramp's own frame (z runs out to sea from its top).
+## Under the slab: rubble down to the beach and the sea bed on both sides and at the foot, leaning out a little,
+## with a pale stone band, as under the houses. Behind the top: a paved landing, level with it, back to where
+## the ground comes up to meet it; built up in rubble where the ground is lower; ending in steps if the ground
+## is not met within landing_max. Numbers: harbour.json slipway.
+func _ramp_stone(root: Node3D, deck: float) -> void:
+	var SL: Dictionary = harbour_cfg().slipway
+	var info: Dictionary = PropKit.pieces.get("slipway", {})
+	var length := float(info.get("length_m", 7.0))
+	var slope := tan(deg_to_rad(float(info.get("slope_deg", 16.7))))
+	var bed_floor := float(harbour_cfg().bed_floor)
+	var ground := func(lx: float, lz: float) -> float:
+		var w: Vector3 = root.transform * Vector3(lx, 0, lz)
+		return maxf(height(w.x, w.z), bed_floor)
+	var mb := MeshBuilder.new()
+	var band := Color(0.78, 0.75, 0.69)
+	var bh := float(SL.get("band_h", 0.18))
+	# one upright piece of wall from (x0, z0) to (x1, z1), its top at t0 / t1, facing `out`; down into the ground
+	var wall := func(x0: float, z0: float, x1: float, z1: float, t0: float, t1: float, out: Vector3) -> void:
+		var g0: float = minf(ground.call(x0 + out.x * 0.4, z0 + out.z * 0.4), ground.call(x0, z0)) - 0.4
+		var g1: float = minf(ground.call(x1 + out.x * 0.4, z1 + out.z * 0.4), ground.call(x1, z1)) - 0.4
+		if g0 >= t0 - 0.02 and g1 >= t1 - 0.02:
+			return
+		g0 = minf(g0, t0 - 0.02)
+		g1 = minf(g1, t1 - 0.02)
+		var l0: float = minf(float(SL.get("batter_max", 0.3)), float(SL.get("batter", 0.12)) * (t0 - g0))
+		var l1: float = minf(float(SL.get("batter_max", 0.3)), float(SL.get("batter", 0.12)) * (t1 - g1))
+		mb.quad("rubble", Vector3(x0, g0, z0) + out * l0, Vector3(x1, g1, z1) + out * l1, Vector3(x1, t1 - bh, z1) + out * 0.03, Vector3(x0, t0 - bh, z0) + out * 0.03, out)
+		mb.quad("stone", Vector3(x0, t0 - bh, z0) + out * 0.05, Vector3(x1, t1 - bh, z1) + out * 0.05, Vector3(x1, t1, z1) + out * 0.05, Vector3(x0, t0, z0) + out * 0.05, out, band)
+		mb.quad("stone", Vector3(x0, t0, z0), Vector3(x1, t1, z1), Vector3(x1, t1, z1) + out * 0.05, Vector3(x0, t0, z0) + out * 0.05, Vector3.UP, band)
+	if bool(SL.get("solid", true)):
+		var hw := float(SL.get("solid_half", 1.75))
+		var top := func(z: float) -> float: return deck - z * slope - 0.04
+		var z := 0.0
+		while z < length - 0.001:
+			var z2 := minf(z + 0.5, length)
+			for sd: float in [1.0, -1.0]:
+				wall.call(sd * hw, z, sd * hw, z2, top.call(z), top.call(z2), Vector3(sd, 0, 0))
+			z = z2
+		wall.call(-hw, length, hw, length, top.call(length), top.call(length), Vector3(0, 0, 1))
+	if bool(SL.get("landing", true)):
+		var lh := float(SL.get("landing_half", 2.5))
+		var most := float(SL.get("landing_max", 8.0))
+		var back := 0.0
+		var met := false
+		while back < most:                                      # back from the ramp's top until the ground comes up to it
+			var low := minf(ground.call(0.0, -back - 0.5), minf(ground.call(-lh, -back - 0.5), ground.call(lh, -back - 0.5)))
+			if low >= deck - 0.12:
+				met = true
+				break
+			back += 0.5
+		back = maxf(back, 0.5)
+		var y := deck - 0.03
+		mb.quad("cobble", Vector3(-lh, y, -back), Vector3(lh, y, -back), Vector3(lh, y, 0.6), Vector3(-lh, y, 0.6), Vector3.UP)
+		var zb := -back
+		while zb < 0.6 - 0.001:
+			var zb2 := minf(zb + 0.5, 0.6)
+			for sd: float in [1.0, -1.0]:
+				wall.call(sd * lh, zb, sd * lh, zb2, y, y, Vector3(sd, 0, 0))
+			zb = zb2
+		for sd: float in [1.0, -1.0]:                           # the landing's seaward face either side of the ramp
+			wall.call(sd * float(SL.get("solid_half", 1.75)), 0.6, sd * lh, 0.6, y, y, Vector3(0, 0, 1))
+		if met:
+			wall.call(-lh, -back, lh, -back, y, y, Vector3(0, 0, -1))
+		else:                                                   # the ground was not met: steps down off the back
+			var rise := float(SL.get("step_rise", 0.2))
+			var tread := float(SL.get("step_tread", 0.35))
+			var sy := y
+			var sz := -back
+			for i in 40:
+				var g: float = ground.call(0.0, sz - tread)
+				if sy - rise <= g:
+					break
+				sy -= rise
+				mb.quad("stone", Vector3(-lh, sy, sz - tread), Vector3(lh, sy, sz - tread), Vector3(lh, sy, sz), Vector3(-lh, sy, sz), Vector3.UP, band)
+				mb.quad("stone", Vector3(-lh, sy, sz), Vector3(lh, sy, sz), Vector3(lh, sy + rise, sz), Vector3(-lh, sy + rise, sz), Vector3(0, 0, -1), band.darkened(0.12))
+				for sd: float in [1.0, -1.0]:
+					wall.call(sd * lh, sz - tread, sd * lh, sz, sy, sy, Vector3(sd, 0, 0))
+				sz -= tread
+			wall.call(-lh, sz, lh, sz, sy, sy, Vector3(0, 0, -1))
+		root.set_meta("landing_back", back)
+		root.set_meta("landing_met", met)
+	var mi := MeshInstance3D.new()
+	mi.name = "RampStone"
+	mi.mesh = mb.commit(mats)
+	root.add_child(mi)
+
+
+## R9: put a boat that lives on a ramp where it is at slide `u` (0 = at rest on the stone, 1 = afloat off the foot).
+func _pose_ramp_boat(boat: Node3D, u: float) -> void:
+	var R: Dictionary = boat.get_meta("ramp")
+	var pose := BoatRoutes.ramp_pose(u, R)
+	var at: Vector2 = (R.at as Vector2) + (R.dir as Vector2) * float(pose.d)
+	var t := Transform3D(Basis(Vector3.UP, float(R.yaw)) * Basis(Vector3.RIGHT, float(pose.pitch)), Vector3(at.x, float(pose.y), at.y))
+	if dry_boat.is_valid():
+		dry_boat.call(boat, float(pose.dry))
+	if move_boat.is_valid():
+		move_boat.call(boat, t)
+	else:
+		boat.transform = t
+	boat.set_meta("ramp_u", u)
 
 
 ## Does fuel come from woodcutters on this ground (A1)? Only where there are woods.
@@ -1763,9 +1870,31 @@ func _draw_boats() -> void:
 		return
 	var B: Dictionary = Trades.cfg.boats
 	var taken := []
+	var ramp_used := {}                                        # R9: one ramp holds one boat
+	var HS: Dictionary = harbour_cfg().slipway
+	if ramps_on and bool(HS.get("ramp_boats", true)):           # boats moored off the shore keep clear of every ramp's foot and the water off it
+		for s in services:
+			if str(s.kind) == "slipway" and not s.has("site"):
+				var rd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+				var along := 2.0
+				while along <= float((HS.launch as Array)[-1]) + 4.0:
+					taken.append((s.at as Vector2) + rd * along)
+					along += 3.0
 	for h in plots.houses:
 		if h.kind == "annex" or not boats.has(house_id(h)):
 			continue
+		var on_ramp := false
+		if ramps_on and bool(HS.get("ramp_boats", true)):       # R9: the nearest free ramp within landing reach is this boat's home
+			var best := -1
+			var bd := float(harbour_cfg().landing_within)
+			for si in services.size():
+				var s: Dictionary = services[si]
+				if str(s.kind) == "slipway" and not s.has("site") and not ramp_used.has(si) and (s.at as Vector2).distance_to(h.m) <= bd:
+					bd = (s.at as Vector2).distance_to(h.m)
+					best = si
+			if best >= 0:
+				ramp_used[best] = true
+				on_ramp = _ramp_boat(h, services[best], B, HS)
 		var sp = shore_point(h.m)
 		if sp == null:
 			continue
@@ -1774,6 +1903,8 @@ func _draw_boats() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(h.seed) * 131 + 3
 		for k in int(boats[house_id(h)]):
+			if k == 0 and on_ramp:
+				continue                                            # this one lives on the ramp
 			var at: Vector2 = (sp as Vector2) + out * float(B.out)
 			var tries := 0
 			var shift := 0.0
@@ -1801,6 +1932,42 @@ func _draw_boats() -> void:
 				boat.set_meta("sails", plan.ok)
 			if boat and float_boat.is_valid():
 				float_boat.call(boat)
+
+
+## R9: a fishing family's boat that lives on a boat ramp. False if the boat could not be made.
+func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> bool:
+	var dir: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var yaw := atan2(dir.x, dir.y)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(h.seed) * 131 + 3
+	var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
+	var S: Dictionary = B.sail
+	var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear))
+	var launch := float((HS.launch as Array)[0])
+	var plan := {"ok": false, "spot": Vector2.ZERO}
+	for l in HS.launch:                                        # afloat at the first distance off the ramp where a course can be sailed
+		var p: Vector2 = (s.at as Vector2) + dir * float(l)
+		if height(p.x, p.y) < -float(B.depth):
+			var pl := BoatRoutes.plan(p, dir, deep, S, boats_node.get_child_count())
+			if pl.ok:
+				launch = float(l)
+				plan = pl
+				break
+	var home: Vector2 = (s.at as Vector2) + dir * launch
+	var boat := PropKit.add(boats_node, "gozzo", Vector3(home.x, 0.0, home.y), rad_to_deg(yaw), "Afloat",
+		{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+	if boat == null:
+		return false
+	boat.set_meta("t0", boat.transform)
+	boat.set_meta("home", home)
+	boat.set_meta("spot", plan.spot)
+	boat.set_meta("sails", plan.ok)
+	boat.set_meta("ramp", {"at": s.at, "dir": dir, "yaw": yaw, "rest": float(HS.rest), "launch": launch, "deck": float(harbour_cfg().deck_above_water),
+		"slope_deg": float(PropKit.pieces.get("slipway", {}).get("slope_deg", 16.7)), "keel": float(HS.keel), "level_over": float(HS.get("level_over", 1.0))})
+	if float_boat.is_valid():
+		float_boat.call(boat)
+	_pose_ramp_boat(boat, 0.0)
+	return true
 
 
 ## Overnight 3: the boats a town owns but is not using, moored alongside its dock (or off its
@@ -2806,7 +2973,18 @@ func _sail_boats() -> void:
 			continue
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
-		var w := BoatRoutes.at(phase, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs)
+		var ph := phase
+		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
+			var rp := BoatRoutes.ramp(phase, S)
+			if float(rp.u) < 1.0:
+				_pose_ramp_boat(boat, float(rp.u))
+				continue
+			if float(boat.get_meta("ramp_u", 0.0)) < 1.0:
+				boat.set_meta("ramp_u", 1.0)
+				if dry_boat.is_valid():
+					dry_boat.call(boat, 0.0)
+			ph = float(rp.phase)
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs)
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if move_boat.is_valid():
 			move_boat.call(boat, t)

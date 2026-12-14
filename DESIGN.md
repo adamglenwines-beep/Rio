@@ -337,6 +337,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
   across the paving (v1.176); a path may start or end at its edge.
 - The ground inside a block of lanes is left as the island's own ground: no paving, no levelling (v1.178).
+- **A boat ramp holds one fishing boat (v1.181).** It rests on the ramp, slides off in the morning and is hauled
+  back in the afternoon. The ramp is solid stone with a paved landing behind it.
 - **A placed building faces the road (v1.180).** Beside a lane it stands against it, at the lane's angle, door
   towards it. Wells, harbour pieces, the osteria, the trade post, stalls and outpost camps keep their own rules.
 - **A new lane goes round what is there (v1.174).** Drawn through an approved or built plot or a placed

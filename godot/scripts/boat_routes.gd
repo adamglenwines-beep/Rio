@@ -57,3 +57,40 @@ static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: D
 			var t2 := (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))
 			return {"at": spot.lerp(home, smoothstep(0.0, 1.0, t2)), "yaw": lerp_angle(out_yaw + PI, home_yaw, clampf((t2 - 0.8) * 5.0, 0.0, 1.0)), "state": st}
 	return {"at": home, "yaw": home_yaw, "state": st}
+
+
+## R9 (v1.181): a boat whose home is a boat ramp. The first `ramp_share` of its morning leg it slides down the
+## ramp, and the last of its afternoon leg it is hauled back up; the sailing between is squeezed to fit.
+## Returns {"u": 0 at rest on the ramp .. 1 afloat off its foot, "phase": the part of the day to hand to at()}.
+static func ramp(phase: float, S: Dictionary) -> Dictionary:
+	var share := clampf(float(S.get("ramp_share", 0.25)), 0.01, 0.9)
+	var o0 := float(S.out_from)
+	var o1 := float(S.out_to)
+	var b0 := float(S.back_from)
+	var b1 := float(S.back_to)
+	var slide := share * (o1 - o0)
+	var haul := share * (b1 - b0)
+	if phase < o0 or phase >= b1:
+		return {"u": 0.0, "phase": 0.0}
+	if phase < o0 + slide:
+		return {"u": (phase - o0) / slide, "phase": o0}
+	if phase < o1:
+		return {"u": 1.0, "phase": o0 + (phase - o0 - slide) / (o1 - o0 - slide) * (o1 - o0)}
+	if phase < b0:
+		return {"u": 1.0, "phase": phase}
+	if phase < b1 - haul:
+		return {"u": 1.0, "phase": b0 + (phase - b0) / (b1 - b0 - haul) * (b1 - b0)}
+	return {"u": 1.0 - (phase - (b1 - haul)) / haul, "phase": b1 - 0.00001}
+
+
+## R9: how a boat lies on a ramp at slide `u` (0 = at rest, 1 = afloat). R = {"rest": metres down the ramp from its
+## top where it rests, "launch": metres out where it floats free, "deck": the ramp top above the water,
+## "slope_deg", "keel": how far the boat's own middle sits above the ramp's stone (skids and hull)}.
+## Returns {"d": metres out from the ramp's top, "y": height of the boat's waterline above the sea, "pitch":
+## radians bow down, "dry": 1 on the stone (the sea does not move it) .. 0 afloat}.
+static func ramp_pose(u: float, R: Dictionary) -> Dictionary:
+	var slope := deg_to_rad(float(R.slope_deg))
+	var d := lerpf(float(R.rest), float(R.launch), smoothstep(0.0, 1.0, clampf(u, 0.0, 1.0)))
+	var on_stone := float(R.deck) - d * tan(slope) + float(R.keel) * cos(slope)     # where the ramp would hold it
+	var level_over := maxf(0.05, float(R.get("level_over", 1.0)))                    # it comes level as it settles this last metre
+	return {"d": d, "y": maxf(0.0, on_stone), "pitch": slope * clampf(on_stone / level_over, 0.0, 1.0), "dry": clampf(on_stone / 0.3, 0.0, 1.0)}

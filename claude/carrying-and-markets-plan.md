@@ -182,7 +182,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   runs at about 30 degrees to the map and each stands square to the lane with its door towards it; R turns one by
   hand; a save and load keeps every facing; and the review entry has pictures of the chapel and the store house.
 
-- [ ] **R9 · Boats use the boat ramp.**
+- [x] v1.181 **R9 · Boats use the boat ramp.**
   Adam: "boat ramps don't work. They should have the boats arriving and leaving from them: there is no animation
   and a boat just sits beached on it."
   Today (`_draw_harbour`, `harbour.json` `slipway.boat`): the slipway is drawn with one gozzo fixed on it as part of

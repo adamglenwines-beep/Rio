@@ -2620,6 +2620,33 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.181 · Boats use the boat ramp (14 Dec 2026; carrying and markets plan, R9)
+Adam: "boat ramps don't work. They should have the boats arriving and leaving from them"; and the ramp "floats"
+and "just ends in a flat line at the top".
+- **Boats.** The boat that was drawn as part of every ramp is gone. One ramp holds one boat: a fishing house
+  within landing reach (`harbour.json` `landing_within`, 120 m) takes the nearest free ramp for its first
+  boat. That boat rests on the ramp at night, 3 m down from the top, pitched along the slope (16.7 degrees) with
+  its keel on the skids; slides down and floats free in the first quarter of its morning leg; sails and fishes
+  as any boat; and is hauled back up in the last quarter of its afternoon leg. Other boats moor off the shore
+  as before, keeping clear of the ramp's foot. A ramp with no fishing house in reach stands empty. No people.
+  The landing rule and its numbers are not changed.
+- **Rules:** `BoatRoutes.ramp` (which part of the day is slide, sail and haul) and `BoatRoutes.ramp_pose` (how
+  the boat lies at each point of the slide). `PlotField._ramp_boat`, `_pose_ramp_boat`, `_sail_boats`. The sea
+  leaves a boat alone while it is on the stone (`Sea.set_float_dry`).
+- **The ramp's look** (`PlotField._ramp_stone`): rubble stone from under the slab down to the beach and the sea
+  bed on both sides and at the foot, leaning out a little, with a pale stone band, as under the houses. Behind
+  the top, a paved landing level with it runs back until the ground comes up to meet it (at most 8 m), built up
+  in the same rubble where the ground is lower; if the ground is not met in 8 m it ends in steps down.
+- **Numbers:** `harbour.json` `slipway` (rest, launch, keel, solid_half, batter, landing_half, landing_max,
+  steps); `trades.json` `boats.sail.ramp_share` 0.25.
+- **Off switch:** flag `--noramps` (the old fixed boat, no base, no landing).
+- **Tests:** `tests/ramp_test.gd` (16 checks); `--play --freshstart --freshdays=30 --ramptest` (a ramp by a
+  fishing house and one 120 m from any: one boat lives on the first, five moor beside it, the second is empty;
+  the boat is on the stone before dawn, part way down in the slide, away at sea by day, part way up in the haul).
+- **Pictures:** `docs/progress/v1.181/boat-leaving-and-returning.jpg` (top row: at rest, then three moments of
+  the morning slide; bottom: away, then two moments of the evening haul) and `ramp-solid-and-landing.jpg` (the
+  town's ramp from the side and the sea; the empty ramp on a steeper shore from the side and the sea).
+
 ## v1.180 · Buildings face the road (14 Dec 2026; carrying and markets plan, R8)
 Adam: "Every placed building should snap to road, with door facing road."
 - **The rule:** a building chosen from Build, with the mouse within `place.snap_m` (6 m) of a lane, goes
