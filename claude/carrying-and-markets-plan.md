@@ -18,7 +18,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults, do these first).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then three
+   smaller things from the same play session, R5 to R7).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -118,6 +119,44 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   left alone.
   *Done when* a path clicked across the piazza is refused with a short reason, and one that ends at its edge is
   kept.
+
+- [ ] **R5 · Reach numbers, and two houses that are wrongly "too far".**
+  Adam wants the **chapel** reach and the **church** reach both raised to **400** (`godot/data/households.json`,
+  needs `chapel` 260 and `church` 300 today; these are walking effort: metres plus 8 for each metre climbed). The
+  shrine (`faith`, 180) stays. Claude's reading: both become 400; update `TUNING.md`.
+  He asked for this partly because of two houses in Porto Vecchio at v1.170 (20 families, a chapel placed a short
+  way east of the piazza beside the lane):
+  - a plain home at the east end of the row just above that lane, next to the chapel, says it is too far from the
+    markets, which stand on the piazza a short walk west along the same lane;
+  - a house on the piazza's west edge, beside the stalls, says it is too far from the chapel.
+  Both are a short walk on the map, so these look like the R3 faults (the piazza not joining the lanes round it,
+  one hook-on point, or steps counted heavily), not real distance. After R3, build a test town laid out like this
+  and report each house's effort to the stalls and to the chapel, before and after R3 and before and after the new
+  numbers. If either house is still out of reach at 400, find out why and fix the cause; do not just raise the
+  number again.
+  *Done when* the two numbers are 400, the test town's two houses reach the stalls and the chapel, and the review
+  entry gives the efforts.
+
+- [ ] **R6 · No stone fill inside a block of lanes.**
+  Adam: "remove [the] function that game fills inside of roads with stone ... remove that altogether so it just
+  leaves it as normal ground". In the boxes view at v1.170 the whole inside of a block enclosed by lanes shows as one
+  dark paved slab, under built houses and unapproved plots alike. Find what draws it (`_draw_courts`, the cobble
+  `yard_rows`, `_draw_backyards` and the pocket paving `_pave` in `plots.gd` are the candidates) and remove it: the
+  ground inside a block is the island's normal ground, with no paving, no levelling and no court walls. The stone
+  base under each house stays, and so do retaining walls a house itself needs. Claude's reading: this covers back
+  yards too ("altogether"); say in the handoff if anything had to stay paved and why.
+  *Done when* before and after pictures of a closed block (normal view and boxes view) show ground where the slab
+  was, with nothing floating or cut away.
+
+- [ ] **R7 · Paving from a house front out to its lane.**
+  Not the same thing as R6: this is the thin gap between a row's straight fronts and a lane that bends away from
+  them. Today `_apron` paves a fixed `fill.apron` 1.4 m out from a wall that faces a lane, so on a bend bare earth
+  (and a dark strip, perhaps the side of the house base) shows between the house and the lane. Adam liked a
+  mockup with the gap filled. The apron runs **all the way to the lane's edge**, in the lane's own surface so it
+  reads as the lane widening, up to a limit in data (Claude's pick: 4 m; deeper than that is left as ground). It
+  covers the dark strip along the wall foot: find out what that strip is and say so.
+  *Done when* a row on a bend has no bare ground or dark strip between its fronts and the lane, in pictures taken
+  on the island's slope.
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
