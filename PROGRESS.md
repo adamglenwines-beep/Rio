@@ -3521,6 +3521,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### Planner review (P1) · report only, no new version
+- **What:** `claude/planner-review.md`: every rule the plot planner follows, in plain words and in order (46 rules); a picture of each odd case with its cause; Adam's two examples explained; ten tick-box questions. Pictures in `docs/progress/planner-review/`.
+- **Changed in the game:** nothing. The label stays v1.182.
+- **Worst case found:** a small loop of lane fills with overlapping triangle plots.
+- **Not done:** plots round a piazza and a lane ending at a piazza edge were not pictured; Adam's exact triangle was not reproduced (the test junction got a wedge house instead); slopes only on the `hillside` example.
+
 ### v1.182 · A house and its annex are one box (R10)
 - Boxes view: a house and its annexes are one box. The highlight goes round both.
 - **Checked:** `--annextest` PASS; fresh-start game PASS. Before and after picture in `docs/progress/v1.182/`.

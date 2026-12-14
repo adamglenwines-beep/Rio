@@ -232,7 +232,7 @@ unapproved plots are planned.
 
 ## Part P · Planner review (read-only, after Part R)
 
-- [ ] **P1 · Read the plot planner and report. Change nothing in the game.**
+- [x] **P1 · Read the plot planner and report. Change nothing in the game.**
   Why: five of the issues Adam found on 14 Dec came from the part of the game that turns lanes into plots
   (`godot/scripts/plots.gd`, and the plot parts of `plot_field.gd`): built houses planned again, triangle plots at
   junctions, an annex that looks like a house, stone fill inside blocks, the paving gap on bends. He found each by
