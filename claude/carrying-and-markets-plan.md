@@ -316,6 +316,22 @@ shipping"); "sent away by boat" / "arrived by boat" lines on the production scre
   town with no stone and no dock gets stone by gozzo and can then build), and an old save's bigger-boat route to a dockless town
   stops with the reason and no error.
 
+- [ ] **A4 · Fix a fault in R7: paving runs from a house's front and sides, never its back.**
+  Adam, 14 Dec, playing a build with v1.179 in it: "this fill in is terrible ... I meant the paving on the ground
+  at the BACK of the buildings when I built a new road." He drew a new lane behind a built row, and the game paved
+  all the ground between the backs of the houses and the new lane.
+  Cause (planner review, rule 40; `_apron`): since v1.179 paving runs out to the lane from **every wall that faces
+  a lane** within `fill.apron_max` (4 m). It does not ask whether that wall is the house's front or its back. R7
+  asked for paving "from a house front"; the chat that wrote R7 did not catch the difference.
+  Adam's rule: **"only to front and sides of house NOT BACK."** The front is the wall with the door (a wedge house's
+  nose; both lane walls of a plot planned to run through from lane to lane). The back is the wall opposite the
+  front. Paving out to a lane runs from the front and from side walls only. A back wall gets none, whatever lane is
+  later drawn behind it: the ground there stays the island's normal ground. A stored (approved or built) plot keeps
+  the front it had when it was stored; a new lane behind it never turns its back into a front.
+  Claude's reading: the plain 1.4 m strip (`fill.apron`) follows the same rule, so nothing is paved at a back wall.
+  *Done when* a test draws a lane behind a built row and no paving appears at the backs; fronts and sides are paved
+  as in v1.179; and before and after pictures of a row with a lane behind it are in the review entry.
+
 ---
 
 ## Part B · Piazzettas and second wells
