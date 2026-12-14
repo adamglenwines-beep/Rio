@@ -374,6 +374,26 @@ That frees markets: one town may have its main piazza market plus markets on pia
 **Left out on purpose (do not build):** redrawing the original piazza with the drawing tool; percentages, prices,
 new stall artwork; automatic stall set-up.
 
+- [ ] **B5 · The Piazzetta button is missing: Adam cannot draw one. DO THIS NEXT, before Part C.**
+  Adam, 14 Dec, playing v1.188: Build > "Town and water" shows only the Well. Read in the code: the Build menu
+  (`game_ui.gd` `build_groups`) shows a kind only if it is in `field.service_order()`, which in the real game is
+  `play.json` `services`. `ui.json` names `piazzetta` in the "town" group and `households.json` has its entry, but
+  `piazzetta` is not in `play.json` `services` (nor in `households.json` `services.order`). So B1, B2 and B3 work
+  only when a script calls them. B1's own notes said the three-click drawing "has not been seen working by eye".
+  - Put the Piazzetta card in the Build menu in the real game, with its price and an icon.
+  - **Test it the way Adam plays it, not by calling the function:** drive the real input (pointer moves and
+    clicks sent as input events through the menu and the tool): open Build, the group, the card, three clicks,
+    and a piazzetta stands there. Also: the rectangle follows the pointer after the second click, the panel shows
+    the price or the reason, right-click and Escape start again, a refused spot says why, and a stall can then
+    be placed on it by clicks.
+  - Check the same for everything else this run added that the player must reach: B4's choice (second well or
+    new town), A1's selling caps, R9's boat ramp, and say for each how the player gets to it. **From here on, no
+    chunk with a player tool is done until it has been reached through the real menu by input events**, and the
+    review entry says so.
+  *Done when* a test that sends only input events draws a piazzetta in the fresh-start game and places a stall
+  on it, pictures show the card in the menu and the rectangle while drawing, and the review lists each tool
+  added in this run with the menu path to it.
+
 Why this is wanted: `towns.json` gives every piazza a 9.5 m radius (about 283 m²) and lists 11 kinds of stall;
 on a rough estimate about 9 fit, so one piazza is nearly full once most goods exist.
 
