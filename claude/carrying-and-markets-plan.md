@@ -31,6 +31,8 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
    on a pier).
 8. **T · The top bar, and tracking a good on the map** (added 14 Dec, the very end: icons and free counts, new
    icons, a good tracked on the map).
+9. **G · Changing plots by hand** (added 14 Dec, after Part T: pick plots, reshape, merge, delete; then Fewer
+   plots and More plots).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -649,9 +651,87 @@ the world).
 
 ---
 
+## Part G · Changing plots by hand (after Part T)
+
+Added by Adam on 14 Dec 2026. It came out of the planner review (`claude/planner-review.md`): he did not like
+several shapes the planner suggests (narrow wedges at junctions, triangles where widening the neighbours was the
+plainer choice, small loops) and none of the fixed rules offered for small loops. His answer: "What if the game had
+a function that I could change shapes? It auto-suggests some; I don't like them and want to change them." The
+planner keeps suggesting as now; this lets him change a suggestion before he approves it. Agreed from a mockup (a
+design canvas, "Borgo plot editing"; Code cannot open it, so it is described here in full).
+
+The way it works, **pick first, then choose** (his):
+1. The game suggests plots as now.
+2. He clicks a suggested plot to pick it. It shows yellow. A click on another adds it to the pick; a click on a
+   picked plot drops it; a click on empty ground or Esc clears the pick.
+3. A small bar shows "1 plot picked" or "4 plots picked" with the buttons that fit the pick.
+4. Nothing is kept until he approves. Approved plots are then fixed for good, as R1 already does.
+
+**Only plots with no house yet and not yet approved can be picked.** Built and approved plots are never touched
+by this tool (R1 stands).
+
+- [ ] **G1 · Pick plots; reshape, merge, delete, undo, approve.**
+  - **One plot picked:** handles on its corners. Dragging a handle reshapes the plot. Buttons: **Delete**,
+    **Undo**, **Approve**.
+  - **Two or more picked:** no handles. Buttons: **Merge into 1**, **Fewer plots**, **More plots** (those two
+    are G2; leave them out or greyed until G2), **Delete**, **Undo**, **Approve**.
+  - **Merge into 1** joins every picked plot into one plot, however many are picked (Adam: "merge would merge
+    selected plots into 1"). The picked plots must sit side by side in one run with shared walls; otherwise the
+    button is greyed and its hover says why.
+  - **Delete** removes the picked plots and leaves plain ground (not paving). The planner must not suggest a plot
+    on that ground again until he asks: keep the deleted ground with the town and in the save, and give a way to
+    get the suggestion back (Claude's pick: Undo while the tool is open, and after that a "Suggest plots here
+    again" choice on a click of the bare ground with the plot tool on).
+  - **Undo** steps back one change at a time, back to what the planner first suggested. It does not undo an
+    approval.
+  - **Approve** approves the picked plots in the shape they now have, by the same road as the approve brush.
+  - **Size limits (Adam asked: "there should be a limit to the size of the house though shouldn't there?").**
+    Claude's pick, ask Adam at the end: a hand-made plot obeys the same limits as the planner's own
+    (`plots.json`: front width between `width_min` 4.0 and `width_max` 9.6 m, depth at least `depth_min`, and
+    whatever other limits the planner holds its own plots to; read them, do not copy these numbers). A drag stops
+    at the limit and the plot shows red past it; Merge is greyed when the joined plot would be over. Keep the
+    hand-made limits as their own numbers in data, set equal to the planner's, so Adam can allow bigger ones
+    later (he may want a large house for a rich family).
+  - A reshaped corner may not cross a lane, a piazza, a placed building, another plot or an approved or built
+    plot; it stops there. Neighbouring suggested plots are not moved by a drag (Claude's pick: the gap left is
+    treated as any leftover is today).
+  - The house, its floors, door, steps and paving are worked out from the hand-made shape by the same code as
+    for a suggested plot. A shape the house builder cannot roof or give a door on its lane is refused in red
+    before approval, never after.
+  - Changed, merged and deleted plots survive a lane being drawn nearby, rent day, and save and load, as approved
+    plots do since R1. An unapproved hand-made shape that a new lane would cut is given back to the planner
+    (Claude's pick), and the game says so.
+  - Input stays apart from rules: the picking and dragging live with the other tools' input; the checks (limits,
+    clashes, can it be built) are rule code that a test can call without a mouse.
+  - Mind speed: approving one plot hung the game for 5 to 6 seconds in Adam's three-town game (see Part S). Do
+    not re-plan and redraw the whole town on each drag step or each button press; use what Part S found.
+  *Done when* a test picks one suggested wedge and drags it to a legal shape, merges two neighbours, is refused a
+  merge that is too wide, deletes a plot and sees no new suggestion on that ground, undoes each step, approves,
+  and finds the same shapes after a new lane, a rent day and a save and load; and pictures show each step in a
+  real town: pick one, pick four, merged, deleted, approved and built.
+
+- [ ] **G2 · Fewer plots and More plots.**
+  With two or more side-by-side plots picked, **Fewer plots** takes the land of the whole pick and cuts it again
+  into one plot fewer, evenly; each further press takes one more away (Adam: "if I clicked 12 plots and clicked
+  fewer it might turn this into 11, then 10, then 9"). **More plots** goes the other way, one more each press.
+  This is not Merge: Merge always ends with one plot.
+  - The cut uses the planner's own way of dividing a stretch (shared walls square to the lane, slopes, corners),
+    with the count forced, not a new divider.
+  - Fewer plots is greyed when one fewer would make any plot wider than the limit; More plots when one more would
+    make any narrower than the limit. The hover says why.
+  - The new plots stay picked, so he can press again, then Approve or Undo.
+  *Done when* a test takes a run of plots down by one, three times, and up by one, each time with even widths
+  inside the limits and the same outer outline, is refused at both limits, and pictures show a run of four
+  becoming three and then five in a real town.
+
+**Left out on purpose (do not build):** drawing a new plot from nothing on bare ground; changing a plot that is
+approved or has a house; curved plot edges.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
+tick-box questions for Adam, including: the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
 the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross a piazza's paving (R3); how stalls on a piazza
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
