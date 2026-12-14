@@ -18,8 +18,9 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then five
-   smaller things from the same play session, R5 to R9).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then six
+   smaller things from the same play session, R5 to R10).
+   Then **P · Planner review**: one read-only chunk, a report and pictures, nothing in the game changed.
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -213,8 +214,49 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Also done when* pictures from the side and from the sea show no gap under the ramp on both shores, and the top
   joins the ground with no step or floating edge.
 
+- [ ] **R10 · An annex reads as part of its house.**
+  Adam, looking at a woodcutter's house in Cala del Ceppo at v1.170: a small triangle beside it "seems to show a
+  tiny little triangle house, but I think it's actually part of the other one". It is: a gap-filling `annex`
+  (`plots.gd` `_fill_pockets`), which has no door, holds no family and opens its owner's card when clicked. But the
+  boxes view draws it as its own box with a gap line between, and the yellow highlight round a clicked house leaves
+  it out. Adam: "drawing these two as one box would be good."
+  The change: in the boxes view a house and its annexes are drawn as **one box** (one outline, one colour, no line
+  between them), and the highlight round a clicked house goes round the house and its annexes together. Clicking
+  either part highlights both. Nothing in the rules changes.
+  *Done when* a picture of a house with an annex in the boxes view shows one box, and the highlight goes round both.
+
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
+
+---
+
+## Part P · Planner review (read-only, after Part R)
+
+- [ ] **P1 · Read the plot planner and report. Change nothing in the game.**
+  Why: five of the issues Adam found on 14 Dec came from the part of the game that turns lanes into plots
+  (`godot/scripts/plots.gd`, and the plot parts of `plot_field.gd`): built houses planned again, triangle plots at
+  junctions, an annex that looks like a house, stone fill inside blocks, the paving gap on bends. He found each by
+  chance while playing, and nobody knows how many more odd cases there are. The planner began as a flat-ground test
+  on 9 Dec; hills, the game rules, piazzas and saving were added on top. Do this after Part R, because R1 changes
+  how the planner works.
+  This chunk is **read-only**: no change to game code or data, no new version of the game. It writes one report,
+  `claude/planner-review.md`, and its pictures (`docs/progress/planner-review/`), and publishes those.
+  The report holds:
+  - **Every rule the planner follows, in plain words**, in the order it applies them, each with its numbers from
+    `plots.json` (for example "a leftover with 2.5 m of lane frontage and 16 m² of land becomes its own plot").
+    Written for Adam, who is not a developer: short full sentences, no code.
+  - **A picture of each odd case** that can be made to happen: junctions at sharp and blunt angles, bends (inside
+    and outside), tight loops, a lane ending at a piazza edge, plots round a piazza, slopes, a lane close behind a
+    row, two lanes converging. Plan view and boxes view. For each: which rule caused it, in one line.
+  - Adam's own examples, to be reproduced and explained: at a junction the game made a triangle plot beside a square
+    one where he would merge them into one plot, and below the lane a sliver beside a bigger plot where he would
+    cut the land into two four-sided plots. Say what rule change each of his shapes would need, how hard it is, and
+    whether the house kit can build it (its corner pieces come at set angles).
+  - **Tick-box questions for Adam**: one per odd case, "keep as it is / change to ...", so his ticks become the
+    next plan.
+  - An honest note on what could not be read or reproduced.
+  *Done when* `claude/planner-review.md` and its pictures are published, the game's version label is unchanged, and
+  the handoff asks Adam to copy the report to the project.
 
 ---
 
