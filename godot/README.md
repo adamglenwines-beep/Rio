@@ -2459,3 +2459,42 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
 - Test tools: **Boats steer round land: on/off** and **Show boat courses** (a pale line on the water).
   Flags `--nosealanes`, `--showlanes`. `sea_lanes.json on: false` gives straight lines back.
 - The fresh-start game lists every course and fails if one crosses land.
+
+## v1.170 · Supply, demand and the chain (14 Dec 2026; Adam's two mock-ups)
+Two screens from the Design canvas "Borgo production screens" (chat session, 14 Dec 2026), put on the game's own
+dark panels.
+- **The production graph (Production button, or a click on a top-bar number).** A good that families ask for is
+  now drawn as **Supply (delivered)** against **Demand** (dashed), both in families a day, with the **shortage**
+  shaded. Demand is new in the records: every rent day each town writes down, per good, how many families wanted
+  what it gives and how many got it (`wanted`, `got`; `plot_field.gd` after `Records.close`). Saves from before
+  v1.170 have no demand for their old days, so the graph starts at the first day that has it. Goods no family asks
+  for (stone, lime, coin) keep the old two lines (made or brought in / used or sent away) and the stock graph.
+- **The goods list** is grouped by the housing level that first asks for each good, A to Z inside a group, with
+  **Sort by: Level / A to Z** above it. Beside each good: a stored good says how many days its stock lasts at the
+  last week's use ("3 days", "20+ days", "None left"); a day good says "Enough" or "Short today". A good in
+  trouble is red (it used to end in "!").
+- **Why** (right): every cause has a number, and the same number stands on the graph above the day it began: a
+  rise in demand, then each reason from the records' idle list (click one to go and look, as before). "Who makes
+  it" and "Who uses it" stay underneath: they are the only way to jump to a maker's house.
+- **Two cards under the graph:** "Short by" (families without it today) and "To fix it" (get the idle families
+  working, add so many more, or "enough is made, it does not reach the families").
+- **Open ... chain** (bottom right) opens the new **resource chain screen** (`chain_ui.gd` draws it, `chain.gd`
+  has the numbers, both read only the records, the works and trades data and the day's carrying tally). After
+  Adam's template: a yellow box per maker with its resource box joined under it, a blue box for a storage stop
+  (the town's stock) and for the **town's carriers** (porters, mules, carts, each "X of Y busy"; what was lost or
+  is waiting; "Carts idle: steps block the way"), the works with its recipe and "Can make N / day", and the
+  market at the end with Supply and Demand. Every arrow has a word above and the amount a day below. An arrow on
+  which goods were left behind is red and thicker; a market line where families went short is red with a "!".
+  A good made from nothing (fish) is one row to the market. A good made at a works or workshop (salted fish,
+  flour, bread, clothing, pottery) has a row per input.
+- **Where the game differs from the mock-up, on purpose (the rules were not changed):** fresh food cannot wait
+  in a store, so there is no "fish in storage": the carriers' box says what was lost. Fish for salting is "Set
+  aside from the catch", not a carried trip; stored inputs are "From the town's stock". Carriers belong to the
+  whole town, so there is one carriers box, not one per store. Several goods meet one need (fish, bread and
+  shellfish are all food): "Demand" is the families who want food, and a line is only marked short when families
+  went without food. Figures are the last full day, not a 7-day average.
+- Flags for pictures: `--production=good,span` as before; new `--chain=good`. `tools/run/ui_shots.sh` takes both.
+- Tests: `chain_test.gd` (new: the chain's numbers on scripted days, the supply and demand view, the cards, the
+  sort, the chain button); `production_test.gd` and `why_test.gd` follow the new list and the Why heading.
+- Numbers and every word of both screens: `data/ui.json` `production` (`words`, `shortage`, `days_most`) and
+  `chain` (`colours`, `words`). Pictures in `docs/progress/v1.170/`.

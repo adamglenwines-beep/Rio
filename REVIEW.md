@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.170 | Supply, demand and the chain | The Production screen now draws supply against demand with the shortage shaded, numbered causes, a "Short by" and a "To fix it" card, and a goods list sorted by housing level or A to Z. A new chain screen ("Open ... chain") shows makers, stock, the town's carriers, the works and the market, with red arrows where goods are left behind. | old saves have no demand for their old days; demand is counted by need (all foods together) | |
 | v1.169 | Plots round the piazza | Outlined plots now appear round the piazza facing onto it, as along a lane, except on the side open to the sea and where lanes come in; approve them with the brush as usual. Plots also fit round stalls and shrines instead of leaving gaps. | the scripted town grows a little faster (purse over 300 coin on 5 days, 6 allowed) | |
 | v1.168 | Steeper plots inland | Lanes that climb the hillside now get houses on steeper ground (up to 0.55); the shore keeps today's limit, so no more tall rows at the water. Tall bases on the valley side get small barred vents. | you only see it where you draw a lane up the hill (the scripted towns stay on the shore) | |
 | v1.167 | No sea inside the boats | Every boat in the game now hides the sea inside its hull (your gozzo shows its floorboards), calm or rolling; each kind of boat its own outline. | a faint streak at the very tip of a rocking gozzo's stern | |

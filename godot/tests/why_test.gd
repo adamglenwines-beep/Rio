@@ -69,11 +69,11 @@ func _initialize() -> void:
 	for c in ui.who_box.get_children():
 		if c is Button and (c as Button).text.contains("no fibre"):
 			held = c
-	ok(held != null, "the production screen lists the reason under Held back")
+	ok(held != null and held.text.begins_with("1."), "the production screen lists the reason under Why, with a number")
 	var flagged := false
 	for c in ui.goods_box.get_children():
-		flagged = flagged or ((c as Button).text.begins_with("Clothing") and (c as Button).text.ends_with("!"))
-	ok(flagged, "and clothing is marked with ! in the list of goods")
+		flagged = flagged or (c is Button and (c as Button).text.begins_with("Clothing") and bool(c.get_meta("trouble", false)))   # v1.170: marked in red (it was a "!")
+	ok(flagged, "and clothing is marked as in trouble in the list of goods")
 	if held != null:
 		held.pressed.emit()
 		ok(went.size() == 1 and went[0] == Vector2(14, 4) and not ui.visible, "clicking it jumps to the workshop and closes the screen")
@@ -90,7 +90,7 @@ func _initialize() -> void:
 	var lines := PackedStringArray()
 	for c in ui.who_box.get_children():
 		lines.append(str(c.get("text")))
-	ok("Who makes it" in lines and "Who uses it" in lines and "Held back" in lines, "the screen has the three lists")
+	ok("Who makes it" in lines and "Who uses it" in lines and "Why" in lines and lines.find("Why") < lines.find("Who makes it"), "the screen has the three lists, Why first (v1.170)")
 	ok(lines.find("Who uses it") + 1 < lines.size() and lines[lines.find("Who uses it") + 1].begins_with("2 clothing maker families"), "fibre's users name the workshop: %s" % str(lines))
 	# 3. fishers and a stall, but no plain home to sell: the stall has no seller
 	Records.reset()

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.169 · Plots round the piazza"
+const VERSION := "v1.170 · Supply, demand and the chain"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1752,6 +1752,9 @@ func _ready() -> void:
 			if pa.size() > 3:                                    # the day under a pretend mouse: so many days back
 				field.game_ui.production.chart._hover = maxi(0, field.game_ui.production.chart.count() - 1 - int(pa[3]))
 				field.game_ui.production.chart.queue_redraw()
+		if arg.begins_with("--chain=") and field and field.game_ui:   # v1.170: open the resource chain screen, for pictures: --chain=good
+			field.game_ui.production.visible = false
+			field.game_ui.chain.open(arg.trim_prefix("--chain="), [Towns.active])
 		if arg == "--menu" and field and field.game_ui:      # v1.141: the menu open (save and load), for pictures
 			field.game_ui.menu.visible = true
 			field.game_ui._fill_saves()

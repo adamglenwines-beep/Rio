@@ -792,7 +792,12 @@ func records_day() -> void:
 			if s.has("outpost") and int(s.outpost.home) == tid and int(s.outpost.get("last", {}).get("made", 0)) > 0:
 				makers.append({"good": str(s.outpost.last.good), "stored": true, "job": "The %s" % str(Outposts.cfg.kinds[s.outpost.kind].name), "id": "outpost", "at": s.at, "n": 0, "made": int(s.outpost.last.made)})
 		work["makers"] = makers
-		Records.close(tid, Records.today, b.stock, int(b.purse), work, idle, shipped)
+		var entry := Records.close(tid, Records.today, b.stock, int(b.purse), work, idle, shipped)
+		for key in entry.get("goods", {}):                    # v1.170: how many families wanted what this good gives, and how many got it
+			var nt := need_tally([tid], str(key))
+			if not nt.is_empty():
+				entry.goods[key]["wanted"] = int(nt.wanted)
+				entry.goods[key]["got"] = int(nt.got)
 
 
 ## What the boats and the trade post took today of a town's unsold day goods: {good: units}.

@@ -49,6 +49,7 @@ var clock_lbl: Label
 var town_btn: Button                    # F1: which town the bar shows; click for the next
 var _tick := 0.0
 var production: ProductionUI            # P2: the production screen
+var chain: ChainUI                      # v1.170: the resource chain screen
 
 
 static var icon_list := {}
@@ -167,6 +168,11 @@ func _ready() -> void:
 	production = ProductionUI.new()                        # P2
 	production.field = field
 	add_child(production)
+	chain = ChainUI.new()                                  # v1.170: the resource chain screen
+	chain.field = field
+	add_child(chain)
+	production.chain = chain
+	chain.back = func(g: String): production.open(g)
 	update()
 
 
@@ -381,8 +387,9 @@ func _tool_bar() -> void:
 	for t in cfg.tools:
 		var b := _button(row, str(t.name), str(t.tip), func():
 			if t.id == "production":                        # P2: the production screen opens over the game
-				if production.visible:
+				if production.visible or chain.visible:
 					production.visible = false
+					chain.visible = false
 				else:
 					production.open()
 			elif t.id == "boxes":
@@ -678,6 +685,8 @@ func update() -> void:
 		clock_lbl.text = str(clock_text.call())
 	if production != null and production.visible:
 		production.refresh()
+	if chain != null and chain.visible:
+		chain.refresh()
 	pace_btn.text = "Families arrive: %s" % Growth.speed
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:

@@ -23,6 +23,18 @@ var limits_row: HBoxContainer       # P4: this town's limit and reserve for the 
 var who_box: VBoxContainer          # P3: who makes it, who uses it, and what is held back
 var jumped := Callable()            # P3, for tests: called with the place a click jumps to
 var _turn := {}                     # which of a line's places the next click goes to
+# v1.170: the screen after Adam's mock-up (supply against demand, numbered causes, a fix line)
+var sort := "level"                 # the goods list: "level" (by housing level, then A to Z) or "az"
+var sort_box: HBoxContainer
+var title_l: Label
+var cards: HBoxContainer            # "Short by" and "To fix it", for goods families ask for
+var short_big: Label
+var short_sub: Label
+var fix_big: Label
+var fix_sub: Label
+var chain_button: Button
+var chain: ChainUI                  # the resource chain screen (set by GameUI)
+var _causes: Array = []             # [{"n": number, "day": day}] the numbered causes of the good shown
 
 
 func _ready() -> void:
@@ -77,10 +89,18 @@ func build() -> void:
 	body.add_theme_constant_override("separation", 12)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(body)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(float(S.list_width), 0)
+	left.add_theme_constant_override("separation", 6)
+	body.add_child(left)
+	sort_box = HBoxContainer.new()
+	sort_box.name = "Sort"
+	sort_box.add_theme_constant_override("separation", 6)
+	left.add_child(sort_box)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(float(S.list_width), 0)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
+	left.add_child(scroll)
 	goods_box = VBoxContainer.new()
 	goods_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(goods_box)
@@ -88,23 +108,63 @@ func build() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 4)
 	body.add_child(right)
-	head = GameUI.style_label(Label.new(), "text")
-	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(head)
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 18)
+	right.add_child(trow)
+	title_l = GameUI.style_label(Label.new(), "heading")
+	trow.add_child(title_l)
+	var tsp := Control.new()
+	tsp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	trow.add_child(tsp)
 	legend = HBoxContainer.new()
 	legend.add_theme_constant_override("separation", 18)
-	right.add_child(legend)
+	trow.add_child(legend)
 	chart = LineChart.new()
 	chart.empty_text = ""
 	chart.custom_minimum_size = Vector2(0, float(S.chart_height))
 	chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(chart)
+	cards = HBoxContainer.new()
+	cards.name = "Cards"
+	cards.add_theme_constant_override("separation", 10)
+	right.add_child(cards)
+	var mk := func(caption: String) -> Array:
+		var pc := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = GameUI.col("raised")
+		sb.set_corner_radius_all(5)
+		sb.set_content_margin_all(10)
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cards.add_child(pc)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 1)
+		pc.add_child(v)
+		var cap := GameUI.style_label(Label.new(), "quiet")
+		cap.text = caption
+		v.add_child(cap)
+		var big := GameUI.style_label(Label.new(), "heading")
+		big.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(big)
+		var sub := GameUI.style_label(Label.new(), "quiet")
+		sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(sub)
+		return [big, sub]
+	var c1: Array = mk.call(str(S.words.short_by))
+	short_big = c1[0]
+	short_sub = c1[1]
+	var c2: Array = mk.call(str(S.words.to_fix))
+	fix_big = c2[0]
+	fix_sub = c2[1]
 	second_head = GameUI.style_label(Label.new(), "quiet")
 	right.add_child(second_head)
 	second = LineChart.new()
 	second.empty_text = ""
 	second.custom_minimum_size = Vector2(0, float(S.second_height))
 	right.add_child(second)
+	head = GameUI.style_label(Label.new(), "quiet")
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(head)
 	summary = GameUI.style_label(Label.new(), "quiet")
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(summary)
@@ -112,11 +172,23 @@ func build() -> void:
 	limits_row.name = "Limits"
 	limits_row.add_theme_constant_override("separation", 6)
 	right.add_child(limits_row)
+	var side_col := VBoxContainer.new()
+	side_col.custom_minimum_size = Vector2(float(S.who_width), 0)
+	side_col.add_theme_constant_override("separation", 8)
+	body.add_child(side_col)
 	var side := ScrollContainer.new()                      # P3
 	side.name = "Who"
-	side.custom_minimum_size = Vector2(float(S.who_width), 0)
+	side.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(side)
+	side_col.add_child(side)
+	chain_button = GameUI.style_button(Button.new(), true)   # v1.170: to the resource chain of the good shown
+	chain_button.name = "OpenChain"
+	chain_button.tooltip_text = "Where this good comes from, how it is carried and where it gets stuck."
+	chain_button.pressed.connect(func():
+		if chain != null and good != "":
+			visible = false
+			chain.open(good, towns()))
+	side_col.add_child(chain_button)
 	who_box = VBoxContainer.new()
 	who_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who_box.add_theme_constant_override("separation", 4)
@@ -199,12 +271,53 @@ func _who_line(text: String, places: Array, tip: String, problem := false) -> vo
 
 ## P3: the column on the right: who makes the good, who uses it, and what is held back, from the
 ## latest day's records. A line with a place is a button: click to go and look.
-func _fill_who(ids: Array) -> void:
+func _fill_who(ids: Array, span_days := 7) -> void:
 	_clear(who_box)
+	_causes = []
 	if good == "" or not Records.on:
 		return
 	var by := Records.latest_by(ids, good)
 	var many := ids.size() > 1
+	# v1.170: Why. Each cause has a number; the same number stands on the graph above the day it began.
+	_who_head(str(GameUI.cfg.production.words.why))
+	var num := 0
+	var ws: Dictionary = Records.series(ids, good, "wanted", span_days)
+	var want: Array = ws.values
+	var start := -1
+	for i in want.size():
+		if start < 0 and float(want[i]) > 0.0:
+			start = i
+	if start >= 0 and float(want[-1]) > float(want[start]):
+		var rise := 0.0
+		var at := start
+		for i in range(start + 1, want.size()):
+			if float(want[i]) - float(want[i - 1]) > rise:
+				rise = float(want[i]) - float(want[i - 1])
+				at = i
+		num += 1
+		var more := int(float(want[-1]) - float(want[start]))
+		_who_line(str(GameUI.cfg.production.words.more_want) % [num, more, "y wants" if more == 1 else "ies want", int(ws.first) + start], [], "")
+		_causes.append({"n": num, "day": int(ws.first) + at})
+	var held := Records.latest_idle_for(ids, good)
+	var lines := {}                                        # the same words from several houses make one line with several places
+	var order := []
+	for w in held:
+		var where := (" (%s)" % str(Towns.book(int(w.town)).name)) if many else ""
+		var text := Records.idle_words(w) + where
+		if not lines.has(text):
+			lines[text] = {"places": [], "hard": false, "since": Records.idle_since(w)}
+			order.append(text)
+		if w.has("at"):
+			lines[text].places.append(w.at)
+		lines[text].hard = bool(lines[text].hard) or not bool(w.get("soft", false))
+		lines[text].since = mini(int(lines[text].since), Records.idle_since(w))
+	for text in order:
+		var np := (lines[text].places as Array).size()
+		num += 1
+		_who_line("%d.  %s" % [num, text + (" (at %d houses)" % np if np > 1 else "")], lines[text].places, "Click to go and look%s." % (" (click again for the next)" if np > 1 else ""), bool(lines[text].hard))
+		_causes.append({"n": num, "day": int(lines[text].since)})
+	if num == 0:
+		_who_line("Nothing: every maker of it worked a full day.", [], "")
 	_who_head("Who makes it")
 	var n := 0
 	for g in Records.latest_who(ids, good, "makers"):
@@ -231,24 +344,6 @@ func _fill_who(ids: Array) -> void:
 			n += 1
 	if n == 0:
 		_who_line("Nobody, on the last day.", [], "")
-	_who_head("Held back")
-	var held := Records.latest_idle_for(ids, good)
-	var lines := {}                                        # the same words from several houses make one line with several places
-	var order := []
-	for w in held:
-		var where := (" (%s)" % str(Towns.book(int(w.town)).name)) if many else ""
-		var text := Records.idle_words(w) + where
-		if not lines.has(text):
-			lines[text] = {"places": [], "hard": false}
-			order.append(text)
-		if w.has("at"):
-			lines[text].places.append(w.at)
-		lines[text].hard = bool(lines[text].hard) or not bool(w.get("soft", false))
-	for text in order:
-		var np := (lines[text].places as Array).size()
-		_who_line(text + (" (at %d houses)" % np if np > 1 else ""), lines[text].places, "Click to go and look%s." % (" (click again for the next)" if np > 1 else ""), bool(lines[text].hard))
-	if held.is_empty():
-		_who_line("Nothing: every maker of it worked a full day.", [], "")
 
 
 func _small(text: String) -> Label:
@@ -377,6 +472,91 @@ static func _swatch(c: Color, words: String) -> HBoxContainer:
 	return h
 
 
+## v1.170: the housing level that first asks for what this good gives (99 = none: building goods, coin).
+static func level_of(key: String) -> int:
+	Households.ready()
+	Trades.ready()
+	var need := ""
+	if Trades.cfg.goods.has(key) and Trades.cfg.goods[key] is Dictionary:
+		need = str(Trades.cfg.goods[key].get("need", ""))
+	elif Households.cfg.needs.has(key):
+		need = key
+	var best := 99
+	if need == "":
+		return best
+	for l in Households.cfg.levels:
+		if str(l).is_valid_int() and (Households.cfg.levels[l].get("needs", []) as Array).has(need):
+			best = mini(best, int(l))
+	return best
+
+
+static func _one(ids: Array, key: String, what: String) -> float:
+	var v: Array = Records.series(ids, key, what, 1).values
+	return float(v[0]) if not v.is_empty() else 0.0
+
+
+## v1.170: the few words beside a good in the list: {"text", "trouble"}. A good that is stored says how many
+## days its stock lasts at the last week's use; a day good says whether every family that wants it got it.
+static func badge_of(ids: Array, key: String) -> Dictionary:
+	var W: Dictionary = GameUI.cfg.production.words
+	if (Records.series(ids, key, "made", 1).values as Array).is_empty():
+		return {"text": "", "trouble": false}
+	var short := _one(ids, key, "wanted") > _one(ids, key, "got")
+	if Records.is_stored(key):
+		var stock := int(_one(ids, key, "stock"))
+		if key == "coin":
+			return {"text": str(stock), "trouble": false}
+		var u: Array = Records.series(ids, key, "used", 7).values
+		var o: Array = Records.series(ids, key, "out", 7).values
+		var use := 0.0
+		for i in u.size():
+			use += (float(u[i]) + float(o[i])) / float(u.size())
+		if stock <= 0:
+			return {"text": str(W.none_left), "trouble": use > 0.0 or short}
+		if use <= 0.0:
+			return {"text": str(W.in_stock) % stock, "trouble": short}
+		var d := float(stock) / use
+		var most := float(GameUI.cfg.production.days_most)
+		return {"text": str(W.days_plus) % int(most) if d >= most else (str(W.under_day) if d < 1.0 else str(W.days) % [int(d), "" if int(d) == 1 else "s"]), "trouble": short}
+	if _one(ids, key, "wanted") > 0.0:
+		return {"text": str(W.short_today) if short else str(W.enough), "trouble": short}
+	if level_of(key) < 99:
+		return {"text": str(W.no_demand), "trouble": false}      # made, but no family asks for it yet
+	return {"text": "%d / %d" % [int(_one(ids, key, "made") + _one(ids, key, "in")), int(_one(ids, key, "used") + _one(ids, key, "out"))], "trouble": false}
+
+
+## v1.170: what closes the gap, in plain words: [headline, second line]. `short` = families without it.
+func fix_words(ids: Array, short: int, lost: int) -> Array:
+	var W: Dictionary = GameUI.cfg.production.words
+	if short <= 0:
+		return [str(W.fix_none), ""]
+	var makers := Records.latest_who(ids, good, "makers")
+	var fams := 0
+	var amount := 0
+	var job := ""
+	for m in makers:
+		if int(m.n) > 0:
+			fams += int(m.n)
+			amount += int(m.amount)
+			job = str(m.job).replace(" (placeholder)", "").to_lower() if job == "" else job
+	var idle := 0
+	for w in Records.latest_idle_for(ids, good):
+		if str(w.get("key", w.get("good", ""))) == good and not bool(w.get("soft", false)) and str(w.get("reason", "")) in ["no_boat", "no_hull", "no_workers", "no_input", "no_press"]:
+			idle += int(w.get("n", 0))
+	var per := int(round(float(amount) / float(fams))) if fams > 0 else 0
+	if lost >= short:                                       # enough is made; it does not reach the families
+		return [str(W.fix_lost), str(W.fix_lost_sub) % lost]
+	if per <= 0:
+		return [str(W.fix_nobody) % Records.name_of(good), ""]
+	if idle > 0:
+		if idle * per >= short:
+			return [str(W.fix_idle) % [idle, job, "y" if idle == 1 else "ies"], str(W.fix_idle_sub)]
+		var more := int(ceil(float(short - idle * per) / float(per)))
+		return [str(W.fix_idle_more) % [idle, job, "y" if idle == 1 else "ies", more], str(W.fix_idle_more_sub) % (short - idle * per)]
+	var add := int(ceil(float(short) / float(per)))
+	return [str(W.fix_add) % [add, job, "y" if add == 1 else "ies"], str(W.fix_add_sub) % per]
+
+
 ## Bring the screen up to date (called twice a second while it is open; it only rebuilds
 ## when the day, the town or a choice has changed).
 func refresh() -> void:
@@ -386,7 +566,7 @@ func refresh() -> void:
 	var keys := Records.keys(ids)
 	if good == "" or not keys.has(good):
 		good = "fish" if keys.has("fish") else (str(keys[0]) if not keys.is_empty() else "")
-	var sig := "%d|%s|%s|%d|%s|%s" % [Records.today, str(ids), good, span, scope, str(keys)]
+	var sig := "%d|%s|%s|%d|%s|%s|%s" % [Records.today, str(ids), good, span, scope, str(keys), sort]
 	if sig == _sig:
 		return
 	_sig = sig
@@ -412,30 +592,48 @@ func refresh() -> void:
 		_pick(span_box, str(spans[i].name), i == span, str(spans[i].tip), func():
 			span = i
 			refresh())
+	_clear(sort_box)                                       # v1.170: the list by housing level or A to Z
+	var PW: Dictionary = C.words
+	var sl := GameUI.style_label(Label.new(), "quiet")
+	sl.text = str(PW.sort_by)
+	sort_box.add_child(sl)
+	_pick(sort_box, str(PW.sort_level), sort == "level", "Group the goods by the housing level that first asks for them. Inside a group they run A to Z.", func():
+		sort = "level"
+		refresh())
+	_pick(sort_box, str(PW.sort_az), sort == "az", "One list, A to Z.", func():
+		sort = "az"
+		refresh())
 	_clear(goods_box)
 	if not Records.on:
 		head.text = "Production records are switched off (Test tools). Nothing is being written down."
-	for key in keys:
-		var net := 0.0
-		var last: Dictionary = Records.series(ids, key, "made", 1)
-		if not (last.values as Array).is_empty():
-			net = float(last.values[0]) + float(Records.series(ids, key, "in", 1).values[0]) - float(Records.series(ids, key, "used", 1).values[0]) - float(Records.series(ids, key, "out", 1).values[0])
-		var tail := ("+%d" % int(net)) if net > 0.0 else str(int(net))
-		if not Records.is_stored(key) and not (last.values as Array).is_empty():   # day goods: made and used side by side (the rest is lost)
-			tail = "%d / %d" % [int(float(last.values[0]) + float(Records.series(ids, key, "in", 1).values[0])), int(float(Records.series(ids, key, "used", 1).values[0]) + float(Records.series(ids, key, "out", 1).values[0]))]
+	var listed := keys.duplicate()
+	listed.sort_custom(func(a, b):
+		if sort == "level" and level_of(str(a)) != level_of(str(b)):
+			return level_of(str(a)) < level_of(str(b))
+		return _title(str(a)).to_lower() < _title(str(b)).to_lower())
+	var group := -1
+	for key in listed:
+		if sort == "level" and level_of(key) != group:
+			group = level_of(key)
+			var gh := GameUI.style_label(Label.new(), "quiet")
+			gh.text = (str(PW.group_level) % group) if group < 99 else str(PW.group_other)
+			goods_box.add_child(gh)
+		var badge := badge_of(ids, key)
 		var stopped := false                                   # P3: a real stoppage (not just a smaller yield) marks the good
 		for w in Records.latest_idle_for(ids, key):
 			stopped = stopped or not bool(w.get("soft", false))
-		var b := _pick(goods_box, "%s   %s%s" % [_title(key), tail, "   !" if stopped else ""], key == good,
-			("Show %s. The number is the last day's change in the stock: made and brought in, less used and sent away." if Records.is_stored(key) else "Show %s. The numbers are the last day's made (or brought in) / used (or sent away), in families supplied. What is left over at the end of a day is kept until it spoils (fish: one day).") % Records.name_of(key), func():
+		var trouble := stopped or bool(badge.trouble)
+		var b := _pick(goods_box, "%s   %s" % [_title(key), str(badge.text)], key == good,
+			("Show %s. Beside it: how long the stock lasts at the last week's use." if Records.is_stored(key) else "Show %s. Beside it: whether every family that wants it got it on the last day.") % Records.name_of(key), func():
 			good = key
 			refresh())
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if stopped:
+		b.set_meta("trouble", trouble)
+		if trouble:
 			b.add_theme_color_override("font_color", GameUI.col("problem"))
 			b.add_theme_color_override("font_hover_color", GameUI.col("problem"))
-			b.tooltip_text += " The ! means something that makes or sells it stood idle on the last day: see Held back."
+			b.tooltip_text += " Red: families went without it, or something that makes or sells it stood idle on the last day. See Why."
 		if GameUI.icon(key) != null:
 			GameUI.set_icon(b, key, int(GameUI.cfg.icons.bar))
 	_clear(legend)
@@ -446,12 +644,18 @@ func refresh() -> void:
 		second.show_data([], 1, "")
 		second_head.text = ""
 		summary.text = ""
+		title_l.text = ""
+		cards.visible = false
+		chain_button.visible = false
 		if Records.on:
 			head.text = "Nothing recorded yet. The first numbers come with the next rent day."
 		return
-	_fill_who(ids)
-	_fill_limits()
 	var days := int(spans[span].days)
+	_fill_who(ids, days)
+	_fill_limits()
+	title_l.text = str(PW.title) % _title(good)
+	chain_button.visible = good != "coin" and chain != null
+	chain_button.text = str(PW.open_chain) % Records.name_of(good).replace(" (placeholder)", "")
 	var made: Dictionary = Records.series(ids, good, "made", days)
 	var inn: Array = Records.series(ids, good, "in", days).values
 	var used: Array = Records.series(ids, good, "used", days).values
@@ -470,9 +674,51 @@ func refresh() -> void:
 	var whose := tname if scope == "town" else ("this island's towns" if scope == "island" else "all towns")
 	var up_words := "Made or brought in" if good != "coin" else "Coin in"
 	var down_words := "Used (makers' own use too) or sent away" if good != "coin" else "Coin out"   # issue 9: it counts what the makers keep for themselves
-	legend.add_child(_swatch(made_c, up_words))
-	legend.add_child(_swatch(used_c, down_words))
-	chart.show_data([{"name": up_words, "colour": made_c, "values": up}, {"name": down_words, "colour": used_c, "values": down}], int(made.first), unit)
+	# v1.170: a good families ask for is drawn as supply against demand (in families), with the shortage shaded
+	var want: Array = Records.series(ids, good, "wanted", days).values
+	var got: Array = Records.series(ids, good, "got", days).values
+	var from := -1
+	for i in want.size():
+		if from < 0 and float(want[i]) > 0.0:
+			from = i
+	var need_view := from >= 0 and good != "coin"
+	cards.visible = need_view
+	second.visible = not need_view or stored
+	second_head.visible = second.visible
+	if need_view:
+		var sup := []
+		var eaten: Array = Records.series(ids, good, "eaten", days).values
+		var bought: Array = Records.series(ids, good, "bought", days).values
+		var KG: Dictionary = Trades.cfg.goods.get(good, {}) if Trades.cfg.goods.get(good, {}) is Dictionary else {}
+		for i in want.size():                                  # a kept good (salted fish, plain cloth) is sold from the stock in pieces
+			sup.append(float(bought[i]) * float(KG.get("serves", 1)) if bool(KG.get("kept", false)) else (float(got[i]) if stored else float(eaten[i]) + float(bought[i])))
+		var first_day := int(made.first) + from              # days before the demand was written down are left out
+		var supply_c := made_c
+		var demand_c := GameUI.col("text")
+		var short_c := Color(str(C.shortage))
+		legend.add_child(_swatch(supply_c, str(PW.supply)))
+		legend.add_child(_swatch(demand_c, str(PW.demand)))
+		legend.add_child(_swatch(short_c, str(PW.shortage)))
+		chart.show_data([{"name": str(PW.supply), "colour": supply_c, "values": sup.slice(from)}, {"name": str(PW.demand), "colour": demand_c, "values": want.slice(from), "dash": true}], first_day, "families")
+		var marks := []
+		for c in _causes:
+			marks.append({"i": clampi(int(c.day) - first_day, 0, want.size() - from - 1), "n": int(c.n)})
+		chart.show_extras({"top": want.slice(from), "bottom": got.slice(from), "colour": short_c}, marks)
+		var short := int(want[-1]) - int(got[-1])
+		var what := str(field.need_tally(ids, good).get("words", Records.name_of(good))) if field != null else Records.name_of(good)
+		short_big.text = (str(PW.short_big) % [short, "y" if short == 1 else "ies"]) if short > 0 else str(PW.short_none)
+		short_big.add_theme_color_override("font_color", GameUI.col("problem") if short > 0 else GameUI.col("heading"))
+		short_sub.text = str(PW.short_sub) % [int(got[-1]), what, int(want[-1])]
+		if int(sup[-1]) < int(got[-1]):
+			short_sub.text += " " + str(PW.short_others) % [int(sup[-1]), Records.name_of(good)]
+		var fx := fix_words(ids, short, int(lost[-1]) if not stored and not lost.is_empty() else 0)
+		fix_big.text = str(fx[0])
+		fix_sub.text = str(fx[1])
+		fix_sub.visible = str(fx[1]) != ""
+	else:
+		legend.add_child(_swatch(made_c, up_words))
+		legend.add_child(_swatch(used_c, down_words))
+		chart.show_data([{"name": up_words, "colour": made_c, "values": up}, {"name": down_words, "colour": used_c, "values": down}], int(made.first), unit)
 	var n := up.size()
 	if n == 0:
 		head.text = "%s in %s: nothing recorded yet." % [_title(good), whose]

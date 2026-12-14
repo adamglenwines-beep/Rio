@@ -5,6 +5,18 @@ the ones most likely to need your eye, with the file and the key to change. All 
 `godot/data/`. Change a number, save, and reload the game (the browser build needs a rebuild:
 ask Claude). Newest chunk first.
 
+## Production graph and chain screen (v1.170)
+
+All in `ui.json`.
+
+| What it does | Key | Now |
+|---|---|---|
+| The most days of stock a badge counts ("20+ days") | `production.days_most` | 20 |
+| Colour of the shortage band | `production.shortage` | #8f3a36 |
+| Every line of the production screen (badges, cards, fix lines, Why) | `production.words` | see file |
+| The chain screen's box and arrow colours | `chain.colours` | building, resource, store, line, bad, good |
+| Every line of the chain screen | `chain.words` | see file |
+
 ## The ocean run's switches (from v1.131)
 
 In **Test tools**, in the row of sea buttons (Shore, Waves, Sea: rolling). Each is one click back to the old water.

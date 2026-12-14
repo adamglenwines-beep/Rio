@@ -69,7 +69,7 @@ func _initialize() -> void:
 	ui.open("fish")
 	ok(float(ui.chart.series[0].values[-1]) == 50.0 and float(ui.chart.series[1].values[-1]) == 47.0, "fish: 50 made, 47 used on day 40")
 	ok(float(ui.second.series[0].values[-1]) == 3.0 and ui.second_head.text.begins_with("Lost"), "a day good's second graph is what was lost")
-	ok(ui.goods_box.get_child_count() == Records.keys([0]).size(), "one button per good the town has records of")
+	ok(ui.goods_box.get_children().filter(func(c): return c is Button).size() == Records.keys([0]).size(), "one button per good the town has records of")
 	ok(ui.summary.text.contains("bought by families"), "the last day is spelled out under the graph: " + ui.summary.text)
 	# nothing recorded, and switched off
 	Records.reset()

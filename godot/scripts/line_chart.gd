@@ -10,6 +10,11 @@ var first := 1
 var unit := ""
 var empty_text := "Nothing recorded yet. The first numbers come with the next rent day."
 var _hover := -1
+## v1.170: extras for the production graph. shade = {"top": [numbers], "bottom": [numbers], "colour": Color}:
+## the band between the two is filled where top is above bottom. numbered = [{"i": index of the day, "n": number}]:
+## a numbered dot above that day with a dotted line down. A series may carry "dash": true (a dashed line).
+var shade := {}
+var numbered: Array = []
 
 const PAD_L := 46.0
 const PAD_R := 14.0
@@ -29,6 +34,15 @@ func show_data(s: Array, first_day: int, unit_words: String) -> void:
 	first = first_day
 	unit = unit_words
 	_hover = -1
+	shade = {}
+	numbered = []
+	queue_redraw()
+
+
+## v1.170: the band and the numbered marks (call after show_data).
+func show_extras(band: Dictionary, dots: Array) -> void:
+	shade = band
+	numbered = dots
 	queue_redraw()
 
 
@@ -90,6 +104,8 @@ func _draw() -> void:
 	for s in series:
 		for v in s.values:
 			top = maxf(top, float(v))
+	for v2 in shade.get("top", []):
+		top = maxf(top, float(v2))
 	var sc := scale_for(top)
 	var y_of := func(v: float) -> float:
 		return r.end.y - r.size.y * clampf(v / float(sc[0]), 0.0, 1.0)
@@ -115,11 +131,33 @@ func _draw() -> void:
 		var a := HORIZONTAL_ALIGNMENT_LEFT if i == 0 else (HORIZONTAL_ALIGNMENT_RIGHT if i == n - 1 else HORIZONTAL_ALIGNMENT_CENTER)
 		var x0 := _x(i, n, r) - (0.0 if i == 0 else (120.0 if i == n - 1 else 60.0))
 		draw_string(font, Vector2(x0, r.end.y + fs + 4.0), "day %d" % (first + i), a, 120.0, fs, quiet)
+	if shade.has("top") and (shade.top as Array).size() == n and (shade.bottom as Array).size() == n:   # v1.170: the shortage band
+		for i in range(1, n):
+			var t0 := maxf(float(shade.top[i - 1]), float(shade.bottom[i - 1]))
+			var t1 := maxf(float(shade.top[i]), float(shade.bottom[i]))
+			if t0 - float(shade.bottom[i - 1]) <= 0.0 and t1 - float(shade.bottom[i]) <= 0.0:
+				continue
+			draw_colored_polygon(PackedVector2Array([Vector2(_x(i - 1, n, r), y_of.call(t0)), Vector2(_x(i, n, r), y_of.call(t1)),
+				Vector2(_x(i, n, r), y_of.call(float(shade.bottom[i]))), Vector2(_x(i - 1, n, r), y_of.call(float(shade.bottom[i - 1])))]), shade.colour)
+	for m in numbered:                                      # v1.170: numbered causes, each above its day
+		if int(m.i) < 0 or int(m.i) >= n:
+			continue
+		var mx := _x(int(m.i), n, r)
+		var yy := r.position.y + 14.0
+		while yy < r.end.y:
+			draw_line(Vector2(mx, yy), Vector2(mx, minf(yy + 3.0, r.end.y)), GameUI.col("problem", 0.8), 1.0)
+			yy += 7.0
+		draw_circle(Vector2(mx, r.position.y + 4.0), 9.0, GameUI.col("problem_plate"))
+		draw_arc(Vector2(mx, r.position.y + 4.0), 9.0, 0.0, TAU, 20, GameUI.col("problem"), 1.0, true)
+		draw_string(font, Vector2(mx - 20.0, r.position.y + 4.0 + fs * 0.36), str(int(m.n)), HORIZONTAL_ALIGNMENT_CENTER, 40.0, fs, GameUI.col("text"))
 	for s in series:
 		var pts := PackedVector2Array()
 		for i in (s.values as Array).size():
 			pts.append(Vector2(_x(i, n, r), y_of.call(float(s.values[i]))))
 		for i in range(1, pts.size()):                        # each piece on its own: a long polyline breaks up on steep pieces
+			if bool(s.get("dash", false)):
+				draw_dashed_line(pts[i - 1], pts[i], s.colour, 2.0, 7.0, true, true)
+				continue
 			draw_line(pts[i - 1], pts[i], s.colour, 2.0, true)
 			draw_circle(pts[i], 1.0, s.colour)
 		if pts.size() <= 12:

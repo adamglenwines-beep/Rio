@@ -3394,3 +3394,22 @@ Checklist:
   6 allowed; it was 3).
 - Checked: `--piazzaplots` (natural and round piazzas, after raising one, both towns at day 110; none on a piazza or
   lane, no overlaps, brush approves them through the mouse's way in); fresh start PASS; save test PASS; rule tests.
+
+## Run: production screens, v1.170 (chat session with Adam, 14 Dec 2026)
+Adam designed the two screens with Claude on a Design canvas ("Borgo production screens": a supply and demand
+graph, and a resource chain template he drew and locked), then asked for both in the game.
+
+### v1.170 · Supply, demand and the chain
+- **Decided without asking:** the game's dark panels, not the mock-up's light ones. The rules were left alone, so
+  the chain screen follows them where the template assumed otherwise (no store of fresh fish; salting takes its
+  share from the catch; carriers are the town's; see `godot/README.md`). "Who makes it / Who uses it" kept under
+  Why (the mock-up dropped them) because they are the only jump to a maker's house; the limits row (P4) kept.
+  Demand is counted by need, since several goods meet one need.
+- **What got worse:** saves from before v1.170 show no demand for their old days. The "!" after a good in trouble
+  is gone (it is red instead). Day goods no longer show their "Lost" graph when the supply view is on (the lost
+  amount is in the line under the graph and on the chain screen).
+- **Would tune next:** per-good demand for foods (today "76 want food" stands beside fish and salted fish alike);
+  a 7-day average on the chain screen; what the busy carriers are busy on ("2 on building sites"); clicking a box
+  to jump to it (parked by Adam).
+- Checked: rule tests 0 failed (43 files, `chain_test.gd` new); fresh start PASS; screen pictures at 1280x720,
+  1600x900 and 1920x1080 with 0 faults in the screen check.

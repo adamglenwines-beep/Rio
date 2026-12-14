@@ -318,6 +318,22 @@ static func latest_idle_for(tids: Array, key: String) -> Array:
 	return out
 
 
+## v1.170: the day since which this idle reason (the same reason for the same good) has been on a town's
+## list without a break, as far back as the lists are kept. `w` = one entry of latest_idle (with "town").
+static func idle_since(w: Dictionary) -> int:
+	var list: Array = days.get(int(w.get("town", 0)), [])
+	var since := 0
+	for k in range(list.size() - 1, -1, -1):
+		var found := false
+		for o in list[k].get("idle", []):
+			if str(o.get("reason", "")) == str(w.get("reason", "")) and str(o.get("key", o.get("good", ""))) == str(w.get("key", w.get("good", ""))):
+				found = true
+		if not found:
+			break
+		since = int(list[k].day)
+	return since
+
+
 ## Does an entry add up? "" if it does, else what is wrong (for tests): for every good,
 ## start + made + in - used - out - lost = stock, and nothing is "other".
 static func fault(entry: Dictionary) -> String:
