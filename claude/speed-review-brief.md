@@ -18,6 +18,10 @@ at 13:52 on 14 Dec). Do not get in its way: see "Rules" below.
   up in memory while the game stayed open.
 - After the reload there is still "a LONG noticeable pause at night time where everything hangs, but then starts
   again". The rest of the day runs well.
+- Also after the reload: **approving a single plot with the brush gave a hang of 5 to 6 seconds.** A chat's
+  reading: the brush calls `refresh()`, the same whole-town work rent day ends with, so this and the night pause
+  may be one cost. Measure one brush stroke on its own (one plot approved, three towns) as a fourth timing, split
+  the same way as `refresh`.
 
 ## What a chat found by reading the code (not measured)
 - Rent day (`_play_tick` in `godot/scripts/plot_field.gd`) does all of this in one frame, for every town: the day's
