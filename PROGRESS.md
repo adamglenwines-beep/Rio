@@ -3411,5 +3411,19 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Would tune next:** per-good demand for foods (today "76 want food" stands beside fish and salted fish alike);
   a 7-day average on the chain screen; what the busy carriers are busy on ("2 on building sites"); clicking a box
   to jump to it (parked by Adam).
-- Checked: rule tests 0 failed (43 files, `chain_test.gd` new); fresh start PASS; screen pictures at 1280x720,
+- Checked: rule tests 0 failed (42 files, `chain_test.gd` new); fresh start PASS; screen pictures at 1280x720,
   1600x900 and 1920x1080 with 0 faults in the screen check.
+
+### v1.171 · The chain draws every place
+- Adam, on hearing that fish can wait in a store house: "the game needs to draw that store house then. It needs to
+  draw anywhere the good/s go."
+- **Decided without asking:** a row per good with every destination as its own box, instead of adding boxes to
+  the v1.170 picture (there was no room for them); the works now appears as an end on each input row and as the
+  maker of the last row. Store houses stand only on the line to the market, because the rules send only that
+  part through them.
+- **What got worse:** the template's shape (inputs meeting in one works box on the right) is gone. A chain with
+  two inputs no longer fits the panel without scrolling at 1280x720.
+- **Would tune next:** store houses are known for the last day only (the records do not keep them); the market
+  is one box though a town has several stalls; the carriers box still does not say what the busy ones are busy on.
+- Checked: rule tests 0 failed; fresh start PASS; pictures of the fish and salted fish chains (day 95) with 0
+  faults in the screen check.

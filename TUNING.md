@@ -16,6 +16,8 @@ All in `ui.json`.
 | Every line of the production screen (badges, cards, fix lines, Why) | `production.words` | see file |
 | The chain screen's box and arrow colours | `chain.colours` | building, resource, store, line, bad, good |
 | Every line of the chain screen | `chain.words` | see file |
+| The places a good can go, in the order drawn, with the box name and the word above the arrow (v1.171) | `chain.ends` | see file |
+| Space between rows; between one destination and the next | `chain.row_gap`, `chain.end_step` | 26; 58 |
 
 ## The ocean run's switches (from v1.131)
 

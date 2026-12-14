@@ -4,13 +4,13 @@ extends RefCounted
 ## reading only: nothing is drawn here. Everything comes from the towns' latest day in the
 ## production records (records.gd), the works and trades data, and the day's carrying tally.
 ##
-## build() answers:
+## v1.171: every place a good goes is drawn. build() answers:
 ## {"good", "name", "day",
-##  "sources": [{"key", "name", "who", "n", "made", "made_ok", "label", "carried", "carried_ok",
-##               "store": {} or {"held": n}, "side": {} or {"carried", "ok"}, "to": "works" / "market"}],
-##  "works": {} or {"name", "n", "recipe", "can", "why", "good_name", "made", "made_ok"},
-##  "out": {} or {"carried", "ok"},                 # from the works' good to the market
-##  "market": [{"name", "supply", "demand", "short"}],   # short = families went without what the good gives
+##  "rows": [{"key", "name", "who", "n", "made", "made_ok",          # one row per good: the inputs first, the good itself last
+##            "recipe", "can", "why",                                 # only when a works or workshop makes it ("" / 0 otherwise)
+##            "stop": {} or {"name", "what", "held", "in", "in_ok", "carried": is the way in a carried trip?},
+##            "ends": [{"kind": "works" / "market" / "place" / "lost", "name", "label", "amount", "ok",
+##                      "supply", "demand", "short"}]}],             # the last three on a market end only
 ##  "carriers": {} or {"porters": [busy, all], "mules": [..], "carts": [..], "cart_note", "lost": {name: n}, "waiting": n}}
 
 
@@ -127,72 +127,159 @@ static func _waited(field, ids: Array, key: String) -> int:
 	return n
 
 
-static func build(field, ids: Array, good: String) -> Dictionary:
-	GameUI.ready()
-	Records.ready()
-	var W: Dictionary = GameUI.cfg.chain.words
-	var out := {"good": good, "name": title(good), "day": Records.today, "sources": [], "works": {}, "out": {}, "market": [], "carriers": carriers(field, ids)}
-	var lost := {}
-	var R := recipe(good)
-	var last := source(ids, good)
-	var wanted := _one(ids, good, "wanted")
-	if R.is_empty():                                        # made from nothing: the makers, then the market
-		last.carried = supplied(ids, good)
-		var gone := 0 if Records.is_stored(good) else _one(ids, good, "lost")
-		last.carried_ok = gone == 0 and _waited(field, ids, good) == 0
-		last.made_ok = need_met(ids, good)
-		if Records.is_stored(good):
-			last.store = {"held": _one(ids, good, "stock")}
-		if gone > 0:
-			lost[last.name] = gone
-		out.sources.append(last)
+## v1.171: every works and workshop that takes this good: [{"kind", "name", "reason", "per", "spare", "works", "makes"}].
+static func users_of(key: String) -> Array:
+	Works.ready()
+	Trades.ready()
+	var out := []
+	for kind in Works.cfg.works:
+		var W: Dictionary = Works.cfg.works[kind]
+		for part in ["takes_spare", "takes"]:
+			for g in W.get(part, {}):
+				if (str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))) == key:
+					out.append({"kind": kind, "name": str(W.name), "reason": str(W.used_reason), "per": int(W[part][g]), "spare": part == "takes_spare", "works": true, "makes": str((W.makes as Dictionary).keys()[0])})
+	for kind in Trades.cfg.trades:
+		if not (Trades.cfg.trades[kind] is Dictionary):
+			continue
+		var T: Dictionary = Trades.cfg.trades[kind]
+		if T.has("uses") and str(T.uses.good) == key:
+			out.append({"kind": kind, "name": str(T.name).replace(" (placeholder)", "").replace(" family", ""), "reason": "workshops", "per": int(T.uses.each), "spare": false, "works": false, "makes": str(T.get("good", ""))})
+	return out
+
+
+## How many of a works (buildings) or a workshop trade (families, idle ones too) these towns have, and why one stopped.
+static func count_of(ids: Array, U: Dictionary) -> Dictionary:
+	var n := 0
+	var why := ""
+	if bool(U.works):
+		for tid in ids:
+			var wl: Dictionary = Towns.book(int(tid)).get("works_last", {}).get(str(U.kind), {})
+			n += int(wl.get("n", 0))
+			if str(wl.get("why", "")) != "":
+				why = str(wl.why)
 	else:
-		var n := 0
-		var why := ""
-		if bool(R.works):
-			for tid in ids:
-				var wl: Dictionary = Towns.book(int(tid)).get("works_last", {}).get(str(R.kind), {})
-				n += int(wl.get("n", 0))
-				if str(wl.get("why", "")) != "":
-					why = str(wl.why)
-		else:
-			for m in Records.latest_who(ids, good, "makers"):
-				n += int(m.n)
-			for w in Records.latest_idle_for(ids, good):
-				if str(w.get("key", w.get("good", ""))) == good and not bool(w.get("soft", false)):
-					why = Records.idle_words(w)
-					n += int(w.get("n", 0)) if str(w.get("reason", "")) == "no_input" else 0
+		var made := str(U.makes)
+		for m in Records.latest_who(ids, made, "makers"):
+			n += int(m.n)
+		for w in Records.latest_idle_for(ids, made):
+			if str(w.get("key", w.get("good", ""))) == made and not bool(w.get("soft", false)):
+				why = Records.idle_words(w)
+				n += int(w.get("n", 0)) if str(w.get("reason", "")) == "no_input" else 0
+	return {"n": n, "why": why.left(1).to_upper() + why.substr(1)}
+
+
+## v1.171: the store houses that took this day good today (they pass it on to the stalls): {} or the stop.
+static func store_stop(field, ids: Array, key: String) -> Dictionary:
+	if field == null or Records.is_stored(key):
+		return {}
+	var n := 0
+	var got := 0
+	var held := 0
+	var wasted := 0
+	for tid in ids:
+		var work: Dictionary = field.trade_by.get(int(tid), {})
+		for good in work.get("goods", {}):
+			if Records.day_key(str(good)) != key:
+				continue
+			wasted += int(work.goods[good].get("no_stall", 0))
+			for st in work.get("stores", []):
+				var have := int((st.get("stock", {}) as Dictionary).get(good, 0))
+				if have <= 0:
+					continue
+				n += 1
+				got += have
+				held += int((st.get("held", {}) as Dictionary).get(good, 0)) if (st.get("passed", {}) as Dictionary).has(good) else have
+	if n == 0:
+		return {}
+	var W: Dictionary = GameUI.cfg.chain.words
+	return {"name": "%s x %d" % [str(W.store_house), n], "what": str(W.waiting_here), "held": held, "in": got, "in_ok": wasted == 0, "carried": true}
+
+
+## v1.171: one good's row: who makes it, where it waits, and every place it went on the last day.
+static func row(field, ids: Array, key: String) -> Dictionary:
+	var W: Dictionary = GameUI.cfg.chain.words
+	var by := Records.latest_by(ids, key)
+	var r := source(ids, key)
+	r.erase("store")
+	r.erase("side")
+	r.erase("to")
+	r.erase("label")
+	r.erase("carried")
+	r.erase("carried_ok")
+	r["recipe"] = ""
+	r["can"] = 0
+	r["why"] = ""
+	r["made_ok"] = need_met(ids, key)
+	var R := recipe(key)
+	if not R.is_empty():                                    # a works or a workshop makes it
+		var c := count_of(ids, {"works": bool(R.works), "kind": str(R.kind), "makes": key})
 		var parts := PackedStringArray()
 		for g in R.inputs:
 			parts.append("%d %s" % [int(R.inputs[g].n), Records.name_of(Records.day_key(g) if not Records.is_stored(g) else g).replace(" (placeholder)", "")])
-		var can := n * int(R.makes)
-		out.works = {"name": title(str(R.name)) if not bool(R.works) else str(R.name).left(1).to_upper() + str(R.name).substr(1), "n": n,
-			"recipe": (str(W.recipe) % [" + ".join(parts), int(R.makes), Records.name_of(good).replace(" (placeholder)", "")]) if bool(R.works) else (str(W.recipe_families) % [" + ".join(parts), Records.name_of(good).replace(" (placeholder)", ""), int(R.makes)]),
-			"can": can, "why": why.left(1).to_upper() + why.substr(1), "good_name": last.name, "made": int(last.made),
-			"made_ok": need_met(ids, good) and (why == "" or int(last.made) > 0)}
-		for g in R.inputs:
-			var key := str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))
-			var s := source(ids, key)
-			var asks := n * int(R.inputs[g].n)
-			s.to = "works"
-			s.label = str(W.set_aside) if bool(R.inputs[g].spare) else str(W.from_stock)
-			s.carried = int(Records.latest_by(ids, key).get(str(R.used_reason), 0))
-			s.carried_ok = int(s.carried) >= asks
-			var also := _one(ids, key, "wanted")
-			s.made_ok = int(s.carried) >= asks and need_met(ids, key)
-			if Records.is_stored(key):
-				s.store = {"held": _one(ids, key, "stock")}
-				s.made_ok = int(s.carried) >= asks or int(s.store.held) >= asks
-			elif also > 0:                                       # families want this input too: the market competes for it
-				var gone := _one(ids, key, "lost")
-				s.side = {"carried": supplied(ids, key), "ok": gone == 0 and _waited(field, ids, key) == 0}
-				out.market.append({"name": s.name, "supply": supplied(ids, key), "demand": also, "short": not need_met(ids, key)})
-				if gone > 0:
-					lost[s.name] = gone
-			out.sources.append(s)
-		out.out = {"carried": supplied(ids, good), "ok": _waited(field, ids, good) == 0}
-	if wanted > 0:
-		out.market.append({"name": last.name, "supply": supplied(ids, good), "demand": wanted, "short": not need_met(ids, good)})
+		var nm := Records.name_of(key).replace(" (placeholder)", "")
+		r.recipe = (str(W.recipe) % [" + ".join(parts), int(R.makes), nm]) if bool(R.works) else (str(W.recipe_families) % [" + ".join(parts), nm, int(R.makes)])
+		r.can = int(c.n) * int(R.makes)
+		r.why = str(c.why)
+		if bool(R.works):
+			r.who = str(R.name).left(1).to_upper() + str(R.name).substr(1)
+			r.n = int(c.n)
+		r.made_ok = need_met(ids, key) and (str(c.why) == "" or int(r.made) > 0)
+	# where it waits
+	var stop := store_stop(field, ids, key)
+	if stop.is_empty() and Records.is_stored(key) and key != "coin":
+		stop = {"name": str(W.store), "what": str(W.in_storage) % r.name, "held": _one(ids, key, "stock"), "in": int(r.made), "in_ok": true, "carried": false}
+	r["stop"] = stop
+	# where it goes
+	var ends := []
+	var done := {"bought": true}
+	for U in users_of(key):
+		if done.has(str(U.reason)) and not bool(U.works):     # several workshops share the reason "workshops": one end
+			continue
+		var c := count_of(ids, U)
+		var amount := int(by.get(str(U.reason), 0))
+		done[str(U.reason)] = true
+		if int(c.n) <= 0 and amount <= 0:
+			continue
+		var asks := int(c.n) * int(U.per)
+		ends.append({"kind": "works", "name": "%s x %d" % [str(U.name).left(1).to_upper() + str(U.name).substr(1), int(c.n)],
+			"label": str(W.set_aside) if bool(U.spare) else (str(W.from_stock) if Records.is_stored(key) else str(W.transport)), "amount": amount, "ok": amount >= asks})
+		if amount < asks:
+			r.made_ok = false
+	var wanted := _one(ids, key, "wanted")
+	var gone := 0
+	for reason in ["spoiled", "unsold", "heap_full"]:
+		gone += int(by.get(reason, 0))
+	Trades.ready()
+	var G: Dictionary = Trades.cfg.goods.get(key, {}) if Trades.cfg.goods.get(key, {}) is Dictionary else {}
+	var sold := int(by.get("bought", 0)) * (int(G.get("serves", 1)) if bool(G.get("kept", false)) else 1)
+	if (wanted > 0 or sold > 0) and (not Records.is_stored(key) or bool(G.get("kept", false))):
+		var eaten := int(by.get("eaten", 0))
+		ends.append({"kind": "market", "name": str(W.market), "label": str(W.transport), "amount": sold,
+			"ok": _waited(field, ids, key) == 0 and (gone == 0 or Records.is_stored(key)) and not (bool(stop.get("carried", false)) and int(stop.get("held", 0)) > 0),
+			"supply": sold, "demand": maxi(0, wanted - eaten), "short": not need_met(ids, key), "good": r.name})
+	for reason in GameUI.cfg.chain.ends:
+		if reason == "about" or done.has(reason) or int(by.get(reason, 0)) <= 0:
+			continue
+		var E: Dictionary = GameUI.cfg.chain.ends[reason]
+		ends.append({"kind": "lost" if str(Records.cfg.reasons[reason].side) == "lost" else "place", "name": str(E.name), "label": str(E.label), "amount": int(by[reason]),
+			"ok": str(Records.cfg.reasons[reason].side) != "lost"})
+	r["ends"] = ends
+	r["lost"] = gone if not Records.is_stored(key) else 0
+	return r
+
+
+static func build(field, ids: Array, good: String) -> Dictionary:
+	GameUI.ready()
+	Records.ready()
+	var out := {"good": good, "name": title(good), "day": Records.today, "rows": [], "carriers": carriers(field, ids)}
+	var lost := {}
+	var R := recipe(good)
+	for g in R.get("inputs", {}):                           # the inputs first
+		out.rows.append(row(field, ids, str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))))
+	out.rows.append(row(field, ids, good))
+	for r in out.rows:
+		if int(r.lost) > 0:
+			lost[r.name] = int(r.lost)
 	if not (out.carriers as Dictionary).is_empty():
 		out.carriers.lost = lost
 	return out

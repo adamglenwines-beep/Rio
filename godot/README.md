@@ -2498,3 +2498,25 @@ dark panels.
   sort, the chain button); `production_test.gd` and `why_test.gd` follow the new list and the Why heading.
 - Numbers and every word of both screens: `data/ui.json` `production` (`words`, `shortage`, `days_most`) and
   `chain` (`colours`, `words`). Pictures in `docs/progress/v1.170/`.
+
+## v1.171 · The chain draws every place (14 Dec 2026; Adam: "it needs to draw anywhere the goods go")
+The chain screen is laid out anew (`chain_ui.gd` `_layout`, numbers in `chain.gd` `row` and `build`).
+- **One row per good**, the inputs first and the good itself last (salted fish: a fish row, a salt row, then the
+  salting house's own row with its recipe and "Can make N / day"). A long chain scrolls.
+- **Every place a good went on the last day gets its own box and arrow**, with the amount: each works or
+  workshop that takes it (shown whenever the town has one, red if it got less than it asks), the market (with
+  Supply and Demand), the makers' own homes, your boats to other towns, the trading ship, a new town's site,
+  buildings going up, new homes, upkeep, the boatyard, kept for tomorrow, and what was lost (spoiled, left unsold,
+  no room in the heap; a red box). The list and its words are `ui.json` `chain.ends`, by the records' reason; a
+  new reason in `records.json` needs a line there to be drawn. The amounts on a row's arrows add up to what was
+  made (a test checks it for fish).
+- **Store houses are drawn** (blue, "Store house x N", with what waits there for a carrier) on the way from the
+  makers to the market. They are read from the day's work as the game holds it (`trade_by[town].stores`), so they
+  show for the last day only. What is set aside for a works or kept at home parts from the line before the store
+  houses, as in the rules. A stored good's row passes through "Town stock" first.
+- The market's Demand on a day good's row is the families who want it less those fed at the makers' own homes,
+  so Supply and the arrow into the market are the same number.
+- The works no longer stands once on the right with the inputs meeting in it (v1.170, Adam's template): it is an
+  end box on each input's row and the maker on the last row. That is the price of drawing every place.
+- Test: `chain_test.gd` rewritten for rows and ends (with a stand-in field for the store houses). Pictures in
+  `docs/progress/v1.171/`.
