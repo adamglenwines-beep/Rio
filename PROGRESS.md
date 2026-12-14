@@ -3493,3 +3493,30 @@ graph, and a resource chain template he drew and locked), then asked for both in
   corner is the smoothed curve, so it stands a little further off some corners than others. The preview works out
   the route on every mouse move; not timed on a big town.
 - **Would tune next:** R3 (the piazza as open ground).
+
+### v1.175 · The piazza is open ground (R3)
+- The piazza's paving is part of the walking and carrying network; a door or building hooks on to every lane
+  network within 30 m, not one point. Details, and why Adam's lane did not join the quarry house, in
+  `godot/README.md`.
+- **Decided without asking:**
+  - Hooking on to every network means a lane that does not join yours but passes within `max_off_lane` (30 m)
+    of a door is now walked to over open ground, at the off-lane rate (each metre counts double). This is what
+    the plan asks for, and it is wider than the piazza: two lanes that are near each other but not joined no
+    longer cut a house off. The old household check for that case was rewritten. Nothing was retuned.
+  - Carts cross the paving (the plan's pick). Question for Adam kept for the end.
+  - The paving is 17 places to stand (middle and 16 round the edge), so a walk across is within a metre or two
+    of the straight line, not exact.
+- **Test on a layout like Adam's** (`tests/piazza_open_test.gd`; walking effort, reach is 180):
+  - v1.174: quarry house and fishing house cut off from the shrine and wood store; no fish reaches the stall.
+  - v1.174 with his lane across the paving, ending at the row: the fishing house reaches (26, 30); the quarry
+    house is still cut off.
+  - v1.175: quarry house 28 and 28, fishing house 22 and 23; 7 fish reach the stall, 3 sold (3 buyers).
+- **Fresh-start game, v1.174 then v1.175** (reach gets easier, by this much): plan finished in 94 days both;
+  outpost day 67 then 68; pottery 47 then 46; families at the end 73 then 74; house upgrades approved 306 then
+  310; "no boat to fish from" on 22 days then 19; "nothing to sell" on 16 days then 19; goods waited for a
+  carrier on 11 days both. **Carts:** on the last day 49 loads went by cart and steps closed the way for 136
+  more; now 128 go by cart and nothing waits. Late-game gain 29.5 coin a day then 24.5.
+- **Checked:** fresh start PASS; `--fixedtest`, `--roundtest`, save test (30 days), level test PASS; rule tests
+  0 failed (new: `piazza_open_test.gd`, 23 checks).
+- **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
+- **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.

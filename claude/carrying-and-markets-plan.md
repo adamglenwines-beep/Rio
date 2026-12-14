@@ -92,7 +92,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* a path clicked straight through a built row is drawn round the end of the row and joins on the far
   side, the houses untouched (R1's test still passes), and a path with no way round is refused in red.
 
-- [ ] **R3 · A piazza is open ground for walking and carrying.**
+- [x] v1.175 **R3 · A piazza is open ground for walking and carrying.**
   Adam chose "open ground": for people and for carrying, the whole piazza counts as ground you can walk across,
   the same as a lane. Every lane that arrives at its edge, every door on its edge and every stall or building
   standing on it or at its edge are joined to each other straight across the paving (metres plus climb, at the lane

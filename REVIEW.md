@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.175 | The piazza is open ground | People and carriers now walk straight across the piazza. Houses on its edge reach the stalls, shrine and wood store on it without a lane across, and a fishing house there carries its catch to the stall. A house or building also joins every lane near it, not just one. Carts cross the paving. | nothing seen | |
 | v1.174 | Lanes go round what is there | A lane you draw through built houses, approved plots or a placed building now bends round them, hugging the walls, and the white preview shows it before you finish. Where there is no room to go round (sea or a cliff both ways) the stretch shows red and the path is not kept. | the way round can be long round a long row; click a point to steer it | |
 | v1.173 | Built houses stay put | Approved plots are now stored with the game. Drawing a lane behind or beside built houses, deleting and redrawing their lane, or raising the piazza no longer changes a single house, family, level or trade. Old saves load as they were. | a lane can still be drawn through a house (it is drawn over it) until the next version | |
 | v1.172 | The chain template, over time | The chain screen is back to your locked template, with the store house drawn on the way to the market, Day / Week / Month / All buttons (it opens on Week, figures are averages per day), and the other places a good went as one line of text (your option A). | none known | |
@@ -160,6 +161,15 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.175 · The piazza is open ground
+**See it:** your Porto Vecchio: the quarry house and fishing house at the right end of the row on the piazza should now show the fish stall, shrine and wood store in reach, with no lane across the paving.
+- **What changed:** the whole piazza counts as ground to walk and carry across. Every lane that arrives at its edge, every door on its edge and every stall or building on it are joined straight across. A house or building now joins every separate lane near it (within 30 m) and uses the best one.
+- **Why your lane across the paving did not join the quarry house** (rebuilt in a test laid out like your town; your own save was not available here): each house joined one lane point only, the cheapest to reach. For the quarry house that was on the right-hand lane. Your new lane ended at the row, more than 3.5 m from any point of the right-hand lane, so the two were still separate, and the house stayed on the wrong one.
+- **Claude's read:** in the test the quarry house goes from cut off to an effort of 28 to the shrine and wood store (reach 180), the fishing house's catch reaches the stall and the far-edge houses buy it. In the scripted game little changes, except carts: 128 loads by cart on the last day against 49, because carts now cross the paving.
+- **Only you can judge:** whether carts should cross the paving at all, and whether a lane 30 m away that does not join yours should count as reachable over open ground (it now does, at double the effort per metre).
+- **Switch:** flags `--nopiazzaopen` and `--onehook`; `households.json` `effort.piazza_open`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.174 · Lanes go round what is there
 **See it:** Draw paths, click on a lane in front of a built row, then click behind the row.
