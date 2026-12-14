@@ -118,6 +118,19 @@ def cut_below(z):
         bm.free()
 
 
+def cut_above(z):
+    """Slice every imported mesh off above height z (plan T2: a tall mast makes the hull too small to read)."""
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o.get("icon_own"):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z),
+                               plane_no=(0, 0, 1), clear_outer=True)
+        bm.to_mesh(o.data)
+        bm.free()
+
+
 def clip_box(lo, hi):
     """Keep only what lies inside the box (x and y limits), for trimming long kit pieces."""
     planes = [((lo[0], 0, 0), (-1, 0, 0)), ((hi[0], 0, 0), (1, 0, 0)), ((0, lo[1], 0), (0, -1, 0)), ((0, hi[1], 0), (0, 1, 0))]
@@ -338,6 +351,42 @@ def b_quarry():
 
 # ---- G9: the goods and buildings added after the first set (stalls, osteria, church, house jobs)
 
+# plan T2: the top bar's new pictures
+def b_porter():
+    IM.porter()
+
+
+def b_mule():
+    IM.mule()
+
+
+def b_approval():
+    IM.laurel_wreath()
+
+
+def b_stuck():
+    IM.warning_sign()
+
+
+def b_tartana():
+    imp("props/boats/tartana.glb", keep="Sailing")
+    cut_below(-0.6)
+    water_tile(-5.5, 5.5, -12.5, 9.0, 0.0, 0.5)
+
+
+def b_leudo():
+    imp("props/boats/leudo.glb", keep="Beached")   # hauled out with its sail furled: a bare mast and yard, so it is not the tartana's white triangle
+    cut_above(8.2)                                  # the top of the mast is cut off so the hull is big enough to read at bar size
+
+
+def b_lime():
+    imp("props/goods/lime_bin.glb", keep="Fill2")
+
+
+def b_tiles():
+    imp("props/goods/roof_tile_stack.glb", keep="Fill2")
+
+
 def _stall():
     imp("props/market/stall_canopy.glb")
 
@@ -479,6 +528,23 @@ ICONS = {
                    "new model: icon_models.chopping_block()", {}),
     "quarry": ("B", b_quarry, 28, 22, "A pick leaning on cut stone blocks",
                "godot/kit/props/resources/stone_block.glb + new model: icon_models.pickaxe()", {}),
+    # plan T2 (v1.202): the pictures the new top bar needs
+    "porters": ("A", b_porter, 62, 14, "A man walking bent under a big sack, with a staff",
+                "new model: icon_models.porter()", {}),
+    "mules": ("A", b_mule, 68, 14, "A pack mule from the side: long ears, two panniers",
+              "new model: icon_models.mule()", {}),
+    "approval": ("A", b_approval, 0, 8, "A green laurel wreath, open at the top, tied with a red ribbon",
+                 "new model: icon_models.laurel_wreath()", {}),
+    "stuck": ("A", b_stuck, 0, 8, "An orange three-cornered warning sign with a black mark",
+              "new model: icon_models.warning_sign()", {}),
+    "tartana": ("A", b_tartana, 70, 16, "A tartana under sail, seen from the side: one mast",
+                "godot/kit/props/boats/tartana.glb (Sailing)", {}),
+    "leudo": ("A", b_leudo, 62, 12, "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
+              "godot/kit/props/boats/leudo.glb (Beached)", {"flip": True}),
+    "lime": ("A", b_lime, 38, 20, "A wooden bin heaped with white lime",
+             "godot/kit/props/goods/lime_bin.glb (Fill2)", {}),
+    "tiles": ("A", b_tiles, 40, 26, "A stack of curved clay roof tiles",
+              "godot/kit/props/goods/roof_tile_stack.glb (Fill2)", {}),
     # G9 additions
     "shellfish_stall": ("B", b_shellfish_stall, -35, 24, "A market stall seen from the left: trays of mussels and scallops on the table, two lobster pots in front",
                         "godot/kit/props/market/stall_canopy.glb, buildings/display_shellfish.glb, harbour/lobster_pot.glb", {}),

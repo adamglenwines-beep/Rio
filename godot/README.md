@@ -2620,6 +2620,45 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.202 · The top bar's pictures (14 Dec 2026; carrying and markets plan, T2)
+
+- **Eight new pictures**, so nothing on the top bar is letters any more: **porters** (a man bent under a
+  big sack, with a staff), **mules** (a pack mule from the side, long ears, two panniers), **tartana**
+  (under sail: one white sail on a slab of sea), **leudo** (hauled out on rollers, sail furled: a big dark
+  hull with the foot of its mast), **approval** (a green laurel wreath tied with a red ribbon), **lime** (a
+  wooden bin heaped with white lime), **tiles** (a stack of curved clay roof tiles), **stuck** (an orange
+  three-cornered sign with a black mark).
+- **Made the way the others were:** rendered in Blender by `tools/kit/props/icons.py` on the same plate,
+  with the same light and camera, a see-through `master` (256 x 256) and the small one on its plate
+  (96 x 96). Tartana, leudo, lime and tiles are the game's own models; porter, mule, wreath and sign are new
+  simple models in `tools/kit/props/icon_models.py`, in the style of the family picture. Blender here is
+  the `bpy` Python module (`pip install bpy`, version 5.3.1); a re-render of the old coin and family
+  pictures with it came out the same as the stored ones.
+- **The gozzo is the existing `fishing` picture and room for more is `home`**, as the plan says.
+- **The full set side by side**, big, at bar size (24 points) and at bar size enlarged twice:
+  `docs/progress/v1.202/top-bar-pictures-side-by-side.png`. In the game: `bar-with-every-picture.png`.
+- **Told apart by shape, not colour:** the three boats are a low open hull (gozzo), a white triangle on
+  blue (tartana) and a tall dark hull with a mast stump (leudo). Porters is one bent figure under a round
+  sack; families is three upright figures. Lime is a white heap in a box; stone is a stepped grey stack;
+  tiles is a ribbed red block; fuel is a tall tied bundle; wood is a low pile of logs. Approval is the only
+  ring; stuck is the only triangle.
+- **Measured as well as looked at:** every pair of pictures compared pixel by pixel at bar size. The
+  closest pairs: porters / faith 11, tartana / leudo 15, leudo / coin 15, tartana / faith 16 (the mean difference in colour for each pixel:
+  0 = the same picture, 255 = opposite). No pair is at 0, but the number is low for every pair, because
+  most of each small picture is the same plate: it shows which pairs to look at, and the eye has to judge.
+- **Checked:** `tests/town_bar_test.gd` now also checks that every bar item has a picture, that no two
+  items share one and that no letters stand in (63 checks, 0 failed); `--barpeek` in a real window: 18
+  items, 0 with letters, 0 layout faults; UI tests 149 checks.
+- **What got worse, and what is weak (honest).**
+  - **Leudo and gozzo are the closest pair to the eye**: both are a hull on the sand. The leudo is taller,
+    dark red and has a mast stump; the gozzo is wide, pale and open. The leudo's mast is cut off at 8 m so
+    the hull is big enough to read; with the whole mast the hull was a few pixels.
+  - **Lime** can read as a sheet on a frame until you know it is a bin of lime.
+  - **The mule** is a box-built toy animal, like the peg people.
+  - The gozzo's picture is a wide build card, so it is drawn a little smaller than the square ones.
+  - Nobody but the tests has seen these on a real screen yet.
+- **Pictures:** `docs/progress/v1.202/`.
+
 ## v1.201 · The new top bar (14 Dec 2026; carrying and markets plan, T1)
 
 - **One thin row of pictures with numbers, no words.** The town's name is on a plate in the middle with its

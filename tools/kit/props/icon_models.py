@@ -149,6 +149,15 @@ def MAT(name):
         "flower": lambda: flat("i_flower", (0.85, 0.2, 0.3), rough=0.6),
         "leaf": lambda: flat("i_leaf", (0.25, 0.45, 0.2), rough=0.7),
         "terracotta": lambda: flat("i_terra", (0.72, 0.38, 0.24), rough=0.8),
+        # plan T2 (top bar): porter, mule, approval, stuck
+        "burlap": lambda: tmat("i_burlap", "Fabric044", 0.3, tint=(0.86, 0.74, 0.52), val=1.15, bump=0.6),
+        "mule": lambda: flat("i_mule", (0.42, 0.30, 0.21), rough=0.8),
+        "mule_dark": lambda: flat("i_mule_d", (0.16, 0.11, 0.08), rough=0.8),
+        "mule_pale": lambda: flat("i_mule_p", (0.80, 0.72, 0.62), rough=0.8),
+        "laurel": lambda: flat("i_laurel", (0.20, 0.52, 0.22), rough=0.55),
+        "ribbon": lambda: flat("i_ribbon", (0.78, 0.16, 0.14), rough=0.5),
+        "warn": lambda: flat("i_warn", (0.98, 0.62, 0.10), rough=0.5),
+        "warn_ink": lambda: flat("i_warn_ink", (0.10, 0.08, 0.07), rough=0.6),
     }
     return T[name]()
 
@@ -707,3 +716,66 @@ def sheaf():
     one(TR((0, 0, 0)))
     one(TR((0.55, -0.50, 0.16), (0, 84, 18)), n=110, h=0.9)
 
+
+
+# ---------------------------------------------------------------- plan T2: the top bar's new pictures
+
+def porter():
+    """One man walking bent under a big sack, with a staff: a carrier on foot."""
+    lean = math.radians(14)
+    body = [(0, 0), (0.19, 0), (0.20, 0.85), (0.26, 1.25), (0.22, 1.38), (0.07, 1.44), (0, 1.44)]
+    lathe("cloth_blue", body, segs=24, m=TR((0, 0, 0), (lean, 0, 0)), sharp=50)
+    sphere("skin", 0.16, m=TR((0, -0.40, 1.50)))
+    lathe("cloth_ochre", [(0.17, 0), (0.175, 0.03), (0.13, 0.09), (0, 0.10)], m=TR((0, -0.41, 1.57), (lean, 0, 0)))
+    # the sack on his back and shoulders: bigger than his head by far
+    sphere("burlap", 0.5, m=TR((0, 0.10, 1.62), (math.radians(-20), 0, 0), scale=(0.82, 1.05, 0.72)), segs=24)
+    sphere("burlap", 0.12, m=TR((0, 0.60, 1.78), scale=(0.9, 1.0, 0.9)))
+    torus("rope", 0.10, 0.025, m=TR((0, 0.52, 1.74), (math.radians(70), 0, 0)))
+    cyl("timber", 0.032, 1.45, segs=10, m=TR((0.30, -0.42, 0), (math.radians(-6), 0, 0)))
+
+
+def mule():
+    """A pack mule seen from the side: long ears, two panniers."""
+    sphere("mule", 0.5, m=TR((0, 0, 1.05), scale=(0.62, 1.45, 0.66)), segs=24)                # barrel
+    for y in (-0.48, 0.50):                                                                  # legs
+        for x in (-0.17, 0.17):
+            cyl("mule", 0.075, 0.82, segs=10, r2=0.06, m=TR((x, y, 0.0)))
+            cyl("mule_dark", 0.066, 0.10, segs=10, m=TR((x, y, 0.0)))
+    cyl("mule", 0.20, 0.62, segs=14, r2=0.15, m=TR((0, -0.52, 1.10), (math.radians(-38), 0, 0)))   # neck
+    sphere("mule", 0.2, m=TR((0, -0.98, 1.62), (math.radians(-55), 0, 0), scale=(0.72, 0.95, 1.55)))   # head
+    sphere("mule_pale", 0.13, m=TR((0, -1.15, 1.40), scale=(0.85, 0.9, 1.0)))                  # muzzle
+    for x in (-0.09, 0.09):                                                                   # long ears
+        cyl("mule_dark", 0.055, 0.40, segs=8, r2=0.02, m=TR((x, -0.84, 1.80), (math.radians(12), math.radians(18 if x > 0 else -18), 0)))
+    cyl("mule_dark", 0.02, 0.62, segs=8, r2=0.045, m=TR((0, 0.80, 0.52), (math.radians(10), 0, 0)))   # tail
+    box("cloth_red", (-0.33, -0.30, 1.36), (0.33, 0.34, 1.42), bevel=0.02)                     # pack cloth
+    for x in (-0.47, 0.47):                                                                   # panniers
+        box("burlap", (x - 0.15, -0.30, 0.86), (x + 0.15, 0.34, 1.38), bevel=0.05)
+    torus("rope", 0.34, 0.02, m=TR((0, 0.02, 1.10), (0, math.radians(90), 0), scale=(1.0, 1.0, 1.0)))
+
+
+def laurel_wreath():
+    """A laurel wreath standing up, open at the top, tied with a red ribbon: the town's good opinion."""
+    R = 0.62
+    n = 13
+    for side in (-1, 1):
+        for k in range(n):
+            a = math.radians(-90 + side * (12 + k * (150.0 / (n - 1))))
+            x = R * math.cos(a)
+            z = R * math.sin(a) + 0.82
+            tilt = a + math.radians(90) + side * math.radians(28)
+            for off, sc in ((0.0, 1.0), (0.09, 0.8)):
+                sphere("laurel", 0.16 * sc, m=TR((x + off * math.cos(a) * (1 if side > 0 else 1), 0.03 * (k % 2), z + off * math.sin(a)), (0, -tilt + math.radians(90), 0), scale=(0.42, 0.28, 1.25)), segs=12)
+    box("ribbon", (-0.13, -0.07, 0.10), (0.13, 0.07, 0.30), bevel=0.04)
+    for side in (-1, 1):
+        box("ribbon", (-0.06, -0.04, -0.34), (0.06, 0.04, 0.02), bevel=0.02, m=TR((side * 0.12, 0, 0.14), (0, math.radians(side * 24), 0)))
+
+
+def warning_sign():
+    """An orange three-cornered sign with a black mark: something cannot go on."""
+    h = 1.5
+    w = 1.7
+    prism("warn_ink", [(-w / 2, 0.0), (w / 2, 0.0), (0, h)], -0.06, 0.02, m=TR((0, 0, 0.12)), bevel=0.05)
+    k = 0.80
+    prism("warn", [(-w / 2 * k, 0.0), (w / 2 * k, 0.0), (0, h * k)], -0.10, -0.06, m=TR((0, 0, 0.12 + h * 0.068)), bevel=0.02)
+    box("warn_ink", (-0.075, -0.15, 0.62), (0.075, -0.10, 1.12), bevel=0.02)
+    sphere("warn_ink", 0.09, m=TR((0, -0.12, 0.44), scale=(1, 0.4, 1)))

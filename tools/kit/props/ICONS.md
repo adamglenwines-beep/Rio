@@ -116,6 +116,29 @@ Checked on `icons-topbar-28px.jpg`. Three rounds.
 - Kit models are flat colour and new ones textured, so the two families do not match exactly.
 - Nobody has seen these in the game: the 28 px check is a scaled-down picture, not the real bar.
 
+## Added in T2 (14 Dec 2026, v1.202): the top bar's eight missing pictures
+Set A (96 x 96 on the plate, drawn at 24 points on the bar). Render only these:
+```
+python3 tools/kit/props/icons.py --no-sheets --only porters,mules,tartana,leudo,approval,lime,tiles,stuck
+```
+**Careful:** every run of `icons.py` rewrites `godot/data/icons.json` from its own table and drops entries
+made by other tools (pier, piazzetta, trade post). After a run, restore that file with git and add the new
+entries by hand. And `icons.py --help` is not a help flag: it renders everything.
+
+| Icon | Shows | Rendered from |
+| --- | --- | --- |
+| `porters` | a man bent under a big sack, with a staff | new: `porter()` |
+| `mules` | a pack mule from the side, long ears, two panniers | new: `mule()` |
+| `tartana` | a tartana under sail on a slab of sea | kit: `boats/tartana.glb` (Sailing) |
+| `leudo` | a leudo hauled out, sail furled, mast cut off at 8.2 m | kit: `boats/leudo.glb` (Beached) |
+| `approval` | a laurel wreath, open at the top, red ribbon | new: `laurel_wreath()` |
+| `lime` | a wooden bin heaped with white lime | kit: `goods/lime_bin.glb` (Fill2) |
+| `tiles` | a stack of curved clay roof tiles | kit: `goods/roof_tile_stack.glb` (Fill2) |
+| `stuck` | an orange three-cornered sign with a black mark | new: `warning_sign()` |
+
+Blender is the `bpy` module (5.3.1 here). The Godot `.import` of each new file has `compress/mode=0` and
+`mipmaps/generate=true`, like the others.
+
 ## Added in G9 (12 Dec 2026, branch `run/G9-assets`): stalls, osteria, church, five house jobs
 Ten more set B pictures (256 x 192), made with the same script, plate, light and sizes. Until now
 every stall borrowed the fish stall's card, the osteria the store house's, the churches the

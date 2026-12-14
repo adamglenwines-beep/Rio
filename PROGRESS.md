@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.202 · The top bar's pictures (T2)
+- **What:** eight new pictures rendered in Blender like the rest (porters, mules, tartana, leudo, approval, lime, tiles, stuck); no letters stand in on the bar any more. New models in `icon_models.py`; entries in `icons.json`.
+- **Checked:** the full set side by side at bar size (`docs/progress/v1.202/top-bar-pictures-side-by-side.png`); every pair compared at bar size (closest: porters / faith 11, tartana / leudo 15, leudo / coin 15, tartana / faith 16); `town_bar_test.gd` 63 checks; `--barpeek` 0 faults.
+- **Worse / weak:** leudo and gozzo are the closest pair to the eye; lime can read as a sheet on a frame.
+- **Would tune next:** a square gozzo picture of its own; a lime picture with sacks.
+
 ### v1.201 · The new top bar (T1)
 - **What:** one thin row of pictures with numbers; the name plate with the town's level in the middle. Left: families and free, room for more, porters and mules free of total, boats free by kind, approval, water, food, fuel, faith. Right: coin with its change a day, stone, wood, lime, tiles as spare (held less promised), stuck. Hover panels with lines to click; a click on a number goes to the cause or opens Production. Test tools moved into the Menu. Rules in `town_bar.gd`, data in `ui.json` `top_bar`.
 - **Checked:** `--bartest` PASS by input events (four window sizes: one row, 0 faults, 174 points to spare at 1600 wide; families 77 free 0, porters 4/4, mules 4/6, gozzo 0/13, tartana 0/1 all matched a second count; every hover panel read right; a click on a stuck line and on the stuck number moved the camera; stone opened Production; Test tools opened from the Menu; the name plate switched town). `town_bar_test.gd` 26 checks; 59 rule test files 0 failed; fresh-start PASS; bar numbers cost about 1 ms.

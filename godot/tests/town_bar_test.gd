@@ -76,5 +76,16 @@ func _init() -> void:
 	for cname in ["good", "short"]:
 		ok(G.contrast(G.col(cname), G.col("panel")) >= 4.5 and G.contrast(G.col(cname), G.col("raised")) >= 4.5, "%s can be read on the bar and on a panel" % cname)
 	ok(absf(G.col("good").h - G.col("short").h) > 0.15, "free and short differ in hue")
+	# plan T2: every item on the bar has its own picture, and no two share one
+	var seen := {}
+	var items: Array = []
+	for id in Array(C.left) + Array(C.right):
+		items.append_array(C.boats if id == "boats" else [id])
+	for id in items:
+		var pic := str(C.icons.get(id, id))
+		ok(G.icon(pic) != null, "%s has a picture (%s)" % [id, pic])
+		ok(not seen.has(pic), "%s does not share its picture" % id)
+		seen[pic] = true
+	ok((C.stand_in as Dictionary).is_empty(), "no letters stand in for a picture")
 	print("%d checks, %d failed" % [n, bad])
 	quit(1 if bad else 0)

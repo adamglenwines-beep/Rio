@@ -98,6 +98,86 @@
       ],
       "shows": "A pile of long logs lying flat, seen end-on from the right",
       "from": "godot/kit/props/resources/log_pile.glb (Fill1)"
+    },
+    "porters": {
+      "file": "res://ui/icons/porters.png",
+      "master": "godot/ui/icons/master/porters.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A man walking bent under a big sack, with a staff",
+      "from": "new model: icon_models.porter()"
+    },
+    "mules": {
+      "file": "res://ui/icons/mules.png",
+      "master": "godot/ui/icons/master/mules.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A pack mule from the side: long ears, two panniers",
+      "from": "new model: icon_models.mule()"
+    },
+    "tartana": {
+      "file": "res://ui/icons/tartana.png",
+      "master": "godot/ui/icons/master/tartana.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A tartana under sail, seen from the side: one white sail on a slab of sea",
+      "from": "godot/kit/props/boats/tartana.glb (Sailing)"
+    },
+    "leudo": {
+      "file": "res://ui/icons/leudo.png",
+      "master": "godot/ui/icons/master/leudo.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
+      "from": "godot/kit/props/boats/leudo.glb (Beached), cut off above 8.2 m"
+    },
+    "approval": {
+      "file": "res://ui/icons/approval.png",
+      "master": "godot/ui/icons/master/approval.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A green laurel wreath, open at the top, tied with a red ribbon",
+      "from": "new model: icon_models.laurel_wreath()"
+    },
+    "lime": {
+      "file": "res://ui/icons/lime.png",
+      "master": "godot/ui/icons/master/lime.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A wooden bin heaped with white lime",
+      "from": "godot/kit/props/goods/lime_bin.glb (Fill2)"
+    },
+    "tiles": {
+      "file": "res://ui/icons/tiles.png",
+      "master": "godot/ui/icons/master/tiles.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A stack of curved clay roof tiles",
+      "from": "godot/kit/props/goods/roof_tile_stack.glb (Fill2)"
+    },
+    "stuck": {
+      "file": "res://ui/icons/stuck.png",
+      "master": "godot/ui/icons/master/stuck.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "An orange three-cornered warning sign with a black mark",
+      "from": "new model: icon_models.warning_sign()"
     }
   },
   "build_cards": {

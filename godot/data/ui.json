@@ -197,14 +197,14 @@
   }
  },
  "top_bar": {
-  "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: the few letters shown where an item has no picture yet (plan T2 makes them). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes. on=false or --oldbar gives the bar from before v1.201 back.",
+  "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: a few letters to show for an item that has no picture (none since v1.202: plan T2 made the pictures; without an entry the item's first three letters show). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes. on=false or --oldbar gives the bar from before v1.201 back.",
   "on": true,
   "left": ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"],
   "right": ["coin", "stone", "wood", "lime", "tiles", "stuck"],
   "materials": ["stone", "wood", "lime", "tiles"],
   "boats": ["gozzo", "tartana", "leudo"],
   "icons": {"room": "home", "gozzo": "fishing"},
-  "stand_in": {"porters": "Por", "mules": "Mul", "tartana": "Tar", "leudo": "Leu", "lime": "Lim", "tiles": "Til", "approval": "App", "stuck": "!"},
+  "stand_in": {},
   "icon": 24,
   "pad": 4,
   "gap": 3,

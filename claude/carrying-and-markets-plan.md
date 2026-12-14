@@ -645,7 +645,7 @@ the world).
   fishing), spare is held less promised, each hover panel reads right, and a click on a stuck line moves the
   camera to its cause.
 
-- [ ] **T2 · The icons the bar needs.**
+- [x] v1.202 **T2 · The icons the bar needs.**
   The game has no icon for: a porter, a mule, a tartana, a leudo, lime, tiles, approval, "stuck". Make them the way
   the existing icons were made (same tile, same light, same angle, a `master` and a small one), and any others T1
   turns out to need. The gozzo is the existing `fishing` icon. Similar icons must differ by shape, not just colour
