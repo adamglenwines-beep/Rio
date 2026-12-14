@@ -3438,6 +3438,9 @@ func town_counts(tid: int) -> Dictionary:
 		for s in services:
 			if Towns.is_piazzetta(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
 				extra.append(float(s.get("piazza_area", 0.0)))
+			elif Towns.is_second(str(s.kind)) and int(s.get("town", 0)) == tid:   # B4: a second well's piazza counts too
+				extra.append(float(Towns.area_of(Towns.radius_at(s.at))))
+				out["second_wells"] = int(out.get("second_wells", 0)) + 1
 		var T := Towns.piazza_total(int(out.piazza_main), extra)
 		out["piazza_area"] = int(T.total)
 		out["piazzettas"] = int(T.n)
@@ -3554,7 +3557,12 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if not chk.ok:
 		return chk.why
 	at = chk.at
-	if Towns.is_well(kind) and Towns.natural() and hill:       # follow-on B: its outline from the ground, before anything is measured against it
+	var second_of := {}                                      # B4: a second well belongs to the town whose well is near
+	if Towns.is_second(kind):
+		second_of = second_town(at)
+		if second_of.is_empty():
+			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
+	if (Towns.is_well(kind) or Towns.is_second(kind)) and Towns.natural() and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
 	var extra := {}
 	if bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
@@ -3659,7 +3667,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	var sq: Array = as_placed.call(at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
-			if Towns.is_well(kind):
+			if Towns.is_well(kind) or Towns.is_second(kind):
 				return "Houses stand too close to this spring: the piazza needs %.0f m clear all round the well." % float(Towns.cfg.piazza_radius)
 			return "There is a house there." if Plots._inside(h.poly, at) else "Too close to a house: it needs %.1f m clear all round." % float(Households.cfg.services.clear)
 	var taken := approved_under(sq) if Play.on else []        # F3: approved plots are never taken silently
@@ -3693,6 +3701,10 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			var tw := Towns.town_at(at, services) if Towns.is_stall(kind) else Towns.front_town(at, services)
 			if tw >= 0:
 				payer = int(services[tw].get("town", 0))
+		if not second_of.is_empty():                            # B4: its own town pays, in coin and in stone for the levelling
+			payer = int(second_of.town)
+			if level_cost(at) + Coin.cost_stone(kind) > int(Towns.book(payer).stock.get("stone", 0)):
+				return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 		if not bool(Towns.book(payer).founded):
 			payer = 0
 		var by_boat := later_well and bool(Founding.cfg().on) and not boat_load.is_empty()   # J3: a loaded boat waits at a dock
@@ -3729,6 +3741,13 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			placed["stone"] = Coin.last_stone                    # M1: what it is built of
 			placed["roof"] = Origins.roof_for(Towns.book(payer))   # M2: slate if the paying town holds slate
 		placed["town"] = payer
+		if Towns.is_second(kind):                               # B4: levelled and paid for at once; no site, no book
+			var lv2 := level_cost(at)
+			if Levelling.on and hill:
+				placed["pad_y"] = Levelling.default_y(level_heights(at))
+			if lv2 > 0:
+				Towns.book(payer).stock["stone"] = int(Towns.book(payer).stock.get("stone", 0)) - lv2
+				Records.note(payer, "stone", "building", lv2)
 		if Towns.is_well(kind):
 			var as_site := later_well and bool(Founding.cfg().on)
 			var lv_cost := level_cost(at) if later_well else 0     # L1: the first well of a game is levelled for nothing
@@ -3762,11 +3781,85 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	_take_warn = {}
 	services.append(placed)
 	_save_services()
-	if Households.on or Towns.is_well(kind) or (keep_clear and _stands_on_plan(sq)):
+	if Households.on or Towns.has_piazza(kind) or (keep_clear and _stands_on_plan(sq)):
 		refresh(false)                                         # the houses' looks follow; a plot under it stays empty
 	else:
 		services_changed()
 	return ""
+
+
+## B4: the founded town whose well is near enough for a second well at `at` (on the same island): {} or
+## {"index", "town", "dist"}.
+func second_town(at: Vector2) -> Dictionary:
+	return Towns.second_for(at, services, func(a: Vector2, b: Vector2) -> bool: return Island.which(a.x, a.y) == Island.which(b.x, b.y))
+
+
+## B4: must the game ask "a new town, or a second well"? Only for a well, in the game proper, on a free spring
+## near a founded town. {} = no question; else {"at": the spring, "town", "index", "dist", "name"}.
+func second_question(kind: String, at: Vector2) -> Dictionary:
+	if not Play.on or not Towns.is_well(kind) or not bool(Towns.book(0).placed):
+		return {}
+	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
+	if not chk.ok:
+		return {}                                              # not a spot a well can go: the usual reason is shown
+	var near := second_town(chk.at)
+	if near.is_empty():
+		return {}
+	near["at"] = chk.at
+	near["name"] = str(Towns.book(int(near.town)).name)
+	return near
+
+
+## B4: the answer. "town" = found a new town there, as any later well does; "second" = a second well for the
+## town nearby. Returns "" or the reason it could not be built. Nothing is remembered for the next time.
+func answer_second(at: Vector2, choice: String) -> String:
+	var why := place_service(str(Towns.cfg.well) if choice == "town" else str(Towns.cfg.second_well.kind), at)
+	return why
+
+
+## B4: the question itself: a small box in the middle of the screen, asked every time.
+var second_box: PanelContainer
+func _ask_second(spot: Vector2) -> void:
+	var q := second_question(place_kind, spot)
+	if q.is_empty():
+		return
+	_close_second()
+	var Z: Dictionary = Towns.cfg.second_well
+	second_box = PanelContainer.new()
+	second_box.name = "SecondAsk"
+	second_box.add_theme_stylebox_override("panel", GameUI.panel_style(true))
+	picker.get_parent().add_child(second_box)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	second_box.add_child(box)
+	HouseCard._label(box, str(Z.ask) % [int(round(float(q.dist))), str(q.name)], "heading")
+	var at: Vector2 = q.at
+	var done := func(choice: String) -> void:
+		_close_second()
+		if choice == "":
+			return
+		note = answer_second(at, choice)
+		_ghost = {}
+		if note == "":
+			note = ("A new town is founded." if choice == "town" else "%s has a second well." % str(q.name))
+		elif game_ui:
+			game_ui.toast(note)
+		_status()
+	var sk := str(Z.kind)
+	var b2 := GameUI.style_button(_button(box, str(Z.second) % str(q.name), str(Z.tip_second) % [str(q.name), Coin.price(sk), level_cost(at)], func(): done.call("second")), true)
+	b2.name = "AskSecond"
+	var b1 := GameUI.style_button(_button(box, str(Z.new_town), str(Z.tip_new), func(): done.call("town")))
+	b1.name = "AskTown"
+	var b0 := GameUI.style_button(_button(box, str(Z.cancel), "Build nothing here.", func(): done.call("")))
+	b0.name = "AskCancel"
+	second_box.reset_size()
+	second_box.position = (get_viewport().get_visible_rect().size - second_box.size) * 0.5
+
+
+func _close_second() -> void:
+	if second_box != null and is_instance_valid(second_box):
+		second_box.queue_free()
+	second_box = null
 
 
 ## Is this placed thing a whole building with its own footprint (B1's piazza-scene buildings,
@@ -4536,9 +4629,9 @@ func services_changed() -> void:
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
 			continue
-		if Towns.is_piazzetta(str(s.kind)):                    # B1: paving and walls as its town's piazza has them, and no well
+		if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
 			var pw := Towns.well_of(int(s.get("town", 0)), services)
-			_draw_well(root, s, int(well_looks.get(pw, 1)), false)
+			_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
 			continue
 		if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
 			_draw_harbour(root, s)
@@ -7108,6 +7201,9 @@ func _click() -> void:
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
+		if not second_question(place_kind, spot).is_empty():    # B4: a spring near a town: a new town, or a second well for it?
+			_ask_second(spot)
+			return
 		var again: bool = not _take_warn.is_empty() and str(_take_warn.kind) == place_kind and (_take_warn.at as Vector2).distance_to(_hover) <= float(Play.cfg.approve.take_again)
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
@@ -8088,7 +8184,7 @@ func service_under(pos: Vector2):
 		if not (root is Node3D) or not root.has_meta("svc_at"):
 			continue
 		var box := _drawn_box(root)
-		if Towns.is_well(str(root.get_meta("svc_kind", ""))):                     # a well: the well itself, not its whole piazza (the piazza's paving falls back to the ground test)
+		if Towns.is_well(str(root.get_meta("svc_kind", ""))) or Towns.is_second(str(root.get_meta("svc_kind", ""))):                     # a well: the well itself, not its whole piazza (the piazza's paving falls back to the ground test)
 			box = AABB(root.global_position + Vector3(-2.5, -0.5, -2.5), Vector3(5.0, 5.0, 5.0))
 		if box.size == Vector3.ZERO:
 			continue
@@ -8259,6 +8355,7 @@ func undo_point() -> void:
 
 
 func cancel_path() -> void:
+	_close_second()                                         # B4: Esc also closes the question
 	drawing = []
 	pz_pts = []
 	_draw_preview()
@@ -8425,6 +8522,10 @@ func _ui() -> void:
 		Towns.cfg.piazza["total"] = not bool(Towns.cfg.piazza.get("total", true))
 		pzt_btn.text = " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.total) else "off")
 		refresh(false))
+	var sw_btn: Button
+	sw_btn = _button(more_box, " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"), "B4: a well placed on a spring near a town brings the question: a new town, or a second well for that town. Off = never asked; a later well always founds a town", func():
+		Towns.cfg.second_well.on = not bool(Towns.cfg.second_well.on)
+		sw_btn.text = " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"))
 	Trades.ready()
 	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():

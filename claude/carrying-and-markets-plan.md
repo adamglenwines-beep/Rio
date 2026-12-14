@@ -362,7 +362,7 @@ That frees markets: one town may have its main piazza market plus markets on pia
   second-well piazza (B4), not only the single largest piazza. Update `claude/town-levels.md` and `DESIGN.md`.
   *Done when* the town card shows the total and a test shows a piazzetta lifting a town over a threshold.
 
-- [ ] **B4 · A second spring near a town: Adam chooses each time.**
+- [x] v1.190 **B4 · A second spring near a town: Adam chooses each time.**
   When a well is placed on a spring near an existing town, the game asks: found a **new town**, or make it a
   **second well for** the nearby town. Asked every time, no default remembered. "Near" is a distance in data
   (Claude's pick; springs sit 31 to 54 m apart on Giannutri and Palmaria, 126 m on Capraia, so those two islands

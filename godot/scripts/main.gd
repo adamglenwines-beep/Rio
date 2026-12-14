@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.189 · Piazzettas count for town level"
+const VERSION := "v1.190 · A second well, or a new town"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1660,6 +1660,11 @@ func _ready() -> void:
 			_piazzetta_test(arg == "--piazzettaonly")
 		if arg == "--pzmarkettest" and field:                 # B2 (v1.187): with --freshstart: houses out of reach of the main piazza are fed from a stall on a piazzetta
 			_pzmarket_test()
+		if arg == "--nosecondwells":                          # B4: never asked: a later well always founds a town
+			Towns.ready()
+			Towns.cfg.second_well.on = false
+		if (arg == "--secondwelltest" or arg.begins_with("--secondwellonly=")) and field:   # B4 (v1.190): with --freshstart: both answers on Giannutri's closest pair of springs
+			_secondwell_test(arg.trim_prefix("--secondwellonly=") if arg.begins_with("--secondwellonly=") else "")
 		if arg == "--mainpiazzaonly":                         # B3: piazzettas do not count for the town level
 			Towns.ready()
 			Towns.cfg.piazza["total"] = false
@@ -6653,6 +6658,8 @@ func _save_sum() -> String:
 	for sv in field.services:
 		if Towns.is_well(str(sv.kind)):
 			wells.append("%.1f/%.1f" % [float(sv.get("pad_y", -99.0)), Towns.radius_at(sv.at)])
+		if Towns.is_second(str(sv.kind)):                       # B4: a second well, and the town it is for
+			wells.append("second for town %d: %.1f/%.1f" % [int(sv.get("town", 0)), float(sv.get("pad_y", -99.0)), Towns.radius_at(sv.at)])
 		if sv.has("outpost"):
 			camps += 1
 		if sv.has("site"):
@@ -7606,6 +7613,132 @@ func _piazzetta_test(only: bool) -> void:
 		notes.append("drawn over a house: refused ('%s')" % str(over.why))
 	print("Piazzetta test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
 	if not only:
+		get_tree().quit()
+
+
+## B4: a town is put on one of Giannutri's two closest springs. A well on the other must bring the question;
+## "a second well" gives that town a second well with its own piazza and no new town; "a new town" founds
+## one. Capraia's springs are too far apart for the question. `leave` ("second" or "town") = stop with that
+## answer in place and do not quit, so --savetest can save and load it.
+func _secondwell_test(leave: String) -> void:
+	if Engine.has_meta("sw_done"):
+		return
+	Engine.set_meta("sw_done", true)
+	var wk := str(Towns.cfg.well)
+	var sk := str(Towns.cfg.second_well.kind)
+	var near := float(Towns.cfg.second_well.near)
+	var notes := PackedStringArray()
+	var gi := Island.index_of("giannutri")
+	var sp := []
+	var home := []
+	for q in field.springs():
+		if Island.which(q.x, q.y) == gi:
+			sp.append(q)
+		elif Island.which(q.x, q.y) == 0:
+			home.append(q)
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var d := INF
+	for i in sp.size():
+		for j in range(i + 1, sp.size()):
+			if (sp[i] as Vector2).distance_to(sp[j]) < d:
+				d = (sp[i] as Vector2).distance_to(sp[j])
+				a = sp[i]
+				b = sp[j]
+	var home_min := INF
+	for i in home.size():
+		for j in range(i + 1, home.size()):
+			home_min = minf(home_min, (home[i] as Vector2).distance_to(home[j]))
+	var home_asks := 0
+	for q in home:
+		if not field.second_question(wk, q).is_empty():
+			home_asks += 1
+	var ok := sp.size() >= 2 and d <= near and home_asks == 0 and home_min > near
+	notes.append("Giannutri's closest springs are %.0f m apart (the question is asked within %.0f m); Capraia's are %.0f m apart and bring the question %d times" % [d, near, home_min, home_asks])
+	var chart_was: bool = Chart.on
+	var found_was := bool(Founding.cfg().on)
+	Chart.on = false
+	Founding.cfg().on = false                                # the test's town is founded at once, with no boat
+	var b0 := Towns.book(0)
+	b0.purse = int(b0.purse) + 400
+	b0.stock["stone"] = int(b0.stock.get("stone", 0)) + 300
+	var why_a: String = field.place_service(wk, a)
+	var first: Dictionary = field.services[-1]
+	var tid := int(first.get("town", -1))
+	ok = ok and why_a == "" and Towns.is_well(str(first.kind)) and tid > 0
+	notes.append("a town on the first: %s (%s)" % ["founded" if why_a == "" else why_a, str(Towns.book(tid).name) if tid > 0 else "-"])
+	if ok:
+		var tb := Towns.book(tid)
+		tb.purse = int(tb.purse) + 400
+		tb.stock["stone"] = int(tb.stock.get("stone", 0)) + 300
+		var books0: int = Towns.books.size()
+		var q: Dictionary = field.second_question(wk, b)
+		ok = ok and not q.is_empty() and int(q.town) == tid
+		notes.append("a well on the second brings the question: %s" % ("yes, for %s, %d m away" % [str(q.name), int(round(float(q.dist)))] if not q.is_empty() else "NO"))
+		# the first answer, through the question box itself
+		var c0: Dictionary = field.town_counts(tid)
+		var purse0 := int(tb.purse)
+		if leave != "":                                         # for --savetest: no waiting, the answer straight in
+			var why_l: String = field.answer_second(b, leave)
+			var svl: Dictionary = field.services[-1]
+			var right: bool = why_l == "" and (Towns.is_second(str(svl.kind)) if leave == "second" else (Towns.is_well(str(svl.kind)) and Towns.books.size() == books0 + 1))
+			Chart.on = chart_was
+			Founding.cfg().on = found_was
+			print("Second well test: %s: %s; answered '%s': %s; towns %d" % ["PASS" if ok and right else "FAIL", "; ".join(notes), leave, "done" if right else why_l, Towns.books.size()])
+			return
+		field.set_tool("place")
+		field.place_kind = wk
+		field._ask_second(b)
+		for i in 3:
+			await get_tree().process_frame
+		var box: Control = field.second_box
+		var faults: int = field.game_ui.check(box) if box != null else 99
+		var btn := box.find_child("AskSecond", true, false) as Button if box != null else null
+		var btn_t := box.find_child("AskTown", true, false) as Button if box != null else null
+		ok = ok and btn != null and btn_t != null and faults == 0
+		notes.append("the box offers '%s' and '%s' (%d layout faults)" % [btn.text.strip_edges() if btn else "?", btn_t.text.strip_edges() if btn_t else "?", faults])
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--secondshot="):
+				await _click_world(Vector3(b.x, field.height(b.x, b.y) + 1.0, b.y))
+				field.set_tool("place")
+				field._ask_second(b)
+				for i in 6:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--secondshot="))
+				btn = field.second_box.find_child("AskSecond", true, false) as Button
+		if btn != null:
+			btn.pressed.emit()
+		for i in 3:
+			await get_tree().process_frame
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--secondshot="):
+				field.set_tool("select")
+				for i in 8:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--secondshot=").replace(".png", "_built.png"))
+		var sv: Dictionary = field.services[-1]
+		var c1: Dictionary = field.town_counts(tid)
+		var is2: bool = Towns.is_second(str(sv.kind)) and int(sv.get("town", -1)) == tid and (sv.at as Vector2).distance_to(b) < 0.6
+		var water: bool = (Households.cfg.needs.water.from as Array).has(sk)
+		ok = ok and is2 and Towns.books.size() == books0 and int(c1.piazza_area) > int(c0.piazza_area) and int(c1.get("second_wells", 0)) == 1 and sv.has("pad_y") and water and int(tb.purse) < purse0
+		notes.append("'a second well': %s; towns %d (was %d); %s's piazza space %d m² (was %d); it gives water: %s; levelled: %s; it cost %d coin" % ["built for " + str(tb.name) if is2 else "NOT built", Towns.books.size(), books0, str(tb.name), int(c1.piazza_area), int(c0.piazza_area), "yes" if water else "NO", "yes" if sv.has("pad_y") else "NO", purse0 - int(tb.purse)])
+		if leave != "second":
+			# the other answer on the same spring
+			var gone: bool = field.remove_service(b)
+			var q2: Dictionary = field.second_question(wk, b)
+			var why_t: String = field.answer_second(b, "town")
+			var sv2: Dictionary = field.services[-1]
+			var new_town: bool = why_t == "" and Towns.is_well(str(sv2.kind)) and Towns.books.size() == books0 + 1 and int(sv2.get("town", -1)) != tid
+			ok = ok and gone and not q2.is_empty() and new_town
+			notes.append("taken away, the question comes again: %s; 'a new town': %s; towns %d" % ["yes" if not q2.is_empty() else "NO", ("founded, " + str(Towns.book(int(sv2.get("town", 0))).name)) if new_town else ("NOT founded: " + why_t), Towns.books.size()])
+		Towns.cfg.second_well.on = false
+		ok = ok and field.second_question(wk, b + Vector2(0.1, 0)).is_empty()
+		Towns.cfg.second_well.on = true
+	Chart.on = chart_was
+	Founding.cfg().on = found_was
+	field.set_tool("select")
+	print("Second well test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	if leave == "":
 		get_tree().quit()
 
 

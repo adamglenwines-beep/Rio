@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.190 · A second well, or a new town (B4)
+- **What:** a well on a spring within 80 m of a founded town's well brings a question each time: a second well for that town (own piazza, water, area counts, no new town) or a new town.
+- **Checked:** towns rule test 69 checks; `--secondwelltest` PASS on Giannutri's closest springs (37 m); both answers saved and loaded (save test PASS twice); every rule test 0 failed; fresh-start game PASS.
+- **Readings taken (ask Adam):** near = 80 m; the second well costs what a well costs (30 coin) plus levelling stone, paid by its town at once; it also meets the "piazza" need; no stalls on its piazza.
+- **Worse / not done:** two towns on springs this close share a name; the second piazza cannot be enlarged.
+- **Would tune next:** let stalls stand on a second well's piazza, as on a piazzetta.
+
 ### v1.189 · Piazzettas count for town level (B3)
 - **What:** the town level's piazza area is the total of the main piazza and the town's piazzettas; the town card shows the total and its parts.
 - **Checked:** towns rule test 60 checks; `--pzleveltest` at day 40 PASS; every rule test 0 failed; fresh-start game PASS; save test PASS.

@@ -352,5 +352,17 @@
   "lane_corners": 4,
   "about_lanes": "v1.165: lanes meet the piazza at its corners (meet_lanes). Where a lane crosses the outline, the nearer corner of that edge moves along the outline to the crossing (the piazza only loses a little ground); if neither can move, a new corner is made there, set out entry_bump metres (the piazza gains a sliver; at most lane_corners more corners). No change that leaves it not convex, puts the well within well_clear of an edge, or loses more than max_loss of the ground-made area. Crossings nearer than entry_merge metres count as one. A lane that ends outside the piazza and, carried straight on, would reach its edge within entry_reach metres arrives there too and is drawn on to its corner (the path as drawn is kept); a lane passing alongside is left alone. The piazza's flight of steps goes down where a lane arrives, if the drop there wants steps.",
   "entry_reach": 6.0
+ },
+ "second_well": {
+  "about": "B4 (v1.190): a well placed on a spring within `near` metres of a founded town's well (same island) can be a SECOND WELL for that town instead of a new town; the game asks each time and remembers no default. Springs sit 31 to 54 m apart on Giannutri and Palmaria and 126 m on Capraia, so 80 asks on the first two and never on Capraia. A second well is its own kind of placed thing (`kind`): it has its own levelled piazza, whose area counts for the town level (B3), and gives water from where it stands; it makes no new purse, name or book. on: false (or --nosecondwells, or Test tools) = never asked: a later well always founds a town, as before.",
+  "on": true,
+  "kind": "second_well",
+  "near": 80.0,
+  "ask": "This spring is %d m from %s's well.",
+  "new_town": " Found a new town here ",
+  "second": " A second well for %s ",
+  "cancel": " Cancel ",
+  "tip_new": "A new town with its own name, purse and book, founded as any later town is.",
+  "tip_second": "%s gets a second well here with its own piazza: water for the houses round it, and the piazza's area counts for the town level. No new town. It costs %s and %d stone to level."
  }
 }

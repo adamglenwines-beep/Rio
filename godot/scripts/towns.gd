@@ -158,7 +158,33 @@ static func is_piazzetta(kind: String) -> bool:
 
 ## Does this placed thing carry a piazza (levelled, walled, paved, fronted by plots)? A well or a piazzetta.
 static func has_piazza(kind: String) -> bool:
-	return is_well(kind) or is_piazzetta(kind)
+	return is_well(kind) or is_piazzetta(kind) or is_second(kind)
+
+
+## B4 (v1.190): a second well of a town: its own kind of placed thing. It has a piazza and gives water, but it
+## founds no town: it is never one of wells().
+static func is_second(kind: String) -> bool:
+	ready()
+	return on and kind == str(cfg.get("second_well", {}).get("kind", "second_well"))
+
+
+## B4: the founded town whose well is nearest to `at` within second_well.near metres: {"index": its well's
+## place in services, "town": its id, "dist"} or {} (also when the rule is off). `same` = a test the game
+## gives: are these two spots on the same island?
+static func second_for(at: Vector2, services: Array, same := Callable()) -> Dictionary:
+	ready()
+	var Z: Dictionary = cfg.get("second_well", {})
+	var best := {}
+	if not on or not bool(Z.get("on", false)):
+		return best
+	for i in wells(services):
+		var w: Vector2 = services[i].at
+		var d := w.distance_to(at)
+		if d < 0.5 or d > float(Z.near) or (same.is_valid() and not bool(same.call(w, at))):
+			continue
+		if best.is_empty() or d < float(best.dist):
+			best = {"index": i, "town": int(services[i].get("town", 0)), "dist": d}
+	return best
 
 
 static func is_stall(kind: String) -> bool:

@@ -2620,6 +2620,35 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.190 · A second well, or a new town (14 Dec 2026; carrying and markets plan, B4)
+
+- **The question.** Place a well on a free spring within 80 m of a founded town's well (on the same island)
+  and a box asks: "A second well for <town>", "Found a new town here", or "Cancel". It is asked every time;
+  nothing is remembered. Esc closes it.
+- **A second well** belongs to the town nearby. It has its own levelled, walled and paved piazza and a well on
+  it. It gives water (and the piazza need) from where it stands, and its piazza's area is added to the town's
+  total for the town level (B3). It makes no new town, name, purse or book. The town pays 30 coin and the
+  stone to level the piazza, at once.
+- **A new town** is founded exactly as any later well founds one.
+- **"Near" is 80 m** (`towns.json` `second_well.near`). Springs are 31 to 54 m apart on Giannutri and Palmaria
+  and 126 m apart on Capraia, so the two small islands get the question and Capraia never does.
+- **Where it is.** A second well is its own kind of placed thing, `second_well` (`households.json` services,
+  `coin.json`), so nothing that counts towns counts it. `Towns.is_second / second_for`; `PlotField.second_town /
+  second_question / answer_second / _ask_second`; `Towns.has_piazza` now covers it.
+- **Off switch.** Test tools, "Second wells (asked each time)", or `--nosecondwells`: never asked.
+- **Checked.** `tests/towns_test.gd` (9 new checks, 69 in all). In the scripted game (`--secondwelltest`) a town
+  was put on one of Giannutri's two closest springs (37 m apart): a well on the other brought the question;
+  "a second well" built one for that town (towns still 2; its piazza space went from 284 to 568 m²; 30 coin);
+  taken away and asked again, "a new town" founded a third town. Capraia's springs (126 m) brought no
+  question. Each answer was saved and loaded and came back the same (save test PASS twice). Every rule test 0
+  failed (50 files); fresh-start game PASS.
+- **Not done / honest notes.** The test's first Giannutri town was founded at once with the founding boat rule
+  switched off for the test; in a real game it comes by boat. Stalls cannot stand on a second well's piazza
+  (only on the main piazza and piazzettas). The second well's piazza cannot be enlarged or raised and lowered
+  from a card. Two towns founded on springs this close get the same name (the nearest named place), which was
+  so before. Palmaria was not tried, only its distances read from the plan.
+- **Pictures:** `docs/progress/v1.190/second-well-question.jpg`, `second-well-built.jpg`.
+
 ## v1.189 · Piazzettas count for town level (14 Dec 2026; carrying and markets plan, B3)
 
 - **The rule.** Where a town level asks for a piazza of so many square metres, the game now counts the

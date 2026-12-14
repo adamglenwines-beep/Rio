@@ -16,6 +16,7 @@
   "cards": {
    "fountain": "well",
    "piazzetta": "well",
+   "second_well": "well",
    "shrine": "shrine",
    "fish_stall": "fish_stall",
    "wood_store": "wood_store",

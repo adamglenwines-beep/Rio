@@ -101,5 +101,21 @@ func _init() -> void:
 	T.cfg.piazza["total"] = false
 	ok(int(T.piazza_total(284, [80.0]).total) == 284, "switched off: the main piazza alone, as before")
 	T.cfg.piazza["total"] = true
+	# B4: a second well is asked about only on a spring near a founded town's well
+	var wk := str(T.cfg.well)
+	var two := [{"kind": wk, "at": Vector2(0, 0), "town": 0}, {"kind": wk, "at": Vector2(300, 0), "town": 1}]
+	var near := float(T.cfg.second_well.near)
+	ok(int(T.second_for(Vector2(40, 0), two).get("town", -1)) == 0, "a spring 40 m from a town's well: a second well would be that town's")
+	ok(T.second_for(Vector2(near + 5.0, 0), two).is_empty(), "one just past the near distance (%d m): no question" % int(near))
+	ok(near > 54.0 and near < 126.0, "the near distance asks on Giannutri and Palmaria (31 to 54 m) and not on Capraia (126 m)")
+	ok(int(T.second_for(Vector2(280, 0), two).get("town", -1)) == 1, "the nearest town's well is the one it is for")
+	ok(T.second_for(Vector2(40, 0), two, func(_a, _b): return false).is_empty(), "not across the sea")
+	ok(T.second_for(Vector2(40, 0), [{"kind": wk, "at": Vector2(0, 0), "town": 0, "site": {}}]).is_empty(), "a town still being founded gets no second well")
+	ok(T.is_second(str(T.cfg.second_well.kind)) and not T.is_well(str(T.cfg.second_well.kind)) and T.has_piazza(str(T.cfg.second_well.kind)), "a second well has a piazza but is not a town's well")
+	two.append({"kind": str(T.cfg.second_well.kind), "at": Vector2(40, 0), "town": 0})
+	ok(T.wells(two).size() == 2, "and it founds no town: still 2 town wells")
+	T.cfg.second_well.on = false
+	ok(T.second_for(Vector2(40, 0), two).is_empty(), "switched off: never asked")
+	T.cfg.second_well.on = true
 	print("Town tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

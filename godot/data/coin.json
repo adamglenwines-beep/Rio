@@ -38,7 +38,8 @@
   "salted_fish_stall": 30,
   "salting_house": 30,
   "cloth_stall": 10,
-  "luxury_stall": 40
+  "luxury_stall": 40,
+  "second_well": 30
  },
  "refund_share": 0.5,
  "rent": {
@@ -117,7 +118,8 @@
   "salted_fish_stall": 1,
   "salting_house": 1,
   "cloth_stall": 1,
-  "luxury_stall": 1
+  "luxury_stall": 1,
+  "second_well": 1
  },
  "goals_later": [
   {

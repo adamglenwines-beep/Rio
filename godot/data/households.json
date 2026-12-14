@@ -8,9 +8,9 @@
   "max_off_lane": 30.0,
   "cart_span": 4.0,
   "piazza_edge": 3.0,
- "piazza_open": true,
- "piazza_points": 16,
- "piazza_open_about": "R3 (v1.175, Adam: open ground): the whole piazza is ground to walk and carry across, like a lane. Every lane that comes to its edge (within piazza_edge), every door at its edge and everything standing on it are joined straight across the paving, metres plus climb at the lane rate. piazza_points = places to stand round its edge (plus its middle). Also from v1.175: a door or building hooks on to every separate network of lanes within max_off_lane, not just one."
+  "piazza_open": true,
+  "piazza_points": 16,
+  "piazza_open_about": "R3 (v1.175, Adam: open ground): the whole piazza is ground to walk and carry across, like a lane. Every lane that comes to its edge (within piazza_edge), every door at its edge and everything standing on it are joined straight across the paving, metres plus climb at the lane rate. piazza_points = places to stand round its edge (plus its middle). Also from v1.175: a door or building hooks on to every separate network of lanes within max_off_lane, not just one."
  },
  "bands": {
   "about": "Wealth = the share of the current level's needs met. A band starts at its number (framework: poor under 30%, getting by 30 to 79%, prosperous 80% and over).",
@@ -23,7 +23,8 @@
   "water": {
    "from": [
     "fountain",
-    "well"
+    "well",
+    "second_well"
    ],
    "reach": 140
   },
@@ -131,7 +132,8 @@
   },
   "piazza": {
    "from": [
-    "fountain"
+    "fountain",
+    "second_well"
    ],
    "reach": 200,
    "town_level": 3
@@ -305,7 +307,10 @@
    "box_name": "bright blue"
   },
   "shrine": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "shrine",
    "serves": "faith, for level-1 families (the first step of three: shrine, chapel, church)",
    "needs_spring": false,
@@ -394,7 +399,10 @@
    "box_name": "orange"
   },
   "wood_store": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "wood store",
    "serves": "fuel",
    "needs_spring": false,
@@ -477,7 +485,10 @@
    "box_name": "orange"
   },
   "store_house": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "store house",
    "serves": "storage: producers fill it, and it supplies the stalls you choose",
    "needs_spring": false,
@@ -505,7 +516,10 @@
    ]
   },
   "chapel": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "chapel",
    "serves": "faith, for level-1 and level-2 families (the second step: a level-2 family asks for a chapel, not a shrine)",
    "needs_spring": false,
@@ -575,7 +589,10 @@
    "box_name": "brown"
   },
   "boat_house_tall": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "tall boat house",
    "serves": "for its looks: no rule yet",
    "needs_spring": false,
@@ -593,7 +610,10 @@
    "box_name": "warm timber"
   },
   "boat_house": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "boat house",
    "serves": "for its looks: no rule yet",
    "needs_spring": false,
@@ -611,7 +631,10 @@
    "box_name": "warm timber"
   },
   "cart_shed": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "cart shed",
    "serves": "1 cart: carries the most, but only along lanes with no steps",
    "needs_spring": false,
@@ -629,7 +652,10 @@
    "box_name": "dark brown"
   },
   "mule_stable": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "mule stable",
    "serves": "3 mules that carry goods to stores, stalls and building sites",
    "needs_spring": false,
@@ -657,7 +683,10 @@
    "box_name": "hay brown"
   },
   "olive_press": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "olive press",
    "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
    "needs_spring": false,
@@ -908,7 +937,10 @@
    "box_name": "blue"
   },
   "church_rustic": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "rustic church",
    "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The plainer of the two churches",
    "needs_spring": false,
@@ -938,7 +970,10 @@
    "terrace": true
   },
   "church": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "church",
    "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The parish church",
    "needs_spring": false,
@@ -1174,7 +1209,10 @@
    "box_name": "terracotta"
   },
   "lime_kiln": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "lime kiln",
    "serves": "lime for plaster: burns 1 stone with 1 wood into 3 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
    "needs_spring": false,
@@ -1308,7 +1346,10 @@
    "box_name": "wheat yellow"
   },
   "mill": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "mill",
    "serves": "flour for the bakers: grinds 2 grain into 2 flour each rent day. Grain comes by the trading ship (ask for it at the trade post). STAND-IN MODEL",
    "needs_spring": false,
@@ -1468,7 +1509,10 @@
    "box_name": "salt grey"
   },
   "salting_house": {
-   "door": [0, 1],
+   "door": [
+    0,
+    1
+   ],
    "name": "salting house",
    "serves": "salted fish, a food that keeps: made from part of the day's catch and salt from the trading ship. STAND-IN MODEL",
    "needs_spring": false,
@@ -1626,6 +1670,28 @@
    "too_steep": 0.42,
    "base_from": 0.3,
    "base_most": 4.5
+  },
+  "second_well": {
+   "name": "second well",
+   "serves": "water",
+   "needs_spring": true,
+   "props": [
+    {
+     "prop": "fountain_basin",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "box": [
+    0.25,
+    0.62,
+    1.0
+   ],
+   "box_name": "bright blue"
   }
  },
  "springs": {

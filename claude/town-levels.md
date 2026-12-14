@@ -43,7 +43,7 @@ Two kinds of content below: **Decided by Adam**, and **Claude's picks for now** 
 
 This stops a big bare paved square from passing.
 
-**How size is measured (changed 14 Dec 2026, v1.189, plan B3).** By area in square metres, taking the **total** of the town's main piazza and its piazzettas (and a second well's piazza, once B4 is in), not only the single largest. As built: the "buildings front its edge" test is made on the main piazza only; a piazzetta adds its area whatever stands round it. Before v1.189 it was the single largest piazza. The three thresholds are in the table. They are guesses to be tuned once piazzas can be drawn in the game.
+**How size is measured (changed 14 Dec 2026, v1.189, plan B3).** By area in square metres, taking the **total** of the town's main piazza and its piazzettas (and a second well's piazza, since v1.190), not only the single largest. As built: the "buildings front its edge" test is made on the main piazza only; a piazzetta adds its area whatever stands round it. Before v1.189 it was the single largest piazza. The three thresholds are in the table. They are guesses to be tuned once piazzas can be drawn in the game.
 
 **What each level gives.** New buildings only, for now. No development-point tree yet; that can be added later without changing the ladder. Each level unlocks what the households need to reach the next one:
 
