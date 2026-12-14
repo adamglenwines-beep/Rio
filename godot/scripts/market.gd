@@ -81,3 +81,26 @@ static func clear(book: Dictionary, good: String) -> void:
 static func words(book: Dictionary, good: String) -> String:
 	var c := int(book.get("caps", {}).get(good, -1))
 	return "no limit" if c < 0 else ("not sold" if c == 0 else str(c))
+
+
+## B2: the place a market keeps its caps. "" = the town's main piazza (the book itself, as A1 had it);
+## a piazzetta's key = its own entry in book.markets, made when first asked for. Every function above
+## takes either.
+static func holder(book: Dictionary, m: String) -> Dictionary:
+	if m == "":
+		return book
+	if not book.has("markets"):
+		book["markets"] = {}
+	if not book.markets.has(m):
+		book.markets[m] = {"caps": {}}
+	return book.markets[m]
+
+
+## B2: every piazzetta market's caps, for the town's day: {piazzetta's key: {good: cap}} (empty when off).
+static func at_all(book: Dictionary) -> Dictionary:
+	ready()
+	var out := {}
+	if on:
+		for m in book.get("markets", {}):
+			out[m] = book.markets[m].get("caps", {})
+	return out

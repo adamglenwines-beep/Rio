@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.186 · Draw a piazzetta"
+const VERSION := "v1.187 · Markets on piazzettas"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1654,6 +1654,11 @@ func _ready() -> void:
 			Routes.cfg.beach.on = false
 		if (arg == "--piazzettatest" or arg == "--piazzettaonly") and field:   # B1 (v1.186): with --freshstart: a piazzetta on flat ground and one on a slope, beside the houses
 			_piazzetta_test(arg == "--piazzettaonly")
+		if arg == "--pzmarkettest" and field:                 # B2 (v1.187): with --freshstart: houses out of reach of the main piazza are fed from a stall on a piazzetta
+			_pzmarket_test()
+		if arg == "--nopzstalls":                             # B2: no markets on piazzettas
+			Towns.ready()
+			Towns.cfg.piazzetta["stalls"] = false
 		if arg == "--nopiazzettas":                          # B1: the piazzetta tool off
 			Towns.ready()
 			Towns.cfg.piazzetta.on = false
@@ -7465,6 +7470,122 @@ func _piazzetta_test(only: bool) -> void:
 	print("Piazzetta test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
 	if not only:
 		get_tree().quit()
+
+
+## B2: shorten how far families walk for one good until some homes fall out of reach of the main piazza's
+## stall; draw a piazzetta near them and put a stall of that good on it; they must be fed again, from the
+## piazzetta's own market, whose own cap (set on the piazzetta's card) must hold only the piazzetta.
+func _pzmarket_test() -> void:
+	if Engine.has_meta("pzm_done"):
+		return
+	Engine.set_meta("pzm_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 300
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	var w: Dictionary = field.trade_by.get(tid, {})
+	var kind := ""
+	for pass_n in 2:                                        # a stall that needs no seller, if there is one
+		for st in w.get("stalls", []):
+			if kind == "" and int(st.sold) >= 6 and str(st.get("market", "")) == "" and (pass_n == 1 or not Trades.cfg.stalls[str(st.kind)].has("staff_reach")) and not bool(Trades.cfg.goods[str(st.good)].get("kept", false)):
+				kind = str(st.kind)
+	if kind == "":
+		print("Piazzetta market test: FAIL no stall on the main piazza sells to 6 families yet")
+		get_tree().quit()
+		return
+	var good := str(Trades.cfg.stalls[kind].good)
+	var need := str(Trades.cfg.goods[good].need)
+	var reach0 := float(Households.cfg.needs[need].reach)
+	var before: Dictionary = (w.had.get(good, {}) as Dictionary).duplicate()
+	var lost := []
+	var reach := reach0
+	for go in 12:
+		reach *= 0.75
+		Households.cfg.needs[need].reach = reach
+		field.refresh(false)
+		lost = []
+		var had: Dictionary = field.trade_by[tid].had.get(good, {})
+		for k in before:
+			if not had.has(k):
+				lost.append(str(k))
+		if lost.size() >= 3:
+			break
+	var town: Dictionary = field.households_town()
+	var where := {}
+	for h in town.houses:
+		where[str(h.id)] = h.at
+	var mid := Vector2.ZERO
+	for k in lost:
+		mid += where.get(k.get_slice("/", 0), Vector2.ZERO) as Vector2
+	mid /= maxf(1.0, float(lost.size()))
+	var kept: int = (field.trade_by[tid].had.get(good, {}) as Dictionary).size()
+	var notes := PackedStringArray()
+	notes.append("%s: with a walk of %.0f for %s (it is %.0f) %d of the %d families who bought %s are out of reach of the main piazza" % [str(b.name), reach, need, reach0, lost.size(), before.size(), good])
+	var best := {}
+	for dist in range(0, 45, 4):
+		for k2 in 12:
+			for turn in 3:
+				var c: Vector2 = mid + Vector2.from_angle(TAU * k2 / 12.0) * float(dist)
+				var u := Vector2.from_angle(PI * turn / 6.0)
+				var n := Vector2(-u.y, u.x)
+				var a0 := c - u * 5.0 - n * 4.0
+				var poly := PlotField.piazzetta_rect(a0, a0 + u * 10.0, a0 + n * 8.0)
+				var plan: Dictionary = field.piazzetta_plan(poly)
+				if best.is_empty() and str(plan.why) == "":
+					best = {"poly": poly, "at": c, "dist": dist}
+	var ok := lost.size() >= 3 and not best.is_empty()
+	if ok:
+		var why: String = field.place_piazzetta(best.poly)
+		var pz: Dictionary = field.services[-1]
+		var key := Towns._rkey(pz.at)
+		var why2: String = field.place_service(kind, pz.at)
+		field.refresh(false)
+		var had2: Dictionary = field.trade_by[tid].had.get(good, {})
+		var back := 0
+		for k in lost:
+			if had2.has(k):
+				back += 1
+		var msold: Dictionary = field.trade_by[tid].get("market_sold", {})
+		var pz_sold := int(msold.get(key + "|" + good, 0))
+		var main_sold := int(msold.get("|" + good, 0))
+		ok = why == "" and why2 == "" and back > 0 and pz_sold > 0
+		notes.append("a piazzetta %d m from their middle: %s; a %s on it: %s; %d of the %d are fed again; the piazzetta's market sold %d, the main piazza %d" % [int(best.dist), "built" if why == "" else why, kind.replace("_", " "), "placed" if why2 == "" else why2, back, lost.size(), pz_sold, main_sold])
+		# the piazzetta's card: its own list; "not sold" there leaves the main piazza alone
+		field.set_tool("select")
+		await _click_world(Vector3(pz.at.x, field.height(pz.at.x, pz.at.y) + 1.0, pz.at.y))
+		field._fill_service_popup(pz)
+		for fr in 3:
+			await get_tree().process_frame
+		var mp: Node = field.picker_box.find_child("MarketPart", true, false)
+		var row: Node = mp.find_child("Cap_" + good, true, false) if mp else null
+		if row == null:
+			ok = false
+			notes.append("the piazzetta's card has no line for %s" % good)
+		else:
+			(row.find_child("Less", true, false) as Button).pressed.emit()
+			await get_tree().process_frame
+			var ms2: Dictionary = field.trade_by[tid].get("market_sold", {})
+			var row2: Node = field.picker_box.find_child("Cap_" + good, true, false)
+			var shown := str((row2.find_child("Value", true, false) as Label).text) if row2 else "?"
+			var only_pz := int(ms2.get(key + "|" + good, 0)) == 0 and int(ms2.get("|" + good, 0)) >= main_sold and Market.cap(b, good) == -1
+			ok = ok and only_pz and shown == str(GameUI.cfg.house_card.well_words.market.not_sold)
+			notes.append("on the piazzetta's card, - on %s shows '%s': the piazzetta sells %d, the main piazza %d (those in reach of both go back to it), and the main piazza's own list is untouched: %s" % [good, shown, int(ms2.get(key + "|" + good, 0)), int(ms2.get("|" + good, 0)), "yes" if only_pz else "NO"])
+			var faults: int = field.game_ui.check(field.picker)
+			notes.append("%d layout faults on the card" % faults)
+			ok = ok and faults == 0
+			for wa in OS.get_cmdline_user_args():
+				if wa.begins_with("--pzshot="):
+					Market.clear(Market.holder(b, key), good)
+					field.refresh(false)
+					field._fill_service_popup(pz)
+					for i in 6:
+						await get_tree().process_frame
+					get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--pzshot="))
+	else:
+		notes.append("no spot for a piazzetta found near them" if lost.size() >= 3 else "could not put 3 families out of reach")
+	Households.cfg.needs[need].reach = reach0
+	print("Piazzetta market test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	get_tree().quit()
 
 
 ## A1: the town card's Market tab: set a cap by clicks, see the day's sales follow it, and find it in a save.

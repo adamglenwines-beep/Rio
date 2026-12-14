@@ -348,7 +348,7 @@ That frees markets: one town may have its main piazza market plus markets on pia
   *Done when* a piazzetta drawn on flat ground and one on a slope are level, walled, paid for and lined by plots,
   with pictures of both in the review entry.
 
-- [ ] **B2 · Markets on piazzettas.**
+- [x] v1.187 **B2 · Markets on piazzettas.**
   Stalls can stand on a piazzetta as well as on the main piazza. Each piazzetta is a market of its town: its own
   A1 list, its own reach (measured from the piazzetta), fed from the store house like any stall.
   Stalls are placed by hand, as today. No automatic set-up.

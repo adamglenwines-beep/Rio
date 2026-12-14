@@ -181,7 +181,26 @@ static func town_at(at: Vector2, services: Array) -> int:
 	for i in wells(services):
 		if on_piazza(services[i].at, at):
 			return i
+	return piazzetta_at(at, services)                        # B2: or the piazzetta that holds it
+
+
+## B2: the piazzetta (its place in `services`) whose paving holds this spot, or -1.
+static func piazzetta_at(at: Vector2, services: Array) -> int:
+	ready()
+	if not bool(cfg.piazzetta.get("stalls", true)):          # the off switch: a piazzetta holds no market
+		return -1
+	for i in services.size():
+		var s: Dictionary = services[i]
+		if is_piazzetta(str(s.kind)) and not s.has("site") and s.has("piazza_poly") and Geometry2D.is_point_in_polygon(at, s.piazza_poly):
+			return i
 	return -1
+
+
+## B2: the market a stall at `at` belongs to: "" = its town's main piazza, else the key of the piazzetta
+## it stands on. Each market has its own list of selling caps (market.gd).
+static func market_of(at: Vector2, services: Array) -> String:
+	var i := piazzetta_at(at, services)
+	return "" if i < 0 else _rkey(services[i].at)
 
 
 ## The town a house belongs to: the nearest well. -1 when there is none.
@@ -205,7 +224,11 @@ static func stall_check(kind: String, at: Vector2, services: Array, pad: float) 
 		return "Place a well first: a stall stands in a town's piazza, round its well."
 	var t := town_at(at, services)
 	if t < 0:
-		return "A stall can only stand in a town's piazza: click on the paved ground round a well."
+		return "A stall can only stand in a town's piazza or on a piazzetta: click on the paved ground."
+	if is_piazzetta(str(services[t].kind)):                   # B2: anywhere on the paving, clear of its edge
+		if PiazzaShape.edge_dist(services[t].piazza_poly, at) > -pad:
+			return "Too near the edge of the piazzetta: click a little further in."
+		return ""
 	var d := (services[t].at as Vector2).distance_to(at)
 	if d < float(cfg.well_keep) + pad:
 		return "Too close to the well: leave room to draw water."

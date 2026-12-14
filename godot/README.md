@@ -2620,6 +2620,33 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.187 · Markets on piazzettas (14 Dec 2026; carrying and markets plan, B2)
+
+- **Stalls on a piazzetta.** A stall can be placed on a piazzetta's paving (not at its very edge), by hand as on
+  the main piazza. It belongs to the piazzetta's town, which pays for it.
+- **Each piazzetta is a market of its own.** Click the piazzetta: its card lists the goods its own stalls sell,
+  how many each sold today, and the most it may sell in a day (the A1 list, with - + x). That list is the
+  piazzetta's alone; the main piazza's Market tab now lists only the main piazza's stalls.
+- **Its own reach.** A stall serves the houses in reach of the stall itself, so houses too far from the main
+  piazza are fed from a piazzetta near them. A family in reach of both buys at the nearer.
+- **Fed like any stall.** Makers in reach carry to it and store houses in reach supply it. A store house that
+  supplies stalls on two markets passes over a market whose cap is full and sends the rest to the other.
+- **Where it is.** `Towns.piazzetta_at / market_of`, `Towns.stall_check`; `Trades.work` (`caps_at`, each
+  stall's `market`, `market_sold` in the result); `Market.holder / at_all` (a piazzetta's caps are kept in its
+  town's book under `markets`); `HouseCard.market` (now takes the market).
+- **Off switch.** Test tools, "Markets on piazzettas", or `--nopzstalls` (`towns.json` `piazzetta.stalls`).
+- **Checked.** New `tests/piazzetta_market_test.gd` (16 checks). In the scripted game at day 60
+  (`--pzmarkettest`), with the walk for fuel shortened from 220 to 93 for the test so that some homes fall out
+  of reach: 11 of 40 families lost their wood; a piazzetta was drawn 20 m from them and a wood store placed on
+  it; 6 of the 11 were fed again (the piazzetta sold 16, the main piazza 16); "not sold" on the piazzetta's
+  card stopped only the piazzetta. Every rule test 0 failed (50 files); fresh-start game PASS; save test PASS; the A1 market test still PASS.
+- **Not done / honest notes.** The reach was shortened for the test: the scripted town has no houses truly out
+  of reach, so a real hilltop case has not been played. 5 of the 11 stayed unfed: they are beyond reach of the
+  piazzetta too. The Production screen names a capped good once for the town, not once for each market. A
+  wood store may stand anywhere (it always could), so it is a market of the piazzetta only when it is on its
+  paving. Stalls are not placed for you.
+- **Picture:** `docs/progress/v1.187/piazzetta-market-card.jpg`.
+
 ## v1.186 · Draw a piazzetta (14 Dec 2026; carrying and markets plan, B1)
 
 - **The tool.** Build menu, Town group, "Piazzetta". Three clicks: the two ends of one side, then how deep it

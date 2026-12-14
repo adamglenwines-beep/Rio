@@ -133,6 +133,12 @@ static func merge(parts: Array) -> Dictionary:
 	return out
 
 
+## B2: is this kind of placed thing a seller (a stall of any sort, the wood store included)?
+static func sells(kind: String) -> bool:
+	ready()
+	return cfg.stalls.has(kind) and kind != "about"
+
+
 ## One day's work, calculated (nobody is shown walking). `hh`: the household rules object,
 ## which does the walking sums. Returns
 ## {"fed": {"house id/floor": where the food came from}, "jobs": {house id: job name},
@@ -152,7 +158,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	# no limit; 0 = not sold. What is over the cap stays in the store house (or on the stall), counted
 	# as left, so a boat route can take it. A family that makes the good still feeds itself.
 	var caps: Dictionary = town.get("caps", {})
-	var cap_passed := {}                                     # good -> units the stores have sent to the stalls today
+	var cap_passed := {}                                     # "market|good" -> units the stores (and doors) have sent to that market today
+	# B2 (v1.187): a piazzetta is a market of its own: town.caps_at = {piazzetta's key: {good: cap}}. A stall's
+	# market is "" on the main piazza, or the key of the piazzetta it stands on (Towns.market_of). Each
+	# market's cap counts only what its own stalls sell. Doors (A2) count with the main piazza.
+	var caps_at: Dictionary = town.get("caps_at", {})
+	var caps_of := func(m: String) -> Dictionary:
+		return caps if m == "" else (caps_at.get(m, {}) as Dictionary)
+	var msold := {}                                          # "market|good" -> sold there today
 	# A2 (v1.184): town.direct = true while the town is at the lowest town level: a maker's neighbours take
 	# the good straight from its door (reach measured from the maker's house), with no stall. `doors` =
 	# [{"door": house id, "at", "good", "stock", "sold", "eff": {house id: effort from that door}}].
@@ -190,6 +203,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			per[h.id] = INF if int(h.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, at[h.id])   # T2: towns are not linked
 		efforts.append(per)
 		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
+			"market": Towns.market_of(s.at, services),
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
 	# the store houses (A2), and the effort from every door and every stall to each of them
 	var stores := []
@@ -428,7 +442,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				for f in int(o.get("home_floors", 1)):
 					if not door_takes[T.good].has("%s/%d" % [o.id, f]):
 						wants += 1
-			var put := mini(mini(spare, wants), Market.room(caps, str(T.good), int(cap_passed.get(T.good, 0))))
+			var put := mini(mini(spare, wants), Market.room(caps, str(T.good), int(cap_passed.get("|" + str(T.good), 0))))
 			if put > 0:
 				var left_to_mark := put
 				for o in houses:
@@ -438,7 +452,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 						if left_to_mark > 0 and not door_takes[T.good].has("%s/%d" % [o.id, f]):
 							door_takes[T.good]["%s/%d" % [o.id, f]] = true
 							left_to_mark -= 1
-				cap_passed[T.good] = int(cap_passed.get(T.good, 0)) + put
+				cap_passed["|" + str(T.good)] = int(cap_passed.get("|" + str(T.good), 0)) + put
 				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
 					"from": str(cfg.direct.get("from", "a %s's door")) % job})
 				spare -= put
@@ -485,10 +499,37 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var n := int(st.stock[good])
 			var held := 0
 			var capped := 0                                     # A1: what the market's cap keeps in the store
-			if not to_stalls.is_empty() and caps.has(good):
-				capped = n - mini(n, Market.room(caps, good, int(cap_passed.get(good, 0))))
+			var shares := []                                    # what each stall is sent
+			if not to_stalls.is_empty():                        # B2: each stall's own market has its own cap
+				var room := {}
+				var total := 0
+				for l in to_stalls:
+					var m := str(stalls[l.stall].market)
+					if not room.has(m):
+						room[m] = Market.room(caps_of.call(m), good, int(cap_passed.get(m + "|" + str(good), 0)))
+						total = mini(1 << 30, total + int(room[m]))
+				capped = n - mini(n, total)
 				n -= capped
-				cap_passed[good] = int(cap_passed.get(good, 0)) + n
+				shares.resize(to_stalls.size())
+				shares.fill(0)
+				var tight := false
+				for m in room:
+					tight = tight or int(room[m]) < n
+				if not tight:                                     # no cap in the way: shared evenly
+					for i in to_stalls.size():
+						shares[i] = n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
+				else:                                             # one by one in turn, passing over a market that is full
+					var todo := n
+					while todo > 0:
+						for i in to_stalls.size():
+							var m := str(stalls[to_stalls[i].stall].market)
+							if todo > 0 and int(room[m]) > 0:
+								shares[i] += 1
+								room[m] = int(room[m]) - 1
+								todo -= 1
+				for i in to_stalls.size():
+					var mk := str(stalls[to_stalls[i].stall].market) + "|" + str(good)
+					cap_passed[mk] = int(cap_passed.get(mk, 0)) + int(shares[i])
 			if to_stalls.is_empty():
 				out.goods[good].in_store = int(out.goods[good].get("in_store", 0)) + n
 				if n > 0:
@@ -496,7 +537,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 						"words": "A store house holds %s for %d families: no %s in its reach to pass it to" % [str(cfg.goods[good].get("name", good)), n, str(cfg.goods[good].get("place", "%s stall" % good))]})
 				continue
 			for i in to_stalls.size():
-				var share := n / to_stalls.size() + (1 if i < n % to_stalls.size() else 0)
+				var share := int(shares[i])
 				if limited and share > 0:                           # C1: from the store to the stall
 					var got := Carrying.move(tally, share, good, float(to_stalls[i].effort), [], float(to_stalls[i].get("cart", -1.0)))
 					if got < share:
@@ -600,8 +641,11 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var got: Dictionary = out.supplied[cfg.goods[st.good].need]
 			if st.sold >= st.stock or out.had[st.good].has(p[2]) or (turn == 0 and got.has(p[2])):
 				continue
-			if caps.has(st.good) and int(out.goods[st.good].sold) >= int(caps[st.good]):   # A1: the market's cap for the day is reached
+			var mk := str(st.get("market", "")) + "|" + str(st.good)
+			var mc: Dictionary = caps_of.call(str(st.get("market", "")))
+			if mc.has(st.good) and int(msold.get(mk, 0)) >= int(mc[st.good]):   # A1: this market's cap for the day is reached
 				continue
+			msold[mk] = int(msold.get(mk, 0)) + 1
 			var came := str(st.from) if st.has("door") else str(cfg.goods[st.good].from)
 			out.had[st.good][p[2]] = came
 			if not got.has(p[2]):
@@ -614,21 +658,36 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		out.goods[d.good].left += int(d.stock) - int(d.sold)
 		d.erase("eff")
 	out["doors"] = doors
-	for good in caps:                                          # A1: say so on the Production screen (the player's own choice: no alarm)
-		if not out.goods.has(good):
-			continue
-		var over := int(out.goods[good].get("capped", 0))
-		var where := Vector2.ZERO
-		for st in stalls:
-			if st.good == good and st.staffed:
-				where = services[st.service].at
-				if int(out.goods[good].sold) >= int(caps[good]) and not bool(cfg.goods[good].get("kept", false)):   # the cap, not a lack of buyers, left it there (a kept good just stays in the stock)
-					over += int(st.stock) - int(st.sold)
+	out["market_sold"] = msold
+	var over_by := {}                                          # A1: say so on the Production screen (the player's own choice: no alarm)
+	var where_by := {}
+	var which := {}
+	for m in [""] + caps_at.keys():
+		var mc: Dictionary = caps_of.call(str(m))
+		for good in mc:
+			if not out.goods.has(good):
+				continue
+			if not over_by.has(good):
+				over_by[good] = int(out.goods[good].get("capped", 0))
+				which[good] = []
+				where_by[good] = Vector2.ZERO
+			(which[good] as Array).append(m)
+			var hit := int(msold.get(str(m) + "|" + str(good), 0)) >= int(mc[good])
+			for st in stalls:
+				if st.good == good and st.staffed and str(st.market) == str(m):
+					if m == "" or where_by[good] == Vector2.ZERO:
+						where_by[good] = services[st.service].at
+					if hit and not bool(cfg.goods[good].get("kept", false)):   # the cap, not a lack of buyers, left it there (a kept good just stays in the stock)
+						over_by[good] += int(st.stock) - int(st.sold)
+	for good in over_by:
+		var over := int(over_by[good])
 		if over > 0:
 			out.goods[good]["capped"] = over
-			out.why.append({"good": str(good), "reason": "capped", "n": over, "soft": true, "id": "market", "at": where,
-				"words": ("The market does not sell %s: %d held for the boats" % [str(cfg.goods[good].get("name", good)), over]) if int(caps[good]) == 0
-					else "The market sells at most %d %s a day: %d held for the boats" % [int(caps[good]), str(cfg.goods[good].get("name", good)), over]})
+			var gname := str(cfg.goods[good].get("name", good))
+			var words := "The markets' caps on %s: %d held for the boats" % [gname, over]
+			if which[good] == [""]:
+				words = ("The market does not sell %s: %d held for the boats" % [gname, over]) if int(caps[good]) == 0 else "The market sells at most %d %s a day: %d held for the boats" % [int(caps[good]), gname, over]
+			out.why.append({"good": str(good), "reason": "capped", "n": over, "soft": true, "id": "market", "at": where_by[good], "words": words})
 	for st in stalls:
 		var back := mini(int(st.get("from_stock", 0)), st.stock - st.sold)   # S4: a kept good goes back into the stock unsold
 		if int(st.get("from_stock", 0)) > 0:

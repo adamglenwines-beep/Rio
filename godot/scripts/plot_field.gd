@@ -3314,7 +3314,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid)}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid)}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -3563,6 +3563,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			if extra.dir == snap.dir:
 				at += (snap.dir as Vector2) * float(harbour_cfg().dockhouse.shore_out)
 		for s in services:
+			if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
+				continue
 			if (s.at as Vector2).distance_to(at) < float(Households.cfg.services.gap):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var town_why := Towns.stall_check(kind, at, services, float(Households.cfg.services.pad))
@@ -3603,6 +3605,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	var own: Array = as_placed.call(at, 0.0)
 	dry_at = at
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
+		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
+			continue
 		if whole_building(kind) or whole_building(str(s.kind)):
 			if Plots._overlap(own, service_shape(s)):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
@@ -7656,6 +7660,14 @@ func _fill_service_popup(s: Dictionary) -> void:
 					game_ui.toast(nwhy)
 				_fill_service_popup(s)))
 			nb2.name = "PiazzaUp" if up else "PiazzaDown"
+	if Play.on and Market.on and Towns.is_piazzetta(str(s.kind)) and not s.has("site"):   # B2: a piazzetta is a market of its own, with its own list
+		var zp := VBoxContainer.new()
+		zp.name = "MarketPart"
+		zp.add_theme_constant_override("separation", 6)
+		picker_box.add_child(zp)
+		HouseCard.market(self, int(s.get("town", 0)), zp, func():
+			refresh(false)
+			_fill_service_popup(s), Towns._rkey(s.at))
 	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site"):   # L2: a bigger piazza
 		var nxs := Towns.next_size(Towns.radius_at(s.at))
 		if not nxs.is_empty():
@@ -8388,6 +8400,11 @@ func _ui() -> void:
 	pz_btn = _button(more_box, " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"), "B1: a small square you draw as a rectangle; it is levelled, walled and paved and plots line its edges. Off = no new piazzetta can be drawn (ones already built stay)", func():
 		Towns.cfg.piazzetta.on = not bool(Towns.cfg.piazzetta.on)
 		pz_btn.text = " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"))
+	var pzs_btn: Button
+	pzs_btn = _button(more_box, " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.get("stalls", true)) else "off"), "B2: a stall may stand on a piazzetta, which is then a market of its own with its own selling caps. Off = stalls only on the main piazza; a stall already on a piazzetta counts with the main piazza", func():
+		Towns.cfg.piazzetta["stalls"] = not bool(Towns.cfg.piazzetta.get("stalls", true))
+		pzs_btn.text = " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.stalls) else "off")
+		refresh(false))
 	Trades.ready()
 	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():

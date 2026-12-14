@@ -327,7 +327,9 @@
   "coin": 20,
   "stone_per_100m2": 4,
   "sea_above": 0.5,
-  "drop_max": 7.0
+  "drop_max": 7.0,
+  "stalls": true,
+  "stalls_about": "B2 (v1.187): stalls may stand on a piazzetta, which is then a market of its own (its own selling caps, on its card). false (or --nopzstalls, or Test tools) = stalls only on the main piazza, as in v1.186."
  },
  "natural_piazza": {
   "about": "Follow-on B (v1.151, scripts/piazza_shape.gd): a piazza shaped by the ground instead of a circle, of the same area. It grows from the well over cells of `cell` metres, cheapest first: level_weight x metres of levelling the cell needs + distance_weight x its distance in piazza radii - open_weight where it lies downhill (the open side); never over ground lower than min_y or further than reach radii; it stops at fill of the area, is straightened into a convex outline of at most `corners` corners and scaled back to the exact area. If the well would be nearer than well_clear metres to an edge, it stays round. on: false (or Test tools: Piazza shape: round; --roundpiazza) = round as before.",

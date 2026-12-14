@@ -684,17 +684,18 @@ static func well(field, tid: int, box: VBoxContainer) -> void:
 
 ## A1 (v1.183): the Market tab of the town card: one row for each good the town has a stall for, with
 ## the most its market may sell of it in a day. Market.gd has the rules; `again` is called after a change.
-static func market(field, tid: int, parent: Control, again: Callable) -> void:
+static func market(field, tid: int, parent: Control, again: Callable, m := "") -> void:
 	var MW: Dictionary = C().well_words.market
-	var b := Towns.book(tid)
+	var b := Market.holder(Towns.book(tid), m)                # B2: m = "" the main piazza, or a piazzetta's key
 	var day: Dictionary = field.trade_by.get(tid, {}).get("goods", {})
+	var msold: Dictionary = field.trade_by.get(tid, {}).get("market_sold", {})
 	var have := {}
 	for sv in field.services:
-		if int(sv.get("town", 0)) == tid and not sv.has("site") and Trades.cfg.stalls.has(str(sv.kind)):
+		if int(sv.get("town", 0)) == tid and not sv.has("site") and Trades.cfg.stalls.has(str(sv.kind)) and Towns.market_of(sv.at, field.services) == m:
 			have[str(Trades.cfg.stalls[str(sv.kind)].good)] = true
-	_label(parent, str(MW.head), "heading")
+	_label(parent, str(MW.head) if m == "" else str(MW.head_pz), "heading")
 	if have.is_empty():
-		_wrap(_label(parent, str(MW.none), "quiet"))
+		_wrap(_label(parent, str(MW.none) if m == "" else str(MW.none_pz), "quiet"))
 		return
 	for good in Market.goods():
 		if not have.has(good):
@@ -715,12 +716,12 @@ static func market(field, tid: int, parent: Control, again: Callable) -> void:
 		names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(names)
 		_label(names, gname.left(1).to_upper() + gname.substr(1), "text")
-		var sold := int(day.get(good, {}).get("sold", 0))
-		var held := int(day.get(good, {}).get("capped", 0))
+		var sold := int(msold.get(m + "|" + str(good), 0))
+		var held := int(day.get(good, {}).get("capped", 0)) if m == "" else 0
 		_label(names, (str(MW.held) % [sold, held]) if held > 0 else (str(MW.sold) % sold), "quiet").clip_text = true
 		var c := Market.cap(b, good)
 		var less: Button = GameUI.style_button(field._button(row, " - ", str(MW.tip_less) % gname, func():
-			Market.change(Towns.book(tid), good, -1)
+			Market.change(Market.holder(Towns.book(tid), m), good, -1)
 			again.call()))
 		less.name = "Less"
 		var v := _label(row, str(MW.no_limit) if c < 0 else (str(MW.not_sold) if c == 0 else str(c)), "text", GameUI.col("quiet") if c < 0 else (colour("bad") if c == 0 else GameUI.col("text")))
@@ -728,12 +729,12 @@ static func market(field, tid: int, parent: Control, again: Callable) -> void:
 		v.custom_minimum_size.x = 64
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var more: Button = GameUI.style_button(field._button(row, " + ", str(MW.tip_more) % [gname, int(Market.cfg.first)], func():
-			Market.change(Towns.book(tid), good, 1)
+			Market.change(Market.holder(Towns.book(tid), m), good, 1)
 			again.call()))
 		more.name = "More"
 		var clr: Button = GameUI.style_button(field._button(row, " x ", str(MW.tip_clear) % gname, func():
-			Market.clear(Towns.book(tid), good)
+			Market.clear(Market.holder(Towns.book(tid), m), good)
 			again.call()))
 		clr.name = "Clear"
 		clr.disabled = c < 0
-	_wrap(_label(parent, str(MW.note), "quiet"))
+	_wrap(_label(parent, str(MW.note) if m == "" else str(MW.note_pz), "quiet"))

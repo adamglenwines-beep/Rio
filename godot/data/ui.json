@@ -706,7 +706,10 @@
     "tip_less": "Sell one fewer %s a day at this market. From 'no limit' this gives 0: not sold here at all.",
     "tip_more": "Sell one more %s a day at this market. From 'no limit' the first click gives %d.",
     "tip_clear": "Take the cap away: %s is sold with no limit, as before.",
-    "note": "What is not sold stays in the store house, so a boat route can take it."
+    "note": "What is not sold stays in the store house, so a boat route can take it.",
+    "head_pz": "This piazzetta's market: most sold in a day",
+    "none_pz": "No stall stands on this piazzetta yet. Place a stall on its paving and it becomes a market of its own.",
+    "note_pz": "This list is the piazzetta's own: the main piazza and every other piazzetta keep theirs. Each stall serves the houses in reach of it."
    }
   }
  },

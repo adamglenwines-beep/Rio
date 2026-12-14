@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.187 · Markets on piazzettas (B2)
+- **What:** stalls may stand on a piazzetta; each piazzetta is its own market with its own cap list on its card; reach is from the stall; store houses share between markets by each one's cap.
+- **Checked:** `piazzetta_market_test.gd` 16 checks; `--pzmarkettest` at day 60 PASS; every rule test 0 failed; fresh-start game PASS, save test PASS, A1 market test PASS.
+- **Worse / not done:** tested with a shortened walk, not a real hilltop; one "capped" line per good on the Production screen, not per market.
+- **Slips on the way:** three spacing rules each refused a stall as "too close to the piazzetta"; a wood store is not on the list of piazza stalls, so the first fix missed it.
+- **Would tune next:** B3 (area counts for town level), then show each market's reach when its card is open.
+
 ### v1.186 · Draw a piazzetta (B1)
 - **What:** a new tool draws a small rectangular square by three clicks. Levelled, walled where cut, paved, paid by its town (20 coin, 4 stone per 100 square metres, plus levelling stone). Plots line its edges. Never over a house, plot, building or lane.
 - **Checked:** `--piazzettatest` at day 30 PASS (flat and slope; houses and family levels unchanged; over a house refused); save test with both built PASS; every rule test 0 failed; fresh-start game PASS.
