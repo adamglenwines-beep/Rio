@@ -27,8 +27,10 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 4. **D · Carts and cart roads.**
 5. **E · Lime kiln model and smoke** (merge branch `kit-limekiln`; added 14 Dec).
 6. **S · Speed review** (read-only; added 14 Dec; brief in `claude/speed-review-brief.md`).
-7. **H · Piers drawn like paths** (added 14 Dec, at the very end: draw a pier, berths and water depth, the dockhouse
+7. **H · Piers drawn like paths** (added 14 Dec, draw a pier, berths and water depth, the dockhouse
    on a pier).
+8. **T · The top bar, and tracking a good on the map** (added 14 Dec, the very end: icons and free counts, new
+   icons, a good tracked on the map).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -484,7 +486,7 @@ every night, and approving a single plot hung for 5 to 6 seconds.
 
 ---
 
-## Part H · Piers drawn like paths (after everything else)
+## Part H · Piers drawn like paths (after Part S, before Part T)
 
 Added by Adam on 14 Dec 2026, to go at the very end. Big: about the size of the cart road tool. If the run is short
 of time, Part S (the speed review) matters more than this part.
@@ -551,9 +553,89 @@ people or cranes working.
 
 ---
 
+## Part T · The top bar, and tracking a good on the map (the very end, after Part H)
+
+Added by Adam on 14 Dec 2026, to go at the end of the run. Agreed in a chat that looked at Manor Lords' and
+Foundation's bars with him and made a mockup (a design canvas, "Borgo top bar"; Code cannot open it, so it is
+described here in full).
+
+Today the bar shows: the town name, coin, stone, wood, families, approval, four percentages (water, food, fuel,
+faith), the clock, Menu, Map and Test tools. Adam: "They have workers free. We do need gozzo or boats free."
+His models: Manor Lords (one thin row of icon and number pairs, the settlement's name in a plate in the middle,
+unassigned families and unassigned livestock shown beside the totals, goods folded into categories that open on
+hover, total against surplus) and Foundation (the same in grouped boxes; a right-click on a resource tracks it in
+the world).
+
+- [ ] **T1 · The new top bar.**
+  One thin row, **icons with numbers, not words** (Adam, of a first mockup with labels: "this is very text heavy";
+  he then sent Manor Lords' bar as the example). The game's own icons (`godot/ui/icons/`). The town's name in a
+  plate in the middle with its level beside it. Left of the name, people and needs; right of it, coin and goods,
+  then the clock, Menu and Map. It must fit a 1908-wide window with room to spare and still work at the other two
+  window sizes the game is checked at.
+  Left, in this order:
+  - **Families**: the total, and beside it in green how many are **free** (no trade and not staffing anything).
+  - **Room for more**: how many more families the town's approved plots and houses can take (house icon).
+  - **Carriers free**: porters free of total; mules free of total.
+  - **Boats free, by kind**: gozzo, tartana, leudo, each free of total (a kind the town has none of is left out).
+  - **Approval** as a percentage.
+  - **Water, food, fuel, faith as percentages** (Adam: "Food / Fuel: keep percent").
+  Right, in this order:
+  - **Coin**, with its change a day beside it in green or orange.
+  - **Building materials**: stone, wood, lime, tiles, each showing what is **spare** (held, less what is promised
+    to building sites and upgrades already under way), as Manor Lords' surplus.
+  - **Stuck**: a count of things that cannot go on (a route with no free boat, a family waiting with no room, a
+    site short of a material, goods waiting for a carrier). Hidden at zero.
+  Colours: a free count is green; a number that is short or missing is orange.
+  **Hover** (plain words, short):
+  - families: the count by trade, the free ones, room for more;
+  - boats: each boat kind by what it is doing (fishing, on which route, free), and berths used of total once
+    Part H is in;
+  - building materials: held, promised and spare for each;
+  - the town's name: its level, and each thing the next level asks for with how far along it is;
+  - stuck: one line for each thing.
+  **Click** a number or a line in a hover panel and the camera goes to the cause (the building, the route's dock,
+  the house), or the right screen opens (Production for a good), as the Production screen's reasons already do.
+  The bar shows the town the player is in, as now; the town switcher stays on the name plate.
+  Claude's picks (ask Adam at the end): no headings over the groups, as Manor Lords (Foundation has them); Test
+  tools moves into the Menu; a day number is not on the bar.
+  *Done when* pictures at the three window sizes show the bar in one row with nothing cut off, the free counts
+  match a test town's real numbers (families with no trade, idle porters and mules, boats not on a route or
+  fishing), spare is held less promised, each hover panel reads right, and a click on a stuck line moves the
+  camera to its cause.
+
+- [ ] **T2 · The icons the bar needs.**
+  The game has no icon for: a porter, a mule, a tartana, a leudo, lime, tiles, approval, "stuck". Make them the way
+  the existing icons were made (same tile, same light, same angle, a `master` and a small one), and any others T1
+  turns out to need. The gozzo is the existing `fishing` icon. Similar icons must differ by shape, not just colour
+  (the rule from the island run).
+  *Done when* the full set is shown side by side in the review entry and none can be mistaken for another at bar
+  size.
+
+- [ ] **T3 · Track a good on the map.**
+  Adam wants what Foundation's Resource Tracker does. Checked on 14 Dec: in Foundation a **right-click on a
+  resource in the top bar** switches tracking of that resource on and off, and icons for it then show above things
+  in the world, kept up to date (Polymorph's 1.8.1 notes). Whether Foundation shows amounts or loads on the move
+  was not confirmed; Adam wants those here anyway ("how many are being transported / where they are / stored").
+  Step 1, the simple version: right-click a good in the bar (or pick it in the Map's layers, or on the Production
+  screen) and the good's icon shows above everything that has it or handles it: the houses that make it, store
+  houses and stalls that hold it, sites it is promised to. Right-click again, or Esc, switches it off. One good at
+  a time. Works for every good, not only those on the bar.
+  Step 2, the fuller version (Adam said yes to both): beside each icon, **how much is there**; for a maker, how
+  much a day; **loads on the move** drawn as a line along the way they go (lanes, piazza, boat course), with the
+  amount, using the trips the game already works out; and anything **stuck** in orange with a short reason (no
+  stall in reach, waiting for a carrier, no free boat), the same reasons the Production screen gives.
+  His own case as the test: in Porto Vecchio at v1.170 one fishing house's 3 spare fish never left the house. With
+  fish tracked, that house must stand out at a glance: 3 fish, no line leaving it, the reason beside it.
+  Cheap to run: nothing is worked out each frame that the day's rules have not already worked out; see what Part S
+  found before choosing how often it redraws.
+  *Done when* pictures show stone and fish tracked in a three-town game (holders, makers, moving loads, one stuck
+  case), right-click switches it on and off, and frame time with tracking on is reported.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: the depth each boat needs, a berth's length, old saves' docks and
+tick-box questions for Adam, including: headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
 the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross a piazza's paving (R3); how stalls on a piazza
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
