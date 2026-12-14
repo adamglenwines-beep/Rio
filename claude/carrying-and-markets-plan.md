@@ -547,7 +547,7 @@ Adam's decisions (tick-box answers and his own words, 14 Dec):
 - **The dockhouse is placed not on the shore but on a pier (or, later, a quay).** It is the harbour's fixed point.
 - Quays: "a nice idea, maybe a later level town". **Not in this part.**
 
-- [ ] **H1 · Draw a pier.**
+- [x] v1.198 **H1 · Draw a pier.**
   A Build tool: click on the shore, or on the end or side of a dock or pier already there, then click out over the
   water; the game lays walkway pieces along that **straight** line and a head at the end. Length snaps to whole
   pieces (2.4 m and 4.8 m), so nothing is cut short. A click from an existing pier makes a branch (L and T shapes);

@@ -3521,6 +3521,16 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### Speed review (S1, no version)
+- **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
+- **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
+
+### v1.198 · Piers drawn like paths (H1)
+- **What:** a Pier tool on the Build menu: two clicks, one straight line, whole kit pieces, from the shore or from a dock or pier (straight on or at a right angle). Costs wood and stone by length. Boats steer round piers. Joined docks and piers are one harbour.
+- **Checked:** `--piertest` PASS by input events through the real menu (straight, T and L from the old dock and from a gentle shore; a steep shore; three refusals; start again; take away); `piers_test.gd` 36 checks; `--pierrules` PASS with save and read back; 56 rule test files 0 failed; fresh-start PASS; save test unchanged.
+- **Worse / not done:** a pier alone is not yet a place boats call (H2, H3); the card's picture is a stand-in; a pier can start under a cliff nobody can walk down.
+- **Would tune next:** the wood and stone numbers; a proper picture; a joint piece where piers meet.
+
 ### v1.197 · Lime kiln and its smoke (E1)
 - **What:** branch `kit-limekiln` merged: the kiln's own model, chimney smoke and mouth glow on days it burns lime. Parts F (fishing houses) and O (osteria house) added to the end of the plan at Adam's word.
 - **Checked:** smoke check PASS with fresh-start PASS; new `--smokeburn`: a kiln smokes on a real burn day (day 13, 3 lime made) and stops when idle (day 15); 55 rule test files 0 failed.

@@ -173,6 +173,15 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - Twelve Test tools switches had this fault and did nothing visible when clicked. Rule: a button that its own
   handler must reach is a member of the script (`var x_btn: Button` at the top), not a local.
 
+## Clicks sent by a test need a real window (measured 14 Dec 2026, v1.198)
+- A test that sends mouse events (`--b5test`, `--piertest`) does nothing under `--headless`: "the Build button
+  did not answer". Run it under xvfb. For quick tries with no window, call the rules directly (`--pierrules`).
+- Over the sea the camera's `ground_under` gives the point on the sea bed, not on the water. A tool used over
+  water must take the point where the pointer's ray meets the water (y = 0), or deep water puts the click
+  metres from where the player sees it (`_ground_under`, the pier tool).
+- A placed thing with no `y` stops `services_changed` with an error, and everything after it in the list is
+  not drawn. Give every new placed thing a `y`.
+
 ## Where the time goes in the game (measured 14 Dec 2026, v1.197, plan S1; full report `claude/speed-review.md`)
 - Times are from the cloud shell with no window; proportions carry over to a PC, milliseconds do not.
 - **One whole redraw (`PlotField.refresh(false)`) costs about 15 ms a house**: 211 ms at 22 houses, 1,164 ms

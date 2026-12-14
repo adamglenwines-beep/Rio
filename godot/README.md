@@ -2620,6 +2620,67 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.198 · Piers drawn like paths (14 Dec 2026; carrying and markets plan, H1)
+
+- **A new Build tool: Pier** (Build, Harbour). It is drawn with two clicks, in one straight line: first where
+  it starts, then how far out it goes. The game lays 4.8 m and 2.4 m walkway pieces along the line and a head
+  at the end. The length snaps to whole pieces, so nothing is cut short: 7.2 m at the shortest, 100.8 m at the
+  longest. While you aim, a white outline shows the deck and the panel says its length and price; red, with
+  the reason, when it cannot be built. A right-click or Esc starts again.
+- **Where it can start.** At the shore (found as for a dock; it gets the stone landing) and then in any
+  direction out to sea; or from a dock or pier already there. A click within 2.5 m of a deck leaves from it.
+- **Branches: straight on or at a right angle, nothing else.** The kit's pieces are square-ended and have no
+  angled joint, so a pier leaves another straight on from the far end of its head, or at a right angle from
+  the side of the walkway (from the middle of a 2.4 m bay) or of the head. That gives L and T shapes. The rope
+  rail is left out where a pier joins.
+- **The old fixed dock** is still on the Build menu, unchanged, and can be extended from its head or branched
+  from its side in the same way.
+- **Cost: wood and stone by length** (Claude's pick, `harbour.json` `pier.cost`): 2 wood and 1 stone for each
+  2.4 m, 4 wood for the head, and 4 stone for the stone landing of a pier that starts at the shore. No coin.
+  A 16.8 m pier (the fixed dock's size) is 14 wood + 9 stone; the fixed dock is still 60 coin. Taking a pier
+  away gives half back (`coin.json` `refund_share`), as other buildings.
+- **Refused, in red with a reason:** any part over land (the first 2.4 m from the shore may stand over the
+  beach); through another pier, a dock or a building; where it would shut boats in with no way round to the
+  open sea; when the town has not enough wood or stone. A dock or pier cannot be taken away while a pier
+  leaves from it.
+- **Boats steer round piers.** The sea lanes now treat a pier (and 3.75 m each side of it) as closed water,
+  so courses go round. The fixed dock is not treated this way, so no course in an old game changes.
+- **One harbour.** Docks and piers joined to each other count as one harbour of their town (`harbours()`,
+  `harbour_of()`); a pier's panel says how many metres of deck its harbour has. H2 hangs berths on this.
+- **Piles reach the sea bed** however deep (the kit's stretched pile shaft), and every deck is at the
+  harbour's one deck height.
+- **Rules in `scripts/piers.gd`** (no drawing), numbers in `harbour.json` `pier`. The sea-lane change is in
+  `sea_lanes.gd` (`set_blocks`, `reaches`).
+- **Tested through the real menu by input events** (the standing rule since B5): `--piertest`, in a real
+  window with `--freshstart`: **PASS**. It opened Build and the Harbour group, found the Pier card with its
+  picture and price words, and drew by clicks: straight on from the old dock's head (14.4 m, 12 wood + 4
+  stone), a T from the dock's side (7.2 m, 6 wood + 1 stone), an L from the new pier's head (19.2 m, 16 wood
+  + 6 stone); a 24 m pier from a gentle shore (sea bed 1.2 m down, 10 m out) with a T and an L of its own;
+  a 24 m pier from a steep shore (sea bed 19.2 m down, 10 m out); each 20 wood + 12 stone. Refused by clicks:
+  a branch across another pier, a pier drawn inland, and one the town could not pay for. A right-click
+  started again. Taking the T away gave 3 wood back. A click on a pier opened its panel, 0 layout faults.
+- **Also checked.** `tests/piers_test.gd` 36 checks; `--pierrules` (no window: three piers by the rules,
+  saved and read back the same) PASS; every rule test 0 failed (56 files); fresh-start game PASS; save test
+  unchanged.
+- **Off switch:** Test tools, "Pier tool: on/off", or `--nopiers`, or `pier.on` false. Piers already built
+  stay. `pier.steer` false = boats ignore piers.
+- **What got worse, and what is not done (honest).**
+  - **A pier alone is not yet a place boats call.** Routes, founding and outposts still ask for the fixed
+    dock. A pier does land fishing catch like a dock. Boats at piers come with H2 and H3.
+  - **The Pier card's picture is a stand-in**: the dock's picture mirrored.
+  - **A pier can start under a cliff** with no way down to it by land (see the steep-shore picture). Nothing
+    checks that people can reach it.
+  - On a gentle beach the first pieces stand over very shallow water or sand, and the stone landing can sit
+    a little proud of the beach.
+  - Where a pier leaves the side of a head, the head's corner fender piles stay, and the two decks simply
+    butt together: there is no special joint piece.
+  - A pier has no upkeep (the dock costs 1 coin a day). Its price has no coin in it.
+  - The "would shut boats in" check looks at today's courses and each dock's way out; it was tested by the
+    rule test (a closed pen) and not met in the game test.
+  - Not looked at in the browser build.
+- **Pictures:** `docs/progress/v1.198/old-dock-straight-T-L.jpg`, `old-dock-from-above.jpg`,
+  `gentle-shore.jpg`, `gentle-shore-T-L.jpg`, `steep-shore.jpg`, `pier-panel.jpg`.
+
 ## v1.197 · Lime kiln and its smoke (14 Dec 2026; carrying and markets plan, E1)
 
 - **Merged branch `kit-limekiln`:** the lime kiln has its own model (a round rubble drum with iron hoops, a

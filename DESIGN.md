@@ -371,6 +371,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Piazzettas (v1.186).** A small square drawn by hand as a rectangle anywhere in a town: levelled, walled where
   the ground is cut, paved, paid for in coin and stone by its town, and lined by plots like the main piazza. It
   goes beside houses, never over them: no house is moved, cut or lowered a level by one.
+- **Piers are drawn like paths (v1.198).** A pier is drawn in one straight line with two clicks, from the shore or
+  from a dock or pier already there (straight on or at a right angle: L and T shapes). Its length snaps to whole
+  kit pieces. It costs wood and stone by its length and part comes back when it is taken away. Docks and piers
+  joined to each other are one harbour of their town. Boats steer round piers. The old fixed dock stays as a
+  quick option and can be extended. Quays are left for a later town level. Berths, water depth and the
+  dockhouse on a pier follow (plan H2, H3).
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
   both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at
