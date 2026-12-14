@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.174 | Lanes go round what is there | A lane you draw through built houses, approved plots or a placed building now bends round them, hugging the walls, and the white preview shows it before you finish. Where there is no room to go round (sea or a cliff both ways) the stretch shows red and the path is not kept. | the way round can be long round a long row; click a point to steer it | |
 | v1.173 | Built houses stay put | Approved plots are now stored with the game. Drawing a lane behind or beside built houses, deleting and redrawing their lane, or raising the piazza no longer changes a single house, family, level or trade. Old saves load as they were. | a lane can still be drawn through a house (it is drawn over it) until the next version | |
 | v1.172 | The chain template, over time | The chain screen is back to your locked template, with the store house drawn on the way to the market, Day / Week / Month / All buttons (it opens on Week, figures are averages per day), and the other places a good went as one line of text (your option A). | none known | |
 | v1.171 | The chain draws every place | The chain screen now has a row per good and a box with an arrow for every place the good went: store houses (with what waits there), each works, the market, the makers' homes, boats, the trading ship, building, and what spoiled. | the inputs no longer meet in one works box as in your template; long chains scroll | |
@@ -159,6 +160,16 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.174 · Lanes go round what is there
+**See it:** Draw paths, click on a lane in front of a built row, then click behind the row.
+![v1.174](godot/screenshots/review/v1.174.jpg)
+*The same two clicks before and after: the lane used to cut through the row; now it leaves the old lane at the row's end and runs round behind.*
+- **What changed:** a lane being drawn goes round approved and built plots and placed buildings, close to their walls, by the shorter open way. The preview shows the real line. No way round: red, and the path is refused with a reason.
+- **Claude's read:** it does what you asked in the tests (rows of 7 and 12 houses; the lane's edge never touches a wall; the houses are untouched). It joins the old lane with a junction rather than doubling it. It picks the shorter way round, which is not always the way you would pick.
+- **Only you can judge:** how it feels with the mouse: whether the preview follows fast enough, and whether the line it chooses is the one you expect.
+- **Switch:** flag `--noround`; `plots.json` `lane.round.on`.
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.173 · Built houses stay put
 **See it:** in a town with a built row, draw a lane close behind the row (or beside it). Nothing built changes.

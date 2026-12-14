@@ -1,6 +1,13 @@
 {
  "about": "Path drawing and plot-filling test (v1.18, shared walls v1.19). Every number the plot rules use. Lengths in metres.",
  "lane": {
+  "round": {
+   "about": "R2 (v1.174): a lane being drawn goes round approved or built plots and placed buildings. gap: metres kept between the lane's edge and a wall (on a corner the rounding of the lane uses most of it up). min_height: ground lower than this above the sea is no way round. max_grade: ground steeper than this (rise over run) is a cliff, no way round.",
+   "on": true,
+   "gap": 0.6,
+   "min_height": 0.0,
+   "max_grade": 1.2
+  },
   "width": 3.0,
   "sample_step": 0.5,
   "snap_radius": 2.5,

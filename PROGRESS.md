@@ -3471,3 +3471,25 @@ graph, and a resource chain template he drew and locked), then asked for both in
   changes (they are planned round the stored ones, so a narrow gap can be left). A lane drawn through a built
   house is drawn over it until R2 makes lanes go round.
 - **Would tune next:** R2 (lanes go round what is there).
+
+### v1.174 · Lanes go round what is there (R2)
+- A path clicked through a built row is drawn round the end of the row; the preview shows it before the path is
+  finished. Details in `godot/README.md`.
+- **Decided without asking:**
+  - The gap kept between the lane's edge and a wall is 0.6 m (`lane.round.gap`). Less, and the lane's rounded
+    bends clipped house corners.
+  - Where the way round comes on to a lane already there and the path ends on that lane, the new lane stops at
+    the junction; it is not laid a second time along the old lane.
+  - "No way round" is judged at the sea (ground below 0) and at ground steeper than 1.2 (a cliff). Red and
+    refused, as the plan picked.
+  - Wells, stalls and shore pieces are not gone round (R4 deals with the piazza; lanes must reach docks).
+  - Lanes drawn by the scripted games are not routed, so the fresh-start game is unchanged.
+- **Checked:** `--roundtest` PASS at day 10 (row of 7: lane 19 m for 15 m straight) and day 30 (row of 12: lane
+  30 m for 15 m straight); in both the lane's centre is never nearer than 1.50 m (half a lane) to any house or
+  building, the no-way-round path is refused with its reason, and every stored plot is unchanged (R1's check).
+  `--fixedtest`, level test, save test (30 days) PASS; rule tests 0 failed; fresh start PASS.
+- **What got worse / not right:** the way round is the shorter one, which can be a long walk round a long row
+  (it does not look for a gap you might prefer: click a point where you want it to pass). The lane's shape round a
+  corner is the smoothed curve, so it stands a little further off some corners than others. The preview works out
+  the route on every mouse move; not timed on a big town.
+- **Would tune next:** R3 (the piazza as open ground).

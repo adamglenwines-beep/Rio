@@ -82,7 +82,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   (d) enlarges the piazza and (e) saves and loads, and after each step every approved plot has the same outline
   and the same records; and the review entry has before and after pictures of (a).
 
-- [ ] **R2 · A new lane goes round what is there.**
+- [x] v1.174 **R2 · A new lane goes round what is there.**
   Adam chose this over refusing the lane or warn-then-allow: where a lane being drawn would run through an approved
   or built plot or a placed building, it **wraps round it and hugs its outline**, as he says Manor Lords does. The
   preview shows the lane as it will really run, before he finishes the path.

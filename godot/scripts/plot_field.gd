@@ -272,6 +272,7 @@ func _ready() -> void:
 ## is kept and only what stands on it is worked out again.
 func refresh(replan := true) -> void:
 	sync_pads()
+	_route_obs = null
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
 	_replanned = replan or _planned.is_empty()
@@ -5748,6 +5749,7 @@ func _paint(shift: bool) -> void:
 	if n == 0:
 		return
 	Play.fix_plots(_planned)                                  # R1: an approved plot is stored at once
+	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
 	if add and Play.waiting > 0:
 		refresh(false)                                         # a waiting family moves straight in
@@ -6363,7 +6365,10 @@ func _draw_preview() -> void:
 			_dot(mb, sn.point, 1.5 if sn.kind != "free" else 0.9,
 				Color(1.0, 0.85, 0.2, 0.95) if sn.kind != "free" else Color(1, 1, 1, 0.9))
 		if pts.size() >= 2:
-			_ribbon(mb, Plots.smooth(pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
+			var rr := route_round(pts, closing)                     # R2: the preview is the lane as it will really run
+			_ribbon(mb, Plots.smooth(rr.pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
+			for bad in rr.bad:                                      # no way round: red, and the path cannot be finished
+				_ribbon(mb, PackedVector2Array([bad[0], bad[1]]), hw, 0.16, Color(0.95, 0.15, 0.1, 0.75))
 		for p in drawing:
 			_dot(mb, p, 0.8, Color(0.15, 0.15, 0.15, 0.9))
 	elif (tool == "approve" or tool == "paint") and _hover_ok:
@@ -6516,7 +6521,13 @@ func _click() -> void:
 	if tool == "draw":
 		var sn := plots.snap(_hover, drawing)
 		if sn.kind == "close":
-			plots.add_path(drawing, true)
+			var rc := route_round(drawing, true)                   # R2
+			if not (rc.bad as Array).is_empty():
+				note = "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
+				_draw_preview()
+				_status()
+				return
+			plots.add_path(rc.pts, true)
 			drawing = []
 			refresh()
 			return
@@ -7482,9 +7493,68 @@ func house_under(pos: Vector2):
 
 func finish_path() -> void:
 	if drawing.size() >= 2:
-		plots.add_path(drawing, false)
+		var r := route_round(drawing)                           # R2: round the houses and buildings in its way
+		if not (r.bad as Array).is_empty():
+			note = "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
+			_draw_preview()
+			_status()
+			return
+		plots.add_path(r.pts, false)
 	drawing = []
 	refresh()
+
+
+## R2 (v1.174): the lane as it will really run through the clicked points `pts`: round every approved or
+## built plot and every placed building in its way (rules: lane_route.gd). {"pts", "bad", "round"}.
+var _route_lanes := []
+var _route_shapes := []
+var _route_obs = null                       # what a lane may not cross, worked out when first asked for after a change
+
+static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
+
+func route_round(pts: Array, closed := false) -> Dictionary:
+	var R: Dictionary = plots.cfg.lane.get("round", {})
+	if not Play.on or not round_on or not bool(R.get("on", false)) or pts.size() < 2:
+		return {"pts": pts.duplicate(), "bad": [], "round": 0}
+	if _route_obs == null:
+		var shapes := []
+		for id in Play.fixed:
+			shapes.append(Play.fixed[id].poly)
+			for x in Play.fixed[id].get("annexes", []):
+				shapes.append(x.poly)
+		for s in services:
+			var kind := str(s.kind)
+			var S: Dictionary = Households.cfg.services.get(kind, {})
+			if Towns.is_well(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
+				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
+			shapes.append(service_keep(kind, s.at, 0.0, int(s.get("turn", 0))))
+		var lanes := []
+		for ln in plots.lines:
+			var thin := PackedVector2Array()
+			for i in range(0, (ln.pts as PackedVector2Array).size(), 4):
+				thin.append(ln.pts[i])
+			if (ln.pts as PackedVector2Array).size() > 0 and thin[-1] != ln.pts[-1]:
+				thin.append(ln.pts[-1])
+			lanes.append(thin)
+		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), lanes, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
+		_route_lanes = lanes
+		_route_shapes = shapes
+	var ok_at := Callable()
+	if hill:
+		var low := float(R.get("min_height", 0.0))
+		var steep := float(R.get("max_grade", 1.2))
+		ok_at = func(q: Vector2) -> bool:
+			if height(q.x, q.y) < low:
+				return false
+			var gx := (height(q.x + 1.0, q.y) - height(q.x - 1.0, q.y)) * 0.5
+			var gz := (height(q.x, q.y + 1.0) - height(q.x, q.y - 1.0)) * 0.5
+			return Vector2(gx, gz).length() <= steep
+	var r := LaneRoute.route(pts + [pts[0]] if closed else pts, _route_obs, ok_at, _route_lanes, plots.half_w + float(R.get("gap", 0.6)) + 0.4)
+	if int(r.round) > 0:                                       # the smooth curve must not clip a wall either
+		r.pts = LaneRoute.relax(r.pts, _route_shapes, _route_lanes, plots.half_w, plots.half_w + float(R.get("gap", 0.6)))
+	if closed and (r.pts as Array).size() > 2:
+		(r.pts as Array).pop_back()
+	return r
 
 
 func undo_point() -> void:

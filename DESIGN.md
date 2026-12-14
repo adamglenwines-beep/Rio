@@ -332,6 +332,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   outline, the way it faces, its town and its own id. Lanes added, deleted or moved, a piazza raised or
   enlarged, or a building placed nearby never move, reshape, turn or empty it. Only unapproved plots are
   planned again. Deleting the lane a built house faces leaves the house standing.
+- **A new lane goes round what is there (v1.174).** Drawn through an approved or built plot or a placed
+  building, it wraps round it, hugging its outline; the preview shows the real line. Where there is no room
+  to go round, that stretch is red and the path is not kept.
 - **Families arrive one at a time**, on a clock. The first few come regardless; after that the
   pace follows how well the families already there have their needs met. A family stays in
   the house it settled in.

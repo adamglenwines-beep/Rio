@@ -2570,3 +2570,24 @@ change and known only by where its front's middle fell.
   `--fixedonly=a` stops after the first step for pictures; `tests/fixed_plots_test.gd` (17 checks);
   `--loadtest=` now also says how many plots are stored.
 - Not done here (R2): a lane can still be drawn through a built house; the house stays, the lane is drawn over it.
+
+## v1.174 · Lanes go round what is there (14 Dec 2026; carrying and markets plan, R2)
+Adam chose this over refusing the lane: where a lane being drawn would run through an approved or built plot or
+a placed building, it wraps round it and hugs its outline. The preview shows the lane as it will really run.
+- **Rules:** `scripts/lane_route.gd` (`LaneRoute`, no drawing). `obstacles()` grows every outline by half a lane
+  plus `gap`, joins outlines that then touch (so a row is one thing to go round, and a gap narrower than a lane
+  is closed) and takes the ground of the lanes already drawn out again (a new lane can always join an old one).
+  `route()` takes the clicked points and, for each stretch that crosses something, walks its outline both ways
+  and keeps the shorter way that is open; it pulls the line taut, and where the way round comes on to an old lane
+  it stops at that junction. `relax()` then tries the smoothed curve and pushes it off any wall it still clips.
+- **No way round** (Claude's pick): where neither way is open (dry land at least `min_height` above the sea, no
+  steeper than `max_grade`), the stretch is shown red and the path cannot be finished; the game says so.
+- **What counts:** stored plots and the pieces added to them; placed buildings except wells and stalls (the
+  piazza is R4's) and shore pieces (a lane may run up to a dock, slipway or boatyard).
+- **Where:** `PlotField.route_round` (used by the preview, by finishing a path and by closing a loop). A click
+  inside a house ends the lane at its outline. Lanes drawn by scripts (`plots.add_path`) are not routed.
+- **Numbers:** `data/plots.json` `lane.round` (`on`, `gap` 0.6 m, `min_height` 0, `max_grade` 1.2).
+- **Off switch:** flag `--noround`, or `lane.round.on` false.
+- **Tests:** `tests/lane_route_test.gd` (19 checks); `--play --freshstart --freshdays=N --roundtest` (through the
+  click path: two clicks either side of a built row; the same with no way round; a path over open ground;
+  `--roundonly` stays open for pictures, `--rounddebug` prints the route).

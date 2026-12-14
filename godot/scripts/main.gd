@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.173 · Built houses stay put"
+const VERSION := "v1.174 · Lanes go round what is there"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1617,6 +1617,10 @@ func _ready() -> void:
 			_level_test()
 		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare
 			_save_test()
+		if arg == "--noround":                               # R2: as before v1.174: a lane runs straight through what stands there
+			PlotField.round_on = false
+		if arg == "--roundtest" and field:                  # R2 (v1.174): with --freshstart: a path clicked straight through a built row goes round it; no way round is refused
+			_round_test()
 		if arg == "--fixedtest" and field:                  # R1 (v1.173): with --freshstart: lanes behind and beside a built row, a lane deleted and redrawn, the piazza enlarged, save and load: every approved plot stays as it was
 			_fixed_test()
 		if arg == "--cargoshow" and field:                  # K4: each working boat loaded and empty, in a row off the first dock (for pictures)
@@ -6845,6 +6849,111 @@ func _fixed_row() -> Array:
 		if run.size() > top.size():
 			top = run.duplicate()
 	return [int(best[0].path), int(best[0].side), top]
+
+
+## R2: the least distance from a lane's centre line to the outline of any stored plot or placed building
+## (-1 if it runs inside one).
+func _round_clear(line: PackedVector2Array) -> float:
+	var shapes := []
+	for id in Play.fixed:
+		shapes.append(Play.fixed[id].poly)
+	for s in field.services:
+		if not Towns.is_well(str(s.kind)) and not Towns.is_stall(str(s.kind)) and not bool(Households.cfg.services.get(str(s.kind), {}).get("shore", false)):
+			shapes.append(PlotField.service_keep(str(s.kind), s.at, 0.0, int(s.get("turn", 0))))
+	var d := INF
+	for q in line:
+		for sh in shapes:
+			if Geometry2D.is_point_in_polygon(q, PackedVector2Array(sh)):
+				return -1.0
+			for e in sh.size():
+				d = minf(d, Geometry2D.get_closest_point_to_segment(q, sh[e], sh[(e + 1) % sh.size()]).distance_to(q))
+	return d
+
+
+func _round_test() -> void:
+	var only := OS.get_cmdline_user_args().has("--roundonly")       # for pictures: draw the lane and stay open
+	var rows := {}
+	for h in field._planned:
+		if str(h.get("kind", "")) == "annex" or int(h.get("path", -1)) < 0 or int(Play.homes.get(Play.plot_id(h), 0)) <= 0:
+			continue
+		var k := "%d/%d" % [int(h.path), int(h.side)]
+		if not rows.has(k):
+			rows[k] = []
+		rows[k].append(h)
+	var a := Vector2.ZERO
+	var b := Vector2.ZERO
+	var best := 0
+	for k in rows:
+		var hs: Array = rows[k]
+		hs.sort_custom(func(p, q): return float(p.s0) < float(q.s0))
+		if hs.size() < 3 or hs.size() <= best:
+			continue
+		var mid: Dictionary = hs[hs.size() / 2]
+		var pa: Vector2 = (mid.m as Vector2) - (mid.back as Vector2) * 1.5       # on the row's own lane, in front of its middle house
+		var pb: Vector2 = (mid.m as Vector2) + (mid.back as Vector2) * (float(mid.d) + 9.0)   # 9 m behind its back wall
+		if field.height(pb.x, pb.y) < 0.5:
+			continue                                                    # the sea is behind this row
+		a = pa
+		b = pb
+		best = hs.size()
+	if best == 0:
+		print("Round test: FAIL no built row with land behind it")
+		get_tree().quit()
+		return
+	var base := _fixed_sum()
+	var paths0: int = field.plots.paths.size()
+	field.set_tool("draw")
+	field._hover_ok = true
+	var ok := true
+	# 1. no way round (everything counts as sea): the stretch is red and the path is not kept
+	if not only:
+		var R: Dictionary = field.plots.cfg.lane.round
+		var keep_h := float(R.min_height)
+		R.min_height = 9999.0
+		field._hover = a
+		field._click()
+		field._hover = b
+		field._click()
+		var seen: Dictionary = field.route_round(field.drawing)
+		field.finish_path()
+		var refused: bool = field.plots.paths.size() == paths0 and field.drawing.size() == 2 and (seen.bad as Array).size() >= 1
+		print("Round test: no way round: %d red stretch(es), the path %s; the game says: %s" % [(seen.bad as Array).size(), "was refused" if refused else "WAS KEPT", field.note])
+		ok = ok and refused
+		field.cancel_path()
+		R.min_height = keep_h
+	# 2. the same two clicks, straight through the row
+	field._hover = a
+	field._click()
+	field._hover = b
+	var shown: Dictionary = field.route_round(field.drawing + [b])     # what the preview draws before the last click
+	field._click()
+	field.finish_path()
+	var made: bool = field.plots.paths.size() == paths0 + 1
+	var line: PackedVector2Array = field.plots.lines[-1].pts if made else PackedVector2Array()
+	var clear := _round_clear(line) if made else -1.0
+	if OS.get_cmdline_user_args().has("--rounddebug"):
+		print("Round debug: route ", shown.pts)
+		for i in range(0, line.size(), 4):
+			print("Round debug: %s clear %.2f" % [str(line[i]), _round_clear(PackedVector2Array([line[i]]))])
+	var straight := a.distance_to(b)
+	var run := 0.0
+	for i in line.size() - 1:
+		run += line[i].distance_to(line[i + 1])
+	print("Round test: a path clicked through a row of %d built houses: %s; the preview went round %d thing(s), %d red; the lane is %.0f m (%.0f m straight), its centre never nearer than %.2f m to a house or building (half a lane is %.2f m); it ends %.1f m from the second click" % [
+		best, "kept" if made else "NOT KEPT (%s)" % field.note, int(shown.round), (shown.bad as Array).size(), run, straight, clear, field.plots.half_w,
+		line[-1].distance_to(b) if made else -1.0])
+	ok = ok and made and int(shown.round) >= 1 and clear >= field.plots.half_w - 0.05 and line[-1].distance_to(b) < 0.5
+	ok = _fixed_step("after the lane", base) and ok
+	if only:
+		print("Round test: from %s to %s" % [str(a), str(b)])
+		return
+	# 3. a path that touches nothing is kept as clicked
+	var free_a := b + (b - a).normalized() * 6.0
+	var free: Dictionary = field.route_round([b, free_a])
+	print("Round test: a path over open ground: went round %d thing(s)" % int(free.round))
+	ok = ok and int(free.round) == 0 and (free.pts as Array).size() == 2
+	print("Round test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
 
 
 func _fixed_test() -> void:
