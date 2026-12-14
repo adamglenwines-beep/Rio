@@ -660,7 +660,8 @@ All in `godot/data/approval.json`. Each town has its own score, 0 to 100.
 |---|---|---|---|
 | **Which building meets faith at each house level** | `households.json` | `needs.faith.from`, `needs.chapel.from`, `needs.church.from` | level 1: shrine, chapel or church; level 2: chapel or church; level 3: a church only |
 | The need each level asks for | `households.json` | `levels.1.needs`, `levels.2.needs`, `levels.3.needs` | faith; chapel; church |
-| How far a family walks to church | `households.json` | `needs.church.reach` | 300 effort (metres plus 8 for each metre climbed) |
+| How far a family walks to church | `households.json` | `needs.church.reach` | 400 effort (metres plus 8 for each metre climbed); was 300 until v1.177 (Adam) |
+| How far a family walks to a chapel | `households.json` | `needs.chapel.reach` | 300 effort; was 260 until v1.177 (Adam). The shrine (`needs.faith.reach`) stays 180 |
 | Price of the two churches | `coin.json` | `costs.church_rustic`, `costs.church` | see the file; unchanged from v1.79 |
 
 ## G4 · Clothing, a placeholder chain (v1.83)

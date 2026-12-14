@@ -60,7 +60,7 @@
     "church",
     "church_rustic"
    ],
-   "reach": 260
+   "reach": 300
   },
   "market": {
    "from": [
@@ -91,7 +91,7 @@
     "church_rustic",
     "church"
    ],
-   "reach": 300
+   "reach": 400
   },
   "food2": {
    "from": [],

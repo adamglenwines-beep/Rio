@@ -3521,6 +3521,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.177 · Chapel and church reach further (R5)
+- Chapel reach 260 to 300, church reach 300 to 400 (Adam's numbers); `TUNING.md` has both.
+- The two "too far" houses: the cause was the missing link across the piazza (fixed in v1.175), not distance.
+  `tests/reach_test.gd` lays the town out the same way: before R3 both houses are cut off; after R3 the east
+  home is 56 to 110 effort from the stalls (limit 220) and the west house 65 to 126 from the chapel (limit
+  300), for a lane that is level, climbs 6 m, or climbs 12 m.
+- **Checked:** reach test 12 checks, 0 failed; all rule tests 0 failed; fresh-start game PASS.
+- **Not checked:** Adam's own saved town was not to hand, so the test town is a copy of what he described,
+  not his save. If one of those houses still says "too far" in his save, the save itself is needed.
+- **What got worse:** nothing found. A chapel or church now serves a wider ring, so a second one is needed later.
+
 ### v1.176 · No lane across the paving (R4)
 - A path clicked across the piazza is red over the paving and is not kept, with a short reason; one that ends
   at its edge is kept. Old lanes across a piazza are left alone.

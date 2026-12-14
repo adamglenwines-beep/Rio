@@ -2620,6 +2620,26 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.177 · Chapel and church reach further (14 Dec 2026; carrying and markets plan, R5)
+Adam's numbers: a family walks further to a chapel (300, was 260) and to a church (400, was 300). The shrine
+stays at 180.
+- **Numbers:** `data/households.json` `needs.chapel.reach` 300, `needs.church.reach` 400. `TUNING.md` updated.
+- **The two houses that said "too far"** (Porto Vecchio, v1.170: the plain home at the east end of the row by
+  the chapel, and the house on the piazza's west edge beside the stalls). Cause: before v1.175 a house or a
+  stall joined one lane only, and the paving joined nothing, so the stalls (on the west lane) and the chapel
+  (on the east lane) were on two networks that never met. That was not a distance at all; v1.175 (R3) fixed it.
+- **Test:** `tests/reach_test.gd` builds that layout on the level and with the east lane climbing 6 m and 12 m,
+  and prints each house's effort with R3 off and on:
+
+  | Lane climbs | East home to the stalls, before R3 | after R3 | West house to the chapel, before R3 | after R3 |
+  |---|---|---|---|---|
+  | 0 m | cut off | 56 | cut off | 65 |
+  | 6 m | cut off | 84 | cut off | 96 |
+  | 12 m | cut off | 110 | cut off | 126 |
+
+  The limits are 220 (food stalls), 260 (market) and 300 (chapel, was 260). Both houses are well inside them
+  after R3, at the old numbers as much as the new, so the new numbers were not what cured these two houses.
+
 ## v1.176 · No lane across the paving (14 Dec 2026; carrying and markets plan, R4)
 Adam: refuse it, "because it's just not needed" (the piazza is open ground since v1.175).
 - `PlotField._no_paving` (run on every route, after `_route_round`): the stretch of a path being drawn that lies

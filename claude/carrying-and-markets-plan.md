@@ -122,7 +122,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* a path clicked across the piazza is refused with a short reason, and one that ends at its edge is
   kept.
 
-- [ ] **R5 · Reach numbers, and two houses that are wrongly "too far".**
+- [x] v1.177 **R5 · Reach numbers, and two houses that are wrongly "too far".**
   Adam wants the **chapel** reach raised to **300** and the **church** reach to **400** (`godot/data/households.json`,
   needs `chapel` 260 and `church` 300 today; these are walking effort: metres plus 8 for each metre climbed). The
   shrine (`faith`, 180) stays. Update `TUNING.md`.
