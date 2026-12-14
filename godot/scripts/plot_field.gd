@@ -3431,7 +3431,17 @@ func town_counts(tid: int) -> Dictionary:
 				if not Towns.is_stall(str(o.kind)) and not Towns.has_piazza(str(o.kind)) and not o.has("site"):
 					pts.append(o.at)
 			out["piazza_area"] = Towns.area_of(Towns.radius_at(s.at))
+			out["piazza_main"] = int(out.piazza_area)
 			out["piazza_front"] = Towns.fronted(s.at, Towns.radius_at(s.at), pts)
+	if out.has("piazza_main"):                                # B3 (v1.189): the town's piazzettas count too: the total, not the largest
+		var extra := []
+		for s in services:
+			if Towns.is_piazzetta(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+				extra.append(float(s.get("piazza_area", 0.0)))
+		var T := Towns.piazza_total(int(out.piazza_main), extra)
+		out["piazza_area"] = int(T.total)
+		out["piazzettas"] = int(T.n)
+		out["piazzetta_area"] = int(T.extra)
 	var top := {}                                             # overnight 2: each house's level (its top family's)
 	for fam in fams_by.get(tid, []):
 		out.families += 1
@@ -8410,6 +8420,11 @@ func _ui() -> void:
 		Plots.back_paving = not Plots.back_paving
 		bk_btn.text = " No paving behind houses: %s " % ("off" if Plots.back_paving else "on")
 		refresh(true))
+	var pzt_btn: Button
+	pzt_btn = _button(more_box, " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.get("total", true)) else "off"), "B3: a town level's piazza area is the total of the main piazza and the town's piazzettas. Off = the main piazza alone, as before v1.189", func():
+		Towns.cfg.piazza["total"] = not bool(Towns.cfg.piazza.get("total", true))
+		pzt_btn.text = " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.total) else "off")
+		refresh(false))
 	Trades.ready()
 	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():

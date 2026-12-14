@@ -340,6 +340,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Paving runs from a house's front and sides, never its back (v1.188).** A lane drawn behind a house later does
   not turn its back into a front and paves nothing there; the ground behind a house stays the island's ground.
   Only a plot planned to run through from lane to lane has a front on both.
+- **Town level counts all the town's piazza space (v1.189).** The piazza area a town level asks for is the total of
+  the main piazza and the piazzettas, not the largest one. The "built round" test stays on the main piazza.
 - **A piazzetta is a market of its own (v1.187).** Stalls placed on it by hand serve the houses in reach of them,
   and the piazzetta has its own list of how much of each good it may sell in a day, separate from the main
   piazza's. This is how houses far from the main piazza are fed.

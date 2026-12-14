@@ -621,6 +621,10 @@ static func well(field, tid: int, box: VBoxContainer) -> void:
 	count_tile(tiles2, "Count_families", str(WW.families), int(counts.get("families", nf)), int(W.get("families", 0)))
 	count_tile(tiles2, "Count_purse", str(WW.purse), int(b.purse), 0)
 	count_tile(tiles2, "Count_stone", str(WW.stone), int(b.stock.get("stone", 0)), 0)
+	if counts.has("piazza_area") and bool(Towns.cfg.piazza.counts):   # B3: the piazza space the town level is judged by
+		var want_p := int(W.get("piazza", 0))
+		var pl := _wrap(_label(card, Towns.piazza_words(counts) + ((" · the next level asks %d m²" % want_p) if want_p > 0 else ""), "quiet"))
+		pl.name = "PiazzaTotal"
 	# what the next level still wants, short
 	for m in miss:
 		_wrap(_label(card, "•  " + str(m), "quiet", colour("bad")))

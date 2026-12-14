@@ -408,6 +408,28 @@ static func fronted(at: Vector2, r: float, points: Array) -> float:
 
 ## Does the piazza count for a town level asking `want` square metres? Size, and enough of
 ## its edge fronted by buildings.
+## B3: the piazza area a town level is judged by: the main piazza plus every piazzetta of the town (and, with
+## B4, a second well's piazza), not only the largest. `others` = their areas in m². With piazza.total off it
+## is the main piazza alone, as before v1.189. Returns {"total", "n": piazzettas counted, "extra": their m²}.
+static func piazza_total(main: int, others: Array) -> Dictionary:
+	ready()
+	var extra := 0.0
+	var n := 0
+	if bool(cfg.piazza.get("total", true)):
+		for a in others:
+			extra += float(a)
+			n += 1
+	return {"total": main + int(round(extra)), "n": n, "extra": int(round(extra))}
+
+
+## B3: the town's piazza space in words, for the town card.
+static func piazza_words(counts: Dictionary) -> String:
+	if int(counts.get("piazzettas", 0)) <= 0:
+		return "Piazza: %d m²" % int(counts.get("piazza_area", 0))
+	var n := int(counts.piazzettas)
+	return "Piazzas: %d m² in all (main piazza %d m², %d piazzetta%s %d m²)" % [int(counts.piazza_area), int(counts.get("piazza_main", 0)), n, "" if n == 1 else "s", int(counts.get("piazzetta_area", 0))]
+
+
 static func piazza_counts(area: int, share: float, want: int) -> bool:
 	ready()
 	return want <= 0 or not bool(cfg.piazza.counts) or (area >= want and share >= float(cfg.piazza.front_share) - 0.0001)
@@ -458,7 +480,10 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 			var plural := ("" if want == 1 else "s") if str(k[2]).begins_with("house") else ("y" if want == 1 else "ies")
 			out.append("%d %s (now %d)" % [want, str(k[2]) % plural, have])
 	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
-		out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+		if int(counts.get("piazzettas", 0)) > 0:               # B3: the total, and the main piazza's edge
+			out.append("%d m² of piazza in all, the main piazza %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+		else:
+			out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
 	if int(W.get("portoro", 0)) > 0 and Origins.luxury_on() and int(counts.get("portoro", 0)) < int(W.portoro):   # X2
 		out.append("%d pieces of Portoro for the fountain (now %d)" % [int(W.portoro), int(counts.get("portoro", 0))])
 	if W.has("landmark"):
@@ -566,7 +591,7 @@ static func level_lines(b: Dictionary, counts: Dictionary, kinds: Dictionary) ->
 	if bool(cfg.town_levels.get("count_houses", false)):      # overnight 2: the houses it is counted by
 		t += "\nHouses at level 2 or more: %d; level 3+: %d; level 4+: %d; level 5: %d. Families: %d." % [int(counts.get("l2", 0)), int(counts.get("l3", 0)), int(counts.get("l4", 0)), int(counts.get("l5", 0)), int(counts.get("families", 0))]
 	if counts.has("piazza_area") and bool(cfg.piazza.counts):   # L2
-		t += "\nPiazza: %d m², buildings round %d%% of its edge." % [int(counts.piazza_area), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))]
+		t += "\n%s, buildings round %d%% of %s edge." % [piazza_words(counts), int(round(float(counts.get("piazza_front", 0.0)) * 100.0)), "the main piazza's" if int(counts.get("piazzettas", 0)) > 0 else "its"]
 	if lv < n:
 		var miss := level_missing(lv + 1, counts, kinds)
 		t += "\nNext, %s: %s." % [level_name(lv + 1), "everything is there" if miss.is_empty() else "still needs " + ";\n   ".join(PackedStringArray(miss))]

@@ -2620,6 +2620,28 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.189 · Piazzettas count for town level (14 Dec 2026; carrying and markets plan, B3)
+
+- **The rule.** Where a town level asks for a piazza of so many square metres, the game now counts the
+  **total** of the town's main piazza and all its piazzettas, not the main piazza alone.
+- **On the town card** (click the well), under the count tiles: "Piazzas: 364 m² in all (main piazza 284 m²,
+  1 piazzetta 80 m²) · the next level asks 344 m²". With no piazzetta it reads "Piazza: 284 m²".
+- **Built round.** The rule that buildings must stand round part of the piazza's edge is still checked on the
+  main piazza only. A piazzetta adds its area whatever stands round it.
+- **Where it is.** `Towns.piazza_total`, `Towns.piazza_words`, `PlotField.town_counts` (`piazza_area` is now
+  the total; `piazza_main`, `piazzettas`, `piazzetta_area` are new); `data/towns.json` `piazza.total`.
+- **Off switch.** Test tools, "Piazzettas count for town level", or `--mainpiazzaonly`.
+- **Checked.** `tests/towns_test.gd` (6 new checks, 60 in all). In the scripted game at day 40
+  (`--pzleveltest`), with the next level's threshold set for the test to 344 m², 60 above the main piazza's
+  284: the piazza was on the list of what the town lacked; an 80 m² piazzetta made the total 364 and took it
+  off the list; switched off, the count went back to 284; the town card showed the total with no layout fault.
+  Every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Not done / honest notes.** The threshold was set for the test, and the town still lacked a chapel, so the
+  test shows the piazza requirement being met, not the town level number going up. `claude/town-levels.md`
+  and `DESIGN.md` are updated. A piazzetta with nothing round it counts in full; that makes paving a cheap way
+  to meet the area (20 coin and a few stone for 80 m²). A question for Adam is in `PROGRESS.md`.
+- **Picture:** `docs/progress/v1.189/town-card-piazza-total.jpg`.
+
 ## v1.188 · No paving behind houses (14 Dec 2026; carrying and markets plan, A4)
 
 - **The fault (Adam, 14 Dec).** A lane drawn behind a built row paved all the ground between the backs of the

@@ -87,5 +87,19 @@ func _init() -> void:
 	ok(float(T.cfg.fronting.from) >= float(T.cfg.piazza_radius) + float(H.cfg.services.osteria.half[1]), "its footprint stays off the paving")
 	one_well.append({"kind": "osteria", "at": Vector2(66, -66 + mid), "y": 0.0})
 	ok(T.remove_check(0, one_well) != "", "a well with an osteria on its piazza cannot be taken away first")
+	# B3: the piazza area a town level is judged by is the total of the main piazza and the piazzettas
+	var pt: Dictionary = T.piazza_total(284, [80.0, 120.4])
+	ok(int(pt.total) == 484 and int(pt.n) == 2 and int(pt.extra) == 200, "main 284 + piazzettas 80 and 120 = 484 m² in all")
+	ok(int(T.piazza_total(284, []).total) == 284, "no piazzetta: the main piazza alone")
+	ok(not T.piazza_counts(284, 1.0, 344) and T.piazza_counts(int(T.piazza_total(284, [80.0]).total), 1.0, 344), "a piazzetta of 80 m² lifts a 284 m² town over a threshold of 344")
+	ok(T.piazza_words({"piazza_area": 364, "piazza_main": 284, "piazzettas": 1, "piazzetta_area": 80}).contains("364 m² in all") and T.piazza_words({"piazza_area": 284}) == "Piazza: 284 m²", "the town card names the total and its parts")
+	var cm := {"families": 999, "l2": 999, "l3": 999, "l4": 999, "l5": 999, "piazza_area": 364, "piazza_main": 284, "piazzettas": 1, "piazzetta_area": 80, "piazza_front": 0.0, "portoro": 99}
+	var said := false
+	for line in T.level_missing(3, cm, {}):
+		said = said or str(line).contains("of piazza in all")
+	ok(said or int(T.cfg.town_levels.levels[2].get("piazza", 0)) == 0, "what is missing speaks of the total when the town has a piazzetta")
+	T.cfg.piazza["total"] = false
+	ok(int(T.piazza_total(284, [80.0]).total) == 284, "switched off: the main piazza alone, as before")
+	T.cfg.piazza["total"] = true
 	print("Town tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

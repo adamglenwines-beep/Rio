@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.189 · Piazzettas count for town level (B3)
+- **What:** the town level's piazza area is the total of the main piazza and the town's piazzettas; the town card shows the total and its parts.
+- **Checked:** towns rule test 60 checks; `--pzleveltest` at day 40 PASS; every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Reading taken (ask Adam):** the "built round" share is still judged on the main piazza only; a bare piazzetta counts in full. Should a piazzetta count only if it has a stall or buildings on its edge?
+- **Worse / not done:** the test shows the piazza requirement met, not a level gained (a chapel was also missing).
+- **Would tune next:** B4, whose second-well piazza joins the same total.
+
 ### v1.188 · No paving behind houses (A4)
 - **What:** a back wall is never paved and never becomes a front when a lane is drawn behind it; leftover ground along house backs stays ground. Fronts, sides and through plots as before.
 - **Checked:** `--backlanetest` PASS (110 of 113 spots paved by the old rule, 0 now); rule tests 0 failed; fresh-start game PASS; save test PASS; `--aprontest` PASS.

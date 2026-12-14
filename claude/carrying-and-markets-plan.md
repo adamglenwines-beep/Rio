@@ -357,7 +357,7 @@ That frees markets: one town may have its main piazza market plus markets on pia
   Stalls are placed by hand, as today. No automatic set-up.
   *Done when* hilltop houses out of reach of the main piazza are fed by a stall on a piazzetta near them.
 
-- [ ] **B3 · Piazzetta area counts for town level.**
+- [x] v1.189 **B3 · Piazzetta area counts for town level.**
   The town level's piazza requirement uses the **total** area of the town's main piazza, its piazzettas and any
   second-well piazza (B4), not only the single largest piazza. Update `claude/town-levels.md` and `DESIGN.md`.
   *Done when* the town card shows the total and a test shows a piazzetta lifting a town over a threshold.
