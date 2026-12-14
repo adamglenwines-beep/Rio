@@ -690,7 +690,8 @@
    "tabs": [
     "TOWN",
     "PIAZZA AND PERKS",
-    "MARKET"
+    "MARKET",
+    "BOATS"
    ],
    "market": {
     "about": "A1 (v1.183): the Market tab of the town card. One row for each good the town has a stall for: its picture, its name, how many the market sold today, and the most it may sell in a day (- and +; x takes the cap away).",

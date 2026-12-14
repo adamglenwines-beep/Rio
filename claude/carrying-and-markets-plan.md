@@ -287,7 +287,7 @@ unapproved plots are planned.
 **Left out on purpose (do not build):** the reason on the house card for a capped good ("lemons held for
 shipping"); "sent away by boat" / "arrived by boat" lines on the production screens.
 
-- [ ] **A3 · A town with no dock is reached by gozzo only.**
+- [x] v1.185 **A3 · A town with no dock is reached by gozzo only.**
   Adam, 14 Dec (added while the run was on): "can carry things to other towns if they don't have a harbour, but
   only by gozzo."
   Today (`Routes.cannot`, with boat loading not free): a sea route needs a dock at the sending town; the receiving

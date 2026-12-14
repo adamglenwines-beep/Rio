@@ -19,6 +19,7 @@
   "on": true,
   "crane": [0, 4, 8, 12, 18, 24],
   "speed": [1.0, 1.25, 1.5, 2.0, 2.5, 3.0],
-  "heavy": ["stone", "wood"]
+  "heavy": [],
+  "heavy_about": "A3 (v1.185, Adam): stone and timber no longer need a dock; a gozzo may beach them like any other good, so a town can never be stuck with no stone and no way to bring any. The list was [\"stone\", \"wood\"] (X1); put them back to bring the old rule back."
  }
 }

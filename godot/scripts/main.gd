@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.184 · A new town buys at the door"
+const VERSION := "v1.185 · A town with no dock is reached by gozzo"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1647,6 +1647,11 @@ func _ready() -> void:
 		if arg == "--nodoors":                               # A2: no selling from the maker's door
 			Trades.ready()
 			Trades.cfg.direct.on = false
+		if arg == "--gozzotest" and field:                   # A3 (v1.185): with --freshstart --freshdays=90: a town with no dock, reached by gozzo only
+			_gozzo_test()
+		if arg == "--anybeach":                              # A3: as before v1.185: any boat may be beached, the sender needs a dock
+			Routes.ready()
+			Routes.cfg.beach.on = false
 		if arg == "--nocaps":                                # A1: market selling caps off
 			Market.ready()
 			Market.on = false
@@ -7279,6 +7284,79 @@ func _direct_test() -> void:
 	Towns.book(tid)["level"] = before
 	var ok: bool = makers > 0 and int(res[0]) > 0 and int(res[1]) == 0 and rule_ok and at_one and not at_two
 	print("Direct test: %s: %s (level %d) with its stalls and store houses taken away: %d fishing house%s; at the lowest level %d famil%s got fish from a door, one level up %d; the game sells from the door at level 1: %s, at level 2: %s" % ["PASS" if ok else "FAIL", str(Towns.book(tid).name), level, makers, "" if makers == 1 else "s", int(res[0]), "y" if int(res[0]) == 1 else "ies", int(res[1]), at_one, at_two])
+	get_tree().quit()
+
+
+## A3: the second town of the scripted game loses its dock and its stone. A gozzo brings stone and timber to
+## its beach; a tartana is refused with the reason; a tartana route already sailing there stops with the same
+## reason; and the town itself can send by gozzo from its town card.
+func _gozzo_test() -> void:
+	var ids: Array = Towns.ids()
+	if ids.size() < 2:
+		print("Gozzo test: FAIL the game has only one town yet (run it with --freshdays=90)")
+		get_tree().quit()
+		return
+	var a := int(ids[0])
+	var b := int(ids[1])
+	var names: Dictionary = field.town_names()
+	for i in range(field.services.size() - 1, -1, -1):          # the second town loses its dock (and dockhouse)
+		var sv: Dictionary = field.services[i]
+		if int(sv.get("town", 0)) == b and str(sv.kind) in ["dock", "dockhouse"]:
+			field.remove_service(sv.at)
+	for r in Routes.list.duplicate():
+		Routes.remove(int(r.id))
+	var docks: Dictionary = field.docks_by_town()
+	var notes := PackedStringArray()
+	var ok := docks.has(a) and not docks.has(b)
+	notes.append("%s has a dock, %s has none" % [str(names[a]), str(names[b])])
+	Towns.book(a).stock["stone"] = 60
+	Towns.book(a).stock["wood"] = 60
+	Towns.book(b).stock["stone"] = 0
+	Towns.book(b).stock["wood"] = 0
+	var why_t := Routes.cannot(a, b, "stone", "tartana", docks, {"names": names})
+	var why_l := Routes.cannot(a, b, "fish", "leudo", docks, {"names": names})
+	ok = ok and why_t.contains("only a gozzo") and why_t.contains(str(names[b])) and why_l.contains("only a gozzo")
+	notes.append("a tartana is refused: '%s'" % why_t)
+	ok = ok and str(Routes.add(a, b, "stone", "gozzo", docks).why) == "" and str(Routes.add(a, b, "wood", "gozzo", docks).why) == ""
+	ok = ok and str(Routes.add(b, a, "fish", "gozzo", docks).why) == ""
+	Routes.list.append({"id": 9001, "from": a, "to": b, "good": "lemons", "boat": "tartana", "days": 0, "waiting": 0, "last": 0, "every": 1})   # as an old save would hold
+	_save_test_days(5)
+	var stone := int(Towns.book(b).stock.get("stone", 0))
+	var wood := int(Towns.book(b).stock.get("wood", 0))
+	ok = ok and stone > 0 and wood > 0
+	notes.append("after 5 days %s holds %d stone and %d timber, landed from the gozzo (at most %d a day of each)" % [str(names[b]), stone, wood, int(Haul.cfg.beach_most)])
+	var old: Dictionary = Routes.list.filter(func(r): return int(r.id) == 9001)[0]
+	var line: String = field.route_lines(old, names)
+	ok = ok and bool(old.get("no_dock", false)) and line.contains("STOPPED") and line.contains("only a gozzo")
+	notes.append("the old tartana route: %s" % line.get_slice("\n", 2))
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site") and int(sv.get("town", 0)) == b:
+			well = sv
+	field.set_tool("select")
+	var wb: Vector2 = well.at
+	await _click_world(Vector3(wb.x, field.height(wb.x, wb.y) + 1.0, wb.y))   # the camera goes to the well, and the card opens by it
+	field.well_tab = 3
+	field._fill_service_popup(well)
+	for fr in 3:
+		await get_tree().process_frame
+	var bp := field.picker_box.find_child("BoatsPart", true, false) as Control
+	var boat_btn := field.picker_box.find_child("RouteBoat", true, false) as Button
+	var beach_lbl := field.picker_box.find_child("RouteBeach", true, false) as Label
+	var card_ok := bp != null and bp.is_visible_in_tree() and boat_btn != null and boat_btn.text.contains("gozzo") and beach_lbl != null and field.game_ui.check(field.picker) == 0
+	if boat_btn != null:
+		boat_btn.pressed.emit()                               # the next boat: there is none but the gozzo
+		await get_tree().process_frame
+		boat_btn = field.picker_box.find_child("RouteBoat", true, false) as Button
+		card_ok = card_ok and boat_btn != null and boat_btn.text.contains("gozzo")
+	ok = ok and card_ok
+	notes.append("the town card of %s has a Boats tab offering only the gozzo: %s%s" % [str(names[b]), "yes" if card_ok else "NO", (" ('%s')" % beach_lbl.text) if beach_lbl != null else ""])
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--gozzoshot="):
+			await get_tree().process_frame
+			await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--gozzoshot="))
+	print("Gozzo test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
 	get_tree().quit()
 
 

@@ -45,6 +45,37 @@ static func from_town(tid: int) -> Array:
 	return list.filter(func(r): return int(r.from) == tid)
 
 
+## A3 (v1.185): is the gozzo rule on? (Only with boat loading not free: a beached boat is a C3 thing.)
+static func beach_rule() -> bool:
+	ready()
+	return Haul.on and bool(cfg.get("beach", {}).get("on", false))
+
+
+## A3: may this kind of boat be run up a beach (a town with no dock)?
+static func beachable(boat: String) -> bool:
+	ready()
+	return (cfg.get("beach", {}).get("boats", []) as Array).has(boat)
+
+
+## A3: the end of a sea route that stops this boat, or -1: a town with no dock, for a boat that
+## cannot be beached. `docks` as for cannot().
+static func no_dock_end(from: int, to: int, boat: String, docks: Dictionary) -> int:
+	if not beach_rule() or beachable(boat):
+		return -1
+	if not docks.has(from):
+		return from
+	if not docks.has(to):
+		return to
+	return -1
+
+
+## A3: the reason in plain words. `names` = {town id: name}.
+static func no_dock_words(tid: int, names: Dictionary) -> String:
+	ready()
+	var nm := str(names.get(tid, ""))
+	return str(cfg.beach.words) % (nm if nm != "" else "That town")
+
+
 ## Why this route cannot be set up, in plain words, or "". `docks` = {town id: true} for the
 ## towns that have a dock.
 static func cannot(from: int, to: int, good: String, boat: String, docks: Dictionary, opts := {}) -> String:
@@ -61,10 +92,15 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 		if is_inf(float(opts.get("land_effort", INF))):
 			return "There is no way by land between these towns."
 	else:
-		if not docks.has(from) and not (Haul.on and bool(opts.get("beach", false))):
-			return "The sending town needs a dock."
-		if not docks.has(to) and not Haul.on:                   # C3: with no dock at the far end the boat is beached and porters unload it
-			return "The receiving town needs a dock."
+		if beach_rule():                                        # A3: no dock at either end = a gozzo, beached; a bigger boat needs both docks
+			var stop := no_dock_end(from, to, boat, docks)
+			if stop >= 0:
+				return no_dock_words(stop, opts.get("names", {})) + "."
+		else:
+			if not docks.has(from) and not (Haul.on and bool(opts.get("beach", false))):
+				return "The sending town needs a dock."
+			if not docks.has(to) and not Haul.on:                   # C3: with no dock at the far end the boat is beached and porters unload it
+				return "The receiving town needs a dock."
 		if Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1: stone and timber need a quay at both ends
 			return "%s needs a dock at both ends (the %s town has none)." % [str(cfg.goods[good].name).capitalize(), "sending" if not docks.has(from) else "receiving"]
 	if from_town(from).size() >= int(cfg.most_routes):
@@ -166,6 +202,14 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			continue
 		var B: Dictionary = cfg.boats[r.boat]
 		var g := str(r.good)
+		r["no_dock"] = false
+		if not is_land(r) and opts.has("docks") and no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks) >= 0:
+			r["no_dock"] = true                                  # A3: a bigger boat and a town with no dock: the route stops and says why
+			r["no_dock_town"] = no_dock_end(int(r.from), int(r.to), str(r.boat), opts.docks)
+			r["short"] = 0
+			r.last = 0
+			r["empty"] = false
+			continue
 		if not stored(g) and not is_coin(g):                  # the day's unsold goods wait on the quay
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
 			if k3 and r.has("from_store"):                              # only what that store has left
@@ -191,7 +235,6 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
 		var has_docks: bool = opts.has("docks")
 		r["short"] = 0
-		r["no_dock"] = false
 		if is_coin(g):
 			n = clampi(int(a.purse) - int(cfg.keep.get("coin", 0)), 0, int(B.hold))
 			a.purse = int(a.purse) - n
@@ -205,7 +248,9 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 				n = Haul.overland(n, g, ta, float(r.get("effort", INF)))
 			elif has_docks:
 				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
-				r["no_dock"] = Haul.heavy(g) and not (opts.docks.has(int(r.from)) and opts.docks.has(int(r.to)))   # X1
+				if Haul.heavy(g) and not (opts.docks.has(int(r.from)) and opts.docks.has(int(r.to))):   # X1 (the list of heavy goods is empty since A3)
+					r["no_dock"] = true
+					r["no_dock_town"] = int(r.from) if not opts.docks.has(int(r.from)) else int(r.to)
 			r["short"] = 0 if bool(r.get("no_dock", false)) else ((want - n) if is_land(r) or has_docks else 0)   # what the carriers could not take; it stays in the stock
 			if g == "stone" and Origins.on:                      # M1: the stone keeps its origin across the sea
 				var parts := Origins.spend(a, n)

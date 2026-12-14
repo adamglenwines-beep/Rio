@@ -26,7 +26,8 @@ func _init() -> void:
 	ok(R.cannot(0, 2, "fish", "gozzo", docks) != "", "boat loading free: the receiving town needs a dock, as before C3")
 	Haul.on = true
 	ok(R.cannot(0, 2, "fish", "gozzo", docks) == "", "C3: a boat can go to a town with no dock (it is beached there)")
-	ok(R.cannot(2, 0, "fish", "gozzo", docks) != "", "the sending town needs a dock")
+	ok(R.cannot(2, 0, "fish", "gozzo", docks) == "", "A3: a town with no dock may send by gozzo from its beach")
+	ok(R.cannot(0, 2, "fish", "tartana", docks).contains("only a gozzo") and R.cannot(2, 0, "fish", "leudo", docks).contains("only a gozzo"), "A3: a tartana or a leudo needs a dock at both ends")
 	ok(R.cannot(0, 1, "gold", "gozzo", docks) != "" and R.cannot(0, 1, "fish", "raft", docks) != "", "unknown goods and boats are refused")
 	var made: Dictionary = R.add(0, 1, "fish", "gozzo", docks)
 	ok(str(made.why) == "" and R.list.size() == 1, "a fish route by gozzo is set up")

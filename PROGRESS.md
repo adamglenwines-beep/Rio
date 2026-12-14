@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.185 · A town with no dock is reached by gozzo (A3)
+- **What:** either end of a sea route with no dock = gozzo only, beached, 4 units a day by porters. Stone and timber no longer need a dock. A bigger-boat route to a dockless town stops and says why.
+- **Readings taken (ask Adam):** (a) a town with no dock may also SEND by gozzo from its beach; since it has no dock to click, the route panel is on a new Boats tab of its town card; (b) beached stone and timber load at the same rate as other goods, 4 a day at each beached end (fewer if the town has few porters: stone is heavy to carry); (c) "harbour" means a dock, a boat ramp does not count; (d) founding boats, outposts, the trading ship and land routes are not changed; (e) with "Boat loading free" switched on (Test tools) the old rule applies, because beaching belongs to the loading rules.
+- **Checked:** docks 27, routes 39, haul 29 checks, 0 failed; `--gozzotest` at day 90 PASS; every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Worse / not done:** the gozzo to or from a dockless town is not drawn at sea (as before for a beached far end); the town card is wider on the Boats tab.
+- **Slip on the way:** the scripted game's own check still demanded the old rule ("stone is not landed on a beach") and failed; it now checks the new one.
+
 ### v1.184 · A new town buys at the door (A2)
 - **What:** at town level 1 families take goods straight from the maker's house, within the need's reach of that house; no stall, no seller. From level 2 the stall is needed again.
 - **Readings taken:** (1) "lowest town level" = level 1, Landing (`trades.json` `direct.level`); (2) reach from the maker's door uses the need's own limit; (3) neighbours are served at the door first and only the rest goes on to a store house or stall, so a stall built early still works; (4) the market cap covers door sales; (5) a stall with nothing on it is not reported as a problem while the doors are selling that good.

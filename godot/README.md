@@ -2620,6 +2620,37 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.185 · A town with no dock is reached by gozzo (14 Dec 2026; carrying and markets plan, A3)
+
+- **The rule.** Where either end of a boat route has no dock, the boat must be a gozzo. It is run up the beach
+  and porters load or unload it, 4 units a day (`haul.json` `beach_most`). A tartana or a leudo needs a dock at
+  both ends.
+- **Stone and timber no longer need a dock.** A gozzo may carry them to or from a town with no dock like any
+  other good, so a town can never be stuck with no stone and no way to bring any. (`haul.json`
+  `dockhouse.heavy` is now empty; a dockhouse still loads faster.)
+- **A town with no dock can send too.** It has no dock to click, so its town card (click the well) has a new
+  BOATS tab with the same route panel. It appears only while the town has no dock and there is a second town.
+- **The route panel** offers only the gozzo for such a route and says why: "Porto Nuovo has no dock: only a gozzo
+  can be beached there. It loads and lands 4 units a day, by porters."
+- **A route already set with a bigger boat** to a town with no dock stops. Its line says "STOPPED: ... has no
+  dock: only a gozzo can be beached there", the Production screen says the same, and nothing is taken from the
+  quay. It sails again when the town has a dock; or take it away and set it up with a gozzo.
+- **Where it is.** `Routes.beach_rule / beachable / no_dock_end / no_dock_words`, `Routes.cannot`, `Routes.day`;
+  numbers and words in `data/routes.json` `beach`; `PlotField._routes_ui` (the route panel, now one function).
+- **Off switch.** Test tools, "Dockless towns by gozzo only", or `--anybeach` (as before v1.185: any boat may be
+  beached at the far end, and the sending town needs a dock).
+- **Checked.** `tests/docks_test.gd` rewritten (27 checks), `routes_test.gd` (39), `haul_test.gd` (29). In the
+  scripted game at day 90 (`--gozzotest`): the second town loses its dock and its stone; a tartana is refused
+  with the reason; a gozzo lands 16 stone and 10 timber in 5 days; a tartana route added as an old save would
+  hold it stops with the reason and no error; the town card's Boats tab offers only the gozzo, with no layout
+  fault. Every rule test 0 failed; fresh-start game PASS (its own check of the old stone rule was changed to the
+  new one); save test PASS.
+- **Not done / honest notes.** A gozzo sailing to or from a town with no dock is still not drawn on the sea (that
+  was so before for a boat beached at the far end). The Boats tab makes the town card wider (525 pixels, not
+  400). Founding boats, outposts, the trading ship and land routes are unchanged. Readings to ask Adam about are
+  in `PROGRESS.md`.
+- **Picture:** `docs/progress/v1.185/boats-tab-no-dock.jpg`.
+
 ## v1.184 · A new town buys at the door (14 Dec 2026; carrying and markets plan, A2)
 
 - **What it is.** In a town at the lowest town level (level 1, "Landing"), families take a good straight from the

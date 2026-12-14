@@ -112,6 +112,12 @@
   "salted_fish": 0,
   "luxuries": 0
  },
+ "beach": {
+  "about": "A3 (v1.185, Adam): a town with no dock is reached by gozzo only. Where EITHER end of a sea route has no dock, the boat must be one of `boats` (it is run up the beach and porters load or unload it, haul.json beach_most units a day); a bigger boat needs a dock at both ends. A town with no dock may also SEND by gozzo from its beach. A route already set with a bigger boat stops, and says why, until the town gets a dock or the route is set up again with a gozzo. on = the rule (Test tools, 'Dockless towns by gozzo only'; off = as before v1.185: any boat may be beached at the far end, and the sending town needs a dock). words = the reason shown (%s = the town with no dock).",
+  "on": true,
+  "boats": ["gozzo"],
+  "words": "%s has no dock: only a gozzo can be beached there"
+ },
  "most_routes": 4,
  "sail": {
   "stand_off": 45,

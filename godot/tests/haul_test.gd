@@ -61,8 +61,9 @@ func _initialize() -> void:
 	ok(int(trips[0].units) == hold, "a day worked out without tallies (old callers) loads the whole hold")
 	# a town with no dock at the far end
 	R.reset()
-	ok(R.cannot(0, 2, "stone", "tartana", docks) == "" and R.cannot(2, 0, "stone", "tartana", docks) != "", "a boat can be sent to a town with no dock, not from one")
-	R.add(0, 2, "stone", "tartana", docks)
+	ok(R.cannot(0, 2, "stone", "gozzo", docks) == "" and R.cannot(2, 0, "stone", "gozzo", docks) == "", "A3: a gozzo can be sent to a town with no dock, and from one")
+	ok(R.cannot(0, 2, "stone", "tartana", docks) != "", "A3: a tartana cannot")
+	R.add(0, 2, "stone", "gozzo", docks)
 	books[0].stock.stone = 100
 	trips = R.day(books, {0: {}, 1: {}, 2: {}}, {}, {"carry": {0: Carrying.start(0, 3), 2: Carrying.start(6, 0)}, "docks": docks})
 	ok(int(trips[0].units) == beach, "it lands only %d a day there: porters wade out to the beached boat" % int(trips[0].units))

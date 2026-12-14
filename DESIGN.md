@@ -337,6 +337,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
   across the paving (v1.176); a path may start or end at its edge.
 - The ground inside a block of lanes is left as the island's own ground: no paving, no levelling (v1.178).
+- **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
+  must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
+  both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at
+  both ends), so a town can never be stuck with no stone and no way to bring any. A town with no dock can send by
+  gozzo too, from its town card.
 - **A town at the lowest level buys at the door (v1.184).** At town level 1 families take a good straight from the
   house that makes it, within reach of that house; no stall is needed. From level 2 on, goods are sold at market
   only. (This reverses the earlier rule that nothing is sold house to house, for the lowest level only.)

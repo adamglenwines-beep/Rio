@@ -38,18 +38,24 @@ func _initialize() -> void:
 	var s0 := Haul.by_sea(hold, 400.0, hold, true, true, 0, 0, "stone")
 	var s5 := Haul.by_sea(hold, 400.0, hold, true, true, 5, 5, "stone")
 	ok(float(s5.hours) < float(s0.hours), "a boat between two level 5 dockhouses takes %.2f hours, not %.2f" % [float(s5.hours), float(s0.hours)])
-	# 4. heavy goods: no beach
-	ok(Haul.heavy("stone") and Haul.heavy("wood") and not Haul.heavy("fish"), "stone and wood are heavy goods; fish is not")
-	ok(Haul.side(hold, "stone", {}, false) == 0, "stone is not loaded on a beach")
-	ok(Haul.side(hold, "fish", {}, false) > 0, "fish still is (a few units)")
-	ok(Haul.through(hold, "wood", {}, true, {}, false) == 0, "wood is not even loaded when the far end has no dock")
-	ok(not bool(Haul.by_sea(hold, 400.0, hold, true, false, 0, 0, "stone").can), "the comparison says stone cannot go by sea to a beach")
-	ok(Haul.words({"can": false}, Haul.by_sea(hold, 400.0, hold, true, false, 0, 0, "stone")).contains("dock"), "and its words say a dock is wanted")
-	# 5. the route rules
+	# 4. A3 (v1.185): stone and timber no longer need a dock; a beached boat lands a few a day like any good
+	var few := int(Haul.cfg.beach_most)
+	ok(not Haul.heavy("stone") and not Haul.heavy("wood") and not Haul.heavy("fish"), "no good is 'heavy' any more: stone and timber may be beached")
+	ok(Haul.side(hold, "stone", {}, false) == few and Haul.side(hold, "wood", {}, false) == few, "stone and timber are loaded on a beach, %d a day" % few)
+	ok(Haul.side(hold, "fish", {}, false) == few, "the same as fish")
+	ok(Haul.through(hold, "wood", {}, true, {}, false) == few, "timber is landed where the far end has no dock (%d a day)" % few)
+	ok(bool(Haul.by_sea(hold, 400.0, hold, true, false, 0, 0, "stone").can), "the comparison says stone can go by sea to a beach")
+	ok(not Haul.words({"can": false}, Haul.by_sea(hold, 400.0, hold, true, false, 0, 0, "stone")).contains("not until"), "and its words no longer ask for a dock")
+	# 5. the route rules: no dock at either end = a gozzo only
 	R.reset()
-	ok(R.cannot(0, 1, "stone", "tartana", {0: 0}, {"beach": true}).contains("dock"), "a stone route to a town with no dock cannot be set up")
-	ok(R.cannot(0, 1, "fish", "tartana", {0: 0}, {"beach": true}) == "", "a fish route to the same town can")
-	ok(R.cannot(0, 1, "stone", "tartana", {0: 0, 1: 2}) == "", "a stone route between two docks can")
+	var names := {0: "Porto Vecchio", 1: "Porto Nuovo"}
+	var why_t := R.cannot(0, 1, "stone", "tartana", {0: 0}, {"names": names})
+	ok(why_t == "Porto Nuovo has no dock: only a gozzo can be beached there.", "a tartana to a town with no dock is refused, and says why: '%s'" % why_t)
+	ok(R.cannot(0, 1, "fish", "leudo", {0: 0}, {"names": names}).contains("Porto Nuovo has no dock"), "a leudo too, whatever it carries")
+	ok(R.cannot(1, 0, "wood", "tartana", {0: 0}, {"names": names}).contains("Porto Nuovo has no dock"), "and from a town with no dock")
+	ok(R.cannot(0, 1, "stone", "gozzo", {0: 0}) == "" and R.cannot(0, 1, "wood", "gozzo", {0: 0}) == "", "a gozzo may carry stone and timber to a town with no dock")
+	ok(R.cannot(1, 0, "stone", "gozzo", {0: 0}) == "" and R.cannot(1, 0, "fish", "gozzo", {}) == "", "and from one, even to another with none")
+	ok(R.cannot(0, 1, "stone", "tartana", {0: 0, 1: 2}) == "" and R.cannot(0, 1, "stone", "leudo", {0: 0, 1: 0}) == "", "the bigger boats sail between two docks as before")
 	var books := {0: {"id": 0, "purse": 50, "stock": {"stone": 100}}, 1: {"id": 1, "purse": 0, "stock": {}}}
 	R.add(0, 1, "stone", "tartana", {0: 0, 1: 0})
 	var t0: Array = R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(1, 0), 1: Carrying.start(0, 3)}, "docks": {0: 0, 1: 0}})
@@ -58,15 +64,44 @@ func _initialize() -> void:
 	var t3: Array = R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(1, 0), 1: Carrying.start(0, 3)}, "docks": {0: 3, 1: 0}})
 	var got3 := int(t3[0].units) if not t3.is_empty() else 0
 	ok(got3 > got0, "the route carries %d a trip from a bare dock and %d once the sender has a level 3 dockhouse" % [got0, got3])
+	# an old save: a bigger boat already sailing to a town whose dock is gone stops, with the reason and no error
 	R.list[0].days = 99
+	var had := int(books[1].stock.get("stone", 0))
 	var tn: Array = R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(0, 3), 1: Carrying.start(0, 3)}, "docks": {0: 0}})
-	ok(tn.is_empty() and bool(R.list[0].no_dock) and int(R.list[0].short) == 0, "if the far dock goes, the stone stays put and the route says why (no dock), not 'waiting for a carrier'")
+	ok(tn.is_empty() and bool(R.list[0].no_dock) and int(R.list[0].no_dock_town) == 1 and int(R.list[0].short) == 0, "a tartana route to a town with no dock stops, and names the town")
+	ok(int(books[1].stock.get("stone", 0)) == had and R.no_dock_words(int(R.list[0].no_dock_town), names) == "Porto Nuovo has no dock: only a gozzo can be beached there", "nothing is carried, and the words are the same as the panel's")
+	var tb: Array = R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(0, 3), 1: Carrying.start(0, 3)}, "docks": {0: 0, 1: 0}})
+	ok(not tb.is_empty() and not bool(R.list[0].no_dock), "once the town has a dock again the same route sails (%d stone)" % (int(tb[0].units) if not tb.is_empty() else 0))
+	# a fish route by tartana with goods waiting: it stops too, and takes nothing more from the quay
+	R.reset()
+	R.add(0, 1, "fish", "tartana", {0: 0, 1: 0})
+	R.day(books, {0: {"fish": 5}, 1: {}}, {}, {"docks": {0: 0}})
+	ok(bool(R.list[0].no_dock) and int(R.list[0].waiting) == 0, "a stopped route takes nothing from the quay")
+	# the scripted case: an island town with no stone and no dock gets stone by gozzo and can then build
+	R.reset()
+	books = {0: {"id": 0, "purse": 50, "stock": {"stone": 100, "wood": 100}}, 1: {"id": 1, "purse": 0, "stock": {}}}
+	ok(str(R.add(0, 1, "stone", "gozzo", {0: 0}).why) == "" and str(R.add(0, 1, "wood", "gozzo", {0: 0}).why) == "", "gozzo routes for stone and timber to the town with no dock are set up")
+	var landed := 0
+	for d in 10:
+		for t in R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(0, 3), 1: Carrying.start(6, 0)}, "docks": {0: 0}}):
+			landed += int(t.units)
+	ok(int(books[1].stock.get("stone", 0)) > 0 and int(books[1].stock.get("wood", 0)) > 0, "in 10 days its porters land %d stone and %d timber from the beached gozzo" % [int(books[1].stock.get("stone", 0)), int(books[1].stock.get("wood", 0))])
+	ok(int(books[1].stock.get("stone", 0)) <= 10 * few, "never more than %d a day of each" % few)
+	# and from a town with no dock: its porters load the gozzo on the beach
+	R.reset()
+	books = {0: {"id": 0, "purse": 50, "stock": {}}, 1: {"id": 1, "purse": 0, "stock": {"stone": 50}}}
+	R.add(1, 0, "stone", "gozzo", {0: 0})
+	var sent: Array = R.day(books, {0: {}, 1: {}}, {}, {"carry": {0: Carrying.start(0, 3), 1: Carrying.start(6, 0)}, "docks": {0: 0}})
+	ok(not sent.is_empty() and int(sent[0].units) > 0 and int(sent[0].units) <= few, "a town with no dock sends %d stone a day by gozzo from its beach" % (int(sent[0].units) if not sent.is_empty() else 0))
+	# the rule switched off: as before v1.185
+	R.cfg.beach.on = false
+	R.reset()
+	ok(R.cannot(0, 1, "fish", "tartana", {0: 0}) == "" and R.cannot(1, 0, "fish", "gozzo", {0: 0}) != "", "switched off: any boat may be beached at the far end, and the sending town needs a dock")
+	R.cfg.beach.on = true
 	# 6. the switch
 	Haul.docks_on = false
 	R.reset()
-	ok(is_equal_approx(Haul.dock_speed(5), 1.0) and not Haul.heavy("stone"), "Docks matter off: a dockhouse is for looks and stone is like any good")
-	ok(Haul.side(hold, "stone", {}, false) == int(Haul.cfg.beach_most), "and stone lands on a beach again (%d a day)" % int(Haul.cfg.beach_most))
-	ok(R.cannot(0, 1, "stone", "tartana", {0: 0}, {"beach": true}) == "", "and the stone route to the dockless town can be set up")
+	ok(is_equal_approx(Haul.dock_speed(5), 1.0), "Docks matter off: a dockhouse is for looks")
 	Haul.docks_on = true
 	print("Docks tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)

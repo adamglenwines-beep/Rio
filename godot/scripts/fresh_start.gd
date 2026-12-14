@@ -734,8 +734,9 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var tf := Haul.by_sea(hold, 400.0, hold, true, true, lv0, 0, "stone")
 		var tbeach := Haul.by_sea(hold, 400.0, hold, true, false, lv0, 0, "stone")
 		print("Fresh start: dockhouse of %s: level %d (its crane loads %d a day); %d stone over 400 m between two docks: %.2f hours with a bare dock, %.2f with this dockhouse; to a beach: %s" % [str(Towns.book(int(towns[0])).name), lv0, Haul.crane(lv0), hold, float(tb.hours), float(tf.hours), "can be done" if bool(tbeach.can) else "not allowed (heavy goods need a dock)"])
-		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and not bool(tbeach.can)
-		print("Fresh start: the dockhouse speeds loading and stone is not landed on a beach: %s" % ("yes" if dh_ok else "NO"))
+		var gozzo_only: bool = Routes.no_dock_end(0, 1, "gozzo", {0: 0}) < 0 and Routes.no_dock_end(0, 1, "tartana", {0: 0}) == 1 and Routes.no_dock_end(0, 1, "leudo", {0: 0}) == 1   # A3 (v1.185)
+		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and (bool(tbeach.can) and gozzo_only if Routes.beach_rule() else true)
+		print("Fresh start: the dockhouse speeds loading; stone can be landed on a beach, by gozzo only: %s" % ("yes" if dh_ok else "NO"))
 		ok = ok and dh_ok
 	if Origins.luxury_on():                                    # X2: Portoro for the Borgo's fountain and the grand church
 		var x2_tid := int(Towns.ids()[0])
