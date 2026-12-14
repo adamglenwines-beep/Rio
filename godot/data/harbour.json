@@ -33,7 +33,7 @@
   "off": 2.0,
   "head": 1,
   "least_depth": 0.3,
-  "shade": {"gozzo": [0.98, 0.78, 0.25, 0.42], "tartana": [0.40, 0.85, 0.55, 0.40], "any": [0.20, 0.45, 0.95, 0.34], "cell": 4, "out_to": 9.0, "lift": 0.12,
+  "shade": {"gozzo": [0.98, 0.78, 0.25, 0.42], "tartana": [0.40, 0.85, 0.55, 0.40], "any": [0.20, 0.45, 0.95, 0.34], "cell": 2, "out_to": 9.0, "lift": 0.12,
    "hint": "Water shading: yellow = a gozzo only, green = a tartana too (2 m), blue = any boat (3.5 m). Beyond the shading it is deep enough for anything."}
  },
  "pier": {

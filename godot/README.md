@@ -2620,6 +2620,69 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.199 · Berths and water depth (14 Dec 2026; carrying and markets plan, H2)
+
+- **Berths.** A town's docks and piers have one berth for every 4.8 m of free deck side and one at the head
+  (`harbour.json` `berths`). A stretch where another pier joins, or with less than 0.3 m of water, is no
+  berth. The fixed dock has 5 at most (4 at Porto Vecchio: one spot is nearly dry). A longer pier holds more.
+- **Who takes a berth.** On a day it sails, a route's boat takes one berth at each end that has a dock or
+  pier. An outpost's boat holds one berth of its home town all day. Fishing families' own boats do not count.
+- **No free berth = the boat waits a day.** Its load stays on the quay; nothing is lost. A boat that waited
+  goes first the next day. The route's lines say "WAITING: no free berth at ... A longer pier holds more
+  boats", and the town's idle list says the same.
+- **Water depth.** Each boat needs so much water at its berth (`routes.json` `boats.<kind>.depth`, Claude's
+  picks for Adam to tune): **gozzo any water a pier stands in, tartana 2 m, leudo 3.5 m**. A berth's depth is
+  the sea bed 2 m off the deck's edge. A boat takes the shallowest free berth that is deep enough.
+- **A route is refused where the harbour is too shallow**, with the reason on the set-up button: "Porto
+  Vecchio's pier does not reach deep enough water for a leudo (it needs 3.5 m and the deepest berth has
+  3.1 m): build it further out." The boat button still cycles through all three boats; the reason shows
+  which cannot be used (Claude's reading of "offered only the boats it can berth").
+- **The water is shaded by depth while the Pier tool is picked**, round the town in hand: yellow where only a
+  gozzo can lie, green where a tartana can, blue where any boat can; beyond 9 m it is left clear. While you
+  aim a pier the panel also says "The water at its end is 5.3 m deep: any boat can lie there."
+- **The dock's panel and a pier's panel** say "Berths: 5 of 11 in use. Deep enough for: gozzo 11, tartana 2,
+  leudo 1. The deepest berth has 5.4 m of water." It is on all three pages of the dock's panel (boats,
+  routes, new town).
+- **A town with only a pier now has a harbour.** A pier built out from the shore counts as the town's dock
+  when it has no fixed dock: routes, founding boats, the outpost boat and the trade post use it, and a click
+  on it opens the dock's pages. A town with no dock or pier is still reached by gozzo only, beached (A3),
+  and needs no berth.
+- **Old saves (Claude's pick, a question for Adam).** A route set up before this version is never stopped by
+  depth: its dock counts as deep enough. It still takes a berth. New routes follow the depth rule.
+- **The scripted game** now builds a 12 m pier from the side of Porto Vecchio's dock before it sets its
+  routes (new plan step `pier`), because its four routes and its outpost boat need five berths and the dock
+  alone has four. Without it one route waited every day.
+- **Tested through the real menu by input events:** `--berthtest` (a real window, the whole scripted game):
+  **PASS**. A click on the dock: the panel says its berths. Routes page, boat leudo: the button says the
+  harbour is too shallow, and why. Build, Harbour, Pier: the water is shaded (272 squares gozzo only, 148
+  tartana, 143 any boat). A 21.6 m pier drawn by clicks from the shore beside the dock (straight on from the
+  dock's head was refused: a dockhouse stands there) reached 5.3 m; at the second town 7.2 m more reached
+  15.3 m. Then the same button said "Set up this route"; a click set a leudo route up and it sailed. With
+  all berths but one held and four boats due, one sailed and three waited; next day all had sailed.
+- **Also checked.** `tests/berths_test.gd` 21 checks (berths counted, filling, a boat waiting and going
+  first next day, a leudo refused then accepted, an old route still sailing); `--oldroutetest` in the real
+  game: a leudo route as an old save holds it carried 128 wood in 4 days between harbours 2.1 m deep, and
+  the same route marked as new stopped with the reason: PASS; every rule test 0 failed (57 files);
+  fresh-start game PASS; save test PASS.
+- **Off switch:** Test tools, "Berths and water depth: on/off", or `--noberths`, or `routes.json`
+  `berths.on` false.
+- **What limited boats at a dock before this** (for the handoff): nothing counted them. Any number of boats
+  could use one dock. The limits were the carriers' time to load and land (C3), the dockhouse crane (X1),
+  the boats the town owns (S3) and four routes sent by a town.
+- **What got worse, and what is not done (honest).**
+  - A harbour in a shallow bay needs a long pier before a leudo can call, and that costs wood and stone the
+    town may not have early on. The scripted game's two harbours take a tartana at one berth each and no
+    leudo.
+  - A pier cannot go straight on from a dock's head when a dockhouse stands on it; it must start beside it.
+    H3 moves the dockhouse onto piers.
+  - The shading is flat 2 m squares, looks blocky at the edges and washes the pale beach yellow.
+    It covers 280 m each way from the town's well, not the whole coast.
+  - Berths are counted, not drawn: boats are not shown lying at their own berth.
+  - Explorer and founding boats, and the trade post's ship, take no berth.
+  - Movers still looks for the fixed dock only.
+- **Pictures:** `docs/progress/v1.199/dock-panel-berths.jpg`, `leudo-refused.jpg`, `depth-shading.jpg`,
+  `pier-further-out.jpg`, `leudo-accepted.jpg`.
+
 ## v1.198 · Piers drawn like paths (14 Dec 2026; carrying and markets plan, H1)
 
 - **A new Build tool: Pier** (Build, Harbour). It is drawn with two clicks, in one straight line: first where

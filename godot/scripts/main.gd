@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.198 · Piers drawn like paths"
+const VERSION := "v1.199 · Berths and water depth"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -8398,6 +8398,10 @@ func _berth_test() -> void:
 		out.append("%s: a pier drawn %.1f m out by clicks, %s ('%s'): %s; now %s" % [str(names[tid]), Piers.length(units), how, str(r.hint), "built" if bool(r.ok) else "NOT BUILT (%s)" % str(r.note), field.berth_words(tid)])
 		await _pier_shot("4-pier-further-out-%d" % tid, end + dd * 10.0, rad_to_deg(atan2(dd.x, dd.y)) + 140.0, 80.0)
 	# 5. the leudo is accepted now; set the route up by a click and play two days
+	var mine := Routes.from_town(ta)
+	if mine.size() >= int(Routes.cfg.most_routes):            # the town sends all the routes it may: one is taken away to make room
+		out.append("(%s already sends %d routes, the most a town may: its last one is taken away to make room)" % [str(names[ta]), mine.size()])
+		Routes.remove(int(mine[-1].id))
 	field.show_town(ta)
 	var say2 := ""
 	var n_routes := Routes.list.size()

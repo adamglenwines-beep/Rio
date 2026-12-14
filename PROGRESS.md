@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.199 · Berths and water depth (H2)
+- **What:** a harbour has one berth for every 4.8 m of free deck side; a boat with no free berth waits a day; each boat needs so much water (gozzo any, tartana 2 m, leudo 3.5 m); a route is refused at a harbour too shallow, with the reason; the water is shaded by depth while the Pier tool is picked; a town with only a pier has a harbour.
+- **Checked:** `--berthtest` PASS by input events through the real menu; `berths_test.gd` 21 checks; `--oldroutetest` PASS; 57 rule test files 0 failed; fresh-start PASS; save test PASS.
+- **Worse / not done:** shallow bays need a long pier before a leudo can call; a dockhouse on a dock's head blocks extending it (H3); shading is blocky; boats are not drawn at their berths.
+- **Would tune next:** the three depths, the berth spacing, the shading's look.
+
 ### v1.198 · Piers drawn like paths (H1)
 - **What:** a Pier tool on the Build menu: two clicks, one straight line, whole kit pieces, from the shore or from a dock or pier (straight on or at a right angle). Costs wood and stone by length. Boats steer round piers. Joined docks and piers are one harbour.
 - **Checked:** `--piertest` PASS by input events through the real menu (straight, T and L from the old dock and from a gentle shore; a steep shore; three refusals; start again; take away); `piers_test.gd` 36 checks; `--pierrules` PASS with save and read back; 56 rule test files 0 failed; fresh-start PASS; save test unchanged.

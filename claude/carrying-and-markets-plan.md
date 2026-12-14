@@ -561,7 +561,7 @@ Adam's decisions (tick-box answers and his own words, 14 Dec):
   *Done when* a straight pier, an L and a T can be drawn from the shore and from the old dock, each costs by its
   length, and pictures show them on a gentle and a steep shore.
 
-- [ ] **H2 · Berths and water depth.**
+- [x] v1.199 **H2 · Berths and water depth.**
   **Berths:** a harbour holds as many boats as its length allows: one berth for each stretch of free pier side
   (Claude's pick: a berth every 4.8 m on each side, in data; the head counts as one). The route panel and the
   boat panel show "berths: used of total". A boat with no free berth cannot load or land that day and says so in

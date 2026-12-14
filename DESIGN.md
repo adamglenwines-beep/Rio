@@ -375,8 +375,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   from a dock or pier already there (straight on or at a right angle: L and T shapes). Its length snaps to whole
   kit pieces. It costs wood and stone by its length and part comes back when it is taken away. Docks and piers
   joined to each other are one harbour of their town. Boats steer round piers. The old fixed dock stays as a
-  quick option and can be extended. Quays are left for a later town level. Berths, water depth and the
-  dockhouse on a pier follow (plan H2, H3).
+  quick option and can be extended. Quays are left for a later town level.
+- **Berths and water depth (v1.199).** A longer pier holds more boats: a harbour has one berth for each stretch
+  of free deck side. A boat with no free berth waits a day and is not lost. Bigger boats need deeper water at
+  their berth (gozzo any water, tartana 2 m, leudo 3.5 m), so a harbour in a shallow bay must build its pier
+  further out before a big boat can call. While the Pier tool is picked the water is shaded by depth. A pier
+  built out from the shore is a town's harbour when it has no fixed dock. Routes from an old save are never
+  stopped by depth. The dockhouse on a pier follows (plan H3).
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
   both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at
