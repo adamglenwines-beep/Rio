@@ -336,6 +336,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
   across the paving (v1.176); a path may start or end at its edge.
+- The ground inside a block of lanes is left as the island's own ground: no paving, no levelling (v1.178).
 - **A new lane goes round what is there (v1.174).** Drawn through an approved or built plot or a placed
   building, it wraps round it, hugging its outline; the preview shows the real line. Where there is no room
   to go round, that stretch is red and the path is not kept.

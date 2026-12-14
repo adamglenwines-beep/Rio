@@ -3521,6 +3521,18 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.178 · No stone fill inside a block (R6)
+- The inside of a block of lanes is the island's own ground: no cobbles, no levelling, no court walls, no
+  bare-earth tint. Old look: flag `--blockpaving` or `fill.block_paving` true.
+- **Had to stay paved or built, and why:** the cut behind a house dug into the hill keeps its retaining wall
+  (without it the hill covers the house's lower windows) and has a floor, because the hill is not drawn in the
+  cut; the floor is now plain earth. The thin paving beside a lane stays for R7.
+- **Checked:** `--blocktest` PASS (old rule 60 of 76 spots levelled, new rule 0); fresh-start game PASS; all
+  rule tests 0 failed. Pictures in `docs/progress/v1.178/`.
+- **What got worse:** on steep ground the inside of a block is now a rough slope, where before it was flat
+  terraces; yard things (pots, washing, wells) that stood on the paving now stand on the slope. The test block
+  in the picture was put on a rocky crag (the highest ground near the town), so it shows the roughest case.
+
 ### v1.177 · Chapel and church reach further (R5)
 - Chapel reach 260 to 300, church reach 300 to 400 (Adam's numbers); `TUNING.md` has both.
 - The two "too far" houses: the cause was the missing link across the piazza (fixed in v1.175), not distance.

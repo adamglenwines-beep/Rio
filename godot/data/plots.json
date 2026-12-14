@@ -78,6 +78,8 @@
  },
  "fill": {
   "about": "Gap filling (v1.20). reach_lane / reach_house: a house's back corners run on along its side walls when a lane / another house is within this distance behind, so backs can slant; min_corner: no corner of a stretched house may get sharper than this (degrees). close: leftover land narrower than twice this, and hemmed in on at least `hemmed` of its edge, counts as a pocket. A pocket piece on a lane with at least plot_front of frontage, plot_area of land and plot_fat of thickness becomes a new plot; otherwise one sharing annex_shared of wall with a house, with annex_area of land and annex_fat of thickness, is added to that house (at the house's full height from annex_full_height square metres, one floor lower below that); a pocket off the lane bigger than yard_area stays a yard; thin leftovers on a lane are paved. Corners sharper than `sharp` get their point cut off, leaving an end wall blunt_width wide. apron: paving reaches this far out from every wall that faces a lane.",
+  "block_paving": false,
+  "block_paving_about": "R6 (v1.178): false = the ground inside a block of lanes is left as the island's own ground: no cobbles, no levelling, no court walls, and a back yard cut into the hill has an earth floor. true (or flag --blockpaving) = as before.",
   "reach_lane": 6.0,
   "reach_house": 4.0,
   "min_corner": 68,

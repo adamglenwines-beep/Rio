@@ -139,7 +139,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* the chapel reach is 300 and the church reach 400, the test town's two houses reach the stalls and the chapel, and the review
   entry gives the efforts.
 
-- [ ] **R6 · No stone fill inside a block of lanes.**
+- [x] v1.178 **R6 · No stone fill inside a block of lanes.**
   Adam: "remove [the] function that game fills inside of roads with stone ... remove that altogether so it just
   leaves it as normal ground". In the boxes view at v1.170 the whole inside of a block enclosed by lanes shows as one
   dark paved slab, under built houses and unapproved plots alike. Find what draws it (`_draw_courts`, the cobble

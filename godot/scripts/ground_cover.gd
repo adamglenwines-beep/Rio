@@ -139,7 +139,7 @@ func _paint_wear() -> void:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
-	if inside > 0.0 and plots._nx > 0:
+	if inside > 0.0 and plots._nx > 0 and field.block_paved():   # R6: the ground inside a block is normal ground, not trodden bare
 		# the squares of this map that lie in the plots' raster (J2: each island's lanes have their own window there)
 		var wins: Array = plots._wins if not plots._wins.is_empty() else [[Rect2(plots._ox, plots._oz, plots._nx * plots._cell, plots._nz * plots._cell), Vector2.ZERO]]
 		for win in wins:

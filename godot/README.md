@@ -2620,6 +2620,22 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.178 · No stone fill inside a block (14 Dec 2026; carrying and markets plan, R6)
+Adam: "remove [the] function that game fills inside of roads with stone ... so it just leaves it as normal ground".
+- **What drew the slab:** three things, all switched off together by `PlotField.block_paved()`:
+  the cobble rows over every enclosed square (`plots.yard_rows`, drawn in `_draw_yards`); the levelled
+  courtyards with their court walls, which also stopped the hill being drawn there (`_courtyards`,
+  `_draw_courts`); and the bare trodden-earth tint inside a block (`ground.json` `wear.block`).
+- **What stays:** the stone base under each house; the cut and retaining wall behind a house whose back is dug
+  into the hill (the house needs it for its windows), but its floor is now earth, not cobbles; the thin paving
+  along a lane's edge (`_pave`, `_apron`; R7 is about those).
+- **Number:** `data/plots.json` `fill.block_paving` false. **Off switch (the old look):** flag `--blockpaving`,
+  or that number true.
+- **Test:** `--play --freshstart --freshdays=30 --blocktest` closes a block of lanes beside the first town and
+  counts, with the old rule and the new: old, 60 of 76 spots inside levelled, 1 courtyard; new, 0 and 0.
+- **Pictures:** `docs/progress/v1.178/closed-block-before-after.jpg` (top: normal view, bottom: boxes view;
+  left before, right after).
+
 ## v1.177 · Chapel and church reach further (14 Dec 2026; carrying and markets plan, R5)
 Adam's numbers: a family walks further to a chapel (300, was 260) and to a church (400, was 300). The shrine
 stays at 180.

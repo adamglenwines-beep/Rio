@@ -4555,12 +4555,18 @@ func _uphill() -> void:
 ## Courtyards on a hillside (v1.25). The open ground inside a closed block is made level: one
 ## level if the hill rises little across it, otherwise terraces a fixed height apart, each with
 ## a rubble wall below it. Numbers: plots.json -> hill.court.
+func block_paved() -> bool:
+	return block_paving or bool(plots.cfg.fill.get("block_paving", false))
+
+
 func _courtyards() -> void:
 	court = PackedFloat32Array()
 	court_draw = PackedFloat32Array()
 	courts = 0
 	var nx: int = plots._nx
 	var nz: int = plots._nz
+	if not block_paved():                                    # R6: the ground inside a block is left as the island's own
+		return
 	if not hill or nx == 0 or plots._mark.size() != nx * nz:
 		return
 	var C: Dictionary = plots.cfg.hill.court
@@ -4878,7 +4884,8 @@ func _draw_backyards(mb: MeshBuilder) -> void:
 	for yd in yards:
 		var q: Array = yd.poly
 		var y: float = yd.y
-		mb.quad("cobble", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
+		mb.quad("cobble" if block_paved() else "yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
 		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
 		for e in [[3, 2, 0.0], [0, 3, 0.03], [1, 2, 0.03]]:
 			var a: Vector2 = q[e[0]]
@@ -6132,7 +6139,7 @@ func _draw_lanes() -> void:
 func _draw_yards() -> void:
 	if _replanned:
 		var sb := MeshBuilder.new()
-		for r in plots.yard_rows:
+		for r in (plots.yard_rows if block_paved() else []):      # R6: no stone slab inside a block of lanes
 			if not hill:
 				sb.quad("cobble", Vector3(r[0], 0.03, r[2]), Vector3(r[1], 0.03, r[2]), Vector3(r[1], 0.03, r[3]), Vector3(r[0], 0.03, r[3]), Vector3.UP)
 				continue
@@ -6149,6 +6156,13 @@ func _draw_yards() -> void:
 	var mb := MeshBuilder.new()
 	if hill:
 		_draw_courts(mb)
+	if not mats.has("yard_earth"):
+		var em := StandardMaterial3D.new()
+		var gj = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground.json"))
+		var wc: Array = gj.wear.colour if gj is Dictionary and gj.has("wear") else [0.74, 0.66, 0.52]
+		em.albedo_color = Color(wc[0], wc[1], wc[2]).darkened(0.12)
+		em.roughness = 1.0
+		mats["yard_earth"] = em
 	_draw_backyards(mb)
 	yards_mi.mesh = mb.commit(mats)
 	_draw_bases()
@@ -7520,6 +7534,7 @@ func route_round(pts: Array, closed := false) -> Dictionary:
 ## piazza's edge; a stretch that runs over the paving further in than lane.paving.edge metres is added to
 ## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
 ## old save's) are not looked at.
+static var block_paving := false             # R6 (v1.178): on (flag --blockpaving, or plots.json fill.block_paving) = as before: the inside of a block of lanes is paved and levelled
 static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:

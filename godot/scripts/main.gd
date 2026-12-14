@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.177 · Chapel and church reach further"
+const VERSION := "v1.178 · No stone fill inside a block"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1621,8 +1621,12 @@ func _ready() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
+		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
+			PlotField.block_paving = true
 		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
 			PlotField.paving_on = false
+		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
+			_block_test()
 		if arg == "--pavingtest" and field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
 			_paving_test()
 		if arg == "--noround":                               # R2: as before v1.174: a lane runs straight through what stands there
@@ -6876,6 +6880,69 @@ func _round_clear(line: PackedVector2Array) -> float:
 			for e in sh.size():
 				d = minf(d, Geometry2D.get_closest_point_to_segment(q, sh[e], sh[(e + 1) % sh.size()]).distance_to(q))
 	return d
+
+
+## R6: close a block of lanes beside the first town and look at what the game makes inside it.
+func _block_test() -> void:
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+			well = sv
+			break
+	if well == null:
+		print("Block test: FAIL no piazza")
+		get_tree().quit()
+		return
+	var at: Vector2 = well.at
+	var best := -1e9
+	var c := at
+	for k in 24:                                             # the side with the highest ground a little way out: dry land
+		for dist in [34.0, 44.0]:
+			var q: Vector2 = at + Vector2.from_angle(TAU * k / 24.0) * dist
+			var low := 1e9
+			for j in 8:
+				var e: Vector2 = q + Vector2.from_angle(TAU * j / 8.0) * 14.0
+				low = minf(low, field.height(e.x, e.y))
+			if low > best:
+				best = low
+				c = q
+	var pts := []
+	for k in 16:                                             # a rounded block about 26 m by 20 m
+		var ang := TAU * k / 16.0
+		pts.append(c + Vector2(cos(ang) * 13.0, sin(ang) * 10.0))
+	field.plots.add_path(pts, true)
+	var only := OS.get_cmdline_user_args().has("--blockonly")       # for pictures: leave it standing
+	var ok := true
+	var was := PlotField.block_paving
+	var modes := [was] if only else [true, false]
+	for paved in modes:
+		PlotField.block_paving = paved
+		field.refresh()
+		var rows := 0
+		if field.rows_mi.mesh != null:
+			for si in field.rows_mi.mesh.get_surface_count():
+				rows += field.rows_mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX].size()
+		var cut_in := 0
+		var seen := 0
+		for dz in range(-8, 9, 2):
+			for dx in range(-11, 12, 2):
+				var q := c + Vector2(dx, dz)
+				if field.plots.enclosed_at(q):
+					seen += 1
+					if field.cut_at(q) or not is_nan(field.court_at(q)):
+						cut_in += 1
+		print("Block test: inside-block paving %s: %d closed block(s); %d spots looked at inside, %d of them levelled or with the hill cut away; %d levelled courtyard(s); %d corners of cobble paving drawn in all" % [
+			"ON (as before)" if paved else "off", field.plots.blocks, seen, cut_in, field.courts, rows])
+		if paved:
+			ok = ok and (only or (field.plots.blocks >= 1 and seen > 0))
+		else:
+			ok = ok and field.courts == 0 and field.court_draw.size() == 0 and seen > 0
+	if only:
+		print("Block test: the block is centred on %s, ground %.1f m" % [str(c), field.height(c.x, c.y)])
+		return
+	PlotField.block_paving = was
+	print("Block test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
 
 
 func _paving_test() -> void:
