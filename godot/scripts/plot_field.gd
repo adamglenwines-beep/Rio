@@ -3096,6 +3096,113 @@ func building_colours(s: Dictionary) -> Dictionary:
 	return out
 
 
+## Plan T1 (v1.201): what a town has promised to building already under way: {good: n}. Houses the player has
+## approved to move up (their upgrade's goods) and the stone its founding sites still want. Everything else is
+## paid at once when it is built, so it is never owed.
+func bar_promised(tid: int) -> Dictionary:
+	var lists := []
+	for id in Upgrades.ready:
+		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)):
+			lists.append({"cost": Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid), "times": maxi(1, int(Upgrades.ready[id].get("n", 1))) if not Households.ladder() else 1})
+	for sv in services:
+		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
+			lists.append({"cost": {"stone": int(Founding.wants(sv.site).stone)}})
+	return TownBar.promised(lists)
+
+
+## Plan T1: every number the top bar shows for a town, and the lines of its hover panels, as plain facts.
+## The rules are in town_bar.gd; game_ui.gd draws this and nothing else.
+func bar_facts(tid: int) -> Dictionary:
+	TownBar.ready()
+	var b := Towns.book(tid)
+	var well: Vector2 = b.at
+	var out := {"town": tid}
+	# families
+	var crews := 0
+	var crew_at := []
+	for sv in services:
+		if sv.has("outpost") and int(sv.outpost.home) == tid:
+			crews += int(sv.outpost.get("workers", 0))
+			crew_at.append(sv.at)
+	var jobless := jobless_homes(tid)
+	var wrights := boatwrights(tid)
+	var fam := Play.families(tid)
+	var free := TownBar.free_families(jobless.size(), wrights.size(), crews)
+	var by_trade := {}
+	var jobs: Dictionary = trade_by.get(tid, {}).get("jobs", {})
+	for id in jobs:
+		by_trade[str(jobs[id])] = int(by_trade.get(str(jobs[id]), 0)) + int(Play.homes.get(id, 0))
+	var free_at := []                                         # where the free families live, nearest the well first
+	var free_ids := {}
+	for id in jobless:
+		if not wrights.has(id):
+			free_ids[id] = true
+	for h in plots.houses:
+		if h.kind != "annex" and free_ids.has(Play.plot_id(h)):
+			free_at.append(h.m as Vector2)
+	free_at.sort_custom(func(p, q): return (p as Vector2).distance_to(well) < (q as Vector2).distance_to(well))
+	out["families"] = {"total": fam, "free": free, "by_trade": by_trade, "boatwrights": wrights.size(), "crews": crews, "jobless": jobless.size(), "free_at": free_at}
+	out["room"] = {"room": int(Play.room_by.get(tid, 0)), "waiting": int(Play.waiting_by.get(tid, 0))}
+	# carriers
+	var ct: Dictionary = Chain.carry_today(self, tid)
+	out["carriers"] = {"on": not ct.is_empty(),
+		"porters": TownBar.free_of(int(ct.get("porters", 0)), int(ct.get("busy_porters", 0))),
+		"mules": TownBar.free_of(int(ct.get("mules", town_mules(tid))), int(ct.get("busy_mules", 0))),
+		"carts": TownBar.free_of(int(ct.get("carts", 0)), int(ct.get("busy_carts", 0))),
+		"waiting": int(ct.get("waiting", 0))}
+	# boats
+	var bb := boat_book(tid)
+	var used := boats_used(tid)
+	var doing := {}
+	var names := town_names()
+	for r in Routes.from_town(tid):
+		if not Routes.is_land(r):
+			(doing.get_or_add(str(r.boat), []) as Array).append("1 on the %s route to %s" % [str(r.good), str(names.get(int(r.to), "?"))])
+	for sv in services:
+		if sv.has("outpost") and int(sv.outpost.home) == tid:
+			(doing.get_or_add(str(sv.outpost.boat), []) as Array).append("1 serving an outpost camp")
+	if not boat_load.is_empty() and int(boat_load.from) == tid:
+		(doing.get_or_add(str(boat_load.boat), []) as Array).append("1 loaded for a new town")
+	var away := Chart.boats_away(tid)
+	for k in away:
+		if int(away[k]) > 0:
+			(doing.get_or_add(str(k), []) as Array).append("%d away exploring" % int(away[k]))
+	var fishing := int(trade_by.get(tid, {}).get("hulls_used", 0))
+	if fishing > 0:
+		(doing.get_or_add("gozzo", []) as Array).append("%d fishing" % fishing)
+	var dock = _dock_of(tid)
+	out["boats"] = {"list": TownBar.boats(TownBar.cfg.boats, bb.get("boats", {}), used), "doing": doing, "berths": berth_words(tid) if dock != null and berths_on else "",
+		"at": (dock.at as Vector2) if dock != null else well, "has_dock": dock != null}
+	# coin
+	var change := int(b.get("last_rent", 0)) - int(b.get("last_upkeep", 0))
+	var whole_day := false
+	var days: Array = Records.days.get(tid, [])
+	if not days.is_empty() and days[-1].get("goods", {}).has("coin"):
+		var cg: Dictionary = days[-1].goods.coin
+		change = int(cg.get("stock", 0)) - int(cg.get("start", 0))
+		whole_day = true
+	out["coin"] = {"purse": int(b.purse), "change": change, "whole_day": whole_day}
+	# building materials
+	var promised := bar_promised(tid)
+	out["materials"] = TownBar.materials(TownBar.cfg.materials, b.stock, promised)
+	# stuck
+	var entries := Records.latest_idle([tid])
+	if int(Play.waiting_by.get(tid, 0)) > 0 and int(Play.room_by.get(tid, 0)) <= 0:
+		entries.append({"words": str(TownBar.cfg.words.no_room) % int(Play.waiting_by.get(tid, 0)), "at": well})
+	if upgrade_short.has(tid):
+		entries.append({"words": str(upgrade_short[tid]), "at": well})
+	for r in Routes.from_town(tid):                            # a route waiting today, said even before the day's list is written
+		if bool(r.get("no_berth", false)) or bool(r.get("no_depth", false)):
+			entries.append({"words": route_lines(r, names).split("\n")[-1].strip_edges(), "at": (dock.at as Vector2) if dock != null else well})
+	out["stuck"] = TownBar.stuck(entries)
+	# the town
+	var lv := int(b.get("level", 1))
+	var n_levels: int = (Towns.cfg.town_levels.levels as Array).size()
+	out["level"] = {"level": lv, "name": Towns.level_name(lv), "of": n_levels, "next": Towns.level_name(lv + 1) if lv < n_levels else "",
+		"missing": Towns.level_missing(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else [], "points": int(b.get("points", 0))}
+	return out
+
+
 var _haul_spot_memo := {}
 
 

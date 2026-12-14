@@ -14,6 +14,12 @@ var hidden := false                     # pictures without the screen (--shots w
 var bar_items := {}                     # id -> {"button", "value"}
 var hover_panel: PanelContainer
 var hover_label: Label
+var hover_box: VBoxContainer            # T1: the hover panel's lines
+var bar_parts := {}                     # T1: id -> {"a": Label, "b": Label, "box": HBoxContainer}
+var bar_facts := {}                     # T1: the facts the bar last showed (PlotField.bar_facts)
+var _bar_cycle := {}                    # T1: id -> which place the next click on it goes to
+var _hover_shown := ""
+var hover_pin := false                  # pictures: the hover panel stays open without the mouse (--hover=)
 var _hover_id := ""
 var _hover_t := 0.0
 var tool_bar: PanelContainer
@@ -190,60 +196,64 @@ func _top_bar() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
-	var ver := style_label(Label.new(), "quiet")
-	ver.text = version_text
-	ver.name = "Version"
-	ver.clip_text = true                                   # K6: a long version name is cut short, never pushes the bar off the screen
-	ver.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ver.custom_minimum_size = Vector2(120, 0)
-	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ver.size_flags_stretch_ratio = 20.0
-	ver.tooltip_text = version_text
-	ver.mouse_filter = Control.MOUSE_FILTER_STOP
-	row.add_child(ver)
-	town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click. A number after a plus sign is development points waiting to be spent: click the town's well (Functions) to choose a perk.", func():
-		field.show_town(Towns.next_active(), true))
-	town_btn.name = "Bar_town"
-	town_btn.custom_minimum_size = Vector2(float(cfg.sizes.get("town_button", 150)), 0)
-	town_btn.clip_text = true
-	town_btn.add_theme_color_override("font_color", col("heading"))
-	town_btn.add_theme_color_override("font_hover_color", col("heading"))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(sp)
-	for id in ["coin", "stone", "wood", "families", "approval"] + Array(cfg.needs):
-		var b := style_button(Button.new())
-		b.name = "Bar_" + id
-		b.custom_minimum_size = Vector2(118, 0)
-		if icon(id) != null:
-			set_icon(b, id, int(cfg.icons.bar))
-			b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		if cfg.production.bar_goods.has(id):                # P2: a click opens the production screen at that good
-			b.pressed.connect(func(): production.open(str(cfg.production.bar_goods[id])))
-		b.mouse_entered.connect(func():
-			_hover_id = id
-			_hover_t = 0.0)
-		b.mouse_exited.connect(func():
-			if _hover_id == id:
-				_hover_id = ""
-				hover_panel.visible = false)
-		row.add_child(b)
-		bar_items[id] = b
-	var sp2 := Control.new()
-	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(sp2)
-	clock_lbl = style_label(Label.new(), "quiet")
-	row.add_child(clock_lbl)
-	menu_btn = _button(row, "Menu", "New game, how fast families arrive, the reach view, the keys.", func():
-		menu.visible = not menu.visible
-		if menu.visible:
-			_fill_saves())
-	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
-		map_panel.visible = not map_panel.visible)
-	map_btn.name = "MapLayersButton"
-	test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
-		set_test(not test_open))
+	TownBar.ready()
+	if TownBar.on:                                          # plan T1 (v1.201): pictures with numbers, the name plate in the middle
+		_bar_row(row)
+	else:
+		var ver := style_label(Label.new(), "quiet")
+		ver.text = version_text
+		ver.name = "Version"
+		ver.clip_text = true                                   # K6: a long version name is cut short, never pushes the bar off the screen
+		ver.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		ver.custom_minimum_size = Vector2(120, 0)
+		ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ver.size_flags_stretch_ratio = 20.0
+		ver.tooltip_text = version_text
+		ver.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.add_child(ver)
+		town_btn = _button(row, "", "The town these numbers belong to. Each town has its own coin, stone, families, goals and arrivals. Click to show the next town and go there. The bar also follows the camera and whatever you click. A number after a plus sign is development points waiting to be spent: click the town's well (Functions) to choose a perk.", func():
+			field.show_town(Towns.next_active(), true))
+		town_btn.name = "Bar_town"
+		town_btn.custom_minimum_size = Vector2(float(cfg.sizes.get("town_button", 150)), 0)
+		town_btn.clip_text = true
+		town_btn.add_theme_color_override("font_color", col("heading"))
+		town_btn.add_theme_color_override("font_hover_color", col("heading"))
+		var sp := Control.new()
+		sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(sp)
+		for id in ["coin", "stone", "wood", "families", "approval"] + Array(cfg.needs):
+			var b := style_button(Button.new())
+			b.name = "Bar_" + id
+			b.custom_minimum_size = Vector2(118, 0)
+			if icon(id) != null:
+				set_icon(b, id, int(cfg.icons.bar))
+				b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			if cfg.production.bar_goods.has(id):                # P2: a click opens the production screen at that good
+				b.pressed.connect(func(): production.open(str(cfg.production.bar_goods[id])))
+			b.mouse_entered.connect(func():
+				_hover_id = id
+				_hover_t = 0.0)
+			b.mouse_exited.connect(func():
+				if _hover_id == id:
+					_hover_id = ""
+					hover_panel.visible = false)
+			row.add_child(b)
+			bar_items[id] = b
+		var sp2 := Control.new()
+		sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(sp2)
+		clock_lbl = style_label(Label.new(), "quiet")
+		row.add_child(clock_lbl)
+		menu_btn = _button(row, "Menu", "New game, how fast families arrive, the reach view, the keys.", func():
+			menu.visible = not menu.visible
+			if menu.visible:
+				_fill_saves())
+		map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+			map_panel.visible = not map_panel.visible)
+		map_btn.name = "MapLayersButton"
+		test_btn = _button(row, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day. Hidden until you ask.", func():
+			set_test(not test_open))
 	# overnight 5: the Map layers panel drops from the top right, like the menu
 	MapLayers.ready()
 	map_panel = PanelContainer.new()
@@ -296,6 +306,15 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		field.new_game())
+	if TownBar.on:                                          # T1: Test tools lives in the Menu
+		test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
+			menu.visible = false
+			set_test(not test_open))
+		test_btn.name = "TestTools"
+		var vl := style_label(Label.new(), "quiet")
+		vl.text = version_text
+		vl.name = "VersionFull"
+		mb.add_child(vl)
 	movers_btn = _button(mb, "", "Follow-on D: placeholder movers. The trips the carrying rules work out, drawn as plain blocks on the real lanes: people brown, mules red, carts black. Off by default until Adam has seen it; flag --movers.", func():
 		MoversView.on = not MoversView.on
 		update())
@@ -445,6 +464,16 @@ func _hover() -> void:
 	hover_panel.visible = false
 	hover_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hover_panel)
+	TownBar.ready()
+	if TownBar.on:                                          # T1: lines, some of them to click
+		hover_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+		var solid := panel_style(true)                        # it lies over the goal card: nothing shows through
+		solid.bg_color.a = 0.97
+		hover_panel.add_theme_stylebox_override("panel", solid)
+		hover_box = VBoxContainer.new()
+		hover_box.add_theme_constant_override("separation", 2)
+		hover_panel.add_child(hover_box)
+		return
 	hover_label = style_label(Label.new(), "text")
 	hover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hover_label.custom_minimum_size = Vector2(float(cfg.sizes.popup_width), 0)
@@ -664,6 +693,25 @@ func update() -> void:
 	Coin.ready()
 	if movers_btn:
 		movers_btn.text = "Movers (placeholder): %s" % ("on" if MoversView.on else "off")
+	if TownBar.on:
+		_bar_update()
+	else:
+		_old_bar_update()
+	if clock_text.is_valid():
+		clock_lbl.text = str(clock_text.call())
+	if production != null and production.visible:
+		production.refresh()
+	if chain != null and chain.visible:
+		chain.refresh()
+	pace_btn.text = "Families arrive: %s" % Growth.speed
+	reach_btn.text = "Reach view: %s" % field.reach_view
+	for id in tool_buttons:
+		_tool_style(id)
+	_fill_strip()
+	_fill_goal()
+
+
+func _old_bar_update() -> void:
 	(bar_items.coin as Button).text = "Coin  %d" % Coin.purse
 	(bar_items.families as Button).text = "Families  %d" % Play.families(Towns.active if Towns.books.size() > 1 else -1)
 	var tb := Towns.book()
@@ -687,20 +735,12 @@ func update() -> void:
 		var low := share >= 0.0 and share < float(cfg.low_need)
 		b.add_theme_color_override("font_color", col("problem" if low else "text"))
 		b.add_theme_color_override("font_hover_color", col("problem" if low else "text"))
-	if clock_text.is_valid():
-		clock_lbl.text = str(clock_text.call())
-	if production != null and production.visible:
-		production.refresh()
-	if chain != null and chain.visible:
-		chain.refresh()
-	pace_btn.text = "Families arrive: %s" % Growth.speed
-	reach_btn.text = "Reach view: %s" % field.reach_view
-	for id in tool_buttons:
-		style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
-		if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
-			tool_buttons[id].visible = CartRoads.on and field.land == "island"
-	_fill_strip()
-	_fill_goal()
+
+
+func _tool_style(id: String) -> void:
+	style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
+	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
+		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 
 
 func _fill_goal() -> void:
@@ -837,7 +877,9 @@ func _process(delta: float) -> void:
 		if _toast_t <= 0.0:
 			toast_panel.visible = false
 	# hover panels appear after a short wait, under the item, kept on screen
-	if _hover_id != "":
+	if TownBar.on:
+		_bar_hover(delta)
+	elif _hover_id != "":
 		_hover_t += delta
 		if _hover_t >= float(cfg.hover_delay):
 			hover_label.text = detail(_hover_id) + ("\nClick for the production graph." if cfg.production.bar_goods.has(_hover_id) else "")
@@ -920,3 +962,296 @@ func _in_scroll(c: Node) -> bool:
 			return true
 		p = p.get_parent()
 	return false
+
+
+## ---- Plan T1 (v1.201): the new top bar -------------------------------------------------------------
+
+func _bar_style(b: Button) -> void:
+	style_button(b)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb: StyleBoxFlat = b.get_theme_stylebox(state).duplicate()
+		sb.content_margin_left = float(TownBar.cfg.pad)
+		sb.content_margin_right = float(TownBar.cfg.pad)
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
+		b.add_theme_stylebox_override(state, sb)
+
+
+## One item: a button holding its picture (or a few stand-in letters) and two numbers.
+func _bar_item(row: Control, id: String) -> Button:
+	var b := Button.new()
+	_bar_style(b)
+	b.name = "Bar_" + id
+	var box := HBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 3)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	b.add_child(box)
+	var pic := icon(str(TownBar.cfg.icons.get(id, id)))
+	if pic != null:
+		var tr := TextureRect.new()
+		tr.texture = pic
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(float(TownBar.cfg.icon), float(TownBar.cfg.icon))
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.name = "Icon"
+		box.add_child(tr)
+	else:                                                   # no picture yet (plan T2): a few letters stand in
+		var st := style_label(Label.new(), "quiet")
+		st.text = str(TownBar.cfg.stand_in.get(id, id.left(3).capitalize()))
+		st.name = "StandIn"
+		st.add_theme_color_override("font_color", col("heading"))
+		box.add_child(st)
+	var a := style_label(Label.new(), "text")
+	a.name = "A"
+	box.add_child(a)
+	var b2 := style_label(Label.new(), "text")
+	b2.name = "B"
+	box.add_child(b2)
+	bar_parts[id] = {"a": a, "b": b2, "box": box}
+	bar_items[id] = b
+	b.pressed.connect(func(): _bar_click(id))
+	b.mouse_entered.connect(func():
+		if _hover_id != id:
+			_hover_id = id
+			_hover_t = 0.0)
+	row.add_child(b)
+	return b
+
+
+func _bar_row(row: HBoxContainer) -> void:
+	row.add_theme_constant_override("separation", int(TownBar.cfg.gap))
+	var ver := style_label(Label.new(), "quiet")
+	ver.text = version_text.split(" · ")[0]
+	ver.name = "Version"
+	ver.tooltip_text = version_text
+	ver.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.add_child(ver)
+	var left := HBoxContainer.new()
+	left.name = "Left"
+	left.alignment = BoxContainer.ALIGNMENT_END
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", int(TownBar.cfg.gap))
+	row.add_child(left)
+	for id in TownBar.cfg.left:
+		for one in (TownBar.cfg.boats if id == "boats" else [id]):
+			_bar_item(left, str(one))
+	town_btn = _button(row, "", "", func():
+		field.show_town(Towns.next_active(), true))
+	town_btn.name = "Bar_town"
+	town_btn.custom_minimum_size = Vector2(float(TownBar.cfg.plate_width), 0)
+	town_btn.clip_text = true
+	town_btn.add_theme_color_override("font_color", col("heading"))
+	town_btn.add_theme_color_override("font_hover_color", col("heading"))
+	town_btn.add_theme_color_override("font_disabled_color", col("heading"))
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb: StyleBoxFlat = town_btn.get_theme_stylebox(state).duplicate()
+		sb.border_color = col("accent")
+		sb.set_border_width_all(1)
+		town_btn.add_theme_stylebox_override(state, sb)
+	bar_items["town"] = town_btn
+	town_btn.mouse_entered.connect(func():
+		if _hover_id != "town":
+			_hover_id = "town"
+			_hover_t = 0.0)
+	var right := HBoxContainer.new()
+	right.name = "Right"
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", int(TownBar.cfg.gap))
+	row.add_child(right)
+	for id in TownBar.cfg.right:
+		_bar_item(right, str(id))
+	clock_lbl = style_label(Label.new(), "quiet")
+	clock_lbl.name = "Clock"
+	row.add_child(clock_lbl)
+	menu_btn = _button(row, "Menu", "New game, saving, Test tools, how fast families arrive, the reach view, the keys.", func():
+		menu.visible = not menu.visible
+		if menu.visible:
+			_fill_saves())
+	_bar_style(menu_btn)
+	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+		map_panel.visible = not map_panel.visible)
+	map_btn.name = "MapLayersButton"
+	_bar_style(map_btn)
+
+
+func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void:
+	var P: Dictionary = bar_parts[id]
+	var btn: Button = bar_items[id]
+	btn.visible = shown
+	(P.a as Label).text = a
+	(P.a as Label).add_theme_color_override("font_color", col(a_col))
+	(P.b as Label).text = b
+	(P.b as Label).visible = b != ""
+	(P.b as Label).add_theme_color_override("font_color", col(b_col))
+	btn.custom_minimum_size = Vector2((P.box as HBoxContainer).get_combined_minimum_size().x + 2.0 * float(TownBar.cfg.pad), 0)
+
+
+func _bar_update() -> void:
+	var tb := Towns.book()
+	var many := Towns.ids().size() > 1
+	var F: Dictionary = field.bar_facts(Towns.active)
+	bar_facts = F
+	town_btn.visible = bool(tb.placed)
+	town_btn.text = "%s  ·  %d%s" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level), "  ›" if many else ""]
+	if int(F.level.points) > 0:
+		town_btn.text += "  +%d" % int(F.level.points)
+	town_btn.disabled = not many
+	var f: Dictionary = F.families
+	_bar_set("families", str(int(f.total)), str(int(f.free)), "text", "good" if int(f.free) > 0 else "quiet")
+	var room := int(F.room.room)
+	_bar_set("room", str(room), "", "short" if room <= 0 else "text")
+	var c: Dictionary = F.carriers
+	var want := int(c.waiting) > 0
+	_bar_set("porters", str(int(c.porters[0])), "/%d" % int(c.porters[1]), "short" if int(c.porters[0]) <= 0 and want else "good", "quiet", bool(c.on))
+	_bar_set("mules", str(int(c.mules[0])), "/%d" % int(c.mules[1]), "short" if int(c.mules[0]) <= 0 and want and int(c.mules[1]) > 0 else ("good" if int(c.mules[0]) > 0 else "quiet"), "quiet", bool(c.on))
+	var have := {}
+	for k in F.boats.list:
+		have[str(k.kind)] = k
+	for kind in TownBar.cfg.boats:
+		if have.has(kind):
+			_bar_set(str(kind), str(int(have[kind].free)), "/%d" % int(have[kind].total), "good" if int(have[kind].free) > 0 else "quiet", "quiet")
+		else:
+			_bar_set(str(kind), "", "", "text", "quiet", false)
+	Approval.ready()
+	var ap := int(field.shown_approval().score)
+	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
+	for need in cfg.needs:
+		var share := _need_share(need)
+		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+	var ch := int(F.coin.change)
+	_bar_set("coin", TownBar.short(int(F.coin.purse)), TownBar.signed(ch) if ch != 0 else "", "text", "good" if ch > 0 else "short")
+	for g in TownBar.cfg.materials:
+		var m: Dictionary = F.materials[g]
+		_bar_set(str(g), TownBar.short(int(m.spare)), "", "short" if int(m.spare) <= 0 else "text")
+	var ns: int = (F.stuck as Array).size()
+	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
+
+
+## A click on a number: the camera goes to the cause, or the production screen opens.
+func _bar_click(id: String) -> void:
+	var F := bar_facts
+	if F.is_empty():
+		return
+	var places := []
+	var words := ""
+	if id == "families" and not (F.families.free_at as Array).is_empty():
+		places = F.families.free_at
+		words = "A family with no trade lives here."
+	elif id in TownBar.cfg.boats:
+		places = [F.boats.at]
+		words = "The town's boats."
+	elif id == "stuck":
+		for s in F.stuck:
+			if s.has("at"):
+				places.append(s.at)
+		if not places.is_empty():
+			var k: int = int(_bar_cycle.get(id, 0)) % places.size()
+			var n := 0
+			for s in F.stuck:
+				if s.has("at"):
+					if n == k:
+						words = str(s.words)
+					n += 1
+	elif id in TownBar.cfg.materials or id == "coin" or cfg.production.bar_goods.has(id):
+		hover_panel.visible = false
+		_hover_id = ""
+		production.open(str(cfg.production.bar_goods.get(id, id)))
+		return
+	if places.is_empty():
+		return
+	var i: int = int(_bar_cycle.get(id, 0)) % places.size()
+	_bar_cycle[id] = i + 1
+	_bar_go(places[i], words)
+
+
+func _bar_go(at: Vector2, words: String) -> void:
+	if field.jump_to.is_valid():
+		field.jump_to.call(at)
+	if words != "":
+		toast(words)
+	hover_panel.visible = false
+	_hover_id = ""
+	_hover_shown = ""
+
+
+func bar_lines(id: String) -> Array:
+	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
+		var out := [{"text": detail(id), "kind": "text"}]
+		if cfg.production.bar_goods.has(id):
+			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": str(cfg.production.bar_goods[id])})
+		return out
+	return TownBar.lines(id, bar_facts, _of_town(), str(Towns.book().name))
+
+
+func _bar_fill_hover(id: String) -> void:
+	for ch in hover_box.get_children():
+		hover_box.remove_child(ch)
+		ch.queue_free()
+	var w := float(TownBar.cfg.hover_width)
+	var n := 0
+	for l in bar_lines(id):
+		var kind := str(l.get("kind", "text"))
+		var colour := col(kind if kind in ["good", "short", "quiet", "heading"] else "text")
+		if l.has("at") or l.has("open"):
+			var b := Button.new()
+			style_button(b)
+			b.text = str(l.text)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size = Vector2(w, 0)
+			b.name = "Line_%d" % n
+			b.add_theme_color_override("font_color", colour)
+			b.add_theme_color_override("font_hover_color", colour)
+			b.tooltip_text = str(TownBar.cfg.words.to_place if l.has("at") else TownBar.cfg.words.to_production)
+			if l.has("at"):
+				var at: Vector2 = l.at
+				var words := str(l.text).strip_edges()
+				b.pressed.connect(func(): _bar_go(at, words))
+			else:
+				var good := str(l.open)
+				b.pressed.connect(func():
+					hover_panel.visible = false
+					_hover_id = ""
+					_hover_shown = ""
+					production.open(good))
+			hover_box.add_child(b)
+		else:
+			var lb := style_label(Label.new(), kind if kind in ["quiet", "heading"] else "text")
+			lb.text = str(l.text)
+			lb.add_theme_color_override("font_color", colour)
+			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lb.custom_minimum_size = Vector2(w, 0)
+			lb.name = "Line_%d" % n
+			hover_box.add_child(lb)
+		n += 1
+
+
+## The hover panel: it opens under the item after a short wait and stays while the mouse is on the item or
+## on the panel, so its lines can be clicked.
+func _bar_hover(delta: float) -> void:
+	if _hover_id == "":
+		return
+	var b: Button = bar_items[_hover_id]
+	var mp := get_viewport().get_mouse_position()
+	var keep := float(TownBar.cfg.keep)
+	var on_item := b.is_visible_in_tree() and b.get_global_rect().grow(2.0).has_point(mp)
+	var on_panel := hover_panel.visible and hover_panel.get_global_rect().grow(keep).has_point(mp)
+	var between := hover_panel.visible and mp.y <= hover_panel.global_position.y and mp.y >= b.global_position.y and absf(mp.x - (b.global_position.x + b.size.x * 0.5)) < b.size.x * 0.5 + keep
+	if not on_item and not on_panel and not between and not hover_pin:
+		hover_panel.visible = false
+		_hover_id = ""
+		_hover_shown = ""
+		return
+	_hover_t += delta
+	if _hover_t < float(cfg.hover_delay) or _hover_shown == _hover_id or bar_facts.is_empty():
+		return
+	_hover_shown = _hover_id
+	_bar_fill_hover(_hover_id)
+	hover_panel.visible = true
+	hover_panel.reset_size()
+	var view := get_viewport().get_visible_rect().size
+	var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
+	hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)

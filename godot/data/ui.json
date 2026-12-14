@@ -111,6 +111,16 @@
    0.78,
    0.5
   ],
+  "good": [
+   0.53,
+   0.84,
+   0.58
+  ],
+  "short": [
+   0.98,
+   0.66,
+   0.3
+  ],
   "problem": [
    0.98,
    0.68,
@@ -184,6 +194,61 @@
    "fix_idle_more_sub": "The idle ones alone leave you %d short.",
    "fix_add": "Add %d more %s famil%s",
    "fix_add_sub": "One family supplies about %d."
+  }
+ },
+ "top_bar": {
+  "about": "Plan T1 (v1.201; scripts/town_bar.gd works the numbers out, game_ui.gd draws them): one thin row of pictures with numbers, the town's name on a plate in the middle. left / right: the items each side of the plate, in order ('boats' stands for one item for each kind in `boats` the town owns). materials: the building materials shown as what is spare (held less promised). icons: an item's picture when it is not under its own name in data/icons.json. stand_in: the few letters shown where an item has no picture yet (plan T2 makes them). icon = picture width; pad = space inside an item; gap = space between items; plate_width = the name plate; short_from: numbers from here up are written short (30385 = 30k); hover_width = a hover panel's width; keep = how far (points) the mouse may leave an item or its panel before the panel closes. on=false or --oldbar gives the bar from before v1.201 back.",
+  "on": true,
+  "left": ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"],
+  "right": ["coin", "stone", "wood", "lime", "tiles", "stuck"],
+  "materials": ["stone", "wood", "lime", "tiles"],
+  "boats": ["gozzo", "tartana", "leudo"],
+  "icons": {"room": "home", "gozzo": "fishing"},
+  "stand_in": {"porters": "Por", "mules": "Mul", "tartana": "Tar", "leudo": "Leu", "lime": "Lim", "tiles": "Til", "approval": "App", "stuck": "!"},
+  "icon": 26,
+  "pad": 7,
+  "gap": 4,
+  "plate_width": 200,
+  "short_from": 10000,
+  "hover_width": 400,
+  "keep": 10,
+  "words": {
+   "no_room": "%d families are waiting for a home and no approved plot is free",
+   "families": "Families%s: %d",
+   "free": "Free (no trade, not staffing anything): %d",
+   "free_none": "Free: none. Every family has a trade or a post.",
+   "trade": "  %s: %d",
+   "boatwrights": "  at the boatyard: %d",
+   "crews": "  outpost crews: %d",
+   "plain": "  carrying and building (no trade): %d",
+   "room": "Room for %d more in approved plots and houses.",
+   "room_none": "No room for more: approve more plots.",
+   "waiting": "%d families are waiting for a home.",
+   "porters": "Porters: %d free of %d today.",
+   "mules": "Mules: %d free of %d today.",
+   "carts": "Carts: %d free of %d today.",
+   "carry_off": "Carrying takes no carriers in this game (Test tools).",
+   "carry_waiting": "Goods left waiting for a carrier today: %d.",
+   "boat": "%s: %d free of %d",
+   "boat_free": "  %d free",
+   "no_boats": "The town has no boats.",
+   "no_dock": "No dock or pier yet: boats are beached.",
+   "coin": "Coin%s: %d",
+   "coin_day": "Yesterday: %s (everything earned less everything spent).",
+   "coin_rent": "Rent less upkeep, last rent day: %s.",
+   "materials": "Building materials%s",
+   "material": "%s: held %d, promised %d, spare %d",
+   "promised": "Promised = for houses approved to move up, and for towns being founded.",
+   "town": "%s: level %d of %d, %s",
+   "next": "Next, %s, still asks for:",
+   "next_done": "Next, %s: everything is there.",
+   "top": "The highest level.",
+   "points": "Development points to spend at the well: %d.",
+   "switch": "Click the name for the next town.",
+   "stuck": "Cannot go on: %d",
+   "click": "Click a line to go there.",
+   "to_production": "Click for the production graph.",
+   "to_place": "Click to go there."
   }
  },
  "min_contrast": {

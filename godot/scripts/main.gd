@@ -1942,6 +1942,7 @@ func _ready() -> void:
 			field.game_ui._fill_saves()
 		if arg.begins_with("--hover=") and field and field.game_ui:   # open a top-bar hover panel, for pictures
 			field.game_ui._hover_id = arg.trim_prefix("--hover=")
+			field.game_ui.hover_pin = true
 		if arg == "--uicheck" and field and field.game_ui:   # is anything off the screen or cut off? (U1)
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -3615,6 +3616,9 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	add_child(mi)
 	PlotField.version_text = VERSION
 	GameUI.icons_off = OS.get_cmdline_user_args().has("--noicons")
+	TownBar.ready()
+	if OS.get_cmdline_user_args().has("--oldbar"):            # plan T1: the top bar from before v1.201
+		TownBar.cfg.on = false
 	Towns.ready()
 	if OS.get_cmdline_user_args().has("--notowns"):
 		Towns.on = false
