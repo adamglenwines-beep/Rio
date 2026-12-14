@@ -121,9 +121,9 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   kept.
 
 - [ ] **R5 · Reach numbers, and two houses that are wrongly "too far".**
-  Adam wants the **chapel** reach and the **church** reach both raised to **400** (`godot/data/households.json`,
+  Adam wants the **chapel** reach raised to **300** and the **church** reach to **400** (`godot/data/households.json`,
   needs `chapel` 260 and `church` 300 today; these are walking effort: metres plus 8 for each metre climbed). The
-  shrine (`faith`, 180) stays. Claude's reading: both become 400; update `TUNING.md`.
+  shrine (`faith`, 180) stays. Update `TUNING.md`.
   He asked for this partly because of two houses in Porto Vecchio at v1.170 (20 families, a chapel placed a short
   way east of the piazza beside the lane):
   - a plain home at the east end of the row just above that lane, next to the chapel, says it is too far from the
@@ -132,9 +132,9 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   Both are a short walk on the map, so these look like the R3 faults (the piazza not joining the lanes round it,
   one hook-on point, or steps counted heavily), not real distance. After R3, build a test town laid out like this
   and report each house's effort to the stalls and to the chapel, before and after R3 and before and after the new
-  numbers. If either house is still out of reach at 400, find out why and fix the cause; do not just raise the
+  numbers. If either house is still out of reach at the new numbers, find out why and fix the cause; do not just raise the
   number again.
-  *Done when* the two numbers are 400, the test town's two houses reach the stalls and the chapel, and the review
+  *Done when* the chapel reach is 300 and the church reach 400, the test town's two houses reach the stalls and the chapel, and the review
   entry gives the efforts.
 
 - [ ] **R6 · No stone fill inside a block of lanes.**
