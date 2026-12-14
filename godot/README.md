@@ -2620,6 +2620,37 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.197 · Lime kiln and its smoke (14 Dec 2026; carrying and markets plan, E1)
+
+- **Merged branch `kit-limekiln`:** the lime kiln has its own model (a round rubble drum with iron hoops, a
+  dome, a chimney, an arched stoking mouth) in place of the stand-in box, and it smokes and glows on the days
+  it burns lime. The branch's own notes are in the section "Lime kiln model and its smoke" at the end of this
+  file.
+- **The merge.** Three files clashed: this file (both sections kept), `main.gd` (one line: the list of tests
+  that keep the window open; both kept) and `plot_field.gd` (the stone pad and terrace under a building: this
+  run's turned pads and the branch's smaller rubble pad for the kiln; both kept). New model and script
+  imported.
+- **Checked.** `--play --freshstart --smokecheck`: "Smoke check: PASS" and "Fresh start: PASS". In that game
+  the kiln was idle on the last day (the town held enough lime), as on the branch.
+- **A real burn day** (new check `--freshdays=12 --smokeburn`): the script only uses up the town's lime, as
+  house upgrades would; nothing forces the smoke. Next day the rules burn lime themselves: **day 13, the
+  kilns made 3 lime from 1 stone and 1 wood, and the kiln's smoke was on**. On day 15 the town held 6 lime
+  again, the kiln stood idle and the smoke was off. PASS, headless and in a real window.
+- **How the puffs look on the PC renderer (honest).** Seen for the first time here, close, from nearby and
+  from across the town (pictures below, taken on the burn day, not with `--kilnsmoke`). They read clearly as
+  smoke: a column of round puffs that starts darker and pinkish-grey at the chimney, pales to off-white as it
+  climbs and bends with the wind. The mouth glows orange and throws a warm patch on the ground, which looks
+  good. Weaker points: the puffs are hard-edged round blobs, so close up the column looks a little like
+  stacked cotton-wool balls, and the kink where the wind takes it is abrupt; from across the town the plume is
+  small and thin, visible if you look for it but not a landmark; the smoke casts no shadow. No puff clipped
+  through the model or flickered in the pictures. The kiln itself sits well on the slope and its stonework
+  matches the houses; it is small next to them (the stand-in's size was kept on purpose).
+- **Every rule test** 0 failed (55 files).
+- **Not done.** The puffs were not looked at in the browser build here (it cannot be opened from this
+  machine); the branch says it uses the kind of particles the browser draws.
+- **Pictures:** `docs/progress/v1.197/kiln-burning-close.jpg`, `kiln-burning-near.jpg`,
+  `kiln-burning-town.jpg`; the branch's own are in `docs/progress/limekiln/`.
+
 ## v1.196 · Land routes use roads and carts (14 Dec 2026; carrying and markets plan, D3)
 
 - **Before.** A route by land between two towns on one island was worked out over open ground on a 25 m grid,
@@ -3260,3 +3291,16 @@ Adam: refuse it, "because it's just not needed" (the piazza is open ground since
 - **Off switch:** flag `--pavinglanes`, or `lane.paving.on` false.
 - **Test:** `--play --freshstart --freshdays=N --pavingtest` (through the click path: across, refused with its
   reason; to the edge, kept; rule off, no red).
+
+## Lime kiln model and its smoke (14 Dec 2026, branch `kit-limekiln`; merged in v1.197)
+- **Model** `kit/props/buildings/lime_kiln.glb` (`tools/kit/props/buildings4.py`, manifest `data/kit_buildings4.json`),
+  at the stand-in's size (3.0 x 3.0 m, 4.6 m to the chimney cap): battered round rubble drum with iron hoops, a low
+  dome and a round chimney with soot at the top; a projecting front with an arched stoking mouth, a fire door leant
+  beside it, a hearth, lumps of burnt lime; brushwood faggots, a ladder, a basket of stone and a shovel. 4,692 triangles.
+- **Smoke** `scripts/kiln_smoke.gd`, numbers in `data/smoke.json`: toon-style particle puffs from the chimney (dark
+  near the fire, paling as they climb, lit in steps by the sun, eaten away at the edge as they age, drifting with
+  the wind), plus embers and a flickering warm light in the mouth. **Only on days the kiln burned lime**
+  (`book.kiln_last`: kilns minus idle ones), updated each rent day. CPUParticles3D, so the browser draws it too.
+- The kiln faces downhill (mouth on the low side) unless the player turned it; its pad is tucked under it in rubble
+  stone (was a light grey 3.2 m slab). Switch **Kiln smoke** in Test tools; flags `--nosmoke`, `--kilnsmoke` (every kiln
+  smokes, for pictures), `--smokecheck` (with `--freshstart`), `--camfront` (with `--camat`).

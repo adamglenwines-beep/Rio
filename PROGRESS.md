@@ -3521,6 +3521,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.197 · Lime kiln and its smoke (E1)
+- **What:** branch `kit-limekiln` merged: the kiln's own model, chimney smoke and mouth glow on days it burns lime. Parts F (fishing houses) and O (osteria house) added to the end of the plan at Adam's word.
+- **Checked:** smoke check PASS with fresh-start PASS; new `--smokeburn`: a kiln smokes on a real burn day (day 13, 3 lime made) and stops when idle (day 15); 55 rule test files 0 failed.
+- **Worse / to tune:** close up the puffs look like stacked cotton-wool balls; from across the town the plume is thin.
+- **Would tune next:** softer puff edges, a taller plume seen from far.
+
 ### v1.196 · Land routes use roads and carts (D3)
 - **What:** a land route between two towns follows drawn lanes and cart roads, goes by cart where a way with no steps joins the two ends, and may change over at a store house. The panel says who carries.
 - **Checked:** `land_roads_test.gd` 24 checks; `--landroadtest` PASS with the panel worked by input events (no road 4 mule trips 0.9 carrier-hours; whole road 2 cart trips 0.4; a day: 19 stone by cart; road broken: none by cart); 55 rule test files 0 failed; fresh-start game PASS; save test with a land route PASS.

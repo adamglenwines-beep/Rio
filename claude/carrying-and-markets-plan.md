@@ -490,7 +490,7 @@ roads and changeovers when Movers is on).
 
 Added by Adam on 14 Dec 2026. The work is already built on branch `kit-limekiln` (built 14 Dec, not merged).
 
-- [ ] **E1 · Merge the lime kiln and its smoke.**
+- [x] v1.197 **E1 · Merge the lime kiln and its smoke.**
   - Merge `origin/kit-limekiln` into `godot-v1`. The only expected conflict is `godot/README.md`, where both sides
     added a section at the end: keep both. If `plot_field.gd`, `main.gd` or `households.json` clash because of
     Part R, keep both changes.
@@ -911,6 +911,69 @@ What is in the repo for this:
   *Done when* a test founds a town on each spring by boat, houses go up on both plains with some standing a
   floor taller on the banks, a sea route runs between the two, an old save loads, and pictures show the island
   from the sea, each plain from above, and a town on a bank.
+
+---
+
+## Part F · Fishing houses, leudos, tuna and anchovies (the very last, after Part N)
+
+Added by Adam on 14 Dec 2026. Every choice is Adam's unless marked "Claude's pick". It uses the berths and water
+depth from Part H and the free-boats count from Part T. Each chunk is its own published version, with the usual
+rules.
+
+- [ ] **F1 · The production graph shows what is left over.**
+  - A fishing house feeds its own families first, quietly in the background. The graph shows only what is left
+    over, and the carried number matches it. Today it says +5 but transport 4; it should say +5 and 5 carried.
+  - The same at every level: a level N house feeds its N families quietly first.
+  - Crew families eat their own catch, tuna included. They never sell it to the market and buy it back.
+
+- [ ] **F2 · Fishing houses stop at level 4, and the boats change with the level.**
+  - Fishing houses reach level 4 at most. Other houses keep level 5.
+  - Level 1: 1 gozzo. Level 2: 2 gozzos. Level 3: 1 gozzo and 1 leudo (two families crew the leudo). Level 4:
+    2 leudos.
+  - A gozzo catches 5 fish. A leudo catches 10 fish plus 5 tuna. Tuna is a new food. All numbers in data.
+  - So level 1 gives 5 fish, level 2 gives 10, level 3 gives 15 fish and 5 tuna, level 4 gives 20 fish and
+    10 tuna.
+  - Claude's reading: tuna is the only deep-water fish for now; the data should allow a second one later.
+
+- [ ] **F3 · Upgrade requirements and boats.**
+  - Level 1 to 2 takes a free gozzo from the town's boats; no boatyard needed. No free gozzo is a hard stop: the
+    Upgrade button cannot be pressed.
+  - Level 2 to 3 and 3 to 4 need a boatyard in the town and a berth deep enough for a leudo (Part H's water depth
+    rule). The boatyard builds the leudo as part of the upgrade cost.
+  - All of these show on the fishing house's card as upgrade requirements, red until met, "Needs a free gozzo"
+    included. Free boats also show on the top bar.
+  - Old boats vanish on upgrade; they do not go back to the town's boats.
+  - If a house drops a level, its boats drop with it. A leudo turns back into a gozzo for free.
+  - The third food a level 3 house needs is expected from another town or from trade.
+
+- [ ] **F4 · Anchovy grounds and night fishing.**
+  - Anchovy grounds are special spots on the map, like shellfish spots (Claude's pick for where and how many).
+  - An anchovy fisher family is a house function on shore plots near a ground, like the shellfish family, with
+    its own colour and an anchovy stall.
+  - Claude's pick: anchovies are their own food, separate from fish.
+  - The anchovy gozzo goes out at night and comes back at dawn, with a lamp (lampara) glowing warm on the water.
+    Adam wants them to look lovely and a little cute. Take PC-renderer night pictures, close and from the town,
+    and say honestly how they look.
+
+---
+
+## Part O · The osteria as a house function (the very last, after Part F)
+
+Added by Adam on 14 Dec 2026. Every choice is Adam's unless marked "Claude's pick". Publish it as its own
+version, with the usual rules.
+
+- [ ] **O1 · An osteria house.**
+  - An osteria can also be a house function, picked like any other trade. The placeable osteria building stays
+    as it is.
+  - Only a house that touches a piazza or a piazzetta can be an osteria. Any other house does not offer the
+    choice, and its card says why ("must touch a piazza or piazzetta").
+  - It gets its own new trade colour, different from every colour in use.
+  - Out the front, on the piazza paving: tables and chairs, an awning over the door, and pot plants. Use the
+    kit's café table and chairs and planters; make an awning if there is none.
+  - Claude's pick: an osteria house works like the placeable osteria. It takes wine and serves the level 3
+    "osteria in reach" need, with the same reach.
+  - Take PC-renderer pictures of an osteria house on a piazza and on a piazzetta, close and from above, and say
+    honestly how they look.
 
 ---
 

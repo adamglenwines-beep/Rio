@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.196 · Land routes use roads and carts"
+const VERSION := "v1.197 · Lime kiln and its smoke"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -640,6 +640,33 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--smokecheck" and field:                 # the lime kilns smoke only on days they burned: check it against the rules, then with lime off
+			await get_tree().process_frame
+			var ok := true
+			var lines := []
+			for pass_ in ["as played", "kilns idle", "lime off"]:
+				if pass_ == "kilns idle":
+					for t in Towns.books:
+						Towns.book(int(t))["kiln_last"] = {"made": 0, "idle": 9, "why": "test"}
+					field.kiln_smoke_update()
+				if pass_ == "lime off":
+					Lime.on = false
+					field.services_changed()
+					await get_tree().process_frame
+				for rt in field.services_node.get_children():
+					if str(rt.get_meta("svc_kind", "")) != "lime_kiln" or rt.is_queued_for_deletion():
+						continue
+					var t := field.owner_town(rt.get_meta("svc_at"))
+					var kl: Dictionary = Towns.book(t).get("kiln_last", {}) if t >= 0 else {}
+					var ks = rt.get_node_or_null("Smoke")
+					var want: bool = Lime.on and int(kl.get("made", 0)) > 0
+					var got: bool = ks != null and ks.working and ks.puffs.emitting and ks.embers.visible
+					ok = ok and (want == got or (want and int(kl.get("idle", 0)) > 0))
+					lines.append("%s: town %d made %d idle %d -> smoke %s" % [pass_, t, int(kl.get("made", 0)), int(kl.get("idle", 0)), "on" if got else "off"])
+			for l in lines:
+				print("Smoke check: " + l)
+			print("Smoke check: %s" % ("PASS" if ok and not lines.is_empty() else "FAIL"))
+			get_tree().quit()
 		if arg == "--propcheck" and field:                  # overnight 7: which props each building of these kinds carries
 			await get_tree().process_frame
 			for root in field.services_node.get_children():
@@ -688,7 +715,12 @@ func _ready() -> void:
 			for kd in arg.trim_prefix("--camat=").split(","):
 				for sv in field.services:
 					if str(sv.kind) == kd:
-						views.append({"name": kd, "target": Vector3((sv.at as Vector2).x, float(sv.get("y", 0.0)) + 0.8, (sv.at as Vector2).y), "yaw": cyaw, "pitch": -26.0, "dist": dd, "fov": 50.0})
+						var vy := cyaw
+						if OS.get_cmdline_user_args().has("--camfront"):   # for pictures: yaw counted from the building's own front, however it was turned
+							for rt in field.services_node.get_children():
+								if rt.get_meta("svc_at", Vector2.INF) == sv.at and not rt.is_queued_for_deletion():
+									vy = cyaw + rad_to_deg((rt as Node3D).rotation.y)
+						views.append({"name": kd, "target": Vector3((sv.at as Vector2).x, float(sv.get("y", 0.0)) + 0.8, (sv.at as Vector2).y), "yaw": vy, "pitch": -26.0, "dist": dd, "fov": 50.0})
 						break
 			print("Cam at: %d views: %s" % [views.size(), ", ".join(views.map(func(v): return str(v.name)))])
 		if arg == "--layersclick" and field and field.game_ui:   # overnight 5: the Map layers button and its boxes, through the clicks
@@ -1680,6 +1712,8 @@ func _ready() -> void:
 		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
 			CartRoads.ready()
 			CartRoads.cfg.on = false
+		if arg == "--smokeburn" and field:                    # carts plan E1 (v1.197): with --freshstart --freshdays=12: days are played until a kiln burns lime; does it smoke that day?
+			_smoke_burn()
 		if arg == "--landroadtest" and field:                 # carts plan D3 (v1.196): with --freshstart, in a real window: a stone route by land along a cart road, set up by clicks
 			_landroad_test()
 		if arg == "--landrouteonly" and field and not Engine.has_meta("lro_done"):   # carts plan D3: for --savetest: a second town at Cala del Ceppo and a land route as an old save holds it
@@ -8395,6 +8429,68 @@ func _cartroad_test() -> void:
 ## Carts plan D2 (v1.195): in the scripted town, with houses going up: a cart shed is built through the real
 ## menu (Build, its group, its card, a click on the ground) and its card is opened by a click. The card must
 ## say how many building sites a cart reaches from a store house and how many loads went by cart.
+## Carts plan E1 (v1.197): --play --freshstart --freshquiet --freshdays=12 --smokeburn [--smokeshot=path]. The
+## game is played on a day at a time until the town's kilns burn lime (no test switch forces it). On that day
+## the kiln's smoke must be on; a picture is taken close up and from the town; then days go on until the
+## kilns stand idle, and the smoke must be off.
+func _smoke_burn() -> void:
+	if Engine.has_meta("sb_done"):
+		return
+	Engine.set_meta("sb_done", true)
+	var shot := ""
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--smokeshot="):
+			shot = wa.trim_prefix("--smokeshot=")
+	var kiln := func() -> Node3D:
+		for rt in field.services_node.get_children():
+			if str(rt.get_meta("svc_kind", "")) == "lime_kiln" and not rt.is_queued_for_deletion() and rt.has_node("Smoke"):
+				return rt
+		return null
+	var out := PackedStringArray()
+	var burned := -1
+	var idle_after := -1
+	var on_burn := false
+	var off_idle := false
+	out.append("the script uses up the town's lime, as house upgrades would (it held %d and its kilns stop at 6); nothing else is forced" % int(Trades.stock.get("lime", 0)))
+	Trades.stock["lime"] = 0
+	for d in 40:
+		_save_test_days(1)
+		for i in 3:
+			await get_tree().process_frame
+		var k: Node3D = kiln.call()
+		if k == null:
+			continue
+		var kl: Dictionary = Towns.book(field.owner_town(k.get_meta("svc_at"))).get("kiln_last", {})
+		var ks = k.get_node("Smoke")
+		var smoking: bool = ks.working and ks.puffs.emitting and ks.embers.visible
+		if OS.get_cmdline_user_args().has("--smokesay"):
+			print("Smoke burn: day %d: %s; lime %d" % [Records.today, str(kl), int(Towns.book(0).stock.get("lime", 0))])
+		if burned < 0 and int(kl.get("made", 0)) > 0 and int(kl.get("idle", 0)) == 0:
+			burned = Records.today
+			on_burn = smoking
+			out.append("day %d: the kilns made %d lime from %d stone and %d wood -> the kiln's smoke is %s" % [Records.today, int(kl.made), int(kl.get("stone", 0)), int(kl.get("wood", 0)), "ON" if smoking else "OFF (WRONG)"])
+			if shot != "":
+				var at: Vector2 = k.get_meta("svc_at")
+				var k_yaw := rad_to_deg(k.rotation.y)                 # (the kiln's node may be redrawn while the pictures are taken)
+				for v in [["close", 12.0, -8.0, 2.5], ["near", 26.0, -18.0, 3.0], ["town", 70.0, -28.0, 2.0]]:
+					cam.set_view({"target": Vector3(at.x, field.height(at.x, at.y) + float(v[3]), at.y), "yaw": 35.0 + k_yaw, "pitch": float(v[2]), "dist": float(v[1]), "fov": 50.0})
+					for i in 40:                                     # let the puffs climb
+						await get_tree().process_frame
+					get_viewport().get_texture().get_image().save_png(shot + str(v[0]) + ".png")
+		elif burned >= 0 and idle_after < 0 and int(kl.get("made", 0)) == 0:
+			idle_after = Records.today
+			off_idle = not smoking
+			out.append("day %d: the kilns stood idle (%s) -> the smoke is %s" % [Records.today, str(kl.get("why", "")), "off" if not smoking else "ON (WRONG)"])
+		if burned >= 0 and idle_after >= 0:
+			break
+	if burned < 0:
+		out.append("no kiln burned lime in 40 days")
+	if idle_after < 0:
+		out.append("the kilns never stood idle in the days played after the burn")
+	print("Smoke burn: %s\n  %s" % ["PASS" if on_burn and (off_idle or idle_after < 0) else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
 ## Carts plan D3: a second town on Capraia, at Cala del Ceppo, founded at once by the script (the site is
 ## filled; no lane is needed). Returns its town id, or -1.
 func _found_ceppo() -> int:

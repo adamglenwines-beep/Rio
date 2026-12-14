@@ -2569,6 +2569,35 @@ func lime_day(tid: int) -> void:
 		Records.note(tid, "lime", "kiln_made", int(r.made))
 		Records.note(tid, "stone", "kiln", int(r.stone))
 		Records.note(tid, "wood", "kiln", int(r.wood))
+	kiln_smoke_update(tid)
+
+
+## The lime kilns smoke, and glow in the mouth, only on days they burned: a town whose kilns made lime
+## today shows that many kilns working (book.kiln_last: kilns minus idle ones). tid = -1: every town.
+## --kilnsmoke: every kiln smokes (for pictures).
+func kiln_smoke_update(tid := -1) -> void:
+	var by_town := {}
+	for c in services_node.get_children():
+		if c.is_queued_for_deletion() or not c.has_node("Smoke") or str(c.get_meta("svc_kind", "")) != "lime_kiln":
+			continue
+		var t := owner_town(c.get_meta("svc_at"))
+		if tid >= 0 and t != tid:
+			continue
+		if not by_town.has(t):
+			by_town[t] = []
+		by_town[t].append(c.get_node("Smoke"))
+	for t in by_town:
+		var working := 0
+		if flag("--kilnsmoke"):
+			working = (by_town[t] as Array).size()
+		elif Play.on and int(t) >= 0 and Lime.on:
+			var kl: Dictionary = Towns.book(int(t)).get("kiln_last", {})
+			if int(kl.get("made", 0)) > 0:
+				working = (Towns.book(int(t)).get("kept", []) as Array).count("lime_kiln") - int(kl.get("idle", 0))
+		var i := 0
+		for ks in by_town[t]:
+			(ks as KilnSmoke).set_working(i < working)
+			i += 1
 
 
 ## L1: the ground heights under a piazza at `at`, as the land made them.
@@ -4578,6 +4607,7 @@ var courses_btn: Button
 var up_btn: Button
 var wl_btn: Button
 var lime_btn: Button
+var smoke_btn: Button
 var works_btn: Button
 var press_btn: Button
 var boats_btn: Button
@@ -4827,6 +4857,8 @@ func services_changed() -> void:
 		root.set_meta("svc_kind", str(s.kind))
 		root.set_meta("svc_at", s.at)                          # so a click on the drawn building finds it (service_under)
 		services_node.add_child(root)
+		if S.has("smoke") and KilnSmoke.on():                  # smoke and fire glow, shown on days it burns (kiln_smoke.gd)
+			root.add_child(KilnSmoke.make(str(S.smoke)))
 		if s.has("site"):                                      # a town being founded (T2)
 			_draw_town_site(root, s, mb)
 			continue
@@ -4862,16 +4894,16 @@ func services_changed() -> void:
 						var wp := root.to_global(o0)
 						placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
 			continue
-		var pad: float = float(C.services.pad)
+		var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
 		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
 		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
-			var pm := str(C.services.get("pad_material", "stone"))
+			var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
 			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
 		if s.has("base_low") or (bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0):   # G7: the terrace under a church on a slope; follow-on A: under any building on a slope
 			var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
 			var tt := float(s.y) - 0.08
 			var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
-			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), rb, Color.WHITE if s.has("base_low") else stone)
+			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2))), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 			var hw: Array = S.get("half", [pad, pad])
 			if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):
@@ -4886,6 +4918,8 @@ func services_changed() -> void:
 			root.rotation.y = yaw
 		elif int(s.get("turn", 0)) != 0 and not S.has("sit"):   # issue 14: turned by the player when placed
 			root.rotation.y += int(s.turn) * PI * 0.5
+		elif bool(S.get("face_downhill", false)) and hill:      # the lime kiln: its stoking mouth on the downhill side (a quarter turn at a time), unless the player turned it
+			root.rotation.y += snappedf(float(Sit.place(s.at, {"half": [1.5, 1.5]}, height).yaw), PI * 0.5)
 		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
 			var LG: Dictionary = C.services.stall_legs
 			var lg := Sit.legs(s.at, LG.feet, height)
@@ -4952,6 +4986,7 @@ func services_changed() -> void:
 					pcols = pcols.duplicate()
 					pcols["Terracotta"] = clay_colour(owner_town(s.at))
 				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
+	kiln_smoke_update()
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
 	for q in springs():
@@ -9003,6 +9038,11 @@ func _ui() -> void:
 		lime_btn.text = " Lime: %s " % ("on" if Lime.on else "off")
 		repaint()
 		refresh(false))
+	smoke_btn = _button(more_box, " Kiln smoke: %s " % ("on" if KilnSmoke.on() else "off"), "Smoke from the lime kiln's chimney and a glow in its mouth, only on days the kiln burned lime (data/smoke.json). Off = no smoke or glow. Looks only", func():
+		KilnSmoke.ready()
+		KilnSmoke.cfg["on"] = not bool(KilnSmoke.cfg.get("on", true))
+		smoke_btn.text = " Kiln smoke: %s " % ("on" if KilnSmoke.on() else "off")
+		services_changed())
 	works_btn = _button(more_box, " Mills and works: %s " % ("on" if Works.on else "off"), "S1: a mill grinds imported grain into flour for the bakers each rent day. Off = mills stand idle (bakers then have no flour unless it is bought ready ground)", func():
 		Works.on = not Works.on
 		works_btn.text = " Mills and works: %s " % ("on" if Works.on else "off")
