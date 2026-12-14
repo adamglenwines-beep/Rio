@@ -122,7 +122,8 @@ before porters; no locks and no carrying order.
 ## Part D · Carts and cart roads
 
 Today: 1 cart per cart shed, used before mules, only along a way with no steps from end to end (`cart_grade` 0.2).
-Steps end up on most lanes, so carts are rarely useful. Goods between towns go by boat only.
+Steps end up on most lanes, so carts are rarely useful. Between towns there are boat routes and, since C3, land
+routes; a land route ignores lanes and roads and never uses a cart (see D3).
 
 - [ ] **D1 · A cart road the player draws on purpose.**
   A second road tool beside the lane tool. A cart road never gets steps. It is refused where the ground is too
@@ -150,13 +151,28 @@ Steps end up on most lanes, so carts are rarely useful. Goods between towns go b
   *Done when* a test shows stone going quarry → store house by mule and store house → building site by cart, and
   the cart shed's card counts those trips.
 
-- [ ] **D3 · Carrying overland between towns.**
-  Goods may go between two towns on the same island by land as well as by boat: store house to store house, by
-  cart where a cart road joins them without a break, otherwise by mule (with a D2 changeover where it helps). The
-  route panel shows both, as it does for land against sea ("By land: … By sea: …"), and the player chooses. Sea
-  stays much the better choice for anything long or over rough ground.
-  *Done when* Porto Vecchio sends goods to Cala del Ceppo along a drawn cart road in the fresh-start game, and the
-  same route with the road broken falls back to mules or the boat.
+- [ ] **D3 · Land routes between towns use the roads and the carts.**
+  What exists today (read on 14 Dec at v1.170: `routes.gd`, `haul.gd`, `data/haul.json`, `plot_field.gd` near
+  `land_effort_between` and the route panel): a route can already go **by land** between two towns on one island
+  (`opts.land`). It has no boat and no upkeep, runs every day, cannot carry coin, and moves what the sending town's
+  carriers can take (`Haul.overland` → `Carrying.move`). The panel already shows "By land: … By sea: …" and lets
+  the player choose. But the land way is worked out over **open ground** on a 25 m grid, every metre counted 2.5
+  times as rough going plus the climb (`land_map`, `rough`, `cell`): it ignores lanes and cart roads altogether,
+  and it is carried by mules or porters only, never by cart (`by_land` and `overland` pass no cart effort).
+  The change:
+  - A land route follows the **drawn lanes and cart roads** where they join the two ends (store house to store
+    house when the route names stores, as K3 routes do). Road metres are not counted as rough going. Open ground is
+    still allowed where there is no road, at today's rough rate, so existing saves and routes keep working.
+  - Where a cart road joins the two ends without a break, the route goes **by cart** (carts first, as within a
+    town), and a D2 changeover at a store house is allowed part-way.
+  - The panel's "By land" line says who carries (cart, mule or porter) and uses the same effort the day's carrying
+    will use, so the comparison with the sea stays honest. Sea stays much the better choice for anything long or
+    over rough ground.
+  - The 25 m grid is too coarse for a 150 m road on Capraia: use the lane network for the road part, and keep the
+    grid only for open ground.
+  *Done when* in the fresh-start game Porto Vecchio sends stone to Cala del Ceppo by cart along a drawn cart road;
+  the panel's "By land" line shows cart trips and fewer carrier-hours than before the road was drawn; the same
+  route with the road broken falls back to mules; and an old save with a land route still loads and runs.
 
 **Left out on purpose (do not build):** wider roads (Adam may widen all roads and paths later); cart roads cut into
 steep hillsides; real cart, mule or people models (placeholder movers stay as they are, but should follow cart
