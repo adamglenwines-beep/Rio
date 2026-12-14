@@ -81,6 +81,7 @@ func _init() -> void:
 	var stall := svc("fish_stall", 160)
 	var sv := [store, stall, svc("wood_store", 30)]
 	var base := {"lanes": [lane(0, 900)], "houses": hs, "services": sv, "stock": {}}
+	Carrying.cfg.order.on = false                             # C2 (v1.193) cures this shortage by itself; the lock is tested without it
 	var free: Dictionary = T.work(base, hh)
 	var want := fish_from_store(free)
 	ok(want > 0, "with carrying free the store house passes fish to the stall (%d)" % want)
@@ -103,5 +104,8 @@ func _init() -> void:
 	var w2: Dictionary = T.work(base.merged({"carry": {"mules": 3, "queue": {}, "locks": {key: 1}}}, true), hh)
 	ok(fish_from_store(w2) == fish_from_store(w0), "switched off: as with no lock")
 	Carrying.cfg["locks"] = true
+	Carrying.cfg.order.on = true
+	var w3: Dictionary = T.work(base.merged({"carry": {"mules": 3, "queue": {}}}, true), hh)
+	ok(fish_from_store(w3) == want, "with the carrying order on (C2), the fish reaches the stall with no lock at all (%d of %d)" % [fish_from_store(w3), want])
 	print("Mule lock tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

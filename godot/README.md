@@ -2620,6 +2620,54 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.193 · Food is carried first (14 Dec 2026; carrying and markets plan, C2)
+
+- **The rule.** On a day with too little carrying, the shared carriers (carts, roaming mules, porters) take jobs
+  in a fixed order: **1 food on its way to the stalls**, from the maker or from a store house; **2 building
+  materials** to the town's stock (stone, wood, clay, tiles, lime) **and the work houses going up want**;
+  **3 everything else** (firewood for the wood store, pottery, clothing, wine, oil, fibre). There is no setting
+  for the player.
+- **What it replaces.** Before, carrying went first come, first carried, house by house in the order the houses
+  were built, and store houses passed goods to the stalls last of all. So a town's wood could take the whole
+  day's carrying and its fish sat in the store house (Adam's Porto Vecchio). Yesterday's waiting stone and wood
+  also went before today's food. Both are gone.
+- **A day with enough carrying is untouched.** The day is worked out once, as before. Only when something
+  waited for a carrier, or the building sites did not get their work, is it worked out again in order.
+- **Outside the order:** a family's own hands and a locked mule (v1.191). They carry only their own goods.
+- **The words.** On such a day the mule stable's and cart shed's cards add: "Too little carrying today, so it
+  went in order: food for the stalls 73 of 73; building materials 2 of 2; everything else 0 of 79."
+- **How it is done.** `Trades.work` now wraps the old day (`Trades._work`). On a short day it works the day out
+  with food alone (to measure the carrying food takes), then with food and building materials, then in full;
+  in the full run each class leaves alone what the earlier ones were measured to need, and class 3 also leaves
+  the building sites' work. `Carrying.move` takes the load's class; `Carrying.klass / set_order / ordered`.
+  Data: `data/carrying.json` `order` (`food_needs`, `materials`).
+- **Readings taken (Adam to confirm).** "Food" = goods that meet the food need (fish, shellfish, lemons,
+  focaccia, salted fish); wine and olive oil are "everything else". "Building materials" = stone, wood, clay,
+  tiles and lime going to the town's stock. Firewood going to the wood store is "everything else" even though
+  it is the same wood. Houses going up share second place with the materials.
+- **Off switch.** Test tools, "Carrying order (food first)", or `--nocarryorder`: first come, first carried.
+- **Checked.** New `tests/carry_order_test.gd` (21 checks): with one mule and no order 1 of 4 fish families
+  are fed; in order all 4, then 11 wood to the stock with 26 waiting, and the rest waits (the shared carriers
+  gave it 5 units from scraps of work too small for one more load of wood); with five mules food and materials
+  are all carried and some firewood waits; six houses going up keep their work; 180 wood waiting since
+  yesterday does not go before today's food. In the scripted game at day 60 with every carrier cut to a quarter
+  (`--carryordertest`, in a real window): **no order: 72 units of food waited and food stalls sold to 1 family;
+  in order: no food waited and they sold to 73 families**, building materials 2 of 2, the rest 0 of 79. The
+  stable's card was opened by a real mouse click and showed the line with no layout fault. `mule_locks_test`
+  18 checks. Every rule test 0 failed (52 files); fresh-start game PASS; save test PASS.
+- **No new player tool**, so nothing new to reach in the menu; the stable's card was opened by input events.
+- **Not done / honest notes.** A short day is now worked out four times instead of once (measured: about 10 ms
+  a time for a town of 28 houses, so about 40 ms on such a day). The speed review (S1) should look at it.
+  A scrap of carrying too small for one more load of an earlier class goes to a later class rather than
+  standing idle. With food first, the locked mule of v1.191 is needed less: its own example (fish in Porto
+  Vecchio) is now cured by the order alone. On a short day firewood is last, so a town short of carriers
+  now runs short of fuel rather than food.
+- **Found, not fixed (older than this chunk).** The save test at day 40 passes, but five days after loading the
+  purse is 3 coin apart (254 in the kept game, 257 in the loaded one); stocks, houses and families match. It is
+  the same with the carrying order switched off, so it was there before. At day 30 the two games match. Something
+  small that earns or costs coin after about day 37 (the first mule stable is built then) is not kept in a save.
+- **Picture:** `docs/progress/v1.193/stable-card-short-day.jpg` (its last sentence was reworded after the picture was taken: it now reads 'Houses going up get their carrying before the last group.').
+
 ## v1.192 · The Piazzetta card is in the Build menu (14 Dec 2026; carrying and markets plan, B5)
 
 - **The fault.** Since v1.186 a piazzetta could be drawn only by a test script. The Build menu lists a thing

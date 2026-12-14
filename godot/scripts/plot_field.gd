@@ -558,8 +558,11 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 	for h in plots.houses:
 		if h.has("pid"):
 			keys[Carrying.key_house(house_id(h))] = true
+	var going_up := 0                                        # mules plan C2: the work the town's building sites want comes before "everything else"
+	for st in sites:
+		going_up += 1 if int(house_town.get(st.id, 0)) == tid else 0
 	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
-		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables))}}
+		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables)), "site_want": float(going_up) * float(Carrying.cfg.site_work)}}
 
 
 ## Mules plan C1: how many mules a town has.
@@ -8637,6 +8640,11 @@ func _ui() -> void:
 	ml_btn = _button(more_box, " Mule locks: %s " % ("on" if bool(Carrying.cfg.get("locks", true)) else "off"), "Mules plan C1: a mule can be locked to one building from that building's card; it then carries only that building's goods. Off = every lock is ignored and all mules roam", func():
 		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
 		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
+		refresh(false))
+	var co_btn: Button
+	co_btn = _button(more_box, " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off"), "Mules plan C2: on a day with too little carrying, food for the stalls goes first, then building materials and building sites, then everything else. Off = as before v1.193: first come, first carried", func():
+		Carrying.cfg.order.on = not Carrying.ordered()
+		co_btn.text = " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off")
 		refresh(false))
 	Trades.ready()
 	var door_btn: Button

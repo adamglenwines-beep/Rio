@@ -343,6 +343,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A tool counts only when the player can reach it (v1.192).** Every placeable thing must be named in
   `play.json` `services` to appear in the Build menu. A chunk that adds a player tool is tested by sending
   mouse and key events through the real menu (`--b5test` is the pattern), never only by calling its function.
+- **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
+  the stalls first, then building materials and houses going up, then everything else. The player cannot
+  change it. A family's own hands and locked mules are outside the order.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.

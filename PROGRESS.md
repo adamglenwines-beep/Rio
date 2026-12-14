@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.193 · Food is carried first (C2)
+- **What:** on a day short of carrying, shared carriers take food for the stalls, then building materials and houses going up, then everything else. No player setting. A day with enough carrying is unchanged.
+- **Checked:** `carry_order_test.gd` 21 checks; `--carryordertest` at day 60 with carriers at a quarter: food sold to 73 families in order, 1 with no order; every rule test 0 failed (52 files); fresh-start game PASS; save test PASS.
+- **Readings:** food = the food need only (not wine or oil); materials = stone, wood, clay, tiles, lime to the stock; firewood to the wood store is "the rest".
+- **Worse / not done:** a short day is worked out four times (about 40 ms, not 10); fuel now runs short before food does.
+- **Would tune next:** whether firewood should rank above pottery and clothing within "everything else".
+
 ### v1.192 · The Piazzetta card is in the Build menu (B5)
 - **What:** `piazzetta` added to `play.json` `services`, so the card shows under Build > Town and water, with a price and its own picture. The panel's words follow the pointer while drawing; right-click and Esc start again; a refusal stays on screen.
 - **Checked:** `--b5test` in a real window, input events only: PASS. It drew a piazzetta, put a stall on it, and reached the piazzetta's market list, the main market's caps, the mule lock, the slipway and the second-well question the same way. Every rule test 0 failed; fresh-start game PASS; save test PASS.

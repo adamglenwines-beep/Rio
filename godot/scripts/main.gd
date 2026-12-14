@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.192 · The Piazzetta card is in the Build menu"
+const VERSION := "v1.193 · Food is carried first"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1664,6 +1664,11 @@ func _ready() -> void:
 			_b5_test()
 		if arg == "--mulelocktest" and field:                 # mules plan C1 (v1.191): with --freshstart: lock a mule to the store house from its card
 			_mulelock_test()
+		if arg == "--carryordertest" and field:               # mules plan C2 (v1.193): with --freshstart: a day short of carrying, with no order and in order
+			_carryorder_test()
+		if arg == "--nocarryorder":                           # mules plan C2: first come, first carried, as before v1.193
+			Carrying.ready()
+			Carrying.cfg.order.on = false
 		if arg == "--nomulelocks":                            # mules plan C1: every lock ignored
 			Carrying.ready()
 			Carrying.cfg["locks"] = false
@@ -8104,6 +8109,82 @@ func _b5_test() -> void:
 	ok = ok and b4
 	out.append("B4 second well or new town: %s" % b4_note)
 	print("B5 test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
+## Mules plan C2 (v1.193): the scripted game's own town on a day made short of carrying (every carrier does a
+## quarter of its work): with no order, then in order. Food must all be carried, then building materials,
+## and what waits must be the rest. The stable's card is opened by a click and must say so.
+func _carryorder_test() -> void:
+	if Engine.has_meta("co_done"):
+		return
+	Engine.set_meta("co_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	var keep := {"mule_work": Carrying.cfg.mule_work, "porter_work": Carrying.cfg.porter_work, "cart_work": Carrying.cfg.cart_work}
+	var cut := 0.25
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--carrycut="):
+			cut = float(wa.trim_prefix("--carrycut="))
+	for k in keep:
+		Carrying.cfg[k] = float(keep[k]) * cut
+	var food_goods := []
+	for g in Trades.cfg.goods:
+		if g != "about" and Carrying.klass(g, false, str(Trades.cfg.goods[g].get("need", ""))) == 1:
+			food_goods.append(g)
+	var read := func() -> Dictionary:
+		field.refresh(false)
+		var t: Dictionary = field.carry_tally(tid)
+		var fw := 0
+		for g in food_goods:
+			fw += int(t.get("goods", {}).get(g, {}).get("waited", 0))
+		var fed := 0
+		for st in field.trade_by.get(tid, {}).get("stalls", []):
+			if food_goods.has(str(st.good)):
+				fed += int(st.sold)
+		return {"tally": t, "food_waits": fw, "waiting": int(t.get("waiting", 0)), "fed": fed, "left": Carrying.left(t), "speed": field.site_carry_speed(tid)}
+	Carrying.cfg.order.on = false
+	var old: Dictionary = read.call()
+	Carrying.cfg.order.on = true
+	var now: Dictionary = read.call()
+	var B: Dictionary = now.tally.get("by_class", {})
+	var c1: Dictionary = B.get(1, {"carried": 0, "waited": 0})
+	var c2: Dictionary = B.get(2, {"carried": 0, "waited": 0})
+	var c3: Dictionary = B.get(3, {"carried": 0, "waited": 0})
+	var short: bool = int(old.waiting) > 0
+	var ok: bool = short and int(now.food_waits) == 0 and int(now.fed) >= int(old.fed) and (int(c2.waited) == 0 or int(c3.carried) <= 8) and now.tally.has("by_class")
+	var notes := PackedStringArray()
+	notes.append("%s, every carrier at %d%% of its work" % [str(b.name), int(cut * 100.0)])
+	notes.append("no order: %d units wait for a carrier, %d of them food; food sold at stalls to %d families" % [int(old.waiting), int(old.food_waits), int(old.fed)])
+	notes.append("in order: %d units wait, %d of them food; food sold to %d families; shared carriers took food %d of %d, building materials %d of %d, the rest %d of %d" % [int(now.waiting), int(now.food_waits), int(now.fed), int(c1.carried), int(c1.carried) + int(c1.waited), int(c2.carried), int(c2.carried) + int(c2.waited), int(c3.carried), int(c3.carried) + int(c3.waited)])
+	notes.append("houses going up at %d%% speed (no order: %d%%)" % [int(round(float(now.speed) * 100.0)), int(round(float(old.speed) * 100.0))])
+	var stable = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site") and str(sv.kind) == "mule_stable":
+			stable = sv
+	if stable != null and DisplayServer.get_name() != "headless":   # the card, opened by a real click
+		field.set_tool("select")
+		var sa: Vector2 = stable.at
+		await _in_look(sa, 25.0, 1.0)
+		await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(sa.x, field.height(sa.x, sa.y) + 1.0, sa.y)))
+		for i in 4:
+			await get_tree().process_frame
+		var txt := _all_label_text(field.picker)
+		var faults: int = field.game_ui.check(field.picker)
+		var says: bool = field.picker.visible and txt.contains("it went in order")
+		ok = ok and says and faults == 0
+		notes.append("a click on the mule stable opens its card, which %s (%d layout faults)" % ["says the day went in order" if says else "DOES NOT SAY SO", faults])
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--carryshot="):
+				for i in 4:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--carryshot="))
+	elif stable == null:
+		notes.append("the town has no mule stable, so no card to read")
+	for k in keep:
+		Carrying.cfg[k] = keep[k]
+	field.refresh(false)
+	print("Carry order test: %s:\n  %s" % ["PASS" if ok else ("FAIL" if short else "FAIL (the day was not short of carrying; try a smaller --carrycut=)"), "\n  ".join(notes)])
 	get_tree().quit()
 
 

@@ -6,6 +6,12 @@
  "mule_work": 40,
  "locks": true,
  "locks_about": "Mules plan C1 (v1.191): a mule can be locked to one building (a store house, a stall, a maker's house) from that building's card. A locked mule carries only goods going into or out of that building, even when idle; the others roam to any job as before. Kept in the town's book (mule_locks). false (or --nomulelocks, or Test tools) = every lock is ignored: all mules roam.",
+ "order": {
+  "about": "Mules plan C2 (v1.193): on a day with too little carrying, the shared carriers (carts, roaming mules, porters) take jobs in a fixed order: 1 food on its way to the stalls (goods that meet a need in food_needs, from the maker or from a store house), 2 building materials to the town's stock (the stored goods in materials) and the work building sites want, 3 everything else. Yesterday's waiting stone or wood no longer goes before today's food. A family's own hands and a locked mule are outside the order: they carry only their own. On a day with enough carrying for all, nothing changes. on=false (or --nocarryorder, or Test tools) = as before v1.193: first come, first carried, house by house, and store houses last.",
+  "on": true,
+  "food_needs": ["food"],
+  "materials": ["stone", "wood", "clay", "tiles", "lime"]
+ },
  "mules_per_stable": 3,
  "cart_work": 120,
  "carts_per_shed": 1,

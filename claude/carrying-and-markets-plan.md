@@ -417,7 +417,7 @@ before porters; no locks and no carrying order.
   took the day's carrying first. One mule locked to the store house fixes that.
   *Done when* a test repeats that shortage, locks one mule to the store house, and the fish reaches the stalls.
 
-- [ ] **C2 · A fixed carrying order.**
+- [x] v1.193 **C2 · A fixed carrying order.**
   Roaming carriers take jobs in this order: **food to stalls first, then building materials, then everything
   else.** No setting for the player. Claude's reading: the order covers the whole shared pool (roaming mules and
   porters), and yesterday's waiting stored goods no longer jump ahead of today's food.

@@ -84,9 +84,30 @@ static func start(porters: int, mule_count: int, cart_count := 0, locks := {}) -
 ## close every way; -1 = not worked out, no cart).
 ## Mules plan C1: `at` = the keys of the buildings this load leaves or reaches (see key_house, key_service):
 ## a mule locked to one of them carries it, before any cart, roaming mule or porter.
-static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0, at: Array = []) -> int:
+## Mules plan C2: `klass` = the load's place in the carrying order (1 food to the stalls, 2 building
+## materials, 3 the rest; 0 = outside the order). It matters only on a tally that carries an order
+## (see ordered): a class takes nothing from the shared carriers that an earlier class still has kept
+## for it, and in the measuring runs a later class takes nothing shared at all.
+static func move(tally: Dictionary, units: int, good: String, effort: float, own: Array = [], cart_effort := -1.0, at: Array = [], klass := 0) -> int:
 	if units <= 0:
 		return 0
+	var c := klass if tally.has("phase") else 0
+	var can := {"cart": float(tally.get("cart", 0.0)), "mule": float(tally.get("mule", 0.0)), "porter": float(tally.get("porter", 0.0))}
+	if c > 0:
+		if c > int(tally.phase):                               # a measuring run: this class is not carried yet
+			can = {"cart": 0.0, "mule": 0.0, "porter": 0.0}
+		else:
+			for k in range(1, c):                               # what the earlier classes have still kept for them
+				for x in can:
+					can[x] = maxf(0.0, float(can[x]) - maxf(0.0, float(tally.keep.get(k, {}).get(x, 0.0)) - float(tally.did.get(k, {}).get(x, 0.0))))
+			if c >= 3:                                          # the building sites' work comes before the rest
+				var s := float(tally.get("site_keep", 0.0))
+				for x in ["porter", "mule", "cart"]:
+					var cut := minf(s, float(can[x]))
+					can[x] = float(can[x]) - cut
+					s -= cut
+		if not tally.did.has(c):
+			tally.did[c] = {"cart": 0.0, "mule": 0.0, "porter": 0.0}
 	var w := weight(good)
 	var each := w * factor(effort)                              # by hand
 	var each_mule := w * mule_factor(effort)
@@ -113,32 +134,72 @@ static func move(tally: Dictionary, units: int, good: String, effort: float, own
 		G["locked"] = int(G.get("locked", 0)) + nl
 		tally.lock_did[k] = int(tally.lock_did.get(k, 0)) + nl
 		tally.used = float(tally.used) + float(nl) * each
+	var for_shared := left                                     # C2: what is left for the shared carriers (own hands and locked mules are outside the order)
 	if left > 0 and float(tally.get("cart", 0.0)) > 0.0 and cart_effort >= 0.0:
 		if is_inf(cart_effort):
 			tally.cart_blocked = int(tally.cart_blocked) + left
 		else:
 			var each_cart := w * cart_factor(cart_effort)
-			var nc := mini(left, int(floor(float(tally.cart) / each_cart + 0.0001)))
+			var nc := mini(left, int(floor(float(can.cart) / each_cart + 0.0001)))
 			tally.cart = float(tally.cart) - float(nc) * each_cart
+			if c > 0:
+				tally.did[c].cart = float(tally.did[c].cart) + float(nc) * each_cart
 			left -= nc
 			G.cart = int(G.cart) + nc
 			tally.by_cart = int(tally.by_cart) + nc
 			tally.used = float(tally.used) + float(nc) * each
-	if left > 0 and float(tally.mule) > 0.0:
-		var n2 := mini(left, int(floor(float(tally.mule) / each_mule + 0.0001)))
+	if left > 0 and float(can.mule) > 0.0:
+		var n2 := mini(left, int(floor(float(can.mule) / each_mule + 0.0001)))
 		tally.mule = float(tally.mule) - float(n2) * each_mule
+		if c > 0:
+			tally.did[c].mule = float(tally.did[c].mule) + float(n2) * each_mule
 		left -= n2
 		G.mule = int(G.mule) + n2
 		tally.used = float(tally.used) + float(n2) * each       # counted at the hand rate, so want and used compare
-	if left > 0 and float(tally.porter) > 0.0:
-		var n3 := mini(left, int(floor(float(tally.porter) / each + 0.0001)))
+	if left > 0 and float(can.porter) > 0.0:
+		var n3 := mini(left, int(floor(float(can.porter) / each + 0.0001)))
 		tally.porter = float(tally.porter) - float(n3) * each
+		if c > 0:
+			tally.did[c].porter = float(tally.did[c].porter) + float(n3) * each
 		left -= n3
 		G.porter = int(G.porter) + n3
 		tally.used = float(tally.used) + float(n3) * each
 	G.waited = int(G.waited) + left
 	tally.waiting = int(tally.waiting) + left
+	if c > 0 and tally.has("by_class"):                        # C2: what the shared carriers took of each class and what they left, for the day's line and the tests
+		var B: Dictionary = tally.by_class
+		if not B.has(c):
+			B[c] = {"carried": 0, "waited": 0}
+		B[c].carried = int(B[c].carried) + for_shared - left
+		B[c].waited = int(B[c].waited) + left
 	return units - left
+
+
+## Mules plan C2: is the carrying order in force?
+static func ordered() -> bool:
+	ready()
+	return bool(cfg.get("order", {}).get("on", false))
+
+
+## C2: a load's place in the order. `to_stock` = a stored good on its way to the town's stock (true), or a
+## good on its way to a stall or store house (false); `need` = the need that good meets.
+static func klass(good: String, to_stock: bool, need := "") -> int:
+	ready()
+	var O: Dictionary = cfg.get("order", {})
+	if to_stock:
+		return 2 if (O.get("materials", []) as Array).has(good) else 3
+	return 1 if (O.get("food_needs", []) as Array).has(need) else 3
+
+
+## C2: put an order on a fresh tally. `phase` = the last class carried in this run (1 and 2 are measuring
+## runs, 3 the day itself); `keep` = {class: {"cart", "mule", "porter"}} the work each earlier class used
+## when it was measured; `site_keep` = the work the building sites want, kept back from class 3.
+static func set_order(tally: Dictionary, phase: int, keep: Dictionary, site_keep: float) -> void:
+	tally["phase"] = phase
+	tally["keep"] = keep
+	tally["did"] = {}
+	tally["site_keep"] = site_keep
+	tally["by_class"] = {}
 
 
 ## Mules plan C1: a building's key for a lock: a house by its id, a placed thing by where it stands.
@@ -254,4 +315,12 @@ static func words(tally: Dictionary) -> String:
 		t += "\n%d of the mules %s locked to a building (%d roam free); the locked carried %d today." % [ln, "is" if ln == 1 else "are", int(tally.mules) - ln, did]
 	t += "\nToday's carrying: %d wanted, %d done" % [roundi(float(tally.want)), roundi(float(tally.used))]
 	t += "; %d left waiting." % int(tally.waiting) if int(tally.waiting) > 0 else "; nothing waits."
+	if tally.has("by_class"):                                  # C2: a short day, carried in order
+		var names := {1: "food for the stalls", 2: "building materials", 3: "everything else"}
+		var parts := PackedStringArray()
+		for k in [1, 2, 3]:
+			var B: Dictionary = tally.by_class.get(k, {})
+			if int(B.get("carried", 0)) + int(B.get("waited", 0)) > 0:
+				parts.append("%s %d of %d" % [names[k], int(B.carried), int(B.carried) + int(B.waited)])
+		t += "\nToo little carrying today, so it went in order: %s. Houses going up get their carrying before the last group." % "; ".join(parts)
 	return t
