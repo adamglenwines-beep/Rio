@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.200 · The dockhouse stands on a pier (H3)
+- **What:** the dockhouse is placed on a dock or pier (its end or a side), not on the shore; it is the harbour's fixed point: route boats, founding boats, the outpost boat and the trade ship come and go from beyond it, and carriers bring boat goods to its pier's landing. A harbour with no dockhouse uses its dock's end as before. Old-save dockhouses stay and count. A click on a dockhouse opens its own panel. Off switch in Test tools.
+- **Checked:** `--dockhousetest` PASS by input events through the real menu (placed on a drawn pier, raised by clicks through levels 2 to 5, routes moved to it, refusals, Remove tool); `dockhouse_test.gd` 18 checks; `--dockhouserules` PASS; 58 rule test files 0 failed; fresh-start PASS; save test PASS.
+- **Worse / not done:** raising is not checked for room (a level 5 house can end up partly over the beach); piles do not reach the bed in deep water; route lengths shift a little when the fixed point moves.
+- **Would tune next:** a room check when raising; the 4 m snap; the 6 m stand-off.
+
 ### v1.199 · Berths and water depth (H2)
 - **What:** a harbour has one berth for every 4.8 m of free deck side; a boat with no free berth waits a day; each boat needs so much water (gozzo any, tartana 2 m, leudo 3.5 m); a route is refused at a harbour too shallow, with the reason; the water is shaded by depth while the Pier tool is picked; a town with only a pier has a harbour.
 - **Checked:** `--berthtest` PASS by input events through the real menu; `berths_test.gd` 21 checks; `--oldroutetest` PASS; 57 rule test files 0 failed; fresh-start PASS; save test PASS.

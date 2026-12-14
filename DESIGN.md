@@ -381,7 +381,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   their berth (gozzo any water, tartana 2 m, leudo 3.5 m), so a harbour in a shallow bay must build its pier
   further out before a big boat can call. While the Pier tool is picked the water is shaded by depth. A pier
   built out from the shore is a town's harbour when it has no fixed dock. Routes from an old save are never
-  stopped by depth. The dockhouse on a pier follows (plan H3).
+  stopped by depth.
+- **The dockhouse stands on a pier (v1.200).** It is placed on a dock or pier, at its end or against a side,
+  never on the shore. It is the harbour's fixed point: when a town has one, its boats (routes, founding,
+  outpost, the trade ship) come and go from beyond it, and carriers bring their goods to its pier's landing.
+  A harbour with no dockhouse uses the far end of its first dock or pier, so a young town is not stuck. A
+  dockhouse from an old save stays where it is and counts. Quays are left for a later town level.
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
   both ends. Stone and timber no longer need a dock (this drops the earlier rule that heavy goods need a quay at

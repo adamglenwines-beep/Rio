@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.199 · Berths and water depth"
+const VERSION := "v1.200 · The dockhouse stands on a pier"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -8612,7 +8612,28 @@ func _dockhouse_rules() -> void:
 	field.set_tool("remove")
 	var gone: bool = field.remove_service((old.at as Vector2) + (old.dir as Vector2).normalized() * 3.0) and field.services.size() == n0 - 1
 	var back_end: bool = (field.sea_end_of(dock, 4.0) as Vector2).distance_to(none_end) < 0.01
-	var good: bool = none_ok and on_shore != "" and saved and same and fixed and counts and raised == "" and gone and back_end
+	# carriers bring the boats' goods to where the dockhouse's own pier meets the shore
+	var haul_ok := false
+	var haul_words := "no gentle shore found for a second pier"
+	var dock_spot: Vector2 = field.haul_spot(tid)
+	for ring in range(40, 420, 12):
+		for k in 48:
+			if haul_words.begins_with("no gentle"):
+				var c: Vector2 = (b.at as Vector2) + Vector2.from_angle(TAU * k / 48.0) * float(ring)
+				if absf(field.height(c.x, c.y)) > 1.5 or c.distance_to(dock.at) < 60.0:
+					continue
+				var sn: Dictionary = field.shore_snap(c)
+				if not bool(sn.ok) or (sn.at as Vector2).distance_to(dock.at) < 60.0:
+					continue
+				var pl: Dictionary = field.pier_plan(sn.at, (sn.at as Vector2) + (sn.dir as Vector2) * 16.8)
+				if str(pl.why) != "" or field.place_pier(pl) != "":
+					continue
+				var pr: Dictionary = field.services[-1]
+				var w3: String = field.place_service("dockhouse", (pr.at as Vector2) + (pr.dir as Vector2) * (Piers.length(int(pr.n)) + 1.0))
+				haul_ok = w3 == "" and dock_spot.is_equal_approx(dock.at) and (field.haul_spot(tid) as Vector2).is_equal_approx(pr.at)
+				haul_words = "a pier %.0f m from the dock with a dockhouse on its head ('%s'): goods for the boats go to that pier's landing: %s" % [(pr.at as Vector2).distance_to(dock.at), w3, haul_ok]
+	var good: bool = none_ok and on_shore != "" and saved and same and fixed and counts and raised == "" and gone and back_end and haul_ok
+	print("Dockhouse rules, carriers: %s" % haul_words)
 	print("Dockhouse rules: %s. No dockhouse: boats use the dock's end: %s. The new rule on the shore says '%s'. An old save's dockhouse at the shore (%.0f m from the dock): saved and read back the same: %s; it is the fixed point: %s; it counts as level 1: %s; raised: '%s'; taken away: %s, and boats use the dock's end again: %s" % [
 		"PASS" if good else "FAIL", none_ok, on_shore, (old.at as Vector2).distance_to(dock.at), same, fixed, counts, raised, gone, back_end])
 	get_tree().quit()
@@ -8799,6 +8820,7 @@ func _dockhouse_test() -> void:
 	# 6. raised to each level by the button on its panel
 	var levels := PackedStringArray()
 	var all_levels := true
+	var panel_faults := -1
 	for lv in range(2, int(Z.levels.size()) + 1):
 		field.set_tool("select")
 		field.close_picker()
@@ -8809,6 +8831,7 @@ func _dockhouse_test() -> void:
 			await get_tree().process_frame
 		if lv == 2:
 			await _dh_shot("2b-its-panel", h1, 0.0)
+			panel_faults = field.game_ui.check(field.picker) if field.picker != null and field.picker.visible else -1
 		var pressed: bool = field.picker != null and field.picker.visible and await _in_press("RaiseLevel", field.picker)
 		for fr in 4:
 			await get_tree().process_frame
@@ -8819,7 +8842,7 @@ func _dockhouse_test() -> void:
 	var far5: Vector2 = field.sea_end_of(bare, 5.0)
 	var g6: bool = all_levels and absf(far5.distance_to(h1.at) - (float(PlotField.dockhouse_size(5)[1]) + 5.0)) < 0.05
 	ok = ok and g6
-	var faults: int = field.game_ui.check(field.picker) if field.picker != null and field.picker.visible else -1
+	var faults: int = panel_faults
 	ok = ok and faults == 0
 	out.append("raised by clicks on its panel's button, level by level: %s; boats stand off beyond the bigger house: %s; the panel: %d layout faults" % [", ".join(levels), g6, faults])
 	await _dh_shot("7-level-5-from-above", h1, 80.0, -80.0, 180.0)

@@ -578,7 +578,7 @@ Adam's decisions (tick-box answers and his own words, 14 Dec):
   *Done when* tests show berths filling and a boat waiting for one, a leudo refused at a shallow pier and accepted
   once the pier is extended, and an old save's routes still running.
 
-- [ ] **H3 · The dockhouse stands on a pier and is the harbour's fixed point.**
+- [x] v1.200 **H3 · The dockhouse stands on a pier and is the harbour's fixed point.**
   Adam: the dockhouse is placed "not on shore but on a pier OR a quay". The dockhouse is placed on a pier (it snaps
   to the pier's side or head, deck to deck, facing along it; R8's facing rule does not apply to it). It is the
   harbour's **fixed point**: everything that asks for "the town's dock" (routes, trade post, founding, outposts,

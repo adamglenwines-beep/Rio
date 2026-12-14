@@ -2620,6 +2620,60 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.200 · The dockhouse stands on a pier (14 Dec 2026; carrying and markets plan, H3)
+
+- **Where it goes.** The dockhouse is no longer placed on the shore. It stands on a dock or a pier: click
+  just beyond the end and it stands on the head, running straight on; click beside the deck and it stands
+  against that side, running out at a right angle. It snaps to the nearest of these places within 4 m of the
+  click (`harbour.json` `dockhouse.snap`). The turning keys and the "door to the lane" rule (R8) do not apply
+  to it.
+- **A click anywhere else is refused with the reason:** "A dockhouse stands on a dock or pier, not on the
+  shore: click one (its end or its side)." Also refused: part of it over land, or no room (it would run into
+  a pier, a dock, another dockhouse or a building).
+- **Its footprint is its real size** at each level (`dockhouse.size`, read off the kit models: 6.7 by 7.8 m
+  at level 1 up to 17.4 by 15.8 m at level 5). The ghost while aiming shows that outline at deck height.
+- **It is the harbour's fixed point.** When a town has a dockhouse, its boats come and go from just beyond
+  the dockhouse's far edge: boats on routes, founding boats, the outpost boat, and the trade post's ship.
+  Carriers bring the boats' goods to where the dockhouse's own dock or pier meets the shore.
+- **A harbour with no dockhouse still runs** (Claude's reading, a question for Adam): boats use the far end
+  of the town's first dock or pier, exactly as before.
+- **Old saves.** A dockhouse already standing at the shore, or on a dock's end, stays where it is, still
+  counts (its level, its crane, its storage) and is the fixed point. It can still be raised and taken away.
+- **Berths.** A dockhouse takes the berths its footprint covers (one at a head; one or two on a side).
+- **A click on a dockhouse opens the dockhouse's panel**, not the pier's under it. (Found by the window
+  test: from level 3 up the click opened the pier's panel instead. Fixed.)
+- **A dock or pier cannot be taken away while a dockhouse stands on it:** "Take away the dockhouse that
+  stands on it first."
+- **Tested through the real menu by input events** (the standing rule since B5): `--dockhousetest`, in a
+  real window, after the whole scripted game: **PASS**. Build, Harbour, Dockhouse card. A click on the shore:
+  nothing built, with the reason. A 12 m pier drawn by clicks from the second town's dock; a click just
+  beyond its head: the dockhouse stood on the head (80 coin). The town's 4 sea routes then left from beyond
+  the dockhouse (29 m from where they did), found their way by sea and none stopped in 2 days. A click on
+  the dockhouse and "Raise to level N" pressed four times: levels 2, 3, 4 and 5, each with a picture. A
+  click beside the dock's walkway: a second dockhouse against its side at a right angle; the same spot again
+  refused ("no room"). Remove tool: the pier under the dockhouse was kept with the reason; the dockhouse was
+  taken away. The panel had 0 layout faults.
+- **Also checked.** `tests/dockhouse_test.gd` 18 checks; `--dockhouserules` in the real game (no window): no
+  dockhouse = boats use the dock's end; an old save's shore dockhouse saved and read back the same, is the
+  fixed point, counts as level 1, can be raised and taken away; with a dockhouse on a second pier 60 m off,
+  the boats' goods go to that pier's landing: PASS. Every rule test 0 failed (58 files); fresh-start game
+  PASS (its own dockhouse is placed by the new rule, on its dock's end as before); save test PASS.
+- **Off switch:** Test tools, "Dockhouse on a pier: on/off", or `--olddockhouse`, or `harbour.json`
+  `dockhouse.on_pier` false: it is placed as before v1.200 and boats use the dock's end.
+- **What got worse, and what is not done (honest).**
+  - **Raising a dockhouse is not checked for room.** It grows from 6.7 by 7.8 m to 17.4 by 15.8 m. In the
+    test's small bay the level 5 house ended up partly over the beach and close to the boatyard box (see
+    `level-5.jpg`). Placing checks room; raising does not.
+  - The kit's piles are 2.6 m long: in deeper water a dockhouse's piles do not reach the sea bed.
+  - A town may have more than one dockhouse; the one of the highest level is the fixed point.
+  - Moving the fixed point moves where routes start, so a route's length and days can change a little when
+    a dockhouse is built.
+  - The carriers' landing follows the dockhouse only for one placed by the new rule; with an old-save
+    dockhouse it stays at the town's first dock.
+  - No quays (left out on purpose by the plan).
+- **Pictures:** `docs/progress/v1.200/` (`scripted-dockhouse-on-its-dock.jpg`, `level-1-on-a-pier-head.jpg`,
+  `its-panel.jpg`, `level-2.jpg` to `level-5.jpg`, `level-5-from-above.jpg`, `on-a-dock-side.jpg`).
+
 ## v1.199 · Berths and water depth (14 Dec 2026; carrying and markets plan, H2)
 
 - **Berths.** A town's docks and piers have one berth for every 4.8 m of free deck side and one at the head

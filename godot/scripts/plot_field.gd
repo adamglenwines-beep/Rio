@@ -3096,9 +3096,31 @@ func building_colours(s: Dictionary) -> Dictionary:
 	return out
 
 
+var _haul_spot_memo := {}
+
+
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
+	var dh = _dockhouse_of(tid) if dockhouse_fixed() else null
+	if dh != null and str(dh.get("on", "")) == "pier":         # H3: where the dockhouse's own dock or pier meets the shore
+		var key := "%d:%d:%s" % [tid, services.size(), str(dh.at)]
+		if _haul_spot_memo.has(key):
+			return _haul_spot_memo[key]
+		var best = null
+		for grp in harbours():
+			var mine := false
+			for o in grp:
+				mine = mine or Piers.dist(Piers.line_of(o, dock_length() - Piers.head()), dh.at) <= float(Piers.cfg.joined_within)
+			if mine:
+				for o in grp:
+					if (str(o.kind) == "dock" or str(o.get("from", "")) == "shore") and (best == null or (o.at as Vector2).distance_to(dh.at) < (best.at as Vector2).distance_to(dh.at)):
+						best = o
+		if best != null:
+			d = best
+		if _haul_spot_memo.size() > 64:
+			_haul_spot_memo.clear()
+		_haul_spot_memo[key] = (d.at as Vector2) if d != null else (Towns.book(tid).at as Vector2)
 	return (d.at as Vector2) if d != null else (Towns.book(tid).at as Vector2)
 
 
