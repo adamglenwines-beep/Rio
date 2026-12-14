@@ -370,7 +370,7 @@ The plan and its rules are in `claude/island-run-plan.md`.
 - **Town A** is at the port cove (Porto Vecchio) on the east coast and runs along the coast from it.
   **Town 2's site** is Cala del Ceppo, about 140 m south. Villages stay separate: strict reach, no shared
   markets.
-- **Springs** are fixed spots (one at each town site, two inland). A well can only go on a spring.
+- **Springs** are fixed spots (on Capraia one at each town site; its two inland springs were removed on 14 Dec 2026 as too high to use). A well can only go on a spring.
 - **Resources are places on the map**, as in Manor Lords: stone (rock knolls on the east side of the ridge),
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch), vine slopes (the terraced east valleys). Each has a sign, except what can
