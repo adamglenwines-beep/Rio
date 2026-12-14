@@ -18,8 +18,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then four
-   smaller things from the same play session, R5 to R8).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then five
+   smaller things from the same play session, R5 to R9).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -179,6 +179,22 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* a test places a chapel, a store house, a mule stable, a shrine and a wood store beside a lane that
   runs at about 30 degrees to the map and each stands square to the lane with its door towards it; R turns one by
   hand; a save and load keeps every facing; and the review entry has pictures of the chapel and the store house.
+
+- [ ] **R9 · Boats use the boat ramp.**
+  Adam: "boat ramps don't work. They should have the boats arriving and leaving from them: there is no animation
+  and a boat just sits beached on it."
+  Today (`_draw_harbour`, `harbour.json` `slipway.boat`): the slipway is drawn with one gozzo fixed on it as part of
+  the piece. It is not a fishing family's boat and never moves. The fishing boats are drawn elsewhere on the shore
+  and sail by their own rule. The slipway's only effect is the landing rule (`landing_within`, 5 a boat, not 4).
+  The change: the fixed boat comes off. **One ramp holds one boat** (Adam). A fishing boat whose house is within
+  landing reach of a ramp takes it as its home (the nearest free ramp; one boat each): it rests on the ramp at
+  night, pitched along the slope with its keel on the skids (the rule in the slipway's data), slides down into the
+  water in the morning, sails as now, and is hauled back up in the afternoon. Boats with no free ramp beach beside
+  it as now. A ramp with no boat stands empty. No people are drawn. The landing rule and its numbers do not change.
+  *Done when* a few frames a second apart show a boat leaving a ramp in the morning and coming back up it in the
+  afternoon, a second boat by the same ramp beaching beside it, and an empty ramp where no fishing house is near.
+  (More on the ramp's look may be added here by Adam: it floats, and its top ends in a flat line. Check this file
+  again before starting R9.)
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
