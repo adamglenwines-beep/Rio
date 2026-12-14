@@ -18,6 +18,7 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults, do these first).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -25,6 +26,101 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
+
+---
+
+## Part R · Roads, built houses and the piazza (first)
+
+Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with him in a chat that read the code
+(`households.gd`, `trades.gd`, `plots.gd`, `plot_field.gd`, `play.gd` at commit 6b9511c). Adam calls R1 a
+**major issue**; it is the worse of the two faults. Do R1 before anything else in this file.
+
+### What happened in his game
+- The piazza had a row of houses along its top edge, one lane arriving at its left side and one at its right.
+  The fish stall, shrine and wood store stood by the left side.
+- A quarry house and a fishing house on the right of the row showed water "in reach" but "no lane joins this house
+  to the fish stall / shrine / wood store". Both open straight on to the piazza the stall stands on. One family
+  went without food while the stall had fish left over, and the fishing house's spare catch was wasted
+  ("no fish stall or store house in carrying reach").
+- He drew a lane across the paving from the left lane to the right end of the row. The quarry house was still cut
+  off (not explained: see R3).
+- He then drew a lane round the back of the row. **The built houses were planned again**: the row changed shape,
+  families fell from 6 to 4, the fishing houses lost their trade and fish went to 0%.
+
+### What the code does today
+- Houses are not stored. `plots.generate()` works every plot and house out again from the paths whenever a path
+  is added or deleted. A house is known only by its middle (`Play.plot_id`, `PlotField.house_id`: "x,y").
+- Issue 12 (v1.142) lets the records follow a plot that moves up to `replan_match_m` (3 m). A plot that a new lane
+  re-faces moves further than that, so its families, levels, trade, roof and stone are lost.
+- Approval is kept as spots (`Play.approved`); a plot is approved when a spot lies inside it, whatever shape the
+  new plan gives it.
+- Reach (`Households.house_efforts`, and `Trades.work` for carrying) is worked out only over lane points. A house or
+  a service hooks on to **one** lane point (`_attach`: the least effort to step on to, within `max_off_lane`), and
+  two lanes join only where their points come within `join` (3.5 m). A piazza adds no points, so lanes that end at
+  its opposite sides are two separate networks.
+- Issue 20 (v1.142) added one exception (`piazza_edge`): a door within 3 m of a piazza's edge walks straight across
+  to **the well**. Only wells get `edge_r` / `rim`, so stalls, the shrine, the wood store and store houses do not.
+
+- [ ] **R1 · Approved and built plots are fixed.**
+  Adam: "Game should save existing houses: not unapproved plots, but approved plots yes, and incredibly important
+  if they have been built."
+  Once a plot is approved it is stored as a fixed thing and saved with the game: its outline (footprint), which
+  way it faces, its town, and a permanent id that does not depend on where it sits. Everything the game keeps by
+  plot (families, levels, trade, roof, stone, upgrades, records) hangs off that id. The planner lays out only
+  ground that is not approved, and keeps clear of the fixed outlines. Adding, deleting or moving a lane, raising or
+  enlarging a piazza, drawing a piazzetta (B1) or placing a building never moves, reshapes, turns, downgrades or
+  empties an approved or built plot. Unapproved plots may be planned again freely, as now.
+  Deleting the lane a built house faces leaves the house standing (it may then be cut off, and its card says so).
+  Old saves load: their approved plots are fixed as first planned after the load (the issue 12 matching may be used
+  for that one step only).
+  Claude's reading: the id-by-middle and the 3 m matching are the fault, so they go for approved plots, not just get
+  a bigger distance.
+  *Done when* a test builds the fresh-start town, records every approved plot's outline, families, levels and
+  trades, then (a) draws a lane close behind a built row, (b) draws one beside it, (c) deletes and redraws a lane,
+  (d) enlarges the piazza and (e) saves and loads, and after each step every approved plot has the same outline
+  and the same records; and the review entry has before and after pictures of (a).
+
+- [ ] **R2 · A new lane goes round what is there.**
+  Adam chose this over refusing the lane or warn-then-allow: where a lane being drawn would run through an approved
+  or built plot or a placed building, it **wraps round it and hugs its outline**, as he says Manor Lords does. The
+  preview shows the lane as it will really run, before he finishes the path.
+  Claude's pick: where there is no room to go round (a gap narrower than a lane, or the far side is sea or a cliff),
+  that stretch shows red and the path cannot be finished there, as cart roads and docks do.
+  *Done when* a path clicked straight through a built row is drawn round the end of the row and joins on the far
+  side, the houses untouched (R1's test still passes), and a path with no way round is refused in red.
+
+- [ ] **R3 · A piazza is open ground for walking and carrying.**
+  Adam chose "open ground": for people and for carrying, the whole piazza counts as ground you can walk across,
+  the same as a lane. Every lane that arrives at its edge, every door on its edge and every stall or building
+  standing on it or at its edge are joined to each other straight across the paving (metres plus climb, at the lane
+  rate). The outline is meant to be convex (`PiazzaShape.meet` refuses a change that is not; check the ground-made base too), so a straight line between two points of it stays on the paving. This is the
+  issue 20 exception made general: for every need and for carrying (`house_efforts`, `Trades.work`, store house
+  links, carrier trips, movers), not just water.
+  It is not a real lane: no plots are planned from it (v1.169 fronts stay as they are), it costs nothing and the
+  paving looks the same.
+  Also: let a door or a service hook on to more than one nearby lane (at least one point of each separate network
+  within `max_off_lane`) and use whichever gives the least total effort. Today's single hook-on point can leave a
+  house cut off while a joined lane runs past its door. First find out, with a test laid out like Adam's town above,
+  why his lane across the paving did not join the quarry house; say what it was in `REVIEW.md`.
+  The house card must not say "no lane joins this house to the fish stall" for a house on the same piazza as the
+  stall. Where a house really is cut off, keep the message.
+  Carts (Claude's pick, Adam has not decided: ask at the end): a cart may cross the paving, but enters and leaves
+  only where a way without steps arrives.
+  The same rule serves piazzettas and second-well piazzas when part B builds them.
+  *Done when* a test with a lane at each side of a piazza, a stall by one side and houses on the far edge shows
+  those houses buying at the stall, reaching the shrine and wood store, and a fishing house there carrying its
+  catch to the stall, with no lane drawn across; and the fresh-start game's numbers are reported before and after
+  (reach will get easier: say by how much, and retune nothing without saying so).
+
+- [ ] **R4 · No lane across the paving.**
+  Adam: refuse it, "because it's just not needed". A path may start or end at a piazza's edge (as v1.165 corners
+  do) but a stretch across the paving shows red and is not kept. A lane already across a piazza in an old save is
+  left alone.
+  *Done when* a path clicked across the piazza is refused with a short reason, and one that ends at its edge is
+  kept.
+
+**Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
+unapproved plots are planned.
 
 ---
 
@@ -182,5 +278,6 @@ roads and changeovers when Movers is on).
 
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: the "near" distance for B4; whether the carrying order should be his to
+tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); what a lane should do
+where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
