@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--speedreview") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1712,6 +1712,14 @@ func _ready() -> void:
 		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
 			CartRoads.ready()
 			CartRoads.cfg.on = false
+		if arg == "--speedreview" and field:                  # SCRATCH (speed review): see _speed_review
+			_speed_review()
+		if arg == "--speedload" and field:                    # SCRATCH: load slot "speed" in a new process, then measure
+			if not Engine.has_meta("sl_started"):
+				Engine.set_meta("sl_started", true)
+				field.load_game("speed")
+			else:
+				_speed_review()
 		if arg == "--smokeburn" and field:                    # carts plan E1 (v1.197): with --freshstart --freshdays=12: days are played until a kiln burns lime; does it smoke that day?
 			_smoke_burn()
 		if arg == "--landroadtest" and field:                 # carts plan D3 (v1.196): with --freshstart, in a real window: a stone route by land along a cart road, set up by clicks
@@ -8429,6 +8437,348 @@ func _cartroad_test() -> void:
 ## Carts plan D2 (v1.195): in the scripted town, with houses going up: a cart shed is built through the real
 ## menu (Build, its group, its card, a click on the ground) and its card is opened by a click. The card must
 ## say how many building sites a cart reaches from a store house and how many loads went by cart.
+## ---------------------------------------------------------------- SCRATCH: the speed review (not for merging)
+func _sp_arg(name: String, dflt: String) -> String:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--%s=" % name):
+			return wa.trim_prefix("--%s=" % name)
+	return dflt
+
+
+## A town founded at once by the script on a site of an island (isle index, site index).
+func _sp_found(isle: int, site_i: int, spot := Vector2.INF) -> int:
+	var at := spot
+	if isle >= 0:
+		var S: Dictionary = Island.isles[isle].cfg.sites
+		var keys: Array = S.keys()
+		at = Vector2(S[keys[site_i]].at[0], S[keys[site_i]].at[1])
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and (sv.at as Vector2).distance_to(at) < 30.0:
+			return int(sv.get("town", 0))
+	Coin.purse += Coin.cost("fountain")
+	var n0: int = field.services.size()
+	var why: String = field.place_service("fountain", at)
+	if field.services.size() == n0:
+		print("Speed: the well at %s was refused: %s" % [str(at), why])
+		return -1
+	var site: Dictionary = field.services[-1]
+	if site.has("site"):
+		for i in 40:
+			if not Founding.done(site.site):
+				Founding.deliver(site.site, 999, 9999, true)
+		site.erase("site")
+		var nb := Towns.book(int(site.town))
+		Founding.found(nb, 0)
+		Boatyard.found(field.boat_book(int(site.town)), "")
+		field._save_services()
+		field.services_changed()
+		field.refresh(false)
+	return int(site.get("town", -1))
+
+
+## Lanes and approved plots round a town's well, and families until it has `want` (the script adds the
+## materials for their homes). Returns a spot beside a lane where plots are still unapproved (for the brush).
+func _sp_grow(tid: int, want: int) -> Vector2:
+	var well = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and Towns.is_well(str(sv.kind)) and well == null:
+			well = sv
+	var at: Vector2 = well.at
+	var dirs := []
+	for k in 24:
+		var d := Vector2.from_angle(TAU * k / 24.0)
+		var lo := 1e9
+		var hi := -1e9
+		for m in range(10, 100, 5):
+			var y: float = field.height_raw(at.x + d.x * m, at.y + d.y * m)
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+		if lo > 0.8:
+			dirs.append([hi - lo, d])
+	dirs.sort_custom(func(a, b): return a[0] < b[0])
+	var spare := Vector2.INF
+	var used := []
+	for e in dirs:
+		var d: Vector2 = e[1]
+		if used.any(func(u): return absf((u as Vector2).angle_to(d)) < 0.9) or used.size() >= 2:
+			continue
+		used.append(d)
+		var pts := [at + d * 12.0, at + d * 40.0, at + d * 70.0, at + d * 98.0]
+		field.plots.add_path(pts, false)
+		field.refresh()
+		field.show_town(tid)
+		field._hover_ok = true
+		var n := d.orthogonal()
+		var along := 14.0
+		while along < 62.0:
+			for sd in [-1.0, 1.0]:
+				field._hover = at + d * along + n * sd * 6.5
+				field._paint(false)
+			along += 4.0
+		if spare == Vector2.INF:
+			spare = at + d * 90.0 + n * 6.5
+	field.refresh(false)
+	var guard := 0
+	while Play.families(tid) < want and guard < want * 3:
+		guard += 1
+		field.show_town(tid)
+		if int(Play.room_by.get(tid, 0)) <= 0:
+			break
+		var hc := Play.home_cost(Play.families(tid))
+		for g in hc:
+			Towns.book(tid).stock[g] = int(Towns.book(tid).stock.get(g, 0)) + int(hc[g])
+		field.arrive({tid: 1})
+	field.show_town(int(Towns.ids()[0]))
+	return spare
+
+
+## One game day by the clock; with `frames` the engine draws a frame between ticks (so every per-frame job runs).
+func _sp_day(frames: bool) -> void:
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var ticks := 60
+	var d0 := Coin.rent_days
+	var guard := 0
+	while Coin.rent_days == d0 and guard < ticks * 3:
+		guard += 1
+		field._play_tick(day_s / ticks)
+		if frames:
+			await get_tree().process_frame
+	for tid in Towns.ids():                                    # the player approves every ready house, each day
+		if field.ready_houses(tid).size() > 0:
+			field.approve_all_upgrades(tid)
+
+
+func _sp_table(title: String, rows: Array, unit: String) -> String:
+	var t := "## %s\n" % title
+	for r in rows:
+		t += "%-52s %9.2f %s   (x%d)\n" % [str(r[0]), float(r[1]), unit, int(r[2])]
+	return t
+
+
+func _sp_count(n: Node) -> int:
+	var c := 1
+	for k in n.get_children():
+		c += _sp_count(k)
+	return c
+
+
+## The size of every list and dictionary a thing holds (name -> entries), and the bytes of the big ones.
+func _sp_sizes(tag: String, o: Object, props: Array, into: Dictionary) -> void:
+	for p in props:
+		var nm := str(p.name)
+		var v = o.get(nm)
+		var ty := typeof(v)
+		if ty == TYPE_DICTIONARY or ty == TYPE_ARRAY or (ty >= TYPE_PACKED_BYTE_ARRAY and ty <= TYPE_PACKED_VECTOR4_ARRAY):
+			var n: int = v.size()
+			if n > 0:
+				into["%s.%s" % [tag, nm]] = n
+
+
+func _sp_snapshot() -> Dictionary:
+	var out := {}
+	out["mon.objects"] = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	out["mon.nodes"] = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	out["mon.orphan_nodes"] = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	out["mon.resources"] = int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	out["mon.memory_mb"] = int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
+	out["field.nodes"] = _sp_count(field)
+	for c in field.get_children():
+		out["fieldnode.%s" % str(c.name)] = _sp_count(c)
+	_sp_sizes("field", field, field.get_script().get_script_property_list(), out)
+	_sp_sizes("main", self, get_script().get_script_property_list(), out)
+	if field.game_ui:
+		_sp_sizes("ui", field.game_ui, field.game_ui.get_script().get_script_property_list(), out)
+		out["ui.nodes"] = _sp_count(field.game_ui)
+	if field.movers:
+		_sp_sizes("movers", field.movers, field.movers.get_script().get_script_property_list(), out)
+		out["movers.nodes"] = _sp_count(field.movers)
+	for nm in ["records", "towns", "play", "routes", "voyages", "chart", "sea_lanes", "trades", "coin", "outposts", "boatyard", "households", "carrying", "haul", "cart_roads", "origins", "keeping", "approval", "growth", "plots", "save_game", "upgrades", "uses", "limits", "market", "island", "movers", "levelling", "founding", "lime", "works"]:
+		var path := "res://scripts/%s.gd" % nm
+		if not ResourceLoader.exists(path):
+			continue
+		var sc: Script = load(path)
+		for p in sc.get_script_property_list():
+			var v = sc.get(str(p.name))
+			var ty := typeof(v)
+			if ty == TYPE_DICTIONARY or ty == TYPE_ARRAY:
+				if v.size() > 0:
+					out["%s.%s" % [nm, str(p.name)]] = v.size()
+					if nm in ["records", "chart", "sea_lanes", "play", "towns", "routes"]:
+						out["%s.%s.bytes" % [nm, str(p.name)]] = var_to_bytes(v).size()
+	out["game.families"] = Play.arrived
+	out["game.houses"] = field.plots.houses.size()
+	out["game.approved"] = Play.approved.size()
+	out["game.services"] = field.services.size()
+	out["game.towns"] = Towns.ids().size()
+	out["game.day"] = Records.today
+	return out
+
+
+## --play --freshstart --freshquiet --freshdays=N --speedreview --speedtowns=1|2|3 [--speeddays=D] [--speedout=prefix]
+## or (a second process) --play --speedload [--speeddays=D] [--speedout=prefix]
+func _speed_review() -> void:
+	if Engine.has_meta("sp_done"):
+		return
+	Engine.set_meta("sp_done", true)
+	var loaded: bool = OS.get_cmdline_user_args().has("--speedload")
+	var towns := int(_sp_arg("speedtowns", "1"))
+	var days := int(_sp_arg("speeddays", "0"))
+	var outp := _sp_arg("speedout", "")
+	var fams := int(_sp_arg("speedfams", "20"))
+	var rep := ""
+	for i in 6:
+		await get_tree().process_frame
+	var spare := Vector2.INF
+	if not loaded:
+		var t1 := int(Towns.ids()[0])
+		for sv in field.services:                                 # a spot beside the first town's lane that is not yet approved
+			pass
+		if towns >= 2 and not OS.get_cmdline_user_args().has("--speednoceppo"):
+			var t2 := _sp_found(0, 1)
+			spare = _sp_grow(t2, fams)
+		if towns >= 3:
+			var t3 := -1
+			for tid in Towns.ids():
+				if tid != t1 and field.isle_at(Towns.book(tid).at) != 0:
+					t3 = tid                                             # the fresh-start game founded one on another island already
+			if t3 >= 0:
+				var sp3 := _sp_grow(t3, fams)
+				if spare == Vector2.INF:
+					spare = sp3
+		field.refresh()
+	var who := PackedStringArray()
+	for tid in Towns.ids():
+		who.append("%s %d families" % [str(Towns.book(tid).name), Play.families(tid)])
+	rep += "# Speed run: %s; towns: %s; houses %d, approved plots %d, buildings %d, day %d\n" % ["LOADED in a new process" if loaded else "built by the script", ", ".join(who), field.plots.houses.size(), Play.approved.size(), field.services.size(), Records.today]
+	# 1. the night: 8 days, no frames between
+	for i in 2:
+		await _sp_day(false)
+	Probe.reset()
+	var nd := 8
+	var t0 := Time.get_ticks_usec()
+	for i in nd:
+		await _sp_day(false)
+	var per_day := float(Time.get_ticks_usec() - t0) / 1000.0 / nd
+	rep += "\nwhole game day with no frames drawn: %.1f ms a day\n" % per_day
+	rep += _sp_table("rent day, by job (ms a day)", Probe.table(nd, "D/") + Probe.table(nd, "d/"), "ms")
+	rep += _sp_table("refresh, by step (ms a day; a day may refresh more than once)", Probe.table(nd, "R/") + Probe.table(nd, "r/"), "ms")
+	rep += _sp_table("families' day inside refresh (ms a day)", Probe.table(nd, "h/"), "ms")
+	rep += "autosave file: %d bytes\n" % FileAccess.get_file_as_string(SaveGame.path("auto")).length()
+	# 2. one refresh on its own, and one with replanning
+	Probe.reset()
+	field.refresh(false)
+	rep += _sp_table("one refresh(false), as rent day ends with (ms)", Probe.table(1, "R/") + Probe.table(1, "r/") + Probe.table(1, "h/"), "ms")
+	Probe.reset()
+	field.refresh()
+	rep += _sp_table("one refresh() with the plots planned again (ms)", Probe.table(1, "R/") + Probe.table(1, "r/") + Probe.table(1, "h/"), "ms")
+	# 3. one brush stroke that approves a plot
+	if spare != Vector2.INF:
+		var base := spare
+		var bt: int = field.owner_town(base, true)
+		var bd := (base - (Towns.book(bt).at as Vector2)).normalized()
+		var cands := [base]
+		for hq in field._usable:                                 # planned plots nobody has approved yet
+			if hq.kind != "annex" and not Play.is_approved(hq):
+				cands.append(hq.m)
+		var tr := -1
+		for cand in cands:
+			if tr >= 2:
+				break
+			spare = cand
+			tr += 1
+			var a0 := Play.approved.size()
+			field.show_town(field.owner_town(spare, true))
+			field._hover_ok = true
+			field._hover = spare + Vector2(0.0, 0.0)
+			var st := field.owner_town(spare, true)
+			if tr >= 1:                                             # as in Adam's game: a family is waiting for a plot, so the stroke works the whole town out again
+				Play.waiting_by[st] = int(Play.waiting_by.get(st, 0)) + 1
+			Probe.reset()
+			var b0 := Time.get_ticks_usec()
+			field._paint(false)
+			var ms := float(Time.get_ticks_usec() - b0) / 1000.0
+			rep += "\nbrush stroke %d (%s): %.1f ms; plots approved by it: %d\n" % [tr + 1, "nobody waiting" if tr == 0 else "a family waiting for a plot", ms, Play.approved.size() - a0]
+			rep += _sp_table("inside the stroke", Probe.table(1, "R/") + Probe.table(1, "r/").slice(0, 8) + Probe.table(1, "h/"), "ms")
+			if Play.approved.size() == a0:
+				tr -= 1                                              # nothing there to approve: try the next spot
+		field.show_town(int(Towns.ids()[0]))
+	# 4. the ordinary frame
+	for i in 20:
+		await get_tree().process_frame
+	Probe.reset()
+	var nf := 200
+	var f0 := Time.get_ticks_usec()
+	for i in nf:
+		await get_tree().process_frame
+	rep += "\nordinary frames (no window, nothing drawn): %.2f ms a frame in all\n" % (float(Time.get_ticks_usec() - f0) / 1000.0 / nf)
+	rep += _sp_table("PlotField._process, by job (ms a frame)", Probe.table(nf, "f/"), "ms")
+	var others := {"main": self, "game_ui": field.game_ui, "movers": field.movers, "camera": cam}
+	for nd2 in get_tree().root.find_children("*", "", true, false):
+		var scn := str(nd2.get_script().resource_path).get_file() if nd2.get_script() != null else ""
+		if scn in ["sea.gd", "view_fader.gd", "kiln_smoke.gd"] and not others.has(scn):
+			others[scn] = nd2
+	for k in others:
+		var o = others[k]
+		if o == null or not o.has_method("_process"):
+			continue
+		var c0 := Time.get_ticks_usec()
+		for i in 100:
+			o._process(0.016)
+		rep += "%-52s %9.3f ms a frame (called 100 times by hand)\n" % ["_process of " + str(k), float(Time.get_ticks_usec() - c0) / 1000.0 / 100.0]
+	# 5. the long run
+	var snap0 := _sp_snapshot()
+	var rows := []
+	if days > 0:
+		var cols := ["day", "day ms", "rent ms", "refresh ms", "autosave ms", "records ms", "frame ms", "objects", "nodes", "orphans", "resources", "MB", "save bytes", "families", "houses"]
+		rep += "\n## the long run: one process, %d days, a frame drawn between ticks\n%s\n" % [days, " | ".join(cols)]
+		var done := 0
+		while done < days:
+			Probe.reset()
+			var l0 := Time.get_ticks_usec()
+			var frames0 := Engine.get_process_frames()
+			for i in 10:
+				await _sp_day(true)
+			done += 10
+			var wall := float(Time.get_ticks_usec() - l0) / 1000.0
+			var fr := maxi(1, Engine.get_process_frames() - frames0)
+			var rent := float(Probe.sums.get("D/rent day TOTAL", 0)) / 1000.0
+			var row := [Records.today, wall / 10.0, rent / 10.0, float(Probe.sums.get("d/17 REFRESH (day turn)", 0)) / 10000.0, float(Probe.sums.get("d/09 AUTOSAVE", 0)) / 10000.0, float(Probe.sums.get("d/16 records", 0)) / 10000.0,
+				(wall - rent) / fr, int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)),
+				int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), FileAccess.get_file_as_string(SaveGame.path("auto")).length(), Play.arrived, field.plots.houses.size()]
+			rows.append(row)
+			var line := "%d | %.0f | %.0f | %.0f | %.0f | %.1f | %.2f | %d | %d | %d | %d | %d | %d | %d | %d" % row
+			rep += line + "\n"
+			print("Speed: " + line)
+		var snap1 := _sp_snapshot()
+		rep += "\n## what grew over the long run (start -> end), biggest growth first\n"
+		var grew := []
+		for k in snap1:
+			var a := int(snap0.get(k, 0))
+			var b := int(snap1[k])
+			if b != a:
+				grew.append([k, a, b, float(b - a) / maxf(1.0, float(a))])
+		grew.sort_custom(func(x, y): return absi(int(x[2]) - int(x[1])) > absi(int(y[2]) - int(y[1])))
+		for g in grew:
+			rep += "%-44s %10d -> %10d\n" % [str(g[0]), int(g[1]), int(g[2])]
+		Probe.reset()
+		field.refresh(false)
+		rep += _sp_table("one refresh(false) at the end of the long run (ms)", Probe.table(1, "R/") + Probe.table(1, "r/") + Probe.table(1, "h/"), "ms")
+		if not loaded:
+			rep += "saved to slot 'speed': %s\n" % str(SaveGame.save(field, "speed"))
+	rep += "\n## sizes now\n"
+	var sn := _sp_snapshot()
+	var ks: Array = sn.keys()
+	ks.sort()
+	for k in ks:
+		rep += "%-44s %10d\n" % [str(k), int(sn[k])]
+	print(rep)
+	if outp != "":
+		var f := FileAccess.open(outp, FileAccess.WRITE)
+		f.store_string(rep)
+		f.close()
+	get_tree().quit()
+
+
 ## Carts plan E1 (v1.197): --play --freshstart --freshquiet --freshdays=12 --smokeburn [--smokeshot=path]. The
 ## game is played on a day at a time until the town's kilns burn lime (no test switch forces it). On that day
 ## the kiln's smoke must be on; a picture is taken close up and from the town; then days go on until the

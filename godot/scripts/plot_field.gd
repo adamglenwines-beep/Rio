@@ -273,6 +273,8 @@ func _ready() -> void:
 ## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
 ## is kept and only what stands on it is worked out again.
 func refresh(replan := true) -> void:
+	var _p0 := Probe.now()
+	var _pp := Probe.now()
 	sync_pads()
 	_route_obs = null
 	_dbg = []
@@ -287,6 +289,7 @@ func refresh(replan := true) -> void:
 		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
 		plots.fixed = Play.fixed_list() if Play.on and Play.fix_on else []      # R1: approved and built plots are stored, never planned again
 		plots.generate()
+		_pp = Probe.add("r/01 plan plots (only when replanning)", _pp)
 		_planned = plots.houses
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
@@ -296,8 +299,10 @@ func refresh(replan := true) -> void:
 				SaveGame.moved = mv
 	if Play.on:
 		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
+		_pp = Probe.add("r/02 store plots", _pp)
 	_empty = []
 	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
+	_pp = Probe.add("r/03 keep clear of buildings", _pp)
 	_usable = usable
 	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
 		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
@@ -310,6 +315,7 @@ func refresh(replan := true) -> void:
 		var was_arrive := _arrive_refresh
 		_move_settlers(usable)
 		var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+		_pp = Probe.add("r/04 settle families", _pp)
 		_arrivals = {}
 		if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
 			_settler_stage = true
@@ -337,8 +343,11 @@ func refresh(replan := true) -> void:
 	else:
 		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
 	var t1 := Time.get_ticks_msec()
+	_pp = Probe.add("r/05 house levels", _pp)
 	_lane_heights()
+	_pp = Probe.add("r/06 lane heights", _pp)
 	_floors()
+	_pp = Probe.add("r/07 floors", _pp)
 	if _replanned:
 		_shore = {}
 	if Play.on:                                               # the game: functions first, the families' day depends on them
@@ -347,25 +356,39 @@ func refresh(replan := true) -> void:
 				h["shore"] = shore_dist(h)
 				h["near"] = near_dists(h.m)
 		use_counts = Uses.assign(plots.houses, plots.lines)
+		_pp = Probe.add("r/08 shore, near, trades of houses", _pp)
 		_households_turn()
+		_pp = Probe.add("r/09 FAMILIES DAY (trades, carrying, needs)", _pp)
 	else:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
 	_uphill()
+	_pp = Probe.add("r/10 uphill", _pp)
 	_draw_lanes()
+	_pp = Probe.add("r/11 draw lanes", _pp)
 	_draw_yards()
+	_pp = Probe.add("r/12 draw yards", _pp)
 	_draw_plots()
+	_pp = Probe.add("r/13 draw plots", _pp)
 	var t2 := Time.get_ticks_msec()
 	_sync_houses()
+	_pp = Probe.add("r/14 draw houses", _pp)
 	_draw_steps()
+	_pp = Probe.add("r/15 draw steps", _pp)
 	_draw_dressing()
+	_pp = Probe.add("r/16 draw dressing", _pp)
 	_draw_life()
+	_pp = Probe.add("r/17 draw life", _pp)
 	_draw_empty()
+	_pp = Probe.add("r/18 draw empty plots", _pp)
 	_draw_boats()
+	_pp = Probe.add("r/19 draw boats", _pp)
 	services_changed()
+	_pp = Probe.add("r/20 buildings redrawn (services_changed)", _pp)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
+	Probe.add("R/refresh TOTAL", _p0)
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
 	if after_refresh.is_valid():
@@ -3493,11 +3516,13 @@ func sells_direct(tid: int) -> bool:
 ## One turn of the households (v1.54, only with "Households: on"): families with every need
 ## met move up a level, and each house takes the look of its families' average wealth.
 func _households_turn() -> void:
+	var _ph := Probe.now()
 	if not Households.on:
 		hh = {}
 		_households_panel()
 		return
 	var town := households_town()
+	_ph = Probe.add("h/1 gather town", _ph)
 	trade = {}
 	trade_by = {}
 	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
@@ -3514,6 +3539,7 @@ func _households_turn() -> void:
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid)}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
+			_ph = Probe.add("h/2 trades and carrying (Trades.work)", _ph)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
 				for h in town.houses:
@@ -3527,6 +3553,7 @@ func _households_turn() -> void:
 			trade_by[tid] = w
 			parts.append([w, idx])
 		trade = Trades.merge(parts)
+		_ph = Probe.add("h/3 merge", _ph)
 		town["supply"] = {"food": trade.fed}
 		if wood_rules():                                       # fuel comes from woodcutters through the wood store (A1)
 			town["supply"]["fuel"] = trade.supplied.get("fuel", {})
@@ -3555,6 +3582,7 @@ func _households_turn() -> void:
 		households.pay_upgrade = _pay_upgrade
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
+	_ph = Probe.add("h/4 families needs (households.step)", _ph)
 	Upgrades.end()
 	last_fams = fams
 	fams_by = {}
@@ -6169,19 +6197,32 @@ func _draw_empty() -> void:
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
+	var _pf := Probe.now()
 	_frame_time(delta)
+	_pf = Probe.add("f/frame_time", _pf)
 	if Play.on:
 		_play_tick(delta)
+		_pf = Probe.add("f/play_tick", _pf)
 		_sail_boats()
+		_pf = Probe.add("f/sail_boats", _pf)
 		_sail_trade_ships()
+		_pf = Probe.add("f/sail_trade_ships", _pf)
 		_sail_route_boats()
+		_pf = Probe.add("f/sail_route_boats", _pf)
 		_sail_voyages()
+		_pf = Probe.add("f/sail_voyages", _pf)
 		_sail_outposts()
+		_pf = Probe.add("f/sail_outposts", _pf)
 		_draw_courses()
+		_pf = Probe.add("f/draw_courses", _pf)
 		_build_sites(delta)
+		_pf = Probe.add("f/build_sites", _pf)
 		_draw_moored(delta)                                    # overnight 3
+		_pf = Probe.add("f/draw_moored", _pf)
 		_draw_found_hints()                                    # overnight 4
+		_pf = Probe.add("f/draw_found_hints", _pf)
 		_apply_layers()                                        # overnight 5
+		_pf = Probe.add("f/apply_layers", _pf)
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
@@ -6197,8 +6238,11 @@ func _process(delta: float) -> void:
 ## The game's clock (v1.58): a family arrives when its wait is up, if an approved plot has room.
 ## The wait follows how well the families already there are served (play.gd).
 func _play_tick(delta: float) -> void:
+	var _pd := Probe.now()
 	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
 	if Coin.day_due(delta * speed):                           # rent day (v1.60): every town does its own sums (F1)
+		var _pd0 := Probe.now()
+		_pd = _pd0
 		for tid in Towns.ids():
 			var b := Towns.book(tid)
 			b.kept = []
@@ -6206,39 +6250,53 @@ func _play_tick(delta: float) -> void:
 				if int(s.get("town", 0)) == tid and not s.has("site"):
 					b.kept.append(str(s.kind))
 			Coin.rent_day(fams_by.get(tid, []), tid)
+			_pd = Probe.add("d/01 rent", _pd)
 			stone_day(tid, int(b.stock.get("stone", 0)))          # M1: (before the day's stone goes in) what the quarries made is of their own quarry
+			_pd = Probe.add("d/02 stone", _pd)
 			Trades.day(trade_by.get(tid, {}), tid)                # the quarries' stone goes into that town's stock (A1)
+			_pd = Probe.add("d/03 stock", _pd)
 			lime_day(tid)                                         # M4: the kilns burn
+			_pd = Probe.add("d/04 lime", _pd)
 			works_day(tid)                                        # S1: the mills grind
+			_pd = Probe.add("d/05 works", _pd)
 			boatyard_day(tid)                                     # S3: the boatwrights work
+			_pd = Probe.add("d/06 boatyard", _pd)
 			Origins.settle_book(b)
 			Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 			var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call
+			_pd = Probe.add("d/07 trade post", _pd)
 			if ship_said != "":
 				ship_note = ship_said
 			var going := Approval.day(b, float(approval_by.get(tid, {}).get("score", 50)), Play.families(tid))   # G6: very low approval, days running
+			_pd = Probe.add("d/08 approval", _pd)
 			for k in going:
 				if family_leaves(tid):
 					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
 		if bool(Play.cfg.get("autosave", true)):                # v1.141: the game is saved every rent day
 			SaveGame.save(self, "auto")
+			_pd = Probe.add("d/09 AUTOSAVE", _pd)
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+		_pd = Probe.add("d/10 routes", _pd)
 		if route_said != "" and ship_note == "":
 			ship_note = route_said
 		var ab := Towns.book()
 		note = "Rent day%s: %d coin came in, %d went on upkeep." % [(" in " + str(ab.name)) if Towns.ids().size() > 1 else "", int(ab.last_rent), int(ab.last_upkeep)]
 		var told := sites_day()
+		_pd = Probe.add("d/11 sites", _pd)
 		if ship_note != "":
 			told = ship_note
 			ship_note = ""
 			refresh(false)
 		var landed := voyages_day()                               # J3: boats that land today
+		_pd = Probe.add("d/12 voyages", _pd)
 		if landed != "":
 			told = landed
 		var charted := charts_day()                               # X3: exploring boats reach an island
+		_pd = Probe.add("d/13 charts", _pd)
 		if charted != "" and told == "":
 			told = charted
 		var camps := outposts_day()                               # J5: the outposts' boats come home
+		_pd = Probe.add("d/14 outposts", _pd)
 		if camps != "" and told == "":
 			told = camps
 		if left_note != "":
@@ -6252,13 +6310,19 @@ func _play_tick(delta: float) -> void:
 		for ktid in Towns.ids():                                # issue 19: what is left keeps until it spoils
 			if trade_by.has(ktid):
 				Keeping.day(Towns.book(ktid), (trade_by[ktid] as Dictionary).get("goods", {}), shipped_today(ktid))
+				_pd = Probe.add("d/15 keeping", _pd)
 		records_day()                                           # P1: every town writes the day down
+		_pd = Probe.add("d/16 records", _pd)
 		if bool(Play.cfg.get("day_turn", true)):                # K1: every family's day is worked out again each rent day
 			var keep_note := note                                 # (it used to wait for an arrival or a new building)
 			refresh(false)
 			note = keep_note
+			_pd = Probe.add("d/17 REFRESH (day turn)", _pd)
 		_households_panel()
+		_pd = Probe.add("d/18 households panel", _pd)
 		_status()
+		_pd = Probe.add("d/19 status", _pd)
+		Probe.add("D/rent day TOTAL", _pd0)
 	_cam_t += delta
 	if _cam_t > 0.4:
 		_cam_t = 0.0
