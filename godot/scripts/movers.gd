@@ -17,9 +17,9 @@ static func ready() -> void:
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
 ## the least-effort path over the lane points (Dijkstra). Empty if no lane joins them.
 static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> PackedVector2Array:
-	var A: Array = hh._attach(a, 0.0)
-	var B: Array = hh._attach(b, 0.0)
-	if int(A[0]) < 0 or int(B[0]) < 0:
+	var As: Array = hh.hooks(a, 0.0)                         # R3: on to every lane network in reach, at both ends
+	var Bs: Array = hh.hooks(b, 0.0)
+	if As.is_empty() or Bs.is_empty():
 		return PackedVector2Array()
 	var n: int = hh._p.size()
 	var dist := PackedFloat64Array()
@@ -29,15 +29,15 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	prev.resize(n)
 	prev.fill(-1)
 	var heap := []
-	dist[int(A[0])] = 0.0
-	Households._push(heap, [0.0, int(A[0])])
+	for hk in As:
+		dist[int(hk[0])] = float(hk[1])
+		Households._push(heap, [float(hk[1]), int(hk[0])])
+	var B := [-1, INF]
 	while not heap.is_empty():
 		var top: Array = Households._pop(heap)
 		var i: int = top[1]
 		if top[0] > dist[i]:
 			continue
-		if i == int(B[0]):
-			break
 		var nb: PackedInt32Array = hh._nb[i][0]
 		var ne: PackedFloat32Array = hh._nb[i][1]
 		for k in nb.size():
@@ -48,7 +48,12 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 				dist[nb[k]] = d
 				prev[nb[k]] = i
 				Households._push(heap, [d, nb[k]])
-	if is_inf(dist[int(B[0])]):
+	var be := INF
+	for hk in Bs:
+		if dist[int(hk[0])] + float(hk[1]) < be:
+			be = dist[int(hk[0])] + float(hk[1])
+			B = hk
+	if int(B[0]) < 0:
 		return PackedVector2Array()
 	var rev := PackedVector2Array([b])
 	var j := int(B[0])

@@ -7,7 +7,10 @@
   "join": 3.5,
   "max_off_lane": 30.0,
   "cart_span": 4.0,
-  "piazza_edge": 3.0
+  "piazza_edge": 3.0,
+ "piazza_open": true,
+ "piazza_points": 16,
+ "piazza_open_about": "R3 (v1.175, Adam: open ground): the whole piazza is ground to walk and carry across, like a lane. Every lane that comes to its edge (within piazza_edge), every door at its edge and everything standing on it are joined straight across the paving, metres plus climb at the lane rate. piazza_points = places to stand round its edge (plus its middle). Also from v1.175: a door or building hooks on to every separate network of lanes within max_off_lane, not just one."
  },
  "bands": {
   "about": "Wealth = the share of the current level's needs met. A band starts at its number (framework: poor under 30%, getting by 30 to 79%, prosperous 80% and over).",

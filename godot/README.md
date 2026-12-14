@@ -2591,3 +2591,31 @@ a placed building, it wraps round it and hugs its outline. The preview shows the
 - **Tests:** `tests/lane_route_test.gd` (19 checks); `--play --freshstart --freshdays=N --roundtest` (through the
   click path: two clicks either side of a built row; the same with no way round; a path over open ground;
   `--roundonly` stays open for pictures, `--rounddebug` prints the route).
+
+## v1.175 · The piazza is open ground (14 Dec 2026; carrying and markets plan, R3)
+Adam chose "open ground": for people and for carrying, the whole piazza is ground to walk across, like a lane.
+- **The paving joins the lane network** (`Households.set_lanes(lanes, piazzas)`): each piazza adds places to
+  stand (its middle and `piazza_points` 16 round its edge), joined to each other straight across (metres plus
+  climb, the lane rate) and to every lane point within `piazza_edge` (3 m) of its edge. Outlines are convex
+  (`PiazzaShape` builds a convex hull and `meet` refuses a change that is not), so a straight line stays on the
+  paving. It is not a lane: no plots are planned from it, it costs nothing, the paving looks the same.
+- **A door or a building hooks on to every lane network in reach** (`Households.hooks`): for each separate
+  network within `max_off_lane` (30 m), the point that is least effort to step on to. `_attach` (one point) is
+  kept for old callers. A spot on a piazza or at its edge walks the paving at the lane rate.
+  `Households.over(map, hooks)` gives the least effort over an effort map; `effort_map` starts from every hook
+  of each building.
+- **Everything that walks or carries uses it**, because it is in the network itself: needs (`house_efforts`),
+  buying and carrying (`Trades.work`: stalls, store house links, carts), which town a spot belongs to
+  (`owner_town`), movers (`Movers.route`, `MoversView`). The issue 20 walk straight to the well stays.
+- **Carts** (Claude's pick; question for Adam at the end): a cart may cross the paving; it gets on and off only
+  by a lane it can use, since a stepped lane's own stretch is still closed to it.
+- **Why Adam's lane across the paving did not join the quarry house** (reproduced in
+  `tests/piazza_open_test.gd` on a layout like his; his own save was not available): a house hooked on to one
+  lane point only, the cheapest to reach. For the quarry house at the right end of the row that point was on
+  the right-hand lane. His new lane ended at the row, more than 3.5 m (`effort.join`) from any point of the
+  right-hand lane, so the two were still separate networks, and the house stayed on the wrong one.
+- **Numbers:** `data/households.json` `effort.piazza_open` (true), `piazza_points` (16).
+- **Off switches:** flags `--nopiazzaopen` and `--onehook`; `effort.piazza_open` false.
+- **Tests:** `tests/piazza_open_test.gd` (23 checks: before, his lane, after, each half alone, a house really
+  cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
+  over open ground at the off-lane rate; one further than 30 m is still out of reach).

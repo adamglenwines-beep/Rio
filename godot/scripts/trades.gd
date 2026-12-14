@@ -162,10 +162,10 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.supplied[cfg.goods[g].need] = {}
 	var houses: Array = town.get("houses", [])
 	var services: Array = town.get("services", [])
-	hh.set_lanes(town.get("lanes", []))
+	hh.set_lanes(town.get("lanes", []), Households.piazzas_of(services))   # R3: a piazza is open ground for carrying too
 	var at := {}
 	for h in houses:
-		at[h.id] = hh._attach(h.at, float(h.get("y", 0.0)))
+		at[h.id] = hh.hooks(h.at, float(h.get("y", 0.0)))
 	# the stalls, and the effort from every door to each of them
 	var stalls := []
 	var efforts := []
@@ -176,8 +176,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var dist := hh.effort_map([s.kind], [s])
 		var per := {}
 		for h in houses:
-			var a: Array = at[h.id]
-			per[h.id] = INF if a[0] < 0 or int(h.get("town", -1)) != int(s.get("town", -1)) else a[1] + dist[a[0]]   # T2: towns are not linked
+			per[h.id] = INF if int(h.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, at[h.id])   # T2: towns are not linked
 		efforts.append(per)
 		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
@@ -191,14 +190,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var dist := hh.effort_map([s.kind], [s])
 		var per := {}
 		for h in houses:
-			var a: Array = at[h.id]
-			per[h.id] = INF if a[0] < 0 or int(h.get("town", -1)) != int(s.get("town", -1)) else a[1] + dist[a[0]]   # T2: towns are not linked
+			per[h.id] = INF if int(h.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, at[h.id])   # T2: towns are not linked
 		store_eff.append(per)
 		var links := []
 		for k in stalls.size():
 			var sv: Dictionary = services[stalls[k].service]
-			var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
-			var e: float = INF if a2[0] < 0 or int(sv.get("town", -1)) != int(s.get("town", -1)) else float(a2[1]) + dist[a2[0]]
+			var e: float = INF if int(sv.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, hh.hooks(sv.at, float(sv.get("y", 0.0))))
 			if e <= float(cfg.stores[s.kind].supply_reach):
 				links.append({"stall": k, "effort": e, "on": not (s.get("off", []) as Array).has(sv.at)})
 		var st0 := {"service": si, "kind": s.kind, "stock": {}, "passed": {}, "links": links, "carriers": 0, "gave": {}, "left": {}, "key": str(s.at)}
@@ -253,21 +250,18 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				var a: Array = at[h.id]
-				per[h.id] = INF if a[0] < 0 or is_inf(efforts[k][h.id]) else a[1] + cd[a[0]]
+				per[h.id] = INF if is_inf(efforts[k][h.id]) else Households.over(cd, at[h.id])
 			cart_eff.append(per)
 		for k in stores.size():
 			var s: Dictionary = services[stores[k].service]
 			var cd := hh.effort_map([s.kind], [s], grade)
 			var per := {}
 			for h in houses:
-				var a: Array = at[h.id]
-				per[h.id] = INF if a[0] < 0 or is_inf(store_eff[k][h.id]) else a[1] + cd[a[0]]
+				per[h.id] = INF if is_inf(store_eff[k][h.id]) else Households.over(cd, at[h.id])
 			cart_store_eff.append(per)
 			for l in stores[k].links:
 				var sv: Dictionary = services[stalls[l.stall].service]
-				var a2 := hh._attach(sv.at, float(sv.get("y", 0.0)))
-				l["cart"] = INF if a2[0] < 0 else float(a2[1]) + cd[a2[0]]
+				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))))
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
 	var aside_left: Dictionary = (town.get("set_aside", {}) as Dictionary).duplicate()   # S4
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today

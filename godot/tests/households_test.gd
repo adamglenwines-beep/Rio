@@ -71,7 +71,15 @@ func _init() -> void:
 	var b := lane(0, 30, 12.0)                                # 12 m away, never joined
 	town = {"lanes": [a, b], "houses": [house("other_lane", 15, 15.0)], "services": [svc("fountain", 15, -3.0)]}
 	r = hh.evaluate(town)
-	ok(not fam(r, "other_lane").needs.water.met, "a fountain on a lane that does not join yours is out of reach, however close")
+	# R3 (v1.175): a door hooks on to every lane network within max_off_lane, so the other lane 15 m from the
+	# door is walked to over open ground (at the off-lane rate) and the fountain on it is reached
+	ok(fam(r, "other_lane").needs.water.met and float(fam(r, "other_lane").needs.water.effort) >= 15.0 * float(H.cfg.effort.off_lane), "a fountain on a lane that does not join yours is reached over open ground when that lane is within max_off_lane (effort %s)" % str(fam(r, "other_lane").needs.water.effort))
+	var hhf = H.new()
+	var far_b := lane(0, 30, 40.0)                            # 40 m away: further than max_off_lane
+	var townf := {"lanes": [a, far_b], "houses": [house("far_lane", 15, 43.0)], "services": [svc("fountain", 15, -3.0)]}
+	var rf: Array = hhf.evaluate(townf)
+	ok(not fam(rf, "far_lane").needs.water.met, "a fountain on a lane that does not join yours and is further than max_off_lane is out of reach")
+	H.open_piazzas = true
 	# 3b. issue 20: the same fountain as a piazza's well (edge_r): a door at the piazza's edge walks straight across
 	var hh3 = H.new()
 	var pw := svc("well", 15, 6.0, 0.5)

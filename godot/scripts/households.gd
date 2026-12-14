@@ -52,6 +52,9 @@ var pay_upgrade := Callable()         # G7: asked before a family moves up; see 
 var _p := PackedVector2Array()        # the lanes as points ...
 var _y := PackedFloat32Array()        # ... their heights ...
 var _nb := []                         # ... and, per point, [PackedInt32Array neighbours, PackedFloat32Array efforts]
+var _net := PackedInt32Array()        # R3: per point, which separate network of lanes (and paving) it belongs to
+var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving it stands on (-1: a lane point)
+var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
 
 
 static func ready() -> void:
@@ -77,11 +80,15 @@ static func band_of(wealth: float) -> String:
 
 ## Take in the lanes: every point becomes a place one can stand, joined to the next point of
 ## its lane and to points of other lanes that come close enough to count as a junction.
-func set_lanes(lanes: Array) -> void:
+## R3 (v1.175, Adam: "open ground"): `piazzas` (optional; see piazzas_of) are open ground to walk and carry
+## across. Each adds places to stand on its paving (its middle and round its edge), joined to each other
+## straight across and to every lane point that comes to its edge. It is not a lane: nothing is planned from it.
+func set_lanes(lanes: Array, piazzas := []) -> void:
 	ready()
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
+	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
 	var lane_of := PackedInt32Array()
 	for li in lanes.size():
 		var L: Dictionary = lanes[li]
@@ -121,6 +128,78 @@ func set_lanes(lanes: Array) -> void:
 				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
 					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
 						_link(i, j, -1.0)
+	_pz = PackedInt32Array()
+	_pz.resize(_p.size())
+	_pz.fill(-1)
+	var n_lane := _p.size()
+	var around := int(cfg.effort.get("piazza_points", 16))
+	for k in _piazzas.size():                                  # R3: the paving of each piazza
+		var z: Dictionary = _piazzas[k]
+		var first := _p.size()
+		_p.append(z.at)
+		for a in around:
+			var ang := TAU * a / around
+			_p.append((z.at as Vector2) + Vector2.from_angle(ang) * _rim(z, ang))
+		for i in range(first, _p.size()):
+			_y.append(float(z.get("y", 0.0)))
+			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])
+			_pz.append(k)
+		for i in range(first, _p.size()):                        # straight across, from anywhere on it to anywhere
+			for j in range(i + 1, _p.size()):
+				_link(i, j, 0.0)
+		for i in n_lane:                                         # and every lane point at its edge steps on to it
+			if on_piazza(_p[i], k):
+				for j in range(first, _p.size()):
+					_link(i, j, -1.0)
+	_net = PackedInt32Array()                                  # which points can be walked between at all
+	_net.resize(_p.size())
+	_net.fill(-1)
+	var nets := 0
+	for i in _p.size():
+		if _net[i] >= 0:
+			continue
+		var todo := PackedInt32Array([i])
+		_net[i] = nets
+		while not todo.is_empty():
+			var c := todo[todo.size() - 1]
+			todo.resize(todo.size() - 1)
+			for j in _nb[c][0]:
+				if _net[j] < 0:
+					_net[j] = nets
+					todo.append(j)
+		nets += 1
+
+
+static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
+static var open_piazzas := true        # R3: off (flag --nopiazzaopen) = as before v1.175: a piazza joins nothing
+
+
+## R3: the piazzas among a town's services, for set_lanes: those that carry their edge ("edge_r", and "rim"
+## for one shaped by the ground), as plot_field.gd marks every founded well.
+static func piazzas_of(services: Array) -> Array:
+	var out := []
+	for s in services:
+		if s.has("edge_r"):
+			var z := {"at": s.at, "y": float(s.get("y", 0.0)), "edge_r": float(s.edge_r)}
+			if s.has("rim"):
+				z["rim"] = s.rim
+			out.append(z)
+	return out
+
+
+## How far a piazza's edge is from its middle in a direction.
+static func _rim(z: Dictionary, ang: float) -> float:
+	if z.has("rim"):
+		var rims: PackedFloat32Array = z.rim
+		return rims[int(round(fposmod(ang, TAU) / TAU * rims.size())) % rims.size()]
+	return float(z.get("edge_r", 0.0))
+
+
+## Is a spot on piazza `k`'s paving, or at its edge (within effort.piazza_edge metres of it)?
+func on_piazza(at: Vector2, k: int) -> bool:
+	var z: Dictionary = _piazzas[k]
+	var d: Vector2 = at - (z.at as Vector2)
+	return d.length() <= _rim(z, d.angle()) + maxf(0.0, float(cfg.effort.get("piazza_edge", 3.0)))
 
 
 ## The height of a lane `s` metres along it (`first` = its first point, `cum` = metres along at each point).
@@ -149,18 +228,50 @@ func _link(a: int, b: int, slope: float) -> void:
 func _attach(at: Vector2, y: float) -> Array:
 	var best := -1
 	var be := INF
-	var most := float(cfg.effort.max_off_lane)
-	var off := float(cfg.effort.off_lane)
-	for i in _p.size():
-		if at.distance_to(_p[i]) > most:
-			continue
-		var e := effort(at, y, _p[i], _y[i], off)
-		if e < be:
-			be = e
-			best = i
+	for hk in hooks(at, y):
+		if hk[1] < be:
+			be = hk[1]
+			best = hk[0]
 	if best < 0:
 		return [-1, INF]
 	return [best, be]
+
+
+## R3 (v1.175): every way on to the lanes from a spot: for each separate network of lanes within
+## max_off_lane, the point of it that is least effort to step on to: [[point, effort], ...] ([] = cut off).
+## One hook-on point could leave a house cut off while a joined lane ran past its door. A spot on a piazza
+## (or at its edge) walks its paving at the lane rate, not the off-lane rate.
+func hooks(at: Vector2, y: float) -> Array:
+	var most := float(cfg.effort.max_off_lane)
+	var off := float(cfg.effort.off_lane)
+	var mine := {}                                             # the piazzas this spot stands on
+	for k in _piazzas.size():
+		if on_piazza(at, k):
+			mine[k] = true
+	var best := {}                                             # network -> [point, effort]
+	for i in _p.size():
+		if at.distance_to(_p[i]) > most:
+			continue
+		var e := effort(at, y, _p[i], _y[i], 1.0 if _pz.size() > i and mine.has(_pz[i]) else off)
+		var net := _net[i] if _net.size() > i else 0
+		if not best.has(net) or e < best[net][1]:
+			best[net] = [i, e]
+	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
+		var one := []
+		for v in best.values():
+			if one.is_empty() or v[1] < one[1]:
+				one = v
+		return [one]
+	return best.values()
+
+
+## The least effort from a spot's hooks over an effort map (INF if none reaches).
+static func over(dist: PackedFloat64Array, hks: Array) -> float:
+	var e := INF
+	for hk in hks:
+		if int(hk[0]) >= 0 and int(hk[0]) < dist.size():
+			e = minf(e, float(hk[1]) + dist[int(hk[0])])
+	return e
 
 
 ## Least effort from every lane point to the nearest of the given services (INF = none can be
@@ -175,10 +286,10 @@ func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat
 	for s in services:
 		if not kinds.has(s.kind):
 			continue
-		var a := _attach(s.at, float(s.get("y", 0.0)))
-		if a[0] >= 0 and a[1] < dist[a[0]]:
-			dist[a[0]] = a[1]
-			_push(heap, [a[1], a[0]])
+		for a in hooks(s.at, float(s.get("y", 0.0))):            # R3: on to every network in reach
+			if a[0] >= 0 and a[1] < dist[a[0]]:
+				dist[a[0]] = a[1]
+				_push(heap, [a[1], a[0]])
 	while not heap.is_empty():
 		var top: Array = _pop(heap)
 		var i: int = top[1]
@@ -235,10 +346,10 @@ static func _pop(h: Array) -> Array:
 ## Effort from each house's door to the nearest service for each need: {need: {house id: effort}}.
 func house_efforts(town: Dictionary) -> Dictionary:
 	ready()
-	set_lanes(town.get("lanes", []))
+	set_lanes(town.get("lanes", []), piazzas_of(town.get("services", [])))
 	var at := {}
 	for h in town.get("houses", []):
-		at[h.id] = _attach(h.at, float(h.get("y", 0.0)))
+		at[h.id] = hooks(h.at, float(h.get("y", 0.0)))
 	var out := {}
 	for need in cfg.needs:
 		if need == "about":
@@ -256,8 +367,7 @@ func house_efforts(town: Dictionary) -> Dictionary:
 			for h in town.get("houses", []):
 				if int(h.get("town", -1)) != tn:
 					continue
-				var a: Array = at[h.id]
-				per[h.id] = INF if a[0] < 0 else a[1] + dist[a[0]]
+				per[h.id] = over(dist, at[h.id])
 				if edge >= 0.0:                                     # issue 20: a door at a piazza's edge walks straight across to its well
 					for s in mine:
 						var er := float(s.get("edge_r", 0.0))

@@ -1617,6 +1617,10 @@ func _ready() -> void:
 			_level_test()
 		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare
 			_save_test()
+		if arg == "--nopiazzaopen":                          # R3: as before v1.175: a piazza joins nothing (only the walk to its own well)
+			Households.open_piazzas = false
+		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
+			Households.many_hooks = false
 		if arg == "--noround":                               # R2: as before v1.174: a lane runs straight through what stands there
 			PlotField.round_on = false
 		if arg == "--roundtest" and field:                  # R2 (v1.174): with --freshstart: a path clicked straight through a built row goes round it; no way round is refused

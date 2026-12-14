@@ -41,7 +41,7 @@ func _build() -> void:
 	trips = []
 	var hh: Households = field.households
 	var town: Dictionary = field.households_town()
-	hh.set_lanes(town.lanes)
+	hh.set_lanes(town.lanes, Households.piazzas_of(town.services))   # R3: movers cross the paving too
 	for tid in Towns.ids():
 		var b := Towns.book(tid)
 		var work: Dictionary = field.trade_by.get(tid, {})

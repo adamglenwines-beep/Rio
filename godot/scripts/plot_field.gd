@@ -445,14 +445,15 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = households._attach(at, height(at.x, at.y) if hill else 0.0)
+	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
-	if a[0] >= 0:
+	if not a.is_empty():
 		for s in cands:
 			var m: PackedFloat64Array = _own_maps.get(int(s.get("town", 0)), PackedFloat64Array())
-			if a[0] < m.size() and m[a[0]] < bd:
-				bd = m[a[0]]
+			var e := Households.over(m, a)
+			if e < bd:
+				bd = e
 				best = int(s.get("town", 0))
 	if best >= 0:
 		return best
@@ -528,11 +529,10 @@ func site_connected(s: Dictionary) -> bool:
 	if w < 0:
 		return false
 	var town := households_town()
-	households.set_lanes(town.lanes)
+	households.set_lanes(town.lanes, Households.piazzas_of(town.services))
 	_own_sig = ""
 	var dist := households.effort_map([str(services[w].kind)], [services[w]])
-	var a: Array = households._attach(s.at, float(s.get("y", 0.0)))
-	return a[0] >= 0 and dist[a[0]] < INF
+	return Households.over(dist, households.hooks(s.at, float(s.get("y", 0.0)))) < INF
 
 
 ## The families of a town with no job: plain homes that are not a stall's seller (T2).
