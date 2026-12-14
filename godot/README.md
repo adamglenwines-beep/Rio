@@ -2620,6 +2620,32 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.184 · A new town buys at the door (14 Dec 2026; carrying and markets plan, A2)
+
+- **What it is.** In a town at the lowest town level (level 1, "Landing"), families take a good straight from the
+  house that makes it: fish from the fishing house, firewood from the woodcutter, lemons from the grower. No
+  stall is needed and nobody has to be a seller. Once the town reaches level 2, goods are sold at market exactly
+  as before.
+- **Reach** is measured from the maker's house, with the same limit as the need has for a stall (food, fuel).
+  The nearest families are served first. A family that makes the good still eats its own.
+- **What the neighbours do not take** is carried to the store house or the stall as before, so a stall built at
+  level 1 still sells to houses out of the door's reach, and boats still get the rest.
+- **The market's cap (v1.183) counts door sales too.**
+- **Warning on the town card.** While families take a good from the door and the town has no stall for it, the
+  town card says so in amber and names the stall to build before the next town level.
+- **The rule.** `Trades.work` with `town.direct`; `PlotField.sells_direct(town)`; numbers in `data/trades.json`
+  `direct` (on, level, the words for the house card: "a fisher's door").
+- **Off switch.** Test tools, "Selling from the door", or `--nodoors`.
+- **Checked.** `tests/direct_test.gd` (20 checks): a one-well town with a fishing house and no fish stall feeds
+  its neighbours; the same town one level up does not, and needs the stall and a seller again. In the scripted
+  game (`--directtest`), Porto Vecchio with every stall and store house taken away: 9 families got fish from a
+  door at the lowest level, none one level up. Every rule test 0 failed; fresh-start game PASS.
+- **Not done / honest notes.** The moment a town reaches level 2, families fed from the door lose that good
+  unless the stall is there: the card warns, but nothing stops the level rising. A family that goes without at
+  level 1 is still told "no fish stall yet", not "no fishing house in reach". The picture is of day 2 of the
+  scripted game (firewood from the door, no wood store yet); no before picture.
+- **Picture:** `docs/progress/v1.184/door-selling-town-card.jpg`.
+
 ## v1.183 · A market can hold goods back for the boats (14 Dec 2026; carrying and markets plan, A1)
 
 - **What it is.** Each town's market has a list: the most it may sell of each good in a day. No number means no

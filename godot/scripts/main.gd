@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.183 · A market can hold goods back for the boats"
+const VERSION := "v1.184 · A new town buys at the door"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1642,6 +1642,11 @@ func _ready() -> void:
 			_ramp_test()
 		if arg == "--markettest" and field:                  # A1 (v1.183): with --freshstart: the Market tab's caps, by clicks, and saved
 			_market_test()
+		if arg == "--directtest" and field:                  # A2 (v1.184): with --freshstart: the town with its stalls taken away, at the lowest level and one up
+			_direct_test()
+		if arg == "--nodoors":                               # A2: no selling from the maker's door
+			Trades.ready()
+			Trades.cfg.direct.on = false
 		if arg == "--nocaps":                                # A1: market selling caps off
 			Market.ready()
 			Market.on = false
@@ -7245,6 +7250,36 @@ func _face_saved(d: Variant) -> Array:
 		for v in d:
 			out.append_array(_face_saved(v))
 	return out
+
+
+## A2: the scripted town's own houses and lanes, with every stall and store house taken away: at the lowest
+## town level its fishing houses feed their neighbours from the door; one level up they do not.
+func _direct_test() -> void:
+	var town: Dictionary = field.households_town()
+	var tid := int(Towns.ids()[0])
+	var houses: Array = town.houses.filter(func(h): return int(h.get("town", 0)) == tid)
+	var svs: Array = town.services.filter(func(s): return int(s.get("town", 0)) == tid and not Trades.cfg.stalls.has(str(s.kind)) and not Trades.cfg.get("stores", {}).has(str(s.kind)))
+	var makers := houses.filter(func(h): return str(h.get("function", "home")) == "fishing").size()
+	var res := []
+	for direct in [true, false]:
+		var hh2 = Households.new()
+		var w: Dictionary = Trades.work({"lanes": town.lanes, "houses": houses, "services": svs, "direct": direct}, hh2)
+		var n := 0
+		for k in w.had.get("fish", {}):
+			if str(w.had.fish[k]).contains("door"):
+				n += 1
+		res.append(n)
+	var level := int(Towns.book(tid).get("level", 1))
+	var rule_ok: bool = field.sells_direct(tid) == (level <= int(Trades.cfg.direct.level))
+	var before := level
+	Towns.book(tid)["level"] = 1
+	var at_one: bool = field.sells_direct(tid)
+	Towns.book(tid)["level"] = 2
+	var at_two: bool = field.sells_direct(tid)
+	Towns.book(tid)["level"] = before
+	var ok: bool = makers > 0 and int(res[0]) > 0 and int(res[1]) == 0 and rule_ok and at_one and not at_two
+	print("Direct test: %s: %s (level %d) with its stalls and store houses taken away: %d fishing house%s; at the lowest level %d famil%s got fish from a door, one level up %d; the game sells from the door at level 1: %s, at level 2: %s" % ["PASS" if ok else "FAIL", str(Towns.book(tid).name), level, makers, "" if makers == 1 else "s", int(res[0]), "y" if int(res[0]) == 1 else "ies", int(res[1]), at_one, at_two])
+	get_tree().quit()
 
 
 ## A1: the town card's Market tab: set a cap by clicks, see the day's sales follow it, and find it in a save.

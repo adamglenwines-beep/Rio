@@ -686,6 +686,7 @@
    "perks": "Perks: %s. Points to spend: %d.",
    "no_perks": "none yet",
    "perks_head": "Perks (one development point each)",
+   "door_note": "Families take %s straight from the makers' houses. From the next town level they buy at market: build %s first.",
    "tabs": [
     "TOWN",
     "PIAZZA AND PERKS",

@@ -274,7 +274,7 @@ unapproved plots are planned.
   *Done when* a test shows a capped good selling no more than its cap, a zero good not selling, a blank good
   selling as before, and the unsold goods leaving on a boat route.
 
-- [ ] **A2 · Direct selling from the producer's door, lowest town level only.**
+- [x] v1.184 **A2 · Direct selling from the producer's door, lowest town level only.**
   In a town at the lowest town level, families get a good straight from the producer's house (fish from the
   fishing house, and so on). No stall is needed for it. Once the town is past the lowest level, goods are sold at
   market exactly as now. This reverses Adam's earlier lean against door-to-door selling, for the lowest level only.

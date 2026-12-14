@@ -153,6 +153,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	# as left, so a boat route can take it. A family that makes the good still feeds itself.
 	var caps: Dictionary = town.get("caps", {})
 	var cap_passed := {}                                     # good -> units the stores have sent to the stalls today
+	# A2 (v1.184): town.direct = true while the town is at the lowest town level: a maker's neighbours take
+	# the good straight from its door (reach measured from the maker's house), with no stall. `doors` =
+	# [{"door": house id, "at", "good", "stock", "sold", "eff": {house id: effort from that door}}].
+	var direct: bool = bool(town.get("direct", false)) and bool(cfg.get("direct", {}).get("on", false))
+	var doors := []
+	var door_takes := {}                                     # good -> {family key: true}: who some door already counts on
 	# G1: `had` = {good: {"house id/floor": where from}}: every good a family got today. Two goods
 	# can meet one need (fish and shellfish are both food); `supplied` keeps the first.
 	# A1: `supplied` = {need: {"house id/floor": where from}} for every good; `goods` = the same
@@ -402,6 +408,40 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			spare -= give
 			aside_left[T.good] = int(aside_left[T.good]) - give
 			G["set_aside"] = int(G.get("set_aside", 0)) + give
+		if direct and spare > 0:                             # A2: the neighbours in reach of this door take theirs first
+			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
+			var dreach := float(Households.cfg.needs[need_of].reach)
+			var deff := {}
+			if not door_takes.has(T.good):
+				door_takes[T.good] = {}
+			var wants := 0
+			for o in houses:
+				if o.id == h.id or int(o.get("town", -1)) != int(h.get("town", -1)):
+					continue
+				var ofn := str(o.get("function", "home"))
+				if cfg.trades.has(ofn) and cfg.trades[ofn].get("good", "") == T.good:
+					continue                                    # they make it themselves
+				var de := Households.over(dmap, at[o.id])
+				if de > dreach:
+					continue
+				deff[o.id] = de
+				for f in int(o.get("home_floors", 1)):
+					if not door_takes[T.good].has("%s/%d" % [o.id, f]):
+						wants += 1
+			var put := mini(mini(spare, wants), Market.room(caps, str(T.good), int(cap_passed.get(T.good, 0))))
+			if put > 0:
+				var left_to_mark := put
+				for o in houses:
+					if not deff.has(o.id):
+						continue
+					for f in int(o.get("home_floors", 1)):
+						if left_to_mark > 0 and not door_takes[T.good].has("%s/%d" % [o.id, f]):
+							door_takes[T.good]["%s/%d" % [o.id, f]] = true
+							left_to_mark -= 1
+				cap_passed[T.good] = int(cap_passed.get(T.good, 0)) + put
+				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
+					"from": str(cfg.direct.get("from", "a %s's door")) % job})
+				spare -= put
 		var to := -1
 		var td := float(T.carry_reach)
 		for k in stalls.size():
@@ -539,6 +579,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if efforts[k][h.id] <= reach:
 				for f in int(h.get("home_floors", 1)):
 					pairs.append([efforts[k][h.id], k, "%s/%d" % [h.id, f]])
+	var sellers: Array = stalls + doors                        # A2: a door sells like a stall, to those in reach of it
+	for d in doors.size():
+		for h in houses:
+			if doors[d].eff.has(h.id):
+				for f in int(h.get("home_floors", 1)):
+					pairs.append([float(doors[d].eff[h.id]), stalls.size() + d, "%s/%d" % [h.id, f]])
 	pairs.sort_custom(func(a, b):
 		if a[0] != b[0]:
 			return a[0] < b[0]
@@ -550,17 +596,24 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	# anyone hungry
 	for turn in 2:
 		for p in pairs:
-			var st: Dictionary = stalls[p[1]]
+			var st: Dictionary = sellers[p[1]]
 			var got: Dictionary = out.supplied[cfg.goods[st.good].need]
 			if st.sold >= st.stock or out.had[st.good].has(p[2]) or (turn == 0 and got.has(p[2])):
 				continue
 			if caps.has(st.good) and int(out.goods[st.good].sold) >= int(caps[st.good]):   # A1: the market's cap for the day is reached
 				continue
-			out.had[st.good][p[2]] = str(cfg.goods[st.good].from)
+			var came := str(st.from) if st.has("door") else str(cfg.goods[st.good].from)
+			out.had[st.good][p[2]] = came
 			if not got.has(p[2]):
-				got[p[2]] = str(cfg.goods[st.good].from)
+				got[p[2]] = came
 			st.sold += 1
 			out.goods[st.good].sold += 1
+			if st.has("door"):
+				out.goods[st.good]["door"] = int(out.goods[st.good].get("door", 0)) + 1
+	for d in doors:                                            # A2: what a door did not sell is left, as on a stall
+		out.goods[d.good].left += int(d.stock) - int(d.sold)
+		d.erase("eff")
+	out["doors"] = doors
 	for good in caps:                                          # A1: say so on the Production screen (the player's own choice: no alarm)
 		if not out.goods.has(good):
 			continue
@@ -588,7 +641,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if not st.staffed:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has no seller: no plain home within reach of it%s" % [sname, (" (%s for %d families unsold)" % [str(cfg.goods[st.good].get("name", st.good)), int(st.stock)]) if int(st.stock) > 0 else ""]})
-		elif int(st.stock) == 0:
+		elif int(st.stock) == 0 and not (direct and int(out.goods[st.good].get("door", 0)) > 0):   # A2: not an alarm while the makers' doors are selling it
 			out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has nothing to sell: nobody carries %s to it" % [sname, str(cfg.goods[st.good].get("name", st.good))]})
 	# K3: what each store has left of each good: what it holds with no stall to pass it to, and

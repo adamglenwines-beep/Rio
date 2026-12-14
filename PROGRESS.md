@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.184 · A new town buys at the door (A2)
+- **What:** at town level 1 families take goods straight from the maker's house, within the need's reach of that house; no stall, no seller. From level 2 the stall is needed again.
+- **Readings taken:** (1) "lowest town level" = level 1, Landing (`trades.json` `direct.level`); (2) reach from the maker's door uses the need's own limit; (3) neighbours are served at the door first and only the rest goes on to a store house or stall, so a stall built early still works; (4) the market cap covers door sales; (5) a stall with nothing on it is not reported as a problem while the doors are selling that good.
+- **Checked:** `tests/direct_test.gd` 20 checks, 0 failed; `--directtest` PASS (9 families from a door at level 1, 0 at level 2); every rule test 0 failed; fresh-start game PASS.
+- **Worse / not done:** a town that reaches level 2 with no stall loses the good overnight (the town card warns in amber beforehand); the "why not" line for a hungry family at level 1 still names the stall.
+- **Found on the way:** `--wellclick` passes in a windowed run and fails in a headless one, so the failure noted at v1.183 is only about headless clicks.
+
 ### v1.183 · A market can hold goods back for the boats (A1)
 - **What:** a daily selling cap per good for each town's market, set on a new MARKET tab of the town card (click the well). Blank = no limit, 0 = not sold. What is over the cap stays in the store house for a boat route.
 - **Readings taken:** (1) one list per town until part B makes each piazzetta a market; (2) a family that makes the good still eats its own, the cap is on what the stalls sell; (3) from "no limit" the + button gives 5 and the - button gives 0; (4) a store house passes only the cap's worth on to the stalls, so carriers are not used for goods that will not be sold; (5) a good kept in the town's stock stays in the stock.

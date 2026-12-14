@@ -624,6 +624,21 @@ static func well(field, tid: int, box: VBoxContainer) -> void:
 	# what the next level still wants, short
 	for m in miss:
 		_wrap(_label(card, "•  " + str(m), "quiet", colour("bad")))
+	# A2: at the lowest level families take goods from the makers' doors; say which will need a stall one level up
+	var door_goods := PackedStringArray()
+	var door_places := PackedStringArray()
+	for d in field.trade_by.get(tid, {}).get("doors", []):
+		var has_stall := false
+		for sv in field.services:
+			if int(sv.get("town", 0)) == tid and Trades.cfg.stalls.has(str(sv.kind)) and str(Trades.cfg.stalls[str(sv.kind)].good) == str(d.good):
+				has_stall = true
+		var gn := str(Trades.cfg.goods[d.good].get("name", "firewood" if str(d.good) == "wood" else d.good))
+		if not has_stall and not door_goods.has(gn):
+			door_goods.append(gn)
+			door_places.append("a " + str(Trades.cfg.goods[d.good].get("place", str(Trades.cfg.goods[d.good].from).trim_prefix("the "))))
+	if not door_goods.is_empty():
+		var dn := _wrap(_label(card, str(WW.get("door_note", "Families take %s straight from the makers' houses. From the next town level they buy at market: build %s first.")) % [" and ".join(door_goods), " and ".join(door_places)], "quiet", colour("pip_on")))
+		dn.name = "DoorNote"
 	# each need: the families who have it
 	_label(card, str(WW.needs_head), "heading")
 	var scroll := ScrollContainer.new()                        # fitted to the screen with fit(), as the house card's body

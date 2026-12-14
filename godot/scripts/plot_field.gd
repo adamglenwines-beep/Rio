@@ -3282,6 +3282,13 @@ static func house_id(h: Dictionary) -> String:
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
+## A2 (v1.184): does this town sell from the maker's door? Only while it is at the lowest town level.
+func sells_direct(tid: int) -> bool:
+	Trades.ready()
+	var D: Dictionary = Trades.cfg.get("direct", {})
+	return bool(D.get("on", false)) and Towns.on and Play.on and int(Towns.book(tid).get("level", 1)) <= int(D.get("level", 1))
+
+
 ## One turn of the households (v1.54, only with "Households: on"): families with every need
 ## met move up a level, and each house takes the look of its families' average wealth.
 func _households_turn() -> void:
@@ -3304,7 +3311,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid)}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -8121,6 +8128,12 @@ func _ui() -> void:
 	docks_btn = _button(more_box, " Docks matter: %s " % ("on" if Haul.docks_on else "off"), "X1: a dockhouse makes its town's dock load and land boats faster (more with each level), and stone and timber go by boat only between two docks. Off = a dockhouse is for looks and heavy goods land on a beach, as before v1.126", func():
 		Haul.docks_on = not Haul.docks_on
 		docks_btn.text = " Docks matter: %s " % ("on" if Haul.docks_on else "off")
+		refresh(false))
+	Trades.ready()
+	var door_btn: Button
+	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():
+		Trades.cfg.direct.on = not bool(Trades.cfg.direct.on)
+		door_btn.text = " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off")
 		refresh(false))
 	Market.ready()
 	var cap_btn: Button
