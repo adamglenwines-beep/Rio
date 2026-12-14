@@ -1428,6 +1428,41 @@ static func service_keep(kind: String, at: Vector2, extra := 0.0, turn := 0) -> 
 	return service_square(at, extra)
 
 
+## R8 (v1.180): does this kind turn itself to face a lane when placed beside one? Every placed building whose
+## door side is given in data (services.<kind>.door), but not one that faces something else by rule.
+static func faces_lane(kind: String) -> bool:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return face_on and S.has("door") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") \
+		and not Towns.is_well(kind) and not Towns.is_stall(kind) and not Towns.fronts(kind)
+
+
+## Half its width and half its depth (a small thing on a pad: the pad).
+static func svc_half(kind: String) -> Array:
+	var S: Dictionary = Households.cfg.services.get(kind, {})
+	return S.half if S.has("half") else [float(Households.cfg.services.pad), float(Households.cfg.services.pad)]
+
+
+## R8: how far a placed thing is turned about the upright (radians), or NAN when it stands square to the map
+## as before v1.180. `face` = the turn the game chose so its door looks at the lane; `turn` = quarter turns by hand.
+static func svc_yaw(s: Dictionary) -> float:
+	return float(s.face) + int(s.get("turn", 0)) * PI * 0.5 if s.has("face") else NAN
+
+
+## A footprint turned to any angle: the corner (lx, lz) of the model goes to lx * (cos, -sin) + lz * (sin, cos).
+static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
+	var ux := Vector2(cos(yaw), -sin(yaw))
+	var uz := Vector2(sin(yaw), cos(yaw))
+	return [at - ux * hx - uz * hz, at + ux * hx - uz * hz, at + ux * hx + uz * hz, at - ux * hx + uz * hz]
+
+
+## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
+static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if s.has("face"):
+		var hf := svc_half(str(s.kind))
+		return turned_rect(s.at, float(hf[0]) + extra, float(hf[1]) + extra, svc_yaw(s))
+	return service_keep(str(s.kind), s.at, extra, int(s.get("turn", 0)))
+
+
 ## Houses keep clear of placed services (v1.57): the plots without those a service stands on
 ## (within services.clear metres) and without the pieces added to them; "owner" numbers are
 ## moved to match. The list handed in is not changed.
@@ -1437,7 +1472,7 @@ func _keep_clear(list: Array) -> Array:
 		return list
 	var squares := []
 	for s in services:
-		squares.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear), int(s.get("turn", 0))))
+		squares.append(service_shape(s, float(Households.cfg.services.clear)))
 	var gone := {}
 	for i in list.size():
 		if list[i].has("pid") or list[i].has("of_pid"):         # R1: a stored plot is never dropped (placing on one asks first and takes its approval back)
@@ -2410,7 +2445,7 @@ func _set_piazza_fronts() -> void:
 	if bool(PF.get("fit_round_buildings", true)):            # plots are fitted round every placed building, not laid and then set aside
 		for s in services:
 			if not Towns.is_well(str(s.kind)) and not s.has("site"):
-				plots.keep_out.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear), int(s.get("turn", 0))))
+				plots.keep_out.append(service_shape(s, float(Households.cfg.services.clear)))
 
 
 ## v1.165: every lane as it will be drawn (smoothed as Plots does), for the piazzas' corners.
@@ -3309,6 +3344,12 @@ func springs() -> Array:
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
 	var clicked := at
 	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
+	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
+	var face := place_face if (faces_lane(kind) and not is_nan(place_face) and at.distance_to(_face_spot) < 0.01) else NAN
+	var as_placed := func(spot: Vector2, more: float) -> Array:
+		if is_nan(face):
+			return service_keep(kind, spot, more, turn)
+		return service_shape({"kind": kind, "at": spot, "face": face, "turn": turn}, more)
 	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
@@ -3369,11 +3410,13 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		if best < 0:
 			return str(NK.why)
 		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
-	var own := service_keep(kind, at, 0.0, turn)
+	if at.distance_to(clicked) > 0.01:
+		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
+	var own: Array = as_placed.call(at, 0.0)
 	dry_at = at
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if whole_building(kind) or whole_building(str(s.kind)):
-			if Plots._overlap(own, service_keep(str(s.kind), s.at, 0.0, int(s.get("turn", 0)))):
+			if Plots._overlap(own, service_shape(s)):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var over_water := {}                                       # X4: it stands out over the water on a footing
 	var base := {}                                             # follow-on A: on a slope, its floor at the uphill side and a stone base below
@@ -3411,7 +3454,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 					base = {"y": hi, "low": lo}
 			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
 				return "The ground is too steep there for a %s: it needs a flatter spot." % S0.name
-	var sq := service_keep(kind, at, float(Households.cfg.services.clear) if keep_clear else 0.0, turn)
+	var sq: Array = as_placed.call(at, float(Households.cfg.services.clear) if keep_clear else 0.0)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
 			if Towns.is_well(kind):
@@ -3431,9 +3474,14 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["over_water"] = {"depth": snappedf(float(over_water.depth), 0.1), "stone": int(over_water.stone), "bed": -float(over_water.depth)}
 	if hill and bool(Households.cfg.services[kind].get("terrace", false)):   # G7: a church stands on a built terrace, its door at ground level
 		var fz := float(Households.cfg.services[kind].half[1])
-		placed.y = height(at.x, at.y + fz)
+		var door_at := at + Vector2(0, fz)
+		if not is_nan(face):                                    # R8: the door is where the building was turned to
+			door_at = at + door_dir(kind, face + turn * PI * 0.5) * fz
+		elif turn != 0:
+			door_at = at + door_dir(kind, turn * PI * 0.5) * float(Households.cfg.services[kind].half[(turn + 1) % 2])
+		placed.y = height(door_at.x, door_at.y)
 		placed["low"] = placed.y
-		for c in service_keep(kind, at, 0.0, turn):
+		for c in own:
 			placed.low = minf(float(placed.low), height(c.x, c.y))
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
@@ -3502,6 +3550,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		return ""
 	if turn != 0:
 		placed["turn"] = turn
+	if not is_nan(face):
+		placed["face"] = face
 	placed.merge(extra)
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
@@ -3529,6 +3579,8 @@ func _update_ghost() -> void:
 	dry_at = spot
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
+	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
+		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
 	if game_ui:
 		game_ui.update.call_deferred()
@@ -3537,6 +3589,8 @@ func _update_ghost() -> void:
 ## Issue 14: can this kind be turned with R / T? Whole buildings that do not face something by rule.
 static func can_turn(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
+	if faces_lane(kind):                                       # R8: every building that faces a lane can be turned by hand too
+		return true
 	return S.has("half") and not S.has("sit") and not bool(S.get("shore", false)) and not S.has("near_kind") and not Towns.is_well(kind) and not bool(S.get("own_base", false))
 
 
@@ -3545,7 +3599,9 @@ static func can_turn(kind: String) -> bool:
 func place_spot(kind: String, at: Vector2) -> Vector2:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	var P: Dictionary = Play.cfg.get("place", {})
-	if not S.has("half") or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty() or not bool(P.get("snap", true)):
+	place_face = NAN
+	var facing := faces_lane(kind) and bool(P.get("face", true))
+	if not (S.has("half") or facing) or Towns.is_well(kind) or bool(S.get("shore", false)) or plots.lines.is_empty() or not bool(P.get("snap", true)):
 		return at
 	var n := plots.nearest(at)
 	if n.path < 0 or float(n.dist) > float(P.get("snap_m", 6.0)):
@@ -3556,10 +3612,26 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 		return at
 	dir = dir.normalized()
 	var t := place_turn if can_turn(kind) else 0
+	if facing:
+		# R8: turned to the lane's own angle there, door towards it; R / T add quarter turns to that
+		var d: Array = S.get("door", [0, 1])
+		var yaw0 := atan2(-dir.x, -dir.y) - atan2(float(d[0]), float(d[1]))
+		var yaw := yaw0 + t * PI * 0.5
+		var hf := svc_half(kind)
+		var deep := absf(dir.dot(Vector2(cos(yaw), -sin(yaw)))) * float(hf[0]) + absf(dir.dot(Vector2(sin(yaw), cos(yaw)))) * float(hf[1])
+		place_face = yaw0
+		_face_spot = q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + deep)
+		return _face_spot
 	var hx := float(S.half[t % 2])
 	var hz := float(S.half[(t + 1) % 2])
 	var reach := absf(dir.x) * hx + absf(dir.y) * hz            # how far the footprint reaches towards the lane
 	return q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + reach)
+
+
+## R8: the way a building's door looks on the map when it is turned `yaw` about the upright.
+static func door_dir(kind: String, yaw: float) -> Vector2:
+	var d: Array = Households.cfg.services.get(kind, {}).get("door", [0, 1])
+	return Vector2(cos(yaw), -sin(yaw)) * float(d[0]) + Vector2(sin(yaw), cos(yaw)) * float(d[1])
 
 
 static func whole_building(kind: String) -> bool:
@@ -3648,7 +3720,7 @@ func remove_service(at: Vector2) -> bool:
 			if game_ui:
 				game_ui.toast(note)
 			return false
-	var sq := service_keep(str(gone.kind), gone.at, float(Households.cfg.services.clear), int(gone.get("turn", 0)))
+	var sq := service_shape(gone, float(Households.cfg.services.clear))
 	if Play.on:
 		if gone.has("site"):                                    # what was carried there goes back to the town that sent it
 			var fb := Towns.book(int(gone.site.get("from", 0)))
@@ -3787,6 +3859,9 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 
 
+static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
+var place_face := NAN                       # R8: the facing place_spot last worked out (radians), or NAN
+var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
@@ -4038,6 +4113,8 @@ func services_changed() -> void:
 	well_looks = _well_looks()
 	for s in services:
 		var S: Dictionary = C.services[s.kind]
+		var yaw := svc_yaw(s)                                   # R8: NAN = square to the map, as before
+		var rb := Basis.IDENTITY if is_nan(yaw) else Basis(Vector3.UP, yaw)
 		var root := Node3D.new()
 		root.name = s.kind
 		root.position = Vector3(s.at.x, s.y, s.at.y)
@@ -4055,14 +4132,16 @@ func services_changed() -> void:
 			continue
 		if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
 			var hf: Array = S.half
-			if int(s.get("turn", 0)) % 2 == 1:                  # issue 14: turned a quarter
+			if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
 				hf = [hf[1], hf[0]]
+			if not is_nan(yaw):
+				root.rotation.y = yaw
 			var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
-			mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), Basis.IDENTITY, Color.WHITE if s.has("base_low") else stone)
+			mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
 			if s.has("over_water"):                            # X4: down to the sea bed
 				var bfb := float(s.over_water.bed) - 0.6
 				var wc2: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
-				mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), Basis.IDENTITY, Color(wc2[0], wc2[1], wc2[2]))
+				mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), rb, Color(wc2[0], wc2[1], wc2[2]))
 			if building_hook.is_valid():
 				building_hook.call(root, str(S.building))
 			for pr0 in S.get("props", []):                       # overnight 7: a code-built building's own props (the olive press's mill)
@@ -4077,23 +4156,25 @@ func services_changed() -> void:
 		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
 		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
 			var pm := str(C.services.get("pad_material", "stone"))
-			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), Basis.IDENTITY, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
+			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
 		if s.has("base_low") or (bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0):   # G7: the terrace under a church on a slope; follow-on A: under any building on a slope
 			var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
 			var tt := float(s.y) - 0.08
-			var th := int(s.get("turn", 0)) % 2
-			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), Basis.IDENTITY, Color.WHITE if s.has("base_low") else stone)
+			var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
+			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.half[th]) * 2.0 + 1.2, tt - tl, float(S.half[1 - th]) * 2.0 + 1.2), rb, Color.WHITE if s.has("base_low") else stone)
 		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 			var hw: Array = S.get("half", [pad, pad])
-			if int(s.get("turn", 0)) % 2 == 1:
+			if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):
 				hw = [hw[1], hw[0]]
 			var fb := float(s.over_water.bed) - 0.6
 			var ft := float(s.y) - 0.04
 			var wc: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
-			mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), Basis.IDENTITY, Color(wc[0], wc[1], wc[2]))
+			mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), rb, Color(wc[0], wc[1], wc[2]))
 		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
 			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
-		if int(s.get("turn", 0)) != 0 and not S.has("sit"):     # issue 14: turned by the player when placed
+		if not is_nan(yaw):                                     # R8: door to the lane, plus any quarter turns by hand
+			root.rotation.y = yaw
+		elif int(s.get("turn", 0)) != 0 and not S.has("sit"):   # issue 14: turned by the player when placed
 			root.rotation.y += int(s.turn) * PI * 0.5
 		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
 			var LG: Dictionary = C.services.stall_legs
@@ -4124,22 +4205,22 @@ func services_changed() -> void:
 					wall = wall * (bc._tint as Color)
 					if bc.has("_slate"):
 						hut_tiles = Origins.colour("slate") * 1.3
-				mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), Basis.IDENTITY, wall)
-				mb.box("stone", o + Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), Basis.IDENTITY, Color(0.20, 0.14, 0.10))
+				mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), rb, wall)
+				mb.box("stone", o + rb * Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), rb, Color(0.20, 0.14, 0.10))
 				for sx in [-1.0, 1.0]:                             # gable ends
-					mb.tri("stone", o + Vector3(sx * hw, wh, -hd), o + Vector3(sx * hw, wh, hd), o + Vector3(sx * hw, wh + rr, 0), Vector3(sx, 0, 0), wall)
+					mb.tri("stone", o + rb * Vector3(sx * hw, wh, -hd), o + rb * Vector3(sx * hw, wh, hd), o + rb * Vector3(sx * hw, wh + rr, 0), rb * Vector3(sx, 0, 0), wall)
 				var ov := 0.25
 				for sz2 in [-1.0, 1.0]:                            # two roof slopes, ridge along x
-					var nrm := Vector3(0, hd, sz2 * rr).normalized()
-					var e0 := o + Vector3(-hw - ov, wh - rr * ov / hd, sz2 * (hd + ov))
-					var e1 := o + Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
-					var r0 := o + Vector3(-hw - ov, wh + rr, 0)
-					var r1 := o + Vector3(hw + ov, wh + rr, 0)
+					var nrm := rb * Vector3(0, hd, sz2 * rr).normalized()
+					var e0 := o + rb * Vector3(-hw - ov, wh - rr * ov / hd, sz2 * (hd + ov))
+					var e1 := o + rb * Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
+					var r0 := o + rb * Vector3(-hw - ov, wh + rr, 0)
+					var r1 := o + rb * Vector3(hw + ov, wh + rr, 0)
 					mb.quad("hut_roof", e0, e1, r1, r0, nrm, hut_tiles)
 				continue
 			if pr.has("pillar"):
 				var sz: Array = pr.pillar
-				mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), Basis.IDENTITY, stone)
+				mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), rb, stone)
 				continue
 			var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
 			if pr.has("kit"):
@@ -6424,7 +6505,7 @@ func _draw_preview() -> void:
 		var ok := str(_ghost.why) == ""
 		var gc: Array = (Play.cfg.get("place", {}) as Dictionary).get("ok_colour" if ok else "no_colour", [0.4, 0.95, 0.45, 0.5] if ok else [0.95, 0.3, 0.25, 0.5])
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
-		var sq := service_keep(str(_ghost.kind), _ghost.at, 0.0, int(_ghost.turn))
+		var sq := service_shape(_ghost)
 		var lift := 0.25
 		for k in sq.size():
 			var a: Vector2 = sq[k]
@@ -6436,8 +6517,11 @@ func _draw_preview() -> void:
 			mb.quad("ghost", _g3(sq[3], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[0], lift - 0.05), Vector3.UP, col)
 		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
 			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
-			var S2: Dictionary = Households.cfg.services[str(_ghost.kind)]
-			var reach := float(S2.half[(int(_ghost.turn) + 1) % 2])
+			var reach := float(svc_half(str(_ghost.kind))[(int(_ghost.turn) + 1) % 2])
+			if _ghost.has("face"):                               # R8: the door's side, whichever way it was turned
+				fwd = door_dir(str(_ghost.kind), svc_yaw(_ghost))
+				var dd: Array = Households.cfg.services[str(_ghost.kind)].get("door", [0, 1])
+				reach = float(svc_half(str(_ghost.kind))[0 if absf(float(dd[0])) > 0.5 else 1])
 			var fc: Vector2 = (_ghost.at as Vector2) + fwd * (reach + 0.6)
 			var side := Vector2(-fwd.y, fwd.x) * 1.2
 			mb.quad("ghost", _g3(fc - side, lift), _g3(fc + side, lift), _g3(fc + side + fwd * 0.5, lift), _g3(fc - side + fwd * 0.5, lift), Vector3.UP, Color(1, 1, 1, 0.9))
@@ -7603,7 +7687,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var S: Dictionary = Households.cfg.services.get(kind, {})
 			if Towns.is_well(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
-			shapes.append(service_keep(kind, s.at, 0.0, int(s.get("turn", 0))))
+			shapes.append(service_shape(s))
 		var lanes := []
 		for ln in plots.lines:
 			var thin := PackedVector2Array()

@@ -160,7 +160,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* a row on a bend has no bare ground or dark strip between its fronts and the lane, in pictures taken
   on the island's slope.
 
-- [ ] **R8 · Every placed building snaps to the road, door facing it.**
+- [x] v1.180 **R8 · Every placed building snaps to the road, door facing it.**
   Adam: "Every placed building should snap to road, with door facing road."
   Today (v1.147, issue 14: `place_spot`, `can_turn`, `place_turn`): a whole building within `place.snap_m` (6 m) of
   a lane slides against it, and R / T turn it a quarter turn, square to the map. It never turns itself to face the

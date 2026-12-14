@@ -2620,6 +2620,33 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.180 · Buildings face the road (14 Dec 2026; carrying and markets plan, R8)
+Adam: "Every placed building should snap to road, with door facing road."
+- **The rule:** a building chosen from Build, with the mouse within `place.snap_m` (6 m) of a lane, goes
+  against the lane, turned to the lane's own angle there (any angle), with its door side towards the lane. The
+  ghost shows it that way, with the white bar on the door side. R / T add quarter turns to the facing the game
+  chose. Away from any lane it is placed as before.
+- **Which buildings:** every one with a `door` entry in `data/households.json`: shrine, wood store, store
+  house, chapel, both churches, mule stable, both boat houses, cart shed, olive press, lime kiln, mill, salting
+  house. All are entered as `[0, 1]`: the door is on the model's front (+z).
+- **Not changed:** a well; harbour pieces (they face the sea); the osteria (faces its well); the trade post
+  (faces its dock); stalls (they stand on the paving); the outpost camp (faces downhill by its own rule).
+  Buildings already placed in a save keep the way they stand.
+- **How it is kept:** a placed building gets `face` (radians, the turn the game chose) beside `turn` (quarter
+  turns by hand); both are in the save. `PlotField.service_shape(s)` gives the turned footprint and is used by
+  every check: overlap with other buildings, plots kept clear, approved plots taken, lanes going round (R2),
+  the slope under it, the stone base, the terrace under a church and a footing in the water.
+- **Now turnable by hand too:** chapel, churches, store house, mule stable, shrine, wood store, lime kiln, mill
+  and salting house (before, only the boat houses, cart shed and olive press).
+- **Off switch:** flag `--noface`, or `play.json` `place.face` false.
+- **Test:** `--play --freshstart --freshdays=12 --facetest` lays a lane slanting across the map and places a
+  chapel, store house, mule stable, shrine and wood store through the Build tool's own steps; each stands
+  square to the lane, door towards it; a second store house with R pressed once has its door along the lane;
+  the facings read back from a save. The island is steep, so the test slants the lane 60 degrees from the
+  map's x (30 from its z), the most level it could find, and runs the mouse along it until each building fits.
+- **Pictures:** `docs/progress/v1.180/facing-the-lane.jpg` (from above; the chapel from two sides; the two
+  store houses).
+
 ## v1.179 · Paving from the front to the lane (14 Dec 2026; carrying and markets plan, R7)
 - **Before:** `Plots._apron` paved a fixed 1.4 m out from a wall that faces a lane, always in plain grey cobbles.
 - **Now:** the paving runs out from the wall until it meets the lane's edge, up to `fill.apron_max` (4 m);

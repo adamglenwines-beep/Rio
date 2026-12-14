@@ -258,6 +258,7 @@
  "move_up_at": 1.0,
  "services": {
   "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise). J6: near_kind (on a service) = it must stand within `within` metres of a placed thing of that kind belonging to the same town, and it is turned to face it (the trade post by its dock). min_y (on a service) = the lowest ground it may stand on, in place of building_min_y (the trade post stands at the water's edge).",
+  "door_about": "R8 (v1.180): each building's `door` is the side of its model the door is on, as [x, z] of the model: [0, 1] = the front (+z), [0, -1] the back, [1, 0] / [-1, 0] a side. A building with a door entry, placed within reach of a lane, is turned to the lane's angle with that side towards it.",
   "order": [
    "fountain",
    "shrine",
@@ -304,6 +305,7 @@
    "box_name": "bright blue"
   },
   "shrine": {
+   "door": [0, 1],
    "name": "shrine",
    "serves": "faith, for level-1 families (the first step of three: shrine, chapel, church)",
    "needs_spring": false,
@@ -392,6 +394,7 @@
    "box_name": "orange"
   },
   "wood_store": {
+   "door": [0, 1],
    "name": "wood store",
    "serves": "fuel",
    "needs_spring": false,
@@ -468,6 +471,7 @@
    "box_name": "orange"
   },
   "store_house": {
+   "door": [0, 1],
    "name": "store house",
    "serves": "storage: producers fill it, and it supplies the stalls you choose",
    "needs_spring": false,
@@ -495,6 +499,7 @@
    ]
   },
   "chapel": {
+   "door": [0, 1],
    "name": "chapel",
    "serves": "faith, for level-1 and level-2 families (the second step: a level-2 family asks for a chapel, not a shrine)",
    "needs_spring": false,
@@ -564,6 +569,7 @@
    "box_name": "brown"
   },
   "boat_house_tall": {
+   "door": [0, 1],
    "name": "tall boat house",
    "serves": "for its looks: no rule yet",
    "needs_spring": false,
@@ -581,6 +587,7 @@
    "box_name": "warm timber"
   },
   "boat_house": {
+   "door": [0, 1],
    "name": "boat house",
    "serves": "for its looks: no rule yet",
    "needs_spring": false,
@@ -598,6 +605,7 @@
    "box_name": "warm timber"
   },
   "cart_shed": {
+   "door": [0, 1],
    "name": "cart shed",
    "serves": "1 cart: carries the most, but only along lanes with no steps",
    "needs_spring": false,
@@ -615,6 +623,7 @@
    "box_name": "dark brown"
   },
   "mule_stable": {
+   "door": [0, 1],
    "name": "mule stable",
    "serves": "3 mules that carry goods to stores, stalls and building sites",
    "needs_spring": false,
@@ -642,6 +651,7 @@
    "box_name": "hay brown"
   },
   "olive_press": {
+   "door": [0, 1],
    "name": "olive press",
    "serves": "pressing: olive grower families make oil only if their town has a press; one press serves 3 families",
    "needs_spring": false,
@@ -892,6 +902,7 @@
    "box_name": "blue"
   },
   "church_rustic": {
+   "door": [0, 1],
    "name": "rustic church",
    "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The plainer of the two churches",
    "needs_spring": false,
@@ -921,6 +932,7 @@
    "terrace": true
   },
   "church": {
+   "door": [0, 1],
    "name": "church",
    "serves": "faith, for families of every level (the third step: a level-3 family asks for a church). The parish church",
    "needs_spring": false,
@@ -1156,6 +1168,7 @@
    "box_name": "terracotta"
   },
   "lime_kiln": {
+   "door": [0, 1],
    "name": "lime kiln",
    "serves": "lime for plaster: burns 1 stone with 1 wood into 3 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
    "needs_spring": false,
@@ -1289,6 +1302,7 @@
    "box_name": "wheat yellow"
   },
   "mill": {
+   "door": [0, 1],
    "name": "mill",
    "serves": "flour for the bakers: grinds 2 grain into 2 flour each rent day. Grain comes by the trading ship (ask for it at the trade post). STAND-IN MODEL",
    "needs_spring": false,
@@ -1448,6 +1462,7 @@
    "box_name": "salt grey"
   },
   "salting_house": {
+   "door": [0, 1],
    "name": "salting house",
    "serves": "salted fish, a food that keeps: made from part of the day's catch and salt from the trading ship. STAND-IN MODEL",
    "needs_spring": false,

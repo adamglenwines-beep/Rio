@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.179 · Paving from the front to the lane"
+const VERSION := "v1.180 · Buildings face the road"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1122,7 +1122,7 @@ func _ready() -> void:
 				if bool(hq.get("front", false)) and not field._usable.has(hq):
 					var why := []
 					for sv in field.services:
-						if Plots._overlap(hq.poly, PlotField.service_keep(str(sv.kind), sv.at, float(Households.cfg.services.clear), int(sv.get("turn", 0)))):
+						if Plots._overlap(hq.poly, PlotField.service_shape(sv, float(Households.cfg.services.clear))):
 							why.append(str(sv.kind))
 					print("Piazza plots: a plot facing a piazza at %s is set aside: it touches %s" % [str((hq.m as Vector2).snapped(Vector2(0.1, 0.1))), str(why)])
 			var overl := 0                                        # no two plots overlap
@@ -1506,6 +1506,7 @@ func _ready() -> void:
 			var res := []
 			var ok := true
 			var kind := "store_house"
+			PlotField.face_on = false                             # R8: this test is of the v1.147 rule (square to the map); --facetest covers facing a lane
 			for kk in Households.cfg.services:
 				var SK = Households.cfg.services[kk]
 				if SK is Dictionary and SK.has("half") and PlotField.can_turn(kk) and not is_equal_approx(float(SK.half[0]), float(SK.half[1])) and Coin.cost_stone(kk) < 30:
@@ -1621,6 +1622,8 @@ func _ready() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
+		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
+			PlotField.face_on = false
 		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
 			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
@@ -1629,6 +1632,8 @@ func _ready() -> void:
 			PlotField.paving_on = false
 		if arg == "--aprontest" and field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
 			_apron_test()
+		if arg == "--facetest" and field:                    # R8 (v1.180): with --freshstart: buildings placed beside a slanting lane face it
+			_face_test()
 		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
 			_block_test()
 		if arg == "--pavingtest" and field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
@@ -6875,7 +6880,7 @@ func _round_clear(line: PackedVector2Array) -> float:
 		shapes.append(Play.fixed[id].poly)
 	for s in field.services:
 		if not Towns.is_well(str(s.kind)) and not Towns.is_stall(str(s.kind)) and not bool(Households.cfg.services.get(str(s.kind), {}).get("shore", false)):
-			shapes.append(PlotField.service_keep(str(s.kind), s.at, 0.0, int(s.get("turn", 0))))
+			shapes.append(PlotField.service_shape(s))
 	var d := INF
 	for q in line:
 		for sh in shapes:
@@ -7081,6 +7086,149 @@ func _apron_test() -> void:
 	var ok: bool = int(got[true].bare) == 0 and int(got[true].spots) > 0
 	print("Apron test: %s" % ("PASS" if ok else "FAIL"))
 	get_tree().quit()
+
+
+## R8: a lane at about 30 degrees to the map; a chapel, a store house, a mule stable, a shrine and a wood store are
+## placed beside it through the Build tool's own steps (place_spot, then place_service).
+func _face_test() -> void:
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+			well = sv
+			break
+	if well == null:
+		print("Face test: FAIL no piazza")
+		get_tree().quit()
+		return
+	var u := Vector2.from_angle(deg_to_rad(30.0))
+	var nrm := Vector2(-u.y, u.x)
+	var best := -1e9
+	var c: Vector2 = well.at
+	var deg := 30.0
+	for try_deg in [30.0, -30.0, 60.0, -60.0]:               # the lane slants across the map; which slant, and which side the buildings go, by the ground
+		for side in [1.0, -1.0]:
+			var tu: Vector2 = Vector2.from_angle(deg_to_rad(float(try_deg)))
+			var tn: Vector2 = Vector2(-tu.y, tu.x) * float(side)
+			for k in 48:
+				for dist in [30.0, 40.0, 50.0, 60.0, 70.0, 85.0, 100.0, 120.0, 140.0, 160.0]:
+					var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 48.0) * dist
+					var low := 1e9
+					var high := -1e9
+					for t in range(-34, 35, 4):
+						for off in [0.0, 4.0, 8.0, 13.0]:
+							var e: Vector2 = q + tu * float(t) + tn * off
+							low = minf(low, field.height(e.x, e.y))
+							high = maxf(high, field.height(e.x, e.y))
+					if low < 1.5 or high - low >= -best:
+						continue
+					var clear := true
+					for h in field._planned:
+						var hm: Vector2 = h.m
+						clear = clear and Geometry2D.get_closest_point_to_segment(hm, q - tu * 34.0 + tn * 5.0, q + tu * 34.0 + tn * 5.0).distance_to(hm) > 20.0
+					for sv in field.services:
+						var sm: Vector2 = sv.at
+						clear = clear and Geometry2D.get_closest_point_to_segment(sm, q - tu * 34.0 + tn * 5.0, q + tu * 34.0 + tn * 5.0).distance_to(sm) > 26.0
+					if clear:
+						best = -(high - low)
+						c = q
+						u = tu
+						nrm = tn
+						deg = float(try_deg)
+	field.plots.add_path([c - u * 34.0, c + u * 34.0], false)
+	field.refresh()
+	var tid := int(well.get("town", 0))
+	Towns.book(tid).purse = 99999
+	Towns.book(tid).stock["stone"] = 999
+	print("Face test: a lane at %.0f degrees to the map is laid through %s (ground %.1f m; the strip beside it rises and falls %.1f m)" % [deg, str(c), field.height(c.x, c.y), -best])
+	var ok := true
+	var made := []
+	for item in [["chapel", 0], ["store_house", 0], ["mule_stable", 0], ["shrine", 0], ["wood_store", 0], ["store_house", 1]]:
+		var kind := str(item[0])
+		field.place_turn = int(item[1])
+		# the mouse is run along the lane, 5 m off it on either side, until the ghost goes green (the island is steep)
+		var spot := Vector2.INF
+		var dry := "nowhere along the lane"
+		for step in range(-30, 31, 2):
+			for side in [1.0, -1.0]:
+				if is_inf(spot.x):
+					var hover: Vector2 = c + u * float(step) + nrm * (5.0 * float(side))
+					var sp: Vector2 = field.place_spot(kind, hover)
+					dry = field.place_service(kind, sp, false, true)
+					if dry == "":
+						spot = sp
+		if is_inf(spot.x):
+			print("Face test: %s NOT placed: %s" % [kind, dry])
+			ok = false
+			continue
+		var n0: int = field.services.size()
+		var why: String = field.place_service(kind, spot, true)
+		if why != "" or field.services.size() != n0 + 1:
+			print("Face test: %s NOT placed: %s (dry run said '%s')" % [kind, why, dry])
+			ok = false
+			continue
+		var sv: Dictionary = field.services[-1]
+		made.append(sv)
+		var to_lane: Vector2 = ((field.plots.nearest(sv.at).point as Vector2) - (sv.at as Vector2)).normalized()
+		var door := PlotField.door_dir(kind, PlotField.svc_yaw(sv)) if sv.has("face") else Vector2.ZERO
+		var shape := PlotField.service_shape(sv)
+		var edge: Vector2 = ((shape[1] as Vector2) - (shape[0] as Vector2)).normalized()
+		var square := minf(absf(edge.dot(u)), absf(edge.cross(u)))        # 0 = an edge runs along the lane
+		var nearest := 1e9
+		for q in shape:
+			nearest = minf(nearest, field.plots.lane_dist(q))
+		var want := 1.0 if int(item[1]) == 0 else 0.0                     # a quarter turn by hand puts the door along the lane
+		var good: bool = sv.has("face") and absf(door.dot(to_lane) - want) < 0.02 and square < 0.02 and nearest > field.plots.half_w - 0.05 and int(sv.get("turn", 0)) == int(item[1])
+		print("Face test: %s%s: turned %.0f degrees; door %s the lane (%.2f); an edge within %.1f degrees of the lane's line; nearest corner %.1f m from the lane's middle: %s" % [
+			kind, "" if int(item[1]) == 0 else " (R pressed once)", rad_to_deg(PlotField.svc_yaw(sv)) if sv.has("face") else 0.0,
+			"towards" if door.dot(to_lane) > 0.98 else ("along" if absf(door.dot(to_lane)) < 0.05 else "NOT towards"), door.dot(to_lane), rad_to_deg(asin(clampf(square, 0.0, 1.0))), nearest, "ok" if good else "WRONG"])
+		ok = ok and good
+	field.place_turn = 0
+	# away from any lane: as before, square to the map
+	var far: Vector2 = c + nrm * 14.0
+	var fs: Vector2 = field.place_spot("store_house", far)
+	print("Face test: 14 m from the lane the store house is %s" % ("left where the mouse is, square to the map" if fs.distance_to(far) < 0.01 and is_nan(field.place_face) else "MOVED"))
+	ok = ok and fs.distance_to(far) < 0.01 and is_nan(field.place_face)
+	# with the rule off: no facing
+	PlotField.face_on = false
+	field.place_spot("chapel", c + u * 30.0 + nrm * 5.0)
+	print("Face test: with the rule off (--noface) a chapel by the lane gets %s" % ("no facing" if is_nan(field.place_face) else "A FACING"))
+	ok = ok and is_nan(field.place_face)
+	PlotField.face_on = true
+	if OS.get_cmdline_user_args().has("--faceonly"):                    # for pictures
+		for sv in made:
+			print("Face test: %s at %s y %.1f" % [str(sv.kind), str(sv.at), float(sv.y)])
+		return
+	# save and load: every facing kept
+	var before := []
+	for sv in made:
+		before.append("%s %.4f %d" % [str(sv.kind), float(sv.get("face", -9.0)), int(sv.get("turn", 0))])
+	var saved_ok := SaveGame.save(field, "facetest")
+	var back: Dictionary = SaveGame.read("facetest")
+	var after := []
+	for sd in _face_saved(back):
+		for sv in made:
+			var at2 = sd.get("at")
+			var p2 := Vector2(float(at2[0]), float(at2[1])) if at2 is Array else (at2 as Vector2 if at2 is Vector2 else Vector2.INF)
+			if str(sd.get("kind", "")) == str(sv.kind) and p2.distance_to(sv.at) < 0.01:
+				after.append("%s %.4f %d" % [str(sd.kind), float(sd.get("face", -9.0)), int(sd.get("turn", 0))])
+	print("Face test: saved %s; %d of %d facings read back the same" % ["ok" if saved_ok else "FAILED", after.filter(func(x): return before.has(x)).size(), before.size()])
+	ok = ok and saved_ok and after.size() == before.size() and after.all(func(x): return before.has(x))
+	print("Face test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## Every placed thing in a save file, wherever the file keeps them.
+func _face_saved(d: Variant) -> Array:
+	var out := []
+	if d is Dictionary:
+		if d.has("kind") and d.has("at"):
+			out.append(d)
+		for k in d:
+			out.append_array(_face_saved(d[k]))
+	elif d is Array:
+		for v in d:
+			out.append_array(_face_saved(v))
+	return out
 
 
 func _paving_test() -> void:

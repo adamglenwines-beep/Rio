@@ -3521,6 +3521,24 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.180 · Buildings face the road (R8)
+- A building placed beside a lane turns to the lane's angle with its door towards it; R / T turn it by hand
+  from there; kept in the save. Old saves and buildings away from a lane are as before.
+- **Checked:** `--facetest` PASS (chapel, store house, mule stable, shrine, wood store; R by hand; save read
+  back); fresh-start game PASS; `--fixedtest` and `--savetest` (30 days) PASS; all rule tests 0 failed.
+- **Checked by eye:** the chapel's door and the store house's front face the lane (pictures). **Not checked by
+  eye:** the churches, boat houses, cart shed, olive press, lime kiln, mill and salting house; their door is
+  entered as the model's front, as the others are. If one faces the wrong way, change its `door` in
+  `households.json` (`[0, -1]` is the back).
+- **The older `--ghosttest` fails, and failed the same way at v1.179** before this change: on the island its
+  first lane has no spot level enough for a boat house at turn 0. It was not mended here.
+- **Seen, not changed:** away from a lane, a boat house, cart shed or olive press turned with R swaps its
+  footprint but its model does not turn (so since v1.147). Beside a lane it now turns properly.
+- **What got worse:** a building can no longer be placed square to the map beside a slanting lane without
+  `--noface`; the pads under a shrine or wood store show as tall pale blocks on a slope (as before, but a
+  turned pad makes it plainer).
+- **For Adam (end of the plan):** should stalls on a piazza face its middle or its edge?
+
 ### v1.179 · Paving from the front to the lane (R7)
 - Paving before a house front now reaches the lane's edge (up to 4 m), in the lane's own surface.
 - The dark strip was the old grey-cobble apron beside a pale earth lane, not the side of the house base.
