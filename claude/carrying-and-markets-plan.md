@@ -26,7 +26,9 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 3. **C · Mules.**
 4. **D · Carts and cart roads.**
 5. **E · Lime kiln model and smoke** (merge branch `kit-limekiln`; added 14 Dec).
-6. **S · Speed review** (read-only, the very last chunk; added 14 Dec; brief in `claude/speed-review-brief.md`).
+6. **S · Speed review** (read-only; added 14 Dec; brief in `claude/speed-review-brief.md`).
+7. **H · Piers drawn like paths** (added 14 Dec, at the very end: draw a pier, berths and water depth, the dockhouse
+   on a pier).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -460,7 +462,7 @@ Added by Adam on 14 Dec 2026. The work is already built on branch `kit-limekiln`
 
 ---
 
-## Part S · Speed review (read-only, the very last chunk)
+## Part S · Speed review (read-only; before Part H)
 
 Added by Adam on 14 Dec 2026, to be done at the end of this run. He is enjoying the game, but "running performance
 and lag makes it unplayable": a long three-town game slowed right down until he reloaded it, there is a long hang
@@ -482,9 +484,77 @@ every night, and approving a single plot hung for 5 to 6 seconds.
 
 ---
 
+## Part H · Piers drawn like paths (after everything else)
+
+Added by Adam on 14 Dec 2026, to go at the very end. Big: about the size of the cart road tool. If the run is short
+of time, Part S (the speed review) matters more than this part.
+
+Today a dock is one fixed thing (`harbour.json` `dock`: a chain of three walkway pieces and a head, about 17 m,
+`dock_length()`), placed on the shore, the same every time. Routes, the trade post, founding and outposts all ask
+for "the town's dock" as one spot (`_dock_of`, `docks_by_town`). The dockhouse stands out from the shore. The kit
+has walkway pieces of 2.4 m and 4.8 m and a head; quay wall pieces exist as models only.
+
+Adam's decisions (tick-box answers and his own words, 14 Dec):
+- A pier is **drawn like a path, in straight lines**. It starts from the shore (or later from a quay).
+- **A longer pier holds more boats.**
+- It **costs wood and stone by its length.**
+- **The old fixed dock stays** as it is, and can be **extended further out, into deeper water**.
+- **Water depth is a new rule**: bigger boats need deeper water.
+- **The dockhouse is placed not on the shore but on a pier (or, later, a quay).** It is the harbour's fixed point.
+- Quays: "a nice idea, maybe a later level town". **Not in this part.**
+
+- [ ] **H1 · Draw a pier.**
+  A Build tool: click on the shore, or on the end or side of a dock or pier already there, then click out over the
+  water; the game lays walkway pieces along that **straight** line and a head at the end. Length snaps to whole
+  pieces (2.4 m and 4.8 m), so nothing is cut short. A click from an existing pier makes a branch (L and T shapes);
+  branches meet at right angles or at the kit's own angles, whichever the pieces allow (say which). The old fixed
+  dock is still on the Build menu as a quick option and can be extended the same way from its head. Piles reach the
+  sea bed; the deck keeps the harbour's one deck height. Refused in red, with a reason, over land, through another
+  pier or building, or across a boat course that has no other way.
+  Cost: wood and stone for each piece (numbers in data; Claude's pick to start: in line with the fixed dock's cost
+  for the same length), shown on the ghost before the click. Taking a pier away gives part back, as other buildings.
+  All the piers and docks joined to each other are **one harbour** of their town.
+  *Done when* a straight pier, an L and a T can be drawn from the shore and from the old dock, each costs by its
+  length, and pictures show them on a gentle and a steep shore.
+
+- [ ] **H2 · Berths and water depth.**
+  **Berths:** a harbour holds as many boats as its length allows: one berth for each stretch of free pier side
+  (Claude's pick: a berth every 4.8 m on each side, in data; the head counts as one). The route panel and the
+  boat panel show "berths: used of total". A boat with no free berth cannot load or land that day and says so in
+  plain words; it is not lost. Say in the handoff what limited boats at a dock before this, if anything did.
+  **Depth:** each boat kind needs a least depth of water at its berth (data; Claude's picks to start, for Adam to
+  tune: gozzo any water a pier stands in, tartana 2 m, leudo 3.5 m). The sea bed is already known to the game.
+  While the pier tool is picked, the water is shaded by depth band so Adam can see how far out he must build. A
+  route is offered only the boats its harbour can berth at both ends, and says why not ("Porto Vecchio's pier does
+  not reach deep enough water for a leudo: build it further out").
+  This sits on top of A3: a town with **no** dock is still reached by gozzo only, beached; a town whose pier stands
+  only in shallow water takes a gozzo at the pier; deeper piers take the bigger boats.
+  Old saves (Claude's pick, ask Adam at the end): a dock already standing counts as deep enough for the boats
+  already sailing from it, so no running route breaks; new routes follow the depth rule.
+  *Done when* tests show berths filling and a boat waiting for one, a leudo refused at a shallow pier and accepted
+  once the pier is extended, and an old save's routes still running.
+
+- [ ] **H3 · The dockhouse stands on a pier and is the harbour's fixed point.**
+  Adam: the dockhouse is placed "not on shore but on a pier OR a quay". The dockhouse is placed on a pier (it snaps
+  to the pier's side or head, deck to deck, facing along it; R8's facing rule does not apply to it). It is the
+  harbour's **fixed point**: everything that asks for "the town's dock" (routes, trade post, founding, outposts,
+  carriers bringing goods to the boats, the gozzo rule's "has a dock") uses the dockhouse's spot when the harbour
+  has one.
+  Claude's reading (ask Adam at the end): a harbour with no dockhouse yet still works, with its fixed point where
+  its first dock or pier meets the shore, so a young town is not stuck needing a dockhouse before any boat can
+  call. A dockhouse already standing out from the shore in an old save stays where it is and still counts.
+  *Done when* a dockhouse can be placed on a drawn pier at each of its levels, routes and the trade post use its
+  spot, a harbour with no dockhouse still runs, and an old save loads with its dockhouse and routes working.
+
+**Left out on purpose (do not build):** quays (a later town level, Adam); curved piers; new pier or quay models;
+people or cranes working.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); how stalls on a piazza
+tick-box questions for Adam, including: the depth each boat needs, a berth's length, old saves' docks and
+the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross a piazza's paving (R3); how stalls on a piazza
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
