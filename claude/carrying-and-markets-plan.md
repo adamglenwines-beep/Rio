@@ -18,12 +18,13 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then three
-   smaller things from the same play session, R5 to R7).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then five
+   smaller things from the same play session, R5 to R9).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
 4. **D · Carts and cart roads.**
+5. **E · Lime kiln model and smoke** (merge branch `kit-limekiln`; added 14 Dec).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -157,6 +158,60 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   covers the dark strip along the wall foot: find out what that strip is and say so.
   *Done when* a row on a bend has no bare ground or dark strip between its fronts and the lane, in pictures taken
   on the island's slope.
+
+- [ ] **R8 · Every placed building snaps to the road, door facing it.**
+  Adam: "Every placed building should snap to road, with door facing road."
+  Today (v1.147, issue 14: `place_spot`, `can_turn`, `place_turn`): a whole building within `place.snap_m` (6 m) of
+  a lane slides against it, and R / T turn it a quarter turn, square to the map. It never turns itself to face the
+  lane, a lane at an angle leaves it crooked, and `can_turn` leaves out every building with `own_base` (chapel,
+  both churches, store house, mule stable), so only the boat houses, cart shed and olive press can be turned at
+  all. The shrine and the wood store neither snap nor turn.
+  The change: every building the player places from Build, within snap reach of a lane, goes against the lane with
+  its **door side facing the lane**, turned to the **lane's own angle** there (any angle, not quarter turns). The
+  ghost shows it that way before the click. This covers the `own_base` models too: find which side of each model
+  is its door (say so in data, one entry per building) and check its base, terrace and footing still sit right
+  when turned to any angle. Overlap and kept-clear checks must use the turned footprint, not a square to the map.
+  R / T still turn it by hand (Claude's pick: a quarter turn from the facing the game chose), saved with the game.
+  Away from any lane it is placed as now.
+  Not changed: a well; harbour pieces (they face the sea); the osteria (faces its well) and the trade post (faces
+  its dock), unless there is no such thing in reach; stalls on a piazza (Claude's reading: they stand on the paving
+  and are not road buildings; ask Adam at the end whether they should face the piazza's middle or its edge).
+  Buildings already placed in a save keep the way they stand.
+  *Done when* a test places a chapel, a store house, a mule stable, a shrine and a wood store beside a lane that
+  runs at about 30 degrees to the map and each stands square to the lane with its door towards it; R turns one by
+  hand; a save and load keeps every facing; and the review entry has pictures of the chapel and the store house.
+
+- [ ] **R9 · Boats use the boat ramp.**
+  Adam: "boat ramps don't work. They should have the boats arriving and leaving from them: there is no animation
+  and a boat just sits beached on it."
+  Today (`_draw_harbour`, `harbour.json` `slipway.boat`): the slipway is drawn with one gozzo fixed on it as part of
+  the piece. It is not a fishing family's boat and never moves. The fishing boats are drawn elsewhere on the shore
+  and sail by their own rule. The slipway's only effect is the landing rule (`landing_within`, 5 a boat, not 4).
+  The change: the fixed boat comes off. **One ramp holds one boat** (Adam). A fishing boat whose house is within
+  landing reach of a ramp takes it as its home (the nearest free ramp; one boat each): it rests on the ramp at
+  night, pitched along the slope with its keel on the skids (the rule in the slipway's data), slides down into the
+  water in the morning, sails as now, and is hauled back up in the afternoon. Boats with no free ramp beach beside
+  it as now. A ramp with no boat stands empty. No people are drawn. The landing rule and its numbers do not change.
+  *Done when* a few frames a second apart show a boat leaving a ramp in the morning and coming back up it in the
+  afternoon, a second boat by the same ramp beaching beside it, and an empty ramp where no fishing house is near.
+  **The ramp's look (Adam, 14 Dec, same chunk).** His words: it "floats", whereas underneath "it should look solid,
+  like rock foundations of other buildings"; and "it just ends in a flat line at the top: it doesn't look like it
+  naturally connects to anything". Why: the slipway piece was modelled to sit in a stone quay (see
+  `godot/screenshots/kit-harbour/shore-slipway.jpg`), with one thin pier under its top; on the island it is set on a
+  natural beach at the fixed `deck_above_water` (1.2 m) with no quay round it and no look at the ground under it.
+  The change, as in the side-view mockup Adam agreed:
+  - **Solid under the ramp:** rubble stone fills from the underside of the slab down to the beach and the sea bed,
+    both sides and the foot, in the same stone and manner as the bases under the houses (`_draw_bases`: battered
+    rubble with a stone band). No open air under it from any angle.
+  - **A landing at the top:** a paved stone landing, level with the top of the ramp, runs back until it meets the
+    ground or a lane, built up solid in the same rubble where the ground is lower. Where the ground behind is
+    higher, it is cut in with a short retaining wall, as the piazza is. The capstan stands on the landing. Its
+    length has a limit in data (Claude's pick: 8 m; if the ground is not met by then, the landing ends in steps
+    down, and the review entry says so).
+  - Check it on a gentle beach and on a steeper shore, and that R8's rule (a building by a lane) and the dock
+    pieces beside a ramp still meet level.
+  *Also done when* pictures from the side and from the sea show no gap under the ramp on both shores, and the top
+  joins the ground with no step or floating edge.
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
@@ -315,8 +370,29 @@ roads and changeovers when Movers is on).
 
 ---
 
+## Part E · Lime kiln model and smoke (last)
+
+Added by Adam on 14 Dec 2026. The work is already built on branch `kit-limekiln` (built 14 Dec, not merged).
+
+- [ ] **E1 · Merge the lime kiln and its smoke.**
+  - Merge `origin/kit-limekiln` into `godot-v1`. The only expected conflict is `godot/README.md`, where both sides
+    added a section at the end: keep both. If `plot_field.gd`, `main.gd` or `households.json` clash because of
+    Part R, keep both changes.
+  - Run `godot --headless --path godot --import` (new `.glb` and a new `class_name` script, `kiln_smoke.gd`).
+  - Check: `--play --freshstart --smokecheck` prints "Smoke check: PASS". Take PC-renderer pictures with
+    `--kilnsmoke --camat=lime_kiln --camfront --camyaw=35 --camdist=12`. The puffs have not been seen on the PC
+    renderer yet, so look at them up close and say honestly how they look.
+  - Also confirm a kiln smokes on a real burn day (not just with `--kilnsmoke`). In the branch's test game the kiln
+    was idle on the last day.
+  - Publish as its own version, "Lime kiln and its smoke". Details are in the branch's `godot/README.md` section.
+  *Done when* the merge is on `godot-v1`, the smoke check passes, the pictures are in the review entry with an
+  honest note on the puffs, and a kiln is seen smoking on a real burn day.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); what a lane should do
+tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); how stalls on a piazza
+should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
