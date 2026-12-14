@@ -412,6 +412,8 @@ func _tool_bar() -> void:
 	row.add_theme_constant_override("separation", 8)
 	tool_bar.add_child(row)
 	for t in cfg.tools:
+		if str(t.id) == "edit" and not PlotEdit.on():        # plan G1: its off switch
+			continue
 		var b := _button(row, str(t.name), str(t.tip), func():
 			if t.id == "production":                        # P2: the production screen opens over the game
 				if production.visible or chain.visible:
@@ -773,7 +775,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -788,6 +790,40 @@ func _fill_strip() -> void:
 			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update()), t == "delete")
+		elif t == "edit":                                      # plan G1: the buttons that fit the pick
+			var mine: int = field.edit_picked().size()
+			var lab := style_label(Label.new(), "text")
+			lab.name = "Edit_count"
+			lab.text = (PlotEdit.plots_n(mine) + " picked") if mine > 0 else ("Bare ground picked" if PlotEdit.picked_bare != "" else "No plot picked")
+			strip_box.add_child(lab)
+			if mine > 1:
+				var why: String = field.edit_merge_why()
+				var mb := _button(strip_box, "Merge into 1", "Join the picked plots into one plot." if why == "" else PlotEdit.say("refused", "", {"why": why}), func():
+					field.edit_merge()
+					update())
+				mb.name = "Edit_merge"
+				mb.disabled = why != ""
+				for g2 in [["Edit_fewer", "Fewer plots"], ["Edit_more", "More plots"]]:
+					var gb := _button(strip_box, str(g2[1]), str(PlotEdit.cfg.words.g2), func(): pass)
+					gb.name = str(g2[0])
+					gb.disabled = true
+			if mine > 0:
+				_button(strip_box, "Delete", "Remove the picked plots. The ground stays bare until you ask for plots there again.", func():
+					field.edit_delete()
+					update()).name = "Edit_delete"
+			if PlotEdit.picked_bare != "":
+				_button(strip_box, "Suggest plots here again", "Let the game suggest plots on this bare ground again.", func():
+					field.edit_restore()
+					update()).name = "Edit_restore"
+			var ub := _button(strip_box, "Undo", "Step back one change, as far as what the game first suggested. An approval is not undone.", func():
+				field.edit_undo()
+				update())
+			ub.name = "Edit_undo"
+			ub.disabled = PlotEdit.undo.is_empty()
+			if mine > 0:
+				_button(strip_box, "Approve", "Approve the picked plots in the shape they have now. Approved plots are fixed for good.", func():
+					field.edit_approve()
+					update()).name = "Edit_approve"
 		elif t == "approve":
 			_button(strip_box, "Brush: approves" if field.brush_add else "Brush: takes back", "What the brush does: approve plots, or take approval back. Shift does the opposite while held.", func():
 				field.brush_btn.pressed.emit()

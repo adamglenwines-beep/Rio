@@ -1727,6 +1727,8 @@ func _ready() -> void:
 		if arg == "--barpeek" and field and not Engine.has_meta("bpk"):   # plan T2: with --freshstart --freshdays=N, in a window: the bar with every picture showing (the town is lent a tartana and a leudo, and one stuck line), saved to --barshots=
 			Engine.set_meta("bpk", true)
 			_bar_peek()
+		if arg == "--noplotedit":                             # plan G1: no Change plots tool
+			PlotEdit.off = true
 		if arg == "--notrack":                                # plan T3: no tracking of a good on the map
 			Track.off = true
 		if arg.begins_with("--track=") and field and not Engine.has_meta("trk_on"):   # plan T3: this good shown on the map from the start

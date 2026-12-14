@@ -1059,7 +1059,7 @@ func _faces() -> void:
 					lanes += 1
 				var probe := at + out * 0.9
 				for j in houses.size():
-					if j != i and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
+					if j != i and not houses[j].has("bare") and probe.distance_to(houses[j].c) < float(houses[j].r) and _inside(houses[j].poly, probe):
 						hits += 1
 						break
 			# A4 (v1.188, Adam): the wall opposite the front is the back. A lane drawn behind it later never makes

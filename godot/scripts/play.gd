@@ -160,6 +160,16 @@ static func fix_plots(planned: Array) -> int:
 		if str(h.get("kind", "")) == "annex":
 			continue
 		if h.has("pid") and not fixed.has(str(h.pid)):
+			if bool(h.get("bare", false)):                       # plan G1: ground left bare by hand is no plot
+				continue
+			if bool(h.get("hand", false)):                       # plan G1: a hand-made plot is stored under its own id once it is approved
+				if owned.has(i):
+					h.erase("hand")
+					var kept: Dictionary = h.duplicate(true)
+					kept["annexes"] = []
+					fixed[str(h.pid)] = kept
+					n += 1
+				continue
 			h.erase("pid")
 		if h.has("pid"):
 			if not owned.has(i):

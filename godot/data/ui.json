@@ -309,6 +309,11 @@
    "tip": "Drag over the outlined plots to approve them. Families build only on approved plots."
   },
   {
+   "id": "edit",
+   "name": "Change plots",
+   "tip": "Change the plots the game suggests before you approve them: click plots to pick them, drag a corner, merge, delete, undo, approve."
+  },
+  {
    "id": "place",
    "name": "Build",
    "tip": "Place a building. Each costs coin."

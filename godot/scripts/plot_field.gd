@@ -289,8 +289,9 @@ func refresh(replan := true) -> void:
 			old_at = SaveGame.spots
 			SaveGame.spots = {}
 		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
-		plots.fixed = Play.fixed_list() if Play.on and Play.fix_on else []      # R1: approved and built plots are stored, never planned again
+		plots.fixed = _plan_fixed()                            # R1: approved and built plots are stored, never planned again (G1: and hand-made ones, and bare ground)
 		plots.generate()
+		_after_plan()
 		_planned = plots.houses
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
@@ -1560,13 +1561,26 @@ static func service_shape(s: Dictionary, extra := 0.0) -> Array:
 ## moved to match. The list handed in is not changed.
 func _keep_clear(list: Array) -> Array:
 	blocked = 0
-	if services.is_empty() or not keep_clear:
+	var gone := {}
+	for i in list.size():                                    # plan G1: ground left bare by hand is no plot
+		if bool(list[i].get("bare", false)):
+			gone[i] = true
+	if (services.is_empty() or not keep_clear) and gone.is_empty():
 		return list
 	var squares := []
-	for s in services:
-		squares.append(service_shape(s, float(Households.cfg.services.clear)))
-	var gone := {}
+	if keep_clear:
+		for s in services:
+			squares.append(service_shape(s, float(Households.cfg.services.clear)))
 	for i in list.size():
+		if gone.has(i):
+			continue
+		if bool(list[i].get("hand", false)):                    # plan G1: a hand-made plot not yet approved gives way to a building, and is forgotten
+			for sq in squares:
+				if Plots._overlap(list[i].poly, sq):
+					gone[i] = true
+					PlotEdit.hand.erase(str(list[i].get("pid", "")))
+					break
+			continue
 		if list[i].has("pid") or list[i].has("of_pid"):         # R1: a stored plot is never dropped (placing on one asks first and takes its approval back)
 			continue
 		for sq in squares:
@@ -3109,6 +3123,356 @@ func bar_promised(tid: int) -> Dictionary:
 	for pp in promised_places(tid):
 		lists.append({"cost": pp.cost})
 	return TownBar.promised(lists)
+
+
+## ---- Plan G1 (v1.204): changing suggested plots by hand. Rules and state in plot_edit.gd; this is the
+## tool's input, its drawing, and the cheap re-plan after each change.
+var edit_mi: MeshInstance3D
+var edit_drag := -1                      # the corner being dragged (-1 = none)
+var edit_ghost := []                     # the outline under the mouse while dragging
+var edit_ghost_why := ""                 # why it may not be so ("" = it may)
+var edit_last_ok := []                   # the last outline of this drag that may be kept
+var replan_ms := 0                       # how long the last cheap re-plan took
+
+
+## The stored plots the planner works round: approved and built ones, and (G1) hand-made ones and bare ground.
+func _plan_fixed() -> Array:
+	var out: Array = Play.fixed_list() if Play.on and Play.fix_on else []
+	if Play.on and PlotEdit.on():
+		out = out + PlotEdit.fixed_extra(Play.fixed)
+	return out
+
+
+## After the planner ran: a hand-made plot that a lane now cuts goes back to the planner, and the game says so.
+func _after_plan() -> void:
+	if not Play.on or not PlotEdit.on() or PlotEdit.hand.is_empty():
+		return
+	var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
+	if n > 0:
+		plots.fixed = _plan_fixed()
+		plots.generate()
+		note = PlotEdit.say("cut", PlotEdit.plots_n(n) + " you had changed")
+		if game_ui:
+			game_ui.toast(note)
+
+
+## Plan the plots again and redraw only their outlines: no house, lane or town is drawn again (what the
+## speed review found slow). The built houses are untouched: they are stored plots, which the planner
+## hands back as they are.
+func replan_plots() -> void:
+	var t0 := Time.get_ticks_msec()
+	var built: Array = plots.houses
+	_set_piazza_fronts()
+	plots.fixed = _plan_fixed()
+	plots.generate()
+	_after_plan()
+	_planned = plots.houses
+	Play.fix_plots(_planned)
+	_usable = _keep_clear(_planned)
+	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
+	_empty = st.empty
+	plots.houses = built
+	_route_obs = null
+	replan_ms = Time.get_ticks_msec() - t0
+	_draw_empty()
+	_households_panel()
+	_status()
+	if game_ui:
+		game_ui.update()
+
+
+## May this plot be picked? Only a suggested one: no house, not approved, not a piece added to a house.
+func edit_can_pick(h: Dictionary) -> bool:
+	return str(h.get("kind", "")) != "annex" and not bool(h.get("bare", false)) and not Play.is_approved(h) and int(Play.homes.get(house_id(h), 0)) <= 0
+
+
+## The suggested plot at this spot (null = none).
+func edit_plot_at(at: Vector2):
+	var best = null
+	var bd := INF
+	for h in _empty:
+		if edit_can_pick(h) and Plots._inside(h.poly, at) and (h.c as Vector2).distance_to(at) < bd:
+			bd = (h.c as Vector2).distance_to(at)
+			best = h
+	return best
+
+
+## The picked plots, as they stand in the plan now (a pick whose plot is gone is dropped).
+func edit_picked() -> Array:
+	var by := {}
+	for h in _empty:
+		if edit_can_pick(h):
+			by[house_id(h)] = h
+	var out := []
+	for id in PlotEdit.picked.duplicate():
+		if by.has(id):
+			out.append(by[id])
+		else:
+			PlotEdit.picked.erase(id)
+	return out
+
+
+## Everything a changed outline may not cross: the other plots' outlines (not these, nor pieces added to them).
+func _edit_others(mine: Array) -> Array:
+	var skip := {}
+	for i in _usable.size():
+		for h in mine:
+			if house_id(_usable[i]) == house_id(h) and str(_usable[i].get("kind", "")) != "annex":
+				skip[i] = true
+	var out := []
+	for i in _usable.size():
+		var o: Dictionary = _usable[i]
+		if skip.has(i) or (str(o.get("kind", "")) == "annex" and o.has("owner") and skip.has(int(o.owner))):
+			continue
+		out.append(o.poly)
+	return out
+
+
+## Why this outline may not be kept for plot `h` ("" = it may): the limits, then what it would cross.
+func edit_why(h: Dictionary, poly: Array, also_mine: Array = []) -> String:
+	var why := PlotEdit.limits_why(poly)
+	if why != "":
+		return why
+	return PlotEdit.clash_why(poly, plots.lane_dist, plots.half_w, plots.keep_out, _edit_others([h] + also_mine), bool(h.get("front", false)))
+
+
+func edit_click(at: Vector2) -> void:
+	var h = edit_plot_at(at)
+	if h != null:
+		PlotEdit.toggle_pick(house_id(h))
+	else:
+		PlotEdit.clear_pick()
+		PlotEdit.picked_bare = PlotEdit.bare_at(at)
+	note = ""
+	_draw_edit()
+	_status()
+	if game_ui:
+		game_ui.update()
+
+
+## A press of the mouse: with one plot picked, a corner within reach of the mouse is taken hold of.
+func edit_grab(screen: Vector2) -> void:
+	edit_drag = -1
+	var mine := edit_picked()
+	var cam3 := get_viewport().get_camera_3d()
+	if mine.size() != 1 or cam3 == null:
+		return
+	var poly: Array = mine[0].poly
+	var bd := float(PlotEdit.cfg.handle_px)
+	for i in poly.size():
+		var d := cam3.unproject_position(_g3(poly[i], 0.1)).distance_to(screen)
+		if d <= bd:
+			bd = d
+			edit_drag = i
+	edit_ghost = []
+	edit_last_ok = []
+	edit_ghost_why = ""
+
+
+## The held corner follows the mouse. The shape is white while it may be kept and red past a limit or a
+## clash; the last shape that may be kept stays shown, and is what a release keeps.
+func edit_drag_to(at: Vector2) -> void:
+	var mine := edit_picked()
+	if edit_drag < 0 or mine.size() != 1:
+		return
+	edit_ghost = PlotEdit.moved(mine[0], edit_drag, at)
+	edit_ghost_why = edit_why(mine[0], edit_ghost)
+	if edit_ghost_why == "":
+		edit_last_ok = edit_ghost
+	_draw_edit()
+	_status()
+
+
+## The mouse is let go: the last shape that may be kept is kept (one undo step, one cheap re-plan).
+func edit_drop() -> void:
+	var mine := edit_picked()
+	var why := edit_ghost_why
+	var keep := edit_last_ok
+	var moved := not edit_ghost.is_empty()
+	edit_drag = -1
+	edit_ghost = []
+	edit_last_ok = []
+	edit_ghost_why = ""
+	if mine.size() != 1 or not moved:
+		_draw_edit()
+		return
+	if keep.is_empty():
+		note = PlotEdit.say("refused", "", {"why": why})
+		_draw_edit()
+		_status()
+		return
+	edit_reshape(mine[0], keep)
+
+
+## Keep this outline for a suggested plot, if it may be kept. Returns "" or why not. (Rules a test can call.)
+func edit_reshape(h: Dictionary, poly: Array) -> String:
+	if not edit_can_pick(h):
+		return "only a suggested plot can be changed"
+	var why := edit_why(h, poly)
+	if why != "":
+		return why
+	PlotEdit.snapshot()
+	var id := PlotEdit.keep_shape(h, poly)
+	replan_plots()
+	PlotEdit.picked = [id]
+	note = PlotEdit.say("reshaped")
+	_draw_edit()
+	_status()
+	return ""
+
+
+## Why the picked plots cannot be merged ("" = they can).
+func edit_merge_why() -> String:
+	var mine := edit_picked()
+	var plan := PlotEdit.merge_plan(mine)
+	if str(plan.why) != "":
+		return str(plan.why)
+	return PlotEdit.clash_why(plan.poly, plots.lane_dist, plots.half_w, plots.keep_out, _edit_others(mine), bool(mine[0].get("front", false)))
+
+
+func edit_merge() -> String:
+	var mine := edit_picked()
+	var why := edit_merge_why()
+	if why != "":
+		note = PlotEdit.say("refused", "", {"why": why})
+		_status()
+		return why
+	var plan := PlotEdit.merge_plan(mine)
+	PlotEdit.snapshot()
+	var id := PlotEdit.keep_merged(plan.order, plan.poly)
+	replan_plots()
+	PlotEdit.picked = [id]
+	note = PlotEdit.say("merged", mine.size())
+	_draw_edit()
+	_status()
+	return ""
+
+
+func edit_delete() -> int:
+	var mine := edit_picked()
+	if mine.is_empty():
+		return 0
+	PlotEdit.snapshot()
+	var n := PlotEdit.keep_bare(mine)
+	PlotEdit.clear_pick()
+	replan_plots()
+	note = PlotEdit.say("deleted", PlotEdit.plots_n(n))
+	_status()
+	return n
+
+
+func edit_undo() -> bool:
+	if not PlotEdit.undo_step():
+		note = PlotEdit.say("nothing_to_undo")
+		_status()
+		return false
+	replan_plots()
+	note = PlotEdit.say("undone")
+	_status()
+	return true
+
+
+## Approve the picked plots in the shape they have, by the approve brush's road. Not undone by Undo.
+func edit_approve() -> int:
+	var mine := edit_picked()
+	var n := 0
+	for h in mine:
+		if not Play.is_approved(h):
+			Play.approved.append(h.c)
+			Play.approved_town.append(owner_town(h.m, true))
+			n += 1
+	if n == 0:
+		return 0
+	Play.fix_plots(_planned)
+	PlotEdit.fixed_extra(Play.fixed)                          # the approved hand-made plots are the game's stored plots now
+	PlotEdit.undo = []
+	PlotEdit.clear_pick()
+	_route_obs = null
+	note = PlotEdit.say("approved", PlotEdit.plots_n(n))
+	if Play.waiting > 0:
+		refresh(false)
+	else:
+		Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
+		_draw_empty()
+		_households_panel()
+		_status()
+	if game_ui:
+		game_ui.update()
+	return n
+
+
+## Let the planner suggest plots again on the bare piece that was clicked.
+func edit_restore() -> bool:
+	if PlotEdit.picked_bare == "" or not PlotEdit.bare.has(PlotEdit.picked_bare):
+		return false
+	PlotEdit.snapshot()
+	PlotEdit.give_back(PlotEdit.picked_bare)
+	PlotEdit.clear_pick()
+	replan_plots()
+	note = PlotEdit.say("restored")
+	_status()
+	return true
+
+
+func edit_hint() -> String:
+	if edit_drag >= 0 and edit_ghost_why != "":
+		return PlotEdit.say("refused", "", {"why": edit_ghost_why})
+	var n := edit_picked().size()
+	if PlotEdit.picked_bare != "":
+		return str(PlotEdit.cfg.words.bare_tip)
+	return PlotEdit.say("none") if n == 0 else (PlotEdit.say("one") if n == 1 else PlotEdit.say("many", n))
+
+
+## What the tool's buttons depend on, as one string (so game_ui builds them again only when it changes).
+func edit_key() -> String:
+	if tool != "edit":
+		return ""
+	return "%s|%s|%d|%s" % [",".join(PackedStringArray(PlotEdit.picked)), PlotEdit.picked_bare, PlotEdit.undo.size(), edit_merge_why() if PlotEdit.picked.size() > 1 else ""]
+
+
+func _edit_outline(mb: MeshBuilder, poly: Array, half: float, y: float, col: Color) -> void:
+	for k in poly.size():
+		var a: Vector2 = poly[k]
+		var b: Vector2 = poly[(k + 1) % poly.size()]
+		if a.distance_to(b) < 0.01:
+			continue
+		var n := Vector2(-(b - a).y, (b - a).x).normalized() * half
+		mb.quad("preview", _g3(a - n, y), _g3(a + n, y), _g3(b + n, y), _g3(b - n, y), Vector3.UP, col)
+
+
+func _edit_col(name: String) -> Color:
+	var a: Array = PlotEdit.cfg.colours[name]
+	return Color(a[0], a[1], a[2], a[3])
+
+
+## The picked plots in yellow, the corners of a single one as handles, the dragged shape in white or red,
+## and (while the tool is on) the ground left bare.
+func _draw_edit() -> void:
+	if edit_mi == null:
+		if not is_inside_tree():
+			return
+		edit_mi = MeshInstance3D.new()
+		edit_mi.name = "PlotEdit"
+		edit_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(edit_mi)
+	var mb := MeshBuilder.new()
+	if tool == "edit" and Play.on and PlotEdit.on():
+		for id in PlotEdit.bare:
+			_edit_outline(mb, PlotEdit.bare[id].poly, 0.07 if str(id) != PlotEdit.picked_bare else 0.16, 0.12, _edit_col("bare") if str(id) != PlotEdit.picked_bare else _edit_col("picked"))
+		var mine := edit_picked()
+		for h in mine:
+			var q: Array = h.poly
+			for k in range(1, q.size() - 1):
+				mb.tri("preview", _g3(q[0], 0.11), _g3(q[k], 0.11), _g3(q[k + 1], 0.11), Vector3.UP, _edit_col("picked_fill"))
+			_edit_outline(mb, q, 0.14, 0.13, _edit_col("picked"))
+		if mine.size() == 1:
+			for q in mine[0].poly:
+				_dot(mb, q, 0.55, _edit_col("handle"))
+		if not edit_last_ok.is_empty():
+			_edit_outline(mb, edit_last_ok, 0.1, 0.16, _edit_col("ok"))
+		if not edit_ghost.is_empty() and edit_ghost_why != "":
+			_edit_outline(mb, edit_ghost, 0.1, 0.17, _edit_col("bad"))
+	edit_mi.mesh = mb.commit({"preview": preview_mat})
 
 
 ## Plan T3 (v1.203): where a town's promised goods are owed, as [{"at", "cost": {good: n}}]: each house
@@ -7025,6 +7389,7 @@ func _draw_empty() -> void:
 	empty_mi.mesh = mb.commit({"preview": preview_mat})
 	empty_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	empty_mi.visible = show_houses or view == "boxes"
+	_draw_edit()                                              # plan G1: the picked plots follow
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -8273,11 +8638,19 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)                         # dragging the function brush over the houses (A4)
 			paint_use()
 			_draw_preview()
+		elif tool == "edit" and edit_drag >= 0 and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_ground_under(e.position)                         # plan G1: dragging a corner of the picked plot
+			if _hover_ok:
+				edit_drag_to(_hover)
 	elif e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if e.pressed:
 			_press = e.position
 			_press_button = e.button_index
 			_double = e.double_click
+			if tool == "edit" and e.button_index == MOUSE_BUTTON_LEFT:   # plan G1: take hold of a corner
+				edit_grab(e.position)
+		elif tool == "edit" and edit_drag >= 0 and e.button_index == MOUSE_BUTTON_LEFT:
+			edit_drop()
 		elif tool == "paint" and e.button_index == MOUSE_BUTTON_LEFT:
 			_ground_under(e.position)                         # the end of a stroke (or a single click)
 			paint_use()
@@ -8304,6 +8677,14 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				cancel_path()
 				close_picker()
+				if tool == "edit" and (edit_drag >= 0 or PlotEdit.clear_pick()):   # plan G1: Esc clears the pick first
+					edit_drag = -1
+					edit_ghost = []
+					_draw_edit()
+					_status()
+					if game_ui:
+						game_ui.update()
+					return
 				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
 					return
 				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
@@ -8334,6 +8715,9 @@ func _click() -> void:
 		return
 	if tool == "approve":
 		_paint(Input.is_key_pressed(KEY_SHIFT))
+		return
+	if tool == "edit":                                        # plan G1
+		edit_click(_hover)
 		return
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: drawn with three clicks
 		_piazzetta_click()
@@ -9660,7 +10044,13 @@ func cancel_path() -> void:
 
 
 func set_tool(t: String) -> void:
+	if tool == "edit" and t != "edit":                        # plan G1: the pick and the undo steps last while the tool is open
+		PlotEdit.clear_pick()
+		PlotEdit.undo = []
+		edit_drag = -1
+		edit_ghost = []
 	tool = t
+	_draw_edit()
 	drawing = []
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
@@ -10134,6 +10524,8 @@ func tool_hint() -> String:
 		t = "Click a house or a building to see it. Choose a tool below to build; Esc comes back here."
 	elif tool == "paint":
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
+	elif tool == "edit":                                      # plan G1
+		t = edit_hint()
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
 	elif tool == "place":
