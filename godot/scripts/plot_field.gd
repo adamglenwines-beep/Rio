@@ -6523,7 +6523,7 @@ func _click() -> void:
 		if sn.kind == "close":
 			var rc := route_round(drawing, true)                   # R2
 			if not (rc.bad as Array).is_empty():
-				note = "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
+				note = _route_why(rc)
 				_draw_preview()
 				_status()
 				return
@@ -7495,7 +7495,7 @@ func finish_path() -> void:
 	if drawing.size() >= 2:
 		var r := route_round(drawing)                           # R2: round the houses and buildings in its way
 		if not (r.bad as Array).is_empty():
-			note = "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
+			note = _route_why(r)
 			_draw_preview()
 			_status()
 			return
@@ -7513,6 +7513,44 @@ var _route_obs = null                       # what a lane may not cross, worked 
 static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
 
 func route_round(pts: Array, closed := false) -> Dictionary:
+	return _no_paving(_route_round(pts, closed), closed)
+
+
+## R4 (v1.176, Adam: "it's just not needed"): no lane across a piazza's paving. A path may start or end at a
+## piazza's edge; a stretch that runs over the paving further in than lane.paving.edge metres is added to
+## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
+## old save's) are not looked at.
+static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
+
+func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
+	var P: Dictionary = plots.cfg.lane.get("paving", {})
+	if not Play.on or not paving_on or not bool(P.get("on", false)) or (r.pts as Array).size() < 2:
+		return r
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	for s in services:
+		if not Towns.is_well(str(s.kind)) or s.has("site"):
+			continue
+		var inner := PackedVector2Array(Towns.piazza(s.at, -float(P.get("edge", 1.0))))
+		if inner.size() < 3:
+			continue
+		for piece in Geometry2D.intersect_polyline_with_polygon(line, inner):
+			var ln := 0.0
+			for i in piece.size() - 1:
+				ln += piece[i].distance_to(piece[i + 1])
+			if ln >= float(P.get("least", 1.0)):
+				(r.bad as Array).append([piece[0], piece[piece.size() - 1]])
+				r["paving"] = true
+	return r
+
+
+## What to tell the player when a path cannot be finished.
+func _route_why(r: Dictionary) -> String:
+	if bool(r.get("paving", false)):
+		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
+	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
+
+
+func _route_round(pts: Array, closed := false) -> Dictionary:
 	var R: Dictionary = plots.cfg.lane.get("round", {})
 	if not Play.on or not round_on or not bool(R.get("on", false)) or pts.size() < 2:
 		return {"pts": pts.duplicate(), "bad": [], "round": 0}

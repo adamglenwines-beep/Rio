@@ -3520,3 +3520,15 @@ graph, and a resource chain template he drew and locked), then asked for both in
   0 failed (new: `piazza_open_test.gd`, 23 checks).
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
+
+### v1.176 · No lane across the paving (R4)
+- A path clicked across the piazza is red over the paving and is not kept, with a short reason; one that ends
+  at its edge is kept. Old lanes across a piazza are left alone.
+- **Decided without asking:** a path may come 1 m in from the edge (`lane.paving.edge`), so ending "at the edge"
+  does not need a pixel-exact click; a click well inside the piazza is refused, not moved to the edge.
+- **Checked:** `--pavingtest` PASS (day 12 town); `--roundtest`, `--fixedtest` PASS; rule tests for lanes,
+  stored plots, piazza, households and trades 0 failed. The scripted game draws no lane by clicks, so the
+  fresh-start game was not run again for this version. No picture: the picture run stalled on a clash with the
+  `--ghost=` flag and was dropped.
+- **What got worse:** a lane can no longer be ended in the middle of a piazza (v1.165 moved a corner to meet
+  such a lane; that still happens for a lane that reaches the edge).

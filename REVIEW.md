@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.176 | No lane across the paving | A path drawn across the piazza now shows red over the paving and is not kept; the game says why. A path may still start or end at the piazza's edge. Lanes already across a piazza in an old save stay. | a lane can no longer end in the middle of a piazza | |
 | v1.175 | The piazza is open ground | People and carriers now walk straight across the piazza. Houses on its edge reach the stalls, shrine and wood store on it without a lane across, and a fishing house there carries its catch to the stall. A house or building also joins every lane near it, not just one. Carts cross the paving. | nothing seen | |
 | v1.174 | Lanes go round what is there | A lane you draw through built houses, approved plots or a placed building now bends round them, hugging the walls, and the white preview shows it before you finish. Where there is no room to go round (sea or a cliff both ways) the stretch shows red and the path is not kept. | the way round can be long round a long row; click a point to steer it | |
 | v1.173 | Built houses stay put | Approved plots are now stored with the game. Drawing a lane behind or beside built houses, deleting and redrawing their lane, or raising the piazza no longer changes a single house, family, level or trade. Old saves load as they were. | a lane can still be drawn through a house (it is drawn over it) until the next version | |

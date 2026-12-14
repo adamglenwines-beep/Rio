@@ -2619,3 +2619,15 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
 - **Tests:** `tests/piazza_open_test.gd` (23 checks: before, his lane, after, each half alone, a house really
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
+
+## v1.176 · No lane across the paving (14 Dec 2026; carrying and markets plan, R4)
+Adam: refuse it, "because it's just not needed" (the piazza is open ground since v1.175).
+- `PlotField._no_paving` (run on every route, after `_route_round`): the stretch of a path being drawn that lies
+  over a piazza's paving, further in than `edge` metres, is added to the route's red stretches and the path is
+  not kept; the game says "A lane cannot cross the piazza ...". A path may start or end at the edge.
+- Lanes already there are never looked at, so a lane across a piazza in an old save is left alone. Scripted
+  lanes (`plots.add_path`) are not checked either.
+- **Numbers:** `data/plots.json` `lane.paving` (`on`, `edge` 1.0 m, `least` 1.0 m).
+- **Off switch:** flag `--pavinglanes`, or `lane.paving.on` false.
+- **Test:** `--play --freshstart --freshdays=N --pavingtest` (through the click path: across, refused with its
+  reason; to the edge, kept; rule off, no red).

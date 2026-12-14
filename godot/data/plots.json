@@ -1,6 +1,12 @@
 {
  "about": "Path drawing and plot-filling test (v1.18, shared walls v1.19). Every number the plot rules use. Lengths in metres.",
  "lane": {
+  "paving": {
+   "about": "R4 (v1.176): a lane being drawn may not cross a piazza's paving (the piazza is open ground since v1.175). edge: a path may come this many metres in from the piazza's edge (so it can start or end at the edge). least: a stretch over the paving shorter than this is let be.",
+   "on": true,
+   "edge": 1.0,
+   "least": 1.0
+  },
   "round": {
    "about": "R2 (v1.174): a lane being drawn goes round approved or built plots and placed buildings. gap: metres kept between the lane's edge and a wall (on a corner the rounding of the lane uses most of it up). min_height: ground lower than this above the sea is no way round. max_grade: ground steeper than this (rise over run) is a cliff, no way round.",
    "on": true,

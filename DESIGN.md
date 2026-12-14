@@ -334,7 +334,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   planned again. Deleting the lane a built house faces leaves the house standing.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
-  from it. A door or building joins every separate lane within reach, not one point.
+  from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn
+  across the paving (v1.176); a path may start or end at its edge.
 - **A new lane goes round what is there (v1.174).** Drawn through an approved or built plot or a placed
   building, it wraps round it, hugging its outline; the preview shows the real line. Where there is no room
   to go round, that stretch is red and the path is not kept.

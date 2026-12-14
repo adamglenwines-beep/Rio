@@ -115,7 +115,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   catch to the stall, with no lane drawn across; and the fresh-start game's numbers are reported before and after
   (reach will get easier: say by how much, and retune nothing without saying so).
 
-- [ ] **R4 · No lane across the paving.**
+- [x] v1.176 **R4 · No lane across the paving.**
   Adam: refuse it, "because it's just not needed". A path may start or end at a piazza's edge (as v1.165 corners
   do) but a stretch across the paving shows red and is not kept. A lane already across a piazza in an old save is
   left alone.
