@@ -284,6 +284,25 @@ unapproved plots are planned.
 **Left out on purpose (do not build):** the reason on the house card for a capped good ("lemons held for
 shipping"); "sent away by boat" / "arrived by boat" lines on the production screens.
 
+- [ ] **A3 · A town with no dock is reached by gozzo only.**
+  Adam, 14 Dec (added while the run was on): "can carry things to other towns if they don't have a harbour, but
+  only by gozzo."
+  Today (`Routes.cannot`, with boat loading not free): a sea route needs a dock at the sending town; the receiving
+  town may have none (the boat is beached and porters unload a few units a day); **any** boat may be used
+  (`routes.json` `boats`: gozzo 8, tartana 20, leudo 40); stone and timber need a dock at both ends (X1).
+  The change: where **either end of a sea route has no dock, the boat must be a gozzo**. A tartana or a leudo
+  needs a dock at both ends. The route panel offers only the gozzo for such a route and says why in plain words
+  ("Porto Nuovo has no dock: only a gozzo can be beached there"); a route already set with a bigger boat to a town
+  with no dock stops and says the same, until the town gets a dock or the boat is changed. The beached loading
+  rule (porters, a few units a day) is unchanged.
+  Claude's readings (ask Adam at the end): (a) it covers the sending end too, so a town with no dock may also send
+  by gozzo from its beach, where today it could not send at all; (b) stone and timber still need a dock at both
+  ends, gozzo or not; (c) "harbour" means a dock (a boat ramp does not count); (d) founding boats, outposts, the
+  trading ship and land routes are not changed.
+  *Done when* tests show a gozzo route to and from a town with no dock runs, a tartana or leudo route there is
+  refused with the reason, heavy goods are still refused, and an old save's bigger-boat route to a dockless town
+  stops with the reason and no error.
+
 ---
 
 ## Part B · Piazzettas and second wells
