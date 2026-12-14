@@ -1154,28 +1154,24 @@
   },
   "lime_kiln": {
    "name": "lime kiln",
-   "serves": "lime for plaster: burns 1 stone with 1 wood into 3 lime each rent day (a home moving up to level 2 needs 1 lime). STAND-IN MODEL",
+   "serves": "lime for plaster: burns 1 stone with 1 wood into 3 lime each rent day (a home moving up to level 2 needs 1 lime).",
    "needs_spring": false,
    "props": [
     {
-     "hut": [
-      3.0,
-      3.4,
-      3.0,
-      1.2
-     ],
+     "prop": "lime_kiln",
      "at": [
       0,
       0,
       0
-     ]
+     ],
+     "yaw": 0
     },
     {
      "prop": "firewood_stack",
      "at": [
       2.6,
       0,
-      0.4
+      0.0
      ],
      "yaw": 10
     },
@@ -1191,11 +1187,11 @@
     {
      "prop": "lime_bin",
      "at": [
-      0.3,
+      1.7,
       0,
-      2.5
+      -1.9
      ],
-     "yaw": 0,
+     "yaw": 20,
      "variant": "Fill2"
     }
    ],
@@ -1204,7 +1200,13 @@
     0.85,
     0.8
    ],
-   "box_name": "white"
+   "box_name": "white",
+   "smoke": "kiln",
+   "face_downhill": true,
+   "pad": 1.45,
+   "pad_material": "rubble",
+   "base_margin": 0.1,
+   "pad_about": "The kiln model has its own 3 x 3 m stone foot, so the game's pad is tucked inside it (pad 1.45 m from the centre) and drawn in rubble stone, as is the base on a slope (base_margin: how far that base reaches past the foot). Before: a light grey 3.2 m slab showed round the base."
   },
   "bread_stall": {
    "name": "bread stall",

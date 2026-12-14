@@ -2498,3 +2498,16 @@ dark panels.
   sort, the chain button); `production_test.gd` and `why_test.gd` follow the new list and the Why heading.
 - Numbers and every word of both screens: `data/ui.json` `production` (`words`, `shortage`, `days_most`) and
   `chain` (`colours`, `words`). Pictures in `docs/progress/v1.170/`.
+
+## Lime kiln model and its smoke (14 Dec 2026, branch `kit-limekiln`, not merged)
+- **Model** `kit/props/buildings/lime_kiln.glb` (`tools/kit/props/buildings4.py`, manifest `data/kit_buildings4.json`),
+  at the stand-in's size (3.0 x 3.0 m, 4.6 m to the chimney cap): battered round rubble drum with iron hoops, a low
+  dome and a round chimney with soot at the top; a projecting front with an arched stoking mouth, a fire door leant
+  beside it, a hearth, lumps of burnt lime; brushwood faggots, a ladder, a basket of stone and a shovel. 4,692 triangles.
+- **Smoke** `scripts/kiln_smoke.gd`, numbers in `data/smoke.json`: toon-style particle puffs from the chimney (dark
+  near the fire, paling as they climb, lit in steps by the sun, eaten away at the edge as they age, drifting with
+  the wind), plus embers and a flickering warm light in the mouth. **Only on days the kiln burned lime**
+  (`book.kiln_last`: kilns minus idle ones), updated each rent day. CPUParticles3D, so the browser draws it too.
+- The kiln faces downhill (mouth on the low side) unless the player turned it; its pad is tucked under it in rubble
+  stone (was a light grey 3.2 m slab). Switch **Kiln smoke** in Test tools; flags `--nosmoke`, `--kilnsmoke` (every kiln
+  smokes, for pictures), `--smokecheck` (with `--freshstart`), `--camfront` (with `--camat`).

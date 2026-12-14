@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not OS.get_cmdline_user_args().has("--smokecheck"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -635,6 +635,33 @@ func _ready() -> void:
 			print("Ghost later: %s at %s: %s, tool %s, on screen at %s, preview aabb %s visible %s" % [field._ghost.get("kind"), gat, field._ghost.get("why"), field.tool, c3.unproject_position(Vector3(gat.x, field.height(gat.x, gat.y), gat.y)) if c3 else "?", field.preview_mi.get_aabb(), field.preview_mi.is_visible_in_tree()])
 		if arg.begins_with("--dayphase=") and field:       # for pictures: the time of the game's day, 0 dawn to 1 next dawn
 			Coin.clock = float(arg.trim_prefix("--dayphase=")) * float(Coin.cfg.rent.every_seconds)
+		if arg == "--smokecheck" and field:                 # the lime kilns smoke only on days they burned: check it against the rules, then with lime off
+			await get_tree().process_frame
+			var ok := true
+			var lines := []
+			for pass_ in ["as played", "kilns idle", "lime off"]:
+				if pass_ == "kilns idle":
+					for t in Towns.books:
+						Towns.book(int(t))["kiln_last"] = {"made": 0, "idle": 9, "why": "test"}
+					field.kiln_smoke_update()
+				if pass_ == "lime off":
+					Lime.on = false
+					field.services_changed()
+					await get_tree().process_frame
+				for rt in field.services_node.get_children():
+					if str(rt.get_meta("svc_kind", "")) != "lime_kiln" or rt.is_queued_for_deletion():
+						continue
+					var t := field.owner_town(rt.get_meta("svc_at"))
+					var kl: Dictionary = Towns.book(t).get("kiln_last", {}) if t >= 0 else {}
+					var ks = rt.get_node_or_null("Smoke")
+					var want: bool = Lime.on and int(kl.get("made", 0)) > 0
+					var got: bool = ks != null and ks.working and ks.puffs.emitting and ks.embers.visible
+					ok = ok and (want == got or (want and int(kl.get("idle", 0)) > 0))
+					lines.append("%s: town %d made %d idle %d -> smoke %s" % [pass_, t, int(kl.get("made", 0)), int(kl.get("idle", 0)), "on" if got else "off"])
+			for l in lines:
+				print("Smoke check: " + l)
+			print("Smoke check: %s" % ("PASS" if ok and not lines.is_empty() else "FAIL"))
+			get_tree().quit()
 		if arg == "--propcheck" and field:                  # overnight 7: which props each building of these kinds carries
 			await get_tree().process_frame
 			for root in field.services_node.get_children():
@@ -683,7 +710,12 @@ func _ready() -> void:
 			for kd in arg.trim_prefix("--camat=").split(","):
 				for sv in field.services:
 					if str(sv.kind) == kd:
-						views.append({"name": kd, "target": Vector3((sv.at as Vector2).x, float(sv.get("y", 0.0)) + 0.8, (sv.at as Vector2).y), "yaw": cyaw, "pitch": -26.0, "dist": dd, "fov": 50.0})
+						var vy := cyaw
+						if OS.get_cmdline_user_args().has("--camfront"):   # for pictures: yaw counted from the building's own front, however it was turned
+							for rt in field.services_node.get_children():
+								if rt.get_meta("svc_at", Vector2.INF) == sv.at and not rt.is_queued_for_deletion():
+									vy = cyaw + rad_to_deg((rt as Node3D).rotation.y)
+						views.append({"name": kd, "target": Vector3((sv.at as Vector2).x, float(sv.get("y", 0.0)) + 0.8, (sv.at as Vector2).y), "yaw": vy, "pitch": -26.0, "dist": dd, "fov": 50.0})
 						break
 			print("Cam at: %d views: %s" % [views.size(), ", ".join(views.map(func(v): return str(v.name)))])
 		if arg == "--layersclick" and field and field.game_ui:   # overnight 5: the Map layers button and its boxes, through the clicks
