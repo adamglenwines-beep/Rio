@@ -27,6 +27,15 @@
    1
   ]
  },
+ "berths": {
+  "about": "Plan H2 (v1.199): where boats lie at a dock or pier. One berth every `every` metres along each side of the walkway and `head` at the far end of the head. A berth's spot is `off` metres out from the deck's edge: the water's depth is read there. A spot under another deck (a pier that joins there) or with less than least_depth metres of water is no berth. shade: while the Pier tool is picked the water is shaded by depth band: the colour [r, g, b, alpha] where only a gozzo can lie, where a tartana can, and where any boat can; cell = one shaded square in metres; out_to = shaded out to this depth in metres (deeper water takes any boat and is left clear); lift = how far the shading floats over the water.",
+  "every": 4.8,
+  "off": 2.0,
+  "head": 1,
+  "least_depth": 0.3,
+  "shade": {"gozzo": [0.98, 0.78, 0.25, 0.42], "tartana": [0.40, 0.85, 0.55, 0.40], "any": [0.20, 0.45, 0.95, 0.34], "cell": 4, "out_to": 9.0, "lift": 0.12,
+   "hint": "Water shading: yellow = a gozzo only, green = a tartana too (2 m), blue = any boat (3.5 m). Beyond the shading it is deep enough for anything."}
+ },
  "pier": {
   "about": "Plan H1 (v1.198): a pier is DRAWN, in one straight line: click the shore, or a dock or pier already there, then click out over the water. Rules in scripts/piers.gd. unit = one walkway length in metres (the kit's 2.4 m piece; a 4.8 m piece is two); head_length = the head at the far end. A pier has between least_units and most_units walkway lengths, so it is 7.2 m to 100.8 m long. walk_width and head_width = the deck's width. start_snap = a first click within this many metres of a dock or pier leaves from it (else from the shore, found as for a dock). A pier leaves a dock or pier straight on from its far end or at a right angle from its side: the kit's pieces are square-ended. shore_allow = the first metres of a pier from the shore may stand over the beach; beyond that no part may be over ground higher than land_above. gap = how near another pier or a building it may come. joined_within = docks and piers this near each other are one harbour. cost: wood_each and stone_each for every 2.4 m, wood_head for the head, stone_shore for the stone landing of a pier that starts at the shore, coin_each coin for every 2.4 m (Claude's pick: none). The fixed dock is 16.8 m and costs 60 coin; a 16.8 m pier is 5 lengths: 14 wood and 9 stone, about the same worth at the trade post. steer = boats steer round piers, and a pier that would leave a boat's course no way through is refused; course_keep = how far boats keep from a pier, in metres. rails = rope rails along the walkway. on=false (or --nopiers, or Test tools) = no Pier tool on the Build menu; piers already built stay.",
   "on": true,

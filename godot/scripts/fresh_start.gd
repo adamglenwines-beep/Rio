@@ -323,6 +323,22 @@ func _do(s: Dictionary) -> String:
 			_say("%d settler families from %s have moved into %s" % [int(b.moved), str(Towns.book(int(towns[0])).name), str(b.name)])
 			_mark("founded")
 			return ""
+		"pier":                                                  # plan H2: a pier from the side of the town's dock, so every boat has a berth
+			var dk = field._dock_of(tid)
+			if dk == null:
+				return "the town has no dock to build a pier from"
+			var dd: Vector2 = (dk.dir as Vector2).normalized()
+			var pp := Vector2(-dd.y, dd.x)
+			var why_p := "no side of the dock takes a pier"
+			for side in [1.0, -1.0]:
+				var first: Vector2 = (dk.at as Vector2) + dd * float(s.get("along", 8.4))
+				var plan: Dictionary = field.pier_plan(first, first + pp * float(side) * (1.2 + Piers.length(int(s.get("units", 3)))))
+				if str(plan.why) == "":
+					field.place_pier(plan)
+					_say("%s builds a pier from its dock's side, %.1f m (%s); now: %s" % [str(b.name), float(plan.len), Piers.price(plan.cost), field.berth_words(tid)])
+					return ""
+				why_p = str(plan.why)
+			return why_p
 		"route":
 			if not bool(s.get("land", false)):
 				var rb := _want_boat(tid, str(s.boat))

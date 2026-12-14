@@ -147,6 +147,41 @@ static func join(L: Dictionary, click: Vector2, to: Vector2) -> Dictionary:
 	return {"at": a + d * j + p * side * half, "dir": p * side, "how": "side"}
 
 
+## Plan H2: where boats lie along a dock or pier: a spot every `every` metres on each side of the walkway and
+## one off the end of the head, each `off` metres clear of the deck. `B` = harbour.json berths.
+static func berth_spots(L: Dictionary, B: Dictionary) -> Array:
+	ready()
+	var a: Vector2 = L.at
+	var d: Vector2 = L.dir
+	var p := Vector2(-d.y, d.x)
+	var out := []
+	var every := float(B.every)
+	var off := float(cfg.walk_width) * 0.5 + float(B.off)
+	for k in int(floor(float(L.walk) / every + 0.001)):
+		for side in [-1.0, 1.0]:
+			out.append(a + d * ((k + 0.5) * every) + p * float(side) * off)
+	for k in int(B.head):
+		out.append(a + d * (float(L.len) + float(B.off)))
+	return out
+
+
+## Which of those spots are berths, and how deep each is: the depths, shallowest first. `lines` = every dock
+## and pier (a spot under another one's deck is no berth), `depth_at` = (Vector2) -> metres of water there.
+static func berth_depths(mine: Array, lines: Array, B: Dictionary, depth_at: Callable) -> Array:
+	var out := []
+	for L in mine:
+		for q in berth_spots(L, B):
+			var taken := false
+			for o in lines:
+				if o != L and dist(o, q) < float(B.off):
+					taken = true
+			var deep := float(depth_at.call(q))
+			if not taken and deep >= float(B.least_depth):
+				out.append(deep)
+	out.sort()
+	return out
+
+
 ## Which placed things make one harbour: docks and piers joined to each other. `lines` = one line (see
 ## line_of) for each dock or pier. Returns a group number for each, same number = same harbour.
 static func groups(lines: Array) -> Array:

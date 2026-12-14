@@ -4,6 +4,7 @@
  "boats": {
   "gozzo": {
    "name": "gozzo",
+   "depth": 0.0,
    "hold": 8,
    "days": 1,
    "upkeep": 1,
@@ -11,6 +12,7 @@
   },
   "tartana": {
    "name": "tartana",
+   "depth": 2.0,
    "hold": 20,
    "days": 1,
    "upkeep": 2,
@@ -18,10 +20,20 @@
   },
   "leudo": {
    "name": "leudo",
+   "depth": 3.5,
    "hold": 40,
    "days": 2,
    "upkeep": 4,
    "model": "leudo"
+  }
+ },
+ "berths": {
+  "about": "Plan H2 (v1.199): berths and water depth. A harbour (a town's docks and piers) has one berth for each stretch of free deck side (harbour.json berths) and each berth has the depth of the water under it. Each boat kind needs boats.<kind>.depth metres of water at its berth (Claude's picks: gozzo any water a pier stands in, tartana 2 m, leudo 3.5 m). On a day it sails, a route's boat takes one berth at each end that has a dock or pier, the shallowest free one that is deep enough. No free berth = it waits that day and tries the next (the load stays on the quay; nothing is lost). No berth deep enough at all = the route cannot be set up, and says so. A town with no dock is still reached by gozzo only, beached (A3), and needs no berth. An outpost's boat takes one berth of its home town each day. old_routes_free=true: a route set up before v1.199 (it has no depth_rule mark) is never stopped by depth, so no old game's route breaks; it still takes a berth. on=false (or --noberths, or Test tools) = no berth and depth rule.",
+  "on": true,
+  "old_routes_free": true,
+  "words": {
+   "depth": "%s's pier does not reach deep enough water for a %s (it needs %s m and the deepest berth has %s m): build it further out",
+   "berth": "no free berth at %s today (%d berths, all taken): the boat waits. A longer pier holds more boats"
   }
  },
  "goods": {

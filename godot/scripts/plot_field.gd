@@ -791,7 +791,7 @@ func outpost_ends(s: Dictionary) -> Array:
 	var dock = _dock_of(int(s.outpost.home))
 	if dock == null:
 		return []
-	var a: Vector2 = (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 6.0)
+	var a: Vector2 = (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(dock) + 6.0)
 	var L: Dictionary = Outposts.cfg.landing
 	var dir := (a - (s.at as Vector2)).normalized()
 	var b: Vector2 = s.at
@@ -844,12 +844,15 @@ func records_day() -> void:
 					nd_at = nd.at
 				idle.append({"good": str(r.good) if Records.is_stored(str(r.good)) or Routes.is_coin(str(r.good)) else Records.day_key(str(r.good)), "reason": "no_boat", "n": 1, "at": nd_at, "id": "route %d" % int(r.id),
 					"words": "The %s route to %s has stopped: %s. Build a dock there, or take the route away and set it up with a gozzo" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_dock_words(int(r.get("no_dock_town", r.to)), town_names())]})
+			if int(r.from) == tid and (bool(r.get("no_depth", false)) or bool(r.get("no_berth", false))):   # H2
+				var bd = _dock_of(tid)
+				var bt := int(r.get("berth_town", tid))
+				idle.append({"good": str(r.good) if Records.is_stored(str(r.good)) or Routes.is_coin(str(r.good)) else Records.day_key(str(r.good)), "reason": "no_boat", "n": 1, "at": bd.at if bd != null else b.at, "id": "route %d" % int(r.id),
+					"words": ("The %s route to %s did not sail: %s" % [str(Routes.cfg.goods[r.good].name), str(Towns.book(int(r.to)).name), Routes.no_depth_words(bt, str(r.boat), town_names()) if bool(r.get("no_depth", false)) else Routes.no_berth_words(bt, town_names())])})
 			if int(r.from) == tid and bool(r.get("empty", false)) and int(r.get("short", 0)) == 0 and not bool(r.get("no_dock", false)):
 				var dock_at: Vector2 = b.at
-				for s in services:
-					if str(s.kind) == "dock" and int(s.get("town", 0)) == tid and not s.has("site"):
-						dock_at = s.at
-						break
+				if _dock_of(tid) != null:
+					dock_at = _dock_of(tid).at
 				var rg := str(r.good)
 				idle.append({"good": rg if Records.is_stored(rg) else Records.day_key(rg), "reason": "nothing_to_sell", "n": 1, "at": dock_at, "id": "route %d" % int(r.id),
 					"words": "The boat to %s sailed empty: no spare %s to carry" % [str(Towns.book(int(r.to)).name), str(Routes.cfg.goods[r.good].name)]})
@@ -1006,8 +1009,8 @@ func boat_courses() -> Array:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
 		if da != null and db != null and not Routes.is_land(r):
-			var off := dock_length() + 5.0 + 3.0 * (int(r.id) % 3)
-			out.append(sea_path((da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off))
+			var off := 5.0 + 3.0 * (int(r.id) % 3)
+			out.append(sea_path((da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + off), (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + off)))
 	for s in services:
 		if s.has("outpost"):
 			var ab := outpost_ends(s)
@@ -1067,7 +1070,7 @@ func load_boat(dock: Dictionary) -> String:
 		why = boat_free_why(tid, str(p.boat))                   # S3: the boat must be one of the town's
 	if why != "":
 		return why
-	boat_load = {"from": tid, "dock": (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * dock_length(),
+	boat_load = {"from": tid, "dock": (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * dock_reach(dock),
 		"boat": str(p.boat), "cargo": (p.cargo as Dictionary).duplicate(), "settlers": int(p.settlers)}
 	return ""
 
@@ -1167,7 +1170,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 		return why
 	var i := Island.index_of(isle)
 	var S: Dictionary = Island.isles[i]
-	var a: Vector2 = (d.at as Vector2) + (d.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 6.0)
+	var a: Vector2 = (d.at as Vector2) + (d.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(d) + 6.0)
 	var mid: Vector2 = S.at
 	var b: Vector2 = mid + (a - mid).normalized() * float(S.half)   # off the island's near side: the first open water from its middle
 	var dd := 0.0
@@ -2142,7 +2145,7 @@ func _draw_moored(delta: float) -> void:
 		if dock != null:
 			a = dock.at
 			dir = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-			room = dock_length()
+			room = dock_reach(dock)
 		else:
 			var yards := town_boatyards(tid)
 			if yards.is_empty():
@@ -2280,9 +2283,83 @@ static func flag(name: String) -> bool:
 func docks_by_town() -> Dictionary:
 	var out := {}
 	for s in services:
-		if str(s.kind) == "dock" and not s.has("site"):
+		if is_landing(s):
 			out[int(s.get("town", 0))] = dockhouse_level(int(s.get("town", 0)))
+	_berths_tell(out)
 	return out
+
+
+## H2: is this a place boats call: a dock, or a pier built out from the shore? (A pier that only branches
+## from another is part of that one's harbour.)
+static func is_landing(s: Dictionary) -> bool:
+	return not s.has("site") and (str(s.kind) == "dock" or (str(s.kind) == "pier" and str(s.get("from", "shore")) == "shore"))
+
+
+## H2: shore to the far end of a dock or pier, in metres.
+static func dock_reach(s: Dictionary) -> float:
+	return Piers.length(int(s.get("n", 1))) if str(s.kind) == "pier" else dock_length()
+
+
+## H2: the depth of each berth of a town's docks and piers, shallowest first.
+func berth_depths(tid: int) -> Array:
+	var mine := []
+	var lines := []
+	for s in services:
+		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
+			var L := Piers.line_of(s, dock_length() - Piers.head())
+			lines.append(L)
+			if int(s.get("town", 0)) == tid:
+				mine.append(L)
+	return Piers.berth_depths(mine, lines, harbour_cfg().berths, func(q: Vector2) -> float: return -height(q.x, q.y))
+
+
+## H2: tell the route rules each harbour's berths, and how many an outpost's boat holds.
+func _berths_tell(docks: Dictionary) -> void:
+	Routes.ready()
+	var all := {}
+	var taken := {}
+	if berths_on and land == "island":
+		for tid in docks:
+			all[tid] = berth_depths(int(tid))
+		for s in services:
+			if s.has("outpost") and not s.has("site"):
+				taken[int(s.outpost.home)] = int(taken.get(int(s.outpost.home), 0)) + 1
+	if has_meta("berth_hold"):                                # a test holds berths of the first town, as more outposts' boats would
+		for tid in docks:
+			taken[tid] = int(taken.get(tid, 0)) + int(get_meta("berth_hold"))
+			break
+	Routes.berths = all
+	Routes.berths_taken = taken
+
+
+var berths_on := true                          # H2: Test tools / --noberths
+
+
+## H2: how a town's berths stand: {"total", "used": boats that call here (routes by sea, outposts),
+## "by": {boat kind: berths deep enough for it}, "deepest"}.
+func berths_of(tid: int) -> Dictionary:
+	var depths := berth_depths(tid)
+	var used := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == tid or int(r.to) == tid):
+			used += 1
+	for s in services:
+		if s.has("outpost") and not s.has("site") and int(s.outpost.home) == tid:
+			used += 1
+	var by := {}
+	for k in Routes.cfg.boats:
+		by[k] = 0
+		for d in depths:
+			by[k] += 1 if float(d) >= Routes.depth_need(str(k)) else 0
+	return {"total": depths.size(), "used": used, "by": by, "deepest": float(depths[-1]) if not depths.is_empty() else 0.0}
+
+
+func berth_words(tid: int) -> String:
+	var B := berths_of(tid)
+	var parts := []
+	for k in Routes.cfg.boats:
+		parts.append("%s %d" % [str(Routes.cfg.boats[k].name), int(B.by[k])])
+	return "Berths: %d of %d in use. Deep enough for: %s. The deepest berth has %s m of water." % [int(B.used), int(B.total), ", ".join(parts), Routes._m(float(B.deepest))]
 
 
 ## B1, X1: raise a dockhouse one level, paid from the active town's purse and stone. "" or why not.
@@ -2379,8 +2456,8 @@ func _sail_route_boats() -> void:
 		var db = _dock_of(int(r.to))
 		if da == null or db == null or Routes.is_land(r):
 			continue
-		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
-		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_length() + 5.0 + 3.0 * (int(r.id) % 3))
+		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
+		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
 		var way: Array[Vector2] = [a, a + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b]
@@ -2446,6 +2523,9 @@ func _sail_route_boats() -> void:
 func _dock_of(tid: int):
 	for s in services:
 		if str(s.kind) == "dock" and int(s.get("town", 0)) == tid and not s.has("site"):
+			return s
+	for s in services:                                        # H2: no fixed dock: the town's first pier from the shore
+		if is_landing(s) and int(s.get("town", 0)) == tid:
 			return s
 	return null
 
@@ -3063,6 +3143,10 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 		t += "; %d stayed on the quay (no carrier)" % int(r.short)
 	if Routes.no_dock_end(int(r.from), int(r.to), str(r.boat), docks_by_town()) >= 0:   # A3
 		t += "\nSTOPPED: %s" % Routes.no_dock_words(Routes.no_dock_end(int(r.from), int(r.to), str(r.boat), docks_by_town()), names)
+	elif bool(r.get("no_depth", false)):                       # H2
+		t += "\nSTOPPED: %s." % Routes.no_depth_words(int(r.get("berth_town", r.from)), str(r.boat), names)
+	elif bool(r.get("no_berth", false)):
+		t += "\nWAITING: %s." % Routes.no_berth_words(int(r.get("berth_town", r.from)), names)
 	return t
 
 
@@ -3143,9 +3227,11 @@ func _sail_trade_ships() -> void:
 			if str(o.kind) == "dock" and int(o.get("town", 0)) == tid and (dock == null or (o.at as Vector2).distance_to(s.at) < (dock.at as Vector2).distance_to(s.at)):
 				dock = o
 		if dock == null:
+			dock = _dock_of(tid)                                    # H2: a town with only a pier
+		if dock == null:
 			continue
 		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var berth: Vector2 = (dock.at as Vector2) + out * (dock_length() + float(S.lie_off))
+		var berth: Vector2 = (dock.at as Vector2) + out * (dock_reach(dock) + float(S.lie_off))
 		var far: Vector2 = berth + out * float(S.from_distance)
 		var at := berth
 		var head := -out
@@ -4661,6 +4747,72 @@ func _sync_pier_blocks() -> void:
 	SeaLanes.set_blocks(_pier_block_polys() if sig != "" else [])
 
 
+var depth_shade: MeshInstance3D = null        # H2: the water shaded by depth band while the Pier tool is picked
+var _depth_shade_for := ""
+
+
+## H2: while the Pier tool is picked the water round the town in hand is shaded by depth band, so the player
+## sees how far out a pier must go: where only a gozzo can lie, where a tartana can, where any boat can.
+## Deeper water (beyond shade.out_to) is left clear. Made when first wanted and when the town changes.
+func _depth_shade_show() -> void:
+	var want: bool = tool == "place" and place_kind == "pier" and land == "island" and Piers.on and berths_on
+	if not want:
+		if depth_shade:
+			depth_shade.visible = false
+		return
+	Routes.ready()
+	var Z: Dictionary = harbour_cfg().berths.shade
+	var mid: Vector2 = Towns.book(Towns.active).at if Towns.books.has(Towns.active) and bool(Towns.book(Towns.active).placed) else _hover
+	var key := "%s|%s" % [str(mid.snapped(Vector2(8, 8))), str(Z)]
+	if depth_shade == null or _depth_shade_for != key:
+		if depth_shade:
+			depth_shade.queue_free()
+		_depth_shade_for = key
+		var t_need := Routes.depth_need("tartana")
+		var l_need := Routes.depth_need("leudo")
+		var cols := [Color(Z.gozzo[0], Z.gozzo[1], Z.gozzo[2], Z.gozzo[3]), Color(Z.tartana[0], Z.tartana[1], Z.tartana[2], Z.tartana[3]), Color(Z.any[0], Z.any[1], Z.any[2], Z.any[3])]
+		var cell := float(Z.cell)
+		var half := float(Z.get("around", 280.0))
+		var lift := float(Z.lift)
+		var verts := PackedVector3Array()
+		var colours := PackedColorArray()
+		var drawn := [0, 0, 0]
+		var nn := int(half * 2.0 / cell)
+		for j in nn:
+			for i in nn:
+				var q := mid + Vector2((i + 0.5) * cell - half, (j + 0.5) * cell - half)
+				var deep := -height(q.x, q.y)
+				if deep < float(harbour_cfg().berths.least_depth) or deep > float(Z.out_to):
+					continue
+				var band := 0 if deep < t_need else (1 if deep < l_need else 2)
+				drawn[band] += 1
+				var hc := cell * 0.5
+				var v := [Vector3(q.x - hc, lift, q.y - hc), Vector3(q.x + hc, lift, q.y - hc), Vector3(q.x + hc, lift, q.y + hc), Vector3(q.x - hc, lift, q.y + hc)]
+				for t in [0, 1, 2, 0, 2, 3]:
+					verts.append(v[t])
+					colours.append(cols[band])
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_COLOR] = colours
+		var mesh := ArrayMesh.new()
+		if not verts.is_empty():
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		depth_shade = MeshInstance3D.new()
+		depth_shade.name = "DepthShade"
+		depth_shade.mesh = mesh
+		depth_shade.material_override = mat
+		depth_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		depth_shade.set_meta("drawn", drawn)
+		add_child(depth_shade)
+	depth_shade.visible = true
+
+
 ## Give up the first click and start the pier again. False when none was begun.
 func pier_again() -> bool:
 	if tool != "place" or place_kind != "pier" or pier_pts.is_empty():
@@ -4720,7 +4872,16 @@ func _pier_preview(mb: MeshBuilder) -> void:
 					var b: Vector2 = sh[(k + 1) % 4]
 					var nn := (b - a).orthogonal().normalized() * 0.15
 					mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
-			note = ("Pier: %.1f m. Click to build: %s." % [float(plan.len), Piers.price(plan.cost)]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
+			var end_q: Vector2 = (plan.at as Vector2) + (plan.dir as Vector2) * (float(plan.len) + float(harbour_cfg().berths.off))
+			var end_deep := -height(end_q.x, end_q.y)
+			var who := "a gozzo only"
+			Routes.ready()
+			if end_deep >= Routes.depth_need("leudo"):
+				who = "any boat"
+			elif end_deep >= Routes.depth_need("tartana"):
+				who = "a tartana"
+			var deep_words := (" The water at its end is %s m deep: %s can lie there." % [Routes._m(maxf(0.0, end_deep)), who]) if berths_on and land == "island" else ""
+			note = ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
 		else:
 			note = str(plan.why)
 	if game_ui and game_ui.strip_hint:
@@ -4959,6 +5120,7 @@ var sw_btn: Button
 var ml_btn: Button
 var cr_btn: Button
 var pier_btn: Button
+var berth_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
@@ -7601,6 +7763,7 @@ func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void:
 ## The path being drawn, the spot under the mouse, and (in delete mode) the lane that a click
 ## would remove.
 func _draw_preview() -> void:
+	_depth_shade_show()                                       # H2
 	var mb := MeshBuilder.new()
 	var hw := plots.half_w
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: the square as it will be, white if it may be built, red if not
@@ -8073,9 +8236,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
 			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
 			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
-	if s.kind == "dock" and Play.on and not s.has("site"):   # J4
+	if s.kind == "pier" and Play.on and berths_on and land == "island":   # H2
+		docks_by_town()
+		body.text += "\n" + berth_words(int(s.get("town", 0)))
+	if (s.kind == "dock" or (s.kind == "pier" and _dock_of(int(s.get("town", 0))) == s)) and Play.on and not s.has("site"):   # J4; H2: a town's first pier is its dock
 		Routes.ready()
-		body.text = "The dock of %s: its boats, its routes to your other towns, and boats to found a new town." % (str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town")
+		body.text = "The %s of %s: its boats, its routes to your other towns, and boats to found a new town." % ["dock" if s.kind == "dock" else "pier", str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town"]
+		if berths_on and land == "island":                       # H2
+			docks_by_town()
+			body.text += "\n" + berth_words(int(s.get("town", 0)))
 	if s.has("outpost") and Play.on:                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))
@@ -8212,7 +8381,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 				game_ui.toast(swhy)
 			_fill_service_popup(s)))
 		sb.name = "SendBoat"
-	var is_dock: bool = s.kind == "dock" and Play.on and not s.has("site")
+	var is_dock: bool = (s.kind == "dock" or (s.kind == "pier" and _dock_of(int(s.get("town", 0))) == s)) and Play.on and not s.has("site")
 	if is_dock:                                                # K3: one panel, three pages
 		var tabs := HBoxContainer.new()
 		picker_box.add_child(tabs)
@@ -9261,6 +9430,11 @@ func _ui() -> void:
 		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
 		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
 		refresh(false))
+	berth_btn = _button(more_box, " Berths and water depth: %s " % ("on" if berths_on else "off"), "Plan H2: a harbour has one berth for each stretch of free deck side, and a bigger boat needs deeper water at its berth. Off = any number of boats at any dock, as before v1.199", func():
+		berths_on = not berths_on
+		berth_btn.text = " Berths and water depth: %s " % ("on" if berths_on else "off")
+		docks_by_town()
+		_draw_preview())
 	pier_btn = _button(more_box, " Pier tool: %s " % ("on" if Piers.on else "off"), "Plan H1: piers drawn like paths, from the Build menu's Harbour group. Off = the tool refuses to draw; piers already built stay", func():
 		Piers.cfg.on = not Piers.on
 		pier_btn.text = " Pier tool: %s " % ("on" if Piers.on else "off")
@@ -9570,6 +9744,8 @@ func tool_hint() -> String:
 			t = "A piazzetta is drawn with three clicks: one corner, the other end of that side, then how deep. Right-click or Esc starts again."
 		elif place_kind == "pier":                              # H1
 			t = str(Piers.cfg.words.hint) if Piers.on else "The Pier tool is switched off (Test tools)."
+			if Piers.on and berths_on and land == "island":       # H2
+				t += " " + str(harbour_cfg().berths.shade.hint)
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:

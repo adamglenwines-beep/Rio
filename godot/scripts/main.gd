@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1709,9 +1709,15 @@ func _ready() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			_cartroad_test()
+		if arg == "--noberths" and field:                     # plan H2: no berth and depth rule
+			field.berths_on = false
 		if arg == "--nopiers":                                # plan H1: no Pier tool
 			Piers.ready()
 			Piers.cfg.on = false
+		if arg == "--berthtest" and field:                    # plan H2 (v1.199): with --freshstart (the whole scripted game), under xvfb: berths and depth by input events
+			_berth_test()
+		if arg == "--oldroutetest" and field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
+			_oldroute_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
 			_pier_rules()
 		if arg == "--piertest" and field:                     # plan H1 (v1.198): with --freshstart, under xvfb: piers drawn through the real menu by input events
@@ -8226,6 +8232,268 @@ func _pier_draw(first: Vector2, to: Vector2, look_dist := 60.0) -> Dictionary:
 	await _in_click(_pier_sea(to))
 	var built: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "pier"
 	return {"ok": took and built, "took": took, "hint": hint, "note": str(field.note), "s": field.services[-1] if built else {}}
+
+
+## Plan H2 (v1.199): berths and water depth in the scripted game, by input events: the dock's panel says its
+## berths; the Pier tool shades the water by depth; a leudo route is refused at a shallow harbour with the
+## reason on the button; the pier is drawn further out by clicks and the leudo is accepted and sails.
+## --berthshots=<prefix> saves pictures.
+func _berth_words_of(node: Node) -> String:
+	var t := ""
+	if node is Label or node is RichTextLabel or node is Button:
+		t += str(node.get("text")) + " | "
+	for c in node.get_children():
+		t += _berth_words_of(c)
+	return t
+
+
+func _berth_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--berthshots="):
+			for i in 5:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--berthshots=") + tag + ".png")
+
+
+## Click a dock or pier with the neutral tool and open the page of its routes. True when the panel is open.
+func _berth_open(dock: Dictionary, tab := "routes") -> bool:
+	field.set_tool("select")
+	field.close_picker()
+	var dd: Vector2 = (dock.dir as Vector2).normalized()
+	var spot: Vector2 = (dock.at as Vector2) + dd * 7.0
+	await _in_look(spot, 45.0)
+	await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(spot.x, 1.2, spot.y)))
+	for fr in 4:
+		await get_tree().process_frame
+	if field.picker == null or not field.picker.visible:
+		return false
+	if tab != "":
+		await _in_press("DockTab_" + tab, field.picker)
+	return field.picker.visible
+
+
+## On the routes page, press "boat" until it shows `boat`, with `to` as the receiving town; the words of the
+## set-up button ("Set up this route" or "Cannot: ...").
+func _berth_pick(boat: String, to: int) -> String:
+	for k in 8:
+		if int(field.route_pick.get("to", -1)) == to:
+			break
+		await _in_press("RouteTo", field.picker)
+	for k in 5:
+		if str(field.route_pick.get("boat", "")) == boat:
+			break
+		await _in_press("RouteBoat", field.picker)
+	for fr in 3:
+		await get_tree().process_frame
+	var add := field.picker.find_child("RouteAdd", true, false) as Button
+	return add.text.strip_edges() if add != null else "(no set-up button)"
+
+
+func _berth_test() -> void:
+	if Engine.has_meta("berth_done"):
+		return
+	Engine.set_meta("berth_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var docks: Dictionary = field.docks_by_town()
+	var names: Dictionary = field.town_names()
+	for tid in docks:
+		out.append("%s: %s" % [str(names.get(tid, tid)), field.berth_words(int(tid))])
+	for r in Routes.list:
+		if not Routes.is_land(r):
+			out.append("  scripted route: %s" % field.route_lines(r, names).replace("\n", " / ").left(200))
+	if docks.size() < 2:
+		print("Berth test: FAIL fewer than two towns with a dock\n  %s" % "\n  ".join(out))
+		get_tree().quit()
+		return
+	var ta := int(docks.keys()[0])
+	var tb := int(docks.keys()[1])
+	var da: Dictionary = field._dock_of(ta)
+	field.show_town(ta)
+	for tid in [ta, tb]:
+		var bk := Towns.book(tid)
+		bk.stock["wood"] = int(bk.stock.get("wood", 0)) + 400
+		bk.stock["stone"] = int(bk.stock.get("stone", 0)) + 300
+		bk.purse = int(bk.purse) + 300
+		Boatyard.add(field.boat_book(tid), "leudo")
+	# 1. the dock's panel says its berths
+	var opened: bool = await _berth_open(da, "")
+	var words := _berth_words_of(field.picker) if opened else ""
+	var B0: Dictionary = field.berths_of(ta)
+	var p1: bool = opened and words.contains("Berths: %d of %d in use" % [int(B0.used), int(B0.total)])
+	ok = ok and p1
+	out.append("a click on %s's dock: the panel %s" % [str(names[ta]), ("says '%s'" % field.berth_words(ta)) if p1 else "DOES NOT SAY ITS BERTHS"])
+	await _berth_shot("1-dock-panel")
+	# 2. a leudo route: refused at a shallow harbour, with the reason
+	var deep_a: float = Routes.deepest(ta)
+	var deep_b: float = Routes.deepest(tb)
+	var need := Routes.depth_need("leudo")
+	var say1 := ""
+	if await _berth_open(da):
+		say1 = await _berth_pick("leudo", tb)
+	var shallow: bool = deep_a < need or deep_b < need
+	var p2: bool = say1.contains("does not reach deep enough water for a leudo") if shallow else say1.contains("Set up this route")
+	ok = ok and p2
+	out.append("routes page, boat leudo, to %s (deepest berths: %s %.1f m, %s %.1f m; a leudo needs %.1f): the button says '%s': %s" % [str(names[tb]), str(names[ta]), deep_a, str(names[tb]), deep_b, need, say1, "as it should" if p2 else "WRONG"])
+	await _berth_shot("2-leudo-refused")
+	var say_t := await _berth_pick("tartana", tb)
+	var say_g := await _berth_pick("gozzo", tb)
+	out.append("the same page with a tartana: '%s'; with a gozzo: '%s'" % [say_t, say_g])
+	field.close_picker()
+	# 3. the Pier tool shades the water by depth
+	var why := await _in_build("pier")
+	await _in_look((da.at as Vector2) + (da.dir as Vector2).normalized() * 30.0, 110.0)
+	await _in_move(_pier_sea((da.at as Vector2) + (da.dir as Vector2).normalized() * 30.0))
+	var shade: bool = why == "" and field.depth_shade != null and field.depth_shade.visible
+	var bands: Array = field.depth_shade.get_meta("drawn", [0, 0, 0]) if shade else [0, 0, 0]
+	var p3: bool = shade and int(bands[0]) > 0 and int(bands[2]) > 0 and field.tool_hint().contains("Water shading")
+	ok = ok and p3
+	out.append("Build, Harbour, Pier: the water is %s (%d squares gozzo only, %d tartana, %d any boat); the hint says '%s'" % ["shaded by depth" if p3 else "NOT SHADED", int(bands[0]), int(bands[1]), int(bands[2]), field.tool_hint().right(150)])
+	await _berth_shot("3-depth-shading")
+	# 4. draw the pier further out, by clicks, until a leudo can lie at its end
+	for pair in [[ta, deep_a], [tb, deep_b]]:
+		var tid := int(pair[0])
+		if float(pair[1]) >= need:
+			continue
+		var dk: Dictionary = field._dock_of(tid)
+		field.show_town(tid)
+		var dd: Vector2 = (dk.dir as Vector2).normalized()
+		var end: Vector2 = (dk.at as Vector2) + dd * PlotField.dock_reach(dk)
+		var units := -1
+		var first: Vector2 = end - dd * 2.0
+		var how := "straight on from its dock's head"
+		var why_not := ""
+		for k in range(1, 40):
+			var q: Vector2 = end + dd * (Piers.length(k) + float(PlotField.harbour_cfg().berths.off))
+			if -field.height(q.x, q.y) >= need + 0.2:
+				why_not = str(field.pier_plan(first, end + dd * Piers.length(k)).why)
+				if why_not == "":
+					units = k
+				break
+		if units < 0:                                            # (a dockhouse stands on the head, say): a new pier from the shore beside the dock
+			how = "from the shore beside its dock (straight on was refused: %s)" % why_not
+			for ring in range(14, 80, 6):
+				for sgn in [1.0, -1.0]:
+					if units >= 0:
+						continue
+					var sn: Dictionary = field.shore_snap((dk.at as Vector2) + Vector2(-dd.y, dd.x) * float(sgn) * float(ring))
+					if not bool(sn.ok):
+						continue
+					for k in range(1, 40):
+						var q2: Vector2 = (sn.at as Vector2) + dd * (Piers.length(k) + float(PlotField.harbour_cfg().berths.off))
+						if -field.height(q2.x, q2.y) >= need + 0.2:
+							if str(field.pier_plan(sn.at, (sn.at as Vector2) + dd * Piers.length(k)).why) == "":
+								units = k
+								first = sn.at
+								end = sn.at
+							break
+		if units < 0:
+			ok = false
+			out.append("%s: NO pier reaches %.1f m of water (%s)" % [str(names[tid]), need, why_not])
+			continue
+		var r := await _pier_draw(first, end + dd * Piers.length(units), 80.0)
+		field.docks_by_town()
+		var got: bool = bool(r.ok) and Routes.deepest(tid) >= need and str(r.hint).contains("The water at its end is") and str(r.hint).contains("any boat")
+		ok = ok and got
+		out.append("%s: a pier drawn %.1f m out by clicks, %s ('%s'): %s; now %s" % [str(names[tid]), Piers.length(units), how, str(r.hint), "built" if bool(r.ok) else "NOT BUILT (%s)" % str(r.note), field.berth_words(tid)])
+		await _pier_shot("4-pier-further-out-%d" % tid, end + dd * 10.0, rad_to_deg(atan2(dd.x, dd.y)) + 140.0, 80.0)
+	# 5. the leudo is accepted now; set the route up by a click and play two days
+	field.show_town(ta)
+	var say2 := ""
+	var n_routes := Routes.list.size()
+	if await _berth_open(da):
+		say2 = await _berth_pick("leudo", tb)
+	var p5: bool = say2.contains("Set up this route")
+	var added: bool = p5 and await _in_press("RouteAdd", field.picker) and Routes.list.size() == n_routes + 1 and str(Routes.list[-1].boat) == "leudo"
+	ok = ok and p5 and added
+	out.append("the same page again: the button says '%s'; a click on it: %s" % [say2, "a leudo route is set up" if added else "NO ROUTE"])
+	await _berth_shot("5-leudo-accepted")
+	field.close_picker()
+	if added:
+		var lr: Dictionary = Routes.list[-1]
+		_save_test_days(int(Routes.every(lr)) + 1)
+		var sailed: bool = not bool(lr.get("no_depth", false)) and not bool(lr.get("no_berth", false))
+		ok = ok and sailed
+		out.append("%d days played: the leudo route %s ('%s')" % [int(Routes.every(lr)) + 1, "sails" if sailed else "DID NOT SAIL", field.route_lines(lr, names).replace("\n", " / ").left(220)])
+	# 6. berths fill, in the real game: every berth of the first town but one is held, two boats want it
+	var total: int = field.berths_of(ta).total
+	var sea_from := Routes.list.filter(func(x): return not Routes.is_land(x) and (int(x.from) == ta or int(x.to) == ta))
+	if sea_from.size() >= 2:
+		for x in sea_from:
+			x.days = int(Routes.every(x)) - 1                       # all due to sail tomorrow
+		field.docks_by_town()
+		total = field.berths_of(ta).total
+		var held0 := int(Routes.berths_taken.get(ta, 0))
+		field.set_meta("berth_hold", total - 1 - held0)            # the test holds all but one berth, as more outposts' boats would
+		_save_test_days(1)
+		var waited := sea_from.filter(func(x): return bool(x.get("no_berth", false)))
+		var went := sea_from.filter(func(x): return not bool(x.get("no_berth", false)) and not bool(x.get("no_depth", false)))
+		var p6: bool = waited.size() == sea_from.size() - 1 and went.size() == 1
+		ok = ok and p6
+		out.append("%s with %d berths, all but one held, and %d boats due: %d sailed, %d waited: %s; a waiting route says '%s'" % [str(names[ta]), total, sea_from.size(), went.size(), waited.size(), "as it should" if p6 else "WRONG", field.route_lines(waited[0], names).get_slice("\n", field.route_lines(waited[0], names).get_slice_count("\n") - 1) if not waited.is_empty() else "-"])
+		field.remove_meta("berth_hold")
+		_save_test_days(1)
+		var still := sea_from.filter(func(x): return bool(x.get("no_berth", false)))
+		var room := total - held0
+		var p6b: bool = still.size() == maxi(0, sea_from.size() - room)
+		ok = ok and p6b
+		out.append("the berths freed (%d free for %d boats) and a day played: %d still waiting: %s" % [room, sea_from.size(), still.size(), "the boats that waited sailed; nothing was lost" if p6b else "WRONG"])
+	else:
+		out.append("berths filling: fewer than two sea routes touch %s; see tests/berths_test.gd" % str(names[ta]))
+	var faults: int = 0
+	if await _berth_open(da):
+		faults = field.game_ui.check(field.picker)
+	ok = ok and faults == 0
+	out.append("the dock's panel: %d layout faults" % faults)
+	print("Berth test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
+## Plan H2: an old save's routes still run. The scripted game's first sea route is made as an old save holds it
+## (a leudo, no depth mark), saved and read back, and played: it must sail though its harbour is too shallow
+## for a leudo. Marked as a new route, the same route must stop and say why.
+func _oldroute_test() -> void:
+	if Engine.has_meta("or_done"):
+		return
+	Engine.set_meta("or_done", true)
+	var r = null
+	for x in Routes.list:
+		if not Routes.is_land(x) and Routes.stored(str(x.good)) and r == null:
+			r = x
+	if r == null:
+		print("Old route test: FAIL no sea route in the scripted game")
+		get_tree().quit()
+		return
+	var names: Dictionary = field.town_names()
+	field.docks_by_town()
+	var deep := minf(Routes.deepest(int(r.from)), Routes.deepest(int(r.to)))
+	r.boat = "leudo"
+	r["every"] = int(Routes.cfg.boats.leudo.days)
+	r.erase("depth_rule")
+	var saved: bool = SaveGame.save(field, "oldroute")
+	var back: Array = SaveGame.read("oldroute").get("routes", {}).get("list", []) if SaveGame.read("oldroute").get("routes", {}) is Dictionary else []
+	var kept := false
+	for o in back:
+		if int(o.get("id", -1)) == int(r.id):
+			kept = str(o.boat) == "leudo" and not o.has("depth_rule")
+	DirAccess.remove_absolute(SaveGame.path("oldroute"))
+	var bk := Towns.book(int(r.from))
+	bk.stock[str(r.good)] = int(bk.stock.get(str(r.good), 0)) + 80
+	var sailed := 0
+	var stopped := false
+	for d in 4:
+		_save_test_days(1)
+		sailed += int(r.last)
+		stopped = stopped or bool(r.get("no_depth", false))
+	var old_ok: bool = sailed > 0 and not stopped
+	r["depth_rule"] = true
+	_save_test_days(2)
+	var new_stops: bool = bool(r.get("no_depth", false))
+	var line: String = field.route_lines(r, names).replace("\n", " / ")
+	var good: bool = saved and old_ok and new_stops and deep < Routes.depth_need("leudo")
+	print("Old route test: %s. The %s route by leudo between harbours %.1f m deep (a leudo needs %.1f); saved %s; as an old save holds it: carried %d in 4 days, stopped by depth: %s; marked as a new route: %s ('%s')" % [
+		"PASS" if good else "FAIL", str(r.good), deep, Routes.depth_need("leudo"), "and read back as it was" if kept else "(the save's own layout was not read here)", sailed, "yes" if stopped else "no", "it stops" if new_stops else "IT DOES NOT STOP", line.right(170)])
+	get_tree().quit()
 
 
 ## Plan H1: the pier rules in the real game with no window (--freshstart --pierrules): a pier from a gentle

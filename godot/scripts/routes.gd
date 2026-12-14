@@ -52,6 +52,73 @@ static func beach_rule() -> bool:
 
 
 ## A3: may this kind of boat be run up a beach (a town with no dock)?
+## Plan H2: berths and depth. `berths` = {town id: [depth of each berth, shallowest first]} for every town with
+## a dock or pier, set by the game before a day and before a route is offered; `berths_taken` = {town id: how
+## many berths other boats (outposts) hold all day}. Empty = no berth rule (the rule tests of older chunks).
+static var berths := {}
+static var berths_taken := {}
+
+static func berth_rule() -> bool:
+	ready()
+	return bool(cfg.get("berths", {}).get("on", true)) and not berths.is_empty()
+
+
+## Metres of water this boat needs at its berth.
+static func depth_need(boat: String) -> float:
+	ready()
+	return float(cfg.boats.get(boat, {}).get("depth", 0.0))
+
+
+## The deepest berth a town has (-1 = it has none).
+static func deepest(tid: int) -> float:
+	var d: Array = berths.get(tid, [])
+	return float(d[-1]) if not d.is_empty() else -1.0
+
+
+## The end of a sea route whose harbour has no berth deep enough for this boat, or -1. An end with no dock
+## is not asked (the boat is beached there, A3).
+static func no_depth_end(from: int, to: int, boat: String, docks: Dictionary) -> int:
+	if not berth_rule():
+		return -1
+	for tid in [from, to]:
+		if docks.has(tid) and berths.has(tid) and deepest(tid) < depth_need(boat):
+			return tid
+	return -1
+
+
+static func no_depth_words(tid: int, boat: String, names: Dictionary) -> String:
+	ready()
+	var nm := str(names.get(tid, ""))
+	return str(cfg.berths.words.depth) % [nm if nm != "" else "That town", str(cfg.boats[boat].name), _m(depth_need(boat)), _m(maxf(0.0, deepest(tid)))]
+
+
+static func no_berth_words(tid: int, names: Dictionary) -> String:
+	ready()
+	var nm := str(names.get(tid, ""))
+	return str(cfg.berths.words.berth) % [nm if nm != "" else "that town", (berths.get(tid, []) as Array).size()]
+
+
+static func _m(v: float) -> String:
+	return ("%.1f" % v).trim_suffix(".0")
+
+
+## How many of a town's berths this boat could lie at.
+static func berths_for(tid: int, boat: String) -> int:
+	var n := 0
+	for d in berths.get(tid, []):
+		n += 1 if float(d) >= depth_need(boat) else 0
+	return n
+
+
+## Take the shallowest free berth that is deep enough out of `free` (a list of depths). False = none.
+static func _take_berth(free: Array, need: float) -> bool:
+	for i in free.size():
+		if float(free[i]) >= need:
+			free.remove_at(i)
+			return true
+	return false
+
+
 static func beachable(boat: String) -> bool:
 	ready()
 	return (cfg.get("beach", {}).get("boats", []) as Array).has(boat)
@@ -101,6 +168,9 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 				return "The sending town needs a dock."
 			if not docks.has(to) and not Haul.on:                   # C3: with no dock at the far end the boat is beached and porters unload it
 				return "The receiving town needs a dock."
+		var shallow := no_depth_end(from, to, boat, docks)       # H2: every end with a dock needs a berth deep enough
+		if shallow >= 0:
+			return no_depth_words(shallow, boat, opts.get("names", {})) + "."
 		if Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1: stone and timber need a quay at both ends
 			return "%s needs a dock at both ends (the %s town has none)." % [str(cfg.goods[good].name).capitalize(), "sending" if not docks.has(from) else "receiving"]
 	if from_town(from).size() >= int(cfg.most_routes):
@@ -119,7 +189,7 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 	var why := cannot(from, to, good, boat, docks, opts)
 	if why != "":
 		return {"why": why, "route": {}}
-	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0}
+	var r := {"id": _next, "from": from, "to": to, "good": good, "boat": boat, "days": 0, "waiting": 0, "last": 0, "depth_rule": true}
 	r["every"] = clampi(int(opts.get("every", int(cfg.boats[boat].days))), int(cfg.boats[boat].days), int(cfg.every_most))
 	for k in ["from_store", "to_store"]:
 		if str(opts.get(k, "")) != "":
@@ -196,8 +266,20 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		spare[tid] = (left[tid] as Dictionary).duplicate()
 	var sspare: Dictionary = store_left.duplicate(true)
 	took = {}
+	var free := {}                                            # H2: each harbour's berths still free today (depths)
+	if berth_rule():
+		for tid in berths:
+			free[tid] = (berths[tid] as Array).duplicate()
+			for k in int(berths_taken.get(tid, 0)):               # an outpost's boat lies at the shallowest
+				if not (free[tid] as Array).is_empty():
+					(free[tid] as Array).remove_at(0)
 	var k3 := bool(cfg.get("store_routes", true))             # off = every route runs quay to stalls, as before v1.97
-	for r in list:
+	var order := list.duplicate()                             # H2: a boat that waited for a berth yesterday goes first today
+	if berth_rule():
+		var first := order.filter(func(x): return int(x.get("waited", 0)) > 0)
+		if not first.is_empty():
+			order = first + order.filter(func(x): return int(x.get("waited", 0)) <= 0)
+	for r in order:
 		if not books.has(int(r.from)) or not books.has(int(r.to)):
 			continue
 		var B: Dictionary = cfg.boats[r.boat]
@@ -224,8 +306,40 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 				if k3 and r.has("from_store"):
 					sspare[int(r.from)][str(r.from_store)][g] = int(sspare[int(r.from)][str(r.from_store)].get(g, 0)) - take
 		r.days = int(r.days) + 1
+		r["no_depth"] = false
+		r["no_berth"] = false
 		if int(r.days) < every(r):
 			continue
+		if not is_land(r) and berth_rule() and opts.has("docks"):   # H2: a berth at each end that has a dock or pier
+			var need := depth_need(str(r.boat))
+			if not r.has("depth_rule") and bool(cfg.berths.get("old_routes_free", true)):
+				need = 0.0                                          # a route from before v1.199: its dock counts as deep enough
+			var stop := -1
+			var why_depth := false
+			for tid in [int(r.from), int(r.to)]:
+				if stop < 0 and (opts.docks as Dictionary).has(tid) and free.has(tid):
+					if deepest(tid) < need:
+						stop = tid
+						why_depth = true
+					else:
+						var can := false
+						for dd in free[tid]:
+							can = can or float(dd) >= need
+						if not can:
+							stop = tid
+			if stop >= 0:
+				r["no_depth" if why_depth else "no_berth"] = true
+				r["berth_town"] = stop
+				r["waited"] = int(r.get("waited", 0)) + 1
+				r.days = every(r) - 1                              # it tries again tomorrow; the load waits on the quay
+				r["short"] = 0
+				r.last = 0
+				r["empty"] = false
+				continue
+			for tid in [int(r.from), int(r.to)]:
+				if (opts.docks as Dictionary).has(tid) and free.has(tid):
+					_take_berth(free[tid], need)
+			r["waited"] = 0
 		r.days = 0
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]

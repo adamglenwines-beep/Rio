@@ -962,6 +962,7 @@
    "rings": 16,
    "say": "S3: the second town's own boatyard"
   },
+  {"do": "pier", "town": 0, "along": 8.4, "units": 3, "say": "H2: a pier from the side of the dock, so every boat that calls has a berth"},
   {
    "do": "route",
    "town": 0,
