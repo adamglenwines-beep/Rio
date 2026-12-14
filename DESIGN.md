@@ -387,6 +387,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   outpost, the trade ship) come and go from beyond it, and carriers bring their goods to its pier's landing.
   A harbour with no dockhouse uses the far end of its first dock or pier, so a young town is not stuck. A
   dockhouse from an old save stays where it is and counts. Quays are left for a later town level.
+- **Show a good on the map (v1.203).** After Foundation's resource tracker. Right-click a good on the top
+  bar, pick it in the Map panel or press "Show on the map" on the Production screen: the good's picture
+  stands over every place that makes it, holds it, uses it or is promised it, with the amount in words;
+  loads on the move are lines along the way they go with the amount; anything stuck is orange with the
+  Production screen's reason. One good at a time; right-click again or Esc stops it. It reads only what
+  the day's rules already worked out and is made again only when the good, the day or the town changes.
 - **The top bar (v1.201).** One thin row of pictures with numbers, after Manor Lords: no words, no headings.
   The town's name and level on a plate in the middle. Left of it people and needs: families with the free
   ones in green, room for more, porters and mules free of total, boats free by kind, approval, and water,

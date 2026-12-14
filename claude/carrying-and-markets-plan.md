@@ -653,7 +653,7 @@ the world).
   *Done when* the full set is shown side by side in the review entry and none can be mistaken for another at bar
   size.
 
-- [ ] **T3 · Track a good on the map.**
+- [x] v1.203 **T3 · Track a good on the map.**
   Adam wants what Foundation's Resource Tracker does. Checked on 14 Dec: in Foundation a **right-click on a
   resource in the top bar** switches tracking of that resource on and off, and icons for it then show above things
   in the world, kept up to date (Polymorph's 1.8.1 notes). Whether Foundation shows amounts or loads on the move

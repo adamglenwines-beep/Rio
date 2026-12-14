@@ -60,7 +60,7 @@ static func _say(what: String, n: int, more := {}) -> String:
 ##  pool {at, n} (a stored good's heap), sites [{at, n}], queue [{at, n}] (lying at a maker's house),
 ##  idle [{at, reason, n, words, soft}], reasons {reason: short words},
 ##  hauls [{path: PackedVector2Array, n, sea}].
-## Returns {"marks": [{at, lines: [String], stuck: bool, roles: [maker/user/holder/site/stuck]}], "lines": [{path, n, sea}]}. One mark a
+## Returns {"marks": [{at, lines: [String], count, head? ("3 side by side, each:"), stuck: bool, roles: [maker/user/holder/site/stuck]}], "lines": [{path, n, sea}]}. One mark a
 ## place: what happens at one spot is listed together, the stuck lines first.
 static func marks(F: Dictionary) -> Dictionary:
 	ready()
@@ -132,19 +132,39 @@ static func marks(F: Dictionary) -> Dictionary:
 		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2:
 			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false))})
 	var out := []
-	for k in order:
-		by[k].erase("n_stuck")
-		out.append(by[k])
+	for k in order:                                           # neighbours that say the same become one mark, so they do not pile up
+		var m: Dictionary = by[k]
+		m.erase("n_stuck")
+		m["count"] = 1
+		var joined := false
+		for o in out:
+			if o.lines == m.lines and o.stuck == m.stuck and (o.first as Vector2).distance_to(m.at) <= float(cfg.merge_m):
+				o.at = ((o.at as Vector2) * float(o.count) + (m.at as Vector2)) / float(int(o.count) + 1)
+				o.count = int(o.count) + 1
+				for r in m.roles:
+					if not (r in o.roles):
+						o.roles.append(r)
+				joined = true
+				break
+		if not joined:
+			m["first"] = m.at
+			out.append(m)
+	for o in out:
+		o.erase("first")
+		if int(o.count) > 1:
+			o["head"] = str(cfg.words.many).replace("{k}", str(int(o.count)))
 	return {"marks": out, "lines": lines}
 
 
 ## How many marks of each role, and how many are stuck (for tests and the report).
 static func tally(res: Dictionary) -> Dictionary:
-	var t := {"marks": (res.marks as Array).size(), "lines": (res.lines as Array).size(), "stuck": 0, "maker": 0, "holder": 0, "site": 0, "user": 0}
-	for m in res.marks:
+	var t := {"marks": 0, "lines": (res.lines as Array).size(), "stuck": 0, "maker": 0, "holder": 0, "site": 0, "user": 0}
+	for m in res.marks:                                       # a joined mark counts as the places it stands for
+		var k := int(m.get("count", 1))
+		t.marks += k
 		if bool(m.stuck):
-			t.stuck += 1
+			t.stuck += k
 		for r in m.roles:
 			if str(r) != "stuck" and t.has(str(r)):
-				t[str(r)] += 1
+				t[str(r)] += k
 	return t

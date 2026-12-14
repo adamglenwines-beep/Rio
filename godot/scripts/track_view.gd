@@ -61,7 +61,8 @@ func build() -> void:
 				sp.modulate = col_stuck.lerp(Color.WHITE, 0.35)
 			add_child(sp)
 		var lb := Label3D.new()
-		lb.text = "\n".join(m.lines) if pic != null else Records.name_of(Track.good) + "\n" + "\n".join(m.lines)
+		var words: Array = ([str(m.head)] if m.has("head") else []) + (m.lines as Array)
+		lb.text = "\n".join(words) if pic != null else Records.name_of(Track.good) + "\n" + "\n".join(words)
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lb.fixed_size = true
 		lb.no_depth_test = true

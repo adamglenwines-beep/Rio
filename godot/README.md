@@ -2620,6 +2620,79 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.203 · Show a good on the map (14 Dec 2026; carrying and markets plan, T3)
+
+- **Right-click a good on the top bar** (stone, wood, lime, tiles, food for fish, fuel for firewood) and
+  the good's picture stands on the map over every place that has it or handles it. Right-click it again,
+  or press Esc, and it is gone. One good at a time: another good takes the first one's place.
+- **Two more ways in, for goods that are not on the bar:** the **Map** panel has a button for every good
+  the towns have records of (20 in the test game), and the **Production** screen has a "Show on the map"
+  button for the good it is showing.
+- **While a good is shown** its bar item is underlined in green and a line under the bar says "Showing
+  stone on the map. Right-click it again, or Esc, to stop."
+- **What stands over each place, in words under the picture:**
+  - a house that makes it: "makes 10 a day";
+  - a workshop that uses it: "uses 4 a day";
+  - a stall: "9 sold, 2 left"; a store house: "6 in store"; a house selling at its door: "3 sold at the
+    door";
+  - for stone, wood and the other stored goods, the town's stock once, at its first store house (or at the
+    well when it has none): "24 held by the town". The game keeps one stock a town, not one a store house;
+  - a house approved to move up, or a town being founded, that the good is promised to: "10 promised
+    here", in pale blue.
+- **Houses in a row that say the same share one mark:** "3 side by side, each: makes 18 a day", so the
+  marks do not pile on each other (within 14 m; `merge_m` in `data/track.json`).
+- **Loads on the move are yellow lines** along the way they go, with an arrow head and the amount: from a
+  maker's house to its stall or to the town's store along the lanes and paving, from a store house to the
+  stalls it fed, and a route's boat load along its course over the sea (or along the land road for a land
+  route). The amounts are the ones the day's rules already worked out.
+- **Anything stuck is orange, with the reason first:** "3 left here: waiting for a carrier", "3 left here:
+  out of reach", "no boat", "nothing to sell", "5 waiting for a carrier". They are the Production screen's
+  reasons, and the amount is the goods lying there. **Adam's case** (a fishing house whose 3 spare fish
+  never leave it) reads "3 left here: waiting for a carrier / makes 8 a day" in orange with no line
+  leaving the house; this is in the rule test, and seen in the game with shellfish (below).
+- **Cheap to run.** The marks are made from the latest day's records and the day's trade, which the rules
+  have worked out already; nothing is worked out each frame. They are made again only when the good, the
+  day or the town changes, and then at most twice a second. Measured with no window: making all three
+  towns' marks takes 1 to 2 ms; each frame after that costs 2 millionths of a second (one comparison).
+- **Off switch:** `"on": false` in `data/track.json`, or the flag `--notrack`. `--track=stone` starts with
+  a good shown.
+- **Checked:**
+  - `tests/track_test.gd`: 40 checks, 0 failed (switching on and off, one good at a time, Adam's case, a
+    stored good with a site, a queue, a sea load, nothing said twice).
+  - **Reached through the real screen by input events** (`--tracktest`, the whole scripted game with a
+    third town founded, in a real window):
+  - three towns: Porto Vecchio (77 families), Cala dello Spalmatoio (20 families), Cala del Ceppo (0 families)
+  - right-click on stone in the bar: tracking stone, the bar item is underlined yes, the banner says 'Showing stone on the map. Right-click it again, or Esc, to stop.', the Production screen stayed shut yes
+  - stone on the map: 5 marks (3 makers, 2 holders, 0 users, 0 sites, 0 stuck) and 3 loads on the move, made in 24 ms; 14 things drawn for it
+  - stone marks by town: { 0: 4, 1: 1 }
+  -   Porto Vecchio: makes 10 a day
+  -   Porto Vecchio: makes 4 a day
+  -   Porto Vecchio: makes 6 a day
+  -   Porto Vecchio: 24 held by the town
+  -   Cala dello Spalmatoio: 50 held by the town
+  - a boat's load of 8 stone is a line on its course over the sea (7 points)
+  - right-click on stone again: tracking is off, 0 things left drawn, underline gone, banner gone
+  - right-click on food in the bar: tracking fish: 9 marks (6 makers, 2 holders, 1 stuck) and 2 loads on the move
+  - fish that is stuck: Porto Vecchio, at (86.0, -73.0): nothing to sell
+  - Esc: tracking is off
+  - left click on stone opens Production yes; its 'Show on the map' button pressed yes: tracking stone, the screen closed yes
+  - Map opens yes and offers 20 goods (clay, plain cloth, flour, grain, lime, salt, salted fish, stone, tiles, wood, focaccia, clothing, fish, food, firewood, lemons, olive oil, pottery, shellfish, wine); a click on shellfish: tracking shellfish, 6 marks; 0 layout faults in the panel
+  - Adam's case, with shellfish: a house at (562.0, 107.0) reads '3 side by side, each: / 3 left here: out of reach / makes 4 a day', in orange, with 0 lines leaving it
+  - frame time in this window (software drawing): nothing tracked 1900 ms a frame (scripts 1899.77 ms); stone tracked 1951 ms a frame (scripts 1950.51 ms)
+  - All 60 rule test files: 0 failed. Fresh start: PASS. Save and load (`--savetest`, 30 days): PASS.
+- **What got worse, and what is weak (honest).**
+  - **Marks can still pile on each other** where neighbours say different things: the words keep one
+    size on screen at any zoom. Neighbours that say exactly the same are joined into one mark.
+  - **The frame time in a window could not be told apart**: this machine draws in software at about 2
+    seconds a frame with tracking on or off. The cost above is measured from the scripts.
+  - **The stuck fish in the test game is a route with nothing to sell**, not a house with fish left over:
+    no fishing house had spare fish that day. The house case was seen with shellfish in the second town.
+  - **A stored good's lines are sums, not single trips:** one line from each maker's house to the town's
+    store with what it sent that day. The trading ship's and the outposts' loads are not drawn.
+  - The third town (Cala del Ceppo) has no families in the test game, so it shows nothing.
+  - "food" is in the Map panel's list beside fish because the records keep it as a good of its own.
+- **Pictures:** `docs/progress/v1.203/`.
+
 ## v1.202 · The top bar's pictures (14 Dec 2026; carrying and markets plan, T2)
 
 - **Eight new pictures**, so nothing on the top bar is letters any more: **porters** (a man bent under a

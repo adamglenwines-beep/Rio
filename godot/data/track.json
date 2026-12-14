@@ -1,5 +1,5 @@
 {
- "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount.",
+ "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. merge_m = places within this many metres that say exactly the same are shown as one mark ('3 side by side, each:'), so marks over houses in a row do not pile up. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount.",
  "on": true,
  "no_track": ["coin"],
  "icons": {
@@ -11,6 +11,7 @@
   "salted_fish": "food",
   "clay": "quarry"
  },
+ "merge_m": 14.0,
  "above": 11.0,
  "unit": 0.00062,
  "icon": 92,
@@ -29,6 +30,7 @@
  },
  "left_reasons": ["no_carrier", "out_of_reach"],
  "words": {
+  "many": "{k} side by side, each:",
   "maker": "makes {n} a day",
   "user": "uses {n} a day",
   "stall": "{n} on the stall",

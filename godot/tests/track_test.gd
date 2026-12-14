@@ -90,6 +90,12 @@ func _init() -> void:
 	S.idle[-1].n = 0
 	res = Track.marks(S)
 	ok(at(res, quarry).lines == ["5 waiting for a carrier", "makes 12 a day"], "a reason with no amount gives way to the queue's line (%s)" % str(at(res, quarry).lines))
+	# houses in a row that say the same become one mark
+	var row := {"reasons": R, "makers": [{"at": Vector2(0, 0), "made": 18}, {"at": Vector2(6, 0), "made": 18}, {"at": Vector2(12, 0), "made": 18}, {"at": Vector2(60, 0), "made": 18}, {"at": Vector2(3, 3), "made": 7}]}
+	var rr := Track.marks(row)
+	ok(rr.marks.size() == 3, "three houses side by side saying the same are one mark; a far one and a different one stay (%d)" % rr.marks.size())
+	ok(int(rr.marks[0].count) == 3 and str(rr.marks[0].head) == "3 side by side, each:" and (rr.marks[0].at as Vector2).distance_to(Vector2(6, 0)) < 0.1, "it stands in their middle and says how many")
+	ok(int(Track.tally(rr).maker) == 5 and int(Track.tally(rr).marks) == 5, "the count still counts every house")
 	var t := Track.tally(res)
 	ok(int(t.stuck) == 2 and int(t.maker) == 1 and int(t.holder) == 1 and int(t.site) == 1 and int(t.lines) == 2, "the tally counts them (%s)" % str(t))
 	ok(Track.marks({}).marks.is_empty() and Track.marks({}).lines.is_empty(), "a town with nothing of it shows nothing")

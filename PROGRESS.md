@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.203 · Show a good on the map (T3)
+- **What:** right-click a good on the top bar (or pick it in the Map panel, or press "Show on the map" on the Production screen): its picture stands over every maker, holder, user and promised site with the amount; loads on the move are yellow lines with the amount; stuck things are orange with the reason. Right-click again or Esc stops it. Rules `track.gd`, data `track.json`, drawing `track_view.gd`, facts `plot_field.track_facts`.
+- **Checked:** `track_test.gd` 40 checks; `--tracktest` PASS by input events in a three-town game (right-click on and off, Esc, Production button, Map panel button, stone and fish, one stuck case, a sea load); 60 rule files 0 failed; fresh start PASS. Cost: 1 to 2 ms to make, 2 millionths of a second a frame after.
+- **Worse / weak:** marks with different words can still pile up; frame time in a window not measurable here (software drawing); the stuck fish case in the game is a route, the house case was shown with shellfish.
+- **Would tune next:** spread piled marks apart; a line for the trading ship's and outposts' loads; hover a mark for the Production screen's full words.
+
 ### v1.202 · The top bar's pictures (T2)
 - **What:** eight new pictures rendered in Blender like the rest (porters, mules, tartana, leudo, approval, lime, tiles, stuck); no letters stand in on the bar any more. New models in `icon_models.py`; entries in `icons.json`.
 - **Checked:** the full set side by side at bar size (`docs/progress/v1.202/top-bar-pictures-side-by-side.png`); every pair compared at bar size (closest: porters / faith 11, tartana / leudo 15, leudo / coin 15, tartana / faith 16); `town_bar_test.gd` 63 checks; `--barpeek` 0 faults.

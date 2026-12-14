@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.202 · The top bar's pictures"
+const VERSION := "v1.203 · Show a good on the map"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -10918,6 +10918,9 @@ func _track_facts() -> void:
 func _track_shot(tag: String) -> void:
 	for wa in OS.get_cmdline_user_args():
 		if wa.begins_with("--trackshots="):
+			await _in_move(Vector2(1250, 620))                   # off the bar, so no hover panel covers the map
+			for i in 14:
+				await get_tree().process_frame
 			for i in 5:
 				await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--trackshots=") + tag + ".png")
@@ -10977,6 +10980,8 @@ func _track_test() -> void:
 	for m in view.last.marks:
 		by_town[int(m.town)] = int(by_town.get(int(m.town), 0)) + 1
 	out.append("stone marks by town: %s" % str(by_town))
+	for m in view.last.marks:
+		out.append("  %s: %s" % [str(Towns.book(int(m.town)).name), " / ".join(([str(m.head)] if m.has("head") else []) + (m.lines as Array))])
 	var on_ms: Array = await _track_frames(8)
 	await _track_shot("stone-porto-vecchio")
 	await _in_look(well0, 420.0)
@@ -11077,9 +11082,9 @@ func _track_test() -> void:
 		var leaving := 0
 		for m in view.last.marks:
 			if (m.at as Vector2).distance_to(left_at) < 0.6:
-				words = " / ".join(m.lines)
+				words = " / ".join(([str(m.head)] if m.has("head") else []) + (m.lines as Array))
 		for ln in view.last.lines:
-			if ((ln.path as PackedVector2Array)[0] as Vector2).distance_to(left_at) < 0.6:
+			if ((ln.path as PackedVector2Array)[0] as Vector2).distance_to(left_at) < float(Track.cfg.merge_m):
 				leaving += 1
 		out.append("Adam's case, with %s: a house at %s reads '%s', in orange, with %d lines leaving it" % [other, str((left_at as Vector2).round()), words, leaving])
 		ok = ok and words.contains("left here")
