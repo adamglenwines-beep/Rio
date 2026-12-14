@@ -84,6 +84,17 @@
   "step_tread": 0.35
  },
  "dockhouse": {
+  "about_h3": "Plan H3 (v1.200): the dockhouse stands ON a dock or pier, not on the shore: a click within `snap` metres of a deck puts it at the nearest joint: the far end of the head (it runs straight on) or the side of a 2.4 m bay or of the head (it runs out at a right angle), deck to deck. size = each level's [width, depth] in metres from the kit: its footprint runs `depth` out from where it joins. It is the harbour's fixed point: boats on routes, founding boats, the outpost boat and the trade post's ship stand off `stand_off` metres beyond its far edge. A harbour with no dockhouse uses the far end of its first dock or pier, as before. on_pier=false (or --olddockhouse, or Test tools) = placed as before v1.200: at the shore, or on a dock's end.",
+  "on_pier": true,
+  "snap": 4.0,
+  "stand_off": 6.0,
+  "size": [[6.7, 7.8], [10.8, 8.9], [14.0, 11.2], [17.9, 15.2], [17.4, 15.8]],
+  "words": {
+   "hint": "A dockhouse stands on a dock or pier: click its end, or beside it for a dockhouse against its side. The town's boats come and go from the dockhouse.",
+   "where": "A dockhouse stands on a dock or pier, not on the shore: click one (its end or its side).",
+   "land": "Part of it would be over land: put it further out along the pier.",
+   "into": "There is no room for it there: it would run into the %s."
+  },
   "head_snap": 8.0,
   "shore_out": 1.0,
   "levels": [

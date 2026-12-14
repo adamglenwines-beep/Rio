@@ -791,7 +791,7 @@ func outpost_ends(s: Dictionary) -> Array:
 	var dock = _dock_of(int(s.outpost.home))
 	if dock == null:
 		return []
-	var a: Vector2 = (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(dock) + 6.0)
+	var a: Vector2 = sea_end_of(dock, 6.0)
 	var L: Dictionary = Outposts.cfg.landing
 	var dir := (a - (s.at as Vector2)).normalized()
 	var b: Vector2 = s.at
@@ -1010,7 +1010,7 @@ func boat_courses() -> Array:
 		var db = _dock_of(int(r.to))
 		if da != null and db != null and not Routes.is_land(r):
 			var off := 5.0 + 3.0 * (int(r.id) % 3)
-			out.append(sea_path((da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + off), (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + off)))
+			out.append(sea_path(sea_end_of(da, off), sea_end_of(db, off)))
 	for s in services:
 		if s.has("outpost"):
 			var ab := outpost_ends(s)
@@ -1070,7 +1070,7 @@ func load_boat(dock: Dictionary) -> String:
 		why = boat_free_why(tid, str(p.boat))                   # S3: the boat must be one of the town's
 	if why != "":
 		return why
-	boat_load = {"from": tid, "dock": (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * dock_reach(dock),
+	boat_load = {"from": tid, "dock": sea_end_of(dock, 0.0),
 		"boat": str(p.boat), "cargo": (p.cargo as Dictionary).duplicate(), "settlers": int(p.settlers)}
 	return ""
 
@@ -1170,7 +1170,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 		return why
 	var i := Island.index_of(isle)
 	var S: Dictionary = Island.isles[i]
-	var a: Vector2 = (d.at as Vector2) + (d.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(d) + 6.0)
+	var a: Vector2 = sea_end_of(d, 6.0)
 	var mid: Vector2 = S.at
 	var b: Vector2 = mid + (a - mid).normalized() * float(S.half)   # off the island's near side: the first open water from its middle
 	var dd := 0.0
@@ -1540,6 +1540,8 @@ static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
 
 ## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
 static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if str(s.kind) == "dockhouse" and s.has("dir"):           # H3: its own footprint, out from where it joins
+		return dockhouse_rect(s, extra)
 	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
 		return service_square(s.at, extra)
 	if s.has("face"):
@@ -2295,6 +2297,94 @@ static func is_landing(s: Dictionary) -> bool:
 	return not s.has("site") and (str(s.kind) == "dock" or (str(s.kind) == "pier" and str(s.get("from", "shore")) == "shore"))
 
 
+## H3: is the dockhouse the harbour's fixed point (harbour.json dockhouse.on_pier; Test tools)?
+static func dockhouse_fixed() -> bool:
+	return bool(harbour_cfg().dockhouse.get("on_pier", true))
+
+
+## H3: a dockhouse's [width, depth] in metres at a level (from the kit).
+static func dockhouse_size(level: int) -> Array:
+	var S: Array = harbour_cfg().dockhouse.size
+	return S[clampi(level, 1, S.size()) - 1]
+
+
+## H3: a dockhouse's footprint: it runs out `depth` from where it joins (its `at`), along its `dir`.
+## The first `trim` metres are left off, so it does not count as touching the deck it stands against.
+static func dockhouse_rect(s: Dictionary, extra := 0.0, trim := 0.0) -> Array:
+	var sz := dockhouse_size(int(s.get("level", 1)))
+	var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	var p := Vector2(-d.y, d.x)
+	var hw := float(sz[0]) * 0.5 + extra
+	var a: Vector2 = (s.at as Vector2) + d * (trim - (extra if trim <= 0.0 else 0.0))
+	var b: Vector2 = (s.at as Vector2) + d * (float(sz[1]) + extra)
+	return [a - p * hw, a + p * hw, b + p * hw, b - p * hw]
+
+
+## H3: a town's dockhouse (the one of the highest level), or null.
+func _dockhouse_of(tid: int):
+	var best = null
+	for s in services:
+		if str(s.kind) == "dockhouse" and not s.has("site") and int(s.get("town", 0)) == tid and (best == null or int(s.get("level", 1)) > int(best.get("level", 1))):
+			best = s
+	return best
+
+
+## H3: where a town's boats stand off, `extra` metres clear: beyond its dockhouse (the harbour's fixed point)
+## when it has one, else beyond the far end of this dock or pier.
+func sea_end_of(dock: Dictionary, extra: float) -> Vector2:
+	var dh = _dockhouse_of(int(dock.get("town", 0))) if dockhouse_fixed() else null
+	if dh != null and dh.has("dir"):
+		return (dh.at as Vector2) + (dh.dir as Vector2).normalized() * (float(dockhouse_size(int(dh.get("level", 1)))[1]) + extra)
+	return (dock.at as Vector2) + (dock.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(dock) + extra)
+
+
+## H3: where a dockhouse clicked at `click` would stand: the nearest joint of a dock or pier within reach:
+## {"ok", "why", "at", "dir", "town"}. Not ok with the reason when no deck is near or the nearest joint has
+## no room.
+func dockhouse_spot(click: Vector2) -> Dictionary:
+	Piers.ready()
+	var Z: Dictionary = harbour_cfg().dockhouse
+	var best := {"ok": false, "why": str(Z.words.where)}
+	var bd := INF
+	var dock_walk := dock_length() - Piers.head()
+	for s in services:
+		if not (str(s.kind) in ["dock", "pier"]) or s.has("site"):
+			continue
+		var L := Piers.line_of(s, dock_walk)
+		if Piers.dist(L, click) > float(Z.snap):
+			continue
+		var cands := Piers.joints(L)
+		if str(s.kind) == "dock" and click.distance_to(L.at) < 3.0:   # as before: a click where the dock meets the shore puts it on the dock's end
+			cands = [cands[0]]
+		for c in cands:
+			var dd: float = (c[0] as Vector2).distance_to(click)
+			if dd < bd:
+				bd = dd
+				var why := _dockhouse_why({"kind": "dockhouse", "at": c[0], "dir": c[1], "level": 1})
+				best = {"ok": why == "", "why": why, "at": c[0], "dir": c[1], "town": int(s.get("town", 0))}
+	return best
+
+
+func _dockhouse_why(h: Dictionary) -> String:
+	var Z: Dictionary = harbour_cfg().dockhouse
+	var rect := dockhouse_rect(h, 0.0, 0.3)
+	var mid: Vector2 = (rect[0] + rect[1] + rect[2] + rect[3]) * 0.25
+	for q in [rect[0], rect[1], rect[2], rect[3], mid]:
+		if height(q.x, q.y) > 0.0:
+			return str(Z.words.land)
+	var dock_walk := dock_length() - Piers.head()
+	for o in services:
+		if o.has("site") or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+			continue
+		var theirs := [service_shape(o, 0.2)]
+		if str(o.kind) in ["dock", "pier"]:
+			theirs = Piers.shapes(Piers.line_of(o, dock_walk))
+		for b in theirs:
+			if Plots._overlap(rect, b):
+				return str(Z.words.into) % str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind))
+	return ""
+
+
 ## H2: shore to the far end of a dock or pier, in metres.
 static func dock_reach(s: Dictionary) -> float:
 	return Piers.length(int(s.get("n", 1))) if str(s.kind) == "pier" else dock_length()
@@ -2310,6 +2400,10 @@ func berth_depths(tid: int) -> Array:
 			lines.append(L)
 			if int(s.get("town", 0)) == tid:
 				mine.append(L)
+	for s in services:                                        # H3: a dockhouse takes the berths under it
+		if str(s.kind) == "dockhouse" and s.has("dir") and not s.has("site"):
+			var sz := dockhouse_size(int(s.get("level", 1)))
+			lines.append({"at": s.at as Vector2, "dir": (s.dir as Vector2).normalized(), "walk": float(sz[1]), "len": float(sz[1]), "walk_w": float(sz[0]), "head_w": float(sz[0])})
 	return Piers.berth_depths(mine, lines, harbour_cfg().berths, func(q: Vector2) -> float: return -height(q.x, q.y))
 
 
@@ -3231,7 +3325,9 @@ func _sail_trade_ships() -> void:
 		if dock == null:
 			continue
 		var out: Vector2 = (dock.get("dir", Vector2(1, 0)) as Vector2).normalized()
-		var berth: Vector2 = (dock.at as Vector2) + out * (dock_reach(dock) + float(S.lie_off))
+		var berth: Vector2 = sea_end_of(dock, float(S.lie_off))
+		if _dockhouse_of(tid) != null and _dockhouse_of(tid).has("dir") and dockhouse_fixed():   # H3: the ship comes in to the dockhouse
+			out = (_dockhouse_of(tid).dir as Vector2).normalized()
 		var far: Vector2 = berth + out * float(S.from_distance)
 		var at := berth
 		var head := -out
@@ -3872,7 +3968,16 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		return service_shape({"kind": kind, "at": spot, "face": face, "turn": turn}, more)
 	if Play.on and (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
 		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
-	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere)
+	var on_deck := {}
+	if kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3: it stands on a dock or pier, not on the shore
+		on_deck = dockhouse_spot(clicked)
+		dry_dir = on_deck.get("dir", Vector2.ZERO)
+		dry_at = on_deck.get("at", at)
+		if not bool(on_deck.ok):
+			return str(on_deck.why)
+	else:
+		dry_dir = Vector2.ZERO
+	var chk := Households.place_check(kind, at, springs(), services, fountains_anywhere) if on_deck.is_empty() else {"ok": true, "at": on_deck.at, "why": ""}
 	if not chk.ok:
 		return chk.why
 	at = chk.at
@@ -3884,7 +3989,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and Towns.natural() and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.make(at, PI * pow(float(Towns.cfg.piazza_radius), 2.0), func(x, z): return height_raw(x, z), Towns.cfg.natural_piazza))
 	var extra := {}
-	if bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
+	if not on_deck.is_empty():                                # H3: on its dock or pier
+		extra = {"dir": on_deck.dir, "level": 1, "on": "pier"}
+	elif bool(Households.cfg.services[kind].get("shore", false)):      # a harbour piece goes to the water's edge (B1)
 		var snap := shore_snap(at)
 		if not snap.ok:
 			return "A %s stands at the water's edge: click on the shore." % str(Households.cfg.services[kind].name)
@@ -3939,17 +4046,17 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		extra = {"dir": ((services[best].at as Vector2) - at).normalized()}
 	if at.distance_to(clicked) > 0.01:
 		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
-	var own: Array = as_placed.call(at, 0.0)
+	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": 1})
 	dry_at = at
 	for s in services:                                        # whole buildings (B1) keep their footprint free of other placed things
 		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
 			continue
-		if whole_building(kind) or whole_building(str(s.kind)):
+		if on_deck.is_empty() and (whole_building(kind) or whole_building(str(s.kind))):
 			if Plots._overlap(own, service_shape(s)):
 				return "Too close to the %s already there." % Households.cfg.services[s.kind].name
 	var over_water := {}                                       # X4: it stands out over the water on a footing
 	var base := {}                                             # follow-on A: on a slope, its floor at the uphill side and a stone base below
-	if whole_building(kind) and hill:                         # and they want fairly level, dry ground
+	if whole_building(kind) and hill and on_deck.is_empty():  # and they want fairly level, dry ground
 		var lo := 1e9
 		var hi := -1e9
 		var p_lo := at
@@ -3983,7 +4090,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 					base = {"y": hi, "low": lo}
 			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
 				return "The ground is too steep there for a %s: it needs a flatter spot." % S0.name
-	var sq: Array = as_placed.call(at, float(Households.cfg.services.clear) if keep_clear else 0.0)
+	var sq: Array = (as_placed.call(at, float(Households.cfg.services.clear) if keep_clear else 0.0) if on_deck.is_empty() else own)
 	for h in plots.houses:
 		if Plots._inside(h.poly, at) or (keep_clear and Plots._overlap(h.poly, sq)):
 			if Towns.is_well(kind) or Towns.is_second(kind):
@@ -3995,6 +4102,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			_take_warn = {"kind": kind, "at": clicked}
 		return "That would take %d approved plot%s. Build on free ground, or click the same spot again to give %s up." % [taken.size(), "" if taken.size() == 1 else "s", "it" if taken.size() == 1 else "them"]
 	var placed := {"kind": kind, "at": at, "y": height(at.x, at.y) if hill else 0.0}
+	if not on_deck.is_empty():
+		placed.y = 0.0
 	if not base.is_empty():                                   # follow-on A: level at the uphill side, on a stone base
 		placed.y = float(base.y)
 		placed["base_low"] = float(base.low)
@@ -4196,6 +4305,9 @@ func _update_ghost() -> void:
 	dry_at = spot
 	var why := place_service(place_kind, spot, false, true)
 	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
+	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
+		_ghost["dir"] = dry_dir
+		_ghost["level"] = 1
 	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
@@ -4314,6 +4426,8 @@ func remove_service(at: Vector2) -> bool:
 	var bd := 3.0
 	for i in services.size():
 		var d: float = (services[i].at as Vector2).distance_to(at)
+		if str(services[i].kind) == "dockhouse" and services[i].has("dir") and Plots._inside(dockhouse_rect(services[i]), at):   # H3: anywhere on it
+			d = 0.0
 		if str(services[i].kind) == "pier":                      # H1: anywhere on its deck
 			d = minf(d, Piers.dist(Piers.line_of(services[i], dock_length() - Piers.head()), at) + 1.0)
 		if d < bd:
@@ -4327,6 +4441,8 @@ func remove_service(at: Vector2) -> bool:
 		for o in services:
 			if o != services[best] and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
 				town_why = "Take away the pier that leaves from it first."
+			if str(o.kind) == "dockhouse" and str(o.get("on", "")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):   # H3
+				town_why = "Take away the dockhouse that stands on it first."
 	if town_why != "":
 		note = town_why
 		if game_ui:
@@ -5067,6 +5183,7 @@ static var face_on := true                  # R8 (v1.180): a placed building bes
 var place_face := NAN                       # R8: the facing place_spot last worked out (radians), or NAN
 var _face_spot := Vector2.INF
 var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
+var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
 var dry_at := Vector2.ZERO                  # issue 14: where the last dry run of place_service put the thing
 var _ghost := {}                            # issue 14: {"kind", "at", "turn", "why", "hover"} for the place tool's preview
 # Adam's bug 2 (v1.152): the Test tools switches' buttons are members, so each switch's handler can update its own
@@ -5121,6 +5238,7 @@ var ml_btn: Button
 var cr_btn: Button
 var pier_btn: Button
 var berth_btn: Button
+var dockhouse_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
@@ -7820,6 +7938,16 @@ func _draw_preview() -> void:
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
 		var sq := service_shape(_ghost)
 		var lift := 0.25
+		if _ghost.has("dir") and str(_ghost.kind) == "dockhouse":   # H3: over the water, at the deck's height
+			var dy := float(harbour_cfg().deck_above_water) + 0.15
+			for k in 4:
+				var a2: Vector2 = sq[k]
+				var b2: Vector2 = sq[(k + 1) % 4]
+				var n2 := (b2 - a2).orthogonal().normalized() * 0.18
+				mb.quad("ghost", Vector3(a2.x - n2.x, dy, a2.y - n2.y), Vector3(a2.x + n2.x, dy, a2.y + n2.y), Vector3(b2.x + n2.x, dy, b2.y + n2.y), Vector3(b2.x - n2.x, dy, b2.y - n2.y), Vector3.UP, Color(col.r, col.g, col.b, 0.95))
+			mb.quad("ghost", Vector3(sq[0].x, dy, sq[0].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[3].x, dy, sq[3].y), Vector3.UP, col)
+			mb.quad("ghost", Vector3(sq[3].x, dy, sq[3].y), Vector3(sq[2].x, dy, sq[2].y), Vector3(sq[1].x, dy, sq[1].y), Vector3(sq[0].x, dy, sq[0].y), Vector3.UP, col)
+			sq = []
 		for k in sq.size():
 			var a: Vector2 = sq[k]
 			var b: Vector2 = sq[(k + 1) % sq.size()]
@@ -7863,7 +7991,7 @@ func _ground_under(pos: Vector2) -> bool:
 		_hover_ok = false
 		return false
 	var p: Vector3 = g
-	if tool == "place" and place_kind == "pier" and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
+	if tool == "place" and (place_kind == "pier" or (place_kind == "dockhouse" and dockhouse_fixed())) and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
 		var ro: Vector3 = cam.project_ray_origin(pos)
 		var rd: Vector3 = cam.project_ray_normal(pos)
 		if rd.y < -0.01:
@@ -8969,6 +9097,11 @@ func service_under(pos: Vector2):
 		return null
 	var from := cam.project_ray_origin(pos)
 	var dir := cam.project_ray_normal(pos)
+	if dir.y < -0.01:                                         # H3: a click on a dockhouse's own floor is the dockhouse, not the pier it stands on
+		var deck3: Vector3 = from + dir * ((from.y - float(harbour_cfg().deck_above_water)) / -dir.y)
+		for sv in services:
+			if str(sv.kind) == "dockhouse" and sv.has("dir") and not sv.has("site") and Plots._inside(dockhouse_rect(sv), Vector2(deck3.x, deck3.z)):
+				return sv
 	var best = null
 	var bd := INF
 	for root in services_node.get_children():
@@ -9435,6 +9568,11 @@ func _ui() -> void:
 		berth_btn.text = " Berths and water depth: %s " % ("on" if berths_on else "off")
 		docks_by_town()
 		_draw_preview())
+	dockhouse_btn = _button(more_box, " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off"), "Plan H3: the dockhouse is placed on a dock or pier and is where the harbour's boats come and go. Off = it is placed at the shore or on a dock's end, and boats use the dock's end, as before v1.200. Dockhouses already built stay", func():
+		harbour_cfg().dockhouse.on_pier = not dockhouse_fixed()
+		dockhouse_btn.text = " Dockhouse on a pier: %s " % ("on" if dockhouse_fixed() else "off")
+		_ghost = {}
+		_draw_preview())
 	pier_btn = _button(more_box, " Pier tool: %s " % ("on" if Piers.on else "off"), "Plan H1: piers drawn like paths, from the Build menu's Harbour group. Off = the tool refuses to draw; piers already built stay", func():
 		Piers.cfg.on = not Piers.on
 		pier_btn.text = " Pier tool: %s " % ("on" if Piers.on else "off")
@@ -9746,6 +9884,8 @@ func tool_hint() -> String:
 			t = str(Piers.cfg.words.hint) if Piers.on else "The Pier tool is switched off (Test tools)."
 			if Piers.on and berths_on and land == "island":       # H2
 				t += " " + str(harbour_cfg().berths.shade.hint)
+		elif place_kind == "dockhouse" and dockhouse_fixed() and land == "island":   # H3
+			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:

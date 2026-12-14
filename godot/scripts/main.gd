@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1709,11 +1709,17 @@ func _ready() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			_cartroad_test()
+		if arg == "--olddockhouse":                           # plan H3: the dockhouse placed as before v1.200
+			PlotField.harbour_cfg().dockhouse.on_pier = false
 		if arg == "--noberths" and field:                     # plan H2: no berth and depth rule
 			field.berths_on = false
 		if arg == "--nopiers":                                # plan H1: no Pier tool
 			Piers.ready()
 			Piers.cfg.on = false
+		if arg == "--dockhousetest" and field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
+			_dockhouse_test()
+		if arg == "--dockhouserules" and field:               # plan H3: with --freshstart --freshdays=12, no window: an old save's shore dockhouse still counts
+			_dockhouse_rules()
 		if arg == "--berthtest" and field:                    # plan H2 (v1.199): with --freshstart (the whole scripted game), under xvfb: berths and depth by input events
 			_berth_test()
 		if arg == "--oldroutetest" and field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
@@ -8549,6 +8555,310 @@ func _pier_rules() -> void:
 			get_tree().quit()
 			return
 	print("Pier rules: FAIL no gentle shore found")
+	get_tree().quit()
+
+
+## Plan H3: an old save's dockhouse, standing out from the shore (placed by the rule from before v1.200),
+## stays where it is, is saved and read back the same, is the harbour's fixed point, and can still be raised.
+func _dockhouse_rules() -> void:
+	if Engine.has_meta("dhr"):
+		return
+	Engine.set_meta("dhr", true)
+	var b := Towns.book(Towns.active)
+	b.purse = int(b.purse) + 2000
+	b.stock["stone"] = 500
+	b.stock["wood"] = 500
+	var dock = null
+	for sv in field.services:
+		if str(sv.kind) == "dock" and not sv.has("site"):
+			dock = sv
+	for ring in 12:
+		for k8 in 12:
+			if dock == null and field.place_service("dock", Vector2(84, -66) + Vector2.from_angle(TAU * k8 / 12.0) * 5.0 * ring) == "":
+				dock = field.services[-1]
+	if dock == null:
+		print("Dockhouse rules: FAIL no dock")
+		get_tree().quit()
+		return
+	var tid := int(dock.get("town", 0))
+	var d: Vector2 = (dock.dir as Vector2).normalized()
+	var none_end: Vector2 = field.sea_end_of(dock, 4.0)
+	var none_ok: bool = none_end.distance_to((dock.at as Vector2) + d * (PlotField.dock_length() + 4.0)) < 0.01
+	var on_shore: String = field.place_service("dockhouse", (dock.at as Vector2) + Vector2(-d.y, d.x) * 30.0)
+	PlotField.harbour_cfg().dockhouse.on_pier = false
+	var why := "no shore"
+	var old = null
+	for off in [22.0, -22.0, 30.0, -30.0, 40.0, -40.0, 55.0, -55.0]:
+		if old == null:
+			why = field.place_service("dockhouse", (dock.at as Vector2) + Vector2(-d.y, d.x) * float(off))
+			if why == "":
+				old = field.services[-1]
+	PlotField.harbour_cfg().dockhouse.on_pier = true
+	if old == null:
+		print("Dockhouse rules: FAIL the old rule placed no dockhouse at the shore (%s)" % why)
+		get_tree().quit()
+		return
+	var saved: bool = SaveGame.save(field, "dockhousetest")
+	var same := false
+	for o in SaveGame.read("dockhousetest").get("services", []):
+		if str(o.kind) == "dockhouse" and o.at is Vector2 and (o.at as Vector2).is_equal_approx(old.at) and (o.dir as Vector2).is_equal_approx(old.dir) and not o.has("on"):
+			same = true
+	DirAccess.remove_absolute(SaveGame.path("dockhousetest"))
+	var sz: Array = PlotField.dockhouse_size(1)
+	var fixed: bool = (field.sea_end_of(dock, 4.0) as Vector2).distance_to((old.at as Vector2) + (old.dir as Vector2).normalized() * (float(sz[1]) + 4.0)) < 0.01
+	var counts: bool = field.dockhouse_level(tid) == 1
+	var raised: String = field.raise_dockhouse(old)
+	var n0: int = field.services.size()
+	field.set_tool("remove")
+	var gone: bool = field.remove_service((old.at as Vector2) + (old.dir as Vector2).normalized() * 3.0) and field.services.size() == n0 - 1
+	var back_end: bool = (field.sea_end_of(dock, 4.0) as Vector2).distance_to(none_end) < 0.01
+	var good: bool = none_ok and on_shore != "" and saved and same and fixed and counts and raised == "" and gone and back_end
+	print("Dockhouse rules: %s. No dockhouse: boats use the dock's end: %s. The new rule on the shore says '%s'. An old save's dockhouse at the shore (%.0f m from the dock): saved and read back the same: %s; it is the fixed point: %s; it counts as level 1: %s; raised: '%s'; taken away: %s, and boats use the dock's end again: %s" % [
+		"PASS" if good else "FAIL", none_ok, on_shore, (old.at as Vector2).distance_to(dock.at), same, fixed, counts, raised, gone, back_end])
+	get_tree().quit()
+
+
+func _dh_shot(tag: String, h: Dictionary, dist := 60.0, pitch := -30.0, turn := 140.0) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--dockhouseshots=") and dist <= 0.0:   # the screen as it is
+			for i in 4:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--dockhouseshots=") + tag + ".png")
+		elif wa.begins_with("--dockhouseshots="):
+			field.set_tool("select")
+			field.close_picker()
+			var hd: Vector2 = (h.dir as Vector2).normalized()
+			var mid: Vector2 = (h.at as Vector2) + hd * 5.0
+			cam.set_view({"target": Vector3(mid.x, 2.0, mid.y), "yaw": rad_to_deg(atan2(hd.x, hd.y)) + turn, "pitch": pitch, "dist": dist, "fov": 50.0})
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--dockhouseshots=") + tag + ".png")
+
+
+## Click the Dockhouse card, then the spot; returns {"ok", "note", "hint": the words while aiming, "s"}.
+func _dh_place(click: Vector2, look_dist := 60.0) -> Dictionary:
+	var why := await _in_build("dockhouse")
+	if why != "":
+		return {"ok": false, "note": why, "hint": "", "s": {}}
+	await _in_look(click, look_dist)
+	var n0: int = field.services.size()
+	await _in_move(_pier_sea(click))
+	await _in_move(_pier_sea(click) + Vector2(1, 0))
+	for fr in 3:
+		await get_tree().process_frame
+	var hint: String = field.note
+	var ghost: Dictionary = field._ghost.duplicate()
+	await _in_click(_pier_sea(click))
+	for fr in 3:
+		await get_tree().process_frame
+	var built: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "dockhouse"
+	return {"ok": built, "hint": hint, "ghost": ghost, "note": str(field.note), "s": field.services[-1] if built else {}}
+
+
+## Plan H3 (v1.200): the dockhouse on a pier, in the whole scripted game, by input events.
+## --dockhouseshots=<prefix> saves pictures.
+func _dockhouse_test() -> void:
+	if Engine.has_meta("dh_done"):
+		return
+	Engine.set_meta("dh_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var names: Dictionary = field.town_names()
+	var Z: Dictionary = PlotField.harbour_cfg().dockhouse
+	# the towns: one whose scripted dockhouse stands on its dock, one with a dock and no dockhouse
+	var with_dh = null
+	var bare = null
+	for sv in field.services:
+		if str(sv.kind) == "dock" and not sv.has("site"):
+			if field._dockhouse_of(int(sv.get("town", 0))) != null and with_dh == null:
+				with_dh = sv
+			elif field._dockhouse_of(int(sv.get("town", 0))) == null and bare == null:
+				bare = sv
+	if with_dh == null or bare == null:
+		print("Dockhouse test: FAIL the scripted game wants a town with a dockhouse and one with a dock and none (%s, %s)" % [with_dh != null, bare != null])
+		get_tree().quit()
+		return
+	# 1. the scripted game's own dockhouse: on its dock, and the routes use its spot
+	var dh0: Dictionary = field._dockhouse_of(int(with_dh.town))
+	var d0: Vector2 = (with_dh.dir as Vector2).normalized()
+	var on_dock: bool = (dh0.at as Vector2).distance_to((with_dh.at as Vector2) + d0 * PlotField.dock_length()) < 0.1 and (dh0.dir as Vector2).dot(d0) > 0.999
+	var far0: Vector2 = (dh0.at as Vector2) + d0 * float(PlotField.dockhouse_size(int(dh0.get("level", 1)))[1])
+	var uses := 0
+	var sea_routes := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == int(with_dh.town) or int(r.to) == int(with_dh.town)) and field._dock_of(int(r.from)) != null and field._dock_of(int(r.to)) != null:
+			sea_routes += 1
+			var off := 5.0 + 3.0 * (int(r.id) % 3)
+			var mine: Vector2 = field.sea_end_of(with_dh, off)
+			if absf(mine.distance_to(far0) - off) < 0.05 and (mine - far0).dot(d0) > 0.0:
+				uses += 1
+	var g1: bool = on_dock and sea_routes > 0 and uses == sea_routes
+	ok = ok and g1
+	out.append("%s: the scripted game's dockhouse (level %d) stands on its dock's end: %s; its %d sea routes leave from beyond the dockhouse: %d" % [str(names[int(with_dh.town)]), int(dh0.get("level", 1)), on_dock, sea_routes, uses])
+	await _dh_shot("1-scripted-dockhouse", dh0, 75.0)
+	# 2. a harbour with no dockhouse still runs
+	var tb := int(bare.town)
+	field.show_town(tb)
+	var b := Towns.book(tb)
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 3000
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 300
+	b.purse = int(b.purse) + 30000
+	var d: Vector2 = (bare.dir as Vector2).normalized()
+	var side := Vector2(-d.y, d.x)
+	var DL := PlotField.dock_length()
+	var end_was: Vector2 = field.sea_end_of(bare, 5.0)
+	var runs := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == tb or int(r.to) == tb):
+			runs += 1
+	var bk := Towns.book(tb)
+	var carried := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and int(r.from) == tb:
+			bk.stock[str(r.good)] = int(bk.stock.get(str(r.good), 0)) + 60
+	_save_test_days(3)
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == tb or int(r.to) == tb):
+			carried += int(r.get("total", r.get("last", 0)))
+	var g2: bool = end_was.distance_to((bare.at as Vector2) + d * (DL + 5.0)) < 0.05 and runs > 0
+	ok = ok and g2
+	out.append("%s has a dock and no dockhouse: its %d sea routes use the dock's end (%s); 3 days played, carried so far %d" % [str(names[tb]), runs, g2, carried])
+	# 3. the card; a click on the shore is refused with the reason
+	field.set_tool("select")
+	var shore_pt: Vector2 = (bare.at as Vector2) + side * 26.0 - d * 3.0
+	for fr in 4:
+		await get_tree().process_frame
+	await _in_click((field.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())
+	for fr in 3:
+		await get_tree().process_frame
+	if field.game_ui.find_child("Card_dockhouse", true, false) == null:
+		await _in_press("Group_harbour")
+	var card := field.game_ui.find_child("Card_dockhouse", true, false) as Button
+	var card_text: String = card.text.replace("\n", " / ") if card != null and card.is_visible_in_tree() else "MISSING"
+	var r0 := await _dh_place(shore_pt)
+	var g3: bool = not bool(r0.ok) and str(r0.note) == str(Z.words.where) and str(r0.hint) == str(Z.words.where) and card_text != "MISSING"
+	ok = ok and g3
+	out.append("menu: Build, group Harbour, card '%s'; a click on the shore, 26 m from the dock: %s ('%s')" % [card_text, "nothing built" if not bool(r0.ok) else "BUILT", str(r0.note)])
+	# 4. a pier drawn by clicks (a T from the dock's side), and the dockhouse on its head
+	var p_from: Vector2 = (bare.at as Vector2) + d * (DL - 2.0)   # where a pier may leave this dock: a side if there is water, else straight on
+	var p_to: Vector2 = (bare.at as Vector2) + d * (DL + 12.0)
+	var p_side := 0.0
+	for c in [[8.4, 1.0], [8.4, -1.0], [6.0, 1.0], [6.0, -1.0], [3.6, 1.0], [3.6, -1.0]]:
+		var a0: Vector2 = (bare.at as Vector2) + d * float(c[0])
+		var a1: Vector2 = a0 + side * float(c[1]) * (1.2 + 12.0)
+		if p_side == 0.0 and str(field.pier_plan(a0, a1).why) == "":
+			p_from = a0
+			p_to = a1
+			p_side = float(c[1])
+	var r1 := await _pier_draw(p_from, p_to)
+	var pier: Dictionary = r1.s
+	var g4 := false
+	var h1 := {}
+	if bool(r1.ok):
+		var pd: Vector2 = (pier.dir as Vector2).normalized()
+		var plen := Piers.length(int(pier.n))
+		var coin0 := int(b.purse)
+		var rh := await _dh_place((pier.at as Vector2) + pd * (plen + 1.5))
+		h1 = rh.s
+		g4 = bool(rh.ok) and (h1.at as Vector2).distance_to((pier.at as Vector2) + pd * plen) < 0.05 and (h1.dir as Vector2).dot(pd) > 0.999 and str(h1.get("on", "")) == "pier" \
+			and int(b.purse) == coin0 - Coin.cost("dockhouse") and str(rh.hint).begins_with("Click to build here") and rh.ghost.has("dir") and str(rh.ghost.why) == ""
+		out.append("a pier of %.1f m drawn by clicks from the dock's side; a click just beyond its head: %s; while aiming: '%s'; paid %d coin" % [plen, "the dockhouse stands on the head, running straight on" if g4 else "FAILED (%s)" % str(rh.note), str(rh.hint), coin0 - int(b.purse)])
+	else:
+		out.append("the pier was not built: %s" % str(r1.note))
+	ok = ok and g4
+	if not g4:
+		print("Dockhouse test: FAIL (input events only)\n  %s" % "\n  ".join(out))
+		get_tree().quit()
+		return
+	# 5. it is the harbour's fixed point: the same routes now leave from beyond it
+	var far1: Vector2 = (h1.at as Vector2) + (h1.dir as Vector2) * float(PlotField.dockhouse_size(1)[1])
+	var end_now: Vector2 = field.sea_end_of(bare, 5.0)
+	var courses_ok := 0
+	var course_n := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == tb or int(r.to) == tb):
+			var da = field._dock_of(int(r.from))
+			var db = field._dock_of(int(r.to))
+			if da == null or db == null:
+				continue
+			course_n += 1
+			var off := 5.0 + 3.0 * (int(r.id) % 3)
+			var path: PackedVector2Array = field.sea_path(field.sea_end_of(da, off), field.sea_end_of(db, off))
+			var mine_end: Vector2 = path[0] if int(r.from) == tb else path[path.size() - 1]
+			if path.size() >= 2 and mine_end.distance_to(far1 + (h1.dir as Vector2) * off) < 0.6:
+				courses_ok += 1
+	_save_test_days(2)
+	var stopped := 0
+	for r in Routes.list:
+		if not Routes.is_land(r) and (int(r.from) == tb or int(r.to) == tb) and (bool(r.get("no_berth", false)) or bool(r.get("no_depth", false))):
+			stopped += 1
+	var g5: bool = end_now.distance_to(far1 + (h1.dir as Vector2) * 5.0) < 0.05 and course_n > 0 and courses_ok == course_n and stopped == 0
+	ok = ok and g5
+	out.append("fixed point: boats now stand off beyond the dockhouse, %.1f m from where they did: %s; %d of %d courses start or end there and find a way by sea; 2 days played, routes stopped: %d" % [end_now.distance_to(end_was), g5, courses_ok, course_n, stopped])
+	await _dh_shot("2-level-1-on-a-pier-head", h1)
+	# 6. raised to each level by the button on its panel
+	var levels := PackedStringArray()
+	var all_levels := true
+	for lv in range(2, int(Z.levels.size()) + 1):
+		field.set_tool("select")
+		field.close_picker()
+		var mid: Vector2 = (h1.at as Vector2) + (h1.dir as Vector2) * 3.0
+		await _in_look(mid, 55.0)
+		await _in_click(_pier_sea(mid))
+		for fr in 4:
+			await get_tree().process_frame
+		if lv == 2:
+			await _dh_shot("2b-its-panel", h1, 0.0)
+		var pressed: bool = field.picker != null and field.picker.visible and await _in_press("RaiseLevel", field.picker)
+		for fr in 4:
+			await get_tree().process_frame
+		var up: bool = pressed and int(h1.level) == lv
+		all_levels = all_levels and up
+		levels.append("%d %s" % [lv, "yes" if up else "NO"])
+		await _dh_shot("%d-level-%d" % [lv + 1, lv], h1, 70.0)
+	var far5: Vector2 = field.sea_end_of(bare, 5.0)
+	var g6: bool = all_levels and absf(far5.distance_to(h1.at) - (float(PlotField.dockhouse_size(5)[1]) + 5.0)) < 0.05
+	ok = ok and g6
+	var faults: int = field.game_ui.check(field.picker) if field.picker != null and field.picker.visible else -1
+	ok = ok and faults == 0
+	out.append("raised by clicks on its panel's button, level by level: %s; boats stand off beyond the bigger house: %s; the panel: %d layout faults" % [", ".join(levels), g6, faults])
+	await _dh_shot("7-level-5-from-above", h1, 80.0, -80.0, 180.0)
+	# 7. a second one on a side of the dock: at a right angle
+	var os := -1.0 if p_side >= 0.0 else 1.0                  # the side the pier does not leave from
+	var side_click: Vector2 = (bare.at as Vector2) + d * 8.4 + side * os * 2.6
+	for along in [10.8, 8.4, 6.0, 13.0]:
+		for sd in [os, -os]:
+			var q: Vector2 = (bare.at as Vector2) + d * float(along) + side * float(sd) * 2.6
+			var sp: Dictionary = field.dockhouse_spot(q)
+			if os != 0.0 and bool(sp.ok) and absf((sp.dir as Vector2).dot(d)) < 0.001:
+				side_click = q
+				os = 0.0
+	var r2 := await _dh_place(side_click)
+	var g7: bool = bool(r2.ok) and absf((r2.s.dir as Vector2).dot(d)) < 0.001 and Piers.dist(Piers.line_of(bare, DL - Piers.head()), r2.s.at) < 0.05
+	ok = ok and g7
+	out.append("a click beside the dock's walkway: %s" % ["a dockhouse against its side, running out at a right angle" if g7 else "FAILED (%s)" % str(r2.note)])
+	if g7:
+		await _dh_shot("8-on-a-dock-side", r2.s, 60.0)
+	# 8. no room: the same spot again
+	var r3 := await _dh_place(side_click)
+	var g8: bool = not bool(r3.ok) and str(r3.note).contains("no room")
+	ok = ok and g8
+	out.append("the same spot again: %s ('%s')" % ["refused" if not bool(r3.ok) else "BUILT", str(r3.note)])
+	# 9. the pier cannot be taken away under the dockhouse; the dockhouse can
+	field.set_tool("delete")
+	var n1: int = field.services.size()
+	await _in_look((pier.at as Vector2) + (pier.dir as Vector2) * 4.0, 50.0)
+	await _in_click(_pier_sea((pier.at as Vector2) + (pier.dir as Vector2) * 4.0))
+	var kept: bool = field.services.size() == n1
+	var kept_words: String = field.note
+	await _in_look((h1.at as Vector2) + (h1.dir as Vector2) * 6.0, 50.0)
+	await _in_click(_pier_sea((h1.at as Vector2) + (h1.dir as Vector2) * 6.0))
+	var gone: bool = field.services.size() == n1 - 1 and not field.services.has(h1)
+	var g9: bool = kept and gone and kept_words.contains("dockhouse")
+	ok = ok and g9
+	out.append("Remove tool: a click on the pier under the dockhouse: %s ('%s'); a click on the dockhouse: %s" % ["kept" if kept else "TAKEN", kept_words, "taken away" if gone else "STILL THERE"])
+	field.set_tool("select")
+	print("Dockhouse test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

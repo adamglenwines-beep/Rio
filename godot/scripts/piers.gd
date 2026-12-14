@@ -97,8 +97,8 @@ static func shapes(L: Dictionary, extra := 0.0, trim := 0.0) -> Array:
 	var a: Vector2 = L.at
 	var d: Vector2 = L.dir
 	var p := Vector2(-d.y, d.x)
-	var hw := float(cfg.walk_width) * 0.5 + extra
-	var hh := float(cfg.head_width) * 0.5 + extra
+	var hw := float(L.get("walk_w", cfg.walk_width)) * 0.5 + extra
+	var hh := float(L.get("head_w", cfg.head_width)) * 0.5 + extra
 	var w0 := minf(trim, float(L.walk)) - (extra if trim <= 0.0 else 0.0)
 	var w1 := float(L.walk)
 	var h1 := float(L.len) + extra
@@ -115,7 +115,7 @@ static func dist(L: Dictionary, q: Vector2) -> float:
 	var along := (q - (L.at as Vector2)).dot(d)
 	var side := absf((q - (L.at as Vector2)).dot(p))
 	var best := INF
-	for part in [[0.0, float(L.walk), float(cfg.walk_width) * 0.5], [float(L.walk), float(L.len), float(cfg.head_width) * 0.5]]:
+	for part in [[0.0, float(L.walk), float(L.get("walk_w", cfg.walk_width)) * 0.5], [float(L.walk), float(L.len), float(L.get("head_w", cfg.head_width)) * 0.5]]:
 		var dx := maxf(0.0, maxf(float(part[0]) - along, along - float(part[1])))
 		var dz := maxf(0.0, side - float(part[2]))
 		best = minf(best, Vector2(dx, dz).length())
@@ -179,6 +179,23 @@ static func berth_depths(mine: Array, lines: Array, B: Dictionary, depth_at: Cal
 			if not taken and deep >= float(B.least_depth):
 				out.append(deep)
 	out.sort()
+	return out
+
+
+## Plan H3: the joints of a dock or pier where a dockhouse may stand: [[spot, the way it runs], ...]: the far
+## end of the head (straight on), each side of every 2.4 m bay of the walkway and each side of the head.
+static func joints(L: Dictionary) -> Array:
+	ready()
+	var a: Vector2 = L.at
+	var d: Vector2 = L.dir
+	var p := Vector2(-d.y, d.x)
+	var out := [[a + d * float(L.len), d]]
+	var u := unit()
+	for k in int(round(float(L.walk) / u)):
+		for side in [1.0, -1.0]:
+			out.append([a + d * ((k + 0.5) * u) + p * float(side) * float(cfg.walk_width) * 0.5, p * float(side)])
+	for side in [1.0, -1.0]:
+		out.append([a + d * (float(L.walk) + head() * 0.5) + p * float(side) * float(cfg.head_width) * 0.5, p * float(side)])
 	return out
 
 
