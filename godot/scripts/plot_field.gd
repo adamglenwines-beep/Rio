@@ -6449,9 +6449,71 @@ func _draw_yards() -> void:
 
 
 ## The plots as flat coloured slabs (shown when the houses are switched off).
+## R10 (v1.182): the outline of a house together with the pieces added to it (its annexes), as one shape; the
+## house's own outline if it has none or they cannot be joined. `annexes` gets the pieces that were joined.
+func whole_outline(h: Dictionary, annexes: Array = []) -> Array:
+	var hi := plots.houses.find(h)
+	var shape := PackedVector2Array(h.poly)
+	if Geometry2D.is_polygon_clockwise(shape):
+		shape.reverse()
+	for o in plots.houses:
+		if o.kind != "annex" or not o.has("owner") or int(o.owner) != hi:
+			continue
+		var grown := Geometry2D.offset_polygon(PackedVector2Array(o.poly), 0.06, Geometry2D.JOIN_MITER)   # so the shared wall overlaps and the two join
+		if grown.is_empty():
+			continue
+		var one := []
+		for m in Geometry2D.merge_polygons(shape, grown[0]):
+			if not Geometry2D.is_polygon_clockwise(m):
+				one.append(m)
+		if one.size() == 1:
+			shape = one[0]
+			annexes.append(o)
+	return Array(shape)
+
+
+static var joined_boxes := true              # R10: in the boxes view a house and its annexes are one box; off = flag --splitannex
+
 func _draw_plots() -> void:
 	var mb := MeshBuilder.new()
+	var in_whole := {}                                         # R10: annexes already drawn as part of their house's box
+	if view == "boxes" and joined_boxes:
+		for h in plots.houses:
+			if h.kind == "annex":
+				continue
+			var parts := []
+			var outline := whole_outline(h, parts)
+			if parts.is_empty():
+				continue
+			var inset := Geometry2D.offset_polygon(PackedVector2Array(outline), -0.12, Geometry2D.JOIN_MITER)
+			if inset.size() != 1:
+				continue
+			var tri := Geometry2D.triangulate_polygon(inset[0])
+			if tri.is_empty():
+				continue
+			var colw := box_colour(h)
+			var fyw: float = h.get("floor_y", 0.0)
+			var loww: float = float(h.get("low_y", 0.0))
+			for o in parts:
+				loww = minf(loww, float(o.get("low_y", loww)))
+				in_whole[o] = true
+			in_whole[h] = true
+			loww = (minf(0.0, loww - 0.2) if not hill else loww - 0.2)
+			var topy := fyw + float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(h.get("floors", 1))
+			var ring: PackedVector2Array = inset[0]
+			for k in range(0, tri.size(), 3):
+				mb.tri("flat", _v3(ring[tri[k]], topy), _v3(ring[tri[k + 1]], topy), _v3(ring[tri[k + 2]], topy), Vector3.UP, colw)
+			for k in ring.size():
+				var w0 := _v3(ring[k], topy)
+				var w1 := _v3(ring[(k + 1) % ring.size()], topy)
+				var wn := (w1 - w0).cross(Vector3.UP).normalized()
+				if Geometry2D.is_point_in_polygon(Vector2(w0.x + w1.x, w0.z + w1.z) * 0.5 + Vector2(wn.x, wn.z) * 0.05, ring):
+					wn = -wn                                             # (the joined shape is not convex: test which side is outside)
+				mb.quad("flat", w0, w1, Vector3(w1.x, loww, w1.z), Vector3(w0.x, loww, w0.z), wn, colw.darkened(0.25))
+			mb.box("flat", _v3((h.a + h.b) * 0.5, topy + 0.02) + _v3(h.back) * 0.4, Vector3(float(h.w) - 0.8, 0.08, 0.3), Basis(_v3(h.dir), Vector3.UP, _v3(h.dir).cross(Vector3.UP)), colw.darkened(0.55))
 	for h in plots.houses:
+		if in_whole.has(h):
+			continue
 		var col: Color = KIND_COLOURS.get(h.kind, Color.WHITE)
 		if h.kind == "annex" and h.has("owner"):
 			col = (KIND_COLOURS.get(plots.houses[h.owner].kind, Color.WHITE) as Color).lightened(0.45)
@@ -6709,7 +6771,7 @@ func _draw_preview() -> void:
 			_ribbon(mb, plots.lines[n.path].pts, hw, 0.1, Color(0.95, 0.15, 0.1, 0.6))
 	var ph = picked_house()
 	if ph != null:                                           # the house whose function is being chosen: a bright outline
-		var q: Array = ph.poly
+		var q: Array = whole_outline(ph) if joined_boxes else ph.poly   # R10: round the house and its annexes together
 		var lift: float = float(ph.get("floor_y", 0.0)) + (0.5 if show_houses else float(Uses.cfg.boxes.base) + float(Uses.cfg.boxes.per_floor) * float(ph.get("floors", 1)) + 0.1)
 		for k in q.size():
 			var a: Vector2 = q[k]

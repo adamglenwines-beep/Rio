@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.181 · Boats use the boat ramp"
+const VERSION := "v1.182 · A house and its annex are one box"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1622,6 +1622,8 @@ func _ready() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
+		if arg == "--splitannex":                            # R10: as before v1.182: an annex is drawn as its own box, outside the highlight
+			PlotField.joined_boxes = false
 		if arg == "--noramps":                               # R9: as before v1.181: a fixed boat on every ramp, no boat uses one, no base or landing
 			PlotField.ramps_on = false
 		if arg == "--noface":                                # R8: as before v1.180: a placed building stands square to the map
@@ -1638,6 +1640,8 @@ func _ready() -> void:
 			_face_test()
 		if arg == "--ramptest" and field:                    # R9 (v1.181): with --freshstart: a fishing boat lives on a boat ramp
 			_ramp_test()
+		if arg == "--annextest" and field:                   # R10 (v1.182): with --freshstart: a house and its annex are one box and one highlight
+			_annex_test()
 		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
 			_block_test()
 		if arg == "--pavingtest" and field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
@@ -7336,6 +7340,116 @@ func _ramp_test() -> void:
 		print("Ramp test: ramps at %s and %s; sea-ward %s and %s" % [str(near_ramp.get("at")), str(far_ramp.get("at")), str(near_ramp.get("dir")), str(far_ramp.get("dir"))])
 		return
 	print("Ramp test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## R10: every house with an annex: is the joined outline one shape holding both? The biggest annex is picked for the picture.
+func _annex_test() -> void:
+	var P: Plots = field.plots
+	if P.houses.filter(func(o): return o.kind == "annex").is_empty():
+		# the scripted town has none yet: a lane with two tight bends, houses on both sides, leaves odd corners
+		var well = null
+		for sv in field.services:
+			if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+				well = sv
+				break
+		var best := -1e9
+		var c: Vector2 = well.at
+		for k in 24:
+			for dist in [40.0, 55.0, 70.0]:
+				var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * float(dist)
+				var low := 1e9
+				var high := -1e9
+				for j in 8:
+					var e: Vector2 = q + Vector2.from_angle(TAU * j / 8.0) * 16.0
+					low = minf(low, field.height(e.x, e.y))
+					high = maxf(high, field.height(e.x, e.y))
+				var score := (0.0 if low > 1.0 else -100.0) - (high - low)
+				if score > best:
+					best = score
+					c = q
+		# lanes that leave odd corners: tried in turn until the plan has an annex
+		var shapes := {
+			"a fork of two lanes 35 degrees apart": [[c, c + Vector2.from_angle(0.0) * 34.0], [c, c + Vector2.from_angle(deg_to_rad(35.0)) * 34.0]],
+			"a fork of two lanes 55 degrees apart": [[c, c + Vector2.from_angle(0.0) * 34.0], [c, c + Vector2.from_angle(deg_to_rad(55.0)) * 34.0]],
+			"a triangle of lanes": [[c + Vector2(-16, -10), c + Vector2(16, -10), c + Vector2(4, 14), c + Vector2(-16, -10)]],
+			"a lane with a sharp corner": [[c + Vector2(-22, 0), c, c + Vector2.from_angle(deg_to_rad(-50.0)) * 24.0]],
+			"two lanes crossing at 60 degrees": [[c - Vector2(22, 0), c + Vector2(22, 0)], [c - Vector2.from_angle(deg_to_rad(60.0)) * 20.0, c + Vector2.from_angle(deg_to_rad(60.0)) * 20.0]],
+			"a five-sided block": [[c + Vector2(-14, -9), c + Vector2(10, -12), c + Vector2(17, 4), c + Vector2(0, 14), c + Vector2(-15, 6), c + Vector2(-14, -9)]]}
+		var paths0: int = P.paths.size()
+		var pts := []
+		var used := ""
+		for name in shapes:
+			P.paths.resize(paths0)
+			pts = []
+			for line in shapes[name]:
+				P.add_path(line, false)
+				pts.append_array(line)
+				for k in (line as Array).size() - 1:
+					for f in [0.25, 0.5, 0.75]:
+						pts.append((line[k] as Vector2).lerp(line[k + 1], f))
+			field.refresh()
+			var n: int = field._planned.filter(func(o): return o.kind == "annex").size()
+			print("Annex test: %s: %d annex(es) on the plan" % [name, n])
+			if n > 0:
+				used = name
+				break
+		for hq in field._planned:
+			var near := false
+			for q in pts:
+				near = near or (hq.m as Vector2).distance_to(q) < 9.0
+			if near and str(hq.get("kind", "")) != "annex" and not Play.is_approved(hq):
+				Play.approved.append(hq.m)
+				Play.approved_town.append(int(well.get("town", 0)))
+				Play.homes[Play.plot_id(hq)] = 1
+		field.refresh()
+		field.refresh(false)
+		print("Annex test: %s is laid at %s and its plots built" % [used if used != "" else "(no shape made an annex)", str(c)])
+	var with := 0
+	var joined := 0
+	var show = null
+	var show_area := 0.0
+	for h in P.houses:
+		if h.kind == "annex":
+			continue
+		var mine := P.houses.filter(func(o): return o.kind == "annex" and o.has("owner") and int(o.owner) == P.houses.find(h))
+		if mine.is_empty():
+			continue
+		with += 1
+		var parts := []
+		var outline: Array = field.whole_outline(h, parts)
+		var want := Plots._area(h.poly)
+		for o in mine:
+			want += Plots._area(o.poly)
+		var got := Plots._area(outline)
+		var all_in := parts.size() == mine.size() and absf(got - want) < 0.08 * want
+		for o in mine:
+			var mid := Vector2.ZERO
+			for q in o.poly:
+				mid += (q as Vector2) / float((o.poly as Array).size())
+			all_in = all_in and Geometry2D.is_point_in_polygon(mid, PackedVector2Array(outline))   # (the joined shape is not convex)
+			if Plots._area(o.poly) > show_area and all_in:
+				show_area = Plots._area(o.poly)
+				show = h
+		joined += 1 if all_in else 0
+		if not all_in:
+			print("Annex test: the house at %s: %d of its %d annexes joined; outline %.1f m2, house and annexes %.1f m2" % [str(h.m), parts.size(), mine.size(), got, want])
+	var kinds := {}
+	for o in P.houses:
+		kinds[o.kind] = int(kinds.get(o.kind, 0)) + 1
+	var planned_annexes: int = field._planned.filter(func(o): return o.kind == "annex").size()
+	print("Annex test: shown plots by kind %s; annexes on the whole plan: %d" % [str(kinds), planned_annexes])
+	print("Annex test: %d houses have an annex; %d of them make one outline with it" % [with, joined])
+	if show != null:
+		field.set_view("boxes")
+		field.picked = show.m
+		field._draw_plots()
+		field._draw_preview()
+		print("Annex test: the house at %s (ground %.1f m) is picked: its annex is %.1f m2; the highlight goes round %d corners (the house alone has %d)" % [
+			str(show.m), field.height(show.m.x, show.m.y), show_area, (field.whole_outline(show) as Array).size(), (show.poly as Array).size()])
+	if OS.get_cmdline_user_args().has("--annexonly"):
+		return
+	print("Annex test: %s" % ("PASS" if with > 0 and joined == with else "FAIL"))
 	get_tree().quit()
 
 

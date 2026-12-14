@@ -2620,6 +2620,19 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.182 · A house and its annex are one box (14 Dec 2026; carrying and markets plan, R10)
+Adam: a small triangle beside a house "seems to show a tiny little triangle house, but I think it's actually part
+of the other one ... drawing these two as one box would be good."
+- In the boxes view a house and the pieces added to it (its annexes) are drawn as one box: one outline, the
+  house's colour and height, no line between. The yellow highlight round a clicked house goes round the house
+  and its annexes together. Nothing in the rules changes.
+- `PlotField.whole_outline(h)` joins the outlines; `_draw_plots` and the highlight in `_draw_preview` use it.
+- **Off switch:** flag `--splitannex`.
+- **Test:** `--play --freshstart --freshdays=30 --annextest`. The scripted town has no annex at 30 days, so the
+  test lays a fork of two lanes 35 degrees apart, which leaves two; it checks the joined outline holds the house
+  and both annexes (72.9 m² against 71.9 m² for the three shapes; the 1 m² is the sliver that closes the join).
+- **Picture:** `docs/progress/v1.182/annex-one-box-before-after.jpg`.
+
 ## v1.181 · Boats use the boat ramp (14 Dec 2026; carrying and markets plan, R9)
 Adam: "boat ramps don't work. They should have the boats arriving and leaving from them"; and the ramp "floats"
 and "just ends in a flat line at the top".

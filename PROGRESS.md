@@ -3521,6 +3521,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.182 · A house and its annex are one box (R10)
+- Boxes view: a house and its annexes are one box. The highlight goes round both.
+- **Checked:** `--annextest` PASS; fresh-start game PASS. Before and after picture in `docs/progress/v1.182/`.
+- **Not shown in a picture:** the yellow highlight. The picture run does not draw the highlight layer (the same
+  trouble that lost the v1.176 picture). The test reports the highlight's outline has 12 corners where the
+  house alone has 4, so it goes round both, but nobody has looked at it.
+- **Seen on the way:** the test's houses stand partly in the sea, because the fork was laid by the shore; that
+  is the test's doing, not a change.
+- **What got worse:** nothing found. In the normal (houses) view nothing changed: an annex is still built as its
+  own small piece of house.
+
 ### v1.181 · Boats use the boat ramp (R9)
 - One fishing boat lives on each ramp near a fishing house: rests on it, slides off in the morning, is hauled
   back in the afternoon. The fixed boat is gone; a ramp with no fishing house near stands empty.

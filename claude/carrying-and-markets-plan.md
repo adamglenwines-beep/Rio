@@ -214,7 +214,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Also done when* pictures from the side and from the sea show no gap under the ramp on both shores, and the top
   joins the ground with no step or floating edge.
 
-- [ ] **R10 · An annex reads as part of its house.**
+- [x] v1.182 **R10 · An annex reads as part of its house.**
   Adam, looking at a woodcutter's house in Cala del Ceppo at v1.170: a small triangle beside it "seems to show a
   tiny little triangle house, but I think it's actually part of the other one". It is: a gap-filling `annex`
   (`plots.gd` `_fill_pockets`), which has no door, holds no family and opens its owner's card when clicked. But the
