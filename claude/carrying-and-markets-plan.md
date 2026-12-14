@@ -24,6 +24,7 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
 4. **D · Carts and cart roads.**
+5. **E · Lime kiln model and smoke** (merge branch `kit-limekiln`; added 14 Dec).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -366,6 +367,26 @@ routes; a land route ignores lanes and roads and never uses a cart (see D3).
 **Left out on purpose (do not build):** wider roads (Adam may widen all roads and paths later); cart roads cut into
 steep hillsides; real cart, mule or people models (placeholder movers stay as they are, but should follow cart
 roads and changeovers when Movers is on).
+
+---
+
+## Part E · Lime kiln model and smoke (last)
+
+Added by Adam on 14 Dec 2026. The work is already built on branch `kit-limekiln` (built 14 Dec, not merged).
+
+- [ ] **E1 · Merge the lime kiln and its smoke.**
+  - Merge `origin/kit-limekiln` into `godot-v1`. The only expected conflict is `godot/README.md`, where both sides
+    added a section at the end: keep both. If `plot_field.gd`, `main.gd` or `households.json` clash because of
+    Part R, keep both changes.
+  - Run `godot --headless --path godot --import` (new `.glb` and a new `class_name` script, `kiln_smoke.gd`).
+  - Check: `--play --freshstart --smokecheck` prints "Smoke check: PASS". Take PC-renderer pictures with
+    `--kilnsmoke --camat=lime_kiln --camfront --camyaw=35 --camdist=12`. The puffs have not been seen on the PC
+    renderer yet, so look at them up close and say honestly how they look.
+  - Also confirm a kiln smokes on a real burn day (not just with `--kilnsmoke`). In the branch's test game the kiln
+    was idle on the last day.
+  - Publish as its own version, "Lime kiln and its smoke". Details are in the branch's `godot/README.md` section.
+  *Done when* the merge is on `godot-v1`, the smoke check passes, the pictures are in the review entry with an
+  honest note on the puffs, and a kiln is seen smoking on a real burn day.
 
 ---
 
