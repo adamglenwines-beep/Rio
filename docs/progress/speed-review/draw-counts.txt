@@ -1,0 +1,3 @@
+Draw: view close: everything: 2641 objects, 2210 draw calls, 1949411 triangles, 2366 ms a frame here (no graphics card)
+Draw:    base_kit                   55 objects     55 draw calls   -94276 triangles    -86 ms a frame less without it  (20 nodes, 0 building sites)
+Draw:    sites_node               1405 objects   1350 draw calls   102010 triangles    258 ms a frame less without it  (7963 nodes, 22 building sites)

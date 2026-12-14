@@ -1,0 +1,290 @@
+# Speed run: built by the script; towns: Porto Vecchio 77 families, Cala dello Spalmatoio 20 families, Cala del Ceppo 20 families; houses 76, approved plots 106, buildings 36, day 94
+
+whole game day with no frames drawn: 5093.7 ms a day
+## rent day, by job (ms a day)
+D/rent day TOTAL                                       2666.73 ms   (x8)
+d/17 REFRESH (day turn)                                1297.40 ms   (x8)
+d/11b EXTRA REFRESH when a ship or route has news      1291.33 ms   (x8)
+d/09 AUTOSAVE                                            65.27 ms   (x8)
+d/16 records                                              3.92 ms   (x8)
+d/04 lime                                                 2.93 ms   (x24)
+d/19 status                                               1.63 ms   (x8)
+d/06 boatyard                                             1.05 ms   (x24)
+d/10 routes                                               0.81 ms   (x8)
+d/18 households panel                                     0.37 ms   (x8)
+d/14 outposts                                             0.35 ms   (x8)
+d/01 rent                                                 0.31 ms   (x24)
+d/05 works                                                0.28 ms   (x24)
+d/02 stone                                                0.28 ms   (x24)
+d/15 keeping                                              0.24 ms   (x24)
+d/07 trade post                                           0.22 ms   (x24)
+d/08 approval                                             0.15 ms   (x24)
+d/03 stock                                                0.09 ms   (x24)
+d/13 charts                                               0.05 ms   (x8)
+d/11 sites                                                0.02 ms   (x8)
+d/12 voyages                                              0.01 ms   (x8)
+d/14b (between)                                           0.00 ms   (x8)
+d/14c EXTRA REFRESH when a family leaves                  0.00 ms   (x8)
+## refresh, by step (ms a day; a day may refresh more than once)
+R/refresh TOTAL                                        4526.81 ms   (x30)
+r/09 FAMILIES DAY (trades, carrying, needs)            1024.51 ms   (x30)
+r/10 uphill                                             892.34 ms   (x30)
+r/12 draw yards                                         684.08 ms   (x30)
+r/20 buildings redrawn (services_changed)               665.01 ms   (x30)
+r/17 draw life                                          612.77 ms   (x30)
+r/14 draw houses                                        160.08 ms   (x30)
+r/11 draw lanes                                         136.05 ms   (x30)
+r/15 draw steps                                          87.88 ms   (x30)
+r/04 settle families                                     54.77 ms   (x30)
+r/02 store plots                                         49.74 ms   (x30)
+r/06 lane heights                                        44.12 ms   (x30)
+r/08 shore, near, trades of houses                       32.59 ms   (x30)
+r/18 draw empty plots                                    23.91 ms   (x30)
+r/13 draw plots                                          21.92 ms   (x30)
+r/07 floors                                              12.00 ms   (x30)
+r/19 draw boats                                          11.24 ms   (x30)
+r/03 keep clear of buildings                              7.22 ms   (x30)
+r/05 house levels                                         4.78 ms   (x30)
+r/16 draw dressing                                        1.78 ms   (x30)
+## families' day inside refresh (ms a day)
+h/4 families needs (households.step)                    532.93 ms   (x30)
+h/2 trades and carrying (Trades.work)                   454.85 ms   (x90)
+h/1 gather town                                           8.39 ms   (x30)
+h/3 merge                                                 2.75 ms   (x30)
+autosave file: 524749 bytes
+## one refresh(false), as rent day ends with (ms)
+R/refresh TOTAL                                        1164.17 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             262.96 ms   (x1)
+r/10 uphill                                             235.96 ms   (x1)
+r/12 draw yards                                         174.68 ms   (x1)
+r/20 buildings redrawn (services_changed)               166.27 ms   (x1)
+r/17 draw life                                          157.82 ms   (x1)
+r/14 draw houses                                         40.70 ms   (x1)
+r/11 draw lanes                                          34.21 ms   (x1)
+r/15 draw steps                                          22.31 ms   (x1)
+r/04 settle families                                     14.30 ms   (x1)
+r/02 store plots                                         12.69 ms   (x1)
+r/06 lane heights                                        12.25 ms   (x1)
+r/08 shore, near, trades of houses                        8.25 ms   (x1)
+r/18 draw empty plots                                     6.16 ms   (x1)
+r/13 draw plots                                           5.23 ms   (x1)
+r/19 draw boats                                           3.62 ms   (x1)
+r/07 floors                                               3.13 ms   (x1)
+r/03 keep clear of buildings                              1.83 ms   (x1)
+r/05 house levels                                         1.33 ms   (x1)
+r/16 draw dressing                                        0.45 ms   (x1)
+h/4 families needs (households.step)                    133.57 ms   (x1)
+h/2 trades and carrying (Trades.work)                   119.82 ms   (x3)
+h/1 gather town                                           2.20 ms   (x1)
+h/3 merge                                                 0.70 ms   (x1)
+## one refresh() with the plots planned again (ms)
+R/refresh TOTAL                                        2809.57 ms   (x1)
+r/01 plan plots (only when replanning)                 1556.78 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             267.06 ms   (x1)
+r/10 uphill                                             238.04 ms   (x1)
+r/12 draw yards                                         187.99 ms   (x1)
+r/17 draw life                                          184.09 ms   (x1)
+r/20 buildings redrawn (services_changed)               171.80 ms   (x1)
+r/08 shore, near, trades of houses                       44.05 ms   (x1)
+r/14 draw houses                                         42.94 ms   (x1)
+r/11 draw lanes                                          37.83 ms   (x1)
+r/15 draw steps                                          22.05 ms   (x1)
+r/04 settle families                                     17.14 ms   (x1)
+r/06 lane heights                                        11.62 ms   (x1)
+r/18 draw empty plots                                     6.69 ms   (x1)
+r/02 store plots                                          6.59 ms   (x1)
+r/13 draw plots                                           5.14 ms   (x1)
+r/19 draw boats                                           3.87 ms   (x1)
+r/07 floors                                               3.29 ms   (x1)
+r/03 keep clear of buildings                              1.96 ms   (x1)
+r/16 draw dressing                                        0.41 ms   (x1)
+r/05 house levels                                         0.24 ms   (x1)
+h/4 families needs (households.step)                    136.00 ms   (x1)
+h/2 trades and carrying (Trades.work)                   121.47 ms   (x3)
+h/1 gather town                                           2.24 ms   (x1)
+h/3 merge                                                 0.61 ms   (x1)
+
+brush stroke 1 (nobody waiting): 0.3 ms; plots approved by it: 0
+## inside the stroke
+
+brush stroke 1 (nobody waiting): 27.7 ms; plots approved by it: 1
+## inside the stroke
+
+brush stroke 2 (a family waiting for a plot): 1306.0 ms; plots approved by it: 1
+## inside the stroke
+R/refresh TOTAL                                        1176.61 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             257.74 ms   (x1)
+r/10 uphill                                             234.67 ms   (x1)
+r/12 draw yards                                         177.27 ms   (x1)
+r/20 buildings redrawn (services_changed)               175.90 ms   (x1)
+r/17 draw life                                          155.08 ms   (x1)
+r/14 draw houses                                         47.22 ms   (x1)
+r/11 draw lanes                                          33.04 ms   (x1)
+r/15 draw steps                                          22.69 ms   (x1)
+h/4 families needs (households.step)                    131.41 ms   (x1)
+h/2 trades and carrying (Trades.work)                   116.83 ms   (x3)
+h/1 gather town                                           2.40 ms   (x1)
+h/3 merge                                                 0.62 ms   (x1)
+
+brush stroke 3 (a family waiting for a plot): 1328.1 ms; plots approved by it: 1
+## inside the stroke
+R/refresh TOTAL                                        1197.46 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             253.69 ms   (x1)
+r/10 uphill                                             243.90 ms   (x1)
+r/12 draw yards                                         188.47 ms   (x1)
+r/20 buildings redrawn (services_changed)               183.72 ms   (x1)
+r/17 draw life                                          155.79 ms   (x1)
+r/14 draw houses                                         45.92 ms   (x1)
+r/11 draw lanes                                          34.01 ms   (x1)
+r/15 draw steps                                          23.34 ms   (x1)
+h/4 families needs (households.step)                    129.38 ms   (x1)
+h/2 trades and carrying (Trades.work)                   115.49 ms   (x3)
+h/1 gather town                                           2.16 ms   (x1)
+h/3 merge                                                 0.61 ms   (x1)
+
+ordinary frames (no window, nothing drawn): 6.90 ms a frame in all
+## PlotField._process, by job (ms a frame)
+f/build_sites                                             1.13 ms   (x200)
+f/sail_route_boats                                        0.21 ms   (x200)
+f/play_tick                                               0.13 ms   (x200)
+f/sail_boats                                              0.06 ms   (x200)
+f/sail_outposts                                           0.04 ms   (x200)
+f/sail_trade_ships                                        0.03 ms   (x200)
+f/draw_found_hints                                        0.01 ms   (x200)
+f/draw_moored                                             0.01 ms   (x200)
+f/draw_courses                                            0.00 ms   (x200)
+f/sail_voyages                                            0.00 ms   (x200)
+f/apply_layers                                            0.00 ms   (x200)
+f/frame_time                                              0.00 ms   (x200)
+_process of main                                         0.040 ms a frame (called 100 times by hand)
+_process of game_ui                                      0.179 ms a frame (called 100 times by hand)
+_process of movers                                       0.000 ms a frame (called 100 times by hand)
+_process of camera                                       0.001 ms a frame (called 100 times by hand)
+_process of sea.gd                                       1.188 ms a frame (called 100 times by hand)
+_process of kiln_smoke.gd                                0.000 ms a frame (called 100 times by hand)
+_process of view_fader.gd                                0.029 ms a frame (called 100 times by hand)
+
+the top bar and panels worked out again (GameUI.update)      3.27 ms (it runs twice a second)
+PlotField._status                                         1.55 ms
+the Production screen drawn again (fish)                  0.39 ms
+GameUI.update with the Production screen open             3.93 ms
+frames with the Production screen open                    6.83 ms a frame
+Movers switched on: its _process                         0.092 ms a frame (431 trips)
+Movers: the day's trips worked out again                377.04 ms (once after every refresh)
+
+## sizes now
+field._built                                         98
+field._carry                                          3
+field._court_cut                                4366976
+field._dbg                                           61
+field._empty                                         41
+field._kit_copies                                     1
+field._lane_looks                                     7
+field._lane_mats                                      4
+field._outpost_ab                                     1
+field._outpost_boats                                  1
+field._own_maps                                       3
+field._planned                                      140
+field._route_boats                                    4
+field._shore                                         97
+field._stock_fed                                      3
+field._stone_kms                                      4
+field._usable                                       139
+field.approval_by                                     3
+field.boat_plan                                       3
+field.cut                                       4366976
+field.dug                                       4366976
+field.fam_by_house                                   97
+field.fams_by                                         3
+field.hh                                              8
+field.home_short                                      1
+field.house_nodes                                    98
+field.house_town                                     97
+field.lane_ys                                         7
+field.last_fams                                     139
+field.level_log                                       3
+field.mats                                           39
+field.nodes                                       35989
+field.pad_flights                                     2
+field.pad_walls                                       3
+field.route_pick                                      7
+field.services                                       36
+field.sites                                          96
+field.town_sum                                        3
+field.trade                                          17
+field.trade_by                                        3
+field.upgrade_short                                   1
+field.upgrades_today                                  1
+field.use_counts                                     18
+field.well_looks                                      3
+field.yards                                          45
+fieldnode.@MeshInstance3D@519                         1
+fieldnode.@MeshInstance3D@520                         1
+fieldnode.@MeshInstance3D@521                         1
+fieldnode.@MeshInstance3D@522                         1
+fieldnode.@MeshInstance3D@523                         1
+fieldnode.@MeshInstance3D@524                         1
+fieldnode.@MeshInstance3D@525                         1
+fieldnode.@MeshInstance3D@526                         1
+fieldnode.@MeshInstance3D@528                         1
+fieldnode.@MeshInstance3D@529                         1
+fieldnode.@MeshInstance3D@531                         1
+fieldnode.@MeshInstance3D@532                         1
+fieldnode.@Node3D@245163                             13
+fieldnode.@Node3D@527                                55
+fieldnode.@Node3D@530                               427
+fieldnode.@Node3D@533                                49
+fieldnode.@Node3D@534                             34687
+fieldnode.BaseKit                                    71
+fieldnode.BoatCourses                                 1
+fieldnode.GameUI                                    305
+fieldnode.MooredBoats                                10
+fieldnode.Movers                                      4
+fieldnode.OutpostBoat_0                               4
+fieldnode.PiazzaPots                                112
+fieldnode.PlotUI                                    103
+fieldnode.RouteBoat_1                                21
+fieldnode.RouteBoat_2                                16
+fieldnode.RouteBoat_3                                26
+fieldnode.RouteBoat_4                                 5
+fieldnode.StepKit                                     3
+fieldnode.TradeProps                                 64
+game.approved                                       109
+game.day                                            104
+game.families                                       137
+game.houses                                          98
+game.services                                        36
+game.towns                                            3
+main.EXTRA                                            3
+main.HOUSES                                           6
+main.KIT_HOUSES                                       3
+main.KIT_STREET                                       6
+main.PLOT_VIEWS                                       6
+main.SLOPE_ROWS                                       4
+main.TEX_HOUSES                                       3
+main.VIEWS                                           52
+main.WEALTH_ROW                                       3
+main._crag_args                                       2
+main.base                                             6
+main.chart_hide                                       3
+main.crag_xf                                          3
+main.far_cfg                                          6
+main.map_buttons                                      3
+main.map_icons                                       51
+main.mats                                            39
+main.other_islands                                    2
+main.parallax_mats                                  432
+main.rock_cfg                                        15
+main.terrace_walls_more                               2
+main.views                                           10
+mon.memory_mb                                       681
+mon.nodes                                         47633
+mon.objects                                       54655
+mon.orphan_nodes                                      0
+mon.resources                                      1739
+movers._mm                                            3
+movers.nodes                                          4
+movers.trips                                        431
+ui.bar_items                                          9
+ui.nodes                                            305
+ui.tool_buttons                                       7

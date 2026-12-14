@@ -512,7 +512,7 @@ Added by Adam on 14 Dec 2026, to be done at the end of this run. He is enjoying 
 and lag makes it unplayable": a long three-town game slowed right down until he reloaded it, there is a long hang
 every night, and approving a single plot hung for 5 to 6 seconds.
 
-- [ ] **S1 · Measure, report and suggest. Change nothing in the game.**
+- [x] **S1 · Measure, report and suggest. Change nothing in the game.** (done 14 Dec 2026: report in `claude/speed-review.md`, logs in `docs/progress/speed-review/`; no game change, no new version)
   The whole brief is `claude/speed-review-brief.md`: read it and do what it says. It was written for a separate
   session, so read its "Rules" this way for this run: this chunk is read-only for the game (no change to game code
   or data reaches `godot-v1` or `main`, no new version label); temporary measuring code stays on a scratch branch

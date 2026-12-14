@@ -172,3 +172,23 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   an empty `b`: the click stops with an error at that line. Tested in Godot 4.7.2 with a five-line script.
 - Twelve Test tools switches had this fault and did nothing visible when clicked. Rule: a button that its own
   handler must reach is a member of the script (`var x_btn: Button` at the top), not a local.
+
+## Where the time goes in the game (measured 14 Dec 2026, v1.197, plan S1; full report `claude/speed-review.md`)
+- Times are from the cloud shell with no window; proportions carry over to a PC, milliseconds do not.
+- **One whole redraw (`PlotField.refresh(false)`) costs about 15 ms a house**: 211 ms at 22 houses, 1,164 ms
+  at 76 houses in three towns. It grows with houses and towns, not with days played.
+- Every caller redraws every town: end of rent day, ship or route news (a second one the same night),
+  each arriving family, `approve_all_upgrades`, and a brush stroke when a family is waiting.
+- Inside one redraw at three towns: families' day 263 ms, `_uphill` 236 ms (it rebuilds two 4.4 MB maps of
+  the whole island), yards 175, buildings 166, town life 158, houses 41.
+- `refresh()` with replanning is about 2.4 times a plain redraw (2,810 ms at three towns).
+- Every other night job together is under 15 ms. Per frame the rules cost about 3 ms. Do not look there.
+- Autosave grows with `records.days` (93% of the save file): 65 ms at day 94, 388 ms at day 400, then level
+  because `records.json` `keep_days` is 400.
+- A house going up (a "Site") is about 360 nodes and about 61 draw calls. Sites only progress on real
+  frames (`_build_sites`), so a scripted game that calls `_play_tick` alone piles them up: node counts from
+  such a run are not real.
+- Playing 300 more days and then loading the save in a new process gave the same redraw time. The "slower
+  the longer you play" build-up was not found in the rules.
+- `main.parallax_mats` gains an entry on every paving rebuild and is never cleared (2,236 after 400 days).
+- R1, R3 and R6 did not change the plain redraw (within 8%). R1 made replanning 15% slower, R6 20% faster.

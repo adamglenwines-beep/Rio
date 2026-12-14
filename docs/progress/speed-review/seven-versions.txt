@@ -1,0 +1,64 @@
+== v1.172_beforeR1 (35f5b8e)
+Mini: houses 28, families 46, approved 28, buildings 14, day 40
+Mini: refresh(false) 278 ms
+Mini: refresh(false) 280 ms
+Mini: refresh(false) 277 ms
+Mini: refresh(false) 273 ms
+Mini: refresh() replanning 524 ms
+Mini: refresh() replanning 523 ms
+Mini: refresh() replanning 526 ms
+Mini: 5 game days 481 ms a day
+== v1.173_R1 (de13f2b)
+Mini: houses 28, families 48, approved 28, buildings 13, day 40
+Mini: refresh(false) 283 ms
+Mini: refresh(false) 281 ms
+Mini: refresh(false) 282 ms
+Mini: refresh(false) 309 ms
+Mini: refresh() replanning 613 ms
+Mini: refresh() replanning 593 ms
+Mini: refresh() replanning 601 ms
+Mini: 5 game days 486 ms a day
+== v1.174_beforeR3 (8502a6c)
+Mini: houses 28, families 48, approved 28, buildings 13, day 40
+Mini: refresh(false) 295 ms
+Mini: refresh(false) 278 ms
+Mini: refresh(false) 289 ms
+Mini: refresh(false) 281 ms
+Mini: refresh() replanning 579 ms
+Mini: refresh() replanning 581 ms
+Mini: refresh() replanning 589 ms
+Mini: 5 game days 479 ms a day
+== v1.175_R3 (3e0deb0)
+Mini: houses 28, families 48, approved 28, buildings 13, day 40
+Mini: refresh(false) 297 ms
+Mini: refresh(false) 294 ms
+Mini: refresh(false) 307 ms
+Mini: refresh(false) 299 ms
+Mini: refresh() replanning 609 ms
+Mini: refresh() replanning 603 ms
+Mini: refresh() replanning 606 ms
+Mini: 5 game days 496 ms a day
+== v1.177_beforeR6 (5e81719)
+Mini: houses 28, families 48, approved 28, buildings 13, day 40
+Mini: refresh(false) 285 ms
+Mini: refresh(false) 284 ms
+Mini: refresh(false) 284 ms
+Mini: refresh(false) 286 ms
+Mini: refresh() replanning 591 ms
+Mini: refresh() replanning 603 ms
+Mini: refresh() replanning 604 ms
+Mini: 5 game days 494 ms a day
+== v1.178_R6 (7cc5a5c)
+Mini: houses 28, families 48, approved 28, buildings 13, day 40
+Mini: refresh(false) 278 ms
+Mini: refresh(false) 279 ms
+Mini: refresh(false) 277 ms
+Mini: refresh(false) 275 ms
+Mini: refresh() replanning 470 ms
+Mini: refresh() replanning 476 ms
+Mini: refresh() replanning 473 ms
+Mini: 5 game days 470 ms a day
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AssertionError
+== v1.197_now (00b5c94)
