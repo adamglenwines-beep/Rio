@@ -798,6 +798,9 @@ func records_day() -> void:
 			if not nt.is_empty():
 				entry.goods[key]["wanted"] = int(nt.wanted)
 				entry.goods[key]["got"] = int(nt.got)
+		if not entry.is_empty():                               # v1.172: the day's store houses and carrying, so the chain screen can look back
+			entry["stores"] = Chain.stores_today(self, tid)
+			entry["carry"] = Chain.carry_today(self, tid)
 
 
 ## What the boats and the trade post took today of a town's unsold day goods: {good: units}.

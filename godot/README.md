@@ -2520,3 +2520,25 @@ The chain screen is laid out anew (`chain_ui.gd` `_layout`, numbers in `chain.gd
   end box on each input's row and the maker on the last row. That is the price of drawing every place.
 - Test: `chain_test.gd` rewritten for rows and ends (with a stand-in field for the store houses). Pictures in
   `docs/progress/v1.171/`.
+
+## v1.172 · The chain template, over time (14 Dec 2026; Adam's option A)
+v1.171 broke the template Adam had locked, to fit every destination in. This version puts it back and answers
+his two other points (one day is useless; the store house must be drawn).
+- **The locked template again:** makers on the left with the resource joined under them, storage in the middle,
+  the works on the right where the inputs meet, the market at the end. The row whose good also goes to the
+  market on its own (fish, in the salted fish chain) is drawn last, so that line crosses nothing.
+- **Store houses** stand on a day good's way to the market (blue, "Store house x N", "Fish waiting for a
+  carrier"). What is set aside for the works parts from the line before them, as in the rules.
+- **Time spans:** Day, Week, Month, All (the production records' spans), opening on **Week**
+  (`ui.json` `chain.span`). Every figure is the average per day over the span; the line beside the title says
+  how many days that really is. Figures show one decimal when they are not whole.
+- **Each day now keeps its store houses and its carrying** in the records (`entry.stores`, `entry.carry`;
+  `Chain.stores_today`, `Chain.carry_today`, written in `plot_field.gd` after `Records.close`). Days from before
+  v1.172 have neither: over a span with none, today's are shown as the game holds them.
+- **The other places a good went are one quiet line** under its box (Adam chose this over small boxes):
+  "Also, a day: 10 kept at the makers' own homes, 2 spoiled." Words per records reason: `ui.json` `chain.also`.
+- The market's Supply on a row is what families bought there; Demand is the families who want it less those fed
+  at the makers' own homes. Still by need: "76" beside salted fish means 76 families want food.
+- Makers, the works' count and its reason for stopping are the last day's, whatever the span.
+- `chain_test.gd`: the template's model again, plus averages over days, kept store houses and carrying, the Also
+  line and the span buttons. Picture in `docs/progress/v1.172/`.

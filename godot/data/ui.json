@@ -712,7 +712,7 @@
   "waited": "%d waited for a carrier."
  },
  "chain": {
-  "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points.",
+  "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",
   "colours": {
    "building": "#4a3d1c",
    "building_edge": "#dbad52",
@@ -737,7 +737,7 @@
    "transport": "Transport",
    "set_aside": "Set aside from the catch",
    "from_stock": "From the town's stock",
-   "a_day": "%d / day",
+   "a_day": "%s / day",
    "recipe": "Recipe: %s > %d %s",
    "recipe_families": "Recipe: %s > %s for %d families",
    "can_make": "Can make %d / day",
@@ -760,74 +760,30 @@
    "key_ok": "Everything waiting was carried",
    "key_bad": "Goods were left behind",
    "store_house": "Store house",
-   "waiting_here": "Waiting for a carrier",
+   "waiting_here": "%s waiting for a carrier",
    "to_store": "Transport",
-   "nowhere": "It went nowhere on the last day."
+   "nowhere": "It went nowhere on the last day.",
+   "also": "Also, a day: %s.",
+   "also_works": "%s to the %s",
+   "days": "Average per day over the last %d days (to day %d)."
   },
-  "row_gap": 26,
-  "end_step": 58,
-  "ends": {
-   "about": "Order here is the order the ends are drawn in.",
-   "eaten": {
-    "name": "The makers' own homes",
-    "label": "Kept at home"
-   },
-   "route_out": {
-    "name": "Your boats, to other towns",
-    "label": "Transport"
-   },
-   "ship_out": {
-    "name": "Trading ship",
-    "label": "Transport"
-   },
-   "founding_out": {
-    "name": "A new town's site",
-    "label": "Transport"
-   },
-   "building": {
-    "name": "Buildings going up",
-    "label": "Transport"
-   },
-   "homes": {
-    "name": "New homes",
-    "label": "Transport"
-   },
-   "upkeep": {
-    "name": "Upkeep of buildings and the town",
-    "label": "Used"
-   },
-   "boats": {
-    "name": "Upkeep of boats",
-    "label": "Used"
-   },
-   "boat_built": {
-    "name": "Boatyard",
-    "label": "Transport"
-   },
-   "imports": {
-    "name": "Trading ship (bought goods)",
-    "label": "Paid"
-   },
-   "kept_out": {
-    "name": "Kept for tomorrow",
-    "label": "Not sold today"
-   },
-   "spoiled": {
-    "name": "Spoiled",
-    "label": "Lost"
-   },
-   "unsold": {
-    "name": "Left unsold",
-    "label": "Lost"
-   },
-   "heap_full": {
-    "name": "No room in the heap",
-    "label": "Lost"
-   },
-   "other_out": {
-    "name": "Other",
-    "label": "Not accounted for"
-   }
+  "span": 1,
+  "also": {
+   "about": "%s = the amount a day.",
+   "eaten": "%s kept at the makers' own homes",
+   "workshops": "%s used by workshops",
+   "route_out": "%s sent by your boats",
+   "ship_out": "%s sold to the trading ship",
+   "founding_out": "%s to a new town's site",
+   "building": "%s to buildings going up",
+   "homes": "%s to new homes",
+   "upkeep": "%s on upkeep",
+   "boats": "%s on boat upkeep",
+   "boat_built": "%s to the boatyard",
+   "kept_out": "%s kept for tomorrow",
+   "spoiled": "%s spoiled",
+   "unsold": "%s left unsold",
+   "heap_full": "%s lost for want of room"
   }
  }
 }

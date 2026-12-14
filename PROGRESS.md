@@ -3427,3 +3427,16 @@ graph, and a resource chain template he drew and locked), then asked for both in
   is one box though a town has several stalls; the carriers box still does not say what the busy ones are busy on.
 - Checked: rule tests 0 failed; fresh start PASS; pictures of the fish and salted fish chains (day 95) with 0
   faults in the screen check.
+
+### v1.172 · The chain template, over time
+- Adam was not happy that v1.171 broke his locked template ("I spent a lot of time on that template for a
+  reason"), and said one day of figures is useless. He chose option A from two mock-ups on the canvas (the other
+  places a good goes as one line of text) and put carriers' jobs last of the three.
+- **Lesson for the next session: Adam's locked template is not to be re-laid-out without asking.** Fit new things
+  into it, or show him a mock-up first.
+- **Decided without asking:** opens on Week; All is offered too (the records' own spans); makers and the works'
+  stopping reason stay the last day's.
+- **What got worse:** nothing known against v1.170; against v1.171 the boxes for every destination are gone (his
+  choice).
+- **Would tune next:** demand per good for foods; what busy carriers are busy on; the market as several stalls.
+- Checked: rule tests 0 failed; fresh start PASS; the salted fish chain pictured at day 95 (week). The save test at 20 days says "differs" (houses drawn at level 1 or 2: 9 and 10 before, 8 and 11 after loading); it says the same on v1.169, so it is not from this run.

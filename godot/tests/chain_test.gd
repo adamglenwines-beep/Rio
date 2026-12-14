@@ -1,5 +1,5 @@
 extends SceneTree
-## v1.170: the resource chain's numbers (chain.gd), and the production screen's supply-against-demand view.
+## v1.170, v1.172: the resource chain's numbers (chain.gd), and the production screen's supply-against-demand view.
 ##   godot --headless --path godot --script res://tests/chain_test.gd
 
 var checks := 0
@@ -39,53 +39,56 @@ func _initialize() -> void:
 	var R := Chain.recipe("salted_fish")
 	ok(str(R.kind) == "salting_house" and bool(R.inputs.fish.spare) and not bool(R.inputs.salt.spare) and int(R.makes) == int(Works.cfg.works.salting_house.makes.salted_fish), "salted fish: a salting house, fish set aside from the catch and salt from the stock")
 	ok(str(Chain.recipe("clothing").kind) == "clothing_workshop" and Chain.recipe("clothing").inputs.has("fibre"), "clothing: the workshop, from fibre")
-	# 2. a day on which everything works: a row per good, and every place each good went (v1.171)
+	# 2. a day on which everything works: every arrow is fine
 	Records.today = 1
 	Records.days = {home: [day(1, 30, 6, 6, 24, 24)]}
 	Towns.book(home)["works_last"] = {"salting_house": {"n": 1, "made": {"salted_fish": 6}, "used": {}, "idle": 0, "why": ""}}
 	var m := Chain.build(null, [home], "salted_fish")
-	var rows: Array = m.rows
-	ok(rows.size() == 3 and str(rows[0].key) == "fish" and str(rows[1].key) == "salt" and str(rows[2].key) == "salted_fish", "the salted fish chain: a fish row, a salt row, then salted fish itself")
-	ok(int(rows[0].made) == 30 and int(rows[0].n) == 6 and str(rows[0].who) == "Fisher families" and bool(rows[0].made_ok), "the fish row: 6 fisher families, 30 a day")
-	var by_name := func(r: Dictionary) -> Dictionary:
-		var d := {}
-		for e in r.ends:
-			d[str(e.name)] = e
-		return d
-	var fe: Dictionary = by_name.call(rows[0])
-	ok(fe.has("Salting house x 1") and int(fe["Salting house x 1"].amount) == 6 and bool(fe["Salting house x 1"].ok) and str(fe["Salting house x 1"].label).begins_with("Set aside"), "fish goes to the salting house: 6 set aside, all it asks")
-	ok(fe.has("Market") and int(fe["Market"].amount) == 18 and int(fe["Market"].supply) == 18 and int(fe["Market"].demand) == 18 and not bool(fe["Market"].short) and bool(fe["Market"].ok), "fish goes to the market: 18 bought, 18 wanted there (24 less the 6 fed at home)")
-	ok(fe.has("The makers' own homes") and int(fe["The makers' own homes"].amount) == 6, "and 6 stay in the makers' own homes")
-	var total := 0
-	for e in rows[0].ends:
-		total += int(e.amount)
-	ok(total == int(rows[0].made), "every fish made is drawn going somewhere: %d of %d" % [total, int(rows[0].made)])
-	ok(str(rows[0].ends[0].kind) == "works" and str(rows[0].ends[1].kind) == "market", "the works comes first, then the market")
-	var se: Dictionary = by_name.call(rows[1])
-	ok(str(rows[1].who) == "Trading ship" and int(rows[1].stop.held) == 8 and not bool(rows[1].stop.carried) and int(se["Salting house x 1"].amount) == 2 and bool(se["Salting house x 1"].ok), "the salt row: from the trading ship, 8 in the town's stock, 2 to the salting house")
-	ok(str(rows[2].who) == "Salting house" and int(rows[2].n) == 1 and int(rows[2].can) == 6 and int(rows[2].made) == 6 and str(rows[2].why) == "" and str(rows[2].recipe).begins_with("Recipe: 6 fish + 2 salt"), "the salted fish row: the salting house with its recipe, can make 6, makes 6")
-	ok(int(by_name.call(rows[2])["Market"].amount) == 4 and int(rows[2].stop.held) == 12 and (m.carriers as Dictionary).is_empty(), "salted fish: 12 in stock, 4 sold at the market; no carriers without a game")
+	ok((m.sources as Array).size() == 2 and str(m.sources[0].key) == "salt" and str(m.sources[1].key) == "fish", "the salted fish chain has a salt row and a fish row; fish, with its own way to the market, comes last")
+	m.sources.reverse()                                     # the checks below were written fish first
+	ok(int(m.sources[0].made) == 30 and int(m.sources[0].n) == 6 and str(m.sources[0].who) == "Fisher families", "the fish row: 6 fisher families, 30 a day")
+	ok(int(m.sources[0].carried) == 6 and bool(m.sources[0].carried_ok) and str(m.sources[0].label).begins_with("Set aside"), "6 fish are set aside for salting, and that is all it asks")
+	ok(str(m.sources[1].who) == "Trading ship" and int(m.sources[1].stock.held) == 8 and int(m.sources[1].carried) == 2 and bool(m.sources[1].carried_ok), "the salt row: from the trading ship, 8 in storage, 2 taken")
+	ok(int(m.works.n) == 1 and int(m.works.can) == 6 and int(m.works.made) == 6 and bool(m.works.made_ok) and str(m.works.why) == "", "the salting house can make 6 and makes 6")
+	ok(not (m.sources[0].side as Dictionary).is_empty() and int(m.sources[0].side.carried) == 18 and bool(m.sources[0].side.ok), "families want fish too: its own way to the market carries the 18 bought")
+	ok((m.market as Array).size() == 2 and int(m.market[0].supply) == 18 and int(m.market[0].demand) == 18 and not bool(m.market[0].short), "the market's fish line: 18 supplied, 18 wanted there (24 less the 6 fed at home), nobody short")
+	ok(int(m.market[1].supply) == 4 and (m.carriers as Dictionary).is_empty(), "the market's salted fish line: 4 sold; no carriers without a game")
 	# 3. too few shares set aside: the works stands idle and says why; fish is lost on the way to the market
 	Records.today = 2
 	(Records.days[home] as Array).append(day(2, 30, 0, 0, 30, 26, 4))
 	Towns.book(home)["works_last"] = {"salting_house": {"n": 1, "made": {}, "used": {}, "idle": 1, "why": "too little fish set aside today"}}
 	m = Chain.build(null, [home], "salted_fish")
-	rows = m.rows
-	fe = by_name.call(rows[0])
-	ok(int(fe["Salting house x 1"].amount) == 0 and not bool(fe["Salting house x 1"].ok) and not bool(rows[0].made_ok), "nothing set aside: the arrow to the salting house is red, though the town has one")
-	ok(int(rows[2].made) == 0 and not bool(rows[2].made_ok) and str(rows[2].why).begins_with("Too little fish"), "the salting house says why it stopped")
-	ok(not bool(fe["Market"].ok) and bool(fe["Market"].short) and fe.has("Spoiled") and str(fe["Spoiled"].kind) == "lost" and int(fe["Spoiled"].amount) == 4, "fish was lost and families went short: the market arrow is red, and Spoiled is drawn as a place it went")
-	# 4. the fish chain on its own: one row, and the salting house is still one of the places fish goes
+	m.sources.reverse()
+	ok(str(m.sources[0].also) == "Also, a day: 6 kept at the makers' own homes, 4 spoiled.", "the other places fish went are one quiet line: " + str(m.sources[0].also))
+	ok(int(m.sources[0].carried) == 0 and not bool(m.sources[0].carried_ok), "nothing set aside: the arrow to the salting house is red")
+	ok(int(m.works.made) == 0 and not bool(m.works.made_ok) and str(m.works.why).begins_with("Too little fish"), "the salting house says why it stopped")
+	ok(not bool(m.sources[0].side.ok) and bool(m.market[0].short), "fish was lost and families went short: the branch to the market is red and the market line is marked")
+	# 4. the fish chain on its own: makers, then the market
 	m = Chain.build(null, [home], "fish")
-	ok((m.rows as Array).size() == 1 and str(m.rows[0].recipe) == "" and by_name.call(m.rows[0]).has("Salting house x 1") and (m.rows[0].stop as Dictionary).is_empty(), "the fish chain: one row; without a game no store house is known")
-	# 4b. a store house on the way (from the day's work, as the game holds it)
+	ok((m.sources as Array).size() == 1 and (m.works as Dictionary).is_empty() and not bool(m.sources[0].carried_ok) and int(m.sources[0].carried) == 20, "the fish chain: one row to the market, red because 4 were lost")
+	# 4b. v1.172: the average over two days, the store houses and the carrying each day keeps
+	m = Chain.build(null, [home], "salted_fish", 7)
+	m.sources.reverse()
+	ok(int(m.days) == 2 and float(m.sources[0].made) == 30.0 and float(m.sources[0].carried) == 3.0 and float(m.works.made) == 3.0, "over the two days kept: 30 fish a day, 3 set aside a day, 3 salted fish a day")
+	ok(float(m.sources[0].side.carried) == 19.0 and Chain.num(2.5) == "2.5" and Chain.num(3.0) == "3", "19 a day to the market; figures read plainly")
+	ok((m.sources[0].store as Dictionary).is_empty() and (m.carriers as Dictionary).is_empty(), "no store house and no carriers were written down on these days")
+	Records.days[home][0]["stores"] = {"fish": {"n": 1, "in": 20, "held": 0, "wasted": 0}}
+	Records.days[home][1]["stores"] = {"fish": {"n": 1, "in": 20, "held": 8, "wasted": 0}}
+	Records.days[home][0]["carry"] = {"porters": 3, "mules": 2, "carts": 1, "busy_porters": 1, "busy_mules": 2, "busy_carts": 0, "by_cart": 0, "cart_blocked": 0, "waiting": 0, "waited": {}}
+	Records.days[home][1]["carry"] = {"porters": 3, "mules": 2, "carts": 1, "busy_porters": 3, "busy_mules": 2, "busy_carts": 0, "by_cart": 0, "cart_blocked": 5, "waiting": 8, "waited": {"fish": 8}}
+	m = Chain.build(null, [home], "fish", 7)
+	var st: Dictionary = m.sources[0].store
+	ok(int(st.n) == 1 and float(st["in"]) == 20.0 and float(st.held) == 4.0 and bool(st.in_ok), "one store house: 20 fish a day in, 4 a day left waiting (0 and 8)")
+	ok(not bool(m.sources[0].carried_ok), "so the way on to the market is red")
+	var K: Dictionary = m.carriers
+	ok(int(K.porters[0]) == 2 and int(K.porters[1]) == 3 and int(K.mules[0]) == 2 and int(K.carts[0]) == 0 and float(K.waiting) == 4.0 and str(K.cart_note).begins_with("Carts idle"), "carriers over the two days: 2 of 3 porters busy on an average day, 4 a day waiting, the cart shut out by steps")
+	m = Chain.build(null, [home], "fish", 1)
+	ok(float(m.sources[0].store.held) == 8.0 and int(m.carriers.porters[0]) == 3, "the last day alone: 8 waiting, all 3 porters busy")
 	var fake := RefCounted.new()
 	fake.set_script(load("res://tests/chain_test_field.gd"))
-	fake.trade_by = {home: {"goods": {"fish": {"no_stall": 0}}, "stores": [{"stock": {"fish": 20}, "passed": {"fish": 12}, "held": {"fish": 8}}, {"stock": {}}]}}
-	m = Chain.build(fake, [home], "fish")
-	var st: Dictionary = m.rows[0].stop
-	ok(str(st.name) == "Store house x 1" and int(st["in"]) == 20 and int(st.held) == 8 and bool(st.carried) and bool(st.in_ok), "one store house took 20 fish and 8 wait there for a carrier")
-	ok(not bool(by_name.call(m.rows[0])["Market"].ok), "so the arrow on to the market is red")
+	fake.trade_by = {home: {"goods": {"fish": {"no_stall": 2}}, "stores": [{"stock": {"fish": 20}, "passed": {"fish": 12}, "held": {"fish": 8}}, {"stock": {}}]}}
+	var td: Dictionary = Chain.stores_today(fake, home)
+	ok(int(td.fish.n) == 1 and int(td.fish["in"]) == 20 and int(td.fish.held) == 8 and int(td.fish.wasted) == 2, "what a day keeps of its store houses: one took 20 fish, 8 wait, 2 never got there")
 	# 5. the production screen: supply against demand, the shortage, the cards, the sort
 	var ui := ProductionUI.new()
 	root.add_child(ui)
@@ -125,12 +128,16 @@ func _initialize() -> void:
 	var ch := ChainUI.new()
 	root.add_child(ch)
 	ch.build()
+	ok(ch.span == 1 and str(Records.cfg.spans[1].name) == "Week", "the chain screen opens on the week")
 	ui.chain = ch
 	ui._sig = ""
 	ui.refresh()
 	ok(ui.chain_button.visible and ui.chain_button.text == "Open fish chain", "the button names the good: " + ui.chain_button.text)
 	ui.chain_button.pressed.emit()
 	ok(ch.visible and not ui.visible and ch.good == "fish" and ch.title_l.text.begins_with("Fish chain"), "pressing it opens the fish chain and closes the graph")
+	ok(ch.span_box.get_child_count() == (Records.cfg.spans as Array).size() and ch.day_l.text.begins_with("Average per day over the last 2 days"), "it has the time spans and says what the figures cover: " + ch.day_l.text)
+	(ch.span_box.get_child(0) as Button).pressed.emit()
+	ok(ch.span == 0 and ch.day_l.text.begins_with("Figures are for day 2"), "Day shows the last day alone")
 	# 7. the chain screen's colours stand out from the panel
 	for k in ["bad", "good", "line"]:
 		ok(GameUI.contrast(Color(str(GameUI.cfg.chain.colours[k])), GameUI.col("panel")) >= 4.5, "%s reads on the panel" % k)
