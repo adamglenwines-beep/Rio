@@ -328,6 +328,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **You start with an empty valley by the sea and 100 coin.**
 - **Lanes are drawn by hand** and are free. Plots appear beside them as outlines.
 - **You approve plots with a brush.** Families build only on approved plots.
+- **An approved plot is fixed (v1.173, 14 Dec 2026).** Once approved, a plot is stored with the game: its
+  outline, the way it faces, its town and its own id. Lanes added, deleted or moved, a piazza raised or
+  enlarged, or a building placed nearby never move, reshape, turn or empty it. Only unapproved plots are
+  planned again. Deleting the lane a built house faces leaves the house standing.
 - **Families arrive one at a time**, on a clock. The first few come regardless; after that the
   pace follows how well the families already there have their needs met. A family stays in
   the house it settled in.

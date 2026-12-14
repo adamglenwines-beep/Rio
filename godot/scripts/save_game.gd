@@ -70,7 +70,7 @@ static func collect(field: Node) -> Dictionary:
 		"paths": Plots.saved,
 		"plot_spots": field._plot_spots(field._planned),
 		"services": PlotField.saved_services,
-		"play": {"approved": Play.approved, "approved_town": Play.approved_town, "homes": Play.homes,
+		"play": {"fixed": Play.fixed, "approved": Play.approved, "approved_town": Play.approved_town, "homes": Play.homes,
 			"home_town": Play.home_town, "waiting_by": Play.waiting_by, "room_by": Play.room_by,
 			"arrived": Play.arrived, "origins": Play.origins, "roof_of": Play.roof_of, "stone_of": Play.stone_of},
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
@@ -144,6 +144,7 @@ static func load_into_statics(slot: String) -> bool:
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play
+	Play.fixed = P.get("fixed", {})                          # R1 (v1.173); a save from before has none: its approved plots are stored after the first plan
 	Play.approved = P.approved
 	Play.approved_town = P.approved_town
 	Play.homes = P.homes

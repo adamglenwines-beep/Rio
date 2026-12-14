@@ -3440,3 +3440,34 @@ graph, and a resource chain template he drew and locked), then asked for both in
   choice).
 - **Would tune next:** demand per good for foods; what busy carriers are busy on; the market as several stalls.
 - Checked: rule tests 0 failed; fresh start PASS; the salted fish chain pictured at day 95 (week). The save test at 20 days says "differs" (houses drawn at level 1 or 2: 9 and 10 before, 8 and 11 after loading); it says the same on v1.169, so it is not from this run.
+
+## Run: carrying and markets (Claude Code, unattended, from 14 Dec 2026; brief `claude/carrying-and-markets-plan.md`)
+
+### v1.173 · Built houses stay put (R1)
+- Adam: "Game should save existing houses: not unapproved plots, but approved plots yes, and incredibly important
+  if they have been built." Approved plots are now stored things with their own ids; the planner never plans
+  them again. Details in `godot/README.md`.
+- **Decided without asking:**
+  - The id is the middle of the plot's front on the day it is approved, kept as a fixed label (not worked out
+    again). So nothing kept by plot in an old save needs renaming, which was the safest way to keep old saves.
+  - An approval spot that lies in no plot (its plot was lost in an earlier re-plan) is dropped on the first plan.
+    Before, such a spot silently approved whatever was planned there next.
+  - Nothing new is added to a stored plot (no new lean-to pieces); the pieces it had when approved are stored
+    with it.
+  - Placing a building on, or growing the piazza over, approved plots with **no house** still asks first and
+    then gives them up, as before (F3). Built houses still refuse both.
+  - No Test tools button for the off switch, only the flag `--nofixed`.
+- **Checked:** `--fixedtest` PASS at day 10 (22 stored plots, 14 built) and day 30 (28 stored, 25 built):
+  all the same after each of (a) to (e). The piazza would not enlarge in either town (a house stands in the
+  way, the game's own rule), so (d) is shown by raising and lowering it; enlarging over open ground is not
+  covered by a test. A real v1.172 save (day 30) loads with the same 27 houses, 42 families and levels, 28
+  plots stored. Level test PASS. Rule tests 0 failed (new: `fixed_plots_test.gd`, 17 checks). Fresh start PASS.
+- **Fresh-start numbers, v1.172 then v1.173:** plan finished in 95 then 94 days; level 3 day 52 then 54; level 4
+  day 58 then 55; cloth day 24 then 30; pottery 43 then 47; second town founded day 79 then 77. The play time
+  of the run was 169 s then 177 s (no slower to speak of).
+- **The save test at 20 days still says "differs"** (one house drawn at level 1 or 2), exactly as on v1.172 and
+  v1.169 (see the v1.172 note above). It passes at 30 days. Not caused by this run; not yet found.
+- **What got worse:** unapproved plots next to stored ones can be laid out a little differently after a lane
+  changes (they are planned round the stored ones, so a narrow gap can be left). A lane drawn through a built
+  house is drawn over it until R2 makes lanes go round.
+- **Would tune next:** R2 (lanes go round what is there).

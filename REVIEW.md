@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.173 | Built houses stay put | Approved plots are now stored with the game. Drawing a lane behind or beside built houses, deleting and redrawing their lane, or raising the piazza no longer changes a single house, family, level or trade. Old saves load as they were. | a lane can still be drawn through a house (it is drawn over it) until the next version | |
 | v1.172 | The chain template, over time | The chain screen is back to your locked template, with the store house drawn on the way to the market, Day / Week / Month / All buttons (it opens on Week, figures are averages per day), and the other places a good went as one line of text (your option A). | none known | |
 | v1.171 | The chain draws every place | The chain screen now has a row per good and a box with an arrow for every place the good went: store houses (with what waits there), each works, the market, the makers' homes, boats, the trading ship, building, and what spoiled. | the inputs no longer meet in one works box as in your template; long chains scroll | |
 | v1.170 | Supply, demand and the chain | The Production screen now draws supply against demand with the shortage shaded, numbered causes, a "Short by" and a "To fix it" card, and a goods list sorted by housing level or A to Z. A new chain screen ("Open ... chain") shows makers, stock, the town's carriers, the works and the market, with red arrows where goods are left behind. | old saves have no demand for their old days; demand is counted by need (all foods together) | |
@@ -158,6 +159,17 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+## v1.173 · Built houses stay put
+**See it:** in a town with a built row, draw a lane close behind the row (or beside it). Nothing built changes.
+![v1.173](godot/screenshots/review/v1.173.jpg)
+*Left: the town at day 30. Middle: v1.172 after a lane is drawn behind the lower row (the row is planned again: the houses change width and number). Right: v1.173 after the same lane (every house as it was).*
+- **What changed:** an approved plot is stored (outline, facing, town, its own id) and the game never plans it again. Only plots you have not approved are laid out afresh when lanes change.
+- **Claude's read:** the fault you hit is gone in the tests: a lane 2.5 m behind a built row, one beside it, the row's own lane deleted and drawn again, the piazza raised and lowered, save and load. After each, every approved plot has the same outline, families, levels, trade, roof and stone (22 plots at day 10, 28 at day 30). A save made with v1.172 loads with the same houses.
+- **What is not right yet:** a lane drawn through a house is drawn over it (the next chunk, R2, makes lanes go round). In the picture the test lane runs along the water's edge, which is only where "behind" happened to be. The piazza could not be enlarged in the test towns (a house in the way), so that step was only tested by raising and lowering it.
+- **Only you can judge:** your own Porto Vecchio save: load it and draw the lane round the back of the row again.
+- **Switch:** flag `--nofixed` (no button).
+- **Verdict:** Keep / Tweak / Roll back:
 
 ## v1.135 · Close-up water
 **See it:** hard refresh; the label reads **v1.135 · Close-up water**. Zoom right in on the shallows by the

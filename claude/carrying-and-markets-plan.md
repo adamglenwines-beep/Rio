@@ -63,7 +63,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
 - Issue 20 (v1.142) added one exception (`piazza_edge`): a door within 3 m of a piazza's edge walks straight across
   to **the well**. Only wells get `edge_r` / `rim`, so stalls, the shrine, the wood store and store houses do not.
 
-- [ ] **R1 · Approved and built plots are fixed.**
+- [x] v1.173 **R1 · Approved and built plots are fixed.**
   Adam: "Game should save existing houses: not unapproved plots, but approved plots yes, and incredibly important
   if they have been built."
   Once a plot is approved it is stored as a fixed thing and saved with the game: its outline (footprint), which

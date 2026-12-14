@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.172 · The chain template, over time"
+const VERSION := "v1.173 · Built houses stay put"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "" and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -587,6 +587,11 @@ func _ready() -> void:
 			else:
 				await get_tree().process_frame
 				print("Load test: " + _save_sum())
+				var unstored := 0                                   # R1: every approved plot of a loaded game is stored
+				for hq in field._planned:
+					if hq.kind != "annex" and Play.is_approved(hq) and not hq.has("pid"):
+						unstored += 1
+				print("Load test: %d stored plots, %d approved plots not stored, %d built houses with no stored plot" % [Play.fixed.size(), unstored, Play.homes.keys().filter(func(id): return not Play.fixed.has(id)).size()])
 				get_tree().quit()
 		if arg == "--websave" and field:                    # v1.141: browser check, first page load: save the new game to slot "webtest"
 			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
@@ -1603,10 +1608,17 @@ func _ready() -> void:
 					if d < Towns.radius_at(sv.at) + 12.0:
 						var ha: Array = field.households._attach(h.at, float(h.y))
 						print("Water:   house %s %.1f m from the well, floor y %.2f, water effort %.0f (reach %d); its lane point %d y %.2f attach %.0f" % [h.id, d, float(h.y), float(eff.water.get(h.id, INF)), int(Households.cfg.needs.water.reach), ha[0], field.households._y[ha[0]] if ha[0] >= 0 else 0.0, ha[1]])
+		if arg == "--nofixed":                               # R1: as before v1.173 (for the before picture): approved plots are planned again with the rest
+			Play.fix_on = false
+			Play.fixed = {}
+		if arg.begins_with("--fixedonly="):
+			fixed_only = arg.trim_prefix("--fixedonly=")
 		if arg == "--leveltest" and field:                  # issue 12 (v1.142): with --freshstart: raise and lower the piazza, levels must stay
 			_level_test()
 		if arg == "--savetest" and field:                   # v1.141: play (with --freshstart), save, load, compare
 			_save_test()
+		if arg == "--fixedtest" and field:                  # R1 (v1.173): with --freshstart: lanes behind and beside a built row, a lane deleted and redrawn, the piazza enlarged, save and load: every approved plot stays as it was
+			_fixed_test()
 		if arg == "--cargoshow" and field:                  # K4: each working boat loaded and empty, in a row off the first dock (for pictures)
 			for sv in field.services:
 				if str(sv.kind) != "dock" or sv.has("site"):
@@ -6724,6 +6736,200 @@ func _save_test() -> void:
 	print("Save test: the next 5 days %s" % ("match" if later == _save_test_after else "differ (see above)"))
 	print("Save test: %s" % ("PASS" if ok else "FAIL (differs)"))
 	get_tree().quit()
+
+
+## R1 (v1.173): every stored (approved) plot as one line: its outline, the way it faces, its town, its
+## families and their levels, the house's level, trade, roof and stone. Sorted by id.
+func _fixed_sum() -> Array:
+	var by := {}
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) != "annex" and h.has("pid"):
+			by[str(h.pid)] = h
+	var ids: Array = Play.fixed.keys()
+	ids.sort()
+	var out := []
+	for id in ids:
+		var f: Dictionary = Play.fixed[id]
+		var ol := []
+		for q in f.poly:
+			ol.append("%.2f,%.2f" % [(q as Vector2).x, (q as Vector2).y])
+		for x in f.get("annexes", []):
+			for q in x.poly:
+				ol.append("+%.2f,%.2f" % [(q as Vector2).x, (q as Vector2).y])
+		var n := int(Play.homes.get(id, 0))
+		var ls := []
+		for fl in n:
+			ls.append(int(field.households.levels.get("%s/%d" % [id, fl], 0)))
+		var h: Dictionary = by.get(id, {})
+		out.append("%s: outline %s facing %.3f,%.3f town %d | families %d levels %s house level %d trade %s roof %s stone %s built %s" % [id, " ".join(ol),
+			(f.back as Vector2).x, (f.back as Vector2).y, Play.plot_town(f), n, str(ls), int(field.households.house_levels.get(id, 0)),
+			str(h.get("use", "none" if n > 0 else "-")), str(Play.roof_of.get(id, "-")), str(Play.stone_of.get(id, "-")), str(field._built.has(id))])
+	return out
+
+
+## Is the plan still sound round the stored plots: every one on the plan with its stored outline, and no
+## other plot overlapping one? Returns what is wrong ("" if nothing).
+func _fixed_plan_fault() -> String:
+	var seen := {}
+	for h in field._planned:
+		if str(h.get("kind", "")) == "annex":
+			continue
+		if h.has("pid"):
+			seen[str(h.pid)] = true
+			if str(h.poly) != str(Play.fixed.get(str(h.pid), {}).get("poly", [])):
+				return "plot %s is on the plan with another outline" % str(h.pid)
+			continue
+		for id in Play.fixed:
+			var f: Dictionary = Play.fixed[id]
+			if (h.c as Vector2).distance_to(f.c) > float(h.r) + float(f.r):
+				continue
+			var small := []
+			for q in h.poly:
+				small.append((q as Vector2) + ((h.c as Vector2) - q).normalized() * 0.3)
+			var shared := 0.0
+			for piece in Geometry2D.intersect_polygons(PackedVector2Array(small), PackedVector2Array(f.poly)):
+				shared += Plots._area(Array(piece))
+			if shared > 0.5:
+				return "a newly planned plot at %s overlaps stored plot %s" % [str(h.c), id]
+	for id in Play.fixed:
+		if not seen.has(id):
+			return "stored plot %s is missing from the plan" % id
+	return ""
+
+
+static var _fixed_before := []
+static var fixed_only := ""          # --fixedonly=a: do just that step and stay open (for pictures)
+
+func _fixed_step(what: String, base: Array) -> bool:
+	var now := _fixed_sum()
+	var bad := 0
+	for i in maxi(base.size(), now.size()):
+		if i >= base.size() or i >= now.size() or base[i] != now[i]:
+			bad += 1
+			if bad <= 3:
+				print("Fixed test:   was " + (base[i] if i < base.size() else "(none)"))
+				print("Fixed test:   now " + (now[i] if i < now.size() else "(none)"))
+	var fault := _fixed_plan_fault()
+	var built := 0
+	for id in Play.fixed:
+		built += 1 if int(Play.homes.get(id, 0)) > 0 else 0
+	print("Fixed test: %s: %d stored plots (%d built), %d families, %d plots on the plan: %s%s" % [what, now.size(), built, Play.families(),
+		field._planned.filter(func(h): return h.kind != "annex").size(), "all the same" if bad == 0 else "%d CHANGED" % bad, "" if fault == "" else "; PLAN FAULT: " + fault])
+	return bad == 0 and fault == ""
+
+
+## The longest built row: [path index, side, [houses in order along the lane]].
+func _fixed_row() -> Array:
+	var rows := {}
+	for h in field._planned:
+		if str(h.get("kind", "")) == "annex" or int(h.get("path", -1)) < 0 or int(Play.homes.get(Play.plot_id(h), 0)) <= 0:
+			continue
+		var k := "%d/%d" % [int(h.path), int(h.side)]
+		if not rows.has(k):
+			rows[k] = []
+		rows[k].append(h)
+	var best := []
+	for k in rows:
+		if (rows[k] as Array).size() > best.size():
+			best = rows[k]
+	if best.is_empty():
+		return []
+	best.sort_custom(func(p, q): return float(p.s0) < float(q.s0))
+	var run := [best[0]]                                         # the longest stretch of neighbours in it
+	var top := [best[0]]
+	for i in range(1, best.size()):
+		if float(best[i].s0) - float(best[i - 1].s1) < 3.0:
+			run.append(best[i])
+		else:
+			run = [best[i]]
+		if run.size() > top.size():
+			top = run.duplicate()
+	return [int(best[0].path), int(best[0].side), top]
+
+
+func _fixed_test() -> void:
+	if not _fixed_before.is_empty():                                 # after the load
+		await get_tree().process_frame
+		var ok2 := _fixed_step("(e) saved and loaded", _fixed_before)
+		_save_test_days(3)
+		var had := Play.families()
+		print("Fixed test:     3 days played on: %d families (were %d), %d stored plots" % [Play.families(), had, Play.fixed.size()])
+		print("Fixed test: %s" % ("PASS" if ok2 else "FAIL"))
+		get_tree().quit()
+		return
+	var base := _fixed_sum()
+	var row := _fixed_row()
+	if (base.is_empty() and Play.fix_on) or row.is_empty():
+		print("Fixed test: FAIL no built row to test on")
+		get_tree().quit()
+		return
+	var hs: Array = row[2]
+	print("Fixed test: before: %d stored plots, %d families; the row is %d built houses on lane %d" % [base.size(), Play.families(), hs.size(), int(row[0])])
+	var ok := _fixed_step("before", base)
+	var first: Dictionary = hs[0]
+	var last: Dictionary = hs[-1]
+	# (a) a lane close behind the row: 2.5 m behind the back walls, a little longer than the row
+	var behind := []
+	behind.append((first.poly[3] as Vector2) + (first.back as Vector2) * 2.5 - (first.dir as Vector2) * 7.0)
+	for h in hs:
+		behind.append(((h.poly[2] as Vector2) + h.poly[3]) * 0.5 + (h.back as Vector2) * 2.5)
+	behind.append((last.poly[2] as Vector2) + (last.back as Vector2) * 2.5 + (last.dir as Vector2) * 7.0)
+	if fixed_only == "" or fixed_only == "a":
+		field.plots.add_path(behind, false)
+		field.refresh()
+		ok = _fixed_step("(a) a lane drawn 2.5 m behind the row", base) and ok
+	if fixed_only != "":
+		print("Fixed test: row middle %s back %s" % [str((first.c as Vector2).lerp(last.c, 0.5)), str(first.back)])
+		return
+	# (b) a lane beside it: from the row's own lane, past its end wall, up the hill
+	var p0: Vector2 = (last.b as Vector2) + (last.dir as Vector2) * 3.0 - (last.back as Vector2) * 1.0
+	field.plots.add_path([p0, p0 + (last.back as Vector2) * 14.0, p0 + (last.back as Vector2) * 28.0], false)
+	field.refresh()
+	ok = _fixed_step("(b) a lane drawn beside the row", base) and ok
+	# (c) the lane the row faces is deleted, then drawn again
+	var pi := int(row[0])
+	var pts: Array = (field.plots.paths[pi].pts as Array).duplicate()
+	var closed: bool = field.plots.paths[pi].closed
+	field.plots.remove_path(pi)
+	field.refresh()
+	ok = _fixed_step("(c) the row's own lane deleted", base) and ok
+	field.plots.add_path(pts, closed)
+	field.refresh()
+	ok = _fixed_step("(c) and drawn again", base) and ok
+	# (d) the piazza enlarged (and raised and lowered)
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and int(sv.get("town", 0)) == Play.plot_town(first):
+			well = sv
+			break
+	if well != null:
+		var b := Towns.book(int(well.get("town", 0)))
+		b.stock["stone"] = int(b.stock.get("stone", 0)) + 800
+		b.purse = int(b.purse) + 800
+		var given := Play.approved.size()
+		var why: String = field.enlarge_piazza(well)
+		if why != "" and "Press again" in why:
+			print("Fixed test:   (the game asked first: %s)" % why)
+			why = field.enlarge_piazza(well)
+		given -= Play.approved.size()
+		if given > 0:                                               # plots with no house, given up with the player's say-so: not a fault
+			base = _fixed_sum()
+		ok = _fixed_step("(d) the piazza enlarged to %.1f m across%s%s" % [Towns.radius_at(well.at) * 2.0, "" if why == "" else " (refused: %s)" % why,
+			"" if given <= 0 else " (%d empty approved plots given up, asked first)" % given], base) and ok
+		if well.has("pad_y"):
+			for up in [true, false]:
+				field.nudge_piazza(well, up)
+			ok = _fixed_step("(d) the piazza raised and lowered", base) and ok
+	if not ok:
+		print("Fixed test: FAIL")
+		get_tree().quit()
+		return
+	_fixed_before = base
+	if not SaveGame.save(field, "test"):
+		print("Fixed test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	field.load_game("test")
 
 
 static var town_presses := -1

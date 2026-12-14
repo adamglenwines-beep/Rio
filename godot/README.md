@@ -2542,3 +2542,31 @@ his two other points (one day is useless; the store house must be drawn).
 - Makers, the works' count and its reason for stopping are the last day's, whatever the span.
 - `chain_test.gd`: the template's model again, plus averages over days, kept store houses and carrying, the Also
   line and the span buttons. Picture in `docs/progress/v1.172/`.
+
+## v1.173 · Built houses stay put (14 Dec 2026; carrying and markets plan, R1)
+Adam's major issue from playing v1.170: a lane drawn round the back of a built row planned the row again
+(families 6 to 4, trades lost). Houses were not stored: every plot was worked out again from the lanes at each
+change and known only by where its front's middle fell.
+- **Approved plots are stored** (`Play.fixed`: plot id -> the plot exactly as planned when approved: outline,
+  front, facing, looks, and the pieces added to it in `annexes`). Saved with the game (`play.fixed`).
+- **Each carries its own id** (`pid`), given once (the middle of its front on the day it was approved) and never
+  worked out again. `Play.plot_id` and `PlotField.house_id` return it, so families, levels, trade, roof, stone,
+  upgrades and records all hang off it. The 3 m matching of issue 12 is no longer used for stored plots.
+- **The planner lays out only the rest** (`Plots.fixed`, `_put_fixed`): stored plots go on the plan first, as
+  stored; new plots keep clear of them (`_fits`); back-stretching, pocket pieces and the strip-to-edge change
+  skip them; a pocket plot's outline is cut back from any stored plot (`_pocket_part`).
+- **An approval belongs to one plot** (`Play.fix_plots`): a stored plot it lies in, else the nearest plot it lies
+  in. An approval lying in no plot is dropped, so ground planned afresh is never approved by an old spot. A plot
+  with families is never dropped (its approval is put back if anything takes it).
+- A stored plot is never removed for standing near a placed building (`_keep_clear`). Placing on, or growing a
+  piazza over, approved plots with no house still asks first and takes their approval back, as before (F3).
+- Deleting the lane a row faces leaves the row standing (its plots get lane -1, like plots facing a piazza).
+- **Old saves:** they have no `play.fixed`; their approved plots are stored after the first plan on loading (the
+  issue 12 matching runs for that one step). Checked with a real v1.172 save: same houses, families and levels.
+- **Off switch:** flag `--nofixed` (as before v1.173). No button: it is a fault put right, not a look.
+- **Tests:** `--play --freshstart --freshdays=N --fixedtest` (lane 2.5 m behind the longest built row, a lane
+  beside it, the row's own lane deleted and redrawn, the piazza enlarged, raised and lowered, save and load;
+  after each, every stored plot's outline, facing, town, families, levels, trade, roof and stone compared);
+  `--fixedonly=a` stops after the first step for pictures; `tests/fixed_plots_test.gd` (17 checks);
+  `--loadtest=` now also says how many plots are stored.
+- Not done here (R2): a lane can still be drawn through a built house; the house stays, the lane is drawn over it.

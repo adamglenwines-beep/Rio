@@ -29,6 +29,7 @@ var front_gap := 0.6             # v1.169: metres between a piazza's edge and th
 var joins := {}                  # v1.165: path index -> {0: point, last: point}: a lane drawn on to a piazza's corner
 var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
 var houses := []
+var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
 var wedges := []                 # each: Array of 4 Vector2
 var yard_rows := []              # each: [x0, x1, z0, z1]
 var blocks := 0                  # how many separate enclosed blocks
@@ -401,6 +402,7 @@ func generate() -> void:
 				pts.push_back(joins[pi0][-1])
 		lines.append(_line(smooth(pts, closed, step), closed))
 	_raster()
+	_put_fixed()
 	_wedge_houses()
 	for pi in lines.size():
 		for side in [1.0, -1.0]:
@@ -413,8 +415,30 @@ func generate() -> void:
 	_yards()
 	# a house on open-ended land that turns out to stand inside a closed block is an edge house
 	for h in houses:
-		if h.kind == "strip" and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
+		if h.kind == "strip" and not h.has("pid") and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
 			h.kind = "edge"
+
+
+## R1 (v1.173, Adam: "Game should save existing houses"): the stored plots go on the plan first, exactly
+## as they were stored: the same outline, front, facing and looks. Everything after this lays out only the
+## ground they leave free (`_fits` keeps new plots off them) and never widens, stretches or re-fronts them.
+## A stored plot's lane is looked up afresh (the nearest lane along its front), since lanes come and go; -1
+## if it no longer has one.
+func _put_fixed() -> void:
+	for f in fixed:
+		var h: Dictionary = (f as Dictionary).duplicate(true)
+		var extra: Array = h.get("annexes", [])
+		h.erase("annexes")
+		if not bool(h.get("front", false)) and str(h.get("kind", "")) != "wedge" and int(h.get("path", -1)) >= 0:
+			var n := nearest(h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5)
+			h["path"] = int(n.path) if float(n.dist) < half_w + 2.5 else -1
+		houses.append(h)
+		var at := houses.size() - 1
+		for x in extra:
+			var c: Dictionary = (x as Dictionary).duplicate(true)
+			c["owner"] = at
+			c["of_pid"] = h.pid
+			houses.append(c)
 
 
 ## v1.169 (Adam, issue 5): plots round a piazza, as along a lane. Each run of a piazza's edges that is not
@@ -1373,7 +1397,7 @@ func _stretch_backs() -> void:
 		var poly: Array = h.poly
 		base.append(poly.duplicate())
 		grown.append([0.0, 0.0])
-		if h.kind == "wedge" or poly.size() != 4:
+		if h.kind == "wedge" or poly.size() != 4 or h.has("pid") or h.has("of_pid"):   # R1: a stored plot keeps its outline
 			dirs.append([])
 			want.append([0.0, 0.0])
 			continue
@@ -1681,6 +1705,29 @@ func _pocket_pieces(outline: PackedVector2Array, first_new: int) -> void:
 
 func _pocket_part(poly: Array, first_new: int) -> void:
 	var F: Dictionary = cfg.fill
+	# R1 (v1.173): a pocket's outline is traced and then smoothed, so it can lap over a neighbour; it is
+	# cut back to keep clear of every stored plot (the biggest piece left is used)
+	var bb := Rect2(poly[0], Vector2.ZERO)
+	for q in poly:
+		bb = bb.expand(q)
+	for o in houses:
+		if not (o.has("pid") or o.has("of_pid")) or not bb.grow(float(o.r)).has_point(o.c):
+			continue
+		var best := PackedVector2Array()
+		var best_a := 0.0
+		var cut := false
+		for piece in Geometry2D.intersect_polygons(PackedVector2Array(poly), PackedVector2Array(o.poly)):
+			if _area(Array(piece)) > 0.05:
+				cut = true
+		if not cut:
+			continue
+		for piece in Geometry2D.clip_polygons(PackedVector2Array(poly), Geometry2D.offset_polygon(PackedVector2Array(o.poly), 0.05)[0]):
+			if not Geometry2D.is_polygon_clockwise(piece) and _area(Array(piece)) > best_a:
+				best_a = _area(Array(piece))
+				best = piece
+		if best.is_empty():
+			return
+		poly = Array(best)
 	var n := poly.size()
 	if n < 3:
 		return
@@ -1743,7 +1790,7 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	var owner := -1
 	var sh := 0.0
 	for j in shared:
-		if shared[j] > sh and houses[j].kind != "wedge":
+		if shared[j] > sh and houses[j].kind != "wedge" and not houses[j].has("pid") and not houses[j].has("of_pid"):   # R1: nothing is added to a stored plot
 			sh = shared[j]
 			owner = j
 	var fat := 2.0 * area / perim                               # roughly the radius of the biggest circle inside

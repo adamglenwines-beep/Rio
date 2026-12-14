@@ -13,6 +13,8 @@ static var cfg := {}
 static var on := false               # the game rules; off = the test field as before
 static var approved := []            # spots (Vector2) the player approved: a plot is approved when one lies in it
 static var approved_town := []       # F1: for each of those spots, the town (id) the plot was approved for; it never changes
+static var fixed := {}               # R1 (v1.173): plot id -> the plot as it was planned when it was approved (its outline, front, facing, looks, and its added pieces in "annexes"). Saved with the game; the planner never plans these again
+static var fix_on := true            # R1: off (flag --nofixed) = as before v1.173: every plot is planned again whenever a lane changes
 static var homes := {}               # plot id -> how many families live there
 static var home_town := {}           # F1: plot id -> the town its families belong to
 static var waiting_by := {}          # F1: town id -> families who lost their house and have no place yet
@@ -46,6 +48,7 @@ static func ready() -> void:
 static func reset() -> void:
 	approved = []
 	approved_town = []
+	fixed = {}
 	homes = {}
 	home_town = {}
 	waiting_by = {}
@@ -57,7 +60,11 @@ static func reset() -> void:
 
 
 ## A name for a plot that stays the same while the lanes do: where the middle of its front is.
+## R1 (v1.173): once a plot is approved it is stored and carries its own id ("pid"), given once and never
+## worked out again, so nothing kept by plot can be lost when the lanes round it change.
 static func plot_id(h: Dictionary) -> String:
+	if h.has("pid"):
+		return str(h.pid)
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
@@ -117,19 +124,118 @@ static func follow_plots(moved: Dictionary) -> void:
 	Upgrades.ready = rekey(Upgrades.ready, moved)
 
 
+## R1 (v1.173): keep the store of fixed plots in step with the approvals. Every approved plot of the plan
+## that is not stored yet is stored as it stands now (with the pieces added to it) and marked with its id.
+## `planned`: the plan from plots.gd (its plots are marked in place). Returns how many plots were stored.
+##
+## An approval is a spot, and it belongs to one plot only: a stored plot it lies in, else the plot it lies
+## in whose middle is nearest (the outline of a plot that fills a pocket can lap over its neighbour). A spot
+## in no plot at all (its plot was lost before plots were stored) is dropped, so ground that is planned
+## afresh is never approved without the player. A plot with families in it is never dropped.
+static func fix_plots(planned: Array) -> int:
+	var n := 0
+	if not fix_on:
+		return 0
+	var owned := {}                                            # plan index -> true
+	for si in range(approved.size() - 1, -1, -1):
+		var a: Vector2 = approved[si]
+		var best := -1
+		var bd := INF
+		for i in planned.size():
+			var h: Dictionary = planned[i]
+			if str(h.get("kind", "")) == "annex" or (h.c as Vector2).distance_to(a) > float(h.r) + 0.5 or not Plots._inside(h.poly, a):
+				continue
+			var d := (h.c as Vector2).distance_to(a) + (0.0 if h.has("pid") and fixed.has(str(h.pid)) else 1000.0)
+			if d < bd:
+				bd = d
+				best = i
+		if best >= 0:
+			owned[best] = true
+		else:
+			approved.remove_at(si)
+			if si < approved_town.size():
+				approved_town.remove_at(si)
+	for i in planned.size():
+		var h: Dictionary = planned[i]
+		if str(h.get("kind", "")) == "annex":
+			continue
+		if h.has("pid") and not fixed.has(str(h.pid)):
+			h.erase("pid")
+		if h.has("pid"):
+			if not owned.has(i):
+				if int(homes.get(str(h.pid), 0)) > 0:               # built: its approval is put back, whatever took it
+					approved.append(h.c)
+					approved_town.append(int(home_town.get(str(h.pid), 0)))
+				else:
+					fixed.erase(str(h.pid))
+					h.erase("pid")
+			continue
+		if not owned.has(i):
+			continue
+		var id := plot_id(h)
+		var k := 2
+		while fixed.has(id):                                    # (two plots never share a middle; this is belt and braces)
+			id = "%s#%d" % [plot_id(h), k]
+			k += 1
+		h["pid"] = id
+		var keep: Dictionary = h.duplicate(true)
+		keep["annexes"] = []
+		for x in planned:
+			if str(x.get("kind", "")) == "annex" and x.has("owner") and int(x.owner) == i:
+				x["of_pid"] = id
+				var xc: Dictionary = (x as Dictionary).duplicate(true)
+				xc.erase("owner")
+				keep.annexes.append(xc)
+		fixed[id] = keep
+		n += 1
+	return n
+
+
+## Does this approval spot lie in a stored plot other than `h`?
+static func _held(a: Vector2, h: Dictionary) -> bool:
+	for id in fixed:
+		if not (h.has("pid") and str(h.pid) == id) and Plots._inside(fixed[id].poly, a):
+			return true
+	return false
+
+
+## Take a plot's approval away: its own spots go, and it is no longer stored (it may be planned again).
+static func _take_back(h: Dictionary) -> void:
+	for i in range(approved.size() - 1, -1, -1):
+		if Plots._inside(h.poly, approved[i]) and not _held(approved[i], h):
+			approved.remove_at(i)
+			if i < approved_town.size():
+				approved_town.remove_at(i)
+	if h.has("pid"):
+		fixed.erase(str(h.pid))
+		h.erase("pid")
+
+
+## The stored plots as a list for the planner (plots.gd `fixed`), in a steady order.
+static func fixed_list() -> Array:
+	var ids: Array = fixed.keys()
+	ids.sort()
+	return ids.map(func(id): return fixed[id])
+
+
 static func is_approved(h: Dictionary) -> bool:
+	if h.has("pid") and fixed.has(str(h.pid)):               # R1: a stored plot
+		return true
 	for a in approved:
-		if Plots._inside(h.poly, a):
+		if Plots._inside(h.poly, a) and (fixed.is_empty() or not _held(a, h)):
 			return true
 	return false
 
 
 ## The town (id) a plot was approved for; 0 if it is not approved or nothing was recorded.
 static func plot_town(h: Dictionary) -> int:
+	var best := -1
+	var bd := INF
 	for i in approved.size():
-		if Plots._inside(h.poly, approved[i]):
-			return int(approved_town[i]) if i < approved_town.size() else 0
-	return 0
+		if Plots._inside(h.poly, approved[i]) and (approved[i] as Vector2).distance_to(h.c) < bd:   # its own spot: the one nearest its middle
+			bd = (approved[i] as Vector2).distance_to(h.c)
+			best = i
+	return int(approved_town[best]) if best >= 0 and best < approved_town.size() else 0
 
 
 ## What a home for one more family costs the town in stored goods (G7): {} while the town has
@@ -186,11 +292,7 @@ static func carry_speed(jobless: int) -> float:
 
 ## Take one plot's approval back (F3: a building placed on it with the player's say-so).
 static func unapprove(h: Dictionary) -> void:
-	for i in range(approved.size() - 1, -1, -1):
-		if Plots._inside(h.poly, approved[i]):
-			approved.remove_at(i)
-			if i < approved_town.size():
-				approved_town.remove_at(i)
+	_take_back(h)
 
 
 ## Families housed: in every town, or (tid >= 0) in one.
@@ -219,11 +321,7 @@ static func brush(planned: Array, at: Vector2, radius: float, add: bool, town_fo
 				approved_town.append(int(town_for.call(h)) if town_for.is_valid() else 0)
 				n += 1
 		elif is_approved(h) and not homes.has(plot_id(h)):
-			for i in range(approved.size() - 1, -1, -1):
-				if Plots._inside(h.poly, approved[i]):
-					approved.remove_at(i)
-					if i < approved_town.size():
-						approved_town.remove_at(i)
+			_take_back(h)
 			n += 1
 	return n
 

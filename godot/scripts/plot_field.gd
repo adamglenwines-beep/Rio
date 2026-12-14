@@ -282,6 +282,7 @@ func refresh(replan := true) -> void:
 			old_at = SaveGame.spots
 			SaveGame.spots = {}
 		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
+		plots.fixed = Play.fixed_list() if Play.on and Play.fix_on else []      # R1: approved and built plots are stored, never planned again
 		plots.generate()
 		_planned = plots.houses
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
@@ -290,6 +291,8 @@ func refresh(replan := true) -> void:
 			follow_plots(mv)
 			if not SaveGame.pending.is_empty():
 				SaveGame.moved = mv
+	if Play.on:
+		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
 	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
 	_usable = usable
@@ -1436,6 +1439,8 @@ func _keep_clear(list: Array) -> Array:
 		squares.append(service_keep(str(s.kind), s.at, float(Households.cfg.services.clear), int(s.get("turn", 0))))
 	var gone := {}
 	for i in list.size():
+		if list[i].has("pid") or list[i].has("of_pid"):         # R1: a stored plot is never dropped (placing on one asks first and takes its approval back)
+			continue
 		for sq in squares:
 			if Plots._overlap(list[i].poly, sq):
 				gone[i] = true
@@ -3058,6 +3063,8 @@ func stage_demo() -> void:
 
 ## A name for a house that stays the same while the town grows: where it stands.
 static func house_id(h: Dictionary) -> String:
+	if h.has("pid"):                                           # R1: a stored plot's own id
+		return str(h.pid)
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
@@ -5740,6 +5747,7 @@ func _paint(shift: bool) -> void:
 	var n := Play.brush(_usable, _hover, float(Play.cfg.approve.radius), add, func(h: Dictionary) -> int: return owner_town(h.m, true))
 	if n == 0:
 		return
+	Play.fix_plots(_planned)                                  # R1: an approved plot is stored at once
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
 	if add and Play.waiting > 0:
 		refresh(false)                                         # a waiting family moves straight in
