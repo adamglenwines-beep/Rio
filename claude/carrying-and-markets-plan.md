@@ -786,3 +786,8 @@ the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
+
+**For the next roadmap, to discuss with Adam first (do not build in this run):** an overhaul of warehouses, carts
+and mules and locking them to workplaces (Adam, 14 Dec). It includes a fault he saw: `movers.gd` draws a cart for
+every delivery that could go by cart, without counting carts, so a town with one cart shed shows three carts at
+once (mules the same). Carry this paragraph into the handoff. Project note: `claude/next-roadmap-discussion-2026-12-14.md`.
