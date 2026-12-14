@@ -18,8 +18,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then three
-   smaller things from the same play session, R5 to R7).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then four
+   smaller things from the same play session, R5 to R8).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -157,6 +157,28 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   covers the dark strip along the wall foot: find out what that strip is and say so.
   *Done when* a row on a bend has no bare ground or dark strip between its fronts and the lane, in pictures taken
   on the island's slope.
+
+- [ ] **R8 · Every placed building snaps to the road, door facing it.**
+  Adam: "Every placed building should snap to road, with door facing road."
+  Today (v1.147, issue 14: `place_spot`, `can_turn`, `place_turn`): a whole building within `place.snap_m` (6 m) of
+  a lane slides against it, and R / T turn it a quarter turn, square to the map. It never turns itself to face the
+  lane, a lane at an angle leaves it crooked, and `can_turn` leaves out every building with `own_base` (chapel,
+  both churches, store house, mule stable), so only the boat houses, cart shed and olive press can be turned at
+  all. The shrine and the wood store neither snap nor turn.
+  The change: every building the player places from Build, within snap reach of a lane, goes against the lane with
+  its **door side facing the lane**, turned to the **lane's own angle** there (any angle, not quarter turns). The
+  ghost shows it that way before the click. This covers the `own_base` models too: find which side of each model
+  is its door (say so in data, one entry per building) and check its base, terrace and footing still sit right
+  when turned to any angle. Overlap and kept-clear checks must use the turned footprint, not a square to the map.
+  R / T still turn it by hand (Claude's pick: a quarter turn from the facing the game chose), saved with the game.
+  Away from any lane it is placed as now.
+  Not changed: a well; harbour pieces (they face the sea); the osteria (faces its well) and the trade post (faces
+  its dock), unless there is no such thing in reach; stalls on a piazza (Claude's reading: they stand on the paving
+  and are not road buildings; ask Adam at the end whether they should face the piazza's middle or its edge).
+  Buildings already placed in a save keep the way they stand.
+  *Done when* a test places a chapel, a store house, a mule stable, a shrine and a wood store beside a lane that
+  runs at about 30 degrees to the map and each stands square to the lane with its door towards it; R turns one by
+  hand; a save and load keeps every facing; and the review entry has pictures of the chapel and the store house.
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
@@ -317,6 +339,7 @@ roads and changeovers when Movers is on).
 
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); what a lane should do
+tick-box questions for Adam, including: whether carts may cross a piazza's paving (R3); how stalls on a piazza
+should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
