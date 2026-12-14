@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.204 · Change plots by hand"
+const VERSION := "v1.205 · Fewer plots, more plots"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11186,6 +11186,140 @@ func _pe_say(out: PackedStringArray, line: String) -> void:
 	print("Plot edit step: " + line)
 
 
+## Plan G2 (v1.205): Fewer plots and More plots on a run of suggested neighbours, by clicks. Leaves the
+## town as it found it (every change undone by the Undo button).
+func _pe_recut(out: PackedStringArray) -> bool:
+	var W0 := float(PlotEdit.cfg.width_min)
+	var W1 := float(PlotEdit.cfg.width_max)
+	var cand: Array = field._empty.filter(func(h): return field.edit_can_pick(h) and (h.poly as Array).size() == 4 and field.edit_plot_at(h.c) == h)
+	var best := []
+	var best_score := -1
+	for h0 in cand:
+		var run := [h0]
+		var grew := true
+		while grew and run.size() < 4:
+			grew = false
+			for h1 in cand:
+				if not (h1 in run) and PlotEdit.side_by_side(run[-1].poly, h1.poly):
+					run.append(h1)
+					grew = true
+					break
+		if run.size() < 2:
+			continue
+		var t := 0.0
+		for h in run:
+			t += float(h.w)
+		var n0 := run.size()
+		var score := n0 * 10 + (5 if t / float(n0 - 1) <= W1 else 0) + (3 if t / float(n0 + 1) >= W0 else 0)
+		PlotEdit.picked = run.map(func(h): return field.house_id(h))
+		if field.edit_recut_why(-1) != "" or field.edit_recut_why(1) != "":
+			score -= 8
+		PlotEdit.picked = []
+		if score > best_score:
+			best_score = score
+			best = run
+	if best.size() < 2:
+		_pe_say(out, "G2: NO run of side-by-side suggested plots found")
+		return false
+	var ok := true
+	var mid := Vector2.ZERO
+	var corners := [best[0].poly[0], best[-1].poly[1], best[-1].poly[2], best[0].poly[3]]
+	for h in best:
+		mid += (h.c as Vector2) / float(best.size())
+	await _in_look(mid, 46.0)
+	for h in best:
+		await _in_click(_in_at(h.c))
+	for fr in 4:
+		await get_tree().process_frame
+	var widths := func() -> String:
+		var t := PackedStringArray()
+		for id in PlotEdit.picked:
+			var h = _pe_plot(id)
+			t.append("%.2f" % ((h.poly[0] as Vector2).distance_to(h.poly[1]) if h != null else -1.0))
+		return " ".join(t)
+	var even := func() -> bool:
+		var lo := INF
+		var hi := -INF
+		for id in PlotEdit.picked:
+			var h = _pe_plot(id)
+			if h == null or PlotEdit.limits_why(h.poly) != "":
+				return false
+			lo = minf(lo, (h.poly[0] as Vector2).distance_to(h.poly[1]))
+			hi = maxf(hi, (h.poly[0] as Vector2).distance_to(h.poly[1]))
+		return hi - lo < 0.05 and lo >= W0 - 0.01 and hi <= W1 + 0.01
+	var outline := func() -> bool:
+		var first = _pe_plot(PlotEdit.picked[0])
+		var last = _pe_plot(PlotEdit.picked[-1])
+		if first == null or last == null:
+			return false
+		return (first.poly[0] as Vector2).distance_to(corners[0]) < 0.01 and (last.poly[1] as Vector2).distance_to(corners[1]) < 0.01 and (last.poly[2] as Vector2).distance_to(corners[2]) < 0.01 and (first.poly[3] as Vector2).distance_to(corners[3]) < 0.01
+	var start := PlotEdit.picked.size()
+	var fb := _pe_btn("Edit_fewer")
+	var mb := _pe_btn("Edit_more")
+	_pe_say(out, "G2: a run of %d suggested neighbours clicked (widths %s m): Fewer plots is %s ('%s'), More plots is %s ('%s')" % [start, widths.call(), "live" if fb != null and not fb.disabled else "greyed", fb.tooltip_text if fb else "?", "live" if mb != null and not mb.disabled else "greyed", mb.tooltip_text if mb else "?"])
+	ok = ok and start == best.size() and fb != null and mb != null
+	await _pe_shot("g2-1-run-of-%d-picked" % start)
+	# down by one, up by two
+	var want := [start - 1, start, start + 1]
+	var names := ["Edit_fewer", "Edit_more", "Edit_more"]
+	for i in 3:
+		var b := _pe_btn(names[i])
+		if b == null or b.disabled:
+			_pe_say(out, "G2: %s is greyed with %d picked ('%s'): this run cannot show that step" % [names[i], PlotEdit.picked.size(), b.tooltip_text if b else "?"])
+			ok = false
+			break
+		var t0 := Time.get_ticks_msec()
+		await _in_press(names[i])
+		for fr in 5:
+			await get_tree().process_frame
+		var good: bool = PlotEdit.picked.size() == int(want[i]) and even.call() and outline.call()
+		_pe_say(out, "G2: %s clicked: %d plots, still picked, widths %s m, even and inside %.1f to %.1f m %s, outer corners in place %s (re-plan %d ms; the bar says '%s')" % ["Fewer plots" if i == 0 else "More plots", PlotEdit.picked.size(), widths.call(), W0, W1, "yes" if even.call() else "NO", "yes" if outline.call() else "NO", field.replan_ms, field.note])
+		ok = ok and good
+		if i != 1:
+			await _pe_shot("g2-%d-now-%d" % [i + 2 if i == 0 else 3, PlotEdit.picked.size()])
+	# to both limits
+	var guard := 0
+	while _pe_btn("Edit_more") != null and not _pe_btn("Edit_more").disabled and guard < 12:
+		await _in_press("Edit_more")
+		for fr in 5:
+			await get_tree().process_frame
+		guard += 1
+	var most := PlotEdit.picked.size()
+	var more_tip := _pe_btn("Edit_more").tooltip_text if _pe_btn("Edit_more") != null else "?"
+	await _in_press("Edit_more")                              # a click on the greyed button does nothing
+	for fr in 4:
+		await get_tree().process_frame
+	var most_after := PlotEdit.picked.size()
+	var most_even: bool = even.call() and outline.call()
+	guard = 0
+	while _pe_btn("Edit_fewer") != null and not _pe_btn("Edit_fewer").disabled and guard < 12:
+		await _in_press("Edit_fewer")
+		for fr in 5:
+			await get_tree().process_frame
+		guard += 1
+	var least := PlotEdit.picked.size()
+	var fewer_tip := _pe_btn("Edit_fewer").tooltip_text if _pe_btn("Edit_fewer") != null else "?"
+	await _in_press("Edit_fewer")
+	for fr in 4:
+		await get_tree().process_frame
+	_pe_say(out, "G2: More plots pressed until greyed: %d plots ('%s'), a click on it greyed changes nothing %s; Fewer plots pressed until greyed: %d plots of %s m ('%s'), a click on it greyed changes nothing %s" % [most, more_tip, "yes" if most_after == most else "NO", least, widths.call(), fewer_tip, "yes" if PlotEdit.picked.size() == least else "NO"])
+	ok = ok and most_after == most and most_even and PlotEdit.picked.size() == least and even.call() and outline.call() and more_tip.contains("the least is") and (fewer_tip.contains("the most is") or least == 1)
+	# undo it all by the button
+	var undone := 0
+	while _pe_btn("Edit_undo") != null and not _pe_btn("Edit_undo").disabled and undone < 40:
+		await _in_press("Edit_undo")
+		for fr in 4:
+			await get_tree().process_frame
+		undone += 1
+	var back := 0
+	for h in best:
+		var now = field.edit_plot_at(h.c)
+		if now != null and str(now.poly) == str(h.poly):
+			back += 1
+	_pe_say(out, "G2: Undo pressed %d times: the %d plots first suggested are back %s" % [undone, best.size(), "yes" if back == best.size() and PlotEdit.hand.is_empty() else "NO (%d)" % back])
+	return ok and back == best.size() and PlotEdit.hand.is_empty() and field.tool == "edit"
+
+
 func _plotedit_test() -> void:
 	if _pe_before != "":                                      # the second pass, after the save was loaded
 		if Engine.has_meta("pe_two"):
@@ -11367,6 +11501,8 @@ func _plotedit_test() -> void:
 	var back_at = field.edit_plot_at(one.c)
 	_pe_say(out, "Undo pressed %d times: hand-made plots left %d; the first suggestion is back %s" % [undone, PlotEdit.hand.size(), "yes" if back_at != null and str(back_at.poly) == str(first_poly) else "NO"])
 	ok = ok and undone >= 1 and PlotEdit.hand.is_empty() and back_at != null and str(back_at.poly) == str(first_poly)
+	# 3b. plan G2: a run of four neighbours cut again into three, then four, then five, by the bar's buttons
+	ok = (await _pe_recut(out)) and ok
 	# 4. pick four neighbours
 	var runs: Array = field._empty.filter(func(h): return field.edit_can_pick(h) and (h.poly as Array).size() == 4)
 	var chain := []

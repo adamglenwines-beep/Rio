@@ -2620,6 +2620,64 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.205 · Fewer plots, more plots (14 Dec 2026; carrying and markets plan, G2)
+
+- **Two buttons of the Change plots tool now work: "Fewer plots" and "More plots".** Pick two or more
+  suggested plots that stand side by side. **Fewer plots** takes the land of the whole pick and cuts it
+  again into one plot fewer, of even width; press again for one fewer still (12, then 11, then 10).
+  **More plots** goes the other way. This is not Merge: Merge always ends with one plot.
+- **The new plots stay picked**, so you can press again, then Approve or Undo. Undo steps back one press
+  at a time, to what the game first suggested.
+- **How the land is cut.** The front of the run is divided evenly along its length. Each new shared wall
+  runs square to the front, the way the planner cuts its own strips; where that would give a bad shape
+  next to a slanted end wall, the back is divided in the same proportion instead. The four outer corners
+  of the run stay where they are. On the outside of a lane's bend the new front corners step back a
+  little (at most 1.5 m) so that no front reaches into the lane.
+- **Limits.** Fewer plots is greyed when one fewer would make each plot wider than 9.6 m; More plots when
+  one more would make each narrower than 4.0 m. The hover says why ("each plot would be 11.0 m wide, the
+  most is 9.6 m"). The new plots also keep every other limit of a hand-made plot (depth, shortest wall,
+  sharpest corner, no dent) and may not cross a lane, a piazza, a building or another plot.
+- **"Side by side" is read more kindly than in v1.204, for Merge too.** Neighbours the planner makes are
+  often not equally deep, so their back corners do not meet. v1.204 asked for both corners to meet and so
+  refused most runs as "not side by side". Now two plots are neighbours when their fronts meet and their
+  walls run along each other; the backs may step.
+- **A fault found on the way and mended:** a click with the plain pointer on a house whose function had
+  not been set yet raised an error in the house card. The card now reads such a house as a home.
+- **How it is built:** the rule is `recut_plan` and `keep_recut` in `scripts/plot_edit.gd` (no mouse, no
+  drawing); the buttons in `game_ui.gd`; the tool's side in `plot_field.gd` (`edit_recut`). The new plots
+  are hand-made plots like the ones of v1.204, so the planner, the house maker, saving and the new-lane
+  rule treat them the same. Numbers in `data/plot_edit.json` (`front_pull_max`, `recut_slack`). The off
+  switch is the tool's own (`"on": false`, or `--noplotedit`).
+- **Checked:**
+  - `tests/plot_recut_test.gd`: 183 checks, 0 failed. On a straight lane, a bent lane and a lane on a slope:
+    a run taken down by one three times and up by one, then on to both limits; after every press the
+    planner keeps all the new plots, the widths are even and inside the limits, the four outer corners are
+    in place, neighbours share their walls; both refusals with their words; Undo back to the start.
+  - **Reached through the real screen by input events** (`--plotedittest`, a 45-day scripted town, real
+    window: plots clicked, the bar's buttons clicked):
+    - a run of 4 suggested neighbours clicked (widths 6.96 6.00 4.50 4.54 m): Fewer plots is live ('Cut the land of the picked plots again into 3 plots, of even width. This is not Merge.'), More plots is live ('Cut the land of the picked plots again into 5 plots, of even width. This is not Merge.')
+    - Fewer plots clicked: 3 plots, still picked, widths 7.33 7.33 7.33 m, even and inside 4.0 to 9.6 m yes, outer corners in place yes (re-plan 232 ms; the bar says 'Cut again into 3 plots.')
+    - More plots clicked: 4 plots, still picked, widths 5.50 5.50 5.50 5.50 m, even and inside 4.0 to 9.6 m yes, outer corners in place yes (re-plan 232 ms; the bar says 'Cut again into 4 plots.')
+    - More plots clicked: 5 plots, still picked, widths 4.40 4.40 4.40 4.40 4.40 m, even and inside 4.0 to 9.6 m yes, outer corners in place yes (re-plan 231 ms; the bar says 'Cut again into 5 plots.')
+    - More plots pressed until greyed: 5 plots ('Not changed: each plot would be 3.7 m wide, the least is 4.0 m.'), a click on it greyed changes nothing yes; Fewer plots pressed until greyed: 3 plots of 7.33 7.33 7.33 m ('Not changed: each plot would be 11.0 m wide, the most is 9.6 m.'), a click on it greyed changes nothing yes
+    - Undo pressed 5 times: the 4 plots first suggested are back yes
+  - The rest of that test (drag, merge, delete, approve, new lane, rent days, save and load) passed again.
+  - All 62 rule test files: 0 failed.
+- **What got worse, and what is weak (honest).**
+  - **"The same outer outline" holds for the four outer corners, not for every step of the back.** When
+    the old plots were not equally deep, the old back was a staircase; the new plots have straight backs
+    between the new walls, so a little land is gained or lost at the steps (the rule test allows 6% of the
+    run's land; the outer corners never move).
+  - **On the outside of a bend the new fronts stand back a little from the lane** (up to 1.5 m), leaving
+    a thin strip of plain ground. Without that the straight front would reach into the lane.
+  - **The looks of the new plots** (floors, colour) are taken from the old plot nearest in the run, so two
+    new neighbours can start from the same old plot (their random seed is made different).
+  - Each press plans the plots again: 232 to 244 ms in the test town, as in v1.204.
+  - The window test's run was on a straight lane; the bent lane and the slope are covered by the rule test
+    only.
+- **Pictures:** `docs/progress/v1.205/` (1 a run of four picked, 2 Fewer: three, 3 More twice: five, and
+  the three side by side in `four-three-five.jpg`).
+
 ## v1.204 · Change plots by hand (14 Dec 2026; carrying and markets plan, G1)
 
 - **A new tool on the tool bar, "Change plots"**, beside Approve plots. The game suggests plots as before;

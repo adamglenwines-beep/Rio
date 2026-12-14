@@ -225,7 +225,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 0)
 	head.add_child(names)
-	var title := _label(names, (Uses.cfg.uses[h.use].now as String).capitalize(), "big")
+	var title := _label(names, (Uses.cfg.uses[str(h.get("use", "home"))].now as String).capitalize(), "big")
 	title.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.heading) + 5)
 	var tname := str(Towns.book(tid).name) if Towns.on else ""
 	_wrap(_label(names, str(W("sub")) % [tname if tname != "" else "Borgo", level, int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"], "quiet"))
@@ -458,7 +458,7 @@ static func _function_tab(field, h: Dictionary, body: VBoxContainer) -> void:
 	body.add_child(grid)
 	for use in field.function_list():
 		var why := Uses.can(h, use)
-		var b := GameUI.style_button(field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use)), use == h.use)
+		var b := GameUI.style_button(field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use)), use == str(h.get("use", "home")))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var short := str(Uses.cfg.uses[use].pick).get_slice(" (", 0).trim_prefix("A ").trim_prefix("An ")   # the bracket is in the tooltip
 		b.text = " %s " % (short.left(1).to_upper() + short.substr(1))

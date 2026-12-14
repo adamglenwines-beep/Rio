@@ -138,13 +138,14 @@ static func limits_why(poly: Array) -> String:
 ##  lane_dist: (Vector2) -> metres to the nearest lane's middle; half_w: a lane's half width;
 ##  keep_out: outlines of piazzas and placed buildings; others: the other plots' outlines (built, approved
 ##  and suggested, without the plot itself). The front must also have a lane to put the door on, unless
-##  `piazza_front` (a plot that fronts a piazza keeps its front).
-static func clash_why(poly: Array, lane_dist: Callable, half_w: float, keep_out: Array, others: Array, piazza_front := false) -> String:
+##  `piazza_front` (a plot that fronts a piazza keeps its front). `slack` = how far each corner is drawn in
+##  before the test, so that walls that only touch do not count as crossing.
+static func clash_why(poly: Array, lane_dist: Callable, half_w: float, keep_out: Array, others: Array, piazza_front := false, slack := 0.12) -> String:
 	ready()
 	var c := Plots._centre(poly)
 	var small := []
 	for q in poly:
-		small.append((q as Vector2) + (c - q).normalized() * 0.12)
+		small.append((q as Vector2) + (c - q).normalized() * slack)
 	var n := small.size()
 	for e in n:
 		var p: Vector2 = small[e]
@@ -212,6 +213,18 @@ static func moved(h: Dictionary, i: int, to: Vector2) -> Array:
 	return poly
 
 
+## Do two four-cornered plots stand side by side with a shared wall? `p` ends where `q` begins along the
+## front, and q's wall runs along p's (their backs may step: one plot deeper than the other, G2).
+static func side_by_side(p: Array, q: Array) -> bool:
+	ready()
+	var J := float(cfg.join_m)
+	if (p[1] as Vector2).distance_to(q[0]) > J:
+		return false
+	var wall: Vector2 = ((p[2] as Vector2) - (p[1] as Vector2)).normalized()
+	var off: Vector2 = (q[3] as Vector2) - (p[1] as Vector2)
+	return absf(wall.cross(off)) <= J and wall.dot(off) > 0.0
+
+
 ## Can these plots be merged into one? {"why": "" or the reason, "poly": the joined outline, "order": the
 ## plots from one end of the run to the other}. They must be four-cornered and stand side by side with
 ## shared walls; the joined plot must keep the limits.
@@ -229,11 +242,134 @@ static func merge_plan(plots: Array) -> Dictionary:
 	for i in list.size() - 1:
 		var p: Array = list[i].poly
 		var q: Array = list[i + 1].poly
-		if (p[1] as Vector2).distance_to(q[0]) > J or (p[2] as Vector2).distance_to(q[3]) > J:
+		if not side_by_side(p, q):
 			return {"why": say("merge_apart")}
 	var poly := [list[0].poly[0], list[-1].poly[1], list[-1].poly[2], list[0].poly[3]]
 	var why := limits_why(poly)
 	return {"why": why, "poly": poly, "order": list}
+
+
+## ---- cutting a run again (plan G2)
+
+static func _along(line: Array, s: float) -> Array:      # [point, direction] at `s` metres along a line of points
+	var run := 0.0
+	for i in line.size() - 1:
+		var p: Vector2 = line[i]
+		var q: Vector2 = line[i + 1]
+		var l := p.distance_to(q)
+		if s <= run + l or i == line.size() - 2:
+			return [p.lerp(q, clampf((s - run) / maxf(l, 0.0001), 0.0, 1.0)), (q - p).normalized()]
+		run += l
+	return [line[0], Vector2.RIGHT]
+
+
+static func _length(line: Array) -> float:
+	var run := 0.0
+	for i in line.size() - 1:
+		run += (line[i] as Vector2).distance_to(line[i + 1])
+	return run
+
+
+## Where a ray from `from` along `way` first meets a line of points; null if it never does.
+static func _ray_hit(from: Vector2, way: Vector2, line: Array):
+	var best = null
+	var best_t := INF
+	for i in line.size() - 1:
+		var p: Vector2 = line[i]
+		var e: Vector2 = (line[i + 1] as Vector2) - p
+		var den := way.cross(e)
+		if absf(den) < 0.00001:
+			continue
+		var t := (p - from).cross(e) / den
+		var u := (p - from).cross(way) / den
+		if t > 0.05 and u >= -0.002 and u <= 1.002 and t < best_t:
+			best_t = t
+			best = from + way * t
+	return best
+
+
+static func _front_in_lane(a: Vector2, b: Vector2, lane_dist: Callable, half_w: float) -> bool:
+	var m := maxi(2, int(ceil(a.distance_to(b) / 0.5)))
+	for i in range(1, m):
+		if float(lane_dist.call(a.lerp(b, float(i) / m))) < half_w - 0.02:
+			return true
+	return false
+
+
+## Cut the land of a run of side-by-side plots again into `n` plots of even width (plan G2).
+## {"why": "" or the reason, "polys": the new outlines from one end to the other, "order": the old plots in
+## that order, "each": the new width}. The front is divided evenly along its length; each new shared wall
+## runs square to the front, the way the planner's own strips are cut, and where that would make a bad
+## shape (a slanted end wall close by) the back is divided in the same proportion instead. The four outer
+## corners of the run stay where they are. With `lane_dist` and `half_w` given, new front corners on the
+## outside of a lane's bend step back a little so no front reaches into the lane.
+static func recut_plan(plots: Array, n: int, lane_dist := Callable(), half_w := 0.0) -> Dictionary:
+	ready()
+	var m := merge_plan(plots)
+	if not m.has("order"):
+		return {"why": str(m.why)}
+	var order: Array = m.order
+	if n < 1:
+		return {"why": say("merge_one")}
+	var front := [order[0].poly[0]]
+	var backs := [order[0].poly[3]]
+	for h in order:
+		front.append(h.poly[1])
+		if (backs[-1] as Vector2).distance_to(h.poly[3]) > 0.01:
+			backs.append(h.poly[3])                           # the back steps here: one plot is deeper
+		backs.append(h.poly[2])
+	var total := _length(front)
+	var each := total / float(n)
+	if each > float(cfg.width_max) + 0.005:
+		return {"why": say("fewer_wide", _num(each), {"lim": _num(float(cfg.width_max))}), "order": order}
+	if each < float(cfg.width_min) - 0.005:
+		return {"why": say("more_narrow", _num(each), {"lim": _num(float(cfg.width_min))}), "order": order}
+	var inward: Vector2 = (backs[0] as Vector2) - (front[0] as Vector2)
+	var why := ""
+	for mode in 2:
+		var gs := [backs[0]]
+		var fs := [front[0]]
+		var missed := false
+		for k in range(1, n):
+			var at := _along(front, each * k)
+			fs.append(at[0])
+			if mode == 0:
+				var t: Vector2 = at[1]
+				var sq := Vector2(-t.y, t.x)
+				if sq.dot(inward) < 0.0:
+					sq = -sq
+				var hit = _ray_hit(at[0], sq, backs)
+				if hit == null:
+					missed = true
+					break
+				gs.append(hit)
+			else:
+				gs.append(_along(backs, _length(backs) * float(k) / float(n))[0])
+		if missed:
+			why = say("dent")
+			continue
+		fs.append(front[-1])
+		gs.append(backs[-1])
+		# on the outside of a bend a straight front between two new corners would reach into the lane:
+		# the corners between step back along their walls, a little at a time, until the fronts are clear
+		if lane_dist.is_valid():
+			for k in range(1, n):
+				var way: Vector2 = ((gs[k] as Vector2) - (fs[k] as Vector2)).normalized()
+				var pulled := 0.0
+				while pulled < float(cfg.get("front_pull_max", 1.5)) and (_front_in_lane(fs[k - 1], fs[k], lane_dist, half_w) or _front_in_lane(fs[k], fs[k + 1], lane_dist, half_w)):
+					fs[k] = (fs[k] as Vector2) + way * 0.05
+					pulled += 0.05
+		var polys := []
+		why = ""
+		for k in n:
+			var poly := [fs[k], fs[k + 1], gs[k + 1], gs[k]]
+			why = limits_why(poly)
+			if why != "":
+				break
+			polys.append(poly)
+		if why == "":
+			return {"why": "", "polys": polys, "order": order, "each": each}
+	return {"why": why, "order": order}
 
 
 ## ---- changes (each keeps an undo step first)
@@ -285,6 +421,29 @@ static func keep_merged(order: Array, poly: Array) -> String:
 	p["pid"] = id
 	hand[id] = p
 	return id
+
+
+## Put these outlines in place of the plots of a run (in the order recut_plan gave). Returns the new ids.
+## Each new plot takes its looks from the old plot that stood nearest its place in the run.
+static func keep_recut(order: Array, polys: Array) -> Array:
+	for h in order:
+		if bool(h.get("hand", false)) and h.has("pid"):
+			hand.erase(str(h.pid))
+	var ids := []
+	for k in polys.size():
+		var from := clampi(int(floor((float(k) + 0.5) * float(order.size()) / float(polys.size()))), 0, order.size() - 1)
+		var base: Dictionary = (order[from] as Dictionary).duplicate(true)
+		base.erase("pid")
+		base.erase("hand")
+		var p := shape(base, polys[k])
+		p["kind"] = "strip"
+		if p.has("seed"):
+			p["seed"] = (int(p.seed) + k * 7919) % 100000
+		var id := _new_id("hand")
+		p["pid"] = id
+		hand[id] = p
+		ids.append(id)
+	return ids
 
 
 ## Leave these plots' ground bare. Returns how many.

@@ -734,7 +734,7 @@ by this tool (R1 stands).
   and finds the same shapes after a new lane, a rent day and a save and load; and pictures show each step in a
   real town: pick one, pick four, merged, deleted, approved and built.
 
-- [ ] **G2 · Fewer plots and More plots.**
+- [x] v1.205 **G2 · Fewer plots and More plots.**
   With two or more side-by-side plots picked, **Fewer plots** takes the land of the whole pick and cuts it again
   into one plot fewer, evenly; each further press takes one more away (Adam: "if I clicked 12 plots and clicked
   fewer it might turn this into 11, then 10, then 9"). **More plots** goes the other way, one more each press.

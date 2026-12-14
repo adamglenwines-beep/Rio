@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.205 · Fewer plots, more plots (G2)
+- **What:** with two or more side-by-side suggested plots picked, Fewer plots / More plots cut the whole pick's land again into one plot fewer / more, of even width; the new plots stay picked. Greyed with the reason at the 9.6 m and 4.0 m limits. Rule `recut_plan` in `plot_edit.gd`. "Side by side" now allows backs of different depth (Merge too). Mended: the house card's error on a house with no function set.
+- **Checked:** `plot_recut_test.gd` 183 checks (straight, bent, sloped lane); `--plotedittest` PASS by input events (4 -> 3 -> 4 -> 5, both limits refused, a click on a greyed button changes nothing, Undo back); 62 rule files 0 failed.
+- **Worse / weak:** only the four outer corners are kept exactly (a stepped back is straightened); fronts stand back up to 1.5 m on the outside of a bend; the window test's run was on a straight lane.
+- **Would tune next:** keep the back's steps by letting a plot have more than four corners; a higher width limit for hand-made plots (still open from G1).
+
 ### v1.204 · Change plots by hand (G1)
 - **What:** a "Change plots" tool: click suggested plots to pick them (yellow); one picked = drag a corner; several = Merge into 1; Delete leaves bare ground the planner keeps off until asked; Undo; Approve. Limits are their own numbers equal to the planner's. Rules `plot_edit.gd`, data `plot_edit.json`; hand-made plots and bare ground go to the planner with the stored plots; a change re-plans plots only (about 230 ms), no town redraw.
 - **Checked:** `plot_edit_test.gd` 59 checks; `--plotedittest` PASS by input events (pick, drag, red past the limit, undo, pick four, merge, delete, suggest again, approve, new lane, rent days, a family built, save and load); 61 rule files 0 failed.

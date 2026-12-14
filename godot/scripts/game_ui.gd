@@ -803,10 +803,14 @@ func _fill_strip() -> void:
 					update())
 				mb.name = "Edit_merge"
 				mb.disabled = why != ""
-				for g2 in [["Edit_fewer", "Fewer plots"], ["Edit_more", "More plots"]]:
-					var gb := _button(strip_box, str(g2[1]), str(PlotEdit.cfg.words.g2), func(): pass)
+				for g2 in [["Edit_fewer", "Fewer plots", -1], ["Edit_more", "More plots", 1]]:
+					var step := int(g2[2])
+					var gwhy: String = field.edit_recut_why(step)
+					var gb := _button(strip_box, str(g2[1]), PlotEdit.say("recut_tip", PlotEdit.plots_n(mine + step)) if gwhy == "" else PlotEdit.say("refused", "", {"why": gwhy}), func():
+						field.edit_recut(step)
+						update())
 					gb.name = str(g2[0])
-					gb.disabled = true
+					gb.disabled = gwhy != ""
 			if mine > 0:
 				_button(strip_box, "Delete", "Remove the picked plots. The ground stays bare until you ask for plots there again.", func():
 					field.edit_delete()

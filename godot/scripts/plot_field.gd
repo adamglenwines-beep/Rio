@@ -3348,6 +3348,49 @@ func edit_merge() -> String:
 	return ""
 
 
+## Plan G2: can the picked run be cut again into one plot fewer (step -1) or one more (+1)? "" = yes.
+var _recut_memo := {}
+
+func edit_recut_why(step: int) -> String:
+	var key := "%s|%d|%d|%d" % [",".join(PackedStringArray(PlotEdit.picked)), PlotEdit.undo.size(), step, _empty.size()]
+	if _recut_memo.get("key" + str(step), "") == key:
+		return str(_recut_memo["why" + str(step)])
+	var why := _edit_recut_plan(step).why as String
+	_recut_memo["key" + str(step)] = key
+	_recut_memo["why" + str(step)] = why
+	return why
+
+
+func _edit_recut_plan(step: int) -> Dictionary:
+	var mine := edit_picked()
+	var plan := PlotEdit.recut_plan(mine, mine.size() + step, plots.lane_dist, plots.half_w)
+	if str(plan.why) != "":
+		return plan
+	var others := _edit_others(mine)
+	for poly in plan.polys:
+		var why := PlotEdit.clash_why(poly, plots.lane_dist, plots.half_w, plots.keep_out, others, bool(mine[0].get("front", false)), float(PlotEdit.cfg.recut_slack))
+		if why != "":
+			return {"why": why}
+	return plan
+
+
+func edit_recut(step: int) -> String:
+	var plan := _edit_recut_plan(step)
+	if str(plan.why) != "":
+		note = PlotEdit.say("refused", "", {"why": str(plan.why)})
+		_status()
+		return str(plan.why)
+	PlotEdit.snapshot()
+	var ids := PlotEdit.keep_recut(plan.order, plan.polys)
+	replan_plots()
+	PlotEdit.picked = ids
+	_recut_memo.clear()
+	note = PlotEdit.say("recut", PlotEdit.plots_n(ids.size()))
+	_draw_edit()
+	_status()
+	return ""
+
+
 func edit_delete() -> int:
 	var mine := edit_picked()
 	if mine.is_empty():
@@ -3427,7 +3470,7 @@ func edit_hint() -> String:
 func edit_key() -> String:
 	if tool != "edit":
 		return ""
-	return "%s|%s|%d|%s" % [",".join(PackedStringArray(PlotEdit.picked)), PlotEdit.picked_bare, PlotEdit.undo.size(), edit_merge_why() if PlotEdit.picked.size() > 1 else ""]
+	return "%s|%s|%d|%s" % [",".join(PackedStringArray(PlotEdit.picked)), PlotEdit.picked_bare, PlotEdit.undo.size(), (edit_merge_why() + edit_recut_why(-1) + edit_recut_why(1)) if PlotEdit.picked.size() > 1 else ""]
 
 
 func _edit_outline(mb: MeshBuilder, poly: Array, half: float, y: float, col: Color) -> void:
