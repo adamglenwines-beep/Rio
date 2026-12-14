@@ -431,7 +431,7 @@ Today: 1 cart per cart shed, used before mules, only along a way with no steps f
 Steps end up on most lanes, so carts are rarely useful. Between towns there are boat routes and, since C3, land
 routes; a land route ignores lanes and roads and never uses a cart (see D3).
 
-- [ ] **D1 · A cart road the player draws on purpose.**
+- [x] v1.194 **D1 · A cart road the player draws on purpose.**
   A second road tool beside the lane tool. A cart road never gets steps. It is refused where the ground is too
   steep, on **two** checks (Adam: "exactly the way it is" on the maps):
   - the road's own climb is more than 1 m per 5 m along (0.2); or

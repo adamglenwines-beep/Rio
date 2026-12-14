@@ -82,16 +82,17 @@ func _init() -> void:
 	cfg = JSON.parse_string(f.get_as_text())
 	half_w = float(cfg.lane.width) * 0.5
 	for p in saved:
-		paths.append({"id": _next_id, "pts": (p.pts as Array).duplicate(), "closed": p.closed})
+		paths.append({"id": _next_id, "pts": (p.pts as Array).duplicate(), "closed": p.closed, "cart": bool(p.get("cart", false))})
 		_next_id += 1
 
 
 # ---------------------------------------------------------------- editing the paths
 
-func add_path(pts: Array, closed := false) -> void:
+## `cart` (carts plan D1) = a cart road: a lane that never gets steps.
+func add_path(pts: Array, closed := false, cart := false) -> void:
 	if pts.size() < 2:
 		return
-	paths.append({"id": _next_id, "pts": pts.duplicate(), "closed": closed})
+	paths.append({"id": _next_id, "pts": pts.duplicate(), "closed": closed, "cart": cart})
 	_next_id += 1
 	_save()
 
@@ -125,7 +126,7 @@ func load_example(name: String) -> bool:
 func _save() -> void:
 	saved.clear()
 	for p in paths:
-		saved.append({"pts": (p.pts as Array).duplicate(), "closed": p.closed})
+		saved.append({"pts": (p.pts as Array).duplicate(), "closed": p.closed, "cart": bool(p.get("cart", false))})
 
 
 ## The nearest point on any lane's centre line: {"path": index, "point": Vector2, "dist": d}.
@@ -403,6 +404,7 @@ func generate() -> void:
 			if (joins[pi0] as Dictionary).has(-1):
 				pts.push_back(joins[pi0][-1])
 		lines.append(_line(smooth(pts, closed, step), closed))
+		lines[-1]["cart"] = bool(p.get("cart", false))          # carts plan D1
 	_raster()
 	_put_fixed()
 	_wedge_houses()

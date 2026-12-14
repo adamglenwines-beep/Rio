@@ -110,7 +110,7 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 			var s0 := maxf(0.0, mid - span * 0.5)
 			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
 			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
-			_link(first + i - 1, first + i, g)
+			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
 		if L.get("closed", false) and pts.size() > 2:
 			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
 	# junctions: points of different lanes within `join` of each other

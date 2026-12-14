@@ -2620,6 +2620,57 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.194 · Cart roads (14 Dec 2026; carrying and markets plan, D1)
+
+- **A second road tool.** The tool bar has **Cart road** beside Roads. It draws a lane that **never gets
+  steps**, so a cart can always use it. Same width as a lane, free like a lane, and plots appear beside it
+  like a lane. Ordinary lanes keep their automatic steps; a lane that happens to have none still carries carts.
+- **Where it may go: two checks**, made on the island's own ground smoothed over 5 m:
+  the road's own climb may not be more than 1 m in 5 m, and the hillside it sits on may not be steeper than
+  0.35. So on gentle ground it runs any way; on middling ground only across the slope; on steep ground not at
+  all. No ledge is cut into a hillside.
+- **The ground is shaded while the tool is picked:** green (any way), amber (only across the slope), red (too
+  steep). The shading goes when the tool is put away.
+- **While drawing,** the part of a stretch that breaks a check turns **red**, the panel says why ("Too steep
+  for a cart: this stretch climbs 1 m in 1.3 m ... Go across the slope instead of up it."), and a click
+  there adds no point. Otherwise the panel gives the road's length and steepest climb so far. Cart roads
+  already drawn are marked with a pale line while the tool is picked.
+- **The method and numbers are those of `tools/island/cart_road_map.py`**, which made Adam's maps; they are in
+  `data/cart_roads.json` (`grade` 0.2, `cross` 0.35, `smooth` 5). The rules are in the new
+  `scripts/cart_roads.gd` (no drawing in it): `map`, `shares`, `klass`, `check`, `check_line`, `route`, `thin`.
+- **How it is kept.** A path has a `cart` mark (`Plots.add_path(pts, closed, cart)`), kept in a save. A cart
+  road's surface follows the ground along its middle, smoothed over 5 m; `Households.set_lanes` counts every
+  piece of it as passable for a cart.
+- **Reached through the real menu by input events: yes.** `--cartroadtest`, in a real window, sends only
+  mouse and key events. On a bare new game: the Cart road button was clicked and picked the tool; the shading
+  drawn was green / amber / red 10.5 / 13.9 / 75.6 per cent on Capraia (the script: 10 / 14 / 76), 34.1 / 13.9 /
+  52.0 on Giannutri (34 / 14 / 53) and 29.1 / 18.4 / 52.4 on Palmaria (29 / 19 / 53); a road straight up the
+  hill behind Porto Vecchio (40 m along, 14 m up) was refused with no point added; then the Capraia road from
+  Porto Vecchio to Cala del Ceppo was drawn with 8 clicks and Enter: **155 m as built (the script: about
+  152 m), never above 4.6 m, steepest 1 m in 6 m, no piece a cart cannot pass.** Esc put the tool away and the
+  shading went. The same test in the scripted town at day 20 also passes: there the road starts 53 m along the route, clear of the piazza (no lane may cross its paving), and 98 m of cart road were drawn with 5 clicks.
+- **Rule test** `tests/cart_roads_test.gd` (19 checks): by the script's own rule the Capraia road is 152 m
+  (top 5.3 m) and the Giannutri road 78 m; on Palmaria no road joins Terrizzo and Pozzale; by the tool's
+  rule they are 156 m and 80 m, and every stretch passes the tool's check.
+- **Off switch.** Test tools, "Cart road tool", or `--nocartroads`: the button is gone; cart roads already
+  drawn stay and still carry carts.
+- **Checked.** Every rule test 0 failed (53 files; the interface test now expects seven tools); fresh-start
+  game PASS; save test with a cart road PASS (the road is there after loading and the next five days match).
+- **Readings taken (Adam to confirm).** The tool is its own button in the tool bar, not a choice inside Roads.
+  The checks are made every metre along a stretch, on ground values read between the grid points; the map
+  script checked whole grid steps, so the tool is a touch stricter (156 m against 152 m). The road is checked
+  where it is clicked; the gentle curve the game then draws through the clicks is not checked again. A cart
+  road may not cross a piazza's paving, like any lane. The tool works only on the islands, not on the old test
+  grounds.
+- **Not done / honest notes.** A cart road looks exactly like a lane once the tool is put away (the pale line
+  shows only while the tool is picked). The shading is squares of 2 m, so its edges are stepped. The best road
+  on Capraia sits right at the limit, so a click a few centimetres off can be refused: the test's clicks were
+  worked out a little inside the limits. Carts do not yet change over to mules at a store house (D2), and
+  routes between towns do not yet use the road (D3), so this road carries carts only for deliveries that start
+  and end on it or on step-free lanes joined to it. Houses still get plots along a cart road.
+- **Pictures:** `docs/progress/v1.194/` (1 the shading on Capraia, 2 the road refused straight uphill, 3 while
+  drawing, 4 the finished road, 5 drawing in the scripted town).
+
 ## v1.193 · Food is carried first (14 Dec 2026; carrying and markets plan, C2)
 
 - **The rule.** On a day with too little carrying, the shared carriers (carts, roaming mules, porters) take jobs

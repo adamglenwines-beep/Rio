@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.194 · Cart roads (D1)
+- **What:** a Cart road tool beside Roads: a lane with no steps, refused where too steep (climb over 1 in 5, or hillside over 0.35), red stretch and reason while drawing, ground shaded green / amber / red while the tool is picked.
+- **Checked:** `--cartroadtest` in a real window by input events: PASS (shading shares within 1.5 points of the map script on all three islands; uphill road refused; the Capraia road drawn in 8 clicks, 155 m, top 4.6 m). `cart_roads_test.gd` 19 checks (152 m and 78 m by the script's rule; Palmaria not joined). Every rule test 0 failed (53 files); fresh-start game PASS; save test with a cart road PASS.
+- **Readings:** own tool-bar button; checked every metre (a touch stricter than the script); only the clicked line is checked, not the smoothed curve.
+- **Worse / not done:** a cart road looks like a lane once the tool is away; shading is in 2 m squares.
+- **Would tune next:** a different surface for cart roads (ruts, or a lighter gravel), and D2 so carts hand over at store houses.
+
 ### v1.193 · Food is carried first (C2)
 - **What:** on a day short of carrying, shared carriers take food for the stalls, then building materials and houses going up, then everything else. No player setting. A day with enough carrying is unchanged.
 - **Checked:** `carry_order_test.gd` 21 checks; `--carryordertest` at day 60 with carriers at a quarter: food sold to 73 families in order, 1 with no order; every rule test 0 failed (52 files); fresh-start game PASS; save test PASS.

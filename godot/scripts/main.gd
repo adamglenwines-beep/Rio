@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.193 · Food is carried first"
+const VERSION := "v1.194 · Cart roads"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1666,6 +1666,20 @@ func _ready() -> void:
 			_mulelock_test()
 		if arg == "--carryordertest" and field:               # mules plan C2 (v1.193): with --freshstart: a day short of carrying, with no order and in order
 			_carryorder_test()
+		if arg == "--cartroadonly" and field and not Engine.has_meta("cro_done"):   # carts plan D1: for --savetest: a cart road along the far half of the Capraia shore, put in by the script
+			Engine.set_meta("cro_done", true)
+			var S0: Dictionary = Island.isles[0].cfg.sites
+			var k0: Array = S0.keys()
+			var r0: Dictionary = CartRoads.route(0, Vector2(S0[k0[0]].at[0], S0[k0[0]].at[1]), Vector2(S0[k0[1]].at[0], S0[k0[1]].at[1]))
+			var far: Array = (r0.pts as Array).slice((r0.pts as Array).size() / 2)
+			field.plots.add_path(CartRoads.thin(far), false, true)
+			field.refresh()
+			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
+		if arg == "--cartroadtest" and field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
+			_cartroad_test()
+		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
+			CartRoads.ready()
+			CartRoads.cfg.on = false
 		if arg == "--nocarryorder":                           # mules plan C2: first come, first carried, as before v1.193
 			Carrying.ready()
 			Carrying.cfg.order.on = false
@@ -6685,9 +6699,13 @@ func _save_sum() -> String:
 			drawn[int(hq.get("level", 1))] = int(drawn.get(int(hq.get("level", 1)), 0)) + 1
 	var dk: Array = drawn.keys()
 	dk.sort()
+	var carts := 0                                            # carts plan D1: cart roads, listed only when there are any
+	for pa in field.plots.paths:
+		carts += 1 if bool(pa.get("cart", false)) else 0
+	var cart_note := (" | cart roads %d" % carts) if carts > 0 else ""
 	return "drawn at %s | level map %s | paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
 		str(dk.map(func(k): return "L%d=%d" % [k, drawn[k]])), str(lmap.hash()), field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
-		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw)]
+		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw) + cart_note]
 
 
 ## Issue 12 (v1.142): the families' levels by house, as "x,z=level,level;..." sorted by place,
@@ -8185,6 +8203,170 @@ func _carryorder_test() -> void:
 		Carrying.cfg[k] = keep[k]
 	field.refresh(false)
 	print("Carry order test: %s:\n  %s" % ["PASS" if ok else ("FAIL" if short else "FAIL (the day was not short of carrying; try a smaller --carrycut=)"), "\n  ".join(notes)])
+	get_tree().quit()
+
+
+## Carts plan D1 (v1.194): the Cart road tool, driven by input events only (a real window). The tool is picked
+## from the tool bar; the ground shading is checked against the map script's shares; a road straight up the
+## hill behind Porto Vecchio is refused; then the Capraia road (Porto Vecchio to Cala del Ceppo) is drawn click
+## by click along the route the rules work out, and finished with Enter. The script moves the camera and reads.
+func _cartroad_test() -> void:
+	if Engine.has_meta("cr_done"):
+		return
+	Engine.set_meta("cr_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var shots := ""
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--cartshots="):
+			shots = wa.trim_prefix("--cartshots=")
+	var shot := func(tag: String) -> void:
+		if shots != "":
+			for i in 4:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(shots + tag + ".png")
+	for i in 6:
+		await get_tree().process_frame
+	# 1. the tool, from the tool bar
+	var paths0: int = field.plots.paths.size()
+	var btn := field.game_ui.find_child("Tool_cart", true, false) as Control
+	var there: bool = btn != null and btn.is_visible_in_tree()
+	if there:
+		await _in_click(btn.get_global_rect().get_center())
+		for i in 4:
+			await get_tree().process_frame
+	var picked: bool = there and field.tool == "draw" and field.cart_mode
+	var shade: MeshInstance3D = field.cart_shade
+	var shaded: bool = shade != null and shade.visible and int(shade.get_meta("squares", 0)) > 1000
+	ok = ok and picked and shaded
+	out.append("tool bar: the Cart road button is %s; a click %s; the ground shading is %s (%d squares)" % ["there" if there else "MISSING", "picks the tool" if picked else "DOES NOT PICK IT", "shown" if shaded else "NOT SHOWN", int(shade.get_meta("squares", 0)) if shade != null else 0])
+	# 2. the shading against the map script
+	var want := {"capraia": [10.0, 14.0, 76.0], "giannutri": [34.0, 14.0, 53.0], "palmaria": [29.0, 19.0, 53.0]}
+	var drawn: Dictionary = shade.get_meta("drawn", {}) if shade != null else {}
+	for nm in want:
+		var d: Array = drawn.get(nm, [0, 0, 0])
+		var all := maxf(1.0, float(d[0] + d[1] + d[2]))
+		var sh := [100.0 * d[0] / all, 100.0 * d[1] / all, 100.0 * d[2] / all]
+		var near := true
+		for k in 3:
+			near = near and absf(float(sh[k]) - float(want[nm][k])) <= 4.0
+		ok = ok and near
+		out.append("shading drawn on %s: green %.1f, amber %.1f, red %.1f per cent (the script: %d / %d / %d): %s" % [nm, sh[0], sh[1], sh[2], int(want[nm][0]), int(want[nm][1]), int(want[nm][2]), "matches" if near else "DOES NOT MATCH"])
+	var S: Dictionary = Island.isles[0].cfg.sites
+	var keys: Array = S.keys()
+	var a := Vector2(S[keys[0]].at[0], S[keys[0]].at[1])
+	var b := Vector2(S[keys[1]].at[0], S[keys[1]].at[1])
+	cam.set_view({"target": Vector3((a.x + b.x) * 0.5 - 30.0, 10.0, (a.y + b.y) * 0.5), "yaw": 0.0, "pitch": -80.0, "dist": 330.0, "fov": 50.0})
+	await shot.call("1-shading")
+	var keep_grade := float(CartRoads.cfg.grade)                 # the clicks are worked out a little inside the limits, since a mouse click lands a few centimetres off
+	var keep_cross := float(CartRoads.cfg.cross)
+	CartRoads.cfg.grade = keep_grade - 0.02
+	CartRoads.cfg.cross = keep_cross - 0.02
+	var route: Dictionary = CartRoads.route(0, a, b)
+	var pts: Array = CartRoads.thin(route.pts)
+	CartRoads.cfg.grade = keep_grade
+	CartRoads.cfg.cross = keep_cross
+	var wells := []                                             # in a town the road starts clear of the piazza: no lane may cross its paving (R4)
+	for sv in field.services:
+		if Towns.has_piazza(str(sv.kind)):
+			wells.append(sv.at)
+	if not wells.is_empty():
+		var full: Array = route.pts
+		var from_i := 0
+		for k in full.size():
+			var clear := true
+			for w in wells:
+				clear = clear and (full[k] as Vector2).distance_to(w) > 45.0
+			if clear:
+				from_i = k
+				break
+		pts = CartRoads.thin(full.slice(from_i))
+		out.append("a town stands here, so the road starts %d m along the route, clear of the piazza" % from_i)
+	if pts.size() < 2:
+		print("Cart road test: FAIL the rules find no road between %s and %s" % [keys[0], keys[1]])
+		get_tree().quit()
+		return
+	# 3. straight up the hill behind Porto Vecchio: refused
+	var up: Vector2 = pts[0]
+	var best := 0.0
+	for k in 16:
+		var q: Vector2 = (pts[0] as Vector2) + Vector2.from_angle(TAU * k / 16.0) * 40.0
+		var g := CartRoads.ground(q)
+		if not is_inf(g.x) and g.x > best:
+			best = g.x
+			up = q
+	await _in_look(((pts[0] as Vector2) + up) * 0.5, 70.0)
+	await _in_click(_in_at(pts[0]))
+	var started: bool = field.drawing.size() == 1
+	await _in_move(_in_at(up))
+	for i in 3:
+		await get_tree().process_frame
+	var red_words := _b5_hint()
+	await shot.call("2-refused-uphill")
+	await _in_click(_in_at(up))
+	for i in 3:
+		await get_tree().process_frame
+	var must_refuse: bool = not bool(CartRoads.check(pts[0], up).ok)
+	var refused: bool = started and field.drawing.size() == 1 and field.plots.paths.size() == paths0 and red_words.contains("steep")
+	if not must_refuse:                                          # (in the town run the start may have no steep hill beside it)
+		refused = started
+		await _in_key(KEY_BACKSPACE)
+		await _in_key(KEY_BACKSPACE)
+		await _in_click(_in_at(pts[0]))
+	ok = ok and refused
+	out.append("straight up the hill behind Porto Vecchio (40 m along, %.0f m up): %s; the panel says '%s'" % [best, "refused, no point added" if refused else "NOT REFUSED", red_words])
+	# 4. the road itself, click by click
+	var added := 1
+	for k in range(1, pts.size()):
+		await _in_look(pts[k], 60.0)
+		await _in_click(_in_at(pts[k]))
+		for i in 2:
+			await get_tree().process_frame
+		if field.drawing.size() == added + 1:
+			added += 1
+		else:
+			out.append("click %d was refused: '%s'" % [k + 1, _b5_hint()])
+		if k == pts.size() / 2:
+			await _in_move(_in_at(((pts[k] as Vector2) + (pts[k + 1] as Vector2)) * 0.5))
+			await shot.call("3-drawing")
+	var said := _b5_hint()
+	var all_in: bool = added == pts.size() and field.drawing.size() == pts.size()
+	await _in_key(KEY_ENTER)
+	for i in 8:
+		await get_tree().process_frame
+	var made: bool = field.plots.paths.size() == paths0 + 1 and bool(field.plots.paths[-1].get("cart", false))
+	ok = ok and all_in and made
+	out.append("the Capraia road: %d clicks from %s to %s, %d taken; the panel said '%s'; Enter %s" % [pts.size(), keys[0], keys[1], added, said, "made a cart road" if made else "MADE NO CART ROAD: " + _b5_hint()])
+	if made:
+		var li: int = field.plots.paths.size() - 1
+		var line: PackedVector2Array = field.plots.lines[li].pts
+		var ys: PackedFloat32Array = field.lane_ys[li]
+		var length := 0.0
+		var top := -INF
+		var steepest := 0.0
+		for i in range(1, line.size()):
+			length += line[i].distance_to(line[i - 1])
+			top = maxf(top, ys[i])
+		for i in range(8, line.size()):                         # over 4 m of road, as a cart feels it
+			steepest = maxf(steepest, absf(ys[i] - ys[i - 8]) / maxf(0.01, 4.0))
+		var hh2 = Households.new()
+		hh2.set_lanes(field.households_town().lanes)
+		var blocked := 0
+		for nb in hh2._nb:
+			for g in nb[2]:
+				blocked += 1 if float(g) > float(Carrying.cfg.cart_grade) + 0.0001 else 0
+		var joined: bool = line[0].distance_to(pts[0]) < 3.0 and line[line.size() - 1].distance_to(pts[-1]) < 3.0
+		ok = ok and joined and blocked == 0 and (absf(length - 152.0) <= 15.0 or not wells.is_empty()) and top <= 8.0
+		out.append("as built: %.0f m long (the script: about 152 m), highest point %.1f m, steepest 4 m of it 1 m in %.0f m; pieces a cart cannot pass: %d; it runs from town site to town site: %s" % [length, top, 1.0 / maxf(steepest, 0.001), blocked, "yes" if joined else "NO"])
+		await _in_key(KEY_ESCAPE)
+		cam.set_view({"target": Vector3((a.x + b.x) * 0.5, 4.0, (a.y + b.y) * 0.5), "yaw": 60.0, "pitch": -50.0, "dist": 190.0, "fov": 50.0})
+		for i in 6:
+			await get_tree().process_frame
+		await shot.call("4-built")
+		var hidden: bool = field.tool == "select" and not field.cart_shade.visible
+		ok = ok and hidden
+		out.append("Esc puts the tool away and the shading goes: %s" % ("yes" if hidden else "NO"))
+	print("Cart road test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

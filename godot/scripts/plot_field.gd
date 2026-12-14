@@ -383,7 +383,7 @@ func households_town() -> Dictionary:
 		var ys := []
 		if hill and li < lane_ys.size():
 			ys = Array(lane_ys[li])
-		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed})
+		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
 	var houses := []
 	var _real := []
 	for hi in plots.houses.size():
@@ -442,7 +442,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 			var ys := []
 			if hill and li < lane_ys.size():
 				ys = Array(lane_ys[li])
-			lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed})
+			lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
 		households.set_lanes(lanes)
 		for s in services:
 			if Towns.is_well(str(s.kind)):
@@ -5016,16 +5016,18 @@ func _lane_heights() -> void:
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
 		var raw := PackedFloat32Array()
+		var is_cart := bool(ln.get("cart", false))               # carts plan D1: a cart road rides the ground along its middle, smoothed over about 5 m
 		for i in pts.size():
 			var a := pts[i] - nrm[i] * hw
 			var b := pts[i] + nrm[i] * hw
-			raw.append(maxf(height(pts[i].x, pts[i].y), maxf(height(a.x, a.y), height(b.x, b.y))))
+			raw.append(height(pts[i].x, pts[i].y) if is_cart else maxf(height(pts[i].x, pts[i].y), maxf(height(a.x, a.y), height(b.x, b.y))))
 		var ys := PackedFloat32Array()
 		var n := raw.size()
+		var reach := 5 if is_cart else 3
 		for i in n:
 			var sum := 0.0
 			var cnt := 0
-			for j in range(i - 3, i + 4):
+			for j in range(i - reach, i + reach + 1):
 				var jj := posmod(j, n - 1) if ln.closed else j
 				if jj >= 0 and jj < n:
 					sum += raw[jj]
@@ -6775,7 +6777,7 @@ func _draw_lanes() -> void:
 			# the height at each end of this half-metre piece: sloping on a ramp, level on a step
 			var ya: float = ys[i]
 			var yb: float = ys[i + 1]
-			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE
+			var stepped: bool = absf(yb - ya) / maxf(a.distance_to(b), 0.01) > STEP_GRADE and not bool(plots.lines[pi].get("cart", false))   # carts plan D1: a cart road is never built as steps
 			if stepped:
 				ya = (ya + yb) * 0.5
 				yb = ya
@@ -7147,9 +7149,22 @@ func _draw_preview() -> void:
 				pts.append(sn.point)
 			_dot(mb, sn.point, 1.5 if sn.kind != "free" else 0.9,
 				Color(1.0, 0.85, 0.2, 0.95) if sn.kind != "free" else Color(1, 1, 1, 0.9))
+		if cart_mode:                                           # carts plan D1: the cart roads already there, marked while the tool is picked
+			for li in mini(plots.lines.size(), plots.paths.size()):
+				if bool(plots.paths[li].get("cart", false)):
+					_ribbon(mb, plots.lines[li].pts, 0.35, 0.3, Color(1.0, 0.95, 0.55, 0.9))
+			if _hover_ok and drawing.is_empty():
+				note = cart_refusal([], _hover)
 		if pts.size() >= 2:
 			var rr := route_round(pts, closing)                     # R2: the preview is the lane as it will really run
 			_ribbon(mb, Plots.smooth(rr.pts, closing, 0.5), hw, 0.1, Color(1, 1, 1, 0.45))
+			if cart_mode:
+				note = "" if (rr.bad as Array).is_empty() else _route_why(rr)   # the reason stays in the panel while the stretch is red
+				if note == "":
+					var cl := CartRoads.check_line(rr.pts)
+					note = "Cart road so far: %.0f m, steepest climb 1 m in %.0f m. Enter or a right-click finishes." % [_path_len(rr.pts), 1.0 / maxf(float(cl.climb), 0.02)]
+				if game_ui and game_ui.strip_hint:
+					game_ui.strip_hint.text = tool_hint()
 			for bad in rr.bad:                                      # no way round: red, and the path cannot be finished
 				_ribbon(mb, PackedVector2Array([bad[0], bad[1]]), hw, 0.16, Color(0.95, 0.15, 0.1, 0.75))
 		for p in drawing:
@@ -7323,12 +7338,21 @@ func _click() -> void:
 				_draw_preview()
 				_status()
 				return
-			plots.add_path(rc.pts, true)
+			plots.add_path(rc.pts, true, cart_mode)
 			drawing = []
 			refresh()
 			return
 		if not drawing.is_empty() and (drawing[-1] as Vector2).distance_to(sn.point) < float(plots.cfg.lane.min_point_gap):
 			return                                    # a second click on the same spot
+		if cart_mode:                                           # carts plan D1: a stretch too steep for a cart is refused where it is clicked
+			var cw := cart_refusal(drawing, sn.point)
+			if cw != "":
+				note = cw
+				if game_ui:
+					game_ui.toast(cw)
+				_draw_preview()
+				_status()
+				return
 		drawing.append(sn.point)
 		# ending on an existing lane finishes the path there (a junction)
 		if drawing.size() >= 2 and sn.kind != "free":
@@ -7657,7 +7681,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		if bool(Carrying.cfg.get("locks", true)) and Play.on:
 			body.text += "\n" + mule_lock_lines(int(s.get("town", 0)))
 	if s.kind == "cart_shed":                                  # C2
-		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
+		body.text = "%d cart is kept here. It carries the most of all, before any mule or porter, but only along lanes with no steps: a lane steeper than %d cm a metre is built as steps. A cart road (the Cart road tool) never has steps." % [int(Carrying.cfg.carts_per_shed), roundi(float(Carrying.cfg.cart_grade) * 100.0)]
 		body.text += "\n" + Carrying.words(carry_tally(int(s.get("town", 0))))
 	var store_links := []
 	var store_mine := {}
@@ -8358,7 +8382,7 @@ func finish_path() -> void:
 			_draw_preview()
 			_status()
 			return
-		plots.add_path(r.pts, false)
+		plots.add_path(r.pts, false, cart_mode)
 	drawing = []
 	refresh()
 
@@ -8372,7 +8396,118 @@ var _route_obs = null                       # what a lane may not cross, worked 
 static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
 
 func route_round(pts: Array, closed := false) -> Dictionary:
-	return _no_paving(_route_round(pts, closed), closed)
+	return _cart_rule(_no_paving(_route_round(pts, closed), closed), closed)
+
+
+## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
+var cart_mode := false
+var cart_shade: MeshInstance3D = null       # the green / amber / red shading of the ground, shown while the tool is picked
+var _cart_shade_for := ""
+
+## D1: with the Cart road tool, every stretch of the route that breaks a check is added to its "bad"
+## stretches (shown red, the path not kept) and "cart" holds the words.
+func _cart_rule(r: Dictionary, closed: bool) -> Dictionary:
+	if not cart_mode or (r.pts as Array).size() < 2:
+		return r
+	var pts: Array = (r.pts as Array).duplicate()
+	if closed:
+		pts.append(pts[0])
+	var c := CartRoads.check_line(pts)
+	if not bool(c.ok):
+		r = r.duplicate()
+		r["bad"] = (r.bad as Array) + (c.bad as Array)
+		if not r.has("paving") or not bool(r.paving):
+			r["cart"] = CartRoads.words(c)
+	return r
+
+
+func _path_len(pts: Array) -> float:
+	var d := 0.0
+	for i in range(1, pts.size()):
+		d += (pts[i - 1] as Vector2).distance_to(pts[i])
+	return d
+
+
+## D1: why a cart road cannot go on from the points drawn so far to `to` ("" = it can).
+func cart_refusal(so_far: Array, to: Vector2) -> String:
+	CartRoads.ready()
+	if so_far.is_empty():
+		var kind := CartRoads.klass(to)
+		return str(CartRoads.cfg.words.sea) if kind == 0 else (str(CartRoads.cfg.words.start) if kind == 3 else "")
+	var c := CartRoads.check(so_far[-1], to)
+	return "" if bool(c.ok) else CartRoads.words(c)
+
+
+## D1: pick the Cart road tool (true) or the plain lane tool (false).
+func set_cart_mode(v: bool) -> void:
+	cart_mode = v and CartRoads.on and land == "island"      # the rule reads the islands' own ground
+	drawing = []
+	_cart_shade_show()
+
+
+## D1: the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road
+## may run any way, amber where only across the slope, red where not at all. One flat-coloured square
+## every `shade.cell` metres, laid a little over the ground; made when first wanted.
+func _cart_shade_show() -> void:
+	var want: bool = cart_mode and tool == "draw" and land == "island" and CartRoads.on
+	if not want:
+		if cart_shade:
+			cart_shade.visible = false
+		return
+	var key := "%d|%s" % [Island.isles.size(), str(CartRoads.cfg.shade)]
+	if cart_shade == null or _cart_shade_for != key:
+		if cart_shade:
+			cart_shade.queue_free()
+		_cart_shade_for = key
+		var Z: Dictionary = CartRoads.cfg.shade
+		var cols := [Color(), Color(Z.green[0], Z.green[1], Z.green[2], Z.green[3]), Color(Z.amber[0], Z.amber[1], Z.amber[2], Z.amber[3]), Color(Z.red[0], Z.red[1], Z.red[2], Z.red[3])]
+		var stride := maxi(1, int(Z.cell))
+		var lift := float(Z.lift)
+		var verts := PackedVector3Array()
+		var colours := PackedColorArray()
+		var drawn := {}                                          # island -> squares drawn green, amber, red (for the tests)
+		for i in Island.isles.size():
+			var M := CartRoads.map(i)
+			drawn[str(Island.isles[i].name)] = [0, 0, 0]
+			var m: int = M.n
+			var cls: PackedByteArray = M.cls
+			var half_c := float(stride) * float(Island.isles[i].cell) * 0.5
+			for row in range(0, m, stride):
+				for c in range(0, m, stride):
+					var kind := int(cls[row * m + c])
+					if kind == 0:
+						continue
+					var p := CartRoads.spot(i, row, c)
+					var col: Color = cols[kind]
+					drawn[str(Island.isles[i].name)][kind - 1] += 1
+					var q := [Vector2(p.x - half_c, p.y - half_c), Vector2(p.x + half_c, p.y - half_c), Vector2(p.x + half_c, p.y + half_c), Vector2(p.x - half_c, p.y + half_c)]
+					var v := []
+					for qq in q:
+						v.append(Vector3(qq.x, maxf(height(qq.x, qq.y), 0.0) + lift, qq.y))
+					for t in [0, 1, 2, 0, 2, 3]:
+						verts.append(v[t])
+						colours.append(col)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_COLOR] = colours
+		var mesh := ArrayMesh.new()
+		if not verts.is_empty():
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		cart_shade = MeshInstance3D.new()
+		cart_shade.name = "CartShade"
+		cart_shade.mesh = mesh
+		cart_shade.material_override = mat
+		cart_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cart_shade.set_meta("squares", verts.size() / 6)
+		cart_shade.set_meta("drawn", drawn)
+		add_child(cart_shade)
+	cart_shade.visible = true
 
 
 ## R4 (v1.176, Adam: "it's just not needed"): no lane across a piazza's paving. A path may start or end at a
@@ -8407,6 +8542,8 @@ func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 
 ## What to tell the player when a path cannot be finished.
 func _route_why(r: Dictionary) -> String:
+	if r.has("cart"):                                         # carts plan D1
+		return str(r.cart)
 	if bool(r.get("paving", false)):
 		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
 	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."
@@ -8487,6 +8624,7 @@ func set_tool(t: String) -> void:
 	if place_btn:
 		place_btn.text = (" » Place: %s " if tool == "place" else " Place: %s ") % place_text()
 	note = ""
+	_cart_shade_show()
 	_draw_preview()
 	_status()
 
@@ -8641,6 +8779,14 @@ func _ui() -> void:
 		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
 		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
 		refresh(false))
+	var cr_btn: Button
+	cr_btn = _button(more_box, " Cart road tool: %s " % ("on" if CartRoads.on else "off"), "Carts plan D1: a second road tool that draws a cart road: no steps, refused where too steep for a cart, the ground shaded green / amber / red while it is picked. Off = the tool is not in the tool bar; cart roads already drawn stay", func():
+		CartRoads.cfg.on = not CartRoads.on
+		cr_btn.text = " Cart road tool: %s " % ("on" if CartRoads.on else "off")
+		if not CartRoads.on:
+			set_cart_mode(false)
+		if game_ui:
+			game_ui.update())
 	var co_btn: Button
 	co_btn = _button(more_box, " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off"), "Mules plan C2: on a day with too little carrying, food for the stalls goes first, then building materials and building sites, then everything else. Off = as before v1.193: first come, first carried", func():
 		Carrying.cfg.order.on = not Carrying.ordered()
@@ -8911,7 +9057,9 @@ func how_to_play() -> String:
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
 func tool_hint() -> String:
 	var t := ""
-	if tool == "draw":
+	if tool == "draw" and cart_mode and drawing.is_empty():   # carts plan D1
+		t = str(CartRoads.cfg.words.hint)
+	elif tool == "draw":
 		t = "Click the ground to start a path; click a lane to branch off it." if drawing.is_empty() else "%d point%s. Enter, a double-click or a right-click finishes; Esc gives it up." % [drawing.size(), "" if drawing.size() == 1 else "s"]
 	elif tool == "use":
 		t = "Click a house or a placed building to see it. For a house, choose its function from the list."

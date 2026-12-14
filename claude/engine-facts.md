@@ -148,6 +148,12 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - `tools/run/web_bench.cjs` runs the exported build in headless Chromium with game flags and reads the game's
   "Frame time" lines; `WEB_ROOT=dir` points it at another build for a before/after.
 
+## Shortest-way searches in GDScript (measured 14 Dec 2026, v1.194)
+- **Keep distances in `PackedFloat64Array`, not `PackedFloat32Array`.** With 32-bit numbers a sum is rounded when
+  stored, the same way is then found "shorter" again and again, and the search never ends (4 million queue
+  entries and growing on a 385 by 385 grid). With 64-bit numbers the same search takes 50 ms.
+- A whole island's cart-road map (5 m smoothing, slope and class of 148,000 cells) takes about 130 ms in GDScript.
+
 ## Sending mouse and key events from a test (measured 14 Dec 2026, v1.192)
 - **A test can play the game by input events only**, in a real window (`xvfb-run`, not `--headless`). The
   pattern is `main.gd` `_in_move`, `_in_click`, `_in_key`: a pointer move must go in through

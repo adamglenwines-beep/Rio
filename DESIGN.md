@@ -343,6 +343,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A tool counts only when the player can reach it (v1.192).** Every placeable thing must be named in
   `play.json` `services` to appear in the Build menu. A chunk that adds a player tool is tested by sending
   mouse and key events through the real menu (`--b5test` is the pattern), never only by calling its function.
+- **Cart roads (v1.194).** A second road tool draws a cart road: a lane that never gets steps. It may climb
+  1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
+  green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from
+  `tools/island/cart_road_map.py`.
 - **A fixed carrying order (v1.193).** When a town has too little carrying, the shared carriers take food for
   the stalls first, then building materials and houses going up, then everything else. The player cannot
   change it. A family's own hands and locked mules are outside the order.

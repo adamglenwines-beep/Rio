@@ -30,9 +30,9 @@ func _init() -> void:
 			failed += 1
 			print("FAIL: ui.json has no ", key)
 	checks += 1
-	if (cfg.tools as Array).size() != 6:
+	if (cfg.tools as Array).size() != 7 or str(cfg.tools[1].id) != "cart":   # carts plan D1 (v1.194): Cart road, beside Roads
 		failed += 1
-		print("FAIL: the tool bar should have six tools")
+		print("FAIL: the tool bar should have seven tools, Cart road second")
 	# F3: the Build groups. Every placeable thing of the game is in one group and only one
 	var play: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json"))
 	var hh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))

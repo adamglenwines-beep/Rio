@@ -394,10 +394,16 @@ func _tool_bar() -> void:
 					production.open()
 			elif t.id == "boxes":
 				field.set_view("houses" if field.view == "boxes" else "boxes")
+			elif t.id == "draw" or t.id == "cart":              # carts plan D1: two road tools; the chosen one again = back to looking
+				var cart: bool = t.id == "cart"
+				var again: bool = field.tool == "draw" and field.cart_mode == cart and Play.on
+				field.set_cart_mode(cart and not again)
+				field.set_tool("select" if again else "draw")
 			else:
 				field.set_tool("select" if field.tool == t.id and Play.on else t.id)   # issue 2: the chosen tool again = back to looking
 			update())
 		b.custom_minimum_size = Vector2(128, 40)
+		b.name = "Tool_" + str(t.id)
 		tool_buttons[t.id] = b
 	strip = PanelContainer.new()
 	strip.name = "ToolStrip"
@@ -690,7 +696,9 @@ func update() -> void:
 	pace_btn.text = "Families arrive: %s" % Growth.speed
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
-		style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
+		style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
+		if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
+			tool_buttons[id].visible = CartRoads.on and field.land == "island"
 	_fill_strip()
 	_fill_goal()
 
