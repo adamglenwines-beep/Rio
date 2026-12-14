@@ -18,8 +18,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 Where a change alters a design decision, update `DESIGN.md` (and `claude/town-levels.md` for B3).
 
 ## The order (Adam's)
-0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then five
-   smaller things from the same play session, R5 to R9).
+0. **R · Roads, built houses and the piazza** (added 14 Dec after Adam played v1.170: two faults first, then six
+   smaller things from the same play session, R5 to R10).
 1. **A · Market rules** (two small jobs: build now).
 2. **B · Piazzettas and second wells** (the second, bigger step).
 3. **C · Mules.**
@@ -212,6 +212,17 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
     pieces beside a ramp still meet level.
   *Also done when* pictures from the side and from the sea show no gap under the ramp on both shores, and the top
   joins the ground with no step or floating edge.
+
+- [ ] **R10 · An annex reads as part of its house.**
+  Adam, looking at a woodcutter's house in Cala del Ceppo at v1.170: a small triangle beside it "seems to show a
+  tiny little triangle house, but I think it's actually part of the other one". It is: a gap-filling `annex`
+  (`plots.gd` `_fill_pockets`), which has no door, holds no family and opens its owner's card when clicked. But the
+  boxes view draws it as its own box with a gap line between, and the yellow highlight round a clicked house leaves
+  it out. Adam: "drawing these two as one box would be good."
+  The change: in the boxes view a house and its annexes are drawn as **one box** (one outline, one colour, no line
+  between them), and the highlight round a clicked house goes round the house and its annexes together. Clicking
+  either part highlights both. Nothing in the rules changes.
+  *Done when* a picture of a house with an annex in the boxes view shows one box, and the highlight goes round both.
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
