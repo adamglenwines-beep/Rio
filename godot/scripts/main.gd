@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1621,10 +1621,14 @@ func _ready() -> void:
 			Households.open_piazzas = false
 		if arg == "--onehook":                               # R3: as before v1.175: a door or building hooks on to one lane point only
 			Households.many_hooks = false
+		if arg == "--shortapron":                            # R7: as before v1.179: paving a fixed 1.4 m out from a house front, in plain cobbles
+			Plots.apron_reach = false
 		if arg == "--blockpaving":                           # R6: as before v1.178: the inside of a block of lanes is paved and levelled
 			PlotField.block_paving = true
 		if arg == "--pavinglanes":                           # R4: as before v1.176: a lane may be drawn across a piazza
 			PlotField.paving_on = false
+		if arg == "--aprontest" and field:                   # R7 (v1.179): with --freshstart: no bare ground between a house front and its lane
+			_apron_test()
 		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
 			_block_test()
 		if arg == "--pavingtest" and field:                  # R4 (v1.176): with --freshstart: a path clicked across the piazza is refused; one that ends at its edge is kept
@@ -6942,6 +6946,140 @@ func _block_test() -> void:
 		return
 	PlotField.block_paving = was
 	print("Block test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## R7: the ground between each house front and its lane, spot by spot: paved or bare.
+func _apron_gaps() -> Dictionary:
+	var P: Plots = field.plots
+	var lim := float(P.cfg.fill.get("apron_max", 4.0))
+	var spots := 0
+	var bare := 0
+	var worst := 0.0
+	var worst_at := Vector2.ZERO
+	var fronts := 0
+	for h in P.houses:
+		if str(h.get("kind", "")) == "annex" or not h.has("poly"):
+			continue
+		var a: Vector2 = h.poly[0]
+		var b: Vector2 = h.poly[1]
+		var out := Vector2((b - a).y, -(b - a).x).normalized()
+		if out.dot((a + b) * 0.5 - (h.c as Vector2)) < 0.0:
+			out = -out
+		fronts += 1
+		for f in [0.15, 0.32, 0.5, 0.68, 0.85]:
+			var at := a.lerp(b, f)
+			var gap := -1.0
+			var t := 0.1
+			while t <= lim:
+				if P.lane_dist(at + out * t) <= P.half_w:
+					gap = t
+					break
+				t += 0.1
+			if gap < 0.3:
+				continue                                         # the lane is at the wall, or further off than the limit
+			if gap > worst:
+				worst = gap
+				worst_at = at
+			t = 0.15
+			while t < gap - 0.1:
+				var q := at + out * t
+				spots += 1
+				var paved := false
+				for w in P.wedges:
+					if Geometry2D.point_is_inside_triangle(q, w[0], w[1], w[2]) or Geometry2D.point_is_inside_triangle(q, w[0], w[2], w[3]):
+						paved = true
+						break
+				if not paved:
+					for o in P.houses:
+						if o != h and Plots._inside(o.poly, q):
+							paved = true                         # a neighbour stands there
+							break
+				if not paved:
+					bare += 1
+					if OS.get_cmdline_user_args().has("--aprondebug"):
+						print("bare: front %s-%s f=%.2f t=%.2f gap=%.1f pid=%s" % [str(a), str(b), f, t, gap, str(h.get("pid", "-"))])
+				t += 0.3
+	return {"fronts": fronts, "spots": spots, "bare": bare, "worst": worst, "at": worst_at}
+
+
+func _apron_test() -> void:
+	var only := OS.get_cmdline_user_args().has("--aprononly")       # for pictures
+	var was := Plots.apron_reach
+	# a lane with a tight bend beside the first town, on the driest ground near it: fronts are straight, so on
+	# the outside of the bend the lane swings away from them
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+			well = sv
+			break
+	if well != null:
+		var best := -1e9
+		var c: Vector2 = well.at
+		for k in 24:
+			for dist in [40.0, 55.0, 70.0]:
+				var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * dist
+				var low := 1e9
+				var high := -1e9
+				for j in 8:
+					var e: Vector2 = q + Vector2.from_angle(TAU * j / 8.0) * 16.0
+					low = minf(low, field.height(e.x, e.y))
+					high = maxf(high, field.height(e.x, e.y))
+				var score := (0.0 if low > 1.0 else -100.0) - (high - low)       # dry, and as level as can be found
+				if score > best:
+					best = score
+					c = q
+		var pts := []
+		for k in 13:                                           # an S: two arcs of 11 m radius
+			var ang := PI * k / 12.0
+			pts.append(c + Vector2(-11.0 + cos(PI - ang) * 11.0, -sin(ang) * 11.0))
+		for k in range(1, 13):
+			var ang := PI * k / 12.0
+			pts.append(c + Vector2(11.0 - cos(ang) * 11.0, sin(ang) * 11.0))
+		field.plots.add_path(pts, false)
+		field.refresh()
+		var put := 0
+		for hq in field._planned:                              # every plot along it approved, with a family in it
+			var near := false
+			for q in pts:
+				near = near or (hq.m as Vector2).distance_to(q) < 7.0
+			var li := 0                                          # which side of the lane: only the left side gets houses
+			for k in pts.size():
+				if (hq.m as Vector2).distance_to(pts[k]) < (hq.m as Vector2).distance_to(pts[li]):
+					li = k
+			var along: Vector2 = (pts[mini(li + 1, pts.size() - 1)] as Vector2) - pts[maxi(li - 1, 0)]
+			near = near and along.cross((hq.m as Vector2) - pts[li]) < 0.0
+			if near and str(hq.get("kind", "")) != "annex" and not Play.is_approved(hq):
+				Play.approved.append(hq.m)
+				Play.approved_town.append(int(well.get("town", 0)))
+				Play.homes[Play.plot_id(hq)] = 1
+				put += 1
+		field.refresh()
+		field.refresh(false)
+		# the houses are built and stay where they are (v1.173); now the lane is redrawn bending away from them,
+		# up to 2.6 m off in the middle of each bend
+		var moved := []
+		for k in pts.size():
+			var al: Vector2 = ((pts[mini(k + 1, pts.size() - 1)] as Vector2) - pts[maxi(k - 1, 0)]).normalized()
+			moved.append((pts[k] as Vector2) + Vector2(-al.y, al.x) * 2.6 * absf(sin(TAU * k / float(pts.size() - 1))))
+		field.plots.paths[-1].pts = moved
+		field.refresh()
+		field.refresh(false)
+		print("Apron test: %d houses stand along its left side; the lane is then moved up to 2.6 m away from them" % put)
+		print("Apron test: a lane with two tight bends is laid at %s (ground %.1f m)" % [str(c), field.height(c.x, c.y)])
+	var got := {}
+	for on in ([was] if only else [false, true]):
+		Plots.apron_reach = on
+		field.refresh()
+		var g := _apron_gaps()
+		got[on] = g
+		print("Apron test: paving %s: %d house fronts; %d spots looked at between a front and its lane, %d bare; the widest gap is %.1f m at %s (ground %.1f m)" % [
+			"to the lane's edge" if on else "a fixed 1.4 m (as before)", g.fronts, g.spots, g.bare, g.worst, str(g.at), field.height(g.at.x, g.at.y)])
+	if only:
+		return
+	Plots.apron_reach = was
+	var ok: bool = int(got[true].bare) == 0 and int(got[true].spots) > 0
+	print("Apron test: %s" % ("PASS" if ok else "FAIL"))
 	get_tree().quit()
 
 

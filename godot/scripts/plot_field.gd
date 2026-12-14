@@ -6073,7 +6073,10 @@ func _draw_lanes() -> void:
 					by_lane[int(h.path)] = []
 				by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
 	var lane_mats := {}
+	_lane_looks = {}
 	for pi in plots.lines.size():
+		var lk := PackedInt32Array()
+		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
 		var ln: Dictionary = plots.lines[pi]
 		var pts: PackedVector2Array = ln.pts
 		var nrm: PackedVector2Array = ln.nrm
@@ -6101,6 +6104,7 @@ func _draw_lanes() -> void:
 			var look := 0
 			if surf_on:
 				look = LaneSurface.look_at((a + b) * 0.5, by_lane.get(pi, []), LS)
+				lk[i] = look
 				if not lane_mats.has(look):
 					lane_mats[look] = _paving_mat(look, false)
 			if stepped:
@@ -6114,6 +6118,9 @@ func _draw_lanes() -> void:
 				var t := (b - a).normalized() * (1.0 if ya > prev_end else -1.0)
 				mb.quad("stone", _v3(a - na * hw, lo), _v3(a + na * hw, lo), _v3(a + na * hw, hi), _v3(a - na * hw, hi), Vector3(-t.x, 0, -t.y), tread_col.darkened(0.22))
 			prev_end = yb
+			if surf_on and i == pts.size() - 2:
+				lk[i + 1] = look
+				_lane_looks[pi] = lk                             # (a packed array is copied into the list, so it goes in when full)
 			for side: float in [1.0, -1.0]:
 				var o0 := a + na * (side * hw)
 				var o1 := b + nb * (side * hw)
@@ -6130,6 +6137,7 @@ func _draw_lanes() -> void:
 				var i0 := a + na * (side * (hw - 0.26))
 				var i1 := b + nb * (side * (hw - 0.26))
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
+	_lane_mats = lane_mats
 	var lm := mats.duplicate()
 	for k in lane_mats:
 		lm["lane_%d" % k] = lane_mats[k]
@@ -6148,12 +6156,22 @@ func _draw_yards() -> void:
 				var x2 := minf(x + 1.0, float(r[1]))
 				sb.quad("cobble", _g3(Vector2(x, r[2]), 0.03), _g3(Vector2(x2, r[2]), 0.03), _g3(Vector2(x2, r[3]), 0.03), _g3(Vector2(x, r[3]), 0.03), Vector3.UP)
 				x = x2
-		for w in plots.wedges:
-			sb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
-			if (w[2] as Vector2).distance_to(w[3]) > 0.001:
-				sb.tri("cobble", _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 		rows_mi.mesh = sb.commit(mats)
 	var mb := MeshBuilder.new()
+	# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
+	# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
+	for w in plots.wedges:
+		var wm := "cobble"
+		if Plots.apron_reach:
+			var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)
+			wm = "cobble_warm"
+			if ns[0] >= 0 and _lane_looks.has(ns[0]):
+				var look: int = (_lane_looks[ns[0]] as PackedInt32Array)[mini(ns[1], (_lane_looks[ns[0]] as PackedInt32Array).size() - 1)]
+				if look > 0:
+					wm = "lane_%d" % look
+		mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[1], _pave_y(w[1]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), Vector3.UP)
+		if (w[2] as Vector2).distance_to(w[3]) > 0.001:
+			mb.tri(wm, _v3(w[0], _pave_y(w[0]) + 0.036), _v3(w[2], _pave_y(w[2]) + 0.036), _v3(w[3], _pave_y(w[3]) + 0.036), Vector3.UP)
 	if hill:
 		_draw_courts(mb)
 	if not mats.has("yard_earth"):
@@ -6164,7 +6182,10 @@ func _draw_yards() -> void:
 		em.roughness = 1.0
 		mats["yard_earth"] = em
 	_draw_backyards(mb)
-	yards_mi.mesh = mb.commit(mats)
+	var ym := mats.duplicate()
+	for k in _lane_mats:
+		ym["lane_%d" % k] = _lane_mats[k]
+	yards_mi.mesh = mb.commit(ym)
 	_draw_bases()
 
 
@@ -7535,6 +7556,8 @@ func route_round(pts: Array, closed := false) -> Dictionary:
 ## the route's "bad" stretches (shown red, the path not kept) and "paving" is set. Lanes already there (an
 ## old save's) are not looked at.
 static var block_paving := false             # R6 (v1.178): on (flag --blockpaving, or plots.json fill.block_paving) = as before: the inside of a block of lanes is paved and levelled
+var _lane_looks := {}                        # R7: lane -> the surface look of each of its pieces, as last drawn
+var _lane_mats := {}
 static var paving_on := true                 # off (flag --pavinglanes) = as before v1.176
 
 func _no_paving(r: Dictionary, closed: bool) -> Dictionary:

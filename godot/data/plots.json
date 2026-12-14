@@ -95,7 +95,9 @@
   "yard_area": 14.0,
   "sharp": 35,
   "blunt_width": 1.2,
-  "apron": 1.4
+  "apron": 1.4,
+  "apron_max": 4.0,
+  "apron_max_about": "R7 (v1.179): the paving before a house front runs out to the edge of its lane, in the lane's own surface, where the lane is within this many metres; further than that the ground is left and the front keeps the plain `apron`. Off: flag --shortapron, or 0."
  },
  "slope": {
   "about": "Plot rules that know about steepness (v1.27). The slope of the land is measured about 4 m behind the lane's edge, in metres up per metre along. Up to `gentle` nothing changes; from there to `steep` house fronts shrink towards width_scale of their flat-ground width and depths towards depth_scale; on moderate slopes a house has taller_chance of one more floor; from 0.7 of the way to `steep`, at most steep_floors_max floors. A front is kept short enough that the lane climbs no more than front_rise along it. Land steeper than too_steep gets no house. Follow-on A (v1.150): one notch steeper, steep 0.3 -> 0.36 and too_steep 0.42 -> 0.46 (Adam asked for about 0.5, no further than a notch; 0.5 made the fresh-start town big enough that its purse piled up over 300 coin on 11 days, failing that check; 0.46 passes).",

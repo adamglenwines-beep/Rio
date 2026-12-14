@@ -71,6 +71,7 @@ static var slope_on := true      # steepness rules (v1.27) on or off; kept while
 var too_steep := 0               # how many spots along lanes were left empty for being too steep
 var inland_spots := 0            # v1.168: how many spots were judged by the inland (steeper) limits
 static var inland_off := false   # v1.168: flag --noinland: every plot by the shore's limits, as before
+static var apron_reach := true  # R7 (v1.179): paving from a house front runs out to its lane's edge; off (flag --shortapron) = a fixed fill.apron
 static var fill_on := true       # gap filling (v1.20) on or off; kept while the scene is switched
 const BUCKET := 4.0
 
@@ -1063,7 +1064,7 @@ func _faces() -> void:
 			elif lanes >= 2:
 				faces.append("lane")
 				if fill_on and cfg.has("fill"):
-					_apron(p, q, out)
+					_apron(p, q, out, i)
 				if e != 2 and not wedge:
 					walls[e] = {"door": false}                 # a second front, but one door is enough
 			else:
@@ -1071,7 +1072,7 @@ func _faces() -> void:
 		if wedge:
 			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
 		if fill_on and cfg.has("fill"):
-			_apron(poly[0], poly[1], n)
+			_apron(poly[0], poly[1], n, i)
 		if h.kind == "annex":
 			walls[0] = {"door": false}                           # an added piece is entered from its house
 		# walk the plot the way the kit wants it: front-left, front-right, then on round, as seen
@@ -1435,13 +1436,50 @@ func _stretch_backs() -> void:
 
 ## Paving from a wall that faces a lane out to the lane. The part that would lie under the lane
 ## is cut away, so the two surfaces never flicker against each other.
-func _apron(p: Vector2, q: Vector2, out: Vector2) -> void:
+func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 	var depth: float = cfg.fill.apron
-	var quad := _ccw(PackedVector2Array([p, q, q + out * depth, p + out * depth]))
+	var reach: float = float(cfg.fill.get("apron_max", 0.0)) if apron_reach else 0.0
+	if reach > depth:
+		# R7: out from the wall until the lane is met, so a front the lane bends away from has no bare ground
+		# before it; a spot with no lane within `apron_max` keeps the plain apron
+		var n := maxi(2, int(ceil(p.distance_to(q) / 0.5)))
+		var far := PackedVector2Array()
+		var far_out := false
+		for k in n + 1:
+			var at := p.lerp(q, float(k) / n)
+			var d := depth
+			var t := 0.2
+			while t <= reach:
+				if lane_dist(at + out * t) <= half_w:
+					d = maxf(depth, t + 0.5)                     # a little into the lane; the lane's own outline trims it below
+					break
+				t += 0.2
+			far_out = far_out or d > depth + 0.01
+			far.append(at + out * d)
+		if far_out:                                            # in short pieces, each a plain four-sided shape
+			for k in n:
+				_apron_piece(PackedVector2Array([p.lerp(q, float(k) / n), p.lerp(q, float(k + 1) / n), far[k + 1], far[k]]), own)
+			return
+	_apron_piece(PackedVector2Array([p, q, q + out * depth, p + out * depth]), -2)
+
+
+## One piece of paving before a wall, less the lanes (and, for a long apron, less any built or approved neighbour it would run under; a plot that is only planned does not stop it).
+func _apron_piece(shape: PackedVector2Array, own: int) -> void:
+	var quad := _ccw(shape)
 	var bb := Rect2(quad[0], Vector2.ZERO)
 	for v in quad:
 		bb = bb.expand(v)
 	var pieces := [quad]
+	if own > -2:
+		for j in houses.size():
+			if j == own or not (houses[j].has("pid") or houses[j].has("of_pid")) or (houses[j].c as Vector2).distance_to(bb.get_center()) > float(houses[j].r) + bb.size.length() * 0.5:
+				continue
+			var next := []
+			for piece in pieces:
+				for r in Geometry2D.clip_polygons(piece, _ccw(PackedVector2Array(houses[j].poly))):
+					if not Geometry2D.is_polygon_clockwise(r):
+						next.append(r)
+			pieces = next
 	for lp in _lane_polys:
 		if not bb.intersects(lp[0]):
 			continue
