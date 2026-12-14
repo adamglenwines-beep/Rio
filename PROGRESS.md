@@ -3521,6 +3521,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.192 · The Piazzetta card is in the Build menu (B5)
+- **What:** `piazzetta` added to `play.json` `services`, so the card shows under Build > Town and water, with a price and its own picture. The panel's words follow the pointer while drawing; right-click and Esc start again; a refusal stays on screen.
+- **Checked:** `--b5test` in a real window, input events only: PASS. It drew a piazzetta, put a stall on it, and reached the piazzetta's market list, the main market's caps, the mule lock, the slipway and the second-well question the same way. Every rule test 0 failed; fresh-start game PASS; save test PASS.
+- **Worse / not done:** the test is slow (15 minutes). A3's Boats tab not reached by input events. The slipway's card picture is out of date.
+- **Would tune next:** give the piazzetta a ghost of the whole rectangle from the first click (a default depth), so it reads as a square sooner.
+
 ### v1.191 · Lock a mule to a building (C1)
 - **What:** a mule can be locked to a store house, a stall or a maker's house from its card; it carries only that building's goods. The stable's card lists the locks.
 - **Checked:** `mule_locks_test.gd` 17 checks (Adam's fish shortage: 3 of 8 without a lock, 8 of 8 with one); `--mulelocktest` at day 60 PASS; every rule test 0 failed; fresh-start game PASS; save test PASS.

@@ -147,3 +147,15 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   and 1,300. Frame time on a real graphics card can only be read on Adam's machine (Test tools shows it).
 - `tools/run/web_bench.cjs` runs the exported build in headless Chromium with game flags and reads the game's
   "Frame time" lines; `WEB_ROOT=dir` points it at another build for a before/after.
+
+## Sending mouse and key events from a test (measured 14 Dec 2026, v1.192)
+- **A test can play the game by input events only**, in a real window (`xvfb-run`, not `--headless`). The
+  pattern is `main.gd` `_in_move`, `_in_click`, `_in_key`: a pointer move must go in through
+  `get_viewport().push_input(event, true)`; button presses and keys through `Input.parse_input_event`. Wait two
+  frames after each. This reaches panel buttons and the ground alike.
+- **The Build button is a toggle**: a second click on it puts the tool away. A test must not click it when the
+  Build tool is already held.
+- **It is slow here**: the real window draws about one frame a second in the cloud shell, so `--b5test` (about
+  600 frames after the scripted game) takes 15 minutes. Give such a run a 25 to 30 minute limit.
+- **A thing is in the Build menu only if `play.json` `services` names it.** `ui.json` `build_groups` and
+  `households.json` alone are not enough (this hid the piazzetta from v1.186 to v1.191).

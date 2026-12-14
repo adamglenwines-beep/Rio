@@ -2620,6 +2620,64 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.192 · The Piazzetta card is in the Build menu (14 Dec 2026; carrying and markets plan, B5)
+
+- **The fault.** Since v1.186 a piazzetta could be drawn only by a test script. The Build menu lists a thing
+  only if `data/play.json` `services` names it, and `piazzetta` was missing from that list. So B1, B2 and B3
+  were out of the player's reach.
+- **The fix.** `piazzetta` is in `play.json` `services`. Build > **Town and water** now shows a **Piazzetta**
+  card beside the Well, with its price (20 coin) and its own picture (a small paved square with two stalls;
+  drawn by `tools/icons/make_piazzetta_icon.py`, because a piazzetta has no model to photograph).
+- **Drawing it.** Three clicks: one corner, the other end of that side, then how deep. The panel above the
+  tool bar now says what to do at each step and follows the pointer: the length of the side, then
+  "Piazzetta: 12 by 10 m (120 m²). Click to build: 20 coin + 7 stone", or in red the reason it cannot go there.
+- **Starting again.** A right-click, or Esc, gives up the corners clicked so far and keeps the tool
+  ("Started again. Piazzetta: click one corner."). A second Esc puts the tool away, as for every tool.
+  Before, a right-click did nothing and Esc dropped the tool at once.
+- **A refused spot says why, and keeps saying it.** The reason stays in the panel after the click (before, the
+  next pointer move wiped it), and it also shows as the pop-up message.
+- **Tested the way the game is played.** New `--b5test` (run in a real window, with `--freshstart`): it sends
+  only pointer moves, mouse-button presses and key presses, as a mouse and keyboard do. It never calls a game
+  function to do the work. The script's only other acts: it moves the camera, gives the town coin and stone,
+  and reads the result. Result at day 40: **PASS**. Build, the group and the card opened by clicks; three
+  clicks built a 120 m² piazzetta for 20 coin; the words followed the pointer (12 by 6 m, then 12 by 10 m);
+  right-click and Esc started again; over a house nothing was built and the panel said "A house or an approved
+  plot stands there: a piazzetta goes beside houses, never over them."; a wood store was then placed on the
+  paving by Build > its card > one click, and belongs to the piazzetta's market.
+- **Every tool this run added, and how to reach it** (the same test reached each one marked Yes by input events):
+
+| Tool | Chunk | How the player gets to it | Reached by input events in `--b5test`? |
+|---|---|---|---|
+| Piazzetta | B1 | Build > Town and water > Piazzetta, then three clicks on the ground | Yes |
+| Stall on a piazzetta | B2 | Build > Food and market (or Work and stores) > the stall's card, one click on the piazzetta's paving | Yes (wood store) |
+| A piazzetta's own selling list | B2 | Click the piazzetta's paving; the list with - + x is on its card | Yes |
+| Selling caps of the main market | A1 | Click the town's well > MARKET tab > - + x beside each good | Yes |
+| Piazza total for the town level | B3 | Click the town's well > TOWN tab; the line "Piazza: main + piazzettas" (words only, nothing to press) | Card opened by click; the line was read by `--pzleveltest`, not here |
+| Second well or new town | B4 | Build > Town and water > Well, click a spring within 80 m of a town's well; a box asks, click an answer | Yes, on Giannutri (see note) |
+| Mule lock | C1 | Click a store house, a stall or a maker's house; "Mules locked here" with - and + | Yes (store house) |
+| Boat ramp | R9 | Build > Harbour > Slipway, one click on the shore | Yes |
+| Boats from a beach | A3 | In a town with no dock, with a second town on the map: click its well > BOATS tab | No: needs two towns; reached only by script so far |
+| Direct selling from the door | A2 | No tool: it happens by itself at town level 1 | - |
+| Lanes that go round houses, snapping to the road | R2, R8 | The old Roads and Build tools; nothing new to press | Not in this test |
+
+- **Note on B4.** On Capraia the springs are at least 126 m apart, so the question never comes up there. It
+  comes up on Giannutri, whose two closest springs are 37 m apart. The test's script founded the first town
+  on Giannutri (in the real game that needs a founding boat); the well on the second spring, the question box
+  and the answer were all by clicks.
+- **Rule from here on (Adam, in the plan).** No chunk with a player tool is done until it has been reached
+  through the real menu by input events, and the review entry says so. `main.gd` now has helpers for it:
+  `_in_move`, `_in_click`, `_in_key`, `_in_press` (a named button), `_in_build` (Build > group > card).
+- **Off switch.** Test tools, "Piazzettas" (or `--nopiazzettas`), as before: with it off the tool refuses.
+- **Checked.** `--b5test` PASS (twice); every rule test 0 failed (51 files); fresh-start game PASS; save
+  test with piazzettas PASS.
+- **Not done / honest notes.** The test takes about 15 minutes, because a real window on this machine draws
+  about one picture a second. The Boats tab of a dockless town (A3) has still not been reached by input
+  events. The Slipway's card picture still shows a boat fixed on it, which v1.181 took off the ramp itself.
+  The paved wedges beside a flat piazzetta (known since v1.186) are still there; see picture 4. The card for
+  the Well stays chosen when Build opens, so the hint under the cards speaks of the well until a card is clicked.
+- **Pictures:** `docs/progress/v1.192/` (1 the card in the menu, 2 the rectangle while drawing, 3 a refused
+  spot, 4 the stall and its market list, 5 the second-well question, 6 the slipway).
+
 ## v1.191 · Lock a mule to a building (14 Dec 2026; carrying and markets plan, C1)
 
 - **The rule.** Mules roam to any job, as before. A mule can now be **locked to one building**. A locked mule

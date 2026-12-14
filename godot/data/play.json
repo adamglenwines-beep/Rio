@@ -160,6 +160,7 @@
  "functions_about": "What the function picker offers while the game rules are on (uses.json has their words and colours).",
  "services": [
   "fountain",
+  "piazzetta",
   "shrine",
   "fish_stall",
   "shellfish_stall",

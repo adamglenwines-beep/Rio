@@ -15,7 +15,7 @@
   "job": 52,
   "cards": {
    "fountain": "well",
-   "piazzetta": "well",
+   "piazzetta": "piazzetta",
    "second_well": "well",
    "shrine": "shrine",
    "fish_stall": "fish_stall",

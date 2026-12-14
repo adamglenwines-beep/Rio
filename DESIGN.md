@@ -340,6 +340,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Paving runs from a house's front and sides, never its back (v1.188).** A lane drawn behind a house later does
   not turn its back into a front and paves nothing there; the ground behind a house stays the island's ground.
   Only a plot planned to run through from lane to lane has a front on both.
+- **A tool counts only when the player can reach it (v1.192).** Every placeable thing must be named in
+  `play.json` `services` to appear in the Build menu. A chunk that adds a player tool is tested by sending
+  mouse and key events through the real menu (`--b5test` is the pattern), never only by calling its function.
 - **Mules: a pool, plus locks (v1.191).** Mules roam to any job by default. The player can lock a mule to one
   building (a store house, a stall, a maker's house), as Manor Lords does with oxen: it then carries only that
   building's goods, in or out, even when idle.

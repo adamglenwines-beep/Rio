@@ -377,7 +377,7 @@ That frees markets: one town may have its main piazza market plus markets on pia
 **Left out on purpose (do not build):** redrawing the original piazza with the drawing tool; percentages, prices,
 new stall artwork; automatic stall set-up.
 
-- [ ] **B5 · The Piazzetta button is missing: Adam cannot draw one. DO THIS NEXT, before Part C.**
+- [x] v1.192 **B5 · The Piazzetta button is missing: Adam cannot draw one. DO THIS NEXT, before Part C.**
   Adam, 14 Dec, playing v1.188: Build > "Town and water" shows only the Well. Read in the code: the Build menu
   (`game_ui.gd` `build_groups`) shows a kind only if it is in `field.service_order()`, which in the real game is
   `play.json` `services`. `ui.json` names `piazzetta` in the "town" group and `households.json` has its entry, but

@@ -4127,6 +4127,7 @@ func remove_service(at: Vector2) -> bool:
 
 # ---- B1 (v1.186): piazzettas, small squares the player draws ----
 
+var pz_keep := false                           # B5: the note holds the last answer until the next click
 var pz_pts: Array = []                       # the corners clicked so far: none, the first corner, or one whole side
 
 ## The square three points make: `a` to `b` is one side, `c` says how deep and on which side. Sides are
@@ -4278,15 +4279,29 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	return ""
 
 
+## B5: give up the corners clicked so far and start the piazzetta again. False when none was begun.
+func piazzetta_again() -> bool:
+	if tool != "place" or not Towns.is_piazzetta(place_kind) or pz_pts.is_empty():
+		return false
+	pz_pts = []
+	pz_keep = true
+	note = "Started again. Piazzetta: click one corner."
+	_draw_preview()
+	_status()
+	return true
+
+
 func _piazzetta_click() -> void:
 	if pz_pts.size() < 2:
 		if pz_pts.size() == 1 and (pz_pts[0] as Vector2).distance_to(_hover) < 0.5:
 			return
 		pz_pts.append(_hover)
+		pz_keep = false
 		note = "Now click the other end of that side." if pz_pts.size() == 1 else "Now click how deep it goes."
 	else:
 		var why := place_piazzetta(piazzetta_rect(pz_pts[0], pz_pts[1], _hover))
 		pz_pts = []
+		pz_keep = true
 		note = why if why != "" else "Built a piazzetta. Stalls can stand on it."
 		if why != "" and game_ui:
 			game_ui.toast(why)
@@ -4295,12 +4310,19 @@ func _piazzetta_click() -> void:
 
 
 func _piazzetta_preview(mb: MeshBuilder) -> void:
+	_piazzetta_draw(mb)
+	if game_ui and game_ui.strip_hint:                        # B5: the panel's words follow the pointer
+		game_ui.strip_hint.text = tool_hint()
+
+
+func _piazzetta_draw(mb: MeshBuilder) -> void:
 	for q in pz_pts:
 		_dot(mb, q, 0.8, Color(1.0, 0.85, 0.2, 0.95))
 	if not _hover_ok or pz_pts.is_empty():
 		if _hover_ok:
 			_dot(mb, _hover, 0.9, Color(1, 1, 1, 0.9))
-			note = "Piazzetta: click one corner."
+			if not pz_keep:                                     # B5: the last answer (built, refused, started again) stays until the next click
+				note = "Piazzetta: click one corner."
 		return
 	if pz_pts.size() == 1:
 		var side := PackedVector2Array([pz_pts[0], _hover])
@@ -7224,7 +7246,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
-			if e.button_index == MOUSE_BUTTON_RIGHT:
+			if e.button_index == MOUSE_BUTTON_RIGHT and piazzetta_again():
+				pass                                                # B5: a right-click starts the piazzetta again
+			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
 			elif _double and tool == "draw":
 				finish_path()
@@ -7237,6 +7261,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_BACKSPACE:
 				undo_point()
 			KEY_ESCAPE:
+				if piazzetta_again():                               # B5: the first Esc starts the piazzetta again, the next leaves the tool
+					return
 				cancel_path()
 				close_picker()
 				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
@@ -8888,7 +8914,10 @@ func tool_hint() -> String:
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
 	elif tool == "place":
-		t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
+		if Towns.is_piazzetta(place_kind):                      # B5: three clicks, said in words
+			t = "A piazzetta is drawn with three clicks: one corner, the other end of that side, then how deep. Right-click or Esc starts again."
+		else:
+			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
 		t = "Click a lane to delete it, or a placed thing to take it away."
 	if note != "":

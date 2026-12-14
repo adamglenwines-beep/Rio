@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.191 · Lock a mule to a building"
+const VERSION := "v1.192 · The Piazzetta card is in the Build menu"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1660,6 +1660,8 @@ func _ready() -> void:
 			_piazzetta_test(arg == "--piazzettaonly")
 		if arg == "--pzmarkettest" and field:                 # B2 (v1.187): with --freshstart: houses out of reach of the main piazza are fed from a stall on a piazzetta
 			_pzmarket_test()
+		if arg == "--b5test" and field:                       # B5 (v1.192): with --freshstart, under xvfb: the piazzetta and this run's other tools reached by input events only
+			_b5_test()
 		if arg == "--mulelocktest" and field:                 # mules plan C1 (v1.191): with --freshstart: lock a mule to the store house from its card
 			_mulelock_test()
 		if arg == "--nomulelocks":                            # mules plan C1: every lock ignored
@@ -7694,6 +7696,414 @@ func _mulelock_test() -> void:
 	ok = ok and freed and chain_ok
 	notes.append("- frees it: %s" % ("yes" if freed else "NO"))
 	print("Mule lock test: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(notes)])
+	get_tree().quit()
+
+
+## B5: everything here is done with input events only (pointer moves, button presses and keys sent the
+## way the mouse and keyboard send them): the Build menu, the group, the card, the clicks on the ground.
+## The script only moves the camera, gives the town coin and stone, and reads the result.
+func _in_move(sp: Vector2) -> void:
+	var mv := InputEventMouseMotion.new()
+	mv.position = sp
+	mv.global_position = sp
+	get_viewport().push_input(mv, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+	await _in_move(sp)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.position = sp
+		ev.global_position = sp
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _in_key(code: Key) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+## Where a spot on the ground is on the screen.
+func _in_at(q: Vector2) -> Vector2:
+	return get_viewport().get_camera_3d().unproject_position(Vector3(q.x, field.height(q.x, q.y), q.y))
+
+
+func _in_look(q: Vector2, dist := 55.0, lift := 0.0) -> void:
+	cam.set_view({"target": Vector3(q.x, field.height(q.x, q.y) + lift, q.y), "yaw": 30.0, "pitch": -85.0, "dist": dist, "fov": 50.0})
+	for fr in 6:
+		await get_tree().process_frame
+
+
+## A named button of the game's panels, pressed by a real click. False when it is not on screen.
+func _in_press(nm: String, root: Node = null) -> bool:
+	for fr in 3:
+		await get_tree().process_frame
+	var from: Node = root if root != null else (field.game_ui as Node)
+	var c := from.find_child(nm, true, false) as Control
+	if c == null or not c.is_visible_in_tree():
+		return false
+	await _in_click(c.get_global_rect().get_center())
+	for fr in 3:
+		await get_tree().process_frame
+	return true
+
+
+## Build -> the group that holds `kind` -> its card, all by clicks. "" when the tool then holds that kind.
+func _in_build(kind: String) -> String:
+	var gid := ""
+	for g in field.game_ui.build_groups():
+		if (g.kinds as Array).has(kind):
+			gid = str(g.id)
+	if gid == "":
+		return "'%s' is in no Build group" % kind
+	if field.tool != "place":                               # a second click on Build would put the tool away
+		await _in_click((field.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())
+		for fr in 3:
+			await get_tree().process_frame
+	if field.tool != "place":
+		return "the Build button did not answer"
+	if field.game_ui.find_child("Card_" + kind, true, false) == null:
+		if not await _in_press("Group_" + gid):
+			return "the group button '%s' is not there" % gid
+	if not await _in_press("Card_" + kind):
+		return "the card for '%s' is not in the group '%s'" % [kind, gid]
+	return "" if field.tool == "place" and field.place_kind == kind else "the card did not take the tool"
+
+
+func _b5_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--b5shots="):
+			for i in 4:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--b5shots=") + tag + ".png")
+
+
+func _b5_hint() -> String:
+	var t: String = field.game_ui.strip_hint.text
+	return t.get_slice("\n", 1) if t.contains("\n") else t
+
+
+func _b5_test() -> void:
+	if Engine.has_meta("b5_done"):
+		return
+	Engine.set_meta("b5_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site"):
+			well = sv
+			break
+	var tid := int(well.get("town", 0))
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 600
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 400
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 400
+	var stored := []
+	for h in field.plots.houses:
+		if h.has("pid"):
+			stored.append(h)
+	var best := {}
+	for dist in range(20, 90, 5):                            # a flat 12 by 10 m by the houses
+		for k in 36:
+			for turn in 3:
+				var c: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 36.0) * float(dist)
+				var u := Vector2.from_angle(PI * turn / 6.0)
+				var n := Vector2(-u.y, u.x)
+				var a0 := c - u * 6.0 - n * 5.0
+				var poly := PlotField.piazzetta_rect(a0, a0 + u * 12.0, a0 + n * 10.0)
+				if poly.size() != 4 or str(field.piazzetta_plan(poly).why) != "":
+					continue
+				var lo := INF
+				var hi := -INF
+				for q in poly:
+					lo = minf(lo, field.height_raw(q.x, q.y))
+					hi = maxf(hi, field.height_raw(q.x, q.y))
+				var near := INF
+				for h in stored:
+					near = minf(near, (h.c as Vector2).distance_to(c))
+				if hi - lo < 0.9 and near < float(best.get("near", INF)):
+					best = {"a": a0, "b": a0 + u * 12.0, "c": a0 + u * 12.0 + n * 10.0, "mid": c, "near": near}
+	if best.is_empty():
+		print("B5 test: FAIL no flat spot for a piazzetta")
+		get_tree().quit()
+		return
+	field.set_tool("select")
+	for fr in 4:
+		await get_tree().process_frame
+	# 1. the menu
+	await _in_click((field.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())
+	for fr in 3:
+		await get_tree().process_frame
+	var s1: bool = field.tool == "place"
+	if field.game_ui.find_child("Card_piazzetta", true, false) == null:
+		await _in_press("Group_town")
+	var card := field.game_ui.find_child("Card_piazzetta", true, false) as Button
+	var card_ok: bool = card != null and card.is_visible_in_tree() and card.icon != null and card.text.contains(Coin.price("piazzetta"))
+	var card_text: String = card.text.replace("\n", " / ") if card != null else ""
+	var card_icon: bool = card != null and card.icon != null
+	await _b5_shot("1-card")
+	var s3: bool = await _in_press("Card_piazzetta") and field.place_kind == "piazzetta" and field.tool == "place"
+	ok = ok and s1 and card_ok and s3
+	out.append("menu: Build %s, group 'Town and water' card %s ('%s', icon %s), a click on the card takes the tool: %s" % ["opens" if s1 else "DOES NOT OPEN", "there" if card_ok else "MISSING OR BARE", card_text, "yes" if card_icon else "NO", "yes" if s3 else "NO"])
+	# 2. drawing: the words and the rectangle follow the pointer
+	await _in_look(best.mid)
+	await _in_move(_in_at(best.a))
+	var h0 := _b5_hint()
+	await _in_click(_in_at(best.a))
+	var p1: bool = field.pz_pts.size() == 1
+	await _in_move(_in_at(best.b))
+	var h1 := _b5_hint()
+	await _in_click(_in_at(best.b))
+	var p2: bool = field.pz_pts.size() == 2
+	await _in_move(_in_at((best.b as Vector2).lerp(best.c, 0.5)))
+	var h2 := _b5_hint()
+	await _in_move(_in_at(best.c))
+	var h3 := _b5_hint()
+	await _b5_shot("2-drawing")
+	var follows: bool = p1 and p2 and h0.contains("click one corner") and h1.contains("Click the other end") and h2.contains(" by ") and h3.contains(" by ") and h2 != h3 and h3.contains("Click to build")
+	ok = ok and follows
+	out.append("drawing: first click %s ('%s'), second %s; the panel says '%s' then '%s' as the pointer moves: %s" % ["taken" if p1 else "LOST", h1, "taken" if p2 else "LOST", h2, h3, "follows" if follows else "DOES NOT FOLLOW (before: '%s')" % h0])
+	# 3. right-click and Escape start again
+	var n0: int = field.services.size()
+	await _in_click(_in_at(best.c), MOUSE_BUTTON_RIGHT)
+	var r1: bool = field.pz_pts.is_empty() and field.tool == "place" and field.place_kind == "piazzetta" and field.services.size() == n0
+	var r1_says := _b5_hint()
+	await _in_click(_in_at(best.a))
+	var r2: bool = field.pz_pts.size() == 1
+	await _in_key(KEY_ESCAPE)
+	var r3: bool = r2 and field.pz_pts.is_empty() and field.tool == "place" and field.place_kind == "piazzetta"
+	ok = ok and r1 and r3
+	out.append("right-click starts again: %s ('%s'); Esc starts again and keeps the tool: %s" % ["yes" if r1 else "NO", r1_says, "yes" if r3 else "NO"])
+	# 4. a refused spot says why
+	var hh: Dictionary = stored[0]
+	for h in stored:
+		if (h.c as Vector2).distance_to(best.mid) < (hh.c as Vector2).distance_to(best.mid):
+			hh = h
+	var hc: Vector2 = hh.c
+	await _in_look(hc)
+	await _in_click(_in_at(hc + Vector2(-6, -5)))
+	await _in_click(_in_at(hc + Vector2(6, -5)))
+	await _in_move(_in_at(hc + Vector2(6, 5)))
+	var why_hover := _b5_hint()
+	await _b5_shot("3-refused")
+	await _in_click(_in_at(hc + Vector2(6, 5)))
+	for fr in 3:
+		await get_tree().process_frame
+	var why_click := _b5_hint()
+	var refused: bool = field.services.size() == n0 and why_hover != "" and not why_hover.contains("Click to build") and why_click == why_hover
+	ok = ok and refused
+	out.append("over a house: %s; the panel says '%s' before the click and '%s' after" % ["nothing built" if field.services.size() == n0 else "BUILT", why_hover, why_click])
+	# 5. three clicks build it
+	await _in_look(best.mid)
+	var purse0 := int(b.purse)
+	for q in [best.a, best.b, best.c]:
+		await _in_click(_in_at(q))
+	for fr in 5:
+		await get_tree().process_frame
+	var pz = null
+	for sv in field.services:
+		if Towns.is_piazzetta(str(sv.kind)) and (sv.at as Vector2).distance_to(best.mid) < 3.0:
+			pz = sv
+	ok = ok and pz != null
+	out.append("three clicks: %s (%d coin paid; the panel says '%s')" % ["a piazzetta stands there, %d m²" % int(round(float(pz.get("piazza_area", 0.0)))) if pz != null else "NOTHING BUILT", purse0 - int(b.purse), _b5_hint()])
+	await _b5_shot("4-built")
+	# 6. a stall on it, by clicks
+	var kind := ""
+	for k in field.service_order():
+		if kind == "" and Trades.cfg.stalls.has(k) and not Trades.cfg.stalls[k].has("staff_reach") and Coin.cannot_afford(k) == "":
+			kind = k
+	var why_b: String = await _in_build(kind)
+	var n1: int = field.services.size()
+	if pz != null and why_b == "":
+		await _in_look(best.mid, 40.0)
+		await _in_click(_in_at(best.mid))
+		for fr in 5:
+			await get_tree().process_frame
+	var on_pz: bool = field.services.size() == n1 + 1 and str(field.services[-1].kind) == kind and Towns.market_of(field.services[-1].at, field.services) != ""
+	ok = ok and on_pz
+	out.append("stall: Build, its group, the '%s' card%s, one click on the paving: %s" % [kind, "" if why_b == "" else " (" + why_b + ")", "it stands on the piazzetta and belongs to its market" if on_pz else "NOT PLACED: " + _b5_hint()])
+	await _b5_shot("5-stall")
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	# 7. B2: the piazzetta's own market list, by a click on its paving
+	var m_ok := false
+	if pz != null and on_pz:
+		await _in_look(best.mid, 40.0)
+		await _in_click(_in_at((best.a as Vector2) + Vector2(1.5, 1.5)))
+		for fr in 4:
+			await get_tree().process_frame
+		var mp := field.picker_box.find_child("MarketPart", true, false) as Control
+		m_ok = field.picker.visible and mp != null and mp.is_visible_in_tree()
+		if m_ok:
+			var good := str(Trades.cfg.stalls[kind].good)
+			var mrow := mp.find_child("Cap_" + good, true, false)
+			m_ok = mrow != null and await _in_press("More", mrow)
+			m_ok = m_ok and Market.cap(Market.holder(b, Towns.market_of(best.mid, field.services)), good) >= 0
+		await _b5_shot("6-pzmarket")
+	ok = ok and m_ok
+	out.append("B2 piazzetta market: a click on the paving opens its card, + on its list sets a cap: %s" % ("yes" if m_ok else "NO"))
+	await _in_key(KEY_ESCAPE)
+	# 8. A1: the town's selling caps: click the well, the Market tab, +
+	var wa: Vector2 = well.at
+	await _in_look(wa, 25.0, 1.0)
+	await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(wa.x, field.height(wa.x, wa.y) + 1.0, wa.y)))
+	for fr in 4:
+		await get_tree().process_frame
+	var a1 := false
+	var a1_note := "the well's card did not open"
+	if field.picker.visible:
+		var names: Array = GameUI.cfg.house_card.well_words.get("tabs", [])
+		var ti := -1
+		for i in names.size():
+			if str(names[i]).to_upper().contains("MARKET"):
+				ti = i
+		a1_note = "no Market tab"
+		if ti >= 0 and await _in_press("Tab%d" % ti, field.picker):
+			var mp2 := field.picker.find_child("MarketPart", true, false) as Control
+			a1_note = "the Market tab shows no list"
+			if mp2 != null and mp2.is_visible_in_tree():
+				var row: Node = null
+				for c in mp2.get_children():
+					if row == null and str(c.name).begins_with("Cap_") and Market.cap(b, str(c.name).trim_prefix("Cap_")) < 0:
+						row = c
+				if row != null:
+					var g2 := str(row.name).trim_prefix("Cap_")
+					await _in_press("More", row)
+					a1 = Market.cap(b, g2) >= 0
+					a1_note = "%s: no limit -> at most %d a day" % [g2, Market.cap(b, g2)]
+		await _b5_shot("7-caps")
+	ok = ok and a1
+	out.append("A1 selling caps: click the well, the Market tab, + : %s" % (a1_note if a1 else "FAILED: " + a1_note))
+	await _in_key(KEY_ESCAPE)
+	# 9. C1: a mule locked from the store house's card
+	var store = null
+	var stable = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site"):
+			if Trades.cfg.get("stores", {}).has(str(sv.kind)) and store == null:
+				store = sv
+			if str(sv.kind) == "mule_stable":
+				stable = sv
+	var c1 := false
+	var c1_note := "the town has no store house"
+	if store != null:
+		var sa: Vector2 = store.at
+		var how := "the stable was already there"
+		if stable == null:                                   # the stable too by the menu and a click
+			how = "NO STABLE: " + str(await _in_build("mule_stable"))
+			for k in 24:
+				if stable == null and field.tool == "place":
+					var q: Vector2 = sa + Vector2.from_angle(TAU * k / 24.0) * 16.0
+					await _in_look(q, 40.0)
+					await _in_click(_in_at(q))
+					for fr in 3:
+						await get_tree().process_frame
+					if str(field.services[-1].kind) == "mule_stable":
+						stable = field.services[-1]
+						how = "a stable built by Build, its group and a click"
+			await _in_key(KEY_ESCAPE)
+			await _in_key(KEY_ESCAPE)
+			field.refresh(false)
+		await _in_look(sa, 25.0, 1.0)
+		await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(sa.x, field.height(sa.x, sa.y) + 1.0, sa.y)))
+		for fr in 4:
+			await get_tree().process_frame
+		c1_note = "%s; the store house's card has no + for mules" % how
+		if field.picker.visible and await _in_press("MuleMore", field.picker):
+			c1 = int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0)) == 1
+			c1_note = "%s; click the store house, + : %d mule locked" % [how, int(b.get("mule_locks", {}).get(Carrying.key_service(sa), 0))]
+		await _b5_shot("8-mule")
+	ok = ok and c1
+	out.append("C1 mule lock: %s" % (c1_note if c1 else "FAILED: " + c1_note))
+	await _in_key(KEY_ESCAPE)
+	# 10. R9: a boat ramp from the Harbour group, one click on the shore
+	var r9 := false
+	var sp = field.shore_point(well.at)
+	for h in field.plots.houses:
+		if h.kind != "annex" and (field.trade.get("boats", {}) as Dictionary).has(field.house_id(h)):
+			sp = field.shore_point(h.m)
+	var r9_note: String = await _in_build("slipway")
+	if r9_note == "" and sp != null:
+		await _in_look(sp, 45.0)
+		var n2: int = field.services.size()
+		for k in 9:
+			if field.services.size() == n2:
+				var q2: Vector2 = (sp as Vector2) + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 8.0) * 4.0)
+				await _in_click(_in_at(q2))
+				for fr in 4:
+					await get_tree().process_frame
+		r9 = field.services.size() == n2 + 1 and str(field.services[-1].kind) == "slipway"
+		r9_note = "Build, 'Harbour', the Slipway card, a click on the shore: %s" % ("a ramp stands there" if r9 else "NOT PLACED: " + _b5_hint())
+		await _b5_shot("9-ramp")
+	ok = ok and r9
+	out.append("R9 boat ramp: %s" % r9_note)
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	# 11. B4: the question (second well or new town). Capraia's springs are too far apart for it, so the
+	# script founds a town on one of Giannutri's two closest springs; the well on the other is by clicks.
+	var gi := Island.index_of("giannutri")
+	var gia := []
+	for q in field.springs():
+		if Island.which(q.x, q.y) == gi:
+			gia.append(q)
+	var ga := Vector2.ZERO
+	var gb := Vector2.ZERO
+	var gd := INF
+	for i in gia.size():
+		for j in range(i + 1, gia.size()):
+			if (gia[i] as Vector2).distance_to(gia[j]) < gd:
+				gd = (gia[i] as Vector2).distance_to(gia[j])
+				ga = gia[i]
+				gb = gia[j]
+	var b4 := false
+	var b4_note := "no pair of springs close enough"
+	if gd < float(Towns.cfg.second_well.near):
+		var chart_was: bool = Chart.on
+		var found_was := bool(Founding.cfg().on)
+		Chart.on = false
+		Founding.cfg().on = false
+		var b0 := Towns.book(0)
+		b0.purse = int(b0.purse) + 400
+		b0.stock["stone"] = int(b0.stock.get("stone", 0)) + 300
+		b4_note = "the first town could not be founded: " + str(field.place_service("fountain", ga))
+		var first: Dictionary = field.services[-1]
+		if Towns.is_well(str(first.kind)) and (first.at as Vector2).distance_to(ga) < 3.0:
+			var tb := Towns.book(int(first.town))
+			tb.purse = int(tb.purse) + 400
+			tb.stock["stone"] = int(tb.stock.get("stone", 0)) + 300
+			var towns0: int = Towns.books.size()
+			b4_note = await _in_build("fountain")
+			if b4_note == "":
+				await _in_look(gb, 40.0)
+				await _in_click(_in_at(gb))
+				for fr in 4:
+					await get_tree().process_frame
+				var asked: bool = field.second_box != null and field.second_box.visible
+				await _b5_shot("10-question")
+				var pressed: bool = asked and await _in_press("AskSecond", field.second_box)
+				for fr in 4:
+					await get_tree().process_frame
+				b4 = asked and pressed and Towns.is_second(str(field.services[-1].kind)) and Towns.books.size() == towns0
+				b4_note = "Build, 'Town and water', Well, a click on a spring %d m from %s's well: the question %s; a click on 'a second well': %s" % [int(round(gd)), str(tb.name), "comes" if asked else "DOES NOT COME", "built, no new town" if b4 else "FAILED"]
+		Chart.on = chart_was
+		Founding.cfg().on = found_was
+	ok = ok and b4
+	out.append("B4 second well or new town: %s" % b4_note)
+	print("B5 test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

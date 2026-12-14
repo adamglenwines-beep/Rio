@@ -181,6 +181,16 @@
       "shows": "A stone slipway down into the water with a boat hauled up on it",
       "from": "godot/kit/props/shore/slipway.gltf, quay_wall_2400.gltf, boat/gozzo.glb (Beached)"
     },
+    "piazzetta": {
+      "file": "res://ui/icons/piazzetta.png",
+      "master": "godot/ui/icons/master/piazzetta.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A small paved square with two market stalls",
+      "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
+    },
     "dockhouse": {
       "file": "res://ui/icons/dockhouse.png",
       "master": "godot/ui/icons/master/dockhouse.png",
