@@ -34,6 +34,8 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 9. **G · Changing plots by hand** (added 14 Dec, after Part T: pick plots, reshape, merge, delete; then Fewer
    plots and More plots).
 10. **M · A small mule stable** (added 14 Dec, the very last: half the footprint, one mule, a third of the price).
+11. **W · The water line and cisterns** (added 14 Dec, the very end: house plots only in reach of water; a cistern
+   opens ground beyond the wells, for houses up to level 2).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -779,9 +781,73 @@ a tiled building seen from above, with a black box he drew round about half of i
 
 ---
 
+## Part W · The water line and cisterns (the very end, after Part M)
+
+Added by Adam on 14 Dec 2026, from maps made in chat: "I think I want to forbid house plots outside the water
+accessible line: if a house is too far, they don't spawn there." Then, of a cistern: "Ooooh I like the cistern
+idea ... could a cistern fed house only be a level 1-2 house max?", and of the redrawn Capraia map: "looks good,
+that decides cistern." The maps are in `docs/progress/water-line/` (made from the ground files with the game's own
+numbers: water reach 140, effort = metres + 8 x climb, the house steepness limits in `plots.json`).
+
+What the maps found: with a well on every spring, 27% of Capraia's land is within the wells' reach (21% once
+ground too steep for a house is taken out), 83% of Giannutri's and 74% of Palmaria's. Height is what stops it: a
+house more than about 17 m above its well is out of reach whatever the lane. On Capraia another 18% is buildable
+ground beyond the wells, in about nine pockets of 350 to 2,100 m2; 61% is too steep for any house.
+
+Mind this before building: trades are families in houses (the woodcutter, quarry, vine and olive families live
+by their resource). W1 therefore also stops those homes beyond the line; W2's cistern houses are how they come
+back. Do W1 and W2 as one published version if W1 alone would leave the fresh-start game or Adam's kind of town
+(woodcutters and a quarry up the hill) unable to work, and say which you did.
+
+- [ ] **W1 · No house plots beyond the water line.**
+  - A plot is suggested, and can be approved, only where a family living there would have water in reach: the
+    same measure the water need already uses (`households.json` `needs.water.reach`, along the lanes, the piazza
+    as open ground), from any well, second well or (W2) cistern of the town. Do not write a second measure.
+  - A lane beyond the line can still be drawn; it just gets no plots. Placed buildings are not limited.
+  - **Houses already built or approved beyond the line stay** and are never removed (R1 stands). Old saves load
+    unchanged.
+  - **Show the line.** While the Roads or Approve plots tool is picked, the ground in reach is marked (a soft
+    edge line or tint, in the manner of D1's green, amber and red), so Adam can see why a stretch of lane has no
+    plots. A lane stretch with no plots for this reason says so on hover.
+  - The line moves when lanes, a piazza or a well change. Work it out when those change, not every frame; see
+    Part S for what is cheap.
+  - A Test tools switch and a flag turn the rule off (plots anywhere, as before).
+  - The fresh-start game must still pass: its own town must lay lanes and approve plots inside the line. Report
+    how many of its houses the rule moved or stopped.
+  *Done when* a test draws a lane from a well up a hill and plots stop where the water reach ends, a house built
+  beyond the line before the rule survives a rent day and a save and load, pictures show the marked ground on
+  Capraia and on one other island, and the review says how the measured line compares with the map in
+  `docs/progress/water-line/capraia-well-and-cistern.png`.
+
+- [ ] **W2 · Cisterns.**
+  - A new placed building, the **cistern** (rainwater tank). It needs **no spring**. Build menu, "Town and water".
+  - Houses in reach of a cistern, and not of a well, are **cistern houses: they stop at level 2** (Adam). They
+    count as having water. A house in reach of both a well and a cistern is a well house and can reach any level.
+  - **How many houses a cistern serves.** Adam was unsure about a reach rule and leaned to "it can only serve x
+    houses". Claude's pick, ask Adam at the end: a cistern serves **at most 8 houses**, the nearest by walking
+    effort, and none further than the water reach a well has; both numbers in data. More houses need another
+    cistern. The house card says which cistern feeds it, or "this cistern is full" when it is why a house has no
+    water, and the cistern's card lists its houses and how many more it can take.
+  - W1's line then includes ground a cistern can serve, while it has room.
+  - **Cost** (Claude's picks, ask Adam): stone and lime to build (lime seals the tank; the lime kiln comes with
+    Part E), a small coin upkeep a day. All in data.
+  - A level cap must read plainly: a cistern house that has met level 2's needs says "rainwater only: this home
+    cannot go past level 2; it would need a well in reach", and is not counted as a "stuck" family on the top bar.
+  - A model made the way the other small buildings are: a low stone tank with a vaulted or flat paved top, a
+    small well-head and bucket, a rain spout. About 4 x 4 m, so it fits the small pockets on a hillside. Solid
+    rubble footing down the slope.
+  - **Not in this chunk (Adam: "running dry is idea for later"):** cisterns never run low; no seasons or rain.
+  - Reach it through the real menu by input events, as B5 requires of every player tool.
+  *Done when* a test places a cistern on bare hill ground beyond the wells, plots appear round it, eight houses
+  are fed and a ninth is not, a cistern house rises to level 2 and no further while the same house beside a well
+  goes on to level 3, a woodcutter family can live by woods beyond the well line on cistern water, pictures show
+  a cistern pocket on Capraia's hillside, and an old save loads unchanged.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
+tick-box questions for Adam, including: how many houses a cistern serves and how far, and what it costs (W2); the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
 the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross a piazza's paving (R3); how stalls on a piazza
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
