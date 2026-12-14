@@ -36,6 +36,7 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 10. **M · A small mule stable** (added 14 Dec, the very last: half the footprint, one mule, a third of the price).
 11. **W · The water line and cisterns** (added 14 Dec, the very end: house plots only in reach of water; a cistern
    opens ground beyond the wells, for houses up to level 2).
+12. **N · A fourth island from Adam's sketch** (added 14 Dec, last of all: made and put in the game).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -845,9 +846,77 @@ back. Do W1 and W2 as one published version if W1 alone would leave the fresh-st
 
 ---
 
+## Part N · A fourth island, from Adam's sketch (last of all, after Part W)
+
+Added by Adam on 14 Dec 2026. He drew an island and asked for it to be made and **added to the game** in this
+run: "make another island; add level 1 resources to it too", then "this new island should be a little smaller,
+about 50 to 75% of max supported pop of Capraia; add in a little terrain, steep enough to add height to houses,
+not steep enough that it can't be built there."
+
+What is in the repo for this:
+- `docs/progress/island4/adam-sketch.png`: his sketch. Green line = the coast. Brown strokes = "high, impassable
+  mountains". Two blue marks = wells (springs).
+- `docs/progress/island4/adam-blue-lines.png`: his blue lines drawn on the first design picture. They mark where
+  the "little terrain" goes on the two plains.
+- `docs/progress/island4/design.png`: the design picture he saw last (made in chat, sized by sums).
+- `tools/island/island4/island4_sketch.json`: the coast outline in metres, the two springs, the resources, on a
+  grid of half 132 at 1 m; and three masks on that grid (`land.png`, `mountains.png`, `banks.png`).
+- `tools/island/island4/island4_draft.bin`: a rough draft of the ground in the game's file format. **A size check,
+  not the ground to ship**: its mountains and banks are plain bumps.
+
+- [ ] **N1 · Make the island's ground.**
+  Make it the way Giannutri and Palmaria were made (`tools/island/make_island2.py`, a source file, a `.bin` and a
+  `.json`, `check_island.py`; read `tools/island/ISLANDS23.md`), adding to the tool only what this island needs.
+  - **Shape:** his coast, about 234 m by 164 m (land about 26,400 m2). North is up in his sketch.
+  - **Mountains:** a spine of high ridges where his brown strokes are, running from the south-west coast to the
+    north-east arm, with spurs. **Nobody can cross them**: steeper than a lane can be drawn (`plots.json`
+    `lane.round.max_grade`) on both flanks along their whole length, and they come down to the sea as cliffs at
+    the south-west and on the north coast, so there is no way round on foot either. The two plains are joined
+    only by sea. Height is Claude's pick (about 85 m in the draft); it should look high beside the plains.
+  - **Two plains,** the small one in the north-west and the big one in the south-east, each with one spring. Each
+    spring must pass `check_island.py`'s "fit for a well and piazza" (the draft's north-west spring does not: it
+    falls 9 m across the piazza's circle; flatten it or move it a few metres).
+  - **"A little terrain" (Adam).** The plains are not flat. Along his blue lines put low banks or folds, and keep
+    a gentle fall to the sea, so that most plots stand on ground between `plots.json` `slope.gentle` and
+    `slope.steep` (where houses shrink a little and may gain a floor) and **none of the plains is over
+    `too_steep`**. Claude's reading of the blue lines, ask Adam at the end: they are the crests of low banks 2 to
+    3 m high; they could be stream gullies. Either way keep them easy to walk over: a bank must not cost a family
+    its water (check with the reach numbers below).
+  - **Size by what it can hold (Adam): 50 to 75% of Capraia's most.** Measured the same way for both islands:
+    buildable ground in reach of a well (water reach 140, effort = metres + 8 x climb, over open ground) times
+    5 families per 100 m2, plus buildable ground beyond the wells times 2 per 100 m2. By that measure Capraia is
+    about 643 and the draft is about 386 (60%): 7,700 m2 of well ground, almost none beyond. Keep the finished
+    ground between 50 and 75% and print both numbers from a small script kept in `tools/island/`.
+  - **Level 1 resources** (Claude's reading of "level 1": food, fuel and building stone; the json has the spots):
+    for each plain a fishing ground offshore, a woods and a quarry rock in reach of its spring; a third fishing
+    ground off the north coast. Give the quarry rock a knoll as Capraia has. No vines, lemons, clay or other
+    later goods unless Adam asks.
+  - A name is needed. Claude's pick, ask Adam: **Gorgona** (the island north of Capraia). Town names for the two
+    springs are Code's pick, in the manner of the other islands.
+  *Done when* `check_island.py` passes for it, the size script prints its share of Capraia inside 50 to 75%, a
+  map like `docs/progress/islands-2-3-maps.png` shows it beside the other three at one scale with springs and
+  resources marked, and a slope map shows the plains' share of gentle, sloping and too-steep ground.
+
+- [ ] **N2 · Put it in the game.**
+  Wire it in wherever Giannutri and Palmaria are (`play.json`, `sea.json`, `stone.json`, `fresh_start.json`,
+  `island.gd`, `main.gd`, the chart and sea lanes, the founding of towns by boat; read how they were added and do
+  the same). It is reached and founded like the others, on either spring. Place it in the sea where it does not
+  crowd the other three (Claude's pick; say where and how far).
+  - The two plains are two towns that trade by boat only. Check a land route between them is refused and a sea
+    route works, and that neither town's reach or plots leak across the mountains.
+  - Old saves must load: the new island simply appears uncharted.
+  - Watch speed and size: one more island's ground and plants. Report frame time before and after, and the size
+    of `godot-web/index.pck` against the limit in `CLAUDE.md`.
+  - If Part W is in, the water line should cover most of each plain; say how much.
+  *Done when* a test founds a town on each spring by boat, houses go up on both plains with some standing a
+  floor taller on the banks, a sea route runs between the two, an old save loads, and pictures show the island
+  from the sea, each plain from above, and a town on a bank.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
-tick-box questions for Adam, including: how many houses a cistern serves and how far, and what it costs (W2); the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
+tick-box questions for Adam, including: the fourth island's name, what his blue lines are (banks or gullies), the mountains' height and what "level 1 resources" covers (N1); how many houses a cistern serves and how far, and what it costs (W2); the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
 the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross a piazza's paving (R3); how stalls on a piazza
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
