@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.195 · Carts take over at the store house"
+const VERSION := "v1.196 · Land routes use roads and carts"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1680,6 +1680,20 @@ func _ready() -> void:
 		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
 			CartRoads.ready()
 			CartRoads.cfg.on = false
+		if arg == "--landroadtest" and field:                 # carts plan D3 (v1.196): with --freshstart, in a real window: a stone route by land along a cart road, set up by clicks
+			_landroad_test()
+		if arg == "--landrouteonly" and field and not Engine.has_meta("lro_done"):   # carts plan D3: for --savetest: a second town at Cala del Ceppo and a land route as an old save holds it
+			Engine.set_meta("lro_done", true)
+			var t2o := _found_ceppo()
+			var e_old: float = field.land_effort_between(int(Towns.ids()[0]), t2o) if t2o >= 0 else INF
+			var made_o: Dictionary = Routes.add(int(Towns.ids()[0]), t2o, "stone", "gozzo", field.docks_by_town(), {"land": true, "land_effort": e_old})
+			_script_building("store_house", int(Towns.ids()[0]))   # (with no store house a town keeps only a small heap of stone)
+			_script_building("mule_stable", int(Towns.ids()[0]))
+			field.refresh(false)
+			Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + 200
+			print("Land route only: second town %d; a stone route by land over %d effort set up as an old save holds it: %s" % [t2o, roundi(e_old), "yes" if str(made_o.why) == "" else "NO: " + str(made_o.why)])
+		if arg == "--nolandroads":                            # carts plan D3: land routes over open ground by mule and porter only, as before v1.196
+			Haul.roads_on = false
 		if arg == "--changeovertest" and field:               # carts plan D2 (v1.195): with --freshstart, in a real window: a cart shed built by clicks, its card read
 			_changeover_test()
 		if arg == "--nochangeover":                           # carts plan D2: the carts' spare work counts for every building site, as before v1.195
@@ -6708,6 +6722,9 @@ func _save_sum() -> String:
 	for pa in field.plots.paths:
 		carts += 1 if bool(pa.get("cart", false)) else 0
 	var cart_note := (" | cart roads %d" % carts) if carts > 0 else ""
+	var lands := Routes.list.filter(func(r): return Routes.is_land(r))   # carts plan D3: land routes, listed only when there are any
+	if not lands.is_empty():
+		cart_note += " | land routes %d, last day %s" % [lands.size(), str(lands.map(func(r): return int(r.last)))]
 	return "drawn at %s | level map %s | paths %d | services %d (sites %d, camps %d) | wells %s | approved %d | homes %d | families %d | day %d | levels %s | houses %d | routes %d | voyages %d | charted %d | %s" % [
 		str(dk.map(func(k): return "L%d=%d" % [k, drawn[k]])), str(lmap.hash()), field.plots.paths.size(), field.services.size(), sites, camps, str(wells), Play.approved.size(), Play.homes.size(), Play.arrived,
 		Records.today, str(lv), field.plots.houses.size(), Routes.list.size(), Voyages.list.size(), Chart.seen.size(), "; ".join(tw) + cart_note]
@@ -8378,6 +8395,214 @@ func _cartroad_test() -> void:
 ## Carts plan D2 (v1.195): in the scripted town, with houses going up: a cart shed is built through the real
 ## menu (Build, its group, its card, a click on the ground) and its card is opened by a click. The card must
 ## say how many building sites a cart reaches from a store house and how many loads went by cart.
+## Carts plan D3: a second town on Capraia, at Cala del Ceppo, founded at once by the script (the site is
+## filled; no lane is needed). Returns its town id, or -1.
+func _found_ceppo() -> int:
+	var S: Dictionary = Island.isles[0].cfg.sites
+	var keys: Array = S.keys()
+	var at := Vector2(S[keys[1]].at[0], S[keys[1]].at[1])
+	Coin.purse += Coin.cost("fountain")
+	var n0: int = field.services.size()
+	var why: String = field.place_service("fountain", at)
+	if field.services.size() == n0:
+		print("Second town: the well at %s was refused: %s" % [str(at), why])
+		return -1
+	var site: Dictionary = field.services[-1]
+	if site.has("site"):
+		for i in 40:
+			if not Founding.done(site.site):
+				Founding.deliver(site.site, 999, 9999, true)
+		site.erase("site")
+		var nb := Towns.book(int(site.town))
+		Founding.found(nb, 0)
+		Boatyard.found(field.boat_book(int(site.town)), "")
+		field._save_services()
+		field.services_changed()
+		field.refresh(false)
+	return int(site.get("town", -1))
+
+
+## A building given to a town by a test's script, near its well, already built. True if the town has one.
+func _script_building(kind: String, tid: int) -> bool:
+	var well = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and Towns.is_well(str(sv.kind)) and well == null:
+			well = sv
+	if field.services.any(func(x): return str(x.kind) == kind and int(x.get("town", 0)) == tid and not x.has("site")):
+		return true
+	Coin.purse += 300
+	for dist in [22.0, 28.0, 34.0, 40.0, 46.0]:
+		for k in 16:
+			var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 16.0) * dist
+			if field.height_raw(q.x, q.y) < 0.6:
+				continue
+			var n0: int = field.services.size()
+			field.place_service(kind, q)
+			if field.services.size() > n0:
+				field.services[-1].erase("site")
+				return true
+	return false
+
+
+## Carts plan D3 (v1.196): --play --freshstart --freshquiet --freshdays=20 --landroadtest, in a real window.
+## A second town is founded at Cala del Ceppo and Porto Vecchio is given a cart shed and a mule stable (by
+## the script). Then, by input events: the route panel is opened from Porto Vecchio's dock (or its well with
+## no dock), stone to the other town is picked, and its "By land" line is read three times: with no road, with
+## a cart road broken by a gap, and with the road whole. The route is set to go by land and set up by clicks.
+## A day is played: the stone goes by cart. The road is broken again and a day played: it goes by mule.
+func _landroad_test() -> void:
+	if Engine.has_meta("lr_done"):
+		return
+	Engine.set_meta("lr_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var t1 := int(Towns.ids()[0])
+	var t2 := _found_ceppo()
+	if t2 < 0:
+		print("Land road test: FAIL (no second town)")
+		get_tree().quit()
+		return
+	var b1 := Towns.book(t1)
+	var b2 := Towns.book(t2)
+	b1.purse = int(b1.purse) + 600
+	var more_stone := func(n: int) -> void:                     # the town on screen keeps its stock in Trades
+		if Towns.active == t1:
+			Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + n
+		else:
+			b1.stock["stone"] = int(b1.stock.get("stone", 0)) + n
+	var well = null
+	for sv in field.services:
+		if int(sv.get("town", 0)) == t1 and Towns.is_well(str(sv.kind)) and well == null:
+			well = sv
+	for kind in ["cart_shed", "mule_stable", "store_house"]:  # put in by the script (building by clicks was shown in v1.195)
+		ok = ok and _script_building(kind, t1)
+	field.refresh(false)
+	_save_test_days(1)
+	out.append("%s and %s (founded by the script at Cala del Ceppo); %s has a cart shed, a mule stable and a store house (with no store house a town keeps only a small heap of stone)" % [str(b1.name), str(b2.name), str(b1.name)])
+	field.set_tool("select")
+	for i in 8:
+		await get_tree().process_frame
+	# the route panel, opened by clicks
+	var dock = field._dock_of(t1)
+	var card: Dictionary = dock if dock != null else well
+	var open_panel := func() -> bool:
+		await _in_key(KEY_ESCAPE)
+		var ca: Vector2 = card.at
+		await _in_look(ca, 25.0, 1.0)
+		await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(ca.x, field.height(ca.x, ca.y) + 1.0, ca.y)))
+		for i in 4:
+			await get_tree().process_frame
+		if not field.picker.visible:
+			return false
+		if dock != null:
+			if not await _in_press("DockTab_routes", field.picker):
+				return false
+		else:
+			var names: Array = GameUI.cfg.house_card.well_words.get("tabs", [])
+			var ti := -1
+			for i in names.size():
+				if str(names[i]).to_upper().contains("BOAT"):
+					ti = i
+			if ti < 0 or not await _in_press("Tab%d" % ti, field.picker):
+				return false
+		for i in 12:                                             # stone, to the second town
+			if str(field.route_pick.good) != "stone":
+				await _in_press("RouteGood", field.picker)
+		for i in 6:
+			if int(field.route_pick.to) != t2:
+				await _in_press("RouteTo", field.picker)
+		return str(field.route_pick.good) == "stone" and int(field.route_pick.to) == t2
+	var line := func() -> String:
+		for i in 6:
+			await get_tree().process_frame
+		var c := field.picker.find_child("RouteCompare", true, false) as Label
+		return c.text if c != null and c.is_visible_in_tree() else ""
+	var cost := func() -> Dictionary:
+		var w: Dictionary = field.land_way_between(t1, t2)
+		return Haul.by_land(int(Routes.cfg.boats[field.route_pick.boat].hold), "stone", float(w.effort), field.town_has_mules(t1), w, field.town_has_carts(t1))
+	var opened: bool = await open_panel.call()
+	if not field.picker.visible:                               # (a click while the panel was re-laid out fell outside it and closed it)
+		opened = await open_panel.call()
+	var l0: String = await line.call()
+	var c0: Dictionary = cost.call()
+	ok = ok and opened and l0.contains("By land") and l0.contains("mule trip")
+	out.append("the route panel opened from %s's %s by clicks, stone to %s picked: %s" % [str(b1.name), "dock (Routes page)" if dock != null else "well (Boats tab)", str(b2.name), "yes" if opened else "NO"])
+	out.append("no road: '%s' (%.1f carrier-hours by land)" % [l0, float(c0.get("cost", -1.0))])
+	# the cart road, in three pieces
+	var a: Vector2 = field.route_end(t1)
+	var b: Vector2 = field.route_end(t2)
+	var rr: Dictionary = CartRoads.route(0, a, b)
+	var pts: Array = CartRoads.thin(rr.get("pts", []))
+	if pts.size() < 6:
+		print("Land road test: FAIL (no cart road found between the two ends: %s)" % str(rr.get("why", "")))
+		get_tree().quit()
+		return
+	var i1 := pts.size() / 2 - 1
+	var i2 := i1 + 1
+	while i2 < pts.size() - 2 and (pts[i1] as Vector2).distance_to(pts[i2]) < 15.0:
+		i2 += 1
+	var road_m := 0.0
+	for i in range(1, pts.size()):
+		road_m += (pts[i] as Vector2).distance_to(pts[i - 1])
+	field.plots.add_path(pts.slice(0, i1 + 1), false, true)
+	field.plots.add_path(pts.slice(i2), false, true)
+	field.refresh()
+	opened = await open_panel.call()
+	var l1: String = await line.call()
+	var c1: Dictionary = cost.call()
+	ok = ok and opened and l1.contains("mule trip") and float(c1.cost) < float(c0.cost)
+	out.append("a cart road of %d m with a gap of %d m in the middle: '%s' (%.1f carrier-hours)" % [roundi(road_m), roundi((pts[i1] as Vector2).distance_to(pts[i2])), l1, float(c1.cost)])
+	field.plots.add_path(pts.slice(i1, i2 + 1), false, true)
+	var mid: int = field.plots.paths.size() - 1
+	field.refresh()
+	opened = await open_panel.call()
+	var l2: String = await line.call()
+	var c2: Dictionary = cost.call()
+	var carted: bool = l2.contains("cart trip") and float(c2.cost) < float(c0.cost) and float(c2.cost) < float(c1.cost)
+	ok = ok and opened and carted
+	out.append("the road whole: '%s' (%.1f carrier-hours): %s" % [l2, float(c2.cost), "cart trips, and fewer carrier-hours than before the road" if carted else "NOT BY CART OR NOT CHEAPER"])
+	# by land, set up by clicks
+	for i in 2:
+		if not bool(field.route_pick.land):
+			await _in_press("RouteBy", field.picker)
+	var by_btn := field.picker.find_child("RouteBy", true, false) as Button
+	var by_text := by_btn.text.strip_edges() if by_btn != null else ""
+	var n_routes: int = Routes.list.size()
+	var added: bool = bool(field.route_pick.land) and await _in_press("RouteAdd", field.picker) and Routes.list.size() == n_routes + 1 and Routes.is_land(Routes.list[-1])
+	ok = ok and added and by_text.contains("cart")
+	out.append("a click on Goes by: '%s'; a click on Set up this route: %s" % [by_text, "a route by land is set up" if added else "NOT SET UP"])
+	var faults: int = field.game_ui.check(field.picker)
+	ok = ok and faults == 0
+	out.append("the panel has %d layout faults" % faults)
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--landshot="):
+			for i in 4:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--landshot="))
+	if added:
+		var r: Dictionary = Routes.list[-1]
+		more_stone.call(300)                                      # (the houses going up took the first lot)
+		var names: Dictionary = field.town_names()
+		var s2 := int(b2.stock.get("stone", 0))
+		_save_test_days(1)
+		var by: Dictionary = r.get("by", {})
+		var went: bool = int(by.get("cart", 0)) > 0 and int(b2.stock.get("stone", 0)) >= s2 + int(by.get("cart", 0))
+		ok = ok and went
+		out.append("a day played: %d stone went (%d by cart, %d by mule, %d by porter); %s's stone %d -> %d: %s" % [int(r.last), int(by.get("cart", 0)), int(by.get("mule", 0)), int(by.get("porter", 0)), str(b2.name), s2, int(b2.stock.get("stone", 0)), "by cart along the road" if went else "NOT BY CART"])
+		out.append("the route's lines: '%s'" % field.route_lines(r, names).replace("\n", " / "))
+		field.plots.remove_path(mid)                             # the road broken again
+		field.refresh()
+		more_stone.call(100)
+		_save_test_days(1)
+		by = r.get("by", {})
+		var fell: bool = int(by.get("cart", 0)) == 0 and int(by.get("mule", 0)) + int(by.get("porter", 0)) > 0
+		ok = ok and fell
+		out.append("the road broken and a day played: %d stone went (%d by cart, %d by mule, %d by porter): %s" % [int(r.last), int(by.get("cart", 0)), int(by.get("mule", 0)), int(by.get("porter", 0)), "it falls back to mules" if fell else "NO FALL BACK"])
+		out.append("the route's lines: '%s'" % field.route_lines(r, names).replace("\n", " / "))
+	print("Land road test: %s (the panel by input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
 func _changeover_test() -> void:
 	if Engine.has_meta("ch_done"):
 		return

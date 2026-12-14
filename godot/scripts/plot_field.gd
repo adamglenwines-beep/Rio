@@ -2316,7 +2316,12 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
-	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town()})
+	var ways := {}                                             # carts plan D3: today's way for each land route
+	if Haul.roads_on:
+		for r in Routes.list:
+			if Routes.is_land(r) and books.has(int(r.from)) and books.has(int(r.to)):
+				ways[int(r.id)] = land_way_between(int(r.from), int(r.to), str(r.get("from_store", "")), str(r.get("to_store", "")))
+	var trips := Routes.day(books, left, store_left, {"carry": tallies, "docks": docks_by_town(), "ways": ways})
 	if trips.is_empty():
 		return ""
 	var names := town_names()
@@ -2868,6 +2873,79 @@ func land_effort_between(a: int, b: int) -> float:
 
 
 var _land_effort := {}
+var _land_hh: Households                    # carts plan D3: every lane of the island, for the land routes' ways
+var _land_sig := ""
+var _land_ways := {}
+
+
+## Carts plan D3: where a land route starts or ends in a town: the named store house, else as haul_spot.
+func route_end(tid: int, store_key := "") -> Vector2:
+	if store_key != "":
+		for sv in services:
+			if str(sv.at) == store_key and int(sv.get("town", 0)) == tid:
+				return sv.at
+	return haul_spot(tid)
+
+
+## Carts plan D3: the way by land between two spots along the drawn lanes and cart roads, over open ground
+## where there is none (Haul.land_way). Worked out once, and again when a lane or a building changes.
+func land_way_at(a: Vector2, b: Vector2) -> Dictionary:
+	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.summary().length)]
+	if sig != _land_sig or _land_hh == null:
+		_land_sig = sig
+		_land_ways = {}
+		_land_hh = Households.new()
+		var town := households_town()
+		_land_hh.set_lanes(town.lanes, Households.piazzas_of(town.services))
+	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
+	if not _land_ways.has(key):
+		_land_ways[key] = Haul.land_way(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z), _land_hh)
+	return _land_ways[key]
+
+
+## Carts plan D3: the way a land route between two towns takes today: straight, or with a changeover at a
+## store house of either town when the sending town has a cart and no cart can go all the way.
+func land_way_between(from_t: int, to_t: int, from_store := "", to_store := "") -> Dictionary:
+	var a := route_end(from_t, from_store)
+	var b := route_end(to_t, to_store)
+	var straight := land_way_at(a, b)
+	if not town_has_carts(from_t) or not is_inf(float(straight.cart)) or is_inf(float(straight.effort)):
+		return straight
+	var via := []
+	for tid in [from_t, to_t]:
+		for st in town_stores(tid):
+			var at := route_end(tid, str(st.key))
+			if at.distance_to(a) < 1.0 or at.distance_to(b) < 1.0:
+				continue
+			via.append({"name": str(st.name).to_lower(), "first": land_way_at(a, at), "then": land_way_at(at, b)})
+	return Haul.with_change(straight, via)
+
+
+static func _cap1(t: String) -> String:
+	return t.left(1).to_upper() + t.substr(1)
+
+
+## Carts plan D3: has this town a cart?
+func town_has_carts(tid: int) -> bool:
+	return services.any(func(s): return str(s.kind) == "cart_shed" and int(s.get("town", 0)) == tid and not s.has("site"))
+
+
+## Carts plan D3: who carries a land route between these ends, in a few words, for the panel and the list.
+func land_who(from_t: int, to_t: int, good: String, from_store := "", to_store := "") -> String:
+	if not Haul.roads_on:
+		return "porters and mules"
+	var w := land_way_between(from_t, to_t, from_store, to_store)
+	var L := Haul.by_land(1, good, float(w.effort), town_has_mules(from_t), w, town_has_carts(from_t))
+	if not bool(L.get("can", false)):
+		return "no way"
+	var who := str(L.who)
+	if who == "cart":
+		return "by cart along the road, then mules and porters"
+	if who.contains(", then"):
+		return "by %s" % who
+	if town_has_carts(from_t):
+		return "mules and porters (no cart: steps or open ground break the way)" if town_has_mules(from_t) else "porters (no cart: steps or open ground break the way)"
+	return "mules and porters" if town_has_mules(from_t) else "porters"
 
 
 ## C3: has this town mules?
@@ -2880,6 +2958,9 @@ func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String
 	var B: Dictionary = Routes.cfg.boats[boat]
 	var units := int(B.hold)
 	var land := Haul.by_land(units, good, land_effort_between(from_t, to_t), town_has_mules(from_t))
+	if Haul.roads_on:                                          # carts plan D3: along the roads, by cart where one joins the two ends
+		var w := land_way_between(from_t, to_t, str(route_pick.from_store), str(route_pick.to_store))
+		land = Haul.by_land(units, good, float(w.effort), town_has_mules(from_t), w, town_has_carts(from_t))
 	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
 	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
 
@@ -2887,9 +2968,19 @@ func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String
 func route_lines(r: Dictionary, names: Dictionary) -> String:
 	if Routes.is_land(r):                                      # C3
 		var lt := "%s: %s → %s, by land" % [str(Routes.cfg.goods[r.good].name).capitalize(), str(names.get(int(r.from), "?")), str(names.get(int(r.to), "?"))]
-		lt += "\nPorters and mules, what they can carry each day, no upkeep"
+		if Haul.roads_on:                                        # carts plan D3
+			lt += "\n%s, what they can carry each day, no upkeep" % _cap1(land_who(int(r.from), int(r.to), str(r.good), str(r.get("from_store", "")), str(r.get("to_store", ""))))
+		else:
+			lt += "\nPorters and mules, what they can carry each day, no upkeep"
 		if int(r.last) > 0:
 			lt += "; last day %d" % int(r.last)
+			var by: Dictionary = r.get("by", {})
+			var bits := PackedStringArray()
+			for k in ["cart", "mule", "porter"]:
+				if int(by.get(k, 0)) > 0:
+					bits.append("%d by %s" % [int(by[k]), k])
+			if Haul.roads_on and not bits.is_empty():
+				lt += " (%s)" % ", ".join(bits)
 		if int(r.get("short", 0)) > 0:
 			lt += "; %d stayed behind" % int(r.short)
 		return lt
@@ -4503,6 +4594,19 @@ var surf_btn: Button
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
 var _layers_v := -1
+var ch_btn: Button                          # members, not locals: a local is copied into its handler before it is set (v1.196 fix)
+var co_btn: Button
+var lr_btn: Button
+var gozzo_btn: Button
+var pz_btn: Button
+var pzs_btn: Button
+var bk_btn: Button
+var pzt_btn: Button
+var sw_btn: Button
+var ml_btn: Button
+var cr_btn: Button
+var door_btn: Button
+var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
@@ -8101,6 +8205,8 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 			bl.text = "%s. It loads and lands %d units a day, by porters." % [Routes.no_dock_words(beach_end, names), int(Haul.cfg.beach_most)]
 			parent.add_child(bl)
 		var l_eff := land_effort_between(from_t, int(route_pick.to))   # C3: the same load by land and by sea, and the choice
+		if Haul.roads_on and not is_inf(l_eff):                  # carts plan D3: along the roads
+			l_eff = float(land_way_between(from_t, int(route_pick.to), str(route_pick.from_store), str(route_pick.to_store)).effort)
 		if is_inf(l_eff) or Routes.is_coin(str(route_pick.good)) or not Haul.on:
 			route_pick.land = false
 		var cmp := GameUI.style_label(Label.new(), "quiet")
@@ -8110,7 +8216,7 @@ func _routes_ui(parent: Control, s: Dictionary) -> void:
 		cmp.text = route_compare(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.boat))
 		parent.add_child(cmp)
 		if not is_inf(l_eff) and Haul.on and not Routes.is_coin(str(route_pick.good)):
-			_button(parent, " Goes by: %s › " % ("land (porters and mules, no boat)" if bool(route_pick.land) else "sea"), "Choose how this route goes. By land needs no boat and costs nothing a day, but moves only what the town's carriers have left over.", func():
+			_button(parent, " Goes by: %s › " % (("land (%s, no boat)" % (land_who(from_t, int(route_pick.to), str(route_pick.good), str(route_pick.from_store), str(route_pick.to_store)) if Haul.roads_on else "porters and mules")) if bool(route_pick.land) else "sea"), "Choose how this route goes. By land needs no boat and costs nothing a day, but moves only what the town's carriers have left over.", func():
 				route_pick.land = not bool(route_pick.land)
 				_fill_service_popup(s)).name = "RouteBy"
 		var ropts := {"every": int(route_pick.every), "names": names}
@@ -8748,41 +8854,33 @@ func _ui() -> void:
 		docks_btn.text = " Docks matter: %s " % ("on" if Haul.docks_on else "off")
 		refresh(false))
 	Routes.ready()
-	var gozzo_btn: Button
 	gozzo_btn = _button(more_box, " Dockless towns by gozzo only: %s " % ("on" if bool(Routes.cfg.beach.on) else "off"), "A3: where either end of a boat route has no dock, the boat must be a gozzo (it is beached and porters load it); a town with no dock may also send by gozzo. Off = as before v1.185: any boat may be beached at the far end, and the sending town needs a dock", func():
 		Routes.cfg.beach.on = not bool(Routes.cfg.beach.on)
 		gozzo_btn.text = " Dockless towns by gozzo only: %s " % ("on" if bool(Routes.cfg.beach.on) else "off")
 		refresh(false))
 	Towns.ready()
-	var pz_btn: Button
 	pz_btn = _button(more_box, " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"), "B1: a small square you draw as a rectangle; it is levelled, walled and paved and plots line its edges. Off = no new piazzetta can be drawn (ones already built stay)", func():
 		Towns.cfg.piazzetta.on = not bool(Towns.cfg.piazzetta.on)
 		pz_btn.text = " Piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.on) else "off"))
-	var pzs_btn: Button
 	pzs_btn = _button(more_box, " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.get("stalls", true)) else "off"), "B2: a stall may stand on a piazzetta, which is then a market of its own with its own selling caps. Off = stalls only on the main piazza; a stall already on a piazzetta counts with the main piazza", func():
 		Towns.cfg.piazzetta["stalls"] = not bool(Towns.cfg.piazzetta.get("stalls", true))
 		pzs_btn.text = " Markets on piazzettas: %s " % ("on" if bool(Towns.cfg.piazzetta.stalls) else "off")
 		refresh(false))
-	var bk_btn: Button
 	bk_btn = _button(more_box, " No paving behind houses: %s " % ("off" if Plots.back_paving else "on"), "A4: a lane drawn behind a house never paves the ground at its back wall; only fronts and sides are paved out to a lane. Off = as v1.179 to v1.187", func():
 		Plots.back_paving = not Plots.back_paving
 		bk_btn.text = " No paving behind houses: %s " % ("off" if Plots.back_paving else "on")
 		refresh(true))
-	var pzt_btn: Button
 	pzt_btn = _button(more_box, " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.get("total", true)) else "off"), "B3: a town level's piazza area is the total of the main piazza and the town's piazzettas. Off = the main piazza alone, as before v1.189", func():
 		Towns.cfg.piazza["total"] = not bool(Towns.cfg.piazza.get("total", true))
 		pzt_btn.text = " Piazzettas count for town level: %s " % ("on" if bool(Towns.cfg.piazza.total) else "off")
 		refresh(false))
-	var sw_btn: Button
 	sw_btn = _button(more_box, " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"), "B4: a well placed on a spring near a town brings the question: a new town, or a second well for that town. Off = never asked; a later well always founds a town", func():
 		Towns.cfg.second_well.on = not bool(Towns.cfg.second_well.on)
 		sw_btn.text = " Second wells (asked each time): %s " % ("on" if bool(Towns.cfg.second_well.on) else "off"))
-	var ml_btn: Button
 	ml_btn = _button(more_box, " Mule locks: %s " % ("on" if bool(Carrying.cfg.get("locks", true)) else "off"), "Mules plan C1: a mule can be locked to one building from that building's card; it then carries only that building's goods. Off = every lock is ignored and all mules roam", func():
 		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
 		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
 		refresh(false))
-	var cr_btn: Button
 	cr_btn = _button(more_box, " Cart road tool: %s " % ("on" if CartRoads.on else "off"), "Carts plan D1: a second road tool that draws a cart road: no steps, refused where too steep for a cart, the ground shaded green / amber / red while it is picked. Off = the tool is not in the tool bar; cart roads already drawn stay", func():
 		CartRoads.cfg.on = not CartRoads.on
 		cr_btn.text = " Cart road tool: %s " % ("on" if CartRoads.on else "off")
@@ -8790,24 +8888,24 @@ func _ui() -> void:
 			set_cart_mode(false)
 		if game_ui:
 			game_ui.update())
-	var ch_btn: Button
+	lr_btn = _button(more_box, " Land routes use roads and carts: %s " % ("on" if Haul.roads_on else "off"), "Carts plan D3: a route by land follows the drawn lanes and cart roads, and goes by cart where a way with no steps joins the two ends. Off = as before v1.196: open ground only, mules and porters only.", func():
+		Haul.roads_on = not Haul.roads_on
+		lr_btn.text = " Land routes use roads and carts: %s " % ("on" if Haul.roads_on else "off")
+		_land_sig = "")
 	ch_btn = _button(more_box, " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off"), "Carts plan D2: a cart takes a building site's materials on from a store house, so it counts for a site only where a way with no steps joins the two. Off = as before v1.195: the carts' spare work counts for every site, steps or not", func():
 		Carrying.cfg.changeover.on = not bool(Carrying.cfg.changeover.on)
 		ch_btn.text = " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off")
 		refresh(false))
-	var co_btn: Button
 	co_btn = _button(more_box, " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off"), "Mules plan C2: on a day with too little carrying, food for the stalls goes first, then building materials and building sites, then everything else. Off = as before v1.193: first come, first carried", func():
 		Carrying.cfg.order.on = not Carrying.ordered()
 		co_btn.text = " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off")
 		refresh(false))
 	Trades.ready()
-	var door_btn: Button
 	door_btn = _button(more_box, " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off"), "A2: in a town at the lowest town level, families take a good straight from the house that makes it, with no stall. Off = a stall is always needed, as before v1.184", func():
 		Trades.cfg.direct.on = not bool(Trades.cfg.direct.on)
 		door_btn.text = " Selling from the door: %s " % ("on" if bool(Trades.cfg.direct.on) else "off")
 		refresh(false))
 	Market.ready()
-	var cap_btn: Button
 	cap_btn = _button(more_box, " Market selling caps: %s " % ("on" if Market.on else "off"), "A1: a market sells no more of a good in a day than the cap set on the town card's Market tab; the rest stays for the boats. Off = every cap is ignored and the tab is hidden", func():
 		Market.on = not Market.on
 		cap_btn.text = " Market selling caps: %s " % ("on" if Market.on else "off")

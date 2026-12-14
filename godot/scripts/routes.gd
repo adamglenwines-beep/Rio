@@ -245,7 +245,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			n = clampi(int(a.stock.get(g, 0)) - int(cfg.keep.get(g, 0)), 0, hold)
 			var want := n
 			if is_land(r):
-				n = Haul.overland(n, g, ta, float(r.get("effort", INF)))
+				n = _overland(r, n, g, ta, opts)
 			elif has_docks:
 				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
 				if Haul.heavy(g) and not (opts.docks.has(int(r.from)) and opts.docks.has(int(r.to))):   # X1 (the list of heavy goods is empty since A3)
@@ -265,7 +265,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r.waiting = 0
 			var want2 := n
 			if is_land(r):
-				n = Haul.overland(n, g, ta, float(r.get("effort", INF)))
+				n = _overland(r, n, g, ta, opts)
 			elif has_docks:
 				n = Haul.through(n, g, ta, opts.docks.has(int(r.from)), tb, opts.docks.has(int(r.to)), _level(opts.docks, int(r.from)), _level(opts.docks, int(r.to)))
 			r["short"] = (want2 - n) if is_land(r) or has_docks else 0   # day goods left on the quay are lost
@@ -284,6 +284,20 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		if n > 0:
 			trips.append({"id": int(r.id), "from": int(r.from), "to": int(r.to), "good": g, "units": n})
 	return trips
+
+
+## Carts plan D3: a land route's load for the day, by the way found for it today (opts.ways = {route id: way};
+## none = over the effort fixed when it was set up). r.by = who carried it: {"cart", "mule", "porter"}.
+static func _overland(r: Dictionary, n: int, g: String, ta: Dictionary, opts: Dictionary) -> int:
+	var way: Dictionary = opts.get("ways", {}).get(int(r.id), {})
+	var was: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {}).duplicate()
+	var got := Haul.overland(n, g, ta, float(r.get("effort", INF)), way)
+	var now: Dictionary = (ta.get("goods", {}) as Dictionary).get(g, {})
+	r["by"] = {}
+	for k in ["cart", "mule", "porter"]:
+		r.by[k] = int(now.get(k, 0)) - int(was.get(k, 0))
+	r["via"] = str(way.get("at", ""))
+	return got
 
 
 ## X1: the dockhouse level in a `docks` entry (true or 0 = a bare dock).

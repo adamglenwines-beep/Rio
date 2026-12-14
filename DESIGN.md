@@ -343,6 +343,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A tool counts only when the player can reach it (v1.192).** Every placeable thing must be named in
   `play.json` `services` to appear in the Build menu. A chunk that adds a player tool is tested by sending
   mouse and key events through the real menu (`--b5test` is the pattern), never only by calling its function.
+- **Land routes use roads and carts (v1.196).** A route by land between two towns follows the drawn lanes and
+  cart roads; open ground counts as rough going. Where a way with no steps joins the two ends the load goes by
+  cart, and it may change carrier at a store house on the way. The sea stays the better choice for anything
+  long or over rough ground.
 - **The store house is the changeover (v1.195).** Goods may come to a store house by mule or porter and go on
   from it by cart, wherever a way with no steps joins the store house to where they are going: a stall, or a
   house going up. A cart never carries for a building site it cannot reach from a store house.

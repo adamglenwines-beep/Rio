@@ -457,7 +457,7 @@ routes; a land route ignores lanes and roads and never uses a cart (see D3).
   *Done when* a test shows stone going quarry → store house by mule and store house → building site by cart, and
   the cart shed's card counts those trips.
 
-- [ ] **D3 · Land routes between towns use the roads and the carts.**
+- [x] v1.196 **D3 · Land routes between towns use the roads and the carts.**
   What exists today (read on 14 Dec at v1.170: `routes.gd`, `haul.gd`, `data/haul.json`, `plot_field.gd` near
   `land_effort_between` and the route panel): a route can already go **by land** between two towns on one island
   (`opts.land`). It has no boat and no upkeep, runs every day, cannot carry coin, and moves what the sending town's

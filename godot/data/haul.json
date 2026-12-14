@@ -13,6 +13,14 @@
  "load_hours_dock": 0.5,
  "load_hours_beach": 1.0,
  "cell": 25.0,
+ "cart_pack": 12.0,
+ "roads": {
+  "about": "Carts plan D3 (v1.196): a land route follows the drawn lanes and cart roads where they join its two ends (store house to store house when the route names stores, else dock to dock, or the well with no dock). Road metres count as plain metres plus the climb, not as rough going; open ground is still allowed at the rough rate where there is no road, found on the same grid of `cell` metres, and a way may use both. Where a way with no steps (a cart road, or a lane no steeper than carrying.json cart_grade) joins the two ends without a break and the sending town has a cart, the load goes by cart first, then by mule, then by porter, as inside a town. With no such way all through, the load may change carrier at a store house of either town part-way (D2), when that makes the whole way no more than change_most times as long as going straight. The way is found again whenever a lane or building changes, so a road drawn later helps a route set up earlier. The panel's comparison uses the same way: cart_pack = what one cart takes a trip. on=false (or --nolandroads, or Test tools) = as before v1.196: open ground only, mules and porters only, the effort fixed when the route was set up.",
+  "on": true,
+  "change_most": 1.5,
+  "gap_most": 60.0,
+  "gap_about": "A break in a road is crossed straight over open ground, at the rough rate, from the end of one lane to the nearest point of another no more than gap_most metres off, if the ground between is dry."
+ },
  "land_reach": 5000.0,
  "dockhouse": {
   "about": "X1: the dock rules (Test tools, Docks matter; off = as before v1.126). crane = units a day the dockhouse's crane loads or lands at its town's dock without carriers (index = level; 0 = a bare dock), shared by all that town's boats that day; the rest is carried as before. speed = how many times as fast a boat loads there, for the route panel's comparison (load_hours_dock is divided by it). The town's highest dockhouse counts, wherever it stands. heavy = goods that a boat route loads and lands only at a dock (large stone and timber): with no dock at either end the route cannot be set up, and if a dock goes the load stays put. A founding voyage's settlers land their few loads by hand, and an outpost camp's own landing counts as its dock (both left as before).",

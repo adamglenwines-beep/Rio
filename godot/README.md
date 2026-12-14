@@ -2620,6 +2620,65 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.196 · Land routes use roads and carts (14 Dec 2026; carrying and markets plan, D3)
+
+- **Before.** A route by land between two towns on one island was worked out over open ground on a 25 m grid,
+  every metre counted 2.5 times as rough going. It took no notice of lanes or cart roads, and only mules and
+  porters carried it.
+- **Now the way follows the drawn lanes and cart roads** wherever they join the two ends (store house to
+  store house when the route names stores, otherwise dock to dock, or the well where a town has no dock). A
+  metre of road counts as one metre, plus the climb. Open ground is still allowed at the old rough rate where
+  there is no road, and one way may use both: a break in a road is crossed straight over the ground between
+  the two ends (up to 60 m, never through the sea).
+- **By cart.** Where a way with no steps (a cart road, or a lane that happens to have none) joins the two
+  ends without a break and the sending town has a cart, the load goes by cart first, then by mule, then by
+  porter, as inside a town. If no cart can go all the way, the load may change over at a store house of
+  either town part-way (the v1.195 rule), when that does not make the whole way more than half as long again.
+- **The way is found afresh** whenever a lane or building changes, so a road drawn later helps a route that
+  was set up earlier, and a broken road stops the carts the same day.
+- **The panel is honest about it.** The "By land" line names who carries ("2 cart trips", "4 mule trips", or
+  "6 mule trips to store house 1, then 2 cart trips") and uses the same way the day's carrying uses. The
+  "Goes by" button and each land route's line say the same, and the route's line says how yesterday's load
+  went ("last day 75 (19 by cart, 36 by mule, 20 by porter)").
+- **Where it is.** `Haul.land_way` (lanes and grid in one search), `Haul.with_change`, `Haul.overland` and
+  `Haul.by_land` (both take the way); `Routes._overland`; `PlotField.land_way_between / land_way_at /
+  route_end / land_who`; numbers in `data/haul.json` `roads` and `cart_pack` (what a cart takes a trip: 12).
+- **Off switch.** Test tools, "Land routes use roads and carts", or `--nolandroads`: open ground, mules and
+  porters only, the effort fixed when the route was set up, as before.
+- **Also fixed: twelve Test tools switches did nothing when clicked.** Their handlers kept an empty copy of
+  their own button (a fact about Godot now in `claude/engine-facts.md`), so a click changed the setting's
+  number, then stopped with an error before the game was redrawn or the label changed. This run's own
+  switches (Carrying order, Cart changeover) and ten older ones (gozzo, the piazza and piazzetta ones, mule
+  locks, cart road tool, doors, caps and others) were all affected. All are fixed the same way.
+- **Checked.** New `tests/land_roads_test.gd` (24 checks): 300 m with no road 750 effort, along a road 300;
+  a 20 m break: 330 and no cart; a flight of steps: mules; a store house at the foot of the steps: mule down,
+  cart on; 12 stone before the road 6 mule trips and 3.8 carrier-hours, along it 2 cart trips and 0.5; a
+  route's day by cart; a route with no way given runs over its old effort. In the fresh-start game at day 20
+  (`--landroadtest`, real window): the script founds Cala del Ceppo and gives Porto Vecchio a cart shed, a
+  mule stable and a store house. Then **by input events** the route panel is opened from Porto Vecchio's
+  well, stone to Cala del Ceppo is picked, and the "By land" line is read three times. **No road: 4 mule
+  trips, 0.9 carrier-hours. A 144 m cart road with a 39 m gap: 4 mule trips, 0.8. The road whole: 2 cart
+  trips, 0.4.** A click on Goes by, a click on Set up this route; a day played: **75 stone went, 19 by cart,
+  36 by mule, 20 by porter.** The road broken again and a day played: 52 went, none by cart. PASS, no layout
+  fault. Every rule test 0 failed (55 files); fresh-start game PASS; save test with a land route in the save
+  (`--landrouteonly --savetest`) PASS: the route, set up the old way with its old fixed effort (401), loads
+  and carries the same 136 stone in the next 5 days in the kept and the loaded game.
+- **Reached through the real menu by input events: yes** for the route panel (card, tab, Carry, To, Goes by,
+  Set up). The second town, the three buildings and the cart road itself were put in by the script (the Cart
+  road tool was drawn by clicks in v1.194).
+- **Readings taken (Adam to confirm).** A cart takes 12 units of weight a trip in the panel's sums (a mule 4,
+  a porter 1). A changeover is used only if it adds no more than half to the straight way. A road must come
+  within 30 m of each end for a cart to count as joined. The cart only took 19 of the 75 stone because one
+  cart's day is 120 work and it had other jobs; mules and porters took the rest.
+- **Not done / honest notes.** The "old save" checked was written by this version with a route in the old
+  shape; no save file from before v1.196 that holds a land route was at hand. The Movers view does not draw
+  land routes at all, so carts are not yet seen on the road. Before the cart road was drawn the way already
+  used the two towns' own lanes, so "no road" (0.9) and "broken road" (0.8) are close. A land route sends
+  everything above the town's keep that the carriers can lift, which can take every spare mule and porter of
+  the day (as before). **Found, not caused:** a town with no store house keeps only 6 stone, and a route
+  leaves 6, so a land or sea route for stone from such a town carries nothing and the panel does not say why.
+- **Picture:** `docs/progress/v1.196/route-by-land-by-cart.jpg`.
+
 ## v1.195 · Carts take over at the store house (14 Dec 2026; carrying and markets plan, D2)
 
 - **What was already there.** Goods come to a store house from the makers in its reach, by cart where a way

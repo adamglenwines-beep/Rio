@@ -165,3 +165,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   600 frames after the scripted game) takes 15 minutes. Give such a run a 25 to 30 minute limit.
 - **A thing is in the Build menu only if `play.json` `services` names it.** `ui.json` `build_groups` and
   `households.json` alone are not enough (this hid the piazzetta from v1.186 to v1.191).
+
+## A handler keeps a copy of a local variable as it was when the handler was made (measured 14 Dec 2026, v1.196)
+- In GDScript a `func():` written inside a function copies each local variable it uses at the moment it is
+  made. So `var b: Button` followed by `b = _button(..., func(): b.text = "on")` leaves the handler holding
+  an empty `b`: the click stops with an error at that line. Tested in Godot 4.7.2 with a five-line script.
+- Twelve Test tools switches had this fault and did nothing visible when clicked. Rule: a button that its own
+  handler must reach is a member of the script (`var x_btn: Button` at the top), not a local.

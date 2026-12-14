@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.196 · Land routes use roads and carts (D3)
+- **What:** a land route between two towns follows drawn lanes and cart roads, goes by cart where a way with no steps joins the two ends, and may change over at a store house. The panel says who carries.
+- **Checked:** `land_roads_test.gd` 24 checks; `--landroadtest` PASS with the panel worked by input events (no road 4 mule trips 0.9 carrier-hours; whole road 2 cart trips 0.4; a day: 19 stone by cart; road broken: none by cart); 55 rule test files 0 failed; fresh-start game PASS; save test with a land route PASS.
+- **Also fixed:** twelve Test tools switches that did nothing when clicked.
+- **Worse / not done:** Movers does not draw land routes; no true pre-v1.196 save with a land route was tested; a town with no store house cannot send stone and is not told why (old).
+- **Would tune next:** say in the route panel when the sender has nothing above its keep; draw carts on land routes in Movers.
+
 ### v1.195 · Carts take over at the store house (D2)
 - **What:** a cart carries for a house going up only where a way with no steps joins a store house to the site; stone comes down to the store house by mule and goes on by cart. The cart shed's card counts those loads.
 - **Checked:** `changeover_test.gd` 14 checks (7 stone by mule down the steps, the site's 2 loads by cart); `--changeovertest` by input events PASS; every rule test 0 failed (54 files); fresh-start game PASS; save test PASS.

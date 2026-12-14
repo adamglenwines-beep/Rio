@@ -93,13 +93,193 @@ static func through(n: int, good: String, tally_a: Dictionary, dock_a: bool, tal
 
 
 ## What goes overland of `n` units in a day over `effort`, by the sending town's carriers.
-static func overland(n: int, good: String, tally: Dictionary, effort: float) -> int:
+## Carts plan D3: `way` (see land_way / with_change; {} = as before) gives the way a cart can take and a
+## changeover at a store house: carts first, then mules, then porters, as inside a town.
+static func overland(n: int, good: String, tally: Dictionary, effort: float, way := {}) -> int:
 	ready()
+	if not way.is_empty() and roads_on:
+		effort = float(way.effort)
 	if n <= 0 or is_inf(effort):
 		return 0
 	if tally.is_empty():
 		return mini(n, int(cfg.land_free_most))
-	return Carrying.move(tally, n, good, effort)
+	if way.is_empty() or not roads_on:
+		return Carrying.move(tally, n, good, effort)
+	var legs: Array = way.get("legs", [])
+	if legs.size() == 2:                                        # D2: one carrier to the store house, another on from it
+		var n1 := Carrying.move(tally, n, good, float(legs[0].effort), [], float(legs[0].cart) if not is_inf(float(legs[0].cart)) else -1.0)
+		return Carrying.move(tally, n1, good, float(legs[1].effort), [], float(legs[1].cart) if not is_inf(float(legs[1].cart)) else -1.0)
+	return Carrying.move(tally, n, good, effort, [], float(way.get("cart", INF)))
+
+
+## Carts plan D3: land routes follow the drawn lanes and cart roads (haul.json "roads").
+static var roads_on: bool:
+	get:
+		ready()
+		return bool(cfg.get("roads", {}).get("on", false))
+	set(v):
+		ready()
+		cfg.roads.on = v
+
+
+## Carts plan D3: the way by land from a to b: along the lanes of `hh` (set_lanes already called with every
+## lane of the island) where they help, over open ground (the grid of land_map, at the rough rate) where
+## there is none, or both. {"effort": the least effort (INF = the sea lies between), "cart": the effort of
+## the way a cart can take, all on lanes with no steps (INF = none), "road": the least effort keeping to the
+## lanes (INF = they do not join the two ends), "open": the least effort over open ground alone}.
+static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -> Dictionary:
+	ready()
+	var cell := float(cfg.cell)
+	var rough := float(cfg.rough)
+	var ya := maxf(float(height.call(a.x, a.y)), 0.0)
+	var yb := maxf(float(height.call(b.x, b.y)), 0.0)
+	var open := land_effort(a, b, height)
+	var out := {"effort": open, "cart": INF, "road": INF, "open": open}
+	if hh == null or hh._p.is_empty():
+		return out
+	var end := [{"kind": "_end", "at": b, "y": yb}]
+	var hk_a := hh.hooks(a, ya)
+	out.road = Households.over(hh.effort_map(["_end"], end), hk_a)
+	out.cart = Households.over(hh.effort_map(["_end"], end, float(Carrying.cfg.cart_grade)), hk_a)
+	out.effort = minf(open, float(out.road))
+	if a.distance_to(b) <= cell:
+		return out
+	# both together: the grid's cells and the lanes' points in one search; a lane point is stepped on to
+	# from the cell it lies in, at the rough rate
+	var hk_b := {}
+	for h in hh.hooks(b, yb):
+		hk_b[int(h[0])] = float(h[1])
+	var in_cell := {}
+	for i in hh._p.size():
+		var c := Vector2i(roundi((hh._p[i].x - a.x) / cell), roundi((hh._p[i].y - a.y) / cell))
+		if not in_cell.has(c):
+			in_cell[c] = PackedInt32Array()
+		in_cell[c].append(i)
+	if not hh.has_meta("gaps"):                                 # a break in a road: from each lane's end straight to the nearest point of every other network near it
+		var gaps := {}
+		var reach := float(cfg.roads.get("gap_most", 60.0))
+		for i in hh._p.size():
+			if (hh._nb[i][0] as PackedInt32Array).size() != 1:
+				continue
+			var near := {}
+			for j in hh._p.size():
+				if hh._net[j] == hh._net[i]:
+					continue
+				var dj := hh._p[i].distance_to(hh._p[j])
+				if dj <= reach and (not near.has(hh._net[j]) or dj < float(near[hh._net[j]][1])):
+					near[hh._net[j]] = [j, dj]
+			for nt in near:
+				var j: int = near[nt][0]
+				var dry := true
+				for s in range(1, int(float(near[nt][1]) / 4.0) + 1):
+					var q := hh._p[i].lerp(hh._p[j], float(s) * 4.0 / maxf(float(near[nt][1]), 0.01))
+					dry = dry and float(height.call(q.x, q.y)) >= 0.0
+				if dry:
+					var e := Households.effort(hh._p[i], hh._y[i], hh._p[j], hh._y[j], rough)
+					for pr in [[i, j], [j, i]]:
+						if not gaps.has(pr[0]):
+							gaps[pr[0]] = []
+						gaps[pr[0]].append([pr[1], e])
+		hh.set_meta("gaps", gaps)
+	var gaps: Dictionary = hh.get_meta("gaps")
+	var hs := {}
+	var h_at := func(c: Vector2i) -> float:
+		if not hs.has(c):
+			hs[c] = float(height.call(a.x + c.x * cell, a.y + c.y * cell))
+		return hs[c]
+	var goal := Vector2i(roundi((b.x - a.x) / cell), roundi((b.y - a.y) / cell))
+	var most := int(float(cfg.land_reach) / cell)
+	var dc := {Vector2i.ZERO: 0.0}                              # cells
+	var dl := {}                                                # lane points
+	var heap := [[0.0, 0, Vector2i.ZERO]]                       # [effort, lane point or -1... , cell]: second = 0 a cell, 1 a lane point
+	for h in hk_a:
+		dl[int(h[0])] = float(h[1])
+		Households._push(heap, [float(h[1]), 1, int(h[0])])
+	var best := float(out.effort)
+	while not heap.is_empty():
+		var top: Array = Households._pop(heap)
+		var d := float(top[0])
+		if d >= best:
+			break
+		if int(top[1]) == 1:
+			var i := int(top[2])
+			if d > float(dl.get(i, INF)):
+				continue
+			if hk_b.has(i):
+				best = minf(best, d + float(hk_b[i]))
+			var nb: PackedInt32Array = hh._nb[i][0]
+			var ne: PackedFloat32Array = hh._nb[i][1]
+			for k in nb.size():
+				var nd := d + ne[k]
+				if nd < float(dl.get(nb[k], INF)):
+					dl[nb[k]] = nd
+					Households._push(heap, [nd, 1, nb[k]])
+			for gp in gaps.get(i, []):
+				var ng := d + float(gp[1])
+				if ng < float(dl.get(int(gp[0]), INF)):
+					dl[int(gp[0])] = ng
+					Households._push(heap, [ng, 1, int(gp[0])])
+			var c := Vector2i(roundi((hh._p[i].x - a.x) / cell), roundi((hh._p[i].y - a.y) / cell))
+			var yc: float = h_at.call(c)
+			if yc >= 0.0 and absi(c.x) <= most and absi(c.y) <= most:
+				var nd2 := d + Households.effort(hh._p[i], hh._y[i], a + Vector2(c) * cell, yc, rough)
+				if nd2 < float(dc.get(c, INF)):
+					dc[c] = nd2
+					Households._push(heap, [nd2, 0, c])
+			continue
+		var c: Vector2i = top[2]
+		if d > float(dc.get(c, INF)):
+			continue
+		if c == goal:
+			best = minf(best, d)
+			continue
+		var yc: float = maxf(h_at.call(c), 0.0)
+		for i in in_cell.get(c, PackedInt32Array()):
+			var nd := d + Households.effort(a + Vector2(c) * cell, yc, hh._p[i], hh._y[i], rough)
+			if nd < float(dl.get(i, INF)):
+				dl[i] = nd
+				Households._push(heap, [nd, 1, i])
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				if dx == 0 and dz == 0:
+					continue
+				var n := c + Vector2i(dx, dz)
+				if absi(n.x) > most or absi(n.y) > most:
+					continue
+				var yn: float = h_at.call(n)
+				if yn < 0.0 and n != goal:
+					continue
+				var nd := d + Households.effort(Vector2(c) * cell, yc, Vector2(n) * cell, maxf(yn, 0.0), rough)
+				if nd < float(dc.get(n, INF)):
+					dc[n] = nd
+					Households._push(heap, [nd, 0, n])
+	out.effort = best
+	return out
+
+
+## Carts plan D3 (with D2): the way with a changeover at a store house, if that is how a cart gets to carry.
+## `straight` = land_way(a, b); `via` = [{"name", "first": land_way(a, store), "then": land_way(store, b)}].
+## Used only when no cart can go all the way: the store whose two legs are least effort, one of them a cart's,
+## and no more than roads.change_most times the straight way. Returns `straight`, with "legs" and "at" added.
+static func with_change(straight: Dictionary, via: Array) -> Dictionary:
+	ready()
+	var out := straight.duplicate()
+	if not is_inf(float(straight.cart)) or not Carrying.cfg.get("changeover", {}).get("on", true):
+		return out
+	var best := float(straight.effort) * float(cfg.roads.change_most)
+	for v in via:
+		var f: Dictionary = v.first
+		var t: Dictionary = v.then
+		if is_inf(float(f.cart)) and is_inf(float(t.cart)):
+			continue
+		var e1 := float(f.cart) if not is_inf(float(f.cart)) else float(f.effort)
+		var e2 := float(t.cart) if not is_inf(float(t.cart)) else float(t.effort)
+		if e1 + e2 <= best:
+			best = e1 + e2
+			out["legs"] = [{"effort": e1, "cart": float(f.cart)}, {"effort": e2, "cart": float(t.cart)}]
+			out["at"] = str(v.name)
+			out["effort"] = e1 + e2
+	return out
 
 
 ## The least effort of walking from `a` to every spot that can be reached over dry ground, on a
@@ -157,10 +337,34 @@ static func land_effort(a: Vector2, b: Vector2, height: Callable) -> float:
 
 ## Moving `units` of a good by land over `effort`: {"can", "hours", "trips", "who", "cost"}.
 ## `mules` = the sending town has mules. cost = carrier-hours (trips x hours).
-static func by_land(units: int, good: String, effort: float, mules: bool) -> Dictionary:
+## Carts plan D3: with `way` given (land_way / with_change) and `carts` (the sending town has a cart) the
+## load goes by cart where the way lets one through: "who" says so, and "parts" has a line for each leg.
+static func by_land(units: int, good: String, effort: float, mules: bool, way := {}, carts := false) -> Dictionary:
 	ready()
+	if not way.is_empty() and roads_on:
+		effort = float(way.effort)
 	if is_inf(effort):
 		return {"can": false}
+	if not way.is_empty() and roads_on and carts:
+		var legs: Array = way.get("legs", [{"effort": effort, "cart": float(way.cart)}])
+		if legs.any(func(l): return not is_inf(float(l.cart))):
+			var cost := 0.0
+			var hours_all := 0.0
+			var parts := []
+			var trips_most := 0
+			for l in legs:
+				var cart: bool = not is_inf(float(l.cart))
+				var p := float(cfg.cart_pack) if cart else (float(cfg.mule_pack) if mules else float(cfg.porter_pack))
+				var tr := maxi(1, int(ceil(float(units) * Carrying.weight(good) / p - 0.0001)))
+				var hr := (float(l.cart) if cart else float(l.effort)) / float(cfg.walk_per_hour)
+				cost += float(tr) * hr
+				hours_all += hr
+				trips_most = maxi(trips_most, tr)
+				parts.append({"who": "cart" if cart else ("mule" if mules else "porter"), "trips": tr, "hours": hr})
+			var who := "cart"
+			if parts.size() == 2:
+				who = "%s to %s, then %s" % [str(parts[0].who), str(way.get("at", "the store house")), str(parts[1].who)]
+			return {"can": true, "hours": hours_all, "trips": int(parts[0].trips) if parts.size() == 1 else trips_most, "who": who, "cost": cost, "parts": parts}
 	var pack := float(cfg.mule_pack) if mules else float(cfg.porter_pack)
 	var trips := maxi(1, int(ceil(float(units) * Carrying.weight(good) / pack - 0.0001)))
 	var hours := effort / float(cfg.walk_per_hour)
@@ -209,7 +413,11 @@ static func cheaper(land: Dictionary, sea: Dictionary) -> String:
 static func words(land: Dictionary, sea: Dictionary) -> String:
 	var t := ""
 	if bool(land.get("can", false)):
-		t = "By land: %s, %d %s trip%s." % [_time(float(land.hours)), int(land.trips), str(land.who), "" if int(land.trips) == 1 else "s"]
+		if (land.get("parts", []) as Array).size() == 2:          # D3: a changeover at a store house
+			var P: Array = land.parts
+			t = "By land: %s, %d %s trip%s to %s, then %d %s trip%s." % [_time(float(land.hours)), int(P[0].trips), str(P[0].who), "" if int(P[0].trips) == 1 else "s", str(land.who).get_slice(" to ", 1).get_slice(", then", 0), int(P[1].trips), str(P[1].who), "" if int(P[1].trips) == 1 else "s"]
+		else:
+			t = "By land: %s, %d %s trip%s." % [_time(float(land.hours)), int(land.trips), str(land.who), "" if int(land.trips) == 1 else "s"]
 	else:
 		t = "By land: no way (the sea lies between)."
 	if not bool(sea.get("can", true)):                          # X1
