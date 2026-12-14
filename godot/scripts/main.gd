@@ -8646,6 +8646,63 @@ func _speed_review() -> void:
 				if spare == Vector2.INF:
 					spare = sp3
 		field.refresh()
+	if OS.get_cmdline_user_args().has("--speeddraw"):
+		var wl = null
+		for sv in field.services:
+			if Towns.is_well(str(sv.kind)) and wl == null:
+				wl = sv
+		var wa: Vector2 = wl.at
+		for view in [["close", 45.0], ["town", 110.0], ["far", 320.0]]:
+			cam.set_view({"target": Vector3(wa.x + 20.0, field.height(wa.x, wa.y), wa.y + 20.0), "yaw": 30.0, "pitch": -35.0, "dist": float(view[1]), "fov": 50.0})
+			var read := func() -> Array:
+				for i in 6:
+					await get_tree().process_frame
+				var f0 := Time.get_ticks_usec()
+				for i in 6:
+					await get_tree().process_frame
+				return [int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), float(Time.get_ticks_usec() - f0) / 6000.0]
+			var all: Array = await read.call()
+			print("Draw: view %s: everything: %d objects, %d draw calls, %d triangles, %.0f ms a frame here (no graphics card)" % [str(view[0]), all[0], all[1], all[2], all[3]])
+			for c in field.get_children():
+				if not (c is Node3D) or not c.visible:
+					continue
+				c.visible = false
+				var wo: Array = await read.call()
+				c.visible = true
+				if all[1] - wo[1] >= 20:
+					var held := ""
+					for p in field.get_script().get_script_property_list():
+						if typeof(field.get(str(p.name))) == TYPE_OBJECT and field.get(str(p.name)) == c:
+							held = str(p.name)
+					print("Draw:    %-22s %6d objects %6d draw calls %8d triangles  %5.0f ms a frame less without it  (%d nodes, %d building sites)" % [held if held != "" else str(c.name), all[0] - wo[0], all[1] - wo[1], all[2] - wo[2], all[3] - wo[3], _sp_count(c), field.sites.size() if held == "sites_node" else 0])
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--speednodes"):
+		for c in field.get_children():
+			var cn := _sp_count(c)
+			if cn < 1000:
+				continue
+			var held := ""
+			for p in field.get_script().get_script_property_list():
+				if typeof(field.get(str(p.name))) == TYPE_OBJECT and field.get(str(p.name)) == c:
+					held = str(p.name)
+			print("Nodes: %s (%s), %d nodes, held by field.%s, visible %s, %d children" % [str(c.name), c.get_class(), cn, held, str(c.visible if c is Node3D else true), c.get_child_count()])
+			var kinds := {}
+			for k in c.get_children():
+				var key := "%s/%s kids %d" % [k.get_class(), str(k.name).rstrip("0123456789@"), k.get_child_count()]
+				kinds[key] = int(kinds.get(key, 0)) + 1
+			var keys: Array = kinds.keys()
+			keys.sort_custom(func(x, y): return int(kinds[x]) > int(kinds[y]))
+			for k in keys.slice(0, 8):
+				print("Nodes:    %d x %s" % [int(kinds[k]), k])
+			var first: Node = c.get_child(0)
+			var deep := {}
+			for g in first.find_children("*", "", true, false):
+				var key2 := "%s/%s" % [g.get_class(), str(g.name).rstrip("0123456789@")]
+				deep[key2] = int(deep.get(key2, 0)) + 1
+			print("Nodes:    inside the first child (%s, visible %s): %s" % [str(first.name), str(first.visible if first is Node3D else true), str(deep)])
+		get_tree().quit()
+		return
 	var who := PackedStringArray()
 	for tid in Towns.ids():
 		who.append("%s %d families" % [str(Towns.book(tid).name), Play.families(tid)])
@@ -8725,6 +8782,48 @@ func _speed_review() -> void:
 		for i in 100:
 			o._process(0.016)
 		rep += "%-52s %9.3f ms a frame (called 100 times by hand)\n" % ["_process of " + str(k), float(Time.get_ticks_usec() - c0) / 1000.0 / 100.0]
+	# 4b. the interface's own jobs
+	var ui: GameUI = field.game_ui
+	var u0 := Time.get_ticks_usec()
+	for i in 20:
+		ui.update()
+	rep += "\n%-52s %9.2f ms (it runs twice a second)\n" % ["the top bar and panels worked out again (GameUI.update)", float(Time.get_ticks_usec() - u0) / 20000.0]
+	u0 = Time.get_ticks_usec()
+	for i in 20:
+		field._status()
+	rep += "%-52s %9.2f ms\n" % ["PlotField._status", float(Time.get_ticks_usec() - u0) / 20000.0]
+	if ui.production != null:
+		ui.production.open("fish")
+		for i in 3:
+			await get_tree().process_frame
+		u0 = Time.get_ticks_usec()
+		for i in 10:
+			ui.production.refresh()
+		rep += "%-52s %9.2f ms\n" % ["the Production screen drawn again (fish)", float(Time.get_ticks_usec() - u0) / 10000.0]
+		u0 = Time.get_ticks_usec()
+		for i in 20:
+			ui.update()
+		rep += "%-52s %9.2f ms\n" % ["GameUI.update with the Production screen open", float(Time.get_ticks_usec() - u0) / 20000.0]
+		Probe.reset()
+		var pf0 := Time.get_ticks_usec()
+		for i in 120:
+			await get_tree().process_frame
+		rep += "%-52s %9.2f ms a frame\n" % ["frames with the Production screen open", float(Time.get_ticks_usec() - pf0) / 120000.0]
+		ui.production.visible = false
+	if field.movers:
+		field.movers.on = true
+		field.movers.dirty = true
+		for i in 5:
+			await get_tree().process_frame
+		var mv0 := Time.get_ticks_usec()
+		for i in 100:
+			field.movers._process(0.016)
+		rep += "%-52s %9.3f ms a frame (%d trips)\n" % ["Movers switched on: its _process", float(Time.get_ticks_usec() - mv0) / 100000.0, field.movers.trips.size()]
+		mv0 = Time.get_ticks_usec()
+		field.movers.dirty = true
+		field.movers._process(0.016)
+		rep += "%-52s %9.2f ms (once after every refresh)\n" % ["Movers: the day's trips worked out again", float(Time.get_ticks_usec() - mv0) / 1000.0]
+		field.movers.on = false
 	# 5. the long run
 	var snap0 := _sp_snapshot()
 	var rows := []

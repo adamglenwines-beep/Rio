@@ -6287,6 +6287,7 @@ func _play_tick(delta: float) -> void:
 			told = ship_note
 			ship_note = ""
 			refresh(false)
+		_pd = Probe.add("d/11b EXTRA REFRESH when a ship or route has news", _pd)
 		var landed := voyages_day()                               # J3: boats that land today
 		_pd = Probe.add("d/12 voyages", _pd)
 		if landed != "":
@@ -6299,10 +6300,12 @@ func _play_tick(delta: float) -> void:
 		_pd = Probe.add("d/14 outposts", _pd)
 		if camps != "" and told == "":
 			told = camps
+		_pd = Probe.add("d/14b (between)", _pd)
 		if left_note != "":
 			told = left_note
 			left_note = ""
 			refresh(false)
+		_pd = Probe.add("d/14c EXTRA REFRESH when a family leaves", _pd)
 		if told != "":
 			note = told
 			if game_ui:
