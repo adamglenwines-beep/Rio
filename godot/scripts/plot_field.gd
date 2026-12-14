@@ -204,7 +204,7 @@ var clear_btn: Button
 var head_lbl: Label
 var more_box: VBoxContainer                  # the test tools, folded away while the game rules are on
 static var saved_services := []              # placed things, kept while the scene is reloaded: {"land", "kind", "at"}
-var well_tab := 0                            # issue 17: the town card's open tab (0 town, 1 piazza and perks)
+var well_tab := 0                            # issue 17: the town card's open tab (0 town, 1 piazza and perks, 2 market (A1))
 var card_tab := 0                            # overnight 9: the house card's open tab (0 needs, 1 families, 2 function)
 var _card_for := ""
 var picked = null                            # the house whose function is being chosen (v1.57): its front middle, or null
@@ -3304,7 +3304,7 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
+				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
 			var b := Towns.book(tid)
 			_stock_fed[tid] = 0
 			if int(b.food) > 0:                                    # T2: a new town's families eat what they brought
@@ -7574,14 +7574,31 @@ func _fill_service_popup(s: Dictionary) -> void:
 						HouseCard._label(part, str(GameUI.cfg.house_card.well_words.get("perks_head", "Perks")), "heading").name = "PerksHead"
 				picker_box.remove_child(c)
 				part.add_child(c)
-		if part.get_child_count() > 0:
-			wc.add_child(part)
+		var parts := [wc.get_node("TownPart")]                     # the tabs, in the order of well_words.tabs; a part that is not there has null
+		parts.append(part if part.get_child_count() > 0 else null)
+		var mpart: VBoxContainer = null
+		if Market.on and Play.on and not s.has("site"):            # A1: the Market tab: the most each good may sell in a day
+			mpart = VBoxContainer.new()
+			mpart.name = "MarketPart"
+			mpart.add_theme_constant_override("separation", 6)
+			HouseCard.market(self, int(s.get("town", 0)), mpart, func():
+				refresh(false)                                      # the town's day is worked out again with the new cap
+				_fill_service_popup(s))
+			wc.add_child(mpart)
+		parts.append(mpart)
+		if parts[well_tab if well_tab < parts.size() else 0] == null:
+			well_tab = 0
+		if part.get_child_count() > 0 or mpart != null:
+			if part.get_child_count() > 0:
+				wc.add_child(part)
 			var tabs := HBoxContainer.new()
 			tabs.name = "Tabs"
 			wc.add_child(tabs)
 			wc.move_child(tabs, wc.get_node("TownPart").get_index())
 			var names: Array = GameUI.cfg.house_card.well_words.get("tabs", ["TOWN", "PIAZZA AND PERKS"])
 			for i in names.size():
+				if i >= parts.size() or parts[i] == null:
+					continue
 				var tb := _button(tabs, " %s " % str(names[i]), "", func():
 					well_tab = i
 					_fill_service_popup(s))
@@ -7598,8 +7615,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 					u.content_margin_right = 8
 					for st in ["normal", "hover", "pressed"]:
 						tb.add_theme_stylebox_override(st, u)
-			(wc.get_node("TownPart") as Control).visible = well_tab == 0
-			part.visible = well_tab == 1
+			for i in parts.size():
+				if parts[i] != null:
+					(parts[i] as Control).visible = well_tab == i
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 	picker.visible = true
 
@@ -8103,6 +8121,12 @@ func _ui() -> void:
 	docks_btn = _button(more_box, " Docks matter: %s " % ("on" if Haul.docks_on else "off"), "X1: a dockhouse makes its town's dock load and land boats faster (more with each level), and stone and timber go by boat only between two docks. Off = a dockhouse is for looks and heavy goods land on a beach, as before v1.126", func():
 		Haul.docks_on = not Haul.docks_on
 		docks_btn.text = " Docks matter: %s " % ("on" if Haul.docks_on else "off")
+		refresh(false))
+	Market.ready()
+	var cap_btn: Button
+	cap_btn = _button(more_box, " Market selling caps: %s " % ("on" if Market.on else "off"), "A1: a market sells no more of a good in a day than the cap set on the town card's Market tab; the rest stays for the boats. Off = every cap is ignored and the tab is hidden", func():
+		Market.on = not Market.on
+		cap_btn.text = " Market selling caps: %s " % ("on" if Market.on else "off")
 		refresh(false))
 	lim_btn = _button(more_box, " Production limits and reserves: %s " % ("on" if Limits.on else "off"), "P4: a town's limit on a stored good stops its makers adding to the stock above it; a reserve keeps workshops from using the last of an input. Set them on the Production screen. Off = every setting is ignored", func():
 		Limits.on = not Limits.on

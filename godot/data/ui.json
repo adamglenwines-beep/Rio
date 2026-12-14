@@ -688,8 +688,22 @@
    "perks_head": "Perks (one development point each)",
    "tabs": [
     "TOWN",
-    "PIAZZA AND PERKS"
-   ]
+    "PIAZZA AND PERKS",
+    "MARKET"
+   ],
+   "market": {
+    "about": "A1 (v1.183): the Market tab of the town card. One row for each good the town has a stall for: its picture, its name, how many the market sold today, and the most it may sell in a day (- and +; x takes the cap away).",
+    "head": "Most sold in a day",
+    "none": "This town has no stalls yet.",
+    "sold": "sold %d today",
+    "held": "sold %d today · %d held",
+    "no_limit": "no limit",
+    "not_sold": "not sold",
+    "tip_less": "Sell one fewer %s a day at this market. From 'no limit' this gives 0: not sold here at all.",
+    "tip_more": "Sell one more %s a day at this market. From 'no limit' the first click gives %d.",
+    "tip_clear": "Take the cap away: %s is sold with no limit, as before.",
+    "note": "What is not sold stays in the store house, so a boat route can take it."
+   }
   }
  },
  "coin_tip": "Poor families pay %d rent: %d of your %d families are poor. Getting by pays %d a rent day, prosperous %d.",

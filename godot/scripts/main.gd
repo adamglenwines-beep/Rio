@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1640,6 +1640,11 @@ func _ready() -> void:
 			_face_test()
 		if arg == "--ramptest" and field:                    # R9 (v1.181): with --freshstart: a fishing boat lives on a boat ramp
 			_ramp_test()
+		if arg == "--markettest" and field:                  # A1 (v1.183): with --freshstart: the Market tab's caps, by clicks, and saved
+			_market_test()
+		if arg == "--nocaps":                                # A1: market selling caps off
+			Market.ready()
+			Market.on = false
 		if arg == "--annextest" and field:                   # R10 (v1.182): with --freshstart: a house and its annex are one box and one highlight
 			_annex_test()
 		if arg == "--blocktest" and field:                   # R6 (v1.178): with --freshstart: a closed block of lanes has no paving and no levelling inside
@@ -7240,6 +7245,84 @@ func _face_saved(d: Variant) -> Array:
 		for v in d:
 			out.append_array(_face_saved(v))
 	return out
+
+
+## A1: the town card's Market tab: set a cap by clicks, see the day's sales follow it, and find it in a save.
+func _market_test() -> void:
+	var tid := -1
+	var good := ""
+	var free := 0
+	for t in Towns.ids():
+		var gs: Dictionary = field.trade_by.get(t, {}).get("goods", {})
+		for g in Market.goods():
+			if bool(Trades.cfg.goods[g].get("kept", false)):        # a kept good goes back into the stock unsold: nothing is "left" to count
+				continue
+			if int(gs.get(g, {}).get("sold", 0)) > free:
+				free = int(gs[g].sold)
+				tid = t
+				good = g
+	if tid < 0 or free < 3:
+		print("Market test: FAIL no stall sells 3 or more of a good in this game yet (best %d)" % free)
+		get_tree().quit()
+		return
+	var well = null
+	for sv in field.services:
+		if Towns.is_well(str(sv.kind)) and not sv.has("site") and int(sv.get("town", 0)) == tid:
+			well = sv
+	var ok := well != null
+	var notes := PackedStringArray()
+	field.set_tool("select")
+	var wa2: Vector2 = well.at
+	await _click_world(Vector3(wa2.x, field.height(wa2.x, wa2.y) + 1.0, wa2.y))   # as the mouse does
+	await get_tree().process_frame
+	var tab := field.picker_box.find_child("Tab2", true, false) as Button
+	ok = ok and tab != null
+	if tab != null:
+		tab.pressed.emit()                                     # the buttons are pressed directly: mouse clicks on a card's tabs do not land in a headless run (--wellclick fails the same way)
+		await get_tree().process_frame
+	var press := func(what: String) -> void:
+		var row: Node = field.picker_box.find_child("Cap_" + good, true, false)
+		var b := row.get_node_or_null(what) as Button if row != null else null
+		if b == null or b.disabled:
+			notes.append("no %s button" % what)
+			return
+		b.pressed.emit()
+		await get_tree().process_frame
+	var sold := func() -> int: return int(field.trade_by.get(tid, {}).get("goods", {}).get(good, {}).get("sold", -1))
+	var mp := field.picker_box.find_child("MarketPart", true, false) as Control
+	ok = ok and mp != null and mp.is_visible_in_tree() and field.game_ui.check(field.picker) == 0
+	await press.call("Less")                                 # from no limit: 0, not sold
+	var zero: int = sold.call()
+	ok = ok and Market.cap(Towns.book(tid), good) == 0 and zero == 0
+	notes.append("cap 0: %d sold" % zero)
+	await press.call("More")
+	await press.call("More")                                 # 2
+	var two: int = sold.call()
+	var left := int(field.trade_by[tid].goods[good].get("left", 0)) + int(field.trade_by[tid].goods[good].get("in_store", 0))
+	ok = ok and Market.cap(Towns.book(tid), good) == 2 and two == 2 and left >= free - 2
+	notes.append("cap 2: %d sold, %d left for the boats" % [two, left])
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--marketshot="):
+			await get_tree().process_frame
+			await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--marketshot="))
+	ok = ok and field.game_ui.check(field.picker) == 0
+	var did_save := SaveGame.save(field, "markettest")
+	ok = ok and did_save
+	var saved: Dictionary = SaveGame.read("markettest")
+	var found := false
+	for bk in saved.get("towns", {}).get("books", {}):
+		var B: Dictionary = saved.towns.books[bk]
+		if int(B.get("id", -1)) == tid and int(B.get("caps", {}).get(good, -1)) == 2:
+			found = true
+	ok = ok and found
+	notes.append("in the save: %s" % ("yes" if found else "NO"))
+	await press.call("Clear")
+	var again: int = sold.call()
+	ok = ok and Market.cap(Towns.book(tid), good) == -1 and again == free
+	notes.append("no limit again: %d sold" % again)
+	print("Market test: %s: %s in %s, %d sold with no cap; %s" % ["PASS" if ok else "FAIL", good, str(Towns.book(tid).name), free, "; ".join(notes)])
+	get_tree().quit()
 
 
 ## R9: a ramp by a fishing house (its boat lives on it), and one far from any (it stands empty).
