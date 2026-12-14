@@ -269,6 +269,7 @@
    "store_house",
    "chapel",
    "dock",
+   "pier",
    "slipway",
    "dockhouse",
    "boat_house_tall",
@@ -552,6 +553,21 @@
    "needs_spring": false,
    "shore": true,
    "harbour": "dock",
+   "props": [],
+   "box": [
+    0.45,
+    0.33,
+    0.22
+   ],
+   "box_name": "dark timber"
+  },
+  "pier": {
+   "drawn": true,
+   "name": "pier",
+   "serves": "landing, as a dock; drawn out over the water in one straight line",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "pier",
    "props": [],
    "box": [
     0.45,

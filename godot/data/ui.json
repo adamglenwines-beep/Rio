@@ -23,6 +23,7 @@
    "store_house": "store_house",
    "chapel": "chapel",
    "dock": "dock",
+   "pier": "pier",
    "slipway": "slipway",
    "dockhouse": "dockhouse",
    "market_stall": "fish_stall",
@@ -321,6 +322,7 @@
    "name": "Harbour",
    "kinds": [
     "dock",
+    "pier",
     "slipway",
     "boatyard",
     "dockhouse",

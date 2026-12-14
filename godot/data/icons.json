@@ -171,6 +171,16 @@
       "shows": "A wooden dock running out over the water, with a moored gozzo",
       "from": "harbour kit dock pieces (tools/kit/props/dock.py: abutment, walkways, rails, lamp, head) + boat/gozzo.glb"
     },
+    "pier": {
+      "file": "res://ui/icons/pier.png",
+      "master": "godot/ui/icons/master/pier.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "PLACEHOLDER: the dock picture, mirrored",
+      "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
+    },
     "slipway": {
       "file": "res://ui/icons/slipway.png",
       "master": "godot/ui/icons/master/slipway.png",

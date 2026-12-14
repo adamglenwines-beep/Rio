@@ -12,7 +12,8 @@ static var _rect := Rect2()
 static var _nx := 0
 static var _nz := 0
 static var _ok := PackedByteArray()    # 1 = can be sailed
-static var _paths := {}                # "a|b" -> PackedVector2Array
+static var _paths := {}
+static var _blocked := {}              # plan H1: squares under a pier (their number in _ok): boats steer round                # "a|b" -> PackedVector2Array
 
 
 static func ready() -> void:
@@ -28,6 +29,43 @@ static func setup(height: Callable, rect: Rect2) -> void:
 	_rect = rect.grow(float(cfg.margin))
 	_ok = PackedByteArray()
 	_paths = {}
+
+
+## Plan H1: the outlines boats may not cross (piers, each grown by how far a boat keeps off). Every
+## remembered course is forgotten, so the next one asked for steers round them.
+static func set_blocks(polys: Array) -> void:
+	_blocked = {}
+	_paths = {}
+	if polys.is_empty() or not is_set():
+		return
+	if _ok.is_empty():
+		_build()
+	for poly in polys:
+		var pp := PackedVector2Array(poly)
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for q in pp:
+			lo = lo.min(q)
+			hi = hi.max(q)
+		var c0 := _cell(lo)
+		var c1 := _cell(hi)
+		for j in range(c0.y, c1.y + 1):
+			for i in range(c0.x, c1.x + 1):
+				if Geometry2D.is_point_in_polygon(_mid(i, j), pp):
+					_blocked[j * _nx + i] = true
+
+
+## Plan H1: is there any way by sea from a to b (round land and piers)?
+static func reaches(a: Vector2, b: Vector2) -> bool:
+	if not is_set():
+		return true
+	if _ok.is_empty():
+		_build()
+	var sa := _snap(a)
+	var sb := _snap(b)
+	if sa.x < 0 or sb.x < 0:
+		return false
+	return sa == sb or not _astar(sa, sb).is_empty()
 
 
 static func is_set() -> bool:
@@ -62,7 +100,7 @@ static func _cell(p: Vector2) -> Vector2i:
 
 
 static func _free(i: int, j: int) -> bool:
-	return i >= 0 and j >= 0 and i < _nx and j < _nz and _ok[j * _nx + i] == 1
+	return i >= 0 and j >= 0 and i < _nx and j < _nz and _ok[j * _nx + i] == 1 and not _blocked.has(j * _nx + i)
 
 
 ## The sailable square nearest `p` (within cfg.snap), or (-1, -1).

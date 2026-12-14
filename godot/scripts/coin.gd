@@ -69,6 +69,8 @@ static func cost_stone(kind: String) -> int:
 static func price(kind: String) -> String:
 	if Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed) and bool(cfg.get("founding_well_free", true)):
 		return "free: founds a new town"                      # issue 21
+	if (cfg.get("price_words", {}) as Dictionary).has(kind):   # plan H1: a pier costs by its length
+		return str(cfg.price_words[kind])
 	var t := "%d coin" % cost(kind)
 	if cost_stone(kind) > 0:
 		t += " + %d stone" % cost_stone(kind)

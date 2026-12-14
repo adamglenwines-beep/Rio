@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1709,6 +1709,13 @@ func _ready() -> void:
 			print("Cart road only: a cart road of %d points added; cart roads now %d" % [CartRoads.thin(far).size(), field.plots.paths.filter(func(pa): return bool(pa.get("cart", false))).size()])
 		if arg == "--cartroadtest" and field:                 # carts plan D1 (v1.194): in a real window: the Cart road tool by input events; the Capraia road drawn click by click
 			_cartroad_test()
+		if arg == "--nopiers":                                # plan H1: no Pier tool
+			Piers.ready()
+			Piers.cfg.on = false
+		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
+			_pier_rules()
+		if arg == "--piertest" and field:                     # plan H1 (v1.198): with --freshstart, under xvfb: piers drawn through the real menu by input events
+			_pier_test()
 		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
 			CartRoads.ready()
 			CartRoads.cfg.on = false
@@ -8183,6 +8190,310 @@ func _b5_test() -> void:
 	ok = ok and b4
 	out.append("B4 second well or new town: %s" % b4_note)
 	print("B5 test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
+## Plan H1 (v1.198): piers drawn through the real menu, by input events only: straight on from the old dock's
+## head, a T from its side, an L from the new pier's head, and piers from a gentle and a steep shore. Each
+## must cost by its length. Refusals (over land, cannot pay) and "start again" are tried too.
+## --piershots=<prefix> saves pictures.
+func _pier_sea(q: Vector2) -> Vector2:
+	return get_viewport().get_camera_3d().unproject_position(Vector3(q.x, maxf(0.0, field.height(q.x, q.y)), q.y))
+
+
+func _pier_shot(tag: String, target: Vector2, yaw: float, dist: float, pitch := -32.0) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--piershots="):
+			field.set_tool("select")
+			cam.set_view({"target": Vector3(target.x, 1.0, target.y), "yaw": yaw, "pitch": pitch, "dist": dist, "fov": 50.0})
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--piershots=") + tag + ".png")
+
+
+## Draw one pier with two clicks; returns {"ok", "hint": the words while aiming, "note", "s": the pier}.
+func _pier_draw(first: Vector2, to: Vector2, look_dist := 60.0) -> Dictionary:
+	var why := await _in_build("pier")
+	if why != "":
+		return {"ok": false, "note": why, "hint": ""}
+	await _in_look((first + to) * 0.5, look_dist)
+	var n0: int = field.services.size()
+	await _in_click(_pier_sea(first))
+	var took: bool = field.pier_pts.size() == 1
+	await _in_move(_pier_sea(to))
+	await _in_move(_pier_sea(to) + Vector2(1, 0))
+	var hint: String = field.note
+	await _in_click(_pier_sea(to))
+	var built: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "pier"
+	return {"ok": took and built, "took": took, "hint": hint, "note": str(field.note), "s": field.services[-1] if built else {}}
+
+
+## Plan H1: the pier rules in the real game with no window (--freshstart --pierrules): a pier from a gentle
+## shore, a T and an L from it, by the rules; then the game is saved and read back, and the piers must be there
+## as they were.
+func _pier_rules() -> void:
+	if Engine.has_meta("pd"):
+		return
+	Engine.set_meta("pd", true)
+	var b := Towns.book(Towns.active)
+	b.stock["wood"] = 500
+	b.stock["stone"] = 500
+	var well: Vector2 = b.at
+	for ring in range(40, 420, 12):
+		for k in 48:
+			var c: Vector2 = well + Vector2.from_angle(TAU * k / 48.0) * float(ring)
+			if absf(field.height(c.x, c.y)) > 1.5:
+				continue
+			var sn: Dictionary = field.shore_snap(c)
+			if not bool(sn.ok):
+				continue
+			var deep: float = -field.height(sn.at.x + sn.dir.x * 10.0, sn.at.y + sn.dir.y * 10.0)
+			var end: Vector2 = (sn.at as Vector2) + (sn.dir as Vector2) * 24.0
+			if deep > 1.6 or str(field.pier_plan(sn.at, end).why) != "":
+				continue
+			var w1: String = field.place_pier(field.pier_plan(sn.at, end))
+			var gs: Dictionary = field.services[-1]
+			var gd: Vector2 = gs.dir
+			var gp := Vector2(-gd.y, gd.x)
+			var mid: Vector2 = (gs.at as Vector2) + gd * 8.4
+			var w2: String = field.place_pier(field.pier_plan(mid, mid + gp * 12.0))
+			var endg: Vector2 = (gs.at as Vector2) + gd * (Piers.length(int(gs.n)) - 2.4)
+			var w3: String = field.place_pier(field.pier_plan(endg, endg - gp * 14.0))
+			var mine := []
+			for sv in field.services:
+				if str(sv.kind) == "pier":
+					mine.append(sv)
+			var saved: bool = SaveGame.save(field, "piertest")
+			var back: Array = SaveGame.read("piertest").get("services", [])
+			var same := 0
+			for sv in mine:
+				for o in back:
+					if str(o.kind) == "pier" and o.at is Vector2 and (o.at as Vector2).is_equal_approx(sv.at) and o.dir is Vector2 and (o.dir as Vector2).is_equal_approx(sv.dir) \
+							and int(o.n) == int(sv.n) and str(o.from) == str(sv.from) and int(o.paid.wood) == int(sv.paid.wood) and int(o.town) == int(sv.town):
+						same += 1
+			var good: bool = w1 == "" and w2 == "" and w3 == "" and mine.size() == 3 and saved and same == 3 and (field.harbour_of(gs).things as Array).size() == 3
+			print("Pier rules: %s. From a gentle shore: '%s'; a T: '%s'; an L: '%s'; one harbour of %d; saved and read back: %d of %d piers the same" % ["PASS" if good else "FAIL", w1, w2, w3, (field.harbour_of(gs).things as Array).size(), same, mine.size()])
+			DirAccess.remove_absolute(SaveGame.path("piertest"))
+			get_tree().quit()
+			return
+	print("Pier rules: FAIL no gentle shore found")
+	get_tree().quit()
+
+
+func _pier_test() -> void:
+	if Engine.has_meta("pier_done"):
+		return
+	Engine.set_meta("pier_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var dock = null
+	for sv in field.services:
+		if str(sv.kind) == "dock" and not sv.has("site"):
+			dock = sv
+			break
+	if dock == null:                                          # the scripted game has not built its dock yet: put it where its plan does
+		Towns.book(Towns.active).purse = int(Towns.book(Towns.active).purse) + 200
+		for ring in 12:
+			for k8 in 12:
+				if dock == null and field.place_service("dock", Vector2(84, -66) + Vector2.from_angle(TAU * k8 / 12.0) * 5.0 * ring) == "":
+					dock = field.services[-1]
+		for fr in 4:
+			await get_tree().process_frame
+	if dock == null:
+		print("Pier test: FAIL no dock in the scripted game")
+		get_tree().quit()
+		return
+	var tid := int(dock.get("town", 0))
+	field.show_town(tid)
+	var b := Towns.book(tid)
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 300
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 300
+	var d: Vector2 = (dock.dir as Vector2).normalized()
+	var side := Vector2(-d.y, d.x)
+	var DL := PlotField.dock_length()
+	var paid_ok := func(r: Dictionary, n_want: int, shore: bool) -> bool:
+		if not bool(r.ok):
+			return false
+		var c := Piers.cost(int(r.s.n), shore)
+		return (n_want < 0 or int(r.s.n) == n_want) and int(r.s.paid.wood) == int(c.wood) and int(r.s.paid.stone) == int(c.stone)
+	# 1. the card on the Build menu
+	field.set_tool("select")
+	for fr in 4:
+		await get_tree().process_frame
+	await _in_click((field.game_ui.tool_buttons["place"] as Control).get_global_rect().get_center())
+	for fr in 3:
+		await get_tree().process_frame
+	if field.game_ui.find_child("Card_pier", true, false) == null:
+		await _in_press("Group_harbour")
+	var card := field.game_ui.find_child("Card_pier", true, false) as Button
+	var card_text: String = card.text.replace("\n", " / ") if card != null else ""
+	var card_ok: bool = card != null and card.is_visible_in_tree() and card.icon != null and card.text.contains(Coin.price("pier"))
+	card_ok = card_ok and await _in_press("Card_pier") and field.place_kind == "pier" and field.tool == "place"
+	ok = ok and card_ok
+	out.append("menu: Build, group Harbour, card '%s': %s; hint '%s'" % [card_text, "there with its picture, and a click takes the tool" if card_ok else "MISSING OR DOES NOT ANSWER", field.tool_hint().left(70)])
+	# 2. straight on from the old dock's head, 14.4 m more (4 lengths + head = 14.4)
+	var w0 := int(b.stock.wood)
+	var s0 := int(b.stock.stone)
+	var head_mid: Vector2 = (dock.at as Vector2) + d * (DL - 2.0)
+	var r1 := await _pier_draw(head_mid, (dock.at as Vector2) + d * (DL + 14.4))
+	var g1: bool = paid_ok.call(r1, 4, false) and str(r1.s.from) == "pier" and (r1.s.at as Vector2).distance_to((dock.at as Vector2) + d * DL) < 0.05 and (r1.s.dir as Vector2).dot(d) > 0.999 \
+		and int(b.stock.wood) == w0 - int(r1.s.paid.wood) and int(b.stock.stone) == s0 - int(r1.s.paid.stone) and str(r1.hint).contains("Click to build") and str(r1.hint).contains("wood")
+	ok = ok and g1
+	out.append("straight on from the old dock's head: %s; while aiming the panel said '%s'; paid %s" % ["built, 14.4 m" if g1 else "FAILED (%s)" % str(r1.note), str(r1.hint), Piers.price(r1.s.get("paid", {})) if bool(r1.ok) else "-"])
+	# 3. a T from the dock's side, short (1 length + head = 7.2 m)
+	var r2 := await _pier_draw((dock.at as Vector2) + d * 6.0, (dock.at as Vector2) + d * 6.0 + side * (1.2 + 7.2))
+	var g2: bool = paid_ok.call(r2, 1, false) and absf((r2.s.dir as Vector2).dot(d)) < 0.001
+	ok = ok and g2
+	out.append("a T from the old dock's side: %s; paid %s" % ["built at a right angle, 7.2 m" if g2 else "FAILED (%s)" % str(r2.note), Piers.price(r2.s.get("paid", {})) if bool(r2.ok) else "-"])
+	# 4. an L from the new pier's head, the other way, longer (6 lengths + head = 19.2 m)
+	var g3 := false
+	var r3 := {"ok": false, "note": "the first pier was not built"}
+	if bool(r1.ok):
+		var end1: Vector2 = (r1.s.at as Vector2) + d * (Piers.length(int(r1.s.n)) - 2.4)
+		r3 = await _pier_draw(end1, end1 - side * (2.4 + 19.2))
+		g3 = paid_ok.call(r3, 6, false) and (r3.s.dir as Vector2).dot(-side) > 0.999
+	ok = ok and g3
+	out.append("an L from the new pier's head: %s; paid %s" % ["built at a right angle, 19.2 m" if g3 else "FAILED (%s)" % str(r3.note), Piers.price(r3.s.get("paid", {})) if bool(r3.ok) else "-"])
+	var by_len: bool = g1 and g2 and g3 and int(r2.s.paid.wood) < int(r1.s.paid.wood) and int(r1.s.paid.wood) < int(r3.s.paid.wood) and int(r2.s.paid.stone) < int(r3.s.paid.stone)
+	ok = ok and by_len
+	out.append("cost by length: 7.2 m %s, 14.4 m %s, 19.2 m %s: %s" % [Piers.price(r2.s.get("paid", {})) if g2 else "-", Piers.price(r1.s.get("paid", {})) if g1 else "-", Piers.price(r3.s.get("paid", {})) if g3 else "-", "longer costs more" if by_len else "WRONG"])
+	var hb: Dictionary = field.harbour_of(dock)
+	var one: bool = (hb.things as Array).size() == 4
+	ok = ok and one
+	out.append("one harbour: the dock and its %d piers, %.0f m of deck: %s" % [int(hb.piers), float(hb.metres), "joined" if one else "NOT JOINED"])
+	await _pier_shot("1-dock-straight-T-L", (dock.at as Vector2) + d * 16.0, rad_to_deg(atan2(d.x, d.y)) + 140.0, 62.0)
+	await _pier_shot("2-dock-from-above", (dock.at as Vector2) + d * 16.0, rad_to_deg(atan2(d.x, d.y)) + 180.0, 70.0, -80.0)
+	# 5. from the shore: a gentle one and a steep one
+	var gentle := {}
+	var steep := {}
+	var isl := Island.which((dock.at as Vector2).x, (dock.at as Vector2).y)
+	for ring in range(40, 420, 12):
+		for k in 48:
+			var c: Vector2 = (dock.at as Vector2) + Vector2.from_angle(TAU * k / 48.0) * float(ring)
+			if Island.which(c.x, c.y) != isl or absf(field.height(c.x, c.y)) > 1.5:
+				continue
+			var sn: Dictionary = field.shore_snap(c)
+			if not bool(sn.ok):
+				continue
+			var far := false
+			for sv in field.services:
+				if (sv.at as Vector2).distance_to(sn.at) < (95.0 if str(sv.kind) in ["dock", "pier"] else 30.0):
+					far = true
+			for other in [gentle, steep]:
+				if not other.is_empty() and (other.at as Vector2).distance_to(sn.at) < 90.0:
+					far = true
+			var deep: float = -field.height(sn.at.x + sn.dir.x * 10.0, sn.at.y + sn.dir.y * 10.0)
+			var end: Vector2 = (sn.at as Vector2) + (sn.dir as Vector2) * 24.0
+			if far or str(field.pier_plan(sn.at, end).why) != "":
+				continue
+			if deep < 1.6 and gentle.is_empty():
+				gentle = {"at": sn.at, "to": end, "deep": deep, "dir": sn.dir}
+			if deep > 4.0 and steep.is_empty():
+				steep = {"at": sn.at, "to": end, "deep": deep, "dir": sn.dir}
+		if not gentle.is_empty() and not steep.is_empty():
+			break
+	var num := 3
+	for pair in [["gentle", gentle], ["steep", steep]]:
+		var S: Dictionary = pair[1]
+		if S.is_empty():
+			ok = false
+			out.append("from a %s shore: NO SUCH SHORE FOUND near the town" % str(pair[0]))
+			continue
+		var r := await _pier_draw(S.at, S.to)
+		var g: bool = paid_ok.call(r, -1, true) and str(r.s.from) == "shore" and int(r.s.paid.stone) == int(Piers.cost(int(r.s.n), false).stone) + int(Piers.cfg.cost.stone_shore)
+		ok = ok and g
+		out.append("from a %s shore (the sea bed %.1f m down, 10 m out): %s; paid %s" % [str(pair[0]), float(S.deep), ("built, %.1f m" % Piers.length(int(r.s.n))) if g else "FAILED (%s)" % str(r.note), Piers.price(r.s.get("paid", {})) if bool(r.ok) else "-"])
+		var sd: Vector2 = S.dir
+		await _pier_shot("%d-%s-shore" % [num, str(pair[0])], (S.at as Vector2) + sd * 10.0, rad_to_deg(atan2(sd.x, sd.y)) + 320.0, 52.0, -30.0)
+		num += 1
+		if str(pair[0]) == "gentle" and g:                      # and a T and an L of its own
+			var gs: Dictionary = r.s
+			var gd: Vector2 = (gs.dir as Vector2)
+			var gp := Vector2(-gd.y, gd.x)
+			var mid: Vector2 = (gs.at as Vector2) + gd * 8.4
+			var rt := await _pier_draw(mid, mid + gp * 12.0)
+			var endg: Vector2 = (gs.at as Vector2) + gd * (Piers.length(int(gs.n)) - 2.4)
+			var rl := await _pier_draw(endg, endg + gp * 14.0)
+			var gg: bool = bool(rt.ok) and bool(rl.ok)
+			ok = ok and gg
+			out.append("a T and an L from that shore pier: %s" % ("both built" if gg else "FAILED (%s / %s)" % [str(rt.note), str(rl.note)]))
+			if gg:                                                   # a branch of the T that would run through the L: refused in red
+				var n_x: int = field.services.size()
+				var tx: Vector2 = (rt.s.at as Vector2) + (rt.s.dir as Vector2) * 2.4
+				var rx := await _pier_draw(tx, tx + gd * 18.0)
+				var gx: bool = not bool(rx.ok) and field.services.size() == n_x and str(rx.hint).contains("run through the pier")
+				ok = ok and gx
+				out.append("a branch of the T drawn across the L: '%s': %s" % [str(rx.hint), "refused, nothing built" if gx else "NOT REFUSED"])
+			await _pier_shot("%d-shore-pier-T-L" % num, (gs.at as Vector2) + gd * 12.0, rad_to_deg(atan2(gd.x, gd.y)) + 320.0, 60.0, -38.0)
+			num += 1
+	# 6. refusals, in red with a reason; right-click starts again
+	var n_before: int = field.services.size()
+	await _in_build("pier")
+	var S2: Dictionary = gentle if not gentle.is_empty() else steep
+	var refused := false
+	var again := false
+	var poor := false
+	if not S2.is_empty():
+		var from: Vector2 = (S2.at as Vector2) + Vector2(-(S2.dir as Vector2).y, (S2.dir as Vector2).x) * 40.0
+		var sn2: Dictionary = field.shore_snap(from)
+		if bool(sn2.ok):
+			await _in_look(sn2.at, 60.0)
+			await _in_click(_pier_sea(sn2.at))
+			await _in_move(_pier_sea((sn2.at as Vector2) - (sn2.dir as Vector2) * 20.0))
+			await _in_move(_pier_sea((sn2.at as Vector2) - (sn2.dir as Vector2) * 20.0) + Vector2(1, 0))
+			var red: String = field.note
+			await _in_click(_pier_sea((sn2.at as Vector2) - (sn2.dir as Vector2) * 20.0))
+			refused = red.contains("over land") and field.services.size() == n_before
+			out.append("drawn inland: '%s': %s" % [red, "refused, nothing built" if refused else "NOT REFUSED"])
+			await _in_click(_pier_sea(sn2.at))
+			var begun: bool = field.pier_pts.size() == 1
+			await _in_click(_pier_sea((sn2.at as Vector2) + (sn2.dir as Vector2) * 5.0), MOUSE_BUTTON_RIGHT)
+			again = begun and field.pier_pts.is_empty() and field.tool == "place"
+			out.append("a right-click after the first click: %s ('%s')" % ["starts again, the tool stays" if again else "DID NOT START AGAIN", str(field.note)])
+			var keep_w := int(b.stock.wood)
+			b.stock["wood"] = 3
+			await _in_click(_pier_sea(sn2.at))
+			await _in_move(_pier_sea((sn2.at as Vector2) + (sn2.dir as Vector2) * 30.0))
+			await _in_move(_pier_sea((sn2.at as Vector2) + (sn2.dir as Vector2) * 30.0) + Vector2(1, 0))
+			var red2: String = field.note
+			await _in_click(_pier_sea((sn2.at as Vector2) + (sn2.dir as Vector2) * 30.0))
+			poor = red2.contains("wood and") and field.services.size() == n_before
+			out.append("with 3 wood in the town: '%s': %s" % [red2, "refused, nothing built" if poor else "NOT REFUSED"])
+			b.stock["wood"] = keep_w
+	ok = ok and refused and again and poor
+	# 7. through another pier: the L drawn again from the T, across the dock
+	if g2:
+		var t_end: Vector2 = (r2.s.at as Vector2) + (r2.s.dir as Vector2) * 5.0
+		var plan: Dictionary = field.pier_plan(t_end, t_end + d * 40.0)
+		var plan2: Dictionary = field.pier_plan((dock.at as Vector2) + d * 3.6 - side * 1.0, (dock.at as Vector2) + d * 3.6 - side * 30.0)
+		var plan3: Dictionary = field.pier_plan((dock.at as Vector2) + d * 8.4 - side * 1.0, (dock.at as Vector2) + d * 8.4 - side * 12.0)
+		out.append("by the rules: a branch of the T running along the dock is '%s'; a second T on the far side at 3.6 m is '%s', at 8.4 m '%s'" % [str(plan.why) if str(plan.why) != "" else "allowed (it clears the dock)", str(plan2.why) if str(plan2.why) != "" else "allowed", str(plan3.why) if str(plan3.why) != "" else "allowed"])
+	# 8. taking one away gives part back
+	if g2:
+		var w1 := int(b.stock.wood)
+		var took: bool = field.remove_service((r2.s.at as Vector2) + (r2.s.dir as Vector2) * 4.0)
+		var back := Piers.back(r2.s.paid, float(Coin.cfg.refund_share))
+		var g8: bool = took and int(b.stock.wood) == w1 + int(back.wood)
+		ok = ok and g8
+		out.append("taking the T away: %s" % (("gone, %s came back" % Piers.price(back)) if g8 else "FAILED"))
+		var held: bool = not field.remove_service((dock.at as Vector2))
+		out.append("taking the dock away while a pier leaves from it: %s ('%s')" % ["refused" if held else "ALLOWED", str(field.note)])
+		ok = ok and held
+	if g1:                                                    # a click on a pier opens its panel
+		field.set_tool("select")
+		var mid1: Vector2 = (r1.s.at as Vector2) + d * 6.0
+		await _in_look(mid1, 45.0)
+		await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(mid1.x, 1.2, mid1.y)))
+		for fr in 4:
+			await get_tree().process_frame
+		var open: bool = field.picker != null and field.picker.visible
+		var faults: int = field.game_ui.check(field.picker) if open else 99
+		ok = ok and open and faults == 0
+		out.append("a click on a pier: its panel %s (%d layout faults)" % ["opens" if open else "DOES NOT OPEN", faults])
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--piershots="):
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--piershots=") + "9-panel.png")
+	print("Pier test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

@@ -992,6 +992,7 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 			var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
 			r = sq if i == 0 else r.merge(sq)
 		SeaLanes.setup(func(x: float, z: float) -> float: return PlotField.height(x, z), r)
+	_sync_pier_blocks()
 	return SeaLanes.path(a, b)
 
 
@@ -1536,6 +1537,8 @@ static func turned_rect(at: Vector2, hx: float, hz: float, yaw: float) -> Array:
 
 ## The ground a placed thing stands on or keeps clear, as it stands (turned or not).
 static func service_shape(s: Dictionary, extra := 0.0) -> Array:
+	if str(s.kind) == "pier":                                 # plan H1: a drawn pier keeps only its start on the shore clear
+		return service_square(s.at, extra)
 	if s.has("face"):
 		var hf := svc_half(str(s.kind))
 		return turned_rect(s.at, float(hf[0]) + extra, float(hf[1]) + extra, svc_yaw(s))
@@ -1626,7 +1629,7 @@ func _near_with_landing(h: Dictionary) -> Dictionary:
 		return out
 	var ok := false
 	for s in services:
-		if str(s.kind) in ["dock", "slipway"] and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
+		if str(s.kind) in ["dock", "slipway", "pier"] and (s.at as Vector2).distance_to(h.m) <= float(harbour_cfg().landing_within):
 			ok = true
 	out["landing"] = ok
 	return out
@@ -1772,6 +1775,36 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		ramp.rotation.x = 0.13                                  # down into the sea
 		root.add_child(ramp)
 		return
+	var joined := func(zc: float) -> bool:                    # plan H1: does a pier leave this 2.4 m of walkway? Then no rail there
+		var w: Vector3 = root.transform * Vector3(0, 0, zc)
+		for o in services:
+			if str(o.kind) == "pier" and o != s and (o.at as Vector2).distance_to(Vector2(w.x, w.z)) < 1.6:
+				return true
+		return false
+	if what == "pier":                                        # plan H1: a drawn pier: walkway pieces along its line, then the head
+		Piers.ready()
+		var zp := 0.0
+		if str(s.get("from", "shore")) == "shore":
+			PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
+		var kp := 0
+		var first := true
+		for c in Piers.chain(int(s.get("n", 1))):
+			var id := "dock_walk_4800" if int(c) == 2 else "dock_walk_2400"
+			var v: String = ["A", "B", "C"][(kp + int(absf(s.at.x) * 3.0) + int(absf(s.at.y) * 5.0)) % 3]
+			PropKit.add(root, id, Vector3(0, deck, zp), 0.0, v)
+			shafts.call(Vector3(0, deck, zp), PropKit.pieces[id].variants[v].get("piles", []))
+			if bool(Piers.cfg.rails):
+				for j in int(c):
+					if not joined.call(zp + 2.4 * j + 1.2):
+						PropKit.add(root, "dock_rail_2400", Vector3(0, deck, zp + 2.4 * j), 0.0, "Start" if first else "Run")
+						first = false
+					else:
+						first = true
+			zp += 2.4 * int(c)
+			kp += 1
+		PropKit.add(root, H.dock.head[0], Vector3(0, deck, zp), 0.0, H.dock.head[1])
+		shafts.call(Vector3(0, deck, zp), PropKit.pieces[H.dock.head[0]].get("piles", []))
+		return
 	if what == "dock":
 		var z := 0.0
 		PropKit.add(root, "dock_abutment", Vector3(0, deck, 0), 0.0)
@@ -1783,6 +1816,8 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			if bool(H.dock.rails):
 				var steps := int(round(float(info.length_m) / 2.4))
 				for j in steps:
+					if joined.call(z + 2.4 * j + 1.2):
+						continue
 					PropKit.add(root, "dock_rail_2400", Vector3(0, deck, z + 2.4 * j), 0.0, "Start" if k == 0 and j == 0 else "Run")
 			if (H.dock.lamp_at as Array).has(float(k)) or (H.dock.lamp_at as Array).has(k):
 				PropKit.add(root, "dock_lamp", Vector3(0, deck, z + 1.2), 0.0)
@@ -4066,7 +4101,7 @@ func _close_second() -> void:
 ## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
 ## when the mouse has moved a little or the building was turned.
 func _update_ghost() -> void:
-	if Towns.is_piazzetta(place_kind):                         # B1: drawn, not placed: it has no ghost
+	if Towns.is_piazzetta(place_kind) or place_kind == "pier":   # B1, H1: drawn, not placed: it has no ghost
 		_ghost = {}
 		return
 	var spot := place_spot(place_kind, _hover)
@@ -4193,12 +4228,19 @@ func remove_service(at: Vector2) -> bool:
 	var bd := 3.0
 	for i in services.size():
 		var d: float = (services[i].at as Vector2).distance_to(at)
+		if str(services[i].kind) == "pier":                      # H1: anywhere on its deck
+			d = minf(d, Piers.dist(Piers.line_of(services[i], dock_length() - Piers.head()), at) + 1.0)
 		if d < bd:
 			bd = d
 			best = i
 	if best < 0:
 		return false
 	var town_why := Towns.remove_check(best, services)
+	if town_why == "" and str(services[best].kind) in ["dock", "pier"]:   # H1: not while a pier leaves from it
+		var mine := Piers.line_of(services[best], dock_length() - Piers.head())
+		for o in services:
+			if o != services[best] and str(o.kind) == "pier" and str(o.get("from", "shore")) == "pier" and Piers.dist(mine, o.at) <= float(Piers.cfg.joined_within):
+				town_why = "Take away the pier that leaves from it first."
 	if town_why != "":
 		note = town_why
 		if game_ui:
@@ -4233,6 +4275,17 @@ func remove_service(at: Vector2) -> bool:
 			Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 			Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 			Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
+		elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
+			var pb2 := Towns.book(gt)
+			var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
+			pb2.stock["wood"] = int(pb2.stock.get("wood", 0)) + int(back.wood)
+			pb2.stock["stone"] = int(pb2.stock.get("stone", 0)) + int(back.stone)
+			pb2.purse = int(pb2.purse) + int(back.coin)
+			if int(back.stone) > 0:
+				Origins.gain(pb2, str(pb2.get("stone_origin", "plain")), int(back.stone))
+			Records.note(int(pb2.id), "wood", "back", int(back.wood))
+			Records.note(int(pb2.id), "stone", "back", int(back.stone))
+			note = "Took the pier away: %s came back." % Piers.price(back)
 		else:
 			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	services.remove_at(best)
@@ -4403,6 +4456,276 @@ func place_piazzetta(poly: PackedVector2Array) -> String:
 	_save_services()
 	refresh(true)
 	return ""
+
+
+# ---- Plan H1 (v1.198): piers drawn like paths. Rules in scripts/piers.gd ----
+
+var pier_pts: Array = []                      # the first click of a pier being drawn (where it starts), or none
+var pier_keep := false                        # the note holds the last answer until the next click
+var _pier_sig := "-"                          # which piers the sea lanes were last told about
+
+
+## The pier a first click at `first` and a second at `to` would make, and whether it may be built:
+## {"why": "" or the reason, "at", "dir", "n", "len", "from": "shore" or "pier", "town", "cost"}.
+func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
+	Piers.ready()
+	var Z: Dictionary = Piers.cfg
+	var out := {"why": "", "from": "shore", "town": Towns.active}
+	var dock_walk := dock_length() - Piers.head()
+	var parent = null
+	var bd := float(Z.start_snap)
+	for s in services:
+		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
+			var dd := Piers.dist(Piers.line_of(s, dock_walk), first)
+			if dd <= bd:
+				bd = dd
+				parent = s
+	var at := first
+	var dir := Vector2(1, 0)
+	var sea := Vector2.ZERO
+	if parent != null:
+		var j := Piers.join(Piers.line_of(parent, dock_walk), first, to)
+		at = j.at
+		dir = j.dir
+		out.from = "pier"
+		out["how"] = str(j.how)
+		out.town = int(parent.get("town", 0))
+	else:
+		var snap := shore_snap(first)
+		if not snap.ok:
+			out.why = str(Z.words.start)
+			return out
+		at = snap.at
+		sea = snap.dir
+		dir = (to - at).normalized() if to.distance_to(at) > 0.5 else sea
+	var n := Piers.units((to - at).dot(dir))
+	out["at"] = at
+	out["dir"] = dir
+	out["n"] = n
+	out["len"] = Piers.length(n)
+	out["cost"] = Piers.cost(n, parent == null)
+	var L := {"at": at, "dir": dir, "walk": n * Piers.unit(), "len": Piers.length(n)}
+	if Play.on and land == "island" and not charted_at(at):
+		out.why = "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
+		return out
+	if parent == null and dir.dot(sea) < 0.2:                  # along the shore or inland
+		out.why = str(Z.words.land)
+		return out
+	var side := Vector2(-dir.y, dir.x)
+	var d0 := float(Z.shore_allow) if parent == null else 0.3
+	while d0 <= float(L.len) + 0.01:                            # no part over land
+		var hw := (float(Z.walk_width) if d0 <= float(L.walk) else float(Z.head_width)) * 0.5
+		for off in [-hw, 0.0, hw]:
+			var q: Vector2 = at + dir * d0 + side * float(off)
+			if height(q.x, q.y) > float(Z.land_above):
+				out.why = str(Z.words.land)
+				return out
+		d0 += 1.2
+	var mine := Piers.shapes(L, 0.0, 0.5)
+	for o in services:
+		if o.has("site"):
+			continue
+		var theirs := []
+		var words := str(Z.words.building) % str(Households.cfg.services.get(str(o.kind), {}).get("name", o.kind))
+		if str(o.kind) in ["dock", "pier"]:
+			theirs = Piers.shapes(Piers.line_of(o, dock_walk), float(Z.gap) if o != parent else 0.0)
+			words = str(Z.words.pier) % str(o.kind)
+		elif Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+			continue
+		else:
+			theirs = [service_shape(o, float(Z.gap))]
+		for a in mine:
+			for b in theirs:
+				if Plots._overlap(a, b):
+					out.why = words
+					return out
+	if bool(Z.steer) and land == "island" and bool(SeaLanes.cfg.get("on", true)) and SeaLanes.is_set():   # boats must still get out
+		var ways := []                                           # every course sailed today, and every dock's own way to the open sea
+		for c in boat_courses():
+			var pts := PackedVector2Array(c)
+			if pts.size() >= 2:
+				ways.append([pts[0], pts[pts.size() - 1]])
+		for s in services:
+			if str(s.kind) == "dock" and not s.has("site"):
+				var dl := Piers.line_of(s, dock_walk)
+				var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
+				ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+		_pier_sig = "-"
+		_sync_pier_blocks()
+		var open := []                                           # the ways that are open now: only those can be shut by this pier
+		for w in ways:
+			open.append(SeaLanes.reaches(w[0], w[1]))
+		var polys := _pier_block_polys()
+		polys.append_array(Piers.shapes(L, float(Z.course_keep)))
+		SeaLanes.set_blocks(polys)
+		var shut := false
+		for i in ways.size():
+			if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
+				shut = true
+		_pier_sig = "-"
+		_sync_pier_blocks()
+		if shut:
+			out.why = str(Z.words.course)
+			return out
+	if Play.on:
+		var b := Towns.book(int(out.town))
+		var whose := "the town" if str(b.name) == "" else str(b.name)
+		if int(out.cost.wood) > int(b.stock.get("wood", 0)):
+			out.why = "It needs %d wood and %s has %d." % [int(out.cost.wood), whose, int(b.stock.get("wood", 0))]
+		elif int(out.cost.stone) > int(b.stock.get("stone", 0)):
+			out.why = "It needs %d stone and %s has %d." % [int(out.cost.stone), whose, int(b.stock.get("stone", 0))]
+		elif int(out.cost.coin) > int(b.purse):
+			out.why = "It costs %d coin and %s has %d." % [int(out.cost.coin), whose, int(b.purse)]
+	return out
+
+
+## Build the pier of this plan: paid for by its town in wood and stone. "" or why not.
+func place_pier(plan: Dictionary) -> String:
+	if str(plan.why) != "":
+		return str(plan.why)
+	var tid := int(plan.town)
+	var placed := {"kind": "pier", "at": plan.at, "y": 0.0, "dir": plan.dir, "n": int(plan.n), "from": str(plan.from), "town": tid, "level": 1}
+	if Play.on:
+		var b := Towns.book(tid)
+		var c: Dictionary = plan.cost
+		b.stock["wood"] = int(b.stock.get("wood", 0)) - int(c.wood)
+		Records.note(int(b.id), "wood", "building", int(c.wood))
+		if int(c.stone) > 0:
+			if Origins.on:
+				Origins.spend(b, int(c.stone))
+			b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+			Records.note(int(b.id), "stone", "building", int(c.stone))
+		if int(c.coin) > 0:
+			b.purse = int(b.purse) - int(c.coin)
+			Records.note(int(b.id), "coin", "building", int(c.coin))
+		placed["paid"] = c.duplicate()
+	services.append(placed)
+	_save_services()
+	_sync_pier_blocks()
+	if Households.on:
+		refresh(false)                                         # fishing houses near it land their catch
+	else:
+		services_changed()
+	return ""
+
+
+## The docks and piers of each harbour: [[placed thing, ...], ...]. Joined docks and piers are one harbour.
+func harbours() -> Array:
+	var things := []
+	var lines := []
+	for s in services:
+		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
+			things.append(s)
+			lines.append(Piers.line_of(s, dock_length() - Piers.head()))
+	var g := Piers.groups(lines)
+	var by := {}
+	for i in things.size():
+		if not by.has(g[i]):
+			by[g[i]] = []
+		by[g[i]].append(things[i])
+	return by.values()
+
+
+## The harbour this dock or pier is part of: {"things", "metres": deck length in all, "piers": how many}.
+func harbour_of(s: Dictionary) -> Dictionary:
+	for grp in harbours():
+		if grp.has(s):
+			var m := 0.0
+			var np := 0
+			for o in grp:
+				m += float(Piers.line_of(o, dock_length() - Piers.head()).len)
+				np += 1 if str(o.kind) == "pier" else 0
+			return {"things": grp, "metres": m, "piers": np}
+	return {"things": [s], "metres": 0.0, "piers": 0}
+
+
+func _pier_block_polys() -> Array:
+	var polys := []
+	for s in services:
+		if str(s.kind) == "pier" and not s.has("site"):
+			polys.append_array(Piers.shapes(Piers.line_of(s, 0.0), float(Piers.cfg.course_keep)))
+	return polys
+
+
+## Tell the sea lanes where the piers are, when they have changed.
+func _sync_pier_blocks() -> void:
+	Piers.ready()
+	var sig := ""
+	if bool(Piers.cfg.steer):
+		for s in services:
+			if str(s.kind) == "pier" and not s.has("site"):
+				sig += "%s,%s,%d;" % [str(s.at), str(s.get("dir", Vector2.ZERO)), int(s.get("n", 1))]
+	if sig == _pier_sig or not SeaLanes.is_set():
+		return
+	_pier_sig = sig
+	SeaLanes.set_blocks(_pier_block_polys() if sig != "" else [])
+
+
+## Give up the first click and start the pier again. False when none was begun.
+func pier_again() -> bool:
+	if tool != "place" or place_kind != "pier" or pier_pts.is_empty():
+		return false
+	pier_pts = []
+	pier_keep = true
+	note = "Started again. " + str(Piers.cfg.words.first)
+	_draw_preview()
+	_status()
+	return true
+
+
+func _pier_click() -> void:
+	if not Piers.on:
+		note = "The Pier tool is switched off (Test tools)."
+		_status()
+		return
+	if pier_pts.is_empty():
+		var start := pier_plan(_hover, _hover)
+		if not start.has("at"):
+			note = str(start.why)
+			pier_keep = true
+			if game_ui:
+				game_ui.toast(note)
+		else:
+			pier_pts = [_hover]
+			pier_keep = false
+			note = "Now click how far out it goes."
+	else:
+		var why := place_pier(pier_plan(pier_pts[0], _hover))
+		pier_pts = []
+		pier_keep = true
+		note = why if why != "" else "Built a pier."
+		if why != "" and game_ui:
+			game_ui.toast(why)
+	_draw_preview()
+	_status()
+
+
+## The pier being drawn: its deck outline over the water, white if it may be built and red if not, and
+## its length and price in words.
+func _pier_preview(mb: MeshBuilder) -> void:
+	Piers.ready()
+	if _hover_ok and pier_pts.is_empty():
+		_dot(mb, _hover, 0.9, Color(1, 1, 1, 0.9))
+		if not pier_keep:
+			note = str(Piers.cfg.words.first)
+	elif _hover_ok:
+		var plan := pier_plan(pier_pts[0], _hover)
+		if plan.has("at"):
+			var good := str(plan.why) == ""
+			var col := Color(1, 1, 1, 0.9) if good else Color(0.95, 0.2, 0.12, 0.9)
+			var lift := float(harbour_cfg().deck_above_water) + 0.15
+			for sh in Piers.shapes({"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}):
+				for k in 4:
+					var a: Vector2 = sh[k]
+					var b: Vector2 = sh[(k + 1) % 4]
+					var nn := (b - a).orthogonal().normalized() * 0.15
+					mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+			note = ("Pier: %.1f m. Click to build: %s." % [float(plan.len), Piers.price(plan.cost)]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
+		else:
+			note = str(plan.why)
+	if game_ui and game_ui.strip_hint:
+		game_ui.strip_hint.text = tool_hint()
+	_status()
 
 
 ## B5: give up the corners clicked so far and start the piazzetta again. False when none was begun.
@@ -4635,6 +4958,7 @@ var pzt_btn: Button
 var sw_btn: Button
 var ml_btn: Button
 var cr_btn: Button
+var pier_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
@@ -7281,6 +7605,8 @@ func _draw_preview() -> void:
 	var hw := plots.half_w
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: the square as it will be, white if it may be built, red if not
 		_piazzetta_preview(mb)
+	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
+		_pier_preview(mb)
 	if tool == "draw":
 		var pts := drawing.duplicate()
 		var closing := false
@@ -7374,6 +7700,11 @@ func _ground_under(pos: Vector2) -> bool:
 		_hover_ok = false
 		return false
 	var p: Vector3 = g
+	if tool == "place" and place_kind == "pier" and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
+		var ro: Vector3 = cam.project_ray_origin(pos)
+		var rd: Vector3 = cam.project_ray_normal(pos)
+		if rd.y < -0.01:
+			p = ro + rd * (ro.y / -rd.y)
 	_hover = Vector2(p.x, p.z)
 	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0)   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
 	return _hover_ok
@@ -7406,8 +7737,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
-			if e.button_index == MOUSE_BUTTON_RIGHT and piazzetta_again():
-				pass                                                # B5: a right-click starts the piazzetta again
+			if e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
+				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
 			elif _double and tool == "draw":
@@ -7421,7 +7752,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_BACKSPACE:
 				undo_point()
 			KEY_ESCAPE:
-				if piazzetta_again():                               # B5: the first Esc starts the piazzetta again, the next leaves the tool
+				if piazzetta_again() or pier_again():               # B5, H1: the first Esc starts the piazzetta or pier again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -7456,6 +7787,9 @@ func _click() -> void:
 		return
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: drawn with three clicks
 		_piazzetta_click()
+		return
+	if tool == "place" and place_kind == "pier":               # H1: drawn with two clicks
+		_pier_click()
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
@@ -7729,6 +8063,16 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = town_lines(int(s.get("town", 0)))
 		if bool(Towns.cfg.town_levels.on):                        # G8: the town's level and perks
 			body.text += "\n\n" + Towns.level_lines(Towns.book(int(s.get("town", 0))), town_counts(int(s.get("town", 0))), town_kinds(int(s.get("town", 0))))
+	if s.kind == "pier":                                       # H1
+		var hb := harbour_of(s)
+		var docks := 0
+		for o in hb.things:
+			docks += 1 if str(o.kind) == "dock" else 0
+		body.text = "A pier%s, %.1f m long, %s. Fishing families near it land their whole catch here, as at a dock.\nIts harbour: %.0f m of deck in all (%s%d pier%s joined together).%s" % [
+			(" of " + str(Towns.book(int(s.get("town", 0))).name)) if Play.on and str(Towns.book(int(s.get("town", 0))).name) != "" else "", Piers.length(int(s.get("n", 1))),
+			"built out from the shore" if str(s.get("from", "shore")) == "shore" else "built out from a dock or pier",
+			float(hb.metres), "the dock and " if docks > 0 else "", int(hb.piers), "" if int(hb.piers) == 1 else "s",
+			("\nIt cost %s; taking it away gives %s back." % [Piers.price(s.paid), Piers.price(Piers.back(s.paid, float(Coin.cfg.refund_share)))]) if s.has("paid") else ""]
 	if s.kind == "dock" and Play.on and not s.has("site"):   # J4
 		Routes.ready()
 		body.text = "The dock of %s: its boats, its routes to your other towns, and boats to found a new town." % (str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town")
@@ -8749,6 +9093,7 @@ func cancel_path() -> void:
 	_close_second()                                         # B4: Esc also closes the question
 	drawing = []
 	pz_pts = []
+	pier_pts = []
 	_draw_preview()
 	_status()
 
@@ -8916,6 +9261,11 @@ func _ui() -> void:
 		Carrying.cfg["locks"] = not bool(Carrying.cfg.get("locks", true))
 		ml_btn.text = " Mule locks: %s " % ("on" if bool(Carrying.cfg.locks) else "off")
 		refresh(false))
+	pier_btn = _button(more_box, " Pier tool: %s " % ("on" if Piers.on else "off"), "Plan H1: piers drawn like paths, from the Build menu's Harbour group. Off = the tool refuses to draw; piers already built stay", func():
+		Piers.cfg.on = not Piers.on
+		pier_btn.text = " Pier tool: %s " % ("on" if Piers.on else "off")
+		pier_pts = []
+		_draw_preview())
 	cr_btn = _button(more_box, " Cart road tool: %s " % ("on" if CartRoads.on else "off"), "Carts plan D1: a second road tool that draws a cart road: no steps, refused where too steep for a cart, the ground shaded green / amber / red while it is picked. Off = the tool is not in the tool bar; cart roads already drawn stay", func():
 		CartRoads.cfg.on = not CartRoads.on
 		cr_btn.text = " Cart road tool: %s " % ("on" if CartRoads.on else "off")
@@ -9218,6 +9568,8 @@ func tool_hint() -> String:
 	elif tool == "place":
 		if Towns.is_piazzetta(place_kind):                      # B5: three clicks, said in words
 			t = "A piazzetta is drawn with three clicks: one corner, the other end of that side, then how deep. Right-click or Esc starts again."
+		elif place_kind == "pier":                              # H1
+			t = str(Piers.cfg.words.hint) if Piers.on else "The Pier tool is switched off (Test tools)."
 		else:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
