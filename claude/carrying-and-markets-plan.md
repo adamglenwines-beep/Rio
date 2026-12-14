@@ -193,8 +193,24 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   it as now. A ramp with no boat stands empty. No people are drawn. The landing rule and its numbers do not change.
   *Done when* a few frames a second apart show a boat leaving a ramp in the morning and coming back up it in the
   afternoon, a second boat by the same ramp beaching beside it, and an empty ramp where no fishing house is near.
-  (More on the ramp's look may be added here by Adam: it floats, and its top ends in a flat line. Check this file
-  again before starting R9.)
+  **The ramp's look (Adam, 14 Dec, same chunk).** His words: it "floats", whereas underneath "it should look solid,
+  like rock foundations of other buildings"; and "it just ends in a flat line at the top: it doesn't look like it
+  naturally connects to anything". Why: the slipway piece was modelled to sit in a stone quay (see
+  `godot/screenshots/kit-harbour/shore-slipway.jpg`), with one thin pier under its top; on the island it is set on a
+  natural beach at the fixed `deck_above_water` (1.2 m) with no quay round it and no look at the ground under it.
+  The change, as in the side-view mockup Adam agreed:
+  - **Solid under the ramp:** rubble stone fills from the underside of the slab down to the beach and the sea bed,
+    both sides and the foot, in the same stone and manner as the bases under the houses (`_draw_bases`: battered
+    rubble with a stone band). No open air under it from any angle.
+  - **A landing at the top:** a paved stone landing, level with the top of the ramp, runs back until it meets the
+    ground or a lane, built up solid in the same rubble where the ground is lower. Where the ground behind is
+    higher, it is cut in with a short retaining wall, as the piazza is. The capstan stands on the landing. Its
+    length has a limit in data (Claude's pick: 8 m; if the ground is not met by then, the landing ends in steps
+    down, and the review entry says so).
+  - Check it on a gentle beach and on a steeper shore, and that R8's rule (a building by a lane) and the dock
+    pieces beside a ramp still meet level.
+  *Also done when* pictures from the side and from the sea show no gap under the ramp on both shores, and the top
+  joins the ground with no step or floating edge.
 
 **Left out on purpose (do not build):** moving or reshaping a built house by hand; wider roads; any change to how
 unapproved plots are planned.
