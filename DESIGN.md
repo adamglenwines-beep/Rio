@@ -387,6 +387,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   outpost, the trade ship) come and go from beyond it, and carriers bring their goods to its pier's landing.
   A harbour with no dockhouse uses the far end of its first dock or pier, so a young town is not stuck. A
   dockhouse from an old save stays where it is and counts. Quays are left for a later town level.
+- **Changing plots by hand (v1.204).** The planner suggests; the player may change a suggestion before
+  approving it. Pick first, then choose: click suggested plots to pick them, drag a corner of a single one,
+  merge several neighbours into one, delete (the ground stays bare until plots are asked for there again),
+  undo, approve. Only plots with no house and no approval can be picked; approved plots stay fixed for good.
+  Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
+  and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
+  approved plot and curved edges are left out on purpose.
 - **Show a good on the map (v1.203).** After Foundation's resource tracker. Right-click a good on the top
   bar, pick it in the Map panel or press "Show on the map" on the Production screen: the good's picture
   stands over every place that makes it, holds it, uses it or is promised it, with the amount in words;

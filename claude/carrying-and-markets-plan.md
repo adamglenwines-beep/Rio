@@ -694,7 +694,7 @@ The way it works, **pick first, then choose** (his):
 **Only plots with no house yet and not yet approved can be picked.** Built and approved plots are never touched
 by this tool (R1 stands).
 
-- [ ] **G1 · Pick plots; reshape, merge, delete, undo, approve.**
+- [x] v1.204 **G1 · Pick plots; reshape, merge, delete, undo, approve.**
   - **One plot picked:** handles on its corners. Dragging a handle reshapes the plot. Buttons: **Delete**,
     **Undo**, **Approve**.
   - **Two or more picked:** no handles. Buttons: **Merge into 1**, **Fewer plots**, **More plots** (those two

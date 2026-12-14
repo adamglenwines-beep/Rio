@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.204 · Change plots by hand (G1)
+- **What:** a "Change plots" tool: click suggested plots to pick them (yellow); one picked = drag a corner; several = Merge into 1; Delete leaves bare ground the planner keeps off until asked; Undo; Approve. Limits are their own numbers equal to the planner's. Rules `plot_edit.gd`, data `plot_edit.json`; hand-made plots and bare ground go to the planner with the stored plots; a change re-plans plots only (about 230 ms), no town redraw.
+- **Checked:** `plot_edit_test.gd` 59 checks; `--plotedittest` PASS by input events (pick, drag, red past the limit, undo, pick four, merge, delete, suggest again, approve, new lane, rent days, a family built, save and load); 61 rule files 0 failed.
+- **Worse / weak:** Merge is greyed for most pairs at the 9.6 m limit; the wedge drag by mouse was in an earlier run, not the final one; the test had to draw its own lane for suggestions.
+- **Would tune next:** a higher width limit for hand-made plots; keep a hand-made shape when its approval is taken back; G2 (Fewer / More plots).
+
 ### v1.203 · Show a good on the map (T3)
 - **What:** right-click a good on the top bar (or pick it in the Map panel, or press "Show on the map" on the Production screen): its picture stands over every maker, holder, user and promised site with the amount; loads on the move are yellow lines with the amount; stuck things are orange with the reason. Right-click again or Esc stops it. Rules `track.gd`, data `track.json`, drawing `track_view.gd`, facts `plot_field.track_facts`.
 - **Checked:** `track_test.gd` 40 checks; `--tracktest` PASS by input events in a three-town game (right-click on and off, Esc, Production button, Map panel button, stone and fish, one stuck case, a sea load); 60 rule files 0 failed; fresh start PASS. Cost: 1 to 2 ms to make, 2 millionths of a second a frame after.

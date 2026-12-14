@@ -2620,6 +2620,87 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.204 · Change plots by hand (14 Dec 2026; carrying and markets plan, G1)
+
+- **A new tool on the tool bar, "Change plots"**, beside Approve plots. The game suggests plots as before;
+  this lets you change a suggestion before you approve it. **Only suggested plots can be picked**: a plot
+  that is approved or has a house is never touched.
+- **Pick first, then choose.** Click a suggested plot: it turns yellow. Click another to add it; click a
+  picked one to drop it; click empty ground or press Esc to clear the pick. A small bar says "1 plot
+  picked" or "4 plots picked" and shows the buttons that fit.
+- **One plot picked:** white handles on its corners. Drag a handle to reshape the plot. While the shape
+  may be kept it is white; past a limit or a clash it turns red and the reason is written below, and when
+  you let go the plot stops at the last shape that may be kept. Buttons: Delete, Undo, Approve.
+- **Two or more picked:** Merge into 1, Fewer plots and More plots (greyed: they come with G2), Delete,
+  Undo, Approve. **Merge** joins the picked plots into one. They must be four-cornered and stand side by
+  side with shared walls, and the joined plot must keep the limits; otherwise the button is greyed and
+  its hover says why ("too wide: 13.0 m, the most is 9.6 m").
+- **Delete** leaves plain ground. The game suggests no plot there again until you ask: click the bare
+  ground (it is outlined while the tool is on) and press "Suggest plots here again", or use Undo.
+- **Undo** steps back one change at a time, back to what the game first suggested. It does not undo an
+  approval, and the steps are forgotten when you put the tool down or approve.
+- **Approve** approves the picked plots in the shape they have, the same way the approve brush does.
+  From then on they are fixed for good like any approved plot.
+- **Limits.** A hand-made plot keeps the same limits as the planner's own: 4.0 to 9.6 m wide, 4.2 to 24 m
+  deep, no wall under 2.4 m, no corner sharper than 35 degrees, no dent. They are their own numbers in
+  `data/plot_edit.json`, set equal to the planner's (a test checks this), so bigger plots can be allowed
+  later by changing one file.
+- **What a shape may not cross:** a lane, a piazza, a placed building, any other plot. Its front must
+  still have a lane to put the door on. Neighbouring suggestions are not moved by a drag; the planner
+  re-suggests the gap as it would any leftover.
+- **The house** (floors, door, steps, paving) is worked out from the hand-made shape by the same code as
+  for a suggested plot.
+- **They last.** Changed, merged and deleted plots stay through a new lane nearby, rent days, and save
+  and load. A hand-made shape that is not yet approved and that a new lane cuts goes back to the planner,
+  and the game says so.
+- **Speed.** A change plans the plots again and redraws only the plot outlines: no house, lane or town is
+  drawn again. Measured in the test town: 223 to 235 ms a change. Nothing is planned while a corner is
+  being dragged (only the outline under the mouse is checked).
+- **How it is built:** rules and state in `scripts/plot_edit.gd` (no mouse, no drawing: a test calls
+  them), the tool's input and drawing in `plot_field.gd`, the buttons in `game_ui.gd`. Hand-made plots and
+  bare ground are handed to the planner with the stored plots, so every step of the planner works round
+  them. Off switch: `"on": false` in `data/plot_edit.json`, or `--noplotedit`.
+- **Checked:**
+  - `tests/plot_edit_test.gd`: 59 checks, 0 failed (limits, clashes, reshape, a dragged wedge, merge and
+    its refusals, delete, "suggest again", undo step by step, approve, a lane that cuts, save and load).
+  - **Reached through the real screen by input events** (`--plotedittest`, a 45-day scripted town, real
+    window: clicks on plots, a corner dragged with the mouse, the bar's buttons pressed):
+    - set up by the test, by the rules: a 40 m lane from (78.0, -23.0) to (88.0, 16.0) (the ground rises 5.8 m round it), and a 16 m lane into it at a slant; the town is given 40 stone and 80 wood for the homes to come
+    - 'Change plots' on the tool bar: pressed yes, the tool is edit
+    - suggested plots that can be picked: 10 ({ "strip": 9, "cut": 1 }); approved or built plots: 28
+    - a click on a built house's plot: 0 picked (must be 0)
+    - a click on a suggested strip plot (4 corners, front 5.5 m): 1 picked, the bar says '1 plot picked', buttons: Delete yes, Undo yes, Approve yes, Merge not shown
+    - corner 3 dragged 2.0 m: the plot is now hand-made yes, its corner is 0.00 m from where the mouse let go, still picked yes, limits kept yes; the plots were planned again in 223 ms with no town redraw
+    - dragged 14 m past: shown red with 'the outline may not have a dent or cross itself'; let go, the plot stopped at a legal shape yes (its corner 10.6 m short of the mouse)
+    - Undo pressed 2 times: hand-made plots left 0; the first suggestion is back yes
+    - 4 suggested plots clicked (3 of them neighbours in a run): the bar says '4 plots picked'; Merge into 1 is greyed ('Not changed: too wide: 22.0 m, the most is 9.6 m.'; together 22.0 m wide); Fewer plots and More plots are greyed yes
+    - a click on a picked plot drops it (3 left); Esc clears the pick (0 left) and the tool stays edit
+    - two neighbours clicked (the planner's two were 13.0 m together, over the 9.6 m limit, so the test first narrowed each to 4.5 m by calling the reshape rule: ok / ok): Merge into 1 is live yes, pressed yes: one plot 9.0 m wide, hand-made yes, still picked yes
+    - a plot picked and Delete pressed: bare pieces 1, plots on that ground now 0 (must be 0)
+    - a click on the bare ground offers 'Suggest plots here again' yes; pressed: a plot is suggested there yes; Undo: bare again yes
+    - the merged plot picked and Approve pressed yes: approved yes, stored for good under 'hand:4' yes, no longer a suggestion yes, Undo is greyed yes
+    - a new lane drawn 18 m behind the merged plot: the same shapes
+    - rent days played: the same shapes; a family has built on the merged plot yes (1 families there)
+    - what is carried into the save: hand:6[80.3,-7.0 81.3,-3.0 74.4,-1.1 74.3,-5.4] | bare:5[81.3,-3.0 82.4,1.2 76.7,2.7 75.6,-1.5] | stored hand:4[76.8,-19.8 79.2,-11.0 72.6,-9.3 69.9,-17.9]
+    - after a save and a load: the same shapes
+  - All 61 rule test files: 0 failed. Fresh start: PASS. Save and load (`--savetest`, 30 days): PASS.
+- **What got worse, and what is weak (honest).**
+  - **Merge is greyed most of the time.** Two of the planner's plots are usually over 9.6 m together (13.0 m
+    in the test), so the test first narrowed both by calling the reshape rule, then merged them by clicks.
+    To merge freely the width limit for hand-made plots has to go up (a question for Adam).
+  - **The wedge was dragged by the mouse in an earlier run of the same test** (a 5-cornered wedge on a
+    steep lane, corner moved 2.0 m, kept). In the final run the test's lane was on flatter ground and got
+    no wedge, so there the dragged plot was a plain one. The rule test drags a wedge every time.
+  - **The scripted game approves nearly every plot**, so the test drew one more lane (by the rules, not the
+    mouse) to have suggestions to change, and gave the town 40 stone and 80 wood so a family could build.
+  - **After a change the planner may re-suggest the neighbours differently** (it plans the unapproved
+    plots afresh round the hand-made one).
+  - **Taking an approval back with the brush gives a hand-made plot back to the planner**: its shape is
+    lost.
+  - In the last picture the house on the merged plot is still going up (foundations and first walls).
+- **Pictures:** `docs/progress/v1.204/` (1 pick one, 2 corner dragged, 3 past the limit in red, 4 pick
+  four, 5 and 6 merge, 7 deleted, 8 approved, 9 and 10 built on).
+
 ## v1.203 · Show a good on the map (14 Dec 2026; carrying and markets plan, T3)
 
 - **Right-click a good on the top bar** (stone, wood, lime, tiles, food for fish, fuel for firewood) and

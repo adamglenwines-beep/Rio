@@ -198,6 +198,31 @@ func _init() -> void:
 		steps += 1
 	ok(steps >= 5 and E.hand.is_empty() and E.bare.is_empty(), "undo steps back, one change at a time, to what the planner first suggested (%d steps)" % steps)
 	ok(not E.undo_step(), "then there is nothing to undo")
+	# a wedge (where a lane runs into another at a slant) can be dragged to a legal shape too
+	E.reset()
+	P.reset()
+	var pw = Pl.new()
+	pw.paths.clear()
+	pw.add_path([Vector2(0, 0), Vector2(80, 0)], false)
+	pw.add_path([Vector2(22, 18), Vector2(40, 0)], false)
+	plan(pw)
+	var wedges: Array = pw.houses.filter(func(x): return str(x.kind) == "wedge")
+	ok(wedges.size() >= 1, "a lane that runs into another at a slant gets a wedge plot (%d)" % wedges.size())
+	if wedges.size() >= 1:
+		var wd: Dictionary = wedges[0]
+		var found := -1
+		var to := Vector2.ZERO
+		for i in (wd.poly as Array).size():
+			for mv in [(wd.back as Vector2) * 1.5, (wd.back as Vector2) * 0.8, (wd.dir as Vector2) * 1.0, (wd.dir as Vector2) * -1.0, (wd.back as Vector2) * -0.8]:
+				if found < 0 and why(pw, wd, E.moved(wd, i, (wd.poly[i] as Vector2) + mv)) == "":
+					found = i
+					to = (wd.poly[i] as Vector2) + mv
+		ok(found >= 0, "one of its %d corners can be dragged to a legal shape (as suggested it is: %s)" % [(wd.poly as Array).size(), E.limits_why(wd.poly) if E.limits_why(wd.poly) != "" else "within the limits"])
+		if found >= 0:
+			var wid := E.keep_shape(wd, E.moved(wd, found, to))
+			plan(pw)
+			var wk := by_pid(pw, wid)
+			ok(not wk.is_empty() and (wk.poly as Array).size() == (wd.poly as Array).size() and (wk.poly[found] as Vector2).distance_to(to) < 0.01 and wk.has("local"), "the planner keeps the dragged wedge and works out its house")
 	# picking
 	E.toggle_pick("a")
 	E.toggle_pick("b")

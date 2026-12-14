@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.203 · Show a good on the map"
+const VERSION := "v1.204 · Change plots by hand"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1727,6 +1727,8 @@ func _ready() -> void:
 		if arg == "--barpeek" and field and not Engine.has_meta("bpk"):   # plan T2: with --freshstart --freshdays=N, in a window: the bar with every picture showing (the town is lent a tartana and a leudo, and one stuck line), saved to --barshots=
 			Engine.set_meta("bpk", true)
 			_bar_peek()
+		if arg == "--plotedittest" and field:                 # plan G1 (v1.204): with --freshstart, under xvfb: plots picked, dragged, merged, deleted, undone and approved by input events
+			_plotedit_test()
 		if arg == "--noplotedit":                             # plan G1: no Change plots tool
 			PlotEdit.off = true
 		if arg == "--notrack":                                # plan T3: no tracking of a good on the map
@@ -11101,3 +11103,448 @@ func _track_test() -> void:
 		print("Track test: " + l)
 	print("Track test: %s" % ("PASS" if ok else "FAIL"))
 	get_tree().quit()
+
+
+static var _pe_before := ""
+static var _pe_out := PackedStringArray()
+static var _pe_ok := true
+
+
+func _pe_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--ploteditshots="):
+			for i in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--ploteditshots=") + tag + ".png")
+
+
+## Press the left button on one spot of the ground and drag to another; `let_go` false keeps the button down.
+func _pe_drag(from_q: Vector2, to_q: Vector2, let_go := true) -> void:
+	var a := _in_at(from_q)
+	var b := _in_at(to_q)
+	await _in_move(a)
+	var dn := InputEventMouseButton.new()
+	dn.button_index = MOUSE_BUTTON_LEFT
+	dn.pressed = true
+	dn.position = a
+	dn.global_position = a
+	Input.parse_input_event(dn)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for k in 8:
+		var mv := InputEventMouseMotion.new()
+		mv.position = a.lerp(b, float(k + 1) / 8.0)
+		mv.global_position = mv.position
+		mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(mv)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	if let_go:
+		await _pe_up(b)
+
+
+func _pe_up(at: Vector2) -> void:
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = at
+	up.global_position = at
+	Input.parse_input_event(up)
+	for fr in 6:
+		await get_tree().process_frame
+
+
+## The hand-made shapes, the bare ground and the stored hand-made plots, as one line to compare.
+func _pe_sum() -> String:
+	var t := PackedStringArray()
+	for store in [PlotEdit.hand, PlotEdit.bare, Play.fixed]:
+		var ids: Array = store.keys()
+		ids.sort()
+		for id in ids:
+			if str(id).begins_with("hand:") or str(id).begins_with("bare:"):
+				var pts := PackedStringArray()
+				for q in store[id].poly:
+					pts.append("%.1f,%.1f" % [(q as Vector2).x, (q as Vector2).y])
+				t.append("%s%s[%s]" % ["stored " if store == Play.fixed else "", str(id), " ".join(pts)])
+	return " | ".join(t)
+
+
+func _pe_plot(id: String):
+	for h in field._usable:
+		if str(h.get("kind", "")) != "annex" and field.house_id(h) == id:
+			return h
+	return null
+
+
+func _pe_btn(nm: String) -> Button:
+	return field.game_ui.find_child(nm, true, false) as Button
+
+
+## Plan G1 (v1.204): the Change plots tool in a real town, by input events. --ploteditshots=<prefix>.
+func _pe_say(out: PackedStringArray, line: String) -> void:
+	out.append(line)
+	print("Plot edit step: " + line)
+
+
+func _plotedit_test() -> void:
+	if _pe_before != "":                                      # the second pass, after the save was loaded
+		if Engine.has_meta("pe_two"):
+			return
+		Engine.set_meta("pe_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		var now := "saved: " + _pe_sum()
+		_pe_out.append("after a save and a load: %s" % ("the same shapes" if now == _pe_before else "DIFFERENT: " + now))
+		_pe_ok = _pe_ok and now == _pe_before
+		for l in _pe_out:
+			print("Plot edit test: " + l)
+		print("Plot edit test: %s" % ("PASS" if _pe_ok else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("pe_done"):
+		return
+	Engine.set_meta("pe_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var gu: GameUI = field.game_ui
+	field.set_tool("select")
+	field.close_picker()
+	field.show_town(0)
+	gu.update()
+	for fr in 8:
+		await get_tree().process_frame
+	var tid: int = Towns.active
+	# the scripted game approves nearly every plot it is offered, so the test draws one more lane on open
+	# ground (by the rules, not the mouse) for a run of fresh suggestions, and a short lane into it at a slant
+	var well: Vector2 = Towns.book(tid).at
+	var count_run := func() -> int:
+		var best := 0
+		var runs0: Array = field._empty.filter(func(h): return field.edit_can_pick(h) and (h.poly as Array).size() == 4)
+		for h0 in runs0:
+			var k := 1
+			var cur: Dictionary = h0
+			var grew0 := true
+			while grew0:
+				grew0 = false
+				for h1 in runs0:
+					if (cur.poly[1] as Vector2).distance_to(h1.poly[0]) < 0.5 and (cur.poly[2] as Vector2).distance_to(h1.poly[3]) < 0.5:
+						cur = h1
+						k += 1
+						grew0 = true
+						break
+			best = maxi(best, k)
+		return best
+	var lane_made := ""
+	var cands := []                                           # the flattest dry stretches of 40 m round the town, flattest first
+	for r in [35.0, 45.0, 55.0, 65.0, 75.0, 85.0, 95.0, 110.0]:
+		for k in 24:
+			var d := Vector2.from_angle(TAU * k / 24.0)
+			for along in [d.orthogonal(), d]:
+				var a0: Vector2 = well + d * r - along * 20.0
+				var b0: Vector2 = well + d * r + along * 20.0
+				var lo := INF
+				var hi := -INF
+				for f in 11:
+					var q := a0.lerp(b0, f / 10.0)
+					for off in [-9.0, 0.0, 9.0]:
+						var hq: float = field.height_raw(q.x + along.orthogonal().x * off, q.y + along.orthogonal().y * off)
+						lo = minf(lo, hq)
+						hi = maxf(hi, hq)
+				if lo > 1.5 and field.plots.lane_dist(a0) > 12.0 and field.plots.lane_dist(b0) > 12.0 and field.plots.lane_dist((a0 + b0) * 0.5) > 12.0:
+					cands.append({"a": a0, "b": b0, "rise": hi - lo})
+	cands.sort_custom(func(x, y): return float(x.rise) < float(y.rise))
+	for c in cands.slice(0, 6):
+		if lane_made != "":
+			break
+		var a0: Vector2 = c.a
+		var b0: Vector2 = c.b
+		var n_paths: int = field.plots.paths.size()
+		field.plots.add_path([a0, b0], false)
+		field.refresh()
+		print("Plot edit setup: a lane tried at %s (the ground rises %.1f m round it): longest run of suggested neighbours %d, suggested %d" % [str(a0.round()), float(c.rise), count_run.call(), field._empty.filter(func(h): return field.edit_can_pick(h)).size()])
+		if count_run.call() >= 3:
+			lane_made = "a 40 m lane from %s to %s (the ground rises %.1f m round it)" % [str(a0.round()), str(b0.round()), float(c.rise)]
+			var hit: Vector2 = a0.lerp(b0, 0.25)
+			var from: Vector2 = hit + (b0 - a0).normalized().rotated(deg_to_rad(-140.0)) * 16.0
+			if field.height_raw(from.x, from.y) > 1.5:
+				field.plots.add_path([from, hit], false)
+				field.refresh()
+				if count_run.call() < 3:
+					field.plots.remove_path(field.plots.paths.size() - 1)
+					field.refresh()
+				else:
+					lane_made += ", and a 16 m lane into it at a slant"
+		elif field.plots.paths.size() > n_paths:
+			field.plots.remove_path(field.plots.paths.size() - 1)
+			field.refresh()
+	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + 40   # (so that families can build on the plots approved below)
+	Trades.stock["wood"] = int(Trades.stock.get("wood", 0)) + 80
+	_pe_say(out, "set up by the test, by the rules: %s; the town is given 40 stone and 80 wood for the homes to come" % (lane_made if lane_made != "" else "NO lane could be drawn"))
+	ok = ok and lane_made != ""
+	for fr in 8:
+		await get_tree().process_frame
+	# the tool, from the tool bar
+	var opened: bool = await _in_press("Tool_edit")
+	for fr in 4:
+		await get_tree().process_frame
+	_pe_say(out, "'Change plots' on the tool bar: pressed %s, the tool is %s" % ["yes" if opened else "NO", field.tool])
+	ok = ok and opened and field.tool == "edit"
+	var sug: Array = field._empty.filter(func(h): return field.edit_can_pick(h))
+	var kinds := {}
+	for h in sug:
+		kinds[str(h.kind)] = int(kinds.get(str(h.kind), 0)) + 1
+	_pe_say(out, "suggested plots that can be picked: %d (%s); approved or built plots: %d" % [sug.size(), str(kinds), field._usable.filter(func(h): return h.kind != "annex" and Play.is_approved(h)).size()])
+	# 1. pick one: a wedge if the town has one, else the least square of the suggested plots
+	var one = null
+	for h in sug:
+		if one == null and str(h.kind) == "wedge":
+			one = h
+	if one == null:
+		var worst := 0.0
+		for h in sug:
+			var lean := 0.0
+			var q: Array = h.poly
+			for k in q.size():
+				lean = maxf(lean, absf(absf(rad_to_deg(((q[(k + 1) % q.size()] as Vector2) - q[k]).angle_to((q[(k + q.size() - 1) % q.size()] as Vector2) - q[k]))) - 90.0))
+			if lean > worst:
+				worst = lean
+				one = h
+	var one_kind := str(one.kind)
+	await _in_look(one.c, 42.0)
+	# a click on a built or approved plot picks nothing
+	var builtp = null
+	for h in field.plots.houses:
+		if builtp == null and str(h.kind) != "annex":
+			builtp = h
+	if builtp != null:
+		await _in_look(builtp.c, 42.0)
+		await _in_click(_in_at(builtp.c))
+		_pe_say(out, "a click on a built house's plot: %d picked (must be 0)" % PlotEdit.picked.size())
+		ok = ok and PlotEdit.picked.is_empty()
+		await _in_look(one.c, 42.0)
+	await _in_click(_in_at(one.c))
+	for fr in 4:
+		await get_tree().process_frame
+	var lab: Label = gu.find_child("Edit_count", true, false) as Label
+	_pe_say(out, "a click on a suggested %s plot (%d corners, front %.1f m): %d picked, the bar says '%s', buttons: Delete %s, Undo %s, Approve %s, Merge %s" % [one_kind, (one.poly as Array).size(), float(one.w), PlotEdit.picked.size(), lab.text if lab else "?", "yes" if _pe_btn("Edit_delete") else "NO", "yes" if _pe_btn("Edit_undo") else "NO", "yes" if _pe_btn("Edit_approve") else "NO", "shown (WRONG)" if _pe_btn("Edit_merge") else "not shown"])
+	ok = ok and PlotEdit.picked.size() == 1 and lab != null and lab.text == "1 plot picked" and _pe_btn("Edit_delete") != null and _pe_btn("Edit_merge") == null
+	await _pe_shot("1-pick-one")
+	# 2. drag a corner to a legal shape
+	var corner := -1
+	var target := Vector2.ZERO
+	var first_poly: Array = (one.poly as Array).duplicate()
+	for i in range(first_poly.size() - 1, -1, -1):
+		for mv in [(one.back as Vector2) * 2.0, (one.back as Vector2) * 1.2, (one.back as Vector2) * -1.0, (one.dir as Vector2) * 1.0, (one.dir as Vector2) * -1.0, (one.back as Vector2) * 0.6]:
+			if corner < 0 and field.edit_why(one, PlotEdit.moved(one, i, (first_poly[i] as Vector2) + mv)) == "":
+				corner = i
+				target = (first_poly[i] as Vector2) + mv
+	if corner < 0:
+		_pe_say(out, "NO legal drag found for this plot")
+		ok = false
+	else:
+		await _pe_drag(first_poly[corner], target)
+		var hp = _pe_plot(PlotEdit.picked[0]) if PlotEdit.picked.size() == 1 else null
+		var moved_to: Vector2 = hp.poly[corner] if hp != null else Vector2.INF
+		_pe_say(out, "corner %d dragged %.1f m: the plot is now hand-made %s, its corner is %.2f m from where the mouse let go, still picked %s, limits kept %s; the plots were planned again in %d ms with no town redraw" % [corner, (first_poly[corner] as Vector2).distance_to(target), "yes" if hp != null and bool(hp.get("hand", false)) else "NO", moved_to.distance_to(target), "yes" if hp != null else "NO", "yes" if hp != null and PlotEdit.limits_why(hp.poly) == "" else "NO", field.replan_ms])
+		ok = ok and hp != null and bool(hp.get("hand", false)) and moved_to.distance_to(target) < 0.8 and PlotEdit.limits_why(hp.poly) == ""
+		await _pe_shot("2-corner-dragged")
+		# past the limit: red, and it stops at the last legal shape
+		var far: Vector2 = (hp.poly[corner] as Vector2) + (hp.dir as Vector2) * 14.0 + (hp.back as Vector2) * 3.0
+		await _pe_drag(hp.poly[corner], far, false)
+		var red := str(field.edit_ghost_why)
+		await _pe_shot("3-dragged-past-the-limit")
+		await _pe_up(_in_at(far))
+		var hq = _pe_plot(PlotEdit.picked[0]) if PlotEdit.picked.size() == 1 else null
+		_pe_say(out, "dragged 14 m past: shown red with '%s'; let go, the plot stopped at a legal shape %s (its corner %.1f m short of the mouse)" % [red, "yes" if hq != null and PlotEdit.limits_why(hq.poly) == "" and field.edit_why(hq, hq.poly) == "" else "NO", (hq.poly[corner] as Vector2).distance_to(far) if hq != null else -1.0])
+		ok = ok and red != "" and hq != null and PlotEdit.limits_why(hq.poly) == ""
+	# 3. undo, by its button, back to the planner's suggestion
+	var undone := 0
+	while _pe_btn("Edit_undo") != null and not _pe_btn("Edit_undo").disabled and undone < 6:
+		await _in_press("Edit_undo")
+		for fr in 4:
+			await get_tree().process_frame
+		undone += 1
+	var back_at = field.edit_plot_at(one.c)
+	_pe_say(out, "Undo pressed %d times: hand-made plots left %d; the first suggestion is back %s" % [undone, PlotEdit.hand.size(), "yes" if back_at != null and str(back_at.poly) == str(first_poly) else "NO"])
+	ok = ok and undone >= 1 and PlotEdit.hand.is_empty() and back_at != null and str(back_at.poly) == str(first_poly)
+	# 4. pick four neighbours
+	var runs: Array = field._empty.filter(func(h): return field.edit_can_pick(h) and (h.poly as Array).size() == 4)
+	var chain := []
+	for h0 in runs:
+		if chain.size() >= 4:
+			break
+		var tryc := [h0]
+		var grew := true
+		while grew and tryc.size() < 4:
+			grew = false
+			for h1 in runs:
+				if not (h1 in tryc) and ((tryc[-1].poly[1] as Vector2).distance_to(h1.poly[0]) < 0.5 and (tryc[-1].poly[2] as Vector2).distance_to(h1.poly[3]) < 0.5):
+					tryc.append(h1)
+					grew = true
+					break
+		if tryc.size() > chain.size():
+			chain = tryc
+	if chain.size() < 2:
+		_pe_say(out, "NO run of neighbours found")
+		ok = false
+	else:
+		var four: Array = chain.duplicate()                    # the run of neighbours, and the nearest other suggestions up to four
+		var rest: Array = field._empty.filter(func(h): return field.edit_can_pick(h) and not (h in chain) and field.edit_plot_at(h.c) == h)
+		rest.sort_custom(func(x, y): return (x.c as Vector2).distance_to(chain[0].c) < (y.c as Vector2).distance_to(chain[0].c))
+		while four.size() < 4 and not rest.is_empty():
+			four.append(rest.pop_front())
+		var mid := Vector2.ZERO
+		for h in four:
+			mid += (h.c as Vector2) / float(four.size())
+		var spread := 0.0
+		for h in four:
+			spread = maxf(spread, (h.c as Vector2).distance_to(mid))
+		await _in_look(mid, maxf(48.0, spread * 3.2))
+		for h in four:
+			await _in_click(_in_at(h.c))
+		for fr in 4:
+			await get_tree().process_frame
+		lab = gu.find_child("Edit_count", true, false) as Label
+		var mbtn := _pe_btn("Edit_merge")
+		var wsum := 0.0
+		for h in four:
+			wsum += float(h.w)
+		_pe_say(out, "%d suggested plots clicked (%d of them neighbours in a run): the bar says '%s'; Merge into 1 is %s ('%s'; together %.1f m wide); Fewer plots and More plots are greyed %s" % [four.size(), chain.size(), lab.text if lab else "?", "greyed" if mbtn != null and mbtn.disabled else "live", mbtn.tooltip_text if mbtn else "?", wsum, "yes" if _pe_btn("Edit_fewer") != null and _pe_btn("Edit_fewer").disabled and _pe_btn("Edit_more").disabled else "NO"])
+		ok = ok and PlotEdit.picked.size() == four.size() and four.size() == 4 and mbtn != null and mbtn.disabled and (mbtn.tooltip_text.contains("too wide") or mbtn.tooltip_text.contains("side by side"))
+		await _pe_shot("4-pick-four")
+		# a click on a picked plot drops it; Esc clears
+		await _in_click(_in_at(four[-1].c))
+		var after_drop := PlotEdit.picked.size()
+		await _in_key(KEY_ESCAPE)
+		_pe_say(out, "a click on a picked plot drops it (%d left); Esc clears the pick (%d left) and the tool stays %s" % [after_drop, PlotEdit.picked.size(), field.tool])
+		ok = ok and after_drop == four.size() - 1 and PlotEdit.picked.is_empty() and field.tool == "edit"
+		# 5. merge two: each narrowed first so the pair keeps the width limit
+		var m1: Dictionary = chain[0]
+		var m2: Dictionary = chain[1]
+		var half := float(PlotEdit.cfg.width_max) * 0.5 - 0.3
+		var narrowed := ""
+		if float(m1.w) + float(m2.w) > float(PlotEdit.cfg.width_max):
+			var c1 := maxf(0.0, float(m1.w) - half)
+			var c2 := maxf(0.0, float(m2.w) - half)
+			var w1: String = field.edit_reshape(m1, [m1.poly[0] + m1.dir * c1, m1.poly[1], m1.poly[2], m1.poly[3] + m1.dir * c1])
+			var k1: String = PlotEdit.picked[0] if PlotEdit.picked.size() == 1 else ""
+			m2 = field.edit_plot_at(m2.c)
+			var w2: String = field.edit_reshape(m2, [m2.poly[0], m2.poly[1] - m2.dir * c2, m2.poly[2] - m2.dir * c2, m2.poly[3]]) if m2 != null else "gone"
+			var k2: String = PlotEdit.picked[0] if PlotEdit.picked.size() == 1 else ""
+			narrowed = " (the planner's two were %.1f m together, over the %.1f m limit, so the test first narrowed each to %.1f m by calling the reshape rule: %s / %s)" % [float(chain[0].w) + float(chain[1].w), float(PlotEdit.cfg.width_max), half, "ok" if w1 == "" else w1, "ok" if w2 == "" else w2]
+			m1 = _pe_plot(k1)
+			m2 = _pe_plot(k2)
+			PlotEdit.clear_pick()
+			field._draw_edit()
+			gu.update()
+		if m1 == null or m2 == null:
+			_pe_say(out, "the two plots to merge could not be prepared%s" % narrowed)
+			ok = false
+		else:
+			await _in_click(_in_at(m1.c))
+			await _in_click(_in_at(m2.c))
+			for fr in 4:
+				await get_tree().process_frame
+			await _pe_shot("5-two-picked-to-merge")
+			var live: bool = _pe_btn("Edit_merge") != null and not _pe_btn("Edit_merge").disabled
+			var pm: bool = await _in_press("Edit_merge")
+			for fr in 6:
+				await get_tree().process_frame
+			var merged = _pe_plot(PlotEdit.picked[0]) if PlotEdit.picked.size() == 1 else null
+			_pe_say(out, "two neighbours clicked%s: Merge into 1 is live %s, pressed %s: one plot %.1f m wide, hand-made %s, still picked %s" % [narrowed, "yes" if live else "NO", "yes" if pm else "NO", float(merged.w) if merged != null else -1.0, "yes" if merged != null and bool(merged.get("hand", false)) else "NO", "yes" if merged != null else "NO"])
+			ok = ok and live and pm and merged != null and float(merged.w) <= float(PlotEdit.cfg.width_max) + 0.01
+			await _pe_shot("6-merged")
+			var merged_id: String = PlotEdit.picked[0] if merged != null else ""
+			# 6. delete another plot
+			await _in_key(KEY_ESCAPE)
+			var del = null
+			for h in field._empty:
+				if del == null and field.edit_can_pick(h) and not bool(h.get("hand", false)) and (h.c as Vector2).distance_to(merged.c) > 12.0 and (h.c as Vector2).distance_to(merged.c) < 40.0:
+					del = h
+			var spot: Vector2 = del.c
+			await _in_look(spot, 42.0)
+			await _in_click(_in_at(spot))
+			await _in_press("Edit_delete")
+			for fr in 6:
+				await get_tree().process_frame
+			var on_it := 0
+			for h in field._usable:
+				if Plots._inside(h.poly, spot) or (h.c as Vector2).distance_to(spot) < 1.5:
+					on_it += 1
+			_pe_say(out, "a plot picked and Delete pressed: bare pieces %d, plots on that ground now %d (must be 0)" % [PlotEdit.bare.size(), on_it])
+			ok = ok and PlotEdit.bare.size() == 1 and on_it == 0
+			await _pe_shot("7-deleted")
+			# 7. click the bare ground: 'Suggest plots here again', then Undo puts the bare ground back
+			print("Plot edit step: (clicking the bare ground)")
+			await _in_click(_in_at(spot))
+			for fr in 4:
+				await get_tree().process_frame
+			print("Plot edit step: (clicked; bare piece picked: '%s')" % PlotEdit.picked_bare)
+			var offered: bool = _pe_btn("Edit_restore") != null
+			await _in_press("Edit_restore")
+			for fr in 6:
+				await get_tree().process_frame
+			var again: bool = field.edit_plot_at(spot) != null
+			print("Plot edit step: (restore pressed; replan %d ms)" % field.replan_ms)
+			await _in_press("Edit_undo")
+			for fr in 6:
+				await get_tree().process_frame
+			_pe_say(out, "a click on the bare ground offers 'Suggest plots here again' %s; pressed: a plot is suggested there %s; Undo: bare again %s" % ["yes" if offered else "NO", "yes" if again else "NO", "yes" if PlotEdit.bare.size() == 1 and field.edit_plot_at(spot) == null else "NO"])
+			ok = ok and offered and again and PlotEdit.bare.size() == 1 and field.edit_plot_at(spot) == null
+			# 8. approve the merged plot
+			merged = _pe_plot(merged_id)
+			await _in_look(merged.c, 42.0)
+			await _in_click(_in_at(merged.c))
+			for fr in 4:
+				await get_tree().process_frame
+			var t0 := Time.get_ticks_msec()
+			var pa: bool = await _in_press("Edit_approve")
+			for fr in 6:
+				await get_tree().process_frame
+			merged = _pe_plot(merged_id)
+			_pe_say(out, "the merged plot picked and Approve pressed %s: approved %s, stored for good under '%s' %s, no longer a suggestion %s, Undo is greyed %s" % ["yes" if pa else "NO", "yes" if merged != null and Play.is_approved(merged) else "NO", merged_id, "yes" if Play.fixed.has(merged_id) else "NO", "yes" if not PlotEdit.hand.has(merged_id) else "NO", "yes" if _pe_btn("Edit_undo") != null and _pe_btn("Edit_undo").disabled else "NO"])
+			ok = ok and pa and merged != null and Play.is_approved(merged) and Play.fixed.has(merged_id) and not PlotEdit.hand.has(merged_id)
+			await _pe_shot("8-approved")
+			# one more hand-made, unapproved shape to carry through the lane, the rent days and the save
+			var keepp = null
+			for h in field._empty:
+				if keepp == null and field.edit_can_pick(h) and (h.poly as Array).size() == 4 and (h.c as Vector2).distance_to(merged.c) > 10.0 and field.edit_why(h, PlotEdit.moved(h, 2, (h.poly[2] as Vector2) + (h.back as Vector2) * 1.0)) == "":
+					keepp = h
+			if keepp != null:
+				field.edit_reshape(keepp, PlotEdit.moved(keepp, 2, (keepp.poly[2] as Vector2) + (keepp.back as Vector2) * 1.0))
+			# 9. a new lane nearby, rent days, families
+			await _in_press("Tool_edit")                           # the tool is put down
+			var sum0 := _pe_sum()
+			var lane_at: Vector2 = (merged.c as Vector2) + (merged.back as Vector2) * (float(merged.d) + 14.0)
+			field.plots.add_path([lane_at - (merged.dir as Vector2) * 8.0, lane_at + (merged.dir as Vector2) * 8.0], false)
+			field.refresh()
+			var sum1 := _pe_sum()
+			_pe_say(out, "a new lane drawn %d m behind the merged plot: %s" % [roundi(float(merged.d) * 0.5 + 14.0), "the same shapes" if sum1 == sum0 else "DIFFERENT: " + sum1])
+			ok = ok and sum1 == sum0
+			var built_on := false
+			for k in 10:
+				if int(Play.homes.get(merged_id, 0)) > 0:
+					built_on = true
+					break
+				field.arrive({tid: 1})
+				_save_test_days(1)
+			var sum2 := _pe_sum()
+			_pe_say(out, "rent days played: %s; a family has built on the merged plot %s (%d families there)" % ["the same shapes" if sum2 == sum0 else "DIFFERENT: " + sum2, "yes" if built_on else "NO", int(Play.homes.get(merged_id, 0))])
+			ok = ok and sum2 == sum0 and built_on
+			for fr in 20:
+				await get_tree().process_frame
+			await _in_look(merged.c, 42.0)
+			await _pe_shot("9-approved-and-built")
+			cam.set_view({"target": Vector3((merged.c as Vector2).x, field.height((merged.c as Vector2).x, (merged.c as Vector2).y), (merged.c as Vector2).y), "yaw": 35.0, "pitch": -32.0, "dist": 38.0, "fov": 50.0})
+			await _pe_shot("10-the-house-on-the-merged-plot")
+			_pe_say(out, "what is carried into the save: %s" % sum0)
+	# 10. save and load: the scene is rebuilt; the second pass compares
+	_pe_out = out
+	_pe_ok = ok
+	_pe_before = "saved: " + _pe_sum()
+	if not SaveGame.save(field, "plotedit"):
+		print("Plot edit test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	PlotEdit.reset()
+	field.load_game("plotedit")
