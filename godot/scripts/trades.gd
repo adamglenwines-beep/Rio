@@ -508,7 +508,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				Carrying.klass(str(T.good), false, str(cfg.goods.get(str(T.good), {}).get("need", ""))))
 			if got < spare:
 				G.no_stall += spare - got
-				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id,
+				out.why.append({"good": str(T.good), "reason": "no_carrier", "n": fishers, "at": h.at, "id": h.id, "left": spare - got,
 					"words": "%s for %d families left at a %s's house: waiting for a carrier" % [str(cfg.goods[T.good].get("name", T.good)).capitalize(), spare - got, job]})
 			spare = got
 		if store >= 0:
@@ -518,7 +518,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 		elif to < 0:
 			G.no_stall += spare
 			if spare > 0:
-				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id,
+				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "left": spare,
 					"words": "%d %s famil%s no %s or store house in carrying reach (%s for %d families wasted)" % [fishers, job, "y has" if fishers == 1 else "ies have", str(cfg.goods[T.good].get("place", "%s stall" % str(T.good))), str(cfg.goods[T.good].get("name", T.good)), spare]})
 		else:
 			stalls[to].stock += spare

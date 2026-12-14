@@ -280,6 +280,14 @@ func _top_bar() -> void:
 		var k: String = str(key)
 		cb.toggled.connect(func(v: bool): MapLayers.set_layer(k, v))
 		lb.add_child(cb)
+	if Track.on():                                           # plan T3: pick a good to show on the map
+		var tl := style_label(Label.new(), "heading")
+		tl.text = str(Track.cfg.words.layer)
+		lb.add_child(tl)
+		track_pick = HFlowContainer.new()
+		track_pick.name = "TrackPick"
+		track_pick.custom_minimum_size.x = 260
+		lb.add_child(track_pick)
 	var ln := style_label(Label.new(), "quiet")
 	ln.text = "Zoom right out: resource spots turn into round icons; hover one for its name."
 	ln.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -863,6 +871,8 @@ func _process(delta: float) -> void:
 	if _tick > 0.5:
 		_tick = 0.0
 		update()
+	if Track.version != _track_seen:                         # plan T3
+		_track_show()
 	if map_tip and field.map_icon_query.is_valid():           # overnight 5: hover a map icon for its name
 		var mp := get_viewport().get_mouse_position()
 		var nm: String = field.map_icon_query.call(mp)
@@ -1013,12 +1023,91 @@ func _bar_item(row: Control, id: String) -> Button:
 	bar_parts[id] = {"a": a, "b": b2, "box": box}
 	bar_items[id] = b
 	b.pressed.connect(func(): _bar_click(id))
+	if track_key(id) != "":                                  # plan T3: a right-click shows the good on the map
+		var mark := ColorRect.new()
+		mark.name = "Tracked"
+		mark.color = col("good")
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.anchor_top = 1.0
+		mark.anchor_bottom = 1.0
+		mark.anchor_right = 1.0
+		mark.offset_top = -3
+		mark.visible = false
+		b.add_child(mark)
+		b.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+				Track.toggle(track_key(id))
+				_track_show())
 	b.mouse_entered.connect(func():
 		if _hover_id != id:
 			_hover_id = id
 			_hover_t = 0.0)
 	row.add_child(b)
 	return b
+
+
+## Plan T3: the good a bar item stands for when it is tracked on the map ("" = it cannot be).
+func track_key(id: String) -> String:
+	var key := ""
+	if id in TownBar.cfg.materials:
+		key = id
+	elif cfg.production.bar_goods.has(id):
+		key = str(cfg.production.bar_goods[id])
+	return key if Track.can(key) else ""
+
+
+var track_banner: Label
+var track_pick: HFlowContainer
+var _track_seen := -1
+
+
+## Plan T3: the bar, the banner and the Map layers picker follow the tracked good.
+func _track_show() -> void:
+	if _track_seen == Track.version and track_banner != null:
+		return
+	_track_seen = Track.version
+	for id in bar_items:
+		var b: Button = bar_items[id]
+		if b.has_node("Tracked"):
+			b.get_node("Tracked").visible = Track.good != "" and track_key(id) == Track.good
+	if track_banner == null:
+		track_banner = style_label(Label.new(), "text")
+		track_banner.name = "TrackBanner"
+		track_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		track_banner.z_index = -1                             # under the hover panels and screens
+		track_banner.anchor_left = 0.5
+		track_banner.anchor_right = 0.5
+		track_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		track_banner.offset_top = float(cfg.sizes.bar_height) + 8
+		track_banner.add_theme_color_override("font_color", col("good"))
+		track_banner.add_theme_color_override("font_outline_color", Color(0.08, 0.07, 0.06))
+		track_banner.add_theme_constant_override("outline_size", 6)
+		add_child(track_banner)
+	track_banner.visible = Track.good != ""
+	if Track.good != "":
+		track_banner.text = str(Track.cfg.words.banner).replace("{good}", Records.name_of(Track.good).replace(" (placeholder)", ""))
+	_track_fill()
+
+
+## The Map layers picker: a button for every good the towns have records of; the one shown is lit.
+func _track_fill() -> void:
+	if track_pick == null:
+		return
+	for c in track_pick.get_children():
+		track_pick.remove_child(c)
+		c.queue_free()
+	for key in Records.keys(Towns.ids()):
+		var k := str(key)
+		if not Track.can(k):
+			continue
+		var b := style_button(Button.new(), k == Track.good)
+		b.name = "Track_" + k
+		b.text = Records.name_of(k).replace(" (placeholder)", "")
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func():
+			Track.toggle(k)
+			_track_show())
+		track_pick.add_child(b)
 
 
 func _bar_row(row: HBoxContainer) -> void:
@@ -1071,8 +1160,10 @@ func _bar_row(row: HBoxContainer) -> void:
 		if menu.visible:
 			_fill_saves())
 	_bar_style(menu_btn)
-	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses). Zoomed right out, resource spots show as round icons; hover one for its name.", func():
-		map_panel.visible = not map_panel.visible)
+	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed right out, resource spots show as round icons; hover one for its name.", func():
+		map_panel.visible = not map_panel.visible
+		if map_panel.visible:
+			_track_fill())
 	map_btn.name = "MapLayersButton"
 	_bar_style(map_btn)
 
@@ -1182,8 +1273,13 @@ func bar_lines(id: String) -> Array:
 		var out := [{"text": detail(id), "kind": "text"}]
 		if cfg.production.bar_goods.has(id):
 			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": str(cfg.production.bar_goods[id])})
+		if track_key(id) != "":
+			out.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 		return out
-	return TownBar.lines(id, bar_facts, _of_town(), str(Towns.book().name))
+	var lines := TownBar.lines(id, bar_facts, _of_town(), str(Towns.book().name))
+	if track_key(id) != "":                                  # plan T3
+		lines.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
+	return lines
 
 
 func _bar_fill_hover(id: String) -> void:

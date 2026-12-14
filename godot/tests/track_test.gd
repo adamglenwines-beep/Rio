@@ -1,0 +1,99 @@
+extends SceneTree
+## Plan T3: track a good on the map (scripts/track.gd).
+##   godot --headless --path . -s tests/track_test.gd
+var n := 0
+var bad := 0
+
+func ok(c: bool, what: String) -> void:
+	n += 1
+	if not c:
+		bad += 1
+		print("FAIL: ", what)
+
+func at(res: Dictionary, p: Vector2) -> Dictionary:
+	for m in res.marks:
+		if (m.at as Vector2).distance_to(p) < 0.3:
+			return m
+	return {}
+
+func _init() -> void:
+	Track.ready()
+	var C: Dictionary = Track.cfg
+	ok(bool(C.on), "tracking is on")
+	# switching on and off: one good at a time
+	Track.good = ""
+	var v0 := Track.version
+	ok(Track.toggle("stone") == "stone" and Track.version == v0 + 1, "toggle switches a good on")
+	ok(Track.toggle("fish") == "fish", "another good takes its place: one at a time")
+	ok(Track.toggle("fish") == "", "the same good again switches it off")
+	ok(not Track.stop(), "stop with nothing tracked says nothing changed")
+	Track.toggle("wood")
+	ok(Track.stop() and Track.good == "", "stop (Esc) switches it off")
+	ok(Track.toggle("coin") == "" and not Track.can("coin"), "coin cannot be tracked")
+	ok(Track.can("pottery") and Track.can("salt"), "any good can be, not only those on the bar")
+	Track.off = true
+	ok(Track.toggle("stone") == "" and not Track.can("stone"), "--notrack: nothing can be tracked")
+	Track.off = false
+	ok(Track.icon_of("stone") == "stone" and Track.icon_of("fish") == "food", "a good with no picture of its own borrows one")
+	# Adam's case: a fishing house whose 3 spare fish never leave it
+	var R := {"no_carrier": "waiting for a carrier", "no_boat": "no boat", "out_of_reach": "out of reach"}
+	var house := Vector2(10, 10)
+	var house2 := Vector2(30, 10)
+	var stall := Vector2(20, 40)
+	var F := {
+		"reasons": R,
+		"makers": [{"at": house, "made": 8}, {"at": house2, "made": 6}],
+		"stalls": [{"at": stall, "stock": 11, "sold": 9}],
+		"idle": [{"at": house, "reason": "no_carrier", "n": 3}],
+		"hauls": [{"path": PackedVector2Array([house2, Vector2(30, 40), stall]), "n": 6}, {"path": PackedVector2Array([house, stall]), "n": 0}],
+	}
+	var res := Track.marks(F)
+	ok(res.marks.size() == 3, "one mark a place: two houses and a stall (%d)" % res.marks.size())
+	var m := at(res, house)
+	ok(bool(m.stuck), "the house with fish left over is marked stuck")
+	ok(m.lines[0] == "3 left here: waiting for a carrier", "its first line says how many and why (%s)" % str(m.lines))
+	ok(m.lines.size() == 2 and m.lines[1] == "makes 8 a day", "and then what it makes a day")
+	ok("maker" in m.roles and "stuck" in m.roles, "it counts as a maker and as stuck")
+	ok(not bool(at(res, house2).stuck) and at(res, house2).lines == ["makes 6 a day"], "the other house is plain")
+	ok(at(res, stall).lines == ["9 sold, 2 left"], "the stall says sold and left (%s)" % str(at(res, stall).lines))
+	ok(res.lines.size() == 1 and int(res.lines[0].n) == 6, "one line: the load that moved; none for a load of nothing")
+	var leaves := false
+	for ln in res.lines:
+		leaves = leaves or (ln.path[0] as Vector2).distance_to(house) < 0.3
+	ok(not leaves, "no line leaves the stuck house")
+	# a stored good: the heap, a site it is promised to, a queue at a quarry, a sea route
+	var store := Vector2(0, 0)
+	var quarry := Vector2(50, 0)
+	var site := Vector2(-20, 5)
+	var S := {
+		"reasons": R,
+		"makers": [{"at": quarry, "made": 12}],
+		"users": [{"at": Vector2(5, 30), "used": 4}],
+		"pool": {"at": store, "n": 60},
+		"sites": [{"at": site, "n": 10}, {"at": Vector2(9, 9), "n": 0}],
+		"queue": [{"at": quarry, "n": 5}],
+		"idle": [{"at": Vector2(80, 80), "reason": "no_boat", "n": 2}],
+		"hauls": [{"path": PackedVector2Array([quarry, store]), "n": 7}, {"path": PackedVector2Array([Vector2(80, 80), Vector2(300, 80)]), "n": 20, "sea": true}],
+	}
+	res = Track.marks(S)
+	ok(at(res, store).lines == ["60 held by the town"], "the town's heap says what is held")
+	ok(at(res, site).lines == ["10 promised here"] and at(res, site).roles == ["site"], "a site says what is promised to it")
+	ok(at(res, Vector2(9, 9)).is_empty(), "a site promised none of it has no mark")
+	ok(at(res, quarry).lines == ["5 waiting for a carrier", "makes 12 a day"] and bool(at(res, quarry).stuck), "stone lying at the quarry is stuck, with the amount (%s)" % str(at(res, quarry).lines))
+	ok(at(res, Vector2(80, 80)).lines == ["no boat"] and bool(at(res, Vector2(80, 80)).stuck), "a route with no boat is stuck at its dock, with the reason")
+	ok(at(res, Vector2(5, 30)).lines == ["uses 4 a day"], "a user says what it uses")
+	ok(res.lines.size() == 2 and bool(res.lines[1].sea) and not bool(res.lines[0].sea), "a land load and a sea load")
+	# the queue is not said twice when the idle list already tells it
+	S.idle.append({"at": quarry, "reason": "no_carrier", "n": 5})
+	res = Track.marks(S)
+	ok(at(res, quarry).lines == ["5 left here: waiting for a carrier", "makes 12 a day"], "the waiting goods are said once (%s)" % str(at(res, quarry).lines))
+	S.idle[-1].n = 0
+	res = Track.marks(S)
+	ok(at(res, quarry).lines == ["5 waiting for a carrier", "makes 12 a day"], "a reason with no amount gives way to the queue's line (%s)" % str(at(res, quarry).lines))
+	var t := Track.tally(res)
+	ok(int(t.stuck) == 2 and int(t.maker) == 1 and int(t.holder) == 1 and int(t.site) == 1 and int(t.lines) == 2, "the tally counts them (%s)" % str(t))
+	ok(Track.marks({}).marks.is_empty() and Track.marks({}).lines.is_empty(), "a town with nothing of it shows nothing")
+	for g in C.icons:
+		ok(GameUI.icon(str(C.icons[g])) != null, "the borrowed picture for %s exists" % g)
+	print("%d checks, %d failed" % [n, bad])
+	quit(1 if bad else 0)

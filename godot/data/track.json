@@ -1,0 +1,50 @@
+{
+ "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount.",
+ "on": true,
+ "no_track": ["coin"],
+ "icons": {
+  "fish": "food",
+  "lemons": "lemon_grower",
+  "wine": "osteria",
+  "clothing": "clothing_workshop",
+  "fibre": "fibre_gatherer",
+  "salted_fish": "food",
+  "clay": "quarry"
+ },
+ "above": 11.0,
+ "unit": 0.00062,
+ "icon": 92,
+ "font": 32,
+ "outline": 11,
+ "redraw_s": 0.5,
+ "line_width": 1.3,
+ "line_y": 0.7,
+ "sea_y": 0.5,
+ "arrow": 3.2,
+ "colours": {
+  "text": [1.0, 0.97, 0.88],
+  "stuck": [0.98, 0.66, 0.3],
+  "line": [1.0, 0.9, 0.35, 0.95],
+  "site": [0.7, 0.86, 1.0]
+ },
+ "left_reasons": ["no_carrier", "out_of_reach"],
+ "words": {
+  "maker": "makes {n} a day",
+  "user": "uses {n} a day",
+  "stall": "{n} on the stall",
+  "stall_sold": "{n} sold, {left} left",
+  "store": "{n} in store",
+  "pool": "{n} held by the town",
+  "door": "{n} sold at the door",
+  "site": "{n} promised here",
+  "queue": "{n} waiting for a carrier",
+  "left": "{n} left here: {reason}",
+  "route_wait": "{n} waiting to go",
+  "banner": "Showing {good} on the map. Right-click it again, or Esc, to stop.",
+  "bar_tip": "Right-click: show it on the map.",
+  "button": "Show on the map",
+  "button_off": "Stop showing on the map",
+  "layer": "Show a good",
+  "none": "none"
+ }
+}

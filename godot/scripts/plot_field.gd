@@ -248,6 +248,10 @@ func _ready() -> void:
 	movers.name = "Movers"
 	movers.field = self
 	add_child(movers)
+	track_view = TrackView.new()                               # plan T3
+	track_view.name = "Track"
+	track_view.field = self
+	add_child(track_view)
 	Play.ready()
 	for s in saved_services:
 		if s.land == land:
@@ -368,6 +372,7 @@ func refresh(replan := true) -> void:
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
+	track_tick += 1                                         # plan T3
 	if after_refresh.is_valid():
 		after_refresh.call()
 	_fill_picker()
@@ -3101,13 +3106,133 @@ func building_colours(s: Dictionary) -> Dictionary:
 ## paid at once when it is built, so it is never owed.
 func bar_promised(tid: int) -> Dictionary:
 	var lists := []
+	for pp in promised_places(tid):
+		lists.append({"cost": pp.cost})
+	return TownBar.promised(lists)
+
+
+## Plan T3 (v1.203): where a town's promised goods are owed, as [{"at", "cost": {good: n}}]: each house
+## approved to move up, and each founding site it is sending stone to. The same list bar_promised sums.
+func promised_places(tid: int) -> Array:
+	var out := []
+	var at_of := {}
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex":
+			at_of[house_id(h)] = h.m
 	for id in Upgrades.ready:
-		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)):
-			lists.append({"cost": Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid), "times": maxi(1, int(Upgrades.ready[id].get("n", 1))) if not Households.ladder() else 1})
+		if int(house_town.get(id, 0)) == tid and Upgrades.may(str(id), int(Upgrades.ready[id].level)) and at_of.has(id):
+			var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, int(Upgrades.ready[id].level)), tid)
+			var times := maxi(1, int(Upgrades.ready[id].get("n", 1))) if not Households.ladder() else 1
+			var c2 := {}
+			for g in cost:
+				c2[g] = int(cost[g]) * times
+			out.append({"at": at_of[id], "cost": c2})
 	for sv in services:
 		if sv.has("site") and int(sv.site.get("from", -1)) == tid:
-			lists.append({"cost": {"stone": int(Founding.wants(sv.site).stone)}})
-	return TownBar.promised(lists)
+			out.append({"at": sv.at, "cost": {"stone": int(Founding.wants(sv.site).stone)}})
+	return out
+
+
+## Plan T3: the way a load goes between two spots, along the lanes and paving where they join them, else
+## straight. Uses the lanes land routes already keep (land_way_at); looked up once a pair of ends.
+func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
+	land_way_at(a, b)                                         # makes sure the lanes are read
+	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
+	if not _land_ways.has(key):
+		var w := Movers.route(_land_hh, a, b)
+		_land_ways[key] = w if w.size() >= 2 else PackedVector2Array([a, b])
+	return _land_ways[key]
+
+
+## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
+## the day's rules already worked out (the latest records, the day's trade, the stock, the routes).
+func track_facts(tid: int, key: String) -> Dictionary:
+	Records.ready()
+	var b := Towns.book(tid)
+	var F := {"town": tid, "reasons": Records.cfg.idle, "makers": [], "users": [], "stalls": [], "stores": [], "doors": [], "sites": [], "queue": [], "idle": [], "hauls": []}
+	var stored := Records.is_stored(key)
+	var idx := []
+	for i in services.size():
+		if int(services[i].get("town", 0)) == tid:
+			idx.append(i)
+	var spot: Vector2 = b.at                                  # where the town's stored goods lie: its first store house, else the heap at the well
+	for i in idx:
+		if Trades.cfg.get("stores", {}).has(str(services[i].kind)) and not services[i].has("site"):
+			spot = services[i].at
+			break
+	var at_of := {}
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex":
+			at_of[house_id(h)] = h.m
+	var days: Array = Records.days.get(tid, [])
+	var made_at := {}
+	if not days.is_empty():
+		for m in days[-1].get("makers", []):
+			if str(m.get("key", "")) == key and m.has("at"):
+				F.makers.append({"at": m.at, "made": int(m.get("made", 0)), "id": str(m.get("id", ""))})
+				made_at[str(m.get("id", ""))] = int(made_at.get(str(m.get("id", "")), 0)) + int(m.get("made", 0))
+		for u in days[-1].get("users", []):
+			if str(u.get("key", "")) == key and u.has("at"):
+				F.users.append({"at": u.at, "used": int(u.get("used", 0))})
+	for w in Records.latest_idle_for([tid], key):
+		if w.has("at") and w.at is Vector2:
+			F.idle.append({"at": w.at, "reason": str(w.reason), "n": int(w.get("left", int(w.get("n", 0)) if (str(w.get("id", "")).begins_with("route ") or str(w.get("id", "")).begins_with("service ") or str(w.get("id", "")) == "sites") else 0)), "soft": bool(w.get("soft", false))})   # n = the goods lying there, where the rules count goods (a maker's entry counts families)
+	var work: Dictionary = trade_by.get(tid, {})
+	var stalls: Array = work.get("stalls", [])
+	if not stored:
+		for st in stalls:
+			if Records.day_key(str(st.good)) != key or int(st.service) >= idx.size():
+				continue
+			var sat: Vector2 = services[idx[int(st.service)]].at
+			F.stalls.append({"at": sat, "stock": int(st.stock), "sold": int(st.sold)})
+			var own := int(st.stock) - int(st.get("from_store", 0)) - int(st.get("from_stock", 0)) - int(st.get("brought", 0))
+			if str(st.get("seller", "")) != "" and at_of.has(str(st.seller)) and own > 0:
+				F.hauls.append({"path": track_way(at_of[str(st.seller)], sat), "n": own})
+		for so in work.get("stores", []):
+			if int(so.service) >= idx.size():
+				continue
+			var oat: Vector2 = services[idx[int(so.service)]].at
+			var n := 0
+			for g in so.get("left", so.get("stock", {})):
+				if Records.day_key(str(g)) == key:
+					n += int(so.get("left", so.get("stock", {}))[g])
+			if n > 0:
+				F.stores.append({"at": oat, "n": n})
+			for gk in so.get("gave", {}):
+				var k := int(str(gk).get_slice("/", 1))
+				if Records.day_key(str(gk).get_slice("/", 0)) == key and k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
+					F.hauls.append({"path": track_way(oat, services[idx[int(stalls[k].service)]].at), "n": int(so.gave[gk])})
+		for d in work.get("doors", []):
+			if Records.day_key(str(d.good)) == key:
+				F.doors.append({"at": d.at, "sold": int(d.sold)})
+	else:
+		F["pool"] = {"at": spot, "n": int(b.stock.get(key, 0))}
+		var waiting := {}
+		var queue: Dictionary = b.get("carry_queue", {})
+		for qk in queue:
+			if str(qk).get_slice("/", 1) == key and int(queue[qk]) > 0 and at_of.has(str(qk).get_slice("/", 0)):
+				F.queue.append({"at": at_of[str(qk).get_slice("/", 0)], "n": int(queue[qk])})
+				waiting[str(qk).get_slice("/", 0)] = int(queue[qk])
+		for id in made_at:                                    # what the makers' houses sent to the town's store
+			var went := int(made_at[id]) - int(waiting.get(id, 0))
+			if went > 0 and at_of.has(id):
+				F.hauls.append({"path": track_way(at_of[id], spot), "n": went})
+		for pp in promised_places(tid):
+			if int(pp.cost.get(key, 0)) > 0:
+				F.sites.append({"at": pp.at, "n": int(pp.cost[key])})
+	Routes.ready()
+	for r in Routes.list:                                     # the routes that carry it from here, by sea or by land
+		if int(r.from) != tid or str(r.good) != key or int(r.get("last", 0)) <= 0:
+			continue
+		if Routes.is_land(r):
+			F.hauls.append({"path": track_way(route_end(int(r.from), str(r.get("from_store", ""))), route_end(int(r.to), str(r.get("to_store", "")))), "n": int(r.last)})
+		else:
+			var da = _dock_of(int(r.from))
+			var db = _dock_of(int(r.to))
+			if da != null and db != null:
+				var off := 5.0 + 3.0 * (int(r.id) % 3)
+				F.hauls.append({"path": sea_path(sea_end_of(da, off), sea_end_of(db, off)), "n": int(r.last), "sea": true})
+	return F
 
 
 ## Plan T1: every number the top bar shows for a town, and the lines of its hover panels, as plain facts.
@@ -5351,6 +5476,8 @@ var needs_btn: Button
 var mat_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var surf_btn: Button
+var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var track_tick := 0                         # goes up when the town's day was worked out again
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
 var _layers_v := -1
@@ -6915,6 +7042,7 @@ func _process(delta: float) -> void:
 		_draw_moored(delta)                                    # overnight 3
 		_draw_found_hints()                                    # overnight 4
 		_apply_layers()                                        # overnight 5
+		track_view.sync(delta)                                 # plan T3
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
@@ -8176,6 +8304,8 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				cancel_path()
 				close_picker()
+				if tool == "select" and Track.stop():               # plan T3: Esc also stops showing a good on the map
+					return
 				if Play.on and tool != "select":                    # issue 2: Esc always comes back to the neutral tool
 					set_tool("select")
 			KEY_B:

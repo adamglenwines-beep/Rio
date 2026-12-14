@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1727,6 +1727,16 @@ func _ready() -> void:
 		if arg == "--barpeek" and field and not Engine.has_meta("bpk"):   # plan T2: with --freshstart --freshdays=N, in a window: the bar with every picture showing (the town is lent a tartana and a leudo, and one stuck line), saved to --barshots=
 			Engine.set_meta("bpk", true)
 			_bar_peek()
+		if arg == "--notrack":                                # plan T3: no tracking of a good on the map
+			Track.off = true
+		if arg.begins_with("--track=") and field and not Engine.has_meta("trk_on"):   # plan T3: this good shown on the map from the start
+			Engine.set_meta("trk_on", true)
+			Track.toggle(arg.trim_prefix("--track="))
+		if arg == "--trackfacts" and field and not Engine.has_meta("trk_f"):   # plan T3: with --freshstart: what tracking finds for every good in every town, and what making the marks costs
+			Engine.set_meta("trk_f", true)
+			_track_facts()
+		if arg == "--tracktest" and field:                    # plan T3 (v1.203): with --freshstart (the whole scripted game), under xvfb: a good tracked on the map by input events
+			_track_test()
 		if arg == "--bartest" and field:                      # plan T1 (v1.201): with --freshstart (the whole scripted game), under xvfb (screen 1920x1080): the top bar by input events
 			_bar_test()
 		if arg == "--dockhousetest" and field:                # plan H3 (v1.200): with --freshstart (the whole scripted game), under xvfb: the dockhouse on a pier by input events
@@ -10871,3 +10881,216 @@ func _palette_sky() -> void:
 		sky_mat.set_shader_parameter("hor_col", hor.lerp(Palette.col(p.sky[1]), day * 0.8))
 	if p.has("haze"):
 		env.fog_density *= float(p.haze)
+
+
+## Plan T3: what tracking finds, town by town, for every good on record; and what it costs to make.
+func _track_facts() -> void:
+	_found_ceppo()
+	field.refresh(false)
+	for key in Records.keys(Towns.ids()):
+		if not Track.can(str(key)):
+			continue
+		var line := PackedStringArray()
+		for tid in Towns.ids():
+			var t := Track.tally(Track.marks(field.track_facts(tid, str(key))))
+			line.append("%s: %d marks (%d makers, %d holders, %d users, %d sites, %d stuck), %d lines" % [str(Towns.book(tid).name), int(t.marks), int(t.maker), int(t.holder), int(t.user), int(t.site), int(t.stuck), int(t.lines)])
+		print("Track facts: %s · %s" % [str(key), " · ".join(line)])
+	for key in ["stone", "fish"]:
+		Track.good = ""
+		Track.toggle(key)
+		var t0 := Time.get_ticks_usec()
+		field.track_view.build()
+		var first := Time.get_ticks_usec() - t0
+		t0 = Time.get_ticks_usec()
+		for i in 10:
+			field.track_view.build()
+		var again := (Time.get_ticks_usec() - t0) / 10
+		t0 = Time.get_ticks_usec()
+		for i in 1000:
+			field.track_view.sync(0.016)
+		print("Track cost: %s: made the first time in %.1f ms, again in %.1f ms; each frame after that %.2f microseconds; %d marks, %d lines" % [key, first / 1000.0, again / 1000.0, (Time.get_ticks_usec() - t0) / 1000.0, field.track_view.last.marks.size(), field.track_view.last.lines.size()])
+		for m in field.track_view.last.marks:
+			if bool(m.stuck):
+				print("Track stuck: %s in %s at %s: %s" % [key, str(Towns.book(int(m.town)).name), str(m.at), " / ".join(m.lines)])
+	Track.stop()
+
+
+func _track_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--trackshots="):
+			for i in 5:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--trackshots=") + tag + ".png")
+
+
+## The average time of a frame over some frames, in ms: [whole frame, the scripts' part].
+func _track_frames(frames: int) -> Array:
+	var whole := 0.0
+	var script := 0.0
+	for i in frames:
+		var t0 := Time.get_ticks_usec()
+		await get_tree().process_frame
+		whole += (Time.get_ticks_usec() - t0) / 1000.0
+		script += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	return [whole / frames, script / frames]
+
+
+## Plan T3 (v1.203): a good tracked on the map in a three-town game, by input events. --trackshots=<prefix>.
+func _track_test() -> void:
+	if Engine.has_meta("trk_done"):
+		return
+	Engine.set_meta("trk_done", true)
+	var out := PackedStringArray()
+	var ok := true
+	var gu: GameUI = field.game_ui
+	var view: TrackView = field.track_view
+	var t3 := _found_ceppo()
+	field.set_tool("select")
+	field.close_picker()
+	field.show_town(0)
+	field.refresh(false)
+	gu.update()
+	for fr in 8:
+		await get_tree().process_frame
+	var names := PackedStringArray()
+	for tid in Towns.ids():
+		names.append("%s (%d families)" % [str(Towns.book(tid).name), Play.families(tid)])
+	out.append("three towns: %s" % ", ".join(names))
+	ok = ok and Towns.ids().size() >= 3 and t3 >= 0
+	var well0: Vector2 = Towns.book(int(Towns.ids()[0])).at
+	# frame time with nothing tracked
+	await _in_look(well0, 170.0)
+	var off_ms: Array = await _track_frames(8)
+	# 1. right-click stone on the bar
+	var bs: Button = gu.bar_items["stone"]
+	await _in_click(bs.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	for fr in 6:
+		await get_tree().process_frame
+	var t := Track.tally(view.last)
+	var lit: bool = bs.get_node("Tracked").visible
+	var banner: String = gu.track_banner.text if gu.track_banner != null and gu.track_banner.visible else ""
+	out.append("right-click on stone in the bar: tracking %s, the bar item is underlined %s, the banner says '%s', the Production screen stayed shut %s" % ["stone" if Track.good == "stone" else "NOT ON (" + Track.good + ")", "yes" if lit else "NO", banner, "yes" if not gu.production.visible else "NO"])
+	ok = ok and Track.good == "stone" and lit and banner.contains("stone") and not gu.production.visible
+	out.append("stone on the map: %d marks (%d makers, %d holders, %d users, %d sites, %d stuck) and %d loads on the move, made in %d ms; %d things drawn for it" % [int(t.marks), int(t.maker), int(t.holder), int(t.user), int(t.site), int(t.stuck), int(t.lines), view.build_ms, view.get_child_count()])
+	ok = ok and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
+	var by_town := {}
+	for m in view.last.marks:
+		by_town[int(m.town)] = int(by_town.get(int(m.town), 0)) + 1
+	out.append("stone marks by town: %s" % str(by_town))
+	var on_ms: Array = await _track_frames(8)
+	await _track_shot("stone-porto-vecchio")
+	await _in_look(well0, 420.0)
+	await _track_shot("stone-far")
+	for tid in Towns.ids().slice(1):
+		await _in_look(Towns.book(int(tid)).at, 170.0)
+		await _track_shot("stone-town-%d" % int(tid))
+	for ln in view.last.lines:
+		if bool(ln.sea):
+			var mid: Vector2 = (ln.path as PackedVector2Array)[(ln.path as PackedVector2Array).size() / 2]
+			await _in_look(mid, 900.0)
+			await _track_shot("stone-sea-route")
+			out.append("a boat's load of %d stone is a line on its course over the sea (%d points)" % [int(ln.n), (ln.path as PackedVector2Array).size()])
+			break
+	# 2. right-click again: off
+	await _in_look(well0, 170.0)
+	await _in_click(bs.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	for fr in 6:
+		await get_tree().process_frame
+	var left_over := 0
+	for c in view.get_children():
+		if not c.is_queued_for_deletion():
+			left_over += 1
+	out.append("right-click on stone again: tracking is %s, %d things left drawn, underline %s, banner %s" % ["off" if Track.good == "" else "STILL ON", left_over, "gone" if not bs.get_node("Tracked").visible else "STILL THERE", "gone" if not gu.track_banner.visible else "STILL THERE"])
+	ok = ok and Track.good == "" and left_over == 0 and not bs.get_node("Tracked").visible and not gu.track_banner.visible
+	# 3. right-click food: fish
+	var bf: Button = gu.bar_items["food"]
+	await _in_click(bf.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	for fr in 6:
+		await get_tree().process_frame
+	t = Track.tally(view.last)
+	out.append("right-click on food in the bar: tracking %s: %d marks (%d makers, %d holders, %d stuck) and %d loads on the move" % [Track.good, int(t.marks), int(t.maker), int(t.holder), int(t.stuck), int(t.lines)])
+	ok = ok and Track.good == "fish" and int(t.maker) >= 1 and int(t.holder) >= 1 and int(t.lines) >= 1
+	await _track_shot("fish-porto-vecchio")
+	var fish_stuck := PackedStringArray()
+	var stuck_at = null
+	for m in view.last.marks:
+		if bool(m.stuck):
+			fish_stuck.append("%s, at %s: %s" % [str(Towns.book(int(m.town)).name), str((m.at as Vector2).round()), " / ".join(m.lines)])
+			if stuck_at == null:
+				stuck_at = m.at
+	out.append("fish that is stuck: %s" % (" · ".join(fish_stuck) if not fish_stuck.is_empty() else "NONE"))
+	ok = ok and not fish_stuck.is_empty()
+	if stuck_at != null:
+		await _in_look(stuck_at, 80.0)
+		await _track_shot("fish-stuck")
+	await _in_look(Towns.book(int(Towns.ids()[1])).at, 170.0)
+	await _track_shot("fish-second-town")
+	await _in_look(well0, 170.0)
+	# 4. Esc: off
+	await _in_key(KEY_ESCAPE)
+	for fr in 6:
+		await get_tree().process_frame
+	out.append("Esc: tracking is %s" % ("off" if Track.good == "" else "STILL ON"))
+	ok = ok and Track.good == ""
+	# 5. the Production screen's button
+	await _in_click(bs.get_global_rect().get_center())
+	for fr in 8:
+		await get_tree().process_frame
+	var opened: bool = gu.production.visible
+	var pressed: bool = await _in_press("TrackOnMap", gu.production)
+	for fr in 6:
+		await get_tree().process_frame
+	out.append("left click on stone opens Production %s; its 'Show on the map' button pressed %s: tracking %s, the screen closed %s" % ["yes" if opened else "NO", "yes" if pressed else "NO", Track.good if Track.good != "" else "NOTHING", "yes" if not gu.production.visible else "NO"])
+	ok = ok and opened and pressed and Track.good == "stone" and not gu.production.visible
+	# 6. the Map layers panel: a good that is not on the bar
+	var pm: bool = await _in_press("MapLayersButton")
+	for fr in 6:
+		await get_tree().process_frame
+	var picks := PackedStringArray()
+	for c in gu.track_pick.get_children():
+		picks.append(str((c as Button).text))
+	var other := ""                                           # a good not on the bar, with goods left lying at a maker's house if there is one
+	var left_at = null
+	for k in Records.keys(Towns.ids()):
+		if gu.track_key("food") == str(k) or str(k) in ["stone", "wood", "lime", "tiles", "fuel"] or not gu.track_pick.has_node("Track_" + str(k)):
+			continue
+		for tid in Towns.ids():
+			for m in Track.marks(field.track_facts(int(tid), str(k))).marks:
+				if left_at == null and bool(m.stuck) and " ".join(m.lines).contains("left here"):
+					other = str(k)
+					left_at = m.at
+	if other == "":
+		for k in ["shellfish", "lemons", "wine", "pottery", "clothing", "fibre"]:
+			if other == "" and gu.track_pick.has_node("Track_" + k):
+				other = k
+	var faults: int = gu.check(gu.map_panel)
+	await _track_shot("map-layers-panel")
+	var pk: bool = other != "" and await _in_press("Track_" + other, gu.map_panel)
+	for fr in 6:
+		await get_tree().process_frame
+	t = Track.tally(view.last)
+	out.append("Map opens %s and offers %d goods (%s); a click on %s: tracking %s, %d marks; %d layout faults in the panel" % ["yes" if pm else "NO", picks.size(), ", ".join(picks), other, Track.good if Track.good != "" else "NOTHING", int(t.marks), faults])
+	ok = ok and pm and pk and Track.good == other and int(t.marks) >= 1 and faults == 0
+	await _in_press("MapLayersButton")
+	if left_at != null:
+		var words := ""
+		var leaving := 0
+		for m in view.last.marks:
+			if (m.at as Vector2).distance_to(left_at) < 0.6:
+				words = " / ".join(m.lines)
+		for ln in view.last.lines:
+			if ((ln.path as PackedVector2Array)[0] as Vector2).distance_to(left_at) < 0.6:
+				leaving += 1
+		out.append("Adam's case, with %s: a house at %s reads '%s', in orange, with %d lines leaving it" % [other, str((left_at as Vector2).round()), words, leaving])
+		ok = ok and words.contains("left here")
+		await _in_look(left_at, 80.0)
+	else:
+		out.append("no good in this game has goods left lying at a maker's house, so that case is only in the rule test")
+	await _track_shot("left-at-a-house")
+	await _in_key(KEY_ESCAPE)
+	# 7. frame time
+	out.append("frame time in this window (software drawing): nothing tracked %.0f ms a frame (scripts %.2f ms); stone tracked %.0f ms a frame (scripts %.2f ms)" % [off_ms[0], off_ms[1], on_ms[0], on_ms[1]])
+	for l in out:
+		print("Track test: " + l)
+	print("Track test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()

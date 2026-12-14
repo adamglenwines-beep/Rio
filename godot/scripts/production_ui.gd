@@ -33,6 +33,7 @@ var short_sub: Label
 var fix_big: Label
 var fix_sub: Label
 var chain_button: Button
+var track_button: Button
 var chain: ChainUI                  # the resource chain screen (set by GameUI)
 var _causes: Array = []             # [{"n": number, "day": day}] the numbered causes of the good shown
 
@@ -189,6 +190,13 @@ func build() -> void:
 			visible = false
 			chain.open(good, towns()))
 	side_col.add_child(chain_button)
+	track_button = GameUI.style_button(Button.new())        # plan T3: show this good on the map
+	track_button.name = "TrackOnMap"
+	track_button.pressed.connect(func():
+		if Track.toggle(good) != "":
+			visible = false
+		_sig = "")
+	side_col.add_child(track_button)
 	who_box = VBoxContainer.new()
 	who_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who_box.add_theme_constant_override("separation", 4)
@@ -647,6 +655,7 @@ func refresh() -> void:
 		title_l.text = ""
 		cards.visible = false
 		chain_button.visible = false
+		track_button.visible = false
 		if Records.on:
 			head.text = "Nothing recorded yet. The first numbers come with the next rent day."
 		return
@@ -655,6 +664,8 @@ func refresh() -> void:
 	_fill_limits()
 	title_l.text = str(PW.title) % _title(good)
 	chain_button.visible = good != "coin" and chain != null
+	track_button.visible = Track.can(good)
+	track_button.text = str(Track.cfg.words.button_off if Track.good == good else Track.cfg.words.button)
 	chain_button.text = str(PW.open_chain) % Records.name_of(good).replace(" (placeholder)", "")
 	var made: Dictionary = Records.series(ids, good, "made", days)
 	var inn: Array = Records.series(ids, good, "in", days).values
