@@ -450,7 +450,7 @@ routes; a land route ignores lanes and roads and never uses a cart (see D3).
   Porto Vecchio, and the shading matches the script's green / amber / red shares within a few per cent
   (Capraia 10 / 14 / 76, Giannutri 34 / 14 / 53, Palmaria 29 / 19 / 53).
 
-- [ ] **D2 · The store house is the changeover.**
+- [x] v1.195 **D2 · The store house is the changeover.**
   A delivery may go part of the way by cart and part by mule or porter, changing over at a **store house**. Today a
   cart must run the whole way or stand idle. Adam's example: on Capraia no cart can reach either quarry or either
   wood, so mules bring stone and wood down to a store house on the coastal strip and carts take it on from there.

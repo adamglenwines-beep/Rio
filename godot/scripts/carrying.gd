@@ -273,13 +273,39 @@ static func left(tally: Dictionary) -> float:
 	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) + float(tally.get("cart", 0.0))   # a locked mule's spare work is not the town's to use
 
 
+## Carts plan D2 (v1.195): the cart work left over that can go to building sites. A cart takes a site's
+## materials on from a store house, so it serves only the sites a way with no steps joins to a store house
+## (tally.sites_cart of them, counted by Trades.work when it is told which houses are going up). A tally
+## that was not told (an older caller) counts all the cart work, as before.
+static func site_cart(tally: Dictionary) -> float:
+	ready()
+	var cart := float(tally.get("cart", 0.0))
+	if not tally.has("sites") or not bool(cfg.get("changeover", {}).get("on", true)):
+		return cart
+	return minf(cart, float(int(tally.get("sites_cart", 0))) * float(cfg.site_work))
+
+
+## D2: the work left over that building sites can use: porters, roaming mules, and the carts that can reach them.
+static func left_for_sites(tally: Dictionary) -> float:
+	if tally.is_empty():
+		return INF
+	return float(tally.get("porter", 0.0)) + float(tally.get("mule", 0.0)) + site_cart(tally)
+
+
+## D2: how much of the building sites' work today went by cart from a store house (carts go first).
+static func site_by_cart(tally: Dictionary) -> float:
+	if tally.is_empty() or not tally.has("sites"):
+		return 0.0
+	return minf(site_cart(tally), float(int(tally.sites)) * float(cfg.site_work))
+
+
 ## How fast houses go up, as a share of the plain speed, when `sites` of them are going up and
 ## the day's tally has this much left over. `least` = the slowest (a family carries for itself).
 static func site_speed(tally: Dictionary, sites: int, least: float) -> float:
 	ready()
 	if tally.is_empty() or sites <= 0:
 		return 1.0
-	return clampf(left(tally) / (float(sites) * float(cfg.site_work)), least, 1.0)
+	return clampf(left_for_sites(tally) / (float(sites) * float(cfg.site_work)), least, 1.0)
 
 
 ## How many pieces of a good can go to a founding site from what is left over (taken off the tally).
@@ -315,6 +341,13 @@ static func words(tally: Dictionary) -> String:
 		t += "\n%d of the mules %s locked to a building (%d roam free); the locked carried %d today." % [ln, "is" if ln == 1 else "are", int(tally.mules) - ln, did]
 	t += "\nToday's carrying: %d wanted, %d done" % [roundi(float(tally.want)), roundi(float(tally.used))]
 	t += "; %d left waiting." % int(tally.waiting) if int(tally.waiting) > 0 else "; nothing waits."
+	if int(tally.get("carts", 0)) > 0 and int(tally.get("sites", 0)) > 0 and bool(cfg.get("changeover", {}).get("on", true)):   # D2: the store house is the changeover
+		var n := int(tally.sites)
+		var reach := mini(n, int(tally.get("sites_cart", 0)))
+		var want := float(n) * float(cfg.site_work)
+		t += "\nHouses going up: %d. A cart takes their materials on from a store house, where a way with no steps joins the two: it reaches %d of them. By cart to building sites today: %d of the %d loads they wanted." % [n, reach, roundi(site_by_cart(tally)), roundi(want)]
+		if reach < n:
+			t += " The others are behind steps (or the town has no store house): mules and porters carry for those."
 	if tally.has("by_class"):                                  # C2: a short day, carried in order
 		var names := {1: "food for the stalls", 2: "building materials", 3: "everything else"}
 		var parts := PackedStringArray()

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.194 · Cart roads"
+const VERSION := "v1.195 · Carts take over at the store house"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1680,6 +1680,11 @@ func _ready() -> void:
 		if arg == "--nocartroads":                            # carts plan D1: no Cart road tool
 			CartRoads.ready()
 			CartRoads.cfg.on = false
+		if arg == "--changeovertest" and field:               # carts plan D2 (v1.195): with --freshstart, in a real window: a cart shed built by clicks, its card read
+			_changeover_test()
+		if arg == "--nochangeover":                           # carts plan D2: the carts' spare work counts for every building site, as before v1.195
+			Carrying.ready()
+			Carrying.cfg.changeover.on = false
 		if arg == "--nocarryorder":                           # mules plan C2: first come, first carried, as before v1.193
 			Carrying.ready()
 			Carrying.cfg.order.on = false
@@ -8367,6 +8372,81 @@ func _cartroad_test() -> void:
 		ok = ok and hidden
 		out.append("Esc puts the tool away and the shading goes: %s" % ("yes" if hidden else "NO"))
 	print("Cart road test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
+## Carts plan D2 (v1.195): in the scripted town, with houses going up: a cart shed is built through the real
+## menu (Build, its group, its card, a click on the ground) and its card is opened by a click. The card must
+## say how many building sites a cart reaches from a store house and how many loads went by cart.
+func _changeover_test() -> void:
+	if Engine.has_meta("ch_done"):
+		return
+	Engine.set_meta("ch_done", true)
+	var tid := int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 400
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 200
+	var out := PackedStringArray()
+	var well = null
+	var stores := 0
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and not sv.has("site"):
+			if Towns.is_well(str(sv.kind)) and well == null:
+				well = sv
+			stores += 1 if Trades.cfg.get("stores", {}).has(str(sv.kind)) and not Trades.cfg.stalls.has(str(sv.kind)) else 0
+	var t0: Dictionary = field.carry_tally(tid)
+	out.append("%s: %d houses going up, %d store house%s, %d cart%s before" % [str(b.name), int(t0.get("sites", 0)), stores, "" if stores == 1 else "s", int(t0.get("carts", 0)), "" if int(t0.get("carts", 0)) == 1 else "s"])
+	field.set_tool("select")
+	for i in 8:                                               # let the screen settle after the scripted days
+		await get_tree().process_frame
+	var why: String = await _in_build("cart_shed")
+	var shed = null
+	if why == "":
+		for dist in [22.0, 28.0, 34.0, 40.0]:
+			for k in 12:
+				if shed == null and field.tool == "place":
+					var q: Vector2 = (well.at as Vector2) + Vector2.from_angle(TAU * k / 12.0) * dist
+					if field.height_raw(q.x, q.y) < 0.6:
+						continue
+					await _in_look(q, 40.0)
+					await _in_click(_in_at(q))
+					for i in 3:
+						await get_tree().process_frame
+					if str(field.services[-1].kind) == "cart_shed":
+						shed = field.services[-1]
+	var ok: bool = shed != null
+	out.append("cart shed: Build, its group, its card, a click on the ground: %s" % ("built" if shed != null else "NOT BUILT (%s) %s" % [why, _b5_hint()]))
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	if shed != null:
+		shed.erase("site")                                       # (the test does not wait for it to be built)
+		field.refresh(false)
+		for i in 4:
+			await get_tree().process_frame
+		var t1: Dictionary = field.carry_tally(tid)
+		var sa: Vector2 = shed.at
+		await _in_look(sa, 25.0, 1.0)
+		await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(sa.x, field.height(sa.x, sa.y) + 1.0, sa.y)))
+		for i in 4:
+			await get_tree().process_frame
+		var txt := _all_label_text(field.picker)
+		var faults: int = field.game_ui.check(field.picker)
+		var n := int(t1.get("sites", 0))
+		var says: bool = field.picker.visible and (n == 0 or (txt.contains("Houses going up: %d." % n) and txt.contains("By cart to building sites today: %d of the %d loads" % [roundi(Carrying.site_by_cart(t1)), roundi(float(n) * float(Carrying.cfg.site_work))])))
+		ok = ok and says and faults == 0 and int(t1.get("carts", 0)) >= 1 and n > 0
+		var line := ""
+		for ln in txt.split("\n"):
+			if ln.contains("Houses going up"):
+				line = ln
+		out.append("a click on the cart shed opens its card (%d layout faults); houses going up %d, a cart reaches %d of them from a store house; the card says: '%s'" % [faults, n, int(t1.get("sites_cart", 0)), line])
+		out.append("houses going up at %d%% speed" % roundi(field.site_carry_speed(tid) * 100.0))
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--changeshot="):
+				for i in 4:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--changeshot="))
+	print("Changeover test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	get_tree().quit()
 
 

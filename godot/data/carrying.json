@@ -12,6 +12,10 @@
   "food_needs": ["food"],
   "materials": ["stone", "wood", "clay", "tiles", "lime"]
  },
+ "changeover": {
+  "about": "Carts plan D2 (v1.195): the store house is where a delivery changes carrier. Goods come down to a store house by mule or porter (or by cart, where a way with no steps joins them), and go on from it by cart where a way with no steps joins the store house to where they are going: to a stall (since C2), and now to a house going up. So the cart work left over at the end of the day counts for a building site only if a cart can get from a store house to it; before v1.195 it counted for every site, steps or not. on=false (or --nochangeover, or Test tools) = as before.",
+  "on": true
+ },
  "mules_per_stable": 3,
  "cart_work": 120,
  "carts_per_shed": 1,

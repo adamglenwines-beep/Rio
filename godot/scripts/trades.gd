@@ -155,7 +155,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	if not Carrying.ordered() or not out.has("carry"):
 		return out
 	var site_keep := float(town.get("carry", {}).get("site_want", 0.0))
-	if int(out.carry.get("waiting", 0)) <= 0 and Carrying.left(out.carry) >= site_keep:
+	if int(out.carry.get("waiting", 0)) <= 0 and Carrying.left_for_sites(out.carry) >= site_keep:
 		return out
 	var food: Dictionary = _work(town, hh, {"phase": 1, "keep": {}, "site_keep": 0.0}).carry
 	var keep := {1: food.get("did", {}).get(1, {})}
@@ -308,6 +308,17 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			for l in stores[k].links:
 				var sv: Dictionary = services[stalls[l.stall].service]
 				l["cart"] = Households.over(cd, hh.hooks(sv.at, float(sv.get("y", 0.0))))
+	if limited and town.carry.has("sites"):                  # carts plan D2: the houses going up, and how many a cart can reach from a store house
+		var going_up: Array = town.carry.sites
+		var by_cart := 0
+		if carted:
+			for id in going_up:
+				var reached := false
+				for k in stores.size():
+					reached = reached or (cart_store_eff[k].has(id) and not is_inf(float(cart_store_eff[k][id])))
+				by_cart += 1 if reached else 0
+		tally["sites"] = going_up.size()
+		tally["sites_cart"] = by_cart
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
 	var aside_left: Dictionary = (town.get("set_aside", {}) as Dictionary).duplicate()   # S4
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today

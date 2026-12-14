@@ -343,6 +343,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A tool counts only when the player can reach it (v1.192).** Every placeable thing must be named in
   `play.json` `services` to appear in the Build menu. A chunk that adds a player tool is tested by sending
   mouse and key events through the real menu (`--b5test` is the pattern), never only by calling its function.
+- **The store house is the changeover (v1.195).** Goods may come to a store house by mule or porter and go on
+  from it by cart, wherever a way with no steps joins the store house to where they are going: a stall, or a
+  house going up. A cart never carries for a building site it cannot reach from a store house.
 - **Cart roads (v1.194).** A second road tool draws a cart road: a lane that never gets steps. It may climb
   1 m in 5 m at most and may not sit on a hillside steeper than 0.35; no ledges are cut. The ground is shaded
   green / amber / red while the tool is picked. Numbers in `data/cart_roads.json`; method from

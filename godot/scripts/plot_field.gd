@@ -559,10 +559,13 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 		if h.has("pid"):
 			keys[Carrying.key_house(house_id(h))] = true
 	var going_up := 0                                        # mules plan C2: the work the town's building sites want comes before "everything else"
+	var site_ids := []                                       # carts plan D2: which houses are going up (a cart reaches a site only from a store house, by a way with no steps)
 	for st in sites:
-		going_up += 1 if int(house_town.get(st.id, 0)) == tid else 0
+		if int(house_town.get(st.id, 0)) == tid:
+			going_up += 1
+			site_ids.append(st.id)
 	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
-		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables)), "site_want": float(going_up) * float(Carrying.cfg.site_work)}}
+		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables)), "site_want": float(going_up) * float(Carrying.cfg.site_work), "sites": site_ids}}
 
 
 ## Mules plan C1: how many mules a town has.
@@ -860,7 +863,7 @@ func records_day() -> void:
 			if not carry_tally(tid).is_empty():                 # C1: from what the day's carrying left over
 				if site_carry_speed(tid) < 1.0:
 					idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
-						"words": "%d home%s going up at %d%% speed: waiting for a carrier (porters and mules have %d work left, the sites want %d)" % [waiting, "" if waiting == 1 else "s", roundi(site_carry_speed(tid) * 100.0), roundi(Carrying.left(carry_tally(tid))), waiting * int(Carrying.cfg.site_work)]})
+						"words": "%d home%s going up at %d%% speed: waiting for a carrier (porters and mules have %d work left, the sites want %d)" % [waiting, "" if waiting == 1 else "s", roundi(site_carry_speed(tid) * 100.0), roundi(Carrying.left_for_sites(carry_tally(tid))), waiting * int(Carrying.cfg.site_work)]})
 			elif Carrying.on and Play.carry_speed(hands) < 1.0:
 				idle.append({"good": "stone", "reason": "no_carrier", "n": waiting, "at": b.at, "id": "sites",
 					"words": "%d home%s going up slowly: %d famil%s free to carry, %d wanted" % [waiting, "" if waiting == 1 else "s", hands, "y" if hands == 1 else "ies", int(Play.cfg.home_cost.carriers_wanted)]})
@@ -7912,7 +7915,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 					game_ui.toast(gwhy)
 				_fill_service_popup(s)))
 			gb.name = "PiazzaGrow"
-	if Trades.cfg.get("stores", {}).has(str(s.kind)):          # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen
+	if Trades.cfg.get("stores", {}).has(str(s.kind)) or str(s.kind) in ["cart_shed", "mule_stable"]:   # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen (v1.195: the stable's and shed's carrying lines too)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 560
 	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building
@@ -8787,6 +8790,11 @@ func _ui() -> void:
 			set_cart_mode(false)
 		if game_ui:
 			game_ui.update())
+	var ch_btn: Button
+	ch_btn = _button(more_box, " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off"), "Carts plan D2: a cart takes a building site's materials on from a store house, so it counts for a site only where a way with no steps joins the two. Off = as before v1.195: the carts' spare work counts for every site, steps or not", func():
+		Carrying.cfg.changeover.on = not bool(Carrying.cfg.changeover.on)
+		ch_btn.text = " Cart changeover at store houses: %s " % ("on" if bool(Carrying.cfg.changeover.on) else "off")
+		refresh(false))
 	var co_btn: Button
 	co_btn = _button(more_box, " Carrying order (food first): %s " % ("on" if Carrying.ordered() else "off"), "Mules plan C2: on a day with too little carrying, food for the stalls goes first, then building materials and building sites, then everything else. Off = as before v1.193: first come, first carried", func():
 		Carrying.cfg.order.on = not Carrying.ordered()

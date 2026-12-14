@@ -3521,6 +3521,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.195 · Carts take over at the store house (D2)
+- **What:** a cart carries for a house going up only where a way with no steps joins a store house to the site; stone comes down to the store house by mule and goes on by cart. The cart shed's card counts those loads.
+- **Checked:** `changeover_test.gd` 14 checks (7 stone by mule down the steps, the site's 2 loads by cart); `--changeovertest` by input events PASS; every rule test 0 failed (54 files); fresh-start game PASS; save test PASS.
+- **Also fixed:** the cart shed's and mule stable's cards ran off the screen with long text.
+- **Worse / not done:** a town with a cart but no store house loses the cart's help for its building sites; the game check shows the card but not a cart reaching a site.
+- **Would tune next:** D3, so that a cart road between two towns carries goods by cart.
+
 ### v1.194 · Cart roads (D1)
 - **What:** a Cart road tool beside Roads: a lane with no steps, refused where too steep (climb over 1 in 5, or hillside over 0.35), red stretch and reason while drawing, ground shaded green / amber / red while the tool is picked.
 - **Checked:** `--cartroadtest` in a real window by input events: PASS (shading shares within 1.5 points of the map script on all three islands; uphill road refused; the Capraia road drawn in 8 clicks, 155 m, top 4.6 m). `cart_roads_test.gd` 19 checks (152 m and 78 m by the script's rule; Palmaria not joined). Every rule test 0 failed (53 files); fresh-start game PASS; save test with a cart road PASS.

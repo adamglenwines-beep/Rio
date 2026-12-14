@@ -2620,6 +2620,53 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.195 · Carts take over at the store house (14 Dec 2026; carrying and markets plan, D2)
+
+- **What was already there.** Goods come to a store house from the makers in its reach, by cart where a way
+  with no steps joins them and otherwise by mule, porter or the makers' own hands. From the store house they go
+  on to the stalls, again by cart where a way with no steps joins the two (since v1.154). So for goods sold at
+  stalls a delivery could already change carrier at a store house.
+- **What was missing: building sites.** A house going up takes its materials from what the day's carrying has
+  left over. Until now the carts' spare work counted for every site, steps or not, and nothing said where the
+  materials came from.
+- **Now.** A cart takes a site's materials **on from a store house**, and only where a way with no steps (a
+  step-free lane, or a cart road from v1.194) joins that store house to the site. So stone can come down the
+  steps from the quarry to the store house by mule, and go on along the shore to the houses by cart. A site
+  behind steps, or a town with no store house, gets no cart: mules and porters carry for it.
+- **The cart shed's card counts the trips:** "Houses going up: 2. A cart takes their materials on from a store
+  house, where a way with no steps joins the two: it reaches 1 of them. By cart to building sites today: 2 of
+  the 4 loads they wanted. The others are behind steps (or the town has no store house): mules and porters
+  carry for those." The same line is on the mule stable's card when the town has a cart.
+- **Also fixed:** the cart shed's and the mule stable's cards ran off the screen when their text was long
+  (6 layout faults, found by this chunk's test). Their text now wraps, as the store house's does since v1.191.
+- **Where it is.** `Trades._work` counts the sites a cart reaches (`carry.sites_cart`) from the list of houses
+  going up that `PlotField.carry_for` now passes (`carry.sites`); `Carrying.site_cart / left_for_sites /
+  site_by_cart / site_speed`; `data/carrying.json` `changeover`.
+- **Off switch.** Test tools, "Cart changeover at store houses", or `--nochangeover`: the carts' spare work
+  counts for every site, as before.
+- **Checked.** New `tests/changeover_test.gd` (14 checks): the quarry is at the top of a flight of steps, the
+  store house at the bottom, a level street leads on to a house going up. **Quarry to store house: 7 stone by
+  mule, 5 by the quarrymen's own hands, 0 by cart (the steps stop it). Store house to site: the cart carries
+  the site's 2 loads** and the house goes up at full speed. A site at the top of the steps gets no cart (with
+  no mule it goes up at 25% speed while the cart stands idle); a stepped lane stops the cart where the same
+  way drawn as a cart road lets it through; with no store house no site is reached. In the scripted town at
+  day 20 (`--changeovertest`, real window, input events): a cart shed was built by Build > its group > its
+  card > a click on the ground; a click on it opened its card, which showed the new line (19 houses going up,
+  a cart reaches 0: that town has no store house yet) with no layout fault. Every rule test 0 failed
+  (54 files); fresh-start game PASS; save test PASS.
+- **Reached through the real menu by input events: yes** (no new tool; the cart shed was built and its card
+  opened by clicks).
+- **Readings taken (Adam to confirm).** The changeover point is a store house only (not a wood store or a
+  stall). A town with a cart shed but no store house now gets no cart work for its houses going up; before, it
+  did. The count is by site ("it reaches 1 of 2"), and the cart's loads are counted in the same units the
+  sites want (2 a house a day).
+- **Not done / honest notes.** The game check could not show a cart reaching a site, because the scripted
+  town has no store house at day 20 and no cart road; that is shown only in the rule test. Stone is not moved
+  load by load from the store house to each site: the cart's spare work is counted, as the mules' and
+  porters' always was. A maker out of reach of every store house still sends straight to a stall, all the way
+  by one kind of carrier. The Movers view does not yet show a cart on the second leg.
+- **Picture:** `docs/progress/v1.195/cart-shed-card.jpg`.
+
 ## v1.194 · Cart roads (14 Dec 2026; carrying and markets plan, D1)
 
 - **A second road tool.** The tool bar has **Cart road** beside Roads. It draws a lane that **never gets
