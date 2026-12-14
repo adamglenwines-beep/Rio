@@ -150,7 +150,7 @@ Found by Adam playing Porto Vecchio at v1.170 on 14 Dec 2026, and agreed with hi
   *Done when* before and after pictures of a closed block (normal view and boxes view) show ground where the slab
   was, with nothing floating or cut away.
 
-- [ ] **R7 · Paving from a house front out to its lane.**
+- [x] v1.179 **R7 · Paving from a house front out to its lane.**
   Not the same thing as R6: this is the thin gap between a row's straight fronts and a lane that bends away from
   them. Today `_apron` paves a fixed `fill.apron` 1.4 m out from a wall that faces a lane, so on a bend bare earth
   (and a dark strip, perhaps the side of the house base) shows between the house and the lane. Adam liked a

@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.179 | Paving from the front to the lane | Where a lane bends away from a row of built fronts, the ground between is now paved out to the lane's edge (up to 4 m) in the lane's own surface. The dark strip was the old grey apron. Picture: `godot/screenshots/review/v1.179.jpg`. | pictures are on gentle ground only; a planned plot can still appear in the strip before a built front | |
 | v1.178 | No stone fill inside a block | The ground inside a block of lanes is normal ground: the dark paved slab, the levelled terraces and their walls are gone. Each house keeps its stone base; a house dug into the hill keeps the wall behind it, with an earth floor. Picture: `godot/screenshots/review/v1.178.jpg`. | steep ground inside a block is now a rough slope, and yard things stand on it | |
 | v1.177 | Chapel and church reach further | A chapel now counts for homes up to 300 effort away (was 260) and a church 400 (was 300). The two houses that said "too far" beside the chapel and beside the stalls were cut off by the piazza, cured in v1.175; a test town laid out the same way now shows 56 to 126 effort. | nothing found | |
 | v1.176 | No lane across the paving | A path drawn across the piazza now shows red over the paving and is not kept; the game says why. A path may still start or end at the piazza's edge. Lanes already across a piazza in an old save stay. | a lane can no longer end in the middle of a piazza | |

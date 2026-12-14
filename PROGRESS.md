@@ -3521,6 +3521,21 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What got worse:** nothing seen. Not looked at with the eye: the placeholder movers crossing the paving.
 - **Would tune next:** R4, then R5 uses this to explain the two "too far" houses.
 
+### v1.179 · Paving from the front to the lane (R7)
+- Paving before a house front now reaches the lane's edge (up to 4 m), in the lane's own surface.
+- The dark strip was the old grey-cobble apron beside a pale earth lane, not the side of the house base.
+- **Checked:** `--aprontest` PASS (24 bare spots of 196 before, 0 now); fresh-start game PASS; all rule tests
+  0 failed.
+- **Not as the plan asked:** the pictures are on the island but on gentle ground (the ground falls from 3.4 m
+  to 1.7 m across the test lane), not a steep slope. On a steep cross-slope the paving follows the higher of
+  the lane and the ground, as the old apron did; that was not looked at in a picture.
+- **Found on the way (for the planner review, P1):** when a lane is moved away from built houses, the planner
+  can lay a new "infill" plot in the strip between a built front and its lane, in front of the door.
+- **What got worse:** beside a paved lane the fronts lose the contrast of a separate grey apron; plot outline
+  lines still show across the new paving until the plot is built.
+- **Slip:** the first v1.179 commit went out with the label still saying v1.178 and without these notes (a
+  typo stopped the notes script but not the build). The next commit put both right.
+
 ### v1.178 · No stone fill inside a block (R6)
 - The inside of a block of lanes is the island's own ground: no cobbles, no levelling, no court walls, no
   bare-earth tint. Old look: flag `--blockpaving` or `fill.block_paving` true.

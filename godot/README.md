@@ -2620,6 +2620,24 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.179 · Paving from the front to the lane (14 Dec 2026; carrying and markets plan, R7)
+- **Before:** `Plots._apron` paved a fixed 1.4 m out from a wall that faces a lane, always in plain grey cobbles.
+- **Now:** the paving runs out from the wall until it meets the lane's edge, up to `fill.apron_max` (4 m);
+  further than that the ground is left and the front keeps the plain 1.4 m. It is drawn in the surface of the
+  lane it lies by (earth by an earth lane, setts by a paved one), and is redrawn whenever the lane's surface
+  changes. It is built as short four-sided pieces along the wall, each trimmed by the lane's outline, and
+  stops at any built or approved neighbour; a plot that is only planned does not stop it.
+- **What the dark strip was:** not the house base. It was the old apron itself: grey cobbles 1.4 m deep beside
+  a lane of pale beaten earth, with the thin leftover paving (`_pave`) in the same grey. Both now take the
+  lane's surface.
+- **When the gap happens:** the planner's own plots hug even a tight bend (widest gap measured 1.5 m). The wide
+  gap comes when houses are already built and the lane is redrawn away from them, which v1.173 made possible
+  (built houses stay put).
+- **Number:** `data/plots.json` `fill.apron_max` 4.0. **Off switch:** flag `--shortapron`, or 0.
+- **Test:** `--play --freshstart --freshdays=30 --aprontest`: builds 12 houses on one side of a bent lane, then
+  moves the lane up to 2.6 m away. Of 196 spots between a front and its lane: 24 bare before, 0 now.
+- **Pictures:** `docs/progress/v1.179/front-to-lane-before-after.jpg` (left before, right after).
+
 ## v1.178 · No stone fill inside a block (14 Dec 2026; carrying and markets plan, R6)
 Adam: "remove [the] function that game fills inside of roads with stone ... so it just leaves it as normal ground".
 - **What drew the slab:** three things, all switched off together by `PlotField.block_paved()`:
