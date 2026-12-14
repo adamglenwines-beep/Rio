@@ -295,12 +295,20 @@ shipping"); "sent away by boat" / "arrived by boat" lines on the production scre
   ("Porto Nuovo has no dock: only a gozzo can be beached there"); a route already set with a bigger boat to a town
   with no dock stops and says the same, until the town gets a dock or the boat is changed. The beached loading
   rule (porters, a few units a day) is unchanged.
+  **Stone and timber no longer need a dock** (Adam, 14 Dec, a little later): "stone and timber no longer need dock:
+  can transport by gozzo. Got into problem that I ran out of stone, had none on the island, and couldn't transport
+  any there because I didn't have a harbour." So the X1 rule that heavy goods need a dock at both ends goes: a
+  gozzo may carry stone and timber to or from a town with no dock, beached and unloaded by porters like any other
+  good. A town must never be stuck with no stone and no way to bring any (a dock costs stone to build). The
+  "stays put: ... has no dock" route message and its Production reason go with the rule. A dockhouse still makes
+  loading faster; only the need for a dock is dropped.
   Claude's readings (ask Adam at the end): (a) it covers the sending end too, so a town with no dock may also send
-  by gozzo from its beach, where today it could not send at all; (b) stone and timber still need a dock at both
-  ends, gozzo or not; (c) "harbour" means a dock (a boat ramp does not count); (d) founding boats, outposts, the
+  by gozzo from its beach, where today it could not send at all; (b) the beached loading rate for stone and
+  timber is the same as for other goods, a few units a day (say the number in the handoff); (c) "harbour" means a dock (a boat ramp does not count); (d) founding boats, outposts, the
   trading ship and land routes are not changed.
   *Done when* tests show a gozzo route to and from a town with no dock runs, a tartana or leudo route there is
-  refused with the reason, heavy goods are still refused, and an old save's bigger-boat route to a dockless town
+  refused with the reason, a gozzo lands stone and timber at a town with no dock (the scripted game: an island
+  town with no stone and no dock gets stone by gozzo and can then build), and an old save's bigger-boat route to a dockless town
   stops with the reason and no error.
 
 ---
