@@ -43,8 +43,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
   and arrows for one good.
 
 ## The order
-L1 arrows and pictures (every good). L2 the live rules. L3 the harbour. L4 breakwalls. L5 see it happen. L6 test it
-and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 and L4 are useful by themselves.
+L1 arrows and pictures (every good). L1b plain numbers and the food panel. L2 the live rules. L3 the harbour. L4 breakwalls. L5 see it happen. L6 test it
+and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1, L1b and L4 are useful by themselves.
 
 ---
 
@@ -66,7 +66,7 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
   - **Green**, with a thin dark edge so it shows on grass as well as stone. Both directions the same green. Orange
-    still means stuck.
+    means stuck for now (L1b turns it red).
   - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Adam: a
     fish, a lemon and wine together, so it must still look different from the plain fish picture at bar size), and salted fish gets its own. Check everywhere the old one is used: `track.json`
     icons, `ui.json`, the Production screen, the Map panel. Leave what right-clicking food does as it is, and ask
@@ -74,6 +74,30 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
   - *Done when* a rule test covers maker to store, maker straight to stall, workshop inputs, three lines joining and
     two ways on one lane; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
     by side and readable, from a normal playing height.
+
+- [ ] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
+  - **Marks on the map**, as Foundation does it: the good's picture and **one number, how many are there right now**.
+    No words. "3 side by side, each: makes 12 a day" and "30 sold, 0 left" both go. Today's words (made a day, sold
+    today, held by the town) move to the building's card, shown on a click.
+    - Places close together still share one picture, with their numbers added up.
+    - No in and out arrows or signs on the marks (Adam said skip them). A workshop shows the number of the good being
+      tracked: clay at the potter when clay is shown, pots when pottery is shown.
+    - **A red 0 means something is wrong** (Adam), for example a fisher not fishing because there is no boat, or a stall
+      nobody carries to. A plain 0 is normal: sold out, or waiting. The reason is on the card. Red takes over from
+      orange as the trouble colour everywhere in this view, stuck loads too (Claude's pick).
+    - Stored goods (stone, wood, clay and so on) show their real count now. Goods still on the old daily sum show what
+      was left when the day was settled, often 0; that is expected until each goes live.
+  - **The food panel** (the one that opens under food on the top bar). The top bar itself does not change: food keeps its
+    percentage. The long text goes. In order:
+    1. "Food", then "N families have", then "N families need" in red (left out when it is 0). A family "has" food when it
+       gets every kind its level asks for (Claude's pick).
+    2. Each food as its picture and the number the town has right now, in two columns. No names; the name shows on hover.
+    3. A food is hidden until **any of the player's towns has made it or brought it in**; after that it always shows, at
+       0 too. This is saved. For an old save, work it out from the records and stock.
+    4. The production graph button and the "Right-click: show it on the map" line stay as they are.
+  - **Only the food panel changes.** Water, firewood, faith, stone and the others stay; Adam may revise them later.
+  - *Done when* a rule test covers the shared number, a plain and a red 0, and a food appearing for the first time and
+    staying after a save and load; and pictures show the marks, and the panel with no, some and all foods.
 
 - [ ] **L2 · Live fish: the rules** (built and tested, switch off)
   - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
@@ -139,7 +163,7 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     - A load already on its way **finishes its trip along the way it set out on**, even if that lane has just been
       deleted. Nothing vanishes and nothing waits for tomorrow.
     - Loads that have not left use the new lanes straight away.
-    - If no way is left, the fish waits where it is, marked as stuck in orange with the reason. If a lane is drawn
+    - If no way is left, the fish waits where it is, marked as stuck in red with the reason on its card. If a lane is drawn
       again the same day, it goes.
     - If the store house or stall a load is going to is removed, the load goes to the nearest other one in reach, else
       back where it came from.
@@ -207,8 +231,9 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     they move together along the lane. Someone walking back empty has no number.
   - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
     blocks are fine for now.
-  - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the landing
-    place what is waiting there. The same 9 fish must never show in two places, as they do today.
+  - **Marks say what is true now**, as a picture and one number (see L1b): the landing place, the store house and the
+    stall each show the fish there at this moment, and the food panel's fish number is live too. For example, three
+    boats land 30: boats 30, store 0, stall 0; later boats 6, store 16, stall 8. The same fish never shows in two places.
   - **The number travels with the goods** (Adam). At any moment a load's number may be on the first, second, third or
     last stretch of its arrow. The arrow itself never carries a number.
   - Shoppers show too, walking home with a 1. Draw them smaller or quieter than the mules and carts, so dozens of them
