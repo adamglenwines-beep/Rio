@@ -302,7 +302,7 @@ func refresh(replan := true) -> void:
 	if Play.on:
 		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
-	var usable := _keep_clear(_planned)                       # no house where a placed service stands (v1.57)
+	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
 	_usable = usable
 	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
 		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
@@ -381,30 +381,19 @@ func refresh(replan := true) -> void:
 	_status()
 
 
-## The town as the household rules want it (scripts/households.gd): lanes with heights, the
-## houses that stand now with how many floors hold families, and the services.
-func households_town() -> Dictionary:
+## The lanes with their heights, as the household rules want them.
+func _hh_lanes() -> Array:
 	var lanes := []
 	for li in plots.lines.size():
 		var ys := []
 		if hill and li < lane_ys.size():
 			ys = Array(lane_ys[li])
 		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
-	var houses := []
-	var _real := []
-	for hi in plots.houses.size():
-		var h: Dictionary = plots.houses[hi]
-		if h.kind == "annex":
-			continue
-		_real.append(hi)
-		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
-		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h)})
-	house_town = {}
-	if Play.on:                                              # F1: every house carries the town it was approved for
-		for k in houses.size():
-			houses[k]["town"] = int(plots.houses[_real[k]].get("town", 0))
-			house_town[houses[k].id] = int(houses[k].town)
+	return lanes
+
+
+## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
+func _hh_services() -> Array:
 	var svs := []                                            # T2: a site serves nobody; everything is marked with its town
 	for s in services:
 		var c: Dictionary = s
@@ -424,6 +413,180 @@ func households_town() -> Dictionary:
 				rims.append(Towns.rim(s.at, TAU * k / 48.0))
 			c["rim"] = rims
 		svs.append(c)
+	return svs
+
+
+## ---- plan W1: the water line
+
+var water_hh: Households = null          # its own lane graph, so the town's is not disturbed
+var water_stopped := 0                   # plots the water line took away in the last plan
+var water_gone := []                     # those plots: [{"at", "effort", "town"}]
+var water_marks := []                    # the marking along the lanes: [{"a", "b", "ya", "yb", "band", "effort"}]
+var water_marks_for := ""                # what the marking was worked out for
+var water_mi: MeshInstance3D = null
+var _water_hover := Vector2(INF, INF)
+var water_btn: Button
+var water_ms := 0                        # what the last working-out of the rule cost
+var water_marks_ms := 0
+
+## The effort from each spot to the nearest water of its town: the water need's own measure (households.gd
+## house_efforts), asked for water alone. spots: [{"at": Vector2, "y": float, "town": int}]. Returns floats.
+func water_efforts(spots: Array) -> Array:
+	if water_hh == null:
+		water_hh = Households.new()
+	var houses := []
+	for i in spots.size():
+		houses.append({"id": str(i), "at": spots[i].at, "y": float(spots[i].get("y", 0.0)), "town": int(spots[i].get("town", 0))})
+	var eff: Dictionary = water_hh.house_efforts({"lanes": _hh_lanes(), "houses": houses, "services": _hh_services()}, ["water"])
+	var out := []
+	for i in spots.size():
+		out.append(float(eff.get("water", {}).get(str(i), INF)))
+	return out
+
+
+## W1: the plan without the suggested plots that are beyond the water line. Built and approved plots stay.
+func _keep_watered(list: Array) -> Array:
+	water_stopped = 0
+	water_gone = []
+	water_marks_for = ""
+	if not WaterLine.on() or not Play.on or not Towns.on:
+		return list
+	var t0 := Time.get_ticks_msec()
+	var watered := WaterLine.towns_with_water(services)
+	if watered.is_empty():
+		return list
+	var cand := []
+	for i in list.size():
+		var h: Dictionary = list[i]
+		if str(h.kind) == "annex" or bool(h.get("bare", false)) or Play.is_approved(h) or int(Play.homes.get(house_id(h), 0)) > 0:
+			continue
+		cand.append(i)
+	if cand.is_empty():
+		return list
+	_lane_heights()
+	var spots := []
+	for i in cand:
+		var h: Dictionary = list[i]
+		spots.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": owner_town(h.m, true)})
+	var eff := water_efforts(spots)
+	for k in spots.size():
+		spots[k]["effort"] = eff[k]
+	var gone := {}
+	for k in WaterLine.beyond(spots, watered):
+		gone[cand[k]] = true
+		water_gone.append({"at": spots[k].at, "effort": float(spots[k].effort), "town": int(spots[k].town)})
+	water_stopped = gone.size()
+	water_ms = Time.get_ticks_msec() - t0
+	if gone.is_empty():
+		return list
+	return _drop_plots(list, gone, false)
+
+
+## The marking along the lanes (worked out when asked for, and only again after the plan changed).
+func water_marks_now() -> Array:
+	var key := "%d|%d|%d|%s" % [plots.lines.size(), services.size(), track_tick, str(WaterLine.on())]
+	if key == water_marks_for:
+		return water_marks
+	water_marks_for = key
+	water_marks = []
+	if not WaterLine.on() or not Play.on or not Towns.on:
+		return water_marks
+	var t0 := Time.get_ticks_msec()
+	var watered := WaterLine.towns_with_water(services)
+	var step := float(WaterLine.cfg.step)
+	var spots := []
+	var segs := []
+	for li in plots.lines.size():
+		var pts: PackedVector2Array = plots.lines[li].pts
+		var nrm: PackedVector2Array = plots.lines[li].nrm
+		var last := -1
+		var run := step
+		for i in pts.size():
+			if i > 0:
+				run += pts[i].distance_to(pts[i - 1])
+			if run < step and i < pts.size() - 1:
+				continue
+			run = 0.0
+			for side in [-1.0, 1.0]:
+				var at: Vector2 = pts[i] + nrm[i] * side * plots.half_w
+				spots.append({"at": at, "y": float(lane_ys[li][i]) if hill and li < lane_ys.size() and i < lane_ys[li].size() else 0.0, "town": owner_town(at, true), "out": nrm[i] * side})
+			if last >= 0:
+				segs.append([spots.size() - 4, spots.size() - 2])
+				segs.append([spots.size() - 3, spots.size() - 1])
+			last = i
+	if spots.is_empty():
+		return water_marks
+	var eff := water_efforts(spots)
+	for sg in segs:
+		var a: Dictionary = spots[sg[0]]
+		var b: Dictionary = spots[sg[1]]
+		if not watered.has(int(a.town)) or not watered.has(int(b.town)):
+			continue
+		var e := maxf(float(eff[sg[0]]), float(eff[sg[1]]))
+		water_marks.append({"a": a.at, "b": b.at, "ya": float(a.y), "yb": float(b.y), "out": a.out, "band": WaterLine.band(e), "effort": e})
+	water_marks_ms = Time.get_ticks_msec() - t0
+	return water_marks
+
+
+## The marking is shown while the Roads or the Approve plots tool is picked.
+func water_shown() -> bool:
+	return WaterLine.on() and Play.on and (tool == "draw" or tool == "approve")
+
+
+func _draw_water() -> void:
+	if water_mi == null:
+		if not is_inside_tree():
+			return
+		water_mi = MeshInstance3D.new()
+		water_mi.name = "WaterLine"
+		water_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(water_mi)
+	var mb := MeshBuilder.new()
+	if water_shown():
+		var w := float(WaterLine.cfg.ribbon)
+		var lift := float(WaterLine.cfg.lift)
+		for m in water_marks_now():
+			var o: Vector2 = (m.out as Vector2) * w
+			var a: Vector2 = m.a
+			var b: Vector2 = m.b
+			mb.quad("preview", Vector3(a.x, float(m.ya) + lift, a.y), Vector3(a.x + o.x, float(m.ya) + lift, a.y + o.y), Vector3(b.x + o.x, float(m.yb) + lift, b.y + o.y), Vector3(b.x, float(m.yb) + lift, b.y), Vector3.UP, WaterLine.colour(int(m.band)))
+	water_mi.mesh = mb.commit({"preview": preview_mat})
+
+
+## The hover line: what the nearest marked lane stretch says ("" = the mouse is not near a lane).
+func water_hint(at: Vector2) -> String:
+	if not water_shown():
+		return ""
+	var best := {}
+	var bd := float(WaterLine.cfg.hover_m)
+	for m in water_marks_now():
+		var d: float = Geometry2D.get_closest_point_to_segment(at, m.a, m.b).distance_to(at)
+		if d < bd:
+			bd = d
+			best = m
+	return "" if best.is_empty() else WaterLine.say(float(best.effort))
+
+
+## The town as the household rules want it (scripts/households.gd): lanes with heights, the
+## houses that stand now with how many floors hold families, and the services.
+func households_town() -> Dictionary:
+	var lanes := _hh_lanes()
+	var houses := []
+	var _real := []
+	for hi in plots.houses.size():
+		var h: Dictionary = plots.houses[hi]
+		if h.kind == "annex":
+			continue
+		_real.append(hi)
+		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
+		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h)})
+	house_town = {}
+	if Play.on:                                              # F1: every house carries the town it was approved for
+		for k in houses.size():
+			houses[k]["town"] = int(plots.houses[_real[k]].get("town", 0))
+			house_town[houses[k].id] = int(houses[k].town)
+	var svs := _hh_services()
 	return {"lanes": lanes, "houses": houses, "services": svs}
 
 
@@ -1589,6 +1752,12 @@ func _keep_clear(list: Array) -> Array:
 				break
 	if gone.is_empty():
 		return list
+	return _drop_plots(list, gone, true)
+
+
+## The list without the plots in `gone` ({index: true}); pieces added to a house that goes go too, and
+## "owner" numbers are moved to match. `count`: add the plots dropped to `blocked`.
+func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array:
 	for i in list.size():                                    # a piece added to a house that goes, goes too
 		if list[i].kind == "annex" and list[i].has("owner") and gone.has(int(list[i].owner)):
 			gone[i] = true
@@ -1596,7 +1765,7 @@ func _keep_clear(list: Array) -> Array:
 	var out := []
 	for i in list.size():
 		if gone.has(i):
-			if list[i].kind != "annex":
+			if list[i].kind != "annex" and count:
 				blocked += 1
 			continue
 		place[i] = out.size()
@@ -3168,7 +3337,7 @@ func replan_plots() -> void:
 	_after_plan()
 	_planned = plots.houses
 	Play.fix_plots(_planned)
-	_usable = _keep_clear(_planned)
+	_usable = _keep_watered(_keep_clear(_planned))
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
 	_empty = st.empty
 	plots.houses = built
@@ -7434,6 +7603,7 @@ func _draw_empty() -> void:
 	empty_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	empty_mi.visible = show_houses or view == "boxes"
 	_draw_edit()                                              # plan G1: the picked plots follow
+	_draw_water()                                           # W1: the marking follows the plan
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -7452,6 +7622,11 @@ func _process(delta: float) -> void:
 		_draw_found_hints()                                    # overnight 4
 		_apply_layers()                                        # overnight 5
 		track_view.sync(delta)                                 # plan T3
+	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time
+		_water_hover = _hover
+		var wt := tool_hint()
+		if game_ui.strip_hint.text != wt:
+			game_ui.strip_hint.text = wt
 		return
 	if not Growth.on or Growth.interval() <= 0.0 or Growth.families >= Growth.room:
 		return
@@ -10096,6 +10271,7 @@ func set_tool(t: String) -> void:
 		edit_ghost = []
 	tool = t
 	_draw_edit()
+	_draw_water()
 	drawing = []
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
@@ -10191,6 +10367,10 @@ func _ui() -> void:
 		Origins.cfg.luxury.on = not bool(Origins.cfg.luxury.on)
 		lux_btn.text = " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off")
 		refresh(false))
+	water_btn = _button(more_box, " Water line: %s " % ("on" if WaterLine.on() else "off"), "W1: with this on (the game's rule), a house plot is suggested only where a family would have a well in reach. Off: plots anywhere, as before v1.207.", func():
+		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
+		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
+		refresh())
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on
 		carry_btn.text = " Carrying free: %s " % ("off" if Carrying.on else "on")
@@ -10586,6 +10766,9 @@ func tool_hint() -> String:
 			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
 	else:
 		t = "Click a lane to delete it, or a placed thing to take it away."
+	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
+		var wh := water_hint(_hover) if _hover_ok else ""
+		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
 	if note != "":
 		t += "\n" + note
 	return t

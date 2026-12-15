@@ -3525,6 +3525,12 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.207 · No plots beyond the water line (W1)
+- **What:** a plot is suggested only where the water need's own measure finds a well of its town in reach (140 effort along the lanes); built and approved houses stay; the lanes are marked blue / amber / red while Roads, Cart road or Approve plots is picked, with a hover line saying why a stretch has no plots; Test tools switch and `--nowaterline`.
+- **Checked:** `water_line_test.gd` 13 checks; `--waterlinetest` PASS by input events on the whole scripted game (a lane up the hill: 4 plots with the rule, 30 without; marking and hover; a house built beyond the line before the rule survives the rule, a rent day and a save and load); fresh start PASS with 53 houses (55 without the rule); 64 rule files 0 failed.
+- **Worse / weak:** the hill is closed to new homes until cisterns (W2); the marking is along lanes only; plot and built house are measured from slightly different spots.
+- **Would tune next:** W2 cisterns; a tint over open ground if the lane ribbons are not enough.
+
 ### v1.206 · A small mule stable (M1)
 - **What:** a second stable, about half the big one's footprint (4.6 x 5.6 m all in), 1 mule, 23 coin, upkeep a third of a coin; new model (`buildings5.py`, no new textures); counts as a stable everywhere (mules read per stable); may stand on ground up to 0.70 m up per metre (the big one: 2.4 m of fall at most).
 - **Checked:** `small_stable_test.gd` 15 checks; `--smallstabletest` PASS by input events (big refused on the steep lane, small built there by the menu and a click, turned to the lane, mules 3 -> 4, its card, one of each = 4, a second beside the big one, save holds the kinds); an older save loads with its two big stables and 6 mules; 63 rule files 0 failed.

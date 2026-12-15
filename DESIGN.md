@@ -394,6 +394,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
+  or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
+  get no plots there. Built and approved houses are never removed. The lanes show the line while a road or
+  the approve tool is picked. Cisterns (W2) are how homes come back to the hill.
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.206 · A small mule stable"
+const VERSION := "v1.207 · No plots beyond the water line"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -570,7 +570,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1734,6 +1734,10 @@ func _ready() -> void:
 			_smallstable_test()
 		if arg == "--plotedittest" and field:                 # plan G1 (v1.204): with --freshstart, under xvfb: plots picked, dragged, merged, deleted, undone and approved by input events
 			_plotedit_test()
+		if arg == "--waterlinetest" and field:                # plan W1 (v1.207): with --freshstart, under xvfb: a lane up the hill, the marking by the Roads tool, a house beyond the line through a save
+			_waterline_test()
+		if arg == "--nowaterline":                            # plan W1: plots anywhere, as before v1.207
+			WaterLine.off = true
 		if arg == "--noplotedit":                             # plan G1: no Change plots tool
 			PlotEdit.off = true
 		if arg == "--notrack":                                # plan T3: no tracking of a good on the map
@@ -11189,6 +11193,238 @@ func _pe_btn(nm: String) -> Button:
 func _pe_say(out: PackedStringArray, line: String) -> void:
 	out.append(line)
 	print("Plot edit step: " + line)
+
+
+## Plan W1 (v1.207): the water line in a real town. --waterlineshots=<prefix>.
+static var _wl_before := ""
+static var _wl_out := PackedStringArray()
+static var _wl_ok := true
+static var _wl_at := Vector2.ZERO
+
+func _wl_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--waterlineshots="):
+			for i in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--waterlineshots=") + tag + ".png")
+
+
+## The house standing on this spot: "id, n families" ("" = none).
+func _wl_house(at: Vector2) -> String:
+	for h in field.plots.houses:
+		if str(h.kind) != "annex" and Plots._inside(h.poly, at):
+			return "%s, %d home floor(s), approved %s" % [field.house_id(h), int(Play.homes.get(field.house_id(h), 0)), "yes" if Play.is_approved(h) else "no"]
+	return ""
+
+
+## Pick a tool by a click on the tool bar (once more if the bar had just been drawn again).
+func _wl_tool(id: String) -> void:
+	for attempt in 2:
+		if field.tool == id:
+			return
+		for fr in 8:
+			await get_tree().process_frame
+		await _in_click((field.game_ui.tool_buttons[id] as Control).get_global_rect().get_center())
+		for fr in 6:
+			await get_tree().process_frame
+
+
+func _waterline_test() -> void:
+	if _wl_before != "":                                      # the second pass, after the save was loaded
+		if Engine.has_meta("wl_two"):
+			return
+		Engine.set_meta("wl_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		var now := _wl_house(_wl_at)
+		_wl_out.append("after a save and a load (the water line on): the house beyond the line: %s" % ("still there, the same (%s)" % now if now == _wl_before else "DIFFERENT: '%s' (was '%s')" % [now, _wl_before]))
+		_wl_ok = _wl_ok and now == _wl_before
+		for l in _wl_out:
+			print("Water line test: " + l)
+		print("Water line test: %s" % ("PASS" if _wl_ok else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("wl_done"):
+		return
+	Engine.set_meta("wl_done", true)
+	var out := PackedStringArray()
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("Water line step: " + line)
+	var ok := true
+	var gu: GameUI = field.game_ui
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	var b: Dictionary = Towns.book(tid)
+	var well: Vector2 = b.at
+	var reach := WaterLine.reach()
+	field.show_town(tid)
+	field.refresh()
+	say.call("the scripted game as it stands (%d towns): the water line stopped %d suggested plots in this plan; working the rule out cost %d ms" % [Towns.ids().size(), field.water_stopped, field.water_ms])
+	# 1. a lane from the well straight up the hill, by the rules
+	var best_dir := Vector2.ZERO
+	var best_top := -INF
+	var r0: float = Towns.radius_at(well) + 1.0
+	for k in 48:
+		var d := Vector2.from_angle(TAU * k / 48.0)
+		var dry := true
+		for st in 14:
+			var q: Vector2 = well + d * (r0 + 16.0 * st)
+			if field.height_raw(q.x, q.y) < 1.5:
+				dry = false
+		var top: Vector2 = well + d * (r0 + 16.0 * 13)
+		if dry and field.height_raw(top.x, top.y) > best_top:
+			best_top = field.height_raw(top.x, top.y)
+			best_dir = d
+	if best_dir == Vector2.ZERO:
+		say.call("NO dry line of 210 m from the well")
+		print("Water line test: FAIL")
+		return
+	var lane := PackedVector2Array()
+	for st in 14:
+		lane.append(well + best_dir * (r0 + 16.0 * st))
+	var well_y: float = field.height(well.x, well.y)
+	field.plots.add_path(Array(lane), false)
+	field.refresh()
+	var along := func(q: Vector2) -> float: return (q - lane[0]).dot(best_dir)
+	var near_lane := func(q: Vector2) -> bool: return absf((q - lane[0]).dot(best_dir.orthogonal())) < 12.0 and along.call(q) > 4.0 and along.call(q) < 16.0 * 13 + 2.0
+	var sugg: Array = field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h))
+	var gone: Array = field.water_gone.filter(func(g): return near_lane.call(g.at))
+	var last_in := 0.0
+	var last_h := 0.0
+	var spots := []
+	for h in sugg:
+		spots.append({"at": h.m, "y": field.lane_y_at(h.m), "town": field.owner_town(h.m, true)})
+		if along.call(h.m) > last_in:
+			last_in = along.call(h.m)
+			last_h = field.height((h.m as Vector2).x, (h.m as Vector2).y) - well_y
+	var effs: Array = field.water_efforts(spots)
+	var worst_in := 0.0
+	for e in effs:
+		worst_in = maxf(worst_in, float(e))
+	var first_out := INF
+	var least_out := INF
+	var first_out_h := 0.0
+	for g in gone:
+		least_out = minf(least_out, float(g.effort))
+		if along.call(g.at) < first_out:
+			first_out = along.call(g.at)
+			first_out_h = field.height((g.at as Vector2).x, (g.at as Vector2).y) - well_y
+	say.call("a 208 m lane drawn by the test, by the rules, from the well's piazza straight up the hill (it climbs %.0f m): %d plots suggested along it, the last %.0f m up the lane and %.1f m above the well, the furthest of them %.0f effort from the well (limit %.0f); %d plots stopped by the water line, the first %.0f m up the lane and %.1f m above the well, the nearest of them %.0f effort away" % [field.height(lane[13].x, lane[13].y) - well_y, sugg.size(), last_in, last_h, worst_in, reach, gone.size(), first_out, first_out_h, least_out])
+	ok = ok and sugg.size() > 0 and gone.size() > 0 and worst_in <= reach and least_out > reach
+	# 2. the marking, by the Roads tool on the tool bar
+	await _wl_tool("draw")
+	for fr in 6:
+		await get_tree().process_frame
+	var bands := [0, 0, 0]
+	for m in field.water_marks_now():
+		bands[int(m.band)] += 1
+	var shown: bool = field.water_mi != null and field.water_mi.mesh != null and field.water_mi.mesh.get_surface_count() > 0
+	say.call("Roads on the tool bar clicked: the tool is %s; the lanes are marked %s: %d stretches blue (in reach), %d amber (near the limit), %d red (beyond); working the marking out cost %d ms; the hint says '%s'" % [field.tool, "yes" if shown else "NO", bands[0], bands[1], bands[2], field.water_marks_ms, gu.strip_hint.text.replace("\n", " / ")])
+	ok = ok and field.tool == "draw" and shown and bands[0] > 0 and bands[2] > 0
+	var mid: Vector2 = lane[0] + best_dir * 104.0
+	await _in_look(mid, 185.0)
+	await _wl_shot("1-the-lane-up-the-hill-marked")
+	cam.set_view({"target": Vector3(mid.x, field.height(mid.x, mid.y), mid.y), "yaw": rad_to_deg(atan2(best_dir.x, best_dir.y)) + 205.0, "pitch": -28.0, "dist": 150.0, "fov": 50.0})
+	await _wl_shot("2-the-lane-from-the-side")
+	await _in_look(lane[0] + best_dir * first_out, 60.0)
+	var red_at: Vector2 = lane[0] + best_dir * minf(first_out + 20.0, 200.0)
+	await _in_move(_in_at(red_at + best_dir.orthogonal() * 2.0))
+	for fr in 8:
+		await get_tree().process_frame
+	var red_hint := gu.strip_hint.text
+	await _wl_shot("3-where-the-plots-stop")
+	var blue_at: Vector2 = lane[0] + best_dir * 10.0
+	await _in_look(blue_at, 60.0)
+	await _in_move(_in_at(blue_at + best_dir.orthogonal() * 2.0))
+	for fr in 8:
+		await get_tree().process_frame
+	var blue_hint := gu.strip_hint.text
+	say.call("the mouse over the lane beyond the line: the hint says '%s'; over the lane by the well: '%s'" % [red_hint.replace("\n", " / "), blue_hint.replace("\n", " / ")])
+	ok = ok and red_hint.contains("No plots here") and blue_hint.contains("In reach")
+	await _in_key(KEY_ESCAPE)
+	var hidden: bool = field.water_mi.mesh == null or field.water_mi.mesh.get_surface_count() == 0
+	await _wl_tool("approve")
+	for fr in 6:
+		await get_tree().process_frame
+	var shown2: bool = field.water_mi.mesh != null and field.water_mi.mesh.get_surface_count() > 0
+	say.call("Esc: the marking is hidden %s; Approve plots clicked: shown again %s" % ["yes" if hidden else "NO", "yes" if shown2 else "NO"])
+	ok = ok and hidden and shown2
+	await _in_key(KEY_ESCAPE)
+	# 3. the other towns and islands
+	var ti := 0
+	for other in Towns.ids():
+		var ob: Dictionary = Towns.book(int(other))
+		field.show_town(int(other))
+		await _wl_tool("draw")
+		for fr in 6:
+			await get_tree().process_frame
+		var ob_bands := [0, 0, 0]
+		for m in field.water_marks_now():
+			if field.owner_town(m.a, true) == int(other):
+				ob_bands[int(m.band)] += 1
+		var o_gone: int = field.water_gone.filter(func(g): return int(g.town) == int(other)).size()
+		say.call("%s: lane stretches %d blue, %d amber, %d red; %d suggested plots stopped there" % [str(ob.name), ob_bands[0], ob_bands[1], ob_bands[2], o_gone])
+		await _in_look(ob.at, 230.0)
+		await _wl_shot("%d-%s-marked" % [4 + ti, str(ob.name).to_lower().replace(" ", "-")])
+		await _in_key(KEY_ESCAPE)
+		ti += 1
+	field.show_town(tid)
+	# 4. a house built beyond the line before the rule: the rule off, a plot approved by the brush, a family builds
+	WaterLine.off = true
+	field.refresh()
+	var off_n: int = field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h)).size()
+	var far = null
+	for h in field._empty:
+		if near_lane.call(h.m) and along.call(h.m) > first_out + 6.0 and (far == null or along.call(h.m) < along.call(far.m)):
+			far = h
+	if far == null:
+		say.call("with the rule off the lane has %d suggested plots, but NONE beyond the line to build on" % off_n)
+		print("Water line test: FAIL")
+		return
+	var far_at: Vector2 = far.c
+	var far_eff: float = field.water_efforts([{"at": far.m, "y": field.lane_y_at(far.m), "town": field.owner_town(far.m, true)}])[0]
+	await _wl_tool("approve")
+	await _in_look(far_at, 40.0)
+	await _in_click(_in_at(far_at))
+	for fr in 5:
+		await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + 40
+	Trades.stock["wood"] = int(Trades.stock.get("wood", 0)) + 80
+	var days := 0
+	while days < 14 and not _wl_house(far_at).contains("home floor") :
+		_save_test_days(1)
+		field.refresh(false)
+		days += 1
+	var built := _wl_house(far_at)
+	say.call("the rule switched off (as before v1.207): the lane has %d suggested plots (%d with the rule on). One %.0f m up the lane, %.0f effort from the well, approved by the Approve brush and a click; after %d days: %s" % [off_n, sugg.size(), along.call(far.m), far_eff, days, built if built != "" else "NO HOUSE"])
+	ok = ok and off_n > sugg.size() and far_eff > reach and built != "" and not built.contains(", 0 home")
+	# 5. the rule on again: the house stays, the suggestions beyond the line go
+	WaterLine.off = false
+	field.refresh()
+	var on_n: int = field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h)).size()
+	var stays := _wl_house(far_at)
+	_save_test_days(1)
+	field.refresh(false)
+	var after_rent := _wl_house(far_at)
+	say.call("the rule on again: the lane has %d suggested plots; the house beyond the line: %s; after a rent day: %s" % [on_n, stays if stays != "" else "GONE", after_rent if after_rent != "" else "GONE"])
+	ok = ok and stays != "" and after_rent != "" and on_n <= sugg.size()
+	await _wl_tool("draw")
+	await _in_look(far_at, 70.0)
+	await _wl_shot("9-a-house-built-beyond-the-line-stays")
+	await _in_key(KEY_ESCAPE)
+	# 6. save and load: the second pass compares
+	_wl_out = out
+	_wl_ok = ok
+	_wl_before = after_rent
+	_wl_at = far_at
+	if not SaveGame.save(field, "waterline"):
+		print("Water line test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	field.load_game("waterline")
 
 
 ## Plan M1 (v1.206): the small mule stable in a real town, by input events. --smallstableshots=<prefix>.

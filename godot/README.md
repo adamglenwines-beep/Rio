@@ -2620,6 +2620,66 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.207 · No plots beyond the water line (15 Dec 2026; carrying and markets plan, W1)
+
+- **A plot is suggested, and so can be approved, only where a family living there would have water in
+  reach.** The measure is the water need's own (`households.json` `needs.water`: effort 140 along the lanes,
+  climbing costs extra, the piazza as open ground), from a well or second well of the plot's town. The
+  field asks the same code the water need uses (`households.gd` `house_efforts`, now able to work out one
+  need alone); no second measure was written.
+- **A lane beyond the line can still be drawn; it just gets no plots.** Placed buildings are not limited.
+- **Houses built or approved beyond the line stay**, and are never removed. Old saves load unchanged: nothing
+  in the save changed. A town with no well yet (a founding site) is not limited.
+- **The line is shown** while the Roads, Cart road or Approve plots tool is picked: a ribbon along both edges
+  of every lane, **blue** where plots may come, **amber** in the last part before the limit, **red** beyond.
+  The hint under the tool says what the colours mean, and with the mouse near a lane what that stretch says:
+  "No plots here: the well is 214 effort away by the lanes, and a family fetches water up to 140."
+- **When it is worked out:** with the plan (when lanes, a piazza, a well or any building change), not every
+  frame. Measured in the scripted town: 17 to 19 ms for the rule; 96 ms for the marking, worked out only
+  when a tool that shows it is picked and only again after the plan changed.
+- **Off switch:** Test tools, "Water line: on/off"; flag `--nowaterline` (plots anywhere, as before).
+- **The fresh-start game still passes** with the rule on. Played to the end both ways: with the rule 53
+  houses stand, without it 55, so the rule stopped 2 houses of the scripted game's own town (Porto Vecchio);
+  Cala dello Spalmatoio on Giannutri lost none.
+- **Against the map** (`docs/progress/water-line/capraia-well-and-cistern.png`): the map draws the edge of
+  the wells' reach from the ground alone (metres + 8 x climb in a straight line) and says a house more than
+  about 17 m above its well is out of reach whatever the lane. The game measures along real lanes, so its
+  line is inside the map's: on a lane drawn straight up the hill from Porto Vecchio's well, plots stop 19 m
+  up the lane, 12.5 m above the well (effort 136 of 140); the next plot, 13.5 m above, is out (154). A lane
+  that keeps level along the hillside reaches much further out than one that climbs. The map is the furthest
+  any lane could bring water; a real lane gets less.
+- **W1 is published alone**, not with W2: the fresh-start game works with it. What it costs until the
+  cistern comes (W2, next): new woodcutter or quarry homes cannot be started more than about 13 to 17 m
+  above the well; those that stand stay.
+- **How it is built:** rules and words in `scripts/water_line.gd` (no drawing, no mouse), numbers in
+  `data/water_line.json`; the field's part in `plot_field.gd` (`_keep_watered` beside the rule that keeps
+  plots clear of buildings; `water_marks_now`, `_draw_water`, `water_hint`).
+- **Checked:**
+  - `tests/water_line_test.gd`: 13 checks, 0 failed (the need's own reach and buildings, in and out, the
+    three colours, the words, towns with and without a well, the same efforts as the water need, a lane up a
+    hill against a level one).
+  - **Reached through the real screen by input events** (`--waterlinetest`, the whole scripted game, real
+    window: the tool bar clicked, the mouse moved over the lane, the Approve brush clicked on a plot):
+__TEST__
+  - All 64 rule test files: 0 failed. Fresh start: PASS with the rule on and with it off.
+- **What got worse, and what is weak (honest).**
+  - **The hill is closed to new homes until W2.** On Capraia a lane straight up from the well gets 4 plots
+    where it got 30. That is the rule doing what was asked, but it bites hard.
+  - **The marking is on the lanes only**, not a tint over the open ground: away from any lane there is
+    nothing to measure, since the measure walks the lanes. A lane being drawn is not marked until it is
+    finished.
+  - **The hover reads the worse end of a 3 m stretch**, so right at the line it can say "no plots" a step
+    before the last plot.
+  - **A plot's effort is measured from the middle of its front at lane height**; a built house is measured
+    from its door at floor height. A plot right at the limit can therefore be allowed and its family a few
+    points over once built (or the other way round).
+  - **Hand-made plots (Change plots) beyond the line are not suggested either**, and stay stored unseen
+    until a well brings them back into reach.
+  - The lane up the hill in the test was drawn by the rules, not by the mouse (the Roads tool itself was
+    picked by clicks for the marking).
+- **Pictures:** `docs/progress/v1.207/` (1 to 3 the lane up the hill on Capraia, 4 Porto Vecchio, 5 Cala
+  dello Spalmatoio on Giannutri, 6 the house built beyond the line that stays).
+
 ## v1.206 · A small mule stable (15 Dec 2026; carrying and markets plan, M1)
 
 - **A second stable in the Build menu, "small mule stable"** (Work and stores, beside the big one, which is

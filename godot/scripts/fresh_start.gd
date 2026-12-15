@@ -705,6 +705,13 @@ func _report(ms: int, plan_done: bool) -> bool:
 		if SeaLanes.crosses_land(c) != null:
 			over_land += 1
 		cl.append("%d m (straight %d m, %d legs)" % [int(SeaLanes.length(c)), int(straight), (c as PackedVector2Array).size() - 1])
+	var wl_by := {}                                           # W1: what the water line took away in the last plan, per town
+	for g in field.water_gone:
+		wl_by[int(g.town)] = int(wl_by.get(int(g.town), 0)) + 1
+	var wl_words := PackedStringArray()
+	for wt in wl_by:
+		wl_words.append("%s %d" % [str(Towns.book(int(wt)).name), int(wl_by[wt])])
+	print("Fresh start: water line %s: %d suggested plots stopped in the last plan (%s); %d houses stand, %d plots approved, %d suggested plots left" % ["on" if WaterLine.on() else "off", field.water_stopped, ", ".join(wl_words) if not wl_words.is_empty() else "none", Play.homes.size(), Play.approved.size(), field._empty.size()])
 	print("Fresh start: boat courses: %s; %d of %d cross land" % [", ".join(cl), over_land, cl.size()])
 	ok = ok and over_land == 0
 	# C3: the same load by land and by sea, from the first town's dock: right across its island, and a short hop along the shore

@@ -800,7 +800,7 @@ by their resource). W1 therefore also stops those homes beyond the line; W2's ci
 back. Do W1 and W2 as one published version if W1 alone would leave the fresh-start game or Adam's kind of town
 (woodcutters and a quarry up the hill) unable to work, and say which you did.
 
-- [ ] **W1 · No house plots beyond the water line.**
+- [x] v1.207 **W1 · No house plots beyond the water line.**
   - A plot is suggested, and can be approved, only where a family living there would have water in reach: the
     same measure the water need already uses (`households.json` `needs.water.reach`, along the lanes, the piazza
     as open ground), from any well, second well or (W2) cistern of the town. Do not write a second measure.

@@ -344,7 +344,7 @@ static func _pop(h: Array) -> Array:
 
 
 ## Effort from each house's door to the nearest service for each need: {need: {house id: effort}}.
-func house_efforts(town: Dictionary) -> Dictionary:
+func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 	ready()
 	set_lanes(town.get("lanes", []), piazzas_of(town.get("services", [])))
 	var at := {}
@@ -352,7 +352,7 @@ func house_efforts(town: Dictionary) -> Dictionary:
 		at[h.id] = hooks(h.at, float(h.get("y", 0.0)))
 	var out := {}
 	for need in cfg.needs:
-		if need == "about":
+		if need == "about" or (not only.is_empty() and not only.has(need)):   # W1: `only` = just these needs (the water line asks for water alone)
 			continue
 		var per := {}
 		var towns := {}                                          # T2: towns are not linked; no "town" on the houses = one town
