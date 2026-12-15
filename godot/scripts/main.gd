@@ -11070,6 +11070,7 @@ func _arrow_shots(dir: String) -> void:
 	if Engine.has_meta("arr_done"):
 		return
 	Engine.set_meta("arr_done", true)
+	print("ARROWSHOTS start")
 	var view: TrackView = field.track_view
 	field.set_tool("select")
 	field.close_picker()
@@ -11083,6 +11084,7 @@ func _arrow_shots(dir: String) -> void:
 		Track.good = ""
 		Track.toggle(key)
 		view.build()
+		print("ARROWSHOTS built ", key)
 		var t := Track.tally(view.last)
 		var rib: Array = view.last.get("ribbons", [])
 		var pairs := 0
