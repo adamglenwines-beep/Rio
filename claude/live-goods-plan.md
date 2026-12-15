@@ -1,0 +1,155 @@
+# Live goods run: the plan and checklist (agreed with Adam, 15 Dec 2026)
+
+This file is the whole brief for the next Claude Code run. Every session reads it, does the next unticked chunk,
+ticks it off here, and carries on. Adam agreed the aim in a chat on 15 Dec 2026. Anything marked "Claude's pick" is a
+detail Adam has not checked; list those in the handoff.
+
+Live when this was written: v1.217 · Country cottages. Fetch first and build on the newest `godot-v1`.
+
+## What Adam wants
+- **Goods that are truly live.** A fish is in one place at a time: the fishing house, a carrier's load, the store
+  house, the stall, or a family's larder. A family cannot have eaten a fish that is still on a mule.
+- **Start with fish only.** He plays it, then decides whether the other goods follow.
+- **A small larder in each home**, so one late mule does not leave a family hungry.
+- **Numbers that move with the goods** along the lanes, so he can watch them being carried.
+- **Arrows he can read**: along the lanes used, side by side, never on top of each other, in green.
+
+## Rules for the run
+The same as `claude/carrying-and-markets-plan.md`, `claude/follow-on-run-plan.md` and `claude/run-plan.md`
+(Setup / Checking / Publishing / REVIEW.md). Unattended: take the most reasonable reading and note it in
+`PROGRESS.md`. Each chunk is its own published version. Every number in data; rules apart from drawing; never leave
+half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/README.md`, the newest handoff and
+`claude/speed-review.md` first. Update `DESIGN.md` where a decision changes.
+
+- **Only fish goes live in this run.** Do not move any other food, workshops, stone, wood or boat routes over.
+- **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
+- The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
+  and do not let it hide one.
+
+## How it works today (read from the code at v1.217)
+- `Trades.work` (`scripts/trades.gd`) settles a whole day in one sum: catch, carrying, stalls, who is fed. It runs
+  inside `_households_turn` (`scripts/plot_field.gd`), so it runs on every redraw, not just once a day. The day's
+  stock changes are made in `_play_tick` when rent day falls due.
+- `Carrying` (`scripts/carrying.gd`) is a daily allowance of work for porters, mules and carts. The hour a load
+  arrives does not exist.
+- `Movers` (`scripts/movers.gd`, `scripts/movers_view.gd`) acts out trips afterwards as plain blocks, off by default.
+  It draws store house to stall, but not maker to store house.
+- `Track` (`scripts/track.gd`, `scripts/track_view.gd`, and `track_facts` in `scripts/plot_field.gd`) draws the marks
+  and arrows for one good.
+
+## The order
+L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 build live fish behind a switch that is
+**off**. L4 tests it and turns it on.
+
+---
+
+- [ ] **L1 · Arrows you can read, and a fish picture that only means fish**
+  - **Missing trips.** For goods sold from stalls (fish, shellfish, anchovies, tuna, lemons, wine, clothing, pottery,
+    bread, oil), draw the maker's house to the store house. Today only stored goods such as stone get this arrow.
+    `Trades.work` keeps only totals per store, so it must also remember each trip: from which house, to which store
+    house or stall, and how many.
+  - **Wrong start.** With no store house in reach, goods go straight to a stall, but the arrow starts at the
+    *seller's* home (`st.seller` in `track_facts`). Start it at the house that made the goods.
+  - **Workshops.** Draw the store house to each workshop for what it used that day, such as clay to the potter.
+  - **Follow the lanes.** Arrows keep to the lanes and paving really used. Adam says this matters most. No free curves.
+  - **Join what goes the same way.** Several makers' thin lines join into one thicker arrow where they meet on the same
+    stretch, and it splits again where the ways part. The joined stretch shows the total (three fishing houses of 10:
+    one arrow, 30). Do not repeat each house's own number on its thin line; its mark already says "makes 10 a day".
+  - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
+    direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
+  - **Green**, with a thin dark edge so it shows on grass as well as stone. Both directions the same green. Orange
+    still means stuck.
+  - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Claude's pick: a
+    basket with bread and a lemon), and salted fish gets its own. Check everywhere the old one is used: `track.json`
+    icons, `ui.json`, the Production screen, the Map panel. Leave what right-clicking food does as it is, and ask
+    Adam in the handoff.
+  - *Done when* a rule test covers maker to store, maker straight to stall, workshop inputs, three lines joining and
+    two ways on one lane; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
+    by side and readable, from a normal playing height.
+
+- [ ] **L2 · Live fish: the rules** (built and tested, switch off)
+  - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
+    the game is exactly as before.
+  - **The catch** is at the fishing house when its boats land, not at the start of the day. The family feeds itself
+    first, as now (`own_quiet`).
+  - **A load is a real thing**: the good, how many, who carries it, where from, where to, the way it takes, and when it
+    left. Fish comes off the source when the load leaves and goes on to the next place when it arrives.
+  - **Carriers are shared with the old daily sum.** Work done for live fish comes off the same day's allowance in
+    `Carrying`. Never spend it twice, and never carry one fish both ways. Keep the present rules: own hands, locked
+    mules, food first, carts only where there are no steps, the changeover at the store house.
+  - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (porter
+    2, mule 6, cart 15) and are tuned in L4.
+  - **The stall** sells only what it holds. A family in reach takes fish once it is there. It does not have to walk it
+    home (Claude's pick, as players describe Manor Lords). The daily selling cap per market still applies.
+  - **The larder.** Each family keeps up to one day's food at home (number in data). It eats from the larder, then
+    fills it from the stall. A family is hungry only when its meal comes due and both are empty. A new family starts
+    with a full larder. The larder must not count as a second kind of food on the same day, and must not let a level
+    2 or 3 family skip the kinds it needs.
+  - **Spoiling.** Fish still keeps one day (`keeps_days`). Fish still on the road at dusk finishes its trip and may be
+    sold the next day. Fish in a larder is fine until that family's next meal (Claude's picks).
+  - **The other foods stay on the old daily sum.** The two must join cleanly: a family fed by live fish is not fed
+    again as if it had none, and no fish is counted in both. Say in `DESIGN.md` how they join.
+  - **Everything else that touches fish** takes only what is truly there at that moment: sales at the maker's door in a
+    new town, the salting works' share, boat and land routes, the trade post. Tuna moves with fish, since it has the
+    same house and stall (Claude's pick; if that proves messy, leave tuna on the old sum and say so).
+  - **Lanes and buildings changing during the day** (Adam asked about this):
+    - A load already on its way **finishes its trip along the way it set out on**, even if that lane has just been
+      deleted. Nothing vanishes and nothing waits for tomorrow.
+    - Loads that have not left use the new lanes straight away.
+    - If no way is left, the fish waits where it is, marked as stuck in orange with the reason. If a lane is drawn
+      again the same day, it goes.
+    - If the store house or stall a load is going to is removed, the load goes to the nearest other one in reach, else
+      back where it came from.
+    - If the house it came from is gone or changes function, the load still arrives.
+  - **A redraw must not touch live fish.** `refresh()` runs many times a day; it must never restart the day, feed
+    anyone twice or move a load.
+  - **Saving.** Loads on the road, fish in each place and larders are saved and come back the same. Old saves open:
+    they start with full larders and no loads out.
+  - **Speed of the game.** Right at paused, slow and fast, and through the short night. The same game must give the
+    same result at slow and fast.
+  - **Cost.** Work only when something happens (a load leaves or arrives, a family eats), not every family every frame.
+    Remember ways already found until the lanes change. No new whole redraws.
+  - *Done when* a test counts every fish over 30 days (caught = eaten + spoiled + shipped + salted + still somewhere,
+    to the last fish), and there are tests for each lane and building case above, a save in the middle of a trip,
+    slow against fast, and the switch off matching v1.217.
+
+- [ ] **L3 · See it happen** (still behind the switch)
+  - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
+    they move together along the lane. Someone walking back empty has no number.
+  - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
+    blocks are fine for now.
+  - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the fishing
+    house what is waiting there. The same 9 fish must never show in two places, as they do today.
+  - The arrows stay, fainter, with the last full day's totals, so the whole day can be read at a glance (Claude's pick).
+  - A family's card says how many meals are in its larder, and where its last meal came from.
+  - The Production screen's fish graph and the top bar's food figure agree with the live counts.
+  - Keep it readable: when loads are close together, join their numbers or lift them apart.
+  - *Done when* pictures at several hours of one day show a load leaving the fishing house, the store house going up
+    when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
+
+- [ ] **L4 · Test it, tune it, turn it on**
+  - Play the same scripted games with the switch off and on: one town, two towns, three towns, 30 days each. Report
+    side by side: families fed, hungry families, fish spoiled, approval, coin, and the hour fish reaches the stall.
+  - Aim: a town laid out sensibly does about as well as before. A badly laid out one (far store house, no mules) does
+    worse, and the player can see why. Tune loads, speeds and the larder in data.
+  - Measure time per frame and the end-of-day pause, off and on, in the three-town game, plus a stress test with about
+    250 loads out. Aims: under 1 ms a frame of script more in the three-town game, and the end-of-day pause no more
+    than 5% longer. These are cloud numbers, so say so. Add live fish as a named part in the freeze log, so Adam's own
+    PC can be measured.
+  - Turn the switch **on** only if every fish is accounted for and the tests pass. If not, leave it off, publish, and
+    say plainly what is wrong.
+
+---
+
+## End
+**Stop after L4.** Do not start the next food. Adam wants to play it first.
+
+Write a handoff in `claude/` and ask Adam to copy it to the project: what was done, what got worse, the side by side
+tables, and tick-box questions in plain words with pictures, including:
+- Is live fish fun, and does it feel fair?
+- Is one day in the larder right?
+- Should families walk to the stall and carry their own food home?
+- What should right-clicking food do: show fish as now, open a short list of foods, or nothing?
+- Which goods next: the other foods, workshops, stone and building materials, or boats?
+- Roughly how many chunks the rest would take, now that fish is done.
+- Every "Claude's pick" above.
