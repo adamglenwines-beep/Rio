@@ -84,17 +84,24 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (porter
     2, mule 6, cart 15) and are tuned in L4.
   - **The stall** sells only what it holds. The daily selling cap per market still applies.
-  - **Families walk their fish home** (Adam). A household is two adults, and usually two children. One adult works and
-    the other runs the home, as agreed on 10 Dec (`claude/playable-plan.md`).
-    - The second adult does the shopping, one trip a day (Adam said yes). Children do not carry.
-    - A porter is the working adult of a family with no trade. The second adult of that family shops, and is not a
-      second porter.
+  - **Who does what in a home** (Adam, 15 Dec; this replaces the older rule that the second adult carries the catch).
+    Every household is **2 adults and 2 children**, with no exceptions for now. Children do not work, carry or shop.
+    - **Person 1 works**: gets the good, carries it to the drop-off (the store house in reach, else straight to the
+      stall), and goes home.
+    - **Person 2 runs the home**: fetches water, and walks to the stalls and back with what the family needs.
+    - In a plain home person 1 is a porter for the town, or sells at a stall. Person 2 is never a second porter.
+    - **In this run only fish is live.** So: in a fishing house, person 1 fishes, then carries the catch when the boat
+      lands. In every home that does not fish, person 2 walks the fish home. Keep the water trips as they are.
+    - Give person 1 of a fishing house a basket for one gozzo's catch (5 fish, in data), so one boat is one trip
+      (Claude's pick). Porters still carry 2.
+    - Mules and porters may collect from the maker's house as today, in the present carrying order.
+    - Write the rules for person 1 and person 2 so other trades can use them later without being rewritten.
+  - **Families walk their fish home** (Adam), one trip a day (Adam).
     - The shopper leaves only when the larder has room and the stall in reach holds fish not already spoken for. The
       fish is set aside when they leave, so nobody walks to an empty stall.
     - The fish leaves the stall when they pick it up, and is in the larder only when they get home.
     - If nothing is in stock, they wait at home and go when some arrives. First to set out is first served.
-    - In a fishing family the second adult carries the catch, and the family eats its own fish, so it does no fish
-      shopping. In a family that staffs a stall, one adult sells and the other shops.
+    - A fishing family eats its own fish, so its person 2 does no fish shopping.
     - Shopping does not use up the town's carrying work, so porters carry as much as today.
     - Reach to the stall stays as it is. A shopper out when a lane is deleted finishes the trip, like any load.
   - **The larder.** Each family keeps up to one day's food at home (number in data). It eats from the larder, and
@@ -158,6 +165,17 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     PC can be measured.
   - Turn the switch **on** only if every fish is accounted for and the tests pass. If not, leave it off, publish, and
     say plainly what is wrong.
+
+---
+
+## Agreed for later goods (do not build in this run)
+- Person 1 of a woodcutter, quarry, lemon or other house spends the day getting the good, carrying it to the drop-off
+  and walking home. **Distance costs work**: a far drop-off means less made, so a near store house pays off (Adam: "I
+  like it").
+- Mules and porters can collect from the maker, so person 1 keeps working (Adam: "good").
+- Person 2 may visit several stalls in one trip (Adam: "yes").
+- Maybe: one food stall selling several foods (two kinds of fish and lemons, say), so it is one stop. To be decided by
+  play testing, and possibly by Claude crunching the numbers (Adam).
 
 ---
 
