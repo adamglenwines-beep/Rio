@@ -1024,6 +1024,12 @@ should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
 
+**For Adam to review at the end of this run (do not build in this run; carry this paragraph into the handoff):** a
+tidy-up of the Test tools switches (Adam, 15 Dec: "We have a lot of toggles now. I think a lot of them can be
+removed"). There are about 50 in the "Test tools +" list. In the handoff, list every switch in three short groups for
+him to tick: safe to remove with the feature left on for good, useful for testing so keep, and too new to judge until
+he has played with it. Removing them will not make the game noticeably faster; it makes the panel and the code simpler.
+
 **For the next roadmap, to discuss with Adam first (do not build in this run):** an overhaul of warehouses, carts
 and mules and locking them to workplaces (Adam, 14 Dec). It includes a fault he saw: `movers.gd` draws a cart for
 every delivery that could go by cart, without counting carts, so a town with one cart shed shows three carts at
