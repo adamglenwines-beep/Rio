@@ -22,6 +22,7 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 `claude/speed-review.md` first. Update `DESIGN.md` where a decision changes.
 
 - **Only fish goes live in this run.** Do not move any other food, workshops, stone, wood or boat routes over.
+- Old branches called `run/L1` to `run/L4` may exist from 12 Dec. Name this run's branches `run/live-L1` and so on.
 - **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
 - The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
   and do not let it hide one.
@@ -52,15 +53,18 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     *seller's* home (`st.seller` in `track_facts`). Start it at the house that made the goods.
   - **Workshops.** Draw the store house to each workshop for what it used that day, such as clay to the potter.
   - **Follow the lanes.** Arrows keep to the lanes and paving really used. Adam says this matters most. No free curves.
-  - **Join what goes the same way.** Several makers' thin lines join into one thicker arrow where they meet on the same
-    stretch, and it splits again where the ways part. The joined stretch shows the total (three fishing houses of 10:
-    one arrow, 30). Do not repeat each house's own number on its thin line; its mark already says "makes 10 a day".
+  - **Routes with a shared destination feed into each other like tributaries into a river.** Three fishing houses' thin
+    lines run along their own lanes, meet, and become one thicker arrow to the store house. The other way round, one
+    arrow splits where the ways part.
+  - **No numbers on the arrows** (Adam). An arrow only shows the way and the direction. Remove the amount drawn on it
+    today. Amounts belong to the goods: on the marks at houses, store houses and stalls, and from L3 on each load as
+    it moves.
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
   - **Green**, with a thin dark edge so it shows on grass as well as stone. Both directions the same green. Orange
     still means stuck.
-  - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Claude's pick: a
-    basket with bread and a lemon), and salted fish gets its own. Check everywhere the old one is used: `track.json`
+  - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Adam: a
+    fish, a lemon and wine together, so it must still look different from the plain fish picture at bar size), and salted fish gets its own. Check everywhere the old one is used: `track.json`
     icons, `ui.json`, the Production screen, the Map panel. Leave what right-clicking food does as it is, and ask
     Adam in the handoff.
   - *Done when* a rule test covers maker to store, maker straight to stall, workshop inputs, three lines joining and
@@ -79,10 +83,20 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     mules, food first, carts only where there are no steps, the changeover at the store house.
   - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (porter
     2, mule 6, cart 15) and are tuned in L4.
-  - **The stall** sells only what it holds. A family in reach takes fish once it is there. It does not have to walk it
-    home (Claude's pick, as players describe Manor Lords). The daily selling cap per market still applies.
-  - **The larder.** Each family keeps up to one day's food at home (number in data). It eats from the larder, then
-    fills it from the stall. A family is hungry only when its meal comes due and both are empty. A new family starts
+  - **The stall** sells only what it holds. The daily selling cap per market still applies.
+  - **Families walk their fish home** (Adam). A household is two adults, and usually two children. One adult works and
+    the other runs the home, as agreed on 10 Dec (`claude/playable-plan.md`).
+    - The details here are Claude's picks: the second adult does the shopping; one trip a day; children do not carry.
+    - The shopper leaves only when the larder has room and the stall in reach holds fish not already spoken for. The
+      fish is set aside when they leave, so nobody walks to an empty stall.
+    - The fish leaves the stall when they pick it up, and is in the larder only when they get home.
+    - If nothing is in stock, they wait at home and go when some arrives. First to set out is first served.
+    - In a fishing family the second adult carries the catch, and the family eats its own fish, so it does no fish
+      shopping. In a family that staffs a stall, one adult sells and the other shops.
+    - Shopping does not use up the town's carrying work, so porters carry as much as today.
+    - Reach to the stall stays as it is. A shopper out when a lane is deleted finishes the trip, like any load.
+  - **The larder.** Each family keeps up to one day's food at home (number in data). It eats from the larder, and
+    the shopper fills it again. A family is hungry only when its meal comes due and both are empty. A new family starts
     with a full larder. The larder must not count as a second kind of food on the same day, and must not let a level
     2 or 3 family skip the kinds it needs.
   - **Spoiling.** Fish still keeps one day (`keeps_days`). Fish still on the road at dusk finishes its trip and may be
@@ -100,7 +114,8 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
       again the same day, it goes.
     - If the store house or stall a load is going to is removed, the load goes to the nearest other one in reach, else
       back where it came from.
-    - If the house it came from is gone or changes function, the load still arrives.
+    - If the house it came from is gone or changes function, the load still arrives. A shopper whose home is gone puts
+      the fish back on the stall.
   - **A redraw must not touch live fish.** `refresh()` runs many times a day; it must never restart the day, feed
     anyone twice or move a load.
   - **Saving.** Loads on the road, fish in each place and larders are saved and come back the same. Old saves open:
@@ -120,7 +135,10 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     blocks are fine for now.
   - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the fishing
     house what is waiting there. The same 9 fish must never show in two places, as they do today.
-  - The arrows stay, fainter, with the last full day's totals, so the whole day can be read at a glance (Claude's pick).
+  - **The number travels with the goods** (Adam). At any moment a load's number may be on the first, second, third or
+    last stretch of its arrow. The arrow itself never carries a number.
+  - Shoppers show too, walking home with a 1. Draw them smaller or quieter than the mules and carts, so dozens of them
+    do not hide the big loads (Claude's pick).
   - A family's card says how many meals are in its larder, and where its last meal came from.
   - The Production screen's fish graph and the top bar's food figure agree with the live counts.
   - Keep it readable: when loads are close together, join their numbers or lift them apart.
@@ -133,7 +151,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - Aim: a town laid out sensibly does about as well as before. A badly laid out one (far store house, no mules) does
     worse, and the player can see why. Tune loads, speeds and the larder in data.
   - Measure time per frame and the end-of-day pause, off and on, in the three-town game, plus a stress test with about
-    250 loads out. Aims: under 1 ms a frame of script more in the three-town game, and the end-of-day pause no more
+    250 loads and shoppers out. Aims: under 1 ms a frame of script more in the three-town game, and the end-of-day pause no more
     than 5% longer. These are cloud numbers, so say so. Add live fish as a named part in the freeze log, so Adam's own
     PC can be measured.
   - Turn the switch **on** only if every fish is accounted for and the tests pass. If not, leave it off, publish, and
@@ -148,7 +166,7 @@ Write a handoff in `claude/` and ask Adam to copy it to the project: what was do
 tables, and tick-box questions in plain words with pictures, including:
 - Is live fish fun, and does it feel fair?
 - Is one day in the larder right?
-- Should families walk to the stall and carry their own food home?
+- Do the walks home work: is it clear who is shopping, and do far houses suffer too much or not enough?
 - What should right-clicking food do: show fish as now, open a short list of foods, or nothing?
 - Which goods next: the other foods, workshops, stone and building materials, or boats?
 - Roughly how many chunks the rest would take, now that fish is done.
