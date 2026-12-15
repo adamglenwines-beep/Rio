@@ -14,6 +14,7 @@ func check(what: String, ok: bool) -> void:
 
 
 func _init() -> void:
+	load("res://scripts/trades.gd").fleet_off = true   # F2 (v1.212): these checks hold the rule before it (a gozzo for every fishing family); the new rule has tests/fleet_test.gd
 	Boatyard.ready()
 	Boatyard.on = true
 	var G: Dictionary = Boatyard.cfg.build.gozzo

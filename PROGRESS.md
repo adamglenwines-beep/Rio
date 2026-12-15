@@ -3525,6 +3525,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.212 · Leudos and tuna (F2)
+
+- `trades.json` fishing `fleet` (boats by families, crew, catch, level_most 4, words), tuna good, the fish
+  stall's `also`; `trades.gd` `fleet_of`, `level_most`, `fleet_words`, a second pass per house for tuna,
+  a stall counting a second good with the same seller; `households.gd` `trade_capped`; card line and
+  banner; leudos drawn (`boats.leudo` in trades.json).
+- All rule test files 0 failed; `fleet_test.gd` 47 checks; `--f2test` PASS in a window.
+- **What got worse / to tune next:** leudos crowd the dock and the other boats in the picture; a house
+  gets its leudo for nothing until F3; more food again (a level 4 house now feeds 20 + 10 tuna); the
+  window tests that hang on the scripted town's timing were not all run again.
+
 ### v1.211 · The fish graph shows what is left over (F1)
 
 - `trades.json` fishing `own_quiet`; `trades.gd` catches the family's own share besides `feeds`;

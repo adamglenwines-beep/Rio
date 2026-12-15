@@ -926,7 +926,7 @@ rules.
   - The same at every level: a level N house feeds its N families quietly first.
   - Crew families eat their own catch, tuna included. They never sell it to the market and buy it back.
 
-- [ ] **F2 · Fishing houses stop at level 4, and the boats change with the level.**
+- [x] **F2 · Fishing houses stop at level 4, and the boats change with the level.** (v1.212)
   - Fishing houses reach level 4 at most. Other houses keep level 5.
   - Level 1: 1 gozzo. Level 2: 2 gozzos. Level 3: 1 gozzo and 1 leudo (two families crew the leudo). Level 4:
     2 leudos.

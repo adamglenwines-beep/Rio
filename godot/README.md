@@ -2620,6 +2620,26 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.212 · Leudos and tuna (15 Dec 2026; carrying and markets plan, F2)
+
+- **Fishing houses stop at level 4.** Other houses keep level 5. The card of a level 4 fishing house says
+  "This fishing house is at level 4, the highest a fishing house reaches".
+- **The boats change with the level:** 1 family: 1 gozzo; 2: 2 gozzos; 3: 1 gozzo and 1 leudo (two
+  families crew the leudo); 4: 2 leudos. The card shows the house's boats ("Its boats: 1 gozzo and 1 leudo.
+  Each leudo also brings 5 tuna a day."), and the leudos lie off the shore beside the gozzos.
+- **Tuna is a new food,** sold at the fish stall by the same seller. A gozzo catches 5 fish, a leudo 10
+  fish and 5 tuna: level 1 gives 5 fish, 2 gives 10, 3 gives 15 fish and 5 tuna, 4 gives 20 fish and 10
+  tuna. The house's own families eat of its own fish and tuna quietly and never buy them back.
+- Only the house's gozzos are taken from the town's boats. A leudo belongs to the house (how it is paid
+  for and built is F3, next); for now a house simply has one when it reaches level 3.
+- Tuna can go by sea route and to the trade post (sells for 1 coin).
+- In the scripted game on day 60: one fishing house at level 4 and two at level 3; the leudos brought 30
+  tuna, of which the crews ate 10 and 20 were sold.
+- **Off switch:** `fleet.on` in `data/trades.json` (fishing), or the flag `--nofleet`.
+- Tests: `tests/fleet_test.gd` (47 checks); the old boatyard checks are pinned to the off switch. Window
+  test `--f2test`: the fishing house's card opened by a click. Picture: `docs/progress/v1.212/`.
+- `godot-web/index.pck` is 69824684 bytes of the 104,857,600 allowed.
+
 ## v1.211 · The fish graph shows what is left over (15 Dec 2026; carrying and markets plan, F1)
 
 - **A fishing family now feeds itself first, quietly, on top of its catch.** A gozzo's 5 fish are all left
