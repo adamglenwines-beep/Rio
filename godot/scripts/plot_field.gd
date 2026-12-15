@@ -4002,9 +4002,12 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				continue
 			var sat: Vector2 = services[idx[int(st.service)]].at
 			F.stalls.append({"at": sat, "stock": int(st.stock), "sold": int(st.sold)})
-			var own := int(st.stock) - int(st.get("from_store", 0)) - int(st.get("from_stock", 0)) - int(st.get("brought", 0))
-			if str(st.get("seller", "")) != "" and at_of.has(str(st.seller)) and own > 0:
-				F.hauls.append({"path": track_way(at_of[str(st.seller)], sat), "n": own})
+		for tr in work.get("trips", []):                     # live goods L1: each maker's trip, from the house that made the goods to the store house or stall it went to
+			if Records.day_key(str(tr.good)) != key or not at_of.has(str(tr.id)):
+				continue
+			var si := int(tr.get("store", tr.get("stall", -1)))
+			if si >= 0 and si < idx.size():
+				F.hauls.append({"path": track_way(at_of[str(tr.id)], services[idx[si]].at), "n": int(tr.n), "kind": "store" if tr.has("store") else "stall"})
 		for so in work.get("stores", []):
 			if int(so.service) >= idx.size():
 				continue
@@ -4030,6 +4033,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 			if str(qk).get_slice("/", 1) == key and int(queue[qk]) > 0 and at_of.has(str(qk).get_slice("/", 0)):
 				F.queue.append({"at": at_of[str(qk).get_slice("/", 0)], "n": int(queue[qk])})
 				waiting[str(qk).get_slice("/", 0)] = int(queue[qk])
+		F.hauls.append_array(Track.input_hauls(spot, F.users, track_way))   # live goods L1: the store to each workshop (clay to the potter)
 		for id in made_at:                                    # what the makers' houses sent to the town's store
 			var went := int(made_at[id]) - int(waiting.get(id, 0))
 			if went > 0 and at_of.has(id):

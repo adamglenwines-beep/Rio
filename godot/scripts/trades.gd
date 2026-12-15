@@ -255,7 +255,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 	ready()
 	Households.ready()
 	var out := {"fed": {}, "jobs": {}, "boats": {}, "stalls": [], "caught": 0, "eaten_at_home": 0, "carried": 0,
-		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}, "why": [], "makers": [], "users": []}   # P1: `why` = every maker, stall or store that stood idle or held back: [{"good", "reason", "n", "words", "at", "id"}]
+		"no_stall": 0, "sold": 0, "left": 0, "supplied": {}, "goods": {}, "made": {}, "had": {}, "used": {}, "idle": {}, "why": [], "makers": [], "users": [], "trips": []}   # live goods L1: trips = [{id (maker house), good, n, store or stall (index in town.services)}]; P1: `why` = every maker, stall or store that stood idle or held back: [{"good", "reason", "n", "words", "at", "id"}]
 	# G4: a trade with `uses` {"good", "each"} takes that much of a stored good from the town's
 	# stock (town.stock) for each family that works; with none left the family stands idle.
 	# `used` = {stored good: used today}; `idle` = {trade: families with nothing to work with}.
@@ -652,6 +652,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
 			stores[store].carriers += 1
 			G.carried += spare
+			if spare > 0:                                       # live goods L1: each trip, for the map's arrows
+				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
 		elif to < 0:
 			G.no_stall += spare
 			if spare > 0:
@@ -661,6 +663,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
 			G.carried += spare
+			if spare > 0:
+				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "stall": int(stalls[to].service)})
 	# 2b. each store passes what it holds to the stalls it supplies, shared evenly (A2)
 	for st in stores:
 		for good in st.stock:

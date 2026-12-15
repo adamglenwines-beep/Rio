@@ -158,6 +158,12 @@ def MAT(name):
         "ribbon": lambda: flat("i_ribbon", (0.78, 0.16, 0.14), rough=0.5),
         "warn": lambda: flat("i_warn", (0.98, 0.62, 0.10), rough=0.5),
         "warn_ink": lambda: flat("i_warn_ink", (0.10, 0.08, 0.07), rough=0.6),
+        # live goods L1: the food picture (fish, lemon, wine) and salted fish
+        "lemon": lambda: flat("i_lemon", (0.98, 0.84, 0.16), rough=0.45),
+        "bottle": lambda: flat("i_bottle", (0.10, 0.30, 0.14), rough=0.15, metallic=0.1),
+        "wine_label": lambda: flat("i_wlabel", (0.95, 0.90, 0.76), rough=0.7),
+        "cork": lambda: flat("i_cork", (0.62, 0.44, 0.26), rough=0.8),
+        "salt": lambda: flat("i_salt", (0.96, 0.96, 0.94), rough=0.9),
     }
     return T[name]()
 
@@ -779,3 +785,52 @@ def warning_sign():
     prism("warn", [(-w / 2 * k, 0.0), (w / 2 * k, 0.0), (0, h * k)], -0.10, -0.06, m=TR((0, 0, 0.12 + h * 0.068)), bevel=0.02)
     box("warn_ink", (-0.075, -0.15, 0.62), (0.075, -0.10, 1.12), bevel=0.02)
     sphere("warn_ink", 0.09, m=TR((0, -0.12, 0.44), scale=(1, 0.4, 1)))
+
+
+def _move_new(before, m):
+    """Bake a transform into every object made since `before` (a set of objects)."""
+    bpy.context.view_layer.update()
+    for o in [o for o in bpy.data.objects if o not in before and o.type == "MESH"]:
+        o.data = o.data.copy()
+        o.data.transform(m @ o.matrix_world)
+        o.matrix_world = Matrix.Identity(4)
+
+
+def lemon(m=None):
+    """One lemon: a stretched sphere with a small nub at each end, and a leaf."""
+    m = m or Matrix.Identity(4)
+    sphere("lemon", 0.06, m=m @ TR((0, 0, 0.052), scale=(1.35, 1, 0.9)))
+    sphere("lemon", 0.016, m=m @ TR((0.083, 0, 0.052)))
+    sphere("leaf", 0.03, m=m @ TR((-0.07, 0.03, 0.09), (0, 0.3, 0.6), scale=(1.6, 0.6, 0.15)))
+
+
+def wine_bottle(m=None):
+    """An upright dark green wine bottle with a cork and a pale label."""
+    m = m or Matrix.Identity(4)
+    prof = [(0.0, 0.0), (0.05, 0.0), (0.052, 0.01), (0.052, 0.17), (0.045, 0.2), (0.022, 0.24),
+            (0.018, 0.30), (0.0, 0.30)]
+    lathe("bottle", prof, m=m)
+    cyl("wine_label", 0.0535, 0.07, m=m @ TR((0, 0, 0.06)))
+    cyl("cork", 0.017, 0.025, m=m @ TR((0, 0, 0.295)))
+
+
+def food_trio():
+    """The town's food: a fish in front, a lemon and a wine bottle behind it (live goods L1)."""
+    before = set(bpy.data.objects)
+    fish()
+    _move_new(before, TR((0.0, -0.07, 0.0), (0, 0, 0.0), scale=0.82))
+    lemon(TR((0.10, 0.12, 0.0), (0, 0, 0.5)))
+    wine_bottle(TR((-0.10, 0.12, 0.0)))
+
+
+def salted_fish():
+    """Salted fish: a small staved keg heaped with white salt, two fish lying across its top."""
+    prof = [(0.0, 0.0), (0.13, 0.0), (0.15, 0.08), (0.13, 0.17), (0.0, 0.17)]
+    lathe("timber", prof)
+    for z in (0.025, 0.145):
+        torus("iron", 0.138, 0.007, m=TR((0, 0, z)))
+    sphere("salt", 0.125, m=TR((0, 0, 0.165), scale=(1, 1, 0.3)))
+    for k, (x, y, rz) in enumerate(((0.0, -0.04, 0.25), (0.02, 0.05, -0.2))):
+        before = set(bpy.data.objects)
+        fish()
+        _move_new(before, TR((x, y, 0.18 + 0.03 * k), (0, 0, rz), scale=0.62))

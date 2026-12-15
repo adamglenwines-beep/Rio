@@ -1,14 +1,16 @@
 {
- "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. merge_m = places within this many metres that say exactly the same are shown as one mark ('3 side by side, each:'), so marks over houses in a row do not pile up. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount.",
+ "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. merge_m = places within this many metres that say exactly the same are shown as one mark ('3 side by side, each:'), so marks over houses in a row do not pile up. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount. Live goods L1 (v1.218): loads on the move are green arrows along the lanes and paving they really use, with no number on them (the amounts are on the marks). Lines along the same stretch in the same direction join into one thicker arrow, like streams into a river; lines going opposite ways on one stretch sit side by side, each to the left of its own way, inside the 3 m lane. width: min, max and per (metres; min + per x the square root of the goods carried) and gap (between the two ways); edge = the thin dark rim, in metres; arrow_every = metres between arrow heads; arrow = head length, head_wide = head half-width as a share of the ribbon's width. colours.line = the green (both ways), colours.edge = the dark rim; orange (stuck) still means stuck.",
  "on": true,
- "no_track": ["coin"],
+ "no_track": [
+  "coin"
+ ],
  "icons": {
-  "fish": "food",
+  "fish": "fish",
   "lemons": "lemon_grower",
   "wine": "osteria",
   "clothing": "clothing_workshop",
   "fibre": "fibre_gatherer",
-  "salted_fish": "food",
+  "salted_fish": "salted_fish",
   "clay": "quarry"
  },
  "merge_m": 14.0,
@@ -18,17 +20,42 @@
  "font": 32,
  "outline": 11,
  "redraw_s": 0.5,
- "line_width": 1.3,
  "line_y": 0.7,
  "sea_y": 0.5,
- "arrow": 3.2,
+ "arrow": 2.4,
  "colours": {
-  "text": [1.0, 0.97, 0.88],
-  "stuck": [0.98, 0.66, 0.3],
-  "line": [1.0, 0.9, 0.35, 0.95],
-  "site": [0.7, 0.86, 1.0]
+  "text": [
+   1.0,
+   0.97,
+   0.88
+  ],
+  "stuck": [
+   0.98,
+   0.66,
+   0.3
+  ],
+  "line": [
+   0.36,
+   0.86,
+   0.34,
+   0.96
+  ],
+  "site": [
+   0.7,
+   0.86,
+   1.0
+  ],
+  "edge": [
+   0.05,
+   0.16,
+   0.06,
+   0.9
+  ]
  },
- "left_reasons": ["no_carrier", "out_of_reach"],
+ "left_reasons": [
+  "no_carrier",
+  "out_of_reach"
+ ],
  "words": {
   "many": "{k} side by side, each:",
   "maker": "makes {n} a day",
@@ -48,5 +75,14 @@
   "button_off": "Stop showing on the map",
   "layer": "Show a good",
   "none": "none"
- }
+ },
+ "width": {
+  "min": 0.45,
+  "max": 1.1,
+  "per": 0.12,
+  "gap": 0.2
+ },
+ "edge": 0.14,
+ "arrow_every": 14.0,
+ "head_wide": 0.9
 }

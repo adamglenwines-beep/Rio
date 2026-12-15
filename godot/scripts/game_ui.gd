@@ -1144,6 +1144,8 @@ func _track_fill() -> void:
 		b.name = "Track_" + k
 		b.text = Records.name_of(k).replace(" (placeholder)", "")
 		b.focus_mode = Control.FOCUS_NONE
+		if icon(Track.icon_of(k)) != null:                  # live goods L1: the good's own picture (fish only for fish)
+			set_icon(b, Track.icon_of(k), int(cfg.icons.bar))
 		b.pressed.connect(func():
 			Track.toggle(k)
 			_track_show())

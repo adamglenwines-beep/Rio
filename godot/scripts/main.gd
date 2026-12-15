@@ -1778,6 +1778,8 @@ func _ready() -> void:
 		if arg == "--trackfacts" and field and not Engine.has_meta("trk_f"):   # plan T3: with --freshstart: what tracking finds for every good in every town, and what making the marks costs
 			Engine.set_meta("trk_f", true)
 			_track_facts()
+		if arg.begins_with("--arrowshots=") and field:      # live goods L1 (v1.218): with --freshstart, under xvfb: fish shown on the map, Porto Vecchio's arrows in and out of its store house, with pictures
+			_arrow_shots(arg.trim_prefix("--arrowshots="))
 		if arg == "--tracktest" and field:                    # plan T3 (v1.203): with --freshstart (the whole scripted game), under xvfb: a good tracked on the map by input events
 			_track_test()
 		if arg == "--bartest" and field:                      # plan T1 (v1.201): with --freshstart (the whole scripted game), under xvfb (screen 1920x1080): the top bar by input events
@@ -11062,6 +11064,64 @@ func _track_frames(frames: int) -> Array:
 
 
 ## Plan T3 (v1.203): a good tracked on the map in a three-town game, by input events. --trackshots=<prefix>.
+## Live goods L1: Porto Vecchio's fish on the map, read from the arrows actually drawn: what goes into and out
+## of each store house, the two ways side by side, and pictures from a normal playing height.
+func _arrow_shots(dir: String) -> void:
+	if Engine.has_meta("arr_done"):
+		return
+	Engine.set_meta("arr_done", true)
+	var view: TrackView = field.track_view
+	field.set_tool("select")
+	field.close_picker()
+	field.show_town(0)
+	field.refresh(false)
+	field.game_ui.update()
+	for fr in 8:
+		await get_tree().process_frame
+	var out := PackedStringArray()
+	for key in ["fish", "clay", "stone"]:
+		Track.good = ""
+		Track.toggle(key)
+		view.build()
+		var t := Track.tally(view.last)
+		var rib: Array = view.last.get("ribbons", [])
+		var pairs := 0
+		for r in rib:
+			for o in rib:
+				if (o.a as Vector2) == (r.b as Vector2) and (o.b as Vector2) == (r.a as Vector2):
+					pairs += 1
+		out.append("%s: %d marks, %d loads, %d stretches drawn (%d with both ways side by side), %d arrow heads" % [key, int(t.marks), int(t.lines), rib.size(), pairs / 2, (view.last.get("heads", []) as Array).size()])
+		for ln in view.last.lines:
+			var p: PackedVector2Array = ln.path
+			out.append("  %s load of %d: from %s to %s, %d points along the lanes" % [str(ln.get("kind", "?")), int(ln.n), str(p[0].round()), str(p[-1].round()), p.size()])
+		if key != "fish":
+			continue
+		var store = null
+		for i in field.services.size():
+			var sv: Dictionary = field.services[i]
+			if int(sv.get("town", 0)) == 0 and str(sv.kind) == "store_house" and not sv.has("site"):
+				store = sv.at
+				break
+		var ins := 0
+		var outs := 0
+		for ln in view.last.lines:
+			var p: PackedVector2Array = ln.path
+			if store != null and p[-1].distance_to(store) < 1.0:
+				ins += 1
+			if store != null and p[0].distance_to(store) < 1.0:
+				outs += 1
+		out.append("Porto Vecchio's store house at %s: %d fish arrows in, %d out" % [str(store), ins, outs])
+		if store != null:
+			for d in [140.0, 70.0]:
+				await _in_look(store, d)
+				for fr in 10:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(dir + "fish-store-%d.png" % int(d))
+	print("\n".join(out))
+	print("ARROWSHOTS DONE")
+	get_tree().quit()
+
+
 func _track_test() -> void:
 	if Engine.has_meta("trk_done"):
 		return

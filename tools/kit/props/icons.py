@@ -212,7 +212,15 @@ def b_water():
 
 
 def b_food():
+    IM.food_trio()
+
+
+def b_fish():
     IM.fish()
+
+
+def b_salted_fish():
+    IM.salted_fish()
 
 
 def b_fuel():
@@ -504,8 +512,12 @@ ICONS = {
                  "new model: icon_models.family()", {}),
     "water": ("A", b_water, 20, 38, "A wooden bucket full of water with a rope handle",
               "new model: icon_models.bucket()", {}),
-    "food": ("A", b_food, 0, 62, "One large fish, head to the left", "new model: icon_models.fish()",
+    "food": ("A", b_food, 0, 40, "Food: a fish in front of a lemon and a wine bottle",
+             "new model: icon_models.food_trio()", {}),
+    "fish": ("A", b_fish, 0, 62, "One large fish, head to the left (fish only)", "new model: icon_models.fish()",
              {"roll": -30}),
+    "salted_fish": ("A", b_salted_fish, 20, 40, "A small keg heaped with salt, two fish lying across it",
+                    "new model: icon_models.salted_fish()", {}),
     "fuel": ("A", b_fuel, 25, 24, "A small upright bundle of split firewood tied with two cords",
              "new model: icon_models.firewood_bundle()", {}),
     "faith": ("A", b_faith, 28, 14, "A stone roadside cross on a stepped plinth",

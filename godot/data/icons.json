@@ -56,8 +56,28 @@
         96,
         96
       ],
-      "shows": "One large fish, head to the left",
+      "shows": "Food: a fish in front of a lemon and a wine bottle",
+      "from": "new model: icon_models.food_trio()"
+    },
+    "fish": {
+      "file": "res://ui/icons/fish.png",
+      "master": "godot/ui/icons/master/fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "One large fish, head to the left (fish only)",
       "from": "new model: icon_models.fish()"
+    },
+    "salted_fish": {
+      "file": "res://ui/icons/salted_fish.png",
+      "master": "godot/ui/icons/master/salted_fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A small keg heaped with salt, two fish lying across it",
+      "from": "new model: icon_models.salted_fish()"
     },
     "fuel": {
       "file": "res://ui/icons/fuel.png",

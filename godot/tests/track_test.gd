@@ -34,7 +34,7 @@ func _init() -> void:
 	Track.off = true
 	ok(Track.toggle("stone") == "" and not Track.can("stone"), "--notrack: nothing can be tracked")
 	Track.off = false
-	ok(Track.icon_of("stone") == "stone" and Track.icon_of("fish") == "food", "a good with no picture of its own borrows one")
+	ok(Track.icon_of("stone") == "stone" and Track.icon_of("lemons") == "lemon_grower" and Track.icon_of("fish") == "fish", "a good with no picture of its own borrows one; fish has its own (live goods L1)")
 	# Adam's case: a fishing house whose 3 spare fish never leave it
 	var R := {"no_carrier": "waiting for a carrier", "no_boat": "no boat", "out_of_reach": "out of reach"}
 	var house := Vector2(10, 10)
