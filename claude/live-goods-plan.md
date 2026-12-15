@@ -86,7 +86,9 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - **The stall** sells only what it holds. The daily selling cap per market still applies.
   - **Families walk their fish home** (Adam). A household is two adults, and usually two children. One adult works and
     the other runs the home, as agreed on 10 Dec (`claude/playable-plan.md`).
-    - The details here are Claude's picks: the second adult does the shopping; one trip a day; children do not carry.
+    - The second adult does the shopping, one trip a day (Adam said yes). Children do not carry.
+    - A porter is the working adult of a family with no trade. The second adult of that family shops, and is not a
+      second porter.
     - The shopper leaves only when the larder has room and the stall in reach holds fish not already spoken for. The
       fish is set aside when they leave, so nobody walks to an empty stall.
     - The fish leaves the stall when they pick it up, and is in the larder only when they get home.
