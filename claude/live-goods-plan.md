@@ -12,7 +12,8 @@ Live when this was written: v1.217 · Country cottages. Fetch first and build on
 - **Start with fish only.** He plays it, then decides whether the other goods follow.
 - **A small larder in each home**, so one late mule does not leave a family hungry.
 - **Numbers that move with the goods** along the lanes, so he can watch them being carried.
-- **Arrows he can read**: along the lanes used, side by side, never on top of each other, in green.
+- **Arrows he can read**: along the lanes used, side by side, never on top of each other, coloured by how quick the
+  trip is.
 
 ## Rules for the run
 The same as `claude/carrying-and-markets-plan.md`, `claude/follow-on-run-plan.md` and `claude/run-plan.md`
@@ -30,6 +31,12 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 - **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
 - The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
   and do not let it hide one.
+
+**Started already:** most of L1 is on the side branch `claude/upbeat-hopper-k37mfu` (arrow rules, missing trips, new
+pictures, tests). Build on it. Its arrows cannot be read yet: the heads are barely wider than the line and the two
+directions look like one band. The picture run hung only because `--play` was missing. This works in a cloud session in
+under 10 minutes (Godot 4.7.2); keep the slash at the end of the folder, and add this to `claude/engine-facts.md`:
+`xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
 
 ## How it works today (read from the code at v1.217)
 - `Trades.work` (`scripts/trades.gd`) settles a whole day in one sum: catch, carrying, stalls, who is fed. It runs
@@ -65,14 +72,26 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1,
     it moves.
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
-  - **Green**, with a thin dark edge so it shows on grass as well as stone. Both directions the same green. Orange
-    means stuck for now (L1b turns it red).
+  - **The look** (Adam, 16 Dec, after Corsair Cove; pictures `docs/progress/live-goods/arrow-look-green.jpg` and
+    `arrow-look-yellow.jpg`; match them):
+    - A thin bright line with a pale edge and a faint dark outline, so it shows on stone, grass and water. A makers' own
+      line is thinner, a joined one a little thicker. Keep both directions with a clear gap inside the 3 m lane.
+    - Small dark chevrons all along it, pointing the way the goods go, and one large arrowhead at the end, much wider
+      than the line. The direction must be plain at once from a normal playing height and from high up.
+    - The store house, stalls and workshops in use get a soft white outline.
+  - **The colour says how quick the trip is** (Adam: "green yellow red please"): **green quick, yellow slow, red very
+    slow.** It is measured on the way really walked, climbing included, one way. Start with green up to 80 effort, yellow
+    up to 160, red beyond (reach is 220); numbers in data, Claude's pick. A joined stretch takes the average of its
+    trips, weighted by how much each carries; each maker's own line keeps its own colour (Claude's pick). From L2 use
+    the real trip time for live goods, and from L3 count the rowing ashore too.
+    - A red **line** means a very slow trip. A red **number** means something is wrong (L1b). Stuck goods have no line.
+    - The building's card says it in words, such as "Fish to the store house: slow, a long walk with steps".
   - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Adam: a
     fish, a lemon and wine together, so it must still look different from the plain fish picture at bar size), and salted fish gets its own. Check everywhere the old one is used: `track.json`
     icons, `ui.json`, the Production screen, the Map panel. Leave what right-clicking food does as it is, and ask
     Adam in the handoff.
   - *Done when* a rule test covers maker to store, maker straight to stall, workshop inputs, three lines joining and
-    two ways on one lane; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
+    two ways on one lane, and a quick, a slow and a very slow trip; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
     by side and readable, from a normal playing height.
 
 - [ ] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
