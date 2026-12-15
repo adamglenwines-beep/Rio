@@ -40,7 +40,7 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 
 ## The order
 L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 build live fish behind a switch that is
-**off**. L4 tests it and turns it on.
+**off**. L2b makes the harbour matter. L4 tests it all and turns it on. Order: L1, L2, L2b, L3, L4.
 
 ---
 
@@ -74,15 +74,28 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
 - [ ] **L2 · Live fish: the rules** (built and tested, switch off)
   - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
     the game is exactly as before.
-  - **The catch** is at the fishing house when its boats land, not at the start of the day. The family feeds itself
-    first, as now (`own_quiet`).
+  - **The catch lands where the boat parks** (Adam), not at the house: on its ramp, or ashore from its mooring (berths
+    come in L2b). It is carried from there. The family keeps its own share first, as now (`own_quiet`).
+  - **Boats go out and come home earlier** (Adam): out at about 4:00, home between about 12:00 and 14:30, spread out.
+    Today they leave at about 8:15 and are home between about 15:00 and 17:40, too late to carry and sell. The trip now
+    starts in the night before, across the turn of the day; anchovy boats already cross it (`night_boats`). Anchovy
+    boats keep their own hours. This applies only with the switch on, so that off matches v1.217.
   - **A load is a real thing**: the good, how many, who carries it, where from, where to, the way it takes, and when it
     left. Fish comes off the source when the load leaves and goes on to the next place when it arrives.
   - **Carriers are shared with the old daily sum.** Work done for live fish comes off the same day's allowance in
     `Carrying`. Never spend it twice, and never carry one fish both ways. Keep the present rules: own hands, locked
     mules, food first, carts only where there are no steps, the changeover at the store house.
-  - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (a
-    porter is now 3, see below; mule 6, cart 15) and are tuned in L4.
+  - **Loads for one trip** (Adam; in data): a person **3**, a mule **8**, a cart **20**. Change `per_trip` in `movers.json`
+    too, so every good is drawn with the same loads. A carrier is busy until it is back. Speeds start from
+    `movers.json`. The daily carrying allowances in `carrying.json` stay as they are.
+  - **Mules and carts try not to leave part full** (Adam: in Foundation it drove him mad when someone crossed the map for
+    1 of 5). They wait where they load, and leave when the first of these is true (the list is Claude's pick):
+    - they are full;
+    - no more of that good is expected there today;
+    - they have waited the longest allowed time (start at 1 game hour, in data);
+    - the stall they serve is empty and families are waiting.
+    While waiting they may top up from another boat or house close by that is going the same way. When choosing a job,
+    prefer a fuller load over a nearer small one. People on foot do not wait: person 1 takes 3, then the 2 left over.
   - **The stall** sells only what it holds. The daily selling cap per market still applies.
   - **Who does what in a home** (Adam, 15 Dec; this replaces the older rule that the second adult carries the catch).
     Every household is **2 adults and 2 children**, with no exceptions for now. Children do not work, carry or shop.
@@ -108,8 +121,9 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     the shopper fills it again. A family is hungry only when its meal comes due and both are empty. A new family starts
     with a full larder. The larder must not count as a second kind of food on the same day, and must not let a level
     2 or 3 family skip the kinds it needs.
-  - **Spoiling.** Fish still keeps one day (`keeps_days`). Fish still on the road at dusk finishes its trip and may be
-    sold the next day. Fish in a larder is fine until that family's next meal (Claude's picks).
+  - **Spoiling.** Fish stays fresh until the **end of the day after it is landed** (Adam agreed), wherever it is: so a
+    poor harbour means late fish, not wasted fish. Oldest is sold first. Fish still on the road at dusk finishes its
+    trip. Fish in a larder is fine until that family's next meal (Claude's pick).
   - **The other foods stay on the old daily sum.** The two must join cleanly: a family fed by live fish is not fed
     again as if it had none, and no fish is counted in both. Say in `DESIGN.md` how they join.
   - **Everything else that touches fish** takes only what is truly there at that moment: sales at the maker's door in a
@@ -137,13 +151,33 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     to the last fish), and there are tests for each lane and building case above, a save in the middle of a trip,
     slow against fast, and the switch off matching v1.217.
 
+- [ ] **L2b · The harbour matters** (still behind the switch)
+  - Adam's idea, from his drawing: where you park boats and how you build the harbour decides how much walking there is.
+    Three ways to park, worst to best:
+    1. **At anchor** (free). The catch is rowed ashore first, which takes time (in data), then carried.
+    2. **On a boat ramp.** One boat a ramp. No rowing; carried from the top of the ramp.
+    3. **At a berth** on a dock or pier. Carried along the deck. A well-placed dock has a store house right beside it,
+       so trips are very short, and a mule or cart can load at the boat and empty several boats in one trip.
+  - **Fishing boats may use berths.** Today they never do. Trading and outpost boats have first claim, so no route that
+    works now starts to wait; fishing boats take the berths left over (Claude's pick). The water depth rule holds.
+  - **The game picks each boat's parking spot**: the free one, in landing reach of its house, with the quickest way to a
+    drop-off. It is worked out again when a dock, pier, ramp, store house or lane changes, never while a boat is out. The
+    player choosing is for later.
+  - **Mules and carts may go on to docks and piers** that join a lane; carts only where there are no steps.
+  - **The dockhouse is a drop-off**, as it is already a store in the rules.
+  - Remove the present loss of a fish for a house with no dock near (`feeds_no_dock`) while the switch is on: the longer
+    carry is now the cost (Claude's pick).
+  - The boat is drawn where it parks. A click on a fishing house says where its boat parks and how far the drop-off is.
+  - *Done when* a test and pictures show the same three fishing houses with anchored boats, with ramps, and with a dock
+    beside a store house, with the hour the last fish reaches the store in each; and the dock is clearly the quickest.
+
 - [ ] **L3 · See it happen** (still behind the switch)
   - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
     they move together along the lane. Someone walking back empty has no number.
   - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
     blocks are fine for now.
-  - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the fishing
-    house what is waiting there. The same 9 fish must never show in two places, as they do today.
+  - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the landing
+    place what is waiting there. The same 9 fish must never show in two places, as they do today.
   - **The number travels with the goods** (Adam). At any moment a load's number may be on the first, second, third or
     last stretch of its arrow. The arrow itself never carries a number.
   - Shoppers show too, walking home with a 1. Draw them smaller or quieter than the mules and carts, so dozens of them
@@ -151,7 +185,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - A family's card says how many meals are in its larder, and where its last meal came from.
   - The Production screen's fish graph and the top bar's food figure agree with the live counts.
   - Keep it readable: when loads are close together, join their numbers or lift them apart.
-  - *Done when* pictures at several hours of one day show a load leaving the fishing house, the store house going up
+  - *Done when* pictures at several hours of one day show a load leaving the boat, the store house going up
     when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
 
 - [ ] **L4 · Test it, tune it, turn it on**
@@ -174,6 +208,9 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   like it").
 - Mules and porters can collect from the maker, so person 1 keeps working (Adam: "good").
 - Person 2 may visit several stalls in one trip (Adam: "yes").
+- **Mixed loads** (Adam, flagged for later): people, mules and carts may carry several goods on one trip, for example 1
+  fish, 1 lemon, 1 stone and 10 wood. Build the load in L2 as a list of goods, even though it only ever holds fish now.
+- Heavy goods such as stone should take more room in a load than fish (Claude's suggestion).
 - Maybe: one food stall selling several foods (two kinds of fish and lemons, say), so it is one stop. To be decided by
   play testing, and possibly by Claude crunching the numbers (Adam).
 
@@ -186,6 +223,8 @@ Write a handoff in `claude/` and ask Adam to copy it to the project: what was do
 tables, and tick-box questions in plain words with pictures, including:
 - Is live fish fun, and does it feel fair?
 - Is one day in the larder right?
+- Do mules and carts wait too long, or still leave too empty?
+- Does the harbour matter enough, and should he choose where each boat parks?
 - Do the walks home work: is it clear who is shopping, and do far houses suffer too much or not enough?
 - What should right-clicking food do: show fish as now, open a short list of foods, or nothing?
 - Which goods next: the other foods, workshops, stone and building materials, or boats?
