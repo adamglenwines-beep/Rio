@@ -2620,6 +2620,34 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.214 · Anchovies and the lampara (15 Dec 2026; carrying and markets plan, F4)
+
+- **Anchovy grounds** are new spots in the sea, marked on the map in magenta like the shellfish beds
+  (Claude's pick, five in all): two off Capraia (off Porto Vecchio at [111, -48] and off Cala del Ceppo at
+  [101, 46], island metres), one each off Giannutri [77, -61], Palmaria [59, 58] and Gorgona [-39, -87].
+- **The anchovy family** is a new house function, picked on a house's Function tab like the shellfish
+  family: only on a shore plot within 45 m of a ground. Its colour is magenta, which no other trade uses
+  (Claude's pick). It feeds four families, itself included, and its gozzo is one of the town's.
+- **Anchovies are their own food** (Claude's pick), separate from fish, so a family with fish and
+  anchovies has two kinds of food. They are sold at the new **anchovy stall** (30 coin, in Build, Food
+  and market): trays of anchovies on salt and in a heap, a new model. Anchovies can also go by sea route
+  and to the trade post.
+- **Night fishing:** the anchovy gozzo lies at its mooring by day, goes out at sunset, sits on its ground
+  through the night with its lamp lit, and is home at dawn. The lamp is a new model, a lampara on a pole
+  at the bow, with a warm glow, a soft halo and a real light on the water.
+- **How it looks** (PC renderer pictures in `docs/progress/v1.214/pc/`): from the town and from the sea
+  the lit boat reads well, a small warm light with its reflection running across the dark water, and it is
+  a little cute. Close up the lamp lights the inside of the boat and picks out the hull. The halo is a
+  plain soft disc, and at 9 m it is a big orange blob behind the boat; at 5 m and from the town it looks
+  right. The browser renderer shows the same, a little flatter.
+- **Off switches:** `--nonightboats` (the boat goes out by day, with no lamp); the trade itself by taking
+  `anchovy` out of `play.json` functions.
+- Tests: `tests/anchovy_test.gd` (22 checks). Window test `--f4test`: the house's Function tab opened by
+  real clicks and the anchovy button clicked; the stall placed through Build, its group and its card, with a
+  click on the piazza; a day played; the boat checked at midday (at its mooring, lamp dark) and at night
+  (49 m out, lamp lit). The test lent the town 30 coin for the stall and two gozzos for the boats, and says so.
+- `godot-web/index.pck` is 70085372 bytes of the 104,857,600 allowed.
+
 ## v1.213 · A fishing house's boats on its card (15 Dec 2026; carrying and markets plan, F3)
 
 - **Level 1 to 2 needs a free gozzo** of the town's (no boatyard needed). With none free the card shows

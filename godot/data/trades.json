@@ -57,6 +57,22 @@
    "near_name": "a stone spot",
    "near_within": 60.0
   },
+  "anchovy": {
+   "name": "anchovy family",
+   "job": "Anchovy fisher",
+   "good": "anchovies",
+   "feeds": 4,
+   "boats_per_family": 1,
+   "boat": "gozzo",
+   "shore_within": 45.0,
+   "near": "anchovies",
+   "near_name": "an anchovy ground",
+   "near_within": 45.0,
+   "carry_reach": 220.0,
+   "own": "its own catch",
+   "night": true,
+   "about": "F4 (v1.214): a family that fishes for anchovies at night from a gozzo with a lamp (lampara), on a shore plot near an anchovy ground (the island's resources, kind anchovies). Feeds 4, itself included, like the shellfish family (Claude's pick). Its gozzo is one of the town's. night: its boat goes out at dusk and comes back at dawn (trades.json night_boats)."
+  },
   "shellfish": {
    "name": "shellfish family",
    "job": "Shellfish gatherer",
@@ -186,6 +202,11 @@
   "wood_store": {
    "good": "wood"
   },
+  "anchovy_stall": {
+   "good": "anchovies",
+   "job": "Market seller",
+   "staff_reach": 220.0
+  },
   "shellfish_stall": {
    "good": "shellfish",
    "job": "Market seller",
@@ -246,6 +267,16 @@
    "need": "food",
    "from": "the fish stall",
    "keeps_days": 1
+  },
+  "anchovies": {
+   "need": "food",
+   "from": "the anchovy stall",
+   "name": "anchovies",
+   "maker": "anchovy fisher famil",
+   "place": "anchovy stall",
+   "verb": "eaten by the anchovy fishers",
+   "keeps_days": 1,
+   "about": "F4 (v1.214): its own kind of food, separate from fish (Claude's pick), sold at the anchovy stall."
   },
   "tuna": {
    "need": "food",
@@ -772,8 +803,26 @@
     ]
    ]
   },
+  "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "neighbour_m": 14.0,
   "bare_shutters": true
+ },
+ "night_boats": {
+  "about": "F4 (v1.214): an anchovy family's gozzo (a trade with night: true) fishes at night. Phases are shares of the rent day (0 = dawn; coin.json day.night_from = 0.88 is where night begins). from: it leaves this far through the day; span: its trip lasts this share of the day, so it is home by dawn (0.78 + 0.30 = 1.08, a little after dawn). The lamp is lit from lit_from to lit_to. lamp_at: the lampara's foot on the boat (metres; the gozzo's bow is +z); glass_at: its glass from the foot; colour, glow_energy (the glass), halo_m and halo_alpha (a soft glow round it, metres across), light_energy and light_range (the light it throws on the water). Off: the flag --nonightboats.",
+  "from": 0.78,
+  "span": 0.3,
+  "lit_from": 0.83,
+  "lit_to": 0.05,
+  "lamp_at": [0.0, 0.32, 2.15],
+  "lamp_yaw": 90.0,
+  "glass_at": [0.0, 0.99, -0.18],
+  "colour": [1.0, 0.78, 0.45],
+  "glow_radius": 0.11,
+  "glow_energy": 8.0,
+  "halo_m": 1.8,
+  "halo_alpha": 0.9,
+  "light_energy": 5.0,
+  "light_range": 14.0
  },
  "boats": {
   "about": "The boats of the fishing families, shown on the water off the nearest shore to their house. out = metres from the water's edge; apart = metres between boats; search = how far from the house (metres) the shore is looked for; depth = the sea bed must be at least this far under the water where a boat floats. hulls = hull paint colours, trim = the rubbing strip.",

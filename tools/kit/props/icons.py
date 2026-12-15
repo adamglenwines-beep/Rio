@@ -419,6 +419,18 @@ def b_shellfish_stall():
     imp("props/harbour/lobster_pot.glb", loc=(0.15, -1.15, 0), rotz=-50, scale=1.5)
 
 
+def b_anchovy_stall():                                  # F4
+    _stall()
+    imp("props/buildings/display_anchovies.glb", loc=(-0.55, 0, 0.84))
+    imp("props/buildings/display_anchovies.glb", loc=(0.55, 0, 0.84), rotz=180)
+    imp("props/buildings/lampara.glb", loc=(-0.95, -0.95, 0), rotz=30, scale=1.2)
+
+
+def b_anchovy():                                        # F4
+    imp("props/buildings/lampara.glb", loc=(-0.25, 0.1, 0), rotz=-30)
+    imp("props/buildings/display_anchovies.glb", loc=(0.25, -0.6, 0), rotz=-12, scale=1.6)
+
+
 def b_lemon_stall():
     _stall()
     imp("props/market/display_fruit.glb", keep="Fill2", loc=(-0.52, 0, 0.84))
@@ -546,6 +558,8 @@ ICONS = {
     "tiles": ("A", b_tiles, 40, 26, "A stack of curved clay roof tiles",
               "godot/kit/props/goods/roof_tile_stack.glb (Fill2)", {}),
     # G9 additions
+    "anchovy_stall": ("B", b_anchovy_stall, -35, 24, "A market stall seen from the left: trays of silver anchovies on salt and heaped on the table, a lampara in front",
+                      "godot/kit/props/market/stall_canopy.glb, buildings/display_anchovies.glb, buildings/lampara.glb", {}),
     "shellfish_stall": ("B", b_shellfish_stall, -35, 24, "A market stall seen from the left: trays of mussels and scallops on the table, two lobster pots in front",
                         "godot/kit/props/market/stall_canopy.glb, buildings/display_shellfish.glb, harbour/lobster_pot.glb", {}),
     "lemon_stall": ("B", b_lemon_stall, 4, 20, "A market stall seen from the front: baskets of fruit on the table, three baskets of lemons in front",
@@ -562,6 +576,8 @@ ICONS = {
                "godot/kit/props/buildings/church_rustic.glb", {}),
     "church_big": ("B", b_church_big, -40, 18, "The big church seen from the left: dressed stone front, bell tower, long nave",
                    "godot/kit/props/buildings/church.glb", {}),
+    "anchovy": ("B", b_anchovy, -25, 28, "A boat's lampara on its pole beside a tray of anchovies",
+                "godot/kit/props/buildings/lampara.glb, buildings/display_anchovies.glb", {}),
     "shellfish": ("B", b_shellfish, -25, 28, "A domed wicker lobster pot with a tray of mussels and scallops in front",
                   "godot/kit/props/harbour/lobster_pot.glb, buildings/display_shellfish.glb", {}),
     "lemon_grower": ("B", b_lemon_grower, 20, 30, "Two wicker baskets heaped with lemons",

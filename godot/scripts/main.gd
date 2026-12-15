@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.213 · A fishing house's boats on its card"
+const VERSION := "v1.214 · Anchovies and the lampara"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -304,6 +304,8 @@ func _ready() -> void:
 	Props.lamp_points.clear()
 	if OS.get_cmdline_user_args().has("--noquietown"):      # plan F1: read here, before a scripted game plays its days
 		Trades.quiet_own_off = true
+	if OS.get_cmdline_user_args().has("--nonightboats"):    # plan F4: anchovy boats go out by day with no lamp
+		Engine.set_meta("nonightboats", true)
 	if OS.get_cmdline_user_args().has("--nofleet"):         # plan F2: a gozzo for every fishing family, no tuna, level 5, as before v1.212
 		Trades.fleet_off = true
 	if OS.get_cmdline_user_args().has("--nocliffrule"):     # plan N2: the same
@@ -584,7 +586,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1957,6 +1959,14 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--f4night" and field:                      # plan F4: the save the --f4test run made, loaded, then the night pictures only
+			if _save_test_before == "":
+				_save_test_before = "loading"
+				field.load_game("anchovytest")
+			else:
+				_f4_night_only()
+		if arg == "--f4test" and field:                       # plan F4 (v1.214): with --freshstart --freshdays=N, in a window: an anchovy family and stall by clicks, a night, pictures
+			_f4_test()
 		if arg == "--f3test" and field:                       # plan F3 (v1.213): with --freshstart --freshdays=N, in a window: a fishing house's boat requirements on its card, by clicks
 			_f3_test()
 		if arg == "--f2test" and field:                       # plan F2 (v1.212): with --freshstart --freshdays=N, in a window: a fishing house's card by a click, and its boats
@@ -11501,6 +11511,198 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan F4 (v1.214): anchovies. --f4shots=<prefix>. With --f4night only the night pictures are taken
+## (for the PC renderer, after a save made by the first run: --f4night loads "anchovytest").
+func _f4_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--f4shots="):
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f4shots=") + tag + ".png")
+
+
+## The card's Function tab, opened by clicks; the button for `use`, or null.
+func _f4_function_button(h: Dictionary, use: String) -> Button:
+	await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
+	await _in_press("Tab2", field.picker)
+	for i in 4:
+		await get_tree().process_frame
+	var grid := field.picker.find_child("FunctionGrid", true, false)
+	if grid == null:
+		return null
+	for b in grid.get_children():
+		if b is Button and (b as Button).tooltip_text.contains(str(Uses.cfg.uses[use].pick)):
+			return b
+	return null
+
+
+func _f4_test() -> void:
+	if Engine.has_meta("f4_done"):
+		return
+	Engine.set_meta("f4_done", true)
+	var tag := "F4 test: "
+	var ok := true
+	for i in 10:
+		await get_tree().process_frame
+	field.refresh(false)
+	var tid: int = Towns.active
+	var well: Vector2 = Towns.book(tid).at
+	var grounds: Array = Island.resources("anchovies", Island.which(well.x, well.y))
+	var g = null
+	for r in grounds:
+		if g == null or (r.at as Vector2).distance_to(well) < (g.at as Vector2).distance_to(well):
+			g = r
+	print(tag, "anchovy grounds on this island: %d; the nearest to %s's well is at %s, %.0f m away" % [grounds.size(), str(Towns.book(tid).name), g.at if g != null else "-", (g.at as Vector2).distance_to(well) if g != null else 0.0])
+	ok = ok and g != null
+	var best = null
+	var far = null
+	for h in field.plots.houses:
+		if h.kind == "annex" or str(h.get("use", "home")) != "home" or int(h.get("town", -1)) != tid or not Play.homes.has(field.house_id(h)):
+			continue
+		if Uses.can(h, "anchovy") == "":
+			if best == null or (h.m as Vector2).distance_to(g.at) < (best.m as Vector2).distance_to(g.at):
+				best = h
+		elif far == null:
+			far = h
+	if far != null:
+		var fb := await _f4_function_button(far, "anchovy")
+		print(tag, "a house away from the ground, its Function tab opened by clicks: the anchovy button %s ('%s')" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", Uses.can(far, "anchovy")])
+		ok = ok and fb != null and fb.disabled
+	if best == null:
+		print(tag, "FAIL: no plain home can take the anchovy trade")
+		get_tree().quit()
+		return
+	var b := await _f4_function_button(best, "anchovy")
+	print(tag, "(the card opened for the house at %s; its anchovy button: %s)" % [field.picked, "missing" if b == null else ("held down: " + b.tooltip_text.get_slice("\n", 0) if b.disabled else "pressable")])
+	if b != null:
+		await _in_click(b.get_global_rect().get_center())
+		for i in 6:
+			await get_tree().process_frame
+		var bm: Vector2 = best.m
+		for h2 in field.plots.houses:                           # the plan is made again after a change: the same house, anew
+			if h2.kind != "annex" and (h2.m as Vector2).distance_to(bm) < 0.5:
+				best = h2
+	print(tag, "the house at %s (%.0f m from the ground's edge, %.0f m from the sea): its Function tab by clicks, the anchovy button clicked -> it is now '%s'" % [best.m, maxf(0.0, (best.m as Vector2).distance_to(g.at) - float(g.radius)), float(best.get("shore", 0.0)), str(best.get("use", "home"))])
+	ok = ok and str(best.get("use", "home")) == "anchovy"
+	field.close_picker()
+	await _f4_shot("1-an-anchovy-house")
+	# the stall, by Build and a click on the piazza
+	if Coin.cannot_afford("anchovy_stall") != "":
+		print(tag, "(the town has %d coin; the test gives it %d for the stall)" % [int(Towns.book(tid).purse), Coin.cost("anchovy_stall")])
+		Towns.book(tid).purse = int(Towns.book(tid).purse) + Coin.cost("anchovy_stall")
+	var why_b: String = await _in_build("anchovy_stall")
+	var placed := false
+	var n0: int = field.services.size()
+	if why_b == "":
+		var spot := Vector2.INF
+		var whys := {}
+		for rr in [6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0]:
+			for k in 36:
+				var q: Vector2 = well + Vector2.from_angle(TAU * k / 36.0) * rr
+				if spot == Vector2.INF:
+					var wy: String = field.place_service("anchovy_stall", q, false, true)
+					if wy == "":
+						spot = q
+					else:
+						whys[wy] = int(whys.get(wy, 0)) + 1
+		if spot == Vector2.INF:
+			print(tag, "(no spot for the stall round the well; the reasons: %s)" % str(whys).left(500))
+		if spot != Vector2.INF:
+			await _in_look(spot, 40.0)
+			await _in_click(_in_at(spot))
+			for i in 6:
+				await get_tree().process_frame
+			placed = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "anchovy_stall"
+	print(tag, "Build, the 'Food and market' group, the anchovy stall card, a click on the piazza: %s" % ["placed" if placed else "NOT PLACED: " + why_b])
+	ok = ok and placed
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	var stall_at: Vector2 = field.services[-1].at
+	# a day: the catch at dawn, sold at the stall
+	field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+	field.refresh(false)
+	var A: Dictionary = field.trade.get("goods", {}).get("anchovies", {})
+	if int(A.get("caught", 0)) == 0:
+		for wq in field.trade.get("why", []):
+			if str(wq.get("good", "")) == "anchovies":
+				print(tag, "(idle: %s)" % str(wq.words))
+		if Boatyard.on:
+			print(tag, "(the test gives the town two gozzos, so the anchovy families have boats, and plays another day)")
+			Boatyard.add(field.boat_book(tid), "gozzo", 2)
+			field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+			field.refresh(false)
+			A = field.trade.get("goods", {}).get("anchovies", {})
+	print(tag, "a day later: %d anchovy famil%s caught for %d families, ate %d, sold %d at the stall, %d left" % [int(A.get("makers", 0)), "y" if int(A.get("makers", 0)) == 1 else "ies", int(A.get("caught", 0)), int(A.get("own", 0)), int(A.get("sold", 0)), int(A.get("left", 0)) + int(A.get("no_stall", 0))])
+	ok = ok and int(A.get("caught", 0)) > 0 and int(A.get("sold", 0)) > 0
+	await _ss_view(stall_at, 7.0, 200.0, -38.0)
+	await _f4_shot("2-the-anchovy-stall")
+	# the boat, by day at its mooring and by night out on the ground
+	var boat: Node3D = null
+	for bt in field.boats_node.get_children():
+		if bt.has_meta("night"):
+			boat = bt
+	print(tag, "its gozzo carries a lampara: %s" % ("yes" if boat != null and boat.get_node_or_null("LamparaLight") != null else "NO"))
+	ok = ok and boat != null
+	if boat != null:
+		var noon := Coin.clock
+		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.4
+		field._sail_boats()
+		var at_noon: Vector3 = boat.global_position
+		var lit_noon: bool = boat.get_node("LamparaLight").visible
+		Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.95
+		field._sail_boats()
+		var at_night: Vector3 = boat.global_position
+		var lit_night: bool = boat.get_node("LamparaLight").visible
+		print(tag, "at midday the boat lies at its mooring (lamp %s); at night it is %.0f m out from there (lamp %s)" % ["lit" if lit_noon else "dark", Vector2(at_noon.x, at_noon.z).distance_to(Vector2(at_night.x, at_night.z)), "lit" if lit_night else "dark"])
+		ok = ok and not lit_noon and lit_night and Vector2(at_noon.x, at_noon.z).distance_to(Vector2(at_night.x, at_night.z)) > 10.0
+		field.save_game("anchovytest")
+		await _f4_night_shots(boat)
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
+
+
+func _f4_night_shots(boat: Node3D) -> void:
+	sun_follows = false
+	Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.95
+	field._sail_boats()
+	_set_time(Coin.hour(0.95))
+	for i in 10:
+		await get_tree().process_frame
+	var p: Vector3 = boat.global_position
+	var q := Vector2(p.x, p.z)
+	cam.set_view({"target": Vector3(q.x, 0.6, q.y), "yaw": 140.0, "pitch": -14.0, "dist": 9.0, "fov": 45.0})
+	await _f4_shot("3-night-close")
+	cam.set_view({"target": Vector3(q.x, 0.6, q.y), "yaw": 230.0, "pitch": -8.0, "dist": 5.0, "fov": 45.0})
+	await _f4_shot("4-night-closer")
+	var w: Vector2 = Towns.book(Towns.active).at
+	var dir := (q - w).normalized()
+	for yi in 2:                                               # from the town's side, looking out to sea (both turns: the camera's yaw convention is not checked here)
+		cam.set_view({"target": Vector3(q.x, 0.5, q.y), "yaw": rad_to_deg(atan2(dir.x, dir.y)) + 180.0 * yi, "pitch": -16.0, "dist": 38.0, "fov": 40.0})
+		await _f4_shot("5-night-from-the-town-%s" % ["a", "b"][yi])
+	cam.set_view({"target": Vector3((q.x + w.x) * 0.5, 2.0, (q.y + w.y) * 0.5), "yaw": rad_to_deg(atan2(-dir.x, -dir.y)) + 40.0, "pitch": -28.0, "dist": 110.0, "fov": 44.0})
+	await _f4_shot("6-night-the-town-and-the-sea")
+
+
+## The PC-renderer pictures: the save the first run made, at night.
+func _f4_night_only() -> void:
+	if Engine.has_meta("f4n_done"):
+		return
+	Engine.set_meta("f4n_done", true)
+	for i in 30:
+		await get_tree().process_frame
+	field.refresh(false)
+	var boat: Node3D = null
+	for bt in field.boats_node.get_children():
+		if bt.has_meta("night"):
+			boat = bt
+	if boat == null:
+		print("F4 night: FAIL no anchovy boat in the save")
+	else:
+		await _f4_night_shots(boat)
+		print("F4 night: pictures taken")
+	get_tree().quit()
 
 
 ## Plan F3 (v1.213): a fishing house's upgrade requirements. --f3shots=<prefix>.

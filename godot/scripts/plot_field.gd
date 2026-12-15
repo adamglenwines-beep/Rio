@@ -2253,7 +2253,8 @@ func _draw_boats() -> void:
 		if h.kind == "annex" or not boats.has(house_id(h)):
 			continue
 		var on_ramp := false
-		if ramps_on and bool(HS.get("ramp_boats", true)):       # R9: the nearest free ramp within landing reach is this boat's home
+		var night := bool((Trades.cfg.trades.get(str(h.get("use", "home")), {}) as Dictionary).get("night", false)) and night_boats_on   # F4: an anchovy family's lampara gozzo
+		if ramps_on and bool(HS.get("ramp_boats", true)) and not night:   # R9: the nearest free ramp within landing reach is this boat's home
 			var best := -1
 			var bd := float(harbour_cfg().landing_within)
 			for si in services.size():
@@ -2305,8 +2306,79 @@ func _draw_boats() -> void:
 				boat.set_meta("home", at)
 				boat.set_meta("spot", plan.spot)
 				boat.set_meta("sails", plan.ok)
+				if night:
+					_rig_lampara(boat)
 			if boat and float_boat.is_valid():
 				float_boat.call(boat)
+
+
+var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
+	get:
+		return not Engine.has_meta("nonightboats")
+
+
+## F4 (v1.214): an anchovy gozzo's lamp: the lampara on its bow, a warm glow in its glass and a real light
+## over the water, lit from dusk to dawn (trades.json night_boats).
+func _rig_lampara(boat: Node3D) -> void:
+	var N: Dictionary = Trades.cfg.night_boats
+	boat.set_meta("night", true)
+	var at := Vector3(N.lamp_at[0], N.lamp_at[1], N.lamp_at[2])
+	PropKit.add(boat, "lampara", at, float(N.lamp_yaw))
+	var glass := at + Vector3(N.glass_at[0], N.glass_at[1], N.glass_at[2])
+	var glow := MeshInstance3D.new()
+	glow.name = "LamparaGlow"
+	var sm := SphereMesh.new()
+	sm.radius = float(N.glow_radius)
+	sm.height = float(N.glow_radius) * 2.0
+	sm.radial_segments = 10
+	sm.rings = 5
+	glow.mesh = sm
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.albedo_color = Color(N.colour[0], N.colour[1], N.colour[2])
+	gm.emission_enabled = true
+	gm.emission = Color(N.colour[0], N.colour[1], N.colour[2])
+	gm.emission_energy_multiplier = float(N.glow_energy)
+	glow.material_override = gm
+	glow.position = glass
+	glow.visible = false
+	boat.add_child(glow)
+	var halo := Sprite3D.new()                                 # a soft warm halo round the glass, always facing the camera
+	halo.name = "LamparaHalo"
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	var gr := Gradient.new()
+	gr.set_color(0, Color(N.colour[0], N.colour[1], N.colour[2], float(N.halo_alpha)))
+	gr.set_color(1, Color(N.colour[0], N.colour[1] * 0.8, N.colour[2] * 0.6, 0.0))
+	gr.add_point(0.18, Color(N.colour[0], N.colour[1], N.colour[2], float(N.halo_alpha) * 0.45))   # a bright core, then a long soft fall
+	gr.add_point(0.5, Color(N.colour[0], N.colour[1] * 0.9, N.colour[2] * 0.7, float(N.halo_alpha) * 0.12))
+	gt.gradient = gr
+	halo.texture = gt
+	halo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	halo.shaded = false
+	halo.transparent = true
+	halo.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	halo.pixel_size = float(N.halo_m) / 64.0
+	halo.modulate = Color(1.3, 1.2, 1.05)
+	halo.position = glass
+	halo.visible = false
+	boat.add_child(halo)
+	var l := OmniLight3D.new()
+	l.name = "LamparaLight"
+	l.light_color = Color(N.colour[0], N.colour[1], N.colour[2])
+	l.omni_range = float(N.light_range)
+	l.omni_attenuation = 1.3
+	l.light_energy = float(N.light_energy)
+	l.light_specular = 0.6
+	l.position = glass
+	l.visible = false
+	boat.add_child(l)
+
+
 
 
 ## R9: a fishing family's boat that lives on a boat ramp. False if the boat could not be made.
@@ -4303,6 +4375,13 @@ func _sail_boats() -> void:
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
+		if boat.has_meta("night"):                              # F4: out from dusk to dawn, the lamp lit
+			ph = Trades.night_phase(phase, S)
+			var lit := Trades.lampara_lit(phase)
+			for nm in ["LamparaGlow", "LamparaLight", "LamparaHalo"]:
+				var n := boat.get_node_or_null(nm)
+				if n != null:
+					n.visible = lit
 		if boat.has_meta("ramp"):                               # R9: down the ramp in the morning, hauled back up in the afternoon
 			var rp := BoatRoutes.ramp(phase, S)
 			if float(rp.u) < 1.0:

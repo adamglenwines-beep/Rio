@@ -946,7 +946,7 @@ rules.
   - If a house drops a level, its boats drop with it. A leudo turns back into a gozzo for free.
   - The third food a level 3 house needs is expected from another town or from trade.
 
-- [ ] **F4 · Anchovy grounds and night fishing.**
+- [x] **F4 · Anchovy grounds and night fishing.** (v1.214)
   - Anchovy grounds are special spots on the map, like shellfish spots (Claude's pick for where and how many).
   - An anchovy fisher family is a house function on shore plots near a ground, like the shellfish family, with
     its own colour and an anchovy stall.

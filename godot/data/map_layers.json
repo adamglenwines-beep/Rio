@@ -22,7 +22,8 @@
   "lemons": "res://ui/icons/lemon_grower.png",
   "fish": "res://ui/icons/fishing.png",
   "spring": "res://ui/icons/water.png",
-  "fibre": "res://ui/icons/fibre_gatherer.png"
+  "fibre": "res://ui/icons/fibre_gatherer.png",
+  "anchovies": "res://ui/icons/anchovy.png"
  },
  "rich": "a rich spot",
  "hover_px": 26

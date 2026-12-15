@@ -104,6 +104,21 @@
    "colour_name": "teal",
    "brush": "shellfish"
   },
+  "anchovy": {
+   "label": "Anchovy families",
+   "colour": [
+    0.8,
+    0.26,
+    0.58
+   ],
+   "ground": "workshop",
+   "pick": "An anchovy family (nets and lamp below, home above)",
+   "now": "an anchovy family's house",
+   "one": "anchovy house",
+   "tip": "Fishes for anchovies at night from a gozzo with a lamp, and carries the catch to the anchovy stall at dawn. Feeds four families, itself included. Only near the shore, by an anchovy ground.",
+   "colour_name": "magenta",
+   "brush": "anchovies"
+  },
   "lemon_grower": {
    "label": "Lemon growers",
    "colour": [

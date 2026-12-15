@@ -3525,6 +3525,20 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.214 · Anchovies and the lampara (F4)
+
+- New models (`tools/kit/props/buildings7.py`): `display_anchovies` (5,248 tris, 443 KB) and `lampara`
+  (276 tris); icons `anchovy`, `anchovy_stall`. Data: trades (trade, good, stall, colour, `night_boats`),
+  households (stall, food and market), uses, play, towns, ui, coin, cargo, routes, trade post, map
+  layers, the four islands' resources and signs. Rules: `Trades.night_phase`, `Trades.lampara_lit`.
+- All rule test files 0 failed; `--f4test` PASS in a window; PC-renderer night pictures by `--f4night`.
+- Found: `icons.py --only` rewrites `icons.json` and drops the hand-added entries (pier, piazzetta);
+  they were put back by hand. The UI test caught it.
+- **What got worse / to tune next:** the halo is a flat disc, too big close up; the night is short
+  (about 25 s at slow speed), so the lit boats are seen briefly; the houses round the stall were still
+  being built in the pictures, so the magenta walls are not seen; an anchovy family takes one of the
+  town's gozzos, so a town short of boats will see them idle.
+
 ### v1.213 · A fishing house's boats on its card (F3)
 
 - `trades.json` fleet `upgrade` (free, boatyard, berth, build, vanish) and `drop`; `trades.gd`

@@ -34,7 +34,7 @@ static func can(trade: String, shore: float, near := {}) -> String:
 	if T.has("near"):                                        # woods or stone (A1): `near` = {kind: metres from the edge of the nearest such area}
 		var d := float(near.get(T.near, INF))
 		if is_inf(d):
-			return "there is no %s on this ground" % str(T.near_name).trim_prefix("a ")
+			return "there is no %s on this ground" % str(T.near_name).trim_prefix("an ").trim_prefix("a ")
 		if d > float(T.near_within):
 			return "it is %d m from %s; a %s must live within %d m" % [int(round(d)), "the " + str(T.near_name) if not str(T.near_name).begins_with("a ") else str(T.near_name), str(T.name), int(T.near_within)]
 	if T.has("shore_within"):
@@ -85,6 +85,23 @@ static func fleet_words(trade: String, level: int) -> String:
 		t += " " + str(W.tuna) % int(cfg.trades[trade].fleet.catch.leudo[g])
 	return t
 
+
+## F4: is the lampara lit at this point of the day?
+static func lampara_lit(phase: float) -> bool:
+	ready()
+	var N: Dictionary = cfg.night_boats
+	return phase >= float(N.lit_from) or phase < float(N.lit_to)
+
+
+## F4: where in a fishing boat's day an anchovy boat is, at this point of the real day: it leaves at
+## night_boats.from, is out all night and is home by dawn; the rest of the day it lies at its mooring (0).
+static func night_phase(phase: float, S: Dictionary) -> float:
+	ready()
+	var N: Dictionary = cfg.night_boats
+	var q := fposmod(phase - float(N.from), 1.0) / maxf(0.01, float(N.span))
+	if q >= 1.0:
+		return 0.0
+	return lerpf(float(S.out_from) - 0.02, float(S.back_to) + 0.02, q)
 
 ## F3 (v1.213): what moving a house of this trade up to `level` asks of its boats (trades.json fleet.upgrade), or {}.
 static func fleet_upgrade(trade: String, level: int) -> Dictionary:

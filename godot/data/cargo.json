@@ -104,6 +104,11 @@
   "luxuries": {
    "prop": "crate",
    "scale": 0.8
+  },
+  "anchovies": {
+   "prop": "fish_crate",
+   "variant": "Full",
+   "scale": 1.6
   }
  },
  "boats": {

@@ -32,7 +32,7 @@ func _init() -> void:
 	var kinds := {}
 	for r in I.resources("", gi):
 		kinds[str(r.kind)] = int(kinds.get(str(r.kind), 0)) + 1
-	ok(int(kinds.get("fishing", 0)) == 3 and int(kinds.get("woods", 0)) == 2 and int(kinds.get("stone", 0)) == 2 and kinds.size() == 3, "level 1 resources only: 3 fishing grounds, 2 woods, 2 quarry rocks (%s)" % str(kinds))
+	ok(int(kinds.get("fishing", 0)) == 3 and int(kinds.get("woods", 0)) == 2 and int(kinds.get("stone", 0)) == 2 and int(kinds.get("anchovies", 0)) == 1 and kinds.size() == 4, "level 1 resources only: 3 fishing grounds, 2 woods, 2 quarry rocks, and the anchovy ground F4 added (%s)" % str(kinds))
 	Chart.ready()
 	Chart.reset("capraia")
 	ok(not Chart.known("gorgona") and Chart.known("capraia"), "a new game does not know Gorgona: it shows as an old chart")

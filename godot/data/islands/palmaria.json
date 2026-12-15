@@ -150,6 +150,15 @@
     0.5,
     0.44
    ]
+  },
+  {
+   "kind": "anchovies",
+   "name": "Anchovy ground",
+   "at": [
+    59,
+    58
+   ],
+   "radius": 14
   }
  ],
  "springs": [
@@ -220,6 +229,11 @@
     0.72,
     0.45,
     0.3
+   ],
+   "anchovies": [
+    0.8,
+    0.26,
+    0.58
    ]
   },
   "letters": {
@@ -231,7 +245,8 @@
    "shellfish": "Shellfish",
    "lemons": "Lemons",
    "fibre": "Fibre (placeholder)",
-   "clay": "Clay"
+   "clay": "Clay",
+   "anchovies": "Anchovies"
   },
   "woods_tint": [
    0.14,

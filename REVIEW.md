@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.214 | Anchovies and the lampara | Reached through the real menu by input events: the house's Function tab and the anchovy button by clicks; the anchovy stall by Build, Food and market, its card, and a click on the piazza. Anchovy grounds, an anchovy family, its own food and stall; the gozzo goes out at night with a lit lampara. PC-renderer night pictures. | `godot/screenshots/review/v1.214.jpg` |
 | v1.213 | A fishing house's boats on its card | The card was opened by real clicks on the house; with no gozzo free the red "Needs a free gozzo" line showed and the Upgrade button, clicked, did nothing. The families' readiness was set by the test and the payment was asked of the game's own rule (not clicked). Leudos need a boatyard and a 3.5 m berth and cost 10 wood and 20 coin. | `godot/screenshots/review/v1.213.jpg` |
 | v1.212 | Leudos and tuna | The fishing house's card was opened by a real click on the house: "Its boats: 2 leudos. Each leudo also brings 5 tuna a day." and the level 4 banner. No new tool. Boats change with level; tuna is a new food; fishing houses stop at level 4. | `godot/screenshots/review/v1.212.jpg` |
 | v1.211 | The fish graph shows what is left over | Reached through the real menu by input events: Production on the tool bar, the Fish row, the chain button, the Day span; the screen read "Fish 15 / day, Transport 15 / day" for 3 boats. A fishing family feeds itself quietly on top of its 5 fish. | `godot/screenshots/review/v1.211.jpg` |

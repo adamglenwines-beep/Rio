@@ -119,6 +119,26 @@
       "shows": "A pack mule from the side: long ears, two panniers",
       "from": "new model: icon_models.mule()"
     },
+    "approval": {
+      "file": "res://ui/icons/approval.png",
+      "master": "godot/ui/icons/master/approval.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A green laurel wreath, open at the top, tied with a red ribbon",
+      "from": "new model: icon_models.laurel_wreath()"
+    },
+    "stuck": {
+      "file": "res://ui/icons/stuck.png",
+      "master": "godot/ui/icons/master/stuck.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "An orange three-cornered warning sign with a black mark",
+      "from": "new model: icon_models.warning_sign()"
+    },
     "tartana": {
       "file": "res://ui/icons/tartana.png",
       "master": "godot/ui/icons/master/tartana.png",
@@ -126,7 +146,7 @@
         96,
         96
       ],
-      "shows": "A tartana under sail, seen from the side: one white sail on a slab of sea",
+      "shows": "A tartana under sail, seen from the side: one mast",
       "from": "godot/kit/props/boats/tartana.glb (Sailing)"
     },
     "leudo": {
@@ -137,17 +157,7 @@
         96
       ],
       "shows": "A leudo hauled out on rollers, sail furled: a big dark hull with the foot of its mast and yard",
-      "from": "godot/kit/props/boats/leudo.glb (Beached), cut off above 8.2 m"
-    },
-    "approval": {
-      "file": "res://ui/icons/approval.png",
-      "master": "godot/ui/icons/master/approval.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A green laurel wreath, open at the top, tied with a red ribbon",
-      "from": "new model: icon_models.laurel_wreath()"
+      "from": "godot/kit/props/boats/leudo.glb (Beached)"
     },
     "lime": {
       "file": "res://ui/icons/lime.png",
@@ -168,16 +178,6 @@
       ],
       "shows": "A stack of curved clay roof tiles",
       "from": "godot/kit/props/goods/roof_tile_stack.glb (Fill2)"
-    },
-    "stuck": {
-      "file": "res://ui/icons/stuck.png",
-      "master": "godot/ui/icons/master/stuck.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "An orange three-cornered warning sign with a black mark",
-      "from": "new model: icon_models.warning_sign()"
     }
   },
   "build_cards": {
@@ -251,16 +251,6 @@
       "shows": "A wooden dock running out over the water, with a moored gozzo",
       "from": "harbour kit dock pieces (tools/kit/props/dock.py: abutment, walkways, rails, lamp, head) + boat/gozzo.glb"
     },
-    "pier": {
-      "file": "res://ui/icons/pier.png",
-      "master": "godot/ui/icons/master/pier.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "PLACEHOLDER: the dock picture, mirrored",
-      "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
-    },
     "slipway": {
       "file": "res://ui/icons/slipway.png",
       "master": "godot/ui/icons/master/slipway.png",
@@ -270,16 +260,6 @@
       ],
       "shows": "A stone slipway down into the water with a boat hauled up on it",
       "from": "godot/kit/props/shore/slipway.gltf, quay_wall_2400.gltf, boat/gozzo.glb (Beached)"
-    },
-    "piazzetta": {
-      "file": "res://ui/icons/piazzetta.png",
-      "master": "godot/ui/icons/master/piazzetta.png",
-      "size": [
-        256,
-        192
-      ],
-      "shows": "A small paved square with two market stalls",
-      "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
     },
     "dockhouse": {
       "file": "res://ui/icons/dockhouse.png",
@@ -330,6 +310,16 @@
       ],
       "shows": "A pick leaning on cut stone blocks",
       "from": "godot/kit/props/resources/stone_block.glb + new model: icon_models.pickaxe()"
+    },
+    "anchovy_stall": {
+      "file": "res://ui/icons/anchovy_stall.png",
+      "master": "godot/ui/icons/master/anchovy_stall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A market stall seen from the left: trays of silver anchovies on salt and heaped on the table, a lampara in front",
+      "from": "godot/kit/props/market/stall_canopy.glb, buildings/display_anchovies.glb, buildings/lampara.glb"
     },
     "shellfish_stall": {
       "file": "res://ui/icons/shellfish_stall.png",
@@ -411,6 +401,16 @@
       "shows": "The big church seen from the left: dressed stone front, bell tower, long nave",
       "from": "godot/kit/props/buildings/church.glb"
     },
+    "anchovy": {
+      "file": "res://ui/icons/anchovy.png",
+      "master": "godot/ui/icons/master/anchovy.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A boat's lampara on its pole beside a tray of anchovies",
+      "from": "godot/kit/props/buildings/lampara.glb, buildings/display_anchovies.glb"
+    },
     "shellfish": {
       "file": "res://ui/icons/shellfish.png",
       "master": "godot/ui/icons/master/shellfish.png",
@@ -460,6 +460,26 @@
       ],
       "shows": "Three stacks of rolled bolts of cloth: white, indigo blue and madder red",
       "from": "godot/kit/props/goods/linen_bolts.glb (Fill2, Fill1, Fill0; two dyed for the picture)"
+    },
+    "pier": {
+      "file": "res://ui/icons/pier.png",
+      "master": "godot/ui/icons/master/pier.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "PLACEHOLDER: the dock picture, mirrored",
+      "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
+    },
+    "piazzetta": {
+      "file": "res://ui/icons/piazzetta.png",
+      "master": "godot/ui/icons/master/piazzetta.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "A small paved square with two market stalls",
+      "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
     }
   }
 }

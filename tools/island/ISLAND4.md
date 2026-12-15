@@ -106,6 +106,11 @@ is 67%, inside the 50 to 75% Adam asked for.
   south-west end of its strip of low ground.
 - Nothing has been seen in Godot yet.
 
+## Anchovy ground (F4, v1.214)
+
+`godot/data/islands/gorgona.json` was given one anchovy ground at [-39, -87] by hand (in the sea off Cala
+Martina). `make_island4.py` does not know it: if the island is made again, add it back.
+
 ## In the game (N2, v1.210)
 
 - Place in the sea: (-40, -560) in `godot/data/sea.json`, last in the list. 561 m from Capraia's middle,

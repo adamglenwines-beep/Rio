@@ -107,6 +107,10 @@
    "name": "luxuries (glass, lace, spices; placeholder)",
    "buy": 4,
    "stored": true
+  },
+  "anchovies": {
+   "name": "anchovies",
+   "sell": 0.75
   }
  },
  "keep": {
