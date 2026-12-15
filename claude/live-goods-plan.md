@@ -80,8 +80,8 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1,
       than the line. The direction must be plain at once from a normal playing height and from high up.
     - The store house, stalls and workshops in use get a soft white outline.
   - **The colour says how quick the trip is** (Adam: "green yellow red please"): **green quick, yellow slow, red very
-    slow.** It is measured on the way really walked, climbing included, one way. Start with green up to 80 effort, yellow
-    up to 160, red beyond (reach is 220); numbers in data, Claude's pick. A joined stretch takes the average of its
+    slow.** It is measured on the way really walked, climbing included, one way. **Green under 120 effort, yellow
+    120 to 180, red over 180** (Adam; reach is 220); numbers in data. A joined stretch takes the average of its
     trips, weighted by how much each carries; each maker's own line keeps its own colour (Claude's pick). From L2 use
     the real trip time for live goods, and from L3 count the rowing ashore too.
     - A red **line** means a very slow trip. A red **number** means something is wrong (L1b). Stuck goods have no line.
