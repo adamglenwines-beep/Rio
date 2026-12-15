@@ -5,7 +5,7 @@ ticks it off here, and carries straight on to the next, until every box is ticke
 detail Adam has not checked; list those in the handoff.
 
 **Adam is away for about 24 hours from the morning of 16 Dec and wants the whole list finished when he is back.** Do
-not stop between chunks, do not ask him anything, and do not wait for a yes. He added chunks S1, P1, U1, W1 and U2
+not stop between chunks, do not ask him anything, and do not wait for a yes. He added chunks P1, U1, W1 and U2
 that morning. See "Running unattended" below.
 
 Live when this was written: v1.217 · Country cottages. Fetch first and build on the newest `godot-v1`.
@@ -31,7 +31,7 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
   space each good takes, full loads, who does what in a home, walking on piers. Nothing in them may say "fish". Goods
   that are not live yet already follow the load sizes, spaces and full loads wherever their trips are drawn (Movers).
   Their amounts still come from the old daily sum until each one goes live.
-- **S1, P1, U1, W1 and U2 are not about live goods**, but the same rules hold for them.
+- **P1, U1, W1 and U2 are not about live goods**, but the same rules hold for them.
 - Old branches called `run/L1` to `run/L4` may exist from 12 Dec. Name this run's branches `run/live-L1` and so on.
 - **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
 - The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
@@ -69,10 +69,10 @@ under 10 minutes (Godot 4.7.2); keep the slash at the end of the folder, and add
   and arrows for one good.
 
 ## The order
-1. **L1** arrows and pictures, for every good. 2. **L1b** plain numbers and the food panel. 3. **S1** stone looks.
-4. **P1** plots suggested only when asked. 5. **L4** breakwalls. 6. **U1** scaffolding on upgrades.
-7. **L2** the live fish rules. 8. **L3** the harbour. 9. **W1** calm water behind breakwalls. 10. **L5** see it happen.
-11. **U2** upgrade materials carried to the house. 12. **L6** test everything, tune it, turn live fish on.
+1. **L1** arrows and pictures, for every good. 2. **L1b** plain numbers and the food panel.
+3. **P1** plots suggested only when asked. 4. **L4** breakwalls. 5. **U1** scaffolding on upgrades.
+6. **L2** the live fish rules. 7. **L3** the harbour. 8. **W1** calm water behind breakwalls. 9. **L5** see it happen.
+10. **U2** upgrade materials carried to the house. 11. **L6** test everything, tune it, turn live fish on.
 
 The chunks are written in this order below. Jobs that stand alone come first, so they are safely out before the big one
 starts. L2, L3, L5 and the fishing part of W1 stay behind the `live_fish` switch, which is **off** until L6. The rest are
@@ -143,26 +143,6 @@ useful by themselves.
   - **Only the food panel changes.** Water, firewood, faith, stone and the others stay; Adam may revise them later.
   - *Done when* a rule test covers the shared number, a plain and a red 0, and a food appearing for the first time and
     staying after a save and load; and pictures show the marks, and the panel with no, some and all foods.
-
-- [ ] **S1 · One good stone** (Adam's choice, 16 Dec; not behind the switch)
-  - Adam finds there are too many different stones. He likes **the stone on the country cottage's own walls** best. The
-    pictures of what he is expecting are `docs/progress/live-goods/stone-walls-and-steps.jpg`, `stone-piazza.jpg` and
-    `stone-house-wall.jpg`: now at the top or left, the aim below or right. They are painted mockups, so match the
-    stone and where it goes, not every joint.
-  - **Cottage wall stone** goes on: the base under cottages, houses and placed buildings, retaining walls (piazza, lanes,
-    terraces), the sides of steps, and the stone filling in closed arches on houses. Today these use the small pebbly
-    stone (`rubble`, from `Bricks078`, in `main.gd`). Use the texture the cottage model itself uses. The mockups were
-    made with `godot/kit/props/dockhouse/dockhouse_DockRubble_c.jpg`, which is close. Keep the stones the same size on
-    every wall, about the size they are on the cottage, and make the texture run with the wall, not stretch.
-  - **Cut stone** goes on step treads and wall caps (the mockups used `godot/kit/props/harbour_tex/QuayStone_color.jpg`).
-    The plain pale steps go.
-  - **The piazza's edge**: one row of long cut edging stones where the band of gravelly stone is now.
-  - **The gravel patch**: a patch of the same stone pokes up through the lane beside the piazza. Find why and fix it.
-  - **Unplastered house walls** (the big dark ones): keep their stone, but make it lighter and a little warmer.
-  - Do not change plaster colours, palettes, the church, the store house's own walls or the lane paving.
-  - It must work in the browser build too. Old and new on one Test tools entry, new on.
-  - *Done when* pictures from the same three kinds of view, by day and at dusk, show the new stone with no stretching,
-    no flicker and no gravel patch, and the game draws as fast as before.
 
 - [ ] **P1 · Plots suggested only when asked** (Adam: "this sounds good. Can we add this in as a toggle?")
   - Today every road drawn makes the game suggest plots along all of it. New way: **drawing a road suggests nothing.**
@@ -418,6 +398,12 @@ useful by themselves.
 
 ---
 
+## Not in this run: stone looks
+Adam took this off the list on 16 Dec: he wants to talk about it first. **Do not change any stone.** The mockups to
+talk over are `docs/progress/live-goods/stone-walls-and-steps.jpg`, `stone-piazza.jpg` and `stone-house-wall.jpg`. The idea so
+far: the country cottage's wall stone on bases, retaining walls and the sides of steps; cut stone on treads, wall caps
+and the piazza's edge; lighter unplastered walls; and no gravel patch poking through the lane. Remind him in the handoff.
+
 ## Agreed for later goods (do not build in this run)
 - Person 1 of a woodcutter, quarry, lemon or other house spends the day getting the good, carrying it to the drop-off
   and walking home. **Distance costs work**: a far drop-off means less made, so a near store house pays off (Adam: "I
@@ -440,7 +426,6 @@ tables, and tick-box questions in plain words with pictures, including:
 - Is one day in the larder right?
 - Do mules and carts wait too long, or still leave too empty?
 - Breakwalls: are the size, the cost and the way of drawing right? Does calm water make them worth building?
-- Stone: is the new stone right everywhere, and is anything still the wrong one?
 - Plots when asked: does dragging along a road feel right, and can the old way go?
 - Upgrades: is a day of building about right, should the family stay in the house, and should new houses wait for their
   materials in the same way?
