@@ -1,8 +1,12 @@
 # Live goods run: the plan and checklist (agreed with Adam, 15 Dec 2026)
 
 This file is the whole brief for the next Claude Code run. Every session reads it, does the next unticked chunk,
-ticks it off here, and carries on. Adam agreed the aim in a chat on 15 Dec 2026. Anything marked "Claude's pick" is a
+ticks it off here, and carries straight on to the next, until every box is ticked. Adam agreed the aim in a chat on 15 Dec 2026. Anything marked "Claude's pick" is a
 detail Adam has not checked; list those in the handoff.
+
+**Adam is away for about 24 hours from the morning of 16 Dec and wants the whole list finished when he is back.** Do
+not stop between chunks, do not ask him anything, and do not wait for a yes. He added chunks P1, U1, W1 and U2
+that morning. See "Running unattended" below.
 
 Live when this was written: v1.217 · Country cottages. Fetch first and build on the newest `godot-v1`.
 
@@ -12,7 +16,8 @@ Live when this was written: v1.217 · Country cottages. Fetch first and build on
 - **Start with fish only.** He plays it, then decides whether the other goods follow.
 - **A small larder in each home**, so one late mule does not leave a family hungry.
 - **Numbers that move with the goods** along the lanes, so he can watch them being carried.
-- **Arrows he can read**: along the lanes used, side by side, never on top of each other, in green.
+- **Arrows he can read**: along the lanes used, side by side, never on top of each other, coloured by how quick the
+  trip is.
 
 ## Rules for the run
 The same as `claude/carrying-and-markets-plan.md`, `claude/follow-on-run-plan.md` and `claude/run-plan.md`
@@ -26,10 +31,31 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
   space each good takes, full loads, who does what in a home, walking on piers. Nothing in them may say "fish". Goods
   that are not live yet already follow the load sizes, spaces and full loads wherever their trips are drawn (Movers).
   Their amounts still come from the old daily sum until each one goes live.
+- **P1, U1, W1 and U2 are not about live goods**, but the same rules hold for them.
 - Old branches called `run/L1` to `run/L4` may exist from 12 Dec. Name this run's branches `run/live-L1` and so on.
 - **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
 - The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
   and do not let it hide one.
+
+## Running unattended (16 Dec)
+1. Do the chunks in the order below. Publish and tick off each one, push, and start the next at once.
+2. **Three real tries.** If a chunk, or a part of one, still does not work, keep the part that does, leave the rest on
+   its side branch, write `[part: why]` or `[skipped: why]` on its line here, and go on to the next chunk that does not
+   need it. L3, L5 and L6 need L2. W1 needs L4, and only its fishing part needs L3. U2 needs U1 and the load rules from L2.
+3. **Never wait on one command.** Give every game run a time limit (10 minutes for a picture run), in the foreground or
+   checked often. If it prints nothing for 5 minutes, stop it and find out why. L1 lost hours to a run that hung.
+4. Push the side branch at least every hour, and write in `PROGRESS.md` where you are. If the session is cut off, the
+   next one reads this file, finds the half-done branch and carries on from there.
+5. Nothing half done goes to `godot-v1` or `main`. Never force-push. Never delete Adam's saves or any branch.
+6. If a published version turns out to be broken, mend it or put the last good one back as a **new** version before
+   going on.
+7. The run ends only when every box is ticked or marked, and the handoff at the bottom is written.
+
+**Started already:** most of L1 is on the side branch `claude/upbeat-hopper-k37mfu` (arrow rules, missing trips, new
+pictures, tests). Build on it. Its arrows cannot be read yet: the heads are barely wider than the line and the two
+directions look like one band. The picture run hung only because `--play` was missing. This works in a cloud session in
+under 10 minutes (Godot 4.7.2); keep the slash at the end of the folder, and add this to `claude/engine-facts.md`:
+`xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
 
 ## How it works today (read from the code at v1.217)
 - `Trades.work` (`scripts/trades.gd`) settles a whole day in one sum: catch, carrying, stalls, who is fed. It runs
@@ -43,8 +69,14 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
   and arrows for one good.
 
 ## The order
-L1 arrows and pictures (every good). L2 the live rules. L3 the harbour. L4 breakwalls. L5 see it happen. L6 test it
-and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 and L4 are useful by themselves.
+1. **L1** arrows and pictures, for every good. 2. **L1b** plain numbers and the food panel.
+3. **P1** plots suggested only when asked. 4. **L4** breakwalls. 5. **U1** scaffolding on upgrades.
+6. **L2** the live fish rules. 7. **L3** the harbour. 8. **W1** calm water behind breakwalls. 9. **L5** see it happen.
+10. **U2** upgrade materials carried to the house. 11. **L6** test everything, tune it, turn live fish on.
+
+The chunks are written in this order below. Jobs that stand alone come first, so they are safely out before the big one
+starts. L2, L3, L5 and the fishing part of W1 stay behind the `live_fish` switch, which is **off** until L6. The rest are
+useful by themselves.
 
 ---
 
@@ -65,15 +97,113 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     it moves.
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
-  - **Green**, with a thin dark edge so it shows on grass as well as stone. Both directions the same green. Orange
-    still means stuck.
+  - **The look** (Adam, 16 Dec, after Corsair Cove; pictures `docs/progress/live-goods/arrow-look-green.jpg` and
+    `arrow-look-yellow.jpg`; match them for the arrows, and `load-badges-adam.jpg` for the size of the numbers):
+    - A thin bright line with a pale edge and a faint dark outline, so it shows on stone, grass and water. A makers' own
+      line is thinner, a joined one a little thicker. Keep both directions with a clear gap inside the 3 m lane.
+    - Small dark chevrons all along it, pointing the way the goods go, and one large arrowhead at the end, much wider
+      than the line. The direction must be plain at once from a normal playing height and from high up.
+    - The store house, stalls and workshops in use get a soft white outline.
+  - **The colour says how quick the trip is** (Adam: "green yellow red please"): **green quick, yellow slow, red very
+    slow.** It is measured on the way really walked, climbing included, one way. **Green under 120 effort, yellow
+    120 to 180, red over 180** (Adam; reach is 220); numbers in data. A joined stretch takes the average of its
+    trips, weighted by how much each carries; each maker's own line keeps its own colour (Claude's pick). From L2 use
+    the real trip time for live goods, and from L3 count the rowing ashore too.
+    - A red **line** means a very slow trip. A red **number** means something is wrong (L1b). Stuck goods have no line.
+    - The building's card says it in words, such as "Fish to the store house: slow, a long walk with steps".
   - **Pictures.** The fish picture is used only for fish. Food on the top bar gets its own picture (Adam: a
     fish, a lemon and wine together, so it must still look different from the plain fish picture at bar size), and salted fish gets its own. Check everywhere the old one is used: `track.json`
     icons, `ui.json`, the Production screen, the Map panel. Leave what right-clicking food does as it is, and ask
     Adam in the handoff.
   - *Done when* a rule test covers maker to store, maker straight to stall, workshop inputs, three lines joining and
-    two ways on one lane; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
+    two ways on one lane, and a quick, a slow and a very slow trip; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
     by side and readable, from a normal playing height.
+
+- [ ] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
+  - **Marks on the map**, as Foundation does it: the good's picture and **one number, how many are there right now**.
+    The badge looks like the ones in `docs/progress/live-goods/load-badges-adam.jpg`: easy to read from a normal height.
+    No words. "3 side by side, each: makes 12 a day" and "30 sold, 0 left" both go. Today's words (made a day, sold
+    today, held by the town) move to the building's card, shown on a click.
+    - Places close together still share one picture, with their numbers added up.
+    - No in and out arrows or signs on the marks (Adam said skip them). A workshop shows the number of the good being
+      tracked: clay at the potter when clay is shown, pots when pottery is shown.
+    - **A red 0 means something is wrong** (Adam), for example a fisher not fishing because there is no boat, or a stall
+      nobody carries to. A plain 0 is normal: sold out, or waiting. The reason is on the card. Red takes over from
+      orange as the trouble colour everywhere in this view, stuck loads too (Claude's pick).
+    - Stored goods (stone, wood, clay and so on) show their real count now. Goods still on the old daily sum show what
+      was left when the day was settled, often 0; that is expected until each goes live.
+  - **The food panel** (the one that opens under food on the top bar). The top bar itself does not change: food keeps its
+    percentage. The long text goes. In order:
+    1. "Food", then "N families have", then "N families need" in red (left out when it is 0). A family "has" food when it
+       gets every kind its level asks for (Claude's pick).
+    2. Each food as its picture and the number the town has right now, in two columns. No names; the name shows on hover.
+    3. A food is hidden until **any of the player's towns has made it or brought it in**; after that it always shows, at
+       0 too. This is saved. For an old save, work it out from the records and stock.
+    4. The production graph button and the "Right-click: show it on the map" line stay as they are.
+  - **Only the food panel changes.** Water, firewood, faith, stone and the others stay; Adam may revise them later.
+  - *Done when* a rule test covers the shared number, a plain and a red 0, and a food appearing for the first time and
+    staying after a save and load; and pictures show the marks, and the panel with no, some and all foods.
+
+- [ ] **P1 · Plots suggested only when asked** (Adam: "this sounds good. Can we add this in as a toggle?")
+  - Today every road drawn makes the game suggest plots along all of it. New way: **drawing a road suggests nothing.**
+    He then drags along the side of a road where he wants houses, and the game suggests plots for that stretch only.
+  - A button "Suggest plots" with the plot tools. Press and drag along a lane or a piazza's edge; the stretch lights up
+    on the side the mouse is on. Let go, and the plots appear there. They can be changed, merged, deleted and approved
+    with the tools he has now.
+  - A plain click suggests along that whole side between the two nearest junctions or lane ends (Claude's pick). Esc gives
+    up. Dragging where there are suggestions already plans that stretch again, leaving his hand-changed ones alone. Picked
+    suggestions can be deleted as now, and a "Clear suggestions" button removes all that are not approved (Claude's pick).
+  - If nothing fits, say why in plain words, such as too steep, too far from water, or no room.
+  - **Every present rule still holds** for the stretch: water line, steepness, sizes, shared walls, deleted ground,
+    built and approved plots never moved.
+  - **Remember the asked-for stretches** with the town and in the save. A lane moved or added nearby plans only those
+    stretches again. Nothing new appears anywhere else.
+  - **A toggle** in Test tools: "Suggest plots: when asked / along every road", starting at **when asked**. With "along
+    every road" the game is as before. In an old save, suggestions not yet approved stay until he clears them.
+  - Scripted games and tests that rely on plots appearing by themselves must ask for them, or use the old setting. Do
+    not weaken a test to make it pass.
+  - Drawing a road should now be quicker, because the planner has less to do. Skip the planning work that is not needed
+    and write down the time for finishing a road before and after, in the three-town game.
+  - *Done when* real clicks in a test draw a road with no plots, ask for one side of a stretch, get plots only there,
+    approve one, add a road nearby, and save and load, with the same plots throughout.
+
+- [ ] **L4 · Draw a stone breakwall** (a placeholder; not behind the switch)
+  - Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now". A new Breakwall tool
+    in the Build menu's harbour group. Background: `godot/scripts/piers.gd` (reuse its drawing) and
+    `godot/scripts/breakwater.gd` (the old scene's model; not needed now).
+  - **Looks:** plain grey boxes, from the sea bed to about 1.5 m above the water and about 4 m wide. No boulders yet.
+  - **Drawing** (Claude's picks): click a start on the shore or on a breakwall already there, then click each corner, so
+    it can have several straight runs such as an L. Enter or a right-click finishes, Backspace takes a point back, Esc
+    gives up. The preview is white where it may go and red where it may not, with the reason.
+  - **Boats go round it**, every kind, fishing boats too, as L3 asks for piers. If that way-finding is easier to write
+    once, write it here and let L3 use it. It may not run through a pier, dock, ramp or building, and may not shut a harbour
+    in: boats must keep a way to the open sea.
+  - No berths on it, and nobody walks on it for now. It costs stone by its length, number in data (Claude's pick: 2
+    stone for every 2.4 m). It can be deleted, with the usual part refund. It is saved and loads.
+  - Calm water behind the wall is chunk W1, not this one.
+  - *Done when* an L-shaped wall is drawn by real clicks in a test, every kind of boat sails round it, a wall that would
+    shut the harbour is refused with its reason, and it survives a save and load.
+
+- [ ] **U1 · Scaffolding when an upgrade is approved** (Adam, 15 and 16 Dec; not behind the switch)
+  - Adam: "when a house is clicked approved, it gets scaffolding and the required resources must be transported to it."
+    U1 is the scaffolding and the building time. U2 is the carrying.
+  - **On approval**: scaffolding goes up round the house at once, using the pieces new houses already have
+    (`site_scaffold`). The house keeps its present look inside it. When the work is done the scaffolding comes
+    down and the house shows its new level.
+  - **The family goes on living and working there** (Claude's pick), so approving several houses does not stall a town.
+    It counts as its old level, for needs, rent and everything else, until the work is finished.
+  - **Payment**: as now, the goods and coin are taken when he approves, and approval is refused with the reason if the
+    town is short. U2 changes what happens to the goods after that.
+  - **Building time** in data, about one game day (Claude's pick). Saved and loaded, and right at every speed.
+  - **Mend the late picture.** Today an approved house changes only at the next redraw, often the next day, because
+    `refresh` chooses the number of storeys before the town pays and the level goes up. The new height must show as soon as
+    the work ends, without a second whole redraw.
+  - Fishing houses, workshops and cottages that go up a level get the same. A house on a slope or in a row gets scaffolding
+    only on walls that are open to the air.
+  - The house's card says "Being made bigger: about 5 hours left".
+  - Houses going up are already the dearest thing to draw, so keep this light, and write down the cost of ten at once.
+  - *Done when* a test approves three upgrades, sees the scaffolding, the old level while it stands, the new level and
+    height at the end, and the same through a save in the middle; and pictures show before, during and after.
 
 - [ ] **L2 · Live fish: the rules** (built and tested, switch off)
   - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
@@ -139,7 +269,7 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     - A load already on its way **finishes its trip along the way it set out on**, even if that lane has just been
       deleted. Nothing vanishes and nothing waits for tomorrow.
     - Loads that have not left use the new lanes straight away.
-    - If no way is left, the fish waits where it is, marked as stuck in orange with the reason. If a lane is drawn
+    - If no way is left, the fish waits where it is, marked as stuck in red with the reason on its card. If a lane is drawn
       again the same day, it goes.
     - If the store house or stall a load is going to is removed, the load goes to the nearest other one in reach, else
       back where it came from.
@@ -185,39 +315,72 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     show the same three fishing houses with anchored boats, with ramps, and with a dock
     beside a store house, with the hour the last fish reaches the store in each; and the dock is clearly the quickest.
 
-- [ ] **L4 · Draw a stone breakwall** (a placeholder; not behind the switch)
-  - Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now". A new Breakwall tool
-    in the Build menu's harbour group. Background: `godot/scripts/piers.gd` (reuse its drawing) and
-    `godot/scripts/breakwater.gd` (the old scene's model; not needed now).
-  - **Looks:** plain grey boxes, from the sea bed to about 1.5 m above the water and about 4 m wide. No boulders yet.
-  - **Drawing** (Claude's picks): click a start on the shore or on a breakwall already there, then click each corner, so
-    it can have several straight runs such as an L. Enter or a right-click finishes, Backspace takes a point back, Esc
-    gives up. The preview is white where it may go and red where it may not, with the reason.
-  - **Boats go round it**, like a pier. It may not run through a pier, dock, ramp or building, and may not shut a harbour
-    in: boats must keep a way to the open sea.
-  - No berths on it, and nobody walks on it for now. It costs stone by its length, number in data (Claude's pick: 2
-    stone for every 2.4 m). It can be deleted, with the usual part refund. It is saved and loads.
-  - **Not now:** calm water behind the wall, and boats unloading faster there. That is a later rule
-    (Adam's harbour notes, 14 Dec).
-  - *Done when* an L-shaped wall is drawn by real clicks in a test, every kind of boat sails round it, a wall that would
-    shut the harbour is refused with its reason, and it survives a save and load.
+- [ ] **W1 · Calm water behind breakwalls** (Adam chose it, 16 Dec)
+  - Water behind a breakwall is calm, and **boats in calm water unload faster**, so a breakwall is worth its stone. No
+    weather or storms in this run.
+  - **What counts as calm** (Claude's pick): from the boat's spot, look out in all directions over the water. The less open
+    sea it can see within a set distance, the calmer. The shore, headlands and breakwalls all block the view; piers
+    on posts do not. So a natural cove is partly calm already, and a wall across its mouth finishes the job. Three
+    steps: open, half sheltered, calm. All numbers in data.
+  - **What it changes**: the time to unload and load, for every parking spot (anchored, ramp, berth). Start with calm = the
+    plain time, half sheltered = half as long again, open = twice as long. A trading or outpost boat spends that time at
+    its berth, and a fishing boat before its catch is ashore (only with `live_fish` on). Look at how routes are timed
+    today first. If boats have no time in port yet, add a short one, and tune it so that a present town in a
+    cove trades about as much as before. Breakwalls should be a gain, not a fine on old towns.
+  - The game's choice of parking spot (L3) counts this time too.
+  - **Show it**: while drawing a breakwall, the water that would become calm is tinted, changing as the wall is
+    drawn. The water inside is drawn flatter if that is cheap in the present sea shader; if not, leave it and say so. The
+    cards of docks, piers and fishing houses say "Calm water: boats unload quickly" or "Open water: slow to unload".
+  - Work it out only when a wall, dock or pier changes, never every frame.
+  - *Done when* a test shows the same berth open, half sheltered and calm as a wall is drawn, with the unloading time of
+    a fishing boat and a trading boat in each, and it survives a save and load; and a picture shows the tint.
 
 - [ ] **L5 · See it happen** (still behind the switch)
   - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
     they move together along the lane. Someone walking back empty has no number.
+  - **The number on a moving load is a full-size badge** (Adam's own picture, 16 Dec:
+    `docs/progress/live-goods/load-badges-adam.jpg`; match it). The small numbers in the earlier mockups
+    (`arrow-look-green.jpg`, `arrow-look-yellow.jpg`) were too small to read. Use **the same badge as the marks on
+    buildings**: the picture on a pale tile, then a bold white number on a dark rounded box, the same size on
+    screen as the building marks, close up and far away. It floats just above the carrier, beside the arrow more than on it, so
+    the line and its chevrons stay visible. The amounts in his picture are only examples; real loads are 3, 8 and 20.
   - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
     blocks are fine for now.
-  - **Marks say what is true now**: the stall "6 here now, 15 sold today"; the store house "9 in store"; the landing
-    place what is waiting there. The same 9 fish must never show in two places, as they do today.
+  - **Marks say what is true now**, as a picture and one number (see L1b): the landing place, the store house and the
+    stall each show the fish there at this moment, and the food panel's fish number is live too. For example, three
+    boats land 30: boats 30, store 0, stall 0; later boats 6, store 16, stall 8. The same fish never shows in two places.
   - **The number travels with the goods** (Adam). At any moment a load's number may be on the first, second, third or
     last stretch of its arrow. The arrow itself never carries a number.
-  - Shoppers show too, walking home with a 1. Draw them smaller or quieter than the mules and carts, so dozens of them
-    do not hide the big loads (Claude's pick).
+  - Shoppers show too, walking home with a 1. So that dozens of them do not hide the big loads, a shopper has no badge
+    from a distance; it appears, at full size, when zoomed in close or when the mouse is on them (Claude's pick).
   - A family's card says how many meals are in its larder, and where its last meal came from.
   - The Production screen's fish graph and the top bar's food figure agree with the live counts.
-  - Keep it readable: when loads are close together, join their numbers or lift them apart.
+  - Keep it readable: when loads are close together, lift their badges apart, or join them into one badge with the sum if
+    they are going the same way. Never shrink a badge to make it fit.
   - *Done when* pictures at several hours of one day show a load leaving the boat, the store house going up
     when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
+
+- [ ] **U2 · Materials carried to the house being upgraded**
+  - The house is made bigger only when **everything it needs has been carried there**, then the building time of U1 runs.
+  - On approval the goods are set aside in the town's stock, so nothing else can spend them, and stay in the store house
+    or at the well's heap until a carrier takes them. The coin is paid at once, as now.
+  - The house keeps a list of what it needs and what has come, such as "4 of 10 stone". Sites for new towns already count
+    stone as it arrives; copy that.
+  - **Real loads, by the rules of L2**: a person 3, a mule 8, a cart 20, stone takes 2 spaces, full loads, carts only where
+    there are no steps. Porters, mules and carts do it, out of the same daily carrying allowance, in the place that houses
+    going up have in the order today. Person 2 never carries materials, and the family does not carry its own (Claude's
+    picks). These loads are real whether `live_fish` is on or off.
+  - This is the only use of live loads for stone, wood, lime and tiles in this run. Their mining, storing and selling stay
+    as they are. New houses keep their present way too (Claude's pick: ask Adam if they should follow).
+  - Loads are seen walking to the house with their picture and number when that good is shown on the map, as in L5.
+  - **If nothing can get there** (no lane, no carrier) the card and the mark say why, with a red 0. Nothing is lost:
+    if the house is removed or the upgrade is called off, the goods set aside go back to the stock, and loads on the
+    way turn back. The card gets a "Call it off" button that returns goods and coin until the building starts (Claude's
+    pick).
+  - It must not jam a town: food still goes first, and a house never waits more than it must when carriers are free.
+  - *Done when* a test counts every piece of stone and wood over 30 days with upgrades running (none made, none lost),
+    and covers no lane, a lane deleted in the middle, the house removed, called off, and a save with loads on the road;
+    and pictures show the scaffolding with materials arriving.
 
 - [ ] **L6 · Test it, tune it, turn it on**
   - Play the same scripted games with the switch off and on: one town, two towns, three towns, 30 days each. Report
@@ -228,10 +391,18 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
     250 loads and shoppers out. Aims: under 1 ms a frame of script more in the three-town game, and the end-of-day pause no more
     than 5% longer. These are cloud numbers, so say so. Add live fish as a named part in the freeze log, so Adam's own
     PC can be measured.
+  - Play the same towns with the new chunks in them too: upgrades being carried, a breakwall, plots by request. Check that
+    carrying for upgrades does not starve the food runs.
   - Turn the switch **on** only if every fish is accounted for and the tests pass. If not, leave it off, publish, and
     say plainly what is wrong.
 
 ---
+
+## Not in this run: stone looks
+Adam took this off the list on 16 Dec: he wants to talk about it first. **Do not change any stone.** The mockups to
+talk over are `docs/progress/live-goods/stone-walls-and-steps.jpg`, `stone-piazza.jpg` and `stone-house-wall.jpg`. The idea so
+far: the country cottage's wall stone on bases, retaining walls and the sides of steps; cut stone on treads, wall caps
+and the piazza's edge; lighter unplastered walls; and no gravel patch poking through the lane. Remind him in the handoff.
 
 ## Agreed for later goods (do not build in this run)
 - Person 1 of a woodcutter, quarry, lemon or other house spends the day getting the good, carrying it to the drop-off
@@ -247,14 +418,17 @@ and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 
 ---
 
 ## End
-**Stop after L6.** Do not start the next food. Adam wants to play it first.
+**Stop after L6, when every box above is ticked or marked.** Do not start the next food. Adam wants to play it first.
 
 Write a handoff in `claude/` and ask Adam to copy it to the project: what was done, what got worse, the side by side
 tables, and tick-box questions in plain words with pictures, including:
 - Is live fish fun, and does it feel fair?
 - Is one day in the larder right?
 - Do mules and carts wait too long, or still leave too empty?
-- Breakwalls: are the size, the cost and the way of drawing right? Should calm water behind them come next?
+- Breakwalls: are the size, the cost and the way of drawing right? Does calm water make them worth building?
+- Plots when asked: does dragging along a road feel right, and can the old way go?
+- Upgrades: is a day of building about right, should the family stay in the house, and should new houses wait for their
+  materials in the same way?
 - Does the harbour matter enough, and should he choose where each boat parks?
 - Do the walks home work: is it clear who is shopping, and do far houses suffer too much or not enough?
 - What should right-clicking food do: show fish as now, open a short list of foods, or nothing?
