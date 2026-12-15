@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.209 · Gorgona's ground"
+const VERSION := "v1.210 · Gorgona in the sea"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -587,6 +587,7 @@ func _ready() -> void:
 			else:
 				await get_tree().process_frame
 				print("Load test: " + _save_sum())
+				print("Load test: %d islands in the sea; not yet charted: %s" % [Island.isles.size(), str(field.uncharted())])   # N2
 				for ltid in Towns.ids():                            # M1: the stables of a loaded game, and its mules
 					print("Load test: %s: stables %s; mules %d" % [str(Towns.book(int(ltid)).name), str(field.services.filter(func(x): return Carrying.is_stable(str(x.kind)) and int(x.get("town", 0)) == int(ltid)).map(func(x): return str(x.kind))), field.town_mules(int(ltid))])
 				var unstored := 0                                   # R1: every approved plot of a loaded game is stored
@@ -1948,6 +1949,8 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--gorgonatest" and field:                  # plan N2 (v1.210): after --playtest --chart --playisland=gorgona --playisland=gorgona_west
+			_gorgona_test()
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--households" and field:                 # each family's needs and wealth (v1.52)
 			var t0 := Time.get_ticks_msec()
@@ -11484,6 +11487,184 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan N2 (v1.210): Gorgona's two towns, after the island script founded one on each spring by boat
+## (--play --playtest --chart --playisland=gorgona --playisland=gorgona_west --gorgonatest). Houses on both
+## plains and the ones a bank made a floor taller; no land route and no lane over the mountains (the lane
+## tried with the Roads tool by clicks when there is a window); a sea route that delivers; nothing of
+## one town reaching the other plain; how much of each plain the water line covers. --gorgonashots=<prefix>.
+func _gorgona_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--gorgonashots=") and DisplayServer.get_name() != "headless":
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--gorgonashots=") + tag + ".png")
+
+
+func _gorgona_test() -> void:
+	var tag := "Gorgona test: "
+	var gi := Island.index_of("gorgona")
+	var off: Vector2 = Island.isles[gi].at
+	var ok := true
+	var out := PackedStringArray()
+	var say := func(t: String) -> void:
+		out.append(t)
+		print(tag, t)
+	var mine := []
+	for tid in Towns.ids():
+		if bool(Towns.book(tid).founded) and Island.which((Towns.book(tid).at as Vector2).x, (Towns.book(tid).at as Vector2).y) == gi:
+			mine.append(int(tid))
+	if mine.size() != 2:
+		print(tag, "FAIL: there should be two towns on Gorgona and there are %d (run the island script for gorgona and gorgona_west first)" % mine.size())
+		get_tree().quit()
+		return
+	var ta: int = mine[0]
+	var tb: int = mine[1]
+	var wa: Vector2 = Towns.book(ta).at
+	var wb: Vector2 = Towns.book(tb).at
+	var names: Dictionary = field.town_names()
+	field.refresh(false)
+	say.call("Gorgona stands at %s in the sea, %.0f m from Capraia's middle; it is %s. Two towns stand on it: %s (well at the island's own %s, ground %.1f m) and %s (well at %s, ground %.1f m), %.0f m apart in a straight line" % [off, off.distance_to(Island.isles[0].at), "charted" if Chart.known("gorgona") else "NOT CHARTED", str(names[ta]), wa - off, field.height(wa.x, wa.y), str(names[tb]), wb - off, field.height(wb.x, wb.y), wa.distance_to(wb)])
+	ok = ok and Chart.known("gorgona")
+	# 1. houses on both plains, and the ones a bank made a floor taller
+	for tid in mine:
+		var built := 0
+		var taller := 0
+		var sloped := 0
+		var floors := 0
+		var top := 0
+		var tall_at := Vector2.INF
+		for h in field.plots.houses:
+			if h.kind == "annex" or int(h.get("town", -1)) != tid or not Play.homes.has(field.house_id(h)):
+				continue
+			built += 1
+			floors += int(h.floors)
+			top = maxi(top, int(h.floors))
+			if float(h.get("steep", 0.0)) > 0.25:
+				sloped += 1
+			if bool(h.get("taller", false)):
+				taller += 1
+				if tall_at == Vector2.INF:
+					tall_at = h.m
+		say.call("%s: %d houses built, %.1f floors each on average, the tallest %d; %d stand on sloping ground (a bank or the foot of the hill) and %d of those were made a floor taller by it%s" % [str(names[tid]), built, float(floors) / maxf(1.0, built), top, sloped, taller, "" if tall_at == Vector2.INF else " (one at the island's own %s)" % str((tall_at - off).snapped(Vector2.ONE))])
+		ok = ok and built > 0
+		if tid == ta:
+			ok = ok and taller > 0
+			if tall_at != Vector2.INF:
+				Engine.set_meta("gorgona_tall", tall_at)
+	# 2. no land route between the two; a sea route by gozzo, which delivers
+	var docks: Dictionary = field.docks_by_town()
+	var eff: float = field.land_effort_between(ta, tb)
+	var why_land := Routes.cannot(ta, tb, "stone", "gozzo", docks, {"land": true, "land_effort": eff, "names": names})
+	say.call("a land route for stone from %s to %s: the way by land costs %s -> '%s'" % [str(names[ta]), str(names[tb]), "nothing can walk it" if is_inf(eff) else "%.0f effort" % eff, why_land])
+	ok = ok and is_inf(eff) and why_land != ""
+	Towns.book(ta).stock["stone"] = int(Towns.book(ta).stock.get("stone", 0)) + 30
+	var stone_b := int(Towns.book(tb).stock.get("stone", 0))
+	var made: Dictionary = Routes.add(ta, tb, "stone", "gozzo", docks, {"names": names})
+	if str(made.get("why", "")) != "" and Boatyard.on:          # the new town has no gozzo of its own yet: the script gives it one
+		Boatyard.add(field.boat_book(ta), "gozzo")
+		made = Routes.add(ta, tb, "stone", "gozzo", docks, {"names": names})
+	var days := 0
+	while days < 6 and int(Towns.book(tb).stock.get("stone", 0)) <= stone_b and str(made.get("why", "")) == "":
+		field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+		days += 1
+	var got := int(Towns.book(tb).stock.get("stone", 0)) - stone_b
+	say.call("a sea route for stone by gozzo, beach to beach (the test gives %s 30 stone to send): %s; after %d day%s %s has %d more stone" % [str(names[ta]), "set up" if str(made.get("why", "")) == "" else "REFUSED: " + str(made.why), days, "" if days == 1 else "s", str(names[tb]), got])
+	ok = ok and str(made.get("why", "")) == "" and got > 0
+	# 3. a lane over the mountains
+	var p0: Vector2 = off + Vector2(4, 44)                      # the inland end of the south-east plain
+	var p1: Vector2 = off + Vector2(-62, -20)                   # the north-west plain
+	var rr: Dictionary = field.route_round([p0, p1])
+	say.call("a lane from one plain to the other, asked of the rules: %d red stretch%s -> '%s'" % [(rr.bad as Array).size(), "" if (rr.bad as Array).size() == 1 else "es", field._route_why(rr) if not (rr.bad as Array).is_empty() else "ALLOWED"])
+	ok = ok and not (rr.bad as Array).is_empty() and bool(rr.get("cliff", false))
+	if DisplayServer.get_name() != "headless":
+		var paths0: int = field.plots.paths.size()
+		field.show_town(ta)
+		await _in_look((p0 + p1) * 0.5, 190.0)
+		await _wl_tool("draw")
+		await _in_click(_in_at(p0))
+		for i in 3:
+			await get_tree().process_frame
+		await _in_move(_in_at(p1))
+		for i in 8:
+			await get_tree().process_frame
+		await _in_click(_in_at(p1))
+		for i in 3:
+			await get_tree().process_frame
+		var pts_in: int = field.drawing.size()
+		await _in_key(KEY_ENTER)
+		for i in 8:
+			await get_tree().process_frame
+		var hint_after: String = field.game_ui.strip_hint.text.replace("\n", " / ")
+		var kept: bool = field.plots.paths.size() > paths0
+		await _gorgona_shot("5-a-lane-over-the-mountains-refused")
+		say.call("the same lane by the Roads tool on the tool bar, by clicks: %d point%s clicked, one on each plain; Enter %s; the panel says '%s'" % [pts_in, "" if pts_in == 1 else "s", "MADE A LANE" if kept else "made no lane", hint_after])
+		ok = ok and not kept and hint_after.contains("cliff")
+		await _in_key(KEY_ESCAPE)
+		await _in_key(KEY_ESCAPE)
+		await _wl_tool("select")
+	# 4. nothing of one town on the other plain
+	var leak := 0
+	var plots_a := 0
+	var plots_b := 0
+	for h in field._usable:
+		if h.kind == "annex" or Island.which((h.m as Vector2).x, (h.m as Vector2).y) != gi:
+			continue
+		var own: int = field.owner_town(h.m)
+		if own == ta:
+			plots_a += 1
+		elif own == tb:
+			plots_b += 1
+		if field.no_land_way(h.m, wa if own == ta else wb):
+			leak += 1
+	var cross: Array = field.water_efforts([{"at": wb + Vector2(6, 6), "y": field.height(wb.x + 6, wb.y + 6), "town": ta}, {"at": wa + Vector2(6, 6), "y": field.height(wa.x + 6, wa.y + 6), "town": tb}], [], true)
+	say.call("plots outlined: %d of %s, %d of %s; %d of them lie across the mountains from their own well. Water asked for a spot beside the other town's well: %s from %s's well, %s from %s's (the reach is %.0f)" % [plots_a, str(names[ta]), plots_b, str(names[tb]), leak, "no way" if is_inf(float(cross[0])) else "%.0f effort" % float(cross[0]), str(names[ta]), "no way" if is_inf(float(cross[1])) else "%.0f effort" % float(cross[1]), str(names[tb]), WaterLine.reach()])
+	ok = ok and leak == 0 and plots_a > 0 and plots_b > 0 and not WaterLine.in_reach(float(cross[0])) and not WaterLine.in_reach(float(cross[1]))
+	# 5. how much of each plain the water line covers
+	var S: Dictionary = field.plots.cfg.slope
+	var too := float(S.get("inland", {}).get("too_steep", S.too_steep))
+	for tid in mine:
+		var w: Vector2 = wa if tid == ta else wb
+		var spots := []
+		var x := -130.0
+		while x <= 130.0:
+			var z := -130.0
+			while z <= 130.0:
+				var q := off + Vector2(x, z)
+				var y: float = field.height(q.x, q.y)
+				var g := Vector2(field.height(q.x + 2.0, q.y) - field.height(q.x - 2.0, q.y), field.height(q.x, q.y + 2.0) - field.height(q.x, q.y - 2.0)).length() / 4.0
+				if y > 0.6 and g <= too and q.distance_to(w) < q.distance_to(wb if tid == ta else wa):
+					spots.append({"at": q, "y": y, "town": tid})
+				z += 6.0
+			x += 6.0
+		var effs: Array = field.water_efforts(spots, [], true)
+		var inr := 0
+		var cut := 0
+		for i in effs.size():
+			if WaterLine.in_reach(float(effs[i])):
+				inr += 1
+			elif is_inf(float(effs[i])):
+				cut += 1
+		say.call("%s's plain: of %d spots of ground a house could stand on (not steeper than %.2f, every 6 m, on its side of the island), %d are inside the water line of its well (%d%%)%s" % [str(names[tid]), spots.size(), too, inr, int(round(100.0 * inr / maxf(1.0, spots.size()))), "" if cut == 0 else "; %d cannot be reached at all" % cut])
+	# 6. pictures
+	if DisplayServer.get_name() != "headless":
+		field.close_picker()
+		cam.set_view({"target": Vector3(off.x, 12.0, off.y), "yaw": 150.0, "pitch": -12.0, "dist": 330.0, "fov": 44.0})
+		await _gorgona_shot("1-gorgona-from-the-sea")
+		cam.set_view({"target": Vector3(off.x + 46.0, 4.0, off.y + 38.0), "yaw": 20.0, "pitch": -62.0, "dist": 150.0, "fov": 44.0})
+		await _gorgona_shot("2-the-south-east-plain-from-above")
+		cam.set_view({"target": Vector3(off.x - 66.0, 4.0, off.y - 42.0), "yaw": 200.0, "pitch": -62.0, "dist": 120.0, "fov": 44.0})
+		await _gorgona_shot("3-the-north-west-plain-from-above")
+		var tq: Vector2 = Engine.get_meta("gorgona_tall", wa)
+		await _ss_view(tq, 42.0, 35.0, -24.0)
+		await _gorgona_shot("4-a-town-on-a-bank")
+		await _ss_view(tq, 42.0, 215.0, -24.0)
+		await _gorgona_shot("4b-a-town-on-a-bank-other-side")
+		cam.set_view({"target": Vector3(off.x, 20.0, off.y), "yaw": 0.0, "pitch": -89.0, "dist": 420.0, "fov": 44.0})
+		await _gorgona_shot("6-the-whole-island-from-above")
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
 
 
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.

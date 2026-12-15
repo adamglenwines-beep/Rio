@@ -2620,6 +2620,47 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.210 · Gorgona in the sea (15 Dec 2026; carrying and markets plan, N2)
+
+- **Gorgona is in the game.** It lies north-west of Capraia at (-40, -560) in the sea's metres: its middle
+  is 561 m from Capraia's middle and 615 m from Palmaria's (920 m from Giannutri's).
+  The whole-sea view and the camera's furthest zoom were widened to take it in
+  (`data/sea.json`). It has its own stone, "Gorgona green stone" (`data/stone.json`).
+- **It starts uncharted,** in new games and in old saves alike. A gozzo sent from a dock charts it
+  (392 m by its course, 2 days out), then a town is founded on either spring by a loaded boat, as on
+  Giannutri.
+- **New rule: no lane over a cliff.** Where the ground under a path is steeper than 1.2 m up per metre
+  for 4 m or more, that stretch shows red and Enter makes no lane; the panel says "A lane cannot climb a
+  cliff (the red stretch)...". This holds on every island. Off switches: the flag `--nocliffrule`, or
+  `lane.cliff.on` in `data/plots.json`.
+- **New rule: no way by land over a cliff.** The search for a way between two towns (land routes,
+  carriers, mules) no longer steps across ground that steep (`cliff_grade` in `data/haul.json`; 0 = off).
+  Before it, the coarse search found a "way" straight over Gorgona's mountains (effort 1,125). Capraia's
+  two springs are joined exactly as before.
+- **New rule: a spring beyond the mountains is founded by boat.** From a town on one plain, a well on the
+  other plain's spring is refused with "That spring is beyond the mountains: no lane can reach it. Load a
+  boat first...". Before this the game would have started a site there that carriers could never reach.
+- **Played by script** (`--play --playtest --chart --playisland=gorgona --playisland=gorgona_west
+  --gorgonatest`, in a window): the gozzo charts the island; a tartana founds **Cala Scirocco** on the
+  south-east spring and another founds **Cala Martina** on the north-west one (each site wanted a little
+  more stone than one boat brought, because its piazza is levelled on sloping ground, so a second boat
+  went); 16 and 12 houses go up, of which 3 and 1 were made a floor taller by a bank; a land route
+  between the two is refused ("There is no way by land between these towns."); a gozzo route beach to
+  beach delivers stone the next day; a lane across the mountains drawn with the Roads tool by clicks is
+  refused; no plot of either town lies across the mountains from its well, and neither well gives water
+  on the other plain.
+- **The water line** (Part W) covers 69% of the ground a house could stand on on the south-east side
+  and 84% on the north-west side. Most of the rest is ledges up in the mountains that nothing reaches;
+  leaving those out it is 86% and 97%.
+- **Old saves load:** a save from v1.207 loads as before, with "not yet charted: gorgona".
+- **Speed and size:** the game's own work each frame is 6.90 ms before and 6.90 ms after (measured
+  without drawing; drawing speed cannot be measured fairly on the build machine, which has no graphics
+  card). `godot-web/index.pck` is 69,809,532 bytes of the 104,857,600 allowed.
+- **Not done:** the long scripted game (`data/fresh_start.json`) does not go to Gorgona. Adding steps to
+  it would move the numbers every other town test is compared against; Gorgona has its own script
+  instead (`data/play.json`, `gorgona` and `gorgona_west`).
+- Tests: `tests/gorgona_test.gd` (17 checks). Pictures: `docs/progress/v1.210/`.
+
 ## v1.209 · Gorgona's ground (15 Dec 2026; carrying and markets plan, N1)
 
 - **The fourth island's ground is made, from Adam's sketch. It is not in the game yet** (that is N2, next);

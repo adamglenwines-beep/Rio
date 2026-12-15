@@ -107,7 +107,7 @@ func _init() -> void:
 	for nm in TI:
 		if not (TI[nm] is Dictionary):
 			continue
-		var i := I.index_of(nm)
+		var i := I.index_of(str(TI[nm].get("island", nm)))        # N2: an entry may name its island
 		ok(i > 0, "%s has a script and is in the sea" % nm)
 		if i <= 0:
 			continue

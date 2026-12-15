@@ -84,6 +84,9 @@ for k in src.get("knolls", []):                                                 
     h += (k[3] * np.exp(-d ** 4) + 0.5 * fbm([(1.2, 1.0)]) * np.exp(-(d / 1.2) ** 4)) * (sd > 0)
 side = ndimage.gaussian_filter((t > 0.3).astype(float), 4)                      # 1 under the mountains: the sea shelf is narrow below cliffs
 beach_w = (1 - sm(0.0, 0.25, side)) * 0.6
+_near = ndimage.distance_transform_edt(sd <= 0, return_distances=False, return_indices=True)   # N2: the sea takes its shore's kind from the nearest land,
+side = ndimage.gaussian_filter(side[_near[0], _near[1]], 1.5)                                    # so the water is deep under the mountain coast (it was shallow all round)
+beach_w = np.where(sd > 0, beach_w, ndimage.gaussian_filter(beach_w[_near[0], _near[1]], 1.5))
 def beach_at(XX, ZZ):                                                             # the plains' shores shelve gently; worked out on any grid
     fx = np.clip((XX + half) / cell, 0, n - 1); fz = np.clip((ZZ + half) / cell, 0, n - 1)
     inside = (np.abs(XX) <= half) & (np.abs(ZZ) <= half)

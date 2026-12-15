@@ -105,3 +105,11 @@ is 67%, inside the 50 to 75% Adam asked for.
 - **The north-west plain is small** (about a fifth of the buildable ground). Its woods lie at the far
   south-west end of its strip of low ground.
 - Nothing has been seen in Godot yet.
+
+## In the game (N2, v1.210)
+
+- Place in the sea: (-40, -560) in `godot/data/sea.json`, last in the list. 561 m from Capraia's middle,
+  615 m from Palmaria's, 920 m from Giannutri's.
+- Scripted towns: `godot/data/play.json` -> `test_islands.gorgona` (south-east) and `gorgona_west`.
+- Run: `godot --path godot -- --play --playtest --chart --playisland=gorgona --playisland=gorgona_west --gorgonatest`
+- Rule test: `godot --headless --path godot -s tests/gorgona_test.gd`

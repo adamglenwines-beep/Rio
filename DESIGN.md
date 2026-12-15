@@ -394,7 +394,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
-- **Gorgona, the fourth island (ground made in v1.209; in the game from N2).** From Adam's sketch: a wall
+- **Cliffs cannot be crossed by land (v1.210).** No lane can be drawn over ground steeper than 1.2 m up
+  per metre, no land route or carrier's way crosses it, and a spring with no land way from the founding
+  town is founded by boat, like one across the sea. So Gorgona's two plains are two towns that trade by
+  boat only. Numbers and words in `data/plots.json` (`lane.cliff`) and `data/haul.json` (`cliff_grade`).
+- **Gorgona, the fourth island (ground made in v1.209; in the game since v1.210, at (-40, -560), 561 m
+  north-west of Capraia's middle).** From Adam's sketch: a wall
   of high mountains nobody can cross, a small plain and a big plain with one spring each, joined only by
   sea, level 1 resources only, and room for about two thirds of what Capraia holds. `tools/island/ISLAND4.md`.
 - **Cisterns (v1.208).** A cistern is a rainwater tank: it needs no spring, costs coin, stone and lime, and

@@ -897,7 +897,7 @@ What is in the repo for this:
   map like `docs/progress/islands-2-3-maps.png` shows it beside the other three at one scale with springs and
   resources marked, and a slope map shows the plains' share of gentle, sloping and too-steep ground.
 
-- [ ] **N2 · Put it in the game.**
+- [x] **N2 · Put it in the game.** (v1.210)
   Wire it in wherever Giannutri and Palmaria are (`play.json`, `sea.json`, `stone.json`, `fresh_start.json`,
   `island.gd`, `main.gd`, the chart and sea lanes, the founding of towns by boat; read how they were added and do
   the same). It is reached and founded like the others, on either spring. Place it in the sea where it does not

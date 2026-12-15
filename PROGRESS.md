@@ -3525,6 +3525,23 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.210 · Gorgona in the sea (N2)
+
+- Gorgona added last in `data/sea.json` (so the other islands keep their numbers in old saves) at
+  (-40, -560); own stone kind; uncharted until a boat reaches it.
+- Three new rules, all with off switches: no lane over a cliff, no land way over a cliff, a spring beyond
+  a cliff is founded by boat. They apply on every island; Capraia's tests give the same results as before.
+- The island script (`_play_island`) can now name its island (`island` in a `play.json` entry), charts an
+  uncharted island with a real exploring gozzo, and sends a second boat when the site still wants stone.
+- New window test `--gorgonatest` (PASS, by input events for the Roads tool) and rule test
+  `gorgona_test.gd` (17 checks). All rule test files: 0 failed.
+- Script time 6.90 ms a frame before and after. pck 69,809,532 bytes.
+- **What got worse / to tune next:** from the sea the mountains read as a wall of stacked ledges with
+  spiky tops, not as mountains; the houses in the pictures are still under construction (the pictures
+  are taken the day after founding); in the picture of the refused lane the panel gives the reason but the red stretch itself cannot be made out from that height; the first version of the island's sea floor was shallow all round (a rule test caught it) and was remade deep under the mountain coast, the land unchanged; the fresh-start game does not visit Gorgona; the second founding
+  boat is a small nuisance a player will meet on every sloping spring (the first boat's 8 stone is not
+  enough where the piazza needs levelling).
+
 ### v1.209 · Gorgona's ground (N1)
 
 - New: `tools/island/make_island4.py` + `gorgona_source.json` make `godot/data/islands/gorgona.bin`,
