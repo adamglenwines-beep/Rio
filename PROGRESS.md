@@ -3905,3 +3905,16 @@ graph, and a resource chain template he drew and locked), then asked for both in
   `--ghost=` flag and was dropped.
 - **What got worse:** a lane can no longer be ended in the middle of a piazza (v1.165 moved a corner to meet
   such a lane; that still happens for a lane that reaches the edge).
+
+### v1.217 · Country cottages (15 Dec 2026, chat session)
+
+- **What:** stand-alone cottages come up by themselves round a cistern (three models from Adam's pictures, levels 1 and 2).
+  Rules `cottages.gd`, data `cottages.json`; drawn by `_cottage_node` in `plot_field.gd`; kit merged from `kit-cottages`.
+- **Decided without asking:** spots are approved at once and shown as green outlines; ordinary plots are no longer suggested
+  on a cistern's ground; a yard may be dug in up to 1.9 m; the tight yard leaves the loose things out.
+- **Checked:** `cottages_test.gd` 55 checks; all rule test files 0 failed; `--cottagetest` PASS in a window by the Build
+  menu and a click (4 came up, one taken away, families settled, level 2 models, save and load the same); fresh start run.
+- **Worse / weak:** on steep ground a cistern gets fewer than 8 homes (4 on the test's one lane), where fitted plots
+  could fill it. The trees and bushes of the hill do not make room for a yard beyond what they do for any house. Frame
+  rate with many cottages not measured on a real graphics card. A cottage's upgrade shows a redraw late, as every house's does.
+- **Would tune next:** a second look at the cottages' triangle count once Adam's freeze log is in; a short path from the steps to the lane.

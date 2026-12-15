@@ -283,10 +283,11 @@ func refresh(replan := true) -> void:
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
 	_replanned = replan or _planned.is_empty()
+	var old_at := {}
 	FreezeLog.redraw(_replanned)
 	if _replanned:
 		plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
-		var old_at := _plot_spots(_planned)
+		old_at = _plot_spots(_planned)
 		if old_at.is_empty() and not SaveGame.spots.is_empty():  # the first plan after a load: the saved plan's plots
 			old_at = SaveGame.spots
 			SaveGame.spots = {}
@@ -297,6 +298,14 @@ func refresh(replan := true) -> void:
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
 		_planned = plots.houses
+	if Play.on and _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
+		_replanned = true
+		plots.fixed = _plan_fixed()
+		plots.generate()
+		_after_plan()
+		_planned = plots.houses
+		_fz = FreezeLog.part("planning plots", _fz)
+	if _replanned:
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
 			last_moved = Play.match_ids(old_at, _plot_spots(_planned), 3.0).size()   # (for the level test, also with matching off)
@@ -511,6 +520,10 @@ func _keep_watered(list: Array) -> Array:
 	for k in spots.size():
 		spots[k]["effort"] = eff[k]
 	var gone := {}
+	if Cottages.on() and Cisterns.on():                       # v1.217: round a cistern stand cottages, not plots along the lane
+		for k in spots.size():
+			if str(water_by[k]) == Cisterns.KIND and float(eff[k]) <= Cisterns.reach():
+				gone[cand[k]] = true
 	for k in WaterLine.beyond(spots, watered):
 		gone[cand[k]] = true
 		water_gone.append({"at": spots[k].at, "effort": float(spots[k].effort), "town": int(spots[k].town)})
@@ -579,6 +592,12 @@ func cistern_lines(s: Dictionary) -> String:
 		return "A cistern is being built here."
 	var ids := cistern_houses(s)
 	var t := Cisterns.card(ids.size())
+	if Cottages.on() and Cisterns.on():                       # v1.217
+		var cots := cottages_of(s)
+		if cots.is_empty() and ids.is_empty():
+			t += "\n" + Cottages.say("none", {"m": roundi(float(Cottages.cfg.lane_most))})
+		elif not cots.is_empty():
+			t += "\n" + Cottages.say("card", {"n": cots.size(), "free": cots.filter(func(h): return int(Play.homes.get(str(h.pid), 0)) <= 0).size()}) + " " + Cottages.say("how")
 	if not ids.is_empty() and Cisterns.on():
 		var by_level := {}
 		for id in ids:
@@ -5510,6 +5529,8 @@ func remove_service(at: Vector2) -> bool:
 			best = i
 	if best < 0:
 		return false
+	if str(services[best].kind) == Cisterns.KIND:
+		_drop_cottages(services[best])
 	var town_why := Towns.remove_check(best, services)
 	if town_why == "" and str(services[best].kind) in ["dock", "pier"]:   # H1: not while a pier leaves from it
 		var mine := Piers.line_of(services[best], dock_length() - Piers.head())
@@ -6956,6 +6977,10 @@ func _floors() -> void:
 			var a_up := ya > yb
 			h.door_at = "first" if a_up == a_is_left else "last"
 	for h in plots.houses:
+		if h.has("cottage"):                                    # v1.217: its yard is level, at a height of its own
+			h.floor_y = float(h.cot_y)
+			h.door_at = ""
+			h["front_rise"] = 0.0
 		if h.kind == "annex" and h.has("owner"):
 			h.floor_y = plots.houses[h.owner].floor_y           # an added piece shares its house's floor
 			h.door_at = ""
@@ -6990,6 +7015,9 @@ func _uphill() -> void:
 		var H: Dictionary = plots.cfg.hill
 		for hi in plots.houses.size():
 			var h: Dictionary = plots.houses[hi]
+			if h.has("cottage"):                                  # v1.217: its whole yard is its own (base, earth and walls)
+				_cut_out(h.poly)
+				continue
 			var near := []
 			for j in plots.houses.size():
 				if j != hi and (plots.houses[j].c as Vector2).distance_to(h.c) < 30.0:
@@ -7295,6 +7323,8 @@ func _burial() -> void:
 	var gh: float = Kit.dim("ground_h")
 	var uh: float = Kit.dim("upper_h")
 	for h in plots.houses:
+		if h.has("cottage"):
+			continue
 		var fy: float = h.floor_y
 		for i in (h.local as Array).size():
 			var w := _wall(h, i)
@@ -7473,6 +7503,8 @@ func _draw_bases() -> void:
 		var B: Dictionary = plots.cfg.hill.base
 		var band := Color(0.78, 0.75, 0.69)
 		for h in plots.houses:
+			if h.has("cottage"):
+				continue
 			var fy: float = h.floor_y
 			var cnt: int = (h.local as Array).size()
 			var rng := RandomNumberGenerator.new()
@@ -7612,6 +7644,8 @@ func _kit_bases() -> void:
 			many[key] = []
 		many[key].append(xf)
 	for h in plots.houses:
+		if h.has("cottage"):                                    # v1.217: it brings its own base
+			continue
 		of_stone[0] = look_stone(h)
 		var fy: float = h.floor_y
 		var cnt: int = (h.local as Array).size()
@@ -8515,6 +8549,8 @@ func _draw_life() -> void:
 	if show_houses and YardLife.on:
 		var stretches := []
 		for h in plots.houses:
+			if h.has("cottage"):                                  # v1.217: its yard has its own things
+				continue
 			for i in (h.faces as Array).size():
 				if h.faces[i] == "lane" or h.faces[i] == "party":
 					continue
@@ -8953,6 +8989,10 @@ func _sync_houses() -> void:
 		return Color(c[0], c[1], c[2])
 	var want := {}
 	for h in plots.houses:
+		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
+			h.key = "%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)]
+			want[h.key] = h
+			continue
 		if hill:
 			h.key = "%s@%.2f%s%s%s" % [h.key, h.floor_y, h.door_at, str(h.buried), str(h.doors)]
 			h.key += h.use.left(1)
@@ -8976,6 +9016,10 @@ func _sync_houses() -> void:
 		if house_nodes.has(key):
 			continue
 		var h: Dictionary = want[key]
+		if h.has("cottage"):
+			house_nodes[key] = _cottage_node(h)
+			_house_stage(h, key)
+			continue
 		var spec := {
 			"name": "P" + key, "pos": _v3(h.m), "rot": rad_to_deg(h.yaw), "footprint": h.local, "terrace": true, "eaves": h.eaves,
 			"floors": h.floors, "wealth": h.wealth, "seed": h.seed,
@@ -9040,18 +9084,192 @@ func _sync_houses() -> void:
 					walls[wi]["door_at"] = h.doors[wi]
 			spec.walls = walls
 		house_nodes[key] = build_house.call(spec)
-		if stages_on():                                        # a new family's house goes up in stages (C1)
-			var hid := house_id(h)
-			var site = _site_for(hid)
-			if site == null and _arrive_refresh and not _built.has(hid):
-				site = _start_site(h, key)
-			if site != null:
-				site.key = key
-				(house_nodes[key] as Node3D).visible = false
-		_built[house_id(h)] = true
+		_house_stage(h, key)
 	if _settler_stage:
 		_settler_stage = false
 		_arrive_refresh = false
+
+
+## A new family's house goes up in stages (C1): the finished one is hidden until then.
+func _house_stage(h: Dictionary, key: String) -> void:
+	if stages_on():
+		var hid := house_id(h)
+		var site = _site_for(hid)
+		if site == null and _arrive_refresh and not _built.has(hid):
+			var hs := h
+			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
+				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
+				hs = h.duplicate()
+				hs["poly"] = Cottages.rect(h.cot_at, float(h.cot_yaw), CM.walls)
+				hs["floors"] = int(CM.floors[0])
+			site = _start_site(hs, key)
+		if site != null:
+			site.key = key
+			(house_nodes[key] as Node3D).visible = false
+	_built[house_id(h)] = true
+
+
+## ---- Country cottages round a cistern (v1.217; rules and numbers: cottages.gd, data/cottages.json)
+
+var _cot_sig := {}                       # cistern -> what the last look for spots round it was worked out for
+var cottage_btn: Button
+var cottages_ms := 0                     # what the last look for spots cost
+
+
+## The cottages (stored plots) that came up round this cistern.
+func cottages_of(s: Dictionary) -> Array:
+	return Play.fixed.values().filter(func(h): return h.has("cottage") and (h.get("cist", Vector2.INF) as Vector2).distance_to(s.at) < 0.5)
+
+
+## Look for spots round every cistern that has room, when a lane, a building or a cistern changed. Each new cottage
+## is stored and approved at once, so a family moves in as it arrives. Returns how many came up.
+func _grow_cottages() -> int:
+	if not Cottages.on() or not Cisterns.on() or not WaterLine.on() or not hill or not Towns.on:
+		return 0
+	var cs := services.filter(func(s): return str(s.kind) == Cisterns.KIND and not s.has("site"))
+	if cs.is_empty():
+		return 0
+	var t0 := Time.get_ticks_msec()
+	var ready_lanes := false
+	var P: Dictionary = plots.cfg.palette
+	var n := 0
+	for s in cs:
+		var tid := int(s.get("town", 0))
+		var others: int = (households.cistern_fed.get(str(s.at), []) as Array).filter(func(id): return not str(id).begins_with("cot:")).size()
+		var room: int = Cisterns.serves() - cottages_of(s).size() - others
+		if room <= 0:
+			continue
+		var reach := float(Cottages.cfg.radius) + 30.0
+		var pts := PackedVector2Array()
+		for ln in plots.lines:
+			var lp: PackedVector2Array = ln.pts
+			for k in lp.size():
+				if lp[k].distance_to(s.at) < reach:
+					pts.append(lp[k])
+					if k > 0 and lp[k].distance_to(lp[k - 1]) > 1.5:
+						pts.append((lp[k] + lp[k - 1]) * 0.5)
+		var near_svc: int = services.filter(func(o): return (o.at as Vector2).distance_to(s.at) < reach).size()
+		var sum := Vector2.ZERO
+		for q in pts:
+			sum += q
+		var sig := "%d %s %d %d" % [pts.size(), str(sum.round()), near_svc, Cottages.removed.size()]
+		if str(_cot_sig.get(str(s.at), "")) == sig:              # nothing has changed round this one
+			continue
+		_cot_sig[str(s.at)] = sig
+		if not ready_lanes:
+			_lane_heights()
+			ready_lanes = true
+		var keep := []
+		for h in _planned:                                      # houses that stand and plots that are approved; bare suggestions give way
+			if (h.has("pid") or h.has("of_pid") or Play.is_approved(h)) and (h.c as Vector2).distance_to(s.at) < reach + 12.0:
+				keep.append(h.poly)
+		for id in Play.fixed:
+			if Play.fixed[id].has("cottage"):
+				keep.append(Play.fixed[id].poly)
+		for o in services:
+			if (o.at as Vector2).distance_to(s.at) < reach + 20.0:
+				keep.append(service_shape(o, float(Households.cfg.services.clear)))
+				if Towns.has_piazza(str(o.kind)):
+					keep.append(Towns.piazza(o.at))
+		var isle := Island.which((s.at as Vector2).x, (s.at as Vector2).y) if land == "island" else 0
+		var held := _water_held(_planned)
+		var wet := func(at: Array) -> Array:
+			var eff := water_efforts(at.map(func(q): return {"at": q, "y": lane_y_at(q), "town": tid}), held, true)
+			var res := []
+			for k in at.size():
+				res.append(float(eff[k]) <= Cisterns.reach() and str(water_by[k]) == Cisterns.KIND and owner_town(at[k], true) == tid
+					and (land != "island" or Island.which(at[k].x, at[k].y) == isle))
+			return res
+		for c in Cottages.plan(s.at, room, pts, plots.half_w, height, keep, wet):
+			var h := Cottages.plot(c, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size())
+			h["cist"] = s.at
+			Play.fixed[str(h.pid)] = h
+			Play.approved.append(h.c)
+			Play.approved_town.append(tid)
+			n += 1
+	cottages_ms = Time.get_ticks_msec() - t0
+	return n
+
+
+## The cistern is going: its cottages that stand empty go with it (families keep theirs).
+func _drop_cottages(s: Dictionary) -> void:
+	for h in cottages_of(s):
+		if int(Play.homes.get(str(h.pid), 0)) <= 0:
+			Play.unapprove(h.duplicate())
+			Cottages.removed.pop_back()                            # the cistern went, not the spot
+
+
+## The model on its level yard: a rubble base that fills the low side, trodden earth on top, steps down.
+func _cottage_node(h: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Cottage"
+	var at: Vector2 = h.cot_at
+	var yaw := float(h.cot_yaw)
+	var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]
+	root.position = _v3(at, float(h.cot_y))
+	root.rotation.y = yaw
+	add_child(root)
+	var model := PropKit.add(root, "cottage_%s_%d" % [str(h.cottage), clampi(int(h.get("level", 1)), 1, 2)], Vector3.ZERO)
+	var tight := bool(h.get("cot_tight", false))
+	if tight:                                                  # no room for the loose things on a tight yard
+		var loose := model.find_child("Props", true, false) as Node3D
+		if loose != null:
+			loose.visible = false
+	var r: Array = Cottages.yard_of({"model": str(h.cottage), "tight": tight})
+	var w := float(r[1]) - float(r[0])
+	var d := float(r[3]) - float(r[2])
+	var mid := Vector3((float(r[0]) + float(r[1])) * 0.5, 0.0, (float(r[2]) + float(r[3])) * 0.5)
+	var deep := maxf(0.4, float(h.cot_y) - float(h.cot_low)) + 0.7
+	var mb := MeshBuilder.new()
+	mb.box("rubble", mid + Vector3(0, -deep * 0.5 - 0.02, 0), Vector3(w, deep, d), Basis.IDENTITY, Color.WHITE)
+	mb.box("yard_earth", mid + Vector3(0, -0.02, 0), Vector3(w - 0.5, 0.05, d - 0.5), Basis.IDENTITY, Color.WHITE)
+	var gap_y := func(x: float, z: float) -> float:             # how far the ground lies below the yard there
+		var q := Cottages.spot(at, yaw, x, z)
+		return float(h.cot_y) - height(q.x, q.y)
+	var sx := float(CM.steps_at)
+	var zf := float(r[3])
+	if float(gap_y.call(sx, zf + 0.4)) > 0.25:                  # a flight along the front of the base, down to the ground
+		var riser := 0.19
+		for k in 18:
+			var x := sx - 0.3 * (k + 0.5)
+			var top := -riser * k
+			var g := -float(gap_y.call(x, zf + 0.5))
+			if top <= g + 0.06 or x < float(r[0]) - 3.0:
+				break
+			mb.box("stone", Vector3(x, (top + g) * 0.5 - 0.15, zf + 0.5), Vector3(0.32, top - g + 0.3, 1.0), Basis.IDENTITY, Color(0.80, 0.77, 0.71).darkened(0.03 * (k % 3)))
+	for seg in [[float(r[0]), sx - 0.1], [sx + 1.0, float(r[1])]]:   # a low wall where the yard ends in a drop
+		var x0 := float(seg[0])
+		while x0 < float(seg[1]) - 0.05:
+			var x1 := minf(x0 + 1.2, float(seg[1]))
+			if float(gap_y.call((x0 + x1) * 0.5, zf + 0.3)) > 0.7:
+				mb.box("rubble", Vector3((x0 + x1) * 0.5, 0.2, zf - 0.17), Vector3(x1 - x0, 0.44, 0.34), Basis.IDENTITY, Color.WHITE)
+				mb.box("stone", Vector3((x0 + x1) * 0.5, 0.45, zf - 0.17), Vector3(x1 - x0 - 0.02, 0.08, 0.42), Basis.IDENTITY, Color(0.80, 0.77, 0.71))
+			x0 = x1
+	# where the hill stands above the yard: a retaining wall along that side
+	var c0 := [Vector2(r[0], r[3]), Vector2(r[1], r[3]), Vector2(r[1], r[2]), Vector2(r[0], r[2])]
+	for e in 4:
+		var p: Vector2 = c0[e]
+		var q: Vector2 = c0[(e + 1) % 4]
+		var dir := (q - p).normalized()
+		var out := Vector2(dir.y, -dir.x)
+		if out.dot((p + q) * 0.5 - Vector2(mid.x, mid.z)) < 0.0:
+			out = -out
+		var bas := Basis(Vector3(dir.x, 0, dir.y), Vector3.UP, Vector3(dir.x, 0, dir.y).cross(Vector3.UP))
+		var parts := maxi(1, int(ceil(p.distance_to(q) / 0.9)))
+		var long := p.distance_to(q) / parts
+		for k in parts:
+			var m := p + dir * long * (k + 0.5)
+			var o1 := m + out * 0.5
+			var up := -float(gap_y.call(o1.x, o1.y))
+			if up < 0.12:
+				continue
+			var th := up + 0.22
+			mb.box("rubble", Vector3(m.x, th * 0.5 - 0.1, m.y) + Vector3(out.x, 0, out.y) * 0.12, Vector3(long + 0.02, th + 0.2, 0.4), bas, Color.WHITE)
+			mb.box("stone", Vector3(m.x, th + 0.03, m.y) + Vector3(out.x, 0, out.y) * 0.12, Vector3(long - 0.02, 0.08, 0.48), bas, Color(0.80, 0.77, 0.71))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mb.commit(mats)
+	root.add_child(mi)
+	return root
 
 
 func _ribbon(mb: MeshBuilder, pts: PackedVector2Array, half: float, y: float, col: Color) -> void:
@@ -10182,10 +10400,15 @@ func house_facts(h: Dictionary) -> String:
 
 func house_lines(h: Dictionary) -> String:
 	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-	var t := "%d floor%s, %d famil%s" % [int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"]
+	var fl := int(h.floors)
+	if h.has("cottage"):                                      # v1.217: the model's own storeys
+		fl = int(Cottages.cfg.models[str(h.cottage)].floors[clampi(int(h.get("level", 1)), 1, 2) - 1])
+	var t := "%d floor%s, %d famil%s" % [fl, "" if fl == 1 else "s", homes, "y" if homes == 1 else "ies"]
 	if not Play.on:
 		return t
 	var id := house_id(h)
+	if h.has("cottage"):
+		t += "\n" + Cottages.say("house")
 	t += "\n" + house_facts(h)
 	for fam in fam_by_house.get(id, []):
 		var parts := PackedStringArray()
@@ -10783,6 +11006,11 @@ func _ui() -> void:
 	cistern_btn = _button(more_box, " Cisterns: %s " % ("on" if Cisterns.on() else "off"), "W2: with this on (the game's rule), a cistern gives rainwater to the 8 nearest homes that no well reaches, and those homes stop at level 2. Off: a cistern feeds nobody, as before v1.208.", func():
 		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
 		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")
+		refresh())
+	cottage_btn = _button(more_box, " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off"), "v1.217: with this on (the game's rule), country cottages come up by themselves round a cistern, near a lane, up to the 8 homes it feeds. Off: plots are suggested along the lane instead, as before; cottages already there stay.", func():
+		Cottages.cfg.on = not bool(Cottages.cfg.on)
+		cottage_btn.text = " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off")
+		_cot_sig = {}
 		refresh())
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on

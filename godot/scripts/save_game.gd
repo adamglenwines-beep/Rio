@@ -74,6 +74,7 @@ static func collect(field: Node) -> Dictionary:
 			"home_town": Play.home_town, "waiting_by": Play.waiting_by, "room_by": Play.room_by,
 			"arrived": Play.arrived, "origins": Play.origins, "roof_of": Play.roof_of, "stone_of": Play.stone_of},
 		"plot_edit": PlotEdit.to_save(),                        # plan G1: hand-made plots and bare ground
+		"cottages": Cottages.to_save(),                         # v1.217
 		"towns": {"books": books, "active": Towns.active, "next": Towns._next, "well_r": Towns.well_r},
 		"coin_clock": Coin.clock,
 		"routes": {"list": Routes.list, "next": Routes._next},
@@ -148,6 +149,7 @@ static func load_into_statics(slot: String) -> bool:
 	Play.fixed = P.get("fixed", {})                          # R1 (v1.173); a save from before has none: its approved plots are stored after the first plan
 	Play.approved = P.approved
 	PlotEdit.from_save(d.get("plot_edit", {}))                # plan G1 (a save from before has none)
+	Cottages.from_save(d.get("cottages", {}))                # v1.217 (a save from before has none)
 	Play.approved_town = P.approved_town
 	Play.homes = P.homes
 	Play.home_town = P.home_town

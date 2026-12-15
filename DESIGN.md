@@ -425,6 +425,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   home that is to rise further needs a well. The water line opens round a cistern for as many plots as it
   can still feed. Numbers in `data/cisterns.json` and `data/coin.json`; rules in `scripts/cisterns.gd`.
   Not yet: cisterns running dry, seasons.
+- **Country cottages (v1.217).** Adam, 15 Dec: round a cistern stand country cottages, not plots fitted to the lane. They
+  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2. A
+  cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road or

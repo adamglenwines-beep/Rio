@@ -1,7 +1,7 @@
 # Country cottages (branch `kit-cottages`, 15 Dec 2026)
 
 Three stand-alone houses for ground served by a cistern, each at level 1 and level 2, made in Blender from Adam's six
-pictures. **New files only. Nothing in the game uses them yet** and no game script or game data was changed.
+pictures. In the game since **v1.217** (`godot/scripts/cottages.gd`, `godot/data/cottages.json`).
 
 Adam's decisions: these are standard models that stand alone, not houses fitted to a plot. He places a cistern and the
 cottages appear round it by themselves as families arrive, up to the cistern's limit. Suggested by Claude, not yet

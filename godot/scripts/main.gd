@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.216 · A freeze log"
+const VERSION := "v1.217 · Country cottages"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -585,7 +585,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -593,7 +593,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1762,6 +1762,10 @@ func _ready() -> void:
 			Haul.cfg["cliff_grade"] = 0.0
 		if arg == "--nocisterns":                             # plan W2: a cistern feeds nobody, as before v1.208
 			Cisterns.off = true
+		if arg == "--cottagetest" and field:                  # v1.217: with --freshstart, under xvfb: a cistern by the Build menu, cottages round it, families, level 2, take one away, save and load. --cottageshots=<prefix>
+			_cottage_test()
+		if arg == "--nocottages":                             # v1.217: plots along the lane round a cistern, as before
+			Cottages.off = true
 		if arg == "--nowaterline":                            # plan W1: plots anywhere, as before v1.207
 			WaterLine.off = true
 		if arg == "--noplotedit":                             # plan G1: no Change plots tool
@@ -12491,6 +12495,232 @@ func _gorgona_test() -> void:
 	get_tree().quit()
 
 
+## v1.217: country cottages round a cistern.
+var _co_at := Vector2.ZERO
+var _co_dir := Vector2.ZERO
+var _co_before := ""
+
+func _co_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--cottageshots=") and DisplayServer.get_name() != "headless":
+			for fr in 6:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--cottageshots=") + tag + ".png")
+
+
+func _co_state() -> String:
+	var parts := PackedStringArray()
+	var ids: Array = Play.fixed.keys().filter(func(id): return Play.fixed[id].has("cottage"))
+	ids.sort()
+	for id in ids:
+		var h: Dictionary = Play.fixed[id]
+		parts.append("%s %s %.1f,%.1f y%.2f families %d level %d" % [id, h.cottage, h.cot_at.x, h.cot_at.y, float(h.cot_y), int(Play.homes.get(id, 0)), field.households.house_level_of(id)])
+	return "; ".join(parts) + " | removed %d" % Cottages.removed.size()
+
+
+func _cottage_test() -> void:
+	if _co_before == "" and Engine.has_meta("co_before"):
+		_co_before = str(Engine.get_meta("co_before"))
+		_co_at = Engine.get_meta("co_at")
+		_co_dir = Engine.get_meta("co_dir")
+	if _co_before != "":                                      # after the load
+		if Engine.has_meta("co_two"):
+			return
+		Engine.set_meta("co_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		var same := _co_state() == _co_before
+		print("Cottage test: after a save and a load: %s" % ("the same" if same else "DIFFERENT\n  was %s\n  now %s" % [_co_before, _co_state()]))
+		var yl := rad_to_deg(atan2(-_co_dir.x, -_co_dir.y))
+		for v in [["5-after-load", 75.0, 25.0, -28.0], ["6-side", 60.0, 115.0, -22.0], ["7-above", 90.0, -60.0, -45.0]]:
+			await _ss_view(_co_at, v[1], yl + float(v[2]), v[3])
+			await _co_shot(v[0])
+		print("Cottage test: %s" % ("PASS" if same and bool(Engine.get_meta("co_ok")) else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("co_done"):
+		return
+	Engine.set_meta("co_done", true)
+	var ok := true
+	var say := func(line: String, good := true) -> void: print("Cottage step: %s%s" % ["" if good else "WRONG: ", line])
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	var b: Dictionary = Towns.book(tid)
+	var well: Vector2 = b.at
+	field.show_town(tid)
+	var best_dir := Vector2.ZERO
+	var best_top := -INF
+	var r0: float = Towns.radius_at(well) + 1.0
+	for k in 72:                                              # a lane from the well to the gentlest ground beyond the water line
+		var d := Vector2.from_angle(TAU * k / 72.0)
+		var dry := true
+		var soft := 0.0
+		var wy: float = field.height_raw(well.x, well.y)
+		for st in 14:
+			var q: Vector2 = well + d * (r0 + 16.0 * st)
+			dry = dry and field.height_raw(q.x, q.y) >= 1.5
+		for st in range(8, 50):
+			for sd in [-12.0, 12.0]:
+				var q: Vector2 = well + d * (r0 + 4.0 * st) + d.orthogonal() * sd
+				var y: float = field.height_raw(q.x, q.y)
+				var sl := Vector2(field.height_raw(q.x + 4, q.y) - field.height_raw(q.x - 4, q.y), field.height_raw(q.x, q.y + 4) - field.height_raw(q.x, q.y - 4)).length() / 8.0
+				if 4.0 * st + absf(y - wy) * 8.0 > WaterLine.reach() and sl < 0.33:
+					soft += 1.0
+		if dry and soft > best_top:
+			best_top = soft
+			best_dir = d
+	var lane := []
+	for st in 14:
+		lane.append(well + best_dir * (r0 + 16.0 * st))
+	field.plots.add_path(lane, false)
+	field.refresh()
+	b.stock["lime"] = 30
+	b.stock["stone"] = 300
+	b.stock["wood"] = 300
+	b.purse = 3000
+	# the best spot beside the lane: the one round which most cottages would stand
+	var perp := best_dir.orthogonal()
+	var spot = null
+	var most := -1
+	for a in range(70, 190, 12):
+		for side in [1.0, -1.0]:
+			for off in [8.0, 12.0]:
+				var q: Vector2 = lane[0] + best_dir * float(a) + perp * side * off
+				if str(field.place_service("cistern", q, false, true)) != "":
+					continue
+				var eff: float = field.water_efforts([{"at": q, "y": field.lane_y_at(q), "town": tid}], [], true)[0]
+				if eff <= WaterLine.reach():
+					continue
+				var flat := 0
+				for dx in range(-6, 7):
+					for dz in range(-6, 7):
+						var p := q + Vector2(dx, dz) * 8.0
+						var g := Cottages.ground(p, 0.0, [-5.0, 5.0, -4.0, 4.0], field.height)
+						if float(g[1]) - float(g[0]) < 3.5 and absf((p - (lane[0] as Vector2)).dot(perp)) < 20.0:
+							flat += 1
+				if flat > most:
+					most = flat
+					spot = q
+	if spot == null:
+		print("Cottage test: FAIL: no spot for a cistern")
+		get_tree().quit()
+		return
+	var sq: Vector2 = spot
+	_co_at = sq
+	_co_dir = best_dir
+	var n0: int = field.services.size()
+	var how := ""
+	if DisplayServer.get_name() == "headless":                # a quick run with no window: the rules only
+		field.place_service("cistern", sq, true)
+	else:
+		how = str(await _in_build("cistern"))
+		if how != "":
+			for fr in 8:
+				await get_tree().process_frame
+			how = str(await _in_build("cistern"))
+		await _in_look(sq, 46.0)
+		await _in_click(_in_at(sq))
+	for fr in 4:
+		await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	var placed: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "cistern"
+	say.call("Build menu, cistern card, a click on the hillside: built %s '%s'" % [placed, how], placed)
+	if not placed:
+		print("Cottage test: FAIL")
+		get_tree().quit()
+		return
+	var sv: Dictionary = field.services[-1]
+	_co_at = sv.at
+	var cots: Array = field.cottages_of(sv)
+	var kinds := {}
+	var worst := 0.0
+	for h in cots:
+		kinds[h.cottage + (" tight" if h.cot_tight else "")] = int(kinds.get(h.cottage + (" tight" if h.cot_tight else ""), 0)) + 1
+		worst = maxf(worst, float(h.cot_y) - float(h.cot_low))
+	var good := cots.size() > 0 and cots.size() <= Cisterns.serves()
+	say.call("%d cottages came up %s, looked for in %d ms; tallest base %.1f m; the search: %s" % [cots.size(), str(kinds), field.cottages_ms, worst, str(Cottages.why)], good)
+	ok = ok and good
+	var clash := 0
+	for h in cots:
+		for o in cots:
+			if o != h and Plots._overlap(h.poly, o.poly):
+				clash += 1
+		for s in field.services:
+			if Plots._overlap(h.poly, field.service_shape(s)):
+				clash += 1
+		for ln in field.plots.lines:
+			for q in ln.pts:
+				if Plots._inside(h.poly, q):
+					clash += 1
+		for o in field._usable:
+			if str(o.get("pid", "")) != str(h.pid) and Plots._overlap(h.poly, o.poly):
+				clash += 1
+				print("  over plot ", o.get("pid", "-"), " kind ", o.kind, " approved ", Play.is_approved(o))
+	say.call("yards over a lane, a building, a plot or each other: %d" % clash, clash == 0)
+	ok = ok and clash == 0
+	var left: int = field._empty.filter(func(h): return str(h.kind) != "annex" and not h.has("cottage") and not Play.is_approved(h) and (h.m as Vector2).distance_to(sv.at) < 40.0 and field.water_efforts([{"at": h.m, "y": field.lane_y_at(h.m), "town": tid}])[0] <= WaterLine.reach() and str(field.water_by[0]) == "cistern").size()
+	say.call("ordinary plots still suggested on the cistern's ground: %d" % left, left == 0)
+	ok = ok and left == 0
+	await _ss_view(_co_at, 75.0, rad_to_deg(atan2(-best_dir.x, -best_dir.y)) + 25.0, -28.0)
+	await _co_shot("1-spots-waiting")
+	var gone_id := str(cots[-1].pid)
+	field.set_tool("approve")
+	field._hover = cots[-1].c
+	field._paint(true)
+	field.refresh()
+	var took: bool = not Play.fixed.has(gone_id) and Cottages.removed.size() == 1
+	say.call("Shift and the Approve brush on an empty one: taken away %s, %d left, none came back there" % [took, field.cottages_of(sv).size()], took)
+	ok = ok and took
+	field.set_tool("select")
+	for k in 14:                                              # families come
+		field._arrivals = {tid: 3}
+		field._arrive_refresh = true
+		field.refresh(false)
+		field._arrive_refresh = false
+	for s in field.sites:
+		s.t = 1000.0
+	for fr in 6:
+		await get_tree().process_frame
+	cots = field.cottages_of(sv)
+	var lived: int = cots.filter(func(h): return int(Play.homes.get(str(h.pid), 0)) > 0).size()
+	var drawn: int = field.house_nodes.keys().filter(func(k): return str(k).begins_with("cot:")).size()
+	say.call("families settled: %d of %d cottages lived in, %d models in the scene; fed by the cistern: %d" % [lived, cots.size(), drawn, field.cistern_houses(sv).size()], lived > 0 and drawn == lived)
+	ok = ok and lived > 0 and drawn == lived
+	await _ss_view(_co_at, 75.0, rad_to_deg(atan2(-best_dir.x, -best_dir.y)) + 25.0, -28.0)
+	await _co_shot("2-level-1")
+	var up := 0
+	for h in cots:
+		if int(Play.homes.get(str(h.pid), 0)) > 0 and up % 2 == 0:
+			field.households.house_levels[str(h.pid)] = 2
+		up += 1
+	field.refresh(false)
+	field.refresh(false)
+	var twos: int = field.house_nodes.keys().filter(func(k): return str(k).begins_with("cot:") and str(k).contains(" l2 ")).size()
+	say.call("half set to level 2: %d level 2 models" % twos, twos > 0)
+	ok = ok and twos > 0
+	await _co_shot("3-some-at-level-2")
+	var one: Dictionary = cots.filter(func(h): return int(Play.homes.get(str(h.pid), 0)) > 0)[0]
+	await _ss_view(one.c, 26.0, rad_to_deg(float(one.cot_yaw)) - 30.0, -20.0)
+	await _co_shot("4-close")
+	say.call("its card: %s" % field.house_lines(field.plots.houses.filter(func(h): return str(h.get("pid", "")) == str(one.pid))[0]).substr(0, 160).replace("\n", " / "))
+	say.call("the cistern's card: %s" % field.cistern_lines(sv).replace("\n", " / "))
+	var t0 := Time.get_ticks_msec()
+	field.refresh(false)
+	say.call("a redraw with them: %d ms" % (Time.get_ticks_msec() - t0))
+	Engine.set_meta("co_before", _co_state())
+	Engine.set_meta("co_at", _co_at)
+	Engine.set_meta("co_dir", _co_dir)
+	Engine.set_meta("co_ok", ok)
+	if not SaveGame.save(field, "cottagetest"):
+		print("Cottage test: FAIL: not saved")
+		get_tree().quit()
+		return
+	field.load_game("cottagetest")
+
+
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.
 static var _ct_before := ""
 static var _ct_out := PackedStringArray()
@@ -12539,6 +12769,7 @@ func _ct_card(at: Vector2, lift: float, dist: float) -> String:
 
 
 func _cistern_test() -> void:
+	Cottages.off = true                                       # this test is of plots along the lane (v1.208); cottages: --cottagetest
 	if _ct_before != "":                                      # the second pass, after the save was loaded
 		if Engine.has_meta("ct_two"):
 			return

@@ -1071,6 +1071,8 @@ func _faces() -> void:
 				faces.append("party")
 			elif lanes >= 2 and is_back:
 				faces.append("back")
+			elif h.has("cottage"):                                # v1.217: no second front and no paving
+				faces.append("side")
 			elif lanes >= 2:
 				faces.append("lane")
 				if fill_on and cfg.has("fill"):
@@ -1081,7 +1083,7 @@ func _faces() -> void:
 				faces.append("back" if (e == 2 and cnt == 4) else "side")
 		if wedge:
 			walls[0] = {"balcony": {1: [0]}, "door": true}       # the nose: a door, and a balcony over it
-		if fill_on and cfg.has("fill"):
+		if fill_on and cfg.has("fill") and not h.has("cottage"):
 			_apron(poly[0], poly[1], n, i)
 		if h.kind == "annex":
 			walls[0] = {"door": false}                           # an added piece is entered from its house

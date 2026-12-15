@@ -2620,6 +2620,25 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.217 · Country cottages (15 Dec 2026)
+Adam: houses for "areas that are serviced by a cistern ... standardized assets that just pop up on their own, not ones
+that auto fit to plot sizes". His choice: place a cistern and cottages appear round it by themselves as families arrive.
+- **What you see:** build a cistern beyond the wells, near a lane. Green outlines show where cottages will stand. Families
+  move in as they arrive. Three models, each at level 1 and level 2 (`tools/kit/props/COTTAGES.md`), on a level yard with
+  a rubble base, retaining walls where it is dug into the hill, and steps down.
+- **Rules:** `scripts/cottages.gd` (class `Cottages`), numbers in `data/cottages.json`. A cottage is an ordinary stored,
+  approved plot with a `cottage` key and id `cot:N`, so needs, levels, functions, saving and upgrades are the same as any
+  house. Up to what the cistern feeds (8), within 60 m of it, its yard within 20 m of a lane, only where the cistern (not
+  a well) gives the water. On steeper ground the yard is smaller and the loose things round the house are left out.
+- **Plots along the lane are no longer suggested on a cistern's ground.** Approved plots and houses there stay.
+- **Taking one away:** Approve plots, hold Shift, drag over an empty one. None comes back on that spot. Taking the
+  cistern away takes its empty cottages; lived-in ones stay.
+- **When it looks for spots:** only when the lanes or buildings near a cistern change (about 0.1 to 0.2 s here).
+- **Off switch:** Test tools, "Cottages round cisterns", or the flag `--nocottages`.
+- **Test:** `tests/cottages_test.gd` (55 checks); `--play --freshstart --freshdays=20 --cottagetest` (headless = rules
+  only; under xvfb at 1600x900 = the Build menu and a click, pictures with `--cottageshots=<prefix>`). `--cisterntest` now
+  switches cottages off, as it tests plots along the lane.
+
 ## v1.216 · A freeze log (15 Dec 2026; carrying and markets plan, Q1)
 
 - **Measuring only: nothing in the game changed speed.**

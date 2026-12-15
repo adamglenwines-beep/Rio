@@ -57,6 +57,7 @@ static func reset() -> void:
 	stone_of = {}
 	roof_of = {}
 	arrived = 0
+	Cottages.reset()
 
 
 ## A name for a plot that stays the same while the lanes do: where the middle of its front is.
@@ -217,6 +218,8 @@ static func _take_back(h: Dictionary) -> void:
 			if i < approved_town.size():
 				approved_town.remove_at(i)
 	if h.has("pid"):
+		if h.has("cottage"):                                    # v1.217: no new cottage comes up where one was taken away
+			Cottages.removed.append(h.c)
 		fixed.erase(str(h.pid))
 		h.erase("pid")
 
