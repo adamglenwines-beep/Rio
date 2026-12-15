@@ -394,6 +394,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **Gorgona, the fourth island (ground made in v1.209; in the game from N2).** From Adam's sketch: a wall
+  of high mountains nobody can cross, a small plain and a big plain with one spring each, joined only by
+  sea, level 1 resources only, and room for about two thirds of what Capraia holds. `tools/island/ISLAND4.md`.
 - **Cisterns (v1.208).** A cistern is a rainwater tank: it needs no spring, costs coin, stone and lime, and
   feeds the 8 nearest houses (by walking effort, within a well's reach) that no well reaches. Those houses
   have water but stop at level 2: a hill pocket of woodcutters or quarrymen can live on rainwater, but a

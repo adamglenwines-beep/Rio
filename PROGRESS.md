@@ -3525,6 +3525,15 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.209 · Gorgona's ground (N1)
+
+- New: `tools/island/make_island4.py` + `gorgona_source.json` make `godot/data/islands/gorgona.bin`,
+  `gorgona_floor.bin`; `gorgona.json` by hand; `island_size.py` (size measure, crossing test),
+  `island_maps.py` (maps); notes in `tools/island/ISLAND4.md`. Not wired into the game (N2).
+- Checks: `check_island.py gorgona` all pass, both springs fit for a well; 67% of Capraia by the size
+  measure; mountains cannot be crossed (with margin). Maps in `docs/progress/island4/`.
+- Weak: not yet seen in Godot; wall-like mountains; springs moved a few metres inland; banks only 1.2 m.
+
 ### v1.208 · Cisterns (W2)
 
 - New building: the cistern (Build, Town and water; 25 coin + 4 stone + 2 lime, 1 coin upkeep). Feeds the 8

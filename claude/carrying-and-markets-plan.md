@@ -864,7 +864,7 @@ What is in the repo for this:
 - `tools/island/island4/island4_draft.bin`: a rough draft of the ground in the game's file format. **A size check,
   not the ground to ship**: its mountains and banks are plain bumps.
 
-- [ ] **N1 · Make the island's ground.**
+- [x] v1.209 **N1 · Make the island's ground.**
   Make it the way Giannutri and Palmaria were made (`tools/island/make_island2.py`, a source file, a `.bin` and a
   `.json`, `check_island.py`; read `tools/island/ISLANDS23.md`), adding to the tool only what this island needs.
   - **Shape:** his coast, about 234 m by 164 m (land about 26,400 m2). North is up in his sketch.

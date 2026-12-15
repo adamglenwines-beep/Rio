@@ -2620,6 +2620,29 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.209 · Gorgona's ground (15 Dec 2026; carrying and markets plan, N1)
+
+- **The fourth island's ground is made, from Adam's sketch. It is not in the game yet** (that is N2, next);
+  nothing a player sees changed in this version except the label.
+- **Gorgona** (Claude's pick of name): about 234 m by 164 m, land 26,020 m2. High mountains nobody can cross
+  run from the south-west coast to the north-east arm (crests 42 to 70 m, highest point 93 m), with a small
+  plain in the north-west and a big one in the south-east, each with one spring, joined only by sea.
+- **The plains are not flat:** they fall to the sea at about 13 cm a metre with low banks along Adam's blue
+  lines. 82% of the ground a family can reach is "sloping" (houses shrink a little and may gain a floor),
+  11% gentle, 7% steep but buildable.
+- **Size:** by the size measure it holds 474 families against Capraia's 702: **67%** (Adam asked for 50 to
+  75%).
+- **Level 1 resources:** three fishing grounds, two woods, two quarry rocks with knolls.
+- **Checks:** `check_island.py gorgona`: all checks pass, both springs "fit for a well and piazza".
+  `island_size.py capraia gorgona`: 67%; the second spring cannot be walked to from the first, even if
+  walkers managed ground half as steep again as the game's cliff limit.
+- **Maps:** `docs/progress/island4/four-islands.png` (all four islands at one scale) and
+  `docs/progress/island4/gorgona-slopes.png` (the plains by slope).
+- **How it was made, every number, and what is a guess:** `tools/island/ISLAND4.md`.
+- **What is weak (honest):** nothing has been seen in Godot yet; the mountains are near-vertical walls on a
+  height grid and may look stretched; the springs were moved 4 and 8 m inland from the sketch so a well
+  fits; the banks are 1.2 m, lower than first meant; there is almost no ground for cisterns.
+
 ## v1.208 · Cisterns (15 Dec 2026; carrying and markets plan, W2)
 
 - **A new building, the cistern**: a rainwater tank that needs no spring. Build menu, "Town and water".

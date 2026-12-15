@@ -1,0 +1,107 @@
+# Island 4: Gorgona (carrying-and-markets-plan.md, Part N, N1)
+
+Made 15 Dec 2026 from Adam's sketch of 14 Dec (`docs/progress/island4/adam-sketch.png`, his blue lines in
+`adam-blue-lines.png`). This file is about the ground only; putting it in the game is N2.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `tools/island/make_island4.py` | The generator for this island. Giannutri and Palmaria have one ridge with a cliff side and a gentle side (`make_island2.py`); this island is a net of mountain crests with a plain each side, so it has its own small generator. Same file format, same coast rounding, same sea floor (`sea_floor.py`), same rock knolls. |
+| `tools/island/gorgona_source.json` | What the island is built from: the coast, the two masks, and every number (its `_about` says what each means). |
+| `tools/island/island4/` | Adam's coast and masks as given (`island4_sketch.json`, `mountains.png`, `banks.png`, `land.png`) and the first rough draft (`island4_draft.bin`, a size check only). |
+| `godot/data/islands/gorgona.bin` (842,700 bytes), `gorgona_floor.bin` | The ground and the sea's depth map, as the game reads them. |
+| `godot/data/islands/gorgona.json` | What the game reads about the island: size, springs, coves, resources. Same keys as `giannutri.json`. |
+| `tools/island/island_size.py` | Prints how many families an island's ground could hold by one rough measure, and each island's share of the first one named. Also says whether the springs can be walked between. |
+| `tools/island/island_maps.py` | Draws `docs/progress/island4/four-islands.png` (all four at one scale, springs and resources marked) and `gorgona-slopes.png` (the plains by slope). |
+
+To make it again:
+
+    python3 tools/island/make_island4.py tools/island/gorgona_source.json
+    python3 tools/island/check_island.py gorgona
+    python3 tools/island/island_size.py capraia gorgona
+    python3 tools/island/island_maps.py capraia giannutri palmaria gorgona
+
+(Needs numpy, scipy and PIL.)
+
+## What it is
+
+- **Shape:** Adam's coast, about 234 m by 164 m, land 26,020 m2 (a little less than the traced 26,378
+  because the generator rounds the coast's corners, as for every island). North is up.
+- **Mountains:** high crests where his brown strokes are, from the south-west coast to the north-east arm.
+  Crest heights wander between 42 and 70 m with broken rock on top; the highest point is 93 m. Every flank is
+  a wall: the mountain rises from the plain over about 23 m. Where a mountain meets the sea it drops into it
+  as a cliff, on the south-west and along the north coast.
+- **Nobody can cross:** `island_size.py` walks from the first spring over every square of land that is not
+  a cliff by the game's own test for a lane (ground steeper than `plots.json` `lane.round.max_grade`, 1.2).
+  The second spring cannot be reached. It still cannot if walkers managed ground half as steep again (1.8).
+- **Two plains,** each with one spring. They rise from the shore by 13.5 cm a metre, easing off inland, with
+  a little unevenness. Along Adam's blue lines there are low banks 1.2 m high and about 9 m to each side:
+  easy to walk over (a bank costs a walk about 20 effort of the 140 a family has for water).
+- **The springs were moved a few metres inland** so that each passes "fit for a well and piazza" (20 m or
+  more from the water, under 2 m of fall across the piazza's circle): the sketch's [64, 37] is now [58, 31]
+  and [-58, -42] is now [-55, -45]. The north-west plain is narrow, so the mountain's foot stands back 11 m
+  from that spring.
+- **Level 1 resources only,** at the sketch's spots: three fishing grounds (one off each plain, one off the
+  north coast), a woods and a quarry rock for each plain. Each quarry rock has a knoll. The north-west woods
+  and quarry are at the mountain's foot, on steep ground, as woods and quarries are on the other islands.
+- **Names (Claude's picks, for Adam):** the island **Gorgona**; the south-east cove and town **Cala
+  Scirocco** (the main one), the north-west **Cala Martina**. Both are real cove names on Gorgona.
+
+## The checks
+
+`python3 tools/island/check_island.py gorgona`:
+
+```
+== Gorgona ==  half 132, cell 1, grid 265 x 265; gorgona.bin is 842700 bytes (right size); gorgona.json is 3224 bytes
+land 26020 m2 in 1 piece(s); highest point 92.9 m at [-24, 11]; terraced ground 0 m2; land touches the edge of the grid: no
+sites:
+  cala_scirocco          [  73,  45]  height   0.6 m,   1.3 m from the coast  ok
+  cala_martina           [ -49, -64]  height   0.6 m,   1.1 m from the coast  ok
+springs (height, metres from the water, fall across a 19 m circle, slope at the spot, metres from the main cove):
+  [  58,  31]  height   5.4 m,  21.8 m from the water, fall  1.6 m, slope   8%,  21 m from the main cove  fit for a well and piazza
+  [ -55, -45]  height   4.5 m,  21.0 m from the water, fall  0.9 m, slope   4%, 156 m from the main cove  fit for a well and piazza
+resources:
+  fishing   Fish                         [-127, -36] r 17  height -13.0 m,  -37.3 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
+  fishing   Fish                         [ 104,  72] r 17  height -16.9 m,  -39.9 m from the coast,   0% of its circle is land, mean slope there   0%  at sea or on the shore
+  fishing   Fish                         [ -12, -69] r 14  height  -7.2 m,   -6.8 m from the coast,  19% of its circle is land, mean slope there 694%  at sea or on the shore
+  woods     Woods                        [ -80,  -6] r 13  height   2.3 m,   10.5 m from the coast,  96% of its circle is land, mean slope there 111%  on land
+  woods     Woods                        [  39,  -1] r 14  height   7.6 m,   48.2 m from the coast, 100% of its circle is land, mean slope there  68%  on land
+  stone     Quarry rock                  [ -55, -21] r  8  height  18.9 m,   20.3 m from the coast, 100% of its circle is land, mean slope there 255%  on land
+  stone     Quarry rock                  [  25,  23] r  8  height  11.7 m,   51.1 m from the coast, 100% of its circle is land, mean slope there  48%  on land
+within 80 m of the main cove [73, 45]: land 9299 m2; slope under 15%: 2676 m2 in all, largest joined-up area 1175 m2; median slope of the land there 20%
+all checks pass
+```
+
+`python3 tools/island/island_size.py capraia gorgona`:
+
+```
+Capraia: land 45433 m2; buildable (slope up to 0.46, 0.55 above 6 m) 19467 m2; of the buildable ground a family can walk to from a spring: in reach of a well (effort 140) 10429 m2, beyond 9038 m2; families by this measure: 702
+  that walkable buildable ground by slope: gentle (under 0.08) 243 m2 (1%), sloping (0.08 to 0.36: houses shrink and may gain a floor) 11214 m2 (58%), steep but buildable (over 0.36) 8010 m2 (41%)
+  can the first spring be walked to from the others (no sea, nothing steeper than 1.2)? YES
+  and if a walker could manage half as steep again (1.8)? YES
+Gorgona: land 26020 m2; buildable (slope up to 0.46, 0.55 above 6 m) 9814 m2; of the buildable ground a family can walk to from a spring: in reach of a well (effort 140) 9472 m2, beyond 0 m2; families by this measure: 474
+  that walkable buildable ground by slope: gentle (under 0.08) 1068 m2 (11%), sloping (0.08 to 0.36: houses shrink and may gain a floor) 7725 m2 (82%), steep but buildable (over 0.36) 679 m2 (7%)
+  can the first spring be walked to from the others (no sea, nothing steeper than 1.2)? no
+  and if a walker could manage half as steep again (1.8)? no
+Gorgona holds 67% of Capraia's most (474 of 702 families)
+```
+
+The plan gave about 643 for Capraia and 386 for the draft by this kind of measure; this script gives 702
+and 420. The difference is in what counts as buildable (this script uses the game's present limits: 0.46 at
+the shore, 0.55 above 6 m). The shares are the same: the draft is 60% of Capraia by both. Gorgona as made
+is 67%, inside the 50 to 75% Adam asked for.
+
+## What is a guess, what reads wrong
+
+- **Heights are Claude's picks.** The mountains are near-vertical walls 40 to 90 m high rising over 23 m.
+  On a height grid that is a very steep, stretched slope; how it looks in the game is not known until N2.
+- **The blue lines were read as crests of low banks.** They could be stream gullies. At 1.2 m they are
+  lower than the 2 to 3 m first thought of: higher banks made strips too steep for houses on the plains.
+- **The plains are almost all "sloping"** (82% between 0.08 and 0.36; 11% gentle; 7% steep but buildable),
+  so most houses there shrink a little and may gain a floor, as Adam asked. About 120 m2 well inside the
+  plains is too steep for a house: nearly all of it the south-east quarry knoll.
+- **Almost no cistern ground:** all the buildable ground is in reach of the two wells.
+- **The north-west plain is small** (about a fifth of the buildable ground). Its woods lie at the far
+  south-west end of its strip of low ground.
+- Nothing has been seen in Godot yet.
