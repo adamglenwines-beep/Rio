@@ -2620,6 +2620,38 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.216 · A freeze log (15 Dec 2026; carrying and markets plan, Q1)
+
+- **Measuring only: nothing in the game changed speed.**
+- **Every frame longer than a quarter of a second (250 ms, in `data/freeze_log.json`) writes one line** to a log file
+  on this computer: the time, the version, the game day and speed, how long the freeze lasted, **what set it off**
+  (end of day, a ship or route's news, a family arriving, a plot approved, an upgrade approved, a lane being drawn, a
+  lane drawn (finished), a lane deleted, a building placed, a save, a load, or "not known"), how many whole redraws
+  ran and how many planned the plots again, the time in each part (planning plots, the families' day, the uphill
+  map, lanes, finding a lane's way round, yards, buildings, houses, town life, autosave, other game scripts, drawing
+  the picture, and the rest), and counts: towns, families, houses, building sites, lanes, boats, routes, voyages,
+  scene nodes, draw calls, memory and whether Movers is on.
+- **Every minute a plain line** as well: average and worst frame, script time, the same counts, and minutes since the
+  game was opened or a save was loaded.
+- **Where it is:** Test tools +, "Freeze log: on" and "Open the freeze log folder". The newest file is the last by name;
+  the last 8 sessions are kept. Nothing is sent anywhere. The browser build has no log.
+- **What it costs:** about 0.2 ms a frame (measured over 240 frames); the lines are kept in memory and written out
+  every 5 seconds and on quitting. The script time of an empty new game is 6.90 ms a frame, as before.
+- **What the test saw on the cloud machine** (no graphics card, so not the same as a PC): almost all of each slow
+  frame is drawing the picture (1.6 to 2.4 s). A finished lane in a 30-day town: planning the plots 198 ms, finding
+  the way round 1 ms, the rest of the redraw about 600 ms, drawing the picture 1,591 ms. While a lane is being drawn
+  (the mouse moving) the game's work is tiny (1 to 2 ms); the time is the picture.
+- Tests: window test `--freezetest` (with `--freshstart --freshdays=30`): freezes from the end of a day, a plot
+  approved (Approve tool and a click), a lane drawn (Roads tool, two clicks and Enter), a building placed (Build,
+  its card and a click) and a save, each with a line naming the right cause and parts that account for 98 to 99% of
+  the freeze. The test lowers the limit to 40 ms so each step is caught. All rule tests pass.
+- **The save test fails, and did before this run's last chunks:** straight after loading, two houses are drawn one
+  level apart from how they were drawn before saving (for example 11 at level 1 and 10 at level 2, then 9 and 12).
+  The next five days match exactly, so the game itself is the same; only that first drawing differs. The same failure
+  is there at v1.209, so it is older than Gorgona, the fishing chunks, the osteria and the freeze log. Not fixed here.
+- Off: the Test tools switch, `on` in `data/freeze_log.json`, or the flag `--nofreezelog`.
+- `godot-web/index.pck` is 70121460 bytes of the 104,857,600 allowed.
+
 ## v1.215 · An osteria house on the piazza (15 Dec 2026; carrying and markets plan, O1)
 
 - **An osteria can now be a house function,** picked on the house's Function tab like any trade. The

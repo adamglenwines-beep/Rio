@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.215 · An osteria house on the piazza"
+const VERSION := "v1.216 · A freeze log"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -302,6 +302,13 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	if OS.get_cmdline_user_args().has("--nofreezelog"):     # plan Q1
+		FreezeLog.ready()
+		FreezeLog.on = false
+	FreezeLog.start(VERSION)
+	FreezeLog.stats = _freeze_counts
+	FreezeLog.viewport = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(FreezeLog.viewport, true)
 	if OS.get_cmdline_user_args().has("--noquietown"):      # plan F1: read here, before a scripted game plays its days
 		Trades.quiet_own_off = true
 	if OS.get_cmdline_user_args().has("--nonightboats"):    # plan F4: anchovy boats go out by day with no lamp
@@ -586,7 +593,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1959,6 +1966,8 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--freezetest" and field:                   # plan Q1 (v1.216): with --freshstart --freshdays=N, in a window: freezes forced from each cause, by input where it can be
+			_freeze_test()
 		if arg == "--o1test" and field:                       # plan O1 (v1.215): with --freshstart --freshdays=40, in a window: osteria houses on a piazza and a piazzetta, by clicks
 			_o1_test()
 		if arg == "--o1pc" and field:                         # plan O1: the save the --o1test run made, loaded, then the pictures only (for the PC renderer)
@@ -3756,6 +3765,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		if a.begins_with("--welllook="):
 			Towns.look = clampi(int(a.trim_prefix("--welllook=")), 0, 5)
 	field = PlotField.new()
+	field.main_version = VERSION                             # Q1: for the freeze log
 	field.mats = mats
 	field.rebuild_hook = _rebuild                             # L3
 	field.building_hook = func(root: Node3D, which: String) -> void:   # B1: a piazza-scene building placed in the game
@@ -5933,6 +5943,8 @@ func _set_time(h: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if field != null:                                        # plan Q1: the freeze log times every frame
+		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_far_islands()
 	_floor_light()
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
@@ -11519,6 +11531,153 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan Q1: the freeze line written for this cause since `n0` lines, waiting a few frames for it.
+func _fz_line(cause: String, n0: int) -> String:
+	for i in 12:
+		await get_tree().process_frame
+	for k in range(FreezeLog.recent.size() - 1, -1, -1):
+		if FreezeLog.recent[k].contains(cause):
+			return FreezeLog.recent[k]
+	return ""
+
+
+## Plan Q1: how much of a freeze line's time its parts account for, and the parts in short.
+func _fz_sum(line: String) -> Dictionary:
+	var total := float(line.get_slice("FREEZE ", 1).get_slice(" ms", 0)) if line.contains("FREEZE ") else 0.0
+	var rest := float(line.get_slice("waiting) ", 1).get_slice(",", 0)) if line.contains("waiting) ") else total
+	var parts := line.get_slice(" | ", 6) if line.get_slice_count(" | ") > 6 else ""
+	return {"total": total, "rest": rest, "share": 1.0 - rest / maxf(1.0, total), "parts": parts}
+
+
+func _freeze_test() -> void:
+	if Engine.has_meta("fz_done"):
+		return
+	Engine.set_meta("fz_done", true)
+	var tag := "Freeze test: "
+	var ok := true
+	for i in 20:
+		await get_tree().process_frame
+	FreezeLog.cfg.limit_ms = 40                              # the test's own limit, so each of these slow steps shows (the game's is 250)
+	print(tag, "the log file: %s; the test lowers the limit to %d ms so every step below is caught (the game's limit is 250 ms)" % [FreezeLog.file_path(), int(FreezeLog.cfg.limit_ms)])
+	var tid: int = Towns.active
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 300
+	var results := []
+	var check := func(cause: String, how: String, line: String) -> void:
+		var S: Dictionary = _fz_sum(line)
+		var good: bool = line != "" and float(S.share) >= 0.6
+		results.append(good)
+		print(tag, "%s (%s): %s" % [cause, how, ("a line, %.0f ms, its parts account for %.0f%%: %s" % [float(S.total), float(S.share) * 100.0, str(S.parts)]) if line != "" else "NO LINE"])
+	# 1. end of day
+	var n0 := FreezeLog.freezes
+	field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+	check.call("end of day", "the day's clock run on to rent day", await _fz_line("end of day", n0))
+	# 2. a plot approved, by the Approve tool and a click
+	var spot := Vector2.INF
+	for h in field._usable:
+		if h.kind != "annex" and not Play.is_approved(h) and int(h.get("town", tid)) == tid and spot == Vector2.INF:
+			spot = h.m
+	await _wl_tool("approve")
+	await _in_look(spot, 45.0)
+	n0 = FreezeLog.freezes
+	await _in_click(_in_at(spot))
+	check.call("a plot approved", "the Approve plots tool and a click", await _fz_line("a plot approved", n0))
+	await _in_key(KEY_ESCAPE)
+	# 3. a lane drawn, by the Roads tool: clicks, the mouse moved while drawing, then Enter
+	var p0 := Vector2.INF
+	var p1 := Vector2.INF
+	for pth in field.plots.paths:
+		if p0 != Vector2.INF:
+			break
+		var pts: PackedVector2Array = pth.pts
+		var end := pts[pts.size() - 1]
+		var back := (end - pts[pts.size() - 2]).normalized()
+		for turn in [0.0, 0.5, -0.5, 1.0, -1.0]:
+			var q := end + back.rotated(turn) * 22.0
+			if field.height(q.x, q.y) > 0.5 and (field.route_round([end, q]).bad as Array).is_empty():
+				p0 = end
+				p1 = q
+				break
+	if p0 == Vector2.INF:
+		print(tag, "a lane drawn: NO ROOM FOUND for a test lane")
+		results.append(false)
+	else:
+		await _wl_tool("draw")
+		await _in_look((p0 + p1) * 0.5, 60.0)
+		await _in_click(_in_at(p0))
+		n0 = FreezeLog.freezes
+		for k in 4:
+			await _in_move(_in_at(p0.lerp(p1, 0.25 * (k + 1))))
+		var during := await _fz_line("a lane being drawn", n0)
+		await _in_click(_in_at(p1))
+		n0 = FreezeLog.freezes
+		await _in_key(KEY_ENTER)
+		var fin := await _fz_line("a lane drawn (finished)", n0)
+		check.call("a lane drawn", "the Roads tool, two clicks and Enter", fin)
+		print(tag, "while the lane was being drawn (the mouse moving, the way round worked out each move): %s" % (("a line, %.0f ms: %s" % [float(_fz_sum(during).total), str(_fz_sum(during).parts)]) if during != "" else "no frame over %d ms" % int(FreezeLog.cfg.limit_ms)))
+		var lr := float(fin.get_slice("lane route ", 1).get_slice(",", 0)) if fin.contains("lane route ") else 0.0
+		var pp := float(fin.get_slice("planning plots ", 1).get_slice(",", 0)) if fin.contains("planning plots ") else 0.0
+		print(tag, "the finished lane split: finding the way round %.0f ms, planning the plots %.0f ms, the redraw (everything else) %.0f ms" % [lr, pp, maxf(0.0, float(_fz_sum(fin).total) - lr - pp)])
+		await _in_key(KEY_ESCAPE)
+	# 4. a building placed, by Build, its card and a click
+	var kind := ""
+	var at := Vector2.INF
+	for k2 in ["wood_store", "store_house", "shrine"]:
+		if kind != "":
+			break
+		for r in [14.0, 18.0, 22.0, 26.0, 30.0]:
+			for a in 24:
+				var q: Vector2 = (b.at as Vector2) + Vector2.from_angle(TAU * a / 24.0) * r
+				if at == Vector2.INF and field.place_service(k2, q, false, true) == "":
+					at = q
+					kind = k2
+	if kind == "":
+		print(tag, "a building placed: NO SPOT FOUND")
+		results.append(false)
+	else:
+		var why_b: String = await _in_build(kind)
+		await _in_look(at, 45.0)
+		n0 = FreezeLog.freezes
+		await _in_click(_in_at(at))
+		check.call("a building placed", "Build, the %s card and a click%s" % [kind, "" if why_b == "" else " (" + why_b + ")"], await _fz_line("a building placed", n0))
+		await _in_key(KEY_ESCAPE)
+		await _in_key(KEY_ESCAPE)
+	# 5. a save (by the game's own save; the Menu's Save button is not clicked here)
+	n0 = FreezeLog.freezes
+	field.save_game("freezetest")
+	var sl := await _fz_line("a save", n0)
+	print(tag, "a save (the game's own save function): %s" % (("a line, %.0f ms" % float(_fz_sum(sl).total)) if sl != "" else "no frame over %d ms" % int(FreezeLog.cfg.limit_ms)))
+	# 6. what the log costs a frame
+	FreezeLog.cost_sum = 0
+	FreezeLog.cost_n = 0
+	for i in 240:
+		await get_tree().process_frame
+	print(tag, "the log's own cost: %.3f ms a frame on average over %d frames" % [float(FreezeLog.cost_sum) / maxf(1.0, FreezeLog.cost_n) / 1000.0, FreezeLog.cost_n])
+	FreezeLog.flush()
+	var txt := FileAccess.get_file_as_string(FreezeLog._file)
+	print(tag, "the file holds %d lines; the first: '%s'" % [txt.split("\n", false).size(), txt.get_slice("\n", 0).left(160)])
+	ok = results.all(func(x): return x) and results.size() == 4 and txt.contains("FREEZE")
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
+
+
+## Plan Q1 (v1.216): what is in the game, for the freeze log's lines.
+func _freeze_counts() -> Dictionary:
+	if not is_instance_valid(field):
+		return {}
+	var boats := 0
+	if field.boats_node != null:
+		boats = field.boats_node.get_child_count()
+	return {"towns": Towns.ids().size() if Towns.on else 1, "families": Play.families(), "houses": Play.homes.size(), "building sites": field.sites.size(),
+		"lanes": field.plots.paths.size(), "fishing boats": boats, "routes": Routes.list.size(), "voyages": Voyages.list.size(),
+		"scene nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draw calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		"memory MB": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), "movers": "on" if field.movers != null and field.movers.visible else "off"}
+
+
+func _exit_tree() -> void:
+	FreezeLog.flush()
 
 
 ## Plan O1 (v1.215): osteria houses. --o1shots=<prefix>.

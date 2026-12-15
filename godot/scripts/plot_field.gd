@@ -277,11 +277,13 @@ func _ready() -> void:
 ## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
 ## is kept and only what stands on it is worked out again.
 func refresh(replan := true) -> void:
+	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	sync_pads()
 	_route_obs = null
 	_dbg = []
 	var t0 := Time.get_ticks_msec()
 	_replanned = replan or _planned.is_empty()
+	FreezeLog.redraw(_replanned)
 	if _replanned:
 		plots.ground = (func(q: Vector2) -> float: return height(q.x, q.y)) if hill else Callable()
 		var old_at := _plot_spots(_planned)
@@ -290,8 +292,10 @@ func refresh(replan := true) -> void:
 			SaveGame.spots = {}
 		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
 		plots.fixed = _plan_fixed()                            # R1: approved and built plots are stored, never planned again (G1: and hand-made ones, and bare ground)
+		_fz = FreezeLog.part("houses", _fz)
 		plots.generate()
 		_after_plan()
+		_fz = FreezeLog.part("planning plots", _fz)
 		_planned = plots.houses
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
 			var mv := Play.match_ids(old_at, _plot_spots(_planned), maxf(0.01, float(Play.cfg.get("replan_match_m", 3.0))))
@@ -342,8 +346,11 @@ func refresh(replan := true) -> void:
 	else:
 		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
 	var t1 := Time.get_ticks_msec()
+	_fz = FreezeLog.part("the families' day", _fz)          # (settling the families on their plots)
 	_lane_heights()
+	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
+	_fz = FreezeLog.part("houses", _fz)
 	if _replanned:
 		_shore = {}
 	if Play.on:                                               # the game: functions first, the families' day depends on them
@@ -352,22 +359,31 @@ func refresh(replan := true) -> void:
 				h["shore"] = shore_dist(h)
 				h["near"] = near_dists(h.m)
 		use_counts = Uses.assign(plots.houses, plots.lines)
+		_fz = FreezeLog.part("houses", _fz)
 		_households_turn()
 	else:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
+	_fz = FreezeLog.part("the families' day", _fz)
 	_uphill()
+	_fz = FreezeLog.part("the uphill map", _fz)
 	_draw_lanes()
+	_fz = FreezeLog.part("lanes", _fz)
 	_draw_yards()
+	_fz = FreezeLog.part("yards", _fz)
 	_draw_plots()
 	var t2 := Time.get_ticks_msec()
 	_sync_houses()
 	_draw_steps()
 	_draw_dressing()
+	_fz = FreezeLog.part("houses", _fz)
 	_draw_life()
+	_fz = FreezeLog.part("town life", _fz)
 	_draw_empty()
+	_fz = FreezeLog.part("houses", _fz)
 	_draw_boats()
 	services_changed()
+	_fz = FreezeLog.part("buildings", _fz)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
 		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
@@ -376,8 +392,10 @@ func refresh(replan := true) -> void:
 	track_tick += 1                                         # plan T3
 	if after_refresh.is_valid():
 		after_refresh.call()
+	_fz = FreezeLog.part("town life", _fz)
 	_fill_picker()
 	_draw_preview()
+	_fz = FreezeLog.part("houses", _fz)                     # (the card and the drawing tool's preview)
 	_status()
 
 
@@ -703,7 +721,7 @@ func households_town() -> Dictionary:
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 		house_fn[house_id(h)] = str(h.get("use", "home"))         # F3
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_of(house_id(h)) if Households.ladder() else homes})   # F3: the fishing house's boats follow its level
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_peek(house_id(h)) if Households.ladder() else homes})   # F3: the fishing house's boats follow its level
 	house_town = {}
 	if Play.on:                                              # F1: every house carries the town it was approved for
 		for k in houses.size():
@@ -3091,6 +3109,7 @@ func house_stone(h: Dictionary) -> String:
 
 ## M6: the player approves one ready house. "" if it moved up, or why it did not.
 func approve_upgrade(id: String) -> String:
+	FreezeLog.cause("an upgrade approved")
 	if not Upgrades.ready.has(id):
 		return "This house is not ready to move up."
 	var tid := int(house_town.get(id, 0))
@@ -3104,6 +3123,7 @@ func approve_upgrade(id: String) -> String:
 
 ## M6: every ready house of a town at once. Returns how many moved up.
 func approve_all_upgrades(tid: int) -> int:
+	FreezeLog.cause("an upgrade approved")
 	var ids := ready_houses(tid)
 	if ids.is_empty():
 		return 0
@@ -5008,6 +5028,8 @@ func springs() -> Array:
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
+	if not dry:
+		FreezeLog.cause("a building placed")
 	var clicked := at
 	var turn := place_turn if can_turn(kind) else 0            # issue 14: R / T turn a whole building a quarter at a time
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
@@ -7869,6 +7891,7 @@ func _process(delta: float) -> void:
 func _play_tick(delta: float) -> void:
 	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
 	if Coin.day_due(delta * speed):                           # rent day (v1.60): every town does its own sums (F1)
+		FreezeLog.cause("end of day")
 		for tid in Towns.ids():
 			var b := Towns.book(tid)
 			b.kept = []
@@ -7891,8 +7914,12 @@ func _play_tick(delta: float) -> void:
 				if family_leaves(tid):
 					left_note = "A family has left %s: approval has been under %d%% for %d days." % [str(b.name) if str(b.name) != "" else "the town", int(Approval.cfg.leave_below), int(b.low_days)]
 		if bool(Play.cfg.get("autosave", true)):                # v1.141: the game is saved every rent day
+			var _fa := Time.get_ticks_usec()
 			SaveGame.save(self, "auto")
+			FreezeLog.part("autosave", _fa)
 		var route_said := routes_day()                         # J4: the player's boats carry goods between towns
+		if route_said != "" or ship_note != "":
+			FreezeLog.cause("a ship or route's news")
 		if route_said != "" and ship_note == "":
 			ship_note = route_said
 		var ab := Towns.book()
@@ -7954,6 +7981,7 @@ func _play_tick(delta: float) -> void:
 
 ## Families arrive now: {town id: how many} (the clock, or a scripted game).
 func arrive(coming: Dictionary) -> void:
+	FreezeLog.cause("a family arriving")
 	if Towns.on:                                              # G7: each new home costs the town stone and wood
 		var can := {}
 		for tid in coming:
@@ -8145,6 +8173,7 @@ func other_food_lines() -> String:
 	return t
 
 
+var main_version := ""                  # Q1: the game's version label, for the freeze log (main.gd sets it)
 var house_fn := {}                       # F3: house id -> its function, for the upgrade's boat requirements
 
 
@@ -8337,6 +8366,7 @@ static func pace_word(rate: float) -> String:
 
 ## The approve brush (v1.58): approve, or take back, the outlined plots under the mouse.
 func _paint(shift: bool) -> void:
+	FreezeLog.cause("a plot approved" if not shift else "a plot un-approved")
 	if not _hover_ok:
 		return
 	var add := brush_add != shift
@@ -8427,6 +8457,7 @@ func _play_buttons() -> void:
 
 ## v1.141: save to a slot ("auto", "1" to "3"); the note says how it went.
 func save_game(slot: String) -> void:
+	FreezeLog.cause("a save")
 	SaveGame.save(self, slot)
 	note = SaveGame.last_note
 	print(SaveGame.last_note)
@@ -8437,6 +8468,8 @@ func save_game(slot: String) -> void:
 
 ## v1.141: load a slot: the saved state goes back and the scene is rebuilt from it.
 func load_game(slot: String) -> void:
+	FreezeLog.cause("a load")
+	FreezeLog.loaded()
 	close_picker()
 	if not SaveGame.load_into_statics(slot):
 		note = SaveGame.last_note
@@ -9037,6 +9070,8 @@ func _dot(mb: MeshBuilder, p: Vector2, r: float, col: Color) -> void:
 ## The path being drawn, the spot under the mouse, and (in delete mode) the lane that a click
 ## would remove.
 func _draw_preview() -> void:
+	if tool == "draw" and not drawing.is_empty():           # plan Q1
+		FreezeLog.cause("a lane being drawn")
 	_depth_shade_show()                                       # H2
 	var mb := MeshBuilder.new()
 	var hw := plots.half_w
@@ -9307,6 +9342,7 @@ func _click() -> void:
 	elif tool == "delete":
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
+			FreezeLog.cause("a lane deleted")
 			plots.remove_path(n.path)
 			refresh()
 
@@ -10350,6 +10386,7 @@ func house_under(pos: Vector2):
 
 func finish_path() -> void:
 	if drawing.size() >= 2:
+		FreezeLog.cause("a lane drawn (finished)")
 		var r := route_round(drawing)                           # R2: round the houses and buildings in its way
 		if not (r.bad as Array).is_empty():
 			note = _route_why(r)
@@ -10370,7 +10407,10 @@ var _route_obs = null                       # what a lane may not cross, worked 
 static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
 
 func route_round(pts: Array, closed := false) -> Dictionary:
-	return _cart_rule(_no_cliff(_no_paving(_route_round(pts, closed), closed), closed), closed)
+	var _fr := Time.get_ticks_usec()
+	var out := _cart_rule(_no_cliff(_no_paving(_route_round(pts, closed), closed), closed), closed)
+	FreezeLog.part("lane route", _fr)
+	return out
 
 
 static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
@@ -10729,6 +10769,17 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
+	var fz_btn: Button
+	fz_btn = _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func():
+		FreezeLog.on = not FreezeLog.on
+		if FreezeLog.on:
+			FreezeLog.start(main_version)
+		fz_btn.text = " Freeze log: %s " % ("on" if FreezeLog.on else "off"))
+	fz_btn.name = "FreezeLogSwitch"
+	var fo := _button(more_box, " Open the freeze log folder ", "Q1: opens the folder the freeze logs are in, so a file can be sent. The newest file is the last one by name.", func():
+		FreezeLog.flush()
+		OS.shell_open(FreezeLog.folder_path()))
+	fo.name = "FreezeLogFolder"
 	cistern_btn = _button(more_box, " Cisterns: %s " % ("on" if Cisterns.on() else "off"), "W2: with this on (the game's rule), a cistern gives rainwater to the 8 nearest homes that no well reaches, and those homes stop at level 2. Off: a cistern feeds nobody, as before v1.208.", func():
 		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
 		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")

@@ -38,6 +38,18 @@ static func rung(house_level: int, floor: int) -> int:
 
 ## The house's level under the ladder; a house not yet known (an old save, or a new house) takes the
 ## highest level any of its families had (1 for a new house).
+## F3: the same, without remembering a guess for a house not yet known (the fishing boats ask while a save is loading).
+func house_level_peek(id: String) -> int:
+	if house_levels.has(id):
+		return int(house_levels[id])
+	var best := 1
+	var pre := id + "/"
+	for k in levels:
+		if str(k).begins_with(pre):
+			best = maxi(best, int(levels[k]))
+	return best
+
+
 func house_level_of(id: String) -> int:
 	if house_levels.has(id):
 		return int(house_levels[id])

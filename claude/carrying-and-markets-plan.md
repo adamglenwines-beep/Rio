@@ -988,7 +988,7 @@ its own version, with the usual rules.
 
 **Measure only. Make no speed fixes here.** None of the review's suggestions (A to L) is approved yet.
 
-- [ ] **Q1 · A log of every freeze, written while Adam plays.**
+- [x] **Q1 · A log of every freeze, written while Adam plays.** (v1.216)
   - Whenever one frame takes longer than a limit (start at 250 ms, in data), write one line to a log file: the real
     time, the game version, the game day and speed, how long the freeze lasted, and **what set it off** in plain
     words: end of day, a ship or route's news, a family arriving, a plot approved, an upgrade approved, a lane

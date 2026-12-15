@@ -3525,6 +3525,18 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.216 · A freeze log (Q1)
+
+- `scripts/freeze_log.gd` (class `FreezeLog`), `data/freeze_log.json`; causes marked in `plot_field.gd` (end of day,
+  arrivals, approvals, lanes, buildings, save, load, ship news), parts timed in `refresh()` and the autosave;
+  frames timed at the top of `main.gd`'s `_process`, with the update and the drawing split by the renderer's
+  `frame_pre_draw` and `frame_post_draw` signals. Only the stop-watch idea was taken from `scratch/speed-review`.
+- `--freezetest` PASS; all rule test files 0 failed. **Save test FAIL**, the same way at v1.209 (checked in a copy): just
+  after a load two houses are drawn a level apart; the next 5 days match. Older than this stretch; left for Adam.
+- **What got worse / to tune next:** a redraw that happens while a click is handled falls outside "the frame's update",
+  so its parts show but "other game scripts" can read low; the minute line's "script" figure is the engine's process
+  time. The handoff explains where the button is and how to send the file.
+
 ### v1.215 · An osteria house on the piazza (O1)
 
 - `uses.json` `osteria_house` (use, rule, front props); `uses.gd` `piazza_touch` hook; `plot_field.gd`
