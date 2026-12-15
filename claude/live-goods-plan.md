@@ -81,8 +81,8 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - **Carriers are shared with the old daily sum.** Work done for live fish comes off the same day's allowance in
     `Carrying`. Never spend it twice, and never carry one fish both ways. Keep the present rules: own hands, locked
     mules, food first, carts only where there are no steps, the changeover at the store house.
-  - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (porter
-    2, mule 6, cart 15) and are tuned in L4.
+  - A carrier doing a live load is busy until it is back. Loads and walking speeds start from `movers.json` (a
+    porter is now 3, see below; mule 6, cart 15) and are tuned in L4.
   - **The stall** sells only what it holds. The daily selling cap per market still applies.
   - **Who does what in a home** (Adam, 15 Dec; this replaces the older rule that the second adult carries the catch).
     Every household is **2 adults and 2 children**, with no exceptions for now. Children do not work, carry or shop.
@@ -92,8 +92,8 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     - In a plain home person 1 is a porter for the town, or sells at a stall. Person 2 is never a second porter.
     - **In this run only fish is live.** So: in a fishing house, person 1 fishes, then carries the catch when the boat
       lands. In every home that does not fish, person 2 walks the fish home. Keep the water trips as they are.
-    - Give person 1 of a fishing house a basket for one gozzo's catch (5 fish, in data), so one boat is one trip
-      (Claude's pick). Porters still carry 2.
+    - A person on foot carries **3** at a time (Adam; in data), person 1 and porters alike. So a gozzo's 5 fish take two
+      trips, and how close the boat lands to the drop-off matters.
     - Mules and porters may collect from the maker's house as today, in the present carrying order.
     - Write the rules for person 1 and person 2 so other trades can use them later without being rewritten.
   - **Families walk their fish home** (Adam), one trip a day (Adam).
