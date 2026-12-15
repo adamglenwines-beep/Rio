@@ -6,7 +6,7 @@
 	"level_most": 2,
 	"words": {
 		"capped": "rainwater only: this home cannot go past level {n}; it would need a well in reach",
-		"fed": "water: rainwater from the cistern {m} m away",
+		"fed": "rainwater from the cistern {m} m away",
 		"full": "this cistern is full",
 		"card_some": "Rainwater for {n} of {most} homes; it can take {room} more.",
 		"card_full": "Rainwater for {n} of {most} homes: this cistern is full.",

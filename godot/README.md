@@ -2620,6 +2620,86 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.208 · Cisterns (15 Dec 2026; carrying and markets plan, W2)
+
+- **A new building, the cistern**: a rainwater tank that needs no spring. Build menu, "Town and water".
+  It opens hill ground beyond the wells' water line (v1.207) for homes.
+- **Cistern houses.** A house that no well reaches, but a cistern does, lives on rainwater: it counts as
+  having water, and it **stops at level 2**. A house in reach of both a well and a cistern is a well house
+  and takes no place at the cistern.
+- **A cistern feeds at most 8 houses** (Claude's pick, for Adam to tune), the nearest by walking effort
+  first, none further than a well's own reach (effort 140). Houses that stand or are approved choose before
+  suggested plots do. Each cistern belongs to the town whose ground it stands on and feeds that town only.
+- **The water line follows it.** Round a cistern with room, plots are suggested again: exactly as many as
+  it can still feed. The lane marking turns blue there, and the hover says "In reach of a cistern with room
+  ... Homes here live on rainwater and stop at level 2." When the cistern is full the ground goes red again.
+- **What the cards say.** The house card's water row: "rainwater from the cistern 18 m away". A house in
+  reach of a full cistern: "this cistern is full". A cistern house at level 2 has the banner "Rainwater
+  only: this home cannot go past level 2; it would need a well in reach.", shows no cost to move up and no
+  Upgrade button, and is never counted as ready or waiting on the top bar. The cistern's own card: "Rainwater
+  for 5 of 8 homes; it can take 3 more." and its homes by level.
+- **Cost (Claude's picks, in `data/coin.json`):** 25 coin, 4 stone and 2 lime to build; 1 coin upkeep each
+  rent day. Lime is asked only while lime is switched on; a town with no lime is told "It needs 2 lime and
+  the town has 0. A lime kiln burns stone and wood into lime."
+- **The model** (`tools/kit/props/buildings6.py`, made like the other small buildings; 4,236 triangles,
+  335 KB, no new textures): a low rubble-stone tank 4.0 x 3.2 m and 1.3 m high with dressed corner stones, a
+  flat top paved with big slabs inside a low kerb that holds the rain, an iron grate over the drain, a
+  round stone well-head with a timber frame, pulley, rope and bucket, four stone steps, an overflow spout
+  over a small trough, and a terracotta rain funnel. It stands on a 4 x 4 m base, may stand on a hillside
+  (steepness up to 0.6, Claude's pick), on the game's own rubble footing, and turns to face the lane.
+- **Not in this chunk** (as the plan says): cisterns running dry, seasons.
+- **Off switch:** Test tools, "Cisterns: on/off"; flag `--nocisterns` (a cistern feeds nobody).
+- **Old saves load unchanged**: nothing in the save changed (a cistern is saved as any building is). A
+  save made in v1.207 was loaded with cisterns on and with them off: the same town, line for line.
+- **How it is built:** rules and words in `scripts/cisterns.gd` (no drawing, no mouse), numbers in
+  `data/cisterns.json`. The household rules (`households.gd`) share the cisterns out right after they
+  measure the wells, with the same walking measure, and remember where each house's water comes from
+  (`water_from`, `cistern_fed`); `step()` holds a cistern house at level 2 before any cost is asked.
+- **Checked:**
+  - `tests/cistern_test.gd`: 40 checks, 0 failed (the sharing: eight fed and a ninth not, houses before
+    plots, the nearer of two cisterns, a second cistern takes the ninth; along a lane: well house, cistern
+    houses, a house beyond both; a cistern house rises to level 2 and no further while the same house beside
+    the well goes on to level 3; own town only; switched off; a town with no cistern measured exactly as
+    before; the water line lets through only as many plots as the cistern has room for; price and words).
+  - **Reached through the real menu by input events** (`--cisterntest`, a 45-day town on Capraia, real
+    window: Build, "Town and water", the cistern's card, a click on the hillside; the Roads tool; the
+    Approve brush; clicks on the cistern and on houses to read their cards):
+    - a 208 m lane drawn by the test from the well straight up the hill: 4 plots suggested along it, 25 stopped by the water line, the first 23 m up the lane
+    - Build, Town and water, 'cistern' (menu ok; its card says 'NO CARD'), a click 52 m up the lane, 25 m above the well, 268 effort from the well, with no lime in the town: nothing built; the game says 'It needs 2 lime and the town has 0. A lime kiln burns stone and wood into lime.'
+    - with 5 lime in the town, the same click: a cistern built 0.0 m from the click, in town 0; the ground falls 2.6 m under it; paid 25 coin, 4 stone, 2 lime
+    - the plan again: 12 plots suggested along the lane (4 before), 8 of them beyond the old line, round the cistern (one cistern feeds 8)
+    - Roads on the tool bar: along the lane 26 stretches are in reach of the cistern, 82 are still red; the mouse over the lane by the cistern: 'Click the ground to start a path; click a lane to branch off it. / In reach of a cistern with room (57 effort; the limit is 140). Homes here live on rainwater and stop at level 2.'
+    - the 8 plots approved by the Approve brush and clicks; after 2 days 8 houses draw from the cistern, 8 of them with families living in them; plots still suggested beyond the old line: 0
+    - 1 more plots approved one at a time with the water line switched off: the cistern now feeds 8 houses; house 17.4,-0.1 stands in its reach and is NOT fed
+    - a click on the cistern: its card says 'Cistern | Rainwater for 8 of 8 homes: this cistern is full. Homes on rainwater alone stop at level 2. / Its homes: 8 at level 1. | '
+    - a click on the unfed house: its card says ' L1  | A Plain Home | Porto Vecchio · Level 1 · 2 floors · 1 family | 4 needs missing before level 2 | Needs at level 1 | 0 / 4  | IN REACH | Water | this cistern is full | A shrine | the shrine is 343 effort away (limit 180): too much climbing or a long way round | FROM THE MARKET | Food | the fish stall is 383 effort away (limit 220): too much climbing or a long way round | Fuel | the wood store is 369 effort away '
+    - a click on a house the cistern feeds (16.7,-4.2, level 1): ' L1  | A Plain Home | Porto Vecchio · Level 1 · 2 floors · 1 family | 3 needs missing before level 2 | Needs at level 1 | 1 / 4  | IN REACH | Water | rainwater from the cistern 18 m away | A shrine | the shrine is 319 effort away (limit 180): too much climbing or a long way round | FROM THE MARKET | Food | the fish stall is 359 effort away (limit 220): too much climbing or a long way round | Fuel | the wood store is '
+    - that house set to level 2 by the test, then 3 days with coin, stone, wood and lime to spare: it is at level 2, ready to move up no; its card says ' L2  | A Plain Home | Porto Vecchio · Level 2 · 3 floors · 2 families | Rainwater only: this home cannot go past level 2; it would need a well in reach. | Needs at level 2 | 1 / 6  | IN REACH | Water '; the town's highest well house is at level 2; the town's 'waiting to move up' line: ''
+    - a house on the cistern made a woodcutter family's (the game's own rule for it, called by the test): house 16.7,-4.2; two days later it is a woodcutter's, lived in, on rainwater: yes
+    - before the save: cistern 0 m from the test's spot, 8 houses: 16.7,-4.2 level 2, 2 home floor(s); 20.4,-4.2 level 1, 1 home floor(s); 20.4,-9.0 level 1, 1 home floor(s); 22.9,-7.4 level 1, 1 home floor(s); 23.1,-12.5 level 1, 1 home floor(s); 35.2,-23.4 level 1, 1 home floor(s); 37.8,-26.7 level 1, 1 home floor(s); 40.6,-30.4 level 1, 1 home floor(s)
+    - after a save and a load: the same (cistern 0 m from the test's spot, 8 houses: 16.7,-4.2 level )
+  - All 65 rule test files: 0 failed.
+- **What got worse, and what is weak (honest).**
+  - **A cistern pocket has water and nothing else.** In the test the eight houses 25 m above the well had
+    rainwater, but the shrine, the fish stall and the wood store in the town below were all out of their
+    reach (about 320 to 380 effort against limits of 180 to 220). So they sat at level 1 with 1 need of 4
+    met. A hill pocket will need its own shrine, stall and wood store, or the player will find its homes
+    poor. This is the old reach rule, not a fault of the cistern, but it is what a player will meet first.
+  - **Rising to level 2 in a real pocket was not seen**: the rule test shows it (level 2 and no further,
+    the well house on to level 3); in the window the test set a cistern house to level 2 by hand and then
+    checked it stayed there for 3 days with everything in stock, and read its card.
+  - **The woodcutter family** was made by calling the game's own rule for choosing a function, not by
+    clicking through the Functions tool.
+  - **Lime is needed to build one**, so a town with no lime kiln cannot open its hill. That is the cost the
+    plan asked for; it may be too hard early in a game.
+  - Homes on a full cistern's ground that were approved by hand before (or with the water line off) stand
+    without water and say "this cistern is full"; nothing moves them to another cistern unless one is built.
+  - A second cistern beside a full one takes the houses the first could not; nothing shows on the map which
+    cistern feeds which house, only the distance on the house's card.
+  - The footing under the cistern on a steep spot shows as a pale plain block in one picture (9), not rubble.
+  - The full fresh-start game was not replayed in a window for this version (it builds no cistern; the
+    rule tests that drive it pass).
+
 ## v1.207 · No plots beyond the water line (15 Dec 2026; carrying and markets plan, W1)
 
 - **A plot is suggested, and so can be approved, only where a family living there would have water in

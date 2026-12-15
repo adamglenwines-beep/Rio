@@ -820,7 +820,7 @@ back. Do W1 and W2 as one published version if W1 alone would leave the fresh-st
   Capraia and on one other island, and the review says how the measured line compares with the map in
   `docs/progress/water-line/capraia-well-and-cistern.png`.
 
-- [ ] **W2 · Cisterns.**
+- [x] v1.208 **W2 · Cisterns.**
   - A new placed building, the **cistern** (rainwater tank). It needs **no spring**. Build menu, "Town and water".
   - Houses in reach of a cistern, and not of a well, are **cistern houses: they stop at level 2** (Adam). They
     count as having water. A house in reach of both a well and a cistern is a well house and can reach any level.

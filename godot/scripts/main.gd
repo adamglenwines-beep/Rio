@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.207 · No plots beyond the water line"
+const VERSION := "v1.208 · Cisterns"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11436,6 +11436,7 @@ static var _ct_before := ""
 static var _ct_out := PackedStringArray()
 static var _ct_ok := true
 static var _ct_at := Vector2.ZERO
+static var _ct_dir := Vector2.ZERO
 
 func _ct_shot(tag: String) -> void:
 	for wa in OS.get_cmdline_user_args():
@@ -11487,6 +11488,17 @@ func _cistern_test() -> void:
 		var now := _ct_state()
 		_ct_out.append("after a save and a load: %s" % ("the same (%s)" % now.substr(0, 60) if now == _ct_before else "DIFFERENT: '%s' (was '%s')" % [now, _ct_before]))
 		_ct_ok = _ct_ok and now == _ct_before
+		var yaw_l := rad_to_deg(atan2(-_ct_dir.x, -_ct_dir.y))   # the camera stands downhill of the cistern, looking up the lane
+		await _ss_view(_ct_at, 26.0, yaw_l + 30.0, -20.0)
+		await _ct_shot("8-the-cistern-close")
+		await _ss_view(_ct_at, 26.0, yaw_l - 60.0, -16.0)
+		await _ct_shot("9-the-cistern-along-the-slope")
+		await _ss_view(_ct_at, 70.0, yaw_l + 25.0, -26.0)
+		await _ct_shot("10-the-cistern-pocket-on-the-hillside")
+		await _ss_view(_ct_at, 70.0, yaw_l + 160.0, -24.0)
+		await _ct_shot("11-the-pocket-from-above-the-town-below")
+		await _ss_view(_ct_at - _ct_dir * 40.0, 190.0, yaw_l - 35.0, -30.0)
+		await _ct_shot("12-the-town-and-its-pocket")
 		for l in _ct_out:
 			print("Cistern test: " + l)
 		print("Cistern test: %s" % ("PASS" if _ct_ok else "FAIL"))
@@ -11537,7 +11549,7 @@ func _cistern_test() -> void:
 	var perp := best_dir.orthogonal()
 	var along := func(q: Vector2) -> float: return (q - lane[0]).dot(best_dir)
 	var near_lane := func(q: Vector2) -> bool: return absf((q - lane[0]).dot(perp)) < 12.0 and along.call(q) > 4.0 and along.call(q) < 16.0 * 13 + 2.0
-	var free_plots := func() -> Array: return field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h))
+	var free_plots := func() -> Array: return field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h) and str(h.kind) != "annex")
 	var sugg0: Array = free_plots.call()
 	var gone: Array = field.water_gone.filter(func(g): return near_lane.call(g.at))
 	var first_out := INF
@@ -11574,6 +11586,10 @@ func _cistern_test() -> void:
 	b.purse = int(b.purse) + 100
 	# 3. by the menu, with no lime: refused
 	var how := str(await _in_build("cistern"))
+	if how != "":                                             # the bar had just been drawn again: once more
+		for fr in 8:
+			await get_tree().process_frame
+		how = str(await _in_build("cistern"))
 	var card := gu.find_child("Card_cistern", true, false) as Control
 	var card_tip := card.tooltip_text if card != null else "NO CARD"
 	var n0: int = field.services.size()
@@ -11677,7 +11693,7 @@ func _cistern_test() -> void:
 		tries += 1
 		var nxt = null
 		for h in field._empty:
-			if near_lane.call(h.m) and not Play.is_approved(h) and float(along.call(h.m)) > first_out + 4.0 and (nxt == null or (h.m as Vector2).distance_to(sv.at) < (nxt.m as Vector2).distance_to(sv.at)):
+			if near_lane.call(h.m) and not Play.is_approved(h) and str(h.kind) != "annex" and float(along.call(h.m)) > first_out + 4.0 and (nxt == null or (h.m as Vector2).distance_to(sv.at) < (nxt.m as Vector2).distance_to(sv.at)):
 				nxt = h
 		if nxt == null:
 			break
@@ -11767,18 +11783,7 @@ func _cistern_test() -> void:
 			wood_ok = str(h.get("use", "")) == "woodcutter" and int(Play.homes.get(wood_id, 0)) > 0 and str(field.households.water_from.get(wood_id, {}).get("by", "")) == Cisterns.KIND
 	say.call("a house on the cistern made a woodcutter family's (the game's own rule for it, called by the test): %s" % (("house %s; two days later it is a woodcutter's, lived in, on rainwater: %s" % [wood_id, "yes" if wood_ok else "NO"]) if wood_id != "" else "REFUSED for every cistern house: '%s'" % wood_why))
 	ok = ok and wood_ok
-	# 11. pictures of the pocket
-	var yaw_l := rad_to_deg(atan2(best_dir.x, best_dir.y))
-	var cy: float = field.height((sv.at as Vector2).x, (sv.at as Vector2).y)
-	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 200.0, "pitch": -24.0, "dist": 75.0, "fov": 50.0})
-	await _ct_shot("8-the-cistern-pocket-on-the-hillside")
-	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 20.0, "pitch": -20.0, "dist": 26.0, "fov": 50.0})
-	await _ct_shot("9-the-cistern-close")
-	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 110.0, "pitch": -16.0, "dist": 30.0, "fov": 50.0})
-	await _ct_shot("10-the-cistern-along-the-slope")
-	var mid: Vector2 = lane[0] + best_dir * 104.0
-	cam.set_view({"target": Vector3(mid.x, field.height(mid.x, mid.y), mid.y), "yaw": yaw_l + 205.0, "pitch": -28.0, "dist": 170.0, "fov": 50.0})
-	await _ct_shot("11-the-town-and-its-pocket")
+	_ct_dir = best_dir
 	# 12. save and load: the second pass compares
 	_ct_out = out
 	_ct_ok = ok

@@ -3525,6 +3525,24 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.208 · Cisterns (W2)
+
+- New building: the cistern (Build, Town and water; 25 coin + 4 stone + 2 lime, 1 coin upkeep). Feeds the 8
+  nearest houses no well reaches; they count as having water and stop at level 2. The water line lets
+  through as many plots round it as it has room for. Cards say which cistern feeds a house, "this cistern
+  is full", and "Rainwater only: this home cannot go past level 2; it would need a well in reach."
+- Rules in `scripts/cisterns.gd` + `data/cisterns.json`; sharing done in `households.gd` after the wells.
+  Model `tools/kit/props/buildings6.py`. Off: Test tools "Cisterns", `--nocisterns`.
+- Checks: `cistern_test` 40/0; `--cisterntest` PASS by the real menu and clicks (cistern refused with no
+  lime, built with it 52 m up the lane and 25 m above the well; 8 plots appeared, 8 houses built and fed in
+  2 days, a ninth stands unfed and says the cistern is full; level cap on the card; a woodcutter family on
+  rainwater; the same after save and load); a v1.207 save loads the same with cisterns on and off; all 65
+  rule test files 0 failed.
+- Worse / weak: a hill pocket has water but is out of reach of the town's shrine, food and fuel, so its
+  homes stay poor until it gets its own; lime is needed to build a cistern; rising to level 2 in a real
+  pocket was shown by the rule test, not in the window.
+- Pictures: `docs/progress/v1.208/`.
+
 ### v1.207 · No plots beyond the water line (W1)
 - **What:** a plot is suggested only where the water need's own measure finds a well of its town in reach (140 effort along the lanes); built and approved houses stay; the lanes are marked blue / amber / red while Roads, Cart road or Approve plots is picked, with a hover line saying why a stretch has no plots; Test tools switch and `--nowaterline`.
 - **Checked:** `water_line_test.gd` 13 checks; `--waterlinetest` PASS by input events on the whole scripted game (a lane up the hill: 4 plots with the rule, 30 without; marking and hover; a house built beyond the line before the rule survives the rule, a rent day and a save and load); fresh start PASS with 53 houses (55 without the rule); 64 rule files 0 failed.

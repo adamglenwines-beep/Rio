@@ -394,6 +394,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **Cisterns (v1.208).** A cistern is a rainwater tank: it needs no spring, costs coin, stone and lime, and
+  feeds the 8 nearest houses (by walking effort, within a well's reach) that no well reaches. Those houses
+  have water but stop at level 2: a hill pocket of woodcutters or quarrymen can live on rainwater, but a
+  home that is to rise further needs a well. The water line opens round a cistern for as many plots as it
+  can still feed. Numbers in `data/cisterns.json` and `data/coin.json`; rules in `scripts/cisterns.gd`.
+  Not yet: cisterns running dry, seasons.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road or
