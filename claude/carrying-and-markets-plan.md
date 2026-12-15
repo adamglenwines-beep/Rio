@@ -37,6 +37,8 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 11. **W · The water line and cisterns** (added 14 Dec, the very end: house plots only in reach of water; a cistern
    opens ground beyond the wells, for houses up to level 2).
 12. **N · A fourth island from Adam's sketch** (added 14 Dec, last of all: made and put in the game).
+13. **F · Fishing houses, leudos, tuna and anchovies**, then **O · The osteria as a house function**.
+14. **Q · The freeze log** (added 15 Dec, the very last: measure only, no speed fixes).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -974,6 +976,43 @@ version, with the usual rules.
     "osteria in reach" need, with the same reach.
   - Take PC-renderer pictures of an osteria house on a piazza and on a piazzetta, close and from above, and say
     honestly how they look.
+
+---
+
+## Part Q · The freeze log (the very last, after Part O)
+
+Added by Adam on 15 Dec 2026, after reading `claude/speed-review.md`. The review's timings came from a cloud machine
+with no graphics card and a scripted game, and it could not reproduce the slow build-up he saw. This chunk gets real
+numbers from his own PC and his own game. He asked for the log; the details below are Claude's picks. Publish it as
+its own version, with the usual rules.
+
+**Measure only. Make no speed fixes here.** None of the review's suggestions (A to L) is approved yet.
+
+- [ ] **Q1 · A log of every freeze, written while Adam plays.**
+  - Whenever one frame takes longer than a limit (start at 250 ms, in data), write one line to a log file: the real
+    time, the game version, the game day and speed, how long the freeze lasted, and **what set it off** in plain
+    words: end of day, a ship or route's news, a family arriving, a plot approved, an upgrade approved, a lane
+    drawn, a lane deleted, a building placed, a save, a load, or "not known".
+  - On the same line: how many whole redraws ran in that frame and how many of them planned the plots again; the
+    time in each main part (planning plots, the families' day, the uphill map, lanes, yards, buildings, houses, town
+    life, autosave); and the counts of towns, families, houses, building sites, lanes, boats, scene nodes and draw
+    calls, memory in use, and whether Movers is on.
+  - **Drawing a lane must be covered well.** On 15 Dec Adam reported a hang of about 4 to 7 seconds when he draws a
+    road in a later game. Split that case into: finding the way round what is there, planning the plots, and the
+    redraw. Say whether the time is spent while the lane is being drawn or when it is finished.
+  - **The slow build-up.** Also write one plain line every 60 real seconds, freeze or not: average and worst frame
+    time, script time, the same counts, and minutes since the game was opened or a save was loaded. That shows what
+    climbs as the game slows down and what a reload clears.
+  - The log must not slow the game: keep lines in memory and write them out every few seconds and on quitting, never
+    in the middle of a freeze being timed. Keep the last few sessions' files and delete older ones.
+  - On by default in the PC build, with a Test tools switch, and a Test tools button that opens the folder the
+    logs are in, so Adam can find the file and send it. Nothing is sent anywhere by the game. The browser build may
+    leave it out.
+  - `scratch/speed-review` has stop-watch code that may be useful. Copy only what is needed; do not merge the branch.
+  - *Done when* a test forces a freeze from each cause it can script (at least end of day, a plot approved, a lane
+    drawn and a building placed) and each gets a line with the right cause and parts that add up to about the whole;
+    a test shows what the log itself costs a frame; the rule tests and the save test still pass; and the handoff tells
+    Adam in plain words where the button is and how to send the file.
 
 ---
 
