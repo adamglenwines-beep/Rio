@@ -90,6 +90,39 @@ static func short(n: int) -> String:
 
 ## The lines of an item's hover panel: [{"text", "kind": heading | text | quiet | good | short, "at"?: Vector2,
 ## "open"?: a good for the production screen}]. `F` = PlotField.bar_facts; `of` = " of <town>" or "".
+## Live goods L1b: the food panel's lines. fams = [{"needs": {need: {"met"}}}] of the town; groups = the
+## needs that are food (ui.json need_groups.food); foods = [{"key", "n", "name"}] in order; seen = {key: true}.
+## A family has food when every food need its level has is met (Claude's pick). Returns [heading, has,
+## need (left out at 0), {"kind": "foods", "foods": [{key, n, name}]} with only the foods seen].
+static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionary) -> Array:
+	ready()
+	var W: Dictionary = cfg.words
+	var has := 0
+	var lack := 0
+	for f in fams:
+		var any := false
+		var all := true
+		for k in groups:
+			if (f.needs as Dictionary).has(k):
+				any = true
+				all = all and bool(f.needs[k].get("met", false))
+		if not any:
+			continue
+		if all:
+			has += 1
+		else:
+			lack += 1
+	var out := [{"text": str(W.food_head), "kind": "heading"}, {"text": str(W.food_has) % has, "kind": "text"}]
+	if lack > 0:
+		out.append({"text": str(W.food_need) % lack, "kind": "short"})
+	var shown := []
+	for g in foods:
+		if seen.has(str(g.key)):
+			shown.append(g)
+	out.append({"text": "", "kind": "foods", "foods": shown})
+	return out
+
+
 static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Array:
 	ready()
 	var W: Dictionary = cfg.words

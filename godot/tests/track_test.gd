@@ -93,8 +93,20 @@ func _init() -> void:
 	# houses in a row that say the same become one mark
 	var row := {"reasons": R, "makers": [{"at": Vector2(0, 0), "made": 18}, {"at": Vector2(6, 0), "made": 18}, {"at": Vector2(12, 0), "made": 18}, {"at": Vector2(60, 0), "made": 18}, {"at": Vector2(3, 3), "made": 7}]}
 	var rr := Track.marks(row)
-	ok(rr.marks.size() == 3, "three houses side by side saying the same are one mark; a far one and a different one stay (%d)" % rr.marks.size())
-	ok(int(rr.marks[0].count) == 3 and str(rr.marks[0].head) == "3 side by side, each:" and (rr.marks[0].at as Vector2).distance_to(Vector2(6, 0)) < 0.1, "it stands in their middle and says how many")
+	ok(rr.marks.size() == 2, "four houses close together share one picture; the far one stays (%d)" % rr.marks.size())
+	ok(int(rr.marks[0].count) == 4 and (rr.marks[0].at as Vector2).distance_to(Vector2(5.25, 0.75)) < 0.1, "it stands in their middle (%s)" % str(rr.marks[0].at))
+	# L1b: one number a mark, how many are there now; shared numbers add up; a plain 0 and a red 0
+	var two := Track.marks({"reasons": R, "stalls": [{"at": Vector2(0, 0), "stock": 6, "sold": 4}, {"at": Vector2(5, 0), "stock": 9, "sold": 4}, {"at": Vector2(90, 0), "stock": 7, "sold": 7}],
+		"idle": [{"at": Vector2(200, 0), "reason": "no_boat", "n": 0}, {"at": Vector2(300, 0), "reason": "no_carrier", "n": 3}]})
+	var pair: Dictionary = at(two, Vector2(2.5, 0))
+	ok(int(pair.get("n", -1)) == 7 and int(pair.get("count", 0)) == 2, "two stalls side by side share one badge: 2 + 5 = %d" % int(pair.get("n", -1)))
+	var sold_out: Dictionary = at(two, Vector2(90, 0))
+	ok(int(sold_out.n) == 0 and not bool(sold_out.red), "a stall sold out shows a plain 0")
+	var no_boat: Dictionary = at(two, Vector2(200, 0))
+	ok(int(no_boat.n) == 0 and bool(no_boat.red), "a fisher with no boat shows a red 0")
+	ok(int(at(two, Vector2(300, 0)).n) == 3 and bool(at(two, Vector2(300, 0)).red), "goods waiting for a carrier: a red 3")
+	ok(Track.words_at(two, Vector2(0, 0)) == ["4 sold, 2 left"], "the words go to the card, place by place (%s)" % str(Track.words_at(two, Vector2(0, 0))))
+	ok(int(at(res, store).n) == 60 and not bool(at(res, store).red), "a stored good shows its real count (%d)" % int(at(res, store).n))
 	ok(int(Track.tally(rr).maker) == 5 and int(Track.tally(rr).marks) == 5, "the count still counts every house")
 	var t := Track.tally(res)
 	ok(int(t.stuck) == 2 and int(t.maker) == 1 and int(t.holder) == 1 and int(t.site) == 1 and int(t.lines) == 2, "the tally counts them (%s)" % str(t))

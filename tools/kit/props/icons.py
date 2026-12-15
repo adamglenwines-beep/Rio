@@ -223,6 +223,14 @@ def b_salted_fish():
     IM.salted_fish()
 
 
+def b_tuna():
+    IM.tuna()
+
+
+def b_bread():
+    IM.bread()
+
+
 def b_fuel():
     IM.firewood_bundle()
 
@@ -518,6 +526,9 @@ ICONS = {
              {"roll": -30}),
     "salted_fish": ("A", b_salted_fish, 20, 40, "A small keg heaped with salt, two fish lying across it",
                     "new model: icon_models.salted_fish()", {}),
+    "tuna": ("A", b_tuna, 0, 62, "A big plump tuna, dark blue with yellow fins", "new model: icon_models.tuna()",
+             {"roll": -30}),
+    "bread": ("A", b_bread, 20, 38, "A round loaf with three cuts, and a small roll", "new model: icon_models.bread()", {}),
     "fuel": ("A", b_fuel, 25, 24, "A small upright bundle of split firewood tied with two cords",
              "new model: icon_models.firewood_bundle()", {}),
     "faith": ("A", b_faith, 28, 14, "A stone roadside cross on a stepped plinth",

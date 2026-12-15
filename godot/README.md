@@ -2620,6 +2620,25 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.219 · One picture, one number (15 Dec 2026; live goods plan, L1b)
+Adam: marks on the map as Foundation does them, the good's picture and one number; and a simpler food panel.
+- **Marks:** a shown good's mark is its picture on a pale tile and one bold white number on a dark box: how many are
+  there now. No words on the map. Places close together of one kind share one badge with their numbers added. A red
+  number means something is wrong (a fisher with no boat, goods waiting for a carrier); a plain 0 is normal (sold out,
+  waiting). Red takes over from orange as the trouble colour. Stored goods show their real count; goods still on the
+  daily sum show what was left when the day was settled, often 0.
+- **Cards:** the words that were on the marks (makes a day, sold today, held by the town) and the trip words are on the
+  building's card while the good is shown (house cards and building cards).
+- **Food panel** (hover food on the top bar; the bar itself is unchanged): "Food", "N families have", "N families need"
+  in red (left out at 0), then each food as its picture and the number the town has now, two columns, the name on hover.
+  A food shows once any of your towns has made it or brought it in, then always, at 0 too. Saved; an old save works it
+  out from its records and stock. The production graph button and the right-click line stay.
+- **New pictures:** tuna and bread (rendered like the others); anchovies use the anchovy picture.
+- **Rules:** `Track.marks` (n, red, places), `Track.words_at`; `TownBar.food_lines`; `Records.foods_seen`,
+  `note_seen`, `seen_from_past`. Drawing in `track_view.gd` and `game_ui.gd`. Numbers in `track.json` (badge) and
+  `ui.json` (top_bar food_cols, food_icon).
+- **Test:** `tests/track_test.gd` (46 checks), `tests/food_panel_test.gd` (11 checks); pictures by `--arrowshots`.
+
 ## v1.218 · Arrows you can read (15 Dec 2026; live goods plan, L1)
 Adam: arrows along the lanes really used, joined like streams into a river, the two ways side by side, no numbers on
 them, coloured by how quick the trip is; and a fish picture that only means fish.

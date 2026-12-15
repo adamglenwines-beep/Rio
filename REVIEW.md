@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.219 | One picture, one number | Right-click fish on the top bar: each mark is the picture and one number, red when something is wrong. Hover food on the top bar for the new panel. Pictures from a scripted game (`--arrowshots`), the panel opened by the mouse moving over food. | `docs/progress/live-goods/L1b-*.png` |
 | v1.218 | Arrows you can read | Right-click fish on the top bar (picture made with `--arrowshots`, a scripted game, not clicks). Lines follow the lanes, join, go side by side both ways, chevrons and one big head; green, yellow, red by how quick. Click the dockhouse for the trip words. Off: Test tools as before for showing a good. | `docs/progress/live-goods/L1-*.png` |
 | v1.217 | Country cottages | **Reached through the real menu by input events** (`--cottagetest`: Build, the cistern card, a click on the hillside). Draw a lane to gentle ground beyond the well's water, build a cistern by it: green outlines show where cottages will stand; families move in as they come. Approve plots with Shift held, dragged over an empty one, takes it away. Off: Test tools, "Cottages round cisterns". | `docs/progress/v1.217/` |
 | v1.216 | A freeze log | Measuring only. The freezes were set off through the real tools by input events (Approve plots and a click; Roads, two clicks and Enter; Build, a card and a click); the end of day and the save by the game's own functions. Each got a line with the right cause and parts adding to 98 to 99%. The Test tools switch and folder button were not clicked in the test. | (no picture: a log) |
@@ -205,6 +206,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.219 · One picture, one number
+![badges](docs/progress/live-goods/L1b-badges.png)
+![food panel](docs/progress/live-goods/L1b-food-panel-all.png)
+- **What changed:** marks are a picture and one number; words moved to the cards; the food panel is short, with each
+  food's picture and number.
+- **Claude's read:** easy to read from a normal height. In the test town most fish marks show 0 at the end of the day,
+  because every fish was sold; that is expected until L2 makes fish live. One red 0 at the dockhouse ("nothing to sell").
+- **Only you can judge:** badge size; whether a family "has food" should mean every kind its level needs (Claude's pick).
+- **Off:** as before for showing a good; the food panel has no switch of its own (set top_bar food_cols to 0 in ui.json).
+- **Verdict:**
 
 ## v1.218 · Arrows you can read
 ![fish arrows](docs/progress/live-goods/L1-fish-arrows-normal.png)

@@ -69,6 +69,26 @@
       "shows": "One large fish, head to the left (fish only)",
       "from": "new model: icon_models.fish()"
     },
+    "tuna": {
+      "file": "res://ui/icons/tuna.png",
+      "master": "godot/ui/icons/master/tuna.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A big plump tuna, dark blue with yellow fins",
+      "from": "new model: icon_models.tuna()"
+    },
+    "bread": {
+      "file": "res://ui/icons/bread.png",
+      "master": "godot/ui/icons/master/bread.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A round loaf with three cuts, and a small roll",
+      "from": "new model: icon_models.bread()"
+    },
     "salted_fish": {
       "file": "res://ui/icons/salted_fish.png",
       "master": "godot/ui/icons/master/salted_fish.png",

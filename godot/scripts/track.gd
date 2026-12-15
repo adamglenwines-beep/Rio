@@ -66,12 +66,15 @@ static func marks(F: Dictionary) -> Dictionary:
 	ready()
 	var by := {}
 	var order := []
-	var add := func(at: Vector2, role: String, text: String, stuck: bool) -> void:
+	var add := func(at: Vector2, role: String, text: String, stuck: bool, n := 0) -> void:
 		var k := str(at.snapped(Vector2(0.5, 0.5)))
 		if not by.has(k):
-			by[k] = {"at": at, "lines": [], "stuck": false, "roles": []}
+			by[k] = {"at": at, "lines": [], "stuck": false, "roles": [], "n": 0, "counted": {}}
 			order.append(k)
 		var m: Dictionary = by[k]
+		if not (m.counted as Dictionary).has(role + ":" + text):     # L1b: the goods there now, each fact counted once
+			m.counted[role + ":" + text] = true
+			m.n = int(m.n) + maxi(n, 0)
 		if not (role in m.roles):
 			m.roles.append(role)
 		if text in m.lines:
@@ -100,10 +103,10 @@ static func marks(F: Dictionary) -> Dictionary:
 		if str(w.reason) in cfg.left_reasons and int(w.get("n", 0)) > 0:
 			text = _say("left", int(w.n), {"reason": reason})
 			told[str((w.at as Vector2).snapped(Vector2(0.5, 0.5)))] = true
-		add.call(w.at, "stuck", text, true)
+		add.call(w.at, "stuck", text, true, int(w.get("n", 0)) if str(w.reason) in cfg.left_reasons else 0)
 	for q in F.get("queue", []):
 		if int(q.n) > 0 and not told.has(str((q.at as Vector2).snapped(Vector2(0.5, 0.5)))):
-			add.call(q.at, "stuck", _say("queue", int(q.n)), true)
+			add.call(q.at, "stuck", _say("queue", int(q.n)), true, int(q.n))
 	for m in F.get("makers", []):
 		if int(m.get("made", 0)) > 0:
 			add.call(m.at, "maker", _say("maker", int(m.made)), false)
@@ -114,36 +117,43 @@ static func marks(F: Dictionary) -> Dictionary:
 		var left := int(s.stock) - int(s.get("sold", 0))
 		if int(s.stock) <= 0:
 			continue
-		add.call(s.at, "holder", _say("stall_sold", int(s.get("sold", 0)), {"left": left}) if int(s.get("sold", 0)) > 0 else _say("stall", int(s.stock)), false)
+		add.call(s.at, "holder", _say("stall_sold", int(s.get("sold", 0)), {"left": left}) if int(s.get("sold", 0)) > 0 else _say("stall", int(s.stock)), false, left)
 	for s in F.get("stores", []):
 		if int(s.n) > 0:
-			add.call(s.at, "holder", _say("store", int(s.n)), false)
+			add.call(s.at, "holder", _say("store", int(s.n)), false, int(s.n))
 	for d in F.get("doors", []):
 		if int(d.get("sold", 0)) > 0:
 			add.call(d.at, "holder", _say("door", int(d.sold)), false)
 	var pool: Dictionary = F.get("pool", {})
 	if not pool.is_empty() and int(pool.n) > 0:
-		add.call(pool.at, "holder", _say("pool", int(pool.n)), false)
+		add.call(pool.at, "holder", _say("pool", int(pool.n)), false, int(pool.n))
 	for s in F.get("sites", []):
 		if int(s.n) > 0:
-			add.call(s.at, "site", _say("site", int(s.n)), false)
+			add.call(s.at, "site", _say("site", int(s.n)), false, int(s.n))
 	var lines := []
 	for h in F.get("hauls", []):
 		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2:
 			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false)), "kind": str(h.get("kind", ""))})
 	var out := []
-	for k in order:                                           # neighbours that say the same become one mark, so they do not pile up
+	for k in order:                                           # L1b: neighbours of one kind share one picture, their numbers added up
 		var m: Dictionary = by[k]
 		m.erase("n_stuck")
+		m.erase("counted")
 		m["count"] = 1
+		m["places"] = [{"at": m.at, "lines": (m.lines as Array).duplicate()}]
 		var joined := false
 		for o in out:
-			if o.lines == m.lines and o.stuck == m.stuck and (o.first as Vector2).distance_to(m.at) <= float(cfg.merge_m):
+			if o.stuck == m.stuck and _kind_of(o.roles) == _kind_of(m.roles) and (o.first as Vector2).distance_to(m.at) <= float(cfg.merge_m):
 				o.at = ((o.at as Vector2) * float(o.count) + (m.at as Vector2)) / float(int(o.count) + 1)
 				o.count = int(o.count) + 1
+				o.n = int(o.n) + int(m.n)
+				(o.places as Array).append(m.places[0])
 				for r in m.roles:
 					if not (r in o.roles):
 						o.roles.append(r)
+				for t in m.lines:
+					if not (t in o.lines):
+						o.lines.append(t)
 				joined = true
 				break
 		if not joined:
@@ -151,9 +161,31 @@ static func marks(F: Dictionary) -> Dictionary:
 			out.append(m)
 	for o in out:
 		o.erase("first")
+		o["red"] = bool(o.stuck)                              # a red number means something is wrong; a plain 0 is normal
 		if int(o.count) > 1:
 			o["head"] = str(cfg.words.many).replace("{k}", str(int(o.count)))
 	return {"marks": out, "lines": lines}
+
+
+## Which marks may share a picture: a maker with makers, a holder with holders, and so on.
+static func _kind_of(roles: Array) -> String:
+	for r in ["stuck", "holder", "site", "maker", "user"]:
+		if r in roles:
+			return r
+	return ""
+
+
+## L1b: the words for the places within `near` metres of a spot, for a building's card (the marks show only a
+## number). Returns the lines, the stuck ones first.
+static func words_at(res: Dictionary, at: Vector2, near := 1.5) -> Array:
+	var out := []
+	for m in res.get("marks", []):
+		for p in m.get("places", [{"at": m.at, "lines": m.lines}]):
+			if (p.at as Vector2).distance_to(at) <= near:
+				for t in p.lines:
+					if not (t in out):
+						out.append(t)
+	return out
 
 
 ## How many marks of each role, and how many are stuck (for tests and the report).

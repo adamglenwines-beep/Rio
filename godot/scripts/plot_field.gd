@@ -3961,6 +3961,38 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return _land_ways[key]
 
 
+## Live goods L1b: the food panel's facts for town `tid`: its families' needs and each food with the number
+## the town has now (in store, on its stalls, in its stock; goods on the old daily sum show what was left
+## when the day was settled). Updates the foods seen.
+func food_panel_lines(tid: int) -> Array:
+	var town_of := {}
+	for h in plots.houses:
+		town_of[house_id(h)] = int(h.get("town", 0))
+	var fams := []
+	for hid in fam_by_house:
+		if int(town_of.get(hid, -1)) == tid:
+			fams.append_array(fam_by_house[hid])
+	var now := {}
+	var work: Dictionary = trade_by.get(tid, {})
+	for st in work.get("stalls", []):
+		var k := Records.day_key(str(st.good))
+		now[k] = int(now.get(k, 0)) + maxi(0, int(st.stock) - int(st.sold))
+	for so in work.get("stores", []):
+		var left: Dictionary = so.get("left", so.get("stock", {}))
+		for g in left:
+			now[Records.day_key(str(g))] = int(now.get(Records.day_key(str(g)), 0)) + int(left[g])
+	var stock: Dictionary = Towns.book(tid).get("stock", {})
+	var foods := []
+	for g in Trades.cfg.goods:
+		if g == "about" or not Records.is_food(str(g)):
+			continue
+		var n := int(now.get(str(g), 0)) + (int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0)
+		if n > 0:
+			Records.foods_seen[str(g)] = true
+		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
+	return TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen)
+
+
 ## Live goods L1: the card words for the tracked good's trips into and out of a place, such as "Fish to the
 ## store house: slow, a long walk with steps". Read from what the map shows (TrackView.last), so empty when
 ## no good is tracked.
@@ -3969,6 +4001,8 @@ func track_trip_words(at: Vector2, here: String) -> PackedStringArray:
 	if Track.good == "" or track_view == null:
 		return out
 	var nm := Records.name_of(Track.good).capitalize()
+	for t in Track.words_at(track_view.last, at):            # L1b: the words that used to stand on the mark
+		out.append(str(t))
 	var lines: Array = track_view.last.get("lines", [])
 	for ln in lines:
 		var p: PackedVector2Array = ln.path
@@ -3979,7 +4013,7 @@ func track_trip_words(at: Vector2, here: String) -> PackedStringArray:
 		elif p[0].distance_to(at) < 1.0:
 			out.append(Track.trip_words(nm, _place_name(p[p.size() - 1]), float(ln.effort), float(ln.get("climb_share", 0.0)), false))
 	if not out.is_empty():
-		out.insert(0, str(Track.cfg.words.trips_head).replace("{good}", nm.to_lower()))
+		out.insert(0, str(Track.cfg.words.card_head).replace("{good}", nm))
 	return out
 
 

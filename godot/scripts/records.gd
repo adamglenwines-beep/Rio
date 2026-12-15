@@ -27,6 +27,7 @@ static var days := {}
 static var _open := {}          # {town id: {key: {reason: n}}}: notes since the town's last entry
 static var today := 0            # the island's day number (every town's entry of one day carries the same)
 static var _last := {}          # {town id: {key: stock at the last entry}}
+static var foods_seen := {}     # live goods L1b: {food key: true} once any of the player's towns made it or brought it in (saved)
 
 const SIDES := ["made", "used", "in", "out", "lost"]
 
@@ -37,6 +38,7 @@ static func ready() -> void:
 
 
 static func reset() -> void:
+	foods_seen = {}
 	days = {}
 	_open = {}
 	_last = {}
@@ -188,6 +190,7 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 		list[old].erase("idle")
 		list[old].erase("makers")
 		list[old].erase("users")
+	note_seen(entry)
 	_open[tid] = {}
 	var keep := {}
 	for key in entry.goods:
@@ -195,6 +198,32 @@ static func close(tid: int, day: int, stock: Dictionary, purse: int, work := {},
 			keep[key] = int(entry.goods[key].stock)
 	_last[tid] = keep
 	return entry
+
+
+## Live goods L1b: the foods a day's entry shows were made, brought in or held are seen from now on.
+static func note_seen(entry: Dictionary) -> void:
+	Trades.ready()
+	for key in entry.get("goods", {}):
+		var e: Dictionary = entry.goods[key]
+		if is_food(str(key)) and (int(e.get("made", 0)) > 0 or int(e.get("in", 0)) > 0 or int(e.get("stock", 0)) > 0):
+			foods_seen[str(key)] = true
+
+
+## Is this day key a food (trades.json goods: need "food")?
+static func is_food(key: String) -> bool:
+	Trades.ready()
+	return Trades.cfg.goods.has(key) and Trades.cfg.goods[key] is Dictionary and str(Trades.cfg.goods[key].get("need", "")) == "food"
+
+
+## Live goods L1b: an old save has no list of the foods seen: work it out from every day kept and the stock.
+static func seen_from_past(stocks: Array) -> void:
+	for tid in days:
+		for e in days[tid]:
+			note_seen(e)
+	for st in stocks:
+		for g in st:
+			if is_food(str(g)) and int(st[g]) > 0:
+				foods_seen[str(g)] = true
 
 
 ## A town is gone: forget it.

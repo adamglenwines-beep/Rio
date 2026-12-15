@@ -43,45 +43,89 @@ func build() -> void:
 		last.lines.append_array(res.lines)
 	var pic := GameUI.icon(Track.icon_of(Track.good))
 	var unit := float(C.unit)
-	var col_text := _col(C.colours.text)
-	var col_stuck := _col(C.colours.stuck)
-	for m in last.marks:
+	var B: Dictionary = C.badge
+	for m in last.marks:                                      # L1b: the good's picture on a pale tile and one number, how many are there now
 		var at: Vector2 = m.at
 		var pos := Vector3(at.x, maxf(0.0, PlotField.height(at.x, at.y)) + float(C.above), at.y)
-		var stuck := bool(m.stuck)
+		var text := str(int(m.n))
+		var tile := float(B.tile)
+		var bh := float(B.box_h)
+		var bw := float(B.pad) * 2.0 + float(B.digit) * float(text.length())
+		var wide := tile + float(B.gap) + bw
+		var tile_x := -wide * 0.5 + tile * 0.5
+		var box_x := wide * 0.5 - bw * 0.5
+		var num_col := _col(C.colours.red_number) if bool(m.red) else (_col(C.colours.site) if m.roles == ["site"] else _col(C.colours.number))
+		_sprite(_rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), pos, unit, Vector2(tile_x, 0), 6)
 		if pic != null:
-			var sp := Sprite3D.new()
-			sp.texture = pic
-			sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			sp.fixed_size = true
-			sp.no_depth_test = true
-			sp.render_priority = 6
-			sp.pixel_size = unit * float(C.icon) / float(pic.get_width())
-			sp.position = pos
-			if stuck:
-				sp.modulate = col_stuck.lerp(Color.WHITE, 0.35)
-			add_child(sp)
+			var sp := _sprite(pic, pos, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7)
+			sp.offset = Vector2(tile_x, 0) * unit / sp.pixel_size
+		_sprite(_rounded(int(bw), int(bh), int(B.radius), _col(C.colours.box), _col(C.colours.box))
+			, pos, unit, Vector2(box_x, 0), 7)
 		var lb := Label3D.new()
-		var words: Array = ([str(m.head)] if m.has("head") else []) + (m.lines as Array)
-		lb.text = "\n".join(words) if pic != null else Records.name_of(Track.good) + "\n" + "\n".join(words)
+		lb.text = text
+		lb.font = _bold()
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lb.fixed_size = true
 		lb.no_depth_test = true
-		lb.render_priority = 7
-		lb.outline_render_priority = 6
+		lb.render_priority = 9
+		lb.outline_render_priority = 8
 		lb.pixel_size = unit
-		lb.font_size = int(C.font)
-		lb.outline_size = int(C.outline)
-		lb.outline_modulate = Color(0.08, 0.07, 0.06, 0.95)
-		lb.modulate = col_stuck if stuck else (_col(C.colours.site) if m.roles == ["site"] else col_text)
-		var rows: int = lb.text.count("\n") + 1
-		lb.offset = Vector2(0, -(float(C.icon) * 0.5 + 4.0 + float(rows) * float(C.font) * 0.66)) if pic != null else Vector2.ZERO
+		lb.font_size = int(B.font)
+		lb.outline_size = 0
+		lb.modulate = num_col
+		lb.offset = Vector2(box_x, 0)
 		lb.position = pos
 		add_child(lb)
 	if not (last.lines as Array).is_empty():
 		_lines(C)
 	build_ms = int((Time.get_ticks_usec() - t0) / 1000)
 	builds += 1
+
+
+static var _tex := {}
+static var _font: FontVariation
+
+
+## A Sprite3D that keeps one size on screen, `off` (in track.json units) from the mark's middle.
+func _sprite(tex: Texture2D, pos: Vector3, px: float, off: Vector2, prio: int) -> Sprite3D:
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.fixed_size = true
+	sp.no_depth_test = true
+	sp.render_priority = prio
+	sp.pixel_size = px
+	sp.offset = off * float(Track.cfg.unit) / px
+	sp.position = pos
+	add_child(sp)
+	return sp
+
+
+## A rounded box of one colour with a thin rim, made once for each size.
+static func _rounded(w: int, h: int, r: int, fill: Color, rim: Color) -> Texture2D:
+	var key := "%d/%d/%d/%s/%s" % [w, h, r, fill.to_html(), rim.to_html()]
+	if _tex.has(key):
+		return _tex[key]
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		for x in w:
+			var dx := maxf(0.0, maxf(float(r) - float(x) - 0.5, float(x) + 0.5 - float(w - r)))
+			var dy := maxf(0.0, maxf(float(r) - float(y) - 0.5, float(y) + 0.5 - float(h - r)))
+			var d := sqrt(dx * dx + dy * dy) - float(r)       # < 0 inside
+			var a := clampf(0.5 - d, 0.0, 1.0)
+			var c := rim if d > -2.5 else fill
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, c.a * a))
+	var t := ImageTexture.create_from_image(img)
+	_tex[key] = t
+	return t
+
+
+static func _bold() -> FontVariation:
+	if _font == null:
+		_font = FontVariation.new()
+		_font.base_font = ThemeDB.fallback_font
+		_font.variation_embolden = 0.9
+	return _font
 
 
 func _col(a: Array) -> Color:

@@ -80,7 +80,7 @@ static func collect(field: Node) -> Dictionary:
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
-		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open},
+		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
 		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
 		"growth": {"families": Growth.families, "speed": Growth.speed},
@@ -176,6 +176,14 @@ static func load_into_statics(slot: String) -> bool:
 	Records.today = int(d.records.today)
 	Records._last = d.records.last
 	Records._open = d.records.open
+	if (d.records as Dictionary).has("foods_seen"):           # live goods L1b; an older save works it out from its days and stock
+		Records.foods_seen = d.records.foods_seen
+	else:
+		Records.foods_seen = {}
+		var stocks := []
+		for bk in (Towns.books as Dictionary).values():
+			stocks.append(bk.get("stock", {}))
+		Records.seen_from_past(stocks)
 	Upgrades.approved = d.upgrades.approved
 	if (d.upgrades as Dictionary).has("automatic"):            # overnight 9 (older saves keep the setting as it is)
 		Upgrades.auto = bool(d.upgrades.automatic)

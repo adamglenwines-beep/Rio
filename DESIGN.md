@@ -452,6 +452,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   how quick the trip is, on the way walked, one way, metres plus climb: green under 120, yellow 120 to 180, red over
   180; a joined stretch takes the average of its trips weighted by what each carries. The places in use get a white
   outline, and a card says each trip in words.
+- **One picture, one number (v1.219).** A shown good's mark is its picture and one number, how many are there now,
+  as Foundation does it. A red number means something is wrong, a plain 0 is normal; red is the trouble colour. Words go
+  on the building's card. The food panel says how many families have food (every kind their level asks for) and need it,
+  then each food's picture and number; a food appears once any town has made it or brought it in, and stays.
 - **The top bar (v1.201).** One thin row of pictures with numbers, after Manor Lords: no words, no headings.
   The town's name and level on a plate in the middle. Left of it people and needs: families with the free
   ones in green, room for more, porters and mules free of total, boats free by kind, approval, and water,

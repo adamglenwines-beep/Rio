@@ -164,6 +164,12 @@ def MAT(name):
         "wine_label": lambda: flat("i_wlabel", (0.95, 0.90, 0.76), rough=0.7),
         "cork": lambda: flat("i_cork", (0.62, 0.44, 0.26), rough=0.8),
         "salt": lambda: flat("i_salt", (0.96, 0.96, 0.94), rough=0.9),
+        # live goods L1b: tuna and bread for the food panel
+        "tuna_back": lambda: flat("i_tunab", (0.10, 0.14, 0.30), rough=0.3, metallic=0.4),
+        "tuna_belly": lambda: flat("i_tunaw", (0.80, 0.82, 0.86), rough=0.3, metallic=0.3),
+        "tuna_fin": lambda: flat("i_tunaf", (0.96, 0.78, 0.12), rough=0.5),
+        "crust": lambda: flat("i_crust", (0.70, 0.42, 0.16), rough=0.75),
+        "crumb": lambda: flat("i_crumb", (0.95, 0.85, 0.62), rough=0.9),
     }
     return T[name]()
 
@@ -396,9 +402,9 @@ def bucket():
     torus("rope", r1 + 0.004, 0.011, m=TR((0, 0, h - 0.005), (90, 0, 0)), arc=math.pi)
 
 
-def fish():
+def fish(back="fish_back", belly="fish_belly", finmat="fin", plump=1.0):
     """One large fish lying on its side, head to the left, tail up to the right."""
-    L, Hh, Wd = 0.46, 0.098, 0.040
+    L, Hh, Wd = 0.46, 0.098 * plump, 0.040 * plump
     st, rs = 22, 14
     bm = bmesh.new()
     rings = []
@@ -424,7 +430,7 @@ def fish():
         if f.calc_center_median().y < 0.012:
             f.material_index = 1
     base = TR((0, 0, Wd * 0.95))
-    _finish(bm, ["fish_back", "fish_belly"], base, "fish", sharp=70)
+    _finish(bm, [back, belly], base, "fish", sharp=70)
 
     def fin(pts, th=0.004):
         b2 = bmesh.new()
@@ -435,7 +441,7 @@ def fish():
         n = len(pts)
         for k in range(n):
             b2.faces.new((lo[k], lo[(k + 1) % n], hi[(k + 1) % n], hi[k]))
-        _finish(b2, "fin", base, "fin", smooth=False)
+        _finish(b2, finmat, base, "fin", smooth=False)
 
     xt = L / 2
     fin([(xt - 0.02, 0.0), (xt + 0.11, 0.13), (xt + 0.065, 0.0), (xt + 0.11, -0.13)])          # forked tail
@@ -443,7 +449,7 @@ def fish():
     fin([(0.02, -0.08), (0.06, -0.125), (0.10, -0.055)])                                        # belly fin
     fin([(-0.10, -0.01), (-0.03, -0.045), (-0.045, 0.0)], th=0.0)                               # (flat) side fin
     sphere("dark", 0.013, m=base @ TR((-L / 2 + 0.06, 0.03, Wd * 0.62)))
-    sphere("fish_belly", 0.019, m=base @ TR((-L / 2 + 0.06, 0.03, Wd * 0.48), scale=(1, 1, 0.6)))
+    sphere(belly, 0.019, m=base @ TR((-L / 2 + 0.06, 0.03, Wd * 0.48), scale=(1, 1, 0.6)))
 
 
 def firewood_bundle():
@@ -834,3 +840,16 @@ def salted_fish():
         before = set(bpy.data.objects)
         fish()
         _move_new(before, TR((x, y, 0.18 + 0.03 * k), (0, 0, rz), scale=0.62))
+
+
+def tuna():
+    """Tuna: a big, plump fish, dark blue on top with yellow fins (live goods L1b)."""
+    fish("tuna_back", "tuna_belly", "tuna_fin", plump=1.35)
+
+
+def bread():
+    """Bread: a round loaf with three cuts across its top, and a small roll beside it (live goods L1b)."""
+    sphere("crust", 0.15, m=TR((-0.03, 0.0, 0.07), scale=(1.35, 1.0, 0.55)))
+    for x in (-0.11, -0.03, 0.05):
+        box("crumb", (x - 0.012, -0.11, 0.0), (x + 0.012, 0.11, 0.012), m=TR((0, 0, 0.145), (0, 0.0, 0.35)))
+    sphere("crust", 0.07, m=TR((0.17, -0.09, 0.04), scale=(1.1, 1.0, 0.65)))

@@ -3931,3 +3931,15 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Worse / weak:** chevrons are small from high up; every trip in the test town is quick, so yellow and red were seen
   only in the rule test; right-clicking food is unchanged (question for Adam in the handoff).
 - **Where the run is:** L1 published; next L1b.
+
+### v1.219 · One picture, one number (live goods L1b)
+- **What:** marks are a picture on a pale tile and one number on a dark box, red when something is wrong; words moved to
+  the cards; the short food panel; foods seen are saved; new tuna and bread pictures.
+- **Decided without asking:** a family "has" food when every food need its level has is met; marks merge only with marks
+  of the same kind (holders with holders, makers with makers) and never stuck with plain; a workshop shows 0 for its
+  input (the rules keep no stock at a workshop yet); a site shows what is still promised to it, in the blue site colour.
+- **Checked:** `track_test` 46, `food_panel_test` 11, all rule test files 0 failed; picture run: badges, and the panel with
+  none, some (the 5 foods the test game made) and all 7 foods.
+- **Worse / weak:** the "none" panel picture still shows salted fish, because the town holds 9 (a food held counts as seen);
+  a truly empty panel happens only in a new game. The food panel cannot be switched off from Test tools.
+- **Where the run is:** L1b published; next P1.

@@ -119,7 +119,7 @@ useful by themselves.
     two ways on one lane, and a quick, a slow and a very slow trip; and pictures from the game show Porto Vecchio's fish with an arrow in and an arrow out, side
     by side and readable, from a normal playing height.
 
-- [ ] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
+- [x] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
   - **Marks on the map**, as Foundation does it: the good's picture and **one number, how many are there right now**.
     The badge looks like the ones in `docs/progress/live-goods/load-badges-adam.jpg`: easy to read from a normal height.
     No words. "3 side by side, each: makes 12 a day" and "30 sold, 0 left" both go. Today's words (made a day, sold

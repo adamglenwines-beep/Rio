@@ -1311,6 +1311,13 @@ func _bar_go(at: Vector2, words: String) -> void:
 
 
 func bar_lines(id: String) -> Array:
+	if id == "food" and bool(TownBar.cfg.get("food_cols", 0)):   # live goods L1b: the short food panel
+		var fl: Array = field.food_panel_lines(Towns.active if Play.on else 0)
+		if cfg.production.bar_goods.has(id):
+			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": str(cfg.production.bar_goods[id])})
+		if track_key(id) != "":
+			fl.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
+		return fl
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
 		if cfg.production.bar_goods.has(id):
@@ -1333,6 +1340,36 @@ func _bar_fill_hover(id: String) -> void:
 	for l in bar_lines(id):
 		var kind := str(l.get("kind", "text"))
 		var colour := col(kind if kind in ["good", "short", "quiet", "heading"] else "text")
+		if kind == "foods":                                   # live goods L1b: each food's picture and number, two columns, the name on hover
+			var grid := GridContainer.new()
+			grid.name = "Foods"
+			grid.columns = int(TownBar.cfg.food_cols)
+			grid.add_theme_constant_override("h_separation", 18)
+			grid.add_theme_constant_override("v_separation", 6)
+			var isz := float(TownBar.cfg.food_icon)
+			for g in l.foods:
+				var cell := HBoxContainer.new()
+				cell.name = "Food_" + str(g.key)
+				cell.tooltip_text = str(g.name)
+				cell.mouse_filter = Control.MOUSE_FILTER_PASS
+				cell.add_theme_constant_override("separation", 8)
+				var pic := TextureRect.new()
+				pic.texture = icon(Track.icon_of(str(g.key)))
+				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				pic.custom_minimum_size = Vector2(isz, isz)
+				pic.tooltip_text = str(g.name)
+				cell.add_child(pic)
+				var num := style_label(Label.new(), "text")
+				num.text = str(int(g.n))
+				num.tooltip_text = str(g.name)
+				num.mouse_filter = Control.MOUSE_FILTER_PASS
+				num.custom_minimum_size = Vector2(44, 0)
+				cell.add_child(num)
+				grid.add_child(cell)
+			hover_box.add_child(grid)
+			n += 1
+			continue
 		if l.has("at") or l.has("open"):
 			var b := Button.new()
 			style_button(b)

@@ -285,6 +285,11 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	banner.add_theme_stylebox_override("panel", bns)
 	box.add_child(banner)
 	_label(banner, btxt, "text", colour("banner_text"))
+	# --- live goods L1b: while a good is shown on the map, what this house does with it, in words (the mark shows a number)
+	var tw: PackedStringArray = field.track_trip_words(h.m, "house") if h.has("m") else PackedStringArray()
+	if not tw.is_empty():
+		var tl := _wrap(_label(box, "\n".join(tw), "text"))
+		tl.name = "TrackWords"
 	# --- the tabs
 	var tabs := HBoxContainer.new()
 	tabs.name = "Tabs"

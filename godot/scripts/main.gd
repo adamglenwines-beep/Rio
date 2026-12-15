@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.218 · Arrows you can read"
+const VERSION := "v1.219 · One picture, one number"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11080,7 +11080,7 @@ func _arrow_shots(dir: String) -> void:
 	for fr in 8:
 		await get_tree().process_frame
 	var out := PackedStringArray()
-	for key in ["fish", "clay", "stone"]:
+	for key in ["fish"]:
 		Track.good = ""
 		Track.toggle(key)
 		view.build()
@@ -11128,9 +11128,53 @@ func _arrow_shots(dir: String) -> void:
 				for fr in 10:
 					await get_tree().process_frame
 				get_viewport().get_texture().get_image().save_png(dir + "fish-store-%d.png" % int(d))
+	# live goods L1b: the marks as badges, from a normal height, and the food panel with no, some and all foods
+	Track.good = ""
+	Track.toggle("fish")
+	view.build()
+	var bm := PackedStringArray()
+	for m in view.last.marks:
+		if int(m.town) == 0:
+			bm.append("%s%d%s" % ["red " if bool(m.red) else "", int(m.n), " (x%d)" % int(m.count) if int(m.count) > 1 else ""])
+	out.append("fish badges in Porto Vecchio: " + ", ".join(bm))
+	var w0: Vector2 = Towns.book(0).at
+	cam.set_view({"target": Vector3(w0.x + 20.0, field.height(w0.x, w0.y), w0.y - 10.0), "yaw": 200.0, "pitch": -45.0, "dist": 75.0, "fov": 50.0})
+	for fr in 12:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(dir + "badges.png")
+	var gu: GameUI = field.game_ui
+	var keep: Dictionary = Records.foods_seen.duplicate()
+	out.append("foods seen in the game: %s" % str(keep.keys()))
+	var every := {}
+	for g in Trades.cfg.goods:
+		if g != "about" and Records.is_food(str(g)):
+			every[str(g)] = true
+	for pick in [["none", {}], ["some", keep], ["all", every]]:
+		Records.foods_seen = (pick[1] as Dictionary).duplicate()
+		gu.hover_panel.visible = false
+		gu._hover_id = ""
+		gu._hover_shown = ""
+		await _in_move(Vector2(800, 450))
+		var fb: Button = gu.bar_items["food"]
+		await _in_move(fb.get_global_rect().get_center() + Vector2(0, 40))
+		await _in_move(fb.get_global_rect().get_center())
+		for fr in 15:
+			await get_tree().process_frame
+		var grid := gu.hover_box.find_child("Foods", true, false)
+		out.append("food panel (%s seen): %s; foods shown %d" % [str(pick[0]), " / ".join(bar_texts(gu)), grid.get_child_count() if grid != null else -1])
+		get_viewport().get_texture().get_image().save_png(dir + "food-panel-%s.png" % str(pick[0]))
+	Records.foods_seen = keep
 	print("\n".join(out))
 	print("ARROWSHOTS DONE")
 	get_tree().quit()
+
+
+func bar_texts(gu: GameUI) -> PackedStringArray:
+	var t := PackedStringArray()
+	for c in gu.hover_box.get_children():
+		if c is Label:
+			t.append((c as Label).text)
+	return t
 
 
 func _track_test() -> void:
