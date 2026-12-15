@@ -231,6 +231,11 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	title.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.heading) + 5)
 	var tname := str(Towns.book(tid).name) if Towns.on else ""
 	_wrap(_label(names, str(W("sub")) % [tname if tname != "" else "Borgo", level, int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"], "quiet"))
+	var fleet_line := Trades.fleet_words(str(h.get("use", "home")), homes)   # F2: a fishing house's boats
+	if fleet_line != "":
+		var fll := _label(names, fleet_line, "quiet")
+		fll.name = "FleetLine"
+		_wrap(fll)
 	var x: Button = field._button(head, " × ", str(W("close_tip")), field.close_picker)
 	x.name = "CloseCard"
 	x.flat = true
@@ -247,11 +252,16 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	var capped: bool = field.house_capped(id, level)           # W2: rainwater only: this home goes no higher
 	if capped:
 		top = level
+	var trade_top: int = Trades.level_most(str(h.get("use", "home")))   # F2: a fishing house stops at level 4
+	if trade_top > 0 and not capped:
+		top = mini(top, trade_top)
 	var bkey := "banner_top" if level >= top else ("banner_ready" if ready else "banner_wait")
 	var btxt := ""
 	if capped:
 		btxt = Cisterns.say("capped", {"n": Cisterns.level_most()})
 		btxt = btxt.left(1).to_upper() + btxt.substr(1) + "."
+	elif level >= top and trade_top > 0 and level >= trade_top and trade_top < Households.top_level():
+		btxt = str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.top) % level
 	elif level >= top:
 		btxt = str(W("top")) % level
 	elif ready:

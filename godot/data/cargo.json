@@ -37,6 +37,11 @@
    "variant": "Full",
    "scale": 1.6
   },
+  "tuna": {
+   "prop": "fish_crate",
+   "variant": "Full",
+   "scale": 2.0
+  },
   "shellfish": {
    "prop": "fish_crate",
    "variant": "Full",

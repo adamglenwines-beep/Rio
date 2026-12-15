@@ -2227,7 +2227,8 @@ func shore_point(from: Vector2):
 func _draw_boats() -> void:
 	_draw_trade_props()
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
-	var sig := str(boats) + str(show_houses or view == "boxes") + str(services.size())
+	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}   # F2
+	var sig := str(boats) + str(boat_kinds_shown) + str(show_houses or view == "boxes") + str(services.size())
 	if sig == _boats_sig:
 		return
 	_boats_sig = sig
@@ -2269,25 +2270,31 @@ func _draw_boats() -> void:
 		var side := Vector2(-out.y, out.x)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(h.seed) * 131 + 3
+		var kinds: Dictionary = boat_kinds_shown.get(house_id(h), {})   # F2: the house's gozzos first, then its leudos
 		for k in int(boats[house_id(h)]):
-			if k == 0 and on_ramp:
+			var is_leudo: bool = not kinds.is_empty() and k >= int(kinds.get("gozzo", 0))
+			if k == 0 and on_ramp and not is_leudo:
 				continue                                            # this one lives on the ramp
-			var at: Vector2 = (sp as Vector2) + out * float(B.out)
+			var L: Dictionary = B.get("leudo", {}) if is_leudo else {}
+			var b_out := float(L.get("out", B.out))
+			var b_apart := float(L.get("apart", B.apart))
+			var b_depth := float(L.get("depth", B.depth))
+			var at: Vector2 = (sp as Vector2) + out * b_out
 			var tries := 0
 			var shift := 0.0
 			while tries < 24:                                   # deep enough, and clear of the boats already there
-				var q: Vector2 = (sp as Vector2) + out * (float(B.out) + 2.0 * (tries / 8)) + side * shift
-				var ok := height(q.x, q.y) < -float(B.depth)
+				var q: Vector2 = (sp as Vector2) + out * (b_out + 2.0 * (tries / 8)) + side * shift
+				var ok := height(q.x, q.y) < -b_depth
 				for t in taken:
-					ok = ok and (t as Vector2).distance_to(q) >= float(B.apart)
+					ok = ok and (t as Vector2).distance_to(q) >= b_apart
 				if ok:
 					at = q
 					break
 				tries += 1
-				shift = float(B.apart) * ((tries + 1) / 2) * (1.0 if tries % 2 == 1 else -1.0)
+				shift = b_apart * ((tries + 1) / 2) * (1.0 if tries % 2 == 1 else -1.0)
 			taken.append(at)
 			var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
-			var boat := PropKit.add(boats_node, "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
+			var boat := PropKit.add(boats_node, str(L.get("model", "leudo")) if is_leudo else "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
 				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
 			if boat:                                            # its day (C1): mooring, fishing spot, and the way between
 				var S: Dictionary = B.sail
@@ -9923,6 +9930,8 @@ func house_lines(h: Dictionary) -> String:
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
 	if house_capped(id, top_level):                            # W2
 		t += "\nR" + Cisterns.say("capped", {"n": Cisterns.level_most()}).substr(1) + "."
+	elif Households.trade_capped(str(h.get("use", "home")), top_level):   # F2
+		t += "\n" + str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.top) % top_level
 	elif top_level < Households.top_level():
 		var up := upgrade_cost_in(int(h.get("town", 0)), top_level + 1)
 		var costs := PackedStringArray()

@@ -55,7 +55,7 @@
    "pick": "A fishing family (boat store below, home above)",
    "now": "a fishing family's house",
    "one": "fishing house",
-   "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Feeds five families, itself included. Only near the shore.",
+   "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Its 5 fish feed five other families; its own table is fed besides. A house of two families has two gozzos; with three it crews a leudo too, which also brings 5 tuna a day; with four, two leudos. A fishing house stops at level 4. Only near the shore.",
    "colour_name": "red",
    "brush": "fishing"
   },

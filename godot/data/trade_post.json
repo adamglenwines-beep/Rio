@@ -22,6 +22,10 @@
    "name": "shellfish",
    "sell": 0.75
   },
+  "tuna": {
+   "name": "tuna",
+   "sell": 1.0
+  },
   "lemons": {
    "name": "lemons",
    "sell": 0.5

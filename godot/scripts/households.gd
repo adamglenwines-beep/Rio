@@ -555,11 +555,21 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 	return out
 
 
+## F2 (v1.212): a house of a trade with its own top level (trades.json fleet.level_most: a fishing house
+## stops at 4) is held there, whatever its needs.
+static func trade_capped(function: String, level: int) -> bool:
+	var m := Trades.level_most(function)
+	return m > 0 and level >= m
+
+
 ## One turn: families with every need met move up a level (if there is one), then everyone is
 ## looked at again at their new level. Nobody moves down. Returns the families as evaluate() does.
 ## G7: `pay_upgrade` (optional): (family, next level) -> bool. The game sets it to take the
 ## level's materials from the town's stock; if it says no, the family stays as it is for now.
 func step(town: Dictionary) -> Array:
+	var fn_of := {}                                          # F2: a fishing house stops at its trade's own top level
+	for h in town.get("houses", []):
+		fn_of[h.id] = str(h.get("function", "home"))
 	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
 		var by_house := {}
 		for fam in evaluate(town):
@@ -570,6 +580,8 @@ func step(town: Dictionary) -> Array:
 			var fams: Array = by_house[id]
 			var hl := house_level_of(str(id))
 			if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+				continue
+			if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 				continue
 			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
 				continue
@@ -584,6 +596,8 @@ func step(town: Dictionary) -> Array:
 		return evaluate(town)
 	for fam in evaluate(town):
 		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
+			continue
+		if trade_capped(str(fn_of.get(fam.house, "home")), int(fam.level)):
 			continue
 		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
