@@ -29,6 +29,7 @@ var front_gap := 0.6             # v1.169: metres between a piazza's edge and th
 var joins := {}                  # v1.165: path index -> {0: point, last: point}: a lane drawn on to a piazza's corner
 var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
 var houses := []
+var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
 var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
 var wedges := []                 # each: Array of 4 Vector2
 var yard_rows := []              # each: [x0, x1, z0, z1]
@@ -409,6 +410,8 @@ func generate() -> void:
 	_put_fixed()
 	_wedge_houses()
 	for pi in lines.size():
+		if want_line.is_valid() and not bool(want_line.call(lines[pi].pts)):
+			continue                                          # P1: nobody asked for plots along this lane
 		for side in [1.0, -1.0]:
 			_strip(pi, side)
 	_front_strips()
@@ -436,6 +439,7 @@ func _put_fixed() -> void:
 		if not bool(h.get("front", false)) and str(h.get("kind", "")) != "wedge" and int(h.get("path", -1)) >= 0:
 			var n := nearest(h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5)
 			h["path"] = int(n.path) if float(n.dist) < half_w + 2.5 else -1
+		h["fixed_plot"] = true                                # P1: a stored plot, kept whatever was asked
 		houses.append(h)
 		var at := houses.size() - 1
 		for x in extra:

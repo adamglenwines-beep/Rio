@@ -790,7 +790,27 @@ func _fill_strip() -> void:
 			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update()), t == "delete")
+		elif t == "suggest":                                   # P1: asking for plots along one side of a stretch
+			var sl := style_label(Label.new(), "text")
+			sl.name = "Suggest_tip"
+			sl.text = str(Suggest.cfg.words.tip)
+			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sl.custom_minimum_size = Vector2(420, 0)
+			strip_box.add_child(sl)
+			_button(strip_box, str(Suggest.cfg.words.clear), str(Suggest.cfg.words.clear_tip), func():
+				field.ask_clear()
+				update()).name = "Suggest_clear"
+			_button(strip_box, "Change plots", "Back to changing the plots by hand.", func():
+				field.set_tool("edit")
+				update()).name = "Suggest_back"
 		elif t == "edit":                                      # plan G1: the buttons that fit the pick
+			if Suggest.asked():                                # P1: plots are suggested only when asked
+				_button(strip_box, str(Suggest.cfg.words.button), str(Suggest.cfg.words.tip), func():
+					field.set_tool("suggest")
+					update()).name = "Suggest_plots"
+				_button(strip_box, str(Suggest.cfg.words.clear), str(Suggest.cfg.words.clear_tip), func():
+					field.ask_clear()
+					update()).name = "Suggest_clear"
 			var mine: int = field.edit_picked().size()
 			var lab := style_label(Label.new(), "text")
 			lab.name = "Edit_count"

@@ -144,7 +144,7 @@ useful by themselves.
   - *Done when* a rule test covers the shared number, a plain and a red 0, and a food appearing for the first time and
     staying after a save and load; and pictures show the marks, and the panel with no, some and all foods.
 
-- [ ] **P1 · Plots suggested only when asked** (Adam: "this sounds good. Can we add this in as a toggle?")
+- [x] **P1 · Plots suggested only when asked** (Adam: "this sounds good. Can we add this in as a toggle?")
   - Today every road drawn makes the game suggest plots along all of it. New way: **drawing a road suggests nothing.**
     He then drags along the side of a road where he wants houses, and the game suggests plots for that stretch only.
   - A button "Suggest plots" with the plot tools. Press and drag along a lane or a piazza's edge; the stretch lights up

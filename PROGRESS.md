@@ -3943,3 +3943,20 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Worse / weak:** the "none" panel picture still shows salted fish, because the town holds 9 (a food held counts as seen);
   a truly empty panel happens only in a new game. The food panel cannot be switched off from Test tools.
 - **Where the run is:** L1b published; next P1.
+
+### v1.220 · Plots suggested only when asked (live goods P1)
+- **What:** drawing a road suggests no plots; Change plots, Suggest plots, drag along one side (or click for that side
+  between junctions); Clear suggestions; the setting in Test tools; asked stretches saved; old saves keep their
+  suggestions until cleared.
+- **Decided without asking:** a plot belongs to a stretch when its front is within 5.5 m of the stretch's lane, on the
+  asked side, and its own lane is that lane; a drag picks the lane nearest both its ends; scripted games and tests use
+  "along every road" unless they pass `--askplots` (a load keeps the save's own setting); lanes further than 35 m from
+  every asked stretch are not planned at all.
+- **Checked:** `suggest_test.gd` 19 checks; all rule test files 0 failed; `--p1test` by real input events (road by two
+  clicks and Enter: no plots; Suggest plots and a drag: 4 plots, all on that side and in that stretch; one approved by a
+  click and the Approve button; a second road 40 m away: the same plots, nothing new; save and load: the same).
+- **Timing (cloud machine, three-town game):** planning the town's plots 1.2 s along every road, 0.9 s when asked;
+  finishing a road by Enter about 9 to 11 s here in both, so most of a road's time is not the planner.
+- **Worse / weak:** the first picture of the asked plots is from high up; the suggestions' outlines are faint.
+  Finishing a road is still slow in this cloud machine (not measured on Adam's PC).
+- **Where the run is:** P1 published; next L4.

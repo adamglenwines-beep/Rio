@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.219 · One picture, one number"
+const VERSION := "v1.220 · Plots suggested only when asked"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -302,6 +302,11 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play")
+	if not p1_args.is_empty() and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
+		Engine.set_meta("p1_mode_set", true)
+		Suggest.ready()
+		Suggest.mode = "every"
 	if OS.get_cmdline_user_args().has("--nofreezelog"):     # plan Q1
 		FreezeLog.ready()
 		FreezeLog.on = false
@@ -585,7 +590,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -593,7 +598,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1778,6 +1783,8 @@ func _ready() -> void:
 		if arg == "--trackfacts" and field and not Engine.has_meta("trk_f"):   # plan T3: with --freshstart: what tracking finds for every good in every town, and what making the marks costs
 			Engine.set_meta("trk_f", true)
 			_track_facts()
+		if arg == "--p1test" and field:                      # P1 (v1.220): with --freshstart, under xvfb: a road by clicks gets no plots; one side asked by a drag; approve; a road nearby; save and load
+			_p1_test()
 		if arg.begins_with("--arrowshots=") and field:      # live goods L1 (v1.218): with --freshstart, under xvfb: fish shown on the map, Porto Vecchio's arrows in and out of its store house, with pictures
 			_arrow_shots(arg.trim_prefix("--arrowshots="))
 		if arg == "--tracktest" and field:                    # plan T3 (v1.203): with --freshstart (the whole scripted game), under xvfb: a good tracked on the map by input events
@@ -11167,6 +11174,239 @@ func _arrow_shots(dir: String) -> void:
 	print("\n".join(out))
 	print("ARROWSHOTS DONE")
 	get_tree().quit()
+
+
+## P1: a drag with the left button, by real input events, from one screen spot to another.
+func _in_drag(a: Vector2, b: Vector2, steps := 8) -> void:
+	await _in_move(a)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.position = a
+	ev.global_position = a
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	for k in steps:
+		var mv := InputEventMouseMotion.new()
+		mv.position = a.lerp(b, float(k + 1) / float(steps))
+		mv.global_position = mv.position
+		mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(mv)
+		await get_tree().process_frame
+		await get_tree().process_frame
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.position = b
+	up.global_position = b
+	up.pressed = false
+	Input.parse_input_event(up)
+	for fr in 3:
+		await get_tree().process_frame
+
+
+## P1: the suggested (not approved) plots within `w` metres of a lane, as their front middles, sorted.
+func _p1_near(lane: PackedVector2Array, w: float) -> Array:
+	var out := []
+	for h in field._empty:
+		if Play.is_approved(h) or str(h.get("kind", "")) == "annex" or not h.has("m"):
+			continue
+		if float(Suggest._near(lane, h.m).dist) <= w:
+			out.append((h.m as Vector2).snapped(Vector2(0.1, 0.1)))
+	out.sort()
+	return out
+
+
+func _p1_test() -> void:
+	if Engine.has_meta("p1_before"):                         # the second pass, after the save was loaded
+		if Engine.has_meta("p1_two"):
+			return
+		Engine.set_meta("p1_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		field.refresh(true)
+		var lane: PackedVector2Array = Engine.get_meta("p1_lane")
+		var now := _p1_near(lane, 12.0)
+		var was: Array = Engine.get_meta("p1_before")
+		var ok2 := now == was and Suggest.asked() and Suggest.stretches.size() == int(Engine.get_meta("p1_n"))
+		var out2: PackedStringArray = Engine.get_meta("p1_out")
+		out2.append("after a save and a load: %d plots along the new lane (%d before), the same spots: %s; %d asked stretches kept; the setting: %s" % [now.size(), was.size(), "yes" if now == was else "NO", Suggest.stretches.size(), Suggest.mode])
+		for l in out2:
+			print("P1 test: " + l)
+		print("P1 test: %s" % ("PASS" if bool(Engine.get_meta("p1_ok")) and ok2 else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("p1_done"):
+		return
+	Engine.set_meta("p1_done", true)
+	var out := PackedStringArray()
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("P1 step: " + line)
+		var lf := FileAccess.open("/tmp/arr/p1-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/p1-steps.txt") else FileAccess.WRITE)
+		lf.seek_end()
+		lf.store_line(line)
+		lf.close()
+	var ok := true
+	var gu: GameUI = field.game_ui
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	field.show_town(tid)
+	# 0. the scripted town was made with plots along every road; now the game's own setting
+	var every_n := field._empty.filter(func(h): return not Play.is_approved(h)).size()
+	Suggest.mode = "asked"
+	Suggest.reset()
+	field.refresh(true)
+	var asked_n := field._empty.filter(func(h): return not Play.is_approved(h)).size()
+	say.call("the scripted town: %d suggested plots along every road; with 'when asked' and nothing asked: %d" % [every_n, asked_n])
+	ok = ok and every_n > 0 and asked_n == 0
+	# 1. a lane end of this town that points out into open, dry ground within reach of water: the new road goes on from it
+	var well: Vector2 = Towns.book(tid).at
+	var reach := WaterLine.reach()
+	var p0 := Vector2.ZERO
+	var p1 := Vector2.ZERO
+	var best_e := INF
+	for path in field.plots.paths:
+		var pts: Array = path.pts
+		if bool(path.closed) or pts.size() < 2:
+			continue
+		for end in [[pts[0], pts[1]], [pts[-1], pts[-2]]]:
+			var e: Vector2 = end[0]
+			if Towns.town_of(e, field.services) < 0 or int(field.services[Towns.town_of(e, field.services)].get("town", 0)) != tid:
+				continue
+			var d: Vector2 = (e - (end[1] as Vector2)).normalized()
+			var eff := float(field.water_efforts([{"at": e, "y": field.lane_y_at(e), "town": tid}])[0])
+			if eff > reach * 0.85:
+				continue
+			var crowd := 0.0
+			var dry := true
+			for st in range(1, 6):
+				var q: Vector2 = e + d * (10.0 * st)
+				if field.height_raw(q.x, q.y) < 1.0:
+					dry = false
+				for h in field.plots.houses:
+					if (h.c as Vector2).distance_to(q) < 11.0:
+						crowd += 1.0
+				for sv in field.services:
+					if (sv.at as Vector2).distance_to(q) < 11.0:
+						crowd += 1.0
+			var score := crowd * 30.0 + eff
+			if dry and score < best_e:
+				best_e = score
+				p0 = e
+				p1 = e + d * 50.0
+	if p0 == p1:
+		say.call("NO lane end pointing out into open ground near water")
+		print("P1 test: FAIL")
+		get_tree().quit()
+		return
+	var mid := (p0 + p1) * 0.5
+	await _wl_tool("draw")
+	await _in_look(mid, 120.0)
+	var paths0: int = field.plots.paths.size()
+	await _in_click(_in_at(p0))
+	await _in_click(_in_at(p1))
+	var t0 := Time.get_ticks_msec()
+	await _in_key(KEY_ENTER)
+	var road_ms := Time.get_ticks_msec() - t0
+	for fr in 6:
+		await get_tree().process_frame
+	var lane: PackedVector2Array = PackedVector2Array(field.plots.paths[-1].pts) if field.plots.paths.size() > paths0 else PackedVector2Array([p0, p1])
+	var drawn: bool = field.plots.paths.size() > paths0
+	var along := _p1_near(lane, 12.0)
+	say.call("Roads clicked, two clicks on open ground and Enter: a lane of %.0f m drawn %s, in %d ms; plots suggested along it: %d" % [p0.distance_to(p1), "yes" if drawn else "NO", road_ms, along.size()])
+	ok = ok and drawn and along.is_empty()
+	await _in_key(KEY_ESCAPE)
+	# 2. Change plots, Suggest plots, a drag along the left side from 15 m to 65 m
+	await _wl_tool("edit")
+	var pressed := await _in_press("Suggest_plots")
+	var dir := (p1 - p0).normalized()
+	var left := Vector2(-dir.y, dir.x)
+	var a := p0 + dir * 8.0 + left * 3.0
+	var b := p0 + dir * 42.0 + left * 3.0
+	await _in_look(mid, 120.0)
+	await _in_drag(_in_at(a), _in_at(b))
+	for fr in 6:
+		await get_tree().process_frame
+	var got := _p1_near(lane, 12.0)
+	var side_ok := true
+	var range_ok := true
+	var want_side := Suggest.side_of(lane, a)
+	var wrong := []
+	var asked_st: Dictionary = Suggest.stretches[-1] if not Suggest.stretches.is_empty() else {"pts": lane, "side": want_side}
+	for q in got:                                            # the side, by the lane line the planner lays the plots along
+		var sd := Suggest.side_of(asked_st.pts, q)
+		if sd != float(asked_st.side):
+			wrong.append(str(q) + " " + str(((q as Vector2) - p0).dot(dir)) + " m along")
+		side_ok = side_ok and sd == float(asked_st.side)
+		var t := ((q as Vector2) - p0).dot(dir)
+		range_ok = range_ok and t > 8.0 - 9.0 and t < 42.0 + 9.0
+	say.call("Change plots, then Suggest plots pressed (%s), the tool is '%s'; a drag along one side from 8 m to 42 m: %d plots suggested, all on that side: %s, all in that stretch: %s; asking took %d ms; the game said '%s'" % ["yes" if pressed else "NO", field.tool, got.size(), "yes" if side_ok else "NO", "yes" if range_ok else "NO", field.ask_ms, field.note])
+	if not wrong.is_empty():
+		say.call("on the other side: " + ", ".join(wrong))
+	ok = ok and pressed and got.size() > 0 and side_ok and range_ok
+	# 3. approve one by clicks: back to Change plots, click it, Approve
+	await _in_press("Suggest_back")
+	var pick = null
+	for h in field._empty:
+		if not Play.is_approved(h) and (h.m as Vector2).snapped(Vector2(0.1, 0.1)) == got[0]:
+			pick = h
+	var approved := false
+	if pick != null:
+		await _in_click(_in_at(pick.c))
+		approved = await _in_press("Edit_approve")
+		for fr in 6:
+			await get_tree().process_frame
+		approved = approved and Play.is_approved(pick)
+	var after_ok := _p1_near(lane, 12.0)
+	var town_n := field._empty.filter(func(h): return not Play.is_approved(h) and str(h.get("kind", "")) != "annex").size()
+	say.call("one plot clicked and Approve pressed: approved %s; %d suggested plots left along the lane, %d in the whole town" % ["yes" if approved else "NO", after_ok.size(), town_n])
+	ok = ok and approved and after_ok.size() == got.size() - 1
+	# 4. a second road nearby: the plots along the first stay as they are, nothing new appears
+	var q0: Vector2 = p1 + left * 40.0
+	var q1: Vector2 = q0 + dir * 40.0
+	await _in_key(KEY_ESCAPE)
+	await _wl_tool("draw")
+	await _in_click(_in_at(q0))
+	await _in_click(_in_at(q1))
+	var t1 := Time.get_ticks_msec()
+	await _in_key(KEY_ENTER)
+	var road2_ms := Time.get_ticks_msec() - t1
+	for fr in 6:
+		await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	var lane2 := PackedVector2Array([q0, q1])
+	var still := _p1_near(lane, 12.0)
+	var new2 := _p1_near(lane2, 12.0)
+	var all_n := field._empty.filter(func(h): return not Play.is_approved(h) and str(h.get("kind", "")) != "annex").size()
+	say.call("a second road 40 m away drawn by clicks in %d ms: plots along the first %d (the same spots: %s), along the second %d, suggested in the whole town %d" % [road2_ms, still.size(), "yes" if still == after_ok else "NO", new2.size(), all_n])
+	ok = ok and still == after_ok and new2.is_empty() and all_n == town_n
+	# planning time, the same town, both settings (the time finishing a road takes is mostly this)
+	var tm := {}
+	for m in ["every", "asked"]:
+		Suggest.mode = m
+		var tt := Time.get_ticks_msec()
+		field.replan_plots()
+		tm[m] = Time.get_ticks_msec() - tt
+	Suggest.mode = "asked"
+	field.replan_plots()
+	say.call("planning the plots in this town: %d ms along every road, %d ms when asked" % [int(tm.every), int(tm.asked)])
+	field.set_tool("edit")
+	cam.set_view({"target": Vector3(mid.x, field.height(mid.x, mid.y), mid.y), "yaw": 200.0, "pitch": -55.0, "dist": 85.0, "fov": 50.0})
+	for fr in 12:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("/tmp/arr/p1-asked-one-side.png")
+	# 5. save and load
+	Engine.set_meta("p1_before", after_ok)
+	Engine.set_meta("p1_lane", lane)
+	Engine.set_meta("p1_out", out)
+	Engine.set_meta("p1_ok", ok)
+	Engine.set_meta("p1_n", Suggest.stretches.size())
+	if not SaveGame.save(field, "p1test"):
+		print("P1 test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	field.load_game("p1test")
 
 
 func bar_texts(gu: GameUI) -> PackedStringArray:

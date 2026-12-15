@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.220 | Plots suggested only when asked | **Reached through the real screen by input events** (`--p1test`: Roads and two clicks, Change plots, Suggest plots, a drag, a click on a plot and Approve, a second road, a save and a load). Draw a road: no plots. Change plots, Suggest plots, drag along one side: plots there only. Off: Test tools, "Suggest plots: when asked". | `docs/progress/live-goods/P1-*.png` |
 | v1.219 | One picture, one number | Right-click fish on the top bar: each mark is the picture and one number, red when something is wrong. Hover food on the top bar for the new panel. Pictures from a scripted game (`--arrowshots`), the panel opened by the mouse moving over food. | `docs/progress/live-goods/L1b-*.png` |
 | v1.218 | Arrows you can read | Right-click fish on the top bar (picture made with `--arrowshots`, a scripted game, not clicks). Lines follow the lanes, join, go side by side both ways, chevrons and one big head; green, yellow, red by how quick. Click the dockhouse for the trip words. Off: Test tools as before for showing a good. | `docs/progress/live-goods/L1-*.png` |
 | v1.217 | Country cottages | **Reached through the real menu by input events** (`--cottagetest`: Build, the cistern card, a click on the hillside). Draw a lane to gentle ground beyond the well's water, build a cistern by it: green outlines show where cottages will stand; families move in as they come. Approve plots with Shift held, dragged over an empty one, takes it away. Off: Test tools, "Cottages round cisterns". | `docs/progress/v1.217/` |
@@ -206,6 +207,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.220 · Plots suggested only when asked
+![asked](docs/progress/live-goods/P1-asked-one-side.png)
+- **What changed:** drawing a road suggests nothing; Change plots, Suggest plots, then drag along one side of a lane (or
+  click it) to get plots there only. Clear suggestions removes the ones not approved. Saved.
+- **Claude's read:** works through real clicks, and the plots stay the same through a second road and a save. Planning a
+  town is a little quicker (about a quarter less in the test town); finishing a road still takes long in this cloud
+  machine (about 9 s), mostly not the plot planning.
+- **Only you can judge:** does dragging along a road feel right, and can the old way go?
+- **Off:** Test tools, "Suggest plots: when asked" switches to "along every road".
+- **Verdict:**
 
 ## v1.219 · One picture, one number
 ![badges](docs/progress/live-goods/L1b-badges.png)

@@ -294,16 +294,18 @@ func refresh(replan := true) -> void:
 		_set_piazza_fronts()                                   # v1.169: plots round the piazzas, as along lanes
 		plots.fixed = _plan_fixed()                            # R1: approved and built plots are stored, never planned again (G1: and hand-made ones, and bare ground)
 		_fz = FreezeLog.part("houses", _fz)
+		_ask_lines()
 		plots.generate()
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
-		_planned = plots.houses
+		_planned = asked_only(plots.houses)
 	if Play.on and _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
 		_replanned = true
 		plots.fixed = _plan_fixed()
+		_ask_lines()
 		plots.generate()
 		_after_plan()
-		_planned = plots.houses
+		_planned = asked_only(plots.houses)
 		_fz = FreezeLog.part("planning plots", _fz)
 	if _replanned:
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
@@ -3566,6 +3568,159 @@ func _after_plan() -> void:
 			game_ui.toast(note)
 
 
+## P1: the lane or piazza edge nearest a spot, as {"pts", "i" (its place in plots.lines, -1 for a piazza edge)},
+## or {} when none is within reach.
+func ask_line(at: Vector2, to = null) -> Dictionary:
+	var best := {}
+	var bd := float(Suggest.cfg.reach_m) * 1.6 * (2.0 if to != null else 1.0)
+	for i in plots.lines.size():
+		var d := float(Suggest._near(plots.lines[i].pts, at).dist)
+		if to != null:                                         # a drag: the lane nearest both its ends, not the one it starts beside
+			d += float(Suggest._near(plots.lines[i].pts, to).dist)
+		if d < bd:
+			bd = d
+			best = {"pts": plots.lines[i].pts, "i": i}
+	for f in plots.fronts:
+		var ring := PackedVector2Array(f.poly)
+		ring.append(ring[0])
+		var d := float(Suggest._near(ring, at).dist)
+		if to != null:
+			d += float(Suggest._near(ring, to).dist)
+		if d < bd:
+			bd = d
+			best = {"pts": ring, "i": -1}
+	return best
+
+
+func ask_drag_to(at: Vector2) -> void:
+	var L := ask_line(ask_from, at)
+	ask_preview = Suggest.dragged(L.pts, ask_from, at) if not L.is_empty() else {}
+	_draw_edit()
+
+
+func ask_drop(at: Vector2) -> void:
+	var from: Vector2 = ask_from
+	ask_from = null
+	ask_preview = {}
+	var L := ask_line(from, at)
+	if L.is_empty():
+		_ask_say(str(Suggest.cfg.words.no_lane))
+		_draw_edit()
+		return
+	var st := Suggest.dragged(L.pts, from, at)
+	if st.is_empty():
+		ask_click(at)
+		return
+	_ask(st)
+
+
+## A plain click: that whole side of the lane between its two nearest junctions (or its ends).
+func ask_click(at: Vector2) -> void:
+	var L := ask_line(at)
+	if L.is_empty():
+		_ask_say(str(Suggest.cfg.words.no_lane))
+		return
+	var joins := []
+	var pts: PackedVector2Array = L.pts
+	var run := 0.0
+	var jm := float(Suggest.cfg.join_m)
+	for k in pts.size():
+		if k > 0:
+			run += pts[k - 1].distance_to(pts[k])
+		for j in plots.lines.size():
+			if j == int(L.i):
+				continue
+			if float(Suggest._near(plots.lines[j].pts, pts[k]).dist) <= jm:
+				joins.append(run)
+				break
+	_ask(Suggest.clicked(pts, at, joins))
+
+
+## Remember the stretch, plan again, and say what came of it.
+func _ask(st: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	var tid := 0
+	var i := Towns.town_of((st.pts as PackedVector2Array)[0], services)
+	if i >= 0:
+		tid = int(services[i].get("town", 0))
+	var steep0 := plots.too_steep
+	Suggest.add(st, tid)
+	replan_plots()
+	var got := 0
+	var dry := 0
+	var keep_st := Suggest.stretches
+	Suggest.stretches = [{"pts": st.pts, "side": st.side, "town": tid}]
+	for h in _empty:                                           # the suggestions this stretch got
+		if str(h.get("kind", "")) != "annex" and not Play.is_approved(h) and Suggest.covers(h.m if h.has("m") else (h.c as Vector2), tid, _own_lane(h)):
+			got += 1
+	for g in water_gone:                                       # the plots the water line stopped there
+		if g.has("at") and Suggest.covers(g.at, tid):
+			dry += 1
+	Suggest.stretches = keep_st
+	ask_ms = Time.get_ticks_msec() - t0
+	if got > 0:
+		_ask_say(str(Suggest.cfg.words.got) % got)
+	else:
+		_ask_say(str(Suggest.cfg.words.none) % Suggest.why_none(dry, plots.too_steep - steep0 if plots.too_steep > steep0 else plots.too_steep))
+	_draw_edit()
+
+
+func _ask_say(t: String) -> void:
+	note = t
+	if game_ui:
+		game_ui.toast(t)
+	_status()
+
+
+## P1: Clear suggestions: every suggested plot of the shown town that is not approved goes.
+func ask_clear() -> void:
+	Suggest.clear(Towns.active if Play.on else 0)
+	replan_plots()
+	_ask_say(str(Suggest.cfg.words.cleared))
+
+
+## P1 (v1.220): with "Suggest plots: when asked", lanes far from every asked stretch are not planned at all.
+func _ask_lines() -> void:
+	plots.want_line = Callable(Suggest, "near_line") if Play.on and Suggest.asked() else Callable()
+
+
+## P1: the planned plots with the suggestions nobody asked for taken out. Stored (approved, built,
+## hand-changed) plots, cottages and plots with a family always stay; a piece added to a house goes with it.
+func asked_only(list: Array) -> Array:
+	if not Play.on or not Suggest.asked():
+		return list
+	var keep := []
+	var map := {}
+	for i in list.size():
+		var h: Dictionary = list[i]
+		if str(h.get("kind", "")) == "annex":
+			continue
+		if bool(h.get("fixed_plot", false)) or h.has("cottage") or bool(h.get("bare", false)) or Play.is_approved(h) \
+				or int(Play.homes.get(house_id(h), 0)) > 0 or Suggest.covers(h.m if h.has("m") else (h.c as Vector2), plot_town(h), _own_lane(h)):
+			map[i] = keep.size()
+			keep.append(h)
+	for i in list.size():
+		var h: Dictionary = list[i]
+		if str(h.get("kind", "")) == "annex" and map.has(int(h.get("owner", -1))):
+			var c := h.duplicate()
+			c["owner"] = int(map[int(h.owner)])
+			keep.append(c)
+	return keep
+
+
+## P1: the lane a planned plot fronts (empty when it has none, such as a plot round a piazza).
+func _own_lane(h: Dictionary) -> PackedVector2Array:
+	var i := int(h.get("path", -1))
+	return plots.lines[i].pts if i >= 0 and i < plots.lines.size() else PackedVector2Array()
+
+
+## P1: the town a plot belongs to (its nearest well's town; 0 if there is none).
+func plot_town(h: Dictionary) -> int:
+	var at: Vector2 = h.m if h.has("m") else (h.c as Vector2)
+	var i := Towns.town_of(at, services)
+	return int(services[i].get("town", 0)) if i >= 0 else 0
+
+
 ## Plan the plots again and redraw only their outlines: no house, lane or town is drawn again (what the
 ## speed review found slow). The built houses are untouched: they are stored plots, which the planner
 ## hands back as they are.
@@ -3574,9 +3729,10 @@ func replan_plots() -> void:
 	var built: Array = plots.houses
 	_set_piazza_fronts()
 	plots.fixed = _plan_fixed()
+	_ask_lines()
 	plots.generate()
 	_after_plan()
-	_planned = plots.houses
+	_planned = asked_only(plots.houses)
 	Play.fix_plots(_planned)
 	_usable = _keep_watered(_keep_clear(_planned))
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
@@ -3925,6 +4081,17 @@ func _draw_edit() -> void:
 			_edit_outline(mb, edit_last_ok, 0.1, 0.16, _edit_col("ok"))
 		if not edit_ghost.is_empty() and edit_ghost_why != "":
 			_edit_outline(mb, edit_ghost, 0.1, 0.17, _edit_col("bad"))
+	if tool == "suggest" and not ask_preview.is_empty():          # P1: the stretch being asked for lights up on its side
+		var pts: PackedVector2Array = ask_preview.pts
+		var sd := float(ask_preview.side)
+		for k in pts.size() - 1:
+			var d := (pts[k + 1] - pts[k]).normalized()
+			var n := Vector2(-d.y, d.x) * (1.0 if Suggest.side_of(pts, pts[k] + Vector2(-d.y, d.x)) == sd else -1.0)
+			var a0 := pts[k] + n * 1.6
+			var b0 := pts[k + 1] + n * 1.6
+			var a1 := pts[k] + n * 4.5
+			var b1 := pts[k + 1] + n * 4.5
+			mb.quad("preview", _g3(a0, 0.15), _g3(b0, 0.15), _g3(b1, 0.15), _g3(a1, 0.15), Vector3.UP, _edit_col("ok"))
 	edit_mi.mesh = mb.commit({"preview": preview_mat})
 
 
@@ -9180,6 +9347,10 @@ func _house_stage(h: Dictionary, key: String) -> void:
 
 var _cot_sig := {}                       # cistern -> what the last look for spots round it was worked out for
 var cottage_btn: Button
+var suggest_btn: Button                     # P1: the Test tools setting
+var ask_from = null                         # P1: where the mouse was pressed with Suggest plots (null = not dragging)
+var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
+var ask_ms := 0                             # P1: how long the last ask took to plan
 var cottages_ms := 0                     # what the last look for spots cost
 
 
@@ -9492,6 +9663,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)                         # dragging the function brush over the houses (A4)
 			paint_use()
 			_draw_preview()
+		elif tool == "suggest" and ask_from != null and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_ground_under(e.position)                         # P1: dragging along the side of a lane
+			if _hover_ok:
+				ask_drag_to(_hover)
 		elif tool == "edit" and edit_drag >= 0 and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			_ground_under(e.position)                         # plan G1: dragging a corner of the picked plot
 			if _hover_ok:
@@ -9503,8 +9678,13 @@ func _unhandled_input(e: InputEvent) -> void:
 			_double = e.double_click
 			if tool == "edit" and e.button_index == MOUSE_BUTTON_LEFT:   # plan G1: take hold of a corner
 				edit_grab(e.position)
-		elif tool == "edit" and edit_drag >= 0 and e.button_index == MOUSE_BUTTON_LEFT:
-			edit_drop()
+			if tool == "suggest" and e.button_index == MOUSE_BUTTON_LEFT:   # P1: a drag starts here
+				_ground_under(e.position)
+				ask_from = _hover if _hover_ok else null
+				ask_preview = {}
+		elif tool == "suggest" and e.button_index == MOUSE_BUTTON_LEFT and ask_from != null and e.position.distance_to(_press) >= 6.0:
+			_ground_under(e.position)
+			ask_drop(_hover if _hover_ok else ask_from)
 		elif tool == "paint" and e.button_index == MOUSE_BUTTON_LEFT:
 			_ground_under(e.position)                         # the end of a stroke (or a single click)
 			paint_use()
@@ -9531,6 +9711,11 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				cancel_path()
 				close_picker()
+				if tool == "suggest" and (ask_from != null or not ask_preview.is_empty()):   # P1: Esc gives the drag up
+					ask_from = null
+					ask_preview = {}
+					_draw_edit()
+					return
 				if tool == "edit" and (edit_drag >= 0 or PlotEdit.clear_pick()):   # plan G1: Esc clears the pick first
 					edit_drag = -1
 					edit_ghost = []
@@ -9572,6 +9757,9 @@ func _click() -> void:
 		return
 	if tool == "edit":                                        # plan G1
 		edit_click(_hover)
+		return
+	if tool == "suggest":                                     # P1: a plain click asks for that whole side
+		ask_click(_hover)
 		return
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: drawn with three clicks
 		_piazzetta_click()
@@ -11077,6 +11265,10 @@ func _ui() -> void:
 		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
 		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")
 		refresh())
+	suggest_btn = _button(more_box, " %s " % (str(Suggest.cfg.words.setting) if Suggest.asked() else str(Suggest.cfg.words.setting_every)), "P1 (v1.220): when asked (the game's rule), drawing a road suggests no plots; use Suggest plots with the plot tools to ask for one side of a stretch. Along every road = as before v1.220.", func():
+		Suggest.mode = "every" if Suggest.asked() else "asked"
+		suggest_btn.text = " %s " % (str(Suggest.cfg.words.setting) if Suggest.asked() else str(Suggest.cfg.words.setting_every))
+		refresh(true))
 	cottage_btn = _button(more_box, " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off"), "v1.217: with this on (the game's rule), country cottages come up by themselves round a cistern, near a lane, up to the 8 homes it feeds. Off: plots are suggested along the lane instead, as before; cottages already there stay.", func():
 		Cottages.cfg.on = not bool(Cottages.cfg.on)
 		cottage_btn.text = " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off")

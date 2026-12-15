@@ -2620,6 +2620,24 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.220 · Plots suggested only when asked (15 Dec 2026; live goods plan, P1)
+Adam: "this sounds good. Can we add this in as a toggle?"
+- **What you see:** drawing a road suggests no plots. Open Change plots and press **Suggest plots**, then drag along one
+  side of a lane or a piazza's edge: the stretch lights up on the side the mouse is on, and when you let go plots are
+  suggested there only. A plain click asks for that whole side between the two nearest junctions or lane ends. Esc
+  gives up. **Clear suggestions** removes every suggestion of the town that is not approved. If nothing fits the game says
+  why: too far from water, too steep, or no room.
+- **What stays:** every rule of the planner (water line, steepness, sizes, shared walls, deleted ground); approved, built
+  and hand-changed plots are never touched. Asked stretches are kept with the town and in the save; a lane moved or added
+  nearby plans only those stretches again.
+- **Setting:** Test tools, "Suggest plots: when asked / along every road" (when asked is the game's rule). An old save
+  keeps its suggestions until you clear them. Scripted games and tests use "along every road" unless they pass `--askplots`.
+- **Faster:** lanes far from every asked stretch are not planned at all.
+- **Rules:** `scripts/suggest.gd` (class `Suggest`), numbers and words in `data/suggest.json`; the planner skips lanes by
+  `Plots.want_line`; `PlotField.asked_only` keeps only asked suggestions.
+- **Test:** `--play --freshstart --freshquiet --p1test` under xvfb (real clicks: a road, the drag, Approve, a second road,
+  save and load).
+
 ## v1.219 · One picture, one number (15 Dec 2026; live goods plan, L1b)
 Adam: marks on the map as Foundation does them, the good's picture and one number; and a simpler food panel.
 - **Marks:** a shown good's mark is its picture on a pale tile and one bold white number on a dark box: how many are

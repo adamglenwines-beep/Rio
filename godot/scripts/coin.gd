@@ -44,6 +44,7 @@ static func reset() -> void:
 	Towns.reset_books()
 	Routes.reset()
 	Records.reset()
+	Suggest.reset()                                           # P1: a new game has asked for no plots yet
 	purse = int(cfg.start)
 	clock = 0.0
 
