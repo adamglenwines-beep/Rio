@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.214 · Anchovies and the lampara"
+const VERSION := "v1.215 · An osteria house on the piazza"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -586,7 +586,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1959,6 +1959,14 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--o1test" and field:                       # plan O1 (v1.215): with --freshstart --freshdays=40, in a window: osteria houses on a piazza and a piazzetta, by clicks
+			_o1_test()
+		if arg == "--o1pc" and field:                         # plan O1: the save the --o1test run made, loaded, then the pictures only (for the PC renderer)
+			if _save_test_before == "":
+				_save_test_before = "loading"
+				field.load_game("osteriatest")
+			else:
+				_o1_pictures_only()
 		if arg == "--f4night" and field:                      # plan F4: the save the --f4test run made, loaded, then the night pictures only
 			if _save_test_before == "":
 				_save_test_before = "loading"
@@ -11513,6 +11521,190 @@ func _waterline_test() -> void:
 	field.load_game("waterline")
 
 
+## Plan O1 (v1.215): osteria houses. --o1shots=<prefix>.
+func _o1_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--o1shots="):
+			for i in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--o1shots=") + tag + ".png")
+
+
+## A built house of the town that touches the piazza or piazzetta at `centre` (or any, with centre INF), or null.
+func _o1_house_by(tid: int, centre: Vector2, not_id := "") -> Variant:
+	var best = null
+	for h in field.plots.houses:
+		if h.kind == "annex" or int(h.get("town", -1)) != tid or not Play.homes.has(field.house_id(h)) or str(h.get("use", "home")) == "osteria_house" or field.house_id(h) == not_id:
+			continue
+		var f: Dictionary = field.osteria_front(h)
+		if f.is_empty() or (centre != Vector2.INF and (f.piazza as Vector2).distance_to(centre) > 0.5):
+			continue
+		if best == null or float(h.floors) > float(best.floors):
+			best = h
+	return best
+
+
+## Make a house an osteria house through its card, by clicks. Returns its id ("" if it did not take).
+func _o1_make(h: Dictionary, tag: String, where: String) -> String:
+	var b := await _f4_function_button(h, "osteria_house")
+	var m: Vector2 = h.m
+	if b == null or b.disabled:
+		print(tag, "%s: the osteria button is %s" % [where, "missing" if b == null else "held down: " + b.tooltip_text.get_slice("\n", 0)])
+		return ""
+	await _in_click(b.get_global_rect().get_center())
+	for i in 8:
+		await get_tree().process_frame
+	for h2 in field.plots.houses:
+		if h2.kind != "annex" and (h2.m as Vector2).distance_to(m) < 0.5 and str(h2.get("use", "")) == "osteria_house":
+			return field.house_id(h2)
+	print(tag, "%s: after the click the game says '%s'" % [where, field.note])
+	return ""
+
+
+func _o1_test() -> void:
+	if Engine.has_meta("o1_done"):
+		return
+	Engine.set_meta("o1_done", true)
+	var tag := "O1 test: "
+	var ok := true
+	for i in 10:
+		await get_tree().process_frame
+	field.refresh(false)
+	var tid: int = Towns.active
+	var well: Vector2 = Towns.book(tid).at
+	var others := field.services.filter(func(sv): return str(sv.kind) == "osteria")
+	print(tag, "%s on day %d has %d osteria building%s" % [str(Towns.book(tid).name), Records.today, others.size(), "" if others.size() == 1 else "s"])
+	# 1. a house away from any piazza: no choice, and its card says why
+	var far = null
+	for h in field.plots.houses:
+		if h.kind != "annex" and int(h.get("town", -1)) == tid and Play.homes.has(field.house_id(h)) and field.osteria_front(h).is_empty():
+			far = h
+			break
+	if far != null:
+		var fb := await _f4_function_button(far, "osteria_house")
+		var wl := field.picker.find_child("Why_osteria_house", true, false) as Label
+		print(tag, "a house away from the piazza, Function tab by clicks: the osteria button %s; the card says '%s'" % ["is held down" if fb != null and fb.disabled else "IS PRESSABLE", wl.text if wl != null else "(nothing)"])
+		ok = ok and fb != null and fb.disabled and wl != null and wl.text.contains("must touch a piazza or piazzetta")
+		field.close_picker()
+	# 2. a house on the town's piazza, by clicks
+	var h1 = _o1_house_by(tid, well)
+	if h1 == null:
+		var ds := []
+		for h in field.plots.houses:
+			if h.kind == "annex" or int(h.get("town", -1)) != tid:
+				continue
+			var dmin := INF
+			for v in h.poly:
+				dmin = minf(dmin, (v as Vector2).distance_to(well) - Towns.rim(well, ((v as Vector2) - well).angle()))
+			ds.append([snappedf(dmin, 0.1), Play.homes.has(field.house_id(h)), str(h.get("use", "home")), bool(h.get("front", false))])
+		ds.sort_custom(func(x, y): return x[0] < y[0])
+		print(tag, "the nearest houses to the piazza's edge (m, built, use, faces the piazza): %s" % str(ds.slice(0, 10)))
+		print(tag, "FAIL: no built plain home touches the piazza")
+		get_tree().quit()
+		return
+	var id1 := await _o1_make(h1, tag, "on the piazza")
+	field.refresh(false)
+	var sv1 = null
+	for sv in field.services:
+		if id1 != "" and str(sv.get("house", "")) == id1:
+			sv1 = sv
+	print(tag, "(it was a %s house)" % str(Uses.cfg.uses[str(h1.get("use", "home"))].one))
+	print(tag, "the house at %s on the piazza, Function tab by clicks, the osteria button clicked: %s; an osteria stands at the piazza's edge in front of it: %s" % [h1.m, "it is now an osteria house" if id1 != "" else "IT DID NOT TAKE", "yes, at %s" % str(sv1.at) if sv1 != null else "NO"])
+	ok = ok and id1 != "" and sv1 != null
+	# 3. a day: wine poured by its own family, and who has an osteria in reach
+	field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+	field.refresh(false)
+	var poured := 0
+	var keeper := ""
+	for st in field.trade.get("stalls", []):
+		if str(st.kind) == "osteria" and str(st.get("own", "")) == id1:
+			poured = int(st.sold)
+			keeper = str(st.seller)
+	var fams: Array = field.households.evaluate(field.households_town())
+	var asked := 0
+	var met := 0
+	for f in fams:
+		if (f.needs as Dictionary).has("osteria"):
+			asked += 1
+			met += 1 if bool(f.needs.osteria.met) else 0
+	print(tag, "a day later: the osteria house poured wine for %d families, its innkeeper is %s; %d families ask for an osteria and %d have one" % [poured, "its own family" if keeper == id1 else "'" + keeper + "'", asked, met])
+	ok = ok and keeper == id1
+	var c1 := await _ct_card(h1.m, float(h1.floors) * 3.0, 40.0)
+	print(tag, "its card: '%s'" % c1.left(220))
+	field.close_picker()
+	# 4. a piazzetta beside a built house (by the game's own piazzetta function), and an osteria house on it by clicks
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 200
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	var done_pz := false
+	var h2 = null
+	for h in field.plots.houses:
+		if done_pz:
+			break
+		if h.kind == "annex" or int(h.get("town", -1)) != tid or not Play.homes.has(field.house_id(h)) or str(h.get("use", "home")) == "osteria_house" or not field.osteria_front(h).is_empty():
+			continue
+		var hc: Vector2 = h.get("c", h.m)
+		for k in 12:
+			var u := Vector2.from_angle(TAU * k / 12.0)
+			var n := Vector2(-u.y, u.x)
+			for gap in [0.5, 1.0]:
+				var far_side := 0.0
+				for v in h.poly:
+					far_side = maxf(far_side, ((v as Vector2) - hc).dot(u))
+				var a0: Vector2 = hc + u * (far_side + gap) - n * 6.0
+				var poly := PlotField.piazzetta_rect(a0, a0 + n * 12.0, a0 + u * 10.0)
+				if str(field.piazzetta_plan(poly).why) == "" and field.place_piazzetta(poly) == "":
+					done_pz = true
+					break
+			if done_pz:
+				break
+	var pz = field.services[-1] if done_pz else null
+	if pz != null:
+		field.refresh(false)
+		h2 = _o1_house_by(tid, pz.at, id1)
+	print(tag, "a piazzetta placed beside a house by the game's piazzetta function: %s; a house touching it: %s" % ["yes, at %s" % str(pz.at) if pz != null else "NO SPOT", "yes" if h2 != null else "NONE"])
+	var id2 := ""
+	if h2 != null:
+		id2 = await _o1_make(h2, tag, "on the piazzetta")
+		field.refresh(false)
+		print(tag, "that house, Function tab by clicks, the osteria button clicked: %s" % ("an osteria house, its tables on the piazzetta" if id2 != "" else "IT DID NOT TAKE"))
+	ok = ok and id2 != ""
+	field.save_game("osteriatest")
+	await _o1_pictures()
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
+
+
+func _o1_pictures() -> void:
+	field.close_picker()
+	var n := 0
+	for sv in field.services:
+		if not sv.has("house"):
+			continue
+		n += 1
+		var dir: Vector2 = (sv.get("dir", Vector2(0, 1)) as Vector2).normalized()
+		var at: Vector2 = sv.at
+		var look := at + dir * 2.0
+		var where := "on-the-piazza" if Towns.market_of(at + dir * 2.0, field.services) == "" else "on-the-piazzetta"
+		for yi in 2:                                             # from the piazza, looking at the house front (both turns: one of them is inside the house)
+			cam.set_view({"target": Vector3(look.x, field.height(look.x, look.y) + 1.2, look.y), "yaw": rad_to_deg(atan2(dir.x, dir.y)) + 20.0 + 180.0 * yi, "pitch": -16.0, "dist": 10.0, "fov": 50.0})
+			await _o1_shot("%d-%s-close-%s" % [n, where, ["a", "b"][yi]])
+		cam.set_view({"target": Vector3(look.x, field.height(look.x, look.y), look.y), "yaw": rad_to_deg(atan2(dir.x, dir.y)) + 180.0, "pitch": -62.0, "dist": 26.0, "fov": 50.0})
+		await _o1_shot("%d-%s-from-above" % [n, where])
+
+
+func _o1_pictures_only() -> void:
+	if Engine.has_meta("o1p_done"):
+		return
+	Engine.set_meta("o1p_done", true)
+	for i in 30:
+		await get_tree().process_frame
+	field.refresh(false)
+	await _o1_pictures()
+	print("O1 pictures: taken")
+	get_tree().quit()
+
+
 ## Plan F4 (v1.214): anchovies. --f4shots=<prefix>. With --f4night only the night pictures are taken
 ## (for the PC renderer, after a save made by the first run: --f4night loads "anchovytest").
 func _f4_shot(tag: String) -> void:
@@ -11534,6 +11726,11 @@ func _f4_function_button(h: Dictionary, use: String) -> Button:
 		return null
 	for b in grid.get_children():
 		if b is Button and (b as Button).tooltip_text.contains(str(Uses.cfg.uses[use].pick)):
+			var sc := field.picker.find_child("CardBody", true, false) as ScrollContainer
+			if sc != null:                                      # scrolled into view, as a player scrolls the card
+				sc.ensure_control_visible(b)
+				for i in 4:
+					await get_tree().process_frame
 			return b
 	return null
 

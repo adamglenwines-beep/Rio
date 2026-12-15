@@ -962,7 +962,7 @@ rules.
 Added by Adam on 14 Dec 2026. Every choice is Adam's unless marked "Claude's pick". Publish it as its own
 version, with the usual rules.
 
-- [ ] **O1 · An osteria house.**
+- [x] **O1 · An osteria house.** (v1.215)
   - An osteria can also be a house function, picked like any other trade. The placeable osteria building stays
     as it is.
   - Only a house that touches a piazza or a piazzetta can be an osteria. Any other house does not offer the

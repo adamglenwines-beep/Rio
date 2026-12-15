@@ -629,9 +629,69 @@ func water_hint(at: Vector2) -> String:
 	return "" if best.is_empty() else WaterLine.say(float(best.effort))
 
 
+## O1 (v1.215): where a house touches a piazza or piazzetta: {"at": the point of the piazza's edge in front of
+## it, "dir": from there into the piazza, "piazza": the piazza's centre}, or {} if it touches none.
+func osteria_front(h: Dictionary) -> Dictionary:
+	var R: Dictionary = Uses.cfg.get("osteria_house", {})
+	var tol := float(R.get("touch_m", 1.5))
+	var best := {}
+	var bd := INF
+	for sv in services:
+		if not Towns.has_piazza(str(sv.kind)) or sv.has("site") or sv.has("house"):
+			continue
+		var c: Vector2 = sv.at
+		for v in h.get("poly", []):
+			var d := (v as Vector2).distance_to(c) - Towns.rim(c, ((v as Vector2) - c).angle())
+			if d <= tol and d < bd:
+				bd = d
+				var mid: Vector2 = h.get("c", h.m)
+				var a := (mid - c).angle()
+				var q := c + Vector2.from_angle(a) * (Towns.rim(c, a) - 0.4)
+				best = {"at": q, "dir": (c - q).normalized(), "piazza": c, "town": int(sv.get("town", 0))}
+	return best
+
+
+## O1: keep one osteria record at the piazza's edge for each osteria house, and none for any other house.
+func _sync_osteria_houses() -> void:
+	if Uses.piazza_touch.get_object() != self:                # after a load the old field is gone: point at this one
+		Uses.piazza_touch = func(hh: Dictionary) -> bool: return not osteria_front(hh).is_empty()
+	var want := {}
+	for h in plots.houses:
+		if h.kind != "annex" and str(h.get("use", "home")) == "osteria_house":
+			var f := osteria_front(h)
+			if not f.is_empty():
+				want[house_id(h)] = f
+	var changed := false
+	for i in range(services.size() - 1, -1, -1):
+		var sv: Dictionary = services[i]
+		if sv.has("house") and (not want.has(str(sv.house)) or (want[str(sv.house)].at as Vector2).distance_to(sv.at) > 0.5):
+			services.remove_at(i)
+			changed = true
+	for id in want:
+		if not services.any(func(sv): return str(sv.get("house", "")) == str(id)):
+			var f: Dictionary = want[id]
+			services.append({"kind": "osteria", "at": f.at, "y": height((f.at as Vector2).x, (f.at as Vector2).y), "town": int(f.town), "house": str(id), "dir": f.dir})
+			changed = true
+	if changed:
+		_save_services()
+		services_changed.call_deferred()
+
+
+## O1: an osteria house's front on the piazza: an awning over its door, tables and chairs, pot plants.
+func _draw_osteria_front(root: Node3D, s: Dictionary) -> void:
+	var dir: Vector2 = (s.get("dir", Vector2(0, 1)) as Vector2).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	var yaw := rad_to_deg(atan2(dir.x, dir.y))
+	root.basis = Basis.IDENTITY
+	for P in Uses.cfg.osteria_house.front:
+		var off: Vector2 = side * float(P.along) + dir * float(P.out)
+		PropKit.add(root, str(P.prop), Vector3(off.x, 0.0, off.y), yaw + float(P.yaw), str(P.get("variant", "")))
+
+
 ## The town as the household rules want it (scripts/households.gd): lanes with heights, the
 ## houses that stand now with how many floors hold families, and the services.
 func households_town() -> Dictionary:
+	_sync_osteria_houses()
 	var lanes := _hh_lanes()
 	var houses := []
 	var _real := []
@@ -6460,6 +6520,9 @@ func services_changed() -> void:
 			root.add_child(KilnSmoke.make(str(S.smoke)))
 		if s.has("site"):                                      # a town being founded (T2)
 			_draw_town_site(root, s, mb)
+			continue
+		if s.has("house"):                                     # O1: an osteria house's tables on the piazza, not the building
+			_draw_osteria_front(root, s)
 			continue
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))

@@ -115,12 +115,45 @@ def lampara(parent, rng):
     return B.finish(p, parent, rng)
 
 
+def awning(parent, rng):
+    """A shop awning for over an osteria's door: striped canvas sloping down and out from the wall on two iron
+    arms, with a scalloped valance. Its back edge is on the wall at y = 0 (Blender), front faces -Y."""
+    p = BPart("awning")
+    W, OUT, TOP, DROP = 2.6, 1.3, 2.75, 0.45
+    n = 8
+    for i in range(n):                                          # the canvas, in stripes
+        xa, xb = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n
+        mat = "BldStripeRed" if i % 2 == 0 else "BldLinen"
+        p.grid(mat, [[(xa, 0.0, TOP), (xa, -OUT * 0.5, TOP - DROP * 0.45), (xa, -OUT, TOP - DROP)],
+                     [(xb, 0.0, TOP), (xb, -OUT * 0.5, TOP - DROP * 0.45), (xb, -OUT, TOP - DROP)]], smooth=True)
+        for k in range(2):                                      # the valance: two scallops a stripe
+            xs = xa + (xb - xa) * k / 2
+            xe = xa + (xb - xa) * (k + 1) / 2
+            xm = (xs + xe) / 2
+            p.grid(mat, [[(xs, -OUT, TOP - DROP), (xs, -OUT, TOP - DROP - 0.16)],
+                         [(xm, -OUT, TOP - DROP), (xm, -OUT, TOP - DROP - 0.23)],
+                         [(xe, -OUT, TOP - DROP), (xe, -OUT, TOP - DROP - 0.16)]], smooth=False)
+    p.tone = 0.8
+    rod(p, "BldIron", (-W / 2, 0, TOP + 0.02), (W / 2, 0, TOP + 0.02), 0.025, segs=6)          # the roller on the wall
+    rod(p, "BldIron", (-W / 2 + 0.05, -OUT, TOP - DROP), (W / 2 - 0.05, -OUT, TOP - DROP), 0.018, segs=6)   # the front bar
+    for x in (-W / 2 + 0.06, W / 2 - 0.06):                     # the arms, from low on the wall up to the front bar
+        rod(p, "BldIron", (x, 0, TOP - 0.85), (x, -OUT, TOP - DROP), 0.014, segs=5)
+        p.box("BldIron", (x - 0.04, -0.02, TOP - 0.92), (x + 0.04, 0.0, TOP - 0.78))
+    p.tone = None
+    return B.finish(p, parent, rng)
+
+
 PIECES = [
     ("display_anchovies", display_anchovies, dict(
         desc="Market-table display of anchovies: two shallow wooden trays side by side, the left with rows of small "
              "silver anchovies laid head to tail on coarse salt, the right heaped with fresh anchovies, a lemon and a "
              "sprig of parsley.",
         pivot="centre of the two trays, on the table top (y = 0 is the tray bottom)", ground=False, ao_dist=0.08)),
+    ("awning", awning, dict(
+        desc="A shop awning for over a door: striped red and linen canvas sloping 1.3 m out from the wall on two iron "
+             "arms, a scalloped valance and an iron roller; its top is 2.75 m up, 2.6 m wide.",
+        pivot="the middle of its back edge, on the wall, at ground level (y = 0); it reaches out along +Z",
+        ground=False, ao_dist=0.3)),
     ("lampara", lampara, dict(
         desc="The lamp of an anchovy boat (lampara): a 1.25 m timber pole with an iron bracket, a brass lamp with a "
              "glass chimney under a reflector hood hanging from it. The glass slot BldLampGlass is lit by the game at night.",

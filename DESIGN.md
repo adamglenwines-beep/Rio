@@ -394,6 +394,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
+  wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
+  on the paving in front.
 - **Anchovies and night fishing (v1.214).** Anchovy grounds lie off the coves; an anchovy family on a
   shore plot near one fishes at night from a gozzo with a lampara and brings its catch, a food of its
   own, to the anchovy stall at dawn.

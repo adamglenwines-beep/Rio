@@ -11,6 +11,7 @@ static var cfg := {}
 static var on := true            # uses on or off; kept while the scene is switched
 static var auto := true          # shops and workshops chosen automatically; off in the game (v1.58): the player chooses
 static var choices := []         # the player's own choices (v1.33): {"at": Vector2 (middle of the front), "use": String}
+static var piazza_touch := Callable()   # O1: (house) -> does it touch a piazza or piazzetta? Set by the field, which knows the piazzas
 static var refused := 0          # how many of those choices could not be kept at the last assign
 
 
@@ -161,6 +162,8 @@ static func can(h: Dictionary, use: String) -> String:
 	if Trades.cfg.trades.has(use):                           # a trade (v1.59): the land decides, not the house front
 		return Trades.can(use, float(h.get("shore", INF)), h.get("near", {}))
 	var R: Dictionary = cfg[use]
+	if bool(R.get("needs_piazza", false)) and piazza_touch.is_valid() and not bool(piazza_touch.call(h)):   # O1: an osteria house
+		return str(R.why)
 	if float(h.w) < float(R.min_front):
 		return "its front is too narrow for a %s (%.1f m, needs %.1f m)" % [use, float(h.w), float(R.min_front)]
 	if float(h.get("front_rise", 0.0)) > float(R.max_front_rise):

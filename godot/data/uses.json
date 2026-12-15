@@ -149,6 +149,20 @@
    "colour_name": "wine red",
    "brush": "winemaker"
   },
+  "osteria_house": {
+   "label": "Osteria houses",
+   "colour": [
+    0.62,
+    0.82,
+    0.18
+   ],
+   "ground": "shop",
+   "pick": "An osteria (tables on the piazza, the innkeeper's family above)",
+   "now": "an osteria house",
+   "one": "osteria house",
+   "tip": "Pours the winemakers' wine at tables on the piazza out front, like the osteria building: level 3 families within reach have an osteria. Its own family keeps the inn. Only a house that touches a piazza or a piazzetta.",
+   "colour_name": "lime"
+  },
   "fibre_gatherer": {
    "placeholder": true,
    "label": "Fibre gatherers (placeholder)",
@@ -286,5 +300,53 @@
   "base": 0.6,
   "per_floor": 0.45,
   "service": 1.4
+ },
+ "osteria_house": {
+  "about": "O1 (v1.215): an osteria as a house function. Only a house that touches a piazza or a piazzetta (within touch_m metres of its edge) may take it; `why` is what its card says otherwise. It works like the osteria building (households.json services.osteria): the game keeps an osteria at the piazza's edge in front of the house, drawn as `front` (tables, an awning, pot plants) instead of the building, and the house's own family is the innkeeper. Off: take osteria_house out of play.json functions.",
+  "min_front": 0.0,
+  "max_front_rise": 99.0,
+  "needs_piazza": true,
+  "touch_m": 1.5,
+  "why": "it must touch a piazza or piazzetta",
+  "front": [
+   {
+    "prop": "awning",
+    "along": 0.0,
+    "out": 0.0,
+    "yaw": 0
+   },
+   {
+    "prop": "cafe_set",
+    "along": -1.0,
+    "out": 2.3,
+    "yaw": 15
+   },
+   {
+    "prop": "cafe_set",
+    "along": 1.3,
+    "out": 2.6,
+    "yaw": -20
+   },
+   {
+    "prop": "planter",
+    "along": -2.4,
+    "out": 0.5,
+    "yaw": 0
+   },
+   {
+    "prop": "pot_flowers",
+    "along": 2.5,
+    "out": 0.4,
+    "yaw": 30,
+    "variant": "Petunia"
+   },
+   {
+    "prop": "pot_herbs",
+    "along": -1.9,
+    "out": 3.9,
+    "yaw": 0,
+    "variant": "Rosemary"
+   }
+  ]
  }
 }

@@ -516,6 +516,10 @@ static func _function_tab(field, h: Dictionary, body: VBoxContainer) -> void:
 		if why != "":
 			b.disabled = true
 			b.tooltip_text = why + "\n" + b.tooltip_text
+			if bool((Uses.cfg.get(use, {}) as Dictionary).get("needs_piazza", false)):   # O1: say why on the card itself
+				var wl := _label(body, "%s: %s." % [short.left(1).to_upper() + short.substr(1), why], "quiet", colour("bad"))
+				wl.name = "Why_" + use
+				_wrap(wl)
 
 
 ## After the card is built: the body scrolls if the whole card would not fit between the top bar and

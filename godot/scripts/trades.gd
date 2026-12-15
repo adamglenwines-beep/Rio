@@ -313,6 +313,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			per[h.id] = INF if int(h.get("town", -1)) != int(s.get("town", -1)) else Households.over(dist, at[h.id])   # T2: towns are not linked
 		efforts.append(per)
 		stalls.append({"service": si, "kind": s.kind, "good": cfg.stalls[s.kind].good, "seller": "", "stock": 0, "sold": 0, "carriers": 0,
+			"own": str(s.get("house", "")),                    # O1: an osteria house keeps its own inn
 			"market": Towns.market_of(s.at, services),
 			"staffed": not cfg.stalls[s.kind].has("staff_reach")})
 		for g2 in (cfg.stalls[s.kind].get("also", []) as Array).filter(func(g): return second_goods.has(str(g))):   # F2: a second good on the same stall (tuna on the fish stall): its own counts, the same seller
@@ -351,6 +352,12 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 	for k in stalls.size():
 		if stalls[k].staffed:
 			continue                                         # needs no seller (the wood store)
+		if str(stalls[k].get("own", "")) != "":               # O1: the osteria house's own family is the innkeeper
+			stalls[k].seller = str(stalls[k].own)
+			stalls[k].staffed = true
+			busy[str(stalls[k].own)] = true
+			out.jobs[str(stalls[k].own)] = str(cfg.stalls[stalls[k].kind].job)
+			continue
 		if stalls[k].has("twin"):                             # F2: the same stall, the same seller
 			stalls[k].seller = stalls[stalls[k].twin].seller
 			stalls[k].staffed = stalls[stalls[k].twin].staffed

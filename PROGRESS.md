@@ -3525,6 +3525,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.215 · An osteria house on the piazza (O1)
+
+- `uses.json` `osteria_house` (use, rule, front props); `uses.gd` `piazza_touch` hook; `plot_field.gd`
+  `osteria_front`, `_sync_osteria_houses`, `_draw_osteria_front`; `trades.gd` own innkeeper; card reason
+  line. New model: `awning` (buildings7.py, 192 tris).
+- All rule test files 0 failed; `--o1test` PASS in a window; PC pictures by `--o1pc`.
+- **What got worse / to tune next:** the awning is placed where the line from the piazza's centre meets the
+  house, not over its door; the tables can end up beyond a piazza's low edge wall; few houses touch a piazza
+  in practice (one in the scripted town); the hidden osteria record shares the 3 m gap rule, so a stall
+  cannot stand right beside the tables.
+
 ### v1.214 · Anchovies and the lampara (F4)
 
 - New models (`tools/kit/props/buildings7.py`): `display_anchovies` (5,248 tris, 443 KB) and `lampara`

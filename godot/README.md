@@ -2620,6 +2620,34 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.215 · An osteria house on the piazza (15 Dec 2026; carrying and markets plan, O1)
+
+- **An osteria can now be a house function,** picked on the house's Function tab like any trade. The
+  placeable osteria building stays as it was.
+- **Only a house that touches a piazza or a piazzetta** (within 1.5 m of its edge) is offered it. Any
+  other house has the button held down, and its card says in red "Osteria: it must touch a piazza or
+  piazzetta."
+- **Its colour is lime green,** which no other trade uses (Claude's pick).
+- **Out the front, on the paving:** a striped awning on the house wall (a new model), two café tables with
+  chairs (the kit's `cafe_set`), a planter and pot plants.
+- **It works like the placeable osteria** (Claude's pick): it pours the winemakers' wine and serves the
+  level 3 "osteria in reach" need with the same reach (260). The difference is that the house's own
+  family keeps the inn, so it needs no plain home nearby for an innkeeper. (In the game this is an
+  invisible osteria kept at the piazza's edge in front of the house; it comes and goes with the function.)
+- **How it looks** (PC renderer, `docs/progress/v1.215/pc/`): on the piazzetta it looks right, a lime
+  house with its striped awning and two tables with green chairs on the paving below its windows. On the
+  main piazza the house was a bare stone one at level 1, so the awning hangs over a window rather than a
+  door, and the tables sit a step away beyond the piazza's low edge wall. From above both read clearly.
+- In the scripted town only one built house touches the main piazza (a fishing house); the test turned
+  it into an osteria house. No family there was at level 3 yet on day 40, so it poured no wine that day;
+  the rule test shows it pouring and its own family as innkeeper.
+- Fixed while testing: after loading a save, the piazza check pointed at the old game field.
+- Off switch: take `osteria_house` out of `play.json` functions.
+- Tests: `tests/osteria_house_test.gd` (11 checks). Window test `--o1test`: the Function tab and the
+  osteria button by real clicks on a piazza house and a piazzetta house, and on a far house (button held
+  down, the reason shown). The piazzetta was placed by the game's own piazzetta function (B1's tool).
+- `godot-web/index.pck` is 70105892 bytes of the 104,857,600 allowed.
+
 ## v1.214 · Anchovies and the lampara (15 Dec 2026; carrying and markets plan, F4)
 
 - **Anchovy grounds** are new spots in the sea, marked on the map in magenta like the shellfish beds
