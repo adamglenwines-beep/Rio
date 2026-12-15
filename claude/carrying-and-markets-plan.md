@@ -935,7 +935,7 @@ rules.
     10 tuna.
   - Claude's reading: tuna is the only deep-water fish for now; the data should allow a second one later.
 
-- [ ] **F3 · Upgrade requirements and boats.**
+- [x] **F3 · Upgrade requirements and boats.** (v1.213)
   - Level 1 to 2 takes a free gozzo from the town's boats; no boatyard needed. No free gozzo is a hard stop: the
     Upgrade button cannot be pressed.
   - Level 2 to 3 and 3 to 4 need a boatyard in the town and a berth deep enough for a leudo (Part H's water depth

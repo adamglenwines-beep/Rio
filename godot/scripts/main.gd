@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.212 · Leudos and tuna"
+const VERSION := "v1.213 · A fishing house's boats on its card"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -584,7 +584,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1957,6 +1957,8 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--f3test" and field:                       # plan F3 (v1.213): with --freshstart --freshdays=N, in a window: a fishing house's boat requirements on its card, by clicks
+			_f3_test()
 		if arg == "--f2test" and field:                       # plan F2 (v1.212): with --freshstart --freshdays=N, in a window: a fishing house's card by a click, and its boats
 			_f2_test()
 		if arg == "--f1test" and field:                       # plan F1 (v1.211): with --freshstart --freshdays=N, in a window: the fish chain opened through Production, by clicks
@@ -11499,6 +11501,131 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan F3 (v1.213): a fishing house's upgrade requirements. --f3shots=<prefix>.
+func _f3_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--f3shots="):
+			for i in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f3shots=") + tag + ".png")
+
+
+## The fishing house's card as the player sees it after a click: its text, the button, and the boat lines.
+func _f3_card(h: Dictionary) -> Dictionary:
+	var t := await _ct_card(h.m, float(h.floors) * 3.0, 40.0)
+	var ub := field.picker.find_child("UpgradeHouse", true, false) as Button
+	var lines := {}
+	for k in ["free", "boatyard", "berth"]:
+		var l := field.picker.find_child("Need_" + k, true, false) as Label
+		if l != null:
+			lines[k] = [l.text, l.get_theme_color("font_color")]
+	var fl := field.picker.find_child("FleetLine", true, false) as Label
+	return {"text": t, "button": ub, "disabled": ub == null or ub.disabled, "lines": lines, "fleet": fl.text if fl != null else ""}
+
+
+func _f3_test() -> void:
+	if Engine.has_meta("f3_done"):
+		return
+	Engine.set_meta("f3_done", true)
+	var tag := "F3 test: "
+	var ok := true
+	for i in 10:
+		await get_tree().process_frame
+	field.refresh(false)
+	var tid: int = Towns.active
+	var bk: Dictionary = field.boat_book(tid)
+	var by_level := {}
+	for h in field.plots.houses:
+		if h.kind != "annex" and str(h.get("use", "home")) == "fishing" and int(h.get("town", -1)) == tid:
+			var lv: int = field.households.house_level_of(field.house_id(h))
+			if not by_level.has(lv):
+				by_level[lv] = h
+	print(tag, "fishing houses of %s at levels %s; the town owns %s" % [str(Towns.book(tid).name), str(by_level.keys()), str(Boatyard.fleet(bk))])
+	# 1. level 1 -> 2: a free gozzo, or a hard stop
+	var h1 = by_level.get(1, null)
+	if h1 == null and by_level.has(2):                        # none at level 1: a level 2 house is dropped to 1 first (the drop rule, test only)
+		h1 = by_level[2]
+		print(tag, "(no fishing house at level 1: the test drops one from level 2 -> '%s')" % field.drop_house_level(field.house_id(h1)))
+	var id1: String = field.house_id(h1)
+	var used: Dictionary = field.boats_used(tid)
+	var keep := int(Boatyard.fleet(bk).get("gozzo", 0))
+	bk.boats["gozzo"] = int(used.get("gozzo", 0))             # every gozzo of the town at work: none free
+	Upgrades.ready[id1] = {"level": 2, "n": 1}                 # the test says the families are ready (their needs are another chunk's)
+	var c1 := await _f3_card(h1)
+	print(tag, "level 1 house, no gozzo free, card opened by a click: boats line '%s'; requirement %s; Upgrade button %s" % [c1.fleet, str(c1.lines.get("free", ["(none)"])[0]), "held down" if c1.disabled else "PRESSABLE"])
+	ok = ok and c1.lines.has("free") and str(c1.lines.free[0]).begins_with("✗") and c1.disabled
+	await _f3_shot("1-needs-a-free-gozzo")
+	if c1.button != null:
+		await _in_click((c1.button as Button).get_global_rect().get_center())
+		for i in 6:
+			await get_tree().process_frame
+	ok = ok and field.households.house_level_of(id1) == 1
+	print(tag, "the held-down button clicked: the house stays at level %d" % field.households.house_level_of(id1))
+	var why_pay := field._pay_upgrade({"house": id1, "floor": 0, "house_families": 1}, 2) if Upgrades.may(id1, 2) else false
+	Upgrades.approve(id1)
+	var paid1: bool = field._pay_upgrade({"house": id1, "floor": 0, "house_families": 1}, 2)
+	print(tag, "the rule itself, approved, with no gozzo free: %s ('%s')" % ["MOVED UP" if paid1 else "refused", str(field.upgrade_short.get(tid, ""))])
+	ok = ok and not paid1 and str(field.upgrade_short.get(tid, "")).contains("free gozzo")
+	Boatyard.add(bk, "gozzo", 1)                               # one gozzo comes free
+	Upgrades.ready[id1] = {"level": 2, "n": 1}
+	var c1b := await _f3_card(h1)
+	print(tag, "with one gozzo free the card says '%s'; Upgrade button %s" % [str(c1b.lines.get("free", ["(none)"])[0]), "held down" if c1b.disabled else "can be pressed"])
+	ok = ok and str(c1b.lines.get("free", [""])[0]).begins_with("✓") and not c1b.disabled
+	await _f3_shot("2-a-free-gozzo")
+	var g_before := int(Boatyard.fleet(bk).get("gozzo", 0))
+	Upgrades.approve(id1)
+	var paid2: bool = field._pay_upgrade({"house": id1, "floor": 0, "house_families": 1}, 2)
+	if paid2:
+		field.households.house_levels[id1] = 2
+	field.refresh(false)
+	print(tag, "the upgrade to level 2: %s; the town's gozzos %d -> %d (the house now sails 2 of them: no boat vanishes at this step); card line now '%s'" % ["paid" if paid2 else "REFUSED: " + str(field.upgrade_short.get(tid, "")), g_before, int(Boatyard.fleet(bk).get("gozzo", 0)), Trades.fleet_words("fishing", 2)])
+	ok = ok and paid2 and int(Boatyard.fleet(bk).get("gozzo", 0)) == g_before
+	# 2. level 2 -> 3: a boatyard, a berth for a leudo, and the leudo built
+	Upgrades.ready[id1] = {"level": 3, "n": 2}
+	var c2 := await _f3_card(h1)
+	var parts := PackedStringArray()
+	for k in c2.lines:
+		parts.append("%s" % str(c2.lines[k][0]))
+	print(tag, "level 2 house, card by a click: %s; Upgrade button %s" % [" | ".join(parts), "held down" if c2.disabled else "can be pressed"])
+	ok = ok and c2.lines.has("boatyard") and (c2.lines.has("berth") or not field.berths_on)
+	await _f3_shot("3-needs-for-a-leudo")
+	var berth_met: bool = str(c2.lines.get("berth", ["✓"])[0]).begins_with("✓")
+	if not berth_met:
+		print(tag, "(the town's berths are too shallow for a leudo, so the test switches the berth rule off to go on: Test tools, Berths)")
+		field.berths_on = false
+	var b := Towns.book(tid)
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 40
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 40
+	b.purse = int(b.purse) + 100
+	for g in field.upgrade_cost_in(tid, 3):
+		b.stock[g] = int(b.stock.get(g, 0)) + int(field.upgrade_cost_in(tid, 3)[g])
+	var w0 := int(b.stock.get("wood", 0))
+	var p0 := int(b.purse)
+	var g0 := int(Boatyard.fleet(bk).get("gozzo", 0))
+	Upgrades.approve(id1)
+	var paid3: bool = field._pay_upgrade({"house": id1, "floor": 0, "house_families": 2}, 3)
+	if paid3:
+		field.households.house_levels[id1] = 3
+	field.refresh(false)
+	var lw := int(field.upgrade_cost_in(tid, 3).get("wood", 0))
+	print(tag, "the upgrade to level 3: %s; wood %d -> %d (%d for the leudo, %d for the house), coin %d -> %d; the town's gozzos %d -> %d (the old one is broken up, not given back)" % ["paid" if paid3 else "REFUSED: " + str(field.upgrade_short.get(tid, "")), w0, int(b.stock.get("wood", 0)), int(field.fleet_cost("fishing", 3).wood), lw, p0, int(b.purse), g0, int(Boatyard.fleet(bk).get("gozzo", 0))])
+	ok = ok and paid3 and int(Boatyard.fleet(bk).get("gozzo", 0)) == g0 - 1 and w0 - int(b.stock.get("wood", 0)) == int(field.fleet_cost("fishing", 3).wood) + lw
+	var c3 := await _f3_card(h1)
+	print(tag, "its card now: '%s'" % c3.fleet)
+	ok = ok and str(c3.fleet).contains("1 gozzo and 1 leudo")
+	field.close_picker()
+	await _ss_view(field.shore_point(h1.m) if field.shore_point(h1.m) != null else h1.m, 45.0, 210.0, -30.0)
+	await _f3_shot("4-the-house-and-its-leudo")
+	# 3. a drop: the leudo turns back into a gozzo
+	var g1 := int(Boatyard.fleet(bk).get("gozzo", 0))
+	var dw: String = field.drop_house_level(id1)
+	print(tag, "the house drops from level 3 to %d ('%s'): the town's gozzos %d -> %d (the leudo turned back into a gozzo, for free); card line '%s'" % [field.households.house_level_of(id1), dw, g1, int(Boatyard.fleet(bk).get("gozzo", 0)), Trades.fleet_words("fishing", field.households.house_level_of(id1))])
+	ok = ok and int(Boatyard.fleet(bk).get("gozzo", 0)) == g1 + 1 and field.households.house_level_of(id1) == 2
+	field.berths_on = true
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
 
 
 ## Plan F2 (v1.212): the biggest fishing house of the scripted town, clicked as a player does; its card's

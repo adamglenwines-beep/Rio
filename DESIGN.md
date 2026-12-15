@@ -394,6 +394,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
+  boatyard and a berth deep enough for a leudo, which the boatyard builds as part of the cost; the old
+  gozzo is broken up. A drop turns a leudo back into a gozzo.
 - **Leudos and tuna (v1.212).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 leudo, 2 leudos. A leudo catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.

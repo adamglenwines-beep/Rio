@@ -642,7 +642,8 @@ func households_town() -> Dictionary:
 		_real.append(hi)
 		# one family per home floor; the ground floor is not a home in a house of two floors or more (as in growth.gd)
 		var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
-		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h)})
+		house_fn[house_id(h)] = str(h.get("use", "home"))         # F3
+		houses.append({"id": house_id(h), "at": h.m, "y": float(h.get("floor_y", 0.0)) if hill else 0.0, "home_floors": homes, "function": h.get("use", "home"), "near": _near_with_landing(h), "level": households.house_level_of(house_id(h)) if Households.ladder() else homes})   # F3: the fishing house's boats follow its level
 	house_town = {}
 	if Play.on:                                              # F1: every house carries the town it was approved for
 		for k in houses.size():
@@ -8002,6 +8003,80 @@ func other_food_lines() -> String:
 	return t
 
 
+var house_fn := {}                       # F3: house id -> its function, for the upgrade's boat requirements
+
+
+## F3 (v1.213): what a house of this function needs, for its boats, to move up to `level` in town `tid`:
+## [{"key", "words", "met"}], [] if nothing (trades.json fleet.upgrade).
+func fleet_needs(tid: int, function: String, level: int) -> Array:
+	var U: Dictionary = Trades.fleet_upgrade(function, level)
+	if U.is_empty():
+		return []
+	var W: Dictionary = Trades.cfg.trades[function].fleet.words
+	var out := []
+	if U.has("free"):
+		var kind := str(U.free)
+		var spare: int = Boatyard.spare(boat_book(tid), kind, boats_used(tid)) if Boatyard.on else 1
+		out.append({"key": "free", "met": spare > 0, "words": (str(W.free_ok) if spare > 0 else str(W.free)) % maxi(0, spare)})
+	if bool(U.get("boatyard", false)):
+		var has := services.any(func(sv): return str(sv.kind) == "boatyard" and int(sv.get("town", 0)) == tid and not sv.has("site"))
+		out.append({"key": "boatyard", "met": has, "words": str(W.boatyard_ok) if has else str(W.boatyard)})
+	if U.has("berth") and berths_on and land == "island":
+		var B := berths_of(tid)
+		var need := Routes.depth_need(str(U.berth))
+		var deep := int(B.by.get(str(U.berth), 0)) > 0
+		out.append({"key": "berth", "met": deep, "words": (str(W.berth_ok) % Routes._m(float(B.deepest))) if deep else (str(W.berth) % [Routes._m(need), Routes._m(float(B.deepest))])})
+	return out
+
+
+## F3: what the boatyard charges for the boat this upgrade builds: {"wood": n, "coin": n}, or {}.
+func fleet_cost(function: String, level: int) -> Dictionary:
+	var U: Dictionary = Trades.fleet_upgrade(function, level)
+	if not U.has("build") or not Boatyard.on:
+		return {}
+	var C: Dictionary = Boatyard.cfg.build.get(str(U.build), {})
+	return {"wood": int(C.get("wood", 0)), "coin": int(C.get("coin", 0))}
+
+
+## F3: after a house of this function moved up to `level`: the town's old boats that go with it, for good.
+func fleet_upgraded(tid: int, function: String, level: int) -> void:
+	var U: Dictionary = Trades.fleet_upgrade(function, level)
+	for k in U.get("vanish", {}):
+		if Boatyard.on:
+			Boatyard.add(boat_book(tid), str(k), -int(U.vanish[k]))
+
+
+## F3: a house of this function drops from level `from` to `to`: the boats follow (a leudo it no longer
+## has becomes a gozzo of the town's, for free). Returns {kind: boats given to the town}.
+func fleet_dropped(tid: int, function: String, from: int, to: int) -> Dictionary:
+	var a: Dictionary = Trades.fleet_of(function, from).get("boats", {})
+	var b: Dictionary = Trades.fleet_of(function, to).get("boats", {})
+	var given := {}
+	if a.is_empty():
+		return given
+	var into: Dictionary = Trades.cfg.trades[function].fleet.get("drop", {}).get("turns_into", {})
+	for k in a:
+		var gone := int(a[k]) - int(b.get(k, 0))
+		if gone > 0 and into.has(k):
+			given[str(into[k])] = int(given.get(str(into[k]), 0)) + gone
+	for k in given:
+		if Boatyard.on:
+			Boatyard.add(boat_book(tid), str(k), int(given[k]))
+	return given
+
+
+## F3: a house drops one level (no rule of the game does this yet; a test and Test tools can). "" or why not.
+func drop_house_level(id: String) -> String:
+	var hl: int = households.house_level_of(id)
+	if hl <= 1:
+		return "This house is at level 1."
+	var tid := int(house_town.get(id, 0))
+	households.house_levels[id] = hl - 1
+	fleet_dropped(tid, str(house_fn.get(id, "home")), hl, hl - 1)
+	refresh(false)
+	return ""
+
+
 ## A family is ready to move up a level (G7): its town pays the level's materials from its
 ## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
@@ -8011,10 +8086,24 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
 		return false
 	var cost := Towns.trim(upgrade_cost_in(tid, level), tid)   # G8: the town's perks; M4: lime for the plaster; S5: tiles or slate
-	if cost.is_empty() or not Towns.on:
+	var fn := str(house_fn.get(str(fam.house), "home"))
+	var unmet := PackedStringArray()                           # F3: a fishing house's boats
+	for n in fleet_needs(tid, fn, level):
+		if not bool(n.met):
+			unmet.append(str(n.words).left(1).to_lower() + str(n.words).substr(1))
+	if not unmet.is_empty():
+		upgrade_short[tid] = str(Trades.cfg.trades[fn].fleet.words.short) % [level, "; ".join(unmet)]
+		return false
+	var fc := fleet_cost(fn, level)
+	if int(fc.get("wood", 0)) > 0:
+		cost = cost.duplicate()
+		cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
+	if (cost.is_empty() and fc.is_empty()) or not Towns.on:
+		fleet_upgraded(tid, fn, level)
 		return true
 	var b := Towns.book(tid)
 	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0)) if Households.ladder() else 0   # overnight 1: the builders' wages, once per house
+	coin += int(fc.get("coin", 0))
 	if coin > int(b.purse):
 		upgrade_short[tid] = "A house is ready for level %d, but its builders want %d coin and %s has %d." % [level, coin, str(b.name), int(b.purse)]
 		return false
@@ -8027,6 +8116,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 			Records.note(tid, g, "homes", int(cost[g]))
 		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
 		upgrade_short.erase(tid)
+		fleet_upgraded(tid, fn, level)
 		return true
 	upgrade_short[tid] = ("A house is ready for level %d, but %s." if Households.ladder() else "A family is ready for level %d, but %s.") % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
 	return false

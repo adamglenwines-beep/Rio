@@ -231,7 +231,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	title.add_theme_font_size_override("font_size", int(GameUI.cfg.sizes.heading) + 5)
 	var tname := str(Towns.book(tid).name) if Towns.on else ""
 	_wrap(_label(names, str(W("sub")) % [tname if tname != "" else "Borgo", level, int(h.floors), "" if int(h.floors) == 1 else "s", homes, "y" if homes == 1 else "ies"], "quiet"))
-	var fleet_line := Trades.fleet_words(str(h.get("use", "home")), homes)   # F2: a fishing house's boats
+	var fleet_line := Trades.fleet_words(str(h.get("use", "home")), level if Households.ladder() else homes)   # F2: a fishing house's boats
 	if fleet_line != "":
 		var fll := _label(names, fleet_line, "quiet")
 		fll.name = "FleetLine"
@@ -264,6 +264,9 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		btxt = str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.top) % level
 	elif level >= top:
 		btxt = str(W("top")) % level
+	elif ready and field.fleet_needs(tid, str(h.get("use", "home")), level + 1).any(func(n): return not bool(n.met)):   # F3
+		btxt = str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.banner) % (level + 1)
+		bkey = "banner_wait"
 	elif ready:
 		btxt = str(W("ready_auto" if Upgrades.auto else "ready")) % (level + 1)
 	else:
@@ -320,9 +323,15 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	else:
 		_function_tab(field, h, body)
 	# --- the next level's cost, the ladder, automatic, Upgrade
+	var fleet_blocked := false
 	if level < top and Play.on:
 		var cost: Dictionary = Towns.trim(field.upgrade_cost_in(tid, level + 1), tid) if Towns.on else field.upgrade_cost_in(tid, level + 1)
 		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var fc: Dictionary = field.fleet_cost(str(h.get("use", "home")), level + 1)   # F3: the boatyard builds the leudo as part of the upgrade
+		if int(fc.get("wood", 0)) > 0:
+			cost = cost.duplicate()
+			cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
+		coin += int(fc.get("coin", 0))
 		var cbox := VBoxContainer.new()
 		cbox.name = "CostBox"
 		box.add_child(cbox)
@@ -346,6 +355,21 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 				short.append(str(W("coin")))
 		if not short.is_empty():
 			_wrap(_label(cbox, str(W("short")) % " and ".join(short), "quiet", colour("bad"))).name = "Short"
+		var fneeds: Array = field.fleet_needs(tid, str(h.get("use", "home")), level + 1)   # F3: the boats' requirements, red until met
+		if not fneeds.is_empty() or not fc.is_empty():
+			var FW: Dictionary = Trades.cfg.trades[str(h.get("use", "home"))].fleet.words
+			var fbox := VBoxContainer.new()
+			fbox.name = "FleetNeeds"
+			cbox.add_child(fbox)
+			_label(fbox, str(FW.needs_head), "heading")
+			for n in fneeds:
+				var nl := _label(fbox, ("✓  " if bool(n.met) else "✗  ") + str(n.words), "quiet", colour("good") if bool(n.met) else colour("bad"))
+				nl.name = "Need_" + str(n.key)
+				_wrap(nl)
+				if not bool(n.met):
+					fleet_blocked = true
+			if not fc.is_empty():
+				_wrap(_label(fbox, str(FW.build) % [int(fc.wood), int(fc.coin)], "quiet"))
 	box.add_child(ladder(level, Households.top_level()))
 	if level < top and Play.on:
 		var auto := CheckBox.new()
@@ -374,8 +398,12 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 			field._fill_picker())
 		ub.name = "UpgradeHouse"
 		ub.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		GameUI.style_button(ub, ready)
-		if ready:
+		GameUI.style_button(ub, ready and not fleet_blocked)
+		if ready and fleet_blocked:                             # F3: a hard stop: the button cannot be pressed
+			ub.text = " %s " % (str(W("button")) % (level + 1))
+			ub.disabled = true
+			ub.tooltip_text = "The fishing house's boats are not ready: see the red lines above."
+		elif ready:
 			ub.text = " %s " % (str(W("button")) % (level + 1))
 		else:
 			ub.text = " %s " % (str(W("button_wait")) % [level + 1, missing, "" if missing == 1 else "s"])

@@ -3525,6 +3525,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.213 · A fishing house's boats on its card (F3)
+
+- `trades.json` fleet `upgrade` (free, boatyard, berth, build, vanish) and `drop`; `trades.gd`
+  `fleet_upgrade`, `fleet_of(trade, level, families)`; `plot_field.gd` `fleet_needs`, `fleet_cost`,
+  `fleet_upgraded`, `fleet_dropped`, `drop_house_level`, the check in `_pay_upgrade`; card lines,
+  banner and the held-down button.
+- All rule test files 0 failed; `--f3test` PASS in a window.
+- **What got worse / to tune next:** the scripted town's fishing houses stop at level 2 (berths 3.1 m,
+  a leudo needs 3.5 m), so less tuna and fewer level 3 homes there; the fresh-start script may want a pier
+  step. Nothing lowers a house's level, so the drop rule is only reached by the test.
+
 ### v1.212 · Leudos and tuna (F2)
 
 - `trades.json` fishing `fleet` (boats by families, crew, catch, level_most 4, words), tuna good, the fish

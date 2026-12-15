@@ -2620,6 +2620,33 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.213 · A fishing house's boats on its card (15 Dec 2026; carrying and markets plan, F3)
+
+- **Level 1 to 2 needs a free gozzo** of the town's (no boatyard needed). With none free the card shows
+  "✗ Needs a free gozzo (the town has 0 free)" in red, the banner says the boats are not ready, and the
+  Upgrade button cannot be pressed.
+- **Level 2 to 3 and 3 to 4 need a boatyard in the town and a berth deep enough for a leudo** (3.5 m of
+  water, Part H's depth rule). The boatyard builds the leudo as part of the upgrade: 10 wood and 20 coin
+  on top of the level's cost. The lines go green when met.
+- **The house's boats follow its level,** not its families: a level 3 house has a gozzo and a leudo even
+  while its third family has yet to come (the leudo sails once two families can crew it).
+- **Old boats vanish on upgrade:** at level 3 and 4 one of the town's gozzos is broken up, not given back.
+- **If a house drops a level, its boats drop with it:** a leudo turns back into a gozzo of the town's,
+  for free (tested: 5 gozzos -> 6). Nothing in the game lowers a house's level yet; the rule waits for
+  that (a question for Adam).
+- Free boats already show on the top bar (each kind as free of total, since Part T).
+- The third food a level 3 house needs is left to come from another town or from trade: no rule gives
+  it one.
+- **What it changes:** in the scripted town every fishing house now stops at level 2 by day 60, because
+  its deepest berth has 3.1 m of water. Before this version it had houses at level 3 and 4. A town needs a
+  pier or a deeper dock for leudos.
+- Off switch: `fleet.upgrade` in `data/trades.json` (remove a level's entry), or `--nofleet` for all of
+  Part F's fleet.
+- Window test `--f3test`: the card opened by real clicks on the house, the held-down button clicked (the
+  house stays at level 1). The families' readiness was set by the test, and the payment was asked of the
+  game's own upgrade rule. Pictures: `docs/progress/v1.213/`.
+- `godot-web/index.pck` is 69835996 bytes of the 104,857,600 allowed.
+
 ## v1.212 · Leudos and tuna (15 Dec 2026; carrying and markets plan, F2)
 
 - **Fishing houses stop at level 4.** Other houses keep level 5. The card of a level 4 fishing house says

@@ -16,9 +16,16 @@
     "about": "F2 (v1.212): a fishing house's boats change with the number of its families (its level), and it stops at level_most. by_families: the boats of a house of 1, 2, 3, 4 families. crew: families to a boat. catch: what one boat brings a day; fish stays `feeds` for each family (a leudo's 10 are its two crew families' 5 each, and a beached gozzo still brings feeds_no_dock), so only goods other than fish are read from here: 5 tuna a leudo. A second deep-water fish later is one more key under leudo. The house's gozzos are the town's boats (boatyard.json); a leudo is the house's own. on: false, or the flag --nofleet, = a gozzo for every family, level 5 and no tuna, as before.",
     "on": true,
     "level_most": 4,
+    "upgrade": {
+     "about": "F3 (v1.213): what a fishing house needs to move up to each level, besides its families' needs and the level's cost. free: a boat of this kind the town has free (not fishing, on a route, at a camp or away), or the Upgrade button cannot be pressed; no boatyard needed. boatyard: the town must have a boatyard. berth: the town must have a berth deep enough for this boat (Part H's depth rule, routes.json depth). build: the boatyard builds this boat as part of the upgrade, at its boatyard.json cost (wood and coin). vanish: the town's boats of these kinds that go with the upgrade, for good (the house's old gozzo is broken up, not given back).",
+     "2": {"free": "gozzo"},
+     "3": {"boatyard": true, "berth": "leudo", "build": "leudo", "vanish": {"gozzo": 1}},
+     "4": {"boatyard": true, "berth": "leudo", "build": "leudo", "vanish": {"gozzo": 1}}
+    },
+    "drop": {"about": "F3: when a fishing house drops a level its boats follow the table; a leudo it no longer has turns back into a gozzo of the town's, for free. A gozzo it no longer needs is simply free again (Claude's pick).", "turns_into": {"leudo": "gozzo"}},
     "words": {"top": "This fishing house is at level %d, the highest a fishing house reaches: two leudos and their crews.",
      "boats": {"gozzo": ["gozzo", "gozzos"], "leudo": ["leudo", "leudos"]},
-     "line": "Its boats: %s.", "tuna": "Each leudo also brings %d tuna a day."},
+     "line": "Its boats: %s.", "needs_head": "A fishing house's boats", "banner": "Ready for level %d, but its boats are not", "free": "Needs a free gozzo (the town has %d free)", "free_ok": "A free gozzo: the town has %d", "boatyard": "Needs a boatyard in the town", "boatyard_ok": "A boatyard in the town", "berth": "Needs a berth with %s m of water for a leudo (the deepest has %s m)", "berth_ok": "A berth deep enough for a leudo (%s m)", "build": "The boatyard builds the leudo: %d wood and %d coin", "short": "A fishing house is ready for level %d, but: %s.", "tuna": "Each leudo also brings %d tuna a day."},
     "by_families": {"1": {"gozzo": 1}, "2": {"gozzo": 2}, "3": {"gozzo": 1, "leudo": 1}, "4": {"leudo": 2}},
     "crew": {"gozzo": 1, "leudo": 2},
     "catch": {"gozzo": {"fish": 5}, "leudo": {"fish": 10, "tuna": 5}}
