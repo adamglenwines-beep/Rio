@@ -88,60 +88,148 @@ func _col(a: Array) -> Color:
 	return Color(a[0], a[1], a[2], a[3] if a.size() > 3 else 1.0)
 
 
-## Live goods L1: the loads on the move, as green arrows along the ways they take: joined where lines share
-## a stretch, side by side where they go opposite ways, a thin dark rim, and no number (Track has the rules).
+## Live goods L1: the loads on the move, as arrows along the ways they take: joined where lines share a
+## stretch, side by side where they go opposite ways, a thin bright line with a pale edge and a faint dark
+## outline, small dark chevrons along it, one large head where it arrives, coloured by how quick the trip
+## is (Track has the rules), and a soft white outline round the buildings the goods go to. No number on it.
 func _lines(C: Dictionary) -> void:
 	if _line_mat == null:
 		_line_mat = _flat_mat(5)
 		_edge_mat = _flat_mat(4)
+	for ln in last.lines:                                     # how hard each trip is, one way, on the ground really walked
+		var p: PackedVector2Array = ln.path
+		if bool(ln.get("sea", false)):
+			ln["effort"] = 0.0
+			continue
+		var ys := PackedFloat32Array()
+		for q in p:
+			ys.append(maxf(0.0, PlotField.height(q.x, q.y)))
+		ln["effort"] = Track.effort_of(p, ys)
+		var flat := Track.effort_of(p, PackedFloat32Array())
+		ln["climb_share"] = (float(ln.effort) - flat) / maxf(float(ln.effort), 0.01)
 	var mb := MeshBuilder.new()
-	var col := _col(C.colours.line)
+	var cols := {"quick": _col(C.colours.quick), "slow": _col(C.colours.slow), "very_slow": _col(C.colours.very_slow)}
+	var pale := _col(C.colours.pale)
 	var edge := _col(C.colours.edge)
+	var chev := _col(C.colours.chevron)
 	var e := float(C.edge)
+	var pw := float(C.pale)
 	var fl := Track.flows(last.lines)
 	var rib := Track.ribbons(fl)
 	last["flows"] = fl
 	last["ribbons"] = rib
 	var y_of := func(p: Vector2, sea: bool) -> float:
 		return float(C.sea_y) if sea else maxf(0.0, PlotField.height(p.x, p.y)) + float(C.line_y)
-	for r in rib:
-		var sea := bool(r.sea)
-		var q := [r.p0, r.p1, r.p2, r.p3]
-		var P := []
-		for p in q:
-			P.append(Vector3(p.x, y_of.call(p, sea), p.y))
+	var band := func(r: Dictionary, grow: float, lift: float, col: Color, layer: String) -> void:
 		var d: Vector2 = r.dir
-		var sd := Vector2(d.y, -d.x) * e
-		var dd := d * e * 0.5
-		var Q := [q[0] - sd - dd, q[1] + sd - dd, q[2] + sd + dd, q[3] - sd + dd]
-		var E := []
-		for p in Q:
-			E.append(Vector3(p.x, y_of.call(p, sea) - 0.02, p.y))
-		mb.quad("edge", E[0], E[1], E[2], E[3], Vector3.UP, edge)
-		mb.quad("line", P[0], P[1], P[2], P[3], Vector3.UP, col)
+		var sd := Vector2(d.y, -d.x) * grow
+		var dd := d * grow * 0.5
+		var Q := [(r.p0 as Vector2) - sd - dd, (r.p1 as Vector2) + sd - dd, (r.p2 as Vector2) + sd + dd, (r.p3 as Vector2) - sd + dd]
+		var P := []
+		for q in Q:
+			P.append(Vector3(q.x, y_of.call(q, bool(r.sea)) + lift, q.y))
+		mb.quad(layer, P[0], P[1], P[2], P[3], Vector3.UP, col)
+	for r in rib:                                             # outline, then the pale edge, then the line
+		band.call(r, pw + e, -0.03, edge, "edge")
+	for r in rib:
+		band.call(r, pw, -0.015, pale, "edge")
+	for r in rib:
+		band.call(r, 0.0, 0.0, cols.get(str(r.pace), cols.quick), "line")
+	var ch := Track.chevrons(rib)
+	last["chevrons"] = ch
+	var cs := float(C.chevron)
+	for c in ch:                                              # a small dark V pointing the way
+		var d: Vector2 = c.dir
+		var left := Vector2(d.y, -d.x)
+		var half := minf(cs * 0.6, float(c.w) * 0.46)
+		var at: Vector2 = c.at
+		var y := float(y_of.call(at, bool(c.sea))) + 0.01
+		var tip := at + d * cs * 0.35
+		var arm := cs * 0.34
+		for sgn in [1.0, -1.0]:
+			var back: Vector2 = at - d * cs * 0.35 + left * half * float(sgn)
+			var n: Vector2 = Vector2(-(tip - back).y, (tip - back).x).normalized() * arm * 0.5
+			mb.quad("line", Vector3(back.x - n.x, y, back.y - n.y), Vector3(back.x + n.x, y, back.y + n.y), Vector3(tip.x + n.x, y, tip.y + n.y), Vector3(tip.x - n.x, y, tip.y - n.y), Vector3.UP, chev)
 	var hd := Track.heads(last.lines, rib)
 	last["heads"] = hd
-	for h in hd:
+	var L := float(C.arrow)
+	var half_w := float(C.head_wide)
+	for h in hd:                                              # one large head where the goods arrive, much wider than the line
 		var d: Vector2 = h.dir
 		var left := Vector2(d.y, -d.x)
-		var c: Vector2 = (h.at as Vector2) + left * float(h.off)
-		var half := minf(float(C.head_wide) * float(h.w), minf(1.45 - float(h.off), float(h.off)))
-		var L := float(C.arrow)
-		var tip := c + d * L * 0.5
-		var bl := c - d * L * 0.5 + left * half
-		var br := c - d * L * 0.5 - left * half
-		var y := float(y_of.call(c, bool(h.sea)))
-		var T := Vector3(tip.x, y + 0.01, tip.y)
-		var A := Vector3(bl.x, y + 0.01, bl.y)
-		var B := Vector3(br.x, y + 0.01, br.y)
-		var ee := e * 1.4
-		mb.tri("edge", T + Vector3(d.x, 0, d.y) * ee, A + Vector3(left.x - d.x, 0, left.y - d.y) * ee, B + Vector3(-left.x - d.x, 0, -left.y - d.y) * ee, Vector3.UP, edge)
+		var tip: Vector2 = (h.at as Vector2) + left * float(h.off)
+		var base := tip - d * L
+		var y := float(y_of.call(tip, bool(h.sea))) + 0.02
+		var col: Color = cols.get(str(h.pace), cols.quick)
+		var T := Vector3(tip.x, y, tip.y)
+		var A := Vector3(base.x + left.x * half_w, y, base.y + left.y * half_w)
+		var B := Vector3(base.x - left.x * half_w, y, base.y - left.y * half_w)
+		var g := pw + e
+		mb.tri("edge", T + Vector3(d.x, 0, d.y) * g * 1.6, A + Vector3(left.x - d.x, 0, left.y - d.y) * g, B + Vector3(-left.x - d.x, 0, -left.y - d.y) * g, Vector3.UP, edge)
+		mb.tri("edge", T + Vector3(d.x, 0, d.y) * pw * 1.6, A + Vector3(left.x - d.x, 0, left.y - d.y) * pw * 0.8, B + Vector3(-left.x - d.x, 0, -left.y - d.y) * pw * 0.8, Vector3.UP, pale)
 		mb.tri("line", T, A, B, Vector3.UP, col)
+	_in_use(C, mb)
 	var mi := MeshInstance3D.new()
 	mi.name = "Lines"
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.mesh = mb.commit({"line": _line_mat, "edge": _edge_mat})
 	add_child(mi)
+
+
+## Live goods L1: a soft white outline round each store house, stall and workshop a line goes to (and each
+## store house a line leaves), so the places in use stand out.
+func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
+	var ends := []
+	for ln in last.lines:
+		if bool(ln.get("sea", false)):
+			continue
+		var p: PackedVector2Array = ln.path
+		ends.append(p[p.size() - 1])
+		ends.append(p[0])
+	var shapes := []
+	var seen := {}
+	for at in ends:
+		for i in field.services.size():
+			var s: Dictionary = field.services[i]
+			if (s.at as Vector2).distance_to(at) < 1.0 and not seen.has("s%d" % i):
+				seen["s%d" % i] = true
+				shapes.append(PlotField.service_shape(s, float(C.in_use_m)))
+	for ln in last.lines:                                     # a workshop: the house a line arrives at
+		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
+			continue
+		var p: PackedVector2Array = ln.path
+		for h in field.plots.houses:
+			if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(p[p.size() - 1]) < 1.0 and not seen.has(str(h.m)):
+				seen[str(h.m)] = true
+				shapes.append(_grown(h.poly, float(C.in_use_m)))
+	var col := _col(C.colours.in_use)
+	var w := float(C.in_use_wide)
+	var lift := float(C.line_y) * 0.6
+	for sh in shapes:
+		var c := Vector2.ZERO
+		for q in sh:
+			c += q
+		c /= float(sh.size())
+		for i in sh.size():
+			var a: Vector2 = sh[i]
+			var b: Vector2 = sh[(i + 1) % sh.size()]
+			var ai := a + (c - a).normalized() * w
+			var bi := b + (c - b).normalized() * w
+			var ya := maxf(0.0, PlotField.height(a.x, a.y)) + lift
+			var yb := maxf(0.0, PlotField.height(b.x, b.y)) + lift
+			mb.quad("edge", Vector3(a.x, ya, a.y), Vector3(b.x, yb, b.y), Vector3(bi.x, yb, bi.y), Vector3(ai.x, ya, ai.y), Vector3.UP, col)
+	last["in_use"] = shapes.size()
+
+
+func _grown(poly: Array, by: float) -> Array:
+	var c := Vector2.ZERO
+	for q in poly:
+		c += q
+	c /= float(poly.size())
+	var out := []
+	for q in poly:
+		out.append((q as Vector2) + ((q as Vector2) - c).normalized() * by)
+	return out
 
 
 func _flat_mat(prio: int) -> StandardMaterial3D:

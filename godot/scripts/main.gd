@@ -11098,12 +11098,21 @@ func _arrow_shots(dir: String) -> void:
 			out.append("  %s load of %d: from %s to %s, %d points along the lanes" % [str(ln.get("kind", "?")), int(ln.n), str(p[0].round()), str(p[-1].round()), p.size()])
 		if key != "fish":
 			continue
-		var store = null
-		for i in field.services.size():
-			var sv: Dictionary = field.services[i]
-			if int(sv.get("town", 0)) == 0 and str(sv.kind) == "store_house" and not sv.has("site"):
-				store = sv.at
-				break
+		var store = null                                      # the place in Porto Vecchio most fish arrows go to
+		var most := 0
+		for ln in view.last.lines:
+			var e: Vector2 = (ln.path as PackedVector2Array)[-1]
+			var k := 0
+			for o in view.last.lines:
+				k += 1 if (o.path as PackedVector2Array)[-1].distance_to(e) < 1.0 else 0
+			if k > most and e.distance_to(Towns.book(0).at) < 150.0:
+				most = k
+				store = e
+		out.append("in use outlined: %d; paces: %s" % [int(view.last.get("in_use", 0)), str((view.last.get("flows", []) as Array).map(func(f): return str(f.pace)).reduce(func(acc, p): acc[p] = int(acc.get(p, 0)) + 1; return acc, {}))])
+		for ln in view.last.lines:
+			out.append("  effort %.0f (%s)" % [float(ln.get("effort", 0.0)), Track.pace_of(float(ln.get("effort", 0.0)), bool(ln.get("sea", false)))])
+		var trips := field.track_trip_words(store, "store house") if store != null else PackedStringArray()
+		out.append("card: " + " | ".join(trips))
 		var ins := 0
 		var outs := 0
 		for ln in view.last.lines:
@@ -11114,8 +11123,8 @@ func _arrow_shots(dir: String) -> void:
 				outs += 1
 		out.append("Porto Vecchio's store house at %s: %d fish arrows in, %d out" % [str(store), ins, outs])
 		if store != null:
-			for d in [140.0, 70.0]:
-				await _in_look(store, d)
+			for d in [110.0, 55.0]:                         # from high up, and from a normal playing height, at an angle
+				cam.set_view({"target": Vector3(store.x, field.height(store.x, store.y), store.y), "yaw": 200.0, "pitch": -62.0 if d > 100.0 else -42.0, "dist": d, "fov": 50.0})
 				for fr in 10:
 					await get_tree().process_frame
 				get_viewport().get_texture().get_image().save_png(dir + "fish-store-%d.png" % int(d))

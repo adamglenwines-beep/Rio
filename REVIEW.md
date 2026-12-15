@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.218 | Arrows you can read | Right-click fish on the top bar (picture made with `--arrowshots`, a scripted game, not clicks). Lines follow the lanes, join, go side by side both ways, chevrons and one big head; green, yellow, red by how quick. Click the dockhouse for the trip words. Off: Test tools as before for showing a good. | `docs/progress/live-goods/L1-*.png` |
 | v1.217 | Country cottages | **Reached through the real menu by input events** (`--cottagetest`: Build, the cistern card, a click on the hillside). Draw a lane to gentle ground beyond the well's water, build a cistern by it: green outlines show where cottages will stand; families move in as they come. Approve plots with Shift held, dragged over an empty one, takes it away. Off: Test tools, "Cottages round cisterns". | `docs/progress/v1.217/` |
 | v1.216 | A freeze log | Measuring only. The freezes were set off through the real tools by input events (Approve plots and a click; Roads, two clicks and Enter; Build, a card and a click); the end of day and the save by the game's own functions. Each got a line with the right cause and parts adding to 98 to 99%. The Test tools switch and folder button were not clicked in the test. | (no picture: a log) |
 | v1.215 | An osteria house on the piazza | Reached through the real menu by input events: the house's Function tab and the osteria button by clicks, on a piazza house and a piazzetta house; on a far house the button was held down and the card said why. Works like the placeable osteria, its own family keeping the inn; tables, awning and pot plants out front. PC-renderer pictures. | `godot/screenshots/review/v1.215.jpg` |
@@ -203,6 +204,19 @@ layout buttons draw a ready-made town.
 | v1.25 | Level courtyards and landings | Courtyards terraced; bare |
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
+
+
+## v1.218 · Arrows you can read
+![fish arrows](docs/progress/live-goods/L1-fish-arrows-normal.png)
+- **What changed:** arrows for a shown good follow the lanes, join where they share a way, sit side by side both ways,
+  have chevrons and one large head, no numbers, and are green, yellow or red by how quick the trip is. New lines from
+  each maker's house and to workshops. Fish, food and salted fish each have their own picture.
+- **Claude's read:** in and out of Porto Vecchio's dockhouse read clearly from a normal height and from high up. The
+  chevrons are small from high up; the big head does the work there. Every trip in the test town is green (quick).
+  The marks still say words like "3 side by side, each: makes 12 a day"; that is L1b, next.
+- **Only you can judge:** is the line thick enough, and are the chevrons enough?
+- **Off:** as before (Test tools / `--notrack`).
+- **Verdict:**
 
 ## v1.175 · The piazza is open ground
 **See it:** your Porto Vecchio: the quarry house and fishing house at the right end of the row on the piazza should now show the fish stall, shrine and wood store in reach, with no lane across the paving.

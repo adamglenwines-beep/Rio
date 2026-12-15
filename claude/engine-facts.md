@@ -201,3 +201,8 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   the longer you play" build-up was not found in the rules.
 - `main.parallax_mats` gains an entry on every paving rebuild and is never cleared (2,236 after 400 days).
 - R1, R3 and R6 did not change the plain redraw (within 8%). R1 made replanning 15% slower, R6 20% faster.
+
+- **Picture runs of the scripted game need `--play`** (16 Dec 2026). Without it the run never reaches its pictures.
+  This works in a cloud session in about 6 minutes (Godot 4.7.2); keep the slash at the end of the folder:
+  `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
+  The run ends with exit code 134 at quit; that is harmless.

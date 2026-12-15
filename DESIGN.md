@@ -445,6 +445,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   loads on the move are lines along the way they go with the amount; anything stuck is orange with the
   Production screen's reason. One good at a time; right-click again or Esc stops it. It reads only what
   the day's rules already worked out and is made again only when the good, the day or the town changes.
+- **Arrows you can read (v1.218).** The lines for a shown good follow the lanes and paving really used. Lines along
+  the same stretch the same way join into one, a little thicker, like streams into a river; opposite ways sit side by
+  side, each to the left of its own way, inside the 3 m lane. No number is on an arrow: amounts belong to the goods.
+  A thin bright line with a pale edge and a dark outline, chevrons along it and one large head at its end. Colour says
+  how quick the trip is, on the way walked, one way, metres plus climb: green under 120, yellow 120 to 180, red over
+  180; a joined stretch takes the average of its trips weighted by what each carries. The places in use get a white
+  outline, and a card says each trip in words.
 - **The top bar (v1.201).** One thin row of pictures with numbers, after Manor Lords: no words, no headings.
   The town's name and level on a plate in the middle. Left of it people and needs: families with the free
   ones in green, room for more, porters and mules free of total, boats free by kind, approval, and water,

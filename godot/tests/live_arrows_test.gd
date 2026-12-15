@@ -87,8 +87,12 @@ func _init() -> void:
 			joined = joined and (r.p2 as Vector2).distance_to(out.p1) < 1.2 and (r.p3 as Vector2).distance_to(out.p0) < 1.2
 	ok(joined, "the streams join the river without a gap")
 	var hd := Track.heads(lines, rib)
-	var on_shared := hd.filter(func(h): return (h.at as Vector2).y == 0.0 and (h.at as Vector2).x > J.x)
-	ok(on_shared.size() <= ceili((S.x - J.x) / float(Track.cfg.arrow_every)) + 1, "one row of heads on the joined stretch, not three (%d)" % on_shared.size())
+	ok(hd.size() == 1 and (hd[0].at as Vector2) == S, "one large head where the three arrive, not three (%d)" % hd.size())
+	var ch := Track.chevrons(rib)
+	var on_shared := ch.filter(func(c): return (c.at as Vector2).x > J.x + 0.1 and absf((c.at as Vector2).y) < 1.5)
+	ok(on_shared.size() >= 10 and on_shared.size() <= ceili((S.x - J.x) / float(Track.cfg.chevron_every)) + 1, "one row of chevrons along the joined stretch, not three (%d)" % on_shared.size())
+	ok(ch.all(func(c): return (c.dir as Vector2).dot(Vector2(1, 0)) > -0.5 or (c.at as Vector2).x < J.x), "the chevrons point the way the goods go")
+	ok(float(Track.cfg.head_wide) * 2.0 > Track.width_of(15) * 2.5, "the head is much wider than the line (%.2f m against %.2f m)" % [float(Track.cfg.head_wide) * 2.0, Track.width_of(15)])
 
 	# 6. two ways on one lane, round a bend: side by side, each to the left of its own way, both inside 3 m
 	var there := PackedVector2Array([Vector2(0, 0), Vector2(40, 0), Vector2(40, 40), Vector2(80, 50)])
@@ -117,9 +121,24 @@ func _init() -> void:
 	ok(leftward, "each way keeps to the left of its own direction")
 	ok(apart, "the two ways sit side by side, not on top of each other")
 	ok(inside, "both stay inside the 3 m lane, round the bend too")
-	ok(Track.width_of(1000) * 2.0 + float(Track.cfg.width.gap) + 2.0 * float(Track.cfg.edge) <= 3.0, "even the widest two fit in a 3 m lane with their rims")
+	ok(Track.width_of(1000) * 2.0 + float(Track.cfg.width.gap) + 2.0 * (float(Track.cfg.edge) + float(Track.cfg.pale)) <= 3.0, "even the widest two fit in a 3 m lane with their edges")
+	ok(float(Track.cfg.width.gap) > 2.0 * (float(Track.cfg.edge) + float(Track.cfg.pale)), "with a clear gap between the two ways")
+	# 6b. a quick, a slow and a very slow trip (effort = metres + climb), and a joined stretch takes their weighted average
+	var flat := PackedVector2Array([Vector2(0, 0), Vector2(80, 0)])
+	var e_quick := Track.effort_of(flat, PackedFloat32Array([0.0, 0.0]))
+	var e_slow := Track.effort_of(flat, PackedFloat32Array([0.0, 8.0]))
+	var e_very := Track.effort_of(PackedVector2Array([Vector2(0, 0), Vector2(200, 0)]), PackedFloat32Array([0.0, 2.0]))
+	ok(Track.pace_of(e_quick) == "quick" and Track.pace_of(e_slow) == "slow" and Track.pace_of(e_very) == "very_slow", "quick %.0f, slow %.0f (with a climb), very slow %.0f: %s, %s, %s" % [e_quick, e_slow, e_very, Track.pace_of(e_quick), Track.pace_of(e_slow), Track.pace_of(e_very)])
+	var mix := Track.flows([{"path": flat, "n": 3, "effort": 100.0}, {"path": flat, "n": 1, "effort": 300.0}])
+	ok(mix.size() == 1 and absf(float(mix[0].effort) - 150.0) < 0.01 and str(mix[0].pace) == "slow", "a joined stretch: (3 x 100 + 1 x 300) / 4 = 150, slow (%s)" % str(mix))
+	var own := Track.flows([{"path": PackedVector2Array([Vector2(0, 5), Vector2(10, 5)]), "n": 3, "effort": 300.0}])
+	ok(str(own[0].pace) == "very_slow", "a maker's own line keeps its own colour")
+	ok(Track.trip_words("Fish", "the store house", 150.0, 0.4) == "Fish to the store house: slow, a long walk with steps", "the card says it in words: " + Track.trip_words("Fish", "the store house", 150.0, 0.4))
 	# 7. no numbers on arrows, green, and pictures
-	ok(Track.cfg.colours.line[1] > Track.cfg.colours.line[0] and Track.cfg.colours.line[1] > Track.cfg.colours.line[2], "the arrows are green")
+	var g: Array = Track.cfg.colours.quick
+	var y: Array = Track.cfg.colours.slow
+	var rd: Array = Track.cfg.colours.very_slow
+	ok(g[1] > g[0] and g[1] > g[2] and y[0] > 0.8 and y[1] > 0.7 and y[2] < 0.4 and rd[0] > rd[1] * 2.0, "green quick, yellow slow, red very slow")
 	ok(str(Track.icon_of("fish")) == "fish" and str(Track.icon_of("salted_fish")) == "salted_fish", "fish and salted fish have their own pictures")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)

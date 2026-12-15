@@ -1,5 +1,5 @@
 {
- "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. merge_m = places within this many metres that say exactly the same are shown as one mark ('3 side by side, each:'), so marks over houses in a row do not pile up. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount. Live goods L1 (v1.218): loads on the move are green arrows along the lanes and paving they really use, with no number on them (the amounts are on the marks). Lines along the same stretch in the same direction join into one thicker arrow, like streams into a river; lines going opposite ways on one stretch sit side by side, each to the left of its own way, inside the 3 m lane. width: min, max and per (metres; min + per x the square root of the goods carried) and gap (between the two ways); edge = the thin dark rim, in metres; arrow_every = metres between arrow heads; arrow = head length, head_wide = head half-width as a share of the ribbon's width. colours.line = the green (both ways), colours.edge = the dark rim; orange (stuck) still means stuck.",
+ "about": "Plan T3 (v1.203): track a good on the map (rules in scripts/track.gd, drawing in scripts/track_view.gd). Right-click a good on the top bar, pick it in the Map layers panel, or press 'Show on the map' on the Production screen: the good's picture then stands above every place that makes it, holds it, uses it or is promised it, with the amount; loads on the move are lines along the way they go; anything stuck is orange with its reason. One good at a time; right-click again or Esc switches it off. on = the whole thing (flag --notrack switches it off too). no_track = keys that cannot be tracked. icons = the picture for a good with none of its own (a name in data/icons.json). above = metres over the ground the picture stands. unit = the size of pictures and words on screen (they keep one size at any zoom); icon = picture size and font = letter size, in those units. redraw_s = at most this often the marks are made again when the town changes (they are made from what the day's rules already worked out; nothing is worked out each frame). line_width, line_y (over the ground) and sea_y in metres. merge_m = places within this many metres that say exactly the same are shown as one mark ('3 side by side, each:'), so marks over houses in a row do not pile up. left_reasons = idle reasons that mean goods are lying at the house, so the amount is said with them. words: {n} is the amount. Live goods L1 (v1.218): loads on the move are green arrows along the lanes and paving they really use, with no number on them (the amounts are on the marks). Lines along the same stretch in the same direction join into one thicker arrow, like streams into a river; lines going opposite ways on one stretch sit side by side, each to the left of its own way, inside the 3 m lane. The look (v1.218, Adam's pictures arrow-look-green.jpg): a thin bright line with a pale edge (pale, metres) and a faint dark outline (edge, metres); width: min, max and per (metres; min + per x the square root of the goods carried) and gap (the clear gap between the two ways). chevron_every = metres between the small dark chevrons along it, chevron = their size in metres; arrow = the length of the one large head at the end of each line, head_wide = its half-width in metres. The colour says how quick the trip is, measured on the way really walked, one way, metres plus climb (households.json effort.climb): pace.slow and pace.very_slow are the effort where green turns yellow and yellow turns red (colours.quick, slow, very_slow); a joined stretch takes the average of its trips, weighted by how much each carries. pace.steps_share = the share of the effort that is climbing before the card says 'with steps'. colours.in_use = the soft white outline round the store houses, stalls and workshops the lines go to (in_use_m out from the building, in_use_wide wide). Stuck goods have no line; orange still means stuck.",
  "on": true,
  "no_track": [
   "coin"
@@ -22,7 +22,7 @@
  "redraw_s": 0.5,
  "line_y": 0.7,
  "sea_y": 0.5,
- "arrow": 2.4,
+ "arrow": 3.2,
  "colours": {
   "text": [
    1.0,
@@ -36,9 +36,9 @@
   ],
   "line": [
    0.36,
-   0.86,
-   0.34,
-   0.96
+   0.9,
+   0.3,
+   1.0
   ],
   "site": [
    0.7,
@@ -46,10 +46,46 @@
    1.0
   ],
   "edge": [
+   0.03,
    0.05,
-   0.16,
-   0.06,
+   0.03,
+   0.7
+  ],
+  "quick": [
+   0.36,
+   0.9,
+   0.3,
+   1.0
+  ],
+  "slow": [
+   0.99,
+   0.84,
+   0.18,
+   1.0
+  ],
+  "very_slow": [
+   0.93,
+   0.24,
+   0.18,
+   1.0
+  ],
+  "pale": [
+   0.92,
+   1.0,
+   0.86,
    0.9
+  ],
+  "chevron": [
+   0.07,
+   0.1,
+   0.05,
+   0.9
+  ],
+  "in_use": [
+   1.0,
+   1.0,
+   1.0,
+   0.85
   ]
  },
  "left_reasons": [
@@ -74,15 +110,34 @@
   "button": "Show on the map",
   "button_off": "Stop showing on the map",
   "layer": "Show a good",
-  "none": "none"
+  "none": "none",
+  "pace": {
+   "quick": "quick",
+   "slow": "slow",
+   "very_slow": "very slow"
+  },
+  "far": "a long walk",
+  "steps": "with steps",
+  "trip_in": "{good} to {place}: {pace}",
+  "trip_out": "{good} from here to {place}: {pace}",
+  "trips_head": "Trips for {good} today:"
  },
  "width": {
-  "min": 0.45,
-  "max": 1.1,
-  "per": 0.12,
-  "gap": 0.2
+  "min": 0.5,
+  "max": 0.85,
+  "per": 0.06,
+  "gap": 0.4
  },
- "edge": 0.14,
- "arrow_every": 14.0,
- "head_wide": 0.9
+ "edge": 0.1,
+ "head_wide": 1.35,
+ "pale": 0.06,
+ "chevron_every": 2.4,
+ "chevron": 0.75,
+ "pace": {
+  "slow": 120,
+  "very_slow": 180,
+  "steps_share": 0.4
+ },
+ "in_use_m": 0.6,
+ "in_use_wide": 0.22
 }

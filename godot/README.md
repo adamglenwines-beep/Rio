@@ -2620,6 +2620,25 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.218 · Arrows you can read (15 Dec 2026; live goods plan, L1)
+Adam: arrows along the lanes really used, joined like streams into a river, the two ways side by side, no numbers on
+them, coloured by how quick the trip is; and a fish picture that only means fish.
+- **What you see:** show a good on the map (right-click it on the top bar). Each load's way is a thin bright line with a
+  pale edge and a faint dark outline, small dark chevrons along it, and one large head where it arrives. Lines along the
+  same stretch the same way join into one a little thicker; opposite ways sit side by side, each on the left of its own
+  way, inside the 3 m lane. Green is a quick trip, yellow slow (effort 120 to 180), red very slow (over 180), measured on
+  the way walked, one way, metres plus climb. The store houses, stalls and workshops the lines go to get a soft white outline.
+- **New lines:** each maker's house to the store house (or straight to the stall), starting at the house that made the
+  goods, not the seller's; the store to each workshop for what it used (clay to the potter).
+- **Cards:** while a good is shown, a building's card lists its trips in words, such as "Fish to the store house: slow,
+  a long walk with steps".
+- **Pictures:** fish has its own picture, used only for fish; food on the top bar has fish, lemon and wine together;
+  salted fish has its own. The Map panel's good buttons carry the pictures too.
+- **Rules:** `Track.flows`, `ribbons`, `chevrons`, `heads`, `effort_of`, `pace_of`, `trip_words` in `scripts/track.gd`;
+  each trip is kept by `Trades.work` (`trips`); drawing in `scripts/track_view.gd`. Numbers in `data/track.json`.
+- **Test:** `tests/live_arrows_test.gd` (27 checks); pictures `--play --freshstart --freshquiet --arrowshots=<folder>/`
+  under xvfb.
+
 ## v1.217 · Country cottages (15 Dec 2026)
 Adam: houses for "areas that are serviced by a cistern ... standardized assets that just pop up on their own, not ones
 that auto fit to plot sizes". His choice: place a cistern and cottages appear round it by themselves as families arrive.

@@ -130,7 +130,7 @@ static func marks(F: Dictionary) -> Dictionary:
 	var lines := []
 	for h in F.get("hauls", []):
 		if int(h.n) > 0 and (h.path as PackedVector2Array).size() >= 2:
-			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false))})
+			lines.append({"path": h.path, "n": int(h.n), "sea": bool(h.get("sea", false)), "kind": str(h.get("kind", ""))})
 	var out := []
 	for k in order:                                           # neighbours that say the same become one mark, so they do not pile up
 		var m: Dictionary = by[k]
@@ -187,13 +187,18 @@ static func flows(lines: Array) -> Array:
 				continue
 			var k := "%s>%s>%s" % [str(a.snapped(Vector2(0.25, 0.25))), str(b.snapped(Vector2(0.25, 0.25))), "s" if sea else "l"]
 			if not by.has(k):
-				by[k] = {"a": a, "b": b, "n": 0, "k": 0, "sea": sea}
+				by[k] = {"a": a, "b": b, "n": 0, "k": 0, "sea": sea, "ew": 0.0}
 				order.append(k)
 			by[k].n = int(by[k].n) + int(ln.n)
 			by[k].k = int(by[k].k) + 1
+			by[k].ew = float(by[k].ew) + float(ln.get("effort", 0.0)) * float(maxi(int(ln.n), 1))
 	var out := []
 	for k in order:
-		out.append(by[k])
+		var f: Dictionary = by[k]
+		f["effort"] = float(f.ew) / float(maxi(int(f.n), 1))     # a joined stretch: the average of its trips, by how much each carries
+		f.erase("ew")
+		f["pace"] = pace_of(float(f.effort), bool(f.sea))
+		out.append(f)
 	return out
 
 
@@ -231,7 +236,8 @@ static func ribbons(fl: Array) -> Array:
 		var lb := _side(left, d, fl, from.get(str(b.snapped(Vector2(0.25, 0.25))) + str(f.sea), []), false)
 		var inner := gap * 0.5
 		out.append({"p0": a + la * inner, "p1": a + la * (inner + w), "p2": b + lb * (inner + w), "p3": b + lb * inner,
-			"mid": (a + b) * 0.5 + left * off, "dir": d, "w": w, "off": off, "sea": bool(f.sea), "a": a, "b": b})
+			"mid": (a + b) * 0.5 + left * off, "dir": d, "w": w, "off": off, "sea": bool(f.sea), "a": a, "b": b,
+			"pace": str(f.get("pace", "quick")), "n": int(f.n), "k": int(f.k)})
 	return out
 
 
@@ -255,48 +261,102 @@ static func _side(left: Vector2, d: Vector2, fl: Array, near: Array, before: boo
 	return m / maxf(c, 0.5)                                   # the miter, at most twice as far out on a sharp bend
 
 
-## Arrow heads along every line, each at least track.json arrow_every apart from another head going the
-## same way, so joined lines show one row of heads. Returns [{at, dir, w, off, sea}] (at = the way's own
-## middle; draw it moved `off` to the left).
+## Live goods L1: the small chevrons along each drawn stretch, every track.json chevron_every metres, on
+## the stretch's own middle line (moved to the left of its way), pointing the way the goods go. Returns
+## [{at (already moved aside), dir, w, sea, pace}].
+static func chevrons(rib: Array) -> Array:
+	ready()
+	var every := float(cfg.chevron_every)
+	var out := []
+	for r in rib:
+		var a: Vector2 = r.a
+		var b: Vector2 = r.b
+		var length := a.distance_to(b)
+		if length < every * 0.5:
+			continue
+		var d: Vector2 = r.dir
+		var left := Vector2(d.y, -d.x)
+		var steps := int(floor(length / every))
+		var start := (length - float(steps - 1) * every) * 0.5 if steps > 0 else length * 0.5
+		for i in maxi(steps, 1):
+			var t := start + float(i) * every
+			out.append({"at": a + d * t + left * float(r.off), "dir": d, "w": float(r.w), "sea": bool(r.sea), "pace": str(r.pace)})
+	return out
+
+
+## Live goods L1: one large arrowhead at the end of every line, where the goods arrive; lines that end at
+## the same place coming the same way share one. Returns [{at (the tip, on the way's middle), dir, w, sea, pace}];
+## draw it moved `off` to the left like its ribbon.
 static func heads(lines: Array, rib: Array) -> Array:
 	ready()
-	var every := float(cfg.arrow_every)
 	var wide := {}
 	for r in rib:
-		wide[str((r.a as Vector2).snapped(Vector2(0.25, 0.25))) + ">" + str((r.b as Vector2).snapped(Vector2(0.25, 0.25))) + str(r.sea)] = r
+		wide[_seg_key(r.a, r.b, bool(r.sea))] = r
 	var out := []
 	for ln in lines:
 		var path: PackedVector2Array = ln.path
 		var sea := bool(ln.get("sea", false))
-		var length := 0.0
-		for i in path.size() - 1:
-			length += path[i].distance_to(path[i + 1])
-		if length < 0.5:
+		var i := path.size() - 1
+		while i > 0 and path[i].distance_to(path[i - 1]) < 0.05:
+			i -= 1
+		if i <= 0:
 			continue
-		var marks := []
-		var t := minf(every * 0.5, length * 0.6)
-		while t < length - 0.5:
-			marks.append(t)
-			t += every
-		if marks.is_empty():
-			marks.append(length * 0.6)
-		var run := 0.0
-		var mi := 0
-		for i in path.size() - 1:
-			var seg := path[i].distance_to(path[i + 1])
-			while mi < marks.size() and seg > 0.01 and run + seg >= float(marks[mi]):
-				var at := path[i].lerp(path[i + 1], (float(marks[mi]) - run) / seg)
-				var d := (path[i + 1] - path[i]).normalized()
-				var r = wide.get(str(path[i].snapped(Vector2(0.25, 0.25))) + ">" + str(path[i + 1].snapped(Vector2(0.25, 0.25))) + str(sea))
-				var w: float = r.w if r != null else width_of(int(ln.n))
-				var close := false
-				for o in out:
-					close = close or ((o.at as Vector2).distance_to(at) < every * 0.6 and (o.dir as Vector2).dot(d) > 0.7)
-				if not close:
-					out.append({"at": at, "dir": d, "w": w, "off": float(cfg.width.gap) * 0.5 + w * 0.5, "sea": sea})
-				mi += 1
-			run += seg
+		var d := (path[i] - path[i - 1]).normalized()
+		var r = wide.get(_seg_key(path[i - 1], path[i], sea))
+		var same := false
+		for o in out:
+			same = same or ((o.at as Vector2).distance_to(path[i]) < 0.5 and (o.dir as Vector2).dot(d) > 0.9)
+		if same:
+			continue
+		var w: float = r.w if r != null else width_of(int(ln.n))
+		out.append({"at": path[i], "dir": d, "w": w, "off": float(r.off) if r != null else float(cfg.width.gap) * 0.5 + w * 0.5,
+			"sea": sea, "pace": str(r.pace) if r != null else pace_of(float(ln.get("effort", 0.0)), sea)})
 	return out
+
+
+static func _seg_key(a: Vector2, b: Vector2, sea: bool) -> String:
+	return str(a.snapped(Vector2(0.25, 0.25))) + ">" + str(b.snapped(Vector2(0.25, 0.25))) + str(sea)
+
+
+## Live goods L1: the effort of walking a way, one way: metres along it plus the climb (households.json
+## effort.climb for every metre up or down). `ys` = the ground height at each point of the path.
+static func effort_of(path: PackedVector2Array, ys: PackedFloat32Array) -> float:
+	Households.ready()
+	var climb := float(Households.cfg.effort.climb)
+	var e := 0.0
+	for i in path.size() - 1:
+		e += path[i].distance_to(path[i + 1])
+		if i + 1 < ys.size():
+			e += absf(ys[i + 1] - ys[i]) * climb
+	return e
+
+
+## How quick a trip is, from its effort (track.json pace: under slow is quick, under very_slow is slow, else
+## very slow). Ways by sea count as quick (boats are timed by their routes).
+static func pace_of(effort: float, sea := false) -> String:
+	ready()
+	if sea:
+		return "quick"
+	if effort < float(cfg.pace.slow):
+		return "quick"
+	if effort <= float(cfg.pace.very_slow):
+		return "slow"
+	return "very_slow"
+
+
+## The words on a building's card for one trip, such as "Fish to the store house: slow, a long walk with steps".
+## climb = the share of the effort that is climbing.
+static func trip_words(good_name: String, place: String, effort: float, climb_share: float, into := true) -> String:
+	ready()
+	var W: Dictionary = cfg.words
+	var pace := pace_of(effort)
+	var why := []
+	if effort >= float(cfg.pace.slow):
+		why.append(str(W.far))
+	if climb_share >= float(cfg.pace.steps_share):
+		why.append(str(W.steps))
+	var t := str(W.trip_in if into else W.trip_out).replace("{good}", good_name).replace("{place}", place).replace("{pace}", str(W.pace[pace]))
+	return t if why.is_empty() else t + ", " + " ".join(why)
 
 
 ## Live goods L1: from the town's store (or heap) to each workshop, what it used that day. `way` finds the

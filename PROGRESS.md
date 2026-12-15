@@ -3918,3 +3918,16 @@ graph, and a resource chain template he drew and locked), then asked for both in
   could fill it. The trees and bushes of the hill do not make room for a yard beyond what they do for any house. Frame
   rate with many cottages not measured on a real graphics card. A cottage's upgrade shows a redraw late, as every house's does.
 - **Would tune next:** a second look at the cottages' triangle count once Adam's freeze log is in; a short path from the steps to the lane.
+
+### v1.218 · Arrows you can read (live goods L1, 15 Dec 2026, unattended run)
+- **What:** arrows along the lanes, joined, side by side, chevrons and one large head, no numbers, coloured by trip
+  effort (green under 120, yellow to 180, red over); maker-to-store and store-to-workshop lines; card words; own
+  pictures for fish, food and salted fish.
+- **Decided without asking:** a sea route counts as quick; "with steps" is said when climbing is 40% or more of the
+  effort; the white outline goes round each place a line ends at, and each store a line leaves; a workshop house gets its
+  plot outline grown by 0.6 m.
+- **Checked:** `live_arrows_test.gd` 27 checks, 0 failed; all rule test files 0 failed; picture run under xvfb (about
+  6 minutes): 7 fish loads in the test game, 3 in to the dockhouse and 1 out, side by side; card words printed.
+- **Worse / weak:** chevrons are small from high up; every trip in the test town is quick, so yellow and red were seen
+  only in the rule test; right-clicking food is unchanged (question for Adam in the handoff).
+- **Where the run is:** L1 published; next L1b.

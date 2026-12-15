@@ -3961,6 +3961,35 @@ func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return _land_ways[key]
 
 
+## Live goods L1: the card words for the tracked good's trips into and out of a place, such as "Fish to the
+## store house: slow, a long walk with steps". Read from what the map shows (TrackView.last), so empty when
+## no good is tracked.
+func track_trip_words(at: Vector2, here: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	if Track.good == "" or track_view == null:
+		return out
+	var nm := Records.name_of(Track.good).capitalize()
+	var lines: Array = track_view.last.get("lines", [])
+	for ln in lines:
+		var p: PackedVector2Array = ln.path
+		if bool(ln.get("sea", false)) or not ln.has("effort"):
+			continue
+		if p[p.size() - 1].distance_to(at) < 1.0:
+			out.append(Track.trip_words(nm, "the " + here.to_lower(), float(ln.effort), float(ln.get("climb_share", 0.0))))
+		elif p[0].distance_to(at) < 1.0:
+			out.append(Track.trip_words(nm, _place_name(p[p.size() - 1]), float(ln.effort), float(ln.get("climb_share", 0.0)), false))
+	if not out.is_empty():
+		out.insert(0, str(Track.cfg.words.trips_head).replace("{good}", nm.to_lower()))
+	return out
+
+
+func _place_name(at: Vector2) -> String:
+	for sv in services:
+		if (sv.at as Vector2).distance_to(at) < 1.0:
+			return "the " + str(Households.cfg.services[str(sv.kind)].name).to_lower()
+	return "a house"
+
+
 ## Plan T3: everything about one good in one town that Track.marks needs, as plain facts, read from what
 ## the day's rules already worked out (the latest records, the day's trade, the stock, the routes).
 func track_facts(tid: int, key: String) -> Dictionary:
@@ -9924,6 +9953,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
 		if store_links.is_empty():
 			body.text += "\nNo stall is within its reach."
+	var trips := track_trip_words(s.at, str(sc.name))
+	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
+		body.text += "\n" + "\n".join(trips)
 	picker_box.add_child(body)
 	for l in store_links:                                      # one switch per stall in reach
 		var sv: Dictionary = services[trade.stalls[l.stall].service]

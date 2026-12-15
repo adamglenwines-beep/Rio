@@ -80,7 +80,7 @@ useful by themselves.
 
 ---
 
-- [ ] **L1 · Arrows you can read, and a fish picture that only means fish**
+- [x] **L1 · Arrows you can read, and a fish picture that only means fish**
   - **Missing trips.** For goods sold from stalls (fish, shellfish, anchovies, tuna, lemons, wine, clothing, pottery,
     bread, oil), draw the maker's house to the store house. Today only stored goods such as stone get this arrow.
     `Trades.work` keeps only totals per store, so it must also remember each trip: from which house, to which store
