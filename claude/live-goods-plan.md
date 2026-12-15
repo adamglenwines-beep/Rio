@@ -22,6 +22,10 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 `claude/speed-review.md` first. Update `DESIGN.md` where a decision changes.
 
 - **Only fish goes live in this run.** Do not move any other food, workshops, stone, wood or boat routes over.
+- **But the rules for people, mules and carts are written once, for every good** (Adam, 16 Dec): the load sizes, the
+  space each good takes, full loads, who does what in a home, walking on piers. Nothing in them may say "fish". Goods
+  that are not live yet already follow the load sizes, spaces and full loads wherever their trips are drawn (Movers).
+  Their amounts still come from the old daily sum until each one goes live.
 - Old branches called `run/L1` to `run/L4` may exist from 12 Dec. Name this run's branches `run/live-L1` and so on.
 - **No speed fixes from `claude/speed-review.md`.** Adam has not approved them yet. But do not make the pauses worse.
 - The handoff says the save test already fails on two houses drawn a level apart. Do not count that as a new fault,
@@ -39,8 +43,8 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
   and arrows for one good.
 
 ## The order
-L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 build live fish behind a switch that is
-**off**. L2b makes the harbour matter. L4 tests it all and turns it on. Order: L1, L2, L2b, L3, L4.
+L1 arrows and pictures (every good). L2 the live rules. L3 the harbour. L4 breakwalls. L5 see it happen. L6 test it
+and turn it on. L2, L3 and L5 stay behind a switch that is **off** until L6. L1 and L4 are useful by themselves.
 
 ---
 
@@ -57,7 +61,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     lines run along their own lanes, meet, and become one thicker arrow to the store house. The other way round, one
     arrow splits where the ways part.
   - **No numbers on the arrows** (Adam). An arrow only shows the way and the direction. Remove the amount drawn on it
-    today. Amounts belong to the goods: on the marks at houses, store houses and stalls, and from L3 on each load as
+    today. Amounts belong to the goods: on the marks at houses, store houses and stalls, and from L5 on each load as
     it moves.
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
@@ -75,7 +79,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
     the game is exactly as before.
   - **The catch lands where the boat parks** (Adam), not at the house: on its ramp, or ashore from its mooring (berths
-    come in L2b). It is carried from there. The family keeps its own share first, as now (`own_quiet`).
+    come in L3). It is carried from there. The family keeps its own share first, as now (`own_quiet`).
   - **Boats go out and come home earlier** (Adam): out at about 4:00, home between about 12:00 and 14:30, spread out.
     Today they leave at about 8:15 and are home between about 15:00 and 17:40, too late to carry and sell. The trip now
     starts in the night before, across the turn of the day; anchovy boats already cross it (`night_boats`). Anchovy
@@ -88,9 +92,11 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - **Loads for one trip** (Adam; in data): a person **3**, a mule **8**, a cart **20**. Change `per_trip` in `movers.json`
     too, so every good is drawn with the same loads. A carrier is busy until it is back. Speeds start from
     `movers.json`. The daily carrying allowances in `carrying.json` stay as they are.
+  - **Stone takes 2 spaces** (Adam), every other good 1, in a table in data. So a person carries 1 stone at most, a mule
+    4, a cart 10. This is for loads on land; boats' holds do not change (Claude's reading).
   - **Mules and carts try not to leave part full** (Adam: in Foundation it drove him mad when someone crossed the map for
     1 of 5). They wait where they load, and leave when the first of these is true (the list is Claude's pick):
-    - they are full;
+    - they are full (or the next piece does not fit);
     - no more of that good is expected there today;
     - they have waited the longest allowed time (start at 1 game hour, in data);
     - the stall they serve is empty and families are waiting.
@@ -151,7 +157,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
     to the last fish), and there are tests for each lane and building case above, a save in the middle of a trip,
     slow against fast, and the switch off matching v1.217.
 
-- [ ] **L2b · The harbour matters** (still behind the switch)
+- [ ] **L3 · The harbour matters** (still behind the switch)
   - Adam's idea, from his drawing: where you park boats and how you build the harbour decides how much walking there is.
     Three ways to park, worst to best:
     1. **At anchor** (free). The catch is rowed ashore first, which takes time (in data), then carried.
@@ -163,15 +169,40 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - **The game picks each boat's parking spot**: the free one, in landing reach of its house, with the quickest way to a
     drop-off. It is worked out again when a dock, pier, ramp, store house or lane changes, never while a boat is out. The
     player choosing is for later.
-  - **Mules and carts may go on to docks and piers** that join a lane; carts only where there are no steps.
+  - **Boats never go through a dock or pier** (Adam). They moor **against** it, alongside, and sail round it, as in real
+    life. This holds for every boat: fishing, anchovy, route, outpost, founding and the trading ship, from leaving the
+    berth to coming back. Today route boats steer round drawn piers (`SeaLanes.set_blocks`), but fishing and
+    anchovy boats sail a straight line that only looks out for the fixed dock (`_by_dock` checks `dock`, not `pier`), so
+    they can cross a drawn pier. Give them a way round too, and do this with the live fish switch on or off. If there is no way out, say so on the
+    house's card; never draw a boat through the deck.
+  - **People, mules and carts walk along docks and piers** (Adam), on the deck, from any lane the pier joins; carts only
+    where there are no steps. Nobody walks on water or cuts a corner between two piers.
   - **The dockhouse is a drop-off**, as it is already a store in the rules.
   - Remove the present loss of a fish for a house with no dock near (`feeds_no_dock`) while the switch is on: the longer
     carry is now the cost (Claude's pick).
   - The boat is drawn where it parks. A click on a fishing house says where its boat parks and how far the drop-off is.
-  - *Done when* a test and pictures show the same three fishing houses with anchored boats, with ramps, and with a dock
+  - *Done when* no boat crosses a deck in a 10 day test of a town with two piers side by side; and a test and pictures
+    show the same three fishing houses with anchored boats, with ramps, and with a dock
     beside a store house, with the hour the last fish reaches the store in each; and the dock is clearly the quickest.
 
-- [ ] **L3 · See it happen** (still behind the switch)
+- [ ] **L4 · Draw a stone breakwall** (a placeholder; not behind the switch)
+  - Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now". A new Breakwall tool
+    in the Build menu's harbour group. Background: `godot/scripts/piers.gd` (reuse its drawing) and
+    `godot/scripts/breakwater.gd` (the old scene's model; not needed now).
+  - **Looks:** plain grey boxes, from the sea bed to about 1.5 m above the water and about 4 m wide. No boulders yet.
+  - **Drawing** (Claude's picks): click a start on the shore or on a breakwall already there, then click each corner, so
+    it can have several straight runs such as an L. Enter or a right-click finishes, Backspace takes a point back, Esc
+    gives up. The preview is white where it may go and red where it may not, with the reason.
+  - **Boats go round it**, like a pier. It may not run through a pier, dock, ramp or building, and may not shut a harbour
+    in: boats must keep a way to the open sea.
+  - No berths on it, and nobody walks on it for now. It costs stone by its length, number in data (Claude's pick: 2
+    stone for every 2.4 m). It can be deleted, with the usual part refund. It is saved and loads.
+  - **Not now:** calm water behind the wall, and boats unloading faster there. That is a later rule
+    (Adam's harbour notes, 14 Dec).
+  - *Done when* an L-shaped wall is drawn by real clicks in a test, every kind of boat sails round it, a wall that would
+    shut the harbour is refused with its reason, and it survives a save and load.
+
+- [ ] **L5 · See it happen** (still behind the switch)
   - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
     they move together along the lane. Someone walking back empty has no number.
   - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
@@ -188,7 +219,7 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
   - *Done when* pictures at several hours of one day show a load leaving the boat, the store house going up
     when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
 
-- [ ] **L4 · Test it, tune it, turn it on**
+- [ ] **L6 · Test it, tune it, turn it on**
   - Play the same scripted games with the switch off and on: one town, two towns, three towns, 30 days each. Report
     side by side: families fed, hungry families, fish spoiled, approval, coin, and the hour fish reaches the stall.
   - Aim: a town laid out sensibly does about as well as before. A badly laid out one (far store house, no mules) does
@@ -210,20 +241,20 @@ L1 (arrows and pictures) helps every good and is useful by itself. L2 and L3 bui
 - Person 2 may visit several stalls in one trip (Adam: "yes").
 - **Mixed loads** (Adam, flagged for later): people, mules and carts may carry several goods on one trip, for example 1
   fish, 1 lemon, 1 stone and 10 wood. Build the load in L2 as a list of goods, even though it only ever holds fish now.
-- Heavy goods such as stone should take more room in a load than fish (Claude's suggestion).
 - Maybe: one food stall selling several foods (two kinds of fish and lemons, say), so it is one stop. To be decided by
   play testing, and possibly by Claude crunching the numbers (Adam).
 
 ---
 
 ## End
-**Stop after L4.** Do not start the next food. Adam wants to play it first.
+**Stop after L6.** Do not start the next food. Adam wants to play it first.
 
 Write a handoff in `claude/` and ask Adam to copy it to the project: what was done, what got worse, the side by side
 tables, and tick-box questions in plain words with pictures, including:
 - Is live fish fun, and does it feel fair?
 - Is one day in the larder right?
 - Do mules and carts wait too long, or still leave too empty?
+- Breakwalls: are the size, the cost and the way of drawing right? Should calm water behind them come next?
 - Does the harbour matter enough, and should he choose where each boat parks?
 - Do the walks home work: is it clear who is shopping, and do far houses suffer too much or not enough?
 - What should right-clicking food do: show fish as now, open a short list of foods, or nothing?
