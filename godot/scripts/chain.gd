@@ -102,7 +102,7 @@ static func need_met(ids: Array, key: String, days: int) -> bool:
 ## Who makes a good (on the last day) and how much came a day over the span.
 static func source(ids: Array, key: String, days: int) -> Dictionary:
 	var W: Dictionary = GameUI.cfg.chain.words
-	var made := avg(ids, key, "made", days)
+	var made := maxf(0.0, avg(ids, key, "made", days) - avg(ids, key, "eaten", days))   # F1 (v1.211): only what is left over once the makers' own families have had theirs
 	var came := avg(ids, key, "in", days) - avg(ids, key, "kept_in", days)
 	var fams := 0
 	var who := ""
@@ -249,6 +249,18 @@ static func _waited(field, ids: Array, key: String, days: int) -> float:
 
 
 ## v1.172 (Adam's option A): the other places a good went, as one quiet line. `drawn` = reasons that have an arrow.
+## F1 (v1.211): is this good made by a trade that feeds its own families quietly (trades.json own_quiet)?
+static func quiet_own(key: String) -> bool:
+	Trades.ready()
+	if Trades.quiet_own_off:
+		return false
+	for t in Trades.cfg.trades:
+		var T = Trades.cfg.trades[t]
+		if T is Dictionary and str(T.get("good", "")) == key and bool(T.get("own_quiet", false)):
+			return true
+	return false
+
+
 static func also(ids: Array, key: String, days: int, drawn: Array) -> String:
 	var W: Dictionary = GameUI.cfg.chain.words
 	var parts := PackedStringArray()
@@ -258,6 +270,8 @@ static func also(ids: Array, key: String, days: int, drawn: Array) -> String:
 			drawn = drawn + [str(U.reason)]
 	for reason in GameUI.cfg.chain.also:
 		if reason == "about" or drawn.has(reason):
+			continue
+		if reason == "eaten" and quiet_own(key):               # F1: the makers' own families are fed quietly; the screen does not speak of it
 			continue
 		var v := avg(ids, key, reason, days)
 		if v > 0.0:

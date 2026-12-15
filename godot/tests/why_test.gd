@@ -42,6 +42,7 @@ func one(list: Array, reason: String, key := "") -> Dictionary:
 
 
 func _initialize() -> void:
+	load("res://scripts/trades.gd").quiet_own_off = true   # F1 (v1.211): these checks hold the numbers of the rule before it (a fishing family's own food comes out of its catch); the new rule has tests/quiet_own_test.gd
 	T.ready()
 	H.ready()
 	Records.ready()

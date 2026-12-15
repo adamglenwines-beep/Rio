@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.210 · Gorgona in the sea"
+const VERSION := "v1.211 · The fish graph shows what is left over"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -302,6 +302,10 @@ var sea_map: CanvasLayer         # J1: the small map of the sea
 
 func _ready() -> void:
 	Props.lamp_points.clear()
+	if OS.get_cmdline_user_args().has("--noquietown"):      # plan F1: read here, before a scripted game plays its days
+		Trades.quiet_own_off = true
+	if OS.get_cmdline_user_args().has("--nocliffrule"):     # plan N2: the same
+		PlotField.cliff_rule_off = true
 	if OS.get_cmdline_user_args().has("--ruledterraces"):   # L3: the even terraces of the island file, for before/after pictures
 		Island.natural = false
 	if OS.get_cmdline_user_args().has("--bareislands"):     # V3: the other islands bare, as before v1.125
@@ -578,7 +582,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1739,6 +1743,8 @@ func _ready() -> void:
 			_waterline_test()
 		if arg == "--cisterntest" and field:                  # plan W2 (v1.208): with --freshstart, under xvfb: a cistern by the Build menu beyond the water line, its houses, its cards, a save and a load
 			_cistern_test()
+		if arg == "--noquietown":                             # plan F1: a fishing family's own food comes out of its catch, as before v1.211
+			Trades.quiet_own_off = true
 		if arg == "--nocliffrule":                            # plan N2: lanes and land ways may run over cliffs, as before v1.210
 			PlotField.cliff_rule_off = true
 			Haul.ready()
@@ -1949,6 +1955,8 @@ func _ready() -> void:
 					break
 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
 			_play_island(arg.trim_prefix("--playisland="))
+		if arg == "--f1test" and field:                       # plan F1 (v1.211): with --freshstart --freshdays=N, in a window: the fish chain opened through Production, by clicks
+			_f1_test()
 		if arg == "--gorgonatest" and field:                  # plan N2 (v1.210): after --playtest --chart --playisland=gorgona --playisland=gorgona_west
 			_gorgona_test()
 	for arg in OS.get_cmdline_user_args():
@@ -11487,6 +11495,79 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan F1 (v1.211): the fish chain of the scripted town, opened as a player does (Production on the tool
+## bar, the Fish row, the chain button), and its numbers against the day's records. --f1shots=<prefix>.
+func _f1_test() -> void:
+	if Engine.has_meta("f1_done"):
+		return
+	Engine.set_meta("f1_done", true)
+	var tag := "F1 test: "
+	var ok := true
+	var gu = field.game_ui
+	for i in 10:
+		await get_tree().process_frame
+	var tid: int = Towns.active
+	var G: Dictionary = field.shown_trade().get("goods", {}).get("fish", {})
+	var boats := 0
+	for id in field.shown_trade().get("boats", {}):
+		boats += int(field.shown_trade().boats[id])
+	print(tag, "%s today: %d fishing boats; caught %d, of which the fishers' own families ate %d quietly; carried to a stall %d, sold %d, left at the stall %d, no stall in reach %d" % [str(Towns.book(tid).name), boats, int(G.get("caught", 0)), int(G.get("own_quiet", 0)), int(G.get("carried", 0)), int(G.get("sold", 0)), int(G.get("left", 0)), int(G.get("no_stall", 0))])
+	ok = ok and boats > 0 and int(G.get("own_quiet", 0)) == int(G.get("makers", 0)) and int(G.get("makers", 0)) > 0
+	await _wl_tool("select")
+	await _in_click((gu.tool_buttons["production"] as Control).get_global_rect().get_center())
+	for i in 8:
+		await get_tree().process_frame
+	var opened: bool = gu.production.visible
+	var row: Button = null
+	for b in gu.production.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Fish ") and (b as Button).is_visible_in_tree():
+			row = b
+	if row != null:
+		await _in_click(row.get_global_rect().get_center())
+		for i in 8:
+			await get_tree().process_frame
+	var on_fish: bool = str(gu.production.good) == "fish"
+	var pressed: bool = await _in_press("OpenChain", gu.production)
+	for i in 10:
+		await get_tree().process_frame
+	var shown: bool = gu.chain.visible
+	print(tag, "Production on the tool bar clicked: the screen %s; the Fish row clicked: %s; the chain button clicked: %s; the chain screen %s" % ["opened" if opened else "DID NOT OPEN", "fish is shown" if on_fish else "NOT SHOWN", "yes" if pressed else "NOT FOUND", "is open" if shown else "IS NOT OPEN"])
+	ok = ok and opened and on_fish and pressed and shown
+	if shown:
+		var day_b: Button = gu.chain.span_box.get_child(0)      # the first span: the last day
+		var day_words := day_b.text                             # (the buttons are made again when one is clicked)
+		await _in_click(day_b.get_global_rect().get_center())
+		for i in 8:
+			await get_tree().process_frame
+		var m: Dictionary = gu.chain.model
+		var src: Dictionary = m.sources[0]
+		var ids := [tid]
+		var nd := int(m.days)
+		var made_r := Chain.avg(ids, "fish", "made", nd)
+		var eaten_r := Chain.avg(ids, "fish", "eaten", nd)
+		var bought_r := Chain.avg(ids, "fish", "bought", nd)
+		var lost_r := Chain.avg(ids, "fish", "lost", nd)
+		var aside_r := Chain.avg(ids, "fish", "salting", nd)
+		print(tag, "the span '%s' clicked: the screen covers %d day%s" % [day_words, nd, "" if nd == 1 else "s"])
+		ok = ok and nd == 1
+		print(tag, "the chain screen (day %d): %s x %d, +%s made, %s carried (arrow %s); the day's records: %s caught, %s eaten at the fishers' homes, %s bought at the stalls, %s set aside for salting, %s lost" % [int(m.day), str(src.who), int(src.n), Chain.num(float(src.made)), Chain.num(float(src.carried)), "fine" if bool(src.carried_ok) else "red", Chain.num(made_r), Chain.num(eaten_r), Chain.num(bought_r), Chain.num(aside_r), Chain.num(lost_r)])
+		ok = ok and is_equal_approx(float(src.made), made_r - eaten_r) and is_equal_approx(float(src.carried), bought_r)
+		var gap := float(src.made) - float(src.carried)
+		print(tag, "made less carried = %s%s" % [Chain.num(gap), "" if absf(gap) < 0.01 else " (this many did not reach a family: set aside, kept, or lost; before v1.211 the fishers' own %s were in this gap too)" % Chain.num(eaten_r)])
+		ok = ok and gap > -0.01 and (not bool(src.carried_ok) or absf(gap - aside_r) < 0.01)   # an arrow that is fine carries everything not set aside
+		var f5 := int(Trades.cfg.trades.fishing.feeds)
+		var fb := int(Trades.cfg.trades.fishing.feeds_no_dock)
+		print(tag, "each of the %d boats leaves %s for the stall (a gozzo's catch is %d; %d when it is beached for want of a slipway or dock)" % [int(src.n), Chain.num(float(src.made) / maxf(1.0, float(src.n))), f5, fb])
+		ok = ok and (is_equal_approx(float(src.made), float(src.n) * f5) or is_equal_approx(float(src.made), float(src.n) * fb))
+		for wa in OS.get_cmdline_user_args():
+			if wa.begins_with("--f1shots="):
+				for i in 6:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f1shots=") + "1-the-fish-chain.png")
+	print(tag, "PASS" if ok else "FAIL")
+	get_tree().quit()
 
 
 ## Plan N2 (v1.210): Gorgona's two towns, after the island script founded one on each spring by boat

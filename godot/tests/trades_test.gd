@@ -40,6 +40,7 @@ func fam(list: Array, id: String, floor := 0) -> Dictionary:
 
 
 func _init() -> void:
+	load("res://scripts/trades.gd").quiet_own_off = true   # F1 (v1.211): these checks hold the numbers of the rule before it (a fishing family's own food comes out of its catch); the new rule has tests/quiet_own_test.gd
 	T.ready()
 	H.ready()
 	var F: Dictionary = T.cfg.trades.fishing

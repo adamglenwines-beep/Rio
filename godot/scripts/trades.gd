@@ -15,6 +15,7 @@ extends RefCounted
 ## ("home", "fishing", ...).
 
 static var cfg := {}
+static var quiet_own_off := false       # flag --noquietown: a fishing family's own food comes out of its catch, as before v1.211
 
 
 static func ready() -> void:
@@ -442,15 +443,22 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family"):
 			out.boats[h.id] = fishers * int(T.boats_per_family)
+		# F1 (v1.211): a trade with own_quiet feeds its own families first, on top of what it makes: `each` is
+		# then what is left over for everyone else (a gozzo's 5 fish all go to the stall), and the family's own
+		# share is caught and eaten besides. Without it (or with the flag --noquietown) the family's share
+		# comes out of `each`, as before.
+		var quiet := 1 if bool(T.get("own_quiet", false)) and not quiet_own_off and each > 0 else 0
 		G.makers += fishers
-		G.caught += fishers * each
+		G.caught += fishers * (each + quiet)
 		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": fishers * each})
 		G.own += fishers
+		if quiet == 1:
+			G["own_quiet"] = int(G.get("own_quiet", 0)) + fishers
 		for f in fishers:
 			out.had[T.good]["%s/%d" % [h.id, f]] = str(T.own)
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f]):
 				out.supplied[need_of]["%s/%d" % [h.id, f]] = str(T.own)
-		var spare := fishers * (each - 1)
+		var spare := fishers * (each - 1 + quiet)
 		if int(aside_left.get(T.good, 0)) > 0 and spare > 0:   # S4: a works takes a share of the catch before it goes to the stalls (town.set_aside = {good: wanted today}): one share from each family
 			var give := mini(mini(int(aside_left[T.good]), fishers), spare)
 			spare -= give

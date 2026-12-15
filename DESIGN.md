@@ -394,6 +394,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
+  the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
+  for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
 - **Cliffs cannot be crossed by land (v1.210).** No lane can be drawn over ground steeper than 1.2 m up
   per metre, no land route or carrier's way crosses it, and a spring with no land way from the founding
   town is founded by boat, like one across the sea. So Gorgona's two plains are two towns that trade by

@@ -2620,6 +2620,31 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.211 · The fish graph shows what is left over (15 Dec 2026; carrying and markets plan, F1)
+
+- **A fishing family now feeds itself first, quietly, on top of its catch.** A gozzo's 5 fish are all left
+  over for the stall. Before, the family's own meal came out of the 5, so the chain screen said 5 a day
+  made and 4 carried. Now it says 5 and 5 (in the scripted town on day 14: "Fisher families x 3, Fish
+  15 / day, Transport 15 / day, Market supply 15, demand 15").
+- **The same at every level:** a fishing house of N families feeds its N quietly and leaves N x 5. A
+  beached boat (no slipway or dock) leaves its 4 whole.
+- **Crew families eat their own catch** and never buy it back: none of what is sold goes to them.
+- **The chain screen shows what is left over, for every good:** the number in a maker's box is what was
+  made less what the makers' own families used at home. For fish the line "kept at the makers' own homes"
+  is gone, since that share is quiet now. Other goods (shellfish, bread, wood) keep that line and their
+  rule: their makers' own share still comes out of what they make.
+- **This is a balance change:** each fishing family now feeds one more family than before (25% more fish
+  to the stalls). In the scripted game the town runs about three days ahead by day 30 and has 62 families
+  on day 60 against 58 under the old rule; its records still add up.
+- **Off switch:** `own_quiet` in `data/trades.json` (fishing), or the flag `--noquietown`.
+- Tests: `tests/quiet_own_test.gd` (35 checks). The older fish checks in five test files are pinned to the
+  off switch, so they still prove the old rule works. Window test `--f1test`: the chain screen was opened
+  as a player does (Production on the tool bar, the Fish row, the chain button, the Day span), by input
+  events. Picture: `docs/progress/v1.211/`.
+- Tuna (F2) is not in yet, so "tuna included" is not tested here; the rule is written per trade and will
+  cover it.
+- `godot-web/index.pck` is 69814700 bytes of the 104,857,600 allowed.
+
 ## v1.210 · Gorgona in the sea (15 Dec 2026; carrying and markets plan, N2)
 
 - **Gorgona is in the game.** It lies north-west of Capraia at (-40, -560) in the sea's metres: its middle

@@ -28,6 +28,7 @@ func day(n: int, fish_made: int, set_aside: int, salted: int, wanted: int, got: 
 
 
 func _initialize() -> void:
+	load("res://scripts/trades.gd").quiet_own_off = true   # F1 (v1.211): these checks hold the numbers of the rule before it (a fishing family's own food comes out of its catch); the new rule has tests/quiet_own_test.gd
 	GameUI.ready()
 	Records.ready()
 	Records.on = true
@@ -46,7 +47,7 @@ func _initialize() -> void:
 	var m := Chain.build(null, [home], "salted_fish")
 	ok((m.sources as Array).size() == 2 and str(m.sources[0].key) == "salt" and str(m.sources[1].key) == "fish", "the salted fish chain has a salt row and a fish row; fish, with its own way to the market, comes last")
 	m.sources.reverse()                                     # the checks below were written fish first
-	ok(int(m.sources[0].made) == 30 and int(m.sources[0].n) == 6 and str(m.sources[0].who) == "Fisher families", "the fish row: 6 fisher families, 30 a day")
+	ok(int(m.sources[0].made) == 24 and int(m.sources[0].n) == 6 and str(m.sources[0].who) == "Fisher families", "the fish row: 6 fisher families, 24 a day left over (F1, v1.211: 30 caught less the 6 eaten at the makers' own homes; 6 set aside + 18 to the market)")
 	ok(int(m.sources[0].carried) == 6 and bool(m.sources[0].carried_ok) and str(m.sources[0].label).begins_with("Set aside"), "6 fish are set aside for salting, and that is all it asks")
 	ok(str(m.sources[1].who) == "Trading ship" and int(m.sources[1].stock.held) == 8 and int(m.sources[1].carried) == 2 and bool(m.sources[1].carried_ok), "the salt row: from the trading ship, 8 in storage, 2 taken")
 	ok(int(m.works.n) == 1 and int(m.works.can) == 6 and int(m.works.made) == 6 and bool(m.works.made_ok) and str(m.works.why) == "", "the salting house can make 6 and makes 6")
@@ -69,7 +70,7 @@ func _initialize() -> void:
 	# 4b. v1.172: the average over two days, the store houses and the carrying each day keeps
 	m = Chain.build(null, [home], "salted_fish", 7)
 	m.sources.reverse()
-	ok(int(m.days) == 2 and float(m.sources[0].made) == 30.0 and float(m.sources[0].carried) == 3.0 and float(m.works.made) == 3.0, "over the two days kept: 30 fish a day, 3 set aside a day, 3 salted fish a day")
+	ok(int(m.days) == 2 and float(m.sources[0].made) == 24.0 and float(m.sources[0].carried) == 3.0 and float(m.works.made) == 3.0, "over the two days kept: 24 fish a day left over, 3 set aside a day, 3 salted fish a day")
 	ok(float(m.sources[0].side.carried) == 19.0 and Chain.num(2.5) == "2.5" and Chain.num(3.0) == "3", "19 a day to the market; figures read plainly")
 	ok((m.sources[0].store as Dictionary).is_empty() and (m.carriers as Dictionary).is_empty(), "no store house and no carriers were written down on these days")
 	Records.days[home][0]["stores"] = {"fish": {"n": 1, "in": 20, "held": 0, "wasted": 0}}

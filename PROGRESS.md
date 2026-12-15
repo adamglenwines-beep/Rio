@@ -3525,6 +3525,19 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **What:** measured where the time goes; nothing in the game changed. Report `claude/speed-review.md`, logs `docs/progress/speed-review/`.
 - **Found:** every change redraws every town whole (about 1.2 s with three towns here); two such redraws every night; one for every arriving family (the approval hang). R1, R3 and R6 did not change the night pause. The slow build-up over days was not reproduced in the rules.
 
+### v1.211 · The fish graph shows what is left over (F1)
+
+- `trades.json` fishing `own_quiet`; `trades.gd` catches the family's own share besides `feeds`;
+  `chain.gd` shows made less eaten and drops the "own homes" line for a quiet trade.
+- The off flags `--noquietown` and `--nocliffrule` are now read before a scripted game plays its days
+  (they were read after, so a scripted run ignored them; found when two runs came out identical).
+- `quiet_own_test.gd` 35 checks; all 67 rule test files 0 failed; `--f1test` PASS in a window.
+- **What got worse / to tune next:** fish is 25% more plentiful, so the early game is a little easier
+  (62 families on day 60 against 58). The window tests that depend on the scripted town's timing
+  (cisterns, gozzo, markets and others) were not all run again after this change. The Production
+  screen's own chart still counts the fishers' share in supply and in demand (it balances, but it is
+  one more than the chain screen shows per family).
+
 ### v1.210 · Gorgona in the sea (N2)
 
 - Gorgona added last in `data/sea.json` (so the other islands keep their numbers in old saves) at

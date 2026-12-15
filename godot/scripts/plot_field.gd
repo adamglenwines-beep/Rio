@@ -7920,9 +7920,10 @@ func fish_lines() -> String:
 	var boats := 0
 	for id in trade.boats:
 		boats += int(trade.boats[id])
-	var t := "\nFish: %d boat%s, catch feeds %d" % [boats, "" if boats == 1 else "s", int(trade.caught)]
+	var quiet := int(trade.get("goods", {}).get("fish", {}).get("own_quiet", 0))   # F1: the fishers' own families, fed first and not counted
+	var t := "\nFish: %d boat%s, catch feeds %d%s" % [boats, "" if boats == 1 else "s", int(trade.caught) - quiet, "" if quiet == 0 else " besides the fishers' own %d famil%s" % [quiet, "y" if quiet == 1 else "ies"]]
 	if boats > 0:
-		t += "\n  eaten by the fishers %d, sold %d, left over %d" % [int(trade.eaten_at_home), int(trade.sold), int(trade.left) + int(trade.no_stall)]
+		t += "\n  %ssold %d, left over %d" % ["" if quiet > 0 else "eaten by the fishers %d, " % int(trade.eaten_at_home), int(trade.sold), int(trade.left) + int(trade.no_stall)]
 		if int(trade.no_stall) > 0:
 			t += "\n  %d has no fish stall in carrying reach" % int(trade.no_stall)
 	var k := 0

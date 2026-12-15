@@ -920,7 +920,7 @@ Added by Adam on 14 Dec 2026. Every choice is Adam's unless marked "Claude's pic
 depth from Part H and the free-boats count from Part T. Each chunk is its own published version, with the usual
 rules.
 
-- [ ] **F1 · The production graph shows what is left over.**
+- [x] **F1 · The production graph shows what is left over.** (v1.211)
   - A fishing house feeds its own families first, quietly in the background. The graph shows only what is left
     over, and the carried number matches it. Today it says +5 but transport 4; it should say +5 and 5 carried.
   - The same at every level: a level N house feeds its N families quietly first.
