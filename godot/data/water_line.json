@@ -16,7 +16,7 @@
   "cut": "No plots here: no lane joins this stretch to a well.",
   "edge": "Plots may come here, but only just: the well is {n} effort away (limit {lim}).",
   "in": "In reach of water: the well is {n} effort away (limit {lim}).",
-  "legend": "Blue: in reach of a well. Amber: near the limit. Red: too far for water, so no plots.",
+  "legend": "Blue: in reach of a well, or of a cistern with room. Amber: near the limit. Red: too far for water, so no plots; a cistern (Build, Town and water) would open it.",
   "stopped": "{n} beyond the water line"
  }
 }

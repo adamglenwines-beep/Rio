@@ -65,6 +65,12 @@ static func cost_stone(kind: String) -> int:
 	return int(ceil(int(cfg.get("stone_costs", {}).get(kind, 0)) * Towns.effect("stone_cost_factor")))   # G8: the active town's perks
 
 
+## W2: lime a thing costs on top of its coin and stone (coin.json lime_costs); none while lime is switched off.
+static func cost_lime(kind: String) -> int:
+	ready()
+	return int(cfg.get("lime_costs", {}).get(kind, 0)) if Lime.on else 0
+
+
 ## "30 coin" or "120 coin + 6 stone".
 static func price(kind: String) -> String:
 	if Towns.is_well(kind) and Towns.books.has(0) and bool(Towns.book(0).placed) and bool(cfg.get("founding_well_free", true)):
@@ -76,6 +82,8 @@ static func price(kind: String) -> String:
 		t += " + %d stone" % cost_stone(kind)
 		if Origins.luxury_for(kind) > 0:                        # X2
 			t += " (%d %s)" % [Origins.luxury_for(kind), Origins.name_of(str(Origins.cfg.luxury.origin))]
+	if cost_lime(kind) > 0:
+		t += " + %d lime" % cost_lime(kind)
 	return t
 
 
@@ -87,6 +95,8 @@ static func cannot_afford(kind: String, tid := -1) -> String:
 		return "It costs %d coin and %s %d. Rent comes in on rent day." % [cost(kind), whose, int(b.purse)]
 	if cost_stone(kind) > int(b.stock.get("stone", 0)):
 		return "It needs %d stone and the town has %d. Quarry families cut stone every rent day." % [cost_stone(kind), int(b.stock.get("stone", 0))]
+	if cost_lime(kind) > int(b.stock.get("lime", 0)):          # W2
+		return "It needs %d lime and the town has %d. A lime kiln burns stone and wood into lime." % [cost_lime(kind), int(b.stock.get("lime", 0))]
 	if Origins.luxury_for(kind) > Origins.luxury_held(b):      # X2
 		var lux := Origins.name_of(str(Origins.cfg.luxury.origin))
 		return "%d pieces of its stone must be %s and the town has %d. %s is quarried at its spot on Palmaria (one piece in %d); bring it by boat." % [Origins.luxury_for(kind), lux, Origins.luxury_held(b), lux, int(Origins.cfg.rare_every)]
@@ -110,6 +120,9 @@ static func pay(kind: String, tid := -1) -> bool:
 		b.stock["stone"] = int(b.stock.get("stone", 0)) + lux_n   # (the whole price comes off just below)
 		b.stock["stone"] = int(b.stock.get("stone", 0)) - cost_stone(kind)
 		Records.note(int(b.id), "stone", "building", cost_stone(kind))
+	if cost_lime(kind) > 0:                                    # W2
+		b.stock["lime"] = int(b.stock.get("lime", 0)) - cost_lime(kind)
+		Records.note(int(b.id), "lime", "building", cost_lime(kind))
 	return true
 
 

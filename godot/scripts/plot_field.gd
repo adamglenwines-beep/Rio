@@ -426,22 +426,43 @@ var water_marks_for := ""                # what the marking was worked out for
 var water_mi: MeshInstance3D = null
 var _water_hover := Vector2(INF, INF)
 var water_btn: Button
+var cistern_btn: Button
 var water_ms := 0                        # what the last working-out of the rule cost
 var water_marks_ms := 0
 
 ## The effort from each spot to the nearest water of its town: the water need's own measure (households.gd
 ## house_efforts), asked for water alone. spots: [{"at": Vector2, "y": float, "town": int}]. Returns floats.
-func water_efforts(spots: Array) -> Array:
+## W2: `held` = the houses that stand or are approved ([{at, y, town}]): they draw from a cistern
+## before any suggested plot does. `free`: the spots only ask (lane marks): they take no place at a
+## cistern. water_by = where each spot's water comes from ("well", "cistern", "full" or "").
+var water_by := []
+
+func water_efforts(spots: Array, held: Array = [], free := false) -> Array:
 	if water_hh == null:
 		water_hh = Households.new()
 	var houses := []
+	for i in held.size():
+		houses.append({"id": "h%d" % i, "at": held[i].at, "y": float(held[i].get("y", 0.0)), "town": int(held[i].get("town", 0))})
 	for i in spots.size():
-		houses.append({"id": str(i), "at": spots[i].at, "y": float(spots[i].get("y", 0.0)), "town": int(spots[i].get("town", 0))})
+		houses.append({"id": str(i), "at": spots[i].at, "y": float(spots[i].get("y", 0.0)), "town": int(spots[i].get("town", 0)), "spot": true, "free": free})
 	var eff: Dictionary = water_hh.house_efforts({"lanes": _hh_lanes(), "houses": houses, "services": _hh_services()}, ["water"])
 	var out := []
+	water_by = []
 	for i in spots.size():
 		out.append(float(eff.get("water", {}).get(str(i), INF)))
+		water_by.append(str(water_hh.water_from.get(str(i), {}).get("by", "")))
 	return out
+
+
+## W2: the houses that stand or are approved in this list, as spots for water_efforts().
+func _water_held(list: Array) -> Array:
+	var held := []
+	if not Cisterns.on() or not services.any(func(s): return str(s.kind) == Cisterns.KIND and not s.has("site")):
+		return held
+	for h in list:
+		if str(h.kind) != "annex" and not bool(h.get("bare", false)) and (Play.is_approved(h) or int(Play.homes.get(house_id(h), 0)) > 0):
+			held.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": int(h.get("town", owner_town(h.m, true)))})
+	return held
 
 
 ## W1: the plan without the suggested plots that are beyond the water line. Built and approved plots stay.
@@ -468,7 +489,7 @@ func _keep_watered(list: Array) -> Array:
 	for i in cand:
 		var h: Dictionary = list[i]
 		spots.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": owner_town(h.m, true)})
-	var eff := water_efforts(spots)
+	var eff := water_efforts(spots, _water_held(list))
 	for k in spots.size():
 		spots[k]["effort"] = eff[k]
 	var gone := {}
@@ -484,7 +505,7 @@ func _keep_watered(list: Array) -> Array:
 
 ## The marking along the lanes (worked out when asked for, and only again after the plan changed).
 func water_marks_now() -> Array:
-	var key := "%d|%d|%d|%s" % [plots.lines.size(), services.size(), track_tick, str(WaterLine.on())]
+	var key := "%d|%d|%d|%s|%s|%d" % [plots.lines.size(), services.size(), track_tick, str(WaterLine.on()), str(Cisterns.on()), Play.homes.size() + Play.approved.size()]
 	if key == water_marks_for:
 		return water_marks
 	water_marks_for = key
@@ -516,16 +537,55 @@ func water_marks_now() -> Array:
 			last = i
 	if spots.is_empty():
 		return water_marks
-	var eff := water_efforts(spots)
+	var eff := water_efforts(spots, _water_held(plots.houses), true)
 	for sg in segs:
 		var a: Dictionary = spots[sg[0]]
 		var b: Dictionary = spots[sg[1]]
 		if not watered.has(int(a.town)) or not watered.has(int(b.town)):
 			continue
 		var e := maxf(float(eff[sg[0]]), float(eff[sg[1]]))
-		water_marks.append({"a": a.at, "b": b.at, "ya": float(a.y), "yb": float(b.y), "out": a.out, "band": WaterLine.band(e), "effort": e})
+		water_marks.append({"a": a.at, "b": b.at, "ya": float(a.y), "yb": float(b.y), "out": a.out, "band": WaterLine.band(e), "effort": e,
+			"by": Cisterns.KIND if WaterLine.in_reach(e) and (water_by[sg[0]] == Cisterns.KIND or water_by[sg[1]] == Cisterns.KIND) else "well"})
 	water_marks_ms = Time.get_ticks_msec() - t0
 	return water_marks
+
+
+## W2: the ids of the houses that draw from this cistern (as the household rules last found them).
+func cistern_houses(s: Dictionary) -> Array:
+	return households.cistern_fed.get(str(s.at), [])
+
+
+## W2: the cistern's card: its homes, by level, and the room left.
+func cistern_lines(s: Dictionary) -> String:
+	if s.has("site"):
+		return "A cistern is being built here."
+	var ids := cistern_houses(s)
+	var t := Cisterns.card(ids.size())
+	if not ids.is_empty() and Cisterns.on():
+		var by_level := {}
+		for id in ids:
+			var lv := households.house_level_of(str(id)) if Households.ladder() else 1
+			by_level[lv] = int(by_level.get(lv, 0)) + 1
+		var parts := PackedStringArray()
+		var lvs := by_level.keys()
+		lvs.sort()
+		for lv in lvs:
+			parts.append("%d at level %d" % [int(by_level[lv]), int(lv)])
+		t += "\nIts homes: " + ", ".join(parts) + "."
+	return t
+
+
+## W2: is this house on rainwater alone, and at the level where that holds it?
+func house_capped(id: String, level: int) -> bool:
+	return Cisterns.capped(str(households.water_from.get(id, {}).get("by", "")), level)
+
+
+## W2: the words for a house's water when a cistern feeds it ("" = a well does, or nothing).
+func cistern_words(h: Dictionary) -> String:
+	var w: Dictionary = households.water_from.get(house_id(h), {})
+	if str(w.get("by", "")) != Cisterns.KIND or not Cisterns.on():
+		return ""
+	return Cisterns.say("fed", {"m": roundi((w.at as Vector2).distance_to(h.m))})
 
 
 ## The marking is shown while the Roads or the Approve plots tool is picked.
@@ -564,6 +624,8 @@ func water_hint(at: Vector2) -> String:
 		if d < bd:
 			bd = d
 			best = m
+	if not best.is_empty() and str(best.get("by", "")) == Cisterns.KIND:   # W2: ground a cistern with room serves
+		return Cisterns.say("line_in", {"n": roundi(float(best.effort)), "lim": roundi(Cisterns.reach()), "lv": Cisterns.level_most()})
 	return "" if best.is_empty() else WaterLine.say(float(best.effort))
 
 
@@ -9319,6 +9381,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var tc := town_clay(owner_town(s.at))
 		if not tc.is_empty():
 			body.text += "\nIts pots are made of clay from the %s." % str(tc.name).to_lower()
+	if str(s.kind) == Cisterns.KIND:                           # W2: who draws from it, and how many more it can take
+		body.text = cistern_lines(s)
 	if Carrying.is_stable(str(s.kind)):                        # C1; M1: each kind of stable has its own number of mules
 		var sm := Carrying.stable_mules(str(s.kind))
 		body.text = "%s here. %s goods to the stores, stalls and building sites of %s before any porter has to." % ["1 mule lives" if sm == 1 else "%d mules live" % sm, "It carries" if sm == 1 else "They carry", str(Towns.book(int(s.get("town", 0))).name)]
@@ -9839,11 +9903,13 @@ func house_lines(h: Dictionary) -> String:
 		for need in fam.needs:
 			var n: Dictionary = fam.needs[need]
 			var why := "" if n.met else Households.why_not(need, n, need_context(need, h))   # issue 10: why not, in plain words
-			parts.append("%s %s%s%s" % [str(need_words([need])[0]), "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else "", (": " + why) if why != "" else ""])
+			parts.append("%s %s%s%s" % [str(need_words([need])[0]), "yes" if n.met else "NO", (" (%s)" % n.from) if n.met and str(n.get("from", "")) != "" else (" (rainwater)" if n.met and str(n.get("by", "")) == Cisterns.KIND else ""), (": " + why) if why != "" else ""])
 		t += "\nFamily %d, level %d, %s: %s" % [int(fam.floor) + 1, int(fam.level), (fam.band as String).replace("_", " "), ", ".join(parts)]
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
-	if top_level < Households.top_level():
+	if house_capped(id, top_level):                            # W2
+		t += "\nR" + Cisterns.say("capped", {"n": Cisterns.level_most()}).substr(1) + "."
+	elif top_level < Households.top_level():
 		var up := upgrade_cost_in(int(h.get("town", 0)), top_level + 1)
 		var costs := PackedStringArray()
 		for g in up:
@@ -10370,6 +10436,10 @@ func _ui() -> void:
 	water_btn = _button(more_box, " Water line: %s " % ("on" if WaterLine.on() else "off"), "W1: with this on (the game's rule), a house plot is suggested only where a family would have a well in reach. Off: plots anywhere, as before v1.207.", func():
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
+		refresh())
+	cistern_btn = _button(more_box, " Cisterns: %s " % ("on" if Cisterns.on() else "off"), "W2: with this on (the game's rule), a cistern gives rainwater to the 8 nearest homes that no well reaches, and those homes stop at level 2. Off: a cistern feeds nobody, as before v1.208.", func():
+		Cisterns.cfg.on = not bool(Cisterns.cfg.on)
+		cistern_btn.text = " Cisterns: %s " % ("on" if Cisterns.on() else "off")
 		refresh())
 	carry_btn = _button(more_box, " Carrying free: %s " % ("off" if Carrying.on else "on"), "C1: with this off (the game's rule), goods on land are carried by the makers' own hands, by families with no function (porters) and by mules from a mule stable, and what nobody carries waits. On = carrying is never short, as before v1.105", func():
 		Carrying.on = not Carrying.on

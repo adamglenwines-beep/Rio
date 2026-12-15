@@ -32,6 +32,7 @@
    "olive_press": "store_house",
    "mule_stable": "store_house",
    "small_mule_stable": "store_house",
+   "cistern": "well",
    "cart_shed": "store_house",
    "shellfish_stall": "shellfish_stall",
    "lemon_stall": "lemon_stall",
@@ -342,6 +343,7 @@
    "name": "Town and water",
    "kinds": [
     "fountain",
+    "cistern",
     "piazzetta"
    ]
   },

@@ -355,6 +355,9 @@ func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 		if need == "about" or (not only.is_empty() and not only.has(need)):   # W1: `only` = just these needs (the water line asks for water alone)
 			continue
 		var per := {}
+		if need == "water":
+			water_from = {}
+			cistern_fed = {}
 		var towns := {}                                          # T2: towns are not linked; no "town" on the houses = one town
 		for h in town.get("houses", []):
 			towns[int(h.get("town", -1))] = true
@@ -376,8 +379,59 @@ func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 							er = rims[int(round(fposmod(((h.at as Vector2) - (s.at as Vector2)).angle(), TAU) / TAU * rims.size())) % rims.size()]
 						if s.has("edge_r") and (cfg.needs[need].from as Array).has(s.kind) and (h.at as Vector2).distance_to(s.at) <= er + edge:
 							per[h.id] = minf(per[h.id], effort(h.at, float(h.get("y", 0.0)), s.at, float(s.get("y", 0.0))))
+			if need == "water":
+				_cisterns(town, tn, mine, per, at)
 		out[need] = per
 	return out
+
+
+## W2: where each house's water comes from, as the last house_efforts() found it:
+## {house id: {"by": "well" / "cistern" / "full" (a cistern is in reach but has no room), "at": the
+## cistern, "effort": the walk to it}}. cistern_fed: {str(cistern's spot): [ids of the houses on it]}.
+var water_from := {}
+var cistern_fed := {}
+
+
+## W2: the houses of one town that no well reaches draw from the town's cisterns, the nearest by
+## walking effort first, each cistern feeding at most Cisterns.serves() of them. A house a cistern
+## feeds gets the walk to that cistern as its water effort (so it counts as in reach).
+func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dictionary) -> void:
+	var reach := float(cfg.needs.water.reach)
+	var far := []
+	for h in town.get("houses", []):
+		if int(h.get("town", -1)) != tn:
+			continue
+		if float(per[h.id]) <= reach:
+			water_from[h.id] = {"by": "well"}
+		else:
+			far.append(h)
+	if far.is_empty() or not Cisterns.on():
+		return
+	var cs := mine.filter(func(s): return str(s.get("kind", "")) == Cisterns.KIND)
+	if cs.is_empty():
+		return
+	var asks := []
+	for h in far:
+		asks.append({"id": str(h.id), "e": [], "rank": 2 if bool(h.get("free", false)) else (1 if bool(h.get("spot", false)) else 0)})
+	for c in cs:
+		var dist := effort_map([Cisterns.KIND], [c])
+		for k in far.size():
+			asks[k].e.append(over(dist, at[far[k].id]))
+	var got := Cisterns.share(asks, cs.size())
+	for k in far.size():
+		var h: Dictionary = far[k]
+		var id := str(h.id)
+		if got.from.has(id):
+			var ci := int(got.from[id])
+			per[h.id] = float(asks[k].e[ci])
+			water_from[h.id] = {"by": Cisterns.KIND, "at": cs[ci].at, "effort": float(asks[k].e[ci])}
+			if int(asks[k].rank) == 0:
+				var key := str(cs[ci].at)
+				if not cistern_fed.has(key):
+					cistern_fed[key] = []
+				cistern_fed[key].append(h.id)
+		elif got.full.has(id):
+			water_from[h.id] = {"by": "full", "at": cs[int(got.full[id])].at}
 
 
 ## Every family in the town as it stands: its level, each need, wealth and band. Changes nothing.
@@ -403,6 +457,8 @@ func evaluate(town: Dictionary) -> Array:
 				if cfg.needs[need].has("town_level") and town.has("town_levels"):   # H1: a piazza with a fountain = the town's well has grown into one
 					yes = yes and int(town.town_levels.get(int(h.get("town", 0)), 1)) >= int(cfg.needs[need].town_level)
 				var entry := {"met": yes, "effort": e, "reach": reach}
+				if need == "water" and water_from.has(h.id):          # W2: well, cistern, or a full cistern
+					entry["by"] = str(water_from[h.id].by)
 				if supply.has(need):                             # goods: only those actually supplied (v1.59)
 					yes = supply[need].has(key)
 					entry.met = yes
@@ -426,6 +482,8 @@ static func why_not(need: String, entry: Dictionary, ctx: Dictionary) -> String:
 	ready()
 	if bool(entry.get("met", false)):
 		return ""
+	if str(entry.get("by", "")) == "full":                     # W2: a cistern is in reach, but it feeds its 8 already
+		return Cisterns.say("full")
 	var W: Dictionary = cfg.get("why_not", {})
 	var name := str(ctx.get("name", need))
 	var N: Dictionary = cfg.needs.get(need, {})
@@ -511,6 +569,8 @@ func step(town: Dictionary) -> Array:
 		for id in by_house:
 			var fams: Array = by_house[id]
 			var hl := house_level_of(str(id))
+			if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+				continue
 			if hl >= top_level() or not fams.all(func(f): return float(f.wealth) >= float(cfg.move_up_at) - 0.00001):
 				continue
 			var top: Dictionary = fams[0]
@@ -523,6 +583,8 @@ func step(town: Dictionary) -> Array:
 			house_levels[id] = hl + 1
 		return evaluate(town)
 	for fam in evaluate(town):
+		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
+			continue
 		if fam.wealth >= float(cfg.move_up_at) - 0.00001 and int(fam.level) < top_level():
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
 				continue

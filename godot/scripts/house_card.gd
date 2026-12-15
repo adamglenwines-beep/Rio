@@ -95,6 +95,8 @@ static func need_row(field, need: String, n: Dictionary, h: Dictionary) -> Contr
 	var why := ""
 	if bool(n.met):
 		why = str(W("met_from")) % str(n.from) if str(n.get("from", "")) != "" else str(W("met"))
+		if need == "water" and field.cistern_words(h) != "":   # W2: which cistern feeds it
+			why = field.cistern_words(h)
 	else:
 		why = Households.why_not(need, n, field.need_context(need, h))
 		if why == "":
@@ -242,9 +244,15 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 			if not bool(fam.needs[need].met):
 				missing += 1
 	var ready: bool = Upgrades.ready.has(id)
+	var capped: bool = field.house_capped(id, level)           # W2: rainwater only: this home goes no higher
+	if capped:
+		top = level
 	var bkey := "banner_top" if level >= top else ("banner_ready" if ready else "banner_wait")
 	var btxt := ""
-	if level >= top:
+	if capped:
+		btxt = Cisterns.say("capped", {"n": Cisterns.level_most()})
+		btxt = btxt.left(1).to_upper() + btxt.substr(1) + "."
+	elif level >= top:
 		btxt = str(W("top")) % level
 	elif ready:
 		btxt = str(W("ready_auto" if Upgrades.auto else "ready")) % (level + 1)
@@ -328,7 +336,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 				short.append(str(W("coin")))
 		if not short.is_empty():
 			_wrap(_label(cbox, str(W("short")) % " and ".join(short), "quiet", colour("bad"))).name = "Short"
-	box.add_child(ladder(level, top))
+	box.add_child(ladder(level, Households.top_level()))
 	if level < top and Play.on:
 		var auto := CheckBox.new()
 		auto.name = "AutoUpgrade"

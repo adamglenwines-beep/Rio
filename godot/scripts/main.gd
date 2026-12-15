@@ -570,7 +570,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0:                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1736,6 +1736,10 @@ func _ready() -> void:
 			_plotedit_test()
 		if arg == "--waterlinetest" and field:                # plan W1 (v1.207): with --freshstart, under xvfb: a lane up the hill, the marking by the Roads tool, a house beyond the line through a save
 			_waterline_test()
+		if arg == "--cisterntest" and field:                  # plan W2 (v1.208): with --freshstart, under xvfb: a cistern by the Build menu beyond the water line, its houses, its cards, a save and a load
+			_cistern_test()
+		if arg == "--nocisterns":                             # plan W2: a cistern feeds nobody, as before v1.208
+			Cisterns.off = true
 		if arg == "--nowaterline":                            # plan W1: plots anywhere, as before v1.207
 			WaterLine.off = true
 		if arg == "--noplotedit":                             # plan G1: no Change plots tool
@@ -11425,6 +11429,366 @@ func _waterline_test() -> void:
 		get_tree().quit()
 		return
 	field.load_game("waterline")
+
+
+## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.
+static var _ct_before := ""
+static var _ct_out := PackedStringArray()
+static var _ct_ok := true
+static var _ct_at := Vector2.ZERO
+
+func _ct_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--cisternshots="):
+			for i in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--cisternshots=") + tag + ".png")
+
+
+## The cistern nearest the test's spot and the houses on it, as one line to compare.
+func _ct_state() -> String:
+	field.refresh(false)
+	var best = null
+	for s in field.services:
+		if str(s.kind) == Cisterns.KIND and (best == null or (s.at as Vector2).distance_to(_ct_at) < (best.at as Vector2).distance_to(_ct_at)):
+			best = s
+	if best == null:
+		return "no cistern"
+	var ids: Array = field.cistern_houses(best).duplicate()
+	ids.sort()
+	var parts := PackedStringArray()
+	for id in ids:
+		parts.append("%s level %d, %d home floor(s)" % [str(id), field.households.house_level_of(str(id)), int(Play.homes.get(str(id), 0))])
+	return "cistern %.0f m from the test's spot, %d houses: %s" % [(best.at as Vector2).distance_to(_ct_at), ids.size(), "; ".join(parts)]
+
+
+## The card that a click on this spot opens, as one line.
+func _ct_card(at: Vector2, lift: float, dist: float) -> String:
+	await _wl_tool("select")
+	field.close_picker()
+	await _in_look(at, dist, 1.0)
+	await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(at.x, field.height(at.x, at.y) + lift, at.y)))
+	for fr in 5:
+		await get_tree().process_frame
+	var t := ""
+	if field.picker.visible:
+		for lb in field.picker.find_children("*", "Label", true, false):
+			t += (lb as Label).text + " | "
+	return t.replace("\n", " / ")
+
+
+func _cistern_test() -> void:
+	if _ct_before != "":                                      # the second pass, after the save was loaded
+		if Engine.has_meta("ct_two"):
+			return
+		Engine.set_meta("ct_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		var now := _ct_state()
+		_ct_out.append("after a save and a load: %s" % ("the same (%s)" % now.substr(0, 60) if now == _ct_before else "DIFFERENT: '%s' (was '%s')" % [now, _ct_before]))
+		_ct_ok = _ct_ok and now == _ct_before
+		for l in _ct_out:
+			print("Cistern test: " + l)
+		print("Cistern test: %s" % ("PASS" if _ct_ok else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("ct_done"):
+		return
+	Engine.set_meta("ct_done", true)
+	var out := PackedStringArray()
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("Cistern step: " + line)
+	var ok := true
+	var gu: GameUI = field.game_ui
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	var b: Dictionary = Towns.book(tid)
+	var well: Vector2 = b.at
+	var reach := WaterLine.reach()
+	field.show_town(tid)
+	field.refresh()
+	# 1. a lane from the well straight up the hill, as in the water line test
+	var best_dir := Vector2.ZERO
+	var best_top := -INF
+	var r0: float = Towns.radius_at(well) + 1.0
+	for k in 48:
+		var d := Vector2.from_angle(TAU * k / 48.0)
+		var dry := true
+		for st in 14:
+			var q: Vector2 = well + d * (r0 + 16.0 * st)
+			if field.height_raw(q.x, q.y) < 1.5:
+				dry = false
+		var top: Vector2 = well + d * (r0 + 16.0 * 13)
+		if dry and field.height_raw(top.x, top.y) > best_top:
+			best_top = field.height_raw(top.x, top.y)
+			best_dir = d
+	if best_dir == Vector2.ZERO:
+		print("Cistern test: FAIL: no dry line of 210 m from the well")
+		get_tree().quit()
+		return
+	var lane := PackedVector2Array()
+	for st in 14:
+		lane.append(well + best_dir * (r0 + 16.0 * st))
+	var well_y: float = field.height(well.x, well.y)
+	field.plots.add_path(Array(lane), false)
+	field.refresh()
+	var perp := best_dir.orthogonal()
+	var along := func(q: Vector2) -> float: return (q - lane[0]).dot(best_dir)
+	var near_lane := func(q: Vector2) -> bool: return absf((q - lane[0]).dot(perp)) < 12.0 and along.call(q) > 4.0 and along.call(q) < 16.0 * 13 + 2.0
+	var free_plots := func() -> Array: return field._empty.filter(func(h): return near_lane.call(h.m) and not Play.is_approved(h))
+	var sugg0: Array = free_plots.call()
+	var gone: Array = field.water_gone.filter(func(g): return near_lane.call(g.at))
+	var first_out := INF
+	for g in gone:
+		first_out = minf(first_out, float(along.call(g.at)))
+	say.call("a 208 m lane drawn by the test from the well straight up the hill: %d plots suggested along it, %d stopped by the water line, the first %.0f m up the lane" % [sugg0.size(), gone.size(), first_out])
+	if gone.is_empty():
+		print("Cistern test: FAIL: the water line stops nothing on this lane")
+		get_tree().quit()
+		return
+	# 2. a spot for the cistern beside the lane, beyond the line
+	var spot = null
+	var whys := {}
+	for a in range(int(first_out) + 30, int(first_out) + 85, 5):
+		for side in [1.0, -1.0]:
+			for off in [8.0, 10.0, 13.0, 16.0]:
+				var q: Vector2 = lane[0] + best_dir * float(a) + perp * side * off
+				if spot == null and float(along.call(q)) < 200.0:
+					var w := str(field.place_service("cistern", q, false, true))
+					if w == "":
+						spot = q
+					else:
+						whys[w] = int(whys.get(w, 0)) + 1
+	if spot == null:
+		print("Cistern test: FAIL: no spot for a cistern by the lane: %s" % str(whys))
+		get_tree().quit()
+		return
+	var sq: Vector2 = spot
+	_ct_at = sq
+	var spot_eff: float = field.water_efforts([{"at": sq, "y": field.lane_y_at(sq), "town": tid}])[0]
+	var need_lime := Coin.cost_lime("cistern")
+	b.stock["lime"] = 0
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 20
+	b.purse = int(b.purse) + 100
+	# 3. by the menu, with no lime: refused
+	var how := str(await _in_build("cistern"))
+	var card := gu.find_child("Card_cistern", true, false) as Control
+	var card_tip := card.tooltip_text if card != null else "NO CARD"
+	var n0: int = field.services.size()
+	await _in_look(sq, 46.0)
+	await _in_click(_in_at(sq))
+	for fr in 4:
+		await get_tree().process_frame
+	var refused: bool = field.services.size() == n0
+	say.call("Build, Town and water, 'cistern' (%s; its card says '%s'), a click %.0f m up the lane, %.0f m above the well, %.0f effort from the well, with no lime in the town: %s; the game says '%s'" % ["menu ok" if how == "" else how, card_tip.replace("\n", " / ").substr(0, 200), float(along.call(sq)), field.height(sq.x, sq.y) - well_y, spot_eff, "nothing built" if refused else "BUILT", str(field.note)])
+	ok = ok and how == "" and refused and need_lime > 0 and spot_eff > reach
+	# 4. with lime: built
+	b.stock["lime"] = need_lime + 3
+	var purse0 := int(b.purse)
+	var stone0 := int(b.stock.get("stone", 0))
+	if field.tool != "place" or str(field.place_kind) != "cistern":
+		await _in_build("cistern")
+	await _in_look(sq, 46.0)
+	await _in_move(_in_at(sq))
+	for fr in 4:
+		await get_tree().process_frame
+	await _ct_shot("1-cistern-ghost-beyond-the-line")
+	await _in_click(_in_at(sq))
+	for fr in 4:
+		await get_tree().process_frame
+	var placed: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "cistern"
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	if not placed:
+		say.call("with lime in the town the click built NOTHING: '%s'" % str(field.note))
+		print("Cistern test: FAIL")
+		get_tree().quit()
+		return
+	var sv: Dictionary = field.services[-1]
+	_ct_at = sv.at
+	var rect: Array = field.service_shape(sv, 0.0)
+	var lo := INF
+	var hi := -INF
+	for c in rect:
+		lo = minf(lo, field.height_raw((c as Vector2).x, (c as Vector2).y))
+		hi = maxf(hi, field.height_raw((c as Vector2).x, (c as Vector2).y))
+	say.call("with %d lime in the town, the same click: a cistern built %.1f m from the click, in town %d; the ground falls %.1f m under it; paid %d coin, %d stone, %d lime" % [need_lime + 3, (sv.at as Vector2).distance_to(sq), int(sv.get("town", -1)), hi - lo, purse0 - int(b.purse), stone0 - int(b.stock.get("stone", 0)), need_lime + 3 - int(b.stock.get("lime", 0))])
+	ok = ok and purse0 - int(b.purse) == Coin.cost("cistern") and stone0 - int(b.stock.get("stone", 0)) == Coin.cost_stone("cistern") and need_lime + 3 - int(b.stock.get("lime", 0)) == need_lime and int(sv.get("town", -1)) == tid
+	field.refresh()
+	# 5. plots appear round it; the marking
+	var sugg1: Array = free_plots.call()
+	var fresh: Array = sugg1.filter(func(h): return float(along.call(h.m)) > first_out - 3.0)
+	say.call("the plan again: %d plots suggested along the lane (%d before), %d of them beyond the old line, round the cistern (one cistern feeds %d)" % [sugg1.size(), sugg0.size(), fresh.size(), Cisterns.serves()])
+	ok = ok and fresh.size() > 0 and fresh.size() <= Cisterns.serves() and sugg1.size() == sugg0.size() + fresh.size()
+	await _wl_tool("draw")
+	for fr in 6:
+		await get_tree().process_frame
+	var by_c := 0
+	var red := 0
+	for m in field.water_marks_now():
+		if near_lane.call(m.a):
+			if str(m.get("by", "")) == Cisterns.KIND:
+				by_c += 1
+			if int(m.band) == 2:
+				red += 1
+	var c_al: float = along.call(sv.at)
+	await _in_look(lane[0] + best_dir * c_al, 70.0)
+	await _in_move(_in_at(lane[0] + best_dir * c_al + perp * 2.0))
+	for fr in 8:
+		await get_tree().process_frame
+	var hint := gu.strip_hint.text
+	say.call("Roads on the tool bar: along the lane %d stretches are in reach of the cistern, %d are still red; the mouse over the lane by the cistern: '%s'" % [by_c, red, hint.replace("\n", " / ")])
+	ok = ok and by_c > 0 and hint.contains("cistern")
+	await _ct_shot("2-the-lane-marked-round-the-cistern")
+	await _in_look(lane[0] + best_dir * 104.0, 185.0)
+	await _ct_shot("3-the-whole-lane-marked")
+	await _in_key(KEY_ESCAPE)
+	# 6. approve the new plots by the brush; families build
+	await _wl_tool("approve")
+	for h in fresh:
+		if not Play.is_approved(h):
+			await _in_look(h.c, 40.0)
+			await _in_click(_in_at(h.c))
+			for fr in 4:
+				await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 120
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 200
+	var days := 0
+	var fed: Array = []
+	while days < 25:
+		_save_test_days(1)
+		field.refresh(false)
+		days += 1
+		fed = field.cistern_houses(sv)
+		if fed.filter(func(id): return int(Play.homes.get(str(id), 0)) > 0).size() >= fresh.size():
+			break
+	var lived: int = fed.filter(func(id): return int(Play.homes.get(str(id), 0)) > 0).size()
+	say.call("the %d plots approved by the Approve brush and clicks; after %d days %d houses draw from the cistern, %d of them with families living in them; plots still suggested beyond the old line: %d" % [fresh.size(), days, fed.size(), lived, free_plots.call().filter(func(h): return float(along.call(h.m)) > first_out - 3.0).size()])
+	ok = ok and lived > 0 and fed.size() <= Cisterns.serves()
+	# 7. more houses until the cistern is full, then one more: with the water line off, as a player before v1.207 could
+	var ninth := ""
+	var tries := 0
+	WaterLine.off = true
+	field.refresh()
+	while tries < 12 and ninth == "":
+		tries += 1
+		var nxt = null
+		for h in field._empty:
+			if near_lane.call(h.m) and not Play.is_approved(h) and float(along.call(h.m)) > first_out + 4.0 and (nxt == null or (h.m as Vector2).distance_to(sv.at) < (nxt.m as Vector2).distance_to(sv.at)):
+				nxt = h
+		if nxt == null:
+			break
+		var nat: Vector2 = nxt.c
+		await _wl_tool("approve")
+		await _in_look(nat, 40.0)
+		await _in_click(_in_at(nat))
+		for fr in 4:
+			await get_tree().process_frame
+		await _in_key(KEY_ESCAPE)
+		var d2 := 0
+		while d2 < 8 and not _wl_house(nat).contains("home floor"):
+			_save_test_days(1)
+			field.refresh(false)
+			d2 += 1
+		days += d2
+		field.refresh()
+		for h in field.plots.houses:
+			var id: String = field.house_id(h)
+			if str(h.kind) != "annex" and str(field.households.water_from.get(id, {}).get("by", "")) == "full" and int(Play.homes.get(id, 0)) > 0:
+				ninth = id
+	WaterLine.off = false
+	field.refresh()
+	fed = field.cistern_houses(sv)
+	var ninth_m := Vector2.ZERO
+	var one_m := Vector2.ZERO
+	var one_id := ""
+	for h in field.plots.houses:
+		if field.house_id(h) == ninth:
+			ninth_m = h.m
+		if fed.has(field.house_id(h)) and int(Play.homes.get(field.house_id(h), 0)) > 0 and one_id == "":
+			one_id = field.house_id(h)
+			one_m = h.m
+	say.call("%d more plots approved one at a time with the water line switched off: the cistern now feeds %d houses; %s" % [tries, fed.size(), ("house %s stands in its reach and is NOT fed" % ninth) if ninth != "" else "NO house was left unfed"])
+	ok = ok and fed.size() == Cisterns.serves() and ninth != ""
+	# 8. the cards
+	var c_card := str(await _ct_card(sv.at, 1.5, 30.0))
+	say.call("a click on the cistern: its card says '%s'" % c_card.substr(0, 330))
+	ok = ok and c_card.contains("this cistern is full") and c_card.contains("%d of %d" % [Cisterns.serves(), Cisterns.serves()])
+	await _ct_shot("4-the-cistern-card")
+	if ninth != "":
+		var n_card := str(await _ct_card(ninth_m, 3.0, 34.0))
+		say.call("a click on the unfed house: its card says '%s'" % n_card.substr(0, 420))
+		ok = ok and n_card.contains("this cistern is full")
+		await _ct_shot("5-the-ninth-house-card")
+	var h_card := str(await _ct_card(one_m, 3.0, 34.0))
+	say.call("a click on a house the cistern feeds (%s, level %d): '%s'" % [one_id, field.households.house_level_of(one_id), h_card.substr(0, 420)])
+	ok = ok and h_card.contains("ainwater from the cistern")
+	await _ct_shot("6-a-cistern-house-card")
+	field.close_picker()
+	# 9. the cap: that house set to level 2 by the test, then days with everything in stock
+	field.households.house_levels[one_id] = Cisterns.level_most()
+	field.refresh(false)
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 200
+	b.stock["lime"] = int(b.stock.get("lime", 0)) + 50
+	b.purse = int(b.purse) + 500
+	_save_test_days(3)
+	field.refresh(false)
+	var cap_card := str(await _ct_card(one_m, 3.0, 34.0))
+	var top_well := 0
+	for h in field.plots.houses:
+		var id2: String = field.house_id(h)
+		if str(h.kind) != "annex" and str(field.households.water_from.get(id2, {}).get("by", "")) == "well":
+			top_well = maxi(top_well, field.households.house_level_of(id2))
+	var short := str(field.upgrade_short.get(tid, ""))
+	say.call("that house set to level %d by the test, then 3 days with coin, stone, wood and lime to spare: it is at level %d, ready to move up %s; its card says '%s'; the town's highest well house is at level %d; the town's 'waiting to move up' line: '%s'" % [Cisterns.level_most(), field.households.house_level_of(one_id), "YES" if Upgrades.ready.has(one_id) else "no", cap_card.substr(0, 200), top_well, short])
+	ok = ok and field.households.house_level_of(one_id) == Cisterns.level_most() and not Upgrades.ready.has(one_id) and cap_card.contains("ainwater only")
+	await _ct_shot("7-the-level-cap-on-the-card")
+	field.close_picker()
+	# 10. a woodcutter family on rainwater
+	var wood_id := ""
+	var wood_why := ""
+	for h in field.plots.houses:
+		var id3: String = field.house_id(h)
+		if wood_id == "" and fed.has(id3) and int(Play.homes.get(id3, 0)) > 0 and str(h.get("use", "home")) == "home":
+			field.picked = h.m
+			wood_why = str(field.choose_function("woodcutter"))
+			if wood_why == "":
+				wood_id = id3
+	field.close_picker()
+	_save_test_days(2)
+	field.refresh(false)
+	var wood_ok := false
+	for h in field.plots.houses:
+		if field.house_id(h) == wood_id:
+			wood_ok = str(h.get("use", "")) == "woodcutter" and int(Play.homes.get(wood_id, 0)) > 0 and str(field.households.water_from.get(wood_id, {}).get("by", "")) == Cisterns.KIND
+	say.call("a house on the cistern made a woodcutter family's (the game's own rule for it, called by the test): %s" % (("house %s; two days later it is a woodcutter's, lived in, on rainwater: %s" % [wood_id, "yes" if wood_ok else "NO"]) if wood_id != "" else "REFUSED for every cistern house: '%s'" % wood_why))
+	ok = ok and wood_ok
+	# 11. pictures of the pocket
+	var yaw_l := rad_to_deg(atan2(best_dir.x, best_dir.y))
+	var cy: float = field.height((sv.at as Vector2).x, (sv.at as Vector2).y)
+	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 200.0, "pitch": -24.0, "dist": 75.0, "fov": 50.0})
+	await _ct_shot("8-the-cistern-pocket-on-the-hillside")
+	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 20.0, "pitch": -20.0, "dist": 26.0, "fov": 50.0})
+	await _ct_shot("9-the-cistern-close")
+	cam.set_view({"target": Vector3((sv.at as Vector2).x, cy, (sv.at as Vector2).y), "yaw": yaw_l + 110.0, "pitch": -16.0, "dist": 30.0, "fov": 50.0})
+	await _ct_shot("10-the-cistern-along-the-slope")
+	var mid: Vector2 = lane[0] + best_dir * 104.0
+	cam.set_view({"target": Vector3(mid.x, field.height(mid.x, mid.y), mid.y), "yaw": yaw_l + 205.0, "pitch": -28.0, "dist": 170.0, "fov": 50.0})
+	await _ct_shot("11-the-town-and-its-pocket")
+	# 12. save and load: the second pass compares
+	_ct_out = out
+	_ct_ok = ok
+	_ct_before = _ct_state()
+	say.call("before the save: %s" % _ct_before)
+	if not SaveGame.save(field, "cisterntest"):
+		print("Cistern test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	field.load_game("cisterntest")
 
 
 ## Plan M1 (v1.206): the small mule stable in a real town, by input events. --smallstableshots=<prefix>.

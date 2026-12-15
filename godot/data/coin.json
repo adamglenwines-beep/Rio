@@ -20,7 +20,7 @@
   "boat_house": 40,
   "olive_press": 40,
   "mule_stable": 70,
-  "small_mule_stable": 23,
+  "small_mule_stable": 23, "cistern": 25,
   "cart_shed": 90,
   "shellfish_stall": 30,
   "lemon_stall": 30,
@@ -73,8 +73,9 @@
    "reward": 0
   }
  ],
+ "lime_costs": {"about": "W2 (v1.208): lime needed as well as coin and stone (a cistern is lined with lime mortar to hold water). Nothing while lime is switched off.", "cistern": 2},
  "stone_costs": {
-  "about": "Stone needed as well as coin.",
+  "about": "Stone needed as well as coin.", "cistern": 4,
   "chapel": 6,
   "dockhouse": 4,
   "osteria": 4,
@@ -99,7 +100,7 @@
   "boat_house": 0,
   "olive_press": 0,
   "mule_stable": 1,
-  "small_mule_stable": 0.33,
+  "small_mule_stable": 0.33, "cistern": 1,
   "cart_shed": 1,
   "per_family": 0.3,
   "crowd_from": 20,
