@@ -37,6 +37,8 @@ Where a change alters a design decision, update `DESIGN.md` (and `claude/town-le
 11. **W · The water line and cisterns** (added 14 Dec, the very end: house plots only in reach of water; a cistern
    opens ground beyond the wells, for houses up to level 2).
 12. **N · A fourth island from Adam's sketch** (added 14 Dec, last of all: made and put in the game).
+13. **F · Fishing houses, leudos, tuna and anchovies**, then **O · The osteria as a house function**.
+14. **Q · The freeze log** (added 15 Dec, the very last: measure only, no speed fixes).
 
 If part B's drawing and flattening is still not right after three goes, leave what works behind a Test tools
 switch, say so in `REVIEW.md`, and go on to C and D. Do not let B stop the run.
@@ -977,6 +979,43 @@ version, with the usual rules.
 
 ---
 
+## Part Q · The freeze log (the very last, after Part O)
+
+Added by Adam on 15 Dec 2026, after reading `claude/speed-review.md`. The review's timings came from a cloud machine
+with no graphics card and a scripted game, and it could not reproduce the slow build-up he saw. This chunk gets real
+numbers from his own PC and his own game. He asked for the log; the details below are Claude's picks. Publish it as
+its own version, with the usual rules.
+
+**Measure only. Make no speed fixes here.** None of the review's suggestions (A to L) is approved yet.
+
+- [ ] **Q1 · A log of every freeze, written while Adam plays.**
+  - Whenever one frame takes longer than a limit (start at 250 ms, in data), write one line to a log file: the real
+    time, the game version, the game day and speed, how long the freeze lasted, and **what set it off** in plain
+    words: end of day, a ship or route's news, a family arriving, a plot approved, an upgrade approved, a lane
+    drawn, a lane deleted, a building placed, a save, a load, or "not known".
+  - On the same line: how many whole redraws ran in that frame and how many of them planned the plots again; the
+    time in each main part (planning plots, the families' day, the uphill map, lanes, yards, buildings, houses, town
+    life, autosave); and the counts of towns, families, houses, building sites, lanes, boats, scene nodes and draw
+    calls, memory in use, and whether Movers is on.
+  - **Drawing a lane must be covered well.** On 15 Dec Adam reported a hang of about 4 to 7 seconds when he draws a
+    road in a later game. Split that case into: finding the way round what is there, planning the plots, and the
+    redraw. Say whether the time is spent while the lane is being drawn or when it is finished.
+  - **The slow build-up.** Also write one plain line every 60 real seconds, freeze or not: average and worst frame
+    time, script time, the same counts, and minutes since the game was opened or a save was loaded. That shows what
+    climbs as the game slows down and what a reload clears.
+  - The log must not slow the game: keep lines in memory and write them out every few seconds and on quitting, never
+    in the middle of a freeze being timed. Keep the last few sessions' files and delete older ones.
+  - On by default in the PC build, with a Test tools switch, and a Test tools button that opens the folder the
+    logs are in, so Adam can find the file and send it. Nothing is sent anywhere by the game. The browser build may
+    leave it out.
+  - `scratch/speed-review` has stop-watch code that may be useful. Copy only what is needed; do not merge the branch.
+  - *Done when* a test forces a freeze from each cause it can script (at least end of day, a plot approved, a lane
+    drawn and a building placed) and each gets a line with the right cause and parts that add up to about the whole;
+    a test shows what the log itself costs a frame; the rule tests and the save test still pass; and the handoff tells
+    Adam in plain words where the button is and how to send the file.
+
+---
+
 ## End
 A handoff in `claude/` (and ask Adam to copy it to the project): done, what got worse, what to tune next, and
 tick-box questions for Adam, including: the fourth island's name, what his blue lines are (banks or gullies), the mountains' height and what "level 1 resources" covers (N1); how many houses a cistern serves and how far, and what it costs (W2); the size limits for hand-made plots, what a drag does to the neighbours, and how deleted ground gets its suggestion back (G1); headings over the top bar's groups or none, and where Test tools goes (T1); the depth each boat needs, a berth's length, old saves' docks and
@@ -984,6 +1023,12 @@ the fixed point of a harbour with no dockhouse (H2, H3); whether carts may cross
 should face (R8); what a lane should do
 where there is no room to go round a house (R2); the "near" distance for B4; whether the carrying order should be his to
 change per town after all; whether cart roads should cost more than lanes.
+
+**For Adam to review at the end of this run (do not build in this run; carry this paragraph into the handoff):** a
+tidy-up of the Test tools switches (Adam, 15 Dec: "We have a lot of toggles now. I think a lot of them can be
+removed"). There are about 50 in the "Test tools +" list. In the handoff, list every switch in three short groups for
+him to tick: safe to remove with the feature left on for good, useful for testing so keep, and too new to judge until
+he has played with it. Removing them will not make the game noticeably faster; it makes the panel and the code simpler.
 
 **For the next roadmap, to discuss with Adam first (do not build in this run):** an overhaul of warehouses, carts
 and mules and locking them to workplaces (Adam, 14 Dec). It includes a fault he saw: `movers.gd` draws a cart for
