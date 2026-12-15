@@ -276,6 +276,7 @@
    "boat_house",
    "olive_press",
    "mule_stable",
+   "small_mule_stable",
    "cart_shed"
   ],
   "gap": 3.0,
@@ -666,6 +667,42 @@
     0.34
    ],
    "box_name": "dark brown"
+  },
+  "small_mule_stable": {
+   "about": "M1 (v1.206): a small stable for steep ground, about half the big one's footprint, for 1 mule (data/carrying.json stables). too_steep: the steepest ground it may stand on, in metres up per metre, in place of slope_rule.too_steep (the big stable asks for nearly level ground: at most building_drop metres of fall under it). whole: it is a whole building (keeps its footprint clear of other buildings and follows the slope rule), with the game's own rubble base filling down the slope under its stone foot.",
+   "door": [
+    0,
+    1
+   ],
+   "name": "small mule stable",
+   "serves": "1 mule that carries goods to stores, stalls and building sites; fits on steep ground",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "small_mule_stable",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "half": [
+    2.35,
+    2.8
+   ],
+   "whole": true,
+   "too_steep": 0.7,
+   "pad": 1.9,
+   "pad_material": "rubble",
+   "base_margin": 0.1,
+   "box": [
+    0.56,
+    0.47,
+    0.33
+   ],
+   "box_name": "hay brown"
   },
   "mule_stable": {
    "door": [

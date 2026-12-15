@@ -46,6 +46,25 @@ static func mules(stables: int) -> int:
 	return stables * int(cfg.mules_per_stable)
 
 
+## M1: is this kind of building a mule stable, and how many mules live in one?
+static func is_stable(kind: String) -> bool:
+	return stable_mules(kind) > 0
+
+
+static func stable_mules(kind: String) -> int:
+	ready()
+	var S: Dictionary = cfg.get("stables", {"mule_stable": int(cfg.mules_per_stable)})
+	return int(S[kind]) if S.has(kind) and kind != "about" else 0
+
+
+## The mules of a town with these built stables (their kinds).
+static func mules_of(kinds: Array) -> int:
+	var n := 0
+	for k in kinds:
+		n += stable_mules(str(k))
+	return n
+
+
 static func carts(sheds: int) -> int:
 	ready()
 	return sheds * int(cfg.carts_per_shed)

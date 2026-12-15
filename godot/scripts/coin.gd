@@ -116,10 +116,17 @@ static func pay(kind: String, tid := -1) -> bool:
 ## What the placed buildings cost each rent day (A3). `kinds`: their kinds.
 static func upkeep(kinds: Array) -> int:
 	ready()
-	var sum := 0
+	var sum := 0.0                                           # M1: a small building may cost a part of a coin; the town's sum is rounded
 	for k in kinds:
-		sum += int(cfg.get("upkeep", {}).get(k, 0))
-	return sum
+		sum += float(cfg.get("upkeep", {}).get(k, 0))
+	return int(floor(sum + 0.5))
+
+
+## One kind's upkeep as written on its card: a whole number, or a part of a coin (M1).
+static func upkeep_text(kind: String) -> String:
+	ready()
+	var u := float(cfg.get("upkeep", {}).get(kind, 0))
+	return str(int(u)) if is_equal_approx(u, floorf(u)) else ("%.2f" % u)
 
 
 ## What the town itself costs each rent day for its `n` families (F2): lanes, wells and the

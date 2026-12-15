@@ -17,6 +17,7 @@
   "on": true
  },
  "mules_per_stable": 3,
+ "stables": {"about": "M1 (v1.206): how many mules live in each kind of stable. A town's mules are the sum over its built stables. mules_per_stable above is kept as the big stable's number for old tests.", "mule_stable": 3, "small_mule_stable": 1},
  "cart_work": 120,
  "carts_per_shed": 1,
  "cart_grade": 0.2,

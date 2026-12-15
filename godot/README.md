@@ -2620,6 +2620,55 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.206 · A small mule stable (15 Dec 2026; carrying and markets plan, M1)
+
+- **A second stable in the Build menu, "small mule stable"** (Work and stores, beside the big one, which is
+  unchanged). It is for steep ground.
+- **About half the footprint** (Adam): the model is 4.6 x 5.6 m all in, against the big one's 9.3 x 5.7 m
+  (49%). The stone block itself is 3.9 x 4.3 m. No lean-to. The lime kiln's foot is 3 x 3 m, so it is a
+  little bigger than the kiln.
+- **One mule** (Adam). **23 coin**, a third of the big stable's 70 (Adam). **Upkeep a third of a coin** a rent
+  day (the big one's is 1): upkeep can now be a part of a coin, and a town's upkeep is summed and then
+  rounded, so one small stable costs 0, two or three cost 1. Both numbers are data (`coin.json`).
+- **The model** is made the way the big one was (`tools/kit/props/buildings5.py`, same conventions, the shared
+  outside textures, no new texture file): the same family of building, rubble stone below with one open
+  stall under a timber lintel, a small plastered hay loft over it with a hoist, tiled roof. 7,018
+  triangles, 546 KB.
+- **It counts as a mule stable everywhere:** the day's carrying, the mule locks, the stable's card ("1 mule
+  lives here"), the top bar's mules, and the fresh-start town (which now builds the small one when the big
+  one finds no place). Mules are read from each stable's own number (`carrying.json`, `stables`), not one
+  number for every stable.
+- **How steep each will take.** The big stable wants nearly level ground: at most 2.4 m of fall under its
+  9.4 x 5.4 m. The small one follows the slope rule the other buildings follow, with its own limit: ground up
+  to **0.70 m up per metre** (other buildings 0.42), and never a base taller than 4.5 m. Its floor is level
+  with the highest ground under it and the game's rubble base fills down the slope. The 0.70 is Claude's pick.
+- **It turns to its lane** with the door towards it, as every building with a door does (R8).
+- **Old saves:** nothing in the save changed. A save written by an earlier version this morning (two big
+  stables) was loaded by this version: "stables [mule_stable, mule_stable]; mules 6".
+- **A fault found on the way:** the lime kiln and any other building that is not a "whole building" is not
+  tested for steepness at all when placed (the small stable at first stood on an 8 m fall). The small
+  stable is now tested; the kiln is left as it was and noted for Adam.
+- **Checked:**
+  - `tests/small_stable_test.gd`: 15 checks, 0 failed (mules 1, 4 with one of each, price, upkeep and its
+    rounding, footprint about half, steepness limit, model file, menu).
+  - **Reached through the real menu by input events** (`--smallstabletest`, a 45-day scripted town, real
+    window: Build, the group, the card, a click on the ground; the card by a click on the building):
+__TEST__
+  - All 63 rule test files: 0 failed.
+- **What got worse, and what is weak (honest).**
+  - **On a steep lane the door ends up well above the lane.** The floor is level with the highest ground
+    under the building, so on the downhill side of a lane the door stands on a wall of rubble base with no
+    steps down to the lane (picture 3). That is the rule every building follows; steps to the door would be
+    new work.
+  - **The town's own lanes were not steep enough**, so the test drew one more lane (by the rules) along a
+    hillside of 0.54 m up per metre and built there by clicks.
+  - **"Carries what 1 mule should" is shown as a sum** (1 mule = 40 work a day in the day's carrying start),
+    not as a whole town played with one small stable only.
+  - **One small stable alone costs no upkeep** (0.33 rounds to 0). If that is not wanted, make it 1 or 0.5.
+  - The fresh-start game was not played through again in a window after this change; its rule tests pass.
+- **Pictures:** `docs/progress/v1.206/` (0 the model, 1 the big stable refused, 2 and 3 the small one on the
+  steep lane, 4 and 5 other sides, 6 its card, 7 beside the big stable with houses behind, 8 from above).
+
 ## v1.205 · Fewer plots, more plots (14 Dec 2026; carrying and markets plan, G2)
 
 - **Two buttons of the Change plots tool now work: "Fewer plots" and "More plots".** Pick two or more

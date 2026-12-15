@@ -760,7 +760,7 @@ current size, similar to lime kiln or this photo." His photo is `docs/progress/s
 a tiled building seen from above, with a black box he drew round about half of it. The stable today
 (`kit_buildings3.json`) is 9.3 x 5.7 m with its lean-to, holds `mules_per_stable` 3 mules and costs 70 coin.
 
-- [ ] **M1 · The small mule stable.**
+- [x] v1.206 **M1 · The small mule stable.**
   - A second building beside the big stable, which stays as it is. Its own name in the build menu (Claude's
     pick: "small mule stable").
   - **About half the footprint** (Adam): roughly 4.5 x 5.5 m all in, about the lime kiln's ground. No lean-to.

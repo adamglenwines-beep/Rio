@@ -660,7 +660,7 @@ func detail(id: String) -> String:
 		t += "\n%s" % field.coin_lines().split("\n")[1]
 		t += "\n\nCosts"
 		for k in field.service_order():
-			t += "\n  %s: %s, upkeep %d" % [str(Households.cfg.services[k].name), Coin.price(k), Coin.upkeep([k])]
+			t += "\n  %s: %s, upkeep %s" % [str(Households.cfg.services[k].name), Coin.price(k), Coin.upkeep_text(k)]
 		return t
 	if id == "stone":
 		return field.stone_lines()

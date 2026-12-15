@@ -550,11 +550,11 @@ func site_connected(s: Dictionary) -> bool:
 func carry_for(tid: int, svs: Array) -> Dictionary:
 	if not Carrying.on or not Towns.on:
 		return {}
-	var stables := 0
+	var mules_n := 0                                         # M1: each stable brings its own number of mules
 	var sheds := 0
 	for s in svs:
-		if str(s.kind) == "mule_stable" and not s.has("site"):
-			stables += 1
+		if Carrying.is_stable(str(s.kind)) and not s.has("site"):
+			mules_n += Carrying.stable_mules(str(s.kind))
 		if str(s.kind) == "cart_shed" and not s.has("site"):
 			sheds += 1
 	var keys := {}                                           # mules plan C1: locks hold only for buildings that still stand
@@ -570,17 +570,17 @@ func carry_for(tid: int, svs: Array) -> Dictionary:
 		if int(house_town.get(st.id, 0)) == tid:
 			going_up += 1
 			site_ids.append(st.id)
-	return {"carry": {"mules": Carrying.mules(stables), "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
-		"locks": Carrying.locks_live(Towns.book(tid), keys, Carrying.mules(stables)), "site_want": float(going_up) * float(Carrying.cfg.site_work), "sites": site_ids}}
+	return {"carry": {"mules": mules_n, "carts": Carrying.carts(sheds), "queue": Towns.book(tid).get("carry_queue", {}),
+		"locks": Carrying.locks_live(Towns.book(tid), keys, mules_n), "site_want": float(going_up) * float(Carrying.cfg.site_work), "sites": site_ids}}
 
 
 ## Mules plan C1: how many mules a town has.
 func town_mules(tid: int) -> int:
 	var n := 0
 	for s in services:
-		if str(s.kind) == "mule_stable" and not s.has("site") and int(s.get("town", 0)) == tid:
-			n += 1
-	return Carrying.mules(n)
+		if Carrying.is_stable(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+			n += Carrying.stable_mules(str(s.kind))
+	return n
 
 
 ## Mules plan C1: can a mule be locked to this placed thing? A store house, a stall of any kind, a dock.
@@ -3849,7 +3849,7 @@ func land_who(from_t: int, to_t: int, good: String, from_store := "", to_store :
 
 ## C3: has this town mules?
 func town_has_mules(tid: int) -> bool:
-	return services.any(func(s): return str(s.kind) == "mule_stable" and int(s.get("town", 0)) == tid and not s.has("site"))
+	return services.any(func(s): return Carrying.is_stable(str(s.kind)) and int(s.get("town", 0)) == tid and not s.has("site"))
 
 
 ## C3: the two lines of the route panel: the same load by land and by sea.
@@ -4745,8 +4745,9 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 			var S0: Dictionary = Households.cfg.services[kind]
 			if bool(SR.get("on", false)) and not S0.has("sit") and not bool(S0.get("terrace", false)) and not bool(S0.get("own_base", false)):
 				var slope := (hi - lo) / maxf(0.5, p_hi.distance_to(p_lo))
-				if slope > float(SR.get("too_steep", 0.42)) or hi - lo > float(SR.get("base_most", 4.5)):
-					return "The ground is too steep there for a %s (%.2f m up per metre; at most %.2f): it needs a gentler spot." % [S0.name, slope, float(SR.get("too_steep", 0.42))]
+				var steep_most := float(S0.get("too_steep", SR.get("too_steep", 0.42)))   # M1: a building made for steep ground has its own limit
+				if slope > steep_most or hi - lo > float(SR.get("base_most", 4.5)):
+					return "The ground is too steep there for a %s (%.2f m up per metre; at most %.2f): it needs a gentler spot." % [S0.name, slope, steep_most]
 				if hi - lo > float(SR.get("base_from", 0.3)):
 					base = {"y": hi, "low": lo}
 			elif hi - lo > float(S0.get("drop", Households.cfg.services.building_drop)):
@@ -5026,7 +5027,7 @@ static func door_dir(kind: String, yaw: float) -> Vector2:
 
 static func whole_building(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
-	return S.has("building") or bool(S.get("own_base", false))
+	return S.has("building") or bool(S.get("own_base", false)) or bool(S.get("whole", false))   # M1: `whole` = a model that follows the slope rule with the game's own base under it
 
 
 ## The approved plots with no house yet that a placed thing's kept-clear square would take (F3).
@@ -9143,8 +9144,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var tc := town_clay(owner_town(s.at))
 		if not tc.is_empty():
 			body.text += "\nIts pots are made of clay from the %s." % str(tc.name).to_lower()
-	if s.kind == "mule_stable":                                # C1
-		body.text = "%d mules live here. They carry goods to the stores, stalls and building sites of %s before any porter has to." % [int(Carrying.cfg.mules_per_stable), str(Towns.book(int(s.get("town", 0))).name)]
+	if Carrying.is_stable(str(s.kind)):                        # C1; M1: each kind of stable has its own number of mules
+		var sm := Carrying.stable_mules(str(s.kind))
+		body.text = "%s here. %s goods to the stores, stalls and building sites of %s before any porter has to." % ["1 mule lives" if sm == 1 else "%d mules live" % sm, "It carries" if sm == 1 else "They carry", str(Towns.book(int(s.get("town", 0))).name)]
 		body.text += "
 " + Carrying.words(carry_tally(int(s.get("town", 0))))
 		if bool(Carrying.cfg.get("locks", true)) and Play.on:
@@ -9381,7 +9383,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 					game_ui.toast(gwhy)
 				_fill_service_popup(s)))
 			gb.name = "PiazzaGrow"
-	if Trades.cfg.get("stores", {}).has(str(s.kind)) or str(s.kind) in ["cart_shed", "mule_stable"]:   # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen (v1.195: the stable's and shed's carrying lines too)
+	if Trades.cfg.get("stores", {}).has(str(s.kind)) or str(s.kind) in ["cart_shed", "mule_stable", "small_mule_stable"]:   # v1.191: a busy store's "Brought by ..." line is long: wrap it, or the card runs off the screen (v1.195: the stable's and shed's carrying lines too)
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.custom_minimum_size.x = 560
 	if Play.on and lockable(str(s.kind)) and not s.has("site"):   # mules plan C1: lock a mule to this building

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.205 · Fewer plots, more plots"
+const VERSION := "v1.206 · A small mule stable"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -578,7 +578,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--tracktest") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -587,6 +587,8 @@ func _ready() -> void:
 			else:
 				await get_tree().process_frame
 				print("Load test: " + _save_sum())
+				for ltid in Towns.ids():                            # M1: the stables of a loaded game, and its mules
+					print("Load test: %s: stables %s; mules %d" % [str(Towns.book(int(ltid)).name), str(field.services.filter(func(x): return Carrying.is_stable(str(x.kind)) and int(x.get("town", 0)) == int(ltid)).map(func(x): return str(x.kind))), field.town_mules(int(ltid))])
 				var unstored := 0                                   # R1: every approved plot of a loaded game is stored
 				for hq in field._planned:
 					if hq.kind != "annex" and Play.is_approved(hq) and not hq.has("pid"):
@@ -1727,6 +1729,9 @@ func _ready() -> void:
 		if arg == "--barpeek" and field and not Engine.has_meta("bpk"):   # plan T2: with --freshstart --freshdays=N, in a window: the bar with every picture showing (the town is lent a tartana and a leudo, and one stuck line), saved to --barshots=
 			Engine.set_meta("bpk", true)
 			_bar_peek()
+		if arg == "--smallstabletest" and field and not Engine.has_meta("sst"):   # plan M1 (v1.206): with --freshstart, under xvfb: the small stable built by the menu and clicks on a steep lane
+			Engine.set_meta("sst", true)
+			_smallstable_test()
 		if arg == "--plotedittest" and field:                 # plan G1 (v1.204): with --freshstart, under xvfb: plots picked, dragged, merged, deleted, undone and approved by input events
 			_plotedit_test()
 		if arg == "--noplotedit":                             # plan G1: no Change plots tool
@@ -11184,6 +11189,272 @@ func _pe_btn(nm: String) -> Button:
 func _pe_say(out: PackedStringArray, line: String) -> void:
 	out.append(line)
 	print("Plot edit step: " + line)
+
+
+## Plan M1 (v1.206): the small mule stable in a real town, by input events. --smallstableshots=<prefix>.
+func _ss_shot(tag: String) -> void:
+	for wa in OS.get_cmdline_user_args():
+		if wa.begins_with("--smallstableshots="):
+			for i in 6:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--smallstableshots=") + tag + ".png")
+
+
+func _ss_view(q: Vector2, dist: float, yaw: float, pitch: float) -> void:
+	cam.set_view({"target": Vector3(q.x, field.height(q.x, q.y) + 2.0, q.y), "yaw": yaw, "pitch": pitch, "dist": dist, "fov": 50.0})
+	for fr in 6:
+		await get_tree().process_frame
+
+
+## Spots beside the town's lanes where `want` may stand (a dry check) and, if `not_kind` is given, that one may not.
+## Each: {"at", "slope" (metres up per metre across 8 m), "why" (why not_kind may not)}; steepest first.
+func _ss_spots(tid: int, want: String, not_kind: String, slope_from: float) -> Array:
+	var out := []
+	for pth in field.plots.paths:
+		var pts: PackedVector2Array = pth.pts
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			var steps := maxi(1, int(a.distance_to(b) / 3.0))
+			for k in steps:
+				var m := a.lerp(b, (k + 0.5) / steps)
+				var nrm := (b - a).normalized().orthogonal()
+				for side in [-1.0, 1.0]:
+					var q: Vector2 = m + nrm * side * 5.2
+					if field.owner_town(q, true) != tid:
+						continue
+					var sl := 0.0
+					for d in [Vector2(4, 0), Vector2(0, 4), Vector2(3, 3), Vector2(3, -3)]:
+						sl = maxf(sl, absf(field.height(q.x + d.x, q.y + d.y) - field.height(q.x - d.x, q.y - d.y)) / (2.0 * d.length()))
+					if sl < slope_from:
+						continue
+					if field.place_service(want, q, false, true) != "":
+						continue
+					var why := "" if not_kind == "" else str(field.place_service(not_kind, q, false, true))
+					if not_kind != "" and why == "":
+						continue
+					out.append({"at": q, "slope": sl, "why": why})
+	out.sort_custom(func(x, y): return float(x.slope) > float(y.slope))
+	return out
+
+
+func _smallstable_test() -> void:
+	var out := PackedStringArray()
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("Small stable step: " + line)
+	var ok := true
+	var tid: int = int(Towns.ids()[0])
+	var b: Dictionary = Towns.book(tid)
+	var well: Vector2 = b.at
+	b.purse = int(b.purse) + 400
+	field.show_town(tid)
+	var S: Dictionary = Households.cfg.services
+	var mules0: int = field.town_mules(tid)
+	var stables0: Array = field.services.filter(func(sv): return Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == tid)
+	say.call("the town before: %d stable(s) (%s), %d mules; the top bar's mules: %s" % [stables0.size(), ", ".join(PackedStringArray(stables0.map(func(sv): return str(sv.kind)))), mules0, str(field.carry_tally(tid).get("mules", "?"))])
+	# 1. a steep spot beside a lane where the small one may stand and the big one may not
+	var spots := _ss_spots(tid, "small_mule_stable", "mule_stable", 0.3)
+	var steep: Array = spots.filter(func(x): return str(x.why).contains("steep"))
+	var made_lane := ""
+	if steep.is_empty():                                      # no lane of the town is steep enough: one more, drawn by the rules along a steep hillside
+		var cands := []
+		for r in [40.0, 55.0, 70.0, 85.0, 100.0, 120.0]:
+			for k in 32:
+				var d := Vector2.from_angle(TAU * k / 32.0)
+				var c: Vector2 = well + d * r
+				var gx: float = (field.height_raw(c.x + 4, c.y) - field.height_raw(c.x - 4, c.y)) / 8.0
+				var gz: float = (field.height_raw(c.x, c.y + 4) - field.height_raw(c.x, c.y - 4)) / 8.0
+				var g := Vector2(gx, gz)
+				if g.length() < 0.45 or g.length() > 0.62 or field.height_raw(c.x, c.y) < 3.0 or field.plots.lane_dist(c) < 14.0 or field.owner_town(c, true) != tid:
+					continue
+				var along := g.normalized().orthogonal()               # along the contour: the lane itself stays level
+				var a0: Vector2 = c - along * 14.0
+				var b0: Vector2 = c + along * 14.0
+				if absf(field.height_raw(a0.x, a0.y) - field.height_raw(b0.x, b0.y)) > 3.0:
+					continue
+				cands.append({"a": a0, "b": b0, "g": g.length()})
+		cands.sort_custom(func(x, y): return float(x.g) > float(y.g))
+		for c in cands.slice(0, 8):
+			field.plots.add_path([c.a, c.b], false)
+			field.refresh()
+			spots = _ss_spots(tid, "small_mule_stable", "mule_stable", 0.3)
+			steep = spots.filter(func(x): return str(x.why).contains("steep"))
+			if not steep.is_empty():
+				made_lane = "a 28 m lane drawn by the test, by the rules, along a hillside of %.2f m up per metre, from %s to %s" % [float(c.g), str((c.a as Vector2).round()), str((c.b as Vector2).round())]
+				break
+			field.plots.remove_path(field.plots.paths.size() - 1)
+			field.refresh()
+	if steep.is_empty():
+		say.call("NO steep spot beside a lane where the small stable may stand and the big one may not")
+		print("Small stable test: FAIL")
+		return
+	var sp: Dictionary = steep[0]
+	var q: Vector2 = sp.at
+	say.call("%s: a spot beside a lane, ground %.2f m up per metre across 8 m by the test's own measure. The big stable there (a dry check): '%s'. The small one: allowed" % [made_lane if made_lane != "" else "one of the town's own lanes", float(sp.slope), str(sp.why)])
+	var too := ""                                             # and a spot too steep even for the small one
+	for pth in field.plots.paths:
+		var pts: PackedVector2Array = pth.pts
+		for i in pts.size() - 1:
+			for side in [-1.0, 1.0]:
+				var tq: Vector2 = (pts[i] + pts[i + 1]) * 0.5 + (pts[i + 1] - pts[i]).normalized().orthogonal() * side * 5.2
+				var tw := str(field.place_service("small_mule_stable", tq, false, true))
+				if too == "" and tw.contains("steep"):
+					too = "at %s: '%s'" % [str(tq.round()), tw]
+	say.call("a spot too steep even for the small stable (a dry check): %s" % (too if too != "" else "none beside this town's lanes"))
+	# 2. the big one by the menu and a click: refused
+	var n0: int = field.services.size()
+	var how_big := str(await _in_build("mule_stable"))
+	if how_big != "":                                         # the bar was drawn again by the new lane: once more
+		for fr in 8:
+			await get_tree().process_frame
+		how_big = str(await _in_build("mule_stable"))
+	await _in_look(q, 42.0)
+	await _in_click(_in_at(q))
+	for fr in 4:
+		await get_tree().process_frame
+	var refused: bool = field.services.size() == n0
+	say.call("Build, Work and stores, 'mule stable', a click there (%s): %s; the game says '%s'" % ["menu ok" if how_big == "" else how_big, "nothing built" if refused else "BUILT", str(field.note)])
+	ok = ok and how_big == "" and refused
+	await _ss_shot("1-big-stable-refused-on-the-steep-lane")
+	# 3. the small one by the menu and a click
+	var how := str(await _in_build("small_mule_stable"))
+	var card := field.game_ui.find_child("Card_small_mule_stable", true, false) as Control
+	var card_tip := card.tooltip_text if card != null else ""
+	await _in_look(q, 42.0)
+	await _in_move(_in_at(q))
+	for fr in 4:
+		await get_tree().process_frame
+	await _ss_shot("2-small-stable-ghost")
+	await _in_click(_in_at(q))
+	for fr in 4:
+		await get_tree().process_frame
+	var placed: bool = field.services.size() == n0 + 1 and str(field.services[-1].kind) == "small_mule_stable"
+	var sv: Dictionary = field.services[-1] if placed else {}
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	var rect: Array = field.service_shape(sv, 0.0) if placed else []
+	var fall := 0.0
+	if placed:
+		var lo := INF
+		var hi := -INF
+		for c in rect:
+			lo = minf(lo, field.height((c as Vector2).x, (c as Vector2).y))
+			hi = maxf(hi, field.height((c as Vector2).x, (c as Vector2).y))
+		fall = hi - lo
+	say.call("Build, Work and stores, 'small mule stable' (%s), a click there: %s at %s, %.1f m from the click, %.1f m from the lane's middle, turned to the lane %s; the ground falls %.1f m under it; price paid %d coin; the town's mules %d -> %d" % [("menu ok" if how == "" else how), "built" if placed else "NOT BUILT: " + str(field.note), str((sv.get("at", Vector2.ZERO) as Vector2).round()), (sv.get("at", q) as Vector2).distance_to(q), float(field.plots.lane_dist(sv.get("at", q))), "yes" if sv.has("face") else "no", fall, Coin.cost("small_mule_stable"), mules0, field.town_mules(tid)])
+	ok = ok and how == "" and placed and field.town_mules(tid) == mules0 + 1 and sv.has("face")
+	if not placed:
+		print("Small stable test: FAIL")
+		return
+	var at: Vector2 = sv.at
+	var to_lane := Vector2.RIGHT                              # the way from the stable to its lane: the camera stands on that side
+	var best_ld := INF
+	for k in 24:
+		var dd := Vector2.from_angle(TAU * k / 24.0)
+		if float(field.plots.lane_dist(at + dd * 3.0)) < best_ld:
+			best_ld = float(field.plots.lane_dist(at + dd * 3.0))
+			to_lane = dd
+	var yaw_l := rad_to_deg(atan2(to_lane.x, to_lane.y))
+	await _ss_view(at, 24.0, yaw_l + 25.0, -22.0)
+	await _ss_shot("3-small-stable-on-the-steep-lane")
+	await _ss_view(at, 24.0, yaw_l + 205.0, -22.0)
+	await _ss_shot("4-small-stable-other-side")
+	await _ss_view(at, 30.0, yaw_l + 115.0, -16.0)
+	await _ss_shot("4b-small-stable-along-the-slope")
+	# 4. its card, by a click
+	await _in_look(at, 30.0, 1.0)
+	await _in_click(get_viewport().get_camera_3d().unproject_position(Vector3(at.x, field.height(at.x, at.y) + 2.0, at.y)))
+	for fr in 5:
+		await get_tree().process_frame
+	var card_text := ""
+	if field.picker.visible:
+		for lb in field.picker.find_children("*", "Label", true, false):
+			card_text += (lb as Label).text + " | "
+	say.call("a click on it: its card says '%s'" % card_text.substr(0, 260).replace("\n", " / "))
+	ok = ok and card_text.contains("1 mule lives here")
+	await _ss_shot("5-its-card")
+	await _in_key(KEY_ESCAPE)
+	# 5. one of each: the mules
+	var kinds: Array = field.services.filter(func(x): return Carrying.is_stable(str(x.kind)) and int(x.get("town", 0)) == tid and not x.has("site")).map(func(x): return str(x.kind))
+	var only_small: Dictionary = field.carry_for(tid, [{"kind": "small_mule_stable", "at": at, "town": tid}])
+	var one_each: Dictionary = field.carry_for(tid, [{"kind": "small_mule_stable", "at": at, "town": tid}, {"kind": "mule_stable", "at": at + Vector2(20, 0), "town": tid}])
+	var t1: Dictionary = Carrying.start(0, int(only_small.carry.mules))
+	say.call("the town's stables now: %s = %d mules. The day's carrying sum for a town with one small stable only: %d mule, %.0f work a day (1 mule's: %.0f); with one of each: %d mules" % [", ".join(PackedStringArray(kinds)), field.town_mules(tid), int(only_small.carry.mules), float(t1.mule), float(Carrying.cfg.mule_work), int(one_each.carry.mules)])
+	ok = ok and int(only_small.carry.mules) == 1 and is_equal_approx(float(t1.mule), float(Carrying.cfg.mule_work)) and int(one_each.carry.mules) == 4
+	# 6. beside the big stable and beside a house, for size: by the menu and clicks
+	var big = null
+	for x in field.services:
+		if str(x.kind) == "mule_stable" and int(x.get("town", 0)) == tid:
+			big = x
+	var big_how := "the town's own"
+	if big == null:
+		var bs := _ss_spots(tid, "mule_stable", "", 0.0)
+		bs.sort_custom(func(x, y): return (x.at as Vector2).distance_to(well) < (y.at as Vector2).distance_to(well))
+		if not bs.is_empty():
+			await _in_build("mule_stable")
+			await _in_look(bs[0].at, 42.0)
+			await _in_click(_in_at(bs[0].at))
+			for fr in 4:
+				await get_tree().process_frame
+			await _in_key(KEY_ESCAPE)
+			await _in_key(KEY_ESCAPE)
+			if str(field.services[-1].kind) == "mule_stable":
+				big = field.services[-1]
+				big_how = "built by the menu and a click"
+	var beside := false
+	if big != null:
+		var near := []
+		for r in [8.5, 9.5, 10.5, 12.0, 14.0]:
+			for k in 24:
+				var qq: Vector2 = (big.at as Vector2) + Vector2.from_angle(TAU * k / 24.0) * r
+				if near.is_empty() and field.place_service("small_mule_stable", qq, false, true) == "":
+					near.append({"at": qq})
+		if not near.is_empty():
+			var n1: int = field.services.size()
+			await _in_build("small_mule_stable")
+			await _in_look(near[0].at, 42.0)
+			await _in_click(_in_at(near[0].at))
+			for fr in 4:
+				await get_tree().process_frame
+			await _in_key(KEY_ESCAPE)
+			await _in_key(KEY_ESCAPE)
+			beside = field.services.size() == n1 + 1 and str(field.services[-1].kind) == "small_mule_stable"
+			if beside:
+				var s2: Dictionary = field.services[-1]
+				var mid: Vector2 = ((s2.at as Vector2) + (big.at as Vector2)) * 0.5
+				var gap: float = (s2.at as Vector2).distance_to(big.at)
+				var house = null
+				for h in field.plots.houses:
+					if house == null or (h.c as Vector2).distance_to(mid) < (house.c as Vector2).distance_to(mid):
+						house = h
+				say.call("a second small stable built by the menu and a click %.0f m from the big stable (%s); the nearest house is %.0f m off; the town's mules now %d" % [gap, big_how, (house.c as Vector2).distance_to(mid) if house != null else -1.0, field.town_mules(tid)])
+				var side := ((s2.at as Vector2) - (big.at as Vector2)).normalized().orthogonal()
+				for vi in 2:
+					var sd: Vector2 = side * (1.0 if vi == 0 else -1.0)
+					await _ss_view(mid, 30.0, rad_to_deg(atan2(sd.x, sd.y)), -24.0)
+					await _ss_shot("6%s-beside-the-big-stable" % ("" if vi == 0 else "b"))
+				await _in_look(mid, 38.0)
+				await _ss_shot("7-both-from-above")
+				if house != null:
+					var hm: Vector2 = ((house.c as Vector2) + mid) * 0.5
+					var hs: Vector2 = ((house.c as Vector2) - mid).normalized().orthogonal()
+					await _ss_view(hm, maxf(34.0, (house.c as Vector2).distance_to(mid) * 1.6), rad_to_deg(atan2(hs.x, hs.y)), -24.0)
+					await _ss_shot("8-with-the-nearest-house")
+	if not beside:
+		say.call("NO second small stable could be put beside the big one")
+	ok = ok and beside
+	# 7. a save holds the stables by their kind
+	var saved: bool = SaveGame.save(field, "smallstable")
+	var back: Dictionary = SaveGame.read("smallstable")
+	var kinds_saved := []
+	for x in back.get("services", []):
+		if Carrying.is_stable(str(x.get("kind", ""))):
+			kinds_saved.append(str(x.kind))
+	var kinds_now: Array = field.services.filter(func(x): return Carrying.is_stable(str(x.kind))).map(func(x): return str(x.kind))
+	say.call("saved %s: the save holds the stables by kind: %s (the game has: %s)" % ["yes" if saved else "NO", ", ".join(PackedStringArray(kinds_saved)), ", ".join(PackedStringArray(kinds_now))])
+	ok = ok and saved and kinds_saved == kinds_now
+	print("Small stable test: " + ("PASS" if ok else "FAIL"))
 
 
 ## Plan G2 (v1.205): Fewer plots and More plots on a run of suggested neighbours, by clicks. Leaves the

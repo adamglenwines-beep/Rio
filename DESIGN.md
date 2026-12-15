@@ -394,6 +394,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   Hand-made plots keep the planner's own limits (their own numbers in data, so they can be raised later)
   and may not cross a lane, a piazza, a building or another plot. Drawing a plot from nothing, changing an
   approved plot and curved edges are left out on purpose.
+- **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
+  for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
+  per metre). A town's mules are the sum over its stables; each kind's number is data.
 - **Fewer plots, more plots (v1.205).** With a run of side-by-side suggested plots picked, the player can
   have the same land cut again into one plot fewer or one more, of even width, as often as the width limits
   allow (4.0 to 9.6 m). The four outer corners of the run stay; walls are square to the front like the

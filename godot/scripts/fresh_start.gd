@@ -424,7 +424,7 @@ func _reflex() -> void:
 			_carry_days[tid] = int(_carry_days.get(tid, 0)) + 1
 		var stables := 0
 		for sv in field.services:
-			if str(sv.kind) == "mule_stable" and int(sv.get("town", 0)) == int(tid):
+			if Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == int(tid):
 				stables += 1
 		if RC.is_empty() or int(_carry_short[tid]) < int(RC.days) or stables >= int(RC.most) or Play.families(int(tid)) < int(RC.families_least) * (stables + 1):
 			continue
@@ -433,12 +433,16 @@ func _reflex() -> void:
 			continue
 		var was: int = Towns.active
 		var why := _place("mule_stable", (cb.at as Vector2) + Vector2(float(RC.off[0]), float(RC.off[1])), int(tid), 7.0, 10)
+		var st_kind := "mule_stable"
+		if why != "":                                           # M1: no room or too steep for the big one: the small stable
+			st_kind = "small_mule_stable"
+			why = _place(st_kind, (cb.at as Vector2) + Vector2(float(RC.off[0]), float(RC.off[1])), int(tid), 7.0, 10)
 		field.show_town(was)
 		if why == "":
 			_carry_short[tid] = 0
 			if not _stable_day.has(tid):
 				_stable_day[tid] = day
-			_say("%s has had goods waiting for a carrier %d days running: it builds a mule stable (%s) at %s; purse now %d" % [str(cb.name), int(RC.days), Coin.price("mule_stable"), field.services[-1].at, int(cb.purse)])
+			_say("%s has had goods waiting for a carrier %d days running: it builds a %s (%s) at %s; purse now %d" % [str(cb.name), int(RC.days), str(Households.cfg.services[st_kind].name), Coin.price(st_kind), field.services[-1].at, int(cb.purse)])
 	for word in R.get("blocked", {}):                         # the next step waits for stone (or wood): one more quarry family
 		var have := 0
 		for h0 in field.plots.houses:
@@ -690,7 +694,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var tl: Dictionary = field.carry_tally(int(tid))
 		var st_n := 0
 		for sv in field.services:
-			if str(sv.kind) == "mule_stable" and int(sv.get("town", 0)) == int(tid):
+			if Carrying.is_stable(str(sv.kind)) and int(sv.get("town", 0)) == int(tid):
 				st_n += 1
 		print("Fresh start: carrying in %s: goods waited for a carrier on %d days; first mule stable %s; %d stable(s) at the end; last day: %s" % [str(Towns.book(int(tid)).name), int(_carry_days.get(tid, 0)),
 			("on day %d" % int(_stable_day[tid])) if _stable_day.has(tid) else "never built", st_n, Carrying.words(tl).replace("\n", " ")])
