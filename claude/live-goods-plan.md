@@ -98,7 +98,7 @@ useful by themselves.
   - **Side by side.** Arrows going opposite ways on one stretch sit next to each other, each to the left of its own
     direction of travel. A lane is 3 m wide, so keep both inside it. This must hold round bends and at junctions.
   - **The look** (Adam, 16 Dec, after Corsair Cove; pictures `docs/progress/live-goods/arrow-look-green.jpg` and
-    `arrow-look-yellow.jpg`; match them):
+    `arrow-look-yellow.jpg`; match them for the arrows, and `load-badges-adam.jpg` for the size of the numbers):
     - A thin bright line with a pale edge and a faint dark outline, so it shows on stone, grass and water. A makers' own
       line is thinner, a joined one a little thicker. Keep both directions with a clear gap inside the 3 m lane.
     - Small dark chevrons all along it, pointing the way the goods go, and one large arrowhead at the end, much wider
@@ -121,6 +121,7 @@ useful by themselves.
 
 - [ ] **L1b · One picture, one number; and a simpler food panel** (Adam, 16 Dec; not behind the switch)
   - **Marks on the map**, as Foundation does it: the good's picture and **one number, how many are there right now**.
+    The badge looks like the ones in `docs/progress/live-goods/load-badges-adam.jpg`: easy to read from a normal height.
     No words. "3 side by side, each: makes 12 a day" and "30 sold, 0 left" both go. Today's words (made a day, sold
     today, held by the town) move to the building's card, shown on a click.
     - Places close together still share one picture, with their numbers added up.
@@ -357,6 +358,12 @@ useful by themselves.
 - [ ] **L5 · See it happen** (still behind the switch)
   - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
     they move together along the lane. Someone walking back empty has no number.
+  - **The number on a moving load is a full-size badge** (Adam's own picture, 16 Dec:
+    `docs/progress/live-goods/load-badges-adam.jpg`; match it). The small numbers in the earlier mockups
+    (`arrow-look-green.jpg`, `arrow-look-yellow.jpg`) were too small to read. Use **the same badge as the marks on
+    buildings**: the picture on a pale tile, then a bold white number on a dark rounded box, the same size on
+    screen as the building marks, close up and far away. It floats just above the carrier, beside the arrow more than on it, so
+    the line and its chevrons stay visible. The amounts in his picture are only examples; real loads are 3, 8 and 20.
   - These carriers show whenever fish is tracked, even with Movers off. With Movers on, no trip is drawn twice. Plain
     blocks are fine for now.
   - **Marks say what is true now**, as a picture and one number (see L1b): the landing place, the store house and the
@@ -364,11 +371,12 @@ useful by themselves.
     boats land 30: boats 30, store 0, stall 0; later boats 6, store 16, stall 8. The same fish never shows in two places.
   - **The number travels with the goods** (Adam). At any moment a load's number may be on the first, second, third or
     last stretch of its arrow. The arrow itself never carries a number.
-  - Shoppers show too, walking home with a 1. Draw them smaller or quieter than the mules and carts, so dozens of them
-    do not hide the big loads (Claude's pick).
+  - Shoppers show too, walking home with a 1. So that dozens of them do not hide the big loads, a shopper has no badge
+    from a distance; it appears, at full size, when zoomed in close or when the mouse is on them (Claude's pick).
   - A family's card says how many meals are in its larder, and where its last meal came from.
   - The Production screen's fish graph and the top bar's food figure agree with the live counts.
-  - Keep it readable: when loads are close together, join their numbers or lift them apart.
+  - Keep it readable: when loads are close together, lift their badges apart, or join them into one badge with the sum if
+    they are going the same way. Never shrink a badge to make it fit.
   - *Done when* pictures at several hours of one day show a load leaving the boat, the store house going up
     when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
 
