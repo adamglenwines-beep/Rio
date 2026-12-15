@@ -97,7 +97,10 @@ func _init() -> void:
 			var p: Vector2 = s.at + Vector2(s.half * 0.7, -s.half * 0.4)
 			ok(I.from_map(I.to_map(p, which_map), which_map).distance_to(p) < 0.001, "map %d: a spot on %s comes back from the map" % [which_map, str(s.name)])
 			ok(I.to_map(p, which_map) - p == (I.to_map(s.at, which_map) - s.at) and (I.to_map(p, which_map) - p) == (I.to_map(p, which_map) - p).round(), "map %d: %s is moved whole, by whole metres" % [which_map, str(s.name)])
-		ok(pk.size.x * pk.size.y < 0.75 * 1100.0 * 800.0, "map %d is smaller than the sea it stands for (%d by %d m)" % [which_map, int(pk.size.x), int(pk.size.y)])
+		var sea_rect := Rect2(I.isles[0].at, Vector2.ZERO)             # N2: the sea the islands really cover (it grew with the fourth island)
+		for s2 in I.isles:
+			sea_rect = sea_rect.expand(s2.at - Vector2(s2.half, s2.half)).expand(s2.at + Vector2(s2.half, s2.half))
+		ok(pk.size.x * pk.size.y < 0.9 * sea_rect.size.x * sea_rect.size.y, "map %d is smaller than the sea it stands for (%d by %d m against %d by %d)" % [which_map, int(pk.size.x), int(pk.size.y), int(sea_rect.size.x), int(sea_rect.size.y)])
 	# J2: the scripted first steps on each island stand on that island (data/play.json -> test_islands)
 	var TI: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json")).get("test_islands", {})
 	var HH: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))

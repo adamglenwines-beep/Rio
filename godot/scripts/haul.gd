@@ -249,6 +249,8 @@ static func land_way(a: Vector2, b: Vector2, height: Callable, hh: Households) -
 				var yn: float = h_at.call(n)
 				if yn < 0.0 and n != goal:
 					continue
+				if is_cliff_step(a + Vector2(c) * cell, a + Vector2(n) * cell, yc, maxf(yn, 0.0), height):   # N2: no way over a cliff
+					continue
 				var nd := d + Households.effort(Vector2(c) * cell, yc, Vector2(n) * cell, maxf(yn, 0.0), rough)
 				if nd < float(dc.get(n, INF)):
 					dc[n] = nd
@@ -282,6 +284,23 @@ static func with_change(straight: Dictionary, via: Array) -> Dictionary:
 	return out
 
 
+## N2 (v1.210): is the step from p to q (heights yp, yq) over a cliff? It is when the step itself rises or
+## falls more than cliff_grade metres a metre, or when the ground at its middle or its end is that steep
+## (the slope of the ground itself over 2 m, as the Roads tool measures a cliff). cliff_grade 0 = never.
+static func is_cliff_step(p: Vector2, q: Vector2, yp: float, yq: float, height: Callable) -> bool:
+	var cliff := float(cfg.get("cliff_grade", 0.0))
+	if cliff <= 0.0:
+		return false
+	if absf(yq - yp) > cliff * p.distance_to(q):
+		return true
+	for at in [q, (p + q) * 0.5, p.lerp(q, 0.25), p.lerp(q, 0.75)]:
+		var gx := (float(height.call(at.x + 1.0, at.y)) - float(height.call(at.x - 1.0, at.y))) * 0.5
+		var gz := (float(height.call(at.x, at.y + 1.0)) - float(height.call(at.x, at.y - 1.0))) * 0.5
+		if Vector2(gx, gz).length() > cliff:
+			return true
+	return false
+
+
 ## The least effort of walking from `a` to every spot that can be reached over dry ground, on a
 ## grid of `cell` metres out to `reach` metres: {Vector2i cell: effort}. `height` = the ground's
 ## height function (x, z). Each step counts `rough` times its length (no lane) plus the climb.
@@ -299,6 +318,7 @@ static func land_map(a: Vector2, height: Callable, stop_at := Vector2.INF) -> Di
 	var dist := {Vector2i.ZERO: 0.0}
 	var heap := [[0.0, Vector2i.ZERO]]
 	var most := int(reach / cell)
+	var cliff := float(cfg.get("cliff_grade", 0.0))            # N2: a step steeper than this (rise over run) is a cliff; 0 = no such rule
 	while not heap.is_empty():
 		var top: Array = Households._pop(heap)
 		var c: Vector2i = top[1]
@@ -316,6 +336,8 @@ static func land_map(a: Vector2, height: Callable, stop_at := Vector2.INF) -> Di
 					continue
 				var yn: float = h_at.call(n)
 				if yn < 0.0 and n != goal:
+					continue
+				if cliff > 0.0 and is_cliff_step(a + Vector2(c) * cell, a + Vector2(n) * cell, yc, maxf(yn, 0.0), height):   # N2: no way over a cliff
 					continue
 				var d: float = top[0] + Households.effort(Vector2(c) * cell, yc, Vector2(n) * cell, maxf(yn, 0.0), float(cfg.rough))
 				if d < float(dist.get(n, INF)):

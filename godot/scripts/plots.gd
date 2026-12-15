@@ -815,6 +815,7 @@ func _strip(pi: int, side: float) -> void:
 							h.floors += 1                       # narrow houses tend to be tall
 						if steep > 0.25 and steep < 0.7 and h.floors < 5 and rng.randf() < float(cfg.slope.taller_chance):
 							h.floors += 1                       # moderate slopes suit tall narrow houses
+							h["taller"] = true                  # N2: so a test can count the houses a slope made a floor taller
 						elif steep >= 0.7:
 							h.floors = mini(h.floors, int(cfg.slope.steep_floors_max))   # steep slopes suit small ones
 						h["steep"] = steep

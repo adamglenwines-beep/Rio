@@ -22,6 +22,15 @@
     0.72
    ]
   },
+  "gorgona": {
+   "name": "Gorgona green stone",
+   "words": "grey-green schist",
+   "colour": [
+    0.47,
+    0.52,
+    0.47
+   ]
+  },
   "palmaria": {
    "name": "Palmaria grey stone",
    "words": "grey stone",
@@ -64,7 +73,8 @@
  "islands": {
   "capraia": "capraia",
   "giannutri": "giannutri",
-  "palmaria": "palmaria"
+  "palmaria": "palmaria",
+  "gorgona": "gorgona"
  },
  "looks": {
   "on": true,

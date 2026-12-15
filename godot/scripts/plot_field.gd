@@ -4002,6 +4002,17 @@ func land_effort_between(a: int, b: int) -> float:
 	return float(_land_effort[key])
 
 
+## N2 (v1.210): true when the two spots are on one island and no way by land joins them (a cliff
+## stands between, as between Gorgona's two plains). Worked out once for each pair of spots.
+func no_land_way(a: Vector2, b: Vector2) -> bool:
+	if cliff_rule_off or not hill or not bool(plots.cfg.lane.get("cliff", {}).get("on", false)) or Island.which(a.x, a.y) != Island.which(b.x, b.y):
+		return false
+	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
+	if not _land_effort.has(key):
+		_land_effort[key] = Haul.land_effort(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z))
+	return is_inf(float(_land_effort[key]))
+
+
 var _land_effort := {}
 var _land_hh: Households                    # carts plan D3: every lane of the island, for the land routes' ways
 var _land_sig := ""
@@ -5039,6 +5050,8 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 				return "%s cannot pay for both the well (%d coin) and the boat's load (%d coin): it has %d." % [str(Towns.book(payer).name), well_coin, Voyages.coin_needed(boat_load.cargo), int(Towns.book(payer).purse)]
 		elif later_well and bool(Founding.cfg().on) and Island.isles.size() > 1 and Island.which(at.x, at.y) != Island.which((Towns.book(payer).at as Vector2).x, (Towns.book(payer).at as Vector2).y):
 			return "That spring is across the sea. Load a boat first: click one of the town's docks and choose what it carries."
+		elif later_well and bool(Founding.cfg().on) and second_of.is_empty() and no_land_way(Towns.book(payer).at, at):   # N2: a spring beyond a cliff is reached like one across the sea
+			return str(plots.cfg.lane.cliff.spring_words)
 		if Towns.is_well(kind) and later_well and not bool(Founding.cfg().on) and level_cost(at) > int(Towns.book(payer).stock.get("stone", 0)):   # L1
 			return "Levelling this piazza takes %d stone and %s has %d." % [level_cost(at), str(Towns.book(payer).name), int(Towns.book(payer).stock.get("stone", 0))]
 		var poor := "" if free_well else Coin.cannot_afford(kind, payer)   # it costs coin (v1.60)
@@ -10115,7 +10128,42 @@ var _route_obs = null                       # what a lane may not cross, worked 
 static var round_on := true                 # off (flag --noround) = as before v1.174: a lane runs straight through
 
 func route_round(pts: Array, closed := false) -> Dictionary:
-	return _cart_rule(_no_paving(_route_round(pts, closed), closed), closed)
+	return _cart_rule(_no_cliff(_no_paving(_route_round(pts, closed), closed), closed), closed)
+
+
+static var cliff_rule_off := false          # flag --nocliffrule: lanes may run over cliffs, as before v1.210
+
+## N2 (v1.210): a lane cannot be drawn over a cliff. Ground steeper than plots.json lane.round.max_grade
+## (the same number that says where a lane cannot go round) for lane.cliff.least metres or more along the
+## path is a bad stretch: shown red, the path not kept. So Gorgona's mountains cannot be crossed by a lane.
+func is_cliff(q: Vector2) -> bool:
+	var steep := float(plots.cfg.lane.get("round", {}).get("max_grade", 1.2))
+	var gx := (height(q.x + 1.0, q.y) - height(q.x - 1.0, q.y)) * 0.5
+	var gz := (height(q.x, q.y + 1.0) - height(q.x, q.y - 1.0)) * 0.5
+	return Vector2(gx, gz).length() > steep
+
+
+func _no_cliff(r: Dictionary, closed: bool) -> Dictionary:
+	var C: Dictionary = plots.cfg.lane.get("cliff", {})
+	if not hill or cliff_rule_off or not bool(C.get("on", false)) or (r.pts as Array).size() < 2:
+		return r
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	var run_from := -1
+	var run_len := 0.0
+	for i in line.size() + 1:
+		var bad: bool = i < line.size() and is_cliff(line[i])
+		if bad:
+			if run_from < 0:
+				run_from = i
+				run_len = 0.0
+			elif i > 0:
+				run_len += line[i].distance_to(line[i - 1])
+		elif run_from >= 0:
+			if run_len >= float(C.get("least", 4.0)):
+				(r.bad as Array).append([line[run_from], line[i - 1]])
+				r["cliff"] = true
+			run_from = -1
+	return r
 
 
 ## Carts plan D1 (v1.194): the Cart road tool. `cart_mode` = the Roads tool is drawing a cart road.
@@ -10263,6 +10311,8 @@ func _no_paving(r: Dictionary, closed: bool) -> Dictionary:
 func _route_why(r: Dictionary) -> String:
 	if r.has("cart"):                                         # carts plan D1
 		return str(r.cart)
+	if bool(r.get("cliff", false)):                            # N2
+		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
 	if bool(r.get("paving", false)):
 		return "A lane cannot cross the piazza (the red stretch): its paving is already open ground to walk and carry across. End the path at the piazza's edge."
 	return "No room to take the lane round what stands there (the red stretch). Undo the last point (Ctrl+Z) or click another way."

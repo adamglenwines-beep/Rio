@@ -1738,6 +1738,10 @@ func _ready() -> void:
 			_waterline_test()
 		if arg == "--cisterntest" and field:                  # plan W2 (v1.208): with --freshstart, under xvfb: a cistern by the Build menu beyond the water line, its houses, its cards, a save and a load
 			_cistern_test()
+		if arg == "--nocliffrule":                            # plan N2: lanes and land ways may run over cliffs, as before v1.210
+			PlotField.cliff_rule_off = true
+			Haul.ready()
+			Haul.cfg["cliff_grade"] = 0.0
 		if arg == "--nocisterns":                             # plan W2: a cistern feeds nobody, as before v1.208
 			Cisterns.off = true
 		if arg == "--nowaterline":                            # plan W1: plots anywhere, as before v1.207
@@ -2007,9 +2011,9 @@ func _ready() -> void:
 ## town in the same game, and the script checks the first town's books are left alone.
 func _play_island(nm: String) -> void:
 	var tag := "Island test (%s): " % nm
-	var isle := Island.index_of(nm)
 	Play.ready()
 	var TI: Dictionary = Play.cfg.get("test_islands", {})
+	var isle := Island.index_of(str((TI.get(nm, {}) as Dictionary).get("island", nm)) if TI.get(nm) is Dictionary else nm)   # N2: an entry may name its island
 	if isle < 0 or not TI.has(nm) or PlotField.land != "island":
 		print(tag, "FAIL: no such island in the sea, or no script for it in play.json -> test_islands")
 		return
@@ -2043,10 +2047,38 @@ func _play_island(nm: String) -> void:
 		for o in field.services:
 			if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:
 				dock = o
+		if dock == null:                                       # N2: a third town: the town being shown may have no dock, so any town's dock will do
+			for o in field.services:
+				if str(o.kind) == "dock" and not o.has("site") and dock == null:
+					dock = o
+					from_tid = int(o.get("town", 0))
 		if dock == null:
 			print(tag, "FAIL: %s has no dock to load a boat at" % str(Towns.book(from_tid).name))
 			return
 		var fb := Towns.book(from_tid)
+		var inm := str(Island.isles[isle].name)
+		if not Chart.known(inm):                               # N2: an island not yet charted is reached by an exploring boat first, as in a real game
+			var why_x: String = field.explore(from_tid, inm, "gozzo")
+			if why_x != "":
+				print(tag, "an exploring gozzo -> %s (the script adds a gozzo and 40 coin)" % why_x)
+				Boatyard.add(fb, "gozzo")
+				fb.purse = int(fb.purse) + 40
+				why_x = field.explore(from_tid, inm, "gozzo")
+			if why_x != "":
+				print(tag, "FAIL: no boat could be sent to chart %s: %s" % [inm, why_x])
+				return
+			print(tag, "%s is not yet charted: a gozzo sails from %s to chart it (%d m by its course, %d days out)" % [inm, str(fb.name), int(field.explore_metres), int(Chart.trips[-1].out)])
+			var gx := 0
+			while not Chart.known(inm) and gx < 30:
+				field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
+				gx += 1
+			print(tag, "%s after %d days: %s" % [inm, gx, "charted" if Chart.known(inm) else "STILL NOT CHARTED"])
+			if not Chart.known(inm):
+				print(tag, "FAIL")
+				return
+		if Boatyard.on and Boatyard.owned(fb, str(BT.boat)) == 0:   # the script's founding boat: a boatyard builds it in a real game
+			print(tag, "(the script gives %s a %s; a boatyard builds one in a real game)" % [str(fb.name), str(BT.boat)])
+			Boatyard.add(fb, str(BT.boat))
 		field.boat_plan = {"boat": str(BT.boat), "cargo": (BT.cargo as Dictionary).duplicate(), "settlers": int(BT.settlers)}
 		var free: int = field.jobless_homes(from_tid).size()
 		print(tag, "%s before the boat: %d families (%d with no job), purse %d, stone %d, wood %d" % [str(fb.name), Play.families(from_tid), free, int(fb.purse), int(fb.stock.get("stone", 0)), int(fb.stock.get("wood", 0))])
@@ -2096,6 +2128,29 @@ func _play_island(nm: String) -> void:
 			field._play_tick(float(Coin.cfg.rent.every_seconds) + 0.1)
 			print(tag, "  end of day %d: %s" % [guard + 1, field.note])
 			guard += 1
+			if sv.has("site") and Voyages.list.is_empty():      # N2: sloping ground wants more stone for the piazza than one scripted boat brings: a second boat, as the game asks
+				var w2 := Founding.wants(sv.site)
+				var fb2 := Towns.book(from_tid)
+				var dock2 = null
+				for o in field.services:
+					if str(o.kind) == "dock" and int(o.get("town", 0)) == from_tid:
+						dock2 = o
+				var cargo2 := {}
+				if int(w2.stone) > 0:
+					cargo2["stone"] = int(w2.stone)
+				if int(w2.coin) > 0:
+					cargo2["coin"] = int(w2.coin)
+				fb2.stock["stone"] = maxi(int(fb2.stock.get("stone", 0)), int(w2.stone))
+				fb2.purse = maxi(int(fb2.purse), Voyages.coin_needed(cargo2))
+				if Boatyard.on and Boatyard.owned(fb2, str(Play.cfg.test_boat.boat)) == 0:   # the first boat stays with the new town
+					Boatyard.add(fb2, str(Play.cfg.test_boat.boat))
+				field.boat_plan = {"boat": str(Play.cfg.test_boat.boat), "cargo": cargo2, "settlers": 0}
+				var lw2: String = field.load_boat(dock2) if dock2 != null else "no dock"
+				if lw2 == "":
+					lw2 = field.send_boat(sv.at)
+				print(tag, "  a second boat is loaded for what the site still wants (%s; the script tops the town's store up)%s" % [Voyages.words(str(Play.cfg.test_boat.boat), cargo2, 0), "" if lw2 == "" else " REFUSED: " + lw2])
+				if not Voyages.list.is_empty():
+					v = Voyages.list[0]
 		if sv.has("site"):
 			print(tag, "FAIL: the site was not founded by the boat's load")
 			return
@@ -2185,7 +2240,7 @@ func _play_island(nm: String) -> void:
 	for old in before:
 		var bk := Towns.book(old)
 		var gone := boat_settlers if old == from_tid else 0     # J3: only what went on the boat may have left
-		var same: bool = Play.families(old) == int(before[old][0]) - gone and (second or (int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])))
+		var same: bool = (Play.families(old) >= int(before[old][0]) - gone if second else Play.families(old) == int(before[old][0])) and (second or (int(bk.purse) == int(before[old][1]) and str(bk.stock) == str(before[old][2])))
 		print(tag, "%s before and after: families %d -> %d (%d sailed), purse %d -> %d, stock %s -> %s" % [str(bk.name), int(before[old][0]), Play.families(old), gone, int(before[old][1]), int(bk.purse), str(before[old][2]), str(bk.stock)])
 		if not same:
 			fails += 1

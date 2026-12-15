@@ -2,8 +2,41 @@
  "autosave": true,
  "quick_save_slot": "1",
  "replan_match_m": 3.0,
- "lane_surface": {"about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before. on: false (Test tools, Lanes: all cobbled; --plainlanes) = every lane cobbled as before.", "on": true, "near": 14.0, "bare": 1, "looks": {"1": 1, "2": 2, "3": 3, "4": 4, "5": 4}, "kerb_from": 3},
- "place": {"about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). snap = a whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.", "snap": true, "snap_m": 6.0, "snap_gap": 0.6, "face": true, "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns. false or flag --noface = square to the map, as before.", "ghost_step": 0.4, "ok_colour": [0.4, 0.95, 0.45, 0.45], "no_colour": [0.95, 0.3, 0.25, 0.45]},
+ "lane_surface": {
+  "about": "Follow-on C (v1.153, scripts/lane_surface.gd): a lane starts as beaten earth and is paved as the houses along it rise. Each half-metre of lane takes the average level of the houses on that lane with their fronts within near metres, turned into one of the piazza's paving looks (towns.json levels: 1 beaten earth, 2 rough paving, 3 stone paving, 4 cobbles, 5 marble) by looks {house level: look}; with no house near it is bare. Lanes below kerb_from have no pale kerb stones along their edges. Steps stay stone. The piazza follows the town level as before. on: false (Test tools, Lanes: all cobbled; --plainlanes) = every lane cobbled as before.",
+  "on": true,
+  "near": 14.0,
+  "bare": 1,
+  "looks": {
+   "1": 1,
+   "2": 2,
+   "3": 3,
+   "4": 4,
+   "5": 4
+  },
+  "kerb_from": 3
+ },
+ "place": {
+  "about": "Issue 14 (v1.147): the Build tool. A ghost of the footprint follows the mouse: ok_colour where it can go, no_colour where it cannot (the reason shows in the hint). snap = a whole building near a lane goes against it: within snap_m metres of a lane its side is put snap_gap metres from the lane's edge. ghost_step = metres the mouse moves before the ghost is worked out again. R and T turn a whole building a quarter turn either way.",
+  "snap": true,
+  "snap_m": 6.0,
+  "snap_gap": 0.6,
+  "face": true,
+  "face_about": "R8 (v1.180): a building placed within snap_m of a lane is turned to the lane's own angle with its door side towards it (which side: households.json services.<kind>.door); R / T add quarter turns. false or flag --noface = square to the map, as before.",
+  "ghost_step": 0.4,
+  "ok_colour": [
+   0.4,
+   0.95,
+   0.45,
+   0.45
+  ],
+  "no_colour": [
+   0.95,
+   0.3,
+   0.25,
+   0.45
+  ]
+ },
  "replan_about": "Issue 12: when the plan is worked out again, each house (its families, their levels, roof, stone, approvals) goes to the nearest new plot within replan_match_m metres.",
  "saving_about": "v1.141: autosave = the game saves itself to the Autosave slot every rent day. quick_save_slot = where Ctrl+S saves. Saves are in user://saves (the browser keeps them in its own storage for the site).",
  "about": "The first playable (claude/playable-plan.md). Rules in scripts/play.gd. Every number is a guess for Adam to tune by playing.",
@@ -670,7 +703,7 @@
   "level_is_storeys": true
  },
  "test_islands": {
-  "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock.",
+  "about": "J2: the first steps of a game on each of the sea's other islands, played by script: --play --playisland=giannutri (or palmaria). Every spot is in the island's OWN metres (as in its data/islands/<name>.json); the game adds the island's place in the sea. well = the spring the well goes on; lane = the lane drawn; the brush is dragged along both sides of the lane, brush_side metres from its middle, every brush_step metres; arrive = families that then arrive; trades = for each trade, the spots whose nearest plain home takes it. With --playtest as well, Capraia's script runs first and the island's town is then a second town in the same game (the script carries the founding goods itself; a boat does it from J3). J3: with --playtest first, the founding goods and the settlers go by the boat in `boat`, loaded at the first town's dock. N2: an entry may name its island with `island` (Gorgona has two springs, so two entries: gorgona on the south-east plain and gorgona_west on the north-west one); without it the entry's own name is the island.",
   "brush_side": 6.5,
   "brush_step": 4.0,
   "giannutri": {
@@ -769,6 +802,92 @@
      [
       14,
       -30
+     ]
+    ]
+   }
+  },
+  "gorgona": {
+   "island": "gorgona",
+   "well": [
+    58,
+    31
+   ],
+   "lane": [
+    [
+     86,
+     28
+    ],
+    [
+     72,
+     42
+    ],
+    [
+     54,
+     45
+    ],
+    [
+     36,
+     42
+    ],
+    [
+     18,
+     40
+    ],
+    [
+     2,
+     46
+    ]
+   ],
+   "arrive": 14,
+   "trades": {
+    "fishing": [
+     [
+      84,
+      30
+     ]
+    ],
+    "woodcutter": [
+     [
+      6,
+      46
+     ]
+    ]
+   }
+  },
+  "gorgona_west": {
+   "island": "gorgona",
+   "well": [
+    -55,
+    -45
+   ],
+   "lane": [
+    [
+     -80,
+     -68
+    ],
+    [
+     -68,
+     -58
+    ],
+    [
+     -62,
+     -44
+    ],
+    [
+     -64,
+     -28
+    ],
+    [
+     -66,
+     -14
+    ]
+   ],
+   "arrive": 10,
+   "trades": {
+    "fishing": [
+     [
+      -80,
+      -68
      ]
     ]
    }
