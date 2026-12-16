@@ -133,7 +133,7 @@ a side view at the same scale. The **stone pine and olive in it are the ones alr
 tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm** (Phoenix canariensis, 5,840) and the
 **oleander** (Nerium oleander, 5,210). Adam wants them built first and stored, and added to the game as a separate step.
 
-- [ ] **T1 · Build the lemon, date palm and oleander, and keep them out of the game**
+- [x] (files only, no version) **T1 · Build the lemon, date palm and oleander, and keep them out of the game**
   - Make them the way the five were made: Blender, same method and files as `tools/kit/props/TREES.md` (`trees_tex.py`,
     `trees.py`). Add the three in a new script beside them, or to the same ones, but the five existing trees must come out
     **unchanged**. Same layout: `Trunk`, `Leaves`, `LeavesFar` in each `.gltf`, metres, pivot bottom centre, bark from the

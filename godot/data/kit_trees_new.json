@@ -1,0 +1,47 @@
+[
+ {
+  "name": "lemon",
+  "file": "kit/props/trees_new/lemon.gltf",
+  "size_m": [
+   5.6,
+   5.2,
+   5.9
+  ],
+  "triangles": {
+   "Trunk": 1050,
+   "Leaves": 2144,
+   "LeavesFar": 716
+  },
+  "bin_kb": 275
+ },
+ {
+  "name": "palm",
+  "file": "kit/props/trees_new/palm.gltf",
+  "size_m": [
+   10.3,
+   10.2,
+   9.8
+  ],
+  "triangles": {
+   "Trunk": 602,
+   "Leaves": 3968,
+   "LeavesFar": 992
+  },
+  "bin_kb": 224
+ },
+ {
+  "name": "oleander",
+  "file": "kit/props/trees_new/oleander.gltf",
+  "size_m": [
+   5.5,
+   5.2,
+   5.0
+  ],
+  "triangles": {
+   "Trunk": 1428,
+   "Leaves": 2208,
+   "LeavesFar": 736
+  },
+  "bin_kb": 295
+ }
+]

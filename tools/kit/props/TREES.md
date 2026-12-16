@@ -10,3 +10,47 @@ In the game through `godot/scripts/island_trees.gd`; numbers in `godot/data/tree
   `python3 tools/kit/props/trees_tex.py assets/textures godot/kit/props/trees` then
   `python3 tools/kit/props/trees.py godot/kit/props/trees`
 - Weak: the fig's leaves look flat and star-like; cards seen edge-on are thin streaks; the olive's hollows are small.
+
+## Three new trees: lemon, date palm, oleander (chunk T1, 16 Dec 2026; not in the game yet)
+
+From Adam's picture `docs/reference/trees-lemon-palm-oleander.png`. Files: `godot/kit/props/trees_new/`, listed in
+`godot/data/kit_trees_new.json`. Nothing in the game loads them (that is chunk T2). Pictures: `docs/progress/trees-new/`
+(`contact-sheet.jpg` has the three beside the five at the same scale, in both views).
+
+- Build, from the repo root (the five above are not touched; `trees_new.py` only borrows the `Tree` class from `trees.py`):
+  `python3 tools/kit/props/trees_new_tex.py assets/textures godot/kit/props/trees_new` then
+  `python3 tools/kit/props/trees_new.py godot/kit/props/trees_new`
+- Same layout as the five: `Trunk`, `Leaves`, `LeavesFar`, metres, pivot bottom centre, shading baked in vertex colour.
+- The picture's triangle counts are Trunk + Leaves (its 10,127 for the pine is exactly 4,355 + 5,772), so the same is given here:
+
+  | tree | Trunk | Leaves | Trunk + Leaves (picture) | LeavesFar | size (tall × wide) |
+  |---|---|---|---|---|---|
+  | lemon | 1,050 | 2,144 | **3,194** (4,180) | 716 | 5.9 × 5.6 m |
+  | date palm (`palm`) | 602 | 3,968 | **4,570** (5,840) | 992 | 9.8 × 10.3 m |
+  | oleander | 1,428 | 2,208 | **3,636** (5,210) | 736 | 5.0 × 5.5 m |
+
+- **Sizes:** taken from the real trees (an old garden lemon, a Riviera *Phoenix canariensis* with a 5–6 m trunk about 1 m thick,
+  a big old oleander). The picture draws the lemon and oleander about as big as the olive; here they are smaller than it,
+  as in life. Easy to scale up when planting.
+- **Lemon:** a short trunk, four limbs, 56 clumps of oval-leaf cards in a round crown. The lemons are painted into three
+  of the four leaf cells (2–4 per card) and drawn over the leaves.
+- **Date palm:** 62 fronds in a spiral, young ones up, old ones down, each a bent strip with a V across (the leaflets rise
+  from the midrib), the lowest few yellower. Trunk bark is drawn (not a photo): a lattice of diamond leaf bases, with the
+  Bark001 photo laid over it for grain. Its far copy is all 62 fronds again, flat and in 4 pieces (one in three made bigger,
+  as for the other trees, would make the fronds stick out).
+- **Oleander:** 12 thin stems from one root opening like a vase, 46 clumps of narrow-leaf cards, pink clusters on the upper
+  half (painted into three of the four cells).
+- Bark for lemon and oleander: the Bark002 photo, recoloured (warm grey-brown, smooth grey).
+- **Weak, plainly:**
+  - Lemon: the leaf cards' outlines show as jagged "oak leaf" shapes at the crown edge; the green is brighter and more
+    yellow than the picture's; the lemons sit in pairs and threes on a card, so they look a little patterned close up;
+    the crown is closed at the bottom, so you see less of the limbs than in the picture.
+  - Date palm: from the side, fronds edge-on are thin; the crown middle can show a little of the brown trunk top; the
+    diamond bark is very regular (no rough patches or old frond stubs); the far copy looks more solid and brighter than the
+    near fronds, so the swap may show.
+  - Oleander: cards pointing down carry flowers too, so a few pink streaks hang under the crown; flower clusters seen
+    edge-on read as pink dashes; pink is less dense than in the picture.
+  - All three: like the five, cards seen edge-on are thin streaks; they have not been seen in the game's own light yet
+    (only in a plain test scene with the game's leaf settings).
+- **Bytes added:** 4.6 MB of source files (27 files incl. `.import`) in the repo; the imported versions that go into the
+  web export are about 1.8 MB (the palm's leaf sheet is the biggest, 0.45 MB).

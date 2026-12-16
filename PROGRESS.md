@@ -4217,3 +4217,13 @@ new branches are not allowed from here), not `run/draw-D1`.
     clay and dark round buttons with the same icons, orange planned plots with a white front bar (yellow with no road).
     The game shows it in 3D over the real ground; the mockup's height lines and steep shading are not in the game (not
     asked for).
+
+### T1 · Lemon, date palm and oleander built and stored (no new version; not in the game)
+- **What:** three new trees made in Blender the way the five were (`tools/kit/props/trees_new.py` and `trees_new_tex.py`,
+  borrowing the `Tree` class of `trees.py` without changing it); files in `godot/kit/props/trees_new/`, listed in
+  `godot/data/kit_trees_new.json`. Details, counts and weak points in `tools/kit/props/TREES.md`. Contact sheet with the
+  five beside them at the same scale: `docs/progress/trees-new/contact-sheet.jpg`. Built by a helper agent in this run.
+- **Counts (Trunk + Leaves, as the picture counts them):** lemon 3,194 (picture 4,180), date palm 4,570 (5,840), oleander
+  3,636 (5,210); far leaves 716, 992, 736. Sizes: 5.9, 9.8 and 5.0 m tall (Claude's pick, from the real trees).
+- **New files only, no game code changed.** The five existing trees' files are byte for byte as before. Each imports in
+  Godot with no error. Download: about 1.8 MB more in the browser build once exported (4.6 MB of source files).
