@@ -1,0 +1,233 @@
+How the real game's planner was run on Capraia's ground (16 Dec 2026).
+1. Download Godot 4.5.1 linux from github.com/godotengine/godot/releases (the game is on 4.7; 4.5.1 ran these scripts).
+2. Make an empty folder with project.godot; copy from adamglenwines-beep/Rio branch godot-v1: godot/scripts/island.gd, piazza_shape.gd, plots.gd into scripts/ and godot/data/ground.json, towns.json, plots.json, sea.json, islands/capraia.json, islands/capraia.bin into data/.
+3. Run once with --headless --path . --import, then --headless --path . -s ceppo.gd.
+
+
+======== FILE run.gd ========
+extends SceneTree
+var V
+func terraced(h0: float, tw: float) -> float:
+	if tw <= 0.0:
+		return h0
+	var st: float = V.terrace_step
+	var k := h0 / st
+	var wf: float = V.wall_from
+	return lerpf(h0, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, tw)
+func _init():
+	V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	Island.only_home = true
+	Island.ready("capraia")
+	var C = JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")).natural_piazza
+	for at in [Vector2(66,-66), Vector2(57,60)]:
+		var hf := func(x, z) -> float:
+			var p := Island.parts(x, z)
+			return terraced(p.x, p.y)
+		var r = PiazzaShape.make(at, PI * 9.5 * 9.5, hf, C)
+		var o := []
+		for p in r: o.append([snappedf(p.x - at.x, 0.01), snappedf(p.y - at.y, 0.01)])
+		print("SHAPE ", at, " corners ", r.size(), " height ", hf.call(at.x, at.y), " area ", PiazzaShape._area(r), " ", JSON.stringify(o))
+	quit()
+
+
+======== FILE ceppo.gd ========
+extends SceneTree
+var V
+func terraced(h0: float, tw: float) -> float:
+	if tw <= 0.0:
+		return h0
+	var st: float = V.terrace_step
+	var k := h0 / st
+	var wf: float = V.wall_from
+	return lerpf(h0, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, tw)
+func raw(x: float, z: float) -> float:
+	var p := Island.parts(x, z)
+	return terraced(p.x, p.y)
+func _init():
+	V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	Island.only_home = true
+	Island.ready("capraia")
+	var C = JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")).natural_piazza
+	for e in [["port", Vector2(66,-66)], ["ceppo", Vector2(57,60)]]:
+		var at: Vector2 = e[1]
+		var poly := PiazzaShape.make(at, PI * 9.5 * 9.5, func(x, z): return raw(x, z), C)
+		var sum := 0.0
+		var n := 0
+		for ix in range(-20, 21):
+			for iz in range(-20, 21):
+				var q := at + Vector2(ix, iz)
+				if Geometry2D.is_point_in_polygon(q, poly):
+					sum += raw(q.x, q.y)
+					n += 1
+		var y := sum / n
+		var pad := PiazzaShape.grown(poly, 1.0)
+		for flat in [false, true]:
+			var P := Plots.new()
+			P.paths = []
+			P.front_gap = 0.75
+			var open := []
+			var info := []
+			for i in poly.size():
+				var a: Vector2 = poly[i]
+				var b: Vector2 = poly[(i + 1) % poly.size()]
+				var o := Vector2((b - a).y, -(b - a).x).normalized()
+				var falls := false
+				var gs := []
+				for f in [0.25, 0.5, 0.75]:
+					var q: Vector2 = a.lerp(b, f) + o * 6.0
+					var g := raw(q.x, q.y)
+					gs.append(snappedf(g, 0.1))
+					falls = falls or g < 0.3 or y - g > 1.2
+				open.append(falls and not flat)
+				info.append([snappedf(a.distance_to(b), 0.1), gs, falls])
+			P.fronts = [{"poly": poly, "open": open, "at": at}]
+			P.keep_out = [PiazzaShape.grown(poly, 0.6)]
+			if not flat:
+				P.ground = func(q: Vector2) -> float: return y if Geometry2D.is_point_in_polygon(q, pad) else raw(q.x, q.y)
+			P.generate()
+			var hs := []
+			for h in P.houses:
+				var pp := []
+				for q in h.poly: pp.append([snappedf(q.x - at.x, 0.01), snappedf(q.y - at.y, 0.01)])
+				hs.append({"k": h.kind, "w": snappedf(h.get("w", 0.0), 0.1), "d": snappedf(h.get("d", 0.0), 0.1), "p": pp})
+			var gr := []
+			if not flat:
+				for iz in range(-26, 27, 1):
+					for ix in range(-26, 27, 1):
+						gr.append(snappedf(raw(at.x + ix, at.y + iz), 0.01))
+			print("OUT ", JSON.stringify({"name": e[0], "flat": flat, "y": snappedf(y, 0.01), "edges": info, "too_steep": P.too_steep, "houses": hs, "poly": Array(poly).map(func(q): return [q.x - at.x, q.y - at.y]), "g": gr}))
+	quit()
+
+
+======== FILE ceppo2.gd ========
+extends SceneTree
+var V
+func terraced(h0: float, tw: float) -> float:
+	if tw <= 0.0:
+		return h0
+	var st: float = V.terrace_step
+	var k := h0 / st
+	var wf: float = V.wall_from
+	return lerpf(h0, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, tw)
+func raw(x: float, z: float) -> float:
+	var p := Island.parts(x, z)
+	return terraced(p.x, p.y)
+func _init():
+	V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	Island.only_home = true
+	Island.ready("capraia")
+	var C = JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json")).natural_piazza
+	for e in [["ceppo", Vector2(57,60)]]:
+		var at: Vector2 = e[1]
+		var poly := PiazzaShape.make(at, PI * 9.5 * 9.5, func(x, z): return raw(x, z), C)
+		var sum := 0.0
+		var n := 0
+		for ix in range(-20, 21):
+			for iz in range(-20, 21):
+				var q := at + Vector2(ix, iz)
+				if Geometry2D.is_point_in_polygon(q, poly):
+					sum += raw(q.x, q.y)
+					n += 1
+		var y := sum / n
+		var pad := PiazzaShape.grown(poly, 1.0)
+		for flat in [false, true, 2]:
+			var road: bool = not (flat is bool and flat == true)
+			var noland: bool = flat is int
+			flat = false if road else true
+			var P := Plots.new()
+			P.paths = []
+			if road:
+				var L := []
+				for q in [[560,60],[500,140],[440,203],[400,213],[320,219],[250,224],[224,250],[221,300],[235,355],[252,430]]: L.append(at + Vector2((q[0]-287)/10.8, (q[1]-297)/11.2))
+				P.add_path(L)
+			P.front_gap = 0.75
+			var open := []
+			var info := []
+			for i in poly.size():
+				var a: Vector2 = poly[i]
+				var b: Vector2 = poly[(i + 1) % poly.size()]
+				var o := Vector2((b - a).y, -(b - a).x).normalized()
+				var falls := false
+				var gs := []
+				for f in [0.25, 0.5, 0.75]:
+					var q: Vector2 = a.lerp(b, f) + o * 6.0
+					var g := raw(q.x, q.y)
+					gs.append(snappedf(g, 0.1))
+					falls = falls or g < 0.3 or y - g > 1.2
+				open.append(falls and not flat)
+				info.append([snappedf(a.distance_to(b), 0.1), gs, falls])
+			P.fronts = [{"poly": poly, "open": open, "at": at}]
+			P.keep_out = [PiazzaShape.grown(poly, 0.6)]
+			if not noland:
+				P.ground = func(q: Vector2) -> float: return y if Geometry2D.is_point_in_polygon(q, pad) else raw(q.x, q.y)
+			P.generate()
+			var hs := []
+			for h in P.houses:
+				var pp := []
+				for q in h.poly: pp.append([snappedf(q.x - at.x, 0.01), snappedf(q.y - at.y, 0.01)])
+				hs.append({"k": h.kind, "w": snappedf(h.get("w", 0.0), 0.1), "d": snappedf(h.get("d", 0.0), 0.1), "p": pp})
+			var gr := []
+			if not flat:
+				for iz in range(-26, 27, 1):
+					for ix in range(-26, 27, 1):
+						gr.append(snappedf(raw(at.x + ix, at.y + iz), 0.01))
+			print("OUT ", JSON.stringify({"name": ("road flat" if noland else ("road" if road else "noroad")), "lines": P.lines.map(func(l): return Array(l.pts).map(func(q): return [snappedf(q.x - at.x, 0.01), snappedf(q.y - at.y, 0.01)])), "flat": flat, "y": snappedf(y, 0.01), "edges": info, "too_steep": P.too_steep, "houses": hs, "poly": Array(poly).map(func(q): return [q.x - at.x, q.y - at.y]), "g": gr}))
+	quit()
+
+
+======== FILE dump.gd (the heights and terraces the Capraia coast patch is cut from) ========
+extends SceneTree
+var V
+func raw(x,z):
+	var p := Island.parts(x, z)
+	var st: float = V.terrace_step
+	if p.y <= 0.0: return p.x
+	var k := p.x / st
+	var wf: float = V.wall_from
+	return lerpf(p.x, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, p.y)
+func _init():
+	V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	Island.only_home = true
+	Island.ready("capraia")
+	var h := []
+	var t := []
+	for z in range(-90, 61):
+		for x in range(0, 141):
+			var p := Island.parts(x, z)
+			h.append(snappedf(p.x, 0.001)); t.append(snappedf(p.y, 0.001))
+	var f := FileAccess.open("res://dump.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"h": h, "t": t}))
+	f.close()
+	quit()
+
+
+======== FILE cmp.gd (real planner along the patch roads; its cmp.json is read by coast_b.py) ========
+extends SceneTree
+var V
+func raw(x: float,z: float) -> float:
+	var p := Island.parts(x, z)
+	var st: float = V.terrace_step
+	if p.y <= 0.0: return p.x
+	var k := p.x / st
+	var wf: float = V.wall_from
+	return lerpf(p.x, (floorf(k) + clampf((k - floorf(k) - wf) / (1.0 - wf), 0.0, 1.0)) * st, p.y)
+func _init():
+	V = JSON.parse_string(FileAccess.get_file_as_string("res://data/plots.json")).valley
+	Island.only_home = true
+	Island.ready("capraia")
+	var g := []
+	for z in range(-50, 31, 2):
+		for x in range(34, 115, 2): g.append(raw(x + 0.37, z + 0.61))
+	var out := {"g": g}
+	for set in [["main", [[[91,-52],[92,-36],[91.5,-20],[90,-4],[88,10],[88.5,22],[90,32]],[[91.4,-18],[80,-17],[68,-20],[58,-21],[50,-27],[47,-37]]]], ["shoreline", [[[99,-50],[100.5,-36],[101.5,-20],[99,-4]]]], ["steep", [[[88,10],[76,8],[64,4],[50,8]],[[88,22],[70,20],[56,18]]]]]:
+		var P := Plots.new()
+		P.paths = []
+		for l in set[1]: P.add_path(l.map(func(q): return Vector2(q[0], q[1])))
+		P.ground = func(q: Vector2) -> float: return raw(q.x, q.y)
+		P.generate()
+		var hs := []
+		for h in P.houses: hs.append({"k": h.kind, "w": h.get("w", 0.0), "d": h.get("d", 0.0), "side": h.get("side", 0), "path": h.get("path", -1), "low": h.poly.map(func(q): return raw(q.x, q.y)).min(), "p": h.poly.map(func(q): return [q.x, q.y])})
+		out[set[0]] = {"n": P.too_steep, "h": hs, "lines": P.lines.map(func(l): return Array(l.pts).map(func(q): return [q.x, q.y]))}
+	var f := FileAccess.open("res://cmp.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(out)); f.close()
+	quit()

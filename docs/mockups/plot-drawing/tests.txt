@@ -1,0 +1,429 @@
+Tests for the Borgo plot drawing mockup (Python, Playwright, /usr/bin/google-chrome). They open index.html from a local folder: change the path at the top of each.
+index.html is the whole source: one page, its own script last, the polygon-clipping 0.15.7 library inlined before it. window.mock gives the tests plan, pts, parked, built, extra (drawn roads), view, px().
+
+
+======== FILE p1.py ========
+import asyncio
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e.stack[:400]))
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(400);await pg.click('#tool')
+    async def xy(q): return await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q)
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    I=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,pk:mock.parked.map(z=>z.plan.N),say:document.getElementById("say1").textContent+" | "+document.getElementById("say2").textContent.slice(0,70),pl:mock.plan&&mock.plan.plots.map(h=>(h.wedge?"W ":"")+(h.w).toFixed(1)+"x"+h.d.toFixed(1)+(h.joined?"j":"")),min:mock.plan&&mock.plan.minN,max:mock.plan&&mock.plan.maxN})')
+    S={'straight':('go0',[[18,62.5],[32.4,62.4],[33,50],[18,50]]),
+       'over':('go0',[[26,62.4],[14,62.3],[10,46],[28,46]]),
+       'bendout':('go1',[[95,35.5],[126.5,38.4],[134,26],[112,16],[90,24]]),
+       'bendin':('go1',[[93,42.5],[124,41],[127,58],[112,64],[96,60]]),
+       'corner':('go2',[[36,62.4],[60,62.4],[60,40],[36.5,40]]),
+       'sharp':('go3',[[2,65.6],[42,65.6],[42,78.5],[20,71.9],[3,65.9]]),
+       'port':('go4',[[54.5,7.5],[73,7.2],[81.5,12.5],[86.5,25.5],[90,34],[70,34],[92,0]][:0] or [[55,8.2],[73,7.3],[80.6,12.3],[85.4,25],[94,25],[90,4],[74,-1],[53,0]]),
+       'ceppo':('go5',[[0.2,18.5],[1,28],[4,34.3],[22.5,16.8],[33,30],[22,36],[-9,38],[-9,18]]),
+       'noroad':('go0',[[0,40],[12,40],[12,48]])}
+    for n,(g,pp) in S.items():
+      await pg.click('#'+g)
+      for q in pp: await click(q)
+      await pg.screenshot(path=f'n-{n}-0.png');await pg.keyboard.press('Enter');await pg.wait_for_timeout(120);print(n,await I());await pg.screenshot(path=f'n-{n}-1.png')
+      if await pg.evaluate('mock.mode')=='edit':
+        await pg.keyboard.press('-');print('  -',await I());await pg.keyboard.press('+');await pg.keyboard.press('+');print('  ++',await I());await pg.keyboard.press('r');print('  r',await I())
+      await pg.keyboard.press('Escape')
+      for _ in range(40):
+        if await pg.is_disabled('#undoall'): break
+        await pg.click('#undoall')
+      if not await pg.evaluate('mock.tool'): await pg.click('#tool')
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t4.py ========
+import asyncio,sys
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    await pg.click('#go2')
+    LN=lambda:pg.evaluate('JSON.stringify(mock.plan&&mock.plan.line)')
+    for q in [[37,62.2],[58,62.3],[58,46]]: await click(q)
+    a=await xy([45,35]);await pg.mouse.move(*a);await pg.wait_for_timeout(50);l0=await LN()
+    await pg.mouse.down(button='right');await pg.mouse.up(button='right');await pg.wait_for_timeout(50);l1=await LN()
+    q=await xy([30,40]);await pg.mouse.move(*q,steps=4);await pg.wait_for_timeout(50);l2=await LN();print('preview was following',l0!=l1,'now still',l1==l2,await S());await shot('p')
+    p=await xy([58,46]);await pg.mouse.move(*p);await pg.mouse.down();q=await xy([60,44]);await pg.mouse.move(*q,steps=5);await pg.mouse.up();await pg.wait_for_timeout(50)
+    print('drag',await S());await pg.mouse.move(*a);await pg.wait_for_timeout(50);x=await LN();await pg.mouse.move(a[0]-60,a[1]);await pg.wait_for_timeout(50);print('still down',x==await LN())
+    await click([36.8,44]);print('carry on',await S());q=await xy([30,35]);m=await LN();await pg.mouse.move(*q);await pg.wait_for_timeout(50);print('following again',m!=await LN())
+    v=await pg.evaluate('mock.view.x');await pg.mouse.down(button='right');await pg.mouse.move(q[0]+80,q[1],steps=4);await pg.mouse.up(button='right');print('right drag pans',v!=await pg.evaluate('mock.view.x'))
+    await pg.mouse.down(button='right');await pg.mouse.up(button='right');await pg.click('#tick');print('tick',await S())
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t9.py ========
+import asyncio,sys
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    Z=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,active:mock.plan&&mock.plan.plots.length,parked:mock.parked.map(z=>z.plan.plots.length),built:mock.built.reduce((s,b)=>s+b.plots.length,0),btn:document.querySelectorAll("#each div").length,say:document.getElementById("say1").textContent})')
+    R=lambda:pg.evaluate('JSON.stringify(mock.mode=="edit"?[...mock.parked.map(z=>z.plan),mock.plan].flatMap(z=>z.plots.map(p=>p.poly)).map(q=>q.map(v=>v.map(x=>+x.toFixed(3)))).sort():0)')
+    w=lambda:pg.wait_for_timeout(520)
+    await pg.click('#go2');h=[]
+    for q in [[25.2,62.4],[33,62.4],[33.4,47.5],[25,47.5]]: await click(q)
+    await pg.click('#tick');await w();print('zone 1',await Z());z1=await R();await shot('z1')
+    await click([18,62.5]);print('new zone started',await Z())
+    await click([25.2,62.5]);await click([26,47.6]);q=await xy([18.1,49]);await pg.mouse.move(*q);await pg.wait_for_timeout(60);await shot('z2')
+    await click([18.1,49]);await pg.click('#tick');await w();print('zone 2',await Z());both=await R();await shot('z3')
+    print('snapped pts',await pg.evaluate('JSON.stringify(mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))))'))
+    print('zone 1 untouched',all(x in both for x in z1[1:-1].split(']],[[')))
+    # area overlap between any two planned plots
+    print('worst overlap',await pg.evaluate('(()=>{const P=[...mock.parked.map(z=>z.plan),mock.plan].flatMap(z=>z.plots.map(p=>p.poly));let w=0;const A=m=>m.reduce((s,p)=>s+Math.abs(p[0].reduce((t,a,i)=>{const b=p[0][(i+1)%p[0].length];return t+a[0]*b[1]-b[0]*a[1]},0)/2),0);P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i)w=Math.max(w,A(polygonClipping.intersection([a],[b])))}));return w})()'))
+    c=await pg.evaluate('(()=>{const p=mock.parked[0].plan.plots[0],b=p.poly;return [(b[0][0]+b[1][0]+b[2][0]+b[3][0])/4-2.2,(b[0][1]+b[1][1]+b[2][1]+b[3][1])/4]})()')
+    await click(c);print('clicked zone 1',await Z(),'same plans',both==await R())
+    m=await pg.is_enabled('#plus')
+    if m: await pg.click('#plus')
+    print('more in zone 1',await Z())
+    if m: await pg.click('#undoall')
+    print('undo same',both==await R())
+    await pg.click('#undoall');print('undo the pick, same',both==await R(),await Z())
+    n=await pg.locator('#each div').count()
+    await pg.click(f'#each div:nth-child({max(n,1)}) button:nth-child(1)');print('built one from the other zone',await Z());await pg.click('#undoall');print('undone',await Z(),both==await R())
+    await pg.click('#build');print('BUILD ALL',await Z());await shot('z4');await pg.click('#undoall');print('undone',await Z(),both==await R())
+    await pg.click('#bin2');print('DELETE ALL',await Z());await pg.click('#undoall');print('undone',await Z(),both==await R())
+    await click([55,40]);await click([60,40]);await click([60,45]);print('third, unfinished',await Z());await pg.click('#bin1');print('bin while drawing',await Z(),both==await R())
+    await pg.click('#tool');await click([55,40]);print('hammer away keeps plans',await Z());await pg.click('#tool')
+    await pg.keyboard.press('Enter');print('Enter builds all',await Z())
+    for k in range(40):
+      if await pg.is_disabled('#undoall'): break
+      await pg.click('#undoall')
+    print('undone to start',await Z())
+    while not await pg.is_disabled('#redo'): await pg.click('#redo')
+    print('redone to end',await Z())
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t11.py ========
+import asyncio,sys
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    Z=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,here:mock.plan&&mock.plan.plots.length,others:mock.parked.map(z=>z.plan.N),built:mock.built.reduce((s,b)=>s+b.plots.length,0)})')
+    R=lambda:pg.evaluate('JSON.stringify([...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly)).map(q=>q.map(v=>v.map(x=>+x.toFixed(2)))).sort())')
+    OV='''(()=>{const A=m=>m.reduce((s,p)=>s+Math.abs(p[0].reduce((t,a,i)=>{const b=p[0][(i+1)%p[0].length];return t+a[0]*b[1]-b[0]*a[1]},0)/2),0);const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let w=0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i)w=Math.max(w,A(polygonClipping.intersection([a],[b])))}));return +w.toFixed(3)})()'''
+    async def tick():
+      await pg.keyboard.press('Enter');await pg.wait_for_timeout(120)
+    async def drag(a,b):
+      p=await xy(a);q=await xy(b);await pg.mouse.move(*p);await pg.mouse.down();await pg.mouse.move(*q,steps=6);await pg.mouse.up();await pg.wait_for_timeout(120)
+    await pg.click('#go2')
+    for q in [[26,62.4],[14,62.4],[10,46],[28,46]]: await click(q)
+    print('drawing shows no houses',await pg.evaluate('mock.plan.plots.length==0'),await Z())
+    await tick();print('ticked over a built house',await Z(),'overlap',await pg.evaluate(OV));print(' corners',await pg.evaluate('JSON.stringify(mock.pts.map(p=>p.p.map(v=>+v.toFixed(1))))'));await pg.screenshot(path='q1.png')
+    # clear the built row: the plan must not spread
+    h=await R();await pg.click('#clear');p=await pg.evaluate('mock.pts.map(p=>p.p).reduce((a,b)=>b[1]<a[1]||(b[1]==a[1]&&b[0]>a[0])?b:a)');await drag(p,[p[0]+1,p[1]+1]);print('row cleared, far corner dragged: houses unmoved',h==await R());
+    for _ in range(2): await pg.click('#undoall')
+    print('undone',h==await R(),await Z());await pg.click('#bin2')
+    # his turning-house case: rotate, then pull a back corner in
+    for q in [[36,62.4],[58,62.4],[58,40],[36.5,40]]: await click(q)
+    await tick()
+    for k in range(4):
+      h=await R();q=await pg.evaluate('mock.pts.map(p=>p.p).reduce((a,b)=>b[0]-b[1]>a[0]-a[1]?b:a)');await drag(q,[q[0]-1.5,q[1]+1.5]);g=await R();print('face',k,'back corner pulled in, same houses',h==g);await pg.click('#undoall');await pg.keyboard.press('r');await pg.wait_for_timeout(60)
+    await pg.click('#bin2')
+    # a built house splitting a shape in two gives two zones
+    for q in [[20,62.4],[31,62.4],[31,52],[20,52]]: await click(q)
+    await tick();await pg.wait_for_timeout(500);print('one',await Z());await pg.click('#each div:nth-child(1) button');print('built one',await Z());await pg.click('#bin2')
+    await pg.click('#go0')
+    for q in [[-14,62.4],[30,62.4],[30,57],[-14,57]]: await click(q)
+    await tick();print('shape across the built row',await Z(),'overlap',await pg.evaluate(OV));await pg.screenshot(path='q2.png')
+    await pg.wait_for_timeout(500);await pg.click('#build');print('build all',await Z(),'overlap',await pg.evaluate(OV))
+    n=0
+    while not await pg.is_disabled('#undoall') and n<60: await pg.click('#undoall');n+=1
+    print('undone to start',await Z());
+    while not await pg.is_disabled('#redo'): await pg.click('#redo')
+    print('redone',await Z());await pg.click('#goall');await pg.wait_for_timeout(60);await pg.screenshot(path='q3.png')
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t12.py ========
+import asyncio,sys
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    Z=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,here:mock.plan&&mock.plan.plots.length,others:mock.parked.map(z=>z.plan.N),built:mock.built.reduce((s,b)=>s+b.plots.length,0)})')
+    R=lambda:pg.evaluate('JSON.stringify([...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly)).map(q=>q.map(v=>v.map(x=>+x.toFixed(2)))).sort())')
+    OV='''(()=>{const A=m=>m.reduce((s,p)=>s+Math.abs(p[0].reduce((t,a,i)=>{const b=p[0][(i+1)%p[0].length];return t+a[0]*b[1]-b[0]*a[1]},0)/2),0);const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let w=0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i)w=Math.max(w,A(polygonClipping.intersection([a],[b])))}));return +w.toFixed(3)})()'''
+    async def tick():
+      await pg.keyboard.press('Enter');await pg.wait_for_timeout(120)
+    async def drag(a,b):
+      p=await xy(a);q=await xy(b);await pg.mouse.move(*p);await pg.mouse.down();await pg.mouse.move(*q,steps=6);await pg.mouse.up();await pg.wait_for_timeout(120)
+    import json
+    D=lambda h,g:(len(json.loads(h)),len([x for x in json.loads(h) if x not in json.loads(g)]))
+    F=lambda:pg.evaluate('JSON.stringify(mock.plan.face)')
+    await pg.click('#go2')
+    for q in [[36,62.4],[58,62.4],[58,40],[36.5,40]]: await click(q)
+    await tick()
+    for k in range(3):
+      h=await R();f=await F();await drag([58,40],[58,47]);print('face',k,'(of, changed) pulling the empty back down:',D(h,await R()));await pg.click('#undoall')
+      await drag([58,40],[56.5,41.5]);print('   edge cut into the end house:',D(h,await R()),'front same',f==await F());await pg.click('#undoall');print('   undone',h==await R())
+      await pg.keyboard.press('r');await pg.wait_for_timeout(60)
+    await drag([36.5,40],[35.2,30]);print('made bigger: (of, changed)',D(h,await R()) if False else await Z())
+    await pg.click('#bin2')
+    # the turned house: a notch beside the built row, rotated to the side road, then the far corner pulled in until the notch is gone
+    for q in [[12,42],[33.5,42],[33,58],[17,58]]: await click(q)
+    await tick();print('notch',await Z(),await F())
+    for _ in range(await pg.evaluate('mock.plan.opts.length')): await pg.keyboard.press('r')
+    h=await R();c=await pg.evaluate('mock.pts.map(p=>p.p)');print('corners',len(c));p=min(c,key=lambda v:v[0]+v[1])
+    await drag(p,[22,42]);await pg.wait_for_timeout(50);print('pulled in: (of, changed)',D(h,await R()),'corners',await pg.evaluate('mock.pts.length'),await Z());await pg.screenshot(path='q4.png')
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t15.py ========
+import asyncio,sys
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    Z=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,here:mock.plan&&mock.plan.plots.length,others:mock.parked.map(z=>z.plan.N),built:mock.built.reduce((s,b)=>s+b.plots.length,0)})')
+    R=lambda:pg.evaluate('JSON.stringify([...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly)).map(q=>q.map(v=>v.map(x=>+x.toFixed(2)))).sort())')
+    OV='''(()=>{const A=m=>m.reduce((s,p)=>s+Math.abs(p[0].reduce((t,a,i)=>{const b=p[0][(i+1)%p[0].length];return t+a[0]*b[1]-b[0]*a[1]},0)/2),0);const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let w=0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i)w=Math.max(w,A(polygonClipping.intersection([a],[b])))}));return +w.toFixed(3)})()'''
+    async def tick():
+      await pg.keyboard.press('Enter');await pg.wait_for_timeout(120)
+    async def drag(a,b):
+      p=await xy(a);q=await xy(b);await pg.mouse.move(*p);await pg.mouse.down();await pg.mouse.move(*q,steps=6);await pg.mouse.up();await pg.wait_for_timeout(120)
+    T=lambda:pg.evaluate('JSON.stringify([mock.tool,mock.mode,mock.pts.length,mock.parked.length])')
+    async def rc():
+      await pg.mouse.down(button='right');await pg.mouse.up(button='right');await pg.wait_for_timeout(60)
+    CU=lambda:pg.evaluate("document.getElementById('c').style.cursor")
+    async def mv(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(60)
+    OP=lambda:pg.evaluate('JSON.stringify((mock.plan?mock.plan.plots:[]).map(h=>h.open?1:0))')
+    await pg.click('#go2')
+    for q in [[42,50],[60,50],[60,42]]: await click(q)
+    await rc();print('right click, 3 points',await T());await rc();print('again',await T());await rc();print('again',await T());await pg.click('#undoall');print('undo',await T());await mv([55,45]);await rc();print('and away',await T())
+    await pg.click('#tool')
+    for q in [[42,48],[66,48],[66,36],[42,36]]: await click(q)
+    await mv([54,48]);print('hover line',await CU());await mv([66,48]);print('hover dot',await CU());await mv([54,41]);print('inside',await CU())
+    await drag([54,36],[54,32]);print('pulled a line while drawing',await T());await pg.click('#undoall');print('undone',await T());await pg.screenshot(path='r0.png')
+    await tick();print('planned with no road',await Z(),await OP(),await pg.evaluate("document.getElementById('say2').textContent"));print('hammer off',await pg.is_disabled('#build'));await pg.screenshot(path='r1.png')
+    h=await R();await drag([54,36],[54,33]);print('pulled a line after tick',await T(),'houses same',h==await R());await pg.click('#undoall');print('undone',await T())
+    await pg.click('#road')
+    for q in [[60.4,62],[70,46],[50,44],[44,55]][:0] or [[34.8,52],[54,45],[80,45]]: await click(q)
+    await pg.wait_for_timeout(60);await pg.screenshot(path='r2.png')
+    GAP='''(()=>{const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let m=1e9;const n=(p,a,b)=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2,t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l));return Math.hypot(p[0]-a[0]-d[0]*t,p[1]-a[1]-d[1]*t)};mock.extra.forEach(l=>l.forEach(q=>P.forEach(r=>r.forEach((a,i)=>m=Math.min(m,n(q,a,r[(i+1)%r.length]))))));return +m.toFixed(2)})()'''
+    await pg.click('#tick');await pg.wait_for_timeout(100);print('road built',await pg.evaluate('mock.extra.length'),'houses same',h==await R(),'doors',await OP(),'nearest wall to road middle',await pg.evaluate(GAP));await pg.screenshot(path='r3.png')
+    await pg.click('#tool');await pg.wait_for_timeout(50);print('hammer on',await pg.is_enabled('#build'));await pg.click('#build');print('built',await Z())
+    n=0
+    while not await pg.is_disabled('#undoall') and n<60: await pg.click('#undoall');n+=1
+    print('undone to start',await Z(),'roads',await pg.evaluate('mock.extra.length'))
+    while not await pg.is_disabled('#redo'): await pg.click('#redo')
+    print('redone',await Z(),'roads',await pg.evaluate('mock.extra.length'))
+    await pg.click('#road');await click([9,62.6+1.5]);await click([9,40]);await pg.wait_for_timeout(80);await pg.screenshot(path='r4.png');await pg.keyboard.press('Enter');await pg.wait_for_timeout(80);print('road started inside the built row front',await pg.evaluate('mock.extra.length'),await pg.evaluate(GAP))
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE t17.py ========
+import asyncio,sys,json
+from playwright.async_api import async_playwright as P
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1200,'height':760})
+    pg.on('pageerror',lambda e:print('ERR',e));pg.on('console',lambda m:print('LOG',m.text) if m.type=='error' and 'ERR_' not in m.text else None)
+    await pg.route('**/fonts.g*',lambda r:r.abort())
+    await pg.goto('file:///home/claude/plotmock/index.html');await pg.wait_for_timeout(300);await pg.click('#tool')
+    async def xy(q):
+      v=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);return v
+    async def click(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(40)
+    async def info(n):
+      print(n,await pg.evaluate('(()=>{const t=performance.now();const p=mock.plan;return JSON.stringify({mode:mock.mode,pts:mock.pts.length,N:p&&p.N,good:p&&p.good,max:p&&p.maxN,opts:p&&p.opts,why:p&&p.why,fr:p&&p.fronts.map(f=>+f.len.toFixed(1)),w:p&&p.plots.map(q=>q.house?+q.house.w.toFixed(1)+"x"+q.house.d.toFixed(1)+"/"+q.house.s.toFixed(1):0)})})()'))
+    async def shot(n): await pg.screenshot(path=f'{n}.png')
+    S=lambda:pg.evaluate('({m:mock.mode,n:mock.pts.length,s:mock.pts.map(p=>!!p.ring),b:mock.built.length,N:mock.plan&&mock.plan.N})')
+    S=lambda:pg.evaluate('JSON.stringify([mock.mode,mock.pts.map(p=>p.p.map(v=>+v.toFixed(2))),mock.built.length,mock.plan&&mock.plan.N,mock.plan&&mock.plan.fronts.length,document.getElementById("corner").value])')
+    Z=lambda:pg.evaluate('JSON.stringify({m:mock.mode,pts:mock.pts.length,here:mock.plan&&mock.plan.plots.length,others:mock.parked.map(z=>z.plan.N),built:mock.built.reduce((s,b)=>s+b.plots.length,0)})')
+    R=lambda:pg.evaluate('JSON.stringify([...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly)).map(q=>q.map(v=>v.map(x=>+x.toFixed(2)))).sort())')
+    OV='''(()=>{const A=m=>m.reduce((s,p)=>s+Math.abs(p[0].reduce((t,a,i)=>{const b=p[0][(i+1)%p[0].length];return t+a[0]*b[1]-b[0]*a[1]},0)/2),0);const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let w=0;P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i)w=Math.max(w,A(polygonClipping.intersection([a],[b])))}));return +w.toFixed(3)})()'''
+    async def tick():
+      await pg.keyboard.press('Enter');await pg.wait_for_timeout(120)
+    async def drag(a,b):
+      p=await xy(a);q=await xy(b);await pg.mouse.move(*p);await pg.mouse.down();await pg.mouse.move(*q,steps=6);await pg.mouse.up();await pg.wait_for_timeout(120)
+    T=lambda:pg.evaluate('JSON.stringify([mock.tool,mock.mode,mock.pts.length,mock.parked.length])')
+    async def rc():
+      await pg.mouse.down(button='right');await pg.mouse.up(button='right');await pg.wait_for_timeout(60)
+    CU=lambda:pg.evaluate("document.getElementById('c').style.cursor")
+    async def mv(q):
+      a=await xy(q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(60)
+    OP=lambda:pg.evaluate('JSON.stringify((mock.plan?mock.plan.plots:[]).map(h=>h.open?1:0))')
+    await pg.click('#go2')
+    GAP='''(()=>{const P=[...mock.built,...mock.parked.map(z=>z.plan),mock.plan].filter(Boolean).flatMap(z=>z.plots.map(p=>p.poly));let m=1e9;const n=(p,a,b)=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2,t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l));return Math.hypot(p[0]-a[0]-d[0]*t,p[1]-a[1]-d[1]*t)};mock.extra.forEach(l=>l.forEach(q=>P.forEach(r=>r.forEach((a,i)=>m=Math.min(m,n(q,a,r[(i+1)%r.length]))))));return +m.toFixed(2)})()'''
+    for q in [[42,48],[66,48],[66,36],[42,36]]: await click(q)
+    await tick();print('front chosen',await pg.evaluate('JSON.stringify(mock.plan.face)'));h=await R()
+    await drag([54,36],[54,33]);print('back line pulled out: houses same',h==await R(),await T());await pg.click('#undoall')
+    await pg.click('#road')
+    for q in [[34.8,52],[54,44],[80,40]]: await click(q)
+    await pg.wait_for_timeout(60);await pg.screenshot(path='s1.png');await pg.click('#tick');await pg.wait_for_timeout(100)
+    print('road aimed through the row: houses kept',json.loads(h) and sorted(sorted(map(tuple,x)) for x in json.loads(h))==sorted(sorted(map(tuple,x)) for x in json.loads(await R())),await OP(),await pg.evaluate(GAP));await pg.click('#tool');await pg.wait_for_timeout(60);await pg.screenshot(path='s2.png')
+    print('corners now',await pg.evaluate('mock.pts.length'));await pg.keyboard.press('+');print('plus still works',await Z());await pg.click('#undoall')
+    # second zone, road between the two
+    await pg.click('#bin2');await pg.click('#undoall');await pg.click('#undoall');print('road undone',await pg.evaluate('mock.extra.length'),await Z())
+    if await pg.evaluate("mock.tool")!='plot': await pg.click('#tool')
+    for q in [[70,34],[84,34],[84,24],[70,24]]: await click(q)
+    await tick();print('two zones',await Z());h=await R();await pg.click('#road')
+    for q in [[46,30.5],[72,30],[95,30]]: await click(q)
+    await pg.wait_for_timeout(60);await pg.screenshot(path='s3.png');await pg.keyboard.press('Enter');await pg.wait_for_timeout(100);print('houses kept',sorted(sorted(map(tuple,x)) for x in json.loads(h))==sorted(sorted(map(tuple,x)) for x in json.loads(await R())),await pg.evaluate(GAP),await Z());await pg.click('#tool');await pg.wait_for_timeout(60);await pg.screenshot(path='s4.png')
+    n=0
+    while not await pg.is_disabled('#undoall') and n<60: await pg.click('#undoall');n+=1
+    print('undone to start',await Z(),'roads',await pg.evaluate('mock.extra.length'))
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE coast_a.py (Capraia coast, 16 Dec; needs the version before it as orig.html for a, and cmp.json from cmp.gd for b) ========
+import asyncio,json
+from playwright.async_api import async_playwright as P
+F={'straight':('go0',[[18,62.5],[32.4,62.4],[33,50],[18,50]]),'bendout':('go1',[[95,35.5],[126.5,38.4],[134,26],[112,16],[90,24]]),'bendin':('go1',[[93,42.5],[124,41],[127,58],[112,64],[96,60]]),'corner':('go2',[[36,62.4],[60,62.4],[60,40],[36.5,40]]),'sharp':('go3',[[2,65.6],[42,65.6],[42,78.5],[20,71.9],[3,65.9]]),'noroad':('go0',[[0,40],[12,40],[12,48]])}
+m=lambda L:[[x+228,z+52] for x,z in L]
+C={'shorewest':m([[89,-48],[89,-22],[76,-22],[76,-48]]),'sea':m([[92.5,-48],[92.5,-10],[112,-10],[112,-48]]),'hill':m([[50,-30],[60,-22.5],[82,-18.6],[82,-32],[56,-38]]),'southhill':m([[86,-12],[86,28],[58,28],[58,-12]]),'steep':m([[60,2],[76,2],[76,16],[60,16]])}
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');out={}
+    for f in ['orig','index']:
+      pg=await b.new_page(viewport={'width':1280,'height':800});pg.on('pageerror',lambda e:print('ERR',e.stack[:500]))
+      await pg.route('**/fonts.g*',lambda r:r.abort());await pg.goto(f'file:///home/claude/mock/{f}.html');await pg.wait_for_timeout(500)
+      async def click(q):
+        a=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(50)
+      I=lambda:pg.evaluate('JSON.stringify({pl:mock.plan&&mock.plan.plots.map(h=>[h.w.toFixed(1),h.d.toFixed(1)].join("x")),why:mock.plan&&mock.plan.why,min:mock.plan&&mock.plan.minN,max:mock.plan&&mock.plan.maxN})')
+      async def scene(n,go,pts,shot=False):
+        await pg.reload();await pg.wait_for_timeout(300);await pg.click('#tool');await pg.click('#'+go)
+        for q in pts: await click(q)
+        await pg.keyboard.press('Enter');await pg.wait_for_timeout(150);r=[await I()]
+        if shot: print(n,r[0],'|',await pg.inner_text('#say'));await pg.screenshot(path=f't/{n}.png')
+        await pg.keyboard.press('+');await pg.wait_for_timeout(60);r.append(await I());await pg.keyboard.press('-');await pg.keyboard.press('-');await pg.wait_for_timeout(60);r.append(await I())
+        if shot: print('   +',r[1],'\n   -',r[2])
+        return r
+      out[f]={n:await scene(n,*v) for n,v in F.items()}
+      if f=='index':
+        await pg.click('#go6');await pg.wait_for_timeout(100);await pg.screenshot(path='t/coast.png')
+        for n,v in C.items(): await scene(n,'go6',v,True)
+        # roads
+        for n,v in {'road sea':m([[91,-40],[112,-40]]),'road over hill':m([[90,0],[70,6],[40,-4]])}.items():
+          await pg.reload();await pg.wait_for_timeout(300);await pg.click('#road');await pg.click('#go6')
+          for q in v: await click(q)
+          await pg.keyboard.press('Enter');await pg.wait_for_timeout(80);print(n,await pg.evaluate('mock.extra.length'),await pg.inner_text('#say'))
+    for n in F: print('flat same',n,out['orig'][n]==out['index'][n])
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE coast_b.py (Capraia coast, 16 Dec; needs the version before it as orig.html for a, and cmp.json from cmp.gd for b) ========
+import asyncio,json
+from playwright.async_api import async_playwright as P
+D=json.load(open('/home/claude/gd/p/cmp.json'))
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1280,'height':800});pg.on('pageerror',lambda e:print('ERR',e.stack[:500]))
+    await pg.route('**/fonts.g*',lambda r:r.abort());await pg.goto('file:///home/claude/mock/index.html');await pg.wait_for_timeout(500)
+    r=await pg.evaluate('''D=>{const o={};let k=0,m=0;for(let z=-50;z<31;z+=2)for(let x=34;x<115;x+=2)m=Math.max(m,Math.abs(mock.land(x+.37+228,z+.61+52)-D.g[k++]));o.heightError=m;
+     for(const set of['main','steep']){const L=D[set].lines.map(l=>l.map(q=>[q[0]+228,q[1]+52]));if(set==='steep')mock.setRoads(L);
+      const n0=mock.paths.length,idx=set==='main'?[5,6]:[n0-2,n0-1];
+      o[set]=L.flatMap((l,i)=>[1,-1].map(sd=>{let no=0,bad=0,n=0,steepLen=0;for(let j=1;j<l.length-1;j++){const t=[l[j+1][0]-l[j-1][0],l[j+1][1]-l[j-1][1]],u=Math.hypot(...t),nn=[-t[1]/u*sd,t[0]/u*sd],e=[l[j][0]+nn[0]*1.5,l[j][1]+nn[1]*1.5],s=mock.slopeAt(e,nn);if(!s)continue;n++;if(s.no)steepLen++;
+        // does a real house begin on a spot the mockup calls too steep?
+        }
+        let starts=0,wrong=0;D[set].h.forEach(h=>{if(h.k==='annex'||h.path<0)return;const a=h.p[0].map((v,q)=>v+[228,52][q]);let be=1e9,bj=0;l.forEach((q,j)=>{const d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<be){be=d;bj=j}});if(h.path!==i||be>1.8)return;const t=[l[Math.min(l.length-1,bj+1)][0]-l[Math.max(0,bj-1)][0],l[Math.min(l.length-1,bj+1)][1]-l[Math.max(0,bj-1)][1]],u=Math.hypot(...t);let nn=[-t[1]/u,t[0]/u];if(nn[0]*(a[0]-l[bj][0])+nn[1]*(a[1]-l[bj][1])<0)nn=[-nn[0],-nn[1]];if((nn[0]*-t[1]+nn[1]*t[0]>0?1:-1)!==sd)return;starts++;if(mock.slopeAt(a,nn)?.no)wrong++});
+        // plan the whole side in the mockup
+        const far=l.map((q,j)=>{const a=l[Math.max(0,j-1)],c=l[Math.min(l.length-1,j+1)],t=[c[0]-a[0],c[1]-a[1]],u=Math.hypot(...t);return[q[0]-t[1]/u*sd*11,q[1]+t[0]/u*sd*11]}).filter((_,j)=>j%6===0||j===l.length-1);
+        const z=mock.divide([...l.filter((_,j)=>j%2===0),...far.reverse()],0,null);const w=h=>h.reduce((s,v)=>s+v,0);
+        const game=D[set].h.filter(h=>h.path===i&&h.k!=='annex'&&(h.side>0?1:-1)===sd);
+        return{road:i,side:sd,steepPct:Math.round(100*steepLen/n),gameHousesStart:starts,onSteep:wrong,gameN:game.length,gameFront:+w(game.map(h=>h.w)).toFixed(0),mockN:z.plots.filter(h=>!h.wedge).length,mockFront:+w(z.plots.filter(h=>!h.wedge).map(h=>h.w)).toFixed(0),why:z.why}}))}
+     return o}''',D)
+    print('height error',r['heightError'])
+    for s in('main','steep'):
+      for x in r[s]: print(s,x)
+    await b.close()
+asyncio.run(main())
+
+
+======== FILE coast_c.py (Capraia coast, 16 Dec; needs the version before it as orig.html for a, and cmp.json from cmp.gd for b) ========
+import asyncio
+from playwright.async_api import async_playwright as P
+m=lambda L:[[x+228,z+52] for x,z in L]
+async def main():
+  async with P() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');pg=await b.new_page(viewport={'width':1280,'height':800});pg.on('pageerror',lambda e:print('ERR',e.stack[:500]))
+    await pg.route('**/fonts.g*',lambda r:r.abort());await pg.goto('file:///home/claude/mock/index.html');await pg.wait_for_timeout(500)
+    async def go(L):
+      for q in m(L):
+        a=await pg.evaluate('q=>{const r=document.getElementById("c").getBoundingClientRect(),p=mock.px(q);return[p[0]+r.left,p[1]+r.top]}',q);await pg.mouse.move(*a,steps=2);await pg.wait_for_timeout(40);await pg.mouse.down();await pg.mouse.up();await pg.wait_for_timeout(50)
+      await pg.keyboard.press('Enter');await pg.wait_for_timeout(500)
+    await pg.click('#tool');await pg.click('#go6')
+    await go([[60,2],[76,2],[76,16],[60,16]]);await pg.screenshot(path='s1.png')
+    await pg.click('#road');await go([[87,9],[70,21],[55,6],[54,-6]]);await pg.screenshot(path='s2.png');await pg.click('#tool')
+    await go([[50,-30],[60,-22.5],[82,-18.6],[82,-32],[56,-38]]);await pg.keyboard.press('Enter');await pg.wait_for_timeout(300);await pg.screenshot(path='s3.png')
+    await go([[40,-10],[46,-10],[46,0],[40,0]]);print(await pg.inner_text('#say'));await pg.screenshot(path='s4.png')
+    await b.close()
+asyncio.run(main())
