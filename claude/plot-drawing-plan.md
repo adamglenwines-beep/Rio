@@ -164,8 +164,28 @@ tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm**
   - *Done when* pictures from the fixed views show the new trees in place beside the five, the tests pass, and a save and load
     in the new version is right.
 
+### Shade under the roof edges (Adam, 16 Dec, 11:45 pm)
+Do this after T2 and before M1. **This one goes in the real game.** Adam was sent the idea by another chat and asked for it if it was good and easy.
+
+- [ ] **E1 · A dark band on the walls under the roof**
+  - **What is there now** (`godot/shaders/plaster.gdshader`): both looks already darken the top 1.1 m of the wall, by 26% at most, in plain
+    grey. It hardly shows, for three reasons. It is weak and wide. It goes on before the bare brick and stone, so brick patches and level 1
+    stone houses get none. And it goes by height only, so on a gable end it is a level line, not a slope along the roof.
+  - **Eaves:** make it two parts: a narrow dark line close under the roof (about 0.15 to 0.25 m), then a softer fade to about 0.6 to 0.9 m
+    (Claude's picks). Put it on **after** brick, stone and stains, once, for every kind of wall. Multiply by a warm dark brown, not grey or blue:
+    the shade in this game already reads purple. Replace the old band; do not add a second one on top.
+  - **Gables:** the band should follow the slope of the roof. `kit_house.gd` builds those walls in `roof_polygon` ("gables: carry each wall
+    without an eave up"), and `house.gd` has its own. The wall needs to know how far it is below the roof there, for example carried in the
+    mesh's points. If that takes more than three tries, finish the eaves, leave the gables and say so.
+  - Where the sun already casts the roof's real shadow on a wall, the two together must not go black. Party walls with no roof edge
+    over them, yard walls, church and harbour buildings that share the shader must not get a band in the wrong place.
+  - Numbers in data with the other wall stains (`godot/data/kit.json`), with a switch in Test tools, "Roof edge shade: on / off", on. Off = as before.
+  - *Done when* before and after pictures show level 1, 2 and 3 houses round Cala del Ceppo's piazza, sunny and shaded sides, a gable end, close up
+    and from about 170 m, at 10 am and late in the day; the roof edge reads more clearly and the walls don't look dirty; tests pass.
+  - M1 then uses it too, so that the mockup has it.
+
 ### Graphics mockup at Cala del Ceppo, with a report to download (Adam, 16 Dec, 11:30 pm)
-Do this last, after T2. **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
+Do this last, after E1. **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
 patches on `godot-v1` or `main`. Only the report files go on `godot-v1`.
 
 Adam wants to see the useful suggestions from tonight's chat and two outside reviews in real pictures from the game, in one report he

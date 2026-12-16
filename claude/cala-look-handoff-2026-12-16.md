@@ -31,6 +31,7 @@ If Godot can be run on his PC through the link, take pictures there. Here they t
   He hasn't yet said to build them into the real game. Ask him; it is the natural next step, and his PC's speed matters first.
 - He wants mockups to be **real pictures from a copy of the game**, not renders made outside it.
 - He asked for the mockup and report to go on the Code roadmap.
+- He asked for a dark band under the roof edges. It is chunk E1 of the plan, for the real game, before M1.
 
 ## Ideas, not yet decided
 - **Fixed harbour places (Adam's idea).** The slipway, dock and steps can go only where the piazza model allows, so they blend in as if
