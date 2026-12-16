@@ -287,7 +287,7 @@ useful by themselves.
     to the last fish), and there are tests for each lane and building case above, a save in the middle of a trip,
     slow against fast, and the switch off matching v1.217.
 
-- [ ] **L3 · The harbour matters** (still behind the switch)
+- [x] **L3 · The harbour matters** (still behind the switch) [part: the boat is still drawn at its old mooring, not the berth it uses; no "no way out" line on the card yet; the three set-ups are shown as hours in a rule test, not pictures]
   - Adam's idea, from his drawing: where you park boats and how you build the harbour decides how much walking there is.
     Three ways to park, worst to best:
     1. **At anchor** (free). The catch is rowed ashore first, which takes time (in data), then carried.

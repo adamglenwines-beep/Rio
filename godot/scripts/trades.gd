@@ -550,7 +550,11 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 				if an > 0:
 					out.made[ag] = int(out.made.get(ag, 0)) + an
 					out.makers.append({"good": ag, "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": an})
-		var each := supplies(fn, h.get("near", {})) if not hp.has("T") else 0
+		var near_of: Dictionary = h.get("near", {})
+		if bool(town.get("live", {}).has(str(T.get("good", "")))) and near_of.has("landing"):   # L3: with live fish a beached boat loses no catch: the longer carry is the cost
+			near_of = near_of.duplicate()
+			near_of["landing"] = true
+		var each := supplies(fn, near_of) if not hp.has("T") else 0
 		if each > 0:
 			each += int(town.get("yields", {}).get(fn, 0))      # G8: the town's perks
 		var G: Dictionary = out.goods[T.good]

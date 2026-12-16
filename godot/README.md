@@ -2620,6 +2620,25 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.224 · The harbour matters (16 Dec 2026; live goods plan, L3; behind the live fish switch)
+Adam's idea: where you park boats and how you build the harbour decides how much walking there is.
+- **With live fish on, each fishing boat parks** at the quickest spot to its drop-off: **at anchor** off the house (the
+  catch is rowed ashore first, 45 minutes, in data), **on a boat ramp** in landing reach (one boat a ramp), or **at a berth**
+  on a dock or pier of its town (carried along the deck). Route and outpost boats keep first claim on the berths; a berth
+  must be deep enough for a gozzo. Worked out again whenever the lanes or buildings change, from the next trip on.
+- **The fishing house's card** says where its boat parks and how long the catch takes to reach the drop-off.
+- **No loss for a house with no dock near** while live fish is on (`feeds_no_dock`): the longer carry is the cost.
+- **Boats never through a deck** (switch on or off): since v1.221 fishing and anchovy boats keep off drawn piers as route
+  boats already did, and go round with bends where they must. The dockhouse is a drop-off, as it already was.
+- **Rules:** `LiveFish.pick_parking`, `PlotField._live_park`; numbers in `live_fish.json` "parking".
+- **Test:** `tests/live_fish_test.gd` (27 checks: the same three fishing houses anchored, on ramps and at berths beside
+  the store house; the last fish reaches the store at 15:40, 14:55 and 14:40); `--l3test` (a second pier beside the
+  first, 10 days with live fish on: 110 courses, none across a deck). Since this version a fishing boat's mooring is never under a
+  deck, its straight course is checked every metre, and a course with bends is kept only if every metre is clear; where
+  none is clear the boat stays moored (in the test 3 of 9; its catch still counts).
+- **Not done:** the boat is still drawn at its old mooring, not at the berth it uses; a house whose boat has no way out
+  does not say so on its card yet.
+
 ## v1.223 · Live fish: the rules, switched off (16 Dec 2026; live goods plan, L2)
 Adam: goods that are truly live, starting with fish. Built and tested behind a switch that stays **off** until L6.
 - **Switch:** `data/live_fish.json` "on" (false), Test tools "Live fish", flag `--livefish` (`--nolivefish` off). Off is

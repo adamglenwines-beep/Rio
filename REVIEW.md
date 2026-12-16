@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.224 | The harbour matters | With Live fish on (Test tools): click a fishing house: its card says where its boat parks and how long the catch takes. A second pier was built beside the first in a scripted game (`--l3test`), not by clicks. | `docs/progress/live-goods/L3-two-piers.png` |
 | v1.223 | Live fish: the rules (switched off) | Nothing changes in the game: the switch is off. To try it: Test tools, "Live fish: off" to on. Checked by rule tests and a scripted game (`--l2check`), not by clicks. | (none: L5 shows it) |
 | v1.222 | Scaffolding on upgrades | Approve a ready house (its card, Upgrade): scaffolding at once, the old level while it stands, the new level and height about a day later. Reached by the game's own approve call in a scripted game (`--u1test`), not by clicks on the card. Also mends v1.221: the Breakwall card now has a picture. Off: building_works.json "on": false. | `docs/progress/live-goods/U1-*.png` |
 | v1.221 | Stone breakwalls | **Reached through the real menu by input events** (`--l4test`: Build, Harbour, Breakwall, clicks on the shore and two corners, Backspace, Enter; a save and a load). Draw an L from the shore: grey boxes; boats keep off it. A wall that would shut the harbour is refused. Take it away with Delete. | `docs/progress/live-goods/L4-*.png` |
@@ -210,6 +211,18 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.224 · The harbour matters (with live fish on)
+![two piers](docs/progress/live-goods/L3-two-piers.png)
+- **What changed:** with live fish on, each fishing boat parks at anchor (rowed ashore), on a ramp, or at a berth,
+  whichever is quickest to its drop-off; berths beside a store house win. No boat crosses a deck, switch on or off.
+- **Claude's read:** in the scripted town four boats take berths and two anchor; the dock is clearly quickest in the
+  rule test (last fish in the store 14:40 against 15:40 at anchor). Some boats now find no clear way out past the
+  second pier and stay moored (3 of 9 in the test); their catch still counts.
+- **Only you can judge:** does the harbour matter enough, and should you choose where each boat parks?
+- **Not done:** the boat is still drawn at its old mooring, not at the berth it uses.
+- **Off:** with live fish off nothing changes but the boats keeping off decks.
+- **Verdict:**
 
 ## v1.223 · Live fish: the rules (switched off)
 - **What changed:** with the switch on, fish moves in real loads through the day, families walk it home to a one-meal

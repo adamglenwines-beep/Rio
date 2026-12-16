@@ -4007,3 +4007,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Not checked:** a side-by-side run of v1.217 against this build with the switch off (the off path skips every new
   rule, by its code, but no 30-day comparison was run).
 - **Where the run is:** L2 published (off); next L3.
+
+### v1.224 · The harbour matters (live goods L3, behind the live fish switch)
+- **What:** parking at anchor / ramp / berth chosen by the quickest trip (`LiveFish.pick_parking`, `_live_park`);
+  rowing time in data; route and outpost boats keep first claim on berths; berths must suit a gozzo; card line; no
+  beached-boat loss with live fish; moorings never under a deck; courses checked every metre.
+- **Decided without asking:** walking along a deck is counted as its length from the berth to the pier's root, added to
+  the lane walk (the lane graph itself is not changed); a ramp holds one boat; anchoring takes 45 minutes of rowing.
+- **Checked:** `live_fish_test.gd` 27 checks (anchored 15:40, ramps 14:55, a dock beside the store 14:40 for the last fish
+  in the store); `breakwall_test` 15; `--l3test` PASS (a second pier beside the first; 10 days with live fish on, 110
+  courses, none across a deck; 4 boats at berths, 2 anchored; the card line; every fish counted).
+- **Part:** the boat is not drawn at the berth it uses; a house whose boat has no way out does not say so on its card;
+  the picture of the three set-ups is the rule test's hours, not three pictures. 3 of 9 fishing boats in the test stay
+  moored for want of a clear course past the new pier (drawing only).
+- **Where the run is:** L3 published; next W1.

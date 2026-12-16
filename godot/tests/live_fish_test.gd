@@ -136,5 +136,32 @@ func _init() -> void:
 	ok(LiveFish.held(Tf, "store:S") == 4, "landed yesterday: still fresh today")
 	LiveFish.new_day(Tf, 3, {"places": ["store:S"]})
 	ok(LiveFish.held(Tf, "store:S") == 0 and int(Tf.count.spoiled) == 4, "after the end of the day after: spoiled")
+	# L3: the same three fishing houses, anchored, on ramps, and at berths of a dock beside the store house
+	var setups := {"anchor": {"row": 0.75, "eff": 300.0}, "ramp": {"row": 0.0, "eff": 220.0}, "berth": {"row": 0.0, "eff": 25.0}}
+	var last := {}
+	for kind in setups:
+		var pk := plan()
+		for L in pk.landings:
+			L.row = float(setups[kind].row)
+			L.eff = float(setups[kind].eff)
+		var Tk := LiveFish.blank(0)
+		LiveFish.new_day(Tk, 1, pk)
+		var t := 11.0
+		var seen := 0
+		while t < 24.0:
+			t += 1.0 / 12.0
+			LiveFish.advance(Tk, t)
+			var at_store := LiveFish.held(Tk, "store:S")
+			for ld in Tk.loads:
+				if str(ld.from) == "store:S":
+					at_store += int(ld.n)
+			if int(Tk.count.caught) > 0 and LiveFish.held(Tk, "land:f1") + LiveFish.held(Tk, "land:f2") + LiveFish.held(Tk, "land:f3") == 0 and (Tk.loads as Array).filter(func(l): return str(l.to) == "store:S").is_empty() and LiveFish.held(Tk, "land:f3") == 0 and int(Tk.count.caught) >= 19:
+				last[kind] = t
+				break
+	print("L3: the hour the last fish reaches the store house: anchored %.2f, ramps %.2f, a dock beside the store %.2f" % [float(last.get("anchor", 99)), float(last.get("ramp", 99)), float(last.get("berth", 99))])
+	ok(float(last.get("berth", 99)) < float(last.get("ramp", 99)) and float(last.get("ramp", 99)) < float(last.get("anchor", 99)), "the dock beside the store house is clearly the quickest, anchoring the slowest")
+	var pick := LiveFish.pick_parking([{"kind": "anchor", "eff": 300.0, "row": 0.75}, {"kind": "ramp", "eff": 220.0, "row": 0.0}, {"kind": "berth", "eff": 25.0, "row": 0.0}, {"kind": "berth", "eff": INF, "row": 0.0}])
+	ok(str(pick.kind) == "berth" and float(pick.eff) == 25.0, "the game picks the quickest spot to the drop-off: the berth")
+	ok(str(LiveFish.pick_parking([{"kind": "anchor", "eff": 60.0, "row": 0.75}, {"kind": "ramp", "eff": 3000.0, "row": 0.0}]).kind) == "anchor", "a ramp far from the store loses to anchoring near it")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)

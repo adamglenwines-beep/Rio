@@ -435,6 +435,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
+- **The harbour matters (v1.224, with live fish).** A fishing boat parks at anchor (the catch is rowed ashore), on a
+  ramp, or at a berth, whichever gets its catch to the drop-off quickest; a dock with a store house beside it is best.
+  Trading and outpost boats keep first claim on berths. No boat sails through a dock or pier.
 - **Live fish (v1.223, switched off until tested).** Fish is in one place at a time: landed where the boat parks,
   on a load (a person 3, a mule 8, a cart 20), in a store house, on a stall or in a family's larder (one meal). Person 1
   of a fishing house carries the catch to the drop-off; person 2 of every other family walks fish home from the stall.

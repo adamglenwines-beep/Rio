@@ -12,9 +12,11 @@
  "fresh_days": 1,
  "meal_hour": 19.0,
  "porters": 2,
+ "parking": {"about": "L3 (v1.224): where a fishing boat parks. row_h = hours to row the catch ashore from an anchored boat (a ramp or a berth needs none); handling = hours added to the trip by each kind of spot (a berth beside a store house is quickest); the quickest spot in landing reach wins, worked out again when a dock, pier, ramp, store house or lane changes.", "row_h": 0.75, "handling": {"anchor": 0.0, "ramp": 0.0, "berth": 0.0}},
  "step_h": 0.0833333,
  "words": {
   "source": "fish from the larder",
+  "parking": {"anchor": "at anchor off the house (the catch is rowed ashore)", "ramp": "on its boat ramp", "berth": "at a berth on the dock or pier", "line": "Its boat parks %s; the catch reaches the drop-off in about %d minutes."},
   "no_way": "Stuck: no way by lane from where the boat lands to the store house or stall",
   "switch": "Live fish",
   "larder": "In the larder: %d meal%s of fish",

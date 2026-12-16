@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.223 · Live fish rules (off)"
+const VERSION := "v1.224 · The harbour matters"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -595,7 +595,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before") and not Engine.has_meta("l2_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before") and not Engine.has_meta("l2_before") and not Engine.has_meta("l3_x"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -603,7 +603,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1788,6 +1788,8 @@ func _ready() -> void:
 		if arg == "--trackfacts" and field and not Engine.has_meta("trk_f"):   # plan T3: with --freshstart: what tracking finds for every good in every town, and what making the marks costs
 			Engine.set_meta("trk_f", true)
 			_track_facts()
+		if arg == "--l3test" and field:                      # L3 (v1.224): with --freshstart, under xvfb: a second pier beside the first, 10 days with live fish on, no boat across a deck; where each boat parks
+			_l3_test()
 		if arg == "--l2check" and field:                     # L2 (v1.223): with --freshstart: the scripted town with live fish off, then on for some days; every fish counted, a save in the middle of the day
 			_l2_check()
 		if arg == "--u1test" and field:                      # U1 (v1.222): with --freshstart, under xvfb: three upgrades approved, scaffolding, the old level while it stands, a save in the middle, the new level and height at the end
@@ -11187,6 +11189,107 @@ func _arrow_shots(dir: String) -> void:
 	get_tree().quit()
 
 
+func _l3_log(line: String) -> void:
+	print("L3 step: " + line)
+	var lf := FileAccess.open("/tmp/arr/l3-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/l3-steps.txt") else FileAccess.WRITE)
+	lf.seek_end()
+	lf.store_line(line)
+	lf.close()
+
+
+func _l3_test() -> void:
+	if Engine.has_meta("l3_x"):
+		return
+	Engine.set_meta("l3_x", true)
+	var ok := true
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	var b := Towns.book(tid)
+	b.stock["wood"] = int(b.stock.get("wood", 0)) + 200
+	b.stock["stone"] = int(b.stock.get("stone", 0)) + 200
+	b.purse = int(b.purse) + 1000
+	var pier = null
+	for s in field.services:
+		if str(s.kind) == "pier" and int(s.get("town", 0)) == tid and not s.has("site"):
+			pier = s
+	var built := ""
+	if pier != null:                                          # a second pier from the shore, beside the first
+		var L := Piers.line_of(pier, 0.0)
+		var d: Vector2 = L.dir
+		var side := Vector2(-d.y, d.x)
+		for off in [14.0, -14.0, 20.0, -20.0, 26.0, -26.0]:
+			var base: Vector2 = (L.at as Vector2) + side * off
+			var start := base
+			for st in 30:                                       # walk back to the shore
+				if field.height(start.x, start.y) > 0.2:
+					break
+				start -= d * 1.0
+			var pl: Dictionary = field.pier_plan(start, start + d * maxf(12.0, float(L.len)))
+			if pl.has("at") and str(pl.why) == "":
+				built = field.place_pier(pl)
+				if built == "":
+					break
+	var piers := field.services.filter(func(s): return str(s.kind) in ["pier", "dock"] and int(s.get("town", 0)) == tid and not s.has("site"))
+	_l3_log("Porto Vecchio's harbour: %d docks and piers (%s)" % [piers.size(), "a second pier built beside the first" if built == "" and pier != null else "no second pier: " + built])
+	ok = ok and piers.filter(func(s): return str(s.kind) == "pier").size() >= 2
+	LiveFish.cfg.on = true
+	LiveFish.reset()
+	var decks := []
+	for s in field.services:
+		if str(s.kind) in ["pier", "dock"] and not s.has("site"):
+			decks.append_array(Piers.shapes(Piers.line_of(s, field.dock_length() - Piers.head()), 0.0))
+	var crossed := 0
+	var courses := 0
+	var ex := []
+	for d in 10:
+		_save_test_days(1)
+		field.refresh(false)
+		var bt := _l4_boats(decks)
+		crossed += int(bt.crossing) + int(bt.fishing_crossing)
+		courses += int(bt.courses) + int(bt.fishing)
+		if d == 0:
+			ex = bt.examples
+			_l3_log("day 1: %d route courses (%d cross), %d fishing boats (%d cross); e.g. %s" % [int(bt.courses), int(bt.crossing), int(bt.fishing), int(bt.fishing_crossing), "; ".join(ex)])
+	_l3_log("10 days with live fish on: %d boat courses looked at, %d of them cross a dock's or pier's deck" % [courses, crossed])
+	ok = ok and crossed == 0 and courses > 0
+	var kinds := {}
+	var lines := PackedStringArray()
+	for hid in field.live_parking:
+		var pk: Dictionary = field.live_parking[hid]
+		kinds[str(pk.get("kind", "?"))] = int(kinds.get(str(pk.get("kind", "?")), 0)) + 1
+		if lines.size() < 6:
+			lines.append("%s: %s, %.0f effort, %.0f minutes" % [str(hid), str(pk.get("kind", "?")), float(pk.get("eff", -1)), float(pk.get("hours", 0)) * 60.0])
+	_l3_log("where the fishing boats park: %s; %s" % [str(kinds), "; ".join(lines)])
+	ok = ok and not kinds.is_empty()
+	var hid0 := ""
+	for k in field.live_parking:
+		hid0 = str(k)
+		break
+	var card := ""
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) != "annex" and field.house_id(h) == hid0:
+			var hc := VBoxContainer.new()
+			HouseCard.fill(field, h, hc, 0)
+			var bp := hc.find_child("BoatParks", true, false)
+			card = (bp as Label).text if bp != null else ""
+			hc.free()
+	_l3_log("its card: '%s'" % card)
+	ok = ok and card.begins_with("Its boat parks")
+	for tid2 in Towns.ids():
+		var L2 := _l2_town_line(int(tid2))
+		_l3_log(str(L2.line))
+		ok = ok and bool(L2.ok)
+	if pier != null:
+		var c: Vector2 = pier.at
+		cam.set_view({"target": Vector3(c.x, 0.0, c.y), "yaw": 30.0, "pitch": -55.0, "dist": 80.0, "fov": 50.0})
+		for fr in 10:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("/tmp/arr/l3-two-piers.png")
+	print("L3 test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
 func _l2_log(line: String) -> void:
 	print("L2 step: " + line)
 	var lf := FileAccess.open("/tmp/arr/l2-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/l2-steps.txt") else FileAccess.WRITE)
@@ -11476,14 +11579,16 @@ func _l4_cross(way: PackedVector2Array, polys: Array) -> bool:
 ## L4: every boat's course today (route boats, voyages, outposts, fishing, anchovy and ramp boats): how many
 ## there are, how many cross the walls, how many go round with bends.
 func _l4_boats(polys: Array) -> Dictionary:
-	var out := {"courses": 0, "crossing": 0, "fishing": 0, "fishing_crossing": 0, "round": 0}
+	var out := {"courses": 0, "crossing": 0, "fishing": 0, "fishing_crossing": 0, "round": 0, "examples": []}
 	for c in field.boat_courses():
 		var cp := PackedVector2Array(c)
 		out.courses += 1
 		if _l4_cross(cp, polys):
 			out.crossing += 1
+			if (out.examples as Array).size() < 3:
+				out.examples.append("a route course from %s to %s" % [str(cp[0].round()), str(cp[cp.size() - 1].round())])
 	for b in field.boats_node.get_children():
-		if not b.has_meta("home") or not bool(b.get_meta("sails", false)):
+		if b.is_queued_for_deletion() or not b.has_meta("home") or not bool(b.get_meta("sails", false)):
 			continue
 		var way: PackedVector2Array = b.get_meta("way", PackedVector2Array())
 		if way.size() < 2:
@@ -11493,6 +11598,8 @@ func _l4_boats(polys: Array) -> Dictionary:
 		out.fishing += 1
 		if _l4_cross(way, polys):
 			out.fishing_crossing += 1
+			if (out.examples as Array).size() < 6:
+				out.examples.append("a fishing boat from %s to %s (%d points)" % [str(way[0].round()), str(way[way.size() - 1].round()), way.size()])
 	return out
 
 

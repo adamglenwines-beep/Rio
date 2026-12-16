@@ -285,6 +285,13 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	banner.add_theme_stylebox_override("panel", bns)
 	box.add_child(banner)
 	_label(banner, btxt, "text", colour("banner_text"))
+	# --- L3: with live fish, where its boat parks and how far the catch is carried
+	if LiveFish.on() and field.live_parking.has(id):
+		var pk: Dictionary = field.live_parking[id]
+		var pw: Dictionary = LiveFish.cfg.words.parking
+		var where_words := str(pw.get(str(pk.get("kind", "anchor")), pk.get("kind", "")))
+		var pl := _wrap(_label(box, str(pw.line) % [where_words, int(round(float(pk.get("hours", 0.0)) * 60.0))], "text"))
+		pl.name = "BoatParks"
 	# --- U1: being made bigger
 	if BuildingWorks.has(id):
 		var bw := _wrap(_label(box, BuildingWorks.words(id), "good"))

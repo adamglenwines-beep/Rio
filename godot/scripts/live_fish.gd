@@ -157,7 +157,7 @@ static func _step(T: Dictionary, t: float) -> void:
 	var day := int(T.day)
 	# 1. boats land where they park; the family keeps its own share first, the salting works takes its share
 	for L in P.get("landings", []):
-		if bool(L.get("landed", false)) or t < float(L.hour):
+		if bool(L.get("landed", false)) or t < float(L.hour) + float(L.get("row", 0.0)):
 			continue
 		L["landed"] = true
 		var own: Array = L.get("own", [])
@@ -329,6 +329,29 @@ static func _waiters(T: Dictionary, stall: String) -> int:
 		if str(S.stall) == stall and not T.shopped.has(str(S.fam)) and _larder_n(T, str(S.fam)) < int(cfg.larder):
 			n += 1
 	return n
+
+
+## Live goods L3 (v1.224): where a fishing boat parks, from the spots it may use: [{"kind": "anchor"/"ramp"/"berth",
+## "at", "eff" (effort from where the catch comes ashore to the drop-off), "row" (hours rowing the catch ashore)}].
+## The quickest to the drop-off wins: rowing, the walk, and a mule or cart's quicker loading at a berth or ramp
+## (handling), all in hours. Returns the chosen option with "hours" added, or {}.
+static func pick_parking(options: Array) -> Dictionary:
+	ready()
+	var best := {}
+	var bt := INF
+	for o in options:
+		if is_inf(float(o.eff)):
+			continue
+		var t := float(o.get("row", 0.0)) + _hours(float(o.eff), "person") + float(cfg.parking.handling.get(str(o.kind), 0.0))
+		if t < bt - 0.0001 or (absf(t - bt) <= 0.0001 and _rank(str(o.kind)) > _rank(str(best.get("kind", "")))):
+			bt = t
+			best = o.duplicate()
+			best["hours"] = t
+	return best
+
+
+static func _rank(kind: String) -> int:
+	return {"anchor": 0, "ramp": 1, "berth": 2}.get(kind, -1)
 
 
 ## Every fish of the town now, by where it is (for the count and the marks).

@@ -15,7 +15,7 @@ static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pic
 		for i in fan.size():
 			var ang := deg_to_rad(float(fan[(i + pick) % fan.size()]))
 			var spot: Vector2 = home + out.normalized().rotated(ang) * float(S.distance) * float(share) * (1.0 - float(S.spread) * (pick % 3))
-			if clear(home, spot, deep, float(S.step)):
+			if clear(home, spot, deep, minf(float(S.step), 1.0)):   # L3: every metre, so a thin deck is never jumped over
 				return {"ok": true, "spot": spot}
 	if route.is_valid():                                      # L4: no straight course is clear: go round (a breakwall, a pier)
 		for share in S.distance_shares:
@@ -28,7 +28,11 @@ static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pic
 				if w.size() >= 2:
 					w[0] = home
 					w[w.size() - 1] = spot
-					return {"ok": true, "spot": spot, "way": w}
+					var all_clear := true                        # every metre of it in clear water, so no corner of a deck is clipped
+					for j in w.size() - 1:
+						all_clear = all_clear and clear(w[j], w[j + 1], deep, 1.0)
+					if all_clear:
+						return {"ok": true, "spot": spot, "way": w}
 	return {"ok": false, "spot": home}
 
 

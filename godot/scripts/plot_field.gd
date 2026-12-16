@@ -2416,7 +2416,7 @@ func _draw_boats() -> void:
 			var shift := 0.0
 			while tries < 24:                                   # deep enough, and clear of the boats already there
 				var q: Vector2 = (sp as Vector2) + out * (b_out + 2.0 * (tries / 8)) + side * shift
-				var ok := height(q.x, q.y) < -b_depth
+				var ok := height(q.x, q.y) < -b_depth and not in_sea_block(q)   # L3: never moored under a pier or breakwall
 				for t in taken:
 					ok = ok and (t as Vector2).distance_to(q) >= b_apart
 				if ok:
@@ -8917,24 +8917,22 @@ func live_plan(tid: int) -> Dictionary:
 	var H := harbour_cfg()
 	var set_aside := int(w.get("goods", {}).get("fish", {}).get("set_aside", 0))
 	var first := true
+	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
 			continue
 		var hid := str(tr.id)
-		var land: Vector2 = at_of[hid]
-		for s in services:                                    # where the boat parks: a ramp, dock or pier near the house, else ashore by it
-			if str(s.kind) in ["slipway", "dock", "pier"] and not s.has("site") and (s.at as Vector2).distance_to(at_of[hid]) <= float(H.landing_within):
-				land = s.at
-				break
 		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
+		var park := _live_park(hid, at_of[hid], at_key.get(to, null), tid, eff, taken)   # L3: anchored, a ramp or a berth: the quickest to the drop-off
+		var land: Vector2 = park.get("at", at_of[hid])
 		var own := []
 		for m in w.get("makers", []):
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
 				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
 		var span := float(LiveFish.cfg.home_to) - float(LiveFish.cfg.home_from)
-		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to,
-			"eff": eff.call(land, at_key[to]) if at_key.has(to) else INF, "hour": float(LiveFish.cfg.home_from) + span * float(abs(hash(hid)) % 101) / 100.0})
+		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
+			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": float(LiveFish.cfg.home_from) + span * float(abs(hash(hid)) % 101) / 100.0})
 		first = false
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)
@@ -8957,6 +8955,43 @@ func live_plan(tid: int) -> Dictionary:
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
 	return plan
+
+
+var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
+
+## L3 (v1.224): the spots a fishing house's boat may park at, and the quickest of them to the drop-off: anchored off
+## the house (the catch is rowed ashore), a boat ramp in landing reach (one boat a ramp), or a berth on a dock or pier
+## of the town that no route or outpost boat holds and is deep enough for a gozzo (the catch is carried along the deck).
+func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken: Dictionary) -> Dictionary:
+	var H := harbour_cfg()
+	var opts := []
+	if drop == null:
+		return {"kind": "anchor", "at": home, "eff": INF, "row": float(LiveFish.cfg.parking.row_h)}
+	opts.append({"kind": "anchor", "at": home, "eff": eff.call(home, drop), "row": float(LiveFish.cfg.parking.row_h)})
+	for s in services:
+		if s.has("site") or int(s.get("town", 0)) != tid or (s.at as Vector2).distance_to(home) > float(H.landing_within):
+			continue
+		if str(s.kind) == "slipway" and not taken.has("ramp:" + str(s.at)):
+			opts.append({"kind": "ramp", "at": s.at, "eff": eff.call(s.at, drop), "row": 0.0, "claim": "ramp:" + str(s.at)})
+		elif str(s.kind) in ["dock", "pier"]:
+			var L := Piers.line_of(s, dock_length() - Piers.head())
+			var k := 0
+			for sp in Piers.berth_spots(L, H.berths):
+				var claim := "berth:" + str((sp as Vector2).round())
+				k += 1
+				if taken.has(claim) or -height((sp as Vector2).x, (sp as Vector2).y) < Routes.depth_need("gozzo"):
+					continue
+				if int(taken.get("route_left", taken.get("used", 0))) > 0:
+					taken["route_left"] = int(taken.get("route_left", taken.get("used", 0))) - 1   # this one is a route boat's
+					taken[claim] = true
+					continue
+				var along := maxf(0.0, ((sp as Vector2) - (L.at as Vector2)).dot(L.dir as Vector2))
+				opts.append({"kind": "berth", "at": sp, "eff": along + eff.call(L.at, drop), "row": 0.0, "claim": claim})
+	var best := LiveFish.pick_parking(opts)
+	if best.has("claim"):
+		taken[str(best.claim)] = true
+	live_parking[hid] = best
+	return best
 
 
 ## L2: the live fish's hour of the day: from dawn (the rent day starts at dawn) on, past midnight as 24 and over.
