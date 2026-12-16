@@ -4240,3 +4240,16 @@ new branches are not allowed from here), not `run/draw-D1`.
 - **Checked:** a save and a load keep every tree (340 before and after); rule tests pass; pictures `docs/progress/v1.236/`.
 - **Worse / weak:** from 45 m the new trees show their far leaves, darker and rounder than near; the trees load about
   0.3 s more at start (three more models).
+
+### v1.237 · Shade under the roof edges (E1)
+- **What:** README v1.237. A narrow warm-dark line under the roof and a soft fade, last over every kind of wall, along the
+  slope on kit-house gables; the old band goes when it is on.
+- **Decided without asking:** line 0.22 m at 0.6, fade 0.8 m at 0.28, colour (0.42, 0.29, 0.21) (first tried at 0.42 / 0.2:
+  too faint); late in the day = 16:00 (18:00 is already night in this game).
+- **Checked:** pictures off and on round Cala del Ceppo's piazza on Adam's test town (`test/cala-town`, level 2 houses,
+  houses from 32 m to 170 m away, a gable end, 10:00 and 16:00), browser renderer: `docs/progress/e1/`. Rule tests pass.
+  The roof edge reads a little more clearly and the gable gets its shade along the slope instead of a flat darkening of
+  the whole triangle; the walls do not look dirtier. The pictures were taken at strengths 0.5 to 0.6.
+- **Not done / weak:** level 1 stone houses and level 3 were not pictured separately (the level 1 run broke off); no PC
+  renderer stills; code-drawn houses keep a level band on gables; under a gable's cornice the line shows at eave height,
+  where there is no roof edge, only the cornice. The effect is subtle: it may want to be stronger on Adam's screen.

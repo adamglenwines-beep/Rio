@@ -4571,3 +4571,15 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   still hides all of them.
 - **Not done:** lemons "in sheltered walled pockets near villages" and oleanders "along walls and lane edges" (only the
   terraces and open slopes); palms are placed once a game is opened or loaded, not when a new piazza is built later.
+
+## v1.237 · Shade under the roof edges (17 Dec 2026; plot drawing plan, E1)
+- **The old band** (the top 1.1 m darkened by up to 26%, plain grey, put on before brick and stone, by height only) is
+  replaced, when the switch is on, by **two parts**: a narrow dark line close under the roof (0.22 m, strength 0.6) and a
+  softer fade to 0.8 m (strength 0.28), multiplied by a warm dark brown (0.42, 0.29, 0.21). It goes on **last, once**, over
+  plaster, brick, bare stone and stains alike (`shaders/plaster.gdshader`).
+- **Gables:** the band follows the roof's slope. `kit_house.gd` (`roof_polygon`) now builds each gable in upright strips
+  whose corners carry their distance below the roof in the vertex colour's alpha (metres / 16), which the shader reads;
+  the strips cover exactly what the old fan of triangles did. Code-drawn houses (`house.gd`) keep the band by height only.
+- **Numbers** in `data/kit.json` (`rules.roof_shade`), copied into three global shader values at start-up. **Switch:**
+  Test tools, "Roof edge shade: on / off" (on); `--noroofshade`. Off = as before.
+- **Pictures** (Cala del Ceppo test town, `test/cala-town`, browser renderer): `docs/progress/e1/E1-*.jpg`, off left, on right.

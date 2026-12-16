@@ -167,7 +167,7 @@ tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm**
 ### Shade under the roof edges (Adam, 16 Dec, 11:45 pm)
 Do this after T2 and before M1. **This one goes in the real game.** Adam was sent the idea by another chat and asked for it if it was good and easy.
 
-- [ ] **E1 · A dark band on the walls under the roof**
+- [x] v1.237 **E1 · A dark band on the walls under the roof** (gables on kit houses only; see PROGRESS)
   - **What is there now** (`godot/shaders/plaster.gdshader`): both looks already darken the top 1.1 m of the wall, by 26% at most, in plain
     grey. It hardly shows, for three reasons. It is weak and wide. It goes on before the bare brick and stone, so brick patches and level 1
     stone houses get none. And it goes by height only, so on a gable end it is a level line, not a slope along the roof.

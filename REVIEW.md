@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.237 | Shade under the roof edges | A narrow warm-dark line under every roof and a soft fade, along the slope on gables. Off: Test tools, "Roof edge shade". | `docs/progress/e1/E1-gable-16.jpg` |
 | v1.236 | Lemon trees, date palms and oleanders | The three new trees on the islands: lemons on the lemon terraces, palms by piazzas and docks, oleanders on sunny slopes. Off: data/trees.json new_on, or --nonewtrees. | `docs/progress/v1.236/before-after-lemons.jpg` |
 | v1.235 | Draw plots: on | The plot drawing tool is now the game's way to make plots. Test tools, "Draw plots: on", goes back to Suggest plots. Tick about 0.3 s in the cloud. | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
 | v1.234 | Draw plots: houses before the road (switch off) | Draw a zone on open ground: yellow fronts (no road); the hammer skips them; draw a road past: it bends round them, the fronts turn white, approve. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D4-review.jpg` |
@@ -222,6 +223,15 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.237 · Shade under the roof edges
+![a gable, off and on](docs/progress/e1/E1-gable-16.jpg)
+- **What changed:** the shade under the roof is a narrow dark line plus a soft fade, warm brown, over brick and stone too,
+  and along the slope on a gable (left off, right on).
+- **Claude's read:** correct but subtle; the gable no longer goes darker as a whole.
+- **Only you can judge:** strong enough? (numbers in godot/data/kit.json, roof_shade)
+- **Off:** Test tools, "Roof edge shade: on".
+- **Verdict:**
 
 ## v1.236 · Lemon trees, date palms and oleanders
 ![lemon terrace before and after](docs/progress/v1.236/before-after-lemons.jpg)

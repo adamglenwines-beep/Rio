@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.236 · Lemon trees, date palms and oleanders"
+const VERSION := "v1.237 · Shade under the roof edges"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -291,6 +291,7 @@ var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
+var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
 var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
@@ -505,6 +506,16 @@ func _ready() -> void:
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
+	Kit.ready()
+	var RS: Dictionary = Kit.rules.get("roof_shade", {})
+	if not Engine.has_meta("roof_shade_set"):
+		Engine.set_meta("roof_shade_set", true)
+		roof_shaded = bool(RS.get("on", false)) and not OS.get_cmdline_user_args().has("--noroofshade")
+	if not RS.is_empty():
+		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
+		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
+	RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
 	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
 	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
 	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
@@ -6417,6 +6428,16 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
 	row.add_child(pwb)
+	var rsb := Button.new()                                   # E1
+	rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off "
+	rsb.name = "RoofShadeSwitch"
+	rsb.tooltip_text = "E1: a narrow dark line under the roof and a softer fade below it, on every wall, along the slope on a gable. Off = the old weak band"
+	rsb.focus_mode = Control.FOCUS_NONE
+	rsb.pressed.connect(func():
+		roof_shaded = not roof_shaded
+		RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
+		rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off ")
+	row.add_child(rsb)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
