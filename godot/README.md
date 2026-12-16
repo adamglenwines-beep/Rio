@@ -2620,6 +2620,22 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.225 · Calm water behind breakwalls (16 Dec 2026; live goods plan, W1)
+Adam chose it: water behind a breakwall is calm, and boats in calm water unload faster, so a breakwall is worth its stone.
+- **What counts as calm:** from a boat's spot the game looks out in 24 directions as far as 90 m. A direction that meets
+  no land and no breakwall looks out to open sea (piers on posts do not block it). The share open gives three steps:
+  open, half sheltered (45% or less open), calm (15% or less). A natural cove is partly calm already.
+- **What it changes:** a dock's crane and the hands on the quay load and land 1.33 times as much a day in half sheltered
+  water and twice as much in calm water; a beached boat the same. Open water is the time the game had before, so no
+  present town loses. With live fish on, a fishing boat unloads in 30, 23 or 15 minutes before its catch is ashore, and
+  the choice of parking spot counts it.
+- **Shown:** while a breakwall is drawn, the water it would make calmer is tinted, as each corner is clicked. The cards
+  of docks, piers and breakwalls (and fishing houses with live fish) say "Calm water: boats unload quickly" or "Open
+  water: slow to unload". The water itself is not drawn flatter (the sea shader has no cheap way to do it here).
+- **Cost:** worked out only when a wall, dock or pier changes (about 5 ms a spot here), never every frame.
+- **Rules:** `scripts/calm.gd` (class `Calm`), numbers in `data/calm.json`.
+- **Test:** `tests/calm_test.gd` (7 checks); `--play --freshstart --freshquiet --w1test` under xvfb.
+
 ## v1.224 · The harbour matters (16 Dec 2026; live goods plan, L3; behind the live fish switch)
 Adam's idea: where you park boats and how you build the harbour decides how much walking there is.
 - **With live fish on, each fishing boat parks** at the quickest spot to its drop-off: **at anchor** off the house (the

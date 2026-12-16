@@ -315,7 +315,7 @@ useful by themselves.
     show the same three fishing houses with anchored boats, with ramps, and with a dock
     beside a store house, with the hour the last fish reaches the store in each; and the dock is clearly the quickest.
 
-- [ ] **W1 · Calm water behind breakwalls** (Adam chose it, 16 Dec)
+- [x] **W1 · Calm water behind breakwalls** (Adam chose it, 16 Dec)
   - Water behind a breakwall is calm, and **boats in calm water unload faster**, so a breakwall is worth its stone. No
     weather or storms in this run.
   - **What counts as calm** (Claude's pick): from the boat's spot, look out in all directions over the water. The less open

@@ -65,15 +65,16 @@ static func side(n: int, good: String, tally: Dictionary, dock: bool, level := 0
 		return 0
 	if not on or n <= 0:
 		return maxi(n, 0)
+	var calm := float(tally.get("calm", 1.0))                   # W1: calm water: the crane and the hands load faster
 	if dock:
 		if tally.is_empty():
 			return n
 		if not tally.has("crane"):                              # X1: the dockhouse's crane loads some itself, every day
-			tally["crane"] = crane(level)
+			tally["crane"] = int(floor(float(crane(level)) * calm))
 		var k := mini(n, int(tally.crane))
 		tally.crane = int(tally.crane) - k
-		return k + Carrying.move(tally, n - k, good, float(cfg.dock_effort))
-	var m := mini(n, int(cfg.beach_most))                       # beached: porters wade out with small loads
+		return k + Carrying.move(tally, n - k, good, float(cfg.dock_effort) / calm)
+	var m := mini(n, int(floor(float(cfg.beach_most) * calm)))  # beached: porters wade out with small loads
 	if tally.is_empty():
 		return m
 	var each := Carrying.weight(good) * Carrying.factor(float(cfg.beach_effort))

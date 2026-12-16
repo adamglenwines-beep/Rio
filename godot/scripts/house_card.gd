@@ -292,6 +292,8 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		var where_words := str(pw.get(str(pk.get("kind", "anchor")), pk.get("kind", "")))
 		var pl := _wrap(_label(box, str(pw.line) % [where_words, int(round(float(pk.get("hours", 0.0)) * 60.0))], "text"))
 		pl.name = "BoatParks"
+		if Calm.on() and pk.has("calm"):                       # W1
+			_wrap(_label(box, Calm.words(str(pk.calm)), "text")).name = "CalmWater"
 	# --- U1: being made bigger
 	if BuildingWorks.has(id):
 		var bw := _wrap(_label(box, BuildingWorks.words(id), "good"))

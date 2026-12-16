@@ -3009,6 +3009,8 @@ func routes_day() -> String:
 	var tallies := {}                                          # C3: the boats are loaded and unloaded by what each town's carrying has left over
 	for tid in Towns.ids():
 		tallies[tid] = carry_tally(tid)
+		if Calm.on() and tallies[tid] is Dictionary and not (tallies[tid] as Dictionary).is_empty():
+			tallies[tid]["calm"] = Calm.speed(town_calm(int(tid)))   # W1
 	var ways := {}                                             # carts plan D3: today's way for each land route
 	if Haul.roads_on:
 		for r in Routes.list:
@@ -6457,6 +6459,7 @@ func _wall_click() -> void:
 		else:
 			wall_pts.append(_hover)
 			wall_why = wall_check(wall_pts)
+			_wall_tint_make()
 			note = str(Breakwall.cfg.words.preview) % [Breakwall.length(wall_pts), int(Breakwall.cost(Breakwall.length(wall_pts)).stone), wall_why if wall_why != "" else str(Breakwall.cfg.words.next)]
 		wall_ms = Time.get_ticks_msec() - t0
 	_draw_preview()
@@ -6494,6 +6497,7 @@ func wall_finish() -> bool:
 	_pier_sig = "-"
 	_sync_pier_blocks()
 	wall_pts = []
+	wall_tint = []
 	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
 	if game_ui:
 		game_ui.toast(note)
@@ -6502,6 +6506,38 @@ func wall_finish() -> bool:
 	else:
 		services_changed()
 	return true
+
+
+## W1: which squares of water near the wall being drawn would be calmer with it than without.
+func _wall_tint_make() -> void:
+	wall_tint = []
+	if not Calm.on() or wall_pts.size() < 2:
+		return
+	var t0 := Time.get_ticks_msec()
+	var C: Dictionary = Calm.cfg
+	var shapes := Breakwall.shapes(wall_pts, 0.5)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q in wall_pts:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	lo -= Vector2.ONE * float(C.tint_m)
+	hi += Vector2.ONE * float(C.tint_m)
+	var cell := float(C.tint_cell)
+	var rank := {"open": 0, "half": 1, "calm": 2}
+	var x := lo.x
+	while x <= hi.x:
+		var y := lo.y
+		while y <= hi.y:
+			var q := Vector2(x, y)
+			if height(q.x, q.y) < -0.3 and Breakwall.dist(wall_pts, q) <= float(C.tint_m) and Breakwall.dist(wall_pts, q) > 3.0:
+				var now := calm_at(q)
+				var then := Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p, shapes)))
+				if int(rank[then]) > int(rank[now]):
+					wall_tint.append([q, then])
+			y += cell
+		x += cell
+	wall_tint_ms = Time.get_ticks_msec() - t0
 
 
 ## L4: Backspace takes the last corner back; Esc gives the wall up.
@@ -6519,6 +6555,7 @@ func wall_again() -> bool:
 	if tool != "place" or place_kind != "breakwall" or wall_pts.is_empty():
 		return false
 	wall_pts = []
+	wall_tint = []
 	note = "Gave the breakwall up. " + str(Breakwall.cfg.words.first)
 	_draw_preview()
 	_status()
@@ -6546,6 +6583,13 @@ func _wall_preview(mb: MeshBuilder) -> void:
 				var b: Vector2 = sh[(e + 1) % 4]
 				var nn := (b - a).orthogonal().normalized() * 0.15
 				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if Calm.on() and not wall_tint.is_empty():                # W1: the water the wall would make calmer, tinted
+		var tc: Array = Calm.cfg.tint
+		var half := float(Calm.cfg.tint_cell) * 0.5
+		for c in wall_tint:
+			var q: Vector2 = c[0]
+			var col := Color(tc[0], tc[1], tc[2], float(tc[3]) * (1.0 if str(c[1]) == "calm" else 0.55))
+			mb.quad("preview", Vector3(q.x - half, 0.12, q.y - half), Vector3(q.x + half, 0.12, q.y - half), Vector3(q.x + half, 0.12, q.y + half), Vector3(q.x - half, 0.12, q.y + half), Vector3.UP, col)
 	if game_ui and game_ui.strip_hint:
 		game_ui.strip_hint.text = tool_hint()
 
@@ -8959,6 +9003,56 @@ func live_plan(tid: int) -> Dictionary:
 
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
 
+## W1 (v1.225): is this spot land or a breakwall (for calm water: what blocks the view out to sea)? Piers on posts do not.
+var _walls_for := ""
+var _walls := []
+func calm_blocked(q: Vector2, extra := []) -> bool:
+	if height(q.x, q.y) > 0.0:
+		return true
+	var sig := ""
+	for s in services:
+		if str(s.kind) == "breakwall" and s.has("pts"):
+			sig += str(s.pts)
+	if sig != _walls_for:
+		_walls_for = sig
+		_walls = []
+		for s in services:
+			if str(s.kind) == "breakwall" and s.has("pts"):
+				_walls.append_array(Breakwall.shapes(s.pts, 0.5))
+	for poly in _walls + extra:
+		if Geometry2D.is_point_in_polygon(q, PackedVector2Array(poly)):
+			return true
+	return false
+
+
+## W1: how calm the water is at a spot ("open", "half", "calm"), remembered until a wall, dock or pier changes.
+var _calm_cache := {}
+var _calm_sig := ""
+func calm_at(q: Vector2) -> String:
+	if not Calm.on():
+		return "open"
+	var sig := ""
+	for s in services:
+		if str(s.kind) in ["breakwall", "dock", "pier"] and not s.has("site"):
+			sig += "%s%s;" % [str(s.at), str(s.get("pts", s.get("n", "")))]
+	if sig != _calm_sig:
+		_calm_sig = sig
+		_calm_cache = {}
+	var k := str(q.snapped(Vector2(2, 2)))
+	if not _calm_cache.has(k):
+		_calm_cache[k] = Calm.band(Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)))
+	return str(_calm_cache[k])
+
+
+## W1: a town's harbour water: how calm it is at the head of its first dock (open with no dock).
+func town_calm(tid: int) -> String:
+	var d = _dock_of(tid)
+	if d == null:
+		return "open"
+	var L := Piers.line_of(d, dock_length() - Piers.head())
+	return calm_at((L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + float(harbour_cfg().berths.off)))
+
+
 ## L3 (v1.224): the spots a fishing house's boat may park at, and the quickest of them to the drop-off: anchored off
 ## the house (the catch is rowed ashore), a boat ramp in landing reach (one boat a ramp), or a berth on a dock or pier
 ## of the town that no route or outpost boat holds and is deep enough for a gozzo (the catch is carried along the deck).
@@ -8987,6 +9081,11 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 					continue
 				var along := maxf(0.0, ((sp as Vector2) - (L.at as Vector2)).dot(L.dir as Vector2))
 				opts.append({"kind": "berth", "at": sp, "eff": along + eff.call(L.at, drop), "row": 0.0, "claim": claim})
+	if Calm.on():                                             # W1: boats unload faster in calm water
+		for o in opts:
+			var cb := calm_at(o.at if str(o.kind) != "anchor" else home)
+			o["calm"] = cb
+			o["row"] = float(o.get("row", 0.0)) + Calm.unload_h(cb)
 	var best := LiveFish.pick_parking(opts)
 	if best.has("claim"):
 		taken[str(best.claim)] = true
@@ -9937,6 +10036,8 @@ var cottage_btn: Button
 var wall_pts := []                          # L4: the corners of the breakwall being drawn
 var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
 var wall_ms := 0
+var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
+var wall_tint_ms := 0
 var suggest_btn: Button                     # P1: the Test tools setting
 var live_btn: Button                        # L2: the live fish switch
 var ask_from = null                         # P1: where the mouse was pressed with Suggest plots (null = not dragging)
@@ -10775,6 +10876,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text += "\nStone in the town's stock: %d" % int(Trades.stock.get("stone", 0))
 		if store_links.is_empty():
 			body.text += "\nNo stall is within its reach."
+	if Calm.on() and str(s.kind) in ["dock", "pier", "breakwall"] and not s.has("site"):   # W1
+		var cq: Vector2 = s.at
+		if str(s.kind) != "breakwall":
+			var CL := Piers.line_of(s, dock_length() - Piers.head())
+			cq = (CL.at as Vector2) + (CL.dir as Vector2) * (float(CL.len) + float(harbour_cfg().berths.off))
+		body.text += "\n" + Calm.words(calm_at(cq))
 	var trips := track_trip_words(s.at, str(sc.name))
 	if not trips.is_empty():                                   # live goods L1: how quick each trip of the tracked good is, in words
 		body.text += "\n" + "\n".join(trips)

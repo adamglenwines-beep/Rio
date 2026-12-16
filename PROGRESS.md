@@ -4021,3 +4021,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
   the picture of the three set-ups is the rule test's hours, not three pictures. 3 of 9 fishing boats in the test stay
   moored for want of a clear course past the new pier (drawing only).
 - **Where the run is:** L3 published; next W1.
+
+### v1.225 · Calm water behind breakwalls (live goods W1)
+- **What:** `Calm` (24 rays to 90 m; land and breakwalls block, piers do not); open / half / calm; dock crane and quay
+  hands and beached loading faster in calmer water (open = as before); fishing boats' unloading time with live fish;
+  the parking choice counts it; tint while drawing; card words.
+- **Decided without asking:** the plan's times (calm = plain, half = 1.5 times, open = twice) are turned round so that
+  open water keeps today's time and calmer water is quicker ("a gain, not a fine on old towns"); the calm of a town's
+  harbour is read at the head of its first dock; the tint is worked out when a corner is clicked (about 0.5 s here),
+  not every frame. Water is not drawn flatter.
+- **Checked:** `calm_test.gd` 7 checks; all rule tests 0 failed; `--w1test` PASS (the dock's berth open 0.54, half 0.17,
+  calm 0.00 as walls go up; unloading 30 / 23 / 15 minutes; a beached boat lands 8 in calm water, 4 in open; the card;
+  the Breakwall drawn by clicks with 13 squares tinted; calm inside it after a save and a load).
+- **Worse / weak:** a corner click now takes about half a second longer while the tint is worked out.
+- **Where the run is:** W1 published; next L5.

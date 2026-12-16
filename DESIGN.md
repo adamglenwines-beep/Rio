@@ -435,6 +435,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
+- **Calm water (v1.225).** Water sheltered by land and breakwalls is half sheltered or calm, by how little open sea
+  can be seen from a spot. Boats load and unload faster there (open water is as before), so a breakwall pays.
 - **The harbour matters (v1.224, with live fish).** A fishing boat parks at anchor (the catch is rowed ashore), on a
   ramp, or at a berth, whichever gets its catch to the drop-off quickest; a dock with a store house beside it is best.
   Trading and outpost boats keep first claim on berths. No boat sails through a dock or pier.

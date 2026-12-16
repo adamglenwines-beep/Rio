@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.225 | Calm water | **Reached through the real menu by input events** (`--w1test`: Build, Harbour, Breakwall, three clicks): the water the wall would calm is tinted as you draw. Click a dock: its card says calm, half sheltered or open water. | `docs/progress/live-goods/W1-tint.png` |
 | v1.224 | The harbour matters | With Live fish on (Test tools): click a fishing house: its card says where its boat parks and how long the catch takes. A second pier was built beside the first in a scripted game (`--l3test`), not by clicks. | `docs/progress/live-goods/L3-two-piers.png` |
 | v1.223 | Live fish: the rules (switched off) | Nothing changes in the game: the switch is off. To try it: Test tools, "Live fish: off" to on. Checked by rule tests and a scripted game (`--l2check`), not by clicks. | (none: L5 shows it) |
 | v1.222 | Scaffolding on upgrades | Approve a ready house (its card, Upgrade): scaffolding at once, the old level while it stands, the new level and height about a day later. Reached by the game's own approve call in a scripted game (`--u1test`), not by clicks on the card. Also mends v1.221: the Breakwall card now has a picture. Off: building_works.json "on": false. | `docs/progress/live-goods/U1-*.png` |
@@ -211,6 +212,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.225 · Calm water behind breakwalls
+![tint](docs/progress/live-goods/W1-tint.png)
+- **What changed:** water out of sight of the open sea is half sheltered or calm; boats load and unload faster there
+  (twice as fast in calm water); open water is as before. The water a wall would calm is tinted while you draw it.
+- **Claude's read:** the berth at Porto Vecchio's dock goes open, half sheltered, calm as walls go up round it; an L
+  from the shore calms the water inside it. The tint is pale and could be stronger. The sea is not drawn flatter.
+- **Only you can judge:** does calm water make breakwalls worth building?
+- **Off:** calm.json "on": false.
+- **Verdict:**
 
 ## v1.224 · The harbour matters (with live fish on)
 ![two piers](docs/progress/live-goods/L3-two-piers.png)
