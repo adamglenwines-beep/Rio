@@ -50,6 +50,10 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 6. If a published version turns out to be broken, mend it or put the last good one back as a **new** version before
    going on.
 7. The run ends only when every box is ticked or marked, and the handoff at the bottom is written.
+8. **Check this file for changes after every chunk** (Adam, 16 Dec). Adam adds and changes chunks while you work. When a
+   chunk is finished, fetch `godot-v1` and read this whole file again before choosing the next one, and take new or
+   changed chunks in the order the file now gives. Merge those changes in; never overwrite them with an older copy of
+   this file. Check once more before ending the run.
 
 **Started already:** most of L1 is on the side branch `claude/upbeat-hopper-k37mfu` (arrow rules, missing trips, new
 pictures, tests). Build on it. Its arrows cannot be read yet: the heads are barely wider than the line and the two

@@ -15,6 +15,11 @@ when a design decision changes.
   `tools/island/make_island.py`; the valley is kept as a test ground.
 
 ## Workflow
+
+- **When working from a plan file, check it for changes after every chunk** (Adam, 16 Dec 2026). He adds and changes
+  chunks while a run is going. After each chunk, fetch the branch the plan is on (`godot-v1` for the Godot game) and read the
+  whole plan file again before choosing the next chunk. Take new or changed chunks in the order it now gives. Merge those
+  changes in; never overwrite them with an older copy. Check once more before ending the run.
 - Commit and push after each step, so any step can be rolled back. Each published version
   is its own commit or pair of commits.
 - Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
