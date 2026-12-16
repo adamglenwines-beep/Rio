@@ -4627,3 +4627,22 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   lanes, piazzas and walking numbers they came from, and uses one again when they are the same (a graph is never changed
   once built). `Households.graph_keep = false` builds them every time, as before.
 - **Not needed:** "one town a frame" (L in `claude/speed-review.md`): a day is well under half a second in the cloud now.
+
+## v1.241 · Speed: a new road plans only its own island (17 Dec 2026; speed plan F4)
+- **The easy half:** finishing or deleting a road plans the plots again only on the island the road is on. The plots
+  the last plan gave every other island are handed to the planner as they were (with their added pieces), and their
+  paving and back yards are kept exactly as they were. Built, approved, hand-made and drawn plots are stored plots, as
+  always. `_generate_near` in `plot_field.gd`; `plan_isle` in `plots.gd` keeps piazza fronts on other islands out.
+  Switch: `data/play.json` -> `plan_near` (on); flag `--noplannear`.
+- **Placing a building** does not plan the plots again at all (it redraws only), so it needed nothing here.
+- **Compared on 20 roads** (`--nearplantest=<slot>`, the three-town save on two islands, roads out from every lane end
+  at nine angles): the houses come out the same as with the whole plan on all 20, and every other island is left
+  exactly as it was before the road on all 20. The paving does not all match: the whole plan itself moves about nine
+  pieces of paving on the *other* island by about 0.3 m every time a road is built (the near plan leaves them where they
+  were), and about 18 pieces on the road's own island differ. Three tries did not make them match (kept paving doubled;
+  the lane grid snapped to whole metres, taken back as it did not help; drawn-zone paving), so only the easy half is
+  kept, as the plan says.
+- **Gain (cloud, headless):** small. Planning plots on a road 865 ms with the whole plan, 746 ms with the near plan
+  (three-town save); the 20-road average for the whole road action 2.74 s to 2.55 s. The planner still lays the lane
+  map, the back yards and the house faces for every island; most of a road's time is outside planning (fish, town
+  life, the families' day, the uphill map).

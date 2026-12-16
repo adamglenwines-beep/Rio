@@ -303,7 +303,7 @@ func refresh(replan := true) -> void:
 		plots.fixed = _plan_fixed()                            # R1: approved and built plots are stored, never planned again (G1: and hand-made ones, and bare ground)
 		_fz = FreezeLog.part("houses", _fz)
 		_ask_lines()
-		plots.generate()
+		_generate_near()                                       # F4: only the island that was touched, when that is known
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
 		_planned = asked_only(plots.houses)
@@ -10758,6 +10758,7 @@ func _click() -> void:
 		var n := plots.nearest(_hover)
 		if n.path >= 0 and n.dist < 3.0:
 			FreezeLog.cause("a lane deleted")
+			plan_near = isle_at(n.point)                          # F4
 			plots.remove_path(n.path)
 			refresh()
 
@@ -11828,6 +11829,7 @@ func finish_path() -> void:
 			_status()
 			return
 		plots.add_path(r.pts, false, cart_mode)
+		plan_near = isle_at((r.pts as Array)[0])               # F4: plan again only on the island the road is on
 	drawing = []
 	refresh()
 
@@ -14195,3 +14197,65 @@ func _f2_check() -> void:
 			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
 			print("Redraw check: %s DIFFERS (rebuild %d, %s; skipped this time: %s)" % [k, FreezeLog._redraws, str(get_meta("f2_label", "")), str(_f2_this)])
 	_f2_keep_uphill()
+
+
+
+# ---------------------------------------------------------------- speed plan F4: plan again only near the change
+## The easy half: when a road is finished or deleted, only the island it is on is planned again; the plots the last
+## plan gave every other island are handed to the planner as they are (with their added pieces, paving and yards),
+## so nothing moves there. Switch: data/play.json plan_near (on); --noplannear. Built, approved, hand-made and drawn
+## plots are stored plots, as always.
+static var f4_on := true
+var plan_near := -1                      # the island to plan again (-1 = all of them)
+
+
+func _generate_near() -> void:
+	var isle := plan_near
+	plan_near = -1
+	Play.ready()
+	var on := f4_on and bool(Play.cfg.get("plan_near", {}).get("on", true)) and not OS.get_cmdline_user_args().has("--noplannear")
+	if isle < 0 or not on or _planned.is_empty() or land != "island" or Island.isles.size() <= 1:
+		plots.generate()
+		return
+	var keep := []
+	var idx := {}
+	for i in _planned.size():
+		var h: Dictionary = _planned[i]
+		if str(h.get("kind", "")) == "annex" or h.has("pid") or h.has("of_pid") or bool(h.get("fixed_plot", false)):
+			continue                                          # stored plots come in on their own
+		if isle_at(h.c) == isle:
+			continue
+		var c: Dictionary = h.duplicate(true)
+		c.erase("owner")
+		c["annexes"] = []
+		c["near_keep"] = true
+		idx[i] = keep.size()
+		keep.append(c)
+	for h in _planned:
+		if str(h.get("kind", "")) == "annex" and idx.has(int(h.get("owner", -1))):
+			var x: Dictionary = h.duplicate(true)
+			x.erase("owner")
+			keep[idx[int(h.owner)]].annexes.append(x)
+	var zone_w := {}                                          # a drawn zone's paving is added after every plan (_after_plan): not kept here
+	for zid in PlotDraw.zones:
+		for w in PlotDraw.zones[zid].get("wedges", []):
+			zone_w[str(w)] = true
+	var old_wedges := (plots.wedges as Array).filter(func(w): return not zone_w.has(str(w)) and isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) != isle)
+	var old_rows := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) != isle)
+	plots.fixed = plots.fixed + keep
+	var want_was := plots.want_line
+	plots.want_line = func(pts) -> bool:
+		var pp: PackedVector2Array = pts
+		return pp.size() > 0 and isle_at(pp[pp.size() / 2]) == isle and (not want_was.is_valid() or bool(want_was.call(pts)))
+	plots.plan_isle = isle
+	plots.generate()
+	plots.want_line = want_was
+	plots.plan_isle = -1
+	var mine_w := (plots.wedges as Array).filter(func(w): return isle_at(((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2)) / 3.0) == isle)
+	var mine_r := (plots.yard_rows as Array).filter(func(r): return isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5)) == isle)
+	plots.wedges = mine_w + old_wedges                        # paving and yards elsewhere: exactly as the last plan left them
+	plots.yard_rows = mine_r + old_rows
+	for h in plots.houses:                                    # the kept ones are not stored plots: as they were
+		if bool(h.get("near_keep", false)):
+			h.erase("near_keep")
+			h.erase("fixed_plot")

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.240 · Speed: the families' day, faster"
+const VERSION := "v1.241 · Speed: a new road plans only its own island"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1839,6 +1839,13 @@ func _ready() -> void:
 				field.load_game(arg.trim_prefix("--speedtest="))
 				return
 			_speed_test()
+		if arg.begins_with("--nearplantest=") and field:    # speed plan F4: load a slot; on 20 roads, plan near the road and plan everything: compare
+			if not Engine.has_meta("np_loaded"):
+				Engine.set_meta("np_loaded", true)
+				Engine.set_meta("pd_before", true)
+				field.load_game(arg.trim_prefix("--nearplantest="))
+				return
+			_np_test()
 		if arg.begins_with("--pdsave=") and field:          # plot drawing tests: after --freshstart, keep the town in a slot and quit (later runs load it: --pdload=)
 			if field.get("_f2_skipped") != null:
 				print("Draw only what changed: over the scripted game, steps skipped %s, drawn %s; redraw check faults: %d %s" % [str(field.get("_f2_skipped")), str(field.get("_f2_ran")), (field.get("f2_faults") as Array).size(), str(field.get("f2_faults")).left(400)])
@@ -16710,6 +16717,160 @@ func _speed_test() -> void:
 	print("|---|---|---|")
 	for r in rows:
 		print("| %s | %d | %s |" % [r[0], int(r[1]), r[2]])
+	get_tree().quit()
+
+
+# ---------------------------------------------------------------- speed plan F4: --nearplantest=<slot>
+## On 20 roads (short lanes out from lane ends, round every town): the road is finished with the near plan
+## (only its island planned again) and, from the same start, with the whole plan. Away from the road's island
+## nothing may differ; on its island too, the same plan should come out. Prints the times and every difference.
+func _np_sig() -> Dictionary:
+	var by := {}
+	for h in field.plots.houses:
+		var c: Vector2 = h.get("c", (h.poly as Array)[0])
+		var isle := PlotField.isle_at(c)
+		var pts := []
+		for q in h.poly:
+			pts.append("%.2f,%.2f" % [(q as Vector2).x, (q as Vector2).y])
+		if not by.has(isle):
+			by[isle] = []
+		by[isle].append("%s|%s|%s|%s" % [str(h.get("kind", "")), str(h.get("front", false)), str(h.get("use", "")), ";".join(pts)])
+	var w := {}
+	for q in field.plots.wedges:
+		var isle := PlotField.isle_at(((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2)) / 3.0)
+		if not w.has(isle):
+			w[isle] = []
+		w[isle].append("%.2f,%.2f %.2f,%.2f %.2f,%.2f %.2f,%.2f" % [q[0].x, q[0].y, q[1].x, q[1].y, q[2].x, q[2].y, q[3].x, q[3].y])
+	var y := {}
+	for r in field.plots.yard_rows:
+		var isle := PlotField.isle_at(Vector2((float(r[0]) + float(r[1])) * 0.5, (float(r[2]) + float(r[3])) * 0.5))
+		if not y.has(isle):
+			y[isle] = []
+		y[isle].append("%.2f %.2f %.2f %.2f" % [r[0], r[1], r[2], r[3]])
+	var out := {}
+	for d in [["houses", by], ["paving", w], ["yards", y]]:
+		for isle in d[1]:
+			var a: Array = d[1][isle]
+			a.sort()
+			out["%s@%d" % [d[0], isle]] = a
+	return out
+
+
+func _np_diff(a: Dictionary, b: Dictionary) -> Array:
+	var said := []
+	var keys := a.keys()
+	for k in b:
+		if not keys.has(k):
+			keys.append(k)
+	for k in keys:
+		var x: Array = a.get(k, [])
+		var z: Array = b.get(k, [])
+		if x != z:
+			var only_a := x.filter(func(e): return not z.has(e)).size()
+			var only_b := z.filter(func(e): return not x.has(e)).size()
+			said.append("%s: %d vs %d (%d only in the whole plan, %d only in the near plan)" % [k, x.size(), z.size(), only_a, only_b])
+			if OS.get_cmdline_user_args().has("--npdbg"):
+				print("  whole only: ", x.filter(func(e): return not z.has(e)).slice(0, 4))
+				print("  near only:  ", z.filter(func(e): return not x.has(e)).slice(0, 4))
+				var zs := {}
+				for zid in PlotDraw.zones:
+					for q in PlotDraw.zones[zid].get("wedges", []):
+						zs["%.2f,%.2f %.2f,%.2f %.2f,%.2f %.2f,%.2f" % [q[0].x, q[0].y, q[1].x, q[1].y, q[2].x, q[2].y, q[3].x, q[3].y]] = zid
+				print("  zones %d; whole-only in zones %d, near-only in zones %d" % [PlotDraw.zones.size(), x.filter(func(e): return not z.has(e) and zs.has(e)).size(), z.filter(func(e): return not x.has(e) and zs.has(e)).size()])
+	return said
+
+
+func _np_test() -> void:
+	if Engine.has_meta("np_done"):
+		return
+	Engine.set_meta("np_done", true)
+	for fr in 20:
+		await get_tree().process_frame
+	Play.ready()
+	Play.cfg["autosave"] = false
+	var ends := []                                            # lane ends: [point, outward direction]
+	for path in field.plots.paths:
+		var pts: Array = path.pts
+		if bool(path.closed) or pts.size() < 2:
+			continue
+		for e in [[pts[0], pts[1]], [pts[-1], pts[-2]]]:
+			var d: Vector2 = ((e[0] as Vector2) - (e[1] as Vector2)).normalized()
+			ends.append([e[0], d])
+	var isles := {}
+	for e in ends:
+		isles[PlotField.isle_at(e[0])] = int(isles.get(PlotField.isle_at(e[0]), 0)) + 1
+	print("F4 test: %d lane ends, by island %s; towns %d" % [ends.size(), str(isles), Towns.ids().size()])
+	var tried := 0
+	var passed := 0
+	var near_ms := []
+	var whole_ms := []
+	var k := 0
+	var same_houses := 0
+	var still_away := 0
+	var whole_moved := 0
+	var turns := [0.0, 35.0, -35.0, 70.0, -70.0, 15.0, -15.0, 50.0, -50.0]
+	var most := 2 if OS.get_cmdline_user_args().has("--npdbg") else 20
+	while tried < most and k < ends.size() * turns.size():
+		var e: Array = ends[k % ends.size()]
+		var turn: float = turns[k / ends.size()]
+		k += 1
+		var p0: Vector2 = e[0]
+		var d: Vector2 = (e[1] as Vector2).rotated(deg_to_rad(turn))
+		var line := [p0, p0 + d * 12.0, p0 + d * 24.0]
+		var dry := true
+		for q in line:
+			if field.height_raw(q.x, q.y) < 1.0:
+				dry = false
+		if not dry:
+			continue
+		field.refresh(true)
+		var n0: int = field.plots.paths.size()
+		var res := {"before": _np_sig()}
+		var modes := ["whole", "near", "whole2"] if OS.get_cmdline_user_args().has("--npcontrol") else ["whole", "near"]
+		for mode in modes:
+			PlotField.f4_on = mode == "near"
+			field.set_tool("draw")
+			field.drawing = line.duplicate()
+			var t0 := Time.get_ticks_msec()
+			field.finish_path()
+			var ms := Time.get_ticks_msec() - t0
+			if field.plots.paths.size() <= n0:
+				res = {}
+				break
+			res[mode] = _np_sig()
+			res[mode + "_ms"] = ms
+			field.plots.remove_path(field.plots.paths.size() - 1)
+			PlotField.f4_on = false
+			field.refresh(true)
+		PlotField.f4_on = true
+		field.set_tool("select")
+		if res.is_empty():
+			continue
+		tried += 1
+		near_ms.append(int(res.near_ms))
+		whole_ms.append(int(res.whole_ms))
+		var diffs := _np_diff(res.whole, res.near)
+		var isle := PlotField.isle_at(p0)
+		var houses_ok := diffs.filter(func(d): return str(d).begins_with("houses")).is_empty()
+		var away_near := _np_diff(res.before, res.near).filter(func(d): return not str(d).contains("@%d:" % isle))
+		var away_whole := _np_diff(res.before, res.whole).filter(func(d): return not str(d).contains("@%d:" % isle))
+		if houses_ok:
+			same_houses += 1
+		if away_near.is_empty():
+			still_away += 1
+		if not away_whole.is_empty():
+			whole_moved += 1
+		print("F4 road %d: houses %s; other islands with the near plan %s; with the whole plan %s" % [tried, "the same" if houses_ok else "DIFFER", "as before" if away_near.is_empty() else "CHANGED " + str(away_near), "as before" if away_whole.is_empty() else "changed: " + "; ".join(away_whole)])
+		if res.has("whole2"):
+			print("F4 control (whole plan twice): " + str(_np_diff(res.whole, res.whole2)))
+		if diffs.is_empty():
+			passed += 1
+		print("F4 road %d (island %d, from %s): whole %d ms, near %d ms; %s" % [tried, PlotField.isle_at(p0), str(p0.round()), int(res.whole_ms), int(res.near_ms), "same" if diffs.is_empty() else "DIFFERS: " + "; ".join(diffs)])
+	var avg := func(a: Array) -> float: return float(a.reduce(func(s, x): return s + x, 0)) / maxf(1.0, a.size())
+	print("F4 test: %d of %d roads the same; finishing a road: whole plan %.0f ms, near plan %.0f ms (average)" % [passed, tried, avg.call(whole_ms), avg.call(near_ms)])
+	print("F4 test: houses the same on %d of %d roads; other islands left exactly as before by the near plan on %d, moved by the whole plan on %d" % [same_houses, tried, still_away, whole_moved])
+	print("F4 test (the easy half: houses the same everywhere, other islands untouched): " + ("PASS" if same_houses == tried and still_away == tried and tried >= 20 else "FAIL"))
+	print("F4 test (everything the same, paving too): " + ("PASS" if passed == tried and tried >= 20 else "FAIL"))
 	get_tree().quit()
 
 

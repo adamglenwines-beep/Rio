@@ -4334,3 +4334,11 @@ new branches are not allowed from here), not `run/draw-D1`.
   lets real frames pass between days. The 30-day scripted game (no real frames) is byte for byte the same.
 - **Not done:** keeping way-finding between days for the trades' carriers, and the rest of the trades (47 ms) were not
   taken further: the day is already under half a second.
+
+### v1.241 · Speed: a new road plans only its own island (F4)
+- **What:** README v1.241: a road finished or deleted plans again only its own island; the other islands' plots, paving
+  and yards stay exactly as the last plan left them.
+- **Check:** 20 roads compared with the whole plan: houses the same on all 20; other islands untouched on all 20. Paving
+  differs in small places (the whole plan moves the other island's paving by about 0.3 m on every road); three tries
+  did not make it match, so only the easy half is kept. Rule tests 78 of 78 pass.
+- **Gain:** small: planning 865 to 746 ms on a road; the whole action 2.74 to 2.55 s on average over the 20 roads.

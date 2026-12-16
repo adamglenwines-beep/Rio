@@ -31,6 +31,7 @@ var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": 
 var houses := []
 var zone_only := false          # plot drawing D2: plots only inside drawn zones (the switch "Draw plots"); with no zone, no new plot at all
 var zones := []                  # D2: [{"poly": PackedVector2Array, "holes": [PackedVector2Array], "face": {} / {"lane": i, "side": s} / {"front": i} / {"line": front positions}}]
+var plan_isle := -1              # F4 (speed plan): plan only this island's piazza fronts, wedges and pockets (-1 = all); isle_of says which island a spot is on
 var yards_on := true             # D2: off for a planning run whose back yards are not used (a zone being filled, a quick re-plan): about half a second saved
 var zone_slack := 0.3            # D2: how far a plot's corner may stand outside its zone (a front drawn on a lane edge)
 var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
@@ -481,6 +482,8 @@ func _front_strips(only := -1) -> void:
 			continue                                         # D2: the zone faces this piazza edge only
 		if zone_only and not _poly_near_zones(fr.poly, 12.0):
 			continue
+		if plan_isle >= 0 and isle_of.is_valid() and int(isle_of.call((fr.poly as Array)[0])) != plan_isle:
+			continue                                         # F4: another island's piazza: its plots were kept
 		var poly: PackedVector2Array = fr.poly
 		var open: Array = fr.get("open", [])
 		var n := poly.size()

@@ -298,7 +298,7 @@ not worth a chunk. Drawing the picture is under 2% of the frozen time.
     order of the night's jobs must not change. If that gets tangled, leave it and say so.
   - *Done when* the results are the same to the last coin and fish over 30 days with two and three towns, and the table shows the gain.
 
-- [ ] **F4 · Roads: plan again only near the new road**
+- [x] v1.241 **F4 · Roads: plan again only near the new road** (easy half only: houses match on 20 of 20 roads and other islands are untouched; some paving differs, see README v1.241)
   - Finishing or deleting a road, and placing a building, plans every plot in every town. Plan only the part near the change.
     First the easy half: only the town or island that was touched.
   - Built, approved and hand-drawn plots never move (R1, G1 and the plot drawing tool).
