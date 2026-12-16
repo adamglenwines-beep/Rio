@@ -2620,6 +2620,31 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.223 · Live fish: the rules, switched off (16 Dec 2026; live goods plan, L2)
+Adam: goods that are truly live, starting with fish. Built and tested behind a switch that stays **off** until L6.
+- **Switch:** `data/live_fish.json` "on" (false), Test tools "Live fish", flag `--livefish` (`--nolivefish` off). Off is
+  the game exactly as before.
+- **With it on:** a fish is in one place at a time. Boats land where they park (a ramp, dock or pier near the house,
+  else ashore by it), home between 12:00 and 14:30. The fishing family keeps its own share. Person 1 of the fishing house
+  carries 3 at a time to the store house in reach, else straight to the stall. Mules (8) and carts (20) take it on from
+  the store house to its stalls, and wait for a fuller load unless they are full, nothing more is coming, they have
+  waited an hour, or the stall is empty with families waiting. Person 2 of every other family walks to its stall once a
+  day when its larder has room and fish is there not spoken for (set aside when they set out), and walks it home. Each
+  home keeps one meal of fish; a family eats from its larder at 19:00 and has fish when it did. Fish stays fresh until
+  the end of the day after it is landed. A new family starts with a full larder.
+- **The daily sum still decides the ways** (which store or stall each house sends to, which stalls a store serves); the
+  live rules act them out hour by hour, in fixed 5-minute steps, so slow and fast give the same. The other foods stay on
+  the daily sum; a family fed by live fish is not fed again by fish from the sum. Tuna stays on the daily sum.
+- **Changes in the day:** a load on its way finishes along the way it set out on; loads not yet left use the new lanes at
+  once; with no way the fish waits where it is, marked stuck; a removed stall's loads go to the nearest other one, else
+  back; a shopper whose home has gone puts the fish back on the stall.
+- **Saved:** loads on the road, fish in each place and larders. An old save starts with full larders and no loads out.
+- **Loads in data:** a person 3, a mule 8, a cart 20; stone takes 2 places (1, 4, 10).
+- **Rules:** `scripts/live_fish.gd` (class `LiveFish`); joined to the daily sum in `plot_field.gd` (`live_plan`,
+  `live_tick`, `_live_join`); `Trades` skips the day's carrying sum for a live good.
+- **Test:** `tests/live_fish_test.gd` (24 checks); `--play --freshstart --freshquiet --l2check` (live fish on for some
+  days in the scripted town, every fish counted, a save in the middle of the day).
+
 ## v1.222 · Scaffolding on upgrades (16 Dec 2026; live goods plan, U1)
 Adam: "when a house is clicked approved, it gets scaffolding and the required resources must be transported to it."
 This chunk is the scaffolding and the building time; carrying the materials is U2.

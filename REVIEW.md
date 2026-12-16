@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.223 | Live fish: the rules (switched off) | Nothing changes in the game: the switch is off. To try it: Test tools, "Live fish: off" to on. Checked by rule tests and a scripted game (`--l2check`), not by clicks. | (none: L5 shows it) |
 | v1.222 | Scaffolding on upgrades | Approve a ready house (its card, Upgrade): scaffolding at once, the old level while it stands, the new level and height about a day later. Reached by the game's own approve call in a scripted game (`--u1test`), not by clicks on the card. Also mends v1.221: the Breakwall card now has a picture. Off: building_works.json "on": false. | `docs/progress/live-goods/U1-*.png` |
 | v1.221 | Stone breakwalls | **Reached through the real menu by input events** (`--l4test`: Build, Harbour, Breakwall, clicks on the shore and two corners, Backspace, Enter; a save and a load). Draw an L from the shore: grey boxes; boats keep off it. A wall that would shut the harbour is refused. Take it away with Delete. | `docs/progress/live-goods/L4-*.png` |
 | v1.220 | Plots suggested only when asked | **Reached through the real screen by input events** (`--p1test`: Roads and two clicks, Change plots, Suggest plots, a drag, a click on a plot and Approve, a second road, a save and a load). Draw a road: no plots. Change plots, Suggest plots, drag along one side: plots there only. Off: Test tools, "Suggest plots: when asked". | `docs/progress/live-goods/P1-*.png` |
@@ -209,6 +210,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.223 · Live fish: the rules (switched off)
+- **What changed:** with the switch on, fish moves in real loads through the day, families walk it home to a one-meal
+  larder and eat from it, and it spoils by the end of the day after landing. Off by default until L6.
+- **Claude's read:** every fish is counted in the scripted town over six days with it on, through a save in the middle
+  of the day. With it on, Porto Vecchio fed 81 of 89 families on day 4 against 89 with it off: its 42 fish a day are
+  fewer than its families, and the daily sum had been sharing other foods differently. That is for L6 to tune.
+- **Only you can judge:** nothing yet (L5 makes it visible).
+- **Off:** it is off.
+- **Verdict:**
 
 ## v1.222 · Scaffolding on upgrades
 ![before, during, after](docs/progress/live-goods/U1-before-during-after.png)

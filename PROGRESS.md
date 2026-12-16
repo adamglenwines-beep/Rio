@@ -3991,3 +3991,19 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Worse / weak:** finishing a work costs one whole refresh (about 0.8 s here); several finishing in the same moment
   share it. The test approves by the game's approve call, not by clicking the card's button.
 - **Where the run is:** U1 published; next L2.
+
+### v1.223 · Live fish: the rules, switched off (live goods L2)
+- **What:** `LiveFish` (rules), joined to the daily sum in plot_field; Test tools switch, flags; saved.
+- **Decided without asking:** the day's ways come from the daily sum; the live rules act them out (Claude's reading of
+  "carriers are shared"): with live fish on, the daily sum spends no carrying work on fish, and fish loads use the
+  town's own mules and carts (two porters where it has neither). **Boats go out at dawn (07:00), not 04:00**: this game's
+  day starts at dawn, and a trip across the turn of the day would need the night boats' clock; home between 12:00 and
+  14:30 as asked. Families shop at their nearest fish stall within food reach. Tuna stays on the daily sum. Shipped fish
+  (routes, trade post) is not yet taken from the live stores (counted 0): to do with L6.
+- **Checked:** `live_fish_test.gd` 24 checks (loads, stone spaces, 30 days to the last fish, slow against fast, no
+  carrier, no way and a lane drawn again, a stall removed under a load, a shopper whose home went, a save mid-trip,
+  spoiling); `trades_test` 141; all rule tests 0 failed; `--l2check` PASS (off: 89 of 89 fed; on, days 1 to 4: 89, 89,
+  82, 81; every fish counted in both towns; save at 13:00 with loads on the road, loaded the same).
+- **Not checked:** a side-by-side run of v1.217 against this build with the switch off (the off path skips every new
+  rule, by its code, but no 30-day comparison was run).
+- **Where the run is:** L2 published (off); next L3.

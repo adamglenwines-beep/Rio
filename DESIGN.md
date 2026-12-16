@@ -435,6 +435,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
+- **Live fish (v1.223, switched off until tested).** Fish is in one place at a time: landed where the boat parks,
+  on a load (a person 3, a mule 8, a cart 20), in a store house, on a stall or in a family's larder (one meal). Person 1
+  of a fishing house carries the catch to the drop-off; person 2 of every other family walks fish home from the stall.
+  Mules and carts wait for full loads. Fish spoils at the end of the day after it is landed. How it joins the daily sum:
+  the daily sum still chooses the ways (store, stall, which stalls a store serves) and still feeds the other foods;
+  with live fish on, a family has fish only if it ate fish from its larder at the last meal, and the daily sum spends
+  no carrying work on fish (the loads do the carrying).
 - **Houses are built bigger (v1.222).** An approved upgrade is paid at once, then takes about a game day: scaffolding
   stands round the house, the family lives on at its old level, and the new level and height show when the work ends.
   (From U2 the work waits until its materials have been carried there.)

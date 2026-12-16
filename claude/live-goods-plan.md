@@ -205,7 +205,7 @@ useful by themselves.
   - *Done when* a test approves three upgrades, sees the scaffolding, the old level while it stands, the new level and
     height at the end, and the same through a save in the middle; and pictures show before, during and after.
 
-- [ ] **L2 · Live fish: the rules** (built and tested, switch off)
+- [x] **L2 · Live fish: the rules** (built and tested, switch off)
   - New rules file, no drawing. One switch, `live_fish`, in data, with a flag and one Test tools entry. With it off,
     the game is exactly as before.
   - **The catch lands where the boat parks** (Adam), not at the house: on its ramp, or ashore from its mooring (berths

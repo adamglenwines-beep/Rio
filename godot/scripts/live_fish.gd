@@ -1,0 +1,375 @@
+class_name LiveFish
+extends RefCounted
+## Live goods plan L2 (v1.223): live fish. Rules only, no drawing. A fish is in one place at a time: landed
+## where the boat parks, on a load (a person, a mule or a cart), in a store house, on a stall, or in a family's
+## larder. The day's way for each fish is the one the daily sum (Trades.work) chose: which store house or stall
+## a fishing house sends to, which stalls a store house serves, which stall a family shops at. This file acts it
+## out hour by hour: boats land, person 1 of the fishing house carries 3 at a time to the drop-off, mules (8) and
+## carts (20) wait for a full load before taking it on to a stall, person 2 of each family walks to the stall and
+## back with one fish, and each family eats at its meal from its larder. Fish not eaten by the end of the day after
+## it was landed spoils. Behind the switch `on` (data/live_fish.json; off = the game as before).
+##
+## Time is the island's day in game hours (0 to 24). advance() moves in fixed steps, so a frame's length (slow or
+## fast) never changes what happens. Everything is plain data, so it saves as it is.
+## A town's state T: {"day", "hour", "places": {key: [[n, day landed]]}, "larder": {family: [[n, day]]},
+## "loads": [...], "busy": {carrier: until}, "plan": {...}, "count": {...}, "shopped": {family: true},
+## "fed": {family: true} (ate fish at the last meal), "stuck": {place: reason}}.
+
+static var cfg := {}
+static var off := false                # --nolivefish
+static var towns := {}                 # town id -> T
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/live_fish.json"))
+
+
+static func on() -> bool:
+	ready()
+	return bool(cfg.on) and not off
+
+
+static func reset() -> void:
+	towns = {}
+
+
+## How many of a good fit in one load of this carrier (goods take space: stone 2, every other good 1).
+static func load_of(carrier: String, good := "fish") -> int:
+	ready()
+	var room := int(cfg.loads.get(carrier, 3))
+	return maxi(1, room / maxi(1, int(cfg.space.get(good, cfg.space.get("default", 1)))))
+
+
+static func blank(day: int) -> Dictionary:
+	return {"day": day, "hour": 0.0, "places": {}, "larder": {}, "loads": [], "busy": {}, "plan": {}, "shopped": {}, "fed": {}, "ate": {},
+		"stuck": {}, "count": {"caught": 0, "start": 0, "eaten": 0, "spoiled": 0, "salted": 0, "shipped": 0}, "next_id": 1, "waiting": {}}
+
+
+## The plan for a day, from what the daily sum decided (plot_field builds it):
+##  landings: [{"house", "at" (where the boat parks), "n" (fish to carry), "own": [families fed from the boat],
+##              "salted": n, "to" (place key), "eff" (effort from the landing to it, INF = no way), "hour"}]
+##  links:    [{"from" (store key), "to" (stall key), "eff", "cart": bool}]
+##  shoppers: [{"fam", "home", "stall" (key), "eff"}]
+##  carriers: {"mule": n, "cart": n, "porter": n}
+##  places:   [keys of the stores and stalls that stand]; fallback: {gone key: nearest other key}
+## Starting a new day: yesterday's leftovers that are past their day spoil; new families start with a full larder.
+static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
+	ready()
+	T.day = day
+	T.hour = 0.0
+	T.shopped = {}
+	T.ate = {}
+	T.plan = {}                                               # a new day: every boat goes out again
+	for key in T.places.keys():                               # fresh until the end of the day after it is landed
+		var keep := []
+		for b in T.places[key]:
+			if int(b[1]) < day - int(cfg.fresh_days):
+				T.count.spoiled = int(T.count.spoiled) + int(b[0])
+			else:
+				keep.append(b)
+		T.places[key] = keep
+	set_plan(T, plan)
+	for s in plan.get("shoppers", []) + _own_fams(plan):
+		var f := str(s.fam) if s is Dictionary else str(s)
+		if not T.larder.has(f):
+			T.larder[f] = [[int(cfg.larder), day]]
+			T.count.start = int(T.count.start) + int(cfg.larder)
+
+
+static func _own_fams(plan: Dictionary) -> Array:
+	var out := []
+	for L in plan.get("landings", []):
+		out.append_array(L.get("own", []))
+	return out
+
+
+## Lanes or buildings changed during the day: the new ways count for everything that has not left yet. A load on
+## its way goes on along the way it set out on.
+static func set_plan(T: Dictionary, plan: Dictionary) -> void:
+	var old: Dictionary = T.get("plan", {})
+	var landed := {}
+	for L in old.get("landings", []):
+		if bool(L.get("landed", false)):
+			landed[str(L.house)] = true
+	T.plan = plan.duplicate(true)
+	for L in T.plan.get("landings", []):
+		if landed.has(str(L.house)):
+			L["landed"] = true
+
+
+static func _put(T: Dictionary, key: String, items: Array) -> void:
+	var list: Array = T.places.get(key, [])
+	for b in items:
+		if int(b[0]) > 0:
+			list.append([int(b[0]), int(b[1])])
+	list.sort_custom(func(a, b): return int(a[1]) < int(b[1]))
+	T.places[key] = list
+
+
+static func held(T: Dictionary, key: String) -> int:
+	var n := 0
+	for b in T.places.get(key, []):
+		n += int(b[0])
+	return n
+
+
+## Take up to `n`, oldest first. Returns the items taken.
+static func _take(list: Array, n: int) -> Array:
+	var out := []
+	while n > 0 and not list.is_empty():
+		var b: Array = list[0]
+		var t := mini(n, int(b[0]))
+		out.append([t, int(b[1])])
+		b[0] = int(b[0]) - t
+		n -= t
+		if int(b[0]) <= 0:
+			list.pop_front()
+	return out
+
+
+static func _sum(items: Array) -> int:
+	var n := 0
+	for b in items:
+		n += int(b[0])
+	return n
+
+
+static func _hours(eff: float, who: String) -> float:
+	ready()
+	return eff / maxf(1.0, float(cfg.speed.get(who, 2400.0)))
+
+
+## Move the town's day on to `hour` (0 to 24), in fixed steps.
+static func advance(T: Dictionary, hour: float) -> void:
+	ready()
+	var per_h := int(round(1.0 / float(cfg.step_h)))             # steps an hour, counted whole so nothing drifts
+	var want := int(floor(hour * per_h + 0.0001))
+	var done := int(round(float(T.hour) * per_h))
+	while done < want:
+		done += 1
+		T.hour = float(done) / float(per_h)
+		_step(T, float(T.hour))
+
+
+static func _step(T: Dictionary, t: float) -> void:
+	var P: Dictionary = T.plan
+	var day := int(T.day)
+	# 1. boats land where they park; the family keeps its own share first, the salting works takes its share
+	for L in P.get("landings", []):
+		if bool(L.get("landed", false)) or t < float(L.hour):
+			continue
+		L["landed"] = true
+		var own: Array = L.get("own", [])
+		for f in own:
+			_larder_add(T, str(f), [[1, day]])
+		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
+		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
+		_put(T, "land:" + str(L.house), [[int(L.n), day]])
+	# 2. loads arrive
+	var still := []
+	for ld in T.loads:
+		if float(ld.arrive) > t:
+			still.append(ld)
+			continue
+		_arrive(T, ld, still)
+	T.loads = still
+	# 3. person 1 of each fishing house carries the catch from the landing to the drop-off, 3 at a time
+	for L in P.get("landings", []):
+		var key := "land:" + str(L.house)
+		if held(T, key) <= 0:
+			continue
+		if is_inf(float(L.eff)) or str(L.get("to", "")) == "":
+			T.stuck[key] = str(cfg.words.no_way)
+			continue
+		T.stuck.erase(key)
+		var who := "p1:" + str(L.house)
+		if float(T.busy.get(who, 0.0)) > t:
+			continue
+		var items := _take(T.places[key], load_of("person"))
+		_send(T, items, key, str(L.to), float(L.eff), "person", who, t, {"at": L.at})
+	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
+	_store_runs(T, t)
+	# 5. person 2 of each family walks to its stall and back with one fish, once a day, when the larder has room
+	for S in P.get("shoppers", []):
+		var f := str(S.fam)
+		if T.shopped.has(f) or _larder_n(T, f) >= int(cfg.larder) or is_inf(float(S.eff)):
+			continue
+		var sk := str(S.stall)
+		if held(T, sk) - int(T.waiting.get(sk, 0)) <= 0:
+			continue                                          # nothing there not spoken for: they wait at home
+		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
+		T.shopped[f] = true
+		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
+			"left": t, "arrive": t + _hours(float(S.eff), "person"), "eff": float(S.eff), "fam": f, "leg": "out"})
+	# 6. the meal
+	if t >= float(cfg.meal_hour) and not T.ate.has("_done"):
+		T.ate["_done"] = true
+		T.fed = {}
+		for f in T.larder:
+			if _larder_n(T, f) > 0:
+				_take(T.larder[f], 1)
+				T.count.eaten = int(T.count.eaten) + 1
+				T.fed[f] = true
+
+
+static func _id(T: Dictionary) -> int:
+	T.next_id = int(T.next_id) + 1
+	return int(T.next_id)
+
+
+static func _send(T: Dictionary, items: Array, from: String, to: String, eff: float, who: String, carrier: String, t: float, more := {}) -> void:
+	if items.is_empty():
+		return
+	var h := _hours(eff, who)
+	T.busy[carrier] = t + h * 2.0                               # busy until it is back
+	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": t + h, "eff": eff}
+	ld.merge(more)
+	T.loads.append(ld)
+
+
+static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
+	var P: Dictionary = T.plan
+	var to := str(ld.to)
+	if str(ld.who) == "shopper":
+		if str(ld.leg) == "out":                                # at the stall: the fish set aside is picked up
+			T.waiting[to] = maxi(0, int(T.waiting.get(to, 0)) - 1)
+			var got := _take(T.places.get(to, []), 1)
+			ld.items = got
+			ld.n = _sum(got)
+			ld.leg = "home"
+			ld.arrive = float(ld.arrive) + _hours(float(ld.eff), "person")
+			ld.from = to
+			ld.to = "home:" + str(ld.fam)
+			still.append(ld)
+			return
+		var lives := false                                    # home: into the larder (a family whose home is gone puts it back)
+		for S in P.get("shoppers", []):
+			lives = lives or str(S.fam) == str(ld.fam)
+		if lives:
+			_larder_add(T, str(ld.fam), ld.items)
+		else:
+			_put(T, str(ld.from), ld.items)
+		return
+	var stands: Array = P.get("places", [])
+	if not stands.has(to) and not to.begins_with("land:"):     # the store house or stall it was going to is gone
+		var other := str(P.get("fallback", {}).get(to, ""))
+		if other != "" and not bool(ld.get("redirected", false)):
+			ld.to = other
+			ld.redirected = true
+			ld.arrive = float(ld.arrive) + _hours(float(ld.eff) * 0.5, str(ld.who))
+			still.append(ld)
+			return
+		_put(T, str(ld.from), ld.items)                        # nowhere else in reach: back where it came from
+		return
+	_put(T, to, ld.items)
+
+
+static func _larder_add(T: Dictionary, f: String, items: Array) -> void:
+	var list: Array = T.larder.get(f, [])
+	for b in items:
+		if int(b[0]) > 0:
+			list.append([int(b[0]), int(b[1])])
+	T.larder[f] = list
+
+
+static func _larder_n(T: Dictionary, f: String) -> int:
+	var n := 0
+	for b in T.larder.get(f, []):
+		n += int(b[0])
+	return n
+
+
+## Store houses to stalls. A mule or cart leaves when the first of these is true: it is full; no more fish is
+## expected at the store today; it has waited the longest allowed; the stall it serves is empty and families wait.
+static func _store_runs(T: Dictionary, t: float) -> void:
+	var P: Dictionary = T.plan
+	var C: Dictionary = P.get("carriers", {})
+	for li in P.get("links", []):
+		var from := str(li.from)
+		var n := held(T, from)
+		if n <= 0:
+			T.waiting.erase("since:" + from)
+			continue
+		if not T.waiting.has("since:" + from):
+			T.waiting["since:" + from] = t
+		var expected := false                                 # more fish still on its way here today?
+		for L in P.get("landings", []):
+			if str(L.to) == from and (not bool(L.get("landed", false)) or held(T, "land:" + str(L.house)) > 0):
+				expected = true
+		for ld in T.loads:
+			if str(ld.to) == from:
+				expected = true
+		var stall := str(li.to)
+		var hungry := held(T, stall) <= 0 and _waiters(T, stall) > 0
+		var waited := t - float(T.waiting["since:" + from]) >= float(cfg.wait_h)
+		for kind in ["cart", "mule", "porter"]:
+			if kind == "cart" and not bool(li.get("cart", false)):
+				continue
+			var free := ""
+			for i in int(C.get(kind, 0)):
+				var cid := "%s:%d" % [kind, i]
+				if float(T.busy.get(cid, 0.0)) <= t:
+					free = cid
+					break
+			if free == "":
+				continue
+			var room := load_of("person" if kind == "porter" else kind)
+			var full := n >= room
+			if kind != "porter" and not (full or not expected or waited or hungry):
+				break                                         # it waits where it loads, for a fuller load
+			_send(T, _take(T.places[from], room), from, stall, float(li.eff), "person" if kind == "porter" else kind, free, t)
+			T.waiting.erase("since:" + from)
+			break
+
+
+static func _waiters(T: Dictionary, stall: String) -> int:
+	var n := 0
+	for S in T.plan.get("shoppers", []):
+		if str(S.stall) == stall and not T.shopped.has(str(S.fam)) and _larder_n(T, str(S.fam)) < int(cfg.larder):
+			n += 1
+	return n
+
+
+## Every fish of the town now, by where it is (for the count and the marks).
+static func where(T: Dictionary) -> Dictionary:
+	var out := {"places": 0, "loads": 0, "larders": 0}
+	for k in T.places:
+		out.places += held(T, k)
+	for ld in T.loads:
+		out.loads += _sum(ld.get("items", []))
+	for f in T.larder:
+		out.larders += _larder_n(T, f)
+	return out
+
+
+## caught + start == eaten + spoiled + salted + shipped + still somewhere, to the last fish.
+static func balance(T: Dictionary) -> Dictionary:
+	var w := where(T)
+	var C: Dictionary = T.count
+	var have := int(C.caught) + int(C.start)
+	var gone := int(C.eaten) + int(C.spoiled) + int(C.salted) + int(C.shipped) + int(w.places) + int(w.loads) + int(w.larders)
+	return {"in": have, "out": gone, "ok": have == gone, "where": w}
+
+
+## Fish taken away by a boat route or the trade post from a store house or stall (counted as shipped).
+static func ship(T: Dictionary, key: String, n: int) -> int:
+	var got := _sum(_take(T.places.get(key, []), n))
+	T.count.shipped = int(T.count.shipped) + got
+	return got
+
+
+## The families that ate fish at the last meal.
+static func fed(T: Dictionary) -> Dictionary:
+	return T.get("fed", {})
+
+
+static func to_save() -> Dictionary:
+	return towns.duplicate(true)                                # the save keeps Vector2 and the like (var_to_str)
+
+
+static func from_save(d) -> void:
+	towns = {}
+	if d is Dictionary:
+		for k in d:
+			towns[int(k)] = d[k]

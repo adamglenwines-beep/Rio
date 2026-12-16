@@ -45,7 +45,8 @@ static func reset() -> void:
 	Routes.reset()
 	Records.reset()
 	Suggest.reset()
-	BuildingWorks.reset()                                     # U1                                           # P1: a new game has asked for no plots yet
+	BuildingWorks.reset()                                     # U1
+	LiveFish.reset()                                          # L2                                           # P1: a new game has asked for no plots yet
 	purse = int(cfg.start)
 	clock = 0.0
 

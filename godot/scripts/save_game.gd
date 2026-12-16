@@ -82,6 +82,7 @@ static func collect(field: Node) -> Dictionary:
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next},
 		"suggest": Suggest.to_save(),
 		"building_works": BuildingWorks.to_save(),
+		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
 		"upgrades": {"approved": Upgrades.approved, "automatic": Upgrades.auto},   # overnight 9: the card's tick box
 		"uses": Uses.choices,
@@ -178,6 +179,7 @@ static func load_into_statics(slot: String) -> bool:
 	Records.today = int(d.records.today)
 	Records._last = d.records.last
 	Records._open = d.records.open
+	LiveFish.from_save(d.get("live_fish", null))              # L2: an old save starts with full larders and no loads out
 	BuildingWorks.from_save(d.get("building_works", null))    # U1: houses being made bigger (an old save has none)
 	Suggest.from_save(d.get("suggest", null), (Towns.books as Dictionary).keys())   # P1: an old save keeps its suggestions until cleared
 	if (d.records as Dictionary).has("foods_seen"):           # live goods L1b; an older save works it out from its days and stock
