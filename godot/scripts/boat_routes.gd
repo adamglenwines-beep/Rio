@@ -9,7 +9,7 @@ class_name BoatRoutes
 ## Callable(Vector2) -> bool: true where the water is deep enough. The straight line from the
 ## mooring to the spot must be deep all the way, so the route keeps to water and off the shore.
 ## `pick` varies which way each boat goes. Returns {"ok", "spot"}.
-static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick := 0) -> Dictionary:
+static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick := 0, route := Callable()) -> Dictionary:
 	var fan: Array = S.fan
 	for share in S.distance_shares:
 		for i in fan.size():
@@ -17,7 +17,36 @@ static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pic
 			var spot: Vector2 = home + out.normalized().rotated(ang) * float(S.distance) * float(share) * (1.0 - float(S.spread) * (pick % 3))
 			if clear(home, spot, deep, float(S.step)):
 				return {"ok": true, "spot": spot}
+	if route.is_valid():                                      # L4: no straight course is clear: go round (a breakwall, a pier)
+		for share in S.distance_shares:
+			for i in fan.size():
+				var ang := deg_to_rad(float(fan[(i + pick) % fan.size()]))
+				var spot: Vector2 = home + out.normalized().rotated(ang) * float(S.distance) * float(share)
+				if not bool(deep.call(spot)):
+					continue
+				var w: PackedVector2Array = route.call(home, spot)
+				if w.size() >= 2:
+					w[0] = home
+					w[w.size() - 1] = spot
+					return {"ok": true, "spot": spot, "way": w}
 	return {"ok": false, "spot": home}
+
+
+## L4: a point `u` (0 to 1) of the way along a course with bends, and the way it heads there.
+static func along(way: PackedVector2Array, u: float) -> Dictionary:
+	var total := 0.0
+	for k in way.size() - 1:
+		total += way[k].distance_to(way[k + 1])
+	var goal := clampf(u, 0.0, 1.0) * total
+	var run := 0.0
+	for k in way.size() - 1:
+		var seg := way[k].distance_to(way[k + 1])
+		if run + seg >= goal and seg > 0.0001:
+			var d := way[k + 1] - way[k]
+			return {"at": way[k].lerp(way[k + 1], (goal - run) / seg), "yaw": atan2(d.x, d.y)}
+		run += seg
+	var e := way[way.size() - 1] - way[maxi(0, way.size() - 2)]
+	return {"at": way[way.size() - 1], "yaw": atan2(e.x, e.y)}
 
 
 ## True if every point from a to b, `step` metres apart, is deep water.
@@ -42,10 +71,15 @@ static func state(phase: float, S: Dictionary) -> String:
 
 ## Where the boat is and which way it points: {"at": Vector2, "yaw": radians, "state"}.
 ## `home_yaw` is how it lies at its mooring; `seconds` only makes it drift while fishing.
-static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: Dictionary, seconds := 0.0) -> Dictionary:
+static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: Dictionary, seconds := 0.0, way := PackedVector2Array()) -> Dictionary:
 	var st := state(phase, S)
 	var leg: Vector2 = spot - home
 	var out_yaw := atan2(leg.x, leg.y)
+	if way.size() > 2 and (st == "out" or st == "back"):     # L4: round a breakwall or pier, along the bends
+		var t0 := (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)) if st == "out" \
+			else 1.0 - (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))
+		var p := along(way, smoothstep(0.0, 1.0, t0))
+		return {"at": p.at, "yaw": float(p.yaw) + (PI if st == "back" else 0.0), "state": st}
 	match st:
 		"out":
 			var t := (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from))

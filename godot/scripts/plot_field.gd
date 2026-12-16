@@ -2086,6 +2086,39 @@ func _draw_town_site(root: Node3D, s: Dictionary, mb: MeshBuilder) -> void:
 
 ## A harbour piece (B1): the kit pieces of a dock, a slipway or a dockhouse, facing the sea, all
 ## at the same deck height above the water.
+## L4 (v1.221): a breakwall as grey boxes, one a straight run, from below the sea bed to above_water over the sea.
+func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
+	Breakwall.ready()
+	root.position = Vector3.ZERO
+	var mat := StandardMaterial3D.new()
+	var c: Array = Breakwall.cfg.colour
+	mat.albedo_color = Color(c[0], c[1], c[2])
+	mat.roughness = 1.0
+	var pts: Array = s.pts
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var len := a.distance_to(b)
+		if len < 0.01:
+			continue
+		var low := 0.0
+		for k in 5:
+			var q := a.lerp(b, k / 4.0)
+			low = minf(low, height(q.x, q.y))
+		var top := float(Breakwall.cfg.above_water)
+		var bot := low - 0.5
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(float(Breakwall.cfg.width), top - bot, len + float(Breakwall.cfg.width) * (1.0 if i < pts.size() - 2 else 0.0))
+		mi.mesh = bm
+		mi.material_override = mat
+		mi.name = "PLACEHOLDER_Breakwall_%d" % i
+		var m := (a + b) * 0.5
+		mi.position = Vector3(m.x, (top + bot) * 0.5, m.y)
+		mi.rotation.y = atan2((b - a).x, (b - a).y)
+		root.add_child(mi)
+
+
 func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 	PropKit.ready()
 	var H := harbour_cfg()
@@ -2399,11 +2432,12 @@ func _draw_boats() -> void:
 				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
 			if boat:                                            # its day (C1): mooring, fishing spot, and the way between
 				var S: Dictionary = B.sail
-				var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear))
-				var plan := BoatRoutes.plan(at, out, deep, S, boats_node.get_child_count() - 1)
+				var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear)) and not in_sea_block(p)
+				var plan := BoatRoutes.plan(at, out, deep, S, boats_node.get_child_count() - 1, sea_route)
 				boat.set_meta("t0", boat.transform)
 				boat.set_meta("home", at)
 				boat.set_meta("spot", plan.spot)
+				boat.set_meta("way", plan.get("way", PackedVector2Array()))   # L4: round a breakwall or pier
 				boat.set_meta("sails", plan.ok)
 				if night:
 					_rig_lampara(boat)
@@ -2488,13 +2522,13 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	rng.seed = int(h.seed) * 131 + 3
 	var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
 	var S: Dictionary = B.sail
-	var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear))
+	var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear)) and not in_sea_block(p)
 	var launch := float((HS.launch as Array)[0])
 	var plan := {"ok": false, "spot": Vector2.ZERO}
 	for l in HS.launch:                                        # afloat at the first distance off the ramp where a course can be sailed
 		var p: Vector2 = (s.at as Vector2) + dir * float(l)
 		if height(p.x, p.y) < -float(B.depth):
-			var pl := BoatRoutes.plan(p, dir, deep, S, boats_node.get_child_count())
+			var pl := BoatRoutes.plan(p, dir, deep, S, boats_node.get_child_count(), sea_route)
 			if pl.ok:
 				launch = float(l)
 				plan = pl
@@ -2507,6 +2541,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	boat.set_meta("t0", boat.transform)
 	boat.set_meta("home", home)
 	boat.set_meta("spot", plan.spot)
+	boat.set_meta("way", plan.get("way", PackedVector2Array()))
 	boat.set_meta("sails", plan.ok)
 	boat.set_meta("ramp", {"at": s.at, "dir": dir, "yaw": yaw, "rest": float(HS.rest), "launch": launch, "deck": float(harbour_cfg().deck_above_water),
 		"slope_deg": float(PropKit.pieces.get("slipway", {}).get("slope_deg", 16.7)), "keel": float(HS.keel), "level_over": float(HS.get("level_over", 1.0))})
@@ -2691,6 +2726,31 @@ func _draw_found_hints() -> void:
 
 
 ## True if p is within `keep` metres of a placed dock (boats sail round it, C1).
+## L4 (v1.221): is this spot of sea on a breakwall or a drawn pier, or too close to one for a boat?
+var _blocks_for := ""
+var _blocks := []
+func in_sea_block(p: Vector2) -> bool:
+	var sig := ""
+	for s in services:
+		if str(s.kind) in ["breakwall", "pier"] and not s.has("site"):
+			sig += "%s%s%s;" % [str(s.at), str(s.get("pts", "")), str(s.get("n", ""))]
+	if sig != _blocks_for:
+		_blocks_for = sig
+		_blocks = _pier_block_polys()
+	for poly in _blocks:
+		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(poly)):
+			return true
+	return false
+
+
+## L4: a way by sea from a to b round land, piers and breakwalls (SeaLanes), or empty.
+func sea_route(a: Vector2, b: Vector2) -> PackedVector2Array:
+	_sync_pier_blocks()
+	if not SeaLanes.is_set() or not SeaLanes.reaches(a, b):
+		return PackedVector2Array()
+	return sea_path(a, b)
+
+
 func _by_dock(p: Vector2, keep: float) -> bool:
 	for s in services:
 		if str(s.kind) == "dock":
@@ -4725,7 +4785,7 @@ func _sail_boats() -> void:
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs)
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()))
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
@@ -5624,7 +5684,7 @@ func _close_second() -> void:
 ## whether it can go there (a dry run of place_service; nothing changes). Worked out again only
 ## when the mouse has moved a little or the building was turned.
 func _update_ghost() -> void:
-	if Towns.is_piazzetta(place_kind) or place_kind == "pier":   # B1, H1: drawn, not placed: it has no ghost
+	if Towns.is_piazzetta(place_kind) or place_kind == "pier" or place_kind == "breakwall":   # B1, H1, L4: drawn, not placed: it has no ghost
 		_ghost = {}
 		return
 	var spot := place_spot(place_kind, _hover)
@@ -5758,6 +5818,8 @@ func remove_service(at: Vector2) -> bool:
 			d = 0.0
 		if str(services[i].kind) == "pier":                      # H1: anywhere on its deck
 			d = minf(d, Piers.dist(Piers.line_of(services[i], dock_length() - Piers.head()), at) + 1.0)
+		if str(services[i].kind) == "breakwall" and services[i].has("pts"):   # L4: anywhere on it
+			d = minf(d, Breakwall.dist(services[i].pts, at))
 		if d < bd:
 			bd = d
 			best = i
@@ -5807,6 +5869,14 @@ func remove_service(at: Vector2) -> bool:
 			Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 			Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
 			Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
+		elif str(gone.kind) == "breakwall":                     # L4: part of its stone comes back
+			var wb := Towns.book(gt)
+			var wback := Breakwall.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
+			wb.stock["stone"] = int(wb.stock.get("stone", 0)) + int(wback.stone)
+			if int(wback.stone) > 0:
+				Origins.gain(wb, str(wb.get("stone_origin", "plain")), int(wback.stone))
+			Records.note(int(wb.id), "stone", "back", int(wback.stone))
+			note = str(Breakwall.cfg.words.back) % int(wback.stone)
 		elif str(gone.kind) == "pier":                          # H1: part of its wood and stone comes back
 			var pb2 := Towns.book(gt)
 			var back := Piers.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
@@ -5821,6 +5891,9 @@ func remove_service(at: Vector2) -> bool:
 		else:
 			Coin.refund(str(gone.kind), gt)                       # part of its price comes back to its town (v1.60)
 	services.remove_at(best)
+	if str(gone.kind) in ["breakwall", "pier"]:                # L4: boats may sail where it stood
+		_pier_sig = "-"
+		_sync_pier_blocks()
 	if Play.on and Towns.is_well(str(gone.kind)):
 		Towns.close_book(gt)
 		Records.drop(gt)
@@ -6176,6 +6249,8 @@ func _pier_block_polys() -> Array:
 	for s in services:
 		if str(s.kind) == "pier" and not s.has("site"):
 			polys.append_array(Piers.shapes(Piers.line_of(s, 0.0), float(Piers.cfg.course_keep)))
+		if str(s.kind) == "breakwall" and s.has("pts"):        # L4: boats sail round a breakwall
+			polys.append_array(Breakwall.shapes(s.pts, float(Breakwall.cfg.keep)))
 	return polys
 
 
@@ -6187,6 +6262,9 @@ func _sync_pier_blocks() -> void:
 		for s in services:
 			if str(s.kind) == "pier" and not s.has("site"):
 				sig += "%s,%s,%d;" % [str(s.at), str(s.get("dir", Vector2.ZERO)), int(s.get("n", 1))]
+	for s in services:                                        # L4: breakwalls block the way too
+		if str(s.kind) == "breakwall" and s.has("pts"):
+			sig += "w%s;" % str(s.pts)
 	if sig == _pier_sig or not SeaLanes.is_set():
 		return
 	_pier_sig = sig
@@ -6260,6 +6338,206 @@ func _depth_shade_show() -> void:
 
 
 ## Give up the first click and start the pier again. False when none was begun.
+## L4 (v1.221): may a breakwall start here (on the shore, or at the end of a wall already there)? Returns the
+## spot it starts at (snapped to the wall's end), or null.
+func wall_start(at: Vector2):
+	Breakwall.ready()
+	for s in services:
+		if str(s.kind) == "breakwall" and s.has("pts"):
+			for e in [s.pts[0], s.pts[-1]]:
+				if (e as Vector2).distance_to(at) <= float(Breakwall.cfg.join_m):
+					return e
+	var shore := height(at.x, at.y) > -0.6
+	for k in 8:
+		var q := at + Vector2.from_angle(TAU * k / 8.0) * float(Breakwall.cfg.shore_m)
+		shore = shore or height(q.x, q.y) > 0.0
+	return at if shore else null
+
+
+## L4: why a wall along these corners may not be built ("" = it may), with stone, crossings and harbours checked.
+func wall_check(pts: Array) -> String:
+	Breakwall.ready()
+	var others := []
+	for o in services:
+		if o.has("site") or str(o.kind) == "breakwall" or Towns.is_well(str(o.kind)) or Towns.is_piazzetta(str(o.kind)):
+			continue
+		if str(o.kind) in ["dock", "pier"]:
+			others.append_array(Piers.shapes(Piers.line_of(o, dock_length() - Piers.head()), 0.5))
+		else:
+			others.append(service_shape(o, 0.5))
+	var why := Breakwall.why(pts, func(q: Vector2) -> float: return height(q.x, q.y), others, pts.size() > 0 and wall_start(pts[0]) != null)
+	if why != "":
+		return why
+	if Play.on:
+		var tid := owner_town(pts[0], true)
+		var b := Towns.book(tid)
+		var need := int(Breakwall.cost(Breakwall.length(pts)).stone)
+		if need > int(b.stock.get("stone", 0)):
+			return str(Breakwall.cfg.words.stone) % [str(b.name) if str(b.name) != "" else "The town", need, int(b.stock.get("stone", 0))]
+	if wall_shuts(pts):
+		return str(Breakwall.cfg.words.shut)
+	return ""
+
+
+## L4: would this wall shut a harbour in? Every dock's, pier's and boat ramp's way to the open sea, and every
+## course sailed today, that is open now must stay open.
+func wall_shuts(pts: Array) -> bool:
+	if not SeaLanes.is_set():
+		return false
+	var Z: Dictionary = Piers.cfg
+	var ways := []
+	for c in boat_courses():
+		var cp := PackedVector2Array(c)
+		if cp.size() >= 2:
+			ways.append([cp[0], cp[cp.size() - 1]])
+	for s in services:
+		if s.has("site"):
+			continue
+		if str(s.kind) in ["dock", "pier"]:
+			var dl := Piers.line_of(s, dock_length() - Piers.head())
+			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
+			ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+		elif str(s.kind) == "slipway":
+			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
+			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	var open := []
+	for w in ways:
+		open.append(SeaLanes.reaches(w[0], w[1]))
+	var polys := _pier_block_polys()
+	polys.append_array(Breakwall.shapes(pts, float(Breakwall.cfg.keep)))
+	SeaLanes.set_blocks(polys)
+	var shut := false
+	for i in ways.size():
+		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
+			shut = true
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	return shut
+
+
+## L4: a click with the Breakwall tool: the start, then each corner.
+func _wall_click() -> void:
+	Breakwall.ready()
+	if not Breakwall.on:
+		note = "The Breakwall tool is switched off (Test tools)."
+		_status()
+		return
+	if wall_pts.is_empty():
+		var st = wall_start(_hover)
+		if st == null:
+			note = str(Breakwall.cfg.words.start)
+			if game_ui:
+				game_ui.toast(note)
+		else:
+			wall_pts = [st]
+			note = str(Breakwall.cfg.words.next)
+	else:
+		var t0 := Time.get_ticks_msec()
+		var try := wall_pts + [_hover]
+		var why := Breakwall.why(try, func(q: Vector2) -> float: return height(q.x, q.y), [], true)
+		if why == str(Breakwall.cfg.words.short) or why == str(Breakwall.cfg.words.land) or why == str(Breakwall.cfg.words.deep):
+			note = why
+			if game_ui:
+				game_ui.toast(why)
+		else:
+			wall_pts.append(_hover)
+			wall_why = wall_check(wall_pts)
+			note = str(Breakwall.cfg.words.preview) % [Breakwall.length(wall_pts), int(Breakwall.cost(Breakwall.length(wall_pts)).stone), wall_why if wall_why != "" else str(Breakwall.cfg.words.next)]
+		wall_ms = Time.get_ticks_msec() - t0
+	_draw_preview()
+	_status()
+
+
+## L4: Enter or a right-click: build the wall as drawn, if it may be built.
+func wall_finish() -> bool:
+	if tool != "place" or place_kind != "breakwall" or wall_pts.is_empty():
+		return false
+	if wall_pts.size() < 2:
+		wall_pts = []
+		_draw_preview()
+		return true
+	var why := wall_check(wall_pts)
+	if why != "":
+		note = why
+		if game_ui:
+			game_ui.toast(why)
+		_status()
+		return true
+	var tid := owner_town(wall_pts[0], true) if Play.on else 0
+	var len := Breakwall.length(wall_pts)
+	var c := Breakwall.cost(len)
+	var placed := {"kind": "breakwall", "at": wall_pts[0], "y": 0.0, "pts": wall_pts.duplicate(), "town": tid, "level": 1}
+	if Play.on:
+		var b := Towns.book(tid)
+		if Origins.on:
+			Origins.spend(b, int(c.stone))
+		b.stock["stone"] = int(b.stock.get("stone", 0)) - int(c.stone)
+		Records.note(int(b.id), "stone", "building", int(c.stone))
+		placed["paid"] = c.duplicate()
+	services.append(placed)
+	_save_services()
+	_pier_sig = "-"
+	_sync_pier_blocks()
+	wall_pts = []
+	note = str(Breakwall.cfg.words.built) % [len, int(c.stone)]
+	if game_ui:
+		game_ui.toast(note)
+	if Households.on:
+		refresh(false)                                         # boats plan their courses round it
+	else:
+		services_changed()
+	return true
+
+
+## L4: Backspace takes the last corner back; Esc gives the wall up.
+func wall_undo() -> bool:
+	if tool != "place" or place_kind != "breakwall" or wall_pts.is_empty():
+		return false
+	wall_pts.pop_back()
+	wall_why = wall_check(wall_pts) if wall_pts.size() >= 2 else ""
+	_draw_preview()
+	_status()
+	return true
+
+
+func wall_again() -> bool:
+	if tool != "place" or place_kind != "breakwall" or wall_pts.is_empty():
+		return false
+	wall_pts = []
+	note = "Gave the breakwall up. " + str(Breakwall.cfg.words.first)
+	_draw_preview()
+	_status()
+	return true
+
+
+## L4: the wall being drawn, white where it may go and red where it may not, and the run to the pointer.
+func _wall_preview(mb: MeshBuilder) -> void:
+	Breakwall.ready()
+	if _hover_ok and wall_pts.is_empty():
+		_dot(mb, _hover, 0.9, Color(1, 1, 1, 0.9) if wall_start(_hover) != null else Color(0.95, 0.2, 0.12, 0.9))
+		note = str(Breakwall.cfg.words.first) if wall_start(_hover) != null else str(Breakwall.cfg.words.start)
+	var pts := wall_pts.duplicate()
+	if _hover_ok and not pts.is_empty():
+		pts.append(_hover)
+	var lift := float(Breakwall.cfg.above_water) + 0.15
+	var good := wall_why == ""
+	for k in range(pts.size() - 1):
+		var col := Color(1, 1, 1, 0.9) if (good and k < wall_pts.size() - 1) or (k == pts.size() - 2 and not _hover_ok) else Color(1, 1, 1, 0.55)
+		if not good and k < wall_pts.size() - 1:
+			col = Color(0.95, 0.2, 0.12, 0.9)
+		for sh in Breakwall.shapes([pts[k], pts[k + 1]]):
+			for e in 4:
+				var a: Vector2 = sh[e]
+				var b: Vector2 = sh[(e + 1) % 4]
+				var nn := (b - a).orthogonal().normalized() * 0.15
+				mb.quad("preview", Vector3(a.x - nn.x, lift, a.y - nn.y), Vector3(a.x + nn.x, lift, a.y + nn.y), Vector3(b.x + nn.x, lift, b.y + nn.y), Vector3(b.x - nn.x, lift, b.y - nn.y), Vector3.UP, col)
+	if game_ui and game_ui.strip_hint:
+		game_ui.strip_hint.text = tool_hint()
+
+
 func pier_again() -> bool:
 	if tool != "place" or place_kind != "pier" or pier_pts.is_empty():
 		return false
@@ -6807,6 +7085,9 @@ func services_changed() -> void:
 		if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
 			var pw := Towns.well_of(int(s.get("town", 0)), services)
 			_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
+			continue
+		if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
+			_draw_breakwall(root, s)
 			continue
 		if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
 			_draw_harbour(root, s)
@@ -9347,6 +9628,9 @@ func _house_stage(h: Dictionary, key: String) -> void:
 
 var _cot_sig := {}                       # cistern -> what the last look for spots round it was worked out for
 var cottage_btn: Button
+var wall_pts := []                          # L4: the corners of the breakwall being drawn
+var wall_why := ""                          # L4: why the wall as drawn may not be built ("" = it may)
+var wall_ms := 0
 var suggest_btn: Button                     # P1: the Test tools setting
 var ask_from = null                         # P1: where the mouse was pressed with Suggest plots (null = not dragging)
 var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
@@ -9533,6 +9817,8 @@ func _draw_preview() -> void:
 	var hw := plots.half_w
 	if tool == "place" and Towns.is_piazzetta(place_kind):     # B1: the square as it will be, white if it may be built, red if not
 		_piazzetta_preview(mb)
+	if tool == "place" and place_kind == "breakwall":          # L4: the breakwall as it will be
+		_wall_preview(mb)
 	if tool == "place" and place_kind == "pier":               # H1: the pier as it will be
 		_pier_preview(mb)
 	if tool == "draw":
@@ -9638,7 +9924,7 @@ func _ground_under(pos: Vector2) -> bool:
 		_hover_ok = false
 		return false
 	var p: Vector3 = g
-	if tool == "place" and (place_kind == "pier" or (place_kind == "dockhouse" and dockhouse_fixed())) and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
+	if tool == "place" and (place_kind == "pier" or place_kind == "breakwall" or (place_kind == "dockhouse" and dockhouse_fixed())) and p.y < 0.0:   # H1: over the sea the pointer is on the water, not on the sea bed under it
 		var ro: Vector3 = cam.project_ray_origin(pos)
 		var rd: Vector3 = cam.project_ray_normal(pos)
 		if rd.y < -0.01:
@@ -9692,7 +9978,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.button_index == _press_button and e.position.distance_to(_press) < 6.0:
 			_ground_under(e.position)
 			_click_pos = e.position
-			if e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
+			if e.button_index == MOUSE_BUTTON_RIGHT and wall_finish():
+				pass                                                # L4: a right-click finishes the breakwall
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -9703,11 +9991,13 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_ENTER, KEY_KP_ENTER:
-				finish_path()
+				if not wall_finish():                               # L4
+					finish_path()
 			KEY_BACKSPACE:
-				undo_point()
+				if not wall_undo():                                 # L4
+					undo_point()
 			KEY_ESCAPE:
-				if piazzetta_again() or pier_again():               # B5, H1: the first Esc starts the piazzetta or pier again, the next leaves the tool
+				if wall_again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -9766,6 +10056,9 @@ func _click() -> void:
 		return
 	if tool == "place" and place_kind == "pier":               # H1: drawn with two clicks
 		_pier_click()
+		return
+	if tool == "place" and place_kind == "breakwall":          # L4: drawn corner by corner
+		_wall_click()
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed

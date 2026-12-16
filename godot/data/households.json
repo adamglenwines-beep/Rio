@@ -272,6 +272,7 @@
    "chapel",
    "dock",
    "pier",
+   "breakwall",
    "slipway",
    "dockhouse",
    "boat_house_tall",
@@ -563,6 +564,21 @@
     0.22
    ],
    "box_name": "dark timber"
+  },
+  "breakwall": {
+   "drawn": true,
+   "name": "breakwall",
+   "serves": "shelter for boats; a stone wall in the sea, drawn as straight runs",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "breakwall",
+   "props": [],
+   "box": [
+    0.56,
+    0.56,
+    0.55
+   ],
+   "box_name": "grey stone"
   },
   "pier": {
    "drawn": true,

@@ -2620,6 +2620,23 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.221 · Stone breakwalls (16 Dec 2026; live goods plan, L4)
+Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now".
+- **What you see:** Build menu, Harbour, **Breakwall**. Click a start on the shore (or on the end of a breakwall), then
+  click each corner, so it can have several straight runs such as an L. Enter or a right-click finishes, Backspace takes a
+  point back, Esc gives up. The preview is white where it may go and red where it may not, with the reason. Plain grey
+  boxes, from the sea bed to 1.5 m above the water, 4 m wide.
+- **Cost:** 2 stone for every 2.4 m (rounded up). Taking it away (Roads, Delete a path, click it) gives half back.
+- **Refused:** across land, in water deeper than 12 m, runs under 4 m, through a pier, dock, ramp or building, and
+  anything that would shut a harbour in (every dock's, pier's and ramp's way to the open sea, and every course sailed
+  today, must stay open).
+- **Boats go round it:** route, outpost and trading boats steer round it (the same blocks as piers); fishing, anchovy and
+  ramp boats keep their courses clear of it, and of drawn piers, taking a course with bends round it when no straight
+  one is clear (`BoatRoutes.plan` with a way round; `BoatRoutes.along`). L3 can use the same.
+- **Not yet:** no berths on it, nobody walks on it, no calm water behind it (W1).
+- **Rules:** `scripts/breakwall.gd`, numbers and words in `data/breakwall.json`; the tool and drawing in `plot_field.gd`.
+- **Test:** `tests/breakwall_test.gd` (15 checks); `--play --freshstart --freshquiet --l4test` under xvfb.
+
 ## v1.220 · Plots suggested only when asked (15 Dec 2026; live goods plan, P1)
 Adam: "this sounds good. Can we add this in as a toggle?"
 - **What you see:** drawing a road suggests no plots. Open Change plots and press **Suggest plots**, then drag along one
