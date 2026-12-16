@@ -4092,3 +4092,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
     as found, not the rounded one; close to it).
 - **Tests:** `live_arrows_test` 27, `track_test` 47, all rule tests 0 failed.
 - **Where the run is:** every chunk ticked or marked; the handoff is written.
+
+### v1.230 · Trees (chat session, 16 Dec 2026)
+- **What:** Adam's five trees in the game (README, "Trees (v1.230)"). This brings trees back after they were taken out in
+  November; he asked for it.
+- **Decided without asking:** where they go (olive terraces, marked woods, a light scatter elsewhere), how many, and sizes
+  of 0.55 to 1 of the model; trees vanish where the town builds; the woods' green tint on the ground is left as it was;
+  woodcutters do not fell them.
+- **Checked:** all 78 rule tests pass; pictures before and after in `docs/progress/v1.230/`, browser and PC renderer. In the
+  ready-made town 19 trees gave way to buildings. Working out the trees after a change takes about 5 ms; start-up 0.3 s.
+  Frame time on the cloud's software renderer +8% to +18% in three island views.
+- **Not checked:** frame rate on Adam's PC. The button was not clicked in a test.
+- **Seen, not from this change:** on empty land with `--notrees`, `_ui` in plot_field.gd reads the households data before it
+  is loaded (script error); with trees on it is loaded by then.
+- **Worse / weak:** leaves in shade are dark; trees near the camera can hide what is behind them.

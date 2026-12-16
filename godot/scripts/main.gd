@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.229 · Arrows like the agreed picture"
+const VERSION := "v1.230 · Trees"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -3867,6 +3867,23 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 				tw3.rehide()
 			_crags_rehide(gcfg.crags, cover)
 	field.panel_extra = cover.add_button
+	if on_island and IslandTrees.used():                      # the trees (v1.230); --notrees
+		var trees := IslandTrees.new()
+		trees.name = "IslandTrees"
+		trees.cover = cover
+		trees.field = field
+		add_child(trees)
+		trees.build()
+		for tn in trees.holders:
+			chart_hide[tn] = (chart_hide.get(tn, []) as Array) + [trees.holders[tn]]
+		_chart_v = -1
+		var before_trees := field.after_refresh
+		field.after_refresh = func():
+			before_trees.call()
+			trees.rehide()
+		field.panel_extra = func(box: Control) -> void:
+			cover.add_button(box)
+			trees.add_button(box)
 	field.palette_changed = _palette_env
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
@@ -4448,6 +4465,8 @@ func _placeholder_lemon_trees(kind := "lemons") -> void:
 	if L.is_empty() or not bool(L.on) or OS.get_cmdline_user_args().has("--nolemontrees"):
 		return
 	var tag := "Lemon"
+	if kind == "olives" and IslandTrees.used():              # v1.230: real olive trees (scripts/island_trees.gd)
+		return
 	if kind == "olives":                                     # S2: PLACEHOLDER olive trees: the same sticks and blobs, bigger and grey-green (trades.json olive_trees)
 		Trades.ready()
 		var O: Dictionary = Trades.cfg.get("olive_trees", {})

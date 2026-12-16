@@ -4456,3 +4456,12 @@ Adam: refuse it, "because it's just not needed" (the piazza is open ground since
 - The kiln faces downhill (mouth on the low side) unless the player turned it; its pad is tucked under it in rubble
   stone (was a light grey 3.2 m slab). Switch **Kiln smoke** in Test tools; flags `--nosmoke`, `--kilnsmoke` (every kiln
   smokes, for pictures), `--smokecheck` (with `--freshstart`), `--camfront` (with `--camat`).
+
+## Trees (v1.230)
+
+Adam: "please put all in now". Five Blender trees (`tools/kit/props/TREES.md`), placed by `scripts/island_trees.gd` from
+`data/trees.json`: olives on the olive terraces (in place of the stick-and-blob stand-ins), pines with some carobs and
+cypresses in the marked woods, and single pines, cypresses, figs and carobs on the open slopes of every island. 221 trees.
+Drawing only: no rule reads them. A tree that would stand on a lane, house, yard or placed building is left out, and comes
+back if that is removed. Trees on an uncharted island are hidden. Button **Trees: on / off** beside Ground plants; flag
+`--notrees` (brings the stand-in olives back). The lemon trees are still stand-ins.

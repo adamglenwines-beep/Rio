@@ -206,3 +206,13 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   This works in a cloud session in about 6 minutes (Godot 4.7.2); keep the slash at the end of the folder:
   `xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --freshstart --freshquiet --arrowshots=/tmp/arr/`
   The run ends with exit code 134 at quit; that is harmless.
+
+## Trees with leaf cards (measured 16 Dec 2026, v1.230)
+- **Godot's automatic reduced versions delete leaf cards whole.** At game distance all five trees were bare branches. So
+  leaves are the one exception to "no hand-made far copies": `LeavesFar` (one card in three, 1.65 times as big) is made
+  by `tools/kit/props/trees.py`, swapped in by visibility range, and both leaf meshes have `lod_bias = 128`. Trunks use
+  Godot's own reduced versions.
+- **Leaves must have no shine.** With roughness 0.62 and some specular, trees seen with the sun behind the camera went
+  white from about 60 m. `metallic_specular = 0`, `roughness = 1`.
+- **Cut-out leaves thin out when small on screen** (the averaged alpha falls under the cut-off). The far material cuts at
+  0.22 instead of 0.5.
