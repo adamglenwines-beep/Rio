@@ -387,7 +387,7 @@ useful by themselves.
     and covers no lane, a lane deleted in the middle, the house removed, called off, and a save with loads on the road;
     and pictures show the scaffolding with materials arriving.
 
-- [ ] **L1c · Redraw the arrows to match the approved picture** (Adam, 16 Dec; not behind the switch; do this **before L6**)
+- [x] **L1c · Redraw the arrows to match the approved picture** [part: the white outline is round the building's own shape but thinner and fainter than the target, and not seen on small stalls from high up; done after L6, as it was added during the run] (Adam, 16 Dec; not behind the switch; do this **before L6**)
   - Adam saw the v1.218 arrows and says they differ from what was agreed. He is right. The target is
     `docs/progress/live-goods/arrow-look-green.jpg`; what he saw is `arrow-wrong-adam-16dec.jpg` in the same folder. L1 was
     ticked because the rules pass, but the drawing does not match. **The routes, colours and joining rules are right: do

@@ -17,7 +17,7 @@ var _edge_mat: StandardMaterial3D
 
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
-	var sig := "%s|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today]
+	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, _zoom_step()]   # L1c: and the zoom, a step at a time
 	if Track.good == "fish" and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
 		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
@@ -30,6 +30,7 @@ func sync(delta: float) -> void:
 
 func build() -> void:
 	var t0 := Time.get_ticks_usec()
+	_clear_outline()                                          # L1c
 	for c in get_children():
 		c.queue_free()
 	last = {"marks": [], "lines": []}
@@ -138,7 +139,39 @@ func _col(a: Array) -> Color:
 ## stretch, side by side where they go opposite ways, a thin bright line with a pale edge and a faint dark
 ## outline, small dark chevrons along it, one large head where it arrives, coloured by how quick the trip
 ## is (Track has the rules), and a soft white outline round the buildings the goods go to. No number on it.
-func _lines(C: Dictionary) -> void:
+## L1c: how far the camera is, in steps (each about 40% further), so the lines are made again only when it changes much.
+func _zoom_step() -> int:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return 0
+	return int(floor(log(maxf(1.0, _cam_dist()) / float(Track.cfg.get("zoom_ref_m", 60.0))) / log(1.4)))
+
+
+func _cam_dist() -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return float(Track.cfg.get("zoom_ref_m", 60.0))
+	var fwd := -cam.global_transform.basis.z
+	var t := (cam.global_position.y - 0.0) / maxf(0.05, -fwd.y)      # where the view meets the ground (sea level)
+	return clampf(t, 1.0, 5000.0)
+
+
+## L1c: the lines keep a least width on screen: from further than zoom_ref_m every size grows with the distance (to at
+## most zoom_most times), so they are still seen from high up, and the two ways never touch.
+func _lines(C0: Dictionary) -> void:
+	var k := clampf(_cam_dist() / float(C0.get("zoom_ref_m", 60.0)), 1.0, float(C0.get("zoom_most", 2.2)))
+	var C: Dictionary = C0.duplicate(true)
+	for key in ["edge", "pale", "chevron", "chevron_every", "arrow", "head_wide"]:
+		C[key] = float(C0[key]) * k
+	for key in ["min", "max", "per", "gap"]:
+		C.width[key] = float(C0.width[key]) * k
+	last["zoom"] = k
+	Track.cfg = C                                             # (the rules read the sizes from here; put back below)
+	_lines_at(C)
+	Track.cfg = C0
+
+
+func _lines_at(C: Dictionary) -> void:
 	if _line_mat == null:
 		_line_mat = _flat_mat(5)
 		_edge_mat = _flat_mat(4)
@@ -160,10 +193,30 @@ func _lines(C: Dictionary) -> void:
 	var chev := _col(C.colours.chevron)
 	var e := float(C.edge)
 	var pw := float(C.pale)
-	var fl := Track.flows(last.lines)
+	# L1c (v1.229): the ways as drawn: a short link from a door to the lane left out, every bend rounded, and each way cut
+	# back where its head begins, so the line stops at the back of the head and the head stops just outside the building
+	var drawn := []
+	var heads := []
+	for ln in last.lines:
+		var p: PackedVector2Array = ln.path
+		var sea := bool(ln.get("sea", false))
+		if not sea:
+			p = Track.round_corners(Track.drop_door_links(p, float(C.door_link)), float(C.corner))
+		var total := Track.length_of(p)
+		if total < 0.5:
+			continue
+		var stop := total - (_stop_back(p, C) if not sea else 0.0)
+		var at_stop := _at_dist(p, stop)
+		var Lh := clampf(minf(float(C.arrow), float(at_stop.straight) * 0.9), 0.6, float(C.arrow))   # shorter when the last stretch is short
+		var d2: Dictionary = ln.duplicate()
+		d2.path = Track.cut(p, maxf(0.05, stop - Lh))
+		drawn.append(d2)
+		heads.append({"tip": at_stop.at, "dir": at_stop.dir, "len": Lh, "sea": sea, "pace": Track.pace_of(float(ln.get("effort", 0.0)), sea), "body": d2.path})
+	var fl := Track.flows(drawn)
 	var rib := Track.ribbons(fl)
 	last["flows"] = fl
 	last["ribbons"] = rib
+	last["drawn"] = drawn
 	var y_of := func(p: Vector2, sea: bool) -> float:
 		return float(C.sea_y) if sea else maxf(0.0, PlotField.height(p.x, p.y)) + float(C.line_y)
 	var band := func(r: Dictionary, grow: float, lift: float, col: Color, layer: String) -> void:
@@ -175,36 +228,45 @@ func _lines(C: Dictionary) -> void:
 		for q in Q:
 			P.append(Vector3(q.x, y_of.call(q, bool(r.sea)) + lift, q.y))
 		mb.quad(layer, P[0], P[1], P[2], P[3], Vector3.UP, col)
-	for r in rib:                                             # outline, then the pale edge, then the line
+	for r in rib:                                             # the faint dark outline, then the pale edge, then the line
 		band.call(r, pw + e, -0.03, edge, "edge")
 	for r in rib:
 		band.call(r, pw, -0.015, pale, "edge")
 	for r in rib:
 		band.call(r, 0.0, 0.0, cols.get(str(r.pace), cols.quick), "line")
-	var ch := Track.chevrons(rib)
+	var ch := Track.chevrons_along(drawn, rib, float(C.chevron_every))   # evenly along each whole way
 	last["chevrons"] = ch
 	var cs := float(C.chevron)
 	for c in ch:                                              # a small dark V pointing the way
 		var d: Vector2 = c.dir
 		var left := Vector2(d.y, -d.x)
-		var half := minf(cs * 0.6, float(c.w) * 0.46)
+		var half := minf(cs * 0.6, float(c.w) * 0.5)
 		var at: Vector2 = c.at
 		var y := float(y_of.call(at, bool(c.sea))) + 0.01
 		var tip := at + d * cs * 0.35
-		var arm := cs * 0.34
+		var arm := cs * 0.3
 		for sgn in [1.0, -1.0]:
 			var back: Vector2 = at - d * cs * 0.35 + left * half * float(sgn)
 			var n: Vector2 = Vector2(-(tip - back).y, (tip - back).x).normalized() * arm * 0.5
 			mb.quad("line", Vector3(back.x - n.x, y, back.y - n.y), Vector3(back.x + n.x, y, back.y + n.y), Vector3(tip.x + n.x, y, tip.y + n.y), Vector3(tip.x - n.x, y, tip.y - n.y), Vector3.UP, chev)
-	var hd := Track.heads(last.lines, rib)
-	last["heads"] = hd
-	var L := float(C.arrow)
+	var wide := {}
+	for r in rib:
+		wide[Track._seg_key(r.a, r.b, bool(r.sea))] = r
+	var hd := []
 	var half_w := float(C.head_wide)
-	for h in hd:                                              # one large head where the goods arrive, much wider than the line
+	for h in heads:                                           # one whole straight head, on the ground, pointing into the building
+		var body: PackedVector2Array = h.body
+		var r = wide.get(Track._seg_key(body[maxi(0, body.size() - 2)], body[body.size() - 1], bool(h.sea))) if body.size() >= 2 else null
+		var off: float = float(r.off) if r != null else float(C.width.gap) * 0.5 + Track.width_of(1) * 0.5
+		var same := false
+		for o in hd:
+			same = same or ((o.tip as Vector2).distance_to(h.tip) < 0.6 and (o.dir as Vector2).dot(h.dir) > 0.9)
+		if same:
+			continue
 		var d: Vector2 = h.dir
 		var left := Vector2(d.y, -d.x)
-		var tip: Vector2 = (h.at as Vector2) + left * float(h.off)
-		var base := tip - d * L
+		var tip: Vector2 = (h.tip as Vector2) + left * off
+		var base := tip - d * float(h.len)
 		var y := float(y_of.call(tip, bool(h.sea))) + 0.02
 		var col: Color = cols.get(str(h.pace), cols.quick)
 		var T := Vector3(tip.x, y, tip.y)
@@ -214,6 +276,8 @@ func _lines(C: Dictionary) -> void:
 		mb.tri("edge", T + Vector3(d.x, 0, d.y) * g * 1.6, A + Vector3(left.x - d.x, 0, left.y - d.y) * g, B + Vector3(-left.x - d.x, 0, -left.y - d.y) * g, Vector3.UP, edge)
 		mb.tri("edge", T + Vector3(d.x, 0, d.y) * pw * 1.6, A + Vector3(left.x - d.x, 0, left.y - d.y) * pw * 0.8, B + Vector3(-left.x - d.x, 0, -left.y - d.y) * pw * 0.8, Vector3.UP, pale)
 		mb.tri("line", T, A, B, Vector3.UP, col)
+		hd.append({"tip": tip, "dir": d, "len": float(h.len), "pace": str(h.pace), "at": h.tip, "off": off})
+	last["heads"] = hd
 	_in_use(C, mb)
 	var mi := MeshInstance3D.new()
 	mi.name = "Lines"
@@ -222,8 +286,84 @@ func _lines(C: Dictionary) -> void:
 	add_child(mi)
 
 
+## L1c: how far back from a way's end its head's tip stands: just outside the building (or house) it ends in.
+func _stop_back(p: PackedVector2Array, C: Dictionary) -> float:
+	var e: Vector2 = p[p.size() - 1]
+	var shape := []
+	for s in field.services:
+		if (s.at as Vector2).distance_to(e) < 1.0:
+			shape = PlotField.service_shape(s, float(C.head_gap))
+			break
+	if shape.is_empty():
+		for h in field.plots.houses:
+			if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(e) < 1.0:
+				shape = _grown(h.poly, float(C.head_gap))
+				break
+	if shape.is_empty():
+		return float(C.head_gap)
+	var poly := PackedVector2Array(shape)
+	var total := Track.length_of(p)
+	var back := 0.0
+	while back < minf(total - 0.2, 30.0):
+		if not Geometry2D.is_point_in_polygon(_at_dist(p, total - back).at, poly):
+			return back
+		back += 0.2
+	return minf(float(C.head_gap), total * 0.5)
+
+
+## L1c: the point `dist` metres along a way, the way it heads there, and how long the straight stretch before it is.
+func _at_dist(p: PackedVector2Array, dist: float) -> Dictionary:
+	var run := 0.0
+	var straight := 0.0
+	var last_dir := Vector2.RIGHT
+	for i in p.size() - 1:
+		var seg := p[i].distance_to(p[i + 1])
+		if seg < 0.0001:
+			continue
+		var d := (p[i + 1] - p[i]) / seg
+		straight = straight + seg if d.dot(last_dir) > 0.985 else seg
+		if run + seg >= dist:
+			var into := dist - run
+			return {"at": p[i] + d * into, "dir": d, "straight": straight - seg + into}
+		last_dir = d
+		run += seg
+	return {"at": p[p.size() - 1], "dir": last_dir, "straight": straight}
+
+
 ## Live goods L1: a soft white outline round each store house, stall and workshop a line goes to (and each
-## store house a line leaves), so the places in use stand out.
+## store house a line leaves), so the places in use stand out. L1c (v1.229): round the building's own shape, as seen
+## on screen (an outline shell on its model); a building with no model found keeps the outline on the ground.
+var _outlined := []
+var _outline_mat: StandardMaterial3D
+
+
+func _clear_outline() -> void:
+	for n in _outlined:
+		if is_instance_valid(n):
+			(n as GeometryInstance3D).material_overlay = null
+	_outlined = []
+
+
+func _outline_node(root: Node) -> int:
+	if _outline_mat == null:
+		_outline_mat = StandardMaterial3D.new()
+		_outline_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var oc: Array = Track.cfg.colours.in_use
+		_outline_mat.albedo_color = Color(oc[0], oc[1], oc[2], 1.0)
+		_outline_mat.cull_mode = BaseMaterial3D.CULL_FRONT
+		_outline_mat.grow = true
+		_outline_mat.grow_amount = float(Track.cfg.outline_grow)
+		_outline_mat.render_priority = 3
+	var n := 0
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.visible and not str(mi.name).begins_with("PLACEHOLDER"):
+			mi.material_overlay = _outline_mat
+			_outlined.append(mi)
+			n += 1
+	return n
+
+
 func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
 	var ends := []
 	for ln in last.lines:
@@ -239,7 +379,14 @@ func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
 			var s: Dictionary = field.services[i]
 			if (s.at as Vector2).distance_to(at) < 1.0 and not seen.has("s%d" % i):
 				seen["s%d" % i] = true
-				shapes.append(PlotField.service_shape(s, float(C.in_use_m)))
+				var lit := 0
+				if field.services_node != null:                     # L1c: the white outline on the building's own shape
+					for nd in field.services_node.get_children():
+						if nd.has_meta("svc_at") and (nd.get_meta("svc_at") as Vector2).distance_to(s.at) < 0.5:
+							lit += _outline_node(nd)
+				if lit == 0:
+					shapes.append(PlotField.service_shape(s, float(C.in_use_m)))
+				last["outlined"] = int(last.get("outlined", 0)) + (1 if lit > 0 else 0)
 	for ln in last.lines:                                     # a workshop: the house a line arrives at
 		if bool(ln.get("sea", false)) or str(ln.get("kind", "")) != "user":
 			continue
@@ -247,7 +394,11 @@ func _in_use(C: Dictionary, mb: MeshBuilder) -> void:
 		for h in field.plots.houses:
 			if h.has("m") and h.has("poly") and (h.m as Vector2).distance_to(p[p.size() - 1]) < 1.0 and not seen.has(str(h.m)):
 				seen[str(h.m)] = true
-				shapes.append(_grown(h.poly, float(C.in_use_m)))
+				var hn = field.house_nodes.get(str(h.get("key", "")), null)
+				if hn != null and is_instance_valid(hn) and _outline_node(hn) > 0:
+					last["outlined"] = int(last.get("outlined", 0)) + 1
+				else:
+					shapes.append(_grown(h.poly, float(C.in_use_m)))
 	var col := _col(C.colours.in_use)
 	var w := float(C.in_use_wide)
 	var lift := float(C.line_y) * 0.6

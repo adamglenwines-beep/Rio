@@ -16,7 +16,8 @@ or marked. Live game: https://adamglenwines-beep.github.io/Rio/godot-web/ (a har
 | v1.225 | W1 | Calm water behind breakwalls: boats load and unload faster |
 | v1.226 | L5 | With live fish: loads move along the lanes with their badge; marks count what is there now |
 | v1.227 | U2 | An upgrade's materials are carried to the house before the builders start |
-| v1.228 | L6 | Live fish tested side by side, tuned; the switch: see below |
+| v1.228 | L6 | Live fish tested side by side, tuned, switched on |
+| v1.229 | L1c | The arrows redrawn to match the agreed picture (added by you during the run; done after L6) |
 
 Every version has a section in `godot/README.md`, notes in `PROGRESS.md` and an entry with a picture in `REVIEW.md`.
 
@@ -64,6 +65,8 @@ game step).
   "Goods still on the old daily sum show what was left").
 
 ## Not done, or only in part
+- L1c: the white outline is round the building's own shape but thinner and fainter than in your picture, and hard to
+  see on small stalls from high up. Side by side: `docs/progress/live-goods/L1c-side-by-side.jpg`.
 - L3: the boat is still drawn at its old mooring, not at the berth it uses; no "no way out" line on the card.
 - L5: the Production screen's fish graph still shows the daily sum.
 - U2: material loads use the town's carts, mules and two porters but do not yet come out of the daily carrying
@@ -74,6 +77,8 @@ game step).
   you are ready.
 
 ## Questions for you (tick one)
+0. **The arrows (L1c):** are they now what was agreed?  [ ] yes  [ ] closer, but: ____
+   ![arrows](../docs/progress/live-goods/L1c-side-by-side.jpg)
 1. **Is live fish fun, and does it feel fair?** (Test tools, "Live fish: off" to turn it on; right-click fish to watch it.)
    [ ] yes, keep it on  [ ] yes, but tune it first  [ ] not yet
    ![loads](../docs/progress/live-goods/L5-1-a-load-leaves-the-boat.png)

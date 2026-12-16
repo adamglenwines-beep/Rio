@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.228 · Live fish on"
+const VERSION := "v1.229 · Arrows like the agreed picture"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11156,6 +11156,34 @@ func _arrow_shots(dir: String) -> void:
 				for fr in 10:
 					await get_tree().process_frame
 				get_viewport().get_texture().get_image().save_png(dir + "fish-store-%d.png" % int(d))
+	# live goods L1c: what the drawing does with the ways, and a slow (yellow) trip
+	var c_lines: Array = view.last.get("lines", [])
+	var links := PackedStringArray()
+	for ln in c_lines:
+		var p0: PackedVector2Array = ln.path
+		if p0.size() >= 2:
+			links.append("%.1f m door link, %.1f m at the end" % [p0[0].distance_to(p0[1]), p0[p0.size() - 1].distance_to(p0[p0.size() - 2])])
+	out.append("L1c: fish ways %d, drawn %d, chevrons %d, heads %d, buildings outlined on their own shape %d; the first and last links of each way: %s" % [c_lines.size(), (view.last.get("drawn", []) as Array).size(), (view.last.get("chevrons", []) as Array).size(), (view.last.get("heads", []) as Array).size(), int(view.last.get("outlined", 0)), "; ".join(links)])
+	var slow_at = null
+	var slow_key := ""
+	for key2 in ["clay", "stone", "wood", "pottery", "lemons", "fish"]:
+		if slow_at != null:
+			break
+		Track.good = ""
+		Track.toggle(key2)
+		view.build()
+		for ln in view.last.lines:
+			if not bool(ln.get("sea", false)) and Track.pace_of(float(ln.get("effort", 0.0))) != "quick" and (ln.path as PackedVector2Array).size() >= 2:
+				var pp: PackedVector2Array = ln.path
+				slow_at = pp[pp.size() / 2]
+				slow_key = "%s, effort %.0f, %s" % [key2, float(ln.effort), Track.pace_of(float(ln.effort))]
+				break
+	if slow_at != null:
+		cam.set_view({"target": Vector3((slow_at as Vector2).x, field.height((slow_at as Vector2).x, (slow_at as Vector2).y), (slow_at as Vector2).y), "yaw": 200.0, "pitch": -50.0, "dist": 80.0, "fov": 50.0})
+		for fr in 12:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(dir + "slow.png")
+	out.append("L1c: a slow trip: %s" % (slow_key if slow_key != "" else "none found in this town"))
 	# live goods L1b: the marks as badges, from a normal height, and the food panel with no, some and all foods
 	Track.good = ""
 	Track.toggle("fish")

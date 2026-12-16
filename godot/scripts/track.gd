@@ -391,6 +391,101 @@ static func trip_words(good_name: String, place: String, effort: float, climb_sh
 	return t if why.is_empty() else t + ", " + " ".join(why)
 
 
+## Live goods L1c (v1.229): round each bend of a way with a small curve, so the line has no sharp points, steps or
+## overlaps. Each corner is cut at most `r` metres back along both of its stretches (never more than `share` of either,
+## so the curve stays inside the lane) and filled with `steps` points of a gentle curve. The same corner always rounds
+## the same way, so lines along one stretch still join.
+static func round_corners(path: PackedVector2Array, r: float, steps := 4, share := 0.45) -> PackedVector2Array:
+	if path.size() < 3:
+		return path
+	var out := PackedVector2Array([path[0]])
+	for i in range(1, path.size() - 1):
+		var a := path[i - 1]
+		var v := path[i]
+		var b := path[i + 1]
+		var din := (v - a)
+		var dout := (b - v)
+		if din.length() < 0.01 or dout.length() < 0.01 or din.normalized().dot(dout.normalized()) > 0.985:
+			out.append(v)
+			continue
+		var c := minf(r, minf(din.length() * share, dout.length() * share))
+		var p0 := v - din.normalized() * c
+		var p2 := v + dout.normalized() * c
+		for k in steps + 1:
+			var t := float(k) / float(steps)
+			out.append(p0.lerp(v, t).lerp(v.lerp(p2, t), t))           # a quadratic curve from p0 round v to p2
+	out.append(path[path.size() - 1])
+	return out
+
+
+## Live goods L1c: a short link from a door to the lane at either end is not drawn as its own stub; the line starts or
+## ends where the way meets the lane. `most` = the longest link left out. Never shortens a way to nothing.
+static func drop_door_links(path: PackedVector2Array, most: float) -> PackedVector2Array:
+	var p := path
+	if p.size() >= 4 and p[0].distance_to(p[1]) <= most:
+		p = p.slice(1)
+	if p.size() >= 4 and p[p.size() - 1].distance_to(p[p.size() - 2]) <= most:
+		p = p.slice(0, p.size() - 1)
+	return p
+
+
+## Live goods L1c: cut a way `at` metres along it; returns the part before.
+static func cut(path: PackedVector2Array, at: float) -> PackedVector2Array:
+	var out := PackedVector2Array([path[0]])
+	var run := 0.0
+	for i in path.size() - 1:
+		var seg := path[i].distance_to(path[i + 1])
+		if run + seg >= at:
+			out.append(path[i].lerp(path[i + 1], clampf((at - run) / maxf(seg, 0.0001), 0.0, 1.0)))
+			return out
+		out.append(path[i + 1])
+		run += seg
+	return out
+
+
+static func length_of(path: PackedVector2Array) -> float:
+	var n := 0.0
+	for i in path.size() - 1:
+		n += path[i].distance_to(path[i + 1])
+	return n
+
+
+## Live goods L1c: the chevrons evenly along each whole way, not restarted on each stretch: one every `every` metres,
+## moved to the left of its way like its ribbon. Lines that share a stretch share its chevrons. Returns [{at, dir, w, sea, pace}].
+static func chevrons_along(lines: Array, rib: Array, every: float) -> Array:
+	var wide := {}
+	for r in rib:
+		wide[_seg_key(r.a, r.b, bool(r.sea))] = r
+	var out := []
+	var grid := {}
+	for ln in lines:
+		var path: PackedVector2Array = ln.path
+		var sea := bool(ln.get("sea", false))
+		var t := every * 0.5
+		var run := 0.0
+		for i in path.size() - 1:
+			var seg := path[i].distance_to(path[i + 1])
+			if seg < 0.001:
+				continue
+			var d := (path[i + 1] - path[i]) / seg
+			var r = wide.get(_seg_key(path[i], path[i + 1], sea))
+			while t <= run + seg:
+				var at := path[i] + d * (t - run)
+				if r != null:
+					var c: Vector2 = at + Vector2(d.y, -d.x) * float(r.off)
+					var gk := str(c.snapped(Vector2(every * 0.5, every * 0.5)))
+					var near := false
+					for o in grid.get(gk, []):
+						near = near or ((o.at as Vector2).distance_to(c) < every * 0.45 and (o.dir as Vector2).dot(d) > 0.7)
+					if not near:
+						var ch := {"at": c, "dir": d, "w": float(r.w), "sea": sea, "pace": str(r.pace)}
+						out.append(ch)
+						(grid.get_or_add(gk, []) as Array).append(ch)
+				t += every
+			run += seg
+	return out
+
+
 ## Live goods L1: from the town's store (or heap) to each workshop, what it used that day. `way` finds the
 ## path along the lanes from one point to another.
 static func input_hauls(spot: Vector2, users: Array, way: Callable) -> Array:

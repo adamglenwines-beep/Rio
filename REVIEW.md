@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.229 | Arrows like the agreed picture | Right-click fish (or clay, stone) on the top bar and compare with the target. Pictures from a scripted game (`--arrowshots`). | `docs/progress/live-goods/L1c-side-by-side.jpg` |
 | v1.228 | Live fish on | Live fish is on by default now. Right-click fish to watch boats land, loads walk and families shop. Checked by scripted games side by side (`--l6test`), not by clicks. Off: Test tools, "Live fish: on". | (pictures of v1.226) |
 | v1.227 | Materials carried to the house | Approve an upgrade; right-click stone on the top bar: arrows and loads to the house; its card counts what has come and has Call it off. Checked in a scripted game (`--u2test`), approval by the game's call. | `docs/progress/live-goods/U2-materials-arriving.png` |
 | v1.226 | See live fish happen | With Live fish on (Test tools), right-click fish: loads move along the lanes with their badge; the marks count what is there now. Pictures from a scripted day (`--l5test`). | `docs/progress/live-goods/L5-*.png` |
@@ -215,6 +216,15 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.229 · Arrows like the agreed picture
+![side by side](docs/progress/live-goods/L1c-side-by-side.jpg)
+- **What changed:** thinner lines with a visible pale edge, rounded bends, even chevrons, one straight head stopping
+  outside the building, no door-link stubs, the white outline on the building itself, a least width from high up.
+- **Claude's read, by looking:** much nearer the target. The white outline is thinner and fainter than in the target and
+  hard to see on small stalls from high up. The dockhouse's dark placeholder box still hides part of the head there.
+- **Only you can judge:** is it now what was agreed?
+- **Verdict:**
 
 ## v1.228 · Live fish on
 - **What changed:** the live fish switch is on. Off and on side by side over 30 days: the same families fed (89 of 89),

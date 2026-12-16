@@ -2620,6 +2620,27 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.229 · Arrows like the agreed picture (16 Dec 2026; live goods plan, L1c)
+Adam saw the v1.218 arrows and said they differ from what was agreed (`docs/progress/live-goods/arrow-look-green.jpg`;
+what he saw: `arrow-wrong-adam-16dec.jpg`). Drawing only; the routes, colours and joining rules are as before.
+- **Thinner** lines (a maker's own about 0.2 m, a joined one up to 0.42 m) with a **pale edge you can see** and a faint
+  dark outline, and a clear gap of ground between the two ways.
+- **Smooth corners:** each bend is rounded with a small curve inside the lane (at most 1.2 m back, never more than 45% of
+  either stretch); the line still follows the lane.
+- **Chevrons** small and dark, every 1.5 m along each whole way, not restarted on each stretch.
+- **One straight head** that stops 0.35 m outside the building or stall it points into, on the ground; the line stops at
+  the back of the head; the head is shorter when the last stretch is short.
+- **No stubs:** the stubs were the short links from a door to the lane at either end of a way (most of them 1.3 to 3.5 m);
+  a link of 3.5 m or less is no longer drawn. No trip is left out: it starts or ends where it meets the lane.
+- **The white outline** is now round the building's own shape (an outline shell on its model), not a box on the ground;
+  a building with no model keeps the ground outline.
+- **From high up** every size grows with the camera's distance (from 60 m, at most 2.2 times), so the lines are still seen,
+  and the two ways never touch. The lines are made again when the zoom changes a step.
+- **Rules:** `Track.round_corners`, `drop_door_links`, `cut`, `chevrons_along` in `scripts/track.gd`; drawing in
+  `scripts/track_view.gd`; numbers in `data/track.json`.
+- **Pictures:** `docs/progress/live-goods/L1c-side-by-side.jpg` (the target, what Adam saw, the same view now, from high up,
+  and a slow trip).
+
 ## v1.228 · Live fish on (16 Dec 2026; live goods plan, L6)
 - **Live fish is switched on** (`data/live_fish.json` "on": true; Test tools "Live fish" or `--nolivefish` turns it off).
   The same scripted games with it off and on, 30 days each: two towns and three towns, 89 of 89 families fed in both,

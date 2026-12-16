@@ -4068,3 +4068,27 @@ graph, and a resource chain template he drew and locked), then asked for both in
   "along every road", or the scripted town would stop growing).
 - **Decided without asking:** turned the switch on, as the plan says to when every fish is counted and the tests pass.
 - **Where the run is:** every chunk ticked or marked; the handoff is `claude/handoff-2026-12-16-live-goods-run.md`.
+
+### v1.229 · Arrows like the agreed picture (live goods L1c, added by Adam on 16 Dec)
+- **Order:** Adam added L1c "before L6" while the run was going; it was found when L6 had already been published (the
+  re-read rule came in the same push). It was done next, as its own version.
+- **The stubs' cause:** the short links from a house's or stall's door to the lane at either end of a way (most 1.3 to
+  3.5 m, measured in the picture run); links of 3.5 m or less are no longer drawn. No trip is left out.
+- **Checked by looking at `docs/progress/live-goods/L1c-side-by-side.jpg`:**
+  - Thinner, a joined line a little thicker: **yes**.
+  - Seen from high up, without the two ways touching: **yes** (sizes grow with the camera's distance).
+  - A pale edge you can see, a faint dark outline, a clear gap between the two ways: **yes** at normal height; from high up
+    the gap is narrow but there.
+  - Smooth corners inside the lane, no sharp points, steps or overlaps: **yes** at the bends; at the junction by the
+    dockhouse **yes**.
+  - More chevrons, evenly spaced along the whole route, small and dark: **yes**.
+  - One whole straight head, stopping just outside the building and pointing into it, on the ground, never on a roof:
+    **yes** (dockhouse, fish stall, the potter's house); part of the dockhouse's head is hidden by its dark placeholder box.
+  - No odd stubs: **yes**.
+  - The white outline round the building's shape as seen on screen: **yes, in part**: round the dockhouse, thinner and
+    fainter than the target; not visible on the small stalls from high up (first try: 0.12 m too thin; second: 0.35 m).
+  - Both ways on one lane, a bend, a join, a slow (yellow) trip: **yes** (clay to the potter, effort 178, slow).
+  - Badges on moving loads beside the new lines and round the bends: **not checked by picture** (they ride on the way
+    as found, not the rounded one; close to it).
+- **Tests:** `live_arrows_test` 27, `track_test` 47, all rule tests 0 failed.
+- **Where the run is:** every chunk ticked or marked; the handoff is written.
