@@ -95,8 +95,34 @@ static func band_of(wealth: float) -> String:
 ## R3 (v1.175, Adam: "open ground"): `piazzas` (optional; see piazzas_of) are open ground to walk and carry
 ## across. Each adds places to stand on its paving (its middle and round its edge), joined to each other
 ## straight across and to every lane point that comes to its edge. It is not a lane: nothing is planned from it.
+var _graphs := {}                     # F3 (speed plan): the lane graphs built lately, by what they were built from
+var _graph_order := []
+static var graph_keep := true          # F3: off = the graph is built again every time, as before
+
+
 func set_lanes(lanes: Array, piazzas := []) -> void:
 	ready()
+	var gkey := 0
+	if graph_keep:
+		gkey = hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort])
+		if _graphs.has(gkey):                                 # F3: the same lanes and piazzas as a graph built lately: use it again
+			var g: Array = _graphs[gkey]
+			_p = g[0]
+			_y = g[1]
+			_nb = g[2]
+			_net = g[3]
+			_pz = g[4]
+			_piazzas = g[5]
+			return
+	_set_lanes_build(lanes, piazzas)
+	if graph_keep:
+		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas]
+		_graph_order.append(gkey)
+		while _graph_order.size() > 6:
+			_graphs.erase(_graph_order.pop_front())
+
+
+func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []

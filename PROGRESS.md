@@ -4323,3 +4323,14 @@ new branches are not allowed from here), not `run/draw-D1`.
   under half. A function change 0.5 to 0.6 s (2.1 s before F1).
 - **Still drawn every day:** the buildings when an outpost or a stall's stock changes (their key holds the whole state),
   the houses and lanes (small). Partial redraws near one changed house were not needed for the target and were not done.
+
+### v1.240 · Speed: the families' day, faster (F3)
+- **What:** README v1.240: the lane graph is built once and kept while its lanes and piazzas are the same.
+- **Gain (cloud, headless):** the families' turn 108 to 85 ms a rebuild (the second town's trades 10 to 3 ms, the first's
+  55 to 47 ms, the needs 37 to 30 ms); an ordinary end of day 757 to 643 ms; **30 days of play from the day-100 save:
+  57.6 s to 22.0 s with two towns, 65.8 s to 24.3 s with three** (F2 and F3 together against v1.238).
+- **The same game:** over those 30 days, two and three towns, coin, stock, families, levels and goods are the same to
+  the last coin and fish; only the carriers' and the game's clocks differ, by thousandths of a second, because that run
+  lets real frames pass between days. The 30-day scripted game (no real frames) is byte for byte the same.
+- **Not done:** keeping way-finding between days for the trades' carriers, and the rest of the trades (47 ms) were not
+  taken further: the day is already under half a second.

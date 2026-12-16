@@ -4616,3 +4616,14 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Switch:** Test tools, "Draw only what changed: on" (data/play.json `redraw_skip`); `--noredrawskip` for a run.
 - **`--redrawcheck`:** after every rebuild, every step is drawn again with nothing skipped, at once, and the two results
   (meshes, every child's place, the maps, the houses' doors) compared; any difference is printed.
+
+## v1.240 · Speed: the families' day, faster (17 Dec 2026; speed plan F3)
+- **Measured first** (`--f3time`, the two-town scripted game at day 100, one rebuild, cloud): getting the town's data
+  2 ms, the first town's trades 55 ms, the second's 10 ms, the families' needs (`Households.step`) 37 ms, the rest 3 ms:
+  about 110 ms a rebuild (an end of day has two rebuilds). Before the families' turn: clearing plots and the water line
+  17 to 24 ms, settling 4 ms.
+- **The lane graph is kept:** every town's trades and the needs built the whole walking graph of the lanes again each
+  time (three times a rebuild with two towns). `Households.set_lanes` now keeps the last six graphs it built, by the
+  lanes, piazzas and walking numbers they came from, and uses one again when they are the same (a graph is never changed
+  once built). `Households.graph_keep = false` builds them every time, as before.
+- **Not needed:** "one town a frame" (L in `claude/speed-review.md`): a day is well under half a second in the cloud now.

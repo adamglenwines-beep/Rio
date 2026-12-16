@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.240 | Speed: the families' day, faster | The lanes' walking graph is kept between days. With F2: 30 days of play 2.6 times faster in the cloud, the same game. | (no picture) |
 | v1.239 | Speed: draw only what changed | After each change, the parts of the town that did not change are not drawn again. An ordinary end of day 0.76 s instead of about 2 s (cloud). Off: Test tools, "Draw only what changed". | (no picture: the town looks the same; a check compares) |
 | v1.238 | Speed: quick fixes | Changing a function, dragging the approve brush with families waiting and a one-point road no longer rebuild needlessly. The game plays the same. `--speedtest=<slot>` times the freezes. | (no picture: timings in PROGRESS.md) |
 | v1.237 | Shade under the roof edges | A narrow warm-dark line under every roof and a soft fade, along the slope on gables. Off: Test tools, "Roof edge shade". | `docs/progress/e1/E1-gable-16.jpg` |

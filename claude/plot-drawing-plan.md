@@ -290,7 +290,7 @@ not worth a chunk. Drawing the picture is under 2% of the frozen time.
   - **A switch**, "Draw only what changed: on / off", in Test tools, on. Off = everything redrawn every time, as now.
   - *Done when* the check finds no difference, and an ordinary day costs well under half of what it did.
 
-- [ ] **F3 · The families' day, faster**
+- [x] v1.240 **F3 · The families' day, faster**
   - Find out first which parts cost the most (`Trades.work` for each town, `house_efforts`, settling, the panels) and write it down.
     Then fix the top ones: way-finding kept until lanes, houses or buildings change; nothing worked out twice; no search through every
     house for every family.
