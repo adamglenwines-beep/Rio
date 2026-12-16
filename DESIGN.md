@@ -435,6 +435,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
+- **Houses are built bigger (v1.222).** An approved upgrade is paid at once, then takes about a game day: scaffolding
+  stands round the house, the family lives on at its old level, and the new level and height show when the work ends.
+  (From U2 the work waits until its materials have been carried there.)
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).

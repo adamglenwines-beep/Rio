@@ -24,6 +24,7 @@
    "chapel": "chapel",
    "dock": "dock",
    "pier": "pier",
+   "breakwall": "breakwall",
    "slipway": "slipway",
    "dockhouse": "dockhouse",
    "market_stall": "fish_stall",

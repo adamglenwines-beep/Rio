@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.222 | Scaffolding on upgrades | Approve a ready house (its card, Upgrade): scaffolding at once, the old level while it stands, the new level and height about a day later. Reached by the game's own approve call in a scripted game (`--u1test`), not by clicks on the card. Also mends v1.221: the Breakwall card now has a picture. Off: building_works.json "on": false. | `docs/progress/live-goods/U1-*.png` |
 | v1.221 | Stone breakwalls | **Reached through the real menu by input events** (`--l4test`: Build, Harbour, Breakwall, clicks on the shore and two corners, Backspace, Enter; a save and a load). Draw an L from the shore: grey boxes; boats keep off it. A wall that would shut the harbour is refused. Take it away with Delete. | `docs/progress/live-goods/L4-*.png` |
 | v1.220 | Plots suggested only when asked | **Reached through the real screen by input events** (`--p1test`: Roads and two clicks, Change plots, Suggest plots, a drag, a click on a plot and Approve, a second road, a save and a load). Draw a road: no plots. Change plots, Suggest plots, drag along one side: plots there only. Off: Test tools, "Suggest plots: when asked". | `docs/progress/live-goods/P1-*.png` |
 | v1.219 | One picture, one number | Right-click fish on the top bar: each mark is the picture and one number, red when something is wrong. Hover food on the top bar for the new panel. Pictures from a scripted game (`--arrowshots`), the panel opened by the mouse moving over food. | `docs/progress/live-goods/L1b-*.png` |
@@ -208,6 +209,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.222 · Scaffolding on upgrades
+![before, during, after](docs/progress/live-goods/U1-before-during-after.png)
+- **What changed:** an approved upgrade is paid at once and takes about a game day; scaffolding stands round the house
+  on its open walls; the family lives on at its old level; then the new level and height show at once.
+- **Claude's read:** works through a save in the middle. The three houses in the picture were still new-house building
+  sites in the scripted game, so "before" shows their footings; on a finished house the scaffolding stands round it.
+  The late-picture fault (the new height a redraw late) is mended.
+- **Only you can judge:** is a day of building about right, and should the family stay in the house?
+- **Off:** building_works.json "on": false.
+- **Verdict:**
 
 ## v1.221 · Stone breakwalls
 ![breakwall](docs/progress/live-goods/L4-breakwall.png)

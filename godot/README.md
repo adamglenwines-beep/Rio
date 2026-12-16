@@ -2620,6 +2620,22 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.222 · Scaffolding on upgrades (16 Dec 2026; live goods plan, U1)
+Adam: "when a house is clicked approved, it gets scaffolding and the required resources must be transported to it."
+This chunk is the scaffolding and the building time; carrying the materials is U2.
+- **What you see:** approve an upgrade and scaffolding goes up round the house at once, on the walls open to the air
+  (not on a wall shared with a neighbour). The house keeps its look inside it. About a game day later the scaffolding
+  comes down and the house shows its new level and height straight away, in the same redraw (before, the new height
+  often showed only a redraw later).
+- **The family** goes on living and working there and counts as its old level until the work is done.
+- **Paying:** as before, when you approve; refused with the reason if the town is short. Approving again while the work
+  stands does nothing.
+- **The card** says "Being made bigger: about 5 hours left".
+- **Rules:** `scripts/building_works.gd` (class `BuildingWorks`), numbers in `data/building_works.json` (on = false: a
+  house moves up at once, as before). Saved; a plot that moves a little keeps its work.
+- **Cost:** ten houses' scaffolding put up at once took about 10 ms here (189 pieces).
+- **Test:** `--play --freshstart --freshquiet --u1test` under xvfb.
+
 ## v1.221 · Stone breakwalls (16 Dec 2026; live goods plan, L4)
 Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now".
 - **What you see:** Build menu, Harbour, **Breakwall**. Click a start on the shore (or on the end of a breakwall), then

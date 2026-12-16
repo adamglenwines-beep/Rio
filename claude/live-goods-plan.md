@@ -184,7 +184,7 @@ useful by themselves.
   - *Done when* an L-shaped wall is drawn by real clicks in a test, every kind of boat sails round it, a wall that would
     shut the harbour is refused with its reason, and it survives a save and load.
 
-- [ ] **U1 · Scaffolding when an upgrade is approved** (Adam, 15 and 16 Dec; not behind the switch)
+- [x] **U1 · Scaffolding when an upgrade is approved** (Adam, 15 and 16 Dec; not behind the switch)
   - Adam: "when a house is clicked approved, it gets scaffolding and the required resources must be transported to it."
     U1 is the scaffolding and the building time. U2 is the carrying.
   - **On approval**: scaffolding goes up round the house at once, using the pieces new houses already have

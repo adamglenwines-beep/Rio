@@ -161,6 +161,10 @@ static var keep_clear := true                # v1.57: no house is built where a 
 var blocked := 0                             # how many plots are left empty for that reason
 var home_short := {}                         # G7: town id -> why the next family cannot be housed (materials)
 var upgrade_short := {}                      # G7: town id -> why a family ready to move up is waiting
+var _works_done := {}                        # U1: houses whose work finished in this look at the families
+var works_node: Node3D = null                # U1: the scaffolding round houses being made bigger
+var _works_sig := ""
+var works_ms := 0
 var level_log: Array = []                    # G8: each town level reached, in words (for the scripted game)
 var upgrades_today := {}                     # G7: town id -> families moved up since the last rent day
 var approval_by := {}                        # G6: town id -> Approval.score() result
@@ -335,18 +339,7 @@ func refresh(replan := true) -> void:
 			_settler_stage = true
 		plots.houses = settled.houses
 		_empty = settled.empty
-		var per := int(Play.cfg.levels_show.storey_per_level)   # G7: a house gains a storey with each level its families reach
-		if per > 0:
-			for h in plots.houses:
-				if h.kind != "annex":
-					var lv := int(hh.get("house_level", {}).get(house_id(h), 1))
-					h["level"] = lv
-					if bool(Play.cfg.levels_show.get("level_is_storeys", false)):   # H1: house level = storeys minus 1
-						h.floors = mini(lv + 1, int(Play.cfg.levels_show.max_floors))
-					else:
-						h.floors = mini(int(h.floors) + (lv - 1) * per, maxi(int(h.floors), int(Play.cfg.levels_show.max_floors)))
-					if lv >= int(Households.cfg.shows.get("grand_from", 99)):
-						h["grand"] = true
+		_level_floors()
 	elif Growth.on:
 		var cap := Callable()
 		if Households.on:                                       # family floors follow household level (v1.54)
@@ -371,7 +364,11 @@ func refresh(replan := true) -> void:
 				h["near"] = near_dists(h.m)
 		use_counts = Uses.assign(plots.houses, plots.lines)
 		_fz = FreezeLog.part("houses", _fz)
+		var lv_before := str(households.house_levels) if households != null else ""
 		_households_turn()
+		if households != null and str(households.house_levels) != lv_before:   # U1: a house moved up in this look
+			_level_floors()
+			_floors()
 	else:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
@@ -393,6 +390,7 @@ func refresh(replan := true) -> void:
 	_draw_empty()
 	_fz = FreezeLog.part("houses", _fz)
 	_draw_boats()
+	_draw_works()                                            # U1
 	services_changed()
 	_fz = FreezeLog.part("buildings", _fz)
 	if OS.get_cmdline_user_args().has("--timing"):
@@ -3197,6 +3195,8 @@ func approve_upgrade(id: String) -> String:
 	upgrade_short.erase(tid)
 	Upgrades.approve(id)
 	refresh(false)
+	if BuildingWorks.has(id):                                # U1: paid; the builders are at work
+		return ""
 	if Upgrades.ready.has(id) or upgrade_short.has(tid):
 		return str(upgrade_short.get(tid, "It could not move up."))
 	return ""
@@ -5156,6 +5156,7 @@ func _households_turn() -> void:
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
 	Upgrades.end()
+	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
 	fams_by = {}
 	town_sum = {}
@@ -8439,6 +8440,7 @@ func _process(delta: float) -> void:
 ## The wait follows how well the families already there are served (play.gd).
 func _play_tick(delta: float) -> void:
 	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
+	works_tick(delta * speed / float(Coin.cfg.rent.every_seconds))   # U1: the builders work by the game's clock
 	if Coin.day_due(delta * speed):                           # rent day (v1.60): every town does its own sums (F1)
 		FreezeLog.cause("end of day")
 		for tid in Towns.ids():
@@ -8797,10 +8799,116 @@ func drop_house_level(id: String) -> String:
 	return ""
 
 
+## G7: a house gains a storey with each level its families reach. U1 (v1.222): worked out again right after the
+## families' look, so a house that has just moved up shows its new height in the same refresh, not the next one.
+var _floors_base := {}                       # U1: a house's storeys before its level was added (plot id -> floors)
+func _level_floors() -> void:
+	var per := int(Play.cfg.levels_show.storey_per_level)
+	if per <= 0:
+		return
+	for h in plots.houses:
+		if h.kind == "annex":
+			continue
+		var id := house_id(h)
+		var lv := int(hh.get("house_level", {}).get(id, 1))
+		if households != null and Households.ladder():
+			lv = int(households.house_level_of(id))
+		if not h.has("floors_base"):
+			h["floors_base"] = int(h.floors)
+		h["level"] = lv
+		if bool(Play.cfg.levels_show.get("level_is_storeys", false)):   # H1: house level = storeys minus 1
+			h.floors = mini(lv + 1, int(Play.cfg.levels_show.max_floors))
+		else:
+			h.floors = mini(int(h.floors_base) + (lv - 1) * per, maxi(int(h.floors_base), int(Play.cfg.levels_show.max_floors)))
+		if lv >= int(Households.cfg.shows.get("grand_from", 99)):
+			h["grand"] = true
+
+
+## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
+## Returns whether the family moves up now (only when the works are switched off).
+func _works_start(hid: String, level: int, tid: int) -> bool:
+	if not Play.on or not BuildingWorks.on():
+		return true
+	BuildingWorks.start(hid, level, tid)
+	Upgrades.ready.erase(hid)
+	return false
+
+
+## U1: time passes for the builders; a house whose work is done moves up at once (one refresh).
+func works_tick(days: float) -> void:
+	if not Play.on or not BuildingWorks.on() or BuildingWorks.list.is_empty():
+		return
+	if not BuildingWorks.tick(days).is_empty():
+		FreezeLog.cause("a house made bigger")
+		refresh(false)
+
+
+## U1: after the families were looked at: the finished works go, so their scaffolding comes down.
+func _works_after() -> void:
+	for id in _works_done:
+		BuildingWorks.finish(str(id))
+	_works_done = {}
+
+
+## U1: scaffolding round each house being made bigger, on its walls open to the air (not a wall it shares).
+func _draw_works() -> void:
+	var sig := str(BuildingWorks.version) + "/" + str(BuildingWorks.list.keys()) + "/" + str(show_houses)
+	if sig == _works_sig:
+		return
+	_works_sig = sig
+	var t0 := Time.get_ticks_usec()
+	if works_node != null:
+		works_node.queue_free()
+		works_node = null
+	if BuildingWorks.list.is_empty() or not show_houses:
+		return
+	works_node = Node3D.new()
+	works_node.name = "BuildingWorks"
+	add_child(works_node)
+	var W: Dictionary = BuildingWorks.cfg
+	var bay := float(W.bay_m)
+	for h in plots.houses:
+		if str(h.get("kind", "")) == "annex" or not BuildingWorks.has(house_id(h)):
+			continue
+		var poly: Array = h.poly
+		var faces: Array = h.get("faces", [])
+		var y0 := float(h.get("floor_y", height((h.m as Vector2).x, (h.m as Vector2).y)))
+		var top := float(h.floors) * float(W.storey_m)
+		var c: Vector2 = h.c
+		for e in poly.size():
+			if e < faces.size() and str(faces[e]) == "party":
+				continue                                          # a wall shared with the neighbour: no scaffolding there
+			var a: Vector2 = poly[e]
+			var b: Vector2 = poly[(e + 1) % poly.size()]
+			var len := a.distance_to(b)
+			if len < bay * 0.8:
+				continue
+			var d := (b - a).normalized()
+			var out := Vector2(-d.y, d.x)
+			if out.dot((a + b) * 0.5 - c) < 0.0:
+				out = -out
+			var bays := maxi(1, int(floor(len / bay)))
+			var start := a + d * (len - bays * bay) * 0.5 + out * float(W.off_m)
+			var lift := 0.0
+			while lift < top - 0.5:
+				for k in bays:
+					PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * k, y0 + lift, start.y + d.y * bay * k), rad_to_deg(atan2(-d.y, d.x)), "Bay")
+				PropKit.add(works_node, "site_scaffold", Vector3(start.x + d.x * bay * (bays - 1), y0 + lift, start.y + d.y * bay * (bays - 1)), rad_to_deg(atan2(-d.y, d.x)), "End")
+				lift += float(W.lift_m)
+	works_ms = int((Time.get_ticks_usec() - t0) / 1000)
+
+
 ## A family is ready to move up a level (G7): its town pays the level's materials from its
 ## stock, or the family waits. `upgrade_short` keeps what each town is waiting for, for the panels.
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
+	var hid := str(fam.house)
+	if Play.on and BuildingWorks.on() and BuildingWorks.has(hid):   # U1: being made bigger
+		if BuildingWorks.done(hid):
+			_works_done[hid] = true                              # the work is finished and paid for: the family moves up now
+			return true
+		Upgrades.ready.erase(hid)                                # not ready again while the builders are at work
+		return false
 	if not Upgrades.may(str(fam.house), level):              # M6: nothing moves up until the player approves the house
 		if fam.has("house_families"):                          # overnight 1: the whole house is ready
 			Upgrades.ready[str(fam.house)].n = int(fam.house_families)
@@ -8820,7 +8928,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
 	if (cost.is_empty() and fc.is_empty()) or not Towns.on:
 		fleet_upgraded(tid, fn, level)
-		return true
+		return _works_start(hid, level, tid)
 	var b := Towns.book(tid)
 	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0)) if Households.ladder() else 0   # overnight 1: the builders' wages, once per house
 	coin += int(fc.get("coin", 0))
@@ -8837,7 +8945,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
 		upgrade_short.erase(tid)
 		fleet_upgraded(tid, fn, level)
-		return true
+		return _works_start(hid, level, tid)
 	upgrade_short[tid] = ("A house is ready for level %d, but %s." if Households.ladder() else "A family is ready for level %d, but %s.") % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
 	return false
 
@@ -9513,6 +9621,7 @@ func _sync_houses() -> void:
 			h.key += h.use.left(1)
 		if Households.on:
 			h.key += "w" + (h.wealth as String).left(1)
+		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
 		if Play.on:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently

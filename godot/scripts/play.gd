@@ -123,6 +123,7 @@ static func follow_plots(moved: Dictionary) -> void:
 	stone_of = rekey(stone_of, moved)
 	Upgrades.approved = rekey(Upgrades.approved, moved)
 	Upgrades.ready = rekey(Upgrades.ready, moved)
+	BuildingWorks.rekey(moved)                                # U1: a house being made bigger keeps its work
 
 
 ## R1 (v1.173): keep the store of fixed plots in step with the approvals. Every approved plot of the plan

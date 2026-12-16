@@ -511,6 +511,16 @@
       "shows": "PLACEHOLDER: the dock picture, mirrored",
       "from": "PLACEHOLDER: copied from the dock icon (plan H1)"
     },
+    "breakwall": {
+      "file": "res://ui/icons/breakwall.png",
+      "master": "godot/ui/icons/master/breakwall.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "PLACEHOLDER: the dock picture with a grey stone L drawn over its water",
+      "from": "PLACEHOLDER: drawn over the dock icon (live goods L4)"
+    },
     "piazzetta": {
       "file": "res://ui/icons/piazzetta.png",
       "master": "godot/ui/icons/master/piazzetta.png",

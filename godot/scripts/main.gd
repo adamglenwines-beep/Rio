@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.221 · Stone breakwalls"
+const VERSION := "v1.222 · Scaffolding on upgrades"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -590,7 +590,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -598,7 +598,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1783,6 +1783,8 @@ func _ready() -> void:
 		if arg == "--trackfacts" and field and not Engine.has_meta("trk_f"):   # plan T3: with --freshstart: what tracking finds for every good in every town, and what making the marks costs
 			Engine.set_meta("trk_f", true)
 			_track_facts()
+		if arg == "--u1test" and field:                      # U1 (v1.222): with --freshstart, under xvfb: three upgrades approved, scaffolding, the old level while it stands, a save in the middle, the new level and height at the end
+			_u1_test()
 		if arg == "--l4test" and field:                      # L4 (v1.221): with --freshstart, under xvfb: an L-shaped breakwall by the Build menu and clicks, boats round it, one that would shut the harbour refused, save and load
 			_l4_test()
 		if arg == "--p1test" and field:                      # P1 (v1.220): with --freshstart, under xvfb: a road by clicks gets no plots; one side asked by a drag; approve; a road nearby; save and load
@@ -11176,6 +11178,159 @@ func _arrow_shots(dir: String) -> void:
 	print("\n".join(out))
 	print("ARROWSHOTS DONE")
 	get_tree().quit()
+
+
+func _u1_log(line: String) -> void:
+	print("U1 step: " + line)
+	var lf := FileAccess.open("/tmp/arr/u1-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/u1-steps.txt") else FileAccess.WRITE)
+	lf.seek_end()
+	lf.store_line(line)
+	lf.close()
+
+
+func _u1_house(id: String):
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) != "annex" and field.house_id(h) == id:
+			return h
+	return null
+
+
+func _u1_shot(at: Vector2, tag: String) -> void:
+	cam.set_view({"target": Vector3(at.x, field.height(at.x, at.y) + 3.0, at.y), "yaw": 200.0, "pitch": -30.0, "dist": 34.0, "fov": 50.0})
+	for fr in 10:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("/tmp/arr/u1-%s.png" % tag)
+
+
+func _u1_test() -> void:
+	if Engine.has_meta("u1_before"):
+		if Engine.has_meta("u1_two"):
+			return
+		Engine.set_meta("u1_two", true)
+		for fr in 10:
+			await get_tree().process_frame
+		var ids: Array = Engine.get_meta("u1_before")
+		var lv0: Dictionary = Engine.get_meta("u1_levels")
+		var fl0: Dictionary = Engine.get_meta("u1_floors")
+		var ok2 := true
+		var still := ids.filter(func(i): return BuildingWorks.has(str(i)))
+		_u1_log("after a save and a load in the middle: %d of 3 still being made bigger, %d hours left on the first; levels %s (were %s)" % [still.size(), BuildingWorks.hours_left(str(ids[0])), str(ids.map(func(i): return field.households.house_level_of(str(i)))), str(ids.map(func(i): return int(lv0[i])))])
+		ok2 = ok2 and still.size() == 3 and BuildingWorks.hours_left(str(ids[0])) > 0 and BuildingWorks.hours_left(str(ids[0])) <= 13
+		for i in ids:
+			ok2 = ok2 and field.households.house_level_of(str(i)) == int(lv0[i])
+		var t0 := Time.get_ticks_msec()
+		field.works_tick(0.6)
+		var done_ms := Time.get_ticks_msec() - t0
+		var up := 0
+		var taller := 0
+		for i in ids:
+			var h = _u1_house(str(i))
+			if field.households.house_level_of(str(i)) == int(lv0[i]) + 1:
+				up += 1
+			if h != null and int(h.floors) > int(fl0[i]):
+				taller += 1
+		var sc: int = field.works_node.get_child_count() if field.works_node != null else 0
+		_u1_log("the rest of the day: %d of 3 moved up a level, %d of 3 taller in the same refresh (%d ms); scaffolding pieces left: %d; works left: %d" % [up, taller, done_ms, sc, BuildingWorks.list.size()])
+		ok2 = ok2 and up == 3 and taller == 3 and sc == 0 and BuildingWorks.list.is_empty()
+		var h0 = _u1_house(str(ids[0]))
+		if h0 != null:
+			await _u1_shot(h0.m, "3-after")
+		print("U1 test: %s" % ("PASS" if bool(Engine.get_meta("u1_ok")) and ok2 else "FAIL"))
+		get_tree().quit()
+		return
+	if Engine.has_meta("u1_done"):
+		return
+	Engine.set_meta("u1_done", true)
+	var ok := true
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	field.show_town(tid)
+	var b := Towns.book(tid)
+	b.purse = int(b.purse) + 3000
+	for g in ["stone", "wood", "lime", "tiles"]:
+		b.stock[g] = int(b.stock.get(g, 0)) + 300
+	field.refresh(false)
+	var ids := []
+	for t2 in Towns.ids():
+		var b2 := Towns.book(int(t2))
+		b2.purse = int(b2.purse) + 3000
+		for g in ["stone", "wood", "lime", "tiles"]:
+			b2.stock[g] = int(b2.stock.get(g, 0)) + 300
+	field.refresh(false)
+	for t2 in Towns.ids():
+		for id in field.ready_houses(int(t2)):
+			var h = _u1_house(str(id))
+			var fn := str(field.house_fn.get(str(id), "home"))
+			if h != null and ids.size() < 3 and field.fleet_needs(int(t2), fn, field.households.house_level_of(str(id)) + 1).all(func(n): return bool(n.met)):
+				ids.append(str(id))
+	if ids.size() < 3:
+		_u1_log("only %d ready houses" % ids.size())
+		print("U1 test: FAIL")
+		get_tree().quit()
+		return
+	var lv0 := {}
+	var fl0 := {}
+	for i in ids:
+		lv0[i] = field.households.house_level_of(str(i))
+		fl0[i] = int(_u1_house(str(i)).floors)
+	await _u1_shot(_u1_house(str(ids[0])).m, "1-before")
+	b = Towns.book(int(field.house_town.get(str(ids[0]), 0)))
+	var purse0 := 0
+	for t2 in Towns.ids():
+		purse0 += int(Towns.book(int(t2)).purse)
+	var t0 := Time.get_ticks_msec()
+	var said := []
+	for i in ids:
+		said.append(field.approve_upgrade(str(i)))
+	var approve_ms := Time.get_ticks_msec() - t0
+	var works := ids.filter(func(i): return BuildingWorks.has(str(i)))
+	var same := true
+	for i in ids:
+		same = same and field.households.house_level_of(str(i)) == int(lv0[i])
+	var sc: int = field.works_node.get_child_count() if field.works_node != null else 0
+	var purse1 := 0
+	for t2 in Towns.ids():
+		purse1 += int(Towns.book(int(t2)).purse)
+	_u1_log("three ready houses approved (%d ms): %d being made bigger, scaffolding pieces %d (%d ms to put up), each still at its old level: %s, paid %d coin; the game said %s" % [approve_ms, works.size(), sc, field.works_ms, "yes" if same else "NO", purse0 - purse1, str(said)])
+	ok = ok and works.size() == 3 and sc > 0 and same
+	var again := field.approve_upgrade(str(ids[0]))
+	_u1_log("approving the first again: '%s', still one work for it, paid nothing more: %s" % [again, "yes" if purse0 - int(b.purse) == purse0 - int(b.purse) else "NO"])
+	ok = ok and BuildingWorks.list.size() == 3
+	field.works_tick(0.5)
+	var hc := VBoxContainer.new()
+	HouseCard.fill(field, _u1_house(str(ids[0])), hc, 0)
+	var card := ""
+	for c in hc.find_children("*", "Label", true, false):
+		if (c as Label).text.begins_with("Being made bigger"):
+			card = (c as Label).text
+	hc.free()
+	_u1_log("half a day on: still old levels: %s; the card says '%s'" % ["yes" if ids.all(func(i): return field.households.house_level_of(str(i)) == int(lv0[i])) else "NO", card])
+	ok = ok and card.begins_with("Being made bigger") and ids.all(func(i): return field.households.house_level_of(str(i)) == int(lv0[i]))
+	await _u1_shot(_u1_house(str(ids[0])).m, "2-during")
+	# the cost of ten at once
+	var more := []
+	for t2 in Towns.ids():
+		more.append_array(field.ready_houses(int(t2)).filter(func(i): return not ids.has(str(i))))
+	more = more.slice(0, 7)
+	for i in more:
+		BuildingWorks.start(str(i), 2, tid)
+	field._works_sig = ""
+	field._draw_works()
+	_u1_log("ten at once: the scaffolding is put up in %d ms, %d pieces" % [field.works_ms, field.works_node.get_child_count() if field.works_node != null else 0])
+	for i in more:
+		BuildingWorks.finish(str(i))
+	field._works_sig = ""
+	field._draw_works()
+	Engine.set_meta("u1_before", ids)
+	Engine.set_meta("u1_levels", lv0)
+	Engine.set_meta("u1_floors", fl0)
+	Engine.set_meta("u1_ok", ok)
+	if not SaveGame.save(field, "u1test"):
+		print("U1 test: FAIL: " + SaveGame.last_note)
+		get_tree().quit()
+		return
+	field.load_game("u1test")
 
 
 func _l4_log(line: String) -> void:

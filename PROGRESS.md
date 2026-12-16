@@ -3977,3 +3977,17 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Worse / weak:** the shut test lifts the depth and length limits for that one step (the harbour round Porto Vecchio's
   dock is deep and wide). The placeholder has no boulders and no preview depth colours.
 - **Where the run is:** L4 published; next U1.
+
+### v1.222 · Scaffolding on upgrades (live goods U1)
+- **What:** works on approved upgrades (`BuildingWorks`), scaffolding on open walls, old level until done, new height in
+  the same refresh, card words, saved. Mends v1.221: the Breakwall Build card had no picture (ui_test caught it); it
+  now has a placeholder drawn over the dock picture.
+- **Decided without asking:** a work takes 1.0 game day by the game's clock (speed included); approving again while it
+  stands does nothing; boats that come with a fishing house's upgrade change when it is paid (as before), not when the
+  work ends; scaffolding lifts every 2 m up to the house's present height.
+- **Checked:** all rule tests 0 failed (ui_test 161 checks after the picture); `--u1test` PASS: three approved, 75
+  scaffolding pieces, old levels while it stood, the card "about 12 hours left" at half a day, a save and load in the
+  middle, then all three up a level and taller in the same refresh (838 ms), scaffolding gone; ten at once 22 ms.
+- **Worse / weak:** finishing a work costs one whole refresh (about 0.8 s here); several finishing in the same moment
+  share it. The test approves by the game's approve call, not by clicking the card's button.
+- **Where the run is:** U1 published; next L2.
