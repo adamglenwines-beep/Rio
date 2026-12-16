@@ -61,11 +61,22 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T.shopped = {}
 	T.ate = {}
 	T.plan = {}                                               # a new day: every boat goes out again
+	for ld in T.loads:                                        # L6: the day's hours start again: what is under way keeps its time
+		ld.left = float(ld.left) - 24.0
+		ld.arrive = float(ld.arrive) - 24.0
+	for k in T.busy.keys():
+		T.busy[k] = float(T.busy[k]) - 24.0
+	for k in T.waiting.keys():
+		if str(k).begins_with("since:"):
+			T.waiting[k] = float(T.waiting[k]) - 24.0
 	for key in T.places.keys():                               # fresh until the end of the day after it is landed
 		var keep := []
 		for b in T.places[key]:
 			if int(b[1]) < day - int(cfg.fresh_days):
 				T.count.spoiled = int(T.count.spoiled) + int(b[0])
+				var sk := str(key).get_slice(":", 0)                 # where it spoiled (for the report)
+				var sa: Dictionary = T.get_or_add("spoiled_at", {})
+				sa[sk] = int(sa.get(sk, 0)) + int(b[0])
 			else:
 				keep.append(b)
 		T.places[key] = keep
@@ -195,6 +206,8 @@ static func _step(T: Dictionary, t: float) -> void:
 		var f := str(S.fam)
 		if T.shopped.has(f) or _larder_n(T, f) >= int(cfg.larder) or is_inf(float(S.eff)):
 			continue
+		if not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
+			continue                                          # L6: a family with other food waits for what is left over
 		var sk := str(S.stall)
 		if held(T, sk) - int(T.waiting.get(sk, 0)) <= 0:
 			continue                                          # nothing there not spoken for: they wait at home

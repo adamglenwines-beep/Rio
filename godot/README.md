@@ -2620,6 +2620,19 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.228 · Live fish on (16 Dec 2026; live goods plan, L6)
+- **Live fish is switched on** (`data/live_fish.json` "on": true; Test tools "Live fish" or `--nolivefish` turns it off).
+  The same scripted games with it off and on, 30 days each: two towns and three towns, 89 of 89 families fed in both,
+  no fish spoiled, the same approval and coin. Fish first on a stall at about 13:00. Costs here: a game step about 0.25 ms
+  longer, the end of the day 2 to 5% longer; 250 loads and shoppers out at once take 0.29 ms a step. Full table in
+  `claude/handoff-2026-12-16-live-goods-run.md`.
+- **Mended:** carriers and loads out at the turn of the day kept the old day's times, so a carrier out late stayed busy
+  all the next day and fish piled up where the boats landed (in every version from v1.223, but only with the switch on).
+- **Tuned:** families the daily sum would give fish (those with no other food) shop first; others only from 18:00
+  (`others_from_h`).
+- **Test:** `tests/live_fish_test.gd` (30 checks, with the turn of the day and a badly laid out town); `--play
+  --freshstart --freshquiet --l6test=two-towns` or `=three-towns` (`=diag` for 10 days and where it goes wrong).
+
 ## v1.227 · Materials carried to the house (16 Dec 2026; live goods plan, U2)
 Adam: "the required resources must be transported to it."
 - **What you see:** approve an upgrade: the scaffolding goes up, and the card says "Waiting for its materials: 0 of 2

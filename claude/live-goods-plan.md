@@ -382,7 +382,7 @@ useful by themselves.
     and covers no lane, a lane deleted in the middle, the house removed, called off, and a save with loads on the road;
     and pictures show the scaffolding with materials arriving.
 
-- [ ] **L6 · Test it, tune it, turn it on**
+- [x] **L6 · Test it, tune it, turn it on** [part: the one-town game was not run on its own; times are from the cloud machine]
   - Play the same scripted games with the switch off and on: one town, two towns, three towns, 30 days each. Report
     side by side: families fed, hungry families, fish spoiled, approval, coin, and the hour fish reaches the stall.
   - Aim: a town laid out sensibly does about as well as before. A badly laid out one (far store house, no mules) does

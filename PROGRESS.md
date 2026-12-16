@@ -4058,3 +4058,13 @@ graph, and a resource chain template he drew and locked), then asked for both in
   its stone back; loads to the three houses; all carried in 0.5 game hours; all three up a level two days later).
 - **Part:** loads do not come out of the daily carrying allowance; carts ignore steps for these loads.
 - **Where the run is:** U2 published; next L6.
+
+### v1.228 · Live fish on (live goods L6)
+- **What:** the off/on comparison (`--l6test`), a day-change fault mended, shopper order tuned, the switch on.
+- **Checked:** `live_fish_test.gd` 30 checks; all rule tests 0 failed; two-town and three-town games 30 days off and on:
+  89 of 89 fed both ways, 0 spoiled, the same approval and coin; end of day +5% and +2%, game step +0.24 ms (cloud).
+- **Also checked:** the scripted fresh-start game with live fish on: PASS. The freeze log names "live fish" as a part.
+- **Not checked:** a separate one-town game; Adam's own PC; a run with Suggest plots "when asked" (scripted games keep
+  "along every road", or the scripted town would stop growing).
+- **Decided without asking:** turned the switch on, as the plan says to when every fish is counted and the tests pass.
+- **Where the run is:** every chunk ticked or marked; the handoff is `claude/handoff-2026-12-16-live-goods-run.md`.

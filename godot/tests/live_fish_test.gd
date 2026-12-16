@@ -136,6 +136,27 @@ func _init() -> void:
 	ok(LiveFish.held(Tf, "store:S") == 4, "landed yesterday: still fresh today")
 	LiveFish.new_day(Tf, 3, {"places": ["store:S"]})
 	ok(LiveFish.held(Tf, "store:S") == 0 and int(Tf.count.spoiled) == 4, "after the end of the day after: spoiled")
+	# a carrier still out at the turn of the day, and a load on the road then, go on the next day (L6)
+	var Tn2 := LiveFish.blank(0)
+	var pn := plan(6000.0)                                     # a long walk: 2.5 hours each way
+	pn.landings[0].hour = 22.5
+	LiveFish.new_day(Tn2, 1, pn)
+	LiveFish.advance(Tn2, 24.0)
+	var road1 := (Tn2.loads as Array).size()
+	LiveFish.new_day(Tn2, 2, pn)
+	LiveFish.advance(Tn2, 3.0)
+	ok(road1 > 0 and int(LiveFish.held(Tn2, "store:S")) + int(LiveFish.held(Tn2, "stall:A")) > 0, "a load on the road at the turn of the day arrives the next morning")
+	LiveFish.advance(Tn2, 24.0)
+	ok(LiveFish.held(Tn2, "land:f1") <= 2 and bool(LiveFish.balance(Tn2).ok), "and the carrier, back by then, carries the next day's catch (%d still waiting)" % LiveFish.held(Tn2, "land:f1"))
+	# L6: a sensible town against a badly laid out one (a far store house, no mules): it does worse, and shows why
+	var good_t := LiveFish.blank(0)
+	var bad_t := LiveFish.blank(0)
+	run_days(good_t, 10, plan(120.0, 200.0, 1))
+	var pb := plan(1500.0, 9000.0, 0)
+	pb.carriers.porter = 1
+	run_days(bad_t, 10, pb)
+	print("L6: 10 days: a sensible town ate %d fish, %d spoiled; a far store house and no mules ate %d, %d spoiled" % [int(good_t.count.eaten), int(good_t.count.spoiled), int(bad_t.count.eaten), int(bad_t.count.spoiled)])
+	ok(int(bad_t.count.eaten) < int(good_t.count.eaten) and bool(LiveFish.balance(bad_t).ok), "a badly laid out town feeds fewer families, every fish still counted")
 	# L3: the same three fishing houses, anchored, on ramps, and at berths of a dock beside the store house
 	var setups := {"anchor": {"row": 0.75, "eff": 300.0}, "ramp": {"row": 0.0, "eff": 220.0}, "berth": {"row": 0.0, "eff": 25.0}}
 	var last := {}

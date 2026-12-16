@@ -9010,15 +9010,17 @@ func live_plan(tid: int) -> Dictionary:
 			var best := ""
 			var be := INF
 			for k in fish_stalls:
-				if (at_key[k] as Vector2).distance_to(h.m) > reach:
+				if (at_key[k] as Vector2).distance_to(h.m) > reach * 1.5:
 					continue
 				var e: float = eff.call(h.m, at_key[k])
 				if e < be:
 					be = e
 					best = k
-			if best != "" and be <= reach:
-				for f in int(h.get("families", 1)):
-					plan.shoppers.append({"fam": "%s/%d" % [hid, f], "stall": best, "eff": be, "first": (w.get("fish_sum", {}) as Dictionary).has("%s/%d" % [hid, f])})
+			var fs: Dictionary = w.get("fish_sum", {})
+			for f in int(h.get("families", 1)):                   # L6: a family the daily sum reaches with fish shops too, by the nearest stall,
+				var fk := "%s/%d" % [hid, f]                          # even where the lanes alone are longer than the reach (the piazza is open ground)
+				if best != "" and (be <= reach or fs.has(fk)):
+					plan.shoppers.append({"fam": fk, "stall": best, "eff": minf(be, reach), "first": fs.has(fk)})
 		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
@@ -9161,6 +9163,12 @@ var _live_sig := ""
 func live_tick(new_day: bool) -> void:
 	if not Play.on or not LiveFish.on():
 		return
+	var _lf := Time.get_ticks_usec()                          # L6: a named part of the freeze log
+	_live_tick(new_day)
+	FreezeLog.part("live fish", _lf)
+
+
+func _live_tick(new_day: bool) -> void:
 	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
 	for tid in Towns.ids():
 		if not LiveFish.towns.has(tid):

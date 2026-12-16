@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.228 | Live fish on | Live fish is on by default now. Right-click fish to watch boats land, loads walk and families shop. Checked by scripted games side by side (`--l6test`), not by clicks. Off: Test tools, "Live fish: on". | (pictures of v1.226) |
 | v1.227 | Materials carried to the house | Approve an upgrade; right-click stone on the top bar: arrows and loads to the house; its card counts what has come and has Call it off. Checked in a scripted game (`--u2test`), approval by the game's call. | `docs/progress/live-goods/U2-materials-arriving.png` |
 | v1.226 | See live fish happen | With Live fish on (Test tools), right-click fish: loads move along the lanes with their badge; the marks count what is there now. Pictures from a scripted day (`--l5test`). | `docs/progress/live-goods/L5-*.png` |
 | v1.225 | Calm water | **Reached through the real menu by input events** (`--w1test`: Build, Harbour, Breakwall, three clicks): the water the wall would calm is tinted as you draw. Click a dock: its card says calm, half sheltered or open water. | `docs/progress/live-goods/W1-tint.png` |
@@ -214,6 +215,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.228 · Live fish on
+- **What changed:** the live fish switch is on. Off and on side by side over 30 days: the same families fed (89 of 89),
+  no fish spoiled, the same approval and coin, in the two-town and three-town games.
+- **Claude's read:** it took one real fault mended (carriers out at the turn of the day) and one tuning (families with no
+  other food shop first). The cost is small here. Far houses and towns without mules or a near store house do worse,
+  as they should.
+- **Only you can judge:** is live fish fun, and does it feel fair? (Question 1 in the handoff.)
+- **Off:** Test tools, "Live fish: on" switches it off.
+- **Verdict:**
 
 ## v1.227 · Materials carried to the house
 ![materials arriving](docs/progress/live-goods/U2-materials-arriving.png)

@@ -1,5 +1,7 @@
 # Claude's working notes (copies)
 
+**Newest (16 Dec 2026):** `handoff-2026-12-16-live-goods-run.md` (v1.218 to v1.228: the whole live goods plan, `live-goods-plan.md`; live fish is on).
+
 **Newest (14 Dec 2026):** `handoff-2026-12-14-run.md` (v1.165 to v1.169: lanes at piazza corners, carriers, and Adam's three items of 14 Dec, brief `adam-items-2026-12-14-morning.md`).
 
 **Before it (13 Dec 2026, overnight):** `handoff-2026-12-13-overnight-run.md` (v1.155 to v1.164: ladder rule, house and town cards, and the rest of the overnight brief `overnight-run-plan-2026-12-13.md`). Before it the same day: `handoff-2026-12-13-follow-on-run.md` (v1.150 to v1.154) and `handoff-2026-12-13-saving-run.md` (v1.141 to v1.149).
