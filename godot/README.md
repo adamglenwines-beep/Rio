@@ -4583,3 +4583,22 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Numbers** in `data/kit.json` (`rules.roof_shade`), copied into three global shader values at start-up. **Switch:**
   Test tools, "Roof edge shade: on / off" (on); `--noroofshade`. Off = as before.
 - **Pictures** (Cala del Ceppo test town, `test/cala-town`, browser renderer): `docs/progress/e1/E1-*.jpg`, off left, on right.
+
+## v1.238 · Speed: quick fixes (17 Dec 2026; speed plan F1)
+- **A function change** (the card's list and the function brush) no longer plans every plot again: planning never looks
+  at functions. It plans again only if something the planner reads has changed since the last plan (lanes, stored plots,
+  placed things, asked stretches, cottages, approvals), so the game plays exactly as before (30 scripted days compared,
+  every byte of the save the same).
+- **The approve brush**: with a family waiting, dragging it over plots rebuilt the town for every plot caught; now the
+  plots are marked during the drag and the town is rebuilt once, when the mouse is let go (also when let go outside the
+  window, or when the tool changes mid-drag). A single click still works at once.
+- **The families' needs** were worked out twice every turn; now a second time only if somebody moved up (a test proves
+  the answer is the same).
+- **Finishing a road with fewer than two points** only clears the drawing (it rebuilt the whole town).
+- **The test towns** (`test/cala-town`, `test/cala-look`, `test/cala-look-2`) have their own project name, "Borgo Test
+  Town", so they no longer share (and write over) the real game's save folder.
+- **`--speedtest=<slot>`** (with `--play`): loads that save and times an ordinary end of day (one normal step across rent
+  day), a function change, approving a plot with and without a family waiting, the approve brush dragged over three
+  plots, a one-point road, placing a building and finishing a road; prints a table with each one's biggest parts; turns
+  autosave off and writes no save. On Adam's PC, from the Godot folder:
+  `<godot> --headless --path godot -- --play --speedtest=1` (slot 1; `<godot>` as in `claude/pc-speed-test-brief.md`).

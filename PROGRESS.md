@@ -4264,3 +4264,43 @@ new branches are not allowed from here), not `run/draw-D1`.
   (two tries, partly placed). **Not done:** item 8, the fixed harbour places (new Blender pieces; a chunk of its own).
 - **Cost:** +0.5% triangles; frame time within this machine's noise (cloud, software graphics).
 - PC renderer pictures (Forward+ on software Vulkan), 10:00 and 16:00, from about 32 m to 170 m.
+
+### v1.238 · Speed: quick fixes (F1)
+- **What:** README v1.238. The 30-day scripted game (`--freshstart --freshdays=30`) saved at the end is byte for byte the
+  same before and after (apart from the version and date). A first version that never planned again on a function
+  change did change the game (the extra plan picked up approvals made since the last one, and later suggestions moved),
+  so it now plans again exactly when the planner's inputs changed. Rule tests pass (households: a new check that step()
+  gives what evaluate() gives when nobody moves up).
+- **`--speedtest=pdfull`** (the two-town scripted game at day 100, 93 families; cloud machine, headless, with picture
+  runs sharing it, so differences under about 20% are noise):
+
+  Before F1 (v1.237):
+
+  | action | ms | biggest parts (ms) |
+  |---|---|---|
+| an ordinary end of day | 1984 | town life 606, the families' day 398, the uphill map 305, buildings 299, yards 177, houses 83 |
+| changing one house's function | 2077 | planning plots 1029, town life 261, the families' day 228, the uphill map 181, buildings 179, houses 94 |
+| approving a plot, nobody waiting | 55 | live fish 0 |
+| approving a plot with a family waiting | 957 | town life 256, the families' day 198, the uphill map 154, buildings 143, houses 96, yards 85 |
+| the approve brush dragged over 3 plots, families waiting: rebuilds during the drag 3, at the end 0 | 2756 | town life 747, the families' day 584, the uphill map 463, buildings 368, houses 272, yards 251 |
+| finishing a road of one point: rebuilds 1 | 1734 |  |
+| placing a building (shrine: placed) | 897 | planning plots 785, town life 491, the families' day 387, the uphill map 312, buildings 283, yards 170 |
+| finishing a road (20 m) | 1792 | planning plots 791, live fish 351, town life 243, the families' day 221, the uphill map 153, buildings 140 |
+
+  After F1 (v1.238):
+
+  | action | ms | biggest parts (ms) |
+  |---|---|---|
+| an ordinary end of day | 2083 | town life 583, the uphill map 436, the families' day 358, buildings 282, yards 202, houses 89 |
+| changing one house's function | 1291 | town life 369, buildings 256, the uphill map 233, the families' day 192, yards 130, houses 80 |
+| approving a plot, nobody waiting | 56 | live fish 0 |
+| approving a plot with a family waiting | 1057 | the uphill map 245, town life 241, the families' day 220, buildings 132, houses 97, yards 85 |
+| the approve brush dragged over 3 plots, families waiting: rebuilds during the drag 0, at the end 1 | 1072 | town life 251, the uphill map 159, the families' day 148, buildings 147, houses 98, yards 85 |
+| finishing a road of one point: rebuilds 0 | 0 |  |
+| placing a building (shrine: placed) | 875 | town life 258, buildings 161, the uphill map 154, the families' day 150, yards 85, houses 45 |
+| finishing a road (20 m) | 2526 | planning plots 1132, town life 376, live fish 367, the families' day 271, the uphill map 225, buildings 219 |
+
+- **Gains:** a function change 2.1 s to 1.3 s (no planning); the approve brush over three plots with families waiting
+  2.8 s (three rebuilds) to 1.1 s (one); a one-point road 1.7 s to nothing. The end of day, approving one plot and
+  finishing a road are unchanged here (F2 to F4 are for those).
+- **Adam's PC report** (`docs/progress/pc-speed/report.md`) was not on `godot-v1` or a `pc-speed` branch when F1 was done.

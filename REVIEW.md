@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.238 | Speed: quick fixes | Changing a function, dragging the approve brush with families waiting and a one-point road no longer rebuild needlessly. The game plays the same. `--speedtest=<slot>` times the freezes. | (no picture: timings in PROGRESS.md) |
 | v1.237 | Shade under the roof edges | A narrow warm-dark line under every roof and a soft fade, along the slope on gables. Off: Test tools, "Roof edge shade". | `docs/progress/e1/E1-gable-16.jpg` |
 | v1.236 | Lemon trees, date palms and oleanders | The three new trees on the islands: lemons on the lemon terraces, palms by piazzas and docks, oleanders on sunny slopes. Off: data/trees.json new_on, or --nonewtrees. | `docs/progress/v1.236/before-after-lemons.jpg` |
 | v1.235 | Draw plots: on | The plot drawing tool is now the game's way to make plots. Test tools, "Draw plots: on", goes back to Suggest plots. Tick about 0.3 s in the cloud. | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |

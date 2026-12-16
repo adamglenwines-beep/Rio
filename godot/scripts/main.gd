@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.237 · Shade under the roof edges"
+const VERSION := "v1.238 · Speed: quick fixes"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1825,6 +1825,13 @@ func _ready() -> void:
 			_u1_test()
 		if arg == "--l4test" and field:                      # L4 (v1.221): with --freshstart, under xvfb: an L-shaped breakwall by the Build menu and clicks, boats round it, one that would shut the harbour refused, save and load
 			_l4_test()
+		if arg.begins_with("--speedtest=") and field:       # speed plan F1: load a slot, time the usual freezes, print a table; writes no save
+			if not Engine.has_meta("st_loaded"):
+				Engine.set_meta("st_loaded", true)
+				Engine.set_meta("pd_before", true)               # (no scripted start after the load)
+				field.load_game(arg.trim_prefix("--speedtest="))
+				return
+			_speed_test()
 		if arg.begins_with("--pdsave=") and field:          # plot drawing tests: after --freshstart, keep the town in a slot and quit (later runs load it: --pdload=)
 			SaveGame.save(field, arg.trim_prefix("--pdsave="))
 			print("Draw test: saved the town to slot " + arg.trim_prefix("--pdsave="))
@@ -16535,3 +16542,140 @@ func _t2_shots(dir: String) -> void:
 		field.load_game("t2test")
 	else:
 		get_tree().quit()
+
+
+# ---------------------------------------------------------------- speed plan F1: --speedtest=<slot>
+## Times what freezes the game, in a loaded save: an ordinary end of day (one normal step across rent day), a function
+## change, approving a plot with and without a family waiting, placing a building, finishing a road. Prints a table with
+## each one's parts (the freeze log's names). Never writes to a save slot. Cloud numbers differ from a PC's.
+func _st_parts() -> String:
+	var p: Dictionary = FreezeLog._parts.duplicate()
+	var ks := p.keys()
+	ks.sort_custom(func(a, b): return int(p[a]) > int(p[b]))
+	var out := PackedStringArray()
+	for k in ks.slice(0, 6):
+		out.append("%s %.0f" % [k, float(p[k]) / 1000.0])
+	return ", ".join(out)
+
+
+func _speed_test() -> void:
+	if Engine.has_meta("st_done"):
+		return
+	Engine.set_meta("st_done", true)
+	for fr in 20:
+		await get_tree().process_frame
+	Play.ready()
+	Play.cfg["autosave"] = false                              # never writes a save
+	var rows := []
+	var row := func(what: String, ms: int) -> void:
+		rows.append([what, ms, _st_parts()])
+	var tid: int = int(Towns.ids()[0])
+	# 1. an ordinary end of day: the clock just short of rent day, one normal step across it
+	await get_tree().process_frame
+	var every := float(Coin.cfg.rent.every_seconds)
+	Coin.clock = every - 0.05
+	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
+	var t0 := Time.get_ticks_msec()
+	field._play_tick(0.1 / maxf(speed, 0.001))
+	row.call("an ordinary end of day", Time.get_ticks_msec() - t0)
+	await get_tree().process_frame
+	# 2. a function change on a house with a family
+	var house = null
+	var use := ""
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) == "annex" or int(Play.homes.get(field.house_id(h), 0)) <= 0:
+			continue
+		for u in Uses.cfg.uses:
+			if str(u) != str(h.get("use", "")) and Uses.can(h, str(u)) == "":
+				house = h
+				use = str(u)
+				break
+		if house != null:
+			break
+	if house != null:
+		field.set_tool("use")
+		field.picked = house.m
+		t0 = Time.get_ticks_msec()
+		field.choose_function(use)
+		row.call("changing one house's function", Time.get_ticks_msec() - t0)
+		field.close_picker()
+		await get_tree().process_frame
+	# 3. approving a plot, with no family waiting and with one
+	for waiting in [0, 1]:
+		var plot = null
+		for h in field._empty:
+			if str(h.get("kind", "")) != "annex" and not Play.is_approved(h) and not h.has("zone"):
+				plot = h
+				break
+		if plot == null:
+			rows.append(["approving a plot" + (" (a family waiting)" if waiting else ""), -1, "no unapproved plot in this save"])
+			continue
+		Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0)) + waiting
+		field.set_tool("approve")
+		field._hover = plot.c
+		field._hover_ok = true
+		t0 = Time.get_ticks_msec()
+		field._paint(false)
+		row.call("approving a plot" + (" with a family waiting" if waiting else ", nobody waiting"), Time.get_ticks_msec() - t0)
+		await get_tree().process_frame
+	# 3b. the approve brush dragged over three plots with a family waiting: the town is rebuilt once, when it is let go
+	var plots3 := []
+	for h in field._empty:
+		if str(h.get("kind", "")) != "annex" and not Play.is_approved(h) and not h.has("zone") and plots3.size() < 3:
+			plots3.append(h)
+	if plots3.size() >= 2:
+		Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0)) + 3
+		var r0: int = FreezeLog._redraws
+		var has_drag: bool = field.get("_paint_dragging") != null      # (before F1 the brush had no drag of its own)
+		if has_drag:
+			field.set("_paint_dragging", true)
+		t0 = Time.get_ticks_msec()
+		for h in plots3:
+			field._hover = h.c
+			field._paint(false)
+		var during: int = FreezeLog._redraws - r0
+		if has_drag:
+			field.call("paint_flush")
+		rows.append(["the approve brush dragged over %d plots, families waiting: rebuilds during the drag %d, at the end %d" % [plots3.size(), during, FreezeLog._redraws - r0 - during], Time.get_ticks_msec() - t0, _st_parts()])
+		await get_tree().process_frame
+	# 3c. finishing a road of one point: no rebuild
+	var r1: int = FreezeLog._redraws
+	field.set_tool("draw")
+	field.drawing = [Towns.book(tid).at]
+	t0 = Time.get_ticks_msec()
+	field.finish_path()
+	rows.append(["finishing a road of one point: rebuilds %d" % (FreezeLog._redraws - r1), Time.get_ticks_msec() - t0, ""])
+	# 4. placing a building (a shrine by a lane of the first town)
+	var well: Vector2 = Towns.book(tid).at
+	var spot := well
+	var bd := INF
+	for k in 120:                                             # the nearest spot to the well where the game would take it (its own dry run)
+		var q: Vector2 = field.place_spot("shrine", well + Vector2.from_angle(k * 0.7) * (12.0 + k * 0.8))
+		if field.place_service("shrine", q, false, true) == "" and q.distance_to(well) < bd:
+			bd = q.distance_to(well)
+			spot = q
+	field.set_tool("place")
+	t0 = Time.get_ticks_msec()
+	var said: String = field.place_service("shrine", spot)
+	row.call("placing a building (shrine: %s)" % ("placed" if said == "" else said.left(40)), Time.get_ticks_msec() - t0)
+	await get_tree().process_frame
+	# 5. finishing a road: a short lane out from a lane end
+	var p0 := Vector2.ZERO
+	var dirv := Vector2.ZERO
+	for path in field.plots.paths:
+		var pts: Array = path.pts
+		if not bool(path.closed) and pts.size() >= 2:
+			p0 = pts[-1]
+			dirv = ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized()
+			break
+	field.set_tool("draw")
+	field.drawing = [p0, p0 + dirv * 20.0]
+	t0 = Time.get_ticks_msec()
+	field.finish_path()
+	row.call("finishing a road (20 m)", Time.get_ticks_msec() - t0)
+	print("Speed test (%s, %d towns, %d families; %s):" % [VERSION, Towns.ids().size(), Play.families(), ("Windows PC " + OS.get_environment("COMPUTERNAME")) if OS.get_name() == "Windows" else (OS.get_name() + " machine")])
+	print("| action | ms | biggest parts (ms) |")
+	print("|---|---|---|")
+	for r in rows:
+		print("| %s | %d | %s |" % [r[0], int(r[1]), r[2]])
+	get_tree().quit()

@@ -582,9 +582,11 @@ func step(town: Dictionary) -> Array:
 	var fn_of := {}                                          # F2: a fishing house stops at its trade's own top level
 	for h in town.get("houses", []):
 		fn_of[h.id] = str(h.get("function", "home"))
+	var first := evaluate(town)                              # F1: worked out once; again only if somebody moved up
+	var moved := false
 	if ladder():                                            # overnight 1: the house moves up when every rung is met, and pays once
 		var by_house := {}
-		for fam in evaluate(town):
+		for fam in first:
 			if not by_house.has(fam.house):
 				by_house[fam.house] = []
 			by_house[fam.house].append(fam)
@@ -605,8 +607,9 @@ func step(town: Dictionary) -> Array:
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(top, hl + 1)):
 				continue
 			house_levels[id] = hl + 1
-		return evaluate(town)
-	for fam in evaluate(town):
+			moved = true
+		return evaluate(town) if moved else first
+	for fam in first:
 		if Cisterns.capped(str(water_from.get(fam.house, {}).get("by", "")), int(fam.level)):
 			continue
 		if trade_capped(str(fn_of.get(fam.house, "home")), int(fam.level)):
@@ -615,7 +618,8 @@ func step(town: Dictionary) -> Array:
 			if pay_upgrade.is_valid() and not bool(pay_upgrade.call(fam, int(fam.level) + 1)):
 				continue
 			levels["%s/%d" % [fam.house, fam.floor]] = int(fam.level) + 1
-	return evaluate(town)
+			moved = true
+	return evaluate(town) if moved else first
 
 
 ## What moving a family up to `level` costs in stored goods (G7): {"stone": n, "wood": n}.

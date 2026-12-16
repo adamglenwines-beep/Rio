@@ -327,5 +327,14 @@ func _init() -> void:
 	var old = H.new()                                            # an old save: per-family levels, no house level
 	old.levels = {"y/0": 1, "y/1": 3}
 	ok(old.house_level_of("y") == 3, "an old save's house takes its highest family's level")
+	# F1 (speed plan): step() works the families out once when nobody moves up; the answer is what evaluate() gives
+	tl.supply.food2.erase("x/1")
+	var e1: Array = hl.evaluate(tl)
+	var s1: Array = hl.step(tl)
+	ok(str(e1) == str(s1), "nobody moves up: step() gives exactly what evaluate() gives (%d families)" % s1.size())
+	tl.supply.food2["x/1"] = "yes"
+	var s2: Array = hl.step(tl)
+	var e2: Array = hl.evaluate(tl)
+	ok(str(s2) == str(e2), "after a turn with every rung met: step() gives what evaluate() then gives")
 	print("Household tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

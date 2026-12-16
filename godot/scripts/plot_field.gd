@@ -307,6 +307,7 @@ func refresh(replan := true) -> void:
 		_after_plan()
 		_fz = FreezeLog.part("planning plots", _fz)
 		_planned = asked_only(plots.houses)
+		_plan_key_was = _plan_key()
 	if Play.on and _grow_cottages() > 0:                      # v1.217: cottages came up round a cistern: the plan goes round them
 		_replanned = true
 		plots.fixed = _plan_fixed()
@@ -314,6 +315,7 @@ func refresh(replan := true) -> void:
 		plots.generate()
 		_after_plan()
 		_planned = asked_only(plots.houses)
+		_plan_key_was = _plan_key()
 		_fz = FreezeLog.part("planning plots", _fz)
 	if _replanned:
 		if Play.on and not old_at.is_empty():                  # issue 12: families, levels and the rest follow plots that moved a little
@@ -3821,6 +3823,7 @@ func replan_plots() -> void:
 		plots.yard_rows = rows
 	_after_plan()
 	_planned = asked_only(plots.houses)
+	_plan_key_was = _plan_key()
 	Play.fix_plots(_planned)
 	_usable = _keep_watered(_keep_clear(_planned))
 	var st := Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
@@ -8512,6 +8515,8 @@ func _process(delta: float) -> void:
 	_frame_time(delta)
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		paint_flush()                                         # F1: let go outside the window
 	if Play.on:
 		_play_tick(delta)
 		_sail_boats()
@@ -9480,6 +9485,37 @@ static func pace_word(rate: float) -> String:
 
 
 ## The approve brush (v1.58): approve, or take back, the outlined plots under the mouse.
+var _paint_dragging := false              # F1: the approve brush is being dragged
+var _plan_key_was := ""                   # F1: what the last whole plan was made from
+
+
+## F1: everything the planner reads, as one string: lanes, stored plots (approved, built, hand-made, drawn), placed
+## things, asked stretches, cottages. The same string means planning again would give the same plan.
+func _plan_key() -> String:
+	var fk: Array = Play.fixed.keys()
+	fk.sort()
+	var sv := PackedStringArray()
+	for sv1 in services:
+		sv.append("%s@%s" % [str(sv1.kind), str(sv1.at)])
+	var last := ""
+	if plots.paths.size() > 0:
+		last = str(plots.paths[-1].pts)
+	return "%d|%s|%s|%s|%d|%d|%d|%d|%d|%s|%d" % [plots.paths.size(), last, ",".join(PackedStringArray(fk)), ",".join(sv), Suggest.version, PlotEdit.next, PlotEdit.hand.size(), PlotEdit.bare.size(), PlotDraw.version, str(Cottages.to_save()).md5_text(), Play.approved.size()]
+
+
+func plan_stale() -> bool:
+	return _plan_key() != _plan_key_was
+var _paint_pending := false               # F1: plots were approved during the drag with a family waiting: draw again when it ends
+
+
+## F1: the approve brush's drag is over (the mouse let go, inside the window or not, or the tool changed).
+func paint_flush() -> void:
+	_paint_dragging = false
+	if _paint_pending:
+		_paint_pending = false
+		refresh(false)
+
+
 func _paint(shift: bool) -> void:
 	FreezeLog.cause("a plot approved" if not shift else "a plot un-approved")
 	if not _hover_ok:
@@ -9491,9 +9527,11 @@ func _paint(shift: bool) -> void:
 	Play.fix_plots(_planned)                                  # R1: an approved plot is stored at once
 	_route_obs = null
 	note = "%d plot%s %s." % [n, "" if n == 1 else "s", "approved" if add else "taken back"]
-	if add and Play.waiting > 0:
+	if add and Play.waiting > 0 and not _paint_dragging:
 		refresh(false)                                         # a waiting family moves straight in
 	else:
+		if add and Play.waiting > 0:
+			_paint_pending = true                              # F1: during a drag the town is drawn again once, when the mouse is let go
 		Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1))))
 		_draw_empty()
 		_households_panel()
@@ -9533,7 +9571,7 @@ func end_stroke() -> String:
 	_brush_set = 0
 	_brush_skip = {}
 	if changed:
-		refresh()
+		refresh(plan_stale())                                  # F1: planning never looks at functions (plan again only if its inputs changed)
 	note = t
 	if game_ui:
 		game_ui.toast(t)
@@ -10515,6 +10553,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				_update_ghost()
 			_draw_preview()
 		elif tool == "approve" and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and not e.alt_pressed:
+			_paint_dragging = true                            # F1
 			_ground_under(e.position)                         # dragging the brush over the plots
 			_paint(e.shift_pressed)
 			_draw_preview()
@@ -10544,6 +10583,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif tool == "suggest" and e.button_index == MOUSE_BUTTON_LEFT and ask_from != null and e.position.distance_to(_press) >= 6.0:
 			_ground_under(e.position)
 			ask_drop(_hover if _hover_ok else ask_from)
+		elif tool == "approve" and e.button_index == MOUSE_BUTTON_LEFT and _paint_dragging:
+			paint_flush()                                     # F1: the end of an approve drag: the town is drawn once
 		elif tool == "paint" and e.button_index == MOUSE_BUTTON_LEFT:
 			_ground_under(e.position)                         # the end of a stroke (or a single click)
 			paint_use()
@@ -10764,7 +10805,7 @@ func choose_function(use: String) -> String:
 		_status()
 		return why
 	note = "This house is now %s." % Uses.cfg.uses[use].now
-	refresh()
+	refresh(plan_stale())                                    # F1: planning never looks at functions: plan again only if its inputs changed since the last plan
 	return ""
 
 
@@ -11738,6 +11779,11 @@ func house_under(pos: Vector2):
 
 
 func finish_path() -> void:
+	if drawing.size() < 2:                                    # F1: nothing to finish: only the drawing is cleared
+		drawing = []
+		_draw_preview()
+		_status()
+		return
 	if drawing.size() >= 2:
 		FreezeLog.cause("a lane drawn (finished)")
 		var r := route_round(drawing)                           # R2: round the houses and buildings in its way
@@ -12025,6 +12071,8 @@ func set_tool(t: String) -> void:
 		PlotEdit.undo = []
 		edit_drag = -1
 		edit_ghost = []
+	if _paint_dragging or _paint_pending:                     # F1: the tool changed in the middle of an approve drag
+		paint_flush()
 	if tool == "zone" and t != "zone":                        # plot drawing: a shape half drawn is dropped (Undo brings it back)
 		if not PlotDraw.drawing.is_empty():
 			PlotDraw.snapshot()

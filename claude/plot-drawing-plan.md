@@ -253,7 +253,7 @@ not worth a chunk. Drawing the picture is under 2% of the frozen time.
   measurements from Adam's own PC, following `claude/pc-speed-test-brief.md`. **Its numbers outrank the ones here**, and may change
   the order of F2 to F4. If it is not there, carry on without it and say so.
 
-- [ ] **F1 · Quick fixes**
+- [x] v1.238 **F1 · Quick fixes**
   - `choose_function()` and `end_stroke()` (the function brush) call `refresh()`, which plans every plot again. Use `refresh(false)`.
     Planning never looks at functions. Check that nothing else they need hangs on `_replanned`.
   - **Approve brush** (`_paint`): with a family waiting, every new plot the drag catches rebuilds the town. Mark the plots during the
