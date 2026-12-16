@@ -80,7 +80,10 @@ static func _load(name: String, stand_in: Dictionary) -> Dictionary:
 	var hw := float(c.half)
 	var cl := float(c.cell)
 	var m := int(round(2.0 * hw / cl)) + 1
-	var bytes := FileAccess.get_file_as_bytes("res://data/islands/" + str(c.file))
+	var fname := str(c.file)
+	if sea_shelf() and FileAccess.file_exists("res://data/islands/" + fname.get_basename() + "_sea1.bin"):
+		fname = fname.get_basename() + "_sea1.bin"           # SEA1 test: the wider shallows round Cala (tools/island/sea_floor.py shelf_spots)
+	var bytes := FileAccess.get_file_as_bytes("res://data/islands/" + fname)
 	if bytes.size() != m * m * 12:
 		push_error("Island file %s is %d bytes, expected %d" % [c.file, bytes.size(), m * m * 12])
 		return {}
@@ -395,3 +398,10 @@ static func shader_isles(which_map: int) -> Dictionary:
 		box.append(Vector4(s.at.x, s.at.y, s.half + mg, 0.0))
 		shift.append(Vector4(s.shift[which_map].x, s.shift[which_map].y, 0.0, 0.0))
 	return {"n": box.size(), "home": half + mg, "box": box, "shift": shift}
+
+
+## SEA1 test (test/cala-sea only): the island files with the wider shallows round Cala, made by
+## tools/island/make_island.py from capraia_source.json -> sea_floor -> shelf_spots. Flag --seashelf or SEA1=1.
+## The ground is read when the game starts, so this cannot be switched while playing.
+static func sea_shelf() -> bool:
+	return OS.get_cmdline_user_args().has("--seashelf") or OS.get_environment("SEA1") == "1"

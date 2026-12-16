@@ -6,6 +6,8 @@
 |---|---|
 | `test/cala-town` | v1.230 with the Cala piazza as one 3D model (raised to 2.3 m), and a scripted town: houses, harbour, markets. The game's own look. |
 | `test/cala-look` | The same town with the look changes: ground colours, light, roofs, plants, rocks, sea, piazza floor. |
+| `test/cala-look-2` | M1 (17 Dec): the graphics mockup on top of `test/cala-look`. |
+| `test/cala-sea` | SEA1 and SEA2 (17 Dec) on top of `test/cala-look-2`: clear sea at Cala. Report: `docs/reports/cala-sea.md` on `godot-v1`. |
 
 ## Start it
 - **Windows, to fly around:** double-click `play-test-town.bat`. It asks once for the Godot 4.7.2 program. It has not been tried on a
@@ -23,3 +25,16 @@
 
 ## Not tested
 People walking, carts, saving, speed on a real graphics card, Windows start file.
+
+## The sea test (`test/cala-sea`)
+- **Windows:** `play-test-town.bat sea` starts with all of it on (and the frame time showing); `play-test-town.bat` without `sea`
+  starts with the sea as before. In the game, Test tools has two switches, "Sea test: SEA1" (colour and the net of light) and
+  "Sea test: SEA2" (the modelled floor), to compare old and new while flying round. The wider shallows are in the island file,
+  so they are on only when the game was started with `sea`.
+- **Cloud:** environment variables `SEA1=1` (wider shallows, colour, light) and `SEA2=1` (floor); flags `--seashelf`,
+  `--sea1look`, `--sea2floor` do the parts one at a time. `--seacost` with `--shots` prints the frame time with each switch.
+- **Files:** `tools/island/sea_floor.py` (`shelf_spots`, numbers in `tools/island/capraia_source.json`) makes
+  `godot/data/islands/capraia_sea1.bin` and `capraia_sea1_floor.bin` (run `make_island.py`, then rename the two files, and put the
+  old ones back). `tools/look_test/rocks_at_sea.py` reads the model's rocks at the waterline (`cala_rocks.json`);
+  `tools/look_test/cala_floor.py` makes `godot/kit/test/cala_floor_c.png`, `cala_floor_h.png` and `cala_floor.json`.
+  Shader: `sea1_*` and `sea2_*` in `godot/shaders/water.gdshader`; numbers in `godot/data/water.json` under `sea1` and `sea2`.

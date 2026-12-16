@@ -255,6 +255,8 @@ static var waves_on := true              # waves, surf and sea bed of v1.40; off
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
 static var close_water := true          # close-up water (13 Dec 2026): pebbles with depth, blur with depth, softer caustics (data/water.json -> close); off = v1.134
 static var soft_shore := true           # soft shore (13 Dec 2026): calmer foam, a simpler shore far off, wet edges (data/water.json -> soft); off = v1.133's shore
+static var sea2_floor := false             # SEA2 test (test/cala-sea only): the modelled sea floor at Cala (kit/test/cala_floor_*.png; flag --sea2floor or SEA2=1)
+static var sea1_look := false              # SEA1 test (test/cala-sea only): softer, greener sea colour and the net of light kept from further up (data/water.json -> sea1; flag --sea1look or SEA1=1)
 static var painted_floor := true         # ocean run W2: the sea floor painted inside the water, with boat shadows and caustics (data/water.json -> floor); off = W1's plain colours
 static var depth_sea := true             # ocean run W1: the sea coloured by its depth (data/water.json -> depth); off = by distance from land
 var depth_ready := false                 # W1: a depth map was made for this scene's sea (the island map only)
@@ -4809,6 +4811,30 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	var S1: Dictionary = wcfg.get("sea1", {})                # SEA1 test: its numbers, all as sea1_<key>
+	for key in S1:
+		var sv = S1[key]
+		if key.begins_with("_") or key == "on":
+			continue
+		if sv is Array and sv.size() == 3:
+			m.set_shader_parameter("sea1_" + key, Vector3(sv[0], sv[1], sv[2]) if key == "absorb" else Color(sv[0], sv[1], sv[2]))
+		elif sv is Array and sv.size() == 2:
+			m.set_shader_parameter("sea1_" + key, Vector2(sv[0], sv[1]))
+		else:
+			m.set_shader_parameter("sea1_" + key, float(sv))
+	if OS.get_cmdline_user_args().has("--sea1look") or OS.get_environment("SEA1") == "1":
+		sea1_look = true
+	if OS.get_cmdline_user_args().has("--sea2floor") or OS.get_environment("SEA2") == "1":
+		sea2_floor = true
+	if FileAccess.file_exists("res://kit/test/cala_floor.json"):     # SEA2 test: the Cala floor pictures
+		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/test/cala_floor.json"))
+		m.set_shader_parameter("sea2_col", load("res://kit/test/cala_floor_c.png"))
+		m.set_shader_parameter("sea2_hgt", load("res://kit/test/cala_floor_h.png"))
+		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
+		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
+		for key in wcfg.get("sea2", {}):
+			if not key.begins_with("_"):
+				m.set_shader_parameter("sea2_" + key, float(wcfg.sea2[key]))
 	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth
 	for key in D:
 		var v = D[key]
@@ -4960,6 +4986,8 @@ func _depth_bake(w: int, h: int) -> ImageTexture:
 		var side := int(round(2.0 * hw))
 		var sq: Image = null
 		var path := "res://data/islands/%s_floor.bin" % str(isl.name)
+		if Island.sea_shelf() and FileAccess.file_exists("res://data/islands/%s_sea1_floor.bin" % str(isl.name)):
+			path = "res://data/islands/%s_sea1_floor.bin" % str(isl.name)
 		if FileAccess.file_exists(path):
 			var bytes := FileAccess.get_file_as_bytes(path)
 			if bytes.size() == side * side * 2:
@@ -5005,6 +5033,8 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("soft_on", 1.0 if soft_shore and shore_new and waves_on and rolling and m == valley_water else 0.0)
 			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
+			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)
+			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and painted_floor and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
 	if foam_mat:
 		foam_mat.albedo_color.a = 0.0 if shore_new else 0.55
@@ -6536,6 +6566,24 @@ func _ui() -> void:
 			_shore_switch()
 			pfb.text = " Sea: painted floor " if painted_floor else " Sea: plain floor ")
 		row.add_child(pfb)
+		var s1b := Button.new()
+		s1b.text = " Sea test: SEA1 on " if sea1_look else " Sea test: SEA1 off "
+		s1b.tooltip_text = "SEA1 test (test/cala-sea only): a softer, greener deep blue and clear green-blue shallows, and the net of light on the floor kept from the height of the target picture (larger and softer further away). Numbers in data/water.json under sea1. The wider shallows round Cala are in the island file: start with SEA1=1 or --seashelf for them (they cannot be switched while playing)."
+		s1b.focus_mode = Control.FOCUS_NONE
+		s1b.pressed.connect(func():
+			sea1_look = not sea1_look
+			_shore_switch()
+			s1b.text = " Sea test: SEA1 on " if sea1_look else " Sea test: SEA1 off ")
+		row.add_child(s1b)
+		var s2b := Button.new()
+		s2b.text = " Sea test: SEA2 on " if sea2_floor else " Sea test: SEA2 off "
+		s2b.tooltip_text = "SEA2 test (test/cala-sea only): the sea floor at Cala del Ceppo from a modelled piece of floor (boulders, stones, gravel and weed; tools/look_test/cala_floor.py), seen through the water with the bending, fading, boat shadows and net of light the painted floor has. Needs Sea: painted floor. Numbers in data/water.json under sea2."
+		s2b.focus_mode = Control.FOCUS_NONE
+		s2b.pressed.connect(func():
+			sea2_floor = not sea2_floor
+			_shore_switch()
+			s2b.text = " Sea test: SEA2 on " if sea2_floor else " Sea test: SEA2 off ")
+		row.add_child(s2b)
 		var opb := Button.new()
 		opb.text = " Sea: open-sea polish " if Sea.polish else " Sea: open sea as v1.132 "
 		opb.tooltip_text = "Ocean run W3: the long waves come in sets (groups of higher waves, then calmer ones; boats ride them too), three clean ripple layers (broad swell, chop, fine glitter), the sun glittering on the water, and the far sea fading into the horizon haze with its waves stilled. Off = the open sea of v1.132. Needs Sea: rolling. Numbers in data/water.json under rolling, polish; flag --nopolish"
@@ -6776,6 +6824,24 @@ func _shots(dir: String) -> void:
 			for i in 4:
 				await RenderingServer.frame_post_draw
 			print("Frame time in %s: %d ms" % [v.name, int((Time.get_ticks_usec() - f0) / 4000.0)])
+		if OS.get_cmdline_user_args().has("--seacost"):  # SEA test cost: frame time here with each sea test switch off and on (cloud numbers)
+			var was1 := sea1_look
+			var was2 := sea2_floor
+			var said := []
+			for combo in [[false, false], [true, false], [false, true], [true, true]]:
+				sea1_look = combo[0]
+				sea2_floor = combo[1]
+				_shore_switch()
+				for i in 6:
+					await RenderingServer.frame_post_draw
+				var c0 := Time.get_ticks_usec()
+				for i in 12:
+					await RenderingServer.frame_post_draw
+				said.append("SEA1 %s SEA2 %s: %d ms" % ["on" if combo[0] else "off", "on" if combo[1] else "off", int((Time.get_ticks_usec() - c0) / 12000.0)])
+			sea1_look = was1
+			sea2_floor = was2
+			_shore_switch()
+			print("Sea cost in %s (frame time, cloud, no graphics card): %s" % [v.name, "; ".join(said)])
 		for a in OS.get_cmdline_user_args():             # --frames=N: N more pictures a second apart, to check movement (v1.40)
 			if a.begins_with("--frames="):
 				for k in int(a.trim_prefix("--frames=")):
