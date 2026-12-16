@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.221 | Stone breakwalls | **Reached through the real menu by input events** (`--l4test`: Build, Harbour, Breakwall, clicks on the shore and two corners, Backspace, Enter; a save and a load). Draw an L from the shore: grey boxes; boats keep off it. A wall that would shut the harbour is refused. Take it away with Delete. | `docs/progress/live-goods/L4-*.png` |
 | v1.220 | Plots suggested only when asked | **Reached through the real screen by input events** (`--p1test`: Roads and two clicks, Change plots, Suggest plots, a drag, a click on a plot and Approve, a second road, a save and a load). Draw a road: no plots. Change plots, Suggest plots, drag along one side: plots there only. Off: Test tools, "Suggest plots: when asked". | `docs/progress/live-goods/P1-*.png` |
 | v1.219 | One picture, one number | Right-click fish on the top bar: each mark is the picture and one number, red when something is wrong. Hover food on the top bar for the new panel. Pictures from a scripted game (`--arrowshots`), the panel opened by the mouse moving over food. | `docs/progress/live-goods/L1b-*.png` |
 | v1.218 | Arrows you can read | Right-click fish on the top bar (picture made with `--arrowshots`, a scripted game, not clicks). Lines follow the lanes, join, go side by side both ways, chevrons and one big head; green, yellow, red by how quick. Click the dockhouse for the trip words. Off: Test tools as before for showing a good. | `docs/progress/live-goods/L1-*.png` |
@@ -207,6 +208,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.221 · Stone breakwalls
+![breakwall](docs/progress/live-goods/L4-breakwall.png)
+- **What changed:** Build, Harbour, Breakwall: click the shore, then each corner; Enter. Grey boxes 4 m wide, 1.5 m over
+  the water, 2 stone for every 2.4 m. Boats of every kind keep off it; fishing boats sail round it with bends where
+  they must. Walls that would shut a harbour, cross a pier or building, lie on land or in deep water are refused.
+- **Claude's read:** drawing by clicks works and the wall survives a save. The look is a plain placeholder, as asked.
+  Fishing boats now also keep off drawn piers (part of L3, done here because it is the same rule).
+- **Only you can judge:** size, cost and the way of drawing.
+- **Off:** breakwall.json "on": false.
+- **Verdict:**
 
 ## v1.220 · Plots suggested only when asked
 ![asked](docs/progress/live-goods/P1-asked-one-side.png)

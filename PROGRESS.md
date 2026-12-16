@@ -3960,3 +3960,20 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Worse / weak:** the first picture of the asked plots is from high up; the suggestions' outlines are faint.
   Finishing a road is still slow in this cloud machine (not measured on Adam's PC).
 - **Where the run is:** P1 published; next L4.
+
+### v1.221 · Stone breakwalls (live goods L4)
+- **What:** Breakwall in the Build menu's harbour group, drawn corner by corner from the shore or a wall's end; grey
+  boxes; stone by length, half back when taken away; refused across land, deeper than 12 m, under 4 m a run, through
+  piers, docks, ramps and buildings, over 160 m, or when it would shut a harbour in; saved.
+- **Boats:** route, outpost and trading boats steer round it (SeaLanes blocks, as piers); fishing, anchovy and ramp boats
+  keep their courses off breakwalls and drawn piers, and take a course with bends (by SeaLanes) when no straight one is
+  clear. That way-finding is in `BoatRoutes.plan`/`along` for L3 to use.
+- **Decided without asking:** a start within 4 m of dry land counts as the shore; one within 3 m of a wall's end joins it;
+  boats keep 2.5 m off; a run may lie a quarter on land (its start on the shore).
+- **Checked:** `breakwall_test.gd` 15 checks; all rule tests 0 failed; `--l4test` by input events (an L built, 34 stone;
+  no course of 5 routes and 9 fishing boats crosses it, 4 fishing boats go round piers with bends; a ring round the
+  harbour refused as shutting it (by the rule the tool uses; the test's clicks for it landed after Esc had left the
+  tool, so that ring was checked by the rule, not drawn by clicks); save and load the same).
+- **Worse / weak:** the shut test lifts the depth and length limits for that one step (the harbour round Porto Vecchio's
+  dock is deep and wide). The placeholder has no boulders and no preview depth colours.
+- **Where the run is:** L4 published; next U1.

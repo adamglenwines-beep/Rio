@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.220 · Plots suggested only when asked"
+const VERSION := "v1.221 · Stone breakwalls"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11375,7 +11375,9 @@ func _l4_test() -> void:
 	var right_out: Vector2 = dk + side * (hi + 8.0) + ddir * far
 	var ring := [to_shore.call(dk + side * (lo - 8.0)), left_out, right_out, to_shore.call(dk + side * (hi + 8.0))]
 	var keep_depth := float(Breakwall.cfg.max_depth)
-	Breakwall.cfg.max_depth = 80.0                            # this step tests the harbour rule, not the depth rule
+	var keep_long := float(Breakwall.cfg.most_m)
+	Breakwall.cfg.max_depth = 80.0                            # this step tests the harbour rule, not the depth or length rules
+	Breakwall.cfg.most_m = 2000.0
 	var shut_why: String = field.wall_check(ring)
 	await _in_key(KEY_ESCAPE)
 	cam.set_view({"target": Vector3(dk.x, 0.0, dk.y), "yaw": 30.0, "pitch": -75.0, "dist": 110.0, "fov": 50.0})
@@ -11388,6 +11390,7 @@ func _l4_test() -> void:
 	var n1 := field.services.filter(func(s): return str(s.kind) == "breakwall").size()
 	_l4_log("a wall round the dock, drawn by clicks: built %s; the game said '%s' (the rule says '%s')" % ["YES" if n1 > n0 else "no", field.note, shut_why])
 	Breakwall.cfg.max_depth = keep_depth
+	Breakwall.cfg.most_m = keep_long
 	ok = ok and n1 == n0 and shut_why == str(Breakwall.cfg.words.shut)
 	await _in_key(KEY_ESCAPE)
 	await _in_key(KEY_ESCAPE)

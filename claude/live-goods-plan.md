@@ -167,7 +167,7 @@ useful by themselves.
   - *Done when* real clicks in a test draw a road with no plots, ask for one side of a stretch, get plots only there,
     approve one, add a road nearby, and save and load, with the same plots throughout.
 
-- [ ] **L4 · Draw a stone breakwall** (a placeholder; not behind the switch)
+- [x] **L4 · Draw a stone breakwall** (a placeholder; not behind the switch)
   - Adam: "add drawing stone breakwalls into game, this will be just grey box placeholder for now". A new Breakwall tool
     in the Build menu's harbour group. Background: `godot/scripts/piers.gd` (reuse its drawing) and
     `godot/scripts/breakwater.gd` (the old scene's model; not needed now).
