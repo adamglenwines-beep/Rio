@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.234 | Draw plots: houses before the road (switch off) | Draw a zone on open ground: yellow fronts (no road); the hammer skips them; draw a road past: it bends round them, the fronts turn white, approve. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D4-review.jpg` |
 | v1.233 | Draw plots: the buttons by a zone (switch off) | Pick a ticked zone: big hammer and bin for all planned houses, plus, minus, rotate; small hammer and bin on each house. **By real clicks** (`--drawtest`), with a save and load in the middle. | `docs/progress/plot-drawing/D3-review.jpg` |
 | v1.232 | Draw plots: houses in the zone (switch off) | With the switch on: draw a zone along a lane, tick: the game's own planner fills it, the same houses Suggest plots gives there. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
 | v1.231 | Draw plots: drawing a zone (switch off) | Test tools, "Draw plots: off" to on, then the new Plots button: click points round ground, the tick. Snaps to lane edges and house corners; X off/on; pull dots and lines; Ctrl+Z/Y. No houses yet (D2). **Reached by real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D1-review.jpg` |
@@ -219,6 +220,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.234 · Draw plots: houses before the road (switch off)
+![no road, the road comes, built](docs/progress/plot-drawing/D4-review.jpg)
+- **What changed:** a zone away from roads faces one of its own sides (rotate changes it); its fronts are yellow until
+  a road reaches them, and the hammer skips them with a plain message. A new road bends round planned houses (your
+  decision of 16 Dec).
+- **Claude's read:** it works end to end: plan, skip, road, approve, families. Reach is 2.5 m from any part of a front.
+- **Only you can judge:** is "plan first, road after" how you want to play it?
+- **Off:** it is off; Test tools, "Draw plots".
+- **Verdict:**
 
 ## v1.233 · Draw plots: the buttons by a zone (switch off)
 ![small buttons, then approved](docs/progress/plot-drawing/D3-review.jpg)

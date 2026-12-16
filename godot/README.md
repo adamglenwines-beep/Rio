@@ -4532,3 +4532,19 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   Ctrl+Z back to the start and Ctrl+Y again, a save and a load, the small hammer, the small bin, the locked zone's greyed
   plus, the big bin and Ctrl+Z, the big hammer, Ctrl+Z back to just after the load. Rotate is tested in D4's zone (the
   first zones face one lane side only). Pictures `docs/progress/plot-drawing/D3-*.jpg`.
+
+## v1.234 · Draw plots: houses before the road (16 Dec 2026; plot drawing plan, D4; the switch is off)
+- **A zone away from every road** faces one of its own sides: its outline's straight runs, longest first (rotate takes
+  the next). The planner treats that side as a front line, as it does a piazza edge (`Plots._free_front`). The front is
+  marked **yellow** until a road reaches it.
+- **The hammer skips** a house until a lane's edge or a piazza edge is within 2.5 m of some part of its front
+  (`reach_m` in `data/plot_draw.json`), and says how many it skipped and why. Nobody can be given a house they cannot
+  walk to.
+- **A new road bends round planned houses** (Adam, 16 Dec; it replaces the older rule that only approved and built
+  houses count): their outlines join the shapes the router goes round (`_route_round`). DESIGN.md updated.
+- **When a road arrives** the planned houses stay where they are; one whose back now faces the road turns its door to it
+  (its outline is turned round, front to back). Its front turns white.
+- **Test:** `--drawtest --drawfrom=D4`: a zone on open ground away from the roads (5 houses, all with no road), rotate
+  (4 sides to face; the fronts change), the big hammer skips them all, a road drawn by clicks from the main road past
+  the zone bends round them and runs over none, the big hammer approves the reached ones and families move in.
+  Pictures `docs/progress/plot-drawing/D4-*.jpg`.

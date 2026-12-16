@@ -456,6 +456,18 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
+- **Drawing plots by hand (v1.231 to v1.234, plot drawing plan; behind the switch "Draw plots").** As in Manor Lords,
+  with as many points as the player likes. The plot tool draws a zone: points snap to lane edges, piazza edges and
+  house corners (15 screen points, 1.1 to 3 m), two points on one lane edge follow its curve, X switches snapping off.
+  The tick cuts the zone to the free ground for good. The game's own planner then fills it: a zone is a limit the
+  planner works inside, so every planner rule holds and a zone along a whole side of a lane gets the houses Suggest
+  plots gives there. Planned houses are stored with their zone and never shuffled: pulling a zone's corner only changes
+  a house that no longer fits. Hammer = approve (families then build as before), bin = the ground is free again;
+  plus, minus and rotate per zone; one house approved or binned on its own fixes the rest of its zone. A zone with no
+  road faces one of its own sides; the hammer skips a house no lane or piazza edge reaches (any part of its front within
+  2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
+  door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
+  Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
 - **Plots only when asked (v1.220).** Drawing a road suggests no plots. The player asks for them: Suggest plots, then
   drag along one side of a lane or a piazza's edge (or click for the whole side between two junctions). Only that
   stretch is planned, by every rule the planner has; approved, built and hand-changed plots are never touched. The
@@ -506,7 +518,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   towards it. Wells, harbour pieces, the osteria, the trade post, stalls and outpost camps keep their own rules.
 - **A new lane goes round what is there (v1.174).** Drawn through an approved or built plot or a placed
   building, it wraps round it, hugging its outline; the preview shows the real line. Where there is no room
-  to go round, that stretch is red and the path is not kept.
+  to go round, that stretch is red and the path is not kept. **Since 16 Dec 2026 (Adam, plot drawing D4) a new
+  road also bends round planned houses** (the houses of drawn zones, not yet approved), with the switch Draw plots on.
 - **Families arrive one at a time**, on a clock. The first few come regardless; after that the
   pace follows how well the families already there have their needs met. A family stays in
   the house it settled in.

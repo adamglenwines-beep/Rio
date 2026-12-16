@@ -102,7 +102,7 @@ Then anything Adam has added under "Also in this run".
   - Zones and their planned houses are saved and load the same.
   - *Done when* a test by real clicks uses every button in two zones, undoes back to the start, and saves and loads in the middle.
 
-- [ ] **D4 · Plan houses first, then draw the road** (switch off)
+- [x] v1.234 **D4 · Plan houses first, then draw the road** (switch off)
   - A zone may lie away from any road. Its houses face one side of the zone (rotate changes it), with the front marked in
     another colour until a road reaches it. The planner can treat that side as a front line, as it does a piazza edge.
   - The hammer **skips** a house until a road or piazza is within reach of its front, and the game says how many it skipped and

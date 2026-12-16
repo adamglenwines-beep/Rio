@@ -4159,3 +4159,19 @@ new branches are not allowed from here), not `run/draw-D1`.
 - **Mended on the way:** pulling a corner moved one house planned by Plus (its front stood a little into the lane edge's
   margin): a house now stays unless more of it would lie outside the new outline than before.
 - **Worse / weak:** the per-house buttons are small (26 points) and crowd narrow houses when zoomed in only a little.
+
+### v1.234 · Draw plots: houses before the road (D4; switch off)
+- **What:** zones with no road, the hammer skipping unreachable houses, roads bending round planned houses (README, v1.234;
+  DESIGN.md "A new lane goes round what is there" and "Drawing plots by hand").
+- **Decided without asking:** a zone with no road faces its sides' straight runs (6 m or more), longest first; "within
+  reach" = some part of the front within 2.5 m of a lane's edge or a piazza edge (1.6 m from the front's middle was too
+  tight for a road kept 0.6 m off the houses); a house reached from behind turns round (front and back swap); the yellow
+  front is the mockup's colour.
+- **Checked:** by real clicks (`--drawtest --drawfrom=D4`): PASS. A zone on open ground: 5 houses, all with no road;
+  rotate (4 sides): the fronts change; the big hammer skips all 4 and says why; a road drawn from the main road past the
+  zone bends round them and runs over none; all 4 reached (1 turned its door to the road); the big hammer approves 4 and,
+  with families waiting, all 4 get families. Rule tests pass.
+- **Mended on the way:** rotate deleted its own zone (empty for a moment while it was planned again).
+- **Worse / weak:** a road drawn right through a zone's houses with no room round them is refused, as roads already are
+  near approved houses; the player then has to draw it past them. A whole zone turned to face its back looks the same as
+  a fresh plan only from above.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.233 · Draw plots: the buttons by a zone (switch off)"
+const VERSION := "v1.234 · Draw plots: houses before the road (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -15549,6 +15549,10 @@ func _pd_test(dir: String) -> void:
 		await _pd_new_road(0.0, [])
 		get_tree().quit()
 		return
+	if OS.get_cmdline_user_args().has("--pdmeasure"):        # D5: the three-town game, the switch off and on: a road finished, a tick, a plus (cloud numbers)
+		await _pd_measure()
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--pdtime"):           # timing only, no mouse: the tick's parts
 		var bd := _pd_bend()
 		field.set_tool("zone")
@@ -16295,8 +16299,12 @@ func _pd_d4(dir: String, say: Callable) -> bool:
 	hc /= maxf(1.0, float(hs.size()))
 	var outw := (fc - hc).normalized()
 	var start: Vector2 = field.plots.nearest(spot).point
-	var r1: Vector2 = fc + outw * (hw + 1.0) + dirv * 16.0
-	var r2: Vector2 = fc + outw * (hw + 1.0) - dirv * 16.0
+	dirv = ((hs[0].poly[1] as Vector2) - (hs[0].poly[0] as Vector2)).normalized() if not hs.is_empty() else dirv   # along the fronts as they are now
+	var half_run := 0.0
+	for q in fronts:
+		half_run = maxf(half_run, absf(((q as Vector2) - fc).dot(dirv)))
+	var r1: Vector2 = fc + outw * (hw + 1.0) + dirv * (half_run + 8.0)
+	var r2: Vector2 = fc + outw * (hw + 1.0) - dirv * (half_run + 8.0)
 	var mid: Vector2 = hc + outw * 1.0
 	await _wl_tool("draw")
 	await _in_look(spot, 120.0)
@@ -16359,3 +16367,49 @@ func _pd_d4(dir: String, say: Callable) -> bool:
 	await _pd_view(spot, 55.0, -55.0)
 	await _pd_shot(dir, "D4-3-built")
 	return ok
+
+
+func _pd_measure() -> void:
+	var res := {}
+	if Towns.ids().size() < 3:
+		_found_ceppo()                                        # the three-town game, as L6 makes it
+		for fr in 6:
+			await get_tree().process_frame
+	var bend := _pd_bend()
+	var road_at: Vector2 = (bend.pts[4] as Vector2) if not bend.is_empty() else Vector2.ZERO
+	for mode in ["off", "on"]:
+		field.zd_switch(mode == "on")
+		Suggest.mode = "asked"
+		field.refresh(true)
+		var ms := []
+		for k in 3:                                           # a short road from the bend road, out into the open, three times
+			var p0: Vector2 = field.plots.nearest(road_at).point
+			var away: Vector2 = (road_at - p0).normalized()
+			field.set_tool("draw")
+			field.drawing = [p0, p0 + away * (14.0 + 4.0 * k)]
+			var t0 := Time.get_ticks_msec()
+			field.finish_path()
+			ms.append(Time.get_ticks_msec() - t0)
+			field.plots.remove_path(field.plots.paths.size() - 1)
+			field.refresh(true)
+		res["road_" + mode] = ms
+		field.set_tool("select")
+	field.zd_switch(true)
+	field.set_tool("zone")
+	var ticks := []
+	var pluses := []
+	for k in 3:
+		PlotDraw.drawing = []
+		for q in bend.pts:
+			field._hover = q
+			PlotDraw.drawing.append(field._zd_snapped())
+		field.zd_finish()
+		ticks.append(int(field.zd_ms.get("tick", -1)))
+		field.zd_more(-1)
+		pluses.append(int(field.zd_ms.get("minus", -1)))
+		field.zd_more(1)
+		pluses.append(int(field.zd_ms.get("plus", -1)))
+		field.zd_bin_all()
+	res["tick"] = ticks
+	res["minus_plus"] = pluses
+	print("Draw measure (cloud, headless, ms): %s; towns %d" % [str(res), Towns.ids().size()])

@@ -3630,6 +3630,9 @@ func _plan_fixed() -> Array:
 
 ## After the planner ran: a hand-made plot that a lane now cuts goes back to the planner, and the game says so.
 func _after_plan() -> void:
+	if zd_on() and _zd_roads_arrive():                        # plot drawing D4: a road reached planned houses: plan round them as they are now
+		plots.fixed = _plan_fixed()
+		plots.generate()
 	if zd_on():                                               # plot drawing D2: the paving between a zone's planned houses
 		for zid in PlotDraw.zones:
 			plots.wedges.append_array(PlotDraw.zones[zid].get("wedges", []))
@@ -11960,6 +11963,11 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			shapes.append(Play.fixed[id].poly)
 			for x in Play.fixed[id].get("annexes", []):
 				shapes.append(x.poly)
+		if zd_on():                                            # plot drawing D4 (Adam, 16 Dec): a new road bends round planned houses too
+			for h in PlotDraw.all_houses():
+				shapes.append(h.poly)
+				for x in h.get("annexes", []):
+					shapes.append(x.poly)
 		for s in services:
 			var kind := str(s.kind)
 			var S: Dictionary = Households.cfg.services.get(kind, {})
@@ -13655,15 +13663,18 @@ func _zd_list(zid: int) -> Array:
 func zd_reached(h: Dictionary, back := false) -> bool:
 	PlotDraw.ready()
 	var q: Array = h.poly
-	var m: Vector2 = ((q[2] as Vector2) + q[3]) * 0.5 if back else ((q[0] as Vector2) + q[1]) * 0.5
+	var a: Vector2 = q[3] if back else q[0]                  # the front (or the back) wall: a door can be anywhere along it
+	var b: Vector2 = q[2] if back else q[1]
 	var reach := float(PlotDraw.cfg.reach_m)
-	if plots.lane_dist(m) <= plots.half_w + reach:
-		return true
-	for fr in plots.fronts:
-		var poly: Array = fr.poly
-		for k in poly.size():
-			if Geometry2D.get_closest_point_to_segment(m, poly[k], poly[(k + 1) % poly.size()]).distance_to(m) <= plots.front_gap + reach:
-				return true
+	for t in [0.15, 0.32, 0.5, 0.68, 0.85]:
+		var m: Vector2 = a.lerp(b, t)
+		if plots.lane_dist(m) <= plots.half_w + reach:
+			return true
+		for fr in plots.fronts:
+			var poly: Array = fr.poly
+			for k in poly.size():
+				if Geometry2D.get_closest_point_to_segment(m, poly[k], poly[(k + 1) % poly.size()]).distance_to(m) <= plots.front_gap + reach:
+					return true
 	return false
 
 
