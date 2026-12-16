@@ -24,8 +24,8 @@ rows, shared walls, slope rules, wedge houses and fillers. Adam calls the houses
   finished; do not redo them. Setup, checking and publishing are in `claude/run-plan.md`.
 - Read `CLAUDE.md`, `DESIGN.md`, `godot/README.md`, `claude/engine-facts.md` and the newest handoff first.
 - **Read this file again after every chunk.** Adam may add to it.
-- Side branches: `run/draw-D1` and so on. Each chunk is its own published version. (Not M1 and M2: they publish
-  nothing but a report.)
+- Side branches: `run/draw-D1` and so on. Each chunk is its own published version. (Not M1, M2, SEA1 and SEA2:
+  they publish nothing but a report.)
 - Rules apart from mouse and drawing: a new rules file (such as `plot_draw.gd`) with numbers and words in
   `godot/data/plot_draw.json`. Input and drawing go where the other plot tools have theirs (`plot_field.gd`, `game_ui.gd`).
 - Old saves do not matter. Saving and loading within the new version must work.
@@ -185,7 +185,7 @@ Do this after T2 and before M1. **This one goes in the real game.** Adam was sen
   - M1 then uses it too, so that the mockup has it.
 
 ### Graphics mockup at Cala del Ceppo, with a report to download (Adam, 16 Dec, 11:30 pm)
-Do this last, after E1. **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
+Do this after E1 and before the Speed chunks (F1 to F4). **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
 patches on `godot-v1` or `main`. Only the report files go on `godot-v1`.
 
 Adam wants to see the useful suggestions from tonight's chat and two outside reviews in real pictures from the game, in one report he
@@ -227,8 +227,155 @@ EXACTLY what I was thinking, but inspo"). Both are on the test branches.
     `https://github.com/adamglenwines-beep/Rio/raw/godot-v1/docs/reports/cala-graphics-report.pdf`
   - *Done when* the link downloads the PDF, and `git diff` shows no game file changed on `godot-v1` by M1 or M2.
 
+### Speed: the game freezes (Adam, 17 Dec, 7 am)
+Do these after M2 and before the sea test (SEA1 and SEA2), in this order. **These go in the real game**, each as its own version. Adam has now approved speed fixes;
+this replaces the old line "no speed fixes from `claude/speed-review.md`".
+
+**What was found on Adam's PC** (17 Dec, a save at day 905 with 100 families). Every change runs the whole of `refresh()` in `plot_field.gd`:
+
+| Action | Freeze |
+|---|---|
+| An ordinary end of day (one rebuild) | 9.3 s |
+| Finishing a road | 20 s, 8 s of it planning plots |
+| Changing one house's function | 15.5 s (8.2 s with `refresh(false)`) |
+| Approving a plot with a family waiting | 12 s |
+| Placing a building | 10 s |
+
+Parts of one rebuild: the families' day 2.3 s, ground plants 1.4, buildings 1.3, settling families 0.9, uphill map 0.9, yards 0.8.
+In his real freeze logs about 600 nights had a freeze and only 5 had two rebuilds, so "one redraw a night" (A in the old review) is
+not worth a chunk. Drawing the picture is under 2% of the frozen time.
+
+**For all of these**
+- The game must play the same. Same coin, stock, families, levels and goods after 30 scripted days, before and after. The only
+  allowed difference is speed.
+- Time before and after with the same script and the same machine. They are cloud numbers, so say so.
+- If `docs/progress/pc-speed/report.md` is on `godot-v1` or on branch `pc-speed`, read it before F2 (and again before F3). It is
+  measurements from Adam's own PC, following `claude/pc-speed-test-brief.md`. **Its numbers outrank the ones here**, and may change
+  the order of F2 to F4. If it is not there, carry on without it and say so.
+
+- [ ] **F1 · Quick fixes**
+  - `choose_function()` and `end_stroke()` (the function brush) call `refresh()`, which plans every plot again. Use `refresh(false)`.
+    Planning never looks at functions. Check that nothing else they need hangs on `_replanned`.
+  - **Approve brush** (`_paint`): with a family waiting, every new plot the drag catches rebuilds the town. Mark the plots during the
+    drag (the cheap branch that is there now), and rebuild once when the mouse is let go, as `end_stroke` does. A single click still
+    works at once. Cover letting go outside the window and changing tool in the middle of a drag.
+  - **Families' needs worked out twice**: `Households.step()` calls `evaluate(town)`, moves houses up, then always calls `evaluate(town)`
+    again. If nobody moved up, return the first answer. Prove with a test that the two are the same in that case.
+  - `finish_path()` with fewer than two points still runs a whole `refresh()`. It should only clear the drawing.
+  - **The test towns share Adam's save folder**, because they have the same project name, and one wrote over his autosave. On
+    `test/cala-town`, `test/cala-look` and `test/cala-look-2`, change `config/name` in `godot/project.godot` to "Borgo Test Town". Leave
+    the real game's name alone.
+  - **A timing flag**, `--speedtest=<slot>`: loads that save, then times one ordinary end of day (clock set just short of rent day,
+    one normal step; not a whole day at once, which makes families arrive together and gives three rebuilds), a function change,
+    approving a plot with and without a family waiting, placing a building, and finishing a road. Prints a table with the parts, and
+    never writes to any save slot. Every chunk below reports this table, and Adam's PC can run it.
+  - *Done when* each has a test, the 30-day game is the same, and the table is in `PROGRESS.md`.
+
+- [ ] **F2 · Draw only what changed**
+  - The biggest win. Today an ordinary day redraws everything, and about two thirds of a rebuild is drawing.
+  - **Each drawing step decides for itself.** It keeps a short record of everything it was last drawn from, and skips itself when that
+    is the same. No single "did anything change today?" test: one miss there would leave the whole town stale.
+  - In this order, checking each before the next: ground plants and worn earth (`cover.rebuild`, and the other things hung on
+    `after_refresh`), the uphill map (`_uphill`, with `_burial` and `_cut_pads`), yards (`_draw_yards`), buildings (`_draw_boats`,
+    `_draw_works`, `services_changed`), then town life, lanes and steps if they still cost much.
+  - About `_uphill`: it also fills `yards`, `buried` and `doors` on the houses, which later steps read. Those must still be there when it
+    skips. `plots.houses` is a fresh copy at each rebuild, so keep them by house id. The slow part, `_cut_pads`, only visits ground
+    round levelled spots (piazzas and the like), and those rarely change.
+  - The families' day and settling families **always** run. Only drawing may be skipped.
+  - Then, if plants, yards or the uphill map still cost much when one house changes, redo only the ground near the change.
+  - **Count the quiet days**: over 100 scripted days, how many had each step skipped. Report it.
+  - **A check for stale pictures**: a flag `--redrawcheck` that, after each rebuild, does it again with nothing skipped and compares.
+    Run it through a scripted game with building, upgrades, functions, lanes added and deleted, piazzas, cottages, outposts, a
+    second town, and a save and load. Any difference is a fault to fix, not to excuse.
+  - **A switch**, "Draw only what changed: on / off", in Test tools, on. Off = everything redrawn every time, as now.
+  - *Done when* the check finds no difference, and an ordinary day costs well under half of what it did.
+
+- [ ] **F3 · The families' day, faster**
+  - Find out first which parts cost the most (`Trades.work` for each town, `house_efforts`, settling, the panels) and write it down.
+    Then fix the top ones: way-finding kept until lanes, houses or buildings change; nothing worked out twice; no search through every
+    house for every family.
+  - If a day is still over about half a second in the cloud's late game, try doing one town a frame (L in `claude/speed-review.md`). The
+    order of the night's jobs must not change. If that gets tangled, leave it and say so.
+  - *Done when* the results are the same to the last coin and fish over 30 days with two and three towns, and the table shows the gain.
+
+- [ ] **F4 · Roads: plan again only near the new road**
+  - Finishing or deleting a road, and placing a building, plans every plot in every town. Plan only the part near the change.
+    First the easy half: only the town or island that was touched.
+  - Built, approved and hand-drawn plots never move (R1, G1 and the plot drawing tool).
+  - Compare with a whole plan on at least 20 different roads: away from the new road nothing may differ. If they cannot be made to
+    match in three real tries, keep only the easy half and say so.
+  - *Done when* that comparison passes and the table shows the gain.
+
+In the handoff, give Adam one table: each action, before F1 and after F4, plus what is still slow and why. Ask him to run
+`--speedtest` on his PC through the Claude app, with the exact line to use.
+
+### Clear sea at Cala del Ceppo, on the test copy (Adam, 17 Dec, 7 am)
+Do these last, after F4, in this order. **This is a test. It changes nothing in Adam's game:** no new version, no publishing, and no
+water code, island files or settings on `godot-v1` or `main`. Adam agreed to try it on the test copy first. Only the pictures and
+notes go on `godot-v1`.
+
+Work on a new branch, `test/cala-sea`, made from `test/cala-look-2` (or from `test/cala-look` if M1 did not make that branch). Merge
+nothing back. `tools/look_test/README.md` there says how to run the town.
+
+**Target:** `docs/reference/cala-sea-target.jpg` (on `godot-v1`). Copy its **sea**, not its houses. Clear green-blue shallows that blend
+slowly into a soft deep blue, boulders and dark weed seen on the bottom, a net of light over the floor, and a boat's shadow
+lying on the bottom. It is a still picture, so do not expect an exact match.
+
+**What is there now** (`water.gdshader`, `water.json`, `tools/island/sea_floor.py`, read at v1.235). The sea is already coloured by real
+depth and paints pebbles, weed, rock, boat shadows and a net of light on the floor. Close up it is already near the target. From the
+target's height it is not, because:
+- the net of light fades out with distance (`floor.caustic_fade`), and the floor pictures are flattened (`soft.soft_far`, `soft_flat`);
+- the shelf is about 6 m wide (up to 16 m more in coves) and 2.2 m deep, then drops to 15 to 30 m within about 14 m (28 m in coves),
+  which shows as a hard line between turquoise and navy;
+- the rock lumps come from a map with 1 m squares, so they are soft smudges;
+- the deep blue is strong and slightly purple in the game, and nearly black-blue in `test/cala-look`.
+
+**Rules for both**
+- The water stays **solid**, so its reflections keep working. Do not make it truly see-through.
+- Adam turned the far detail down on purpose: the shore looked bad zoomed out (v1.134). Do not just switch it all back on. From far off
+  use fewer, larger, softer shapes. No speckle, no shimmer when the camera moves, no pattern that visibly repeats.
+- Up to three real tries each. Each has its own switch in Test tools, so old and new can be compared. Numbers in data.
+- Same cameras every time: one matching the target's height and angle, then about 170 m, 80 m and close up, at 10 am and late in the day.
+  Also take a short row of pictures a moment apart while the camera moves, to look for shimmer.
+
+- [ ] **SEA1 · Colour, wider shallows, light on the bottom from further up** (test copy only)
+  - **Colour:** softer, greener deep blue and clear green-blue shallows. Measured in the target, for guidance only (screen colours, after
+    light and tone): open sea about (51, 102, 134), middle depth about (58, 140, 132), cove about (54, 107, 96). Compare them with our own
+    finished pictures, not with the numbers in the files.
+  - **Wider, gentler shallows** round Cala: a long slope with no hard line. Change the sea floor only. Every spot on land, and the
+    coastline, must stay exactly where it is. Keep the floor shape in the island's source file, and change only the stretch round Cala.
+  - **Net of light:** keep it at the target's height, larger and softer the further away the camera is, and gone only well beyond that. It
+    must still be strongest in shallow water and fade with depth. Let the floor keep its broad light and dark shapes at that height.
+  - **Rules that use depth:** piers, berths (gozzo, leudo, dockhouse), building over water and the breakwall all read the depth. List
+    what the wider shallows change at Cala: where a pier now has to be longer, and where a deep berth is lost. Do not change those rules.
+  - *Done when* before and after pictures from the same cameras show no hard line, the light net at the target's height and a closer
+    colour match; the land's heights are the same as before; and the list of harbour changes is written.
+
+- [ ] **SEA2 · Real boulders and weed on the bottom** (test copy only)
+  - Model a piece of sea floor for Cala: boulders of mixed sizes (roughly 1 to 4 m), smaller stones, pale gravel and weed patches. Use the
+    game's own rocks and CC0 textures first. Denser near the rocks and the sea wall, with open pale patches between.
+  - **Take its picture from straight above**: one for colour and one for height, fine enough for crisp boulders (about 10 cm a dot, Claude's
+    pick). The solid water shader then shows that picture as its floor, with the bending, fading, boat shadows and net of light it
+    already has. Keep strong sun shadows out of the colour picture, because the sun moves; shade from the height picture.
+  - A boulder must look right from a slant, not like a flat sticker. The shader already finds the floor along the line of sight: use the
+    height picture there.
+  - Rocks that stick out of the water must carry on below it, with no cut-off line where they meet the surface.
+  - Boats must not sail through a boulder that reaches near the surface. Keep them low, or out of the boats' way.
+  - Fade the edges into the ordinary painted floor, so that there is no visible border round Cala.
+  - Write down what it would take for the whole coast of every island: picture sizes, memory, download size, and whether a set of
+    boulder pieces used again and again would be better than one big picture.
+  - *Done when* the target view shows separate boulders and weed through the water, at a slant and from above, and close up they hold together.
+
+**Cost, for both:** frame time before and after, with each switch off and on, as cloud numbers (say so). A cloud machine has no graphics
+card, so Adam's PC has the last word: give the exact steps for him to run `test/cala-sea` there.
+
+**Report:** `docs/reports/cala-sea.md` on `godot-v1`, with its pictures beside it. Plain words. Target, game before, SEA1, then SEA2 from the same
+camera; what is still weaker than the target; the cost; the harbour changes; and tick-box questions: keep it, change it, or leave it.
+Moving it into the real game is a later job that needs Adam's yes. So are waves washing in round the rocks and new sparkles on the water.
+
 ## Not in this run
-- Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). Roads standing high above a slope, open road ends and paving faults.
+- Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). The new sea in the game itself (SEA1 and SEA2
+  are a test only). Roads standing high above a slope, open road ends and paving faults.
 - People's walking speed and the length of a day. Back yards and retaining walls (leave as they are).
 - The merging of thin scraps into a neighbour, height lines on the ground and shading of steep ground (all three are in the
   mockup, but Adam has not asked for them in the game).
