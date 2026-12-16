@@ -4342,3 +4342,20 @@ new branches are not allowed from here), not `run/draw-D1`.
   differs in small places (the whole plan moves the other island's paving by about 0.3 m on every road); three tries
   did not make it match, so only the easy half is kept. Rule tests 78 of 78 pass.
 - **Gain:** small: planning 865 to 746 ms on a road; the whole action 2.74 to 2.55 s on average over the 20 roads.
+
+### SEA1 and SEA2 · Clear sea at Cala del Ceppo (test only; no new version)
+- **Where:** branch `test/cala-sea` (from `test/cala-look-2`; never merge). Report `docs/reports/cala-sea.md`, pictures in
+  `docs/reports/cala-sea/`. Nothing changed on `godot-v1` or `main` but the report.
+- **SEA1:** wider gentle shallows round Cala in the island's source file (`sea_floor.py` `shelf_spots`; land bit for bit the
+  same), a softer greener sea colour, and a net of light that stays at the target's height. Three tries (too green, too
+  vivid, kept). The harbour changes are listed in the report (deep berths start 9 to 30 m further out; a breakwall can
+  stand 78 to 96 m out instead of 25 to 40).
+- **SEA2:** a modelled piece of floor (boulders, stones, gravel, weed; `tools/look_test/cala_floor.py`) shown through the
+  water, met along the line of sight and shaded by the sun from its height picture; shore rocks carry on below the water.
+  Two tries. Cost at the target's view +7% frame time (cloud, no graphics card).
+- **Weaker than the target:** darker, less red water; a fainter net of light that does not lie on the boulders; soft
+  boulders close up.
+
+### End of the run (17 Dec 2026)
+- Every box in `claude/plot-drawing-plan.md` is ticked or marked. Handoff: `claude/handoff-2026-12-17-plot-drawing-run.md`.
+

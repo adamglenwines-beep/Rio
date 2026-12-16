@@ -1,6 +1,8 @@
 # Claude's working notes (copies)
 
-**Next run (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand. Nothing in it is built yet. Its mockup is in `docs/mockups/plot-drawing/`. It also holds T1 and T2 (new lemon, date palm and oleander trees; picture in `docs/reference/`).
+**Newest (17 Dec 2026):** `handoff-2026-12-17-plot-drawing-run.md` (v1.231 to v1.241: plot drawing by hand, now on; new trees; roof edge shade; four speed chunks; and the test-only graphics mockup and clear-sea test at Cala). Its brief, `plot-drawing-plan.md`, is finished.
+
+**Before it (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand (finished 17 Dec: see the newest handoff above). Its mockup is in `docs/mockups/plot-drawing/`. It also holds T1 and T2 (new lemon, date palm and oleander trees; picture in `docs/reference/`).
 
 **Also (16 Dec 2026, late):** `cala-look-handoff-2026-12-16.md`: the piazza model and graphics tests at Cala del Ceppo, on branches `test/cala-town` and `test/cala-look` (never merge them). Chunks M1 and M2 of the plot drawing plan build on it.
 

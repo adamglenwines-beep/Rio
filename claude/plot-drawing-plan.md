@@ -338,7 +338,7 @@ target's height it is not, because:
 - Same cameras every time: one matching the target's height and angle, then about 170 m, 80 m and close up, at 10 am and late in the day.
   Also take a short row of pictures a moment apart while the camera moves, to look for shimmer.
 
-- [ ] **SEA1 · Colour, wider shallows, light on the bottom from further up** (test copy only)
+- [x] (test/cala-sea) **SEA1 · Colour, wider shallows, light on the bottom from further up** (test copy only; report docs/reports/cala-sea.md)
   - **Colour:** softer, greener deep blue and clear green-blue shallows. Measured in the target, for guidance only (screen colours, after
     light and tone): open sea about (51, 102, 134), middle depth about (58, 140, 132), cove about (54, 107, 96). Compare them with our own
     finished pictures, not with the numbers in the files.
@@ -351,7 +351,7 @@ target's height it is not, because:
   - *Done when* before and after pictures from the same cameras show no hard line, the light net at the target's height and a closer
     colour match; the land's heights are the same as before; and the list of harbour changes is written.
 
-- [ ] **SEA2 · Real boulders and weed on the bottom** (test copy only)
+- [x] (test/cala-sea) **SEA2 · Real boulders and weed on the bottom** (test copy only; report docs/reports/cala-sea.md)
   - Model a piece of sea floor for Cala: boulders of mixed sizes (roughly 1 to 4 m), smaller stones, pale gravel and weed patches. Use the
     game's own rocks and CC0 textures first. Denser near the rocks and the sea wall, with open pale patches between.
   - **Take its picture from straight above**: one for colour and one for height, fine enough for crisp boulders (about 10 cm a dot, Claude's
