@@ -4465,3 +4465,30 @@ cypresses in the marked woods, and single pines, cypresses, figs and carobs on t
 Drawing only: no rule reads them. A tree that would stand on a lane, house, yard or placed building is left out, and comes
 back if that is removed. Trees on an uncharted island are hidden. Button **Trees: on / off** beside Ground plants; flag
 `--notrees` (brings the stand-in olives back). The lemon trees are still stand-ins.
+
+## v1.231 · Draw plots: drawing a zone (16 Dec 2026; plot drawing plan, D1; the switch is off)
+Adam: draw house plots by hand, as in Manor Lords, with as many points as he likes, feeling like the mockup
+(`docs/mockups/plot-drawing/`).
+- **How to try it:** Test tools, "Draw plots: off" so it says on. A new tool button **Plots** appears. Click points
+  round a piece of ground; the tick (or Enter, or a click on the first point) finishes. At least three points.
+- **Snapping** to lane edges, piazza edges (the piazza's plot line) and house corners, corners first, within 15 screen
+  points (never under 1.1 m or over 3 m: the mockup's numbers, `data/plot_draw.json`). Two points on the same lane edge
+  follow its curve. **X** switches snapping off and on, even mid-shape.
+- **Pulling:** over a dot or a line the pointer is a hand; pulling a dot moves it, pulling a line adds a dot.
+- **Right-click** takes back the last point (with one or none it puts the tool away; a right-drag still moves the
+  camera). **Esc** drops the drawing. **Ctrl+Z / Ctrl+Y** undo and redo every step (also on the strip).
+- **The tick** cuts the shape to the free ground for good: round lanes, piazzas, every plot and every placed building.
+  Cut in two, it becomes two zones. No houses yet in this version (D2), only the outline and lightly tinted ground.
+- **Round buttons** beside the shape while drawing: take back a point, drop the drawing, the big tick. They sit round
+  the shape where they are furthest from its lines and the pointer, and hold still once the pointer comes near.
+- **Lines** are drawn without a depth test, a set number of screen points wide, so they lie on the ground on slopes,
+  never sink into a terrace and look the same at every zoom.
+- **The switch:** Test tools "Draw plots", `"on"` in `data/plot_draw.json`, flag `--noplotdraw` (and `--plotdraw` to try
+  it in a scripted run). Off = the game as v1.230. Scripted games and tests keep it off unless they pass `--plotdraw`.
+- **Rules:** `scripts/plot_draw.gd` (class `PlotDraw`: zones, snapping, outlines, cutting, undo, the save); input and
+  drawing in `plot_field.gd` ("plot drawing" section), buttons in `game_ui.gd`. Icons in `ui/plot_draw/`.
+- **Also mended:** a game loaded on opening with an outpost's boat out stopped with a script error (`outpost_ends`).
+- **Test:** `--play --pdload=<slot> --drawupto=D1 --drawtest=<folder>/` under xvfb (a saved scripted town: make it with
+  `--play --freshstart --freshquiet --pdsave=<slot>`, headless). Real clicks: a bending road, five points along the bend,
+  X off and on, a line pulled into a dot, a dot pulled, the tick button, Ctrl+Z and Ctrl+Y, right-click and Esc, a square
+  half over a house. Pictures in `docs/progress/plot-drawing/`.

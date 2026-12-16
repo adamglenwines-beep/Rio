@@ -316,6 +316,11 @@
    "tip": "Draw a cart road: a lane with no steps, so carts can use it. It is refused where too steep: the ground is shaded green (any way), amber (only across the slope) and red (too steep) while this tool is picked."
   },
   {
+   "id": "zone",
+   "name": "Plots",
+   "tip": "Draw plots: click points round a piece of ground, then the tick. The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
+  },
+  {
    "id": "approve",
    "name": "Approve plots",
    "tip": "Drag over the outlined plots to approve them. Families build only on approved plots."

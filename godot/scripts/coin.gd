@@ -45,6 +45,7 @@ static func reset() -> void:
 	Routes.reset()
 	Records.reset()
 	Suggest.reset()
+	PlotDraw.reset()                                          # plot drawing: a new game has no zones (the switch stays as it is)
 	BuildingWorks.reset()                                     # U1
 	LiveFish.reset()                                          # L2                                           # P1: a new game has asked for no plots yet
 	purse = int(cfg.start)

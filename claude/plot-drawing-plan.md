@@ -57,7 +57,7 @@ Then anything Adam has added under "Also in this run".
 
 ---
 
-- [ ] **D1 · Draw a zone** (switch off)
+- [x] v1.231 **D1 · Draw a zone** (switch off)
   - A plot button picks the tool up. Until then, clicking the map does nothing new. Click points on the ground, as many as
     he likes; a tick (or Enter, or a click on the first point) finishes. At least three points.
   - Points **snap** to lane edges, piazza edges and house corners, corners first. Two points on the same lane edge follow its

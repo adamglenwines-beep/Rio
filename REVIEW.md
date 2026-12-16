@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.231 | Draw plots: drawing a zone (switch off) | Test tools, "Draw plots: off" to on, then the new Plots button: click points round ground, the tick. Snaps to lane edges and house corners; X off/on; pull dots and lines; Ctrl+Z/Y. No houses yet (D2). **Reached by real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D1-review.jpg` |
 | v1.229 | Arrows like the agreed picture | Right-click fish (or clay, stone) on the top bar and compare with the target. Pictures from a scripted game (`--arrowshots`). | `docs/progress/live-goods/L1c-side-by-side.jpg` |
 | v1.228 | Live fish on | Live fish is on by default now. Right-click fish to watch boats land, loads walk and families shop. Checked by scripted games side by side (`--l6test`), not by clicks. Off: Test tools, "Live fish: on". | (pictures of v1.226) |
 | v1.227 | Materials carried to the house | Approve an upgrade; right-click stone on the top bar: arrows and loads to the house; its card counts what has come and has Call it off. Checked in a scripted game (`--u2test`), approval by the game's call. | `docs/progress/live-goods/U2-materials-arriving.png` |
@@ -216,6 +217,18 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.231 · Draw plots: drawing a zone (switch off)
+![drawing along a bend, and round a house](docs/progress/plot-drawing/D1-review.jpg)
+- **What changed:** with the switch on (Test tools, "Draw plots"), the Plots button draws a zone: points snap to lane
+  edges, piazza edges and house corners, follow a lane's curve, and the tick cuts the shape round lanes, houses, piazzas
+  and buildings. No houses in it yet: that is the next version.
+- **Claude's read:** the outline follows the curve exactly and lies on slopes; snapping uses the mockup's numbers. The
+  round buttons were the hard part: they kept landing where the next click went; now they keep clear of the lines and
+  the pointer.
+- **Only you can judge:** does drawing feel like the mockup with a real mouse?
+- **Off:** it is off; Test tools, "Draw plots".
+- **Verdict:**
 
 ## v1.229 · Arrows like the agreed picture
 ![side by side](docs/progress/live-goods/L1c-side-by-side.jpg)

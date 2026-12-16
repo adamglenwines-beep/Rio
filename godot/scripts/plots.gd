@@ -29,6 +29,10 @@ var front_gap := 0.6             # v1.169: metres between a piazza's edge and th
 var joins := {}                  # v1.165: path index -> {0: point, last: point}: a lane drawn on to a piazza's corner
 var lines := []                  # per path: {"pts": PackedVector2Array, "nrm": PackedVector2Array, "cum": PackedFloat32Array}
 var houses := []
+var zone_only := false          # plot drawing D2: plots only inside drawn zones (the switch "Draw plots"); with no zone, no new plot at all
+var zones := []                  # D2: [{"poly": PackedVector2Array, "holes": [PackedVector2Array], "face": {} / {"lane": i, "side": s} / {"front": i} / {"line": front positions}}]
+var yards_on := true             # D2: off for a planning run whose back yards are not used (a zone being filled, a quick re-plan): about half a second saved
+var zone_slack := 0.3            # D2: how far a plot's corner may stand outside its zone (a front drawn on a lane edge)
 var want_line := Callable()      # P1 (v1.220): when set, lanes it says no to get no plots planned along them (none was asked for there)
 var fixed := []                  # R1 (v1.173): plots that are stored and never planned again (approved or built): each a plot as generate() made it, with "pid" and its added pieces in "annexes". Supplied by whoever keeps them (Play.fixed)
 var wedges := []                 # each: Array of 4 Vector2
@@ -408,18 +412,31 @@ func generate() -> void:
 		lines[-1]["cart"] = bool(p.get("cart", false))          # carts plan D1
 	_raster()
 	_put_fixed()
-	_wedge_houses()
+	var planning := not (zone_only and zones.is_empty())       # D2: with the switch on and no zone being planned, only the stored plots
+	if planning:
+		_wedge_houses()
+	var face: Dictionary = zones[0].get("face", {}) if zone_only and not zones.is_empty() else {}
 	for pi in lines.size():
+		if not planning:
+			break
 		if want_line.is_valid() and not bool(want_line.call(lines[pi].pts)):
 			continue                                          # P1: nobody asked for plots along this lane
+		if zone_only and (not _line_near_zones(pi) or face.has("front") or face.has("line")):
+			continue                                          # D2: a lane that does not reach the zone (or the zone faces another side)
 		for side in [1.0, -1.0]:
+			if face.has("lane") and (int(face.lane) != pi or float(face.side) != side):
+				continue
 			_strip(pi, side)
-	_front_strips()
-	if fill_on and cfg.has("fill"):
+	if planning and not (face.has("lane") or face.has("line")):
+		_front_strips(int(face.get("front", -1)))
+	if planning and face.has("line"):
+		_free_front(face.line)
+	if planning and fill_on and cfg.has("fill"):
 		_stretch_backs()
 		_fill_pockets()
 	_faces()
-	_yards()
+	if yards_on:
+		_yards()
 	# a house on open-ended land that turns out to stand inside a closed block is an edge house
 	for h in houses:
 		if h.kind == "strip" and not h.has("pid") and enclosed_at(h.c + h.back * (float(h.d) * 0.5 + 1.0)):
@@ -454,11 +471,16 @@ func _put_fixed() -> void:
 ## of plots is laid on the outer side only, exactly as along one side of a lane (the same widths, depths,
 ## shared walls and slope rules). The lines are taken away again afterwards (they are not lanes); their
 ## houses keep "front": true and path -1.
-func _front_strips() -> void:
+func _front_strips(only := -1) -> void:
 	var n_lanes := lines.size()
 	var first_new := houses.size()
 	var step: float = cfg.lane.sample_step
-	for fr in fronts:
+	for fi in fronts.size():
+		var fr: Dictionary = fronts[fi]
+		if only >= 0 and fi != only:
+			continue                                         # D2: the zone faces this piazza edge only
+		if zone_only and not _poly_near_zones(fr.poly, 12.0):
+			continue
 		var poly: PackedVector2Array = fr.poly
 		var open: Array = fr.get("open", [])
 		var n := poly.size()
@@ -591,6 +613,8 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 	if h.is_empty():
 		return false
 	var poly: Array = h.poly
+	if zone_only and not in_zones(poly):
+		return false                                         # D2: only inside a drawn zone
 	var a: Vector2 = poly[0]
 	var b: Vector2 = poly[1]
 	var rb: Vector2 = poly[2]
@@ -621,6 +645,84 @@ func _fits(h: Dictionary, ignore := -1) -> bool:
 		if _overlap(small, o.poly):
 			return false
 	return true
+
+
+## D2 (plot drawing): does this outline lie inside one of the zones being planned? Its corners and the
+## middles of its sides, each pulled zone_slack metres in towards its middle, must be inside the zone's
+## ground and out of the things standing in it.
+func in_zones(poly: Array) -> bool:
+	var c := Vector2.ZERO
+	for q in poly:
+		c += q
+	c /= float(poly.size())
+	var tests := []
+	var n := poly.size()
+	for i in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		tests.append(a + (c - a).normalized() * minf(zone_slack, a.distance_to(c) * 0.5))
+		var m := (a + b) * 0.5
+		tests.append(m + (c - m).normalized() * minf(zone_slack, m.distance_to(c) * 0.5))
+	for z in zones:
+		var zp: PackedVector2Array = z.poly
+		var ok := true
+		for q in tests:
+			if not Geometry2D.is_point_in_polygon(q, zp):
+				ok = false
+				break
+		if ok:
+			for hole in z.get("holes", []):
+				if not Geometry2D.intersect_polygons(PackedVector2Array(poly), hole).is_empty():
+					ok = false
+					break
+		if ok:
+			return true
+	return false
+
+
+## D2: does lane `pi` come near enough a zone for a plot of it to reach in?
+func _line_near_zones(pi: int) -> bool:
+	return _poly_near_zones(lines[pi].pts, float(cfg.house.depth_to) + half_w + 3.0)
+
+
+func _poly_near_zones(pts, grow: float) -> bool:
+	for z in zones:
+		var zp: PackedVector2Array = z.poly
+		var bb := Rect2(zp[0], Vector2.ZERO)
+		for q in zp:
+			bb = bb.expand(q)
+		bb = bb.grow(grow)
+		for q in pts:
+			if bb.has_point(q):
+				return true
+	return false
+
+
+## D4 (plot drawing): a zone with no lane faces one of its own sides: that side is a front line, as a piazza
+## edge is. `front`: where the fronts go (on the zone's edge). The line is laid half a lane out from it, and
+## a strip of plots along it on the zone's side; its houses keep "front": true, "free": true and path -1.
+func _free_front(front) -> void:
+	var f := PackedVector2Array(front)
+	if f.size() < 2 or zones.is_empty():
+		return
+	var n_lanes := lines.size()
+	var first_new := houses.size()
+	var step: float = cfg.lane.sample_step
+	var ln := _line(_resample(f, step), false)
+	var pts: PackedVector2Array = ln.pts
+	var mid := pts.size() / 2
+	var zp: PackedVector2Array = zones[0].poly
+	var side := 1.0 if Geometry2D.is_point_in_polygon(pts[mid] + ln.nrm[mid] * 1.0, zp) else -1.0
+	var moved := PackedVector2Array()
+	for i in pts.size():
+		moved.append(pts[i] - ln.nrm[i] * side * half_w)
+	lines.append(_line(moved, false))
+	_strip(lines.size() - 1, side)
+	for i in range(first_new, houses.size()):
+		houses[i]["front"] = true
+		houses[i]["free"] = true
+		houses[i]["path"] = -1
+	lines.resize(n_lanes)
 
 
 ## Do two convex shapes overlap? (separating-axis test)
@@ -1022,6 +1124,8 @@ func _wedge_house(j: Vector2, t1: Vector2, t2: Vector2, theta: float, rng: Rando
 	var h := {"a": n1, "b": n2, "na": back, "nb": back, "back": -front_n, "dir": (n2 - n1).normalized(), "w": nose,
 		"d": x_end - minf(p1, p2), "c": c, "r": r, "poly": poly, "kind": "wedge", "path": -1, "side": 0.0,
 		"s0": 0.0, "s1": 0.0, "joined": false, "eaves": true}
+	if zone_only and not in_zones(poly):
+		return                                                    # D2: only inside a drawn zone
 	wedges.append([x, n1, n2, n2])                                # the tip left in front of the nose is paved
 	_tips.append([x, n1, n2])
 	h["seed"] = rng.randi() % 100000
@@ -1439,7 +1543,7 @@ func _stretch_backs() -> void:
 				g[k] = minf(want[i][k], g[k] + step)
 				var b0: Array = base[i]
 				var cand := [b0[0], b0[1], (b0[2] as Vector2) + (dirs[i][1] as Vector2) * g[1], (b0[3] as Vector2) + (dirs[i][0] as Vector2) * g[0]]
-				if _min_corner(cand) >= min_corner and _clear(cand, i):
+				if _min_corner(cand) >= min_corner and _clear(cand, i) and (not zone_only or in_zones(cand)):
 					grown[i] = g
 					_set_shape(houses[i], cand)
 					houses[i]["stretched"] = true
@@ -1789,6 +1893,8 @@ func _pocket_part(poly: Array, first_new: int) -> void:
 	if area < 0.6:
 		return
 	var c := _centre(poly)
+	if zone_only and not in_zones(poly):
+		return                                                        # D2: only inside a drawn zone
 	for tip in _tips:
 		if Geometry2D.point_is_inside_triangle(c, tip[0], tip[1], tip[2]):
 			return                                                    # the paved tip in front of a wedge house stays paved

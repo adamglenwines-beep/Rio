@@ -4106,3 +4106,29 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Seen, not from this change:** on empty land with `--notrees`, `_ui` in plot_field.gd reads the households data before it
   is loaded (script error); with trees on it is loaded by then.
 - **Worse / weak:** leaves in shade are dark; trees near the camera can hide what is behind them.
+
+
+## Run: plot drawing (unattended, 16 to 17 Dec 2026; brief `claude/plot-drawing-plan.md`)
+Rollback point: commit `86535b5` (v1.230 · Trees), tagged `before-plot-drawing` here; the tag could not be pushed from
+the cloud session (GitHub refused the tag push), so it is named by commit. The switch "Draw plots" stays off until D5.
+Side branches: the work in progress was kept on this session's branch `claude/sleepy-ptolemy-clebvj` (pushes to other
+new branches are not allowed from here), not `run/draw-D1`.
+
+### v1.231 · Draw plots: drawing a zone (D1; switch off)
+- **What:** the new plot tool (README, v1.231). Rules in `plot_draw.gd`, input and drawing in `plot_field.gd`, buttons in
+  `game_ui.gd`, numbers and words in `data/plot_draw.json`.
+- **Decided without asking:** the round buttons while drawing go round the shape where they are furthest from its lines
+  and the pointer, and hold still once the pointer comes within 120 points (the first tries put them under the next click
+  or a line being pulled). Backspace also takes back a point but never puts the tool away. Leaving the tool drops a shape
+  half drawn (Undo brings it back). The zone tint is a pale cream.
+- **Checked:** `--drawtest` by real clicks in the saved scripted town: PASS (five points along a 68 degree bend, the first
+  three on one lane edge; the finished outline has 52 corners on the lane edge, none off it by 0.01 m; X off and on;
+  a line pulled into a dot; a dot pulled; the tick button; Ctrl+Z and Ctrl+Y; right-click and Esc; a square half over a
+  house: no ground of the house in the zone). The tick took 27 ms. Pictures in `docs/progress/plot-drawing/D1-*.jpg`
+  (bend, normal and high; round a house; a 44% slope, normal, high and low).
+- **Mended on the way:** loading a save in a newly opened game with an outpost's boat out gave a script error every
+  frame (`outpost_ends`: its rules were not read yet).
+- **Not checked:** how it feels with a real mouse on Adam's PC. The test's waits include the cloud's slow software
+  frames, so a whole tick-button press there takes seconds; the tick itself is 27 ms.
+- **Worse / weak:** while drawing, a button can still sit where a far next point would go (pan or click past it).
+  Godot exits with an abort message after every test run here; it did so before this run too.

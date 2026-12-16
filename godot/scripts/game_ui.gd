@@ -414,6 +414,7 @@ func _tool_bar() -> void:
 	for t in cfg.tools:
 		if str(t.id) == "edit" and not PlotEdit.on():        # plan G1: its off switch
 			continue
+		var draws: bool = str(t.id) == "zone"                  # plot drawing: shown only with the switch on
 		var b := _button(row, str(t.name), str(t.tip), func():
 			if t.id == "production":                        # P2: the production screen opens over the game
 				if production.visible or chain.visible:
@@ -433,6 +434,8 @@ func _tool_bar() -> void:
 			update())
 		b.custom_minimum_size = Vector2(128, 40)
 		b.name = "Tool_" + str(t.id)
+		if draws:
+			b.visible = PlotDraw.on()
 		tool_buttons[t.id] = b
 	strip = PanelContainer.new()
 	strip.name = "ToolStrip"
@@ -717,6 +720,8 @@ func update() -> void:
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
 		_tool_style(id)
+	if tool_buttons.has("zone"):                              # plot drawing: the plot button with the switch on
+		(tool_buttons.zone as Control).visible = PlotDraw.on()
 	_fill_strip()
 	_fill_goal()
 
@@ -775,7 +780,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.brush_use + "|" + field.place_kind + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -803,8 +808,22 @@ func _fill_strip() -> void:
 			_button(strip_box, "Change plots", "Back to changing the plots by hand.", func():
 				field.set_tool("edit")
 				update()).name = "Suggest_back"
+		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
+			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or taken away.", func():
+				field.zd_undo()
+				update())
+			zu.name = "Zone_undo"
+			zu.disabled = PlotDraw.undo.is_empty()
+			var zr := _button(strip_box, "Redo (Ctrl+Y)", "Do again what Undo took back.", func():
+				field.zd_redo()
+				update())
+			zr.name = "Zone_redo"
+			zr.disabled = PlotDraw.redo.is_empty()
+			_button(strip_box, "Snapping: %s (X)" % ("on" if PlotDraw.snap_on else "off"), "Points snap to lane edges, piazza edges and house corners. X switches it off and on, even while drawing.", func():
+				field.zd_snap_toggle()
+				update()).name = "Zone_snap"
 		elif t == "edit":                                      # plan G1: the buttons that fit the pick
-			if Suggest.asked():                                # P1: plots are suggested only when asked
+			if Suggest.asked() and not PlotDraw.on():          # P1: plots are suggested only when asked (plot drawing: hidden with Draw plots on)
 				_button(strip_box, str(Suggest.cfg.words.button), str(Suggest.cfg.words.tip), func():
 					field.set_tool("suggest")
 					update()).name = "Suggest_plots"
@@ -927,6 +946,8 @@ func build_groups() -> Array:
 func _process(delta: float) -> void:
 	if not visible or field == null:
 		return
+	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
+		zone_buttons_place()
 	_tick += delta
 	if _tick > 0.5:
 		_tick = 0.0
@@ -1458,3 +1479,113 @@ func _bar_hover(delta: float) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
 	hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)
+
+
+# ---------------------------------------------------------------- plot drawing: the round buttons by a zone
+## Beside the shape being drawn: undo the last point, drop the drawing, and the big tick. Beside a picked zone
+## (D3): the big hammer and bin for every planned house, more, fewer and rotate for this zone; on each planned
+## house a small hammer and bin. They keep their size on the screen; the small ones hide when zoomed far out.
+var zone_layer: Control
+var _zone_for := ""
+var _zone_group := {}                    # name -> [Button, offset from the group's spot]
+var _zone_each := []                     # [{"pid", "hammer": Button, "bin": Button}]
+var _zone_icons := {}
+
+
+func _zone_icon(n: String) -> Texture2D:
+	if not _zone_icons.has(n):
+		_zone_icons[n] = load("res://ui/plot_draw/%s.svg" % n)
+	return _zone_icons[n]
+
+
+func _round(nm: String, icon: String, size: float, col: Color, tip: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = nm
+	b.icon = _zone_icon(icon)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(size, size)
+	b.size = Vector2(size, size)
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = tip
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = col.lightened(0.15) if st == "hover" else (Color(col, 0.45) if st == "disabled" else col)
+		sb.set_corner_radius_all(int(size * 0.5))
+		sb.set_border_width_all(2)
+		sb.border_color = Color.WHITE
+		sb.set_content_margin_all(size * 0.2)
+		sb.shadow_color = Color(0, 0, 0, 0.35)
+		sb.shadow_size = 3
+		b.add_theme_stylebox_override(st, sb)
+	b.pressed.connect(action)
+	zone_layer.add_child(b)
+	return b
+
+
+func zone_buttons_place() -> void:
+	if field == null:
+		return
+	if zone_layer == null:
+		zone_layer = Control.new()
+		zone_layer.name = "ZoneButtons"
+		zone_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		zone_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(zone_layer)
+		move_child(zone_layer, 0)
+	var spot: Dictionary = field.zd_button_spot()
+	var key: String = str(field.zd_ui_key()) + "|" + str(spot.get("what", ""))
+	if key != _zone_for:
+		_zone_for = key
+		for c in zone_layer.get_children():
+			zone_layer.remove_child(c)
+			c.queue_free()
+		_zone_group = {}
+		_zone_each = []
+		_zone_build(str(spot.get("what", "")))
+	var clay := Color(0.72, 0.27, 0.16)
+	if spot.has("at"):
+		for nm in _zone_group:
+			var b: Button = _zone_group[nm][0]
+			b.position = (spot.at as Vector2) + (_zone_group[nm][1] as Vector2) - b.size * 0.5
+			b.visible = true
+	else:
+		for nm in _zone_group:
+			(_zone_group[nm][0] as Button).visible = false
+	for e in _zone_each:
+		var w: Dictionary = field.zd_house_spot(str(e.pid))
+		var show: bool = not w.is_empty()
+		(e.hammer as Button).visible = show
+		(e.bin as Button).visible = show
+		if show:
+			(e.hammer as Button).position = (w.at as Vector2) + Vector2(0, -15) - (e.hammer as Button).size * 0.5
+			(e.bin as Button).position = (w.at as Vector2) + Vector2(0, 15) - (e.bin as Button).size * 0.5
+	if clay == Color.BLACK:
+		pass
+
+
+func _zone_build(what: String) -> void:
+	var clay := Color(0.72, 0.27, 0.16)
+	var dark := Color(0.17, 0.13, 0.09)
+	if what == "draw":
+		var d := PlotDraw.drawing
+		var u := _round("Zone_back", "undo", 44, dark, PlotDraw.say("undo_pt"), func():
+			field.zd_right(true)
+			update())
+		_zone_group["Zone_back"] = [u, Vector2(-34, -25)]
+		var bn := _round("Zone_drop", "bin", 44, dark, PlotDraw.say("drop"), func():
+			field.zd_escape()
+			update())
+		_zone_group["Zone_drop"] = [bn, Vector2(-34, 25)]
+		var tk := _round("Zone_tick", "tick", 60, clay, PlotDraw.say("tick"), func():
+			field.zd_finish()
+			update())
+		tk.disabled = d.size() < int(PlotDraw.cfg.min_points)
+		_zone_group["Zone_tick"] = [tk, Vector2(32, 0)]
+	elif what == "zone":
+		_zone_build_zone(clay, dark)
+
+
+## D3 fills this in.
+func _zone_build_zone(_clay: Color, _dark: Color) -> void:
+	pass

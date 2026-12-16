@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.230 · Trees"
+const VERSION := "v1.231 · Draw plots: drawing a zone (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -312,6 +312,16 @@ func _ready() -> void:
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
 		Suggest.mode = "every"
+	if not p1_args.is_empty() and not p1_args.has("--plotdraw") and not Engine.has_meta("pd_mode_set"):   # plot drawing: scripted games and tests keep the old plots unless they ask (once: a load keeps the save's setting)
+		Engine.set_meta("pd_mode_set", true)
+		PlotDraw.ready()
+		PlotDraw.mode = "off"
+	if OS.get_cmdline_user_args().has("--plotdraw") and not Engine.has_meta("pd_mode_set"):
+		Engine.set_meta("pd_mode_set", true)
+		PlotDraw.ready()
+		PlotDraw.mode = "on"
+	if OS.get_cmdline_user_args().has("--noplotdraw"):      # plot drawing: the switch off for this run
+		PlotDraw.off = true
 	if OS.get_cmdline_user_args().has("--nofreezelog"):     # plan Q1
 		FreezeLog.ready()
 		FreezeLog.on = false
@@ -595,7 +605,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--switchtest" and _sw_count > 0 and not _sw_rebuilt.has(_sw_last):   # a switch rebuilt the scene
 			_sw_rebuilt.append(_sw_last)
-		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before") and not Engine.has_meta("l2_before") and not Engine.has_meta("l3_x") and not Engine.has_meta("w1_before") and not Engine.has_meta("l5_x") and not Engine.has_meta("u2_x") and not Engine.has_meta("l6_pass"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
+		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before") and not Engine.has_meta("l2_before") and not Engine.has_meta("l3_x") and not Engine.has_meta("w1_before") and not Engine.has_meta("l5_x") and not Engine.has_meta("u2_x") and not Engine.has_meta("l6_pass") and not Engine.has_meta("pd_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
 			var fdays := -1
@@ -603,7 +613,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1804,6 +1814,16 @@ func _ready() -> void:
 			_u1_test()
 		if arg == "--l4test" and field:                      # L4 (v1.221): with --freshstart, under xvfb: an L-shaped breakwall by the Build menu and clicks, boats round it, one that would shut the harbour refused, save and load
 			_l4_test()
+		if arg.begins_with("--pdsave=") and field:          # plot drawing tests: after --freshstart, keep the town in a slot and quit (later runs load it: --pdload=)
+			SaveGame.save(field, arg.trim_prefix("--pdsave="))
+			print("Draw test: saved the town to slot " + arg.trim_prefix("--pdsave="))
+			get_tree().quit()
+		if arg.begins_with("--pdload=") and field and not Engine.has_meta("pd_loaded"):
+			Engine.set_meta("pd_loaded", true)
+			field.load_game(arg.trim_prefix("--pdload="))
+			return
+		if arg.begins_with("--drawtest=") and field and (not OS.get_cmdline_user_args().has("--pdload=" + "") and (Engine.has_meta("pd_loaded") or not " ".join(OS.get_cmdline_user_args()).contains("--pdload="))):        # plot drawing (D1 to D5): with --freshstart (or --pdload=slot), under xvfb: zones drawn by real clicks, pictures in the folder given
+			_pd_test(arg.trim_prefix("--drawtest="))
 		if arg == "--p1test" and field:                      # P1 (v1.220): with --freshstart, under xvfb: a road by clicks gets no plots; one side asked by a drag; approve; a road nearby; save and load
 			_p1_test()
 		if arg.begins_with("--arrowshots=") and field:      # live goods L1 (v1.218): with --freshstart, under xvfb: fish shown on the map, Porto Vecchio's arrows in and out of its store house, with pictures
@@ -15343,3 +15363,582 @@ func _plotedit_test() -> void:
 		return
 	PlotEdit.reset()
 	field.load_game("plotedit")
+
+
+# ---------------------------------------------------------------- plot drawing tests (D1 to D5)
+func _pd_keyc(code: Key, ctrl := false) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.ctrl_pressed = ctrl
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func _pd_shot(dir: String, tag: String) -> void:
+	for fr in 4:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(dir + tag + ".png")
+
+
+func _pd_view(q: Vector2, dist: float, pitch := -62.0, yaw := 30.0) -> void:
+	cam.set_view({"target": Vector3(q.x, field.height(q.x, q.y), q.y), "yaw": yaw, "pitch": pitch, "dist": dist, "fov": 50.0})
+	for fr in 6:
+		await get_tree().process_frame
+
+
+## Is a spot free of lanes, plots and buildings (with a margin)?
+func _pd_free(q: Vector2, margin := 1.0) -> bool:
+	if field.plots.lane_dist(q) < field.plots.half_w + margin:
+		return false
+	for h in field._usable:
+		if (h.c as Vector2).distance_to(q) < float(h.r) + margin + 0.5 and Plots._inside(h.poly, q):
+			return false
+		if (h.c as Vector2).distance_to(q) < float(h.r) * 0.5 + margin:
+			return false
+	for sv in field.services:
+		if (sv.at as Vector2).distance_to(q) < 6.0:
+			return false
+	return field.height_raw(q.x, q.y) > 0.8
+
+
+## The sharpest bend of a lane with free ground on its outer side: {"c", "pts": [5 spots], "lane", "side"}.
+var _pd_dbg := {}
+## A new road by real clicks from a lane end out into open, dry ground within reach of water, with a bend in
+## the middle (`turn` degrees). Returns its lane index (-1 = none drawn).
+func _pd_new_road(turn: float, avoid := []) -> int:
+	var tid: int = int(Towns.ids()[0])
+	var reach := WaterLine.reach()
+	var best := INF
+	var p0 := Vector2.ZERO
+	var dir := Vector2.ZERO
+	for path in field.plots.paths:
+		var pts: Array = path.pts
+		if bool(path.closed) or pts.size() < 2:
+			continue
+		for end in [[pts[0], pts[1]], [pts[-1], pts[-2]]]:
+			var e: Vector2 = end[0]
+			var skip := false
+			for a in avoid:
+				if (a as Vector2).distance_to(e) < 5.0:
+					skip = true
+			if skip or Towns.town_of(e, field.services) < 0 or int(field.services[Towns.town_of(e, field.services)].get("town", 0)) != tid:
+				continue
+			var d: Vector2 = (e - (end[1] as Vector2)).normalized()
+			var eff := float(field.water_efforts([{"at": e, "y": field.lane_y_at(e), "town": tid}])[0])
+			if eff > reach * 0.8:
+				continue
+			for sgn in [1.0, -1.0]:
+				var d2 := d.rotated(deg_to_rad(turn) * sgn)
+				var crowd := 0.0
+				var dry := true
+				for st in range(1, 7):
+					var q: Vector2 = e + d * minf(8.0 * st, 30.0) + (d2 * (8.0 * st - 30.0) if 8.0 * st > 30.0 else Vector2.ZERO)
+					for o in [Vector2.ZERO, Vector2(-d.y, d.x) * 14.0, Vector2(d.y, -d.x) * 14.0]:
+						if field.height_raw(q.x + o.x, q.y + o.y) < 1.0:
+							dry = false
+						if not _pd_free(q + o, 0.5):
+							crowd += 1.0
+				var score := crowd * 30.0 + eff
+				if dry and score < best:
+					best = score
+					p0 = e
+					dir = d
+					Engine.set_meta("pd_d2", d2)
+	if dir == Vector2.ZERO:
+		return -1
+	var d2: Vector2 = Engine.get_meta("pd_d2")
+	var p1 := p0 + dir * 30.0
+	var p2 := p1 + d2 * 30.0
+	await _wl_tool("draw")
+	await _in_look(p1, 120.0)
+	var n0: int = field.plots.paths.size()
+	await _in_click(_in_at(p0))
+	await _in_click(_in_at(p1))
+	await _in_click(_in_at(p2))
+	await _in_key(KEY_ENTER)
+	for fr in 6:
+		await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	if field.plots.paths.size() <= n0:
+		return -1
+	var last := (field.plots.paths[-1].pts as Array)
+	for li in field.plots.lines.size():
+		if (field.plots.lines[li].pts as PackedVector2Array).size() > 0 and Suggest._near(field.plots.lines[li].pts, last[last.size() / 2]).dist < 0.5:
+			return li
+	return field.plots.lines.size() - 1
+
+
+func _pd_bend(only := -1) -> Dictionary:
+	var best := {}
+	var bs := -1.0
+	var hw: float = field.plots.half_w
+	for li in field.plots.lines.size():
+		if only >= 0 and li != only:
+			continue
+		var ln: Dictionary = field.plots.lines[li]
+		var pts: PackedVector2Array = ln.pts
+		var nrm: PackedVector2Array = ln.nrm
+		var cum: PackedFloat32Array = ln.cum
+		if cum.size() < 2 or cum[cum.size() - 1] < 30.0:
+			continue
+		for k in range(2, pts.size() - 2, 3):
+			var k0 := cum.bsearch(cum[k] - 12.0)
+			var k1 := cum.bsearch(cum[k] + 12.0)
+			if k0 < 2 or k1 > pts.size() - 3:
+				continue
+			var t0 := (pts[k0 + 1] - pts[k0 - 1]).normalized()
+			var t1 := (pts[k1 + 1] - pts[k1 - 1]).normalized()
+			var turn := absf(t0.angle_to(t1))
+			if turn < 0.25 or turn > 1.8:
+				continue
+			_pd_dbg["turn"] = int(_pd_dbg.get("turn", 0)) + 1
+			var inner := 1.0 if (t1 - t0).dot(nrm[k]) > 0.0 else -1.0
+			var outer := -inner
+			var ok := true
+			for kk in [k0, k, k1]:
+				for dd in [2.5, 7.0, 12.0]:
+					if not _pd_free(pts[kk] + nrm[kk] * outer * (hw + dd), 0.3):
+						ok = false
+			if not ok:
+				continue
+			_pd_dbg["free"] = int(_pd_dbg.get("free", 0)) + 1
+			if turn > bs:
+				bs = turn
+				var e := func(kk: int, dd: float) -> Vector2: return pts[kk] + nrm[kk] * outer * (hw + dd)
+				best = {"c": pts[k], "lane": li, "side": outer, "turn": turn,
+					"pts": [e.call(k0, 0.4), e.call(k, 0.4), e.call(k1, 0.4), e.call(k1, 15.0), e.call(k0, 15.0)]}
+	return best
+
+
+func _pd_test(dir: String) -> void:
+	if Engine.has_meta("pd_done"):
+		return
+	Engine.set_meta("pd_done", true)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var out := PackedStringArray()
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("Draw step: " + line)
+	var ok := true
+	field.set_tool("select")
+	field.close_picker()
+	var tid: int = int(Towns.ids()[0])
+	field.show_town(tid)
+	field.zd_switch(true)
+	for fr in 6:
+		await get_tree().process_frame
+	say.call("the switch Draw plots: %s; suggested plots left in the town: %d" % ["on" if PlotDraw.on() else "OFF", field._empty.filter(func(h): return not Play.is_approved(h) and str(h.get("kind", "")) != "annex").size()])
+	await _wl_tool("zone")
+	say.call("the plot button picked the tool: %s" % ("yes" if field.tool == "zone" else "NO (" + field.tool + ")"))
+	ok = ok and PlotDraw.on() and field.tool == "zone"
+	if OS.get_cmdline_user_args().has("--pdtime"):           # timing only, no mouse: the tick's parts
+		var bd := _pd_bend()
+		field.set_tool("zone")
+		for q in bd.pts:
+			field._hover = q
+			PlotDraw.drawing.append(field._zd_snapped())
+		var tt := Time.get_ticks_msec()
+		field.zd_finish()
+		print("Draw time: tick %d ms; parts %s; %d obstacles, %d rings, %d points in the outline" % [Time.get_ticks_msec() - tt, str(field.zd_ms), field.zd_obstacles().size(), field.zd_rings().size(), PlotDraw.zones[PlotDraw.zones.keys()[0]].poly.size() if not PlotDraw.zones.is_empty() else 0])
+		get_tree().quit()
+		return
+	# D1 1: five points along a bend, the first three on the lane edge (a bending road drawn first, into open ground)
+	var road_li := -1
+	if not OS.get_cmdline_user_args().has("--pdnoroad"):
+		road_li = await _pd_new_road(45.0)
+		say.call("a bending road drawn by clicks into open ground: %s" % ("yes" if road_li >= 0 else "NO"))
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--pdroadsave="):
+				field.zd_switch(false)
+				SaveGame.save(field, a.trim_prefix("--pdroadsave="))
+				print("Draw test: saved with the road")
+				get_tree().quit()
+				return
+	Engine.set_meta("pd_road", road_li)
+	await _wl_tool("zone")
+	var bend := _pd_bend(road_li)
+	if bend.is_empty():
+		say.call("NO bend with free ground found: %s; %d lines" % [str(_pd_dbg), field.plots.lines.size()])
+		print("Draw test: FAIL")
+		get_tree().quit()
+		return
+	var bc: Vector2 = Vector2.ZERO
+	for q in bend.pts:
+		bc += q
+	bc /= 5.0
+	bend["c"] = bc
+	await _pd_view(bend.c, 115.0, -84.0)
+	var kinds := []
+	for q in bend.pts:
+		await _in_click(_in_at(q))
+		kinds.append((str(PlotDraw.drawing[-1].kind) + " n%d d%.1f" % [PlotDraw.drawing.size(), (PlotDraw.drawing[-1].p as Vector2).distance_to(q)]) if not PlotDraw.drawing.is_empty() else "? (tool %s, zones %d, note '%s')" % [field.tool, PlotDraw.zones.size(), field.note])
+	var same_ring := PlotDraw.drawing.size() == 5 and str(PlotDraw.drawing[0].ring) != "" and str(PlotDraw.drawing[0].ring) == str(PlotDraw.drawing[1].ring) and str(PlotDraw.drawing[1].ring) == str(PlotDraw.drawing[2].ring)
+	say.call("five clicks along a bend (%.0f degrees): %d points; snapped to: %s; the first three on the same lane edge: %s" % [rad_to_deg(float(bend.turn)), PlotDraw.drawing.size(), ", ".join(kinds), "yes" if same_ring else "NO"])
+	ok = ok and PlotDraw.drawing.size() == 5 and same_ring
+	await _pd_shot(dir, "D1-1-bend-drawing")
+	await _pd_view(bend.c, 220.0, -70.0)
+	await _pd_shot(dir, "D1-2-bend-drawing-high")
+	await _pd_view(bend.c, 115.0, -84.0)
+	# 2. snapping off and on with X, mid-shape
+	var near_edge: Vector2 = (bend.pts[1] as Vector2).lerp(bend.pts[2], 0.5)
+	await _in_move(_in_at(near_edge))
+	var on1: bool = str(field.zd_hover.get("ring", "")) != ""
+	await _in_key(KEY_X)
+	await _in_move(_in_at(near_edge) + Vector2(1, 0))
+	var off1: bool = str(field.zd_hover.get("ring", "")) == "" and not PlotDraw.snap_on
+	await _in_key(KEY_X)
+	await _in_move(_in_at(near_edge))
+	var on2: bool = str(field.zd_hover.get("ring", "")) != "" and PlotDraw.snap_on
+	say.call("the pointer by the lane edge snaps: %s; X: snapping off, it does not: %s; X again: it snaps: %s" % ["yes" if on1 else "NO", "yes" if off1 else "NO", "yes" if on2 else "NO"])
+	ok = ok and on1 and off1 and on2
+	# 3. a line pulled into a new dot
+	var a := _in_at(PlotDraw.drawing[3].p)
+	var b := _in_at(PlotDraw.drawing[4].p)
+	var mid := (a + b) * 0.5
+	await _in_move(mid)
+	var hand: bool = field.zd_hand
+	var away := (mid - _in_at(bend.c)).normalized() * 40.0
+	await _in_drag(mid, mid + away)
+	say.call("over the line between dots 4 and 5 the pointer is a hand: %s; pulled out 40 points: %d dots now" % ["yes" if hand else "NO", PlotDraw.drawing.size()])
+	ok = ok and hand and PlotDraw.drawing.size() == 6
+	# 4. a dot pulled
+	var d0: Vector2 = PlotDraw.drawing[4].p
+	await _in_drag(_in_at(PlotDraw.drawing[4].p), _in_at(PlotDraw.drawing[4].p) + Vector2(0, 25))
+	var moved: bool = (PlotDraw.drawing[4].p as Vector2).distance_to(d0) > 1.0 and PlotDraw.drawing.size() == 6
+	say.call("a dot pulled 25 points: moved %.1f m, still 6 dots: %s" % [(PlotDraw.drawing[4].p as Vector2).distance_to(d0), "yes" if moved else "NO"])
+	ok = ok and moved
+	# 5. the tick
+	var ticked := await _in_press("Zone_tick")
+	var tick_ms: int = int(field.zd_ms.get("tick", -1))
+	var zn := PlotDraw.zones.size()
+	var follows := false
+	var dev := 0.0
+	if zn > 0:
+		var z: Dictionary = PlotDraw.zones[PlotDraw.zones.keys()[0]]
+		var lane_pts: PackedVector2Array = field.plots.lines[int(bend.lane)].pts
+		var n_on := 0
+		for q in z.poly:
+			var dd := absf(float(Suggest._near(lane_pts, q).dist) - field.plots.half_w)
+			if dd < 0.4:
+				n_on += 1
+				dev = maxf(dev, dd)
+		follows = n_on >= 8
+		say.call("the tick button pressed (%s) in %d ms: %d zone(s); %d corners of its outline lie on the lane edge (furthest off %.2f m): it follows the curve: %s; houses in it: %d" % ["yes" if ticked else "NO", tick_ms, zn, n_on, dev, "yes" if follows else "NO", (z.houses as Dictionary).size()])
+	ok = ok and ticked and zn >= 1 and follows
+	await _pd_shot(dir, "D1-3-bend-ticked")
+	# 6. undo and redo, by keys
+	await _pd_keyc(KEY_Z, true)
+	var u1: bool = PlotDraw.zones.is_empty() and PlotDraw.drawing.size() == 6
+	await _pd_keyc(KEY_Z, true)
+	var u2: bool = PlotDraw.drawing.size() == 6 and (PlotDraw.drawing[4].p as Vector2).distance_to(d0) < 0.05
+	await _pd_keyc(KEY_Y, true)
+	await _pd_keyc(KEY_Y, true)
+	var r1: bool = PlotDraw.zones.size() == zn and PlotDraw.drawing.is_empty()
+	say.call("Ctrl+Z: the zone goes and the 6 dots are back: %s; again: the pulled dot is back where it was: %s; Ctrl+Y twice: the zone is back: %s" % ["yes" if u1 else "NO", "yes" if u2 else "NO", "yes" if r1 else "NO"])
+	ok = ok and u1 and u2 and r1
+	# 7. right-click takes back the last point; Esc drops the drawing
+	await _in_key(KEY_ESCAPE)                                # the zone is put down first
+	var free_at: Vector2 = bend.c
+	for sp in [Vector2(0.3, 0.35), Vector2(0.7, 0.35), Vector2(0.3, 0.6), Vector2(0.7, 0.6), Vector2(0.5, 0.3)]:
+		var g = cam.call("ground_under", get_viewport().get_visible_rect().size * sp)
+		if g != null:
+			var q := Vector2((g as Vector3).x, (g as Vector3).z)
+			if field.zd_zone_under(q) < 0 and field.zd_zone_under(q + Vector2(6, 0)) < 0 and field.plots.lane_dist(q) > 4.0:
+				free_at = q
+				break
+	await _in_click(_in_at(free_at))
+	await _in_click(_in_at(free_at + Vector2(6, 0)))
+	var two := PlotDraw.drawing.size()
+	await _in_click(_in_at(free_at + Vector2(3, 3)), MOUSE_BUTTON_RIGHT)
+	var one := PlotDraw.drawing.size()
+	await _in_key(KEY_ESCAPE)
+	say.call("two clicks: %d points; a right-click: %d; Esc: %d, the tool still picked: %s" % [two, one, PlotDraw.drawing.size(), "yes" if field.tool == "zone" else "NO"])
+	ok = ok and two == 2 and one == 1 and PlotDraw.drawing.is_empty() and field.tool == "zone"
+	# 8. round a house: a square half over a built or approved house
+	var house = null
+	for h in field._usable:
+		if str(h.get("kind", "")) == "annex" or not Play.is_approved(h) or h.has("zone"):
+			continue
+		var bk: Vector2 = h.back
+		var behind: Vector2 = (h.c as Vector2) + bk * (float(h.d) * 0.5 + 6.0)
+		if _pd_free(behind, 0.5) and _pd_free(behind + (h.dir as Vector2) * 7.0, 0.5) and _pd_free(behind - (h.dir as Vector2) * 7.0, 0.5):
+			house = h
+			break
+	if house == null:
+		say.call("NO house with free ground behind it")
+		ok = false
+	else:
+		var c: Vector2 = house.c
+		var bk: Vector2 = house.back
+		var dv: Vector2 = house.dir
+		var sq := [c + dv * 7.0 - bk * 0.5, c + dv * 7.0 + bk * (float(house.d) * 0.5 + 9.0), c - dv * 7.0 + bk * (float(house.d) * 0.5 + 9.0), c - dv * 7.0 - bk * 0.5]
+		await _pd_view(c, 55.0, -84.0)
+		var was := PlotDraw.zones.size()
+		var was_ids := PlotDraw.zones.keys()
+		var snap_was := PlotDraw.snap_on
+		PlotDraw.snap_on = false
+		for q in sq:
+			await _in_click(_in_at(q))
+		await _pd_shot(dir, "D1-4-round-a-house-drawing")
+		await _in_key(KEY_ENTER)
+		PlotDraw.snap_on = snap_was
+		var clash := 0.0
+		for zid in PlotDraw.zones:
+			if was_ids.has(zid):
+				continue
+			for piece in Geometry2D.intersect_polygons(PlotDraw.zones[zid].poly, PackedVector2Array(house.poly)):
+				clash += absf(PlotDraw._area(piece))
+		say.call("a square drawn half over a house (snapping off), Enter: %d new zone(s); ground of the house inside them: %.2f m2" % [PlotDraw.zones.size() - was, clash])
+		ok = ok and PlotDraw.zones.size() > was and clash < 0.1
+		await _pd_shot(dir, "D1-5-round-a-house-ticked")
+	# 9. pictures on a slope, normal and high up
+	var slope := Vector2.ZERO
+	var sbest := 0.0
+	for li in field.plots.lines.size():
+		var pts: PackedVector2Array = field.plots.lines[li].pts
+		var nrm: PackedVector2Array = field.plots.lines[li].nrm
+		for k in range(10, pts.size() - 10, 6):
+			for sd in [1.0, -1.0]:
+				var q: Vector2 = pts[k] + nrm[k] * sd * 10.0
+				if not _pd_free(q, 2.0) or not _pd_free(q + nrm[k] * sd * 8.0, 2.0):
+					continue
+				var g := Vector2(field.height(q.x + 2, q.y) - field.height(q.x - 2, q.y), field.height(q.x, q.y + 2) - field.height(q.x, q.y - 2)).length() / 4.0
+				if g > sbest and g < 0.5:
+					sbest = g
+					slope = q
+	if slope != Vector2.ZERO:
+		await _pd_view(slope, 60.0, -60.0)
+		var sq2 := [slope + Vector2(-9, -7), slope + Vector2(9, -7), slope + Vector2(11, 8), slope + Vector2(-1, 11), slope + Vector2(-10, 6)]
+		for q in sq2:
+			await _in_click(_in_at(q))
+		await _in_move(_in_at(slope + Vector2(-12, 0)))
+		await _pd_shot(dir, "D1-6-slope-drawing")
+		await _pd_view(slope, 200.0, -62.0)
+		await _pd_shot(dir, "D1-7-slope-drawing-high")
+		await _pd_view(slope, 45.0, -28.0)
+		await _pd_shot(dir, "D1-8-slope-drawing-low")
+		say.call("a five-point shape on a slope of %.0f%%: pictures taken" % (sbest * 100.0))
+		await _in_key(KEY_ESCAPE)
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawupto=D1"):
+		_pd_end(out, ok)
+		return
+	await _pd_d2(dir, say)
+	_pd_end(out, ok and bool(Engine.get_meta("pd_ok2", false)))
+
+
+func _pd_end(out: PackedStringArray, ok: bool) -> void:
+	for l in out:
+		print("Draw test: " + l)
+	print("Draw test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## Every planned house of the zones made since `before` (a list of zone ids) lies inside its zone.
+func _pd_inside(zids: Array) -> Array:
+	var bad := 0
+	var n := 0
+	for zid in zids:
+		if not PlotDraw.zones.has(zid):
+			continue
+		var z: Dictionary = PlotDraw.zones[zid]
+		var zp: PackedVector2Array = z.poly
+		for pid in z.houses:
+			n += 1
+			var h: Dictionary = z.houses[pid]
+			var c: Vector2 = h.c
+			for q in h.poly:
+				var qq: Vector2 = (q as Vector2) + (c - q).normalized() * 0.35
+				if not Geometry2D.is_point_in_polygon(qq, zp):
+					bad += 1
+					break
+	return [n, bad]
+
+
+## A zone drawn by real clicks round the given spots, then the tick. Returns the new zone ids.
+func _pd_draw(spots: Array, look: Vector2, dist := 70.0) -> Array:
+	await _pd_view(look, dist, -84.0)
+	var before := PlotDraw.zones.keys()
+	for q in spots:
+		await _in_click(_in_at(q))
+	await _in_key(KEY_ENTER)
+	for fr in 4:
+		await get_tree().process_frame
+	return PlotDraw.zones.keys().filter(func(z): return not before.has(z))
+
+
+## Two pictures side by side in one file.
+func _pd_pair(dir: String, a: Image, b: Image, tag: String) -> void:
+	var w := a.get_width()
+	var h := a.get_height()
+	var img := Image.create(w * 2 + 8, h, false, a.get_format())
+	img.fill(Color.WHITE)
+	img.blit_rect(a, Rect2i(0, 0, w, h), Vector2i(0, 0))
+	img.blit_rect(b, Rect2i(0, 0, w, h), Vector2i(w + 8, 0))
+	img.resize(int((w * 2 + 8) * 0.6), int(h * 0.6))
+	img.save_jpg(dir + tag + ".jpg", 0.85)
+
+
+## D2: the zone is filled by the game's own planner. One whole side of a lane against Suggest plots; houses on a
+## bend, a slope and a piazza edge stay inside their zones; nothing fits says why.
+func _pd_d2(dir: String, say: Callable) -> void:
+	var ok := true
+	await _in_key(KEY_ESCAPE)
+	await _in_key(KEY_ESCAPE)
+	# 1. a side of a lane between junctions with free ground: what Suggest plots gives there, with the switch off
+	var hw: float = field.plots.half_w
+	var pick := {}
+	for li in field.plots.lines.size():
+		var ln: Dictionary = field.plots.lines[li]
+		var pts: PackedVector2Array = ln.pts
+		var nrm: PackedVector2Array = ln.nrm
+		var cum: PackedFloat32Array = ln.cum
+		if cum[cum.size() - 1] < 25.0:
+			continue
+		for sd in [1.0, -1.0]:
+			var free := 0
+			var tried := 0
+			for k in range(0, pts.size(), 8):
+				tried += 1
+				if _pd_free(pts[k] + nrm[k] * sd * (hw + 4.0), 0.5) and _pd_free(pts[k] + nrm[k] * sd * (hw + 9.0), 0.5):
+					free += 1
+			if tried > 0 and float(free) / tried > 0.85 and (pick.is_empty() or cum[cum.size() - 1] > float(pick.len)):
+				pick = {"lane": li, "side": sd, "len": cum[cum.size() - 1]}
+	if pick.is_empty():
+		say.call("D2: NO lane side with free ground")
+		Engine.set_meta("pd_ok2", false)
+		return
+	var ln: Dictionary = field.plots.lines[int(pick.lane)]
+	var pts: PackedVector2Array = ln.pts
+	var nrm: PackedVector2Array = ln.nrm
+	var sd := float(pick.side)
+	var mid_i := pts.size() / 2
+	var look: Vector2 = pts[mid_i]
+	field.zd_switch(false)
+	Suggest.mode = "asked"
+	Suggest.reset()
+	field.refresh(true)
+	field.ask_click(pts[mid_i] + nrm[mid_i] * sd * (hw + 2.0))
+	var sug := []
+	for h in field._empty:
+		if str(h.get("kind", "")) != "annex" and not Play.is_approved(h):
+			sug.append(h)
+	await _pd_view(look, maxf(60.0, float(pick.len) * 0.9), -84.0)
+	field.set_tool("edit")
+	await _pd_shot(dir, "D2-1-suggest-plots")
+	var img_a := get_viewport().get_texture().get_image()
+	field.ask_clear()
+	field.set_tool("select")
+	# 2. the same side drawn as a zone, the switch on
+	field.zd_switch(true)
+	await _wl_tool("zone")
+	var spots := []
+	var n := pts.size()
+	var cnt := maxi(3, int(float(pick.len) / 12.0))
+	for k in cnt + 1:
+		var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
+		spots.append(pts[i] + nrm[i] * sd * (hw + 0.3))
+	for k in range(cnt, -1, -1):
+		var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
+		spots.append(pts[i] + nrm[i] * sd * (hw + 16.0))
+	var t0 := Time.get_ticks_msec()
+	var zids := await _pd_draw(spots, look, maxf(60.0, float(pick.len) * 0.9))
+	var tick_ms: int = int(field.zd_ms.get("tick", -1))
+	var got: Array = field._zd_list(-1)
+	await _pd_shot(dir, "D2-2-drawn-zone")
+	var img_b := get_viewport().get_texture().get_image()
+	_pd_pair(dir, img_a, img_b, "D2-side-by-side-suggest-and-drawn")
+	var sm: Array = sug.map(func(h): return (h.m as Vector2))
+	var gm: Array = got.map(func(h): return (h.m as Vector2))
+	var same := 0
+	var differ := []
+	for q in gm:
+		var best := INF
+		for r in sm:
+			best = minf(best, (q as Vector2).distance_to(r))
+		if best < 0.3:
+			same += 1
+		else:
+			differ.append("drawn house at %s (nearest suggested %.1f m away)" % [str((q as Vector2).snapped(Vector2(0.1, 0.1))), best])
+	for r in sm:
+		var best := INF
+		for q in gm:
+			best = minf(best, (q as Vector2).distance_to(r))
+		if best >= 0.3:
+			differ.append("suggested house at %s not drawn (nearest %.1f m away)" % [str((r as Vector2).snapped(Vector2(0.1, 0.1))), best])
+	var ins := _pd_inside(zids)
+	say.call("D2: one whole side of a lane (%.0f m): Suggest plots gave %d houses; the drawn zone (%d points, tick %d ms) %d; the same spots: %d; inside the zone: %d of %d" % [float(pick.len), sug.size(), spots.size(), tick_ms, got.size(), same, int(ins[0]) - int(ins[1]), int(ins[0])])
+	for dd in differ:
+		say.call("D2:   differs: " + dd)
+	ok = ok and got.size() > 0 and int(ins[1]) == 0 and same >= int(ceil(sug.size() * 0.6))
+	Engine.set_meta("pd_side_ms", tick_ms)
+	# 3. a bend, a slope and a piazza edge: inside their zones
+	var bend := _pd_bend()
+	if not bend.is_empty():
+		var bz := await _pd_draw(bend.pts, bend.c, 60.0)
+		var bi := _pd_inside(bz)
+		say.call("D2: a zone on a bend: %d houses, inside: %d; it says '%s'" % [int(bi[0]), int(bi[0]) - int(bi[1]), field.note])
+		ok = ok and int(bi[1]) == 0
+		await _pd_shot(dir, "D2-3-bend")
+	if not field.plots.fronts.is_empty():
+		var fr: PackedVector2Array = PackedVector2Array(field.plots.fronts[0].poly)
+		var g: PackedVector2Array = Geometry2D.offset_polygon(fr, field.plots.front_gap)[0]
+		var big: PackedVector2Array = Geometry2D.offset_polygon(fr, field.plots.front_gap + 12.0)[0]
+		var c := Vector2.ZERO
+		for q in fr:
+			c += q
+		c /= float(fr.size())
+		var e0 := 0
+		var best_l := 0.0
+		for k in g.size():
+			var l := g[k].distance_to(g[(k + 1) % g.size()])
+			if l > best_l:
+				best_l = l
+				e0 = k
+		var a: Vector2 = g[e0]
+		var b: Vector2 = g[(e0 + 1) % g.size()]
+		var out_d := ((a + b) * 0.5 - c).normalized()
+		var pz := await _pd_draw([a, b, b + out_d * 12.0, a + out_d * 12.0], (a + b) * 0.5, 55.0)
+		var pi := _pd_inside(pz)
+		say.call("D2: a zone along a piazza edge (%.0f m): %d houses, inside: %d; it says '%s'" % [best_l, int(pi[0]), int(pi[0]) - int(pi[1]), field.note])
+		ok = ok and int(pi[1]) == 0
+		await _pd_shot(dir, "D2-4-piazza-edge")
+	var slope := Vector2.ZERO
+	var sbest := 0.0
+	for li in field.plots.lines.size():
+		var p2: PackedVector2Array = field.plots.lines[li].pts
+		var n2: PackedVector2Array = field.plots.lines[li].nrm
+		for k in range(10, p2.size() - 10, 6):
+			for s2 in [1.0, -1.0]:
+				var q: Vector2 = p2[k] + n2[k] * s2 * (hw + 5.0)
+				if not _pd_free(q, 1.0) or not _pd_free(q + n2[k] * s2 * 6.0, 1.0) or field.zd_zone_under(q) >= 0:
+					continue
+				var gr := Vector2(field.height(q.x + 2, q.y) - field.height(q.x - 2, q.y), field.height(q.x, q.y + 2) - field.height(q.x, q.y - 2)).length() / 4.0
+				if gr > sbest and gr < 0.45:
+					sbest = gr
+					slope = p2[k]
+					Engine.set_meta("pd_slope", [li, k, s2])
+	if slope != Vector2.ZERO:
+		var m: Array = Engine.get_meta("pd_slope")
+		var p2: PackedVector2Array = field.plots.lines[int(m[0])].pts
+		var n2: PackedVector2Array = field.plots.lines[int(m[0])].nrm
+		var k := int(m[1])
+		var s2 := float(m[2])
+		var k0 := maxi(0, k - 24)
+		var k1 := mini(p2.size() - 1, k + 24)
+		var sz := await _pd_draw([p2[k0] + n2[k0] * s2 * (hw + 0.3), p2[k] + n2[k] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 14.0), p2[k0] + n2[k0] * s2 * (hw + 14.0)], slope, 60.0)
+		var si := _pd_inside(sz)
+		say.call("D2: a zone on a slope of %.0f%%: %d houses, inside: %d; it says '%s'" % [sbest * 100.0, int(si[0]), int(si[0]) - int(si[1]), field.note])
+		ok = ok and int(si[1]) == 0
+		await _pd_view(slope, 50.0, -40.0)
+		await _pd_shot(dir, "D2-5-slope")
+	# 4. nothing fits: a small zone on open ground far from water or on steep ground says why
+	var tiny := await _pd_draw([look + nrm[mid_i] * sd * (hw + 40.0), look + nrm[mid_i] * sd * (hw + 43.0) + Vector2(3, 0), look + nrm[mid_i] * sd * (hw + 40.0) + Vector2(3, 3)], look + nrm[mid_i] * sd * (hw + 40.0), 60.0)
+	say.call("D2: a small zone away from every road: %d zone(s), it says '%s'" % [tiny.size(), field.note])
+	# the planned houses: plain plots with the front marked
+	await _pd_view(look, 35.0, -70.0)
+	await _pd_shot(dir, "D2-6-planned-close")
+	Engine.set_meta("pd_ok2", ok)

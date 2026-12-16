@@ -1125,6 +1125,7 @@ func outpost_ends(s: Dictionary) -> Array:
 	if dock == null:
 		return []
 	var a: Vector2 = sea_end_of(dock, 6.0)
+	Outposts.ready()                                          # (an outpost's boat in a game loaded on opening: the rules not read yet)
 	var L: Dictionary = Outposts.cfg.landing
 	var dir := (a - (s.at as Vector2)).normalized()
 	var b: Vector2 = s.at
@@ -1906,6 +1907,9 @@ func _keep_clear(list: Array) -> Array:
 				if Plots._overlap(list[i].poly, sq):
 					gone[i] = true
 					PlotEdit.hand.erase(str(list[i].get("pid", "")))
+					var zid := PlotDraw.zone_of(str(list[i].get("pid", "")))   # plot drawing: a planned house gives way too
+					if zid >= 0 and PlotDraw.zones.has(zid):
+						PlotDraw.zones[zid].houses.erase(str(list[i].pid))
 					break
 			continue
 		if list[i].has("pid") or list[i].has("of_pid"):         # R1: a stored plot is never dropped (placing on one asks first and takes its approval back)
@@ -3611,6 +3615,7 @@ var edit_ghost := []                     # the outline under the mouse while dra
 var edit_ghost_why := ""                 # why it may not be so ("" = it may)
 var edit_last_ok := []                   # the last outline of this drag that may be kept
 var replan_ms := 0                       # how long the last cheap re-plan took
+var _zd_planning := []                   # plot drawing D2: the zones the planner is filling right now
 
 
 ## The stored plots the planner works round: approved and built ones, and (G1) hand-made ones and bare ground.
@@ -3618,6 +3623,8 @@ func _plan_fixed() -> Array:
 	var out: Array = Play.fixed_list() if Play.on and Play.fix_on else []
 	if Play.on and PlotEdit.on():
 		out = out + PlotEdit.fixed_extra(Play.fixed)
+	if zd_on():                                               # plot drawing: the zones' planned houses
+		out = out + PlotDraw.fixed_extra(Play.fixed)
 	return out
 
 
@@ -3747,7 +3754,11 @@ func ask_clear() -> void:
 
 ## P1 (v1.220): with "Suggest plots: when asked", lanes far from every asked stretch are not planned at all.
 func _ask_lines() -> void:
-	plots.want_line = Callable(Suggest, "near_line") if Play.on and Suggest.asked() else Callable()
+	plots.want_line = Callable(Suggest, "near_line") if Play.on and Suggest.asked() and not zd_on() else Callable()
+	plots.zone_only = zd_on()                                 # plot drawing D2: with the switch on, plots only where a zone asks
+	plots.zones = _zd_planning
+	PlotDraw.ready()
+	plots.zone_slack = float(PlotDraw.cfg.zone_slack_m)
 
 
 ## P1: the planned plots with the suggestions nobody asked for taken out. Stored (approved, built,
@@ -3809,13 +3820,15 @@ func replan_plots() -> void:
 	_draw_empty()
 	_households_panel()
 	_status()
+	if zd_fill_mi != null:
+		_zd_draw_all()                                         # plot drawing: the zones' houses follow
 	if game_ui:
 		game_ui.update()
 
 
 ## May this plot be picked? Only a suggested one: no house, not approved, not a piece added to a house.
 func edit_can_pick(h: Dictionary) -> bool:
-	return str(h.get("kind", "")) != "annex" and not bool(h.get("bare", false)) and not Play.is_approved(h) and int(Play.homes.get(house_id(h), 0)) <= 0
+	return not h.has("zone") and str(h.get("kind", "")) != "annex" and not bool(h.get("bare", false)) and not Play.is_approved(h) and int(Play.homes.get(house_id(h), 0)) <= 0
 
 
 ## The suggested plot at this spot (null = none).
@@ -8483,6 +8496,8 @@ func _draw_empty() -> void:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_frame_time(delta)
+	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
+		_zd_watch_camera()
 	if Play.on:
 		_play_tick(delta)
 		_sail_boats()
@@ -10172,6 +10187,7 @@ var wall_ms := 0
 var wall_tint := []                         # W1: squares of water the wall being drawn would make calmer: [[centre, band]]
 var wall_tint_ms := 0
 var suggest_btn: Button                     # P1: the Test tools setting
+var plotdraw_btn: Button                    # plot drawing: the switch "Draw plots: on / off"
 var live_btn: Button                        # L2: the live fish switch
 var ask_from = null                         # P1: where the mouse was pressed with Suggest plots (null = not dragging)
 var ask_preview := {}                       # P1: the stretch the drag would ask for: {"pts", "side"}
@@ -10476,6 +10492,8 @@ func _ground_under(pos: Vector2) -> bool:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
+		return
 	if e is InputEventMouseMotion:
 		if e.button_mask == 0:
 			_ground_under(e.position)
@@ -11988,7 +12006,16 @@ func set_tool(t: String) -> void:
 		PlotEdit.undo = []
 		edit_drag = -1
 		edit_ghost = []
+	if tool == "zone" and t != "zone":                        # plot drawing: a shape half drawn is dropped (Undo brings it back)
+		if not PlotDraw.drawing.is_empty():
+			PlotDraw.snapshot()
+			PlotDraw.drawing = []
+		zd_drag = -1
+		zd_hover = {}
+		_zd_cursor(false)
 	tool = t
+	if zd_fill_mi != null or t == "zone":
+		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
 	drawing = []
@@ -12113,6 +12140,10 @@ func _ui() -> void:
 		Suggest.mode = "every" if Suggest.asked() else "asked"
 		suggest_btn.text = " %s " % (str(Suggest.cfg.words.setting) if Suggest.asked() else str(Suggest.cfg.words.setting_every))
 		refresh(true))
+	PlotDraw.ready()
+	plotdraw_btn = _button(more_box, " %s " % PlotDraw.say("setting_on" if PlotDraw.on() else "setting_off"), "Plot drawing (D1 to D5): with this on, the plot tool 'Plots' draws plot zones by hand (click points round the ground, then the tick) and the game's planner fills them; Suggest plots is hidden and no plots appear by themselves. Off = the game as at v1.230. Approved and built houses stay either way; zones not yet approved are dropped when it is switched off.", func():
+		zd_switch(not PlotDraw.on()))
+	plotdraw_btn.name = "PlotDrawSwitch"
 	cottage_btn = _button(more_box, " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off"), "v1.217: with this on (the game's rule), country cottages come up by themselves round a cistern, near a lane, up to the 8 homes it feeds. Off: plots are suggested along the lane instead, as before; cottages already there stay.", func():
 		Cottages.cfg.on = not bool(Cottages.cfg.on)
 		cottage_btn.text = " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off")
@@ -12498,6 +12529,8 @@ func tool_hint() -> String:
 		t = "Hold the left button and drag over houses to make each %s. Houses that cannot be one are skipped." % str(Uses.cfg.uses[brush_use].now).replace("'s house", "").replace(" house", "")
 	elif tool == "edit":                                      # plan G1
 		t = edit_hint()
+	elif tool == "zone":                                      # plot drawing
+		t = zd_hint()
 	elif tool == "approve":
 		t = "Hold the left button and drag over the outlined plots to %s. Shift does the opposite." % ("approve them" if brush_add else "take approval back")
 	elif tool == "place":
@@ -12571,3 +12604,801 @@ func _status() -> void:
 	elif not show_houses:
 		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
 	status.text = t
+
+
+# ---------------------------------------------------------------- plot drawing (D1 to D5, 16 Dec 2026)
+## The tool "zone" (the plot button with the switch "Draw plots" on): points clicked round a piece of ground,
+## snapped to lane edges, piazza edges and house corners; the tick cuts the shape to the free ground and the
+## game's planner fills it. Rules and state in plot_draw.gd (class PlotDraw); the buttons are game_ui.gd's.
+var zd_fill_mi: MeshInstance3D
+var zd_line_mi: MeshInstance3D
+var zd_fill_mat: StandardMaterial3D
+var zd_line_mat: StandardMaterial3D
+var zd_hover := {}                       # the snapped point under the mouse ({} = none)
+var zd_drag := -1                        # the dot being pulled (-1 = none)
+var zd_drag_zone := -1                   # whose dot: a zone's id, or -1 for the shape being drawn
+var zd_drag_moved := false
+var zd_hand := false                     # the pointer shows a hand
+var zd_ms := {}                          # how long things took: "tick", "plus", ... (ms)
+var _zd_rings_key := ""
+var _zd_rings_c := []
+var _zd_obst_c := []
+var _zd_cam_key := ""
+var _zd_fill_ver := -1
+
+
+func zd_on() -> bool:
+	return Play.on and PlotDraw.on()
+
+
+## Screen points per metre on the ground at a spot (so snapping and line widths feel the same at every zoom).
+func _zd_ppm(at: Vector2) -> float:
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return 10.0
+	var p3 := _g3(at)
+	if c.is_position_behind(p3):
+		return 10.0
+	var a := c.unproject_position(p3)
+	var b := c.unproject_position(p3 + c.global_transform.basis.x)
+	return maxf(a.distance_to(b), 0.001)
+
+
+func _zd_key() -> String:
+	return "%d|%d|%d|%d|%d|%d" % [plots.lines.size(), plots.paths.size(), _usable.size(), PlotDraw.version, Play.fixed.size(), services.size()]
+
+
+## What a point can snap to: both edges of every lane, the piazzas' plot lines, and every plot's outline.
+func zd_rings() -> Array:
+	var key := _zd_key()
+	if key == _zd_rings_key:
+		return _zd_rings_c
+	_zd_rings_key = key
+	var hw := plots.half_w
+	var out := []
+	for i in plots.lines.size():
+		var ln: Dictionary = plots.lines[i]
+		var pts: PackedVector2Array = ln.pts
+		var nrm: PackedVector2Array = ln.nrm
+		if pts.size() < 2:
+			continue
+		for side in [1.0, -1.0]:
+			var off := PackedVector2Array()
+			for k in range(0, pts.size(), 2):
+				off.append(pts[k] + nrm[k] * side * hw)
+			if (pts.size() - 1) % 2 != 0:
+				off.append(pts[pts.size() - 1] + nrm[pts.size() - 1] * side * hw)
+			var closed: bool = ln.get("closed", false)
+			if closed and off.size() > 2 and off[0].distance_to(off[off.size() - 1]) < 0.05:
+				off.remove_at(off.size() - 1)
+			out.append({"r": off, "closed": closed, "id": "l%d%s" % [i, "+" if side > 0.0 else "-"], "kind": "lane", "bb": PlotDraw._bb(off)})
+	for fi in plots.fronts.size():
+		var g := Geometry2D.offset_polygon(PackedVector2Array(plots.fronts[fi].poly), plots.front_gap)
+		if not g.is_empty():
+			out.append({"r": g[0], "closed": true, "id": "f%d" % fi, "kind": "piazza", "bb": PlotDraw._bb(g[0])})
+	for i in _usable.size():
+		var q := PackedVector2Array(_usable[i].poly)
+		if q.size() >= 3:
+			out.append({"r": q, "closed": true, "id": "h%d" % i, "kind": "house", "bb": PlotDraw._bb(q)})
+	_zd_rings_c = out
+	_zd_obst_c = []
+	return out
+
+
+## What a shape is cut round: the lanes (in short pieces), the piazzas, every plot and placed building.
+func zd_obstacles() -> Array:
+	zd_rings()
+	if not _zd_obst_c.is_empty():
+		return _zd_obst_c
+	var hw := plots.half_w
+	var out := []
+	for ln in plots.lines:
+		var pts: PackedVector2Array = ln.pts
+		var nrm: PackedVector2Array = ln.nrm
+		var k := 0
+		while k < pts.size() - 1:
+			var e := mini(k + 6, pts.size() - 1)
+			var left := PackedVector2Array()
+			var right := PackedVector2Array()
+			for j in range(k, e + 1):
+				left.append(pts[j] + nrm[j] * hw)
+				right.append(pts[j] - nrm[j] * hw)
+			right.reverse()
+			var piece := left + right
+			if Geometry2D.is_polygon_clockwise(piece):
+				piece.reverse()
+			out.append(piece)
+			k = e
+	for ko in plots.keep_out:
+		out.append(PackedVector2Array(ko))
+	for h in _usable:
+		out.append(PackedVector2Array(h.poly))
+	for s in services:
+		var sh := service_shape(s)
+		if sh.size() >= 3:
+			out.append(PackedVector2Array(sh))
+	_zd_obst_c = out
+	return out
+
+
+## Inside a lane: the nearer lane edge under the spot (null when the spot is not on a lane).
+func _zd_in_lane(p: Vector2):
+	var n := plots.nearest(p)
+	if int(n.path) < 0 or float(n.dist) >= plots.half_w:
+		return null
+	var c: Vector2 = n.point
+	var d := p - c
+	if d.length() < 0.01:
+		return null
+	return c + d.normalized() * plots.half_w
+
+
+func _zd_snapped() -> Dictionary:
+	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(_zd_ppm(_hover)), Callable(self, "_zd_in_lane"))
+
+
+## The dots that can be pulled now: the shape being drawn, else the picked zone's.
+func _zd_dots() -> Array:
+	if not PlotDraw.drawing.is_empty():
+		return PlotDraw.drawing
+	if PlotDraw.picked >= 0 and PlotDraw.zones.has(PlotDraw.picked):
+		return PlotDraw.zones[PlotDraw.picked].pts
+	return []
+
+
+func _zd_screen(q: Vector2) -> Vector2:
+	var c := get_viewport().get_camera_3d()
+	var p3 := _g3(q)
+	if c == null or c.is_position_behind(p3):
+		return Vector2(-1e5, -1e5)
+	return c.unproject_position(p3)
+
+
+## What the pointer is over: {"dot": i}, {"line": i} (between dot i and the next), or {}.
+func zd_hit(sp: Vector2) -> Dictionary:
+	PlotDraw.ready()
+	var dots := _zd_dots()
+	var hp := float(PlotDraw.cfg.handle_px)
+	var best := {}
+	var bd := hp
+	for i in dots.size():
+		var d := _zd_screen(dots[i].p).distance_to(sp)
+		if d < bd:
+			bd = d
+			best = {"dot": i}
+	if not best.is_empty():
+		return best
+	var closed := PlotDraw.drawing.is_empty()
+	var n := dots.size()
+	for i in (n if closed else n - 1):
+		var a := _zd_screen(dots[i].p)
+		var b := _zd_screen(dots[(i + 1) % n].p)
+		var d := Geometry2D.get_closest_point_to_segment(sp, a, b).distance_to(sp)
+		if d < bd and a.distance_to(b) > hp * 2.0:
+			bd = d
+			best = {"line": i}
+	return best
+
+
+func _zd_cursor(hand: bool) -> void:
+	if hand != zd_hand:
+		zd_hand = hand
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hand else Input.CURSOR_ARROW)
+
+
+## The tool's mouse and keys. True when the event was the tool's (the camera still sees every drag).
+func zone_input(e: InputEvent) -> bool:
+	if tool != "zone" or not zd_on():
+		return false
+	if e is InputEventMouseMotion:
+		_ground_under(e.position)
+		if zd_drag >= 0 and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			if _hover_ok:
+				_zd_move_dot(_zd_snapped())
+			return true
+		if e.button_mask == 0:
+			zd_hover = _zd_snapped() if _hover_ok else {}
+			_zd_cursor(not zd_hit(e.position).is_empty())
+			_zd_draw_lines()
+		return false
+	if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		if e.pressed:
+			_press = e.position
+			_press_button = e.button_index
+			if e.button_index == MOUSE_BUTTON_LEFT:
+				_zd_grab(e.position)
+			return true
+		if e.button_index == MOUSE_BUTTON_LEFT and zd_drag >= 0:
+			_zd_drop()
+			return true
+		if e.button_index != _press_button or e.position.distance_to(_press) >= 6.0:
+			return true                                          # a drag: the camera's
+		_ground_under(e.position)
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			zd_click(e.position)
+		else:
+			zd_right()
+		return true
+	if e is InputEventKey and e.pressed and not e.echo:
+		var ctrl: bool = e.ctrl_pressed or e.meta_pressed
+		match e.keycode:
+			KEY_ENTER, KEY_KP_ENTER:
+				zd_finish()
+			KEY_BACKSPACE:
+				zd_right(true)
+			KEY_ESCAPE:
+				zd_escape()
+			KEY_X:
+				zd_snap_toggle()
+			KEY_Z:
+				if not ctrl:
+					return false
+				if e.shift_pressed:
+					zd_redo()
+				else:
+					zd_undo()
+			KEY_Y:
+				if not ctrl:
+					return false
+				zd_redo()
+			_:
+				return false
+		get_viewport().set_input_as_handled()
+		return true
+	return false
+
+
+func _zd_changed() -> void:
+	PlotDraw.version += 1
+	_zd_draw_all()
+	_status()
+	if game_ui:
+		game_ui.update()
+
+
+## A left click (not on a dot): the first point again finishes the shape; on a zone picks it up again;
+## anywhere else adds a point.
+func zd_click(sp: Vector2) -> void:
+	PlotDraw.ready()
+	var d := PlotDraw.drawing
+	if d.size() >= int(PlotDraw.cfg.min_points) and _zd_screen(d[0].p).distance_to(sp) <= float(PlotDraw.cfg.close_px):
+		zd_finish()
+		return
+	if not _hover_ok:
+		return
+	if d.is_empty():
+		var zid := zd_zone_under(_hover)
+		if zid >= 0:
+			if zid != PlotDraw.picked:
+				PlotDraw.picked = zid
+				note = ""
+				_zd_changed()
+			return
+	var sp2 := _zd_snapped()
+	if not d.is_empty() and (d[-1].p as Vector2).distance_to(sp2.p) < 0.3:
+		return                                                    # a second click on the same spot
+	PlotDraw.snapshot()
+	PlotDraw.picked = -1
+	PlotDraw.drawing.append(sp2)
+	note = ""
+	_zd_changed()
+
+
+## The zone under a spot: in its ground or on one of its houses (-1 = none).
+func zd_zone_under(q: Vector2) -> int:
+	for h in PlotDraw.all_houses():
+		if Plots._inside(h.poly, q):
+			return int(h.zone)
+	return PlotDraw.zone_at(q)
+
+
+## A right-click (or Backspace) takes back the last point; with one point or none the tool is put away
+## (Backspace never puts it away).
+func zd_right(key := false) -> void:
+	var d := PlotDraw.drawing
+	if d.size() >= 2 or (key and d.size() == 1):
+		PlotDraw.snapshot()
+		d.pop_back()
+		_zd_changed()
+		return
+	if key:
+		return
+	if d.size() == 1:
+		PlotDraw.snapshot()
+		d.clear()
+	PlotDraw.picked = -1
+	set_tool("select")
+	if game_ui:
+		game_ui.update()
+
+
+func zd_escape() -> void:
+	if not PlotDraw.drawing.is_empty():
+		PlotDraw.snapshot()
+		PlotDraw.drawing = []
+		note = PlotDraw.say("dropped")
+		_zd_changed()
+		return
+	if PlotDraw.picked >= 0:
+		PlotDraw.picked = -1
+		_zd_changed()
+		return
+	set_tool("select")
+	if game_ui:
+		game_ui.update()
+
+
+func zd_snap_toggle() -> void:
+	PlotDraw.snap_on = not PlotDraw.snap_on
+	if _hover_ok:
+		zd_hover = _zd_snapped()
+	_zd_changed()
+
+
+func zd_undo() -> bool:
+	if not PlotDraw.undo_step():
+		_zd_say(PlotDraw.say("nothing_undo"))
+		return false
+	_zd_after_undo()
+	_zd_say(PlotDraw.say("undone"))
+	return true
+
+
+func zd_redo() -> bool:
+	if not PlotDraw.redo_step():
+		_zd_say(PlotDraw.say("nothing_redo"))
+		return false
+	_zd_after_undo()
+	_zd_say(PlotDraw.say("redone"))
+	return true
+
+
+func _zd_after_undo() -> void:
+	_route_obs = null
+	replan_plots()
+	_zd_changed()
+
+
+func _zd_say(t: String) -> void:
+	note = t
+	if game_ui and t != "":
+		game_ui.toast(t)
+	_status()
+
+
+## Pressing on a dot takes hold of it; pressing on a line puts a new dot there and takes hold of that.
+func _zd_grab(sp: Vector2) -> void:
+	var hit := zd_hit(sp)
+	if hit.is_empty():
+		return
+	_ground_under(sp)
+	PlotDraw.snapshot()
+	zd_drag_zone = -1 if not PlotDraw.drawing.is_empty() else PlotDraw.picked
+	zd_drag_moved = false
+	var dots := _zd_dots()
+	if hit.has("dot"):
+		zd_drag = int(hit.dot)
+	else:
+		var i := int(hit.line)
+		var at := _zd_snapped() if _hover_ok else {"p": ((dots[i].p as Vector2) + dots[(i + 1) % dots.size()].p) * 0.5, "ring": "", "s": 0.0, "corner": false, "kind": ""}
+		dots.insert(i + 1, at)
+		zd_drag = i + 1
+		zd_drag_moved = true
+	_zd_draw_lines()
+
+
+func _zd_move_dot(sp: Dictionary) -> void:
+	var dots := _zd_dots()
+	if zd_drag < 0 or zd_drag >= dots.size():
+		return
+	dots[zd_drag] = sp
+	zd_drag_moved = true
+	zd_hover = sp
+	_zd_draw_lines()
+
+
+func _zd_drop() -> void:
+	var zid := zd_drag_zone
+	var moved := zd_drag_moved
+	zd_drag = -1
+	zd_drag_zone = -1
+	if not moved:
+		PlotDraw.undo.pop_back()                                 # a press with no pull changes nothing
+		return
+	if zid >= 0 and PlotDraw.zones.has(zid):
+		zd_reshape(zid)
+	_zd_changed()
+
+
+## A ticked zone's dots were pulled: its free ground is cut again from its points (the piece where it was).
+func zd_reshape(zid: int) -> void:
+	var z: Dictionary = PlotDraw.zones[zid]
+	var shape := PlotDraw.outline(z.pts, zd_rings())
+	var obst := zd_obstacles().filter(func(o): return true)
+	var mine := {}
+	for pid in z.houses:
+		mine[str(pid)] = true
+	var others := []
+	for o in obst:
+		others.append(o)
+	var own := []
+	for h in _usable:
+		if mine.has(str(h.get("pid", ""))) or mine.has(str(h.get("of_pid", ""))):
+			own.append(PackedVector2Array(h.poly))
+	others = others.filter(func(o): return not own.has(o))
+	var pieces := PlotDraw.cut(shape, others)
+	if pieces.is_empty():
+		return
+	var best: Dictionary = pieces[0]
+	for pc in pieces:
+		if PlotDraw.inside(pc.poly, pc.holes, z.at):
+			best = pc
+			break
+	z.poly = best.poly
+	z.holes = best.holes
+	z.at = best.at
+
+
+## The tick: the shape is cut to the free ground for good; each piece left is a zone.
+func zd_finish() -> void:
+	PlotDraw.ready()
+	var d := PlotDraw.drawing
+	if d.size() < int(PlotDraw.cfg.min_points):
+		_zd_say(PlotDraw.say("need"))
+		return
+	var t0 := Time.get_ticks_msec()
+	var rings := zd_rings()
+	zd_ms["t_rings"] = Time.get_ticks_msec() - t0
+	var shape := PlotDraw.outline(d, rings)
+	zd_ms["t_outline"] = Time.get_ticks_msec() - t0
+	var obst := zd_obstacles()
+	zd_ms["t_obst"] = Time.get_ticks_msec() - t0
+	var pieces := PlotDraw.cut(shape, obst)
+	zd_ms["t_cut"] = Time.get_ticks_msec() - t0
+	if pieces.is_empty():
+		_zd_say(PlotDraw.say("no_ground"))
+		return
+	PlotDraw.snapshot()
+	var pts := d.duplicate(true)
+	PlotDraw.drawing = []
+	var ids := []
+	for pc in pieces:
+		ids.append(PlotDraw.add_zone(pts, pc, owner_town(pc.at, true)))
+	PlotDraw.picked = int(ids[0])
+	var said := zd_plan(ids)
+	zd_ms["t_plan"] = Time.get_ticks_msec() - t0
+	if pieces.size() > 1:
+		said = (PlotDraw.say("two") % [pieces.size(), pieces.size()]) + (" " + said if said != "" else "")
+	_zd_say(said)
+	_zd_changed()
+	zd_ms["tick"] = Time.get_ticks_msec() - t0
+
+
+## The planner fills the zones (D2). Returns what to say.
+func zd_plan(_ids: Array) -> String:
+	return ""
+
+
+# ---- drawing
+
+func _zd_mats() -> void:
+	if zd_fill_mat != null:
+		return
+	zd_fill_mat = StandardMaterial3D.new()
+	zd_fill_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	zd_fill_mat.vertex_color_use_as_albedo = true
+	zd_fill_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	zd_fill_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	zd_line_mat = zd_fill_mat.duplicate()
+	zd_line_mat.no_depth_test = true                           # the outline lies on the ground and never sinks into a terrace
+	zd_line_mat.render_priority = 10
+	zd_fill_mi = MeshInstance3D.new()
+	zd_fill_mi.name = "PlotDrawFill"
+	zd_fill_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(zd_fill_mi)
+	zd_line_mi = MeshInstance3D.new()
+	zd_line_mi.name = "PlotDrawLines"
+	zd_line_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(zd_line_mi)
+
+
+func _zd_draw_all() -> void:
+	_zd_fill_ver = -1
+	_zd_draw_fill()
+	_zd_draw_lines()
+
+
+## The highest ground round a spot (so a line never dips under a terrace edge).
+func _zd_y(q: Vector2) -> float:
+	var y := height(q.x, q.y)
+	for o in [Vector2(0.35, 0), Vector2(-0.35, 0), Vector2(0, 0.35), Vector2(0, -0.35)]:
+		y = maxf(y, height(q.x + o.x, q.y + o.y))
+	return y
+
+
+## Lightly tinted ground over a zone, in metre squares that follow the ground, cut exactly at its edge.
+func _zd_tint(mb: MeshBuilder, poly: PackedVector2Array, holes: Array, col: Color, lift: float) -> void:
+	var bb := PlotDraw._bb(poly)
+	var s := 1.0
+	var x0 := floorf(bb.position.x)
+	var z0 := floorf(bb.position.y)
+	var nx := int(ceil((bb.end.x - x0) / s))
+	var nz := int(ceil((bb.end.y - z0) / s))
+	for i in nx:
+		for j in nz:
+			var a := Vector2(x0 + i * s, z0 + j * s)
+			var cell := PackedVector2Array([a, a + Vector2(s, 0), a + Vector2(s, s), a + Vector2(0, s)])
+			var c := a + Vector2(s, s) * 0.5
+			var skip := false
+			for h in holes:
+				if Geometry2D.is_point_in_polygon(c, h):
+					skip = true
+			if skip:
+				continue
+			var all_in := true
+			for q in cell:
+				if not Geometry2D.is_point_in_polygon(q, poly):
+					all_in = false
+					break
+			var parts := [cell] if all_in else Geometry2D.intersect_polygons(cell, poly)
+			for part in parts:
+				var pp: PackedVector2Array = part
+				if pp.size() < 3 or Geometry2D.is_polygon_clockwise(pp) != Geometry2D.is_polygon_clockwise(cell):
+					continue
+				var tri := Geometry2D.triangulate_polygon(pp)
+				for t in range(0, tri.size(), 3):
+					mb.tri("zfill", _g3(pp[tri[t]], lift), _g3(pp[tri[t + 1]], lift), _g3(pp[tri[t + 2]], lift), Vector3.UP, col)
+
+
+## The zones' ground (and, from D2, their planned houses): drawn again only when something changed.
+func _zd_draw_fill() -> void:
+	if not is_inside_tree():
+		return
+	_zd_mats()
+	if _zd_fill_ver == PlotDraw.version:
+		return
+	_zd_fill_ver = PlotDraw.version
+	var mb := MeshBuilder.new()
+	if zd_on():
+		for zid in PlotDraw.zones:
+			var z: Dictionary = PlotDraw.zones[zid]
+			if tool == "zone":
+				_zd_tint(mb, z.poly, z.holes, PlotDraw.colour("picked_tint" if int(zid) == PlotDraw.picked else "tint"), 0.1)
+	zd_fill_mi.mesh = mb.commit({"zfill": zd_fill_mat})
+	zd_fill_mi.visible = zd_on() and (tool == "zone" or not PlotDraw.zones.is_empty())
+	zd_fill_mi.visible = zd_fill_mi.visible and (show_houses or view == "boxes")
+
+
+
+## A line on the ground, `w` metres wide, dashed (`on` and `gap` metres) or not.
+func _zd_line(mb: MeshBuilder, pts: PackedVector2Array, w: float, col: Color, on := 0.0, gap := 0.0, lift := 0.15, closed := false) -> void:
+	var q := pts.duplicate()
+	if closed and q.size() > 2:
+		q.append(q[0])
+	var run := 0.0
+	var step := maxf(0.4, w * 2.0)
+	for i in q.size() - 1:
+		var a := q[i]
+		var b := q[i + 1]
+		var L := a.distance_to(b)
+		if L < 0.01:
+			continue
+		var t := (b - a) / L
+		var n := Vector2(-t.y, t.x) * (w * 0.5)
+		var k := int(ceil(L / step))
+		for j in k:
+			var p0 := a + t * (L * j / k)
+			var p1 := a + t * (L * (j + 1) / k)
+			var mid := run + L * (j + 0.5) / k
+			if on > 0.0 and fmod(mid, on + gap) > on:
+				continue
+			var y0 := _zd_y(p0) + lift
+			var y1 := _zd_y(p1) + lift
+			mb.quad("zline", _v3(p0 - n, y0), _v3(p0 + n, y0), _v3(p1 + n, y1), _v3(p1 - n, y1), Vector3.UP, col)
+		run += L
+
+
+func _zd_disc(mb: MeshBuilder, p: Vector2, r: float, col: Color, lift := 0.2) -> void:
+	var y := _zd_y(p) + lift
+	var c := _v3(p, y)
+	var m := 14
+	for k in m:
+		var a := TAU * k / m
+		var b := TAU * (k + 1) / m
+		mb.tri("zline", c, _v3(p + Vector2(cos(a), sin(a)) * r, y), _v3(p + Vector2(cos(b), sin(b)) * r, y), Vector3.UP, col)
+
+
+## The outline being drawn (dashed, with the line to the pointer), the picked zone's outline and dots, and
+## where the pointer snaps. Widths in screen points, so they look the same at every zoom.
+func _zd_draw_lines() -> void:
+	if not is_inside_tree():
+		return
+	_zd_mats()
+	_zd_draw_fill()
+	var mb := MeshBuilder.new()
+	if zd_on() and tool == "zone":
+		var rings := zd_rings()
+		var focus: Vector2 = _hover
+		var d := PlotDraw.drawing
+		if not d.is_empty():
+			focus = d[-1].p
+		elif PlotDraw.picked >= 0 and PlotDraw.zones.has(PlotDraw.picked):
+			focus = PlotDraw.zones[PlotDraw.picked].at
+		var mpp := 1.0 / _zd_ppm(focus)
+		var lc := PlotDraw.colour("line" if PlotDraw.snap_on else "line_off")
+		var dark := Color(0.17, 0.13, 0.09, 0.85)
+		if not d.is_empty():
+			var o := PlotDraw.outline(d, rings, false)
+			_zd_line(mb, o, mpp * 5.0, dark, 0.0, 0.0, 0.14)
+			_zd_line(mb, o, mpp * 3.0, lc, mpp * 11.0, mpp * 7.0, 0.16)
+			if not zd_hover.is_empty() and zd_drag < 0:
+				var to := PlotDraw.link(d[-1], zd_hover, rings)
+				_zd_line(mb, to, mpp * 2.0, Color(lc, 0.75), mpp * 8.0, mpp * 7.0, 0.16)
+				if d.size() >= 2:
+					var back := PlotDraw.link(zd_hover, d[0], rings)
+					_zd_line(mb, back, mpp * 1.5, Color(lc, 0.4), mpp * 6.0, mpp * 9.0, 0.16)
+				var shape := PlotDraw.outline(d + [zd_hover], rings)
+				if shape.size() >= 3:
+					_zd_preview_tint(mb, shape)
+		for zid in PlotDraw.zones:
+			var z: Dictionary = PlotDraw.zones[zid]
+			var mine := int(zid) == PlotDraw.picked
+			_zd_line(mb, z.poly, mpp * (3.0 if mine else 2.0), Color(1, 1, 1, 0.95 if mine else 0.55), mpp * 11.0, mpp * 7.0, 0.15, true)
+		for i in _zd_dots().size():
+			var p: Vector2 = _zd_dots()[i].p
+			var first := i == 0 and not d.is_empty()
+			_zd_disc(mb, p, mpp * 7.0, dark, 0.2)
+			_zd_disc(mb, p, mpp * 5.0, PlotDraw.colour("dot_first" if first else "dot"), 0.22)
+		if not zd_hover.is_empty():
+			var snapped := str(zd_hover.ring) != ""
+			_zd_disc(mb, zd_hover.p, mpp * (6.0 if snapped else 3.5), dark, 0.24)
+			_zd_disc(mb, zd_hover.p, mpp * (4.0 if snapped else 2.0), PlotDraw.colour("snap") if snapped else Color.WHITE, 0.26)
+	zd_line_mi.mesh = mb.commit({"zline": zd_line_mat})
+	zd_line_mi.visible = zd_on() and tool == "zone"
+	if game_ui:
+		game_ui.zone_buttons_place()
+
+
+## While drawing: the free ground the shape would get, lightly tinted (houses only come after the tick).
+var _zd_prev_key := ""
+var _zd_prev_pieces := []
+func _zd_preview_tint(mb: MeshBuilder, shape: PackedVector2Array) -> void:
+	var key := str(shape) + _zd_key()
+	if key != _zd_prev_key:
+		_zd_prev_key = key
+		_zd_prev_pieces = PlotDraw.cut(shape, zd_obstacles())
+	for pc in _zd_prev_pieces:
+		var tri := Geometry2D.triangulate_polygon(pc.poly)
+		var col := PlotDraw.colour("tint")
+		for t in range(0, tri.size(), 3):
+			var a: Vector2 = pc.poly[tri[t]]
+			var b: Vector2 = pc.poly[tri[t + 1]]
+			var c: Vector2 = pc.poly[tri[t + 2]]
+			mb.tri("zline", _v3(a, _zd_y(a) + 0.12), _v3(b, _zd_y(b) + 0.12), _v3(c, _zd_y(c) + 0.12), Vector3.UP, Color(col, col.a * 0.7))
+
+
+## The camera moved: line widths and the buttons follow.
+func _zd_watch_camera() -> void:
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return
+	var key := str(c.global_transform) + str(c.fov) + str(get_viewport().get_visible_rect().size)
+	if key != _zd_cam_key:
+		_zd_cam_key = key
+		_zd_draw_lines()
+
+
+## Where the tool's round buttons go, on the screen: beside the shape, never on it. {} = no buttons.
+func zd_button_spot() -> Dictionary:
+	if tool != "zone" or not zd_on():
+		return {}
+	var pts := PackedVector2Array()
+	var what := ""
+	if not PlotDraw.drawing.is_empty():
+		for q in PlotDraw.drawing:
+			pts.append(q.p)
+		what = "draw"
+	elif PlotDraw.picked >= 0 and PlotDraw.zones.has(PlotDraw.picked):
+		pts = PlotDraw.zones[PlotDraw.picked].poly
+		what = "zone"
+	if pts.is_empty():
+		return {}
+	var sc := PackedVector2Array()
+	for q in pts:
+		var s := _zd_screen(q)
+		if s.x > -1e4:
+			sc.append(s)
+	if sc.is_empty():
+		return {}
+	var bb := Rect2(sc[0], Vector2.ZERO)
+	for s in sc:
+		bb = bb.expand(s)
+	var pick := _zd_spot_by(bb)
+	if what == "draw":
+		# while drawing: round the shape, the spot furthest from its lines and from the pointer; still once the pointer comes near
+		var mouse := get_viewport().get_mouse_position()
+		if _zd_spot_shown.x > -1e4 and mouse.distance_to(_zd_spot_shown) < 120.0:
+			pick = _zd_spot_shown
+		else:
+			pick = _zd_spot_clear(sc, bb, mouse)
+	_zd_spot_shown = pick if what == "draw" else Vector2(-1e5, -1e5)
+	return {"at": pick, "what": what}
+
+
+var _zd_spot_shown := Vector2(-1e5, -1e5)
+func _zd_spot_clear(sc: PackedVector2Array, bb: Rect2, mouse: Vector2) -> Vector2:
+	var vs := get_viewport().get_visible_rect().size
+	var g := bb.grow(75.0)
+	var cands := [g.position, Vector2(g.get_center().x, g.position.y), Vector2(g.end.x, g.position.y), Vector2(g.end.x, g.get_center().y),
+		g.end, Vector2(g.get_center().x, g.end.y), Vector2(g.position.x, g.end.y), Vector2(g.position.x, g.get_center().y)]
+	var best: Vector2 = cands[5]
+	var bs := -INF
+	for c in cands:
+		var cc := Vector2(clampf(c.x, 100.0, vs.x - 100.0), clampf(c.y, 70.0, vs.y - 190.0))
+		var d := cc.distance_to(mouse)
+		for i in sc.size():
+			d = minf(d, Geometry2D.get_closest_point_to_segment(cc, sc[i], sc[(i + 1) % sc.size()]).distance_to(cc))
+		if d > bs:
+			bs = d
+			best = cc
+	return best
+func _zd_spot_by(bb: Rect2, away := Vector2(-1e5, -1e5)) -> Vector2:
+	var vs := get_viewport().get_visible_rect().size
+	var mx := clampf(bb.get_center().x, 110.0, vs.x - 110.0)
+	var my := clampf(bb.get_center().y, 90.0, vs.y - 200.0)
+	var cands := [Vector2(mx, bb.end.y + 66.0), Vector2(bb.end.x + 110.0, my), Vector2(mx, bb.position.y - 66.0), Vector2(bb.position.x - 110.0, my)]
+	if away.x > -1e4:
+		cands.sort_custom(func(a, b): return a.distance_to(away) > b.distance_to(away))
+	for c in cands:
+		if c.x >= 100.0 and c.x <= vs.x - 100.0 and c.y >= 70.0 and c.y <= vs.y - 190.0:
+			return c
+	return Vector2(clampf(cands[0].x, 100.0, vs.x - 100.0), clampf(cands[0].y, 70.0, vs.y - 190.0))
+
+
+## The switch "Draw plots" (Test tools). Built and approved houses stay either way; switched off, the zones
+## not yet approved are dropped.
+func zd_switch(want_on: bool) -> void:
+	PlotDraw.ready()
+	PlotDraw.off = false
+	PlotDraw.mode = "on" if want_on else "off"
+	if not want_on:
+		PlotDraw.reset()
+		if tool == "zone":
+			set_tool("select")
+	if plotdraw_btn:
+		plotdraw_btn.text = " %s " % PlotDraw.say("setting_on" if PlotDraw.on() else "setting_off")
+	_route_obs = null
+	refresh(true)
+	_zd_draw_all()
+	if game_ui:
+		game_ui.update()
+
+
+func zd_hint() -> String:
+	PlotDraw.ready()
+	var d := PlotDraw.drawing
+	var sn := PlotDraw.say("snap_on" if PlotDraw.snap_on else "snap_off")
+	if d.is_empty() and PlotDraw.picked < 0:
+		return PlotDraw.say("start") + ". " + (PlotDraw.say("more_tip") % sn)
+	if not d.is_empty():
+		var head := PlotDraw.say("more") if d.size() >= int(PlotDraw.cfg.min_points) else "%d point%s" % [d.size(), "" if d.size() == 1 else "s"]
+		return head + ". " + (PlotDraw.say("more_tip") % sn)
+	var z: Dictionary = PlotDraw.zones[PlotDraw.picked]
+	var n := (z.houses as Dictionary).size()
+	var why := str(z.get("why", ""))
+	var t := (PlotDraw.say("planned") % PlotDraw.houses_n(n)) if n > 0 else ((PlotDraw.say("none") % why) if why != "" else PlotDraw.say("drawn"))
+	if bool(z.get("locked", false)):
+		t += " " + PlotDraw.say("locked")
+	return t + " " + (PlotDraw.say("more_tip") % sn)
+
+
+## What decides which round buttons are shown (game_ui builds them again when it changes).
+func zd_ui_key() -> String:
+	if tool != "zone":
+		return ""
+	return "%d|%d|%d|%s|%d|%d" % [PlotDraw.version, PlotDraw.picked, PlotDraw.drawing.size(), str(PlotDraw.snap_on), PlotDraw.undo.size(), PlotDraw.redo.size()]
+
+
+## Where a planned house's small buttons go on the screen ({} = hidden: not shown, or too small on the screen).
+func zd_house_spot(_pid: String) -> Dictionary:
+	return {}
