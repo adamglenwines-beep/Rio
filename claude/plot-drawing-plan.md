@@ -185,7 +185,7 @@ Do this after T2 and before M1. **This one goes in the real game.** Adam was sen
   - M1 then uses it too, so that the mockup has it.
 
 ### Graphics mockup at Cala del Ceppo, with a report to download (Adam, 16 Dec, 11:30 pm)
-Do this last, after E1. **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
+Do this after E1 and before the Speed chunks (F1 to F4). **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
 patches on `godot-v1` or `main`. Only the report files go on `godot-v1`.
 
 Adam wants to see the useful suggestions from tonight's chat and two outside reviews in real pictures from the game, in one report he
@@ -226,6 +226,88 @@ EXACTLY what I was thinking, but inspo"). Both are on the test branches.
   - Open the PDF and look at every page before finishing. Give Adam this link in the handoff:
     `https://github.com/adamglenwines-beep/Rio/raw/godot-v1/docs/reports/cala-graphics-report.pdf`
   - *Done when* the link downloads the PDF, and `git diff` shows no game file changed on `godot-v1` by M1 or M2.
+
+### Speed: the game freezes (Adam, 17 Dec, 7 am)
+Do these last, after M2, in this order. **These go in the real game**, each as its own version. Adam has now approved speed fixes;
+this replaces the old line "no speed fixes from `claude/speed-review.md`".
+
+**What was found on Adam's PC** (17 Dec, a save at day 905 with 100 families). Every change runs the whole of `refresh()` in `plot_field.gd`:
+
+| Action | Freeze |
+|---|---|
+| An ordinary end of day (one rebuild) | 9.3 s |
+| Finishing a road | 20 s, 8 s of it planning plots |
+| Changing one house's function | 15.5 s (8.2 s with `refresh(false)`) |
+| Approving a plot with a family waiting | 12 s |
+| Placing a building | 10 s |
+
+Parts of one rebuild: the families' day 2.3 s, ground plants 1.4, buildings 1.3, settling families 0.9, uphill map 0.9, yards 0.8.
+In his real freeze logs about 600 nights had a freeze and only 5 had two rebuilds, so "one redraw a night" (A in the old review) is
+not worth a chunk. Drawing the picture is under 2% of the frozen time.
+
+**For all of these**
+- The game must play the same. Same coin, stock, families, levels and goods after 30 scripted days, before and after. The only
+  allowed difference is speed.
+- Time before and after with the same script and the same machine. They are cloud numbers, so say so.
+- If `docs/progress/pc-speed/report.md` is on `godot-v1` or on branch `pc-speed`, read it before F2 (and again before F3). It is
+  measurements from Adam's own PC, following `claude/pc-speed-test-brief.md`. **Its numbers outrank the ones here**, and may change
+  the order of F2 to F4. If it is not there, carry on without it and say so.
+
+- [ ] **F1 · Quick fixes**
+  - `choose_function()` and `end_stroke()` (the function brush) call `refresh()`, which plans every plot again. Use `refresh(false)`.
+    Planning never looks at functions. Check that nothing else they need hangs on `_replanned`.
+  - **Approve brush** (`_paint`): with a family waiting, every new plot the drag catches rebuilds the town. Mark the plots during the
+    drag (the cheap branch that is there now), and rebuild once when the mouse is let go, as `end_stroke` does. A single click still
+    works at once. Cover letting go outside the window and changing tool in the middle of a drag.
+  - **Families' needs worked out twice**: `Households.step()` calls `evaluate(town)`, moves houses up, then always calls `evaluate(town)`
+    again. If nobody moved up, return the first answer. Prove with a test that the two are the same in that case.
+  - `finish_path()` with fewer than two points still runs a whole `refresh()`. It should only clear the drawing.
+  - **The test towns share Adam's save folder**, because they have the same project name, and one wrote over his autosave. On
+    `test/cala-town`, `test/cala-look` and `test/cala-look-2`, change `config/name` in `godot/project.godot` to "Borgo Test Town". Leave
+    the real game's name alone.
+  - **A timing flag**, `--speedtest=<slot>`: loads that save, then times one ordinary end of day (clock set just short of rent day,
+    one normal step; not a whole day at once, which makes families arrive together and gives three rebuilds), a function change,
+    approving a plot with and without a family waiting, placing a building, and finishing a road. Prints a table with the parts, and
+    never writes to any save slot. Every chunk below reports this table, and Adam's PC can run it.
+  - *Done when* each has a test, the 30-day game is the same, and the table is in `PROGRESS.md`.
+
+- [ ] **F2 · Draw only what changed**
+  - The biggest win. Today an ordinary day redraws everything, and about two thirds of a rebuild is drawing.
+  - **Each drawing step decides for itself.** It keeps a short record of everything it was last drawn from, and skips itself when that
+    is the same. No single "did anything change today?" test: one miss there would leave the whole town stale.
+  - In this order, checking each before the next: ground plants and worn earth (`cover.rebuild`, and the other things hung on
+    `after_refresh`), the uphill map (`_uphill`, with `_burial` and `_cut_pads`), yards (`_draw_yards`), buildings (`_draw_boats`,
+    `_draw_works`, `services_changed`), then town life, lanes and steps if they still cost much.
+  - About `_uphill`: it also fills `yards`, `buried` and `doors` on the houses, which later steps read. Those must still be there when it
+    skips. `plots.houses` is a fresh copy at each rebuild, so keep them by house id. The slow part, `_cut_pads`, only visits ground
+    round levelled spots (piazzas and the like), and those rarely change.
+  - The families' day and settling families **always** run. Only drawing may be skipped.
+  - Then, if plants, yards or the uphill map still cost much when one house changes, redo only the ground near the change.
+  - **Count the quiet days**: over 100 scripted days, how many had each step skipped. Report it.
+  - **A check for stale pictures**: a flag `--redrawcheck` that, after each rebuild, does it again with nothing skipped and compares.
+    Run it through a scripted game with building, upgrades, functions, lanes added and deleted, piazzas, cottages, outposts, a
+    second town, and a save and load. Any difference is a fault to fix, not to excuse.
+  - **A switch**, "Draw only what changed: on / off", in Test tools, on. Off = everything redrawn every time, as now.
+  - *Done when* the check finds no difference, and an ordinary day costs well under half of what it did.
+
+- [ ] **F3 · The families' day, faster**
+  - Find out first which parts cost the most (`Trades.work` for each town, `house_efforts`, settling, the panels) and write it down.
+    Then fix the top ones: way-finding kept until lanes, houses or buildings change; nothing worked out twice; no search through every
+    house for every family.
+  - If a day is still over about half a second in the cloud's late game, try doing one town a frame (L in `claude/speed-review.md`). The
+    order of the night's jobs must not change. If that gets tangled, leave it and say so.
+  - *Done when* the results are the same to the last coin and fish over 30 days with two and three towns, and the table shows the gain.
+
+- [ ] **F4 · Roads: plan again only near the new road**
+  - Finishing or deleting a road, and placing a building, plans every plot in every town. Plan only the part near the change.
+    First the easy half: only the town or island that was touched.
+  - Built, approved and hand-drawn plots never move (R1, G1 and the plot drawing tool).
+  - Compare with a whole plan on at least 20 different roads: away from the new road nothing may differ. If they cannot be made to
+    match in three real tries, keep only the easy half and say so.
+  - *Done when* that comparison passes and the table shows the gain.
+
+In the handoff, give Adam one table: each action, before F1 and after F4, plus what is still slow and why. Ask him to run
+`--speedtest` on his PC through the Claude app, with the exact line to use.
 
 ## Not in this run
 - Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). Roads standing high above a slope, open road ends and paving faults.
