@@ -24,8 +24,8 @@ rows, shared walls, slope rules, wedge houses and fillers. Adam calls the houses
   finished; do not redo them. Setup, checking and publishing are in `claude/run-plan.md`.
 - Read `CLAUDE.md`, `DESIGN.md`, `godot/README.md`, `claude/engine-facts.md` and the newest handoff first.
 - **Read this file again after every chunk.** Adam may add to it.
-- Side branches: `run/draw-D1` and so on. Each chunk is its own published version. (Not M1 and M2: they publish
-  nothing but a report.)
+- Side branches: `run/draw-D1` and so on. Each chunk is its own published version. (Not M1, M2, SEA1 and SEA2:
+  they publish nothing but a report.)
 - Rules apart from mouse and drawing: a new rules file (such as `plot_draw.gd`) with numbers and words in
   `godot/data/plot_draw.json`. Input and drawing go where the other plot tools have theirs (`plot_field.gd`, `game_ui.gd`).
 - Old saves do not matter. Saving and loading within the new version must work.
@@ -228,7 +228,7 @@ EXACTLY what I was thinking, but inspo"). Both are on the test branches.
   - *Done when* the link downloads the PDF, and `git diff` shows no game file changed on `godot-v1` by M1 or M2.
 
 ### Speed: the game freezes (Adam, 17 Dec, 7 am)
-Do these last, after M2, in this order. **These go in the real game**, each as its own version. Adam has now approved speed fixes;
+Do these after M2 and before the sea test (SEA1 and SEA2), in this order. **These go in the real game**, each as its own version. Adam has now approved speed fixes;
 this replaces the old line "no speed fixes from `claude/speed-review.md`".
 
 **What was found on Adam's PC** (17 Dec, a save at day 905 with 100 families). Every change runs the whole of `refresh()` in `plot_field.gd`:
@@ -309,8 +309,73 @@ not worth a chunk. Drawing the picture is under 2% of the frozen time.
 In the handoff, give Adam one table: each action, before F1 and after F4, plus what is still slow and why. Ask him to run
 `--speedtest` on his PC through the Claude app, with the exact line to use.
 
+### Clear sea at Cala del Ceppo, on the test copy (Adam, 17 Dec, 7 am)
+Do these last, after F4, in this order. **This is a test. It changes nothing in Adam's game:** no new version, no publishing, and no
+water code, island files or settings on `godot-v1` or `main`. Adam agreed to try it on the test copy first. Only the pictures and
+notes go on `godot-v1`.
+
+Work on a new branch, `test/cala-sea`, made from `test/cala-look-2` (or from `test/cala-look` if M1 did not make that branch). Merge
+nothing back. `tools/look_test/README.md` there says how to run the town.
+
+**Target:** `docs/reference/cala-sea-target.jpg` (on `godot-v1`). Copy its **sea**, not its houses. Clear green-blue shallows that blend
+slowly into a soft deep blue, boulders and dark weed seen on the bottom, a net of light over the floor, and a boat's shadow
+lying on the bottom. It is a still picture, so do not expect an exact match.
+
+**What is there now** (`water.gdshader`, `water.json`, `tools/island/sea_floor.py`, read at v1.235). The sea is already coloured by real
+depth and paints pebbles, weed, rock, boat shadows and a net of light on the floor. Close up it is already near the target. From the
+target's height it is not, because:
+- the net of light fades out with distance (`floor.caustic_fade`), and the floor pictures are flattened (`soft.soft_far`, `soft_flat`);
+- the shelf is about 6 m wide (up to 16 m more in coves) and 2.2 m deep, then drops to 15 to 30 m within about 14 m (28 m in coves),
+  which shows as a hard line between turquoise and navy;
+- the rock lumps come from a map with 1 m squares, so they are soft smudges;
+- the deep blue is strong and slightly purple in the game, and nearly black-blue in `test/cala-look`.
+
+**Rules for both**
+- The water stays **solid**, so its reflections keep working. Do not make it truly see-through.
+- Adam turned the far detail down on purpose: the shore looked bad zoomed out (v1.134). Do not just switch it all back on. From far off
+  use fewer, larger, softer shapes. No speckle, no shimmer when the camera moves, no pattern that visibly repeats.
+- Up to three real tries each. Each has its own switch in Test tools, so old and new can be compared. Numbers in data.
+- Same cameras every time: one matching the target's height and angle, then about 170 m, 80 m and close up, at 10 am and late in the day.
+  Also take a short row of pictures a moment apart while the camera moves, to look for shimmer.
+
+- [ ] **SEA1 · Colour, wider shallows, light on the bottom from further up** (test copy only)
+  - **Colour:** softer, greener deep blue and clear green-blue shallows. Measured in the target, for guidance only (screen colours, after
+    light and tone): open sea about (51, 102, 134), middle depth about (58, 140, 132), cove about (54, 107, 96). Compare them with our own
+    finished pictures, not with the numbers in the files.
+  - **Wider, gentler shallows** round Cala: a long slope with no hard line. Change the sea floor only. Every spot on land, and the
+    coastline, must stay exactly where it is. Keep the floor shape in the island's source file, and change only the stretch round Cala.
+  - **Net of light:** keep it at the target's height, larger and softer the further away the camera is, and gone only well beyond that. It
+    must still be strongest in shallow water and fade with depth. Let the floor keep its broad light and dark shapes at that height.
+  - **Rules that use depth:** piers, berths (gozzo, leudo, dockhouse), building over water and the breakwall all read the depth. List
+    what the wider shallows change at Cala: where a pier now has to be longer, and where a deep berth is lost. Do not change those rules.
+  - *Done when* before and after pictures from the same cameras show no hard line, the light net at the target's height and a closer
+    colour match; the land's heights are the same as before; and the list of harbour changes is written.
+
+- [ ] **SEA2 · Real boulders and weed on the bottom** (test copy only)
+  - Model a piece of sea floor for Cala: boulders of mixed sizes (roughly 1 to 4 m), smaller stones, pale gravel and weed patches. Use the
+    game's own rocks and CC0 textures first. Denser near the rocks and the sea wall, with open pale patches between.
+  - **Take its picture from straight above**: one for colour and one for height, fine enough for crisp boulders (about 10 cm a dot, Claude's
+    pick). The solid water shader then shows that picture as its floor, with the bending, fading, boat shadows and net of light it
+    already has. Keep strong sun shadows out of the colour picture, because the sun moves; shade from the height picture.
+  - A boulder must look right from a slant, not like a flat sticker. The shader already finds the floor along the line of sight: use the
+    height picture there.
+  - Rocks that stick out of the water must carry on below it, with no cut-off line where they meet the surface.
+  - Boats must not sail through a boulder that reaches near the surface. Keep them low, or out of the boats' way.
+  - Fade the edges into the ordinary painted floor, so that there is no visible border round Cala.
+  - Write down what it would take for the whole coast of every island: picture sizes, memory, download size, and whether a set of
+    boulder pieces used again and again would be better than one big picture.
+  - *Done when* the target view shows separate boulders and weed through the water, at a slant and from above, and close up they hold together.
+
+**Cost, for both:** frame time before and after, with each switch off and on, as cloud numbers (say so). A cloud machine has no graphics
+card, so Adam's PC has the last word: give the exact steps for him to run `test/cala-sea` there.
+
+**Report:** `docs/reports/cala-sea.md` on `godot-v1`, with its pictures beside it. Plain words. Target, game before, SEA1, then SEA2 from the same
+camera; what is still weaker than the target; the cost; the harbour changes; and tick-box questions: keep it, change it, or leave it.
+Moving it into the real game is a later job that needs Adam's yes. So are waves washing in round the rocks and new sparkles on the water.
+
 ## Not in this run
-- Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). Roads standing high above a slope, open road ends and paving faults.
+- Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). The new sea in the game itself (SEA1 and SEA2
+  are a test only). Roads standing high above a slope, open road ends and paving faults.
 - People's walking speed and the length of a day. Back yards and retaining walls (leave as they are).
 - The merging of thin scraps into a neighbour, height lines on the ground and shading of steep ground (all three are in the
   mockup, but Adam has not asked for them in the game).
