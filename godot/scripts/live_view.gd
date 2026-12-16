@@ -58,7 +58,7 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 
 
 func _process(_delta: float) -> void:
-	var want := Play.on and LiveFish.on() and Track.good == "fish" and Track.on()
+	var want := Play.on and Track.on() and ((LiveFish.on() and Track.good == "fish") or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -81,6 +81,19 @@ func _process(_delta: float) -> void:
 			if w.is_empty():
 				continue
 			items.append({"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to)})
+	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
+		if str(ld.good) != Track.good:
+			continue
+		var hb = spot_of("home:" + str(ld.house) + "/0", {})
+		if hb == null:
+			continue
+		var from: Vector2 = field.works_spot(int(ld.town))
+		var key := "%s>%s" % [str(from.round()), str((hb as Vector2).round())]
+		if not _paths.has(key):
+			_paths[key] = field.track_way(from, hb)
+		var p: PackedVector2Array = _paths[key]
+		var u := clampf((BuildingWorks.clock - float(ld.left)) / maxf(0.0001, float(ld.arrive) - float(ld.left)), 0.0, 1.0)
+		items.append({"id": "w:" + str(ld.id), "at": BuildingWorks.along_or(p, from, hb, u), "n": int(ld.n), "who": str(ld.who), "to": "home:" + str(ld.house)})
 	var joined := []                                          # loads close together going the same way: one badge, the sum
 	for it in items:
 		var put := false

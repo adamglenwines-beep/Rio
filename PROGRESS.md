@@ -4046,3 +4046,15 @@ graph, and a resource chain template he drew and locked), then asked for both in
 - **Part:** no picture of a store house filling (no store house takes fish in the test town); the Production screen's fish
   graph still reads the daily records.
 - **Where the run is:** L5 published; next U2.
+
+### v1.227 · Materials carried to the house (live goods U2)
+- **What:** set-aside goods carried in real loads before the building time runs; card counts and Call it off; map arrows,
+  marks (what has come; red when no way) and moving loads for stone, wood, lime and tiles; saved.
+- **Decided without asking:** the goods leave the stock at approval (that is the setting aside); two porters a town plus
+  its mules and carts carry them, outside the daily carrying sum (Claude's reading of "the same allowance": not wired in
+  yet, so food carrying is not touched); a cart may go anywhere (no step check yet); the builders' coin goes back on a
+  call-off with the goods. Also: with live fish, families the daily sum would have fed fish shop first (L6 tuning).
+- **Checked:** `works_carry_test.gd` 13 checks; all rule tests 0 failed; `--u2test` PASS (4 approved, one called off with
+  its stone back; loads to the three houses; all carried in 0.5 game hours; all three up a level two days later).
+- **Part:** loads do not come out of the daily carrying allowance; carts ignore steps for these loads.
+- **Where the run is:** U2 published; next L6.

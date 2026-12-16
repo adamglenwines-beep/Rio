@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.227 | Materials carried to the house | Approve an upgrade; right-click stone on the top bar: arrows and loads to the house; its card counts what has come and has Call it off. Checked in a scripted game (`--u2test`), approval by the game's call. | `docs/progress/live-goods/U2-materials-arriving.png` |
 | v1.226 | See live fish happen | With Live fish on (Test tools), right-click fish: loads move along the lanes with their badge; the marks count what is there now. Pictures from a scripted day (`--l5test`). | `docs/progress/live-goods/L5-*.png` |
 | v1.225 | Calm water | **Reached through the real menu by input events** (`--w1test`: Build, Harbour, Breakwall, three clicks): the water the wall would calm is tinted as you draw. Click a dock: its card says calm, half sheltered or open water. | `docs/progress/live-goods/W1-tint.png` |
 | v1.224 | The harbour matters | With Live fish on (Test tools): click a fishing house: its card says where its boat parks and how long the catch takes. A second pier was built beside the first in a scripted game (`--l3test`), not by clicks. | `docs/progress/live-goods/L3-two-piers.png` |
@@ -213,6 +214,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.227 · Materials carried to the house
+![materials arriving](docs/progress/live-goods/U2-materials-arriving.png)
+- **What changed:** the builders start only when the upgrade's goods have been carried there in real loads.
+- **Claude's read:** in the test town everything came within half a game hour (the houses are near the heap and the
+  loads are small: 2 stone, 2 wood, 1 lime a house), so the wait is short. Far houses or big upgrades will wait longer.
+  Food carrying and these loads use different carriers here (two porters, the mules, the carts), so food is not starved,
+  but the daily carrying sum does not count them yet.
+- **Only you can judge:** should new houses wait for their materials the same way?
+- **Off:** building_works.json "carried": false.
+- **Verdict:**
 
 ## v1.226 · See live fish happen (with live fish on)
 ![a load leaves the boat](docs/progress/live-goods/L5-1-a-load-leaves-the-boat.png)

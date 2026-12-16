@@ -360,7 +360,7 @@ useful by themselves.
   - *Done when* pictures at several hours of one day show a load leaving the boat, the store house going up
     when it arrives, a load leaving for the stall, and the stall going up, with every number adding up.
 
-- [ ] **U2 · Materials carried to the house being upgraded**
+- [x] **U2 · Materials carried to the house being upgraded** [part: the loads use the town's carts, mules and two porters but do not yet come out of the daily carrying allowance; carts are not kept off steps for them]
   - The house is made bigger only when **everything it needs has been carried there**, then the building time of U1 runs.
   - On approval the goods are set aside in the town's stock, so nothing else can spend them, and stay in the store house
     or at the well's heap until a carrier takes them. The coin is paid at once, as now.

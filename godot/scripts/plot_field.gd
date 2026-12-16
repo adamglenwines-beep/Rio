@@ -4343,6 +4343,15 @@ func track_facts(tid: int, key: String) -> Dictionary:
 		for pp in promised_places(tid):
 			if int(pp.cost.get(key, 0)) > 0:
 				F.sites.append({"at": pp.at, "n": int(pp.cost[key])})
+		for wid in BuildingWorks.list:                          # U2: houses being made bigger: what has come there so far
+			var ww: Dictionary = BuildingWorks.list[wid]
+			if int(ww.get("town", 0)) != tid or not at_of.has(str(wid)) or int((ww.get("need", {}) as Dictionary).get(key, 0)) <= 0:
+				continue
+			if str(ww.get("why", "")) != "":
+				F.idle.append({"at": at_of[str(wid)], "reason": str(ww.why), "n": 0, "soft": false})
+			else:
+				F.sites.append({"at": at_of[str(wid)], "n": int((ww.get("came", {}) as Dictionary).get(key, 0))})
+			F.hauls.append({"path": track_way(works_spot(tid), at_of[str(wid)]), "n": int(ww.need[key]), "kind": "site"})
 	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
 		_live_marks(F, tid)
 	Routes.ready()
@@ -8900,6 +8909,7 @@ func _level_floors() -> void:
 func _live_join(tid: int, w: Dictionary) -> void:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var fed: Dictionary = LiveFish.fed(T) if not T.is_empty() else {}
+	w["fish_sum"] = (w.had.get("fish", {}) as Dictionary).duplicate()   # L6: whom the daily sum would have given fish: they shop first
 	w.had["fish"] = {}
 	for fk in fed:
 		w.had.fish[str(fk)] = str(LiveFish.cfg.words.get("source", "fish from the larder"))
@@ -9008,7 +9018,10 @@ func live_plan(tid: int) -> Dictionary:
 					best = k
 			if best != "" and be <= reach:
 				for f in int(h.get("families", 1)):
-					plan.shoppers.append({"fam": "%s/%d" % [hid, f], "stall": best, "eff": be})
+					plan.shoppers.append({"fam": "%s/%d" % [hid, f], "stall": best, "eff": be, "first": (w.get("fish_sum", {}) as Dictionary).has("%s/%d" % [hid, f])})
+		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
+		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
+		plan.shoppers = firsts + rest
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
 	return plan
@@ -9165,10 +9178,10 @@ func live_tick(new_day: bool) -> void:
 
 ## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
 ## Returns whether the family moves up now (only when the works are switched off).
-func _works_start(hid: String, level: int, tid: int) -> bool:
+func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> bool:
 	if not Play.on or not BuildingWorks.on():
 		return true
-	BuildingWorks.start(hid, level, tid)
+	BuildingWorks.start(hid, level, tid, cost, coin)          # U2: the goods paid for are set aside, to be carried there
 	Upgrades.ready.erase(hid)
 	return false
 
@@ -9177,9 +9190,78 @@ func _works_start(hid: String, level: int, tid: int) -> bool:
 func works_tick(days: float) -> void:
 	if not Play.on or not BuildingWorks.on() or BuildingWorks.list.is_empty():
 		return
+	_works_carry(days)                                         # U2: the materials are carried there first
 	if not BuildingWorks.tick(days).is_empty():
 		FreezeLog.cause("a house made bigger")
 		refresh(false)
+
+
+## U2 (v1.227): carts, mules and porters of each town carry the set-aside goods from its store house (or the heap at
+## its well) to the houses being made bigger, in real loads; a house removed meanwhile gets its goods back to the stock.
+var _works_eff := {}
+var _works_eff_sig := ""
+func _works_carry(days: float) -> void:
+	var at_of := {}
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex":
+			at_of[house_id(h)] = h.m
+	for id in BuildingWorks.list.keys():                      # a house that has gone: its goods go back, its loads turn back
+		if not at_of.has(str(id)):
+			works_call_off(str(id))
+	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	if sig != _works_eff_sig:
+		_works_eff_sig = sig
+		_works_eff = {}
+	var carriers := {}
+	for tid in Towns.ids():
+		var svs := services.filter(func(s): return int(s.get("town", 0)) == int(tid))
+		var C: Dictionary = carry_for(int(tid), svs).get("carry", {})
+		carriers[int(tid)] = {"cart": int(C.get("carts", 0)), "mule": int(C.get("mules", 0)), "porter": int(BuildingWorks.cfg.get("porters", 2))}
+	var eff := func(id: String) -> float:
+		if not _works_eff.has(id):
+			var tid := int(BuildingWorks.list[id].get("town", 0))
+			var from := works_spot(tid)
+			var p := track_way(from, at_of[id])
+			var ys := PackedFloat32Array()
+			for q in p:
+				ys.append(maxf(0.0, height(q.x, q.y)))
+			_works_eff[id] = Track.effort_of(p, ys) if p.size() >= 2 and (p[p.size() - 1] as Vector2).distance_to(at_of[id]) < 3.0 and lane_reaches(from, at_of[id]) else INF
+		return float(_works_eff[id])
+	var cart_ok := func(_id: String) -> bool: return true
+	LiveFish.ready()
+	BuildingWorks.carry(BuildingWorks.clock + days * 24.0, carriers, eff, cart_ok, LiveFish.cfg.speed)
+
+
+## U2: where a town's building goods lie: its first store house, else the heap at its well.
+func works_spot(tid: int) -> Vector2:
+	for s in services:
+		if int(s.get("town", 0)) == tid and Trades.cfg.get("stores", {}).has(str(s.kind)) and not s.has("site"):
+			return s.at
+	return Towns.book(tid).at
+
+
+## U2: does a lane join these two spots (the carriers keep to the lanes)?
+func lane_reaches(a: Vector2, b: Vector2) -> bool:
+	land_way_at(a, b)
+	var w := Movers.route(_land_hh, a, b)
+	return w.size() >= 2
+
+
+## U2: the upgrade is called off (the card's button, or the house is gone): the goods set aside and the coin go back.
+func works_call_off(id: String) -> bool:
+	if not BuildingWorks.has(id):
+		return false
+	var w: Dictionary = BuildingWorks.list[id]
+	var b := Towns.book(int(w.get("town", 0)))
+	var coin := int(w.get("coin", 0))
+	for g in BuildingWorks.call_off(id):
+		var n := int((w.get("need", {}) as Dictionary).get(g, 0))
+		b.stock[g] = int(b.stock.get(g, 0)) + n
+		if str(g) == "stone" and n > 0:
+			Origins.gain(b, str(b.get("stone_origin", "plain")), n)
+		Records.note(int(b.id), str(g), "back", n)
+	b.purse = int(b.purse) + coin
+	return true
 
 
 ## U1: after the families were looked at: the finished works go, so their scaffolding comes down.
@@ -9267,7 +9349,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
 	if (cost.is_empty() and fc.is_empty()) or not Towns.on:
 		fleet_upgraded(tid, fn, level)
-		return _works_start(hid, level, tid)
+		return _works_start(hid, level, tid, {}, 0)
 	var b := Towns.book(tid)
 	var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level), 0)) if Households.ladder() else 0   # overnight 1: the builders' wages, once per house
 	coin += int(fc.get("coin", 0))
@@ -9284,7 +9366,7 @@ func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 		upgrades_today[tid] = int(upgrades_today.get(tid, 0)) + 1
 		upgrade_short.erase(tid)
 		fleet_upgraded(tid, fn, level)
-		return _works_start(hid, level, tid)
+		return _works_start(hid, level, tid, cost, coin)
 	upgrade_short[tid] = ("A house is ready for level %d, but %s." if Households.ladder() else "A family is ready for level %d, but %s.") % [level, Play.home_short(cost, b.stock).replace("a home needs", "the bigger home needs")]
 	return false
 

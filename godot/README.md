@@ -2620,6 +2620,24 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.227 · Materials carried to the house (16 Dec 2026; live goods plan, U2)
+Adam: "the required resources must be transported to it."
+- **What you see:** approve an upgrade: the scaffolding goes up, and the card says "Waiting for its materials: 0 of 2
+  stone, 0 of 2 wood, 0 of 1 lime carried". Show stone (or wood, lime, tiles) on the map: arrows run from the store house
+  (or the heap at the well) to each house being made bigger, and the loads walk there with their picture and number. When
+  everything has come, the building time of U1 (about a day) starts.
+- **Paying:** the goods are set aside when you approve (taken from the stock, so nothing else spends them), as are the
+  builders' coin. **Call it off** on the card gives them all back until the building starts; a house removed does the same.
+- **Real loads:** a person 3, a mule 8, a cart 20; stone takes 2 places (1, 4, 10). The town's carts, mules and two
+  porters carry them. This is the only live load for stone, wood, lime and tiles; their making, storing and selling stay
+  as they are, and new houses keep their present way. Real whether live fish is on or off.
+- **No way there:** the card and the map say so (a red 0), and nothing is lost.
+- **Rules:** `scripts/building_works.gd` (`carry`, `wanting`, `supplied`, `call_off`); `PlotField._works_carry`.
+  `building_works.json` carried = false: the builders start at once, as in v1.222.
+- **Also (live fish, L6 tuning):** families the daily sum would have given fish shop first.
+- **Test:** `tests/works_carry_test.gd` (13 checks: every piece over 30 days, no lane, a lane deleted in the middle,
+  called off, a save with loads on the road); `--play --freshstart --freshquiet --u2test` under xvfb.
+
 ## v1.226 · See live fish happen (16 Dec 2026; live goods plan, L5; behind the live fish switch)
 - **What you see (with Live fish on, Test tools):** show fish on the map (right-click it on the top bar). Each load on its
   way is a plain block with the fish picture and its number on the same badge as the marks, just above and beside it,

@@ -310,6 +310,12 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	if BuildingWorks.has(id):
 		var bw := _wrap(_label(box, BuildingWorks.words(id), "good"))
 		bw.name = "BeingBuilt"
+		if not BuildingWorks.supplied(id) and (BuildingWorks.list[id].get("need", {}) as Dictionary).size() > 0:   # U2: until the building starts
+			var cb: Button = field._button(box, str(BuildingWorks.cfg.words.call_off), str(BuildingWorks.cfg.words.call_off_tip), func():
+				field.works_call_off(id)
+				field.note = str(BuildingWorks.cfg.words.called_off)
+				field.refresh(false))
+			cb.name = "CallOff"
 	# --- live goods L1b: while a good is shown on the map, what this house does with it, in words (the mark shows a number)
 	var tw: PackedStringArray = field.track_trip_words(h.m, "house") if h.has("m") else PackedStringArray()
 	if not tw.is_empty():

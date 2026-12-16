@@ -450,6 +450,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Houses are built bigger (v1.222).** An approved upgrade is paid at once, then takes about a game day: scaffolding
   stands round the house, the family lives on at its old level, and the new level and height show when the work ends.
   (From U2 the work waits until its materials have been carried there.)
+- **Materials carried (v1.227).** An approved upgrade's goods are set aside and carried to the house in real loads
+  (a person 3, a mule 8, a cart 20; stone takes 2 places) by the town's carts, mules and porters; the building time
+  starts when everything has come. It can be called off, and everything goes back.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
