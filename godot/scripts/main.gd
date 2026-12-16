@@ -1964,6 +1964,7 @@ func _ready() -> void:
 					per_house[hid] = (li % Households.top_level()) + 1 if want_l == "mix" else int(want_l)
 					li += 1
 				field.households.levels[key] = per_house[hid]
+				field.households.house_levels[hid] = per_house[hid]
 			field.refresh(false)                               # once so the summary knows the levels,
 			field.refresh(false)                               # once more so the houses are built to them
 			var tally := {}
@@ -2347,6 +2348,11 @@ func _play_test(stage: String) -> void:
 	field.new_game()
 	say.call("a new game")
 	var T: Dictionary = Play.cfg.test_island if PlotField.land == "island" else Play.cfg.test
+	var cala_stage := int(OS.get_environment("CALA")) if OS.has_environment("CALA") else 0
+	if cala_stage > 0:
+		T = Play.cfg.test_cala.duplicate(true)
+		if cala_stage >= 3:
+			T.services += [["fish_stall", 53.2, 63.6], ["anchovy_stall", 54.6, 68.4], ["lemon_stall", 59, 53.6], ["shellfish_stall", 52.8, 59.2], ["bread_stall", 54.4, 55.2], ["pottery_stall", 63, 54.6], ["clothing_stall", 67.4, 55.6], ["oil_stall", 64.4, 59.4], ["salted_fish_stall", 60.2, 63.6]]
 	var lane := []
 	for q in T.lane:
 		lane.append(Vector2(q[0], q[1]))
@@ -2356,7 +2362,14 @@ func _play_test(stage: String) -> void:
 		say.call("place the well%s" % ("" if why0 == "" else " REFUSED: " + why0))
 		founded = why0 == ""
 	field.plots.add_path(lane, false)
+	for ml in T.get("more_lanes", []):
+		field.plots.add_path(ml.map(func(q): return Vector2(q[0], q[1])), false)
 	field.refresh()
+	if cala_stage > 0:
+		field._hover_ok = true
+		for uh in field._usable.duplicate():
+			field._hover = uh.m
+			field._paint(false)
 	say.call("one lane drawn")
 	if stage == "lane":
 		return
@@ -2446,6 +2459,28 @@ func _play_test(stage: String) -> void:
 						whyh = field.place_service(hp[0], Vector2(hp[1], hp[2]) + Vector2.from_angle(TAU * k8 / 12.0) * 5.0 * ring)
 		var got = field.services[-1] if whyh == "" else {}
 		say.call("place %s%s%s" % [hp[0], "" if whyh == "" else " REFUSED: " + whyh, "" if whyh != "" else " at %s facing %s, ground %.1f" % [got.at, got.get("dir", "-"), float(got.get("y", 0.0))]])
+	if cala_stage >= 2:
+		Coin.purse += 5000
+		for g in ["stone", "wood", "timber"]:
+			Trades.stock[g] = int(Trades.stock.get(g, 0)) + 500
+		var cala_put := func(kind: String, spot: Vector2) -> void:
+			var wy := "x"
+			for ring in range(0, 9):
+				for k8 in (1 if ring == 0 else 12):
+					if wy != "":
+						wy = field.place_service(kind, spot + Vector2.from_angle(TAU * k8 / 12.0) * 2.0 * ring)
+			print("CALA ", kind, " -> ", wy, " ", field.services[-1])
+		cala_put.call("dock", Vector2(63.5, 65.5))
+		for pp in [[Vector2(52, 78), Vector2(66, 94)], [Vector2(84, 62), Vector2(96, 78)]]:
+			var pl: Dictionary = field.pier_plan(pp[0], pp[1])
+			print("CALA pier: ", pl, " -> ", field.place_pier(pl))
+		cala_put.call("slipway", Vector2(50, 79))
+		cala_put.call("dockhouse", Vector2(87.5, 63))
+		field.services[-1]["level"] = 2
+		var bk := Towns.book(0)
+		for bt in ["gozzo", "leudo", "tartana"]:
+			Boatyard.owned(bk, bt)
+			bk.boats[bt] = int(bk.boats.get(bt, 0)) + 2
 	field.refresh(false)
 	if stage == "arrived":
 		return
@@ -5954,6 +5989,12 @@ func _apply_time() -> void:
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	if OS.get_environment("LIGHT") == "1":
+		sun.directional_shadow_max_distance = 350.0
+		env.ambient_light_color = Color(0.68, 0.67, 0.68)
+		env.ambient_light_energy = 0.50
+		fill.light_color = Color(0.75, 0.76, 0.82)
+		env.fog_enabled = false
 	env.glow_intensity = base.glow + 0.55 * lamps
 	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 

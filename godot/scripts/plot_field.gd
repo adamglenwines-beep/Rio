@@ -3349,6 +3349,10 @@ func pad_of(at: Vector2, y: float) -> Dictionary:
 
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).
+func _as_asset(s: Dictionary) -> bool:
+	return OS.get_environment("ASSET") == "1" and (s.at as Vector2).distance_to(Vector2(57, 60)) < 2.0
+
+
 func _shape_piazzas() -> void:
 	if not Towns.natural() or not hill:
 		plots.joins = {}
@@ -3367,6 +3371,17 @@ func _shape_piazzas() -> void:
 			s.erase("lanes_sig")
 		if not s.has("piazza_base"):                             # a save from before v1.165: its outline is the ground-made one
 			s["piazza_base"] = PackedVector2Array(s.piazza_poly)
+		if _as_asset(s):
+			var opoly := PackedVector2Array()
+			for q in JSON.parse_string(FileAccess.get_file_as_string("res://data/ceppo_outline.json")):
+				opoly.append(Vector2(q[0], q[1]))
+			s["piazza_base"] = opoly
+			s["piazza_poly"] = opoly
+			s["lanes_sig"] = "[]"
+			s["pad_y"] = 2.3
+			s["y"] = 2.3
+			Towns.set_shape(s.at, opoly)
+			continue
 		var base: PackedVector2Array = s.piazza_base
 		var ents := PiazzaShape.entries(base, piazza_lanes(), float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0))) if bool(C.get("meet_lanes", false)) else []   # v1.165
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
@@ -7046,7 +7061,10 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
 			pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
 	if s.has("pad_y") and Levelling.on and hill:
-		_draw_pad(pm, s, root.position)
+		if _as_asset(s):
+			_draw_asset(root, s, lvl)
+		else:
+			_draw_pad(pm, s, root.position)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
 	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat))})   # flat ground has no rubble stone (found by --switchtest)
@@ -7076,7 +7094,7 @@ func draw_pots() -> void:
 	if Play.on and Dressing.on:
 		for i in Towns.wells(services):
 			var s: Dictionary = services[i]
-			if s.has("site"):
+			if s.has("site") or _as_asset(s):
 				continue
 			var job := {"i": i, "s": s, "r": Towns.radius_at(s.at), "level": int(well_looks.get(i, 1)), "flight": pad_flights.get(i, {})}
 			jobs.append(job)
@@ -12571,3 +12589,31 @@ func _status() -> void:
 	elif not show_houses:
 		t += "\n\nPlot colours\ntan: along an open lane (%d)\nblue: runs through a shallow block (%d)\norange: back to back (%d)\ngreen: round a courtyard (%d)\nred: cut shallower to fit (%d)\npurple: wedge house (%d)\nteal: new plot in a gap (%d)\npale: piece added to the house beside it (%d)\n%d houses stretched back" % [s.strip, s.through, s.pair, s.edge, s.cut, s.wedge, s.infill, s.annex, s.stretched]
 	status.text = t
+
+
+func _draw_asset(root: Node3D, s: Dictionary, lvl: int) -> void:
+	var sc: Node3D = load("res://kit/test/piazza_ceppo.glb").instantiate()
+	root.add_child(sc)
+	sc.position = Vector3(57, float(s.pad_y), 60) - root.position
+	var st := StandardMaterial3D.new()
+	st.vertex_color_use_as_albedo = true
+	st.vertex_color_is_srgb = false
+	st.albedo_texture = load("res://kit/props/harbour_tex/QuayStone_color.jpg")
+	st.albedo_color = Color(1.25, 1.22, 1.15)
+	st.normal_enabled = true
+	st.normal_texture = load("res://kit/props/harbour_tex/QuayStone_normal.jpg")
+	st.normal_scale = 1.3
+	st.roughness = 0.92
+	st.uv1_triplanar = true
+	st.uv1_scale = Vector3(0.55, 0.55, 0.55)
+	var bk := StandardMaterial3D.new()
+	bk.albedo_color = Color(0.13, 0.10, 0.075)
+	bk.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for m in sc.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.name.begins_with("Stone"):
+			mi.material_override = st
+		elif mi.name.begins_with("Back"):
+			mi.material_override = bk
+		else:
+			mi.material_override = _paving_mat(lvl, false)
