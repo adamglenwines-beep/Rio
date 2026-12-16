@@ -17,6 +17,9 @@ Adam started the new chat in the Claude app on his PC so that a folder can be li
 2. Put `test/cala-look` in his empty test folder (not his real Rio folder). About 150 MB without the import cache.
 3. He opens it with `tools/look_test/play-test-town.bat`. The file has not been tried on Windows.
 4. Ask whether `test/cala-look` feels slower than `test/cala-town`. Find out his graphics card, which isn't recorded anywhere.
+The app chat he tried said it can copy files to his PC but can't run commands there, so Adam opens Godot himself. He was also sent
+"Borgo Cala test town.zip" (new look only), to unzip and open with `START.bat`, which saves copying files across.
+A fresh copy of `test/cala-look` was opened in the cloud and the town built correctly. The import took about 4 minutes there.
 If Godot can be run on his PC through the link, take pictures there. Here they took 2 to 4 minutes each on a machine with no graphics card.
 
 ## What Adam has decided
@@ -24,6 +27,8 @@ If Godot can be run on his PC through the link, take pictures there. Here they t
   entrances and test roads, houses, stalls and saving, then finished art. Then the other 11 springs.
 - The enlarge, raise and lower buttons can go for main piazzas.
 - No pots on the piazza: they floated.
+- **The look changes: "1000000% yes to these changes!"** (16 Dec, 11:33 pm, about `before-after.jpg`: ground, light, roofs, plants, rocks, sea, floor).
+  He hasn't yet said to build them into the real game. Ask him; it is the natural next step, and his PC's speed matters first.
 - He wants mockups to be **real pictures from a copy of the game**, not renders made outside it.
 - He asked for the mockup and report to go on the Code roadmap.
 
