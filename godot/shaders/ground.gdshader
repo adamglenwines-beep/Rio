@@ -54,6 +54,8 @@ vec2 parallax_uv(sampler2D ht, vec2 uv, vec3 vts, float depth_uv, int mode) {
 	return p + duv * w;
 }
 
+uniform float weeds_on = 0.0;
+
 void fragment() {
 	vec2 uv = wpos.xz * tex_scale;
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
@@ -79,7 +81,7 @@ void fragment() {
 	float g2 = texture(noise_tex, wpos.xz * 0.9).r;
 	col *= vec3(0.64, 0.57, 0.47) * (0.75 + 0.5 * g2);
 	float away = smoothstep(3.5, 9.0, distance(wpos.xz, vec2(57.0, 60.0)));
-	float weeds = smoothstep(0.50, 0.62, g1 + (g2 - 0.5) * 0.45) * away;
+	float weeds = smoothstep(0.50, 0.62, g1 + (g2 - 0.5) * 0.45) * away * weeds_on;   // M1: weeds on the piazza's beaten earth only, not on lanes
 	col = mix(col, vec3(0.115, 0.135, 0.045) * (0.6 + 0.9 * g2), weeds * 0.8);
 	ALBEDO = col;
 	NORMAL_MAP = texture(nrm_tex, uv).rgb;

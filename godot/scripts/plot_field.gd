@@ -12626,4 +12626,6 @@ func _draw_asset(root: Node3D, s: Dictionary, lvl: int) -> void:
 			rk.set_shader_parameter("wet_dark", 0.5)
 			mi.material_override = rk
 		else:
-			mi.material_override = _paving_mat(lvl, false)
+			var pv := _paving_mat(lvl, false).duplicate() as ShaderMaterial   # M1: the piazza's own copy, with weeds
+			pv.set_shader_parameter("weeds_on", 1.0)
+			mi.material_override = pv

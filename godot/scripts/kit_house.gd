@@ -371,13 +371,20 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 					ts.append(fa / (fa - fb))
 		ts.sort()
 		var gn := Vector3(nrm[i].x, 0, nrm[i].y)
-		var base := _v3(ga, hgt - 0.02)
-		var prev := _v3(gb, hgt - 0.02)
-		for t_i in range(ts.size() - 1, -1, -1):
-			var q: Vector2 = ga.lerp(gb, ts[t_i])
-			var top := _v3(q, roof_h.call(q))
-			mb.tri("wall", base, prev, top, gn)
-			prev = top
+		# E1: in upright strips, each corner carrying how far below the roof it is (in its colour's alpha, metres / 16),
+		# so the wall shader can lay the roof edge's shade along the slope; the strips cover what the old fan did
+		var shade_c := func(d: float) -> Color: return Color(1, 1, 1, clampf(d / 16.0, 0.0, 0.49))
+		for t_i in ts.size() - 1:
+			var q0: Vector2 = ga.lerp(gb, ts[t_i])
+			var q1: Vector2 = ga.lerp(gb, ts[t_i + 1])
+			var r0: float = roof_h.call(q0)
+			var r1: float = roof_h.call(q1)
+			var b0 := _v3(q0, hgt - 0.02)
+			var b1 := _v3(q1, hgt - 0.02)
+			var u0 := _v3(q0, r0)
+			var u1 := _v3(q1, r1)
+			mb.tri3("wall", b0, b1, u1, gn, gn, gn, shade_c.call(r0 - hgt + 0.02), shade_c.call(r1 - hgt + 0.02), shade_c.call(0.0))
+			mb.tri3("wall", b0, u1, u0, gn, gn, gn, shade_c.call(r0 - hgt + 0.02), shade_c.call(0.0), shade_c.call(0.0))
 	for i in n:
 		if not is_eave[i]:
 			continue

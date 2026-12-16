@@ -291,6 +291,7 @@ var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
+var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
 var fader := ViewFader.new()
 var other_islands := []          # J1: the sea's other islands as drawn: {near, far, at, half, is_near}
@@ -495,6 +496,16 @@ func _ready() -> void:
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
+	Kit.ready()
+	var RS: Dictionary = Kit.rules.get("roof_shade", {})
+	if not Engine.has_meta("roof_shade_set"):
+		Engine.set_meta("roof_shade_set", true)
+		roof_shaded = bool(RS.get("on", false)) and not OS.get_cmdline_user_args().has("--noroofshade")
+	if not RS.is_empty():
+		RenderingServer.global_shader_parameter_set("roof_shade_k", Vector4(float(RS.line_m), float(RS.line), float(RS.fade_m), float(RS.fade)))
+		RenderingServer.global_shader_parameter_set("roof_shade_col", Color(float(RS.colour[0]), float(RS.colour[1]), float(RS.colour[2])))
+	RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
 	# the shader switches follow the variables (they outlive a scene rebuild otherwise)
 	RenderingServer.global_shader_parameter_set("wall_stains", 1.0 if walls_stained else 0.0)
 	RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
@@ -3387,10 +3398,17 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 	wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	wm.set_shader_parameter("plaster_nrm", load("res://textures/Plaster003_n.jpg"))   # M1 item 4
+	wm.set_shader_parameter("plaster_bump", 1.0 if OS.get_environment("PBUMP") != "" else 0.0)
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		wm.set_shader_parameter("bare", 1.0)
 		wm.set_shader_parameter("bare_tint", spec.bare_tint)
 		wm.set_shader_parameter("brick_tex", load("res://textures/stone_wall_c.jpg"))
+		wm.set_shader_parameter("stone_nrm", load("res://textures/stone_wall_n.jpg"))   # M1 mockup
+		wm.set_shader_parameter("stone_test", 1.0 if OS.get_environment("STONE") != "" else 0.0)
+		wm.set_shader_parameter("stone_b", load("res://textures/wall_stone_c.jpg"))
+		wm.set_shader_parameter("stone_c", load("res://textures/rock_face_03_c.jpg"))
+		wm.set_shader_parameter("stone_types", 1.0 if OS.get_environment("STONETYPES") != "" else 0.0)
 	Kit.ready()
 	var S: Dictionary = Kit.rules.get("stains", {})
 	if not S.is_empty():
@@ -6434,6 +6452,16 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("wall_paint", 1.0 if walls_painted else 0.0)
 		pwb.text = " Walls: painted " if walls_painted else " Walls: plain ")
 	row.add_child(pwb)
+	var rsb := Button.new()                                   # E1
+	rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off "
+	rsb.name = "RoofShadeSwitch"
+	rsb.tooltip_text = "E1: a narrow dark line under the roof and a softer fade below it, on every wall, along the slope on a gable. Off = the old weak band"
+	rsb.focus_mode = Control.FOCUS_NONE
+	rsb.pressed.connect(func():
+		roof_shaded = not roof_shaded
+		RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
+		rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off ")
+	row.add_child(rsb)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
@@ -6728,6 +6756,10 @@ func _shots(dir: String) -> void:
 		if a.begins_with("--env="):
 			for kv in a.trim_prefix("--env=").split(","):
 				env.set(kv.get_slice(":", 0), str_to_var(kv.get_slice(":", 1)))
+	if OS.get_environment("SMALL") != "":                   # M1 item 7 (mockup): small things on the Cala piazza, from the game's own pieces
+		_m1_small()
+		for i in 4:
+			await get_tree().process_frame
 	for v in views:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue
@@ -15384,3 +15416,15 @@ func _plotedit_test() -> void:
 		return
 	PlotEdit.reset()
 	field.load_game("plotedit")
+
+
+## M1 item 7 (mockup only): barrels, benches, crates and ivy pots by the house fronts round Cala's piazza.
+func _m1_small() -> void:
+	var c := Vector2(57, 60)
+	var y := 2.3
+	var put := [["barrel_group", Vector2(-9.5, -5.5), 20.0], ["bench_stone", Vector2(7.5, -7.5), 140.0], ["barrels", Vector2(-11.0, 3.0), 80.0],
+		["bench_wood", Vector2(10.5, 3.5), 250.0], ["crate_stack", Vector2(-4.0, -9.5), 10.0], ["pot_ivy", Vector2(4.0, -9.8), 0.0],
+		["pot_ivy", Vector2(-12.0, -1.0), 0.0], ["barrel", Vector2(9.0, -4.5), 0.0]]
+	for e in put:
+		var q: Vector2 = c + (e[1] as Vector2) * 0.62           # (a second try: on the piazza, by the house fronts)
+		PropKit.add(field, str(e[0]), Vector3(q.x, y, q.y), float(e[2]))

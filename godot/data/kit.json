@@ -2126,6 +2126,15 @@
    "poor_below": 0.3,
    "rich_from": 0.8
   },
+  "roof_shade": {
+   "about": "E1 (16 Dec 2026): shade under the roof edges, on every wall: a narrow dark line close under the roof (line_m metres, line strength 0..1) and a softer fade below it (fade_m metres, fade strength), multiplied by a warm dark brown (colour), put on last, once, over plaster, brick, stone and stains. It follows the roof's slope on a gable. on: false = as before (the old weak band). Switch: Test tools, 'Roof edge shade'; flag --noroofshade. Claude's picks.",
+   "on": true,
+   "line_m": 0.22,
+   "line": 0.6,
+   "fade_m": 0.8,
+   "fade": 0.28,
+   "colour": [0.42, 0.29, 0.21]
+  },
   "stains": {
    "about": "Wall stains that know where the openings are (v1.51). Each is a strength 0..1, scaled again by how worn the house is (rules.house.wear, so by wealth). sill_streaks = drip line under a sill and a streak from each end; fitted_patches = repainted panels under sills and on the piers between openings; rust = runs below a balcony; flaking = paint flaked to the paler coat at the foot, eaves, corners and edges of openings. blank_wall = how much of the general weathering a wall with no openings keeps. streak_length in metres. brick_keeps_clear = how strongly bare brick avoids windows and doors.",
    "sill_streaks": 0.8,
