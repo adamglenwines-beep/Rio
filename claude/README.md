@@ -1,6 +1,6 @@
 # Claude's working notes (copies)
 
-**Next run (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand. Nothing in it is built yet. Its mockup is in `docs/mockups/plot-drawing/`.
+**Next run (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand. Nothing in it is built yet. Its mockup is in `docs/mockups/plot-drawing/`. It also holds T1 and T2 (new lemon, date palm and oleander trees; picture in `docs/reference/`).
 
 **Newest (16 Dec 2026):** `handoff-2026-12-16-live-goods-run.md` (v1.218 to v1.228: the whole live goods plan, `live-goods-plan.md`; live fish is on).
 

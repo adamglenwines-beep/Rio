@@ -123,7 +123,45 @@ Then anything Adam has added under "Also in this run".
 ---
 
 ## Also in this run (Adam may add to this)
-Nothing yet. Do what is written here after D5, in the order given, unless it says otherwise.
+Do what is written here after D5, in the order given, unless it says otherwise.
+
+### New trees (Adam, 16 Dec, 11 pm)
+Adam gave a picture of five trees: `docs/reference/trees-lemon-palm-oleander.png`. Top row is a 3/4 raised view, bottom row
+a side view at the same scale. The **stone pine and olive in it are the ones already in the game** (the labels, 10,127 and
+12,445 triangles, are exactly the totals in `godot/data/kit_trees.json`). **Do not remake them.** Three are new: the **lemon
+tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm** (Phoenix canariensis, 5,840) and the
+**oleander** (Nerium oleander, 5,210). Adam wants them built first and stored, and added to the game as a separate step.
+
+- [ ] **T1 · Build the lemon, date palm and oleander, and keep them out of the game**
+  - Make them the way the five were made: Blender, same method and files as `tools/kit/props/TREES.md` (`trees_tex.py`,
+    `trees.py`). Add the three in a new script beside them, or to the same ones, but the five existing trees must come out
+    **unchanged**. Same layout: `Trunk`, `Leaves`, `LeavesFar` in each `.gltf`, metres, pivot bottom centre, bark from the
+    CC0 photos where it suits (the palm needs its own trunk look: the crosshatch of old leaf bases, as in the picture).
+  - Copy the picture's look: lemon is round and dense with yellow fruit in the leaves; date palm is a thick trunk with a big
+    crown of long arching fronds; oleander is a many-stemmed bush with pink flower clusters. Compare with the picture each round.
+  - Aim at or under the picture's triangle counts (Claude's pick: the olive and pine were heavy; lighter is better). Say the real
+    counts. Sizes in metres are Claude's pick from the real trees; put the three beside the five at the same scale in a picture
+    and check the proportions against the picture's row.
+  - **Where they go:** `godot/kit/props/trees_new/`, listed in `godot/data/kit_trees_new.json`. **Not** in `kit_trees.json`,
+    and nothing in the game loads them. The export takes every file in the project, so check the download size and say how
+    much these add (Adam already accepted that for earlier packs).
+  - Up to three fix rounds per tree, looking at a picture each time. List what is still weak in `TREES.md`, plainly.
+  - Put the files on `godot-v1` as new files only, with no change to game code, and say so in `PROGRESS.md`.
+  - *Done when* a contact sheet shows the three in both views like the reference, with the existing five beside them at the same
+    scale; each imports in Godot with no errors; the counts, sizes and weak points are in `TREES.md`; and the game's own pictures
+    are the same as before.
+
+- [ ] **T2 · Put the three new trees in the game**
+  - Read `godot/scripts/island_trees.gd` and `godot/data/trees.json` and add the three the same way the five are placed. Keep
+    the five as they are. Use the same switch or setting as the five, if they have one.
+  - Where they grow (Claude's picks, all in data so Adam can change them): **lemon** on sunny terraces and in sheltered, walled
+    pockets near villages; if lemon terraces still show placeholder trees (a brown stick with a green blob), swap in the new lemon.
+    **Date palm** rare, near harbour fronts and piazza edges, never along lanes. **Oleander** along walls, lane edges and sunny slopes.
+  - Speed matters (Adam's game already hangs): Godot makes reduced versions of imported meshes by itself (`claude/engine-facts.md`).
+    Do not add anything that is not needed. Measure the three-town game with and without the new trees and give the numbers, as
+    cloud numbers. If the new trees cost more than about a tenth of the frame time (Claude's pick), thin them or plant fewer, and say so.
+  - *Done when* pictures from the fixed views show the new trees in place beside the five, the tests pass, and a save and load
+    in the new version is right.
 
 ## Not in this run
 - Piazza corners and piazza looks. Roads standing high above a slope, open road ends and paving faults.
