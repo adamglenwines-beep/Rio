@@ -50,6 +50,10 @@ half a chunk on `godot-v1` or `main`. Read `CLAUDE.md`, `DESIGN.md`, `godot/READ
 6. If a published version turns out to be broken, mend it or put the last good one back as a **new** version before
    going on.
 7. The run ends only when every box is ticked or marked, and the handoff at the bottom is written.
+8. **Check this file for changes after every chunk** (Adam, 16 Dec). Adam adds and changes chunks while you work. When a
+   chunk is finished, fetch `godot-v1` and read this whole file again before choosing the next one, and take new or
+   changed chunks in the order the file now gives. Merge those changes in; never overwrite them with an older copy of
+   this file. Check once more before ending the run.
 
 **Started already:** most of L1 is on the side branch `claude/upbeat-hopper-k37mfu` (arrow rules, missing trips, new
 pictures, tests). Build on it. Its arrows cannot be read yet: the heads are barely wider than the line and the two
@@ -72,7 +76,8 @@ under 10 minutes (Godot 4.7.2); keep the slash at the end of the folder, and add
 1. **L1** arrows and pictures, for every good. 2. **L1b** plain numbers and the food panel.
 3. **P1** plots suggested only when asked. 4. **L4** breakwalls. 5. **U1** scaffolding on upgrades.
 6. **L2** the live fish rules. 7. **L3** the harbour. 8. **W1** calm water behind breakwalls. 9. **L5** see it happen.
-10. **U2** upgrade materials carried to the house. 11. **L6** test everything, tune it, turn live fish on.
+10. **U2** upgrade materials carried to the house. 11. **L1c** redraw the arrows to match the approved picture (added by Adam
+on the afternoon of 16 Dec). 12. **L6** test everything, tune it, turn live fish on.
 
 The chunks are written in this order below. Jobs that stand alone come first, so they are safely out before the big one
 starts. L2, L3, L5 and the fishing part of W1 stay behind the `live_fish` switch, which is **off** until L6. The rest are
@@ -381,6 +386,34 @@ useful by themselves.
   - *Done when* a test counts every piece of stone and wood over 30 days with upgrades running (none made, none lost),
     and covers no lane, a lane deleted in the middle, the house removed, called off, and a save with loads on the road;
     and pictures show the scaffolding with materials arriving.
+
+- [ ] **L1c · Redraw the arrows to match the approved picture** (Adam, 16 Dec; not behind the switch; do this **before L6**)
+  - Adam saw the v1.218 arrows and says they differ from what was agreed. He is right. The target is
+    `docs/progress/live-goods/arrow-look-green.jpg`; what he saw is `arrow-wrong-adam-16dec.jpg` in the same folder. L1 was
+    ticked because the rules pass, but the drawing does not match. **The routes, colours and joining rules are right: do
+    not change them.** This is drawing only, for every good, in `scripts/track_view.gd`, `Track.ribbons`, `chevrons` and
+    `heads` in `scripts/track.gd`, and `data/track.json`.
+  - **Thinner.** A makers' own line is clearly thinner than now, a joined one a little thicker. Lines must still be seen
+    from high up, so hold a least width on screen if needed (Claude's pick), without the two ways touching.
+  - **A pale edge you can see** on both sides of the line, then the faint dark outline, and a clear gap of ground between
+    the two ways. Today the pale edge is 0.06 m and does not show.
+  - **Smooth corners.** Round each bend with a small curve that stays inside the lane. No sharp points, steps or
+    overlaps at bends and junctions. The line still follows the lane: no free curves across open ground.
+  - **More chevrons, evenly spaced along the whole route**, not restarted on each short stretch, small and dark, as close
+    together as in the target.
+  - **Arrowheads.** One whole, straight triangle that stops just outside the building or stall and points into it, on the
+    ground, never on the roof or bent. The line stops at the back of the head. Make the head shorter when the last
+    stretch is short, so it never folds over a corner.
+  - **No odd stubs.** A short side trip to a door does not get its own big head; a head goes only where goods arrive.
+    Find what the stubs at the top bend and near the stalls are (door links, most likely) before hiding anything, and
+    write the cause in `PROGRESS.md`. No real trip may vanish.
+  - **White outline round the building's shape** as seen on screen, as in the target, not a flat box on the ground. This
+    is the hardest part: up to three tries. If it fails, keep the ground outline and say so.
+  - The badges on moving loads (L5) must still sit beside the new lines and follow them round the bends.
+  - *Done when* pictures of Porto Vecchio from the same view as Adam's, from a normal playing height and from high up, are
+    put side by side with the target in one image, and each point above is checked **by looking at the picture** and
+    answered yes or no in `PROGRESS.md`. Include both ways on one lane, a bend, a join and a slow (yellow) trip. A passing
+    rule test is not enough to tick this box.
 
 - [x] **L6 · Test it, tune it, turn it on** [part: the one-town game was not run on its own; times are from the cloud machine]
   - Play the same scripted games with the switch off and on: one town, two towns, three towns, 30 days each. Report
