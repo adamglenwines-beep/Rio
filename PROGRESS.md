@@ -4304,3 +4304,22 @@ new branches are not allowed from here), not `run/draw-D1`.
   2.8 s (three rebuilds) to 1.1 s (one); a one-point road 1.7 s to nothing. The end of day, approving one plot and
   finishing a road are unchanged here (F2 to F4 are for those).
 - **Adam's PC report** (`docs/progress/pc-speed/report.md`) was not on `godot-v1` or a `pc-speed` branch when F1 was done.
+
+### v1.239 · Speed: draw only what changed (F2)
+- **What:** README v1.239. Five drawing steps skip themselves when their key is unchanged; the families' day always runs.
+- **Measured first** (one quiet day in the two-town scripted game at day 100, cloud): the uphill map 176 ms, yards 92,
+  yard life 145, buildings 146, ground cover and its followers 182; houses and lanes are small. Those five are the
+  ones skipped.
+- **The redraw check** (`--redrawcheck`) through the whole scripted game (100 days, building, upgrades, functions, lanes,
+  piazzas, outposts, a second town; about 500 rebuilds) and after a save and a load (`--speedtest` with it): **no
+  difference**. Two faults it found on the way and that were mended: the yards step also reads the paving strips, the
+  lanes' looks and draws the house bases (added to its key); an outpost's daily state was in the key of steps that only
+  need where things stand (they now use the places only). The check itself first gave false alarms (node names, and a
+  later action running before it); it now compares at once, in the same rebuild.
+- **Quiet days over the scripted game** (about 500 rebuilds): the uphill map skipped 371 times, the buildings 374, the
+  yards, yard life and ground 304 each.
+- **The game plays the same:** the 30-day scripted game's save is byte for byte the same as before.
+- **An ordinary end of day:** about 2.0 s before F1, 1.26 s after the first keys, **0.76 s** now (cloud, headless): well
+  under half. A function change 0.5 to 0.6 s (2.1 s before F1).
+- **Still drawn every day:** the buildings when an outpost or a stall's stock changes (their key holds the whole state),
+  the houses and lanes (small). Partial redraws near one changed house were not needed for the target and were not done.

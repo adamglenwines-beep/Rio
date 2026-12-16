@@ -4602,3 +4602,17 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   plots, a one-point road, placing a building and finishing a road; prints a table with each one's biggest parts; turns
   autosave off and writes no save. On Adam's PC, from the Godot folder:
   `<godot> --headless --path godot -- --play --speedtest=1` (slot 1; `<godot>` as in `claude/pc-speed-test-brief.md`).
+
+## v1.239 · Speed: draw only what changed (17 Dec 2026; speed plan F2)
+- **Each drawing step decides for itself.** After a rebuild the uphill map (with its back yards, buried walls and doors),
+  the yards, the yard life, the buildings and the ground (plants, worn earth, terrace walls, crags, trees) each keep a
+  key of everything they were last drawn from and skip themselves when it is the same (`_f2_skip` in `plot_field.gd`).
+  No single "did anything change?" test. The families' day and settling always run.
+- **Keys:** the houses' shapes, floors, faces and (for the yard life and ground) their function, seed and look; the
+  lanes and their heights; where each placed thing stands and how big (the buildings step: their whole state, the stalls'
+  stock levels, the wells' looks, the towns' levels, which islands are charted, kiln smoke); the cut and dug maps; what is
+  shown. When the uphill map is skipped, the doors and buried walls it writes on each house are put back by house.
+  When the buildings are skipped, what they also do every day still runs (kiln smoke, pots, the reach view, the status).
+- **Switch:** Test tools, "Draw only what changed: on" (data/play.json `redraw_skip`); `--noredrawskip` for a run.
+- **`--redrawcheck`:** after every rebuild, every step is drawn again with nothing skipped, at once, and the two results
+  (meshes, every child's place, the maps, the houses' doors) compared; any difference is printed.

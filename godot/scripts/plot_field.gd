@@ -327,7 +327,9 @@ func refresh(replan := true) -> void:
 	if Play.on:
 		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
+	var _t4 := Time.get_ticks_usec()
 	var usable := _keep_watered(_keep_clear(_planned))        # no house where a placed service stands (v1.57), nor beyond the water line (W1)
+	var T4 := {"clear and water line": Time.get_ticks_usec() - _t4}
 	_usable = usable
 	if Play.on:                                               # the game (v1.58): houses only on approved plots, as families arrive
 		var pcap := func(h: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(h), 1)))
@@ -339,7 +341,9 @@ func refresh(replan := true) -> void:
 		_own_sig = ""
 		var was_arrive := _arrive_refresh
 		_move_settlers(usable)
+		T4["settlers"] = Time.get_ticks_usec() - _t4
 		var settled := Play.settle(usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, pcap, _arrivals)
+		T4["settle"] = Time.get_ticks_usec() - _t4
 		_arrivals = {}
 		if _arrive_refresh and not was_arrive:                  # settlers' houses: staged, then back to normal after this pass
 			_settler_stage = true
@@ -356,6 +360,9 @@ func refresh(replan := true) -> void:
 	else:
 		plots.houses = usable.duplicate(true)                 # the later steps write on the houses; the plan stays clean
 	var t1 := Time.get_ticks_msec()
+	T4["houses copied"] = Time.get_ticks_usec() - _t4
+	if OS.get_cmdline_user_args().has("--f3time"):
+		print("Before the families' turn (ms, running): %s" % str(T4))
 	_fz = FreezeLog.part("the families' day", _fz)          # (settling the families on their plots)
 	_lane_heights()
 	_fz = FreezeLog.part("lanes", _fz)
@@ -379,11 +386,17 @@ func refresh(replan := true) -> void:
 		_households_turn()
 		use_counts = Uses.assign(plots.houses, plots.lines)
 	_fz = FreezeLog.part("the families' day", _fz)
-	_uphill()
+	_f2_begin()                                              # F2: each drawing step below skips itself when what it is drawn from is the same
+	if not _f2_skip("uphill", _f2_key_uphill()):
+		_uphill()
+		_f2_keep_uphill()
+	else:
+		_f2_restore_uphill()
 	_fz = FreezeLog.part("the uphill map", _fz)
 	_draw_lanes()
 	_fz = FreezeLog.part("lanes", _fz)
-	_draw_yards()
+	if not _f2_skip("yards", _f2_key_yards()):
+		_draw_yards()
 	_fz = FreezeLog.part("yards", _fz)
 	_draw_plots()
 	var t2 := Time.get_ticks_msec()
@@ -391,13 +404,20 @@ func refresh(replan := true) -> void:
 	_draw_steps()
 	_draw_dressing()
 	_fz = FreezeLog.part("houses", _fz)
-	_draw_life()
+	if not _f2_skip("life", _f2_key_life()):
+		_draw_life()
 	_fz = FreezeLog.part("town life", _fz)
 	_draw_empty()
 	_fz = FreezeLog.part("houses", _fz)
 	_draw_boats()
 	_draw_works()                                            # U1
-	services_changed()
+	if not _f2_skip("buildings", _f2_key_buildings()):
+		services_changed()
+	else:                                                     # F2: what services_changed also does each time, which follows the day
+		kiln_smoke_update()
+		draw_pots()
+		_draw_reach()
+		_status()
 	_fz = FreezeLog.part("buildings", _fz)
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Plots: where ", " | ".join(_dbg))
@@ -405,9 +425,10 @@ func refresh(replan := true) -> void:
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
 	track_tick += 1                                         # plan T3
-	if after_refresh.is_valid():
+	if after_refresh.is_valid() and not _f2_skip("ground", _f2_key_ground()):
 		after_refresh.call()
 	_fz = FreezeLog.part("town life", _fz)
+	_f2_check()                                               # F2: --redrawcheck
 	_fill_picker()
 	_draw_preview()
 	_fz = FreezeLog.part("houses", _fz)                     # (the card and the drawing tool's preview)
@@ -5156,7 +5177,10 @@ func _households_turn() -> void:
 		hh = {}
 		_households_panel()
 		return
+	var _t3 := Time.get_ticks_usec()
+	var T3 := {}
 	var town := households_town()
+	T3["town data"] = Time.get_ticks_usec() - _t3
 	trade = {}
 	trade_by = {}
 	if Play.on:                                               # fish reaches only those the trades supply (v1.59)
@@ -5170,8 +5194,10 @@ func _households_turn() -> void:
 				if int(town.services[si].get("town", 0)) == tid:
 					idx.append(si)
 					svs.append(town.services[si])
+			var _tw := Time.get_ticks_usec()
 			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
 				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if Play.on and LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
+			T3["trades town %d" % tid] = Time.get_ticks_usec() - _tw
 			if Play.on and LiveFish.on():                          # L2: fish is live; the other foods stay on the daily sum
 				_live_join(tid, w)
 			var b := Towns.book(tid)
@@ -5214,9 +5240,11 @@ func _households_turn() -> void:
 			for tid2 in Towns.ids():
 				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 		households.pay_upgrade = _pay_upgrade
+	T3["before needs"] = Time.get_ticks_usec() - _t3
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
 	Upgrades.end()
+	T3["needs (step)"] = Time.get_ticks_usec() - _t3
 	_works_after()                                           # U1: the finished works' scaffolding comes down
 	last_fams = fams
 	fams_by = {}
@@ -5268,6 +5296,7 @@ func _households_turn() -> void:
 			h["wealth"] = look[Households.band_of(hh.house_wealth[id])] if bool(Households.cfg.shows.get("wealth_on", true)) else "middle"   # M5: the switch
 			if bool(Households.cfg.shows.get("wealth_on", true)) and int(hh.house_level.get(id, 1)) >= int(Households.cfg.shows.get("grand_from", 99)):
 				h["wealth"] = "rich"                               # H1: a level 5 house keeps its rich face (its reward)
+	T3["after needs"] = Time.get_ticks_usec() - _t3
 	_draw_ready_marks()                                      # M6
 	if flag("--wealthdemo"):                                # M5, for pictures: poor, middle, rich, house after house
 		var wi := 0
@@ -5276,6 +5305,12 @@ func _households_turn() -> void:
 				h["wealth"] = ["poor", "middle", "rich"][wi % 3]
 				wi += 1
 	_households_panel()
+	T3["panel"] = Time.get_ticks_usec() - _t3
+	if OS.get_cmdline_user_args().has("--f3time"):
+		var o := PackedStringArray()
+		for k in T3:
+			o.append("%s %.0f" % [k, T3[k] / 1000.0])
+		print("Families' day (ms, running): " + ", ".join(o))
 
 
 ## G8: what a town's level is counted from: its families, and those at house level 2 and 3 or more.
@@ -12211,6 +12246,13 @@ func _ui() -> void:
 	plotdraw_btn = _button(more_box, " %s " % PlotDraw.say("setting_on" if PlotDraw.on() else "setting_off"), "Plot drawing (D1 to D5): with this on, the plot tool 'Plots' draws plot zones by hand (click points round the ground, then the tick) and the game's planner fills them; Suggest plots is hidden and no plots appear by themselves. Off = the game as at v1.230. Approved and built houses stay either way; zones not yet approved are dropped when it is switched off.", func():
 		zd_switch(not PlotDraw.on()))
 	plotdraw_btn.name = "PlotDrawSwitch"
+	var f2b := _button(more_box, " Draw only what changed: %s " % ("on" if f2_on else "off"), "Speed plan F2: after each change, each drawing step skips itself when what it is drawn from is the same as last time. Off = everything is drawn again every time, as before v1.239.", func(): pass)
+	f2b.name = "RedrawSkipSwitch"
+	f2b.pressed.connect(func():
+		f2_on = not f2_on
+		_f2_read = true
+		_f2_keys = {}
+		f2b.text = " Draw only what changed: %s " % ("on" if f2_on else "off"))
 	cottage_btn = _button(more_box, " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off"), "v1.217: with this on (the game's rule), country cottages come up by themselves round a cistern, near a lane, up to the 8 homes it feeds. Off: plots are suggested along the lane instead, as before; cottages already there stay.", func():
 		Cottages.cfg.on = not bool(Cottages.cfg.on)
 		cottage_btn.text = " Cottages round cisterns: %s " % ("on" if Cottages.on() else "off")
@@ -13964,3 +14006,192 @@ func zd_can_rotate() -> bool:
 	if zid < 0 or not PlotDraw.zones.has(zid) or bool(PlotDraw.zones[zid].get("locked", false)):
 		return false
 	return zd_faces(PlotDraw.zones[zid]).size() > 1
+
+
+
+# ---------------------------------------------------------------- speed plan F2: draw only what changed
+## Each drawing step keeps a short record (a key) of everything it was last drawn from, and skips itself when that is
+## the same. No single "did anything change?" test. The families' day and settling always run. Switch: Test tools,
+## "Draw only what changed" (data/play.json f2_on; --noredrawskip). --redrawcheck: after each rebuild every step is
+## drawn again with nothing skipped and the results compared.
+static var f2_on := true
+static var _f2_read := false
+var _f2_keys := {}
+var _f2_skipped := {}                    # step -> times skipped
+var _f2_ran := {}                        # step -> times drawn
+var _f2_uphill_keep := {}                # house id -> {"buried", "doors"} as _uphill left them
+var _f2_sig := {}                        # this rebuild's shared pieces of the keys
+var _f2_checking := false
+var f2_faults := []                      # the redraw check's differences
+
+
+var _f2_this := []                       # the steps skipped in the latest rebuild
+func _f2_begin() -> void:
+	_f2_this = []
+	var geo := PackedStringArray()
+	var life := PackedStringArray()
+	for h in plots.houses:
+		var g := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [house_id(h), str(h.get("kind", "")), str(h.get("poly", [])), str(h.get("floor_y", 0.0)), str(h.get("faces", [])), str(h.get("local", [])), str(h.get("yaw", 0.0)), str(h.has("cottage")), str(h.get("floors", 0))]
+		geo.append(g)
+		life.append(g + "|%s|%s|%s" % [str(h.get("use", "")), str(h.get("seed", 0)), str(h.get("key", ""))])
+	if OS.get_cmdline_user_args().has("--f2why"):
+		var cur := {}
+		for g in geo:
+			cur[g.get_slice("|", 0) + g.get_slice("|", 1)] = g
+		var was: Dictionary = get_meta("f2_geo", {})
+		for k in cur:
+			if was.has(k) and was[k] != cur[k]:
+				var a: PackedStringArray = str(was[k]).split("|")
+				var b: PackedStringArray = str(cur[k]).split("|")
+				for i in mini(a.size(), b.size()):
+					if a[i] != b[i]:
+						print("F2 geo: house %s field %d: %s -> %s" % [k, i, a[i].left(60), b[i].left(60)])
+			elif not was.has(k) and not was.is_empty():
+				print("F2 geo: new house " + k)
+		set_meta("f2_geo", cur)
+		var svs := []
+		for sv in services:
+			svs.append(var_to_str(sv).md5_text())
+		var was_s: Array = get_meta("f2_svc", [])
+		for i in mini(svs.size(), was_s.size()):
+			if svs[i] != was_s[i]:
+				print("F2 svc: %s changed: %s" % [str(services[i].kind), var_to_str(services[i]).left(200)])
+		set_meta("f2_svc", svs)
+	var places := []                                          # where each placed thing stands and how big (not its day's state)
+	for sv in services:
+		places.append([str(sv.kind), sv.at, sv.get("y", 0.0), sv.get("pad_y", 0.0), sv.get("turn", 0), sv.get("dir", null), sv.get("size", null), sv.has("site"), sv.get("house", null), sv.get("pts", null), sv.get("off", null)])
+	_f2_sig = {"geo": "\n".join(geo).md5_text(), "life": "\n".join(life).md5_text(), "places": str(hash(places)),
+		"lanes": str(hash(plots.paths)) + str(hash(lane_ys)), "svc": str(hash(services)),
+		"look": "%s|%s|%s|%s|%s" % [str(show_houses), view, str(hill), str(maps_rect()), str(Palette.idx)]}
+
+
+func _f2_skip(step: String, key: String) -> bool:
+	if not _f2_read:
+		_f2_read = true
+		Play.ready()
+		f2_on = bool(Play.cfg.get("redraw_skip", {}).get("on", true))
+	if not f2_on or _f2_checking or OS.get_cmdline_user_args().has("--noredrawskip"):
+		_f2_keys[step] = key
+		_f2_ran[step] = int(_f2_ran.get(step, 0)) + 1
+		return false
+	if OS.get_cmdline_user_args().has("--f2why") and _f2_keys.has(step) and _f2_keys[step] != key:
+		var o: PackedStringArray = str(_f2_keys[step]).split("|")
+		var nw: PackedStringArray = key.split("|")
+		var diff := []
+		for i in mini(o.size(), nw.size()):
+			if o[i] != nw[i]:
+				diff.append(i)
+		print("F2: %s drawn again: parts %s of its key changed" % [step, str(diff)])
+	if _f2_keys.get(step, "") == key:
+		_f2_skipped[step] = int(_f2_skipped.get(step, 0)) + 1
+		_f2_this.append(step)
+		return true
+	_f2_keys[step] = key
+	_f2_ran[step] = int(_f2_ran.get(step, 0)) + 1
+	return false
+
+
+func _f2_key_uphill() -> String:
+	return "%s|%s|%s|%s|%s" % [_f2_sig.geo, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(Levelling.on)]
+
+
+func _f2_keep_uphill() -> void:
+	_f2_uphill_keep = {}
+	for h in plots.houses:
+		_f2_uphill_keep[house_id(h) + "|" + str(h.get("kind", "")) + "|" + str(h.c)] = {"buried": (h.get("buried", {}) as Dictionary).duplicate(true), "doors": (h.get("doors", {}) as Dictionary).duplicate(true)}
+
+
+func _f2_restore_uphill() -> void:
+	for h in plots.houses:
+		var k: String = house_id(h) + "|" + str(h.get("kind", "")) + "|" + str(h.c)
+		var kept: Dictionary = _f2_uphill_keep.get(k, {"buried": {}, "doors": {}})
+		h["buried"] = (kept.buried as Dictionary).duplicate(true)
+		h["doors"] = (kept.doors as Dictionary).duplicate(true)
+
+
+func _f2_key_yards() -> String:
+	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.yard_rows)), str(block_paved()), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life, str(Plots.apron_reach)]
+
+
+func _f2_key_life() -> String:
+	return "%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(yards)), str(YardLife.on), str(hash(cut))]
+
+
+func _f2_key_buildings() -> String:
+	var stalls := []                                          # what a stall shows: empty, a little (from 1), some (from 5), full (from 8)
+	for st in trade.get("stalls", []):
+		var n := int(st.get("stock", 0))
+		stalls.append([int(st.get("service", -1)), 0 if n <= 0 else (1 if n < 5 else (2 if n < 8 else 3))])
+	var levels := []
+	for tid in Towns.ids():
+		levels.append([tid, Towns.book(tid).get("level", 0)])
+	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_sig.svc, _f2_sig.look, str(_well_looks()), str(KilnSmoke.on()), str(hash(stalls)), _f2_sig.lanes, str(hash(Chart.seen)), str(hash(levels))]
+
+
+func _f2_key_ground() -> String:
+	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(Play.homes))]
+
+
+## A digest of what a node draws: its meshes' points and colours, and every child's place.
+func _f2_digest(n: Node) -> String:
+	var parts := PackedStringArray()
+	var walk := func(self_fn: Callable, x: Node) -> void:
+		if x is MeshInstance3D and (x as MeshInstance3D).mesh != null:
+			var m: Mesh = (x as MeshInstance3D).mesh
+			for i in m.get_surface_count():
+				var a: Array = m.surface_get_arrays(i)
+				parts.append(var_to_bytes(a[Mesh.ARRAY_VERTEX]).hex_encode().md5_text() + str((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+		if x is MultiMeshInstance3D and (x as MultiMeshInstance3D).multimesh != null:
+			var mm: MultiMesh = (x as MultiMeshInstance3D).multimesh
+			var t := PackedStringArray()
+			for i in mm.instance_count:
+				t.append(str(mm.get_instance_transform(i)))
+			parts.append("\n".join(t).md5_text())
+		if x is Node3D and x != n:                             # (not its name: Godot renames a new node while the old one is still going)
+			parts.append(x.get_class() + str((x as Node3D).transform) + str((x as Node3D).visible) + x.scene_file_path)
+		for c in x.get_children():
+			if not c.is_queued_for_deletion():
+				self_fn.call(self_fn, c)
+	walk.call(walk, n)
+	return "\n".join(parts).md5_text()
+
+
+func _f2_outputs() -> Dictionary:
+	var gc := get_parent().get_node_or_null("GroundCover") if get_parent() else null
+	var out := {
+		"uphill": (str(yards) + str(cut) + str(dug) + str(plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {})]))).md5_text(),
+		"yards": _f2_digest(yards_mi) + _f2_digest(rows_mi) + _f2_digest(bases_mi),
+		"life": _f2_digest(life_mi) + _f2_digest(life_props),
+		"buildings": _f2_digest(services_node),
+	}
+	if gc != null:
+		out["ground_plants"] = _f2_digest(gc)
+		out["ground_wear"] = str(hash(gc.get("_wear")))
+	var tr := get_parent().get_node_or_null("IslandTrees") if get_parent() else null
+	if tr != null:
+		out["ground_trees"] = _f2_digest(tr)
+	out["uphill_yards"] = str(hash(yards))
+	out["uphill_cut"] = str(hash(cut)) + "/" + str(hash(dug))
+	out["uphill_houses"] = str(hash(plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {})])))
+	return out
+
+
+## --redrawcheck: after a rebuild, draw every step again with nothing skipped and compare.
+func _f2_check() -> void:
+	if _f2_checking or not OS.get_cmdline_user_args().has("--redrawcheck"):
+		return
+	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
+	_f2_checking = true
+	_uphill()
+	_draw_yards()
+	_draw_life()
+	services_changed()
+	if after_refresh.is_valid():
+		after_refresh.call()
+	var b := _f2_outputs()
+	_f2_checking = false
+	for k in a:
+		if str(a[k]) != str(b.get(k, "")):
+			f2_faults.append("%s differs after rebuild %d" % [k, FreezeLog._redraws])
+			print("Redraw check: %s DIFFERS (rebuild %d, %s; skipped this time: %s)" % [k, FreezeLog._redraws, str(get_meta("f2_label", "")), str(_f2_this)])
+	_f2_keep_uphill()

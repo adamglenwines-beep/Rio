@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.238 · Speed: quick fixes"
+const VERSION := "v1.239 · Speed: draw only what changed"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1825,6 +1825,13 @@ func _ready() -> void:
 			_u1_test()
 		if arg == "--l4test" and field:                      # L4 (v1.221): with --freshstart, under xvfb: an L-shaped breakwall by the Build menu and clicks, boats round it, one that would shut the harbour refused, save and load
 			_l4_test()
+		if arg.begins_with("--runsame=") and field:         # speed plan F3: load a slot, (three: found the third town as L6 does), play N days, save to slot "same_out"
+			if not Engine.has_meta("rs_loaded"):
+				Engine.set_meta("rs_loaded", true)
+				Engine.set_meta("pd_before", true)
+				field.load_game(arg.trim_prefix("--runsame=").get_slice(",", 0))
+				return
+			_run_same(int(arg.get_slice(",", 1)), arg.contains("three"))
 		if arg.begins_with("--speedtest=") and field:       # speed plan F1: load a slot, time the usual freezes, print a table; writes no save
 			if not Engine.has_meta("st_loaded"):
 				Engine.set_meta("st_loaded", true)
@@ -1833,6 +1840,8 @@ func _ready() -> void:
 				return
 			_speed_test()
 		if arg.begins_with("--pdsave=") and field:          # plot drawing tests: after --freshstart, keep the town in a slot and quit (later runs load it: --pdload=)
+			if field.get("_f2_skipped") != null:
+				print("Draw only what changed: over the scripted game, steps skipped %s, drawn %s; redraw check faults: %d %s" % [str(field.get("_f2_skipped")), str(field.get("_f2_ran")), (field.get("f2_faults") as Array).size(), str(field.get("f2_faults")).left(400)])
 			SaveGame.save(field, arg.trim_prefix("--pdsave="))
 			print("Draw test: saved the town to slot " + arg.trim_prefix("--pdsave="))
 			get_tree().quit()
@@ -3851,6 +3860,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		parallax_mats.append(m)
 	# wear and low plants on the open ground (scripts/ground_cover.gd); --noplants, --nowear, --plainground
 	var cover := GroundCover.new()
+	cover.name = "GroundCover"                                # (F2: the redraw check finds it by name)
 	cover.field = field
 	cover.ground_mat = fm
 	cover.cfg = gcfg
@@ -16569,6 +16579,7 @@ func _speed_test() -> void:
 	var rows := []
 	var row := func(what: String, ms: int) -> void:
 		rows.append([what, ms, _st_parts()])
+		field.set_meta("f2_label", what)                      # (the redraw check names the action it follows)
 	var tid: int = int(Towns.ids()[0])
 	# 1. an ordinary end of day: the clock just short of rent day, one normal step across it
 	await get_tree().process_frame
@@ -16578,7 +16589,28 @@ func _speed_test() -> void:
 	var t0 := Time.get_ticks_msec()
 	field._play_tick(0.1 / maxf(speed, 0.001))
 	row.call("an ordinary end of day", Time.get_ticks_msec() - t0)
+	if field.get("_f2_skipped") != null:
+		print("Speed test: drawing steps skipped so far %s, drawn %s" % [str(field.get("_f2_skipped")), str(field.get("_f2_ran"))])
 	await get_tree().process_frame
+	if OS.get_cmdline_user_args().has("--daydiff"):           # F2 experiment: which house fields change from one ordinary day to the next
+		var snap := {}
+		for h in field.plots.houses:
+			snap[field.house_id(h) + str(h.get("kind", ""))] = (h as Dictionary).duplicate(true)
+		var lanes0 := str(field.lane_ys).md5_text()
+		Coin.clock = every - 0.05
+		field._play_tick(0.1 / maxf(speed, 0.001))
+		var changed := {}
+		for h in field.plots.houses:
+			var k: String = field.house_id(h) + str(h.get("kind", ""))
+			if not snap.has(k):
+				changed["(new house)"] = int(changed.get("(new house)", 0)) + 1
+				continue
+			for f in h:
+				if str(h[f]) != str(snap[k].get(f, null)):
+					changed[f] = int(changed.get(f, 0)) + 1
+		print("Day diff: %d houses; fields changed: %s; lane heights changed: %s; services %d" % [field.plots.houses.size(), str(changed), str(str(field.lane_ys).md5_text() != lanes0), field.services.size()])
+		get_tree().quit()
+		return
 	# 2. a function change on a house with a family
 	var house = null
 	var use := ""
@@ -16678,4 +16710,31 @@ func _speed_test() -> void:
 	print("|---|---|---|")
 	for r in rows:
 		print("| %s | %d | %s |" % [r[0], int(r[1]), r[2]])
+	get_tree().quit()
+
+
+func _run_same(days: int, three: bool) -> void:
+	if Engine.has_meta("rs_done"):
+		return
+	Engine.set_meta("rs_done", true)
+	for fr in 10:
+		await get_tree().process_frame
+	Play.ready()
+	Play.cfg["autosave"] = false
+	if three and Towns.ids().size() < 3:
+		_found_ceppo()
+	var every := float(Coin.cfg.rent.every_seconds)
+	var speed := float(Play.cfg.arrivals.speeds.get(Growth.speed, 1.0))
+	var t0 := Time.get_ticks_msec()
+	for d in days:
+		var left := every - Coin.clock
+		var steps := 12
+		for k in steps:                                     # the day in twelve steps, so arrivals and works move on as in play
+			field._play_tick(left / steps / maxf(speed, 0.001) + (0.001 if k == steps - 1 else 0.0))
+		await get_tree().process_frame
+	var coin := 0
+	for tid in Towns.ids():
+		coin += int(Towns.book(tid).get("purse", 0))
+	print("Run same: %d days, %d towns, %d families, coin %d, %d ms" % [days, Towns.ids().size(), Play.families(), coin, Time.get_ticks_msec() - t0])
+	SaveGame.save(field, "same_out")
 	get_tree().quit()

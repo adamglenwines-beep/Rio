@@ -271,7 +271,7 @@ not worth a chunk. Drawing the picture is under 2% of the frozen time.
     never writes to any save slot. Every chunk below reports this table, and Adam's PC can run it.
   - *Done when* each has a test, the 30-day game is the same, and the table is in `PROGRESS.md`.
 
-- [ ] **F2 · Draw only what changed**
+- [x] v1.239 **F2 · Draw only what changed**
   - The biggest win. Today an ordinary day redraws everything, and about two thirds of a rebuild is drawing.
   - **Each drawing step decides for itself.** It keeps a short record of everything it was last drawn from, and skips itself when that
     is the same. No single "did anything change today?" test: one miss there would leave the whole town stale.
