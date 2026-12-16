@@ -12615,5 +12615,15 @@ func _draw_asset(root: Node3D, s: Dictionary, lvl: int) -> void:
 			mi.material_override = st
 		elif mi.name.begins_with("Back"):
 			mi.material_override = bk
+		elif mi.name.begins_with("Rocks"):
+			var rk := ShaderMaterial.new()
+			rk.shader = load("res://shaders/rock.gdshader")
+			rk.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+			rk.set_shader_parameter("rock_tex", load("res://textures/rock_pebble.png"))
+			rk.set_shader_parameter("rock_tile", 3.0)
+			rk.set_shader_parameter("rock_contrast", 1.25)
+			rk.set_shader_parameter("wet_height", 0.9)
+			rk.set_shader_parameter("wet_dark", 0.5)
+			mi.material_override = rk
 		else:
 			mi.material_override = _paving_mat(lvl, false)

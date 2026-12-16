@@ -74,6 +74,13 @@ void fragment() {
 	col *= mix(0.90, 1.08, m1 * 0.65 + m2 * 0.35);
 	col = mix(col, col * vec3(1.05, 1.0, 0.92), smoothstep(0.45, 0.8, m2) * 0.5);
 	col *= mix(vec3(1.0), COLOR.rgb, vertex_shade);
+	// beaten earth: darker, trodden, with weeds round the edge of the trodden middle
+	float g1 = texture(noise_tex, wpos.xz * 0.045 + vec2(0.11, 0.43)).r;
+	float g2 = texture(noise_tex, wpos.xz * 0.9).r;
+	col *= vec3(0.64, 0.57, 0.47) * (0.75 + 0.5 * g2);
+	float away = smoothstep(3.5, 9.0, distance(wpos.xz, vec2(57.0, 60.0)));
+	float weeds = smoothstep(0.50, 0.62, g1 + (g2 - 0.5) * 0.45) * away;
+	col = mix(col, vec3(0.115, 0.135, 0.045) * (0.6 + 0.9 * g2), weeds * 0.8);
 	ALBEDO = col;
 	NORMAL_MAP = texture(nrm_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = 0.7 * detail;

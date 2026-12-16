@@ -1,0 +1,1 @@
+Tells play-test-town.bat to use the new light (LIGHT=1).
