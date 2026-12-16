@@ -4182,7 +4182,7 @@ new branches are not allowed from here), not `run/draw-D1`.
 - **Mended in this version:** a click on the shape's first point now finishes it (it had been taken as a grab of that
   dot since v1.231; Enter and the tick worked).
 - **Tests, switch off (the game as before):** all 78 rule tests pass; the P1 scripted test (Suggest plots by real clicks)
-  passes (PASS, as at v1.230); the Change plots scripted test (`--plotedittest`) gives the same answers step by step as v1.230 (it has some steps that say NO at v1.230 too; not caused by this run).
+  passes (PASS, as at v1.230); the Change plots scripted test (`--plotedittest --freshdays=45`, as its README says) ends FAIL; its answers are the same as v1.230's own run of it for the 13 steps compared (corner dragged: "hand-made NO", Fewer and More: "outer corners in place NO"), so this fault was there before this run and is not caused by it. Worth a look in a later run.
 - **Tests, switch on:** all 78 rule tests pass; the drawing test by real clicks passes in parts: D1 (`--drawupto=D1`),
   D2 and D3 (`--drawfrom=D2`; its lane-side check in an earlier run), D4 (`--drawfrom=D4`) and these D5 checks
   (`--drawfrom=D5`: a click on the first point finishes; a rectangle across a lane gives two zones). The whole test in
@@ -4227,3 +4227,16 @@ new branches are not allowed from here), not `run/draw-D1`.
   3,636 (5,210); far leaves 716, 992, 736. Sizes: 5.9, 9.8 and 5.0 m tall (Claude's pick, from the real trees).
 - **New files only, no game code changed.** The five existing trees' files are byte for byte as before. Each imports in
   Godot with no error. Download: about 1.8 MB more in the browser build once exported (4.6 MB of source files).
+
+### v1.236 · Lemon trees, date palms and oleanders (T2)
+- **What:** README v1.236. 41 lemons on the lemon terraces (the stick-and-blob stand-ins are gone where they are), 8 date
+  palms by the piazzas and docks of the three-town game, 70 oleanders on sunny slopes. The five are where they were.
+- **Speed (three-town scripted game, browser renderer on the cloud's software graphics, a frame, four views):** without
+  the new trees 2.93 / 3.77 / 2.96 / 3.27 s; with them as first placed (full leaves to 85 m) 6.08 / 6.84 / 5.38 / 6.19 s:
+  far too much. With Godot's own reduced leaves (Adam's hint) 2.97 / 3.48 / 2.97 s, but the trees went bare (it deleted
+  the leaf cards; `docs/progress/v1.236/` has no picture of that, it was dropped). Kept: full leaves to 45 m, far leaves
+  beyond: 3.25 / 3.35 s in the lemon and piazza views (+11% in the lemon grove, about the plan's tenth; the piazza view
+  within noise). Cloud numbers; Adam's PC will differ.
+- **Checked:** a save and a load keep every tree (340 before and after); rule tests pass; pictures `docs/progress/v1.236/`.
+- **Worse / weak:** from 45 m the new trees show their far leaves, darker and rounder than near; the trees load about
+  0.3 s more at start (three more models).

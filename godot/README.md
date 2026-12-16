@@ -4557,3 +4557,17 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Checked:** see PROGRESS.md (v1.235): rule tests with the switch off and on, the old Suggest plots and Change plots
   scripted tests with it off, the drawing test by real clicks, and the times in the three-town game (the tick about 0.3 s
   in the cloud).
+
+## v1.236 · Lemon trees, date palms and oleanders (16 to 17 Dec 2026; plot drawing plan, T2)
+- The three trees of T1 (`kit/props/trees_new/`) are placed the way the five are (`scripts/island_trees.gd`, numbers in
+  `data/trees.json`, all Claude's picks): **lemons** on every lemon terrace (5 m apart; 41 on the islands), in place of the
+  stick-and-blob stand-ins; **date palms** just outside each piazza's edge and by each fixed dock (3 and 2 tries; 8 in the
+  three-town game), never within 1.2 m of a lane's edge, added once the town is there; **oleanders** on sunny,
+  south-facing open slopes (34 tried for on Capraia; 70 on the islands). The five stand exactly where they did.
+- **Drawn lighter:** the new trees change to their far leaves at 45 m (35 m in the browser; the five at 85 / 60 m).
+  Godot's own reduced versions of their leaves were tried first (Adam's hint): they deleted the leaf cards and the trees
+  went bare, so the leaves stay whole, as the five's (`new_draw` in `data/trees.json`).
+- **Switch:** `"new_on": false` in `data/trees.json`, or `--nonewtrees`: the five only, as v1.230. Trees: off (Test tools)
+  still hides all of them.
+- **Not done:** lemons "in sheltered walled pockets near villages" and oleanders "along walls and lane edges" (only the
+  terraces and open slopes); palms are placed once a game is opened or loaded, not when a new piazza is built later.

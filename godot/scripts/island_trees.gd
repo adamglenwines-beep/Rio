@@ -31,9 +31,15 @@ static func used() -> bool:
 	return bool(cfg().on) and not OS.get_cmdline_user_args().has("--notrees")
 
 
+## T2: the three new trees (lemon, date palm, oleander) as well? (trees.json new_on; --nonewtrees: without them)
+static func new_used() -> bool:
+	return bool(cfg().get("new_on", false)) and not OS.get_cmdline_user_args().has("--nonewtrees")
+
+
 static func meshes(kind: String) -> Dictionary:
 	if not _meshes.has(kind):
-		var root: Node = (load("res://kit/props/trees/%s.gltf" % kind) as PackedScene).instantiate()
+		var file := str(cfg().get("files", {}).get(kind, "kit/props/trees/%s.gltf" % kind))   # T2: the new trees have their own folder
+		var root: Node = (load("res://" + file) as PackedScene).instantiate()
 		var out := {}
 		for part in [["Trunk", "trunk"], ["Leaves", "leaves"], ["LeavesFar", "far"]]:
 			var m: Mesh = (root.find_child(part[0], true, false) as MeshInstance3D).mesh
@@ -65,6 +71,42 @@ func build() -> void:
 	for r in Island.resources("woods"):
 		_fill(list, rng, r, C.woods, C.woods.mix)
 	_wild(list, rng)
+	if new_used():                                            # T2: lemons, date palms, oleanders
+		var rng2 := RandomNumberGenerator.new()               # their own stream, so the five stand exactly where they did
+		rng2.seed = int(C.seed) + 7
+		for r in Island.resources("lemons"):
+			_fill(list, rng2, r, C.lemons, {"lemon": 1.0})
+		_oleanders(list, rng2)
+	_add(list)
+	count = list.size()
+	visible = on
+	rehide()
+	print("Trees: %d (%s) in %d groups, %d ms" % [count, by_kind, _batches.size(), Time.get_ticks_msec() - t0])
+
+
+var _palms_done := false
+
+
+## T2: the palms go by piazzas and docks, which are only there once the town is: added the first time the trees are
+## checked against a town that has them.
+func _late_palms() -> void:
+	if _palms_done or not new_used() or field == null or field.services.is_empty() or field.plots.fronts.is_empty():
+		return
+	_palms_done = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(cfg().seed) + 11
+	var list := []
+	_palms(list, rng)
+	if list.is_empty():
+		return
+	_add(list)
+	count += list.size()
+	print("Trees: %d date palms by the piazzas and docks" % list.size())
+
+
+## Group trees into batches and make their MultiMeshes.
+func _add(list: Array) -> void:
+	var C := cfg()
 	var groups := {}
 	var g := float(C.group)
 	for t in list:
@@ -102,25 +144,28 @@ func build() -> void:
 			mi.multimesh = mm
 			mi.position = mid
 			mi.name = "%s_%s_%d_%d" % [key[1], part, key[2], key[3]]
+			var is_new: bool = (C.get("files", {}) as Dictionary).has(key[1])   # T2: one of the three new trees
+			var ND: Dictionary = C.get("new_draw", {})
+			var near_k := near
+			if is_new and not ND.is_empty():
+				near_k = float(ND.near_web) if OS.has_feature("web") else float(ND.near)
 			if part == "trunk":
 				mi.lod_bias = 0.35                             # the bark may thin out early
+			elif is_new and not ND.is_empty():
+				mi.lod_bias = float(ND.leaves_lod_bias)        # T2: Godot's own reduced versions (Adam, 17 Dec)
 			else:
 				mi.lod_bias = 128.0                            # Godot's own reduced versions would delete the leaves (engine-facts.md)
 			if part == "leaves":
-				mi.visibility_range_end = near
+				mi.visibility_range_end = near_k
 				mi.visibility_range_end_margin = 4.0
 			elif part == "far":
-				mi.visibility_range_begin = near
+				mi.visibility_range_begin = near_k
 				mi.visibility_range_begin_margin = 4.0
 			if part != "leaves":
 				mi.visibility_range_end = float(C.range)
 			(holders[nm] as Node3D).add_child(mi)
 			b.mms.append(mm)
 		_batches.append(b)
-	count = list.size()
-	visible = on
-	rehide()
-	print("Trees: %d (%s) in %d groups, %d ms" % [count, by_kind, _batches.size(), Time.get_ticks_msec() - t0])
 
 
 func _slope(p: Vector2) -> float:
@@ -212,6 +257,7 @@ func taken(p: Vector2) -> bool:
 
 ## After a change to the town: which trees still stand, and how high the ground is under them.
 func rehide() -> void:
+	_late_palms()
 	var t0 := Time.get_ticks_msec()
 	shown = 0
 	for b in _batches:
@@ -234,3 +280,83 @@ func add_button(box: Control) -> void:
 		on = not on
 		visible = on
 		btn.text = " Trees: on " if on else " Trees: off ")
+
+
+
+## T2: a few date palms round each piazza and fixed dock (the harbour fronts). Never on a lane: ground the town
+## takes hides a tree (rehide), and a spot within 3 m of a lane is not tried.
+func _palms(list: Array, rng: RandomNumberGenerator) -> void:
+	var P: Dictionary = cfg().get("palms", {})
+	if P.is_empty() or field == null:
+		return
+	var hw: float = field.plots.half_w
+	var ok_at := func(p: Vector2, done: Array) -> bool:
+		if PlotField.height_raw(p.x, p.y) < 0.8 or _slope(p) > float(cfg().max_slope) or field.plots.lane_dist(p) < hw + 1.2:
+			return false
+		for q in done:
+			if (q as Vector2).distance_to(p) < 8.0:
+				return false
+		return true
+	var done := []
+	if OS.get_cmdline_user_args().has("--palmdbg"):
+		print("Palms: %d piazza fronts, %d services" % [field.plots.fronts.size(), field.services.size()])
+	for fr in field.plots.fronts:                             # just outside each piazza's edge
+		var g := Geometry2D.offset_polygon(PackedVector2Array(fr.poly), field.plots.front_gap + float(P.out[0]))
+		if g.is_empty():
+			continue
+		var ring: PackedVector2Array = g[0]
+		var cands := []
+		for k in ring.size():
+			cands.append(ring[k])
+			cands.append((ring[k] + ring[(k + 1) % ring.size()]) * 0.5)
+		var n := 0
+		for i in cands.size():
+			var p: Vector2 = cands[(i * 7 + rng.randi() % 3) % cands.size()]
+			if n < int(P.per_piazza) and ok_at.call(p, done):
+				done.append(p)
+				list.append(_one(rng, "palm", p, P.size))
+				n += 1
+	for s in field.services:                                  # by the fixed docks: the harbour fronts
+		if str(s.kind) != "dock":
+			continue
+		var n := 0
+		for t in 30:
+			var p: Vector2 = (s.at as Vector2) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(float(P.out[0]), float(P.out[1]))
+			if n < int(P.per_dock) and ok_at.call(p, done):
+				done.append(p)
+				list.append(_one(rng, "palm", p, P.size))
+				n += 1
+
+
+## T2: oleander bushes on sunny (south-facing) open slopes, as wild single bushes.
+func _oleanders(list: Array, rng: RandomNumberGenerator) -> void:
+	var O: Dictionary = cfg().get("oleanders", {})
+	if O.is_empty():
+		return
+	var C := cfg()
+	var res := Island.resources()
+	for isle in Island.isles.size():
+		var s: Dictionary = Island.isles[isle]
+		var want := int(round(float(O.count) * pow(float(s.half) / 192.0, 2.0)))
+		var tries := want * 60
+		var done := []
+		while want > 0 and tries > 0:
+			tries -= 1
+			var p: Vector2 = s.at + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * float(s.half)
+			if PlotField.height_raw(p.x, p.y) < float(C.min_height) or PlotField.valley_parts(p.x, p.y).y > 0.4 or _slope(p) > float(C.max_slope):
+				continue
+			var south := (PlotField.height_raw(p.x, p.y - 1.5) - PlotField.height_raw(p.x, p.y + 1.5)) / 3.0   # ground falling towards the south
+			if south < float(O.sunny):
+				continue
+			var ok := true
+			for r in res:
+				if p.distance_to(r.at) < float(r.radius) + float(C.resource_clear):
+					ok = false
+					break
+			for q in done:
+				ok = ok and p.distance_to(q) > float(O.apart)
+			if not ok:
+				continue
+			done.append(p)
+			list.append(_one(rng, "oleander", p, O.size))
+			want -= 1

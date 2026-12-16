@@ -216,3 +216,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   white from about 60 m. `metallic_specular = 0`, `roughness = 1`.
 - **Cut-out leaves thin out when small on screen** (the averaged alpha falls under the cut-off). The far material cuts at
   0.22 instead of 0.5.
+
+## Leaf cards and Godot's own reduced versions, again (17 Dec 2026, T2)
+- On the three new trees (lemon, date palm, oleander: alpha-scissor leaf cards), letting Godot's own reduced versions
+  work (`lod_bias` 1) deleted the leaf cards altogether in the views tested: the trees showed bare branches. Frame time
+  fell to that of no new trees at all, for that reason. Leaves keep `lod_bias` 128 (full); the saving came from changing
+  to the lighter `LeavesFar` sooner (45 m instead of 85 m): a lemon grove at 45 m cost 6.1 s a frame on the cloud's
+  software renderer with full leaves, 3.25 s with far leaves, 2.93 s with no new trees.

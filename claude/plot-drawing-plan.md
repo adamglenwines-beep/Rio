@@ -152,7 +152,7 @@ tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm**
     scale; each imports in Godot with no errors; the counts, sizes and weak points are in `TREES.md`; and the game's own pictures
     are the same as before.
 
-- [ ] **T2 · Put the three new trees in the game**
+- [x] v1.236 **T2 · Put the three new trees in the game** (walled pockets and lane edges not done; see PROGRESS)
   - Read `godot/scripts/island_trees.gd` and `godot/data/trees.json` and add the three the same way the five are placed. Keep
     the five as they are. Use the same switch or setting as the five, if they have one.
   - Where they grow (Claude's picks, all in data so Adam can change them): **lemon** on sunny terraces and in sheltered, walled

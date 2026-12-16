@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.235 · Draw plots: on"
+const VERSION := "v1.236 · Lemon trees, date palms and oleanders"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1822,6 +1822,8 @@ func _ready() -> void:
 			Engine.set_meta("pd_loaded", true)
 			field.load_game(arg.trim_prefix("--pdload="))
 			return
+		if arg.begins_with("--t2shots=") and field and Engine.has_meta("pd_loaded"):   # T2: the new trees in the three-town game: pictures, frame time, a save and a load
+			_t2_shots(arg.trim_prefix("--t2shots="))
 		if arg.begins_with("--drawtest=") and field and (not OS.get_cmdline_user_args().has("--pdload=" + "") and (Engine.has_meta("pd_loaded") or not " ".join(OS.get_cmdline_user_args()).contains("--pdload="))):        # plot drawing (D1 to D5): with --freshstart (or --pdload=slot), under xvfb: zones drawn by real clicks, pictures in the folder given
 			_pd_test(arg.trim_prefix("--drawtest="))
 		if arg == "--p1test" and field:                      # P1 (v1.220): with --freshstart, under xvfb: a road by clicks gets no plots; one side asked by a drag; approve; a road nearby; save and load
@@ -4486,6 +4488,8 @@ func _placeholder_lemon_trees(kind := "lemons") -> void:
 		return
 	var tag := "Lemon"
 	if kind == "olives" and IslandTrees.used():              # v1.230: real olive trees (scripts/island_trees.gd)
+		return
+	if kind == "lemons" and IslandTrees.used() and IslandTrees.new_used():   # T2: real lemon trees in place of the sticks and blobs
 		return
 	if kind == "olives":                                     # S2: PLACEHOLDER olive trees: the same sticks and blobs, bigger and grey-green (trades.json olive_trees)
 		Trades.ready()
@@ -16464,3 +16468,49 @@ func _pd_d5(dir: String, say: Callable) -> bool:
 	ok = ok and made == 2
 	await _pd_shot(dir, "D5-across-a-lane")
 	return ok
+
+
+func _t2_trees() -> IslandTrees:
+	return get_node_or_null("IslandTrees") as IslandTrees
+
+
+func _t2_shots(dir: String) -> void:
+	if Engine.has_meta("t2_done"):
+		var tr2 := _t2_trees()
+		print("T2: after the load: %d trees, %d standing, by kind %s" % [tr2.count if tr2 else -1, tr2.shown if tr2 else -1, str(tr2.by_kind) if tr2 else ""])
+		get_tree().quit()
+		return
+	Engine.set_meta("t2_done", true)
+	DirAccess.make_dir_recursive_absolute(dir)
+	for fr in 20:
+		await get_tree().process_frame
+	var tr := _t2_trees()
+	print("T2: %d trees, %d standing, by kind %s (new trees %s)" % [tr.count if tr else -1, tr.shown if tr else -1, str(tr.by_kind) if tr else "", "on" if IslandTrees.new_used() else "off"])
+	var views := []
+	var lem: Array = Island.resources("lemons")
+	if not lem.is_empty():
+		views.append({"name": "lemons", "at": lem[0].at, "dist": 45.0, "pitch": -35.0})
+	for sv in field.services:
+		if Towns.has_piazza(str(sv.kind)):
+			views.append({"name": "piazza", "at": sv.at, "dist": 55.0, "pitch": -35.0})
+			break
+	var tb: Dictionary = Towns.book(int(Towns.ids()[0]))
+	views.append({"name": "town-high", "at": tb.at, "dist": 170.0, "pitch": -45.0})
+	views.append({"name": "town-mid", "at": tb.at, "dist": 80.0, "pitch": -30.0})
+	var tag := "new" if IslandTrees.new_used() else "old"
+	for v in views:
+		var q: Vector2 = v.at
+		cam.set_view({"target": Vector3(q.x, field.height(q.x, q.y), q.y), "yaw": 210.0, "pitch": v.pitch, "dist": v.dist, "fov": 50.0})
+		for fr in 8:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(dir + "%s-%s.png" % [v.name, tag])
+		var f0 := Time.get_ticks_usec()
+		for i in 8:
+			await RenderingServer.frame_post_draw
+		print("T2: frame time in %s (%s): %.1f ms" % [v.name, tag, (Time.get_ticks_usec() - f0) / 8000.0])
+	if SaveGame.save(field, "t2test"):
+		Engine.set_meta("pd_before", true)
+		field.load_game("t2test")
+	else:
+		get_tree().quit()
