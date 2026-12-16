@@ -195,7 +195,7 @@ says how to run them. Work on a new branch, `test/cala-look-2`, made from `test/
 Targets: `docs/reference/cala-target-look.jpg` (the look) and `docs/reference/cala-harbour-places-idea.jpg` (the harbour idea: "not
 EXACTLY what I was thinking, but inspo"). Both are on the test branches.
 
-- [ ] **M1 · Make the mockup**. Take these in order. Picture each one by itself against the step before. Up to three tries each, then move on.
+- [x] (test/cala-look-2) **M1 · Make the mockup** (item 8 harbour places not built; item 7 partly; see the report). Take these in order. Picture each one by itself against the step before. Up to three tries each, then move on.
   1. **Keep what worked:** darker ground, no haze, neutral shade, browner uneven roofs, more bushes, shore rocks, foam, greener sea.
      Fix what it got wrong: weeds also grow on the lanes (they share the piazza's floor shader); the line between shallow and
      deep sea is too sharp.
@@ -216,7 +216,7 @@ EXACTLY what I was thinking, but inspo"). Both are on the test branches.
     grading and 4096 soft shadows are already on.
   - *Done when* each item above has a before and after from the same camera, or a plain note saying why not.
 
-- [ ] **M2 · The report**. One PDF, `docs/reports/cala-graphics-report.pdf`, under 20 MB, on `godot-v1`, with its pictures beside it.
+- [x] **M2 · The report** (docs/reports/cala-graphics-report.pdf). One PDF, `docs/reports/cala-graphics-report.pdf`, under 20 MB, on `godot-v1`, with its pictures beside it.
   - Plain everyday words in short sentences. Adam is not a developer. Big pictures, each labelled.
   - First page: the target, the game now and the best result, side by side, with an honest guess at how close it is.
   - Then one page for each item: before, after, what changed, worth doing or not, and how big the job is in the real game.

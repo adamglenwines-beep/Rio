@@ -4253,3 +4253,14 @@ new branches are not allowed from here), not `run/draw-D1`.
 - **Not done / weak:** level 1 stone houses and level 3 were not pictured separately (the level 1 run broke off); no PC
   renderer stills; code-drawn houses keep a level band on gables; under a gable's cornice the line shows at eave height,
   where there is no roof edge, only the cornice. The effect is subtle: it may want to be stronger on Adam's screen.
+
+### M1 and M2 · Graphics mockup at Cala del Ceppo, and the report (test only; no new version)
+- **Where:** branch `test/cala-look-2` (from `test/cala-look`; never merge). Switches there: `STONE=1`, `STONETYPES=1`,
+  `PBUMP=1`, `SMALL=1` (environment), `--env=ssao_light_affect:0.25`; E1's roof shade is in it. Report:
+  `docs/reports/cala-graphics-report.pdf` (12 pages), pictures beside it in `docs/reports/cala-graphics/`.
+- **Done:** lane weeds fixed; shallow-to-deep line tried (not fixed: it is the sea floor's own drop, SEA1's job); level 1
+  stone bumps, dirt and variation; three stone types; plaster bump; ambient occlusion in sunlight; why there are no
+  doors onto the piazza (the test piazza is 1 m higher than the houses' ground floors; read from the code); small things
+  (two tries, partly placed). **Not done:** item 8, the fixed harbour places (new Blender pieces; a chunk of its own).
+- **Cost:** +0.5% triangles; frame time within this machine's noise (cloud, software graphics).
+- PC renderer pictures (Forward+ on software Vulkan), 10:00 and 16:00, from about 32 m to 170 m.
