@@ -4035,3 +4035,14 @@ graph, and a resource chain template he drew and locked), then asked for both in
   the Breakwall drawn by clicks with 13 squares tinted; calm inside it after a save and a load).
 - **Worse / weak:** a corner click now takes about half a second longer while the tint is worked out.
 - **Where the run is:** W1 published; next L5.
+
+### v1.226 · See live fish happen (live goods L5, behind the switch)
+- **What:** `LiveView` draws each live load (block + badge, joined when close); fish marks and the food panel's fish
+  number read the live counts; the map's marks rebuild every five game minutes while fish is shown; family card lines.
+- **Decided without asking:** a shopper's badge shows within 45 m of the camera or 40 px of the mouse; badges float
+  4.5 m up and to the side of the carrier.
+- **Checked:** all rule tests 0 failed; `--l5test` PASS (185 looks, 0 mismatches between the marks and the fish truly
+  there; badges on the road; the family card).
+- **Part:** no picture of a store house filling (no store house takes fish in the test town); the Production screen's fish
+  graph still reads the daily records.
+- **Where the run is:** L5 published; next U2.

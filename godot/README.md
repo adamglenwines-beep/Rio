@@ -2620,6 +2620,19 @@ Adam chose "open ground": for people and for carrying, the whole piazza is groun
   cut off); `households_test.gd` check 3 rewritten (a lane within 30 m that does not join yours is now walked to
   over open ground at the off-lane rate; one further than 30 m is still out of reach).
 
+## v1.226 · See live fish happen (16 Dec 2026; live goods plan, L5; behind the live fish switch)
+- **What you see (with Live fish on, Test tools):** show fish on the map (right-click it on the top bar). Each load on its
+  way is a plain block with the fish picture and its number on the same badge as the marks, just above and beside it,
+  moving along the lane; someone walking back empty has none. Loads close together going the same way share one badge
+  with the sum. A shopper walking a fish home shows a 1 only when the camera is close or the mouse is on them.
+- **The marks say what is true now:** where each boat landed, each store house and each stall show the fish there at
+  this moment, every five game minutes; the food panel's fish number is live too. The same fish never shows in two places.
+- **A family's card** says how many meals of fish are in its larder and where its last meal came from.
+- **Drawing:** `scripts/live_view.gd` (class `LiveView`), numbers in `data/live_view.json`.
+- **Test:** `--play --freshstart --freshquiet --l5test` under xvfb (185 looks through a day: the marks always matched the
+  fish truly there; pictures of a load leaving the boat, a load leaving for the stall, and the stall going up).
+- **Not done:** the Production screen's fish graph still shows the daily sum; carriers are plain blocks.
+
 ## v1.225 · Calm water behind breakwalls (16 Dec 2026; live goods plan, W1)
 Adam chose it: water behind a breakwall is calm, and boats in calm water unload faster, so a breakwall is worth its stone.
 - **What counts as calm:** from a boat's spot the game looks out in 24 directions as far as 90 m. A direction that meets

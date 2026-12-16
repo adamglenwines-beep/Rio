@@ -335,7 +335,7 @@ useful by themselves.
   - *Done when* a test shows the same berth open, half sheltered and calm as a wall is drawn, with the unloading time of
     a fishing boat and a trading boat in each, and it survives a save and load; and a picture shows the tint.
 
-- [ ] **L5 · See it happen** (still behind the switch)
+- [x] **L5 · See it happen** (still behind the switch) [part: the Production screen's fish graph still shows the daily sum; no picture of a store house filling, as no store takes fish in the test town]
   - While fish is shown on the map, each load on its way has the fish picture and its number above the carrier, and
     they move together along the lane. Someone walking back empty has no number.
   - **The number on a moving load is a full-size badge** (Adam's own picture, 16 Dec:

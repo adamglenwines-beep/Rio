@@ -294,6 +294,18 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 		pl.name = "BoatParks"
 		if Calm.on() and pk.has("calm"):                       # W1
 			_wrap(_label(box, Calm.words(str(pk.calm)), "text")).name = "CalmWater"
+	# --- L5: with live fish, the larder of the family and its last meal
+	if LiveFish.on() and LiveFish.towns.has(tid):
+		var LT: Dictionary = LiveFish.towns[tid]
+		var lw: Dictionary = LiveFish.cfg.words
+		var nl := 0
+		var had := false
+		for f in maxi(1, homes):
+			nl += LiveFish._larder_n(LT, "%s/%d" % [id, f])
+			had = had or (LT.get("fed", {}) as Dictionary).has("%s/%d" % [id, f])
+		var lt := str(lw.larder) % [nl, "" if nl == 1 else "s"]
+		lt += "\n" + str(lw.last_meal) % (str(lw.source) if had else str(lw.no_fish))
+		_wrap(_label(box, lt, "text")).name = "Larder"
 	# --- U1: being made bigger
 	if BuildingWorks.has(id):
 		var bw := _wrap(_label(box, BuildingWorks.words(id), "good"))

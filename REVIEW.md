@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.226 | See live fish happen | With Live fish on (Test tools), right-click fish: loads move along the lanes with their badge; the marks count what is there now. Pictures from a scripted day (`--l5test`). | `docs/progress/live-goods/L5-*.png` |
 | v1.225 | Calm water | **Reached through the real menu by input events** (`--w1test`: Build, Harbour, Breakwall, three clicks): the water the wall would calm is tinted as you draw. Click a dock: its card says calm, half sheltered or open water. | `docs/progress/live-goods/W1-tint.png` |
 | v1.224 | The harbour matters | With Live fish on (Test tools): click a fishing house: its card says where its boat parks and how long the catch takes. A second pier was built beside the first in a scripted game (`--l3test`), not by clicks. | `docs/progress/live-goods/L3-two-piers.png` |
 | v1.223 | Live fish: the rules (switched off) | Nothing changes in the game: the switch is off. To try it: Test tools, "Live fish: off" to on. Checked by rule tests and a scripted game (`--l2check`), not by clicks. | (none: L5 shows it) |
@@ -212,6 +213,17 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.226 · See live fish happen (with live fish on)
+![a load leaves the boat](docs/progress/live-goods/L5-1-a-load-leaves-the-boat.png)
+![a load leaves for the stall](docs/progress/live-goods/L5-3-a-load-leaves-for-the-stall.png)
+- **What changed:** loads carry a full-size badge along the lanes; the marks count the fish there at this moment.
+- **Claude's read:** the numbers always add up. In the test town the catch goes from the berths straight to the stalls
+  (Porto Vecchio's fish is not stored), so there is no picture of a store house filling. Carriers are plain blocks and
+  sit under the houses' eaves in places; the badges float clear.
+- **Only you can judge:** badge size and placement, and whether shoppers should show more.
+- **Off:** Live fish off (the default) shows nothing new.
+- **Verdict:**
 
 ## v1.225 · Calm water behind breakwalls
 ![tint](docs/progress/live-goods/W1-tint.png)

@@ -18,6 +18,8 @@ var _edge_mat: StandardMaterial3D
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
 	var sig := "%s|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today]
+	if Track.good == "fish" and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
+		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
 		return
 	if Track.good != "" and _wait > 0.0 and _sig.begins_with(Track.good + "|%d|" % Track.version):

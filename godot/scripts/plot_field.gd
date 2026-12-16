@@ -252,6 +252,10 @@ func _ready() -> void:
 	movers.name = "Movers"
 	movers.field = self
 	add_child(movers)
+	live_view = LiveView.new()                                 # L5: live fish loads on the move
+	live_view.name = "LiveLoads"
+	live_view.field = self
+	add_child(live_view)
 	track_view = TrackView.new()                               # plan T3
 	track_view.name = "Track"
 	track_view.field = self
@@ -4216,6 +4220,12 @@ func food_panel_lines(tid: int) -> Array:
 		if g == "about" or not Records.is_food(str(g)):
 			continue
 		var n := int(now.get(str(g), 0)) + (int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else 0)
+		if str(g) == "fish" and Play.on and LiveFish.on() and LiveFish.towns.has(tid):   # L5: the fish in the town's stores and on its stalls now
+			n = 0
+			var LT: Dictionary = LiveFish.towns[tid]
+			for pk in LT.places:
+				if str(pk).begins_with("store:") or str(pk).begins_with("stall:"):
+					n += LiveFish.held(LT, str(pk))
 		if n > 0:
 			Records.foods_seen[str(g)] = true
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
@@ -4333,6 +4343,8 @@ func track_facts(tid: int, key: String) -> Dictionary:
 		for pp in promised_places(tid):
 			if int(pp.cost.get(key, 0)) > 0:
 				F.sites.append({"at": pp.at, "n": int(pp.cost[key])})
+	if Play.on and LiveFish.on() and key == "fish" and LiveFish.towns.has(tid):   # L5: live fish: the numbers are what is there now
+		_live_marks(F, tid)
 	Routes.ready()
 	for r in Routes.list:                                     # the routes that carry it from here, by sea or by land
 		if int(r.from) != tid or str(r.good) != key or int(r.get("last", 0)) <= 0:
@@ -6887,6 +6899,7 @@ var mat_btn: Button
 var lanes_plain := false                    # follow-on C: Test tools, every lane cobbled as before (flag --plainlanes)
 var surf_btn: Button
 var track_view: TrackView                   # plan T3: a tracked good's marks and lines
+var live_view: LiveView                     # L5
 var track_tick := 0                         # goes up when the town's day was worked out again
 var movers: MoversView                      # follow-on D: placeholder movers (Menu: Movers)
 var map_icon_query := Callable()            # overnight 5: (screen spot) -> the name of the map icon there (main.gd)
@@ -9051,6 +9064,36 @@ func town_calm(tid: int) -> String:
 		return "open"
 	var L := Piers.line_of(d, dock_length() - Piers.head())
 	return calm_at((L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + float(harbour_cfg().berths.off)))
+
+
+## L5 (v1.226): with live fish, the fish marks are the fish there at this moment: where each boat landed, each store
+## house and each stall; the day's sum's words stay on the cards.
+func _live_marks(F: Dictionary, tid: int) -> void:
+	var T: Dictionary = LiveFish.towns[tid]
+	var live_stalls := []
+	for st in F.stalls:
+		var n := 0
+		for i in services.size():
+			if (services[i].at as Vector2).distance_to(st.at) < 0.5:
+				n = LiveFish.held(T, "stall:%d" % i)
+		live_stalls.append({"at": st.at, "stock": n, "sold": 0})
+	F.stalls = live_stalls
+	var live_stores := []
+	for i in services.size():
+		var k := "store:%d" % i
+		if T.places.has(k) or (T.plan.get("places", []) as Array).has(k):
+			live_stores.append({"at": services[i].at, "n": LiveFish.held(T, k)})
+	F.stores = live_stores
+	for L in T.plan.get("landings", []):
+		var n := LiveFish.held(T, "land:" + str(L.house))
+		if n > 0:
+			F.stores.append({"at": L.at, "n": n})
+		if (T.stuck as Dictionary).has("land:" + str(L.house)):
+			F.idle.append({"at": L.at, "reason": "no_way", "n": n, "soft": false})
+	var keep := []
+	for h in F.hauls:                                         # the arrows stay; the day's trips are drawn from the live plan
+		keep.append(h)
+	F.hauls = keep
 
 
 ## L3 (v1.224): the spots a fishing house's boat may park at, and the quickest of them to the drop-off: anchored off

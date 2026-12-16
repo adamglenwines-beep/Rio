@@ -1,0 +1,184 @@
+class_name LiveView
+extends Node3D
+## Live goods plan L5 (v1.226): see the live fish happen. While fish is shown on the map (and live fish is on), every
+## load on its way is a plain block (the carrier) with the fish picture and its number on a badge just above it,
+## moving along the lane with it; someone walking back empty has none. A shopper walking a fish home shows its badge
+## only when the camera is close or the mouse is on it, so dozens of them do not hide the big loads. Badges that
+## would sit on one another going the same way are joined into one with the sum. LiveFish has the rules; this only
+## draws what it says. Numbers in data/live_view.json.
+
+var field: PlotField
+var _nodes := {}                       # load id -> {"root", "label", "box"}
+var _paths := {}                       # "from>to" -> PackedVector2Array along the lanes
+var cfg := {}
+var shown := 0                         # badges on screen last frame (for tests)
+var last := []                         # [{at, n, who}] drawn last frame (for tests)
+
+
+func _ready() -> void:
+	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/live_view.json"))
+
+
+## Where a place key of LiveFish stands on the map.
+func spot_of(key: String, T: Dictionary):
+	var kind := key.get_slice(":", 0)
+	var rest := key.substr(kind.length() + 1)
+	match kind:
+		"store", "stall":
+			var i := int(rest)
+			return field.services[i].at if i >= 0 and i < field.services.size() else null
+		"land":
+			for L in T.get("plan", {}).get("landings", []):
+				if str(L.house) == rest:
+					return L.at
+		"home":
+			var hid := rest.get_slice("/", 0)
+			for h in field.plots.houses:
+				if str(h.get("kind", "")) != "annex" and field.house_id(h) == hid:
+					return h.m
+	return null
+
+
+## Where a load is now and how far along: {"at": Vector2, "y"} or {} when it cannot be placed.
+func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
+	var a = spot_of(str(ld.from), T)
+	var b = spot_of(str(ld.to), T)
+	if a == null or b == null:
+		return {}
+	var key := "%s>%s" % [str((a as Vector2).round()), str((b as Vector2).round())]
+	if not _paths.has(key):
+		_paths[key] = field.track_way(a, b)
+	var p: PackedVector2Array = _paths[key]
+	var leg := maxf(0.0001, float(ld.arrive) - float(ld.left))
+	var u := clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
+	if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
+		u = clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
+	var at: Vector2 = BoatRoutes.along(p, u).at if p.size() >= 2 else (a as Vector2).lerp(b, u)
+	return {"at": at}
+
+
+func _process(_delta: float) -> void:
+	var want := Play.on and LiveFish.on() and Track.good == "fish" and Track.on()
+	if not want:
+		if not _nodes.is_empty():
+			for k in _nodes:
+				_nodes[k].root.queue_free()
+			_nodes = {}
+		shown = 0
+		last = []
+		return
+	var hour := field.live_hour()
+	var cam := get_viewport().get_camera_3d()
+	var seen := {}
+	var items := []
+	for tid in LiveFish.towns:
+		var T: Dictionary = LiveFish.towns[tid]
+		for ld in T.get("loads", []):
+			var n := int(ld.get("n", 0))
+			if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
+				n = 0                                           # walking to the stall empty-handed
+			var w := where_load(ld, T, hour)
+			if w.is_empty():
+				continue
+			items.append({"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to)})
+	var joined := []                                          # loads close together going the same way: one badge, the sum
+	for it in items:
+		var put := false
+		for j in joined:
+			if str(j.to) == str(it.to) and (j.at as Vector2).distance_to(it.at) < float(cfg.join_m) and str(j.who) != "shopper" and str(it.who) != "shopper":
+				j.n = int(j.n) + int(it.n)
+				j.ids.append(it.id)
+				put = true
+				break
+		if not put:
+			var c: Dictionary = it.duplicate()
+			c["ids"] = [it.id]
+			joined.append(c)
+	shown = 0
+	last = []
+	for it in joined:
+		var k := str(it.ids[0])
+		seen[k] = true
+		var node: Dictionary = _nodes.get(k, {})
+		if node.is_empty():
+			node = _make(str(it.who))
+			_nodes[k] = node
+		var at: Vector2 = it.at
+		var y := maxf(0.0, PlotField.height(at.x, at.y))
+		node.root.position = Vector3(at.x, y, at.y)
+		var show_badge := int(it.n) > 0
+		if show_badge and str(it.who) == "shopper" and cam != null:   # a shopper's badge only when close or under the mouse
+			var close := cam.global_position.distance_to(node.root.position) < float(cfg.shopper_close_m)
+			var under := get_viewport().get_mouse_position().distance_to(cam.unproject_position(node.root.position)) < float(cfg.hover_px)
+			show_badge = close or under
+		node.badge.visible = show_badge
+		if show_badge:
+			node.label.text = str(int(it.n))
+			shown += 1
+		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
+	for k in _nodes.keys():
+		if not seen.has(k):
+			_nodes[k].root.queue_free()
+			_nodes.erase(k)
+
+
+func _make(who: String) -> Dictionary:
+	var root := Node3D.new()
+	add_child(root)
+	var box := MeshInstance3D.new()                           # a plain block for the carrier, for now
+	var bm := BoxMesh.new()
+	var sz: Array = cfg.blocks.get(who, cfg.blocks.person)
+	bm.size = Vector3(float(sz[0]), float(sz[1]), float(sz[2]))
+	box.mesh = bm
+	box.position.y = float(sz[1]) * 0.5
+	var mat := StandardMaterial3D.new()
+	var c: Array = cfg.colours.get(who, cfg.colours.person)
+	mat.albedo_color = Color(c[0], c[1], c[2])
+	box.material_override = mat
+	root.add_child(box)
+	var badge := Node3D.new()                                 # the same badge as the marks: the picture on a pale tile, the number on a dark box
+	badge.position = Vector3(0, float(cfg.badge_above), 0)
+	root.add_child(badge)
+	var C: Dictionary = Track.cfg
+	var B: Dictionary = C.badge
+	var unit := float(C.unit)
+	var tile := float(B.tile)
+	var bh := float(B.box_h)
+	var bw := float(B.pad) * 2.0 + float(B.digit) * 2.0
+	var wide := tile + float(B.gap) + bw
+	var tile_x := -wide * 0.5 + tile * 0.5 + float(cfg.badge_beside)
+	var box_x := wide * 0.5 - bw * 0.5 + float(cfg.badge_beside)
+	badge.add_child(_sprite(TrackView._rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), unit, Vector2(tile_x, 0), 6))
+	var pic := GameUI.icon(Track.icon_of("fish"))
+	if pic != null:
+		badge.add_child(_sprite(pic, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7))
+	badge.add_child(_sprite(TrackView._rounded(int(bw), int(bh), int(B.radius), _col(C.colours.box), _col(C.colours.box)), unit, Vector2(box_x, 0), 7))
+	var lb := Label3D.new()
+	lb.font = TrackView._bold()
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.fixed_size = true
+	lb.no_depth_test = true
+	lb.render_priority = 9
+	lb.pixel_size = unit
+	lb.font_size = int(B.font)
+	lb.outline_size = 0
+	lb.modulate = _col(C.colours.number)
+	lb.offset = Vector2(box_x, 0)
+	badge.add_child(lb)
+	return {"root": root, "badge": badge, "label": lb, "box": box}
+
+
+func _sprite(tex: Texture2D, px: float, off: Vector2, prio: int) -> Sprite3D:
+	var sp := Sprite3D.new()
+	sp.texture = tex
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.fixed_size = true
+	sp.no_depth_test = true
+	sp.render_priority = prio
+	sp.pixel_size = px
+	sp.offset = off * float(Track.cfg.unit) / px
+	return sp
+
+
+func _col(a: Array) -> Color:
+	return Color(a[0], a[1], a[2], a[3] if a.size() > 3 else 1.0)

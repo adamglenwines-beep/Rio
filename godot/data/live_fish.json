@@ -16,6 +16,7 @@
  "step_h": 0.0833333,
  "words": {
   "source": "fish from the larder",
+  "no_fish": "no fish",
   "parking": {"anchor": "at anchor off the house (the catch is rowed ashore)", "ramp": "on its boat ramp", "berth": "at a berth on the dock or pier", "line": "Its boat parks %s; the catch reaches the drop-off in about %d minutes."},
   "no_way": "Stuck: no way by lane from where the boat lands to the store house or stall",
   "switch": "Live fish",
