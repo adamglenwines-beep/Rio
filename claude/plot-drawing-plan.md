@@ -90,7 +90,7 @@ Then anything Adam has added under "Also in this run".
     v1.230 (list any that differ and why); houses on a bend, a slope and a piazza edge stay inside their zones; and pictures
     put Suggest plots and the drawn zone side by side.
 
-- [ ] **D3 · The buttons after the tick** (switch off)
+- [x] v1.233 **D3 · The buttons after the tick** (switch off)
   - Round buttons beside the zone, not on top of it: a big hammer and a big bin for **all** planned houses in every zone, plus and
     minus (one house more or fewer in this zone, reusing the `recut_plan` limits), and rotate (the next side to face).
   - Each planned house has a small hammer with a small bin under it. The bin returns the land as if no plot had been there,

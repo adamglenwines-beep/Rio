@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.233 | Draw plots: the buttons by a zone (switch off) | Pick a ticked zone: big hammer and bin for all planned houses, plus, minus, rotate; small hammer and bin on each house. **By real clicks** (`--drawtest`), with a save and load in the middle. | `docs/progress/plot-drawing/D3-review.jpg` |
 | v1.232 | Draw plots: houses in the zone (switch off) | With the switch on: draw a zone along a lane, tick: the game's own planner fills it, the same houses Suggest plots gives there. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
 | v1.231 | Draw plots: drawing a zone (switch off) | Test tools, "Draw plots: off" to on, then the new Plots button: click points round ground, the tick. Snaps to lane edges and house corners; X off/on; pull dots and lines; Ctrl+Z/Y. No houses yet (D2). **Reached by real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D1-review.jpg` |
 | v1.229 | Arrows like the agreed picture | Right-click fish (or clay, stone) on the top bar and compare with the target. Pictures from a scripted game (`--arrowshots`). | `docs/progress/live-goods/L1c-side-by-side.jpg` |
@@ -218,6 +219,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.233 · Draw plots: the buttons by a zone (switch off)
+![small buttons, then approved](docs/progress/plot-drawing/D3-review.jpg)
+- **What changed:** beside a picked zone: big hammer (approve every planned house), big bin, plus, minus, rotate. On each
+  house a small hammer and bin. Approving or taking away one house fixes the rest of its zone as it stands.
+- **Claude's read:** every button works by real clicks and undo goes back over all of it; pulling a corner leaves the
+  houses where they are. The small buttons are crowded on narrow houses.
+- **Only you can judge:** are the buttons where you expect them, and big enough?
+- **Off:** it is off; Test tools, "Draw plots".
+- **Verdict:**
 
 ## v1.232 · Draw plots: houses in the zone (switch off)
 ![Suggest plots and the drawn zone](docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg)

@@ -13024,6 +13024,14 @@ func _zd_drop() -> void:
 	_zd_changed()
 
 
+## How much of an outline (m2) lies outside a zone's ground.
+func _zd_outside(hp: PackedVector2Array, zp: PackedVector2Array) -> float:
+	var inside := 0.0
+	for piece in Geometry2D.intersect_polygons(hp, zp):
+		inside += absf(PlotDraw._area(piece))
+	return maxf(0.0, absf(PlotDraw._area(hp)) - inside)
+
+
 ## A ticked zone's dots were pulled: its free ground is cut again from its points (the piece where it was).
 func zd_reshape(zid: int) -> void:
 	var z: Dictionary = PlotDraw.zones[zid]
@@ -13048,6 +13056,7 @@ func zd_reshape(zid: int) -> void:
 		if PlotDraw.inside(pc.poly, pc.holes, z.at):
 			best = pc
 			break
+	var old_poly: PackedVector2Array = z.poly
 	z.poly = best.poly
 	z.holes = best.holes
 	z.at = best.at
@@ -13057,8 +13066,9 @@ func zd_reshape(zid: int) -> void:
 	var saved_zones := plots.zones
 	plots.zones = [{"poly": z.poly, "holes": z.holes}]
 	var keep := {}
-	for pid in z.houses:                                      # D3: the houses that still fit stay exactly as they are
-		if plots.in_zones(z.houses[pid].poly):
+	for pid in z.houses:                                      # D3: the houses that still fit stay exactly as they are: no more of
+		var hp := PackedVector2Array(z.houses[pid].poly)      # one stands outside the new outline than stood outside the old
+		if plots.in_zones(z.houses[pid].poly) or _zd_outside(hp, z.poly) <= _zd_outside(hp, old_poly) + 0.05:
 			keep[pid] = z.houses[pid]
 	plots.zones = saved_zones
 	z.wedges = (z.wedges as Array).filter(func(w):
@@ -13195,6 +13205,7 @@ func zd_faces(z: Dictionary) -> Array:
 func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	var z: Dictionary = PlotDraw.zones[zid]
 	z.houses = keep
+	z["planning"] = true
 	var faces := zd_faces(z)
 	var face: Dictionary = faces[int(z.face) % faces.size()] if not faces.is_empty() else {}
 	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": face}]
@@ -13253,6 +13264,7 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
 		if Geometry2D.is_point_in_polygon(c, z.poly):
 			z.wedges.append(q)
+	z.erase("planning")
 	z["why"] = "" if n > 0 else Suggest.why_none(dry, steep)
 	if not keep.is_empty() or n > 0:
 		z["had"] = true

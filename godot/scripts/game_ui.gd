@@ -1588,5 +1588,36 @@ func _zone_build(what: String) -> void:
 
 ## D3: the big hammer and bin (every planned house in every zone), more, fewer and rotate (this zone), and
 ## on each planned house a small hammer with a small bin under it.
-func _zone_build_zone(_clay: Color, _dark: Color) -> void:
-	pass                                                      # D3 brings the buttons by a ticked zone
+func _zone_build_zone(clay: Color, dark: Color) -> void:
+	var rot := _round("Zone_rotate", "rotate", 44, dark, PlotDraw.say("rotate"), func():
+		field.zd_rotate()
+		update())
+	rot.disabled = not field.zd_can_rotate()
+	_zone_group["Zone_rotate"] = [rot, Vector2(-100, -25)]
+	var bin := _round("Zone_bin_all", "bin", 60, dark, PlotDraw.say("bin_all"), func():
+		field.zd_bin_all()
+		update())
+	_zone_group["Zone_bin_all"] = [bin, Vector2(-100, 30)]
+	var ham := _round("Zone_hammer_all", "hammer", 60, clay, PlotDraw.say("hammer_all"), func():
+		field.zd_approve_all()
+		update())
+	_zone_group["Zone_hammer_all"] = [ham, Vector2(-30, 0)]
+	for g in [["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
+		var step := int(g[2])
+		var why: String = field.zd_more_why(step)
+		var b := _round(str(g[0]), str(g[1]), 44, dark, PlotDraw.say(str(g[4])) + ("" if why == "" else " (" + why + ")"), func():
+			field.zd_more(step)
+			update())
+		b.disabled = why != ""
+		_zone_group[str(g[0])] = [b, g[3]]
+	for h in field._zd_list(-1):
+		var pid := str(h.pid)
+		var hb := _round("ZH_hammer_" + pid.replace(":", "_"), "hammer", 26, clay, PlotDraw.say("hammer_one"), func():
+			field.zd_approve_one(pid)
+			update())
+		var bb := _round("ZH_bin_" + pid.replace(":", "_"), "bin", 26, dark, PlotDraw.say("bin_one"), func():
+			field.zd_bin_one(pid)
+			update())
+		hb.visible = false
+		bb.visible = false
+		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})

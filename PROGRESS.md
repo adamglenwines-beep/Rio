@@ -4145,3 +4145,17 @@ new branches are not allowed from here), not `run/draw-D1`.
   software renderer shares the machine. Cloud numbers.
 - **Worse / weak:** a zone along a short piazza edge got only one house (the piazza's own row rules). The round buttons
   by a ticked zone come in D3; until then planned houses are approved with the Approve plots brush.
+
+### v1.233 · Draw plots: the buttons by a zone (D3; switch off)
+- **What:** the round buttons by a ticked zone and on each planned house (README, v1.233).
+- **Decided without asking:** small per-house buttons hide under 34 screen points; undo steps are not saved with the
+  game (after a load, undo reaches back to the load); plus and minus work on the zone's longest run that allows it;
+  a zone whose houses have all been approved or taken away is forgotten; a click on a zone's house picks the zone up.
+- **Checked:** by real clicks (`--drawtest --drawfrom=D2`): PASS. Minus 5 to 4, plus back to 5 (127 ms); a corner pulled
+  outwards keeps all 5 houses exactly where they were (re-planning 357 ms); Ctrl+Z back to the start and Ctrl+Y again;
+  save and load: the same zones and houses; small hammer approves one (zone fixed), small bin takes one away, plus
+  greyed out on the fixed zone; big bin 7 to 0, Ctrl+Z 7, big hammer approves the 7; Ctrl+Z back to just after the load.
+  Rule tests pass. Rotate is checked in D4's zone (these zones have one side to face).
+- **Mended on the way:** pulling a corner moved one house planned by Plus (its front stood a little into the lane edge's
+  margin): a house now stays unless more of it would lie outside the new outline than before.
+- **Worse / weak:** the per-house buttons are small (26 points) and crowd narrow houses when zoomed in only a little.

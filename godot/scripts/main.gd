@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.232 · Draw plots: houses in the zone (switch off)"
+const VERSION := "v1.233 · Draw plots: the buttons by a zone (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -15560,6 +15560,10 @@ func _pd_test(dir: String) -> void:
 		print("Draw time: tick %d ms; parts %s; %d obstacles, %d rings, %d points in the outline" % [Time.get_ticks_msec() - tt, str(field.zd_ms), field.zd_obstacles().size(), field.zd_rings().size(), PlotDraw.zones[PlotDraw.zones.keys()[0]].poly.size() if not PlotDraw.zones.is_empty() else 0])
 		get_tree().quit()
 		return
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawfrom=D4"):
+		var ok4 := await _pd_d4(dir, say)
+		_pd_end(out, ok4)
+		return
 	if " ".join(OS.get_cmdline_user_args()).contains("--drawfrom=D2"):
 		await _pd_d2(dir, say)
 		Engine.set_meta("pd_ok", ok and bool(Engine.get_meta("pd_ok2", false)))
@@ -16213,28 +16217,34 @@ func _pd_d4(dir: String, say: Callable) -> bool:
 	for li in field.plots.lines.size():
 		var pts: PackedVector2Array = field.plots.lines[li].pts
 		var nrm: PackedVector2Array = field.plots.lines[li].nrm
-		for k in range(0, pts.size(), 10):
-			for sd in [1.0, -1.0]:
-				var c: Vector2 = pts[k] + nrm[k] * sd * (hw + 22.0)
+		for k in range(0, pts.size(), 6):
+			for sd_off in [[1.0, 14.0], [-1.0, 14.0], [1.0, 19.0], [-1.0, 19.0], [1.0, 26.0], [-1.0, 26.0], [1.0, 34.0], [-1.0, 34.0]]:
+				var sd: float = sd_off[0]
+				var c: Vector2 = pts[k] + nrm[k] * sd * (hw + float(sd_off[1]))
 				var t := Vector2(-nrm[k].y, nrm[k].x)
 				var free := true
 				for u in [-12.0, -6.0, 0.0, 6.0, 12.0]:
 					for v in [-7.0, 0.0, 7.0]:
 						var q: Vector2 = c + t * u + nrm[k] * sd * v
-						if not _pd_free(q, 1.0) or field.plots.lane_dist(q) < 10.0 or field.zd_zone_under(q) >= 0:
+						if not _pd_free(q, 0.5) or field.plots.lane_dist(q) < 6.0 or field.zd_zone_under(q) >= 0:
 							free = false
+				_pd_dbg["d4_tried"] = int(_pd_dbg.get("d4_tried", 0)) + 1
 				if not free:
 					continue
+				_pd_dbg["d4_free"] = int(_pd_dbg.get("d4_free", 0)) + 1
 				var eff := float(field.water_efforts([{"at": pts[k], "y": field.lane_y_at(pts[k]), "town": tid}])[0])
 				var g := Vector2(field.height(c.x + 3, c.y) - field.height(c.x - 3, c.y), field.height(c.x, c.y + 3) - field.height(c.x, c.y - 3)).length() / 6.0
 				var score := eff + g * 300.0
-				if eff < reach * 0.7 and g < 0.14 and score < best:
+				if eff < reach * 0.95:
+					_pd_dbg["d4_water"] = int(_pd_dbg.get("d4_water", 0)) + 1
+					_pd_dbg["d4_gmin"] = minf(float(_pd_dbg.get("d4_gmin", 9.0)), g)
+				if eff < reach * 0.95 and g < 0.3 and score < best:
 					best = score
 					spot = c
 					dirv = t
 					Engine.set_meta("pd_d4_lane", [pts[k], nrm[k] * sd])
 	if spot == Vector2.ZERO:
-		say.call("D4: NO open ground away from the roads")
+		say.call("D4: NO open ground away from the roads " + str(_pd_dbg))
 		return false
 	var lane_m: Array = Engine.get_meta("pd_d4_lane")
 	var lane_p: Vector2 = lane_m[0]
@@ -16291,10 +16301,13 @@ func _pd_d4(dir: String, say: Callable) -> bool:
 	await _wl_tool("draw")
 	await _in_look(spot, 120.0)
 	var np: int = field.plots.paths.size()
-	for q in [start, r1, mid, r2]:
+	var r0: Vector2 = r2 if start.distance_to(r2) < start.distance_to(r1) else r1   # from the main road to the nearer end of the front, then along it
+	var r3: Vector2 = r1 if r0 == r2 else r2
+	for q in [start, r0, r3]:
 		await _in_click(_in_at(q))
 	var t0 := Time.get_ticks_msec()
 	await _in_key(KEY_ENTER)
+	var road_note: String = field.note
 	for fr in 6:
 		await get_tree().process_frame
 	await _in_key(KEY_ESCAPE)
@@ -16319,7 +16332,7 @@ func _pd_d4(dir: String, say: Callable) -> bool:
 		hs.append_array(_pd_houses_of(zid))
 	var reached := hs.filter(func(h): return bool(h.get("road", true))).size()
 	var turned := hs.filter(func(h): return bool(h.get("turned", false))).size()
-	say.call("D4: a road drawn by clicks straight through the zone's middle: drawn %s; planned houses it runs over: %d; of %d planned houses %d now reached by it (%d turned their door to it)" % ["yes" if drawn else "NO", cut, hs.size(), reached, turned])
+	say.call("D4: a road drawn by clicks from the main road past the zone to the houses' fronts ('%s'): drawn %s; planned houses it runs over: %d; of %d planned houses %d now reached by it (%d turned their door to it)" % [road_note, "yes" if drawn else "NO", cut, hs.size(), reached, turned])
 	ok = ok and drawn and cut == 0 and reached > 0
 	await _pd_view(spot, 55.0, -70.0)
 	await _pd_shot(dir, "D4-2-road-round")

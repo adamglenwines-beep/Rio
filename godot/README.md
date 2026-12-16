@@ -4512,3 +4512,23 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   gives 7 houses, the drawn zone the same 7 at the same spots, all inside. A bend (3 houses), a piazza edge (1) and a 44%
   slope (5): all inside their zones. Pictures `docs/progress/plot-drawing/D2-*.jpg`.
 - **Tick time** (cloud, headless): 0.31 s for a five-point zone with three houses (0.5 to 0.7 s inside the picture runs).
+
+## v1.233 · Draw plots: the buttons by a zone (16 Dec 2026; plot drawing plan, D3; the switch is off)
+- **Round buttons beside a ticked zone** (never on it): the big **hammer** approves every planned house in every zone,
+  the big **bin** takes every planned house away; **plus** and **minus** cut the longest run of the picked zone into one
+  house more or fewer (Change plots' limits: 4.0 to 9.6 m wide), **rotate** makes its houses face the next side (every road
+  first, then each lane side or piazza edge along it in turn; greyed out when there is only one).
+- **On each planned house** a small hammer with a small bin under it. The bin gives the ground back as if no plot had been
+  there: it can be drawn on again. The small buttons hide when a house is under 34 screen points wide (zoomed far out).
+- **Locked:** once one house of a zone is approved or taken away on its own, the rest of that zone is fixed as it stands
+  (plus, minus, rotate and pulling its dots are refused, and the hint says so).
+- **Pulling a ticked zone's dots** cuts its ground again; every house stays exactly where it is unless more of it would
+  lie outside the new outline than before; only the free ground left is planned afresh.
+- **Clicking an older zone** (one of its houses, or the ground of a zone with no houses) picks it up again.
+- **Undo and redo** cover every step, approvals too (Ctrl+Z after the hammer takes the approval back). Undo steps are not
+  saved with the game (Claude's pick): after a load, undo goes back as far as the load.
+- **Saved:** zones and their planned houses are saved and come back the same.
+- **Test:** `--drawtest` (from D2 with `--drawfrom=D2`): two zones by real clicks: minus, plus, a corner pulled outwards,
+  Ctrl+Z back to the start and Ctrl+Y again, a save and a load, the small hammer, the small bin, the locked zone's greyed
+  plus, the big bin and Ctrl+Z, the big hammer, Ctrl+Z back to just after the load. Rotate is tested in D4's zone (the
+  first zones face one lane side only). Pictures `docs/progress/plot-drawing/D3-*.jpg`.

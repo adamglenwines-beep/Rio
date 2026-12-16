@@ -81,7 +81,7 @@ static func fixed_extra(stored: Dictionary) -> Array:
 			if stored.has(pid):
 				hs.erase(pid)
 				z["had"] = true
-		if hs.is_empty() and bool(z.get("had", false)):
+		if hs.is_empty() and bool(z.get("had", false)) and not bool(z.get("planning", false)):   # (a zone being planned again is empty for a moment)
 			zones.erase(zid)
 			if picked == int(zid):
 				picked = -1
