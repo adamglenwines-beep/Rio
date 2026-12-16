@@ -1586,6 +1586,7 @@ func _zone_build(what: String) -> void:
 		_zone_build_zone(clay, dark)
 
 
-## D3 fills this in.
+## D3: the big hammer and bin (every planned house in every zone), more, fewer and rotate (this zone), and
+## on each planned house a small hammer with a small bin under it.
 func _zone_build_zone(_clay: Color, _dark: Color) -> void:
-	pass
+	pass                                                      # D3 brings the buttons by a ticked zone

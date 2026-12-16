@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.231 · Draw plots: drawing a zone (switch off)"
+const VERSION := "v1.232 · Draw plots: houses in the zone (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -15429,6 +15429,8 @@ func _pd_new_road(turn: float, avoid := []) -> int:
 				continue
 			var d: Vector2 = (e - (end[1] as Vector2)).normalized()
 			var eff := float(field.water_efforts([{"at": e, "y": field.lane_y_at(e), "town": tid}])[0])
+			if OS.get_cmdline_user_args().has("--pdroaddbg"):
+				print("Draw dbg: end %s eff %.0f (reach %.0f)" % [str(e), eff, reach])
 			if eff > reach * 0.8:
 				continue
 			for sgn in [1.0, -1.0]:
@@ -15443,6 +15445,8 @@ func _pd_new_road(turn: float, avoid := []) -> int:
 						if not _pd_free(q + o, 0.5):
 							crowd += 1.0
 				var score := crowd * 30.0 + eff
+				if OS.get_cmdline_user_args().has("--pdroaddbg"):
+					print("Draw dbg:   turn %d dry %s crowd %.0f" % [int(sgn), str(dry), crowd])
 				if dry and score < best:
 					best = score
 					p0 = e
@@ -15515,6 +15519,12 @@ func _pd_bend(only := -1) -> Dictionary:
 
 
 func _pd_test(dir: String) -> void:
+	if Engine.has_meta("pd_stage") and not Engine.has_meta("pd_stage_on"):   # back from the load in the middle of D3
+		Engine.set_meta("pd_stage_on", true)
+		for fr in 10:
+			await get_tree().process_frame
+		await _pd_d3_after(dir)
+		return
 	if Engine.has_meta("pd_done"):
 		return
 	Engine.set_meta("pd_done", true)
@@ -15535,6 +15545,10 @@ func _pd_test(dir: String) -> void:
 	await _wl_tool("zone")
 	say.call("the plot button picked the tool: %s" % ("yes" if field.tool == "zone" else "NO (" + field.tool + ")"))
 	ok = ok and PlotDraw.on() and field.tool == "zone"
+	if OS.get_cmdline_user_args().has("--pdroaddbg"):
+		await _pd_new_road(0.0, [])
+		get_tree().quit()
+		return
 	if OS.get_cmdline_user_args().has("--pdtime"):           # timing only, no mouse: the tick's parts
 		var bd := _pd_bend()
 		field.set_tool("zone")
@@ -15546,6 +15560,14 @@ func _pd_test(dir: String) -> void:
 		print("Draw time: tick %d ms; parts %s; %d obstacles, %d rings, %d points in the outline" % [Time.get_ticks_msec() - tt, str(field.zd_ms), field.zd_obstacles().size(), field.zd_rings().size(), PlotDraw.zones[PlotDraw.zones.keys()[0]].poly.size() if not PlotDraw.zones.is_empty() else 0])
 		get_tree().quit()
 		return
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawfrom=D2"):
+		await _pd_d2(dir, say)
+		Engine.set_meta("pd_ok", ok and bool(Engine.get_meta("pd_ok2", false)))
+		if " ".join(OS.get_cmdline_user_args()).contains("--drawupto=D2"):
+			_pd_end(out, bool(Engine.get_meta("pd_ok")))
+			return
+		await _pd_d3(dir, say, out)
+		return
 	# D1 1: five points along a bend, the first three on the lane edge (a bending road drawn first, into open ground)
 	var road_li := -1
 	if not OS.get_cmdline_user_args().has("--pdnoroad"):
@@ -15553,6 +15575,9 @@ func _pd_test(dir: String) -> void:
 		say.call("a bending road drawn by clicks into open ground: %s" % ("yes" if road_li >= 0 else "NO"))
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--pdroadsave="):
+				var first: Array = field.plots.paths[-1].pts
+				var r2: int = await _pd_new_road(0.0, [first[0]])
+				print("Draw test: a second, straight road: %s" % ("yes" if r2 >= 0 else "NO"))
 				field.zd_switch(false)
 				SaveGame.save(field, a.trim_prefix("--pdroadsave="))
 				print("Draw test: saved with the road")
@@ -15726,8 +15751,16 @@ func _pd_test(dir: String) -> void:
 	if " ".join(OS.get_cmdline_user_args()).contains("--drawupto=D1"):
 		_pd_end(out, ok)
 		return
+	await _in_key(KEY_ESCAPE)
+	var nu1 := await _pd_undo_all()
+	say.call("D1 ends: Ctrl+Z %d times: every zone gone and nothing being drawn: %s" % [nu1, "yes" if PlotDraw.zones.is_empty() and PlotDraw.drawing.is_empty() else "NO"])
+	ok = ok and PlotDraw.zones.is_empty()
 	await _pd_d2(dir, say)
-	_pd_end(out, ok and bool(Engine.get_meta("pd_ok2", false)))
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawupto=D2"):
+		_pd_end(out, ok and bool(Engine.get_meta("pd_ok2", false)))
+		return
+	Engine.set_meta("pd_ok", ok and bool(Engine.get_meta("pd_ok2", false)))
+	await _pd_d3(dir, say, out)
 
 
 func _pd_end(out: PackedStringArray, ok: bool) -> void:
@@ -15759,7 +15792,11 @@ func _pd_inside(zids: Array) -> Array:
 
 
 ## A zone drawn by real clicks round the given spots, then the tick. Returns the new zone ids.
-func _pd_draw(spots: Array, look: Vector2, dist := 70.0) -> Array:
+func _pd_draw(spots: Array, look: Vector2, dist := 100.0) -> Array:
+	if field.tool != "zone":
+		await _wl_tool("zone")
+	if not PlotDraw.drawing.is_empty() or PlotDraw.picked >= 0:
+		await _in_key(KEY_ESCAPE)
 	await _pd_view(look, dist, -84.0)
 	var before := PlotDraw.zones.keys()
 	for q in spots:
@@ -15817,68 +15854,77 @@ func _pd_d2(dir: String, say: Callable) -> void:
 	var sd := float(pick.side)
 	var mid_i := pts.size() / 2
 	var look: Vector2 = pts[mid_i]
-	field.zd_switch(false)
-	Suggest.mode = "asked"
-	Suggest.reset()
-	field.refresh(true)
-	field.ask_click(pts[mid_i] + nrm[mid_i] * sd * (hw + 2.0))
-	var sug := []
-	for h in field._empty:
-		if str(h.get("kind", "")) != "annex" and not Play.is_approved(h):
-			sug.append(h)
-	await _pd_view(look, maxf(60.0, float(pick.len) * 0.9), -84.0)
-	field.set_tool("edit")
-	await _pd_shot(dir, "D2-1-suggest-plots")
-	var img_a := get_viewport().get_texture().get_image()
-	field.ask_clear()
-	field.set_tool("select")
-	# 2. the same side drawn as a zone, the switch on
-	field.zd_switch(true)
-	await _wl_tool("zone")
-	var spots := []
-	var n := pts.size()
-	var cnt := maxi(3, int(float(pick.len) / 12.0))
-	for k in cnt + 1:
-		var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
-		spots.append(pts[i] + nrm[i] * sd * (hw + 0.3))
-	for k in range(cnt, -1, -1):
-		var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
-		spots.append(pts[i] + nrm[i] * sd * (hw + 16.0))
-	var t0 := Time.get_ticks_msec()
-	var zids := await _pd_draw(spots, look, maxf(60.0, float(pick.len) * 0.9))
-	var tick_ms: int = int(field.zd_ms.get("tick", -1))
-	var got: Array = field._zd_list(-1)
-	await _pd_shot(dir, "D2-2-drawn-zone")
-	var img_b := get_viewport().get_texture().get_image()
-	_pd_pair(dir, img_a, img_b, "D2-side-by-side-suggest-and-drawn")
-	var sm: Array = sug.map(func(h): return (h.m as Vector2))
-	var gm: Array = got.map(func(h): return (h.m as Vector2))
-	var same := 0
-	var differ := []
-	for q in gm:
-		var best := INF
-		for r in sm:
-			best = minf(best, (q as Vector2).distance_to(r))
-		if best < 0.3:
-			same += 1
-		else:
-			differ.append("drawn house at %s (nearest suggested %.1f m away)" % [str((q as Vector2).snapped(Vector2(0.1, 0.1))), best])
-	for r in sm:
-		var best := INF
+	if OS.get_cmdline_user_args().has("--pdskipside"):
+		say.call("D2: (the lane side check skipped)")
+		await _wl_tool("zone")
+	else:
+		field.zd_switch(false)
+		Suggest.mode = "asked"
+		Suggest.reset()
+		field.refresh(true)
+		field.ask_click(pts[mid_i] + nrm[mid_i] * sd * (hw + 2.0))
+		var sug := []
+		for h in field._empty:
+			if str(h.get("kind", "")) != "annex" and not Play.is_approved(h):
+				sug.append(h)
+		await _pd_view(look, maxf(60.0, float(pick.len) * 0.9), -84.0)
+		field.set_tool("edit")
+		await _pd_shot(dir, "D2-1-suggest-plots")
+		var img_a := get_viewport().get_texture().get_image()
+		field.ask_clear()
+		field.set_tool("select")
+		# 2. the same side drawn as a zone, the switch on
+		field.zd_switch(true)
+		await _wl_tool("zone")
+		var spots := []
+		var n := pts.size()
+		var cnt := maxi(3, int(float(pick.len) / 12.0))
+		for k in cnt + 1:
+			var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
+			spots.append(pts[i] + nrm[i] * sd * (hw + 0.3))
+		for k in range(cnt, -1, -1):
+			var i := clampi(int(float(k) / cnt * (n - 1)), 0, n - 1)
+			spots.append(pts[i] + nrm[i] * sd * (hw + 16.0))
+		var t0 := Time.get_ticks_msec()
+		var zids := await _pd_draw(spots, look, maxf(60.0, float(pick.len) * 0.9))
+		var tick_ms: int = int(field.zd_ms.get("tick", -1))
+		var got: Array = field._zd_list(-1)
+		await _pd_shot(dir, "D2-2-drawn-zone")
+		var img_b := get_viewport().get_texture().get_image()
+		_pd_pair(dir, img_a, img_b, "D2-side-by-side-suggest-and-drawn")
+		var sm: Array = sug.map(func(h): return (h.m as Vector2))
+		var gm: Array = got.map(func(h): return (h.m as Vector2))
+		var same := 0
+		var differ := []
 		for q in gm:
-			best = minf(best, (q as Vector2).distance_to(r))
-		if best >= 0.3:
-			differ.append("suggested house at %s not drawn (nearest %.1f m away)" % [str((r as Vector2).snapped(Vector2(0.1, 0.1))), best])
-	var ins := _pd_inside(zids)
-	say.call("D2: one whole side of a lane (%.0f m): Suggest plots gave %d houses; the drawn zone (%d points, tick %d ms) %d; the same spots: %d; inside the zone: %d of %d" % [float(pick.len), sug.size(), spots.size(), tick_ms, got.size(), same, int(ins[0]) - int(ins[1]), int(ins[0])])
-	for dd in differ:
-		say.call("D2:   differs: " + dd)
-	ok = ok and got.size() > 0 and int(ins[1]) == 0 and same >= int(ceil(sug.size() * 0.6))
-	Engine.set_meta("pd_side_ms", tick_ms)
-	# 3. a bend, a slope and a piazza edge: inside their zones
+			var best := INF
+			for r in sm:
+				best = minf(best, (q as Vector2).distance_to(r))
+			if best < 0.3:
+				same += 1
+			else:
+				differ.append("drawn house at %s (nearest suggested %.1f m away)" % [str((q as Vector2).snapped(Vector2(0.1, 0.1))), best])
+		for r in sm:
+			var best := INF
+			for q in gm:
+				best = minf(best, (q as Vector2).distance_to(r))
+			if best >= 0.3:
+				differ.append("suggested house at %s not drawn (nearest %.1f m away)" % [str((r as Vector2).snapped(Vector2(0.1, 0.1))), best])
+		var ins := _pd_inside(zids)
+		say.call("D2: one whole side of a lane (%.0f m): Suggest plots gave %d houses; the drawn zone (%d points, tick %d ms) %d; the same spots: %d; inside the zone: %d of %d" % [float(pick.len), sug.size(), spots.size(), tick_ms, got.size(), same, int(ins[0]) - int(ins[1]), int(ins[0])])
+		for dd in differ:
+			say.call("D2:   differs: " + dd)
+		ok = ok and got.size() > 0 and int(ins[1]) == 0 and same >= int(ceil(sug.size() * 0.6))
+		Engine.set_meta("pd_side_ms", tick_ms)
+	# 3. a bend, a slope and a piazza edge: inside their zones (the side's zone is undone first: it lies on the same road)
+	await _in_key(KEY_ESCAPE)
+	await _pd_undo_all()
 	var bend := _pd_bend()
 	if not bend.is_empty():
-		var bz := await _pd_draw(bend.pts, bend.c, 60.0)
+		var bc2 := Vector2.ZERO
+		for q in bend.pts:
+			bc2 += q
+		var bz := await _pd_draw(bend.pts, bc2 / 5.0, 115.0)
 		var bi := _pd_inside(bz)
 		say.call("D2: a zone on a bend: %d houses, inside: %d; it says '%s'" % [int(bi[0]), int(bi[0]) - int(bi[1]), field.note])
 		ok = ok and int(bi[1]) == 0
@@ -15901,7 +15947,7 @@ func _pd_d2(dir: String, say: Callable) -> void:
 		var a: Vector2 = g[e0]
 		var b: Vector2 = g[(e0 + 1) % g.size()]
 		var out_d := ((a + b) * 0.5 - c).normalized()
-		var pz := await _pd_draw([a, b, b + out_d * 12.0, a + out_d * 12.0], (a + b) * 0.5, 55.0)
+		var pz := await _pd_draw([a, b, b + out_d * 12.0, a + out_d * 12.0], (a + b) * 0.5 + out_d * 6.0, 80.0)
 		var pi := _pd_inside(pz)
 		say.call("D2: a zone along a piazza edge (%.0f m): %d houses, inside: %d; it says '%s'" % [best_l, int(pi[0]), int(pi[0]) - int(pi[1]), field.note])
 		ok = ok and int(pi[1]) == 0
@@ -15929,16 +15975,374 @@ func _pd_d2(dir: String, say: Callable) -> void:
 		var s2 := float(m[2])
 		var k0 := maxi(0, k - 24)
 		var k1 := mini(p2.size() - 1, k + 24)
-		var sz := await _pd_draw([p2[k0] + n2[k0] * s2 * (hw + 0.3), p2[k] + n2[k] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 14.0), p2[k0] + n2[k0] * s2 * (hw + 14.0)], slope, 60.0)
+		var sz := await _pd_draw([p2[k0] + n2[k0] * s2 * (hw + 0.3), p2[k] + n2[k] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 0.3), p2[k1] + n2[k1] * s2 * (hw + 14.0), p2[k0] + n2[k0] * s2 * (hw + 14.0)], p2[k] + n2[k] * s2 * (hw + 7.0), 100.0)
 		var si := _pd_inside(sz)
 		say.call("D2: a zone on a slope of %.0f%%: %d houses, inside: %d; it says '%s'" % [sbest * 100.0, int(si[0]), int(si[0]) - int(si[1]), field.note])
 		ok = ok and int(si[1]) == 0
 		await _pd_view(slope, 50.0, -40.0)
 		await _pd_shot(dir, "D2-5-slope")
 	# 4. nothing fits: a small zone on open ground far from water or on steep ground says why
-	var tiny := await _pd_draw([look + nrm[mid_i] * sd * (hw + 40.0), look + nrm[mid_i] * sd * (hw + 43.0) + Vector2(3, 0), look + nrm[mid_i] * sd * (hw + 40.0) + Vector2(3, 3)], look + nrm[mid_i] * sd * (hw + 40.0), 60.0)
+	var tc: Vector2 = look + nrm[mid_i] * sd * (hw + 45.0)
+	var tiny := await _pd_draw([tc, tc + Vector2(5, 0), tc + Vector2(5, 4), tc + Vector2(0, 4)], tc, 80.0)
 	say.call("D2: a small zone away from every road: %d zone(s), it says '%s'" % [tiny.size(), field.note])
 	# the planned houses: plain plots with the front marked
 	await _pd_view(look, 35.0, -70.0)
 	await _pd_shot(dir, "D2-6-planned-close")
 	Engine.set_meta("pd_ok2", ok)
+
+
+## What the zones and approvals are now, as one string (to compare before and after).
+func _pd_sig() -> String:
+	var parts := []
+	var ids := PlotDraw.zones.keys()
+	ids.sort()
+	for zid in ids:
+		var z: Dictionary = PlotDraw.zones[zid]
+		var pids: Array = z.houses.keys()
+		pids.sort()
+		var hs := []
+		for pid in pids:
+			hs.append("%s@%s" % [pid, str((z.houses[pid].c as Vector2).snapped(Vector2(0.01, 0.01)))])
+		parts.append("%s[%d,%s,%s]{%s}" % [str(zid), int(z.face), str(z.locked), str(z.poly.size()), ",".join(hs)])
+	return "|".join(parts) + "#%d/%d" % [Play.approved.size(), Play.fixed.size()]
+
+
+func _pd_houses_of(zid: int) -> Array:
+	var out := []
+	if PlotDraw.zones.has(zid):
+		for pid in PlotDraw.zones[zid].houses:
+			out.append(PlotDraw.zones[zid].houses[pid])
+	return out
+
+
+## Pick a zone up by a real click on one of its houses.
+func _pd_pick(zid: int) -> bool:
+	var hs := _pd_houses_of(zid)
+	if hs.is_empty():
+		return false
+	var h: Dictionary = hs[hs.size() / 2]
+	await _pd_view(h.c, 50.0, -84.0)
+	await _in_click(_in_at(h.c))
+	for fr in 4:
+		await get_tree().process_frame
+	return PlotDraw.picked == zid
+
+
+func _pd_undo_all() -> int:
+	var n := 0
+	while not PlotDraw.undo.is_empty() and n < 300:
+		await _pd_keyc(KEY_Z, true)
+		n += 1
+	return n
+
+
+## D3: every button in two zones, undo back to the start, and a save and a load in the middle.
+func _pd_d3(dir: String, say: Callable, out: PackedStringArray) -> void:
+	var ok := true
+	await _in_key(KEY_ESCAPE)
+	if field.tool != "zone":
+		await _wl_tool("zone")
+	var zs := []
+	for zid in PlotDraw.zones:
+		if (PlotDraw.zones[zid].houses as Dictionary).size() >= 3:
+			zs.append(int(zid))
+	zs.sort_custom(func(a, b): return (PlotDraw.zones[a].houses as Dictionary).size() > (PlotDraw.zones[b].houses as Dictionary).size())
+	if zs.size() < 2:
+		say.call("D3: NO two zones with three houses or more (%d zones)" % PlotDraw.zones.size())
+		Engine.set_meta("pd_ok", false)
+		_pd_end(out, false)
+		return
+	var za: int = zs[0]
+	var zb: int = zs[1]
+	PlotDraw.undo = []                                        # the start of D3
+	PlotDraw.redo = []
+	var start := _pd_sig()
+	# part 1: zone A, plus, minus, rotate
+	var picked := await _pd_pick(za)
+	var n0 := _pd_houses_of(za).size()
+	var minus := await _in_press("Zone_minus")
+	var n1 := _pd_houses_of(za).size()
+	await _pd_shot(dir, "D3-1-minus")
+	var plus := await _in_press("Zone_plus")
+	var n2 := _pd_houses_of(za).size()
+	var plus_ms: int = int(field.zd_ms.get("plus", -1))
+	var faces: int = field.zd_faces(PlotDraw.zones[za]).size()
+	var face0: int = int(PlotDraw.zones[za].face)
+	var rot := await _in_press("Zone_rotate")
+	var face1: int = int(PlotDraw.zones[za].face)
+	var rot_n := _pd_houses_of(za).size()
+	await _pd_shot(dir, "D3-2-rotated")
+	say.call("D3: zone A picked by a click on a house: %s; minus (%s): %d -> %d houses; plus (%s): %d in %d ms; rotate (%s, %d sides): side %d -> %d, %d houses" % ["yes" if picked else "NO", "pressed" if minus else "NOT shown", n0, n1, "pressed" if plus else "NOT shown", n2, plus_ms, "pressed" if rot else "not shown", faces, face0, face1, rot_n])
+	ok = ok and picked and plus and n1 == n0 - 1 and minus and n2 == n0
+	ok = ok and (faces < 2 or (rot and face1 != face0))
+	# a drag of a corner: the houses that still fit stay exactly as they are
+	var sig_a := ",".join(PackedStringArray(_pd_houses_of(za).map(func(h): return str((h.c as Vector2).snapped(Vector2(0.01, 0.01))))))
+	var z: Dictionary = PlotDraw.zones[za]
+	var far_i := 0
+	var far_d := -1.0
+	for i in (z.pts as Array).size():
+		if str(z.pts[i].ring) == "" and (z.pts[i].p as Vector2).distance_to(z.at) > far_d:
+			far_d = (z.pts[i].p as Vector2).distance_to(z.at)
+			far_i = i
+	var dp: Vector2 = z.pts[far_i].p
+	await _pd_view(z.at, 70.0, -84.0)
+	var before_drag := _pd_houses_of(za).map(func(h): return (h.c as Vector2).snapped(Vector2(0.01, 0.01)))
+	await _in_drag(_in_at(dp), _in_at(dp) + (_in_at(dp) - _in_at(z.at)).normalized() * 30.0)
+	var after_drag := _pd_houses_of(za).map(func(h): return (h.c as Vector2).snapped(Vector2(0.01, 0.01)))
+	var kept := 0
+	for q in before_drag:
+		if after_drag.has(q):
+			kept += 1
+	say.call("D3: a corner of zone A pulled outwards: %d of %d houses exactly where they were, %d houses now (reshaping took %d ms)" % [kept, before_drag.size(), after_drag.size(), int(field.zd_ms.get("reshape", -1))])
+	ok = ok and kept == before_drag.size()
+	# undo back to the start, then redo it all
+	var after1 := _pd_sig()
+	var nu := await _pd_undo_all()
+	var back := _pd_sig() == start
+	var nr := 0
+	while not PlotDraw.redo.is_empty() and nr < 300:
+		await _pd_keyc(KEY_Y, true)
+		nr += 1
+	var again := _pd_sig() == after1
+	say.call("D3: Ctrl+Z %d times: back to the start: %s; Ctrl+Y %d times: as before: %s" % [nu, "yes" if back else "NO", nr, "yes" if again else "NO"])
+	ok = ok and back and again
+	# a save and a load in the middle
+	Engine.set_meta("pd_mid", _pd_sig())
+	Engine.set_meta("pd_za", za)
+	Engine.set_meta("pd_zb", zb)
+	Engine.set_meta("pd_out", out)
+	Engine.set_meta("pd_ok3", ok)
+	Engine.set_meta("pd_stage", "d3")
+	Engine.set_meta("pd_before", true)
+	if not SaveGame.save(field, "pdmid"):
+		say.call("D3: the save FAILED: " + SaveGame.last_note)
+		_pd_end(out, false)
+		return
+	field.load_game("pdmid")
+
+
+func _pd_d3_after(dir: String) -> void:
+	var out: PackedStringArray = Engine.get_meta("pd_out")
+	var say := func(line: String) -> void:
+		out.append(line)
+		print("Draw step: " + line)
+	var ok := bool(Engine.get_meta("pd_ok3", false))
+	field.refresh(true)
+	var same := _pd_sig() == str(Engine.get_meta("pd_mid"))
+	say.call("D3: saved and loaded: the zones and their houses the same: %s; the switch: %s" % ["yes" if same else "NO", "on" if PlotDraw.on() else "OFF"])
+	if not same:
+		say.call("D3:   before: " + str(Engine.get_meta("pd_mid")).left(300))
+		say.call("D3:   after:  " + _pd_sig().left(300))
+	ok = ok and same
+	field.set_tool("select")
+	await _wl_tool("zone")
+	var za: int = Engine.get_meta("pd_za")
+	var zb: int = Engine.get_meta("pd_zb")
+	var start := _pd_sig()
+	# part 2: zone B, a small hammer and a small bin
+	var picked := await _pd_pick(zb)
+	var hs := _pd_houses_of(zb)
+	var a0 := Play.approved.size()
+	var h1: Dictionary = hs[0]
+	var h2: Dictionary = hs[1]
+	await _pd_view(h1.c, 40.0, -84.0)
+	await _pd_shot(dir, "D3-3-small-buttons")
+	var sh := await _in_press("ZH_hammer_" + str(h1.pid).replace(":", "_"))
+	var approved1 := Play.is_approved(h1) or Play.fixed.has(str(h1.pid))
+	await _pd_view(h2.c, 40.0, -84.0)
+	var sb := await _in_press("ZH_bin_" + str(h2.pid).replace(":", "_"))
+	var gone := not (PlotDraw.zones.has(zb) and (PlotDraw.zones[zb].houses as Dictionary).has(str(h2.pid)))
+	var locked := PlotDraw.zones.has(zb) and bool(PlotDraw.zones[zb].locked)
+	say.call("D3: zone B picked: %s; its house's small hammer (%s): approved %s; another's small bin (%s): gone %s; zone B now fixed as it stands: %s" % ["yes" if picked else "NO", "pressed" if sh else "NOT shown", "yes" if approved1 else "NO", "pressed" if sb else "NOT shown", "yes" if gone else "NO", "yes" if locked else "NO"])
+	ok = ok and picked and sh and approved1 and sb and gone and locked
+	await _pd_pick(zb)
+	var plus_off := false
+	var pb := field.game_ui.find_child("Zone_plus", true, false) as Button
+	if pb:
+		plus_off = pb.disabled
+	say.call("D3: on a fixed zone, plus is greyed out: %s" % ("yes" if plus_off else "NO"))
+	ok = ok and plus_off
+	# the big bin, undone; the big hammer
+	await _pd_pick(za)
+	var all_n: int = field._zd_list(-1).size()
+	var bb := await _in_press("Zone_bin_all")
+	var after_bin: int = field._zd_list(-1).size()
+	await _pd_keyc(KEY_Z, true)
+	var back_n: int = field._zd_list(-1).size()
+	await _pd_pick(za)
+	var hb := await _in_press("Zone_hammer_all")
+	var left: int = field._zd_list(-1).size()
+	say.call("D3: the big bin (%s): %d planned houses -> %d; Ctrl+Z: %d; the big hammer (%s): %d left unapproved, %d approvals now (%d at the start of part 2); it said '%s'" % ["pressed" if bb else "NOT shown", all_n, after_bin, back_n, "pressed" if hb else "NOT shown", left, Play.approved.size(), a0, field.note])
+	ok = ok and bb and after_bin == 0 and back_n == all_n and hb and left < back_n
+	await _pd_view(h1.c, 70.0, -60.0)
+	await _pd_shot(dir, "D3-4-approved")
+	# undo back to the start of part 2
+	var nu := await _pd_undo_all()
+	var back := _pd_sig() == start
+	say.call("D3: Ctrl+Z %d times: back to just after the load: %s" % [nu, "yes" if back else "NO"])
+	if not back:
+		say.call("D3:   start: " + start.left(300))
+		say.call("D3:   now:   " + _pd_sig().left(300))
+	ok = ok and back
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawupto=D3"):
+		_pd_end(out, ok and bool(Engine.get_meta("pd_ok", false)))
+		return
+	var ok4 := await _pd_d4(dir, say)
+	_pd_end(out, ok and ok4 and bool(Engine.get_meta("pd_ok", false)))
+
+
+## D4: a zone with no road: its houses face one of its sides, the hammer skips them, a road drawn past bends
+## round them, then they are approved and families move in.
+func _pd_d4(dir: String, say: Callable) -> bool:
+	var ok := true
+	await _in_key(KEY_ESCAPE)
+	if field.tool != "zone":
+		await _wl_tool("zone")
+	if not field._zd_list(-1).is_empty():                     # what D3 left planned goes first (the big bin)
+		for zid in PlotDraw.zones:
+			if not (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+				await _pd_pick(int(zid))
+				break
+		await _in_press("Zone_bin_all")
+	var hw: float = field.plots.half_w
+	var tid: int = int(Towns.ids()[0])
+	var reach := WaterLine.reach()
+	var spot := Vector2.ZERO
+	var dirv := Vector2.RIGHT
+	var best := INF
+	for li in field.plots.lines.size():
+		var pts: PackedVector2Array = field.plots.lines[li].pts
+		var nrm: PackedVector2Array = field.plots.lines[li].nrm
+		for k in range(0, pts.size(), 10):
+			for sd in [1.0, -1.0]:
+				var c: Vector2 = pts[k] + nrm[k] * sd * (hw + 22.0)
+				var t := Vector2(-nrm[k].y, nrm[k].x)
+				var free := true
+				for u in [-12.0, -6.0, 0.0, 6.0, 12.0]:
+					for v in [-7.0, 0.0, 7.0]:
+						var q: Vector2 = c + t * u + nrm[k] * sd * v
+						if not _pd_free(q, 1.0) or field.plots.lane_dist(q) < 10.0 or field.zd_zone_under(q) >= 0:
+							free = false
+				if not free:
+					continue
+				var eff := float(field.water_efforts([{"at": pts[k], "y": field.lane_y_at(pts[k]), "town": tid}])[0])
+				var g := Vector2(field.height(c.x + 3, c.y) - field.height(c.x - 3, c.y), field.height(c.x, c.y + 3) - field.height(c.x, c.y - 3)).length() / 6.0
+				var score := eff + g * 300.0
+				if eff < reach * 0.7 and g < 0.14 and score < best:
+					best = score
+					spot = c
+					dirv = t
+					Engine.set_meta("pd_d4_lane", [pts[k], nrm[k] * sd])
+	if spot == Vector2.ZERO:
+		say.call("D4: NO open ground away from the roads")
+		return false
+	var lane_m: Array = Engine.get_meta("pd_d4_lane")
+	var lane_p: Vector2 = lane_m[0]
+	var out_n: Vector2 = lane_m[1]
+	var nrm2 := out_n
+	var corners := [spot + dirv * 13.0 + nrm2 * 7.0, spot - dirv * 13.0 + nrm2 * 7.0, spot - dirv * 13.0 - nrm2 * 7.0, spot + dirv * 13.0 - nrm2 * 7.0]
+	var was_snap := PlotDraw.snap_on
+	PlotDraw.snap_on = false
+	var zids := await _pd_draw(corners, spot, 70.0)
+	PlotDraw.snap_on = was_snap
+	var hs := []
+	for zid in zids:
+		hs.append_array(_pd_houses_of(zid))
+	var noroad := hs.filter(func(h): return not bool(h.get("road", true))).size()
+	say.call("D4: a zone on open ground %.0f m from the nearest lane (further than 10 m): %d houses, %d of them with no road yet (front marked yellow); it said '%s'" % [field.plots.lane_dist(spot), hs.size(), noroad, field.note])
+	ok = ok and hs.size() > 0 and noroad == hs.size()
+	await _pd_view(spot, 45.0, -70.0)
+	await _pd_shot(dir, "D4-1-no-road")
+	# rotate: the houses face the next side of the zone
+	if not zids.is_empty():
+		await _pd_pick(zids[0])
+		var nf: int = field.zd_faces(PlotDraw.zones[zids[0]]).size()
+		var f0 := int(PlotDraw.zones[zids[0]].face)
+		var fr0 := hs.map(func(h): return str((((h.poly[0] as Vector2) + h.poly[1]) * 0.5).snapped(Vector2(0.1, 0.1))))
+		var rp := await _in_press("Zone_rotate")
+		var hs2 := _pd_houses_of(zids[0])
+		var fr1 := hs2.map(func(h): return str((((h.poly[0] as Vector2) + h.poly[1]) * 0.5).snapped(Vector2(0.1, 0.1))))
+		say.call("D4 (and D3's rotate): %d sides to face; rotate (%s): side %d -> %d, %d houses, fronts changed: %s" % [nf, "pressed" if rp else "NOT shown", f0, int(PlotDraw.zones[zids[0]].face), hs2.size(), "yes" if fr0 != fr1 else "NO"])
+		ok = ok and nf > 1 and rp and fr0 != fr1 and hs2.size() > 0
+		await _pd_shot(dir, "D4-1b-rotated")
+		hs = hs2
+	# the hammer skips them
+	if not zids.is_empty():
+		await _pd_pick(zids[0])
+	var a0 := Play.approved.size()
+	var hb := await _in_press("Zone_hammer_all")
+	say.call("D4: the big hammer (%s): approvals %d -> %d; it said '%s'" % ["pressed" if hb else "NOT shown", a0, Play.approved.size(), field.note])
+	ok = ok and hb and Play.approved.size() == a0 and field.note.contains("skipped")
+	# a road drawn past them, straight through where they stand: it bends round them
+	var fronts := hs.map(func(h): return ((h.poly[0] as Vector2) + h.poly[1]) * 0.5)
+	var fc := Vector2.ZERO
+	for q in fronts:
+		fc += q
+	fc /= maxf(1.0, float(fronts.size()))
+	var hc := Vector2.ZERO
+	for h in hs:
+		hc += h.c
+	hc /= maxf(1.0, float(hs.size()))
+	var outw := (fc - hc).normalized()
+	var start: Vector2 = field.plots.nearest(spot).point
+	var r1: Vector2 = fc + outw * (hw + 1.0) + dirv * 16.0
+	var r2: Vector2 = fc + outw * (hw + 1.0) - dirv * 16.0
+	var mid: Vector2 = hc + outw * 1.0
+	await _wl_tool("draw")
+	await _in_look(spot, 120.0)
+	var np: int = field.plots.paths.size()
+	for q in [start, r1, mid, r2]:
+		await _in_click(_in_at(q))
+	var t0 := Time.get_ticks_msec()
+	await _in_key(KEY_ENTER)
+	for fr in 6:
+		await get_tree().process_frame
+	await _in_key(KEY_ESCAPE)
+	var drawn: bool = field.plots.paths.size() > np
+	var cut := 0
+	for h in field._zd_list(-1):
+		for q in h.poly:
+			pass
+		var c: Vector2 = h.c
+		var sm := []
+		for q in h.poly:
+			sm.append((q as Vector2) + (c - q).normalized() * 0.2)
+		var inl := false
+		for e in sm.size():
+			for j in 9:
+				if field.plots.lane_dist((sm[e] as Vector2).lerp(sm[(e + 1) % sm.size()], j / 8.0)) < hw - 0.05:
+					inl = true
+		if inl:
+			cut += 1
+	hs = []
+	for zid in zids:
+		hs.append_array(_pd_houses_of(zid))
+	var reached := hs.filter(func(h): return bool(h.get("road", true))).size()
+	var turned := hs.filter(func(h): return bool(h.get("turned", false))).size()
+	say.call("D4: a road drawn by clicks straight through the zone's middle: drawn %s; planned houses it runs over: %d; of %d planned houses %d now reached by it (%d turned their door to it)" % ["yes" if drawn else "NO", cut, hs.size(), reached, turned])
+	ok = ok and drawn and cut == 0 and reached > 0
+	await _pd_view(spot, 55.0, -70.0)
+	await _pd_shot(dir, "D4-2-road-round")
+	# approve and move in
+	await _wl_tool("zone")
+	if not zids.is_empty() and PlotDraw.zones.has(zids[0]):
+		await _pd_pick(zids[0])
+	var a1 := Play.approved.size()
+	var hb2 := await _in_press("Zone_hammer_all")
+	var got := Play.approved.size() - a1
+	var pids := hs.map(func(h): return str(h.pid))
+	Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0)) + 200
+	field.refresh(false)
+	var lived := 0
+	var eff_ok := 0
+	for h in hs:
+		if int(Play.homes.get(str(h.pid), 0)) > 0:
+			lived += 1
+		var m: Vector2 = ((h.poly[0] as Vector2) + h.poly[1]) * 0.5
+		if float(field.water_efforts([{"at": m, "y": field.lane_y_at(m), "town": tid}])[0]) <= reach * 1.5:
+			eff_ok += 1
+	say.call("D4: the big hammer again (%s): %d approved (it said '%s'); with families waiting, %d of them have families; %d of %d fronts are on the walking lanes to the well" % ["pressed" if hb2 else "NOT shown", got, field.note, lived, eff_ok, hs.size()])
+	ok = ok and hb2 and got > 0 and lived > 0
+	await _pd_view(spot, 55.0, -55.0)
+	await _pd_shot(dir, "D4-3-built")
+	return ok

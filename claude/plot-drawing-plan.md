@@ -73,7 +73,7 @@ Then anything Adam has added under "Also in this run".
   - *Done when* real clicks in a test draw a five-point zone along a bend, snap on and off, pull a line into a new dot, go
     round a house, undo and redo; and pictures show it on flat ground and on a slope, from a normal height and high up.
 
-- [ ] **D2 · Houses appear after the tick** (switch off)
+- [x] v1.232 **D2 · Houses appear after the tick** (switch off)
   - The **game's planner** fills the zone. A zone is a limit on where plots may go, handed to the planner before it plans
     (in `_fits` or beside it), so that a row starts and ends inside the zone. Do not plan the whole lane and then hide houses.
   - Every present rule holds: water line, steepness, sizes, shared walls, depth between lanes, nothing on piazzas or placed

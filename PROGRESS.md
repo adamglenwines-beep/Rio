@@ -4132,3 +4132,16 @@ new branches are not allowed from here), not `run/draw-D1`.
   frames, so a whole tick-button press there takes seconds; the tick itself is 27 ms.
 - **Worse / weak:** while drawing, a button can still sit where a far next point would go (pan or click past it).
   Godot exits with an abort message after every test run here; it did so before this run too.
+
+### v1.232 · Draw plots: houses in the zone (D2; switch off)
+- **What:** the planner fills a zone (README, v1.232); planned houses are stored with their zone.
+- **Decided without asking:** planned houses are stored, not planned again each time (so a new zone or a road never
+  shuffles them); the front bar is white (yellow when no road reaches it, from D4); back yards are not worked out in
+  the quick planning runs while the switch is on (they come with the next full redraw, as they did).
+- **Checked:** by real clicks (`--drawtest`): one whole side of a 90 m lane gives exactly the houses Suggest plots gives
+  (7 of 7 at the same spots, none differ); a bend, a piazza edge and a 44% slope keep every house inside its zone.
+  Rule tests pass. Side by side: `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg`.
+- **Tick:** 0.31 s headless in the cloud (aim was half a second); 0.46 to 0.69 s in the picture runs, where the
+  software renderer shares the machine. Cloud numbers.
+- **Worse / weak:** a zone along a short piazza edge got only one house (the piazza's own row rules). The round buttons
+  by a ticked zone come in D3; until then planned houses are approved with the Approve plots brush.

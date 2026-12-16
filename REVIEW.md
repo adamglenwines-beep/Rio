@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.232 | Draw plots: houses in the zone (switch off) | With the switch on: draw a zone along a lane, tick: the game's own planner fills it, the same houses Suggest plots gives there. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
 | v1.231 | Draw plots: drawing a zone (switch off) | Test tools, "Draw plots: off" to on, then the new Plots button: click points round ground, the tick. Snaps to lane edges and house corners; X off/on; pull dots and lines; Ctrl+Z/Y. No houses yet (D2). **Reached by real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D1-review.jpg` |
 | v1.229 | Arrows like the agreed picture | Right-click fish (or clay, stone) on the top bar and compare with the target. Pictures from a scripted game (`--arrowshots`). | `docs/progress/live-goods/L1c-side-by-side.jpg` |
 | v1.228 | Live fish on | Live fish is on by default now. Right-click fish to watch boats land, loads walk and families shop. Checked by scripted games side by side (`--l6test`), not by clicks. Off: Test tools, "Live fish: on". | (pictures of v1.226) |
@@ -217,6 +218,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.232 · Draw plots: houses in the zone (switch off)
+![Suggest plots and the drawn zone](docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg)
+- **What changed:** after the tick the game's own planner fills the zone. Along one side of a lane it gives the same 7
+  houses Suggest plots gives (left: Suggest plots, right: the drawn zone).
+- **Claude's read:** every rule is the planner's, so the houses look as good as before; they stay inside the zone on
+  bends and slopes. Planned plots are plain orange with a white front bar.
+- **Only you can judge:** are the houses as good as with Suggest plots?
+- **Off:** it is off; Test tools, "Draw plots".
+- **Verdict:**
 
 ## v1.231 · Draw plots: drawing a zone (switch off)
 ![drawing along a bend, and round a house](docs/progress/plot-drawing/D1-review.jpg)

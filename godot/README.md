@@ -4492,3 +4492,23 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   `--play --freshstart --freshquiet --pdsave=<slot>`, headless). Real clicks: a bending road, five points along the bend,
   X off and on, a line pulled into a dot, a dot pulled, the tick button, Ctrl+Z and Ctrl+Y, right-click and Esc, a square
   half over a house. Pictures in `docs/progress/plot-drawing/`.
+
+## v1.232 · Draw plots: houses in the zone (16 Dec 2026; plot drawing plan, D2; the switch is off)
+- **The game's own planner fills a zone after the tick.** A zone is a limit handed to the planner before it plans:
+  `Plots.zones`, checked in `_fits` (and for wedge houses, stretched backs and pocket fillers), so a row starts and ends
+  inside it. Lanes that do not reach the zone are not planned at all. Every present rule holds (water line, steepness,
+  sizes, shared walls, depth, piazzas, placed buildings, built and approved plots never moved); a corner of a house by the
+  shore may still stand in the sea. Houses face the lane or piazza edge along the zone; at a corner the planner's own
+  corner rules apply (both lanes' rows, wedge houses at sharp corners).
+- **The planned houses are stored with their zone** (`PlotDraw.zones[...].houses`, ids `zone:<zone>:<n>`) and handed to
+  the planner as fixed plots, as hand-changed plots are, so nothing else moves them and the paving between them is
+  kept with them. Nothing is planned and hidden.
+- **Shown** as plain filled plots with a thin edge and a white bar inside the front. No stripes, no middle line.
+- **Nothing fits:** the hint says why in plain words (too steep, too far from water, no room).
+- **Several zones** can be planned; a new one is cut round the planned houses of the others.
+- **Faster:** a planning run whose back yards are not used (filling a zone, and the cheap re-plan with the switch on)
+  skips `_yards()`, which took about half a second. With the switch off nothing changes.
+- **Test:** as v1.231 with `--drawfrom=D2` (or the whole `--drawtest`). One whole side of a 90 m lane: Suggest plots
+  gives 7 houses, the drawn zone the same 7 at the same spots, all inside. A bend (3 houses), a piazza edge (1) and a 44%
+  slope (5): all inside their zones. Pictures `docs/progress/plot-drawing/D2-*.jpg`.
+- **Tick time** (cloud, headless): 0.31 s for a five-point zone with three houses (0.5 to 0.7 s inside the picture runs).

@@ -3630,6 +3630,9 @@ func _plan_fixed() -> Array:
 
 ## After the planner ran: a hand-made plot that a lane now cuts goes back to the planner, and the game says so.
 func _after_plan() -> void:
+	if zd_on():                                               # plot drawing D2: the paving between a zone's planned houses
+		for zid in PlotDraw.zones:
+			plots.wedges.append_array(PlotDraw.zones[zid].get("wedges", []))
 	if not Play.on or not PlotEdit.on() or PlotEdit.hand.is_empty():
 		return
 	var n := PlotEdit.drop_cut(plots.lane_dist, plots.half_w)
@@ -3804,10 +3807,15 @@ func plot_town(h: Dictionary) -> int:
 func replan_plots() -> void:
 	var t0 := Time.get_ticks_msec()
 	var built: Array = plots.houses
+	var rows: Array = plots.yard_rows                         # plot drawing: the yards are drawn from the last whole plan, so they are kept with its houses
 	_set_piazza_fronts()
 	plots.fixed = _plan_fixed()
 	_ask_lines()
+	plots.yards_on = not zd_on()
 	plots.generate()
+	plots.yards_on = true
+	if zd_on():
+		plots.yard_rows = rows
 	_after_plan()
 	_planned = asked_only(plots.houses)
 	Play.fix_plots(_planned)
@@ -8471,7 +8479,10 @@ func _draw_empty() -> void:
 	var plain := Color(1.0, 0.97, 0.88, 0.55)
 	Play.ready()
 	var yes: Array = Play.cfg.approve.colour
+	var zd := zd_on()
 	for h in _empty:
+		if zd and (h.has("zone") or (h.has("of_pid") and str(h.of_pid).begins_with("zone:"))) and not Play.is_approved(h):
+			continue                                            # plot drawing: a planned house is drawn with its zone
 		var q: Array = h.poly
 		var cc: Vector2 = h.c
 		var col := plain
@@ -12972,6 +12983,9 @@ func _zd_grab(sp: Vector2) -> void:
 	if hit.is_empty():
 		return
 	_ground_under(sp)
+	if PlotDraw.drawing.is_empty() and PlotDraw.picked >= 0 and bool(PlotDraw.zones[PlotDraw.picked].get("locked", false)):
+		_zd_say(PlotDraw.say("locked"))
+		return
 	PlotDraw.snapshot()
 	zd_drag_zone = -1 if not PlotDraw.drawing.is_empty() else PlotDraw.picked
 	zd_drag_moved = false
@@ -13037,6 +13051,22 @@ func zd_reshape(zid: int) -> void:
 	z.poly = best.poly
 	z.holes = best.holes
 	z.at = best.at
+	if bool(z.get("locked", false)):
+		return
+	var t0 := Time.get_ticks_msec()
+	var saved_zones := plots.zones
+	plots.zones = [{"poly": z.poly, "holes": z.holes}]
+	var keep := {}
+	for pid in z.houses:                                      # D3: the houses that still fit stay exactly as they are
+		if plots.in_zones(z.houses[pid].poly):
+			keep[pid] = z.houses[pid]
+	plots.zones = saved_zones
+	z.wedges = (z.wedges as Array).filter(func(w):
+		var c: Vector2 = ((w[0] as Vector2) + (w[1] as Vector2) + (w[2] as Vector2) + (w[3] as Vector2)) * 0.25
+		return Geometry2D.is_point_in_polygon(c, z.poly))
+	_zd_plan_zone(zid, keep)
+	replan_plots()
+	zd_ms["reshape"] = Time.get_ticks_msec() - t0
 
 
 ## The tick: the shape is cut to the free ground for good; each piece left is a zone.
@@ -13065,6 +13095,7 @@ func zd_finish() -> void:
 	for pc in pieces:
 		ids.append(PlotDraw.add_zone(pts, pc, owner_town(pc.at, true)))
 	PlotDraw.picked = int(ids[0])
+	zd_ms["t0"] = Time.get_ticks_msec()
 	var said := zd_plan(ids)
 	zd_ms["t_plan"] = Time.get_ticks_msec() - t0
 	if pieces.size() > 1:
@@ -13074,9 +13105,158 @@ func zd_finish() -> void:
 	zd_ms["tick"] = Time.get_ticks_msec() - t0
 
 
-## The planner fills the zones (D2). Returns what to say.
-func zd_plan(_ids: Array) -> String:
-	return ""
+## D2: the planner fills the zones, then the plan is shown. Returns what to say.
+func zd_plan(ids: Array) -> String:
+	var n := 0
+	var whys := []
+	for zid in ids:
+		var r := _zd_plan_zone(int(zid), {})
+		n += int(r.n)
+		if int(r.n) == 0:
+			whys.append(str(r.why))
+	zd_ms["t_zones"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
+	replan_plots()
+	zd_ms["t_replan"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
+	if n > 0:
+		return PlotDraw.say("planned") % PlotDraw.houses_n(n)
+	return PlotDraw.say("none") % (str(whys[0]) if not whys.is_empty() else PlotDraw.say("no_room"))
+
+
+## The sides a zone's houses can face: first every road it touches (houses at a corner face both), then each
+## lane side and piazza edge along it in turn. A zone with no road faces one of its own sides (D4): its
+## longest first. Each is a face for plots.gd (see Plots.zones).
+func zd_faces(z: Dictionary) -> Array:
+	var poly: PackedVector2Array = z.poly
+	var bb := PlotDraw._bb(poly).grow(1.0)
+	var hw := plots.half_w
+	var along := func(line: PackedVector2Array) -> float:   # metres of this front line that run along the zone's edge
+		var m := 0.0
+		for k in range(1, line.size()):
+			var q := (line[k] + line[k - 1]) * 0.5
+			if not bb.has_point(q):
+				continue
+			var near := Geometry2D.is_point_in_polygon(q, poly)
+			if not near:
+				for e in poly.size():
+					if Geometry2D.get_closest_point_to_segment(q, poly[e], poly[(e + 1) % poly.size()]).distance_to(q) < 0.6:
+						near = true
+						break
+			if near:
+				m += line[k].distance_to(line[k - 1])
+		return m
+	var faces := []
+	for pi in plots.lines.size():
+		var ln: Dictionary = plots.lines[pi]
+		for side in [1.0, -1.0]:
+			var f := PackedVector2Array()
+			for k in (ln.pts as PackedVector2Array).size():
+				f.append(ln.pts[k] + ln.nrm[k] * side * hw)
+			var m: float = along.call(f)
+			if m >= 4.0:
+				faces.append({"lane": pi, "side": side, "m": m})
+	for fi in plots.fronts.size():
+		var g := Geometry2D.offset_polygon(PackedVector2Array(plots.fronts[fi].poly), plots.front_gap)
+		if g.is_empty():
+			continue
+		var ring: PackedVector2Array = g[0].duplicate()
+		ring.append(ring[0])
+		var m: float = along.call(ring)
+		if m >= 4.0:
+			faces.append({"front": fi, "m": m})
+	faces.sort_custom(func(a, b): return float(a.m) > float(b.m))
+	if not faces.is_empty():
+		return [{}] + faces if faces.size() > 1 else faces
+	# no road: the zone's own sides, as straight runs, longest first
+	var runs := []
+	var n := poly.size()
+	var start := 0
+	for i in n:                                               # start the walk at a corner
+		var d0 := (poly[i] - poly[(i - 1 + n) % n]).normalized()
+		var d1 := (poly[(i + 1) % n] - poly[i]).normalized()
+		if d0.dot(d1) < 0.94:
+			start = i
+			break
+	var run := PackedVector2Array([poly[start]])
+	for k in range(1, n + 1):
+		var i := (start + k) % n
+		run.append(poly[i])
+		var d0 := (poly[i] - poly[(i - 1 + n) % n]).normalized()
+		var d1 := (poly[(i + 1) % n] - poly[i]).normalized()
+		if d0.dot(d1) < 0.94 or k == n:
+			if PlotDraw._length(run) >= 6.0:
+				runs.append({"line": run, "m": PlotDraw._length(run)})
+			run = PackedVector2Array([poly[i]])
+	runs.sort_custom(func(a, b): return float(a.m) > float(b.m))
+	return runs
+
+
+## D2: plan one zone. `keep`: its houses that stay as they are (D3, a zone changed); every other house of it
+## is planned afresh round them. Returns {"n": houses planned, "why": why none fits ("" = some do)}.
+func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
+	var z: Dictionary = PlotDraw.zones[zid]
+	z.houses = keep
+	var faces := zd_faces(z)
+	var face: Dictionary = faces[int(z.face) % faces.size()] if not faces.is_empty() else {}
+	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": face}]
+	_set_piazza_fronts()
+	plots.fixed = _plan_fixed()
+	_ask_lines()
+	plots.too_steep = 0
+	plots.yards_on = false                                    # only its houses are taken from this run
+	plots.generate()
+	plots.yards_on = true
+	_zd_planning = []
+	var steep := plots.too_steep
+	var fresh := []                                           # the new houses, with their added pieces after them
+	var map := {}
+	for i in plots.houses.size():
+		var h: Dictionary = plots.houses[i]
+		if h.has("pid") or h.has("of_pid") or bool(h.get("fixed_plot", false)) or str(h.get("kind", "")) == "annex" or h.has("cottage"):
+			continue
+		map[i] = fresh.size()
+		fresh.append(h.duplicate(true))
+	for i in plots.houses.size():
+		var h: Dictionary = plots.houses[i]
+		if str(h.get("kind", "")) == "annex" and map.has(int(h.get("owner", -1))):
+			var c: Dictionary = h.duplicate(true)
+			c["owner"] = int(map[int(h.owner)])
+			fresh.append(c)
+	zd_ms["t_gen"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
+	var watered := _keep_watered(fresh)
+	zd_ms["t_water"] = Time.get_ticks_msec() - int(zd_ms.get("t0", 0))
+	var dry := fresh.filter(func(h): return str(h.get("kind", "")) != "annex").size() - watered.filter(func(h): return str(h.get("kind", "")) != "annex").size()
+	var pid_of := {}
+	var n := 0
+	for i in watered.size():
+		var h: Dictionary = watered[i]
+		if str(h.get("kind", "")) == "annex":
+			continue
+		var pid := PlotDraw.new_pid(zid)
+		h["pid"] = pid
+		h["zone"] = zid
+		h["hand"] = true
+		h["annexes"] = []
+		if h.has("free"):
+			h["road"] = false                                    # D4: no lane or piazza in front of it yet
+		z.houses[pid] = h
+		pid_of[i] = pid
+		n += 1
+	for h in watered:
+		if str(h.get("kind", "")) == "annex" and pid_of.has(int(h.get("owner", -1))):
+			var c: Dictionary = h.duplicate(true)
+			var pid: String = pid_of[int(h.owner)]
+			c.erase("owner")
+			c["of_pid"] = pid
+			z.houses[pid].annexes.append(c)
+	for w in plots.wedges:                                    # the paving between two of its houses
+		var q: Array = w
+		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
+		if Geometry2D.is_point_in_polygon(c, z.poly):
+			z.wedges.append(q)
+	z["why"] = "" if n > 0 else Suggest.why_none(dry, steep)
+	if not keep.is_empty() or n > 0:
+		z["had"] = true
+	return {"n": n, "why": z.why}
 
 
 # ---- drawing
@@ -13164,10 +13344,40 @@ func _zd_draw_fill() -> void:
 			var z: Dictionary = PlotDraw.zones[zid]
 			if tool == "zone":
 				_zd_tint(mb, z.poly, z.holes, PlotDraw.colour("picked_tint" if int(zid) == PlotDraw.picked else "tint"), 0.1)
+			for pid in z.houses:
+				_zd_house(mb, z.houses[pid])
 	zd_fill_mi.mesh = mb.commit({"zfill": zd_fill_mat})
 	zd_fill_mi.visible = zd_on() and (tool == "zone" or not PlotDraw.zones.is_empty())
 	zd_fill_mi.visible = zd_fill_mi.visible and (show_houses or view == "boxes")
 
+
+## D2: a planned house as a plain plot: filled, a thin edge, and its front marked (blue while no lane or
+## piazza reaches it, D4). No stripes, no line down the middle.
+func _zd_house(mb: MeshBuilder, h: Dictionary) -> void:
+	var q: Array = h.poly
+	var cc: Vector2 = h.c
+	var fill := PlotDraw.colour("plot")
+	for k in range(1, q.size() - 1):
+		mb.tri("zfill", _g3(q[0], 0.13), _g3(q[k], 0.13), _g3(q[k + 1], 0.13), Vector3.UP, fill)
+	for x in h.get("annexes", []):
+		var xq: Array = x.poly
+		for k in range(1, xq.size() - 1):
+			mb.tri("zfill", _g3(xq[0], 0.13), _g3(xq[k], 0.13), _g3(xq[k + 1], 0.13), Vector3.UP, Color(fill, fill.a * 0.7))
+	var edge := PlotDraw.colour("plot_edge")
+	for k in q.size():
+		var a: Vector2 = (q[k] as Vector2) + (cc - q[k]).normalized() * 0.12
+		var b: Vector2 = (q[(k + 1) % q.size()] as Vector2) + (cc - q[(k + 1) % q.size()]).normalized() * 0.12
+		var n := Vector2(-(b - a).y, (b - a).x).normalized() * 0.06
+		mb.quad("zfill", _g3(a - n, 0.15), _g3(a + n, 0.15), _g3(b + n, 0.15), _g3(b - n, 0.15), Vector3.UP, edge)
+	if q.size() >= 2:                                         # the front: a broad bar just inside its first side
+		var a: Vector2 = q[0]
+		var b: Vector2 = q[1]
+		var inn := Vector2(-(b - a).y, (b - a).x).normalized()
+		if inn.dot(cc - (a + b) * 0.5) < 0.0:
+			inn = -inn
+		var t := (b - a).normalized() * 0.3
+		var col := PlotDraw.colour("front_noroad" if not bool(h.get("road", true)) else "front")
+		mb.quad("zfill", _g3(a + t + inn * 0.15, 0.17), _g3(b - t + inn * 0.15, 0.17), _g3(b - t + inn * 0.65, 0.17), _g3(a + t + inn * 0.65, 0.17), Vector3.UP, col)
 
 
 ## A line on the ground, `w` metres wide, dashed (`on` and `gap` metres) or not.
@@ -13400,5 +13610,283 @@ func zd_ui_key() -> String:
 
 
 ## Where a planned house's small buttons go on the screen ({} = hidden: not shown, or too small on the screen).
-func zd_house_spot(_pid: String) -> Dictionary:
-	return {}
+func zd_house_spot(pid: String) -> Dictionary:
+	if tool != "zone" or not zd_on() or not PlotDraw.drawing.is_empty():
+		return {}
+	var zid := PlotDraw.zone_of(pid)
+	if not PlotDraw.zones.has(zid) or not (PlotDraw.zones[zid].houses as Dictionary).has(pid):
+		return {}
+	var h: Dictionary = PlotDraw.zones[zid].houses[pid]
+	var a := _zd_screen(h.poly[0])
+	var b := _zd_screen(h.poly[1])
+	var c := _zd_screen(h.c)
+	var vs := get_viewport().get_visible_rect().size
+	if c.x < 0.0 or c.y < 0.0 or c.x > vs.x or c.y > vs.y - 150.0:
+		return {}
+	PlotDraw.ready()
+	if a.distance_to(b) < float(PlotDraw.cfg.small_buttons_min_px):
+		return {}                                             # too small on the screen: zoomed far out
+	return {"at": c}
+
+
+## D3: the planned houses of a zone (or of every zone, zid -1), as a list.
+func _zd_list(zid: int) -> Array:
+	var out := []
+	for z in PlotDraw.zones:
+		if zid < 0 or int(z) == zid:
+			for pid in PlotDraw.zones[z].houses:
+				out.append(PlotDraw.zones[z].houses[pid])
+	return out
+
+
+## D4: can somebody walk to this house's front: is a lane or a piazza edge in reach of the middle of it?
+func zd_reached(h: Dictionary, back := false) -> bool:
+	PlotDraw.ready()
+	var q: Array = h.poly
+	var m: Vector2 = ((q[2] as Vector2) + q[3]) * 0.5 if back else ((q[0] as Vector2) + q[1]) * 0.5
+	var reach := float(PlotDraw.cfg.reach_m)
+	if plots.lane_dist(m) <= plots.half_w + reach:
+		return true
+	for fr in plots.fronts:
+		var poly: Array = fr.poly
+		for k in poly.size():
+			if Geometry2D.get_closest_point_to_segment(m, poly[k], poly[(k + 1) % poly.size()]).distance_to(m) <= plots.front_gap + reach:
+				return true
+	return false
+
+
+## D3: approve planned houses (the hammer). A house that nobody can walk to yet is skipped (D4). Returns what to say.
+func zd_approve(list: Array) -> String:
+	var n := 0
+	var skipped := 0
+	var todo := []
+	for h in list:
+		if zd_reached(h):
+			todo.append(h)
+		else:
+			skipped += 1
+	if not todo.is_empty():
+		PlotDraw.snapshot(true)
+		for h in todo:
+			Play.approved.append(h.c)
+			Play.approved_town.append(owner_town(h.m, true))
+			n += 1
+		var whole := todo.size() == list.size() and list.size() == _zd_list(-1).size()
+		if not whole:
+			for h in todo:                                         # one approved on its own: the rest of its zone is fixed as it stands
+				if PlotDraw.zones.has(int(h.zone)) and todo.size() < (PlotDraw.zones[int(h.zone)].houses as Dictionary).size():
+					PlotDraw.zones[int(h.zone)].locked = true
+		Play.fix_plots(_planned)
+		PlotDraw.fixed_extra(Play.fixed)                      # the approved ones are the game's stored plots now
+		_route_obs = null
+		if Play.waiting > 0:
+			refresh(false)
+		else:
+			Play.settle(_usable, plots.paths[0].pts[0] if plots.paths.size() > 0 else Vector2.ZERO, func(hh2: Dictionary) -> int: return Households.family_floors(int(hh.get("house_level", {}).get(house_id(hh2), 1))))
+			_draw_empty()
+			_households_panel()
+	var t := ""
+	if n > 0:
+		t = PlotDraw.say("approved") % PlotDraw.houses_n(n)
+	if skipped > 0:
+		t += (" " if t != "" else "") + PlotDraw.say("skipped") % PlotDraw.houses_n(skipped)
+	_zd_say(t)
+	_zd_changed()
+	return t
+
+
+func zd_approve_all() -> String:
+	return zd_approve(_zd_list(-1))
+
+
+func zd_approve_one(pid: String) -> String:
+	for h in _zd_list(-1):
+		if str(h.pid) == pid:
+			return zd_approve([h])
+	return ""
+
+
+## D3: take planned houses away (the bin). The ground is free again, as if no plot had been there.
+func zd_bin(pids: Array) -> void:
+	if pids.is_empty():
+		return
+	PlotDraw.snapshot()
+	var all_n := _zd_list(-1).size()
+	for pid in pids:
+		var zid := PlotDraw.zone_of(str(pid))
+		if not PlotDraw.zones.has(zid):
+			continue
+		var z: Dictionary = PlotDraw.zones[zid]
+		var h: Dictionary = z.houses.get(pid, {})
+		z.houses.erase(pid)
+		if not h.is_empty():
+			z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
+		z["had"] = true
+		if pids.size() < all_n:
+			z.locked = true                                       # one taken away on its own: the rest of its zone is fixed as it stands
+	for zid in PlotDraw.zones.keys():
+		if (PlotDraw.zones[zid].houses as Dictionary).is_empty():
+			PlotDraw.zones.erase(zid)
+			if PlotDraw.picked == int(zid):
+				PlotDraw.picked = -1
+	_route_obs = null
+	replan_plots()
+	_zd_say(PlotDraw.say("deleted") % PlotDraw.houses_n(pids.size()))
+	_zd_changed()
+
+
+## Does a strip of paving lie against this house?
+func _zd_wedge_by(w: Array, h: Dictionary) -> bool:
+	for q in w:
+		for c in h.poly:
+			if (q as Vector2).distance_to(c) < 0.05:
+				return true
+	return false
+
+
+func zd_bin_all() -> void:
+	zd_bin(_zd_list(-1).map(func(h): return str(h.pid)))
+
+
+func zd_bin_one(pid: String) -> void:
+	zd_bin([pid])
+
+
+## D3: the zone's houses in runs along their fronts (a run: houses sharing walls, in order). Longest first.
+func _zd_runs(zid: int) -> Array:
+	var hs := _zd_list(zid)
+	hs.sort_custom(func(a, b):
+		var ka := "%d|%.0f" % [int(a.get("path", -1)), float(a.get("side", 0.0))]
+		var kb := "%d|%.0f" % [int(b.get("path", -1)), float(b.get("side", 0.0))]
+		if ka != kb:
+			return ka < kb
+		return float(a.get("s0", 0.0)) < float(b.get("s0", 0.0)))
+	var runs := []
+	var run := []
+	for h in hs:
+		if str(h.get("kind", "")) == "wedge":
+			continue
+		if not run.is_empty() and PlotEdit.side_by_side(run[-1].poly, h.poly) and int(run[-1].get("path", -1)) == int(h.get("path", -1)):
+			run.append(h)
+		else:
+			if not run.is_empty():
+				runs.append(run)
+			run = [h]
+	if not run.is_empty():
+		runs.append(run)
+	runs.sort_custom(func(a, b): return a.size() > b.size())
+	return runs
+
+
+## D3: why one house more (step 1) or fewer (-1) cannot be made in a zone ("" = it can), and how.
+func _zd_recut(zid: int, step: int) -> Dictionary:
+	if not PlotDraw.zones.has(zid):
+		return {"why": PlotDraw.say("no_room")}
+	if bool(PlotDraw.zones[zid].get("locked", false)):
+		return {"why": PlotDraw.say("locked")}
+	var why := ""
+	for run in _zd_runs(zid):
+		if run.size() + step < 1:
+			continue
+		var r := PlotEdit.recut_plan(run, run.size() + step, plots.lane_dist, plots.half_w)
+		if str(r.why) == "":
+			return r
+		if why == "":
+			why = str(r.why)
+	return {"why": why if why != "" else PlotDraw.say("no_room")}
+
+
+func zd_more_why(step: int) -> String:
+	if PlotDraw.picked < 0:
+		return PlotDraw.say("no_room")
+	return str(_zd_recut(PlotDraw.picked, step).why)
+
+
+## D3: one house more or fewer in the picked zone: the longest run that can take it is cut again evenly
+## (Change plots' limits); each new house takes its looks from the old one nearest it.
+func zd_more(step: int) -> String:
+	var t0 := Time.get_ticks_msec()
+	var zid := PlotDraw.picked
+	var r := _zd_recut(zid, step)
+	if str(r.why) != "":
+		_zd_say(PlotDraw.say("refused") % str(r.why) if PlotDraw.cfg.words.has("refused") else str(r.why))
+		return str(r.why)
+	PlotDraw.snapshot()
+	var z: Dictionary = PlotDraw.zones[zid]
+	var order: Array = r.order
+	for h in order:
+		z.houses.erase(str(h.pid))
+		z.wedges = (z.wedges as Array).filter(func(w): return not _zd_wedge_by(w, h))
+	var polys: Array = r.polys
+	for k in polys.size():
+		var from := clampi(int(floor((float(k) + 0.5) * float(order.size()) / float(polys.size()))), 0, order.size() - 1)
+		var base: Dictionary = (order[from] as Dictionary).duplicate(true)
+		base.erase("pid")
+		var p := PlotEdit.shape(base, polys[k])
+		p["kind"] = "strip"
+		p["annexes"] = []
+		p["joined"] = k > 0
+		if p.has("seed"):
+			p["seed"] = (int(p.seed) + k * 7919) % 100000
+		var pid := PlotDraw.new_pid(zid)
+		p["pid"] = pid
+		p["zone"] = zid
+		p["hand"] = true
+		z.houses[pid] = p
+	_route_obs = null
+	replan_plots()
+	zd_ms["plus" if step > 0 else "minus"] = Time.get_ticks_msec() - t0
+	_zd_say(PlotDraw.say("planned") % PlotDraw.houses_n((z.houses as Dictionary).size()))
+	_zd_changed()
+	return ""
+
+
+## D3: the picked zone's houses face the next side (every road, then each lane side or piazza edge in turn).
+func zd_rotate() -> void:
+	var zid := PlotDraw.picked
+	if zid < 0 or not PlotDraw.zones.has(zid) or bool(PlotDraw.zones[zid].get("locked", false)):
+		return
+	var z: Dictionary = PlotDraw.zones[zid]
+	var faces := zd_faces(z)
+	if faces.size() < 2:
+		return
+	PlotDraw.snapshot()
+	z.face = (int(z.face) + 1) % faces.size()
+	z.wedges = []
+	var r := _zd_plan_zone(zid, {})
+	replan_plots()
+	_zd_say((PlotDraw.say("planned") % PlotDraw.houses_n(int(r.n))) if int(r.n) > 0 else (PlotDraw.say("none") % str(r.why)))
+	_zd_changed()
+
+
+## D4: planned houses with no road yet that one now reaches: in front, they are reached; behind, the house
+## turns its door to it (it stays where it is). True when any changed.
+func _zd_roads_arrive() -> bool:
+	var changed := false
+	for zid in PlotDraw.zones:
+		var z: Dictionary = PlotDraw.zones[zid]
+		for pid in z.houses:
+			var h: Dictionary = z.houses[pid]
+			if bool(h.get("road", true)):
+				continue
+			if zd_reached(h):
+				h["road"] = true
+				changed = true
+			elif zd_reached(h, true) and (h.poly as Array).size() == 4:
+				var q: Array = h.poly
+				var turned := PlotEdit.shape(h, [q[2], q[3], q[0], q[1]])
+				turned["road"] = true
+				turned["turned"] = true
+				turned["annexes"] = []
+				z.houses[pid] = turned
+				changed = true
+	if changed:
+		PlotDraw.version += 1
+	return changed
+
+
+func zd_can_rotate() -> bool:
+	var zid := PlotDraw.picked
+	if zid < 0 or not PlotDraw.zones.has(zid) or bool(PlotDraw.zones[zid].get("locked", false)):
+		return false
+	return zd_faces(PlotDraw.zones[zid]).size() > 1
