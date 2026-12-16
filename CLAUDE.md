@@ -20,6 +20,10 @@ when a design decision changes.
   chunks while a run is going. After each chunk, fetch the branch the plan is on (`godot-v1` for the Godot game) and read the
   whole plan file again before choosing the next chunk. Take new or changed chunks in the order it now gives. Merge those
   changes in; never overwrite them with an older copy. Check once more before ending the run.
+- **Old saved games do not matter and can be broken** (Adam, 16 Dec 2026: "completely insignificant as we're in Pre-Alpha
+  stage"). Do not spend work keeping old saves loading, do not hold a change back because of them, and do not list them as a
+  risk. This overrides any "old saves must load" line in an older plan file. Saving and loading within the same version
+  must still work.
 - Commit and push after each step, so any step can be rolled back. Each published version
   is its own commit or pair of commits.
 - Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
