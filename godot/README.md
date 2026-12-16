@@ -4548,3 +4548,12 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   (4 sides to face; the fronts change), the big hammer skips them all, a road drawn by clicks from the main road past
   the zone bends round them and runs over none, the big hammer approves the reached ones and families move in.
   Pictures `docs/progress/plot-drawing/D4-*.jpg`.
+
+## v1.235 · Draw plots: on (16 Dec 2026; plot drawing plan, D5)
+- **The switch is on** (`"on": true` in `data/plot_draw.json`): the plot button **Plots** is on the tool bar, Suggest plots
+  is hidden, and no plots appear by themselves. Test tools, "Draw plots: on" turns it off (the game as v1.230);
+  `--noplotdraw` does the same for a run. Scripted games and tests keep it off unless they pass `--plotdraw`.
+- **Mended:** a click on a shape's first point now finishes it (since v1.231 it was taken as a grab of that dot).
+- **Checked:** see PROGRESS.md (v1.235): rule tests with the switch off and on, the old Suggest plots and Change plots
+  scripted tests with it off, the drawing test by real clicks, and the times in the three-town game (the tick about 0.3 s
+  in the cloud).

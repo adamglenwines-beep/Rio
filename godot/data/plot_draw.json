@@ -1,6 +1,6 @@
 {
  "about": "Plot drawing plan (D1 to D5, 16 Dec 2026; rules in scripts/plot_draw.gd, mouse and drawing in plot_field.gd and game_ui.gd). on = the switch 'Draw plots' (Test tools; flag --noplotdraw turns it off, --plotdraw on). With it on, the plot tool 'Plots' draws zones by hand and the game's planner fills them; Suggest plots is hidden and no plots appear by themselves. snap_px = how near (screen points) the pointer must be to a lane edge, piazza edge or house corner to snap to it; snap_min_m and snap_max_m keep that between these metres (the mockup's 15 px, 1.1 m and 3 m). corner_share = corners snap within this share of that distance, before edges. house_bonus_m = house edges win over a lane edge this much nearer. follow_ratio = two points on the same edge follow its curve unless that way is more than this times the straight line (plus follow_slack_m). close_px = a click this near the first point finishes the shape. handle_px = a dot or line this near the pointer can be pulled. min_area_m2 = pieces of a cut shape smaller than this are dropped. zone_slack_m = how far a planned house's corner may stand outside its zone (a front drawn on a lane edge). reach_m = a planned house may be approved only when a lane's edge or a piazza edge is this near some part of its front (D4). undo_max = undo steps kept.",
- "on": false,
+ "on": true,
  "snap_px": 15.0,
  "snap_min_m": 1.1,
  "snap_max_m": 3.0,

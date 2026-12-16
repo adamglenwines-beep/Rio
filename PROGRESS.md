@@ -4175,3 +4175,45 @@ new branches are not allowed from here), not `run/draw-D1`.
 - **Worse / weak:** a road drawn right through a zone's houses with no room round them is refused, as roads already are
   near approved houses; the player then has to draw it past them. A whole zone turned to face its back looks the same as
   a fresh plan only from above.
+
+### v1.235 · Draw plots: on (D5)
+- **Switched on:** `"on": true` in `data/plot_draw.json`. Test tools "Draw plots: on" turns it off; so does `--noplotdraw`.
+  Scripted games and tests keep it off unless they pass `--plotdraw` (they need plots along every road).
+- **Mended in this version:** a click on the shape's first point now finishes it (it had been taken as a grab of that
+  dot since v1.231; Enter and the tick worked).
+- **Tests, switch off (the game as before):** all 78 rule tests pass; the P1 scripted test (Suggest plots by real clicks)
+  passes (PASS, as at v1.230); the Change plots scripted test (`--plotedittest`) gives the same answers step by step as v1.230 (it has some steps that say NO at v1.230 too; not caused by this run).
+- **Tests, switch on:** all 78 rule tests pass; the drawing test by real clicks passes in parts: D1 (`--drawupto=D1`),
+  D2 and D3 (`--drawfrom=D2`; its lane-side check in an earlier run), D4 (`--drawfrom=D4`) and these D5 checks
+  (`--drawfrom=D5`: a click on the first point finishes; a rectangle across a lane gives two zones). The whole test in
+  one run was not repeated at the end (about an hour of the cloud's software rendering).
+- **Measured in the three-town scripted game (cloud, headless; a picture run was sharing the machine, so they wander):**
+
+  | | switch off | switch on |
+  |---|---|---|
+  | Finishing a short road (3 tries) | 1.98, 3.11, 3.13 s | 1.64, 1.63, 2.76 s |
+  | The tick (five-point zone on a bend, 3 tries) | - | 0.33, 0.31, 0.30 s |
+  | One press of minus / plus | - | 0.10 s each (6 tries, 0.096 to 0.105) |
+
+  The aim was a tick within half a second here: it is about 0.3 s (0.46 to 0.69 s inside the picture runs).
+- **Pictures beside the mockup, point by point (yes = it looks and works as the mockup / the plan says):**
+  - D1: the plot button picks the tool, clicks before that do nothing new: yes. Points, tick, Enter, first point, at
+    least three: yes. Snapping corners first to lane edges, piazza edges and house corners, with the mockup's distances:
+    yes for lane edges (tested), piazza and house corners not tested one by one. Two points on one lane edge follow its
+    curve: yes (52 corners on the edge, none off by 0.01 m). X off and on mid-shape: yes. Goes round built and planned
+    houses, lanes, piazzas, buildings; cut in two = two zones: yes (a house; a lane). Hand pointer, pull a dot, pull a
+    line: yes. Right-click back / away, Esc drops, Ctrl+Z / Ctrl+Y: yes (a right-drag moving the camera not tested).
+    No houses while drawing, tinted ground, outline on slopes not sinking: yes (pictures D1-6 to D1-8).
+  - D2: the planner fills the zone, rows inside it: yes. Same houses as Suggest plots along one side: yes (7 of 7).
+    Every rule holds: yes (it is the planner). Corner houses face both roads: not checked (no corner zone was drawn).
+    Plain plots, front marked, no stripes: yes. No paving for hidden houses: yes (none are hidden). Round a piazza as
+    the planner does: yes. Nothing fits says why: yes. Several zones: yes.
+  - D3: big hammer and bin, plus, minus, rotate, small hammer and bin: yes (rotate in D4's zone). Locked after one
+    house: yes. Dragging does not shuffle: yes. Clicking an older zone picks it: yes. Fixed size on screen, small ones
+    hide when far: yes by the code, the hiding not tested. Saved and loaded: yes.
+  - D4: a zone away from roads faces one side, yellow front: yes. The hammer skips and says why: yes. A road bends round
+    planned houses: yes. Houses stay; one reached from behind turns its door: yes (1 of 4). Families reach them: yes.
+  - The look against the mockup's pictures: the same dashed white outline, cream tint, round white dots (yellow first),
+    clay and dark round buttons with the same icons, orange planned plots with a white front bar (yellow with no road).
+    The game shows it in 3D over the real ground; the mockup's height lines and steep shading are not in the game (not
+    asked for).

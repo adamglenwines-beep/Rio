@@ -113,7 +113,7 @@ Then anything Adam has added under "Also in this run".
   - *Done when* a test plans a zone with no road, finds the hammer skips it, draws a road past it that bends round the
     houses, approves them, and families can reach them.
 
-- [ ] **D5 · Test it and switch it on**
+- [x] v1.235 **D5 · Test it and switch it on** (on)
   - Run all the existing tests with the switch off (the same as before) and on. Scripted games that need plots along every road
     keep the old setting.
   - Play the three-town scripted game and measure, off and on: the time for the tick, one press of plus, and finishing a road.

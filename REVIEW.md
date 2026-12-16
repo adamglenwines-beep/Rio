@@ -13,6 +13,7 @@ layout buttons draw a ready-made town.
 
 | Version | Name | State |
 |---|---|---|
+| v1.235 | Draw plots: on | The plot drawing tool is now the game's way to make plots. Test tools, "Draw plots: on", goes back to Suggest plots. Tick about 0.3 s in the cloud. | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
 | v1.234 | Draw plots: houses before the road (switch off) | Draw a zone on open ground: yellow fronts (no road); the hammer skips them; draw a road past: it bends round them, the fronts turn white, approve. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D4-review.jpg` |
 | v1.233 | Draw plots: the buttons by a zone (switch off) | Pick a ticked zone: big hammer and bin for all planned houses, plus, minus, rotate; small hammer and bin on each house. **By real clicks** (`--drawtest`), with a save and load in the middle. | `docs/progress/plot-drawing/D3-review.jpg` |
 | v1.232 | Draw plots: houses in the zone (switch off) | With the switch on: draw a zone along a lane, tick: the game's own planner fills it, the same houses Suggest plots gives there. **By real clicks** (`--drawtest`). | `docs/progress/plot-drawing/D2-side-by-side-suggest-and-drawn.jpg` |
@@ -220,6 +221,16 @@ layout buttons draw a ready-made town.
 | v1.24 | Bases and doorsteps | Works but drawn in code; chunks H1 and H2 replace it |
 | v1.23 | The uphill side | Back yards cut into the hill; sound |
 
+
+## v1.235 · Draw plots: on
+- **What changed:** the switch is on: the Plots button draws zones; Suggest plots is hidden and nothing is suggested by
+  itself. A click on a shape's first point now finishes it.
+- **Claude's read:** every check passed (rule tests both ways, the old scripted tests with it off, the drawing tests by
+  real clicks with it on); the tick takes about 0.3 s in the cloud, aim 0.5 s.
+- **Only you can judge:** does drawing feel as good as the mockup? Keep it, change it, or go back (handoff questions).
+- **Off:** Test tools, "Draw plots: on". To go back for good: `"on": false` in `godot/data/plot_draw.json`, or roll back to
+  commit 86535b5 (v1.230).
+- **Verdict:**
 
 ## v1.234 · Draw plots: houses before the road (switch off)
 ![no road, the road comes, built](docs/progress/plot-drawing/D4-review.jpg)

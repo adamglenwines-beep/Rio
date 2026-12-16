@@ -13022,10 +13022,13 @@ func _zd_move_dot(sp: Dictionary) -> void:
 func _zd_drop() -> void:
 	var zid := zd_drag_zone
 	var moved := zd_drag_moved
+	var which := zd_drag
 	zd_drag = -1
 	zd_drag_zone = -1
 	if not moved:
 		PlotDraw.undo.pop_back()                                 # a press with no pull changes nothing
+		if zid < 0 and which == 0 and PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
+			zd_finish()                                          # a click on the first point finishes the shape
 		return
 	if zid >= 0 and PlotDraw.zones.has(zid):
 		zd_reshape(zid)

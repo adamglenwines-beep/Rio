@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.234 · Draw plots: houses before the road (switch off)"
+const VERSION := "v1.235 · Draw plots: on"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -15564,6 +15564,9 @@ func _pd_test(dir: String) -> void:
 		print("Draw time: tick %d ms; parts %s; %d obstacles, %d rings, %d points in the outline" % [Time.get_ticks_msec() - tt, str(field.zd_ms), field.zd_obstacles().size(), field.zd_rings().size(), PlotDraw.zones[PlotDraw.zones.keys()[0]].poly.size() if not PlotDraw.zones.is_empty() else 0])
 		get_tree().quit()
 		return
+	if " ".join(OS.get_cmdline_user_args()).contains("--drawfrom=D5"):
+		_pd_end(out, await _pd_d5(dir, say))
+		return
 	if " ".join(OS.get_cmdline_user_args()).contains("--drawfrom=D4"):
 		var ok4 := await _pd_d4(dir, say)
 		_pd_end(out, ok4)
@@ -16413,3 +16416,51 @@ func _pd_measure() -> void:
 	res["tick"] = ticks
 	res["minus_plus"] = pluses
 	print("Draw measure (cloud, headless, ms): %s; towns %d" % [str(res), Towns.ids().size()])
+
+
+## D5's extra checks by real clicks: a shape finished by a click on its first point; a shape across a lane is two zones.
+func _pd_d5(dir: String, say: Callable) -> bool:
+	var ok := true
+	var bend := _pd_bend()
+	if bend.is_empty():
+		say.call("D5: NO bend")
+		return false
+	var hw: float = field.plots.half_w
+	var ln: Dictionary = field.plots.lines[field.plots.nearest(bend.c).path]
+	var k := (ln.pts as PackedVector2Array).size() / 4
+	var p: Vector2 = ln.pts[k]
+	var n: Vector2 = ln.nrm[k]
+	var t := Vector2(-n.y, n.x)
+	var far: Vector2 = p - n * (hw + 22.0)
+	# 1. four points, then a click on the first point
+	var sq := [far + t * 5.0 + n * 4.0, far - t * 5.0 + n * 4.0, far - t * 5.0 - n * 4.0, far + t * 5.0 - n * 4.0]
+	if field.tool != "zone":
+		await _wl_tool("zone")
+	await _pd_view(far, 90.0, -84.0)
+	var was_snap := PlotDraw.snap_on
+	PlotDraw.snap_on = false
+	var before := PlotDraw.zones.size()
+	for q in sq:
+		await _in_click(_in_at(q))
+	await _in_click(_in_at(sq[0]))
+	for fr in 4:
+		await get_tree().process_frame
+	var closed := PlotDraw.zones.size() > before and PlotDraw.drawing.is_empty()
+	say.call("D5: four points and a click on the first one: a zone made: %s (%d zones)" % ["yes" if closed else "NO", PlotDraw.zones.size() - before])
+	ok = ok and closed
+	await _in_key(KEY_ESCAPE)
+	# 2. a rectangle drawn across the lane: two zones
+	var acr := [p + t * 7.0 + n * 10.0, p - t * 7.0 + n * 10.0, p - t * 7.0 - n * 10.0, p + t * 7.0 - n * 10.0]
+	before = PlotDraw.zones.size()
+	await _pd_view(p, 90.0, -84.0)
+	for q in acr:
+		await _in_click(_in_at(q))
+	await _in_key(KEY_ENTER)
+	for fr in 4:
+		await get_tree().process_frame
+	PlotDraw.snap_on = was_snap
+	var made := PlotDraw.zones.size() - before
+	say.call("D5: a rectangle drawn across a lane: %d zones (it said '%s')" % [made, field.note])
+	ok = ok and made == 2
+	await _pd_shot(dir, "D5-across-a-lane")
+	return ok
