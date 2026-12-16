@@ -24,7 +24,8 @@ rows, shared walls, slope rules, wedge houses and fillers. Adam calls the houses
   finished; do not redo them. Setup, checking and publishing are in `claude/run-plan.md`.
 - Read `CLAUDE.md`, `DESIGN.md`, `godot/README.md`, `claude/engine-facts.md` and the newest handoff first.
 - **Read this file again after every chunk.** Adam may add to it.
-- Side branches: `run/draw-D1` and so on. Each chunk is its own published version.
+- Side branches: `run/draw-D1` and so on. Each chunk is its own published version. (Not M1 and M2: they publish
+  nothing but a report.)
 - Rules apart from mouse and drawing: a new rules file (such as `plot_draw.gd`) with numbers and words in
   `godot/data/plot_draw.json`. Input and drawing go where the other plot tools have theirs (`plot_field.gd`, `game_ui.gd`).
 - Old saves do not matter. Saving and loading within the new version must work.
@@ -163,8 +164,51 @@ tree** (Citrus limon, 4,180 triangles in the picture), the **Riviera date palm**
   - *Done when* pictures from the fixed views show the new trees in place beside the five, the tests pass, and a save and load
     in the new version is right.
 
+### Graphics mockup at Cala del Ceppo, with a report to download (Adam, 16 Dec, 11:30 pm)
+Do this last, after T2. **It is a mockup. It changes nothing in Adam's game:** no new version, no publishing of the game, no test
+patches on `godot-v1` or `main`. Only the report files go on `godot-v1`.
+
+Adam wants to see the useful suggestions from tonight's chat and two outside reviews in real pictures from the game, in one report he
+can download. Read `claude/cala-look-handoff-2026-12-16.md` first. The work starts from two test branches:
+`test/cala-town` (the town as the game looks now) and `test/cala-look` (the changes tried so far). `tools/look_test/README.md` there
+says how to run them. Work on a new branch, `test/cala-look-2`, made from `test/cala-look`. Merge nothing back.
+Targets: `docs/reference/cala-target-look.jpg` (the look) and `docs/reference/cala-harbour-places-idea.jpg` (the harbour idea: "not
+EXACTLY what I was thinking, but inspo"). Both are on the test branches.
+
+- [ ] **M1 · Make the mockup**. Take these in order. Picture each one by itself against the step before. Up to three tries each, then move on.
+  1. **Keep what worked:** darker ground, no haze, neutral shade, browner uneven roofs, more bushes, shore rocks, foam, greener sea.
+     Fix what it got wrong: weeds also grow on the lanes (they share the piazza's floor shader); the line between shallow and
+     deep sea is too sharp.
+  2. **Level 1 stone walls** (`plaster.gdshader`, `_house_wall_mat`). Today every bare stone house uses one picture, `stone_wall_c`,
+     with no bumps and one roughness. Use `stone_wall_n.jpg`, which is already in the game; add roughness that varies; give bare stone
+     the foot dirt, eave shade and sill streaks that plaster has; shift stone colour and size a little from house to house.
+  3. **Three or four stone types**, each still taking the island's own stone colour (`Origins.tint`). CC0 textures only, with licences noted.
+     Adam parked stone changes in the game and prefers the country cottage's wall stone, so make that one of them. This is for him to look at only.
+  4. **A light bump on plaster** for level 2 houses.
+  5. **Ambient occlusion on sunlit corners:** `ssao_light_affect` is 0 in the normal light. Try about 0.1 to 0.3.
+  6. **Doors and arches onto the piazza.** The houses show none there. Find out why and say so. Show a mockup of it if it is simple.
+  7. **Small things from the target:** barrels, a bench, climbing plants, better bushes than round blobs. Use pieces the game has first.
+  8. **Fixed harbour places.** One piazza model with three places in its sea wall: slipway, dock stairs, and a walkway along the wall.
+     Each has an "empty" piece (plain wall and rocks) and a "built" piece (for example a ramp cut into the wall). Show four pictures: none
+     built, slipway only, stairs and dock only, all three. Away from the wall, piers are still drawn freely.
+  - **Leave out, and say why in the report:** contact shadows on the sun (Godot 4.7 has no such setting), stronger sun (the picture is
+    already too bright), and simply turning on "Full" lighting (it came out paler and hazier in a test). Filmic tone, SSAO, colour
+    grading and 4096 soft shadows are already on.
+  - *Done when* each item above has a before and after from the same camera, or a plain note saying why not.
+
+- [ ] **M2 · The report**. One PDF, `docs/reports/cala-graphics-report.pdf`, under 20 MB, on `godot-v1`, with its pictures beside it.
+  - Plain everyday words in short sentences. Adam is not a developer. Big pictures, each labelled.
+  - First page: the target, the game now and the best result, side by side, with an honest guess at how close it is.
+  - Then one page for each item: before, after, what changed, worth doing or not, and how big the job is in the real game.
+  - Pictures at about 170 m, 80 m and close up, at 10 am and late in the day. Level 1 and level 2 houses.
+  - Cost: triangles and frame time, before and after, as cloud numbers (say so). Adam's game already hangs, so say which items are heavy.
+  - Last page: the order you would do them in, and tick-box questions for Adam.
+  - Open the PDF and look at every page before finishing. Give Adam this link in the handoff:
+    `https://github.com/adamglenwines-beep/Rio/raw/godot-v1/docs/reports/cala-graphics-report.pdf`
+  - *Done when* the link downloads the PDF, and `git diff` shows no game file changed on `godot-v1` by M1 or M2.
+
 ## Not in this run
-- Piazza corners and piazza looks. Roads standing high above a slope, open road ends and paving faults.
+- Piazza corners and piazza looks in the game itself (M1 and M2 are a mockup and a report only). Roads standing high above a slope, open road ends and paving faults.
 - People's walking speed and the length of a day. Back yards and retaining walls (leave as they are).
 - The merging of thin scraps into a neighbour, height lines on the ground and shading of steep ground (all three are in the
   mockup, but Adam has not asked for them in the game).

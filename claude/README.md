@@ -2,6 +2,8 @@
 
 **Next run (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand. Nothing in it is built yet. Its mockup is in `docs/mockups/plot-drawing/`. It also holds T1 and T2 (new lemon, date palm and oleander trees; picture in `docs/reference/`).
 
+**Also (16 Dec 2026, late):** `cala-look-handoff-2026-12-16.md`: the piazza model and graphics tests at Cala del Ceppo, on branches `test/cala-town` and `test/cala-look` (never merge them). Chunks M1 and M2 of the plot drawing plan build on it.
+
 **Newest (16 Dec 2026):** `handoff-2026-12-16-live-goods-run.md` (v1.218 to v1.228: the whole live goods plan, `live-goods-plan.md`; live fish is on).
 
 **Newest (14 Dec 2026):** `handoff-2026-12-14-run.md` (v1.165 to v1.169: lanes at piazza corners, carriers, and Adam's three items of 14 Dec, brief `adam-items-2026-12-14-morning.md`).
