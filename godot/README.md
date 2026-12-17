@@ -4712,3 +4712,16 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Switch:** Test tools "Ground: darker / as before"; flags `--newground` / `--oldground`.
 - **Pictures** (left before, right after; rows 10:00, 13:00, 17:30, 20:10): `docs/progress/cala-look-game/g1-town_c.jpg`,
   `g1-town_170.jpg`, `g1-town_isle.jpg`.
+
+## v1.247 · Bushes on the hillsides (17 Dec 2026; roofs and shadows plan B1)
+- **What:** low, rounded Mediterranean scrub (lentisk and myrtle shapes: five to seven flattened lumps run together,
+  darker inside, four shapes used again and again, turned and scaled) in loose patches on the open hillsides round each
+  town, out to 240 m, thicker where steeper, none on rock, worked terraces, the shore, lanes, plots, piazzas or anything
+  built: they go when something is built, as the ground plants do. **No more trees:** `trees.json` is unchanged.
+- Numbers: `data/look.json` `b1` (0.3 tries a square metre, about one in five becomes a bush; drawn to 260 m on the PC,
+  180 m in the browser; 0.6 as many in the browser). Far below the Cala test's numbers (which also raised the trees).
+- **Switch:** Test tools "Hill bushes"; flags `--bushes` / `--nobushes`.
+- **Cost (cloud, browser renderer):** about 2,060 bushes round the scripted town; triangles at 170 m 2.10 M to 2.28 M (+8%),
+  close to the town 3.27 M to 3.43 M (+5%); frame time within the cloud's noise. Ground cover rebuild after a change:
+  about +15 ms (cloud), so about +50 ms on Adam's PC.
+- Picture: `docs/progress/cala-look-game/b1-bushes.jpg` (left off, right on; 170 m and a hillside view).

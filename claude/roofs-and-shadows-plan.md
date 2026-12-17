@@ -97,7 +97,7 @@ another layout, so compare the values, not the lines. Everywhere on the islands,
     read on the darker ground.
   - *Done when* before and after pictures on all the islands, at the same hours as A1, match the test's ground and nothing is lost in black.
 
-- [ ] **B1 · More bushes on the hillsides, and no more trees**
+- [x] v1.247 **B1 · More bushes on the hillsides, and no more trees**
   - **Adam says the number of trees is right. Keep `trees.json` as it is.** Most of the "bushes" in the test picture were really small trees: it raised the
     scattered trees from 64 to about 410. Do not copy that.
   - Get the same look from bushes: low, rounded Mediterranean scrub in loose patches, thicker on steep and unused ground. The test also

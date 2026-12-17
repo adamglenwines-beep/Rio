@@ -4400,3 +4400,9 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 - **Weaker than the test:** close up the ground reads browner than "grassier" (the dry-grass picture dominates); from 170 m
   it is darker and richer, as asked. Adam may want it greener: `g1.grass` and `g1.scrub` in `data/look.json`.
 - A bug found on the way: `Look.ground` ran before `data/look.json` was read; it now reads it first.
+
+### v1.247 · Bushes on the hillsides (B1)
+- Three tries: 1 too few (about 100: the tries were too sparse and too-steep ground was left out); 2 black dots, evenly
+  spread; 3 kept: lighter greens, gathered in patches.
+- Trees: `trees.json` unchanged, tree count unchanged. Bushes cast no shadow (cheap; Claude's pick).
+- Triangles 2.10 M to 2.28 M at 170 m; ground cover rebuild +15 ms (cloud).

@@ -117,7 +117,7 @@
  },
  "b1": {
   "about": "B1: more bushes on the hillsides, no more trees (trees.json untouched). Low rounded Mediterranean scrub (lentisk, myrtle) in loose patches, thicker on steeper open ground, none on rock (steeper than steep_to), worked terraces, the shore (below min_height), lanes, plots, piazzas or anything built: they go when he builds, as the ground plants do. Placed round each town's middle out to extent metres. per_m2: tries a square metre; patch: how strongly they gather in patches (share of ground left bare); size: [smallest, largest]; range_pc / range_web: drawn to this distance. A few shapes (shapes), each used again and again, turned and scaled. Switch: Test tools 'Hill bushes'; flags --bushes / --nobushes. Claude's picks, far below the Cala test's numbers.",
-  "on": false,
+  "on": true,
   "per_m2": 0.3,
   "extent": 240.0,
   "fade": 40.0,
