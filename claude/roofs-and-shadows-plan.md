@@ -11,7 +11,7 @@ them in the handoff. Live when this was written: v1.241. Fetch first and build o
 - **The clear sea at Cala del Ceppo in the real game** (SEA1 and SEA2 from the test copy). He said yes on 17 Dec, evening, with
   these choices: keep SEA1's colours and net of light; keep the wider shallows, but narrower; keep SEA2's boulders and weed, but
   crisper; Cala only for now.
-- **The test town's shore rocks in the real game, at Cala** (17 Dec, evening: "Can we put these in the game and on the roadmap?"). The
+- **The test town's rocks in the real game, in the sea at Cala** (17 Dec, evening: "Can we put these in the game and on the roadmap?"). The
   rocks only, not the new piazza model.
 - The roofs' colour is **noted for later, not for this run** (see "Noted, not to be done yet").
 
@@ -32,7 +32,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 the clear water at Cala, K1 the shore rocks, SEA2 the boulders on its sea floor. V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -109,20 +109,29 @@ visibly repeats, the land does not move). Target: `docs/reference/cala-sea-targe
   - *Done when* before and after pictures from the report's cameras, at 10 am, 1 pm and late, show the clear water with no hard line; the land
     check passes; the harbour table is in the handoff; and the harbour tests pass.
 
-- [ ] **K1 · The test town's shore rocks at Cala, in the real game** (after SEA1, before SEA2)
+- [ ] **K1 · The test town's rocks in the sea at Cala, in the real game** (after SEA1, before SEA2)
   - In the test, the rocks are one mesh called `Rocks` inside `godot/kit/test/piazza_ceppo.glb`, made by `rock()` in
     `tools/look_test/asset3.py` on `test/cala-sea`. They were only ever placed for that one test town. **Bring across the rocks, not the piazza.**
   - **That mesh has about 191,000 triangles, too many for Adam's graphics card.** Make about 8 different rocks the same way (Claude's pick) as
     small models, and use them again and again, turned and scaled, so many are drawn at once. They are imported models, so Godot makes
     their reduced far versions itself (`claude/engine-facts.md`). Aim for under 20,000 triangles for all of Cala's rocks at town view.
-  - They take the place of the code-made boulders from `_island_boulders` along Cala's shore only. The rest of Capraia and the other islands
-    keep theirs. Put the numbers in data, so other coves can have them later.
-  - **Place them by the real ground and sea floor**, after SEA1's new shallows: in loose groups, big and small together, half in the water, some
-    standing just off the shore, with gaps. The test's rocks along the sea wall only fit its raised piazza; do not copy their places.
-  - **The player's town comes first.** No rock on or through a house, lane, piazza, well, stall, pier, dock, slipway, boat ramp or breakwall, or in a
-    boat's way or berth. When something is built there, the rocks in its way go. They never stop him building, and change no rule.
-  - *Done when* pictures from the report's cameras show the shore as rocky as the test; building a pier, a breakwall and a house there clears only
-    the rocks in the way; a test finds no rock in a berth or a boat's course; and the triangles before and after are in the handoff.
+  - **Only in the sea, never on the shore** (Adam, 17 Dec). Every rock stands on the sea floor with water all round it. None on the beach, the
+    bank or any dry ground. (The test also had some on the land and along its sea wall; leave those out, and do not copy its places.)
+  - At Cala they take the place of the code-made boulders from `_island_boulders`, so take those away there, the ones on its shore too. The
+    rest of Capraia and the other islands keep theirs. Put the numbers in data, so other coves can have the new rocks later.
+  - **Place them by the real sea floor**, after SEA1's new shallows: in loose groups, big and small together, most of them standing out of the
+    water, close in and a little way out, with gaps. Always leave open water from the cove to the open sea.
+  - **Rocks stay when something is built there** (Adam, 17 Dec). Take away only the ones that get in the way. They never stop him building:
+    - *Boats steer round the big rocks*, as they do round piers: add the rocks' outlines to `SeaLanes.set_blocks`, grown by the same distance a
+      boat keeps off a pier. Mind its 5 m squares: a small outline can miss every square's middle and block nothing.
+    - *Piers, docks, slipways and breakwalls:* rocks stay under and round them. None may poke up through the top; take away or lower those.
+      None where a boat ties up or on a boat ramp.
+    - *Houses and other buildings at the water's edge:* a rock showing through a wall or the floor is fine and the building never moves or
+      changes shape for it. Take one away only if it blocks a door or steps, covers a window or comes through the roof.
+    - A rock must never be why a harbour is shut in: if a new pier or wall would leave boats no way out only because of rocks, take rocks away.
+  - *Done when* pictures from the report's cameras show the water at Cala as rocky as the test; no rock stands on dry ground; a pier and a
+    breakwall built through a group of rocks keep the rocks round them, with none through the top; a boat's course is seen to bend round a big
+    rock; a test finds no rock in a berth or on a course; and the triangles before and after are in the handoff.
 
 - [ ] **SEA2 · Boulders and weed on the sea floor at Cala, in the real game**
   - Keep the test's way of doing it: a modelled floor pictured from straight above (colour and height), shown by the solid water shader.
