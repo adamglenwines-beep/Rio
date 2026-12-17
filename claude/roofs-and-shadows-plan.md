@@ -335,7 +335,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
 **Anything Adam adds to this run goes in front of V1, not after it** (Adam, 17 Dec, evening). Before starting V1, read this file again and do every other
 unticked box first.
 
-- [ ] **V1 · One test villager, made in Blender** (files and pictures only, not in the game)
+- [x] (files only) **V1 · One test villager, made in Blender** (files and pictures only, not in the game)
   - Adam wants to see the standard before deciding on proper people. **The plain block people stay in the game as placeholders for now.**
   - One simple grown-up villager in clothes that fit a 1920s Ligurian fishing village, about 1.7 m tall, in the game's style. Most players see people from a
     middle distance, so shape, clothes and walk matter more than face and hands. Keep it light, because his graphics card is slow: aim

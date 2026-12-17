@@ -4636,3 +4636,18 @@ on their plots (before) about 30 ms.
 
 ### v1.263 · Right-click a food (F1)
 - `--foodpicktest` PASS (three foods in the scripted town's panel at day 30; each tracked, marked, named, and off again).
+
+### V1 · One test villager (files and pictures only; no version)
+- `tools/kit/people/villager.py` (Blender, run with bpy) makes `godot/kit/people/test/villager.glb`: a 1920s Ligurian
+  fisherman about 1.7 m tall (collarless off-white shirt, sleeves rolled; dark waistcoat; red wool sash; dark trousers
+  rolled to the calf; dark shoes; red wool cap). **1,032 triangles, one material** (colours in the vertex colours), a
+  skeleton of 16 bones, and a **walk made by hand** (24 frames, one stride, loops with no jump): the Universal Animation
+  Library (Quaternius) is not in either repo and was not fetched here. Nothing of mine borrowed: no licence to note.
+- Pictures: `docs/progress/people/v1-villager.jpg` (close up, beside a house door for size, from the game's usual height,
+  and a row of 8 stills of the walk), `v1-close.jpg`, `v1-game-height.jpg`. Made by `godot/tools/villager_shots.gd`.
+- Nothing in the game loads it; the block people stay.
+- **A hundred on screen, honestly:** 1,032 triangles x 100 = about 0.1 M, small beside a town view's 3.7 M. The cost
+  that matters on Adam's card is 100 skinned (animated) meshes: each is its own draw call with bone work. Usable for tens
+  close up; for crowds the usual answers are fewer bones, one shared animation clock, Godot's visibility range swapping to
+  the block people beyond about 60 m, or baking the walk into a texture (vertex animation) so a MultiMesh can draw them.
+  Not measured on his PC.
