@@ -4437,3 +4437,6 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   Still weaker than the target: some dark rings round the rocks' underwater parts, and the floor is busier and greener
   than the target's.
 - **For later (the plan's idea):** a set of reusable boulder pieces for other coasts rather than one big picture each.
+
+### v1.253 · Bumps and damp on stone houses (W1)
+- One try, kept. The bump is clearest close up; at 80 m it hardly shows (as expected). Not checked: sparkle in motion.

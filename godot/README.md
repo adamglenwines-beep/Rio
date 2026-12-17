@@ -4831,3 +4831,13 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   view, within noise elsewhere.
 - **Pictures:** `docs/progress/cala-look-game/sea2-target-sea1-sea2.jpg` (target, SEA1, SEA1 with SEA2) and
   `sea2-views.jpg` (80 m, close, at a slant; left SEA1, right with SEA2).
+
+## v1.253 · Bumps and damp on stone houses (17 Dec 2026; roofs and shadows plan W1)
+- **What:** bare stone house walls (level 1) get the bump picture already in the files (`stone_wall_n.jpg`), roughness
+  that varies, a damp darker foot, faint streaks under the sills, and a slightly different stone size and colour from
+  house to house (from `test/cala-look-2`, copied by hand into `shaders/plaster.gdshader`). House walls only: steps,
+  bases, retaining walls and terraces are as before.
+- Works with E1's roof edge shade and S1's darker shade: no wall goes black (pictures at 13:00, sun and shade sides).
+- **Switch:** Test tools "Stone walls: bumps"; flags `--stonebumps` / `--nostonebumps`; `data/look.json` `w1`.
+- **Picture** (PC renderer, 13:00; left before, right after; the bottom row is a close crop):
+  `docs/progress/cala-look-game/w1-stone.jpg`. Sparkle while the camera moves can only be judged on Adam's PC.

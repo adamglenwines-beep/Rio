@@ -8,6 +8,8 @@ static var a1_on := false
 static var g1_on := false
 static var b1_on := false
 static var shade := 0
+static var w1_on := false
+static var w2_on := false
 static var edges_on := false
 
 
@@ -44,6 +46,16 @@ static func ready() -> void:
 		edges_on = true
 	if "--noedges" in ua:
 		edges_on = false
+	w1_on = bool(cfg.get("w1", {}).get("on", false))
+	w2_on = bool(cfg.get("w2", {}).get("on", false))
+	if "--stonebumps" in ua:
+		w1_on = true
+	if "--nostonebumps" in ua:
+		w1_on = false
+	if "--stonemix" in ua:
+		w2_on = true
+	if "--nostonemix" in ua:
+		w2_on = false
 
 
 ## G1: the ground's colours on a field material (and anything copied from it).

@@ -190,7 +190,7 @@ second at Cala with SEA1, K1 and SEA2 on and off.
 and the `STONE` and `STONETYPES` lines in `main.gd`). Never merge it: copy by hand. House walls only: steps, house bases, retaining walls and
 terraces stay as they are, since those stone changes are still parked.
 
-- [ ] **W1 · Bumps and damp on stone houses**
+- [x] v1.253 **W1 · Bumps and damp on stone houses**
   - Bare stone gets the bump picture already in the files (`stone_wall_n.jpg`), roughness that varies, a damp darker foot, faint streaks under the
     sills, and a slightly different stone size and colour from house to house.
   - It must look right with E1's roof edge shade and S1's darker shade: no wall goes black. Check for sparkle while the camera moves.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.252 · Boulders and weed under the sea at Cala"
+const VERSION := "v1.253 · Bumps and damp on stone houses"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -3448,6 +3448,15 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 		wm.set_shader_parameter("bare", 1.0)
 		wm.set_shader_parameter("bare_tint", spec.bare_tint)
 		wm.set_shader_parameter("brick_tex", load("res://textures/stone_wall_c.jpg"))
+		Look.ready()
+		wm.set_shader_parameter("stone_nrm", load("res://textures/stone_wall_n.jpg"))   # W1
+		wm.set_shader_parameter("stone_test", 1.0 if Look.w1_on else 0.0)
+		var W2: Dictionary = Look.cfg.get("w2", {})                                         # W2
+		if Look.w2_on and W2.has("stones"):
+			wm.set_shader_parameter("stone_b", load("res://textures/" + str(W2.stones[1])))
+			wm.set_shader_parameter("stone_c", load("res://textures/" + str(W2.stones[2])))
+			wm.set_shader_parameter("stone_share", Vector3(W2.share[0], W2.share[1], W2.share[2]))
+		wm.set_shader_parameter("stone_types", 1.0 if Look.w2_on else 0.0)
 	Kit.ready()
 	var S: Dictionary = Kit.rules.get("stains", {})
 	if not S.is_empty():
@@ -6716,6 +6725,20 @@ func _ui() -> void:
 		sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
 		_shore_switch())
 	row.add_child(sea2_btn)
+	for wk in [["w1", " Stone walls: bumps ", "W1: bumps, damp foot and streaks on bare stone houses"], ["w2", " Stone walls: mix ", "W2: each bare stone house takes one of three stones, in its island's colour"]]:
+		var swb := Button.new()
+		swb.text = str(wk[1]) + ("on " if (Look.w1_on if wk[0] == "w1" else Look.w2_on) else "off ")
+		swb.tooltip_text = str(wk[2])
+		swb.focus_mode = Control.FOCUS_NONE
+		swb.pressed.connect(func():
+			if wk[0] == "w1":
+				Look.w1_on = not Look.w1_on
+			else:
+				Look.w2_on = not Look.w2_on
+			swb.text = str(wk[1]) + ("on " if (Look.w1_on if wk[0] == "w1" else Look.w2_on) else "off ")
+			if field != null:
+				field.refresh(false))
+		row.add_child(swb)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
