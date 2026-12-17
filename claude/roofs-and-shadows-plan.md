@@ -38,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Z1 to Z3 the placeholder lighthouse and boatyards, **last** (added 18 Dec, after V1 was done). Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -346,6 +346,46 @@ unticked box first.
   - *Done when* the handoff has pictures close up and from the game's usual height, beside a house door for size, a row of stills of the
     walk, the triangle count, and an honest note on how it would hold up with a hundred people on screen.
   - Ask Adam: keep this style, change it, or leave people as blocks.
+
+---
+
+## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
+
+Adam asked for this at the very end of the roadmap, so it comes after V1 and is done last.
+**Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
+seen. Every choice is Adam's unless marked "Claude's pick".
+
+The source pictures were made by Adam with Gemini on 17 Dec. They belong in `docs/reference/placeholder-models/`.
+**They were not in the repo when this was added. If they are still missing, stop this part and say so.**
+
+- [ ] **Z1 · Lighthouse (placeholder)**
+  - Source: the plain tower on a flat base (no rocks, no keeper's house).
+  - Claude's picks for changes:
+    1. Turn the picture into a 3D model with an image-to-3D tool, or model it simply in Blender if that fails twice.
+    2. The weathervane becomes a plain arrow with no letters (the picture's letters are scrambled).
+    3. If the railing or the glass lamp room comes out broken, make them simple solid shapes. They only need to read from
+       the game camera.
+    4. Size it to the game's houses: about two and a half to three house storeys tall. Not a giant.
+    5. Keep the colours to the game's own stone and plaster look, not the picture's brighter render.
+  - Placed from the Build menu as a free placeholder on a cliff top or pier end. The ground is fitted under it by code, as
+    other buildings are. No light, no function.
+- [ ] **Z2 · Boatyard level 1 (placeholder)**
+  - Look target: the level 1 scene (open shed, half-built gozzo with bare ribs on props, timber, winch).
+  - Pieces as separate models: the open stone shed with a tiled roof (the shed-alone picture), the half-built gozzo on props,
+    and props from the prop sheet (timber stack, sawhorses, barrels, rope, winch, wood shavings).
+  - The ramp and the launch rails are built by code down the real shore slope to the water. The models never bring their own
+    ground, ramp or water.
+  - If the bare ribs come out messy, use a finished gozzo hull on props instead (Claude's pick).
+- [ ] **Z3 · Boatyard level 2 (placeholder)**
+  - Look target: the level 2 scene with the open-fronted shed. Do not copy the picture's decked ship, its mast, or the dormer
+    windows and balcony from the other version.
+  - Pieces: a bigger stone workshop, a broader half-built tartana on props (open fishing boat, no deck house, no mast), and
+    more of the same props.
+  - Same rule: ramp and rails by code.
+
+*Z is done when* each model has been placed in the real game, with PC-renderer pictures from the normal game camera, next to
+houses; the handoff says honestly whether the detail looks too busy beside the existing houses (if it does, simplify the
+material before going on); and a fresh start still passes. Old saves do not matter.
 
 ---
 

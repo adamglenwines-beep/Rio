@@ -1,6 +1,6 @@
 # Claude's working notes (copies)
 
-**Newest (17 Dec 2026, roofs and shadows run):** `handoff-2026-12-17-roofs-and-shadows-run.md` (v1.242 to v1.263: tiled roofs near and far, the rest of the Cala look (no haze, ground, bushes, darker shade), clear sea, rocks and sea floor at Cala, stone walls, the tartana fix, the new time (built, left off), right-click a food, and a test villager). Its brief, `roofs-and-shadows-plan.md`, is finished.
+**Newest (17 Dec 2026, roofs and shadows run):** `handoff-2026-12-17-roofs-and-shadows-run.md` (v1.242 to v1.263: tiled roofs near and far, the rest of the Cala look (no haze, ground, bushes, darker shade), clear sea, rocks and sea floor at Cala, stone walls, the tartana fix, the new time (built, left off), right-click a food, and a test villager). Its brief, `roofs-and-shadows-plan.md`, is finished except for Part Z (placeholder lighthouse and boatyards), added 18 Dec and not started.
 
 **Newest (17 Dec 2026):** `handoff-2026-12-17-plot-drawing-run.md` (v1.231 to v1.241: plot drawing by hand, now on; new trees; roof edge shade; four speed chunks; and the test-only graphics mockup and clear-sea test at Cala). Its brief, `plot-drawing-plan.md`, is finished.
 
