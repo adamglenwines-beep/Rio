@@ -4406,3 +4406,10 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   spread; 3 kept: lighter greens, gathered in patches.
 - Trees: `trees.json` unchanged, tree count unchanged. Bushes cast no shadow (cheap; Claude's pick).
 - Triangles 2.10 M to 2.28 M at 170 m; ground cover rebuild +15 ms (cloud).
+
+### v1.248 · Darker shade (S1)
+- PC-renderer stills at 10, 13 and 16 h, high and at street level, from two sides of the town (cloud, software Vulkan).
+- Darkest 2% at street level 43 → 37 (darker) → 33 (darkest). Nothing lost in black; windows and wall colour keep in
+  the shade (pictures). Default "darker" as the plan says; Adam can pick by eye (Test tools "Shade").
+- G1 looked again in the PC renderer: the darker ground is milder there than in the browser (brighter light).
+- Not done: the grey flat light and 350 m shadow reach of the test copy (the plan said: only if wanted; kept as they are).

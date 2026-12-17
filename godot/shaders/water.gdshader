@@ -146,6 +146,24 @@ uniform float caustic_tile = 2.4;
 uniform float caustic_speed = 0.02;
 uniform vec2 caustic_depth = vec2(0.5, 3.0);  // strongest between these depths
 uniform vec2 caustic_fade = vec2(0.04, 0.14); // and gone where a dot of the screen covers this many metres (far off)
+// SEA1 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea; data/water.json -> sea1; Test tools "Clear sea
+// at Cala"). sea1_on = 0 gives the sea as before. Only round Cala: full strength within sea1_area.x metres of sea1_at,
+// gone by sea1_area.y. Colour: the water's own colour from sea1_shallow to sea1_deep (softer, greener), and its own
+// fading. Net of light: besides the near net, two larger, softer nets take over as the camera pulls back (each
+// sea1_caus_step times bigger), so it stays at the target's height. Floor: far off only sea1_flat of the old flattening.
+uniform float sea1_on = 0.0;
+uniform vec2 sea1_at = vec2(75.0, 78.0);
+uniform vec2 sea1_area = vec2(160.0, 320.0);
+uniform vec3 sea1_shallow : source_color = vec3(0.13, 0.38, 0.40);
+uniform vec3 sea1_deep : source_color = vec3(0.07, 0.19, 0.34);
+uniform vec3 sea1_absorb = vec3(0.45, 0.16, 0.12);
+uniform vec2 sea1_body = vec2(1.5, 14.0);
+uniform float sea1_caus_step = 3.5;
+uniform vec2 sea1_caus_swap = vec2(0.03, 0.09);
+uniform float sea1_caus_gone = 0.9;
+uniform float sea1_caus_far = 1.6;
+uniform float sea1_caus_deep = 1.6;
+uniform float sea1_flat = 0.35;
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
@@ -416,7 +434,8 @@ void fragment() {
 					gap = mix(1.0, mix(peb_gap_dark, 1.0, smoothstep(0.15, 0.6, 1.0 - hd)), pk);
 				}
 			}
-			float flat_k = sfar * soft_flat;
+			float s1w = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));   // SEA1: how much of Cala's look here
+			float flat_k = sfar * soft_flat * mix(1.0, sea1_flat, s1w);
 			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
 			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 			if (soft_on > 0.5) {
@@ -426,9 +445,9 @@ void fragment() {
 				peb *= pk;
 			}
 			sand = mix(peb, sand, smoothstep(pebble_depth * 0.4, pebble_depth, fdep));
-			float rl = mix(dot(texture(floor_rock_tex, fq / rock_tile, fb).rgb, vec3(0.35, 0.45, 0.2)), 0.4, sfar * soft_flat);
+			float rl = mix(dot(texture(floor_rock_tex, fq / rock_tile, fb).rgb, vec3(0.35, 0.45, 0.2)), 0.4, flat_k);
 			vec3 rockc = floor_rock * (0.45 + 1.3 * rl);
-			float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile, fb).rgb, vec3(0.3, 0.5, 0.2)), 0.4, sfar * soft_flat);
+			float wl = mix(dot(texture(floor_weed_tex, fq / weed_tile, fb).rgb, vec3(0.3, 0.5, 0.2)), 0.4, flat_k);
 			vec3 weedc = floor_weed * (0.5 + 1.4 * wl);
 			float weed = smoothstep(0.50, 0.56, wn1 + (wl - 0.4) * 0.12) * smoothstep(weed_depth.x, weed_depth.x + 1.0, fdep) * (1.0 - smoothstep(weed_depth.y - 4.0, weed_depth.y, fdep)) * weed_amount;
 			float rock = max(smoothstep(rock_relief * 0.5, rock_relief * 1.6, relief + (rl - 0.4) * 0.6), smoothstep(rock_steep, rock_steep * 1.8, steep + (rl - 0.4) * 0.3));
@@ -457,7 +476,28 @@ void fragment() {
 			float c2 = texture(lace_tex, fq / (caustic_tile * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) + vec2(0.31, 0.57), fb * 0.7).r;
 			vec2 cedge = close_on > 0.5 ? close_caus : vec2(0.18, 0.7);
 			float caus = smoothstep(cedge.x, cedge.y, min(c1, c2) * 0.6 + max(c1, c2) * 0.5) * smoothstep(caustic_depth.x * 0.3, caustic_depth.x, fdep) * (1.0 - smoothstep(caustic_depth.y, caustic_depth.y * 2.2, fdep));
-			caus *= 1.0 - smoothstep(caustic_fade.x, caustic_fade.y, length(dFdx(uv)) + length(dFdy(uv)));
+			float cpx = length(dFdx(uv)) + length(dFdy(uv));
+			float near_c = caus * (1.0 - smoothstep(caustic_fade.x, caustic_fade.y, cpx));
+			if (s1w > 0.001) {
+				// SEA1: the near net gives way to a net sea1_caus_step times bigger and softer, then to one bigger again
+				float cdep = smoothstep(caustic_depth.x * 0.3, caustic_depth.x, fdep) * (1.0 - smoothstep(caustic_depth.y * sea1_caus_deep, caustic_depth.y * sea1_caus_deep * 2.2, fdep));
+				float layer = 0.0;
+				for (int li = 1; li <= 2; li++) {
+					float k = pow(sea1_caus_step, float(li));
+					float tl = caustic_tile * k;
+					vec2 qq = fq + vec2(0.37, 0.71) * float(li) * tl;
+					float d1 = texture(lace_tex, qq / tl + vec2(t * caustic_speed, t * caustic_speed * 0.6) / k).r;
+					float d2 = texture(lace_tex, qq / (tl * 0.77) + vec2(-t * caustic_speed * 0.7, t * caustic_speed * 0.45) / k + vec2(0.31, 0.57)).r;
+					float soft_e = 0.12 * float(li);
+					float cl = smoothstep(0.18 - soft_e * 0.5, 0.7 + soft_e, min(d1, d2) * 0.6 + max(d1, d2) * 0.5);
+					float in_k = smoothstep(sea1_caus_swap.x * pow(sea1_caus_step, float(li - 1)), sea1_caus_swap.y * pow(sea1_caus_step, float(li - 1)), cpx);
+					float out_k = li == 2 ? 1.0 - smoothstep(sea1_caus_gone * 0.5, sea1_caus_gone, cpx) : 1.0 - smoothstep(sea1_caus_swap.x * k, sea1_caus_swap.y * k, cpx);
+					layer = max(layer, cl * in_k * out_k * mix(1.0, sea1_caus_far, float(li) * 0.5));
+				}
+				caus = mix(near_c, max(near_c, layer * cdep), s1w);
+			} else {
+				caus = near_c;
+			}
 			fl *= 1.0 - shadow_amount * shade * sun_up;
 			fl += fl * (close_on > 0.5 ? close_caus_amount : caustic_amount) * caus * sun_up * (1.0 - shade) * 2.0;
 		} else {
@@ -472,8 +512,10 @@ void fragment() {
 		if (soft_on > 0.5) {
 			fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
 		}
-		vec3 trans = exp(-depth_absorb * fdep * path);
+		float s1b = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));
+		vec3 trans = exp(-mix(depth_absorb, sea1_absorb, s1b) * fdep * path);
 		vec3 body = mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, fdep));
+		body = mix(body, mix(sea1_shallow, sea1_deep, smoothstep(sea1_body.x, sea1_body.y, fdep)), s1b);
 		col = fl * trans + body * (1.0 - trans);
 		if (soft_on > 0.5) {
 			col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);

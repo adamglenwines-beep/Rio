@@ -4725,3 +4725,19 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   close to the town 3.27 M to 3.43 M (+5%); frame time within the cloud's noise. Ground cover rebuild after a change:
   about +15 ms (cloud), so about +50 ms on Adam's PC.
 - Picture: `docs/progress/cala-look-game/b1-bushes.jpg` (left off, right on; 170 m and a hillside view).
+
+## v1.248 · Darker shade (17 Dec 2026; roofs and shadows plan S1)
+- **What:** by day, on the old lighting (Adam's default, not the "full" PC lighting), the soft extra light that filled
+  every shaded place is turned down: flat light times 0.74, the two fill lights times 0.55, the sun times 1.04, shadow
+  edges a little sharper (blur 1.4 to 1.0). Night and lamps are untouched; the shade keeps its blue.
+- **Shade, three steps** in Test tools: "as now", "darker" (default), "darkest" (0.62, 0.45, 1.06, 0.9). Flag
+  `--shade=0/1/2`. Numbers in `data/look.json` `s1`.
+- **Soft dark edges in corners** (SSAO's light affect 0.25, PC renderer only; the browser has no SSAO): its own switch,
+  Test tools "Soft dark edges", flags `--edges` / `--noedges`. Cloud cost: frame time 4.04 to 4.16 s at the town view
+  (+3%, software renderer; only Adam's PC can say).
+- **Darkest parts** (PC renderer, 13:00, street level; the darkest 2% of the picture on a 0-255 scale): 43 as now, 37
+  darker, 33 darkest. The test copy went 34 to 26 (his picture 23): ours starts lighter (violet flat light at 0.62 and the
+  game's other lights), so "darker" is a smaller step there. In the high views the darkest parts are deep sea, so they
+  hardly move (40, 38, 37).
+- **Pictures** (PC renderer; left as now, right darker): `docs/progress/cala-look-game/s1-shade.jpg` (10:00 high, 13:00
+  high from the other side, 13:00 street, 16:00 street); `s1-three-steps.jpg` (13:00 street: as now, darker, darkest).

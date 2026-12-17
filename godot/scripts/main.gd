@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.247 · Bushes on the hillsides"
+const VERSION := "v1.248 · Darker shade"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -250,6 +250,7 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
+static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --sea1 / --nosea1)
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
 static var rolling := true               # the rolling sea (scripts/sea.gd): the surface rises and falls; off = the flat sheet
@@ -297,6 +298,7 @@ var ground_btn: Button
 var bushes_btn: Button
 var shade_btn: Button
 var edges_btn: Button
+var sea1_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -514,6 +516,7 @@ func _ready() -> void:
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
+	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
@@ -4826,6 +4829,17 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	var S1: Dictionary = wcfg.get("sea1", {})                # SEA1: its numbers, all as sea1_<key>
+	for key in S1:
+		var sv = S1[key]
+		if key.begins_with("_") or key == "on":
+			continue
+		if sv is Array and sv.size() == 3:
+			m.set_shader_parameter("sea1_" + key, Vector3(sv[0], sv[1], sv[2]) if key == "absorb" else Color(sv[0], sv[1], sv[2]))
+		elif sv is Array and sv.size() == 2:
+			m.set_shader_parameter("sea1_" + key, Vector2(sv[0], sv[1]))
+		else:
+			m.set_shader_parameter("sea1_" + key, float(sv))
 	var D: Dictionary = wcfg.get("depth", {})                # W1: the sea by depth
 	for key in D:
 		var v = D[key]
@@ -4977,6 +4991,8 @@ func _depth_bake(w: int, h: int) -> ImageTexture:
 		var side := int(round(2.0 * hw))
 		var sq: Image = null
 		var path := "res://data/islands/%s_floor.bin" % str(isl.name)
+		if Island.sea_shelf() and FileAccess.file_exists("res://data/islands/%s_sea1_floor.bin" % str(isl.name)):
+			path = "res://data/islands/%s_sea1_floor.bin" % str(isl.name)   # SEA1: the gentler shallows round Cala
 		if FileAccess.file_exists(path):
 			var bytes := FileAccess.get_file_as_bytes(path)
 			if bytes.size() == side * side * 2:
@@ -5020,6 +5036,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
 			m.set_shader_parameter("soft_on", 1.0 if soft_shore and shore_new and waves_on and rolling and m == valley_water else 0.0)
 			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
@@ -6552,6 +6569,15 @@ func _ui() -> void:
 		edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
 		_apply_time())
 	row.add_child(edges_btn)
+	sea1_btn = Button.new()                                   # SEA1
+	sea1_btn.text = " Clear sea at Cala: on " if sea1_look else " Clear sea at Cala: off "
+	sea1_btn.tooltip_text = "SEA1: clear green-blue water and the net of light at Cala del Ceppo. The gentler sea floor there is read at start (start with --nosea1 for the old floor)"
+	sea1_btn.focus_mode = Control.FOCUS_NONE
+	sea1_btn.pressed.connect(func():
+		sea1_look = not sea1_look
+		sea1_btn.text = " Clear sea at Cala: on " if sea1_look else " Clear sea at Cala: off "
+		_shore_switch())
+	row.add_child(sea1_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"

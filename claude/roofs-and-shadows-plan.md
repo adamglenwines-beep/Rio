@@ -107,7 +107,7 @@ another layout, so compare the values, not the lines. Everywhere on the islands,
   - *Done when* the hillsides look as green as the test from 170 m, the tree count is unchanged, and triangles and cloud frame time
     before and after are in the handoff.
 
-- [ ] **S1 · Darker shadows**
+- [x] v1.248 **S1 · Darker shadows**
   - Adam: "I also want to make our shadows darker." Why they look weak now: soft extra light fills every shaded place, so shade never gets dark.
   - What worked on the test copy, at 1 pm: flat light times 0.65; the two fill lights (`fill`, `bounce`) times 0.5; shadow blur 1.4 to 0.9;
     `ssao_light_affect` 0 to 0.2; sun times 1.05. The darkest parts went from 34 to 26 (his picture 23; 0 is black).

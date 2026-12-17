@@ -65,6 +65,17 @@ def floor(src, X, Z, sd, beach, side):
     far = sm(F["flat_from"], F["flat_from"] + F["flat_width"], d)
     depth = depth * (1 - far) + bed * far
     depth = np.where(far >= 0.999, bed, depth)
+
+    # SEA1 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): wider, gentler shallows round chosen spots
+    # (source: sea_floor -> shelf_spots). Inside `full` metres of `at` the floor is never deeper than
+    # edge + (bed - edge) x (d / reach) ^ power, d metres out from the coast: a long slope with no hard line. It fades back
+    # to the floor above by `fade` metres. Only the sea changes: land (d = 0) keeps its height, so the coast stays put.
+    for sp in F.get("shelf_spots", []):
+        ax, az = sp["at"]
+        r = np.hypot(X - ax, Z - az)
+        w = 1.0 - sm(sp["full"], sp["fade"], r)
+        g = sp["edge"] + (bed - sp["edge"]) * np.clip(d / sp["reach"], 0, 1) ** sp["power"]
+        depth = np.where(d > 0, depth * (1 - w) + np.minimum(depth, g) * w, depth)
     return -depth
 
 
