@@ -8,6 +8,9 @@ them in the handoff. Live when this was written: v1.241. Fetch first and build o
 - **The new 3D tiled roofs in the real game** (roof 2 of the mock-up, "real 3D ridges"). He approved it on 17 Dec.
 - **A near and a far roof:** roof 2 close up, the flat painted roof 1 far away. He agreed to this on 17 Dec.
 - **Darker shadows.** He saw that this is the biggest difference left from his picture.
+- **The clear sea at Cala del Ceppo in the real game** (SEA1 and SEA2 from the test copy). He said yes on 17 Dec, evening, with
+  these choices: keep SEA1's colours and net of light; keep the wider shallows, but narrower; keep SEA2's boulders and weed, but
+  crisper; Cala only for now.
 - The roofs' colour is **noted for later, not for this run** (see "Noted, not to be done yet").
 
 Target picture: `docs/reference/cala-roof-target.jpg`. Mock-up pictures: `docs/progress/roofs/mockup-high.jpg`, `-mid.jpg`,
@@ -27,7 +30,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 and SEA2 the clear sea at Cala. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -86,6 +89,41 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
 
 ## Also in this run (Adam may add to this)
 
+Added 17 Dec, evening. Do these after S1, because S1 changes the light the sea is judged in. Read first: `docs/reports/cala-sea.md` and the
+SEA1 and SEA2 parts of `claude/plot-drawing-plan.md` (their rules still hold: the water stays solid, no speckle, no shimmer, nothing that
+visibly repeats, the land does not move). Target: `docs/reference/cala-sea-target.jpg`. The working test is on branch `test/cala-sea`:
+**never merge it**, copy the code across by hand. Each has its own switch in Test tools and a flag. Up to three real tries each.
+
+- [ ] **SEA1 · Clear water and gentler shallows at Cala, in the real game**
+  - Keep the test's colours, its net of light at height, and its slower fade into deep blue. The test copy has different light, so match
+    what is seen on screen, not the numbers in the files.
+  - **Narrower shallows than the test.** The test sloped out for about 120 m and faded back by 180 m. Aim for about half: a slope of about
+    60 m, fading back by about 90 m (Claude's pick). There must still be no hard line between turquoise and navy, close up or from 170 m.
+  - Change the sea floor round Cala only, in the island's source file (`shelf_spots`). Every land height and the coastline stay exactly as they are.
+  - Do not change the rules for piers, berths or breakwalls. Make the report's table again for the narrower floor: how far out each depth
+    starts, how much longer a pier must be for a leudo and for the biggest boats, and which deep berths are lost.
+  - **Harbours already built at Cala:** say what happens to a pier, dock, berth or breakwall in a saved game whose water is now shallower. A boat
+    must not be left sitting on the sea floor. Old saves may break, but the game must not crash or do it silently.
+  - *Done when* before and after pictures from the report's cameras, at 10 am, 1 pm and late, show the clear water with no hard line; the land
+    check passes; the harbour table is in the handoff; and the harbour tests pass.
+
+- [ ] **SEA2 · Boulders and weed on the sea floor at Cala, in the real game**
+  - Keep the test's way of doing it: a modelled floor pictured from straight above (colour and height), shown by the solid water shader.
+    Remake it to fit SEA1's narrower shallows.
+  - **Crisper boulders.** In the test they were soft close up. Aim for clear edges and bright sunlit tops, as in the target, and let the net of
+    light lie on the boulders too. Try sharper height and colour pictures first; go finer than 10 cm a dot only if it is needed, and report the memory.
+  - **The test used rocks from the Cala piazza model, which is not in the real game.** Use the rocks the real game has at Cala, so that
+    the ones sticking out of the water carry on below it.
+  - Every boulder's top stays at least 0.8 m under the water, so no boat sails through one. Check this against piers and breakwalls too:
+    no boulder may show through one.
+  - It fades into the ordinary floor with no visible edge. **Cala only.** Do not start on other coasts. The idea for later is a set of reusable boulder pieces.
+  - *Done when* separate boulders and weed show through the water from above and at a slant, they hold together close up, and side by side pictures
+    (target, SEA1, SEA1 with SEA2) are in the handoff.
+
+**Cost of both:** Adam's graphics card is already the slow part. Give each switch's cloud cost as a rough guide only. If a chunk adds more than
+about 5% to a frame in the cloud, make it cheaper before switching it on. In the handoff, give him plain steps to compare frames a
+second at Cala with SEA1 and SEA2 on and off.
+
 ---
 
 ## Noted, not to be done yet
@@ -97,9 +135,10 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
 - Darker chimneys with open tops, as in his picture. Perhaps as a small Blender piece.
 
 ## Not in this run
-The rest of the Cala look (ground, plants, sea, piazza model): still on the test branches. Stone changes: parked by Adam.
+The rest of the Cala look (ground, plants, piazza model): still on the test branches. The new sea anywhere but Cala, waves washing in round
+the rocks, and new sparkles on the water. Stone changes: parked by Adam.
 
 ## End
 Stop when every box is ticked or marked. Write a handoff in `claude/` and update `claude/README.md`: what was done, what got worse, the switches,
-every "Claude's pick", before and after pictures, and two things for Adam to check on his PC: the frames a second with the new roofs on and off, and
-whether the roofs flicker while the camera moves. Neither can be checked in the cloud.
+every "Claude's pick", before and after pictures, and three things for Adam to check on his PC: the frames a second with the new roofs on and off,
+whether the roofs flicker while the camera moves, and the frames a second at Cala with the new sea on and off. None of these can be checked in the cloud.
