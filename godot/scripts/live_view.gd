@@ -118,12 +118,15 @@ func _larder_marks(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	_larder_marks(_delta)
-	var want := Play.on and Track.on() and ((LiveFish.on() and Track.good == "fish") or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
+	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))   # T5: every live food
+	var want := Play.on and Track.on() and (live_good or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
 				_nodes[k].root.queue_free()
 			_nodes = {}
+		if _blocks != null:
+			_blocks.multimesh.instance_count = 0
 		shown = 0
 		last = []
 		return
@@ -133,8 +136,17 @@ func _process(_delta: float) -> void:
 	var items := []
 	for tid in LiveFish.towns:
 		var T: Dictionary = LiveFish.towns[tid]
-		for ld in T.get("loads", []):
+		for ld in (T.get("loads", []) if live_good else []):
 			var n := int(ld.get("n", 0))
+			if NewTime.on:                                      # T5: only the crates of the food shown
+				n = 0
+				var mine := str(ld.get("good", "")) == Track.good
+				for b in ld.get("items", []):
+					if LiveFish.food_of(b) == Track.good:
+						n += int(b[0])
+						mine = true
+				if not mine:
+					continue
 			if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
 				n = 0                                           # walking to the stall empty-handed
 			var w := where_load(ld, T, hour)
@@ -169,23 +181,25 @@ func _process(_delta: float) -> void:
 			joined.append(c)
 	shown = 0
 	last = []
+	_draw_blocks(items)                                       # T section: every carrier's block in one MultiMesh
+	var max_b := int(cfg.get("max_badges", 40))
 	for it in joined:
 		var k := str(it.ids[0])
-		seen[k] = true
-		var node: Dictionary = _nodes.get(k, {})
-		if node.is_empty():
-			node = _make(str(it.who))
-			_nodes[k] = node
 		var at: Vector2 = it.at
 		var y := maxf(0.0, PlotField.height(at.x, at.y))
-		node.root.position = Vector3(at.x, y, at.y)
-		var show_badge := int(it.n) > 0
+		var pos := Vector3(at.x, y, at.y)
+		var show_badge := int(it.n) > 0 and shown < max_b
 		if show_badge and str(it.who) == "shopper" and cam != null:   # a shopper's badge only when close or under the mouse
-			var close := cam.global_position.distance_to(node.root.position) < float(cfg.shopper_close_m)
-			var under := get_viewport().get_mouse_position().distance_to(cam.unproject_position(node.root.position)) < float(cfg.hover_px)
+			var close := cam.global_position.distance_to(pos) < float(cfg.shopper_close_m)
+			var under := get_viewport().get_mouse_position().distance_to(cam.unproject_position(pos)) < float(cfg.hover_px)
 			show_badge = close or under
-		node.badge.visible = show_badge
-		if show_badge:
+		if show_badge:                                       # a badge only where a number shows (a node each, joined loads share one)
+			seen[k] = true
+			var node: Dictionary = _nodes.get(k, {})
+			if node.is_empty():
+				node = _make(str(it.who))
+				_nodes[k] = node
+			node.root.position = pos
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
@@ -198,17 +212,7 @@ func _process(_delta: float) -> void:
 func _make(who: String) -> Dictionary:
 	var root := Node3D.new()
 	add_child(root)
-	var box := MeshInstance3D.new()                           # a plain block for the carrier, for now
-	var bm := BoxMesh.new()
-	var sz: Array = cfg.blocks.get(who, cfg.blocks.person)
-	bm.size = Vector3(float(sz[0]), float(sz[1]), float(sz[2]))
-	box.mesh = bm
-	box.position.y = float(sz[1]) * 0.5
-	var mat := StandardMaterial3D.new()
-	var c: Array = cfg.colours.get(who, cfg.colours.person)
-	mat.albedo_color = Color(c[0], c[1], c[2])
-	box.material_override = mat
-	root.add_child(box)
+	var box: MeshInstance3D = null                            # the carrier's block is drawn in the one MultiMesh (_draw_blocks)
 	var badge := Node3D.new()                                 # the same badge as the marks: the picture on a pale tile, the number on a dark box
 	badge.position = Vector3(0, float(cfg.badge_above), 0)
 	root.add_child(badge)
@@ -222,7 +226,7 @@ func _make(who: String) -> Dictionary:
 	var tile_x := -wide * 0.5 + tile * 0.5 + float(cfg.badge_beside)
 	var box_x := wide * 0.5 - bw * 0.5 + float(cfg.badge_beside)
 	badge.add_child(_sprite(TrackView._rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), unit, Vector2(tile_x, 0), 6))
-	var pic := GameUI.icon(Track.icon_of("fish"))
+	var pic := GameUI.icon(Track.icon_of(Track.good if NewTime.on else "fish"))
 	if pic != null:
 		badge.add_child(_sprite(pic, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7))
 	badge.add_child(_sprite(TrackView._rounded(int(bw), int(bh), int(B.radius), _col(C.colours.box), _col(C.colours.box)), unit, Vector2(box_x, 0), 7))
@@ -239,6 +243,35 @@ func _make(who: String) -> Dictionary:
 	lb.offset = Vector2(box_x, 0)
 	badge.add_child(lb)
 	return {"root": root, "badge": badge, "label": lb, "box": box}
+
+
+var _blocks: MultiMeshInstance3D = null
+
+## Every load's carrier as a plain block, all in one MultiMesh (cheap for a slow graphics card).
+func _draw_blocks(items: Array) -> void:
+	if _blocks == null:
+		_blocks = MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE
+		mm.mesh = bm
+		_blocks.multimesh = mm
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		_blocks.material_override = mat
+		add_child(_blocks)
+	var mm2 := _blocks.multimesh
+	mm2.instance_count = items.size()
+	for i in items.size():
+		var it: Dictionary = items[i]
+		var sz: Array = cfg.blocks.get(str(it.who), cfg.blocks.person)
+		var c: Array = cfg.colours.get(str(it.who), cfg.colours.person)
+		var at: Vector2 = it.at
+		var y := maxf(0.0, PlotField.height(at.x, at.y)) + float(sz[1]) * 0.5
+		mm2.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(float(sz[0]), float(sz[1]), float(sz[2]))), Vector3(at.x, y, at.y)))
+		mm2.set_instance_color(i, Color(c[0], c[1], c[2]))
 
 
 func _sprite(tex: Texture2D, px: float, off: Vector2, prio: int) -> Sprite3D:

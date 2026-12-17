@@ -4538,3 +4538,30 @@ Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" abov
 
 ### v1.258 · New time: a sunrise is a week (T4; switch off)
 - t4_check PASS. The word pass runs over the game's panels twice a second only once the new time has been switched on.
+
+### v1.259 · New time: every food carried live (T5; switch off)
+- Three faults found and mended on the way: (1) foods with no carrying trip lost their daily-sum supply (only 40 families
+  grew in the scripted game, 9 hungry); (2) families the daily sum fed beyond the reach could not choose those stalls;
+  (3) a store house sent every food down every link, so lemons and shellfish sat on the fish stall (37 of 90 hungry with
+  1,755 crates spoiled). After the mends, the L6 10-day game with the new time: 96 of 97 fed, every crate counted, 220
+  crates spoiled in 10 days (more is made than one crate a family a sunrise can eat; it spoils at the stalls).
+- **Speed test, day-100 save, two towns, averages of two runs (cloud):** an ordinary end of day 692 ms off, 784 ms on
+  (+13%; but 72 ms of that is the test jumping the clock over the rest of the afternoon, which in play happens during
+  frames: without it +3%); finishing a road 1949 ms off, 2144 ms on (+10%; live fish 476 to 511 ms, the rest is the
+  planner's own spread between runs). A frame's game step in the L6 game 0.34 ms off, 1.83 ms on.
+- Test towns, the new time on:
+
+| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |
+|---|---|---|---|---|---|---|---|---|---|---|
+| small | 20 | 600 of 600 | 0 | 0 | 0 | 09:50 | { "p1": 2.0, "p2": 1.0 } | 16 | 6.12 | yes |
+| small (+60 m piers) | 20 | 600 of 600 | 0 | 0 | 0 | 10:45 | { "p1": 2.0, "p2": 1.0 } | 13 | 6.88 | yes |
+| big | 60 | 1800 of 1800 | 718 | 0 | 0 | 07:15 | { "p1": 2.0, "cart": 3.0, "mule": 2.0, "porter": 1.03, "p2": 0.98 } | 36 | 42.58 | yes |
+| big (+60 m piers) | 60 | 1800 of 1800 | 785 | 0 | 0 | 07:17 | { "p1": 2.0, "cart": 3.97, "mule": 2.5, "porter": 2.0, "p2": 0.98 } | 41 | 49.69 | yes |
+| hilly | 30 | 900 of 900 | 296 | 0 | 0 | 07:16 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.99 } | 14 | 10.36 | yes |
+| hilly (+60 m piers) | 30 | 900 of 900 | 360 | 0 | 0 | 07:18 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.98 } | 15 | 10.60 | yes |
+| bad | 25 | 215 of 750 | 65 | 535 | 520 | 17:04 | { "p1": 1.03, "porter": 1.0, "p2": 0.15 } | 8 | 7.66 | yes |
+  mixed: families by how many kinds they ate over their last 3 sunrises: { 2: 16, 3: 6, 1: 8 }
+| mixed | 32 | 900 of 960 | 90 | 0 | 0 | 07:07 | { "p1": 2.75, "p2": 1.0 } | 20 | 9.04 | yes |
+  mixed: families by how many kinds they ate over their last 3 sunrises: { 2: 14, 3: 5, 1: 11 }
+| mixed (+60 m piers) | 32 | 900 of 960 | 90 | 0 | 0 | 07:07 | { "p1": 2.75, "p2": 1.0 } | 18 | 9.14 | yes |
+- Most loads out at once in the L6 game: 74 (all foods); drawn as one MultiMesh, badges capped at 40.

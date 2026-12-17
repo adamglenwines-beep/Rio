@@ -288,7 +288,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - Keeping: lemons keep 2 sunrises with the switch on (they keep 7 now, which would be 7 weeks; Claude's pick). Salted fish and wood never spoil.
   - *Done when* a picture of the top bar and of a house card with the switch on is in `docs/progress/time/`, and a test checks the month after 8 sunrises.
 
-- [ ] **T5 · Every food carried live** (switch off)
+- [x] v1.259 **T5 · Every food carried live** (switch off)
   - Anchovies, tuna, shellfish, lemons, bread and salted fish go through the same rules as fish, as crates. Nothing in the rules may say "fish".
     Where each starts: anchovy boats land by dawn; shellfish gatherers carry from their spot; lemon growers from the terraces; bakers from the oven
     (how much bread is made stays the daily sum; only its carrying is live); tuna and salted fish from wherever the game puts them in stock now.

@@ -4905,3 +4905,22 @@ With "New time" on:
 - **Check:** `godot --headless --path godot --script tools/t4_check.gd`: PASS (day 9, after 8 sunrises, is early June).
   Pictures with the new time on: `docs/progress/time/t4-top-bar-and-house-card.jpg` (also showing T2's "Eating the
   spare" and the yellow marks) and `t4-top-bar-month.jpg`.
+
+## v1.259 · New time: every food carried live (17 Dec 2026; plan T5; switched off)
+With "New time" on:
+- **Anchovies, tuna, shellfish, lemons, bread and salted fish** go through the same rules as fish, as crates
+  (`time.json` `foods`). Each starts where the daily sum's carrying trips start it: the maker's house, at an hour of its
+  own (`ready_at`: anchovies 6:30, bread 7:30, shellfish and tuna 9:00, lemons 9:30, salted fish 8:00; fish lands 9:00 to
+  10:30). How much is made stays the daily sum; only its carrying is live. A food that has no carrying trip in a town
+  (sold where it is made) stays on the daily sum there, so no family loses it.
+- Crates carry their food (`[n, day, food]`); a store house sends each stall only the foods it sells; each food keeps as
+  long as it keeps (lemons 2 sunrises; salted fish never spoils). Food taken by boat routes and the trade post now leaves
+  the live store houses and stalls.
+- **One plan for all foods:** the way from a home to a stall is found once and kept until the lanes change, shared by
+  every food, and only to the nearest stall of each food (`ways_tried` 1).
+- **Families fetch one crate a trip**, choosing the kind their variety needs most (T6), else the nearest; whoever has the
+  least variety lately shops first among equals.
+- **Drawing:** every carrier's block is one MultiMesh; a number badge only where a number shows (joined loads share one,
+  at most 40); any live food can be shown on the map (F1 will let a right-click pick it).
+- **Checks:** every crate of every food counted over 30 sunrises in the test towns and the scripted game; L6 10-day game
+  (two towns): 96 of 97 fed. Times in PROGRESS.md.

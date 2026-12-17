@@ -5230,9 +5230,20 @@ func _households_turn() -> void:
 				kinds[fk] = 1
 		for want in [2, 3]:
 			var got := {}
-			for fk in kinds:
-				if int(kinds[fk]) >= want:
-					got[fk] = "%d kinds of food" % int(kinds[fk])
+			if NewTime.on and LiveFish.on():                     # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
+				for ltid in LiveFish.towns:
+					var logs: Dictionary = LiveFish.towns[ltid].get("ate_log", {})
+					for fk in logs:
+						var lg: Array = logs[fk]
+						var u := {}
+						for i in range(maxi(0, lg.size() - want), lg.size()):
+							u[lg[i]] = true
+						if u.size() >= want:
+							got[fk] = "%d kinds of food over its last %d weeks" % [u.size(), want]
+			else:
+				for fk in kinds:
+					if int(kinds[fk]) >= want:
+						got[fk] = "%d kinds of food" % int(kinds[fk])
 			town["supply"]["food%d" % want] = got
 		town["supply"]["delicacy"] = Households.delicacy(trade.get("had", {}))   # H1: shellfish or salted fish
 		if Towns.on and bool(Towns.cfg.town_levels.on):
@@ -9016,11 +9027,17 @@ func _live_join(tid: int, w: Dictionary) -> void:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var fed: Dictionary = LiveFish.fed(T) if not T.is_empty() else {}
 	w["fish_sum"] = (w.had.get("fish", {}) as Dictionary).duplicate()   # L6: whom the daily sum would have given fish: they shop first
+	if NewTime.on:
+		w["sum_had"] = w.had.duplicate(true)                    # T5: whom the daily sum gave each food (they may walk further for it)
 	w.had["fish"] = {}
 	if NewTime.on:                                            # T5: every food is live: what each family ate at sunrise
 		var ate: Dictionary = T.get("ate_food", {}) if not T.is_empty() else {}
+		var live_goods := {"fish": true}                         # only foods that really have live sources here today
+		for L in (T.get("plan", {}).get("landings", []) if not T.is_empty() else []):
+			live_goods[str(L.get("good", "fish"))] = true
 		for g in NewTime.cfg.get("foods", []):
-			w.had[str(g)] = {}
+			if live_goods.has(str(g)):
+				w.had[str(g)] = {}
 		for fk in fed:
 			var g := str(ate.get(fk, "fish"))
 			if not w.had.has(g):
@@ -9088,7 +9105,7 @@ func live_plan(tid: int) -> Dictionary:
 				if str(gk).get_slice("/", 0) == "fish" and kk < stalls.size():
 					var sk: String = key_of.call("stall", int(stalls[kk].service))
 					if at_key.has(sk):
-						plan.links.append({"from": k, "to": sk, "eff": eff.call(at_key[k], at_key[sk]), "cart": true})
+						plan.links.append({"from": k, "to": sk, "eff": eff.call(at_key[k], at_key[sk]), "cart": true, "goods": ["fish"]})
 	for k in fish_stalls:                                     # a stall that goes: the nearest other one takes what was on its way
 		var best := ""
 		var bd := INF
@@ -9196,11 +9213,16 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			if g == "fish" or not foods.has(g) or kk >= stalls.size():
 				continue
 			var sk: String = key_of.call("stall", int(stalls[kk].service))
-			var have := false
+			var have = null
 			for li in plan.links:
-				have = have or (str(li.from) == k and str(li.to) == sk)
-			if at_key.has(sk) and not have:
-				plan.links.append({"from": k, "to": sk, "eff": way.call(at_key[k], at_key[sk]), "cart": true})
+				if str(li.from) == k and str(li.to) == sk:
+					have = li
+			if not at_key.has(sk):
+				continue
+			if have == null:
+				plan.links.append({"from": k, "to": sk, "eff": way.call(at_key[k], at_key[sk]), "cart": true, "goods": [g]})
+			elif not (have.get("goods", ["fish"]) as Array).has(g):
+				have["goods"] = (have.get("goods", ["fish"]) as Array) + [g]
 	for tr in w.get("trips", []):
 		var g := str(tr.good)
 		if g == "fish" or not foods.has(g) or not at_of.has(str(tr.id)):
@@ -9226,15 +9248,18 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		for g in by_good:
 			var best := ""
 			var be := INF
-			for k in by_good[g]:
-				if (at_key[k] as Vector2).distance_to(h.m) > reach * 1.5:
-					continue
+			var near: Array = (by_good[g] as Array).filter(func(k): return (at_key[k] as Vector2).distance_to(h.m) <= reach * 3.0)
+			near.sort_custom(func(a, b): return (at_key[a] as Vector2).distance_squared_to(h.m) < (at_key[b] as Vector2).distance_squared_to(h.m))
+			for k in near.slice(0, int(NewTime.cfg.get("ways_tried", 2))):   # T5: the ways to the nearest two stalls only
 				var e: float = way.call(h.m, at_key[k])
 				if e < be:
 					be = e
 					best = k
-			if best != "" and be <= reach:
-				opts.append({"stall": best, "eff": be, "good": g})
+			var summed := false                                  # T5: as for fish, a family the daily sum fed this food may walk further
+			for f0 in int(h.get("families", 1)):
+				summed = summed or (w.get("sum_had", {}).get(g, {}) as Dictionary).has("%s/%d" % [hid, f0])
+			if best != "" and (be <= reach or summed):
+				opts.append({"stall": best, "eff": minf(be, reach), "good": g})
 		if opts.is_empty():
 			continue
 		for f in int(h.get("families", 1)):
@@ -9393,16 +9418,25 @@ func _live_tick(new_day: bool) -> void:
 			new_day = true
 		var T: Dictionary = LiveFish.towns[tid]
 		if new_day:
+			var _lr := Time.get_ticks_usec()
 			LiveFish.advance(T, float(Coin.cfg.day.dawn_hour) + 24.0)
+			FreezeLog.part("live fish: the rest of the day", _lr)
 			if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
 				var shp := shipped_today(tid)
 				for g in shp:
 					if (NewTime.cfg.get("foods", []) as Array).has(str(g)) and int(shp[g]) > 0:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
-			LiveFish.new_day(T, Records.today, live_plan(tid))
+			var _lp := Time.get_ticks_usec()
+			var lp := live_plan(tid)
+			FreezeLog.part("live fish: the day's plan", _lp)
+			var _ln := Time.get_ticks_usec()
+			LiveFish.new_day(T, Records.today, lp)
+			FreezeLog.part("live fish: the new day", _ln)
 		elif sig != _live_sig:
 			LiveFish.set_plan(T, live_plan(tid))
+		var _la := Time.get_ticks_usec()
 		LiveFish.advance(T, live_hour())
+		FreezeLog.part("live fish: the hours", _la)
 	_live_sig = sig
 
 

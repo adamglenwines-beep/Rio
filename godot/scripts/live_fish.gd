@@ -240,60 +240,11 @@ static func _step(T: Dictionary, t: float) -> void:
 	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
 	if not (NewTime.on and not day_time(t)):
 		_store_runs(T, t)
-	# 5. person 2 of each family walks to its stall and back with one fish, once a day, when the larder has room
-	var shoppers: Array = P.get("shoppers", [])
-	if NewTime.on:                                            # T2: an empty larder first, then those on their spare, then the rest
-		shoppers = shoppers.duplicate()
-		var keys := {}
-		for S0 in shoppers:
-			keys[str(S0.fam)] = _order_key(T, str(S0.fam))
-		shoppers.sort_custom(func(a, b): return int(keys[str(a.fam)]) < int(keys[str(b.fam)]))
-	var empties := {}                                        # T3: families of each stall with an empty larder still to shop today
+	# 5. person 2 of each family walks to its stall and back with one crate, once a day, when the larder has room
 	if NewTime.on:
-		for S in shoppers:
-			if not T.shopped.has(str(S.fam)) and _larder_n(T, str(S.fam)) == 0 and not is_inf(float(S.eff)):
-				for o in _options(S):
-					empties[str(o.stall)] = int(empties.get(str(o.stall), 0)) + 1
-	for S in (shoppers if not (NewTime.on and not day_time(t)) else []):
-		var f := str(S.fam)
-		if T.shopped.has(f) or _larder_n(T, f) >= larder_size() or is_inf(float(S.eff)):
-			continue
-		if not NewTime.on and not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
-			continue                                          # L6: a family with other food waits for what is left over
-		# T5/T6: which stall and food: the kinds its variety needs most first, then the nearest
-		var want: Array = wanted_foods(T, f)
-		var pick = null
-		var pick_rank := 1e9
-		for o in _options(S):
-			var sk := str(o.stall)
-			var g := str(o.get("good", ""))
-			var keep_for := 0
-			if NewTime.on and _larder_n(T, f) > 0:            # T3: a family with a crate at home leaves the stall to empty larders
-				keep_for = int(empties.get(sk, 0))
-			var rk := sk + ("|" + g if g != "" else "")
-			var free := held_food(T, sk, g) - int(T.waiting.get(rk, 0)) - keep_for
-			if g != "":
-				free = mini(free, held(T, sk) - int(T.waiting.get(sk, 0)) - keep_for)
-			if free <= 0:
-				continue
-			var wi := want.find(g)
-			var rank := float(o.eff) + (0.0 if g == "" or wi < 0 else -1e6 + wi * 1e5)
-			if rank < pick_rank:
-				pick_rank = rank
-				pick = o
-		if pick == null:
-			continue                                          # nothing there not spoken for: they wait at home
-		var sk2 := str(pick.stall)
-		var g2 := str(pick.get("good", ""))
-		if NewTime.on and _larder_n(T, f) == 0:
-			for o in _options(S):
-				empties[str(o.stall)] = maxi(0, int(empties.get(str(o.stall), 0)) - 1)
-		T.waiting[sk2] = int(T.waiting.get(sk2, 0)) + 1         # set aside when they set out
-		if g2 != "":
-			T.waiting[sk2 + "|" + g2] = int(T.waiting.get(sk2 + "|" + g2, 0)) + 1
-		T.shopped[f] = true
-		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
-			"left": t, "arrive": t + _hours(float(pick.eff), "person", t), "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
+		_shop_new(T, P, t)
+	else:
+		_shop_old(T, P, t)
 	# 6. the meal (T2: with the new time, at sunrise instead: sunrise_meal)
 	if not NewTime.on and t >= float(cfg.meal_hour) and not T.ate.has("_done"):
 		T.ate["_done"] = true
@@ -303,6 +254,105 @@ static func _step(T: Dictionary, t: float) -> void:
 				_take(T.larder[f], 1)
 				T.count.eaten = int(T.count.eaten) + 1
 				T.fed[f] = true
+
+
+## The shopping as it was before the new time (one stall, fish).
+static func _shop_old(T: Dictionary, P: Dictionary, t: float) -> void:
+	for S in P.get("shoppers", []):
+		var f := str(S.fam)
+		if T.shopped.has(f) or _larder_n(T, f) >= larder_size() or is_inf(float(S.eff)):
+			continue
+		if not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
+			continue                                          # L6: a family with other food waits for what is left over
+		var sk := str(S.stall)
+		if held(T, sk) - int(T.waiting.get(sk, 0)) <= 0:
+			continue                                          # nothing there not spoken for: they wait at home
+		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
+		T.shopped[f] = true
+		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
+			"left": t, "arrive": t + _hours(float(S.eff), "person", t), "eff": float(S.eff), "fam": f, "leg": "out"})
+
+
+## T2/T3/T5/T6: the shopping with the new time. Who goes first: an empty larder, then those on their spare, then the
+## rest; among equals the family that ate the fewest kinds lately. A family that still has a crate leaves a stall's
+## crates to the empty larders of that stall. Each picks the food its variety needs most, else the nearest. Free crates
+## are counted once a step.
+static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> void:
+	if not day_time(t):
+		return                                                # T2: no new trip after dusk
+	var free := {}
+	var freeg := {}
+	var any := false
+	for key in T.places:
+		var k := str(key)
+		if not k.begins_with("stall:"):
+			continue
+		var n_all := 0
+		for b in T.places[key]:
+			var rk := k + "|" + food_of(b)
+			freeg[rk] = int(freeg.get(rk, 0)) + int(b[0])
+			n_all += int(b[0])
+		free[k] = n_all - int(T.waiting.get(k, 0))
+		any = any or int(free[k]) > 0
+	if not any:
+		return
+	for rk in freeg.keys():
+		freeg[rk] = int(freeg[rk]) - int(T.waiting.get(rk, 0))
+	var size := larder_size()
+	var cand := []
+	var lard := {}
+	for S in P.get("shoppers", []):
+		var f := str(S.fam)
+		if T.shopped.has(f) or is_inf(float(S.eff)):
+			continue
+		var n := _larder_n(T, f)
+		if n >= size:
+			continue
+		lard[f] = n
+		cand.append([_order_key(T, f), S])
+	if cand.is_empty():
+		return
+	cand.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	var empties := {}
+	for c in cand:
+		if int(lard[str(c[1].fam)]) == 0:
+			for o in _options(c[1]):
+				empties[str(o.stall)] = int(empties.get(str(o.stall), 0)) + 1
+	for c in cand:
+		var S: Dictionary = c[1]
+		var f := str(S.fam)
+		var want: Array = wanted_foods(T, f)
+		var pick = null
+		var pick_rank := 1e18
+		for o in _options(S):
+			var sk := str(o.stall)
+			var g := str(o.get("good", ""))
+			var keep_for := int(empties.get(sk, 0)) if int(lard[f]) > 0 else 0
+			var fr := int(free.get(sk, 0)) - keep_for
+			if g != "":
+				fr = mini(fr, int(freeg.get(sk + "|" + g, 0)) - keep_for)
+			if fr <= 0:
+				continue
+			var wi := want.find(g)
+			var rank := float(o.eff) + (0.0 if g == "" or wi < 0 else -1e9 + wi * 1e6)
+			if rank < pick_rank:
+				pick_rank = rank
+				pick = o
+		if pick == null:
+			continue
+		var sk2 := str(pick.stall)
+		var g2 := str(pick.get("good", ""))
+		if int(lard[f]) == 0:
+			for o in _options(S):
+				empties[str(o.stall)] = maxi(0, int(empties.get(str(o.stall), 0)) - 1)
+		free[sk2] = int(free.get(sk2, 0)) - 1
+		T.waiting[sk2] = int(T.waiting.get(sk2, 0)) + 1
+		if g2 != "":
+			freeg[sk2 + "|" + g2] = int(freeg.get(sk2 + "|" + g2, 0)) - 1
+			T.waiting[sk2 + "|" + g2] = int(T.waiting.get(sk2 + "|" + g2, 0)) + 1
+		T.shopped[f] = true
+		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
+			"left": t, "arrive": t + _hours(float(pick.eff), "person", t), "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
 
 
 ## T2: how many crates a larder holds (old: one meal of fish).
@@ -483,7 +533,12 @@ static func _store_runs(T: Dictionary, t: float) -> void:
 		links.sort_custom(func(a, b): return held(T, str(a.to)) - _waiters(T, str(a.to)) < held(T, str(b.to)) - _waiters(T, str(b.to)))
 	for li in links:
 		var from := str(li.from)
+		var lgoods: Array = li.get("goods", []) if NewTime.on else []     # T5: a stall gets only the foods it sells
 		var n := held(T, from)
+		if not lgoods.is_empty():
+			n = 0
+			for g in lgoods:
+				n += held_food(T, from, str(g))
 		if n <= 0:
 			T.waiting.erase("since:" + from)
 			continue
@@ -514,7 +569,14 @@ static func _store_runs(T: Dictionary, t: float) -> void:
 			var full := n >= room
 			if kind != "porter" and not (full or not expected or waited or hungry):
 				break                                         # it waits where it loads, for a fuller load
-			_send(T, _take(T.places[from], room), from, stall, float(li.eff), "person" if kind == "porter" else kind, free, t)
+			var items := []
+			if lgoods.is_empty():
+				items = _take(T.places[from], room)
+			else:
+				for g in lgoods:
+					if items.size() >= 0 and _sum(items) < room:
+						items.append_array(_take(T.places[from], room - _sum(items), str(g)))
+			_send(T, items, from, stall, float(li.eff), "person" if kind == "porter" else kind, free, t)
 			T.waiting.erase("since:" + from)
 			break
 

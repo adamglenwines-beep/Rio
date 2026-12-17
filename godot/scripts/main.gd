@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.258 · New time: a sunrise is a week (switched off)"
+const VERSION := "v1.259 · New time: every food carried live (switched off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -11843,7 +11843,7 @@ func _l6_test(label: String) -> void:
 					continue
 				var fk := "%s/%d" % [str(f.house), int(f.get("floor", 0))]
 				var S = shop.get(fk, null)
-				hung.append("%s %s" % [fk, ("shops at %s (%.0f effort), larder %d, shopped %s" % [str(S.stall), float(S.eff), LiveFish._larder_n(LT, fk), str(LT.shopped.has(fk))]) if S != null else "NOT A SHOPPER (use %s)" % str(field.house_fn.get(str(f.house), "?"))])
+				hung.append("%s %s" % [fk, ("shops at %s (%.0f effort), larder %d, shopped %s, choices %s, the stall holds %s" % [str(S.stall), float(S.eff), LiveFish._larder_n(LT, fk), str(LT.shopped.has(fk)), str((S.get("options", []) as Array).map(func(o): return "%s %s %.0f" % [str(o.get("good", "")), str(o.stall), float(o.eff)])), str((LT.places.get(str(S.stall), []) as Array).slice(0, 6))]) if S != null else "NOT A SHOPPER (use %s)" % str(field.house_fn.get(str(f.house), "?"))])
 			var stalls := {}
 			for k in LT.places:
 				stalls[str(k)] = LiveFish.held(LT, str(k))
