@@ -5172,6 +5172,47 @@ func sells_direct(tid: int) -> bool:
 
 ## One turn of the households (v1.54, only with "Households: on"): families with every need
 ## met move up a level, and each house takes the look of its families' average wealth.
+## The input of a town's day of trades (Trades.work), built in one place so the night's work (T8) and the day's
+## own are made from exactly the same thing.
+func _trade_input(tid: int, town: Dictionary, svs: Array) -> Dictionary:
+	return {"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
+		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if Play.on and LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {})
+
+
+var _night_trade := {}                       # T8: town id -> {"sig", "w"}: its trades worked out during the night
+var night_hits := 0                          # T8: sunrises that used the night's work (for the tests)
+var night_runs := 0
+
+
+## T8 (time.json spread_night): during the night, one town a frame, work out each town's trades ahead, as the sunrise
+## will. At sunrise they are used only if what they were made from is exactly the same (else worked out again), so the
+## game plays the same to the last coin and crate.
+func night_pump() -> void:
+	if not Households.on or not Play.on or not bool(NewTime.cfg.get("spread_night", {}).get("on", false)):
+		return
+	var h := day_hour()
+	var night_from := float(Coin.cfg.day.dusk_hour)
+	if h < night_from and h >= float(Coin.cfg.day.dawn_hour):
+		_night_trade = {}                                    # by day: nothing kept
+		return
+	for tid in (Towns.ids() if Towns.on else [0]):
+		if _night_trade.has(tid):
+			continue
+		var town := households_town()
+		var svs := []
+		for si in town.services.size():
+			if int(town.services[si].get("town", 0)) == tid:
+				svs.append(town.services[si])
+		var w_in := _trade_input(tid, town, svs)
+		var parts := {}
+		if OS.get_cmdline_user_args().has("--spreadwhy"):
+			for k in w_in:
+				parts[k] = var_to_str(w_in[k]).hash()
+		_night_trade[tid] = {"sig": var_to_str(w_in).hash(), "w": Trades.work(w_in, households), "parts": parts}
+		night_runs += 1
+		return                                               # one town a frame
+
+
 func _households_turn() -> void:
 	if not Households.on:
 		hh = {}
@@ -5195,8 +5236,21 @@ func _households_turn() -> void:
 					idx.append(si)
 					svs.append(town.services[si])
 			var _tw := Time.get_ticks_usec()
-			var w := Trades.work({"lanes": town.lanes, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on and Play.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-				"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": {"fish": true} if Play.on and LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on and Play.on else {}).merged({"set_aside": Works.wants(Towns.book(tid).stock, Towns.book(tid).get("kept", []), Limits.of(Towns.book(tid)).limits, Limits.of(Towns.book(tid)).reserves)} if Towns.on and Play.on else {}), households)
+			var w_in := _trade_input(tid, town, svs)
+			var w: Dictionary = {}
+			var pre: Dictionary = _night_trade.get(tid, {})
+			if not pre.is_empty() and int(pre.sig) == var_to_str(w_in).hash():   # T8: worked out during the night, and nothing it reads has changed
+				w = (pre.w as Dictionary).duplicate(true)
+				night_hits += 1
+			else:
+				if not pre.is_empty() and OS.get_cmdline_user_args().has("--spreadwhy"):
+					var diff := []
+					for k in w_in:
+						if var_to_str(w_in[k]).hash() != int(pre.parts.get(k, 0)):
+							diff.append(k)
+					print("T8: night work not used for town %d: changed %s" % [tid, str(diff)])
+				w = Trades.work(w_in, households)
+			_night_trade.erase(tid)
 			T3["trades town %d" % tid] = Time.get_ticks_usec() - _tw
 			if Play.on and LiveFish.on():                          # L2: fish is live; the other foods stay on the daily sum
 				_live_join(tid, w)

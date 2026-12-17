@@ -4591,3 +4591,45 @@ Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" abov
   complete and can be tried any time with Test tools "New time" (or `--newtime`); everything is counted and drawn.
 - Updated: DESIGN.md ("How time works: the new time"), godot/README.md, the house card's larder words (with it on: "In
   the larder: 2 crates of food", "At sunrise it ate: lemons").
+
+### v1.262 · T8: the end of a sunrise, measured, then decided
+**T0 against T8** (cloud, headless; an ordinary end of a sunrise; the new time as T7 left it: off):
+
+| save | T0 (v1.254) | T8 (v1.262), new time off | T8, new time on |
+|---|---|---|---|
+| day-100 save, two towns (`--speedtest=speed`) | 573 ms | 692 ms (average of two; the run-to-run spread is about 10%) | 784 ms |
+| three towns (the L6 game's end of day) | 752 ms | 772 ms | 788 ms |
+| Adam's day-905 save (`--speedtest=late`, from branch pc-speed) | - | 1121 ms | - |
+
+**Its parts on Adam's save** (`--speedtest=late`):
+
+| action | ms | biggest parts (ms) |
+|---|---|---|
+| an ordinary end of day | 1121 | the families' day 472, buildings 235, houses 187, lanes 120, live fish 73, live fish: the day's plan 38 |
+| changing one house's function | 1527 | the families' day 455, town life 419, yards 222, buildings 220, lanes 103, houses 99 |
+| approving a plot, nobody waiting | 1293 | the families' day 475, houses 454, buildings 234, lanes 106, town life 9, the uphill map 3 |
+| approving a plot with a family waiting | 2412 | houses 520, town life 476, the families' day 429, the uphill map 302, yards 283, buildings 270 |
+| the approve brush dragged over 3 plots, families waiting: rebuilds during the drag 0, at the end 1 | 3920 | houses 513, the families' day 479, town life 455, the uphill map 345, buildings 311, yards 286 |
+| finishing a road of one point: rebuilds 0 | 4 |  |
+| placing a building (shrine: placed) | 2320 | the families' day 511, buildings 472, town life 432, the uphill map 364, yards 291, lanes 124 |
+| finishing a road (20 m) | 5168 | planning plots 1974, live fish 1388, the families' day 881, houses 648, town life 457, buildings 415 |
+
+**The families' day, split** (`--f3time`, day-100 save, one rebuild): getting the town's data 2 ms, the first town's
+trades 60 ms, the second's 4 to 18 ms, the needs (all towns together) about 40 ms, the panel 5 ms; settling the families
+on their plots (before) about 30 ms.
+
+- **Over 150 ms, so tried** ("one town a frame", L in `claude/speed-review.md`): each town's trades worked out during the
+  night, one town a frame, used at sunrise only if their input is exactly the same (a fingerprint of it). **The same
+  game:** 30 sunrises from the day-100 save with it off and on give the same coin, stock, families, levels and crates
+  (`--spreadtest=speed`, `--spreadnight`). **But little gain:** the night's own jobs (rent, upkeep, works, routes) move
+  the stock before sunrise, so the night's work was used at 17 of 60 town-sunrises (`--spreadwhy`: "changed stock"),
+  and the longest frame went from 840 to 792 ms. **Left off** (its own switch). Moving those jobs earlier would change the
+  order of the night's jobs, which the plan forbids.
+- **What is left, roughly, on Adam's PC** (cloud x 3.6): the first town's trades about 220 ms, a small town's 15 to 65 ms,
+  the needs about 145 ms, settling about 110 ms: about 0.5 s of the families' day; buildings, houses and lanes about 1.9 s
+  more on his late save.
+- **The exact lines for Adam's PC** (run in the game's own window, not F5; put your own Godot path in):
+  - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --freshstart --freshquiet --pdsave=speed` (once, makes the day-100 save)
+  - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --speedtest=speed`
+  - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --newtime --speedtest=speed`
+  - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --speedtest=late` (with late.save in the saves folder)

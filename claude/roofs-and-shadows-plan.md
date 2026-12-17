@@ -311,7 +311,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - Update `DESIGN.md` (how time works), `godot/README.md` and the live goods card words.
   - *Done when* the decision and its table are in `PROGRESS.md`.
 
-- [ ] **T8 · The end-of-sunrise freeze: measure, then decide**
+- [x] v1.262 **T8 · The end-of-sunrise freeze: measure, then decide** (tried; switch off)
   - Measure an ordinary end of a sunrise with the new time as T7 left it, on the day-100 save, two and three towns, and on `late.save` from
     branch `pc-speed` (his own save at day 905) if it loads. Split it into its parts as the pc-speed report did.
   - **If the families' day part is still over 150 ms in the cloud** (about half a second on his PC): spread it over the night, one town a

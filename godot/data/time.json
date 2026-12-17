@@ -93,5 +93,9 @@
   "larder": "In the larder: %d crate%s of food",
   "last_meal": "At sunrise it ate: %s",
   "nothing": "nothing"
+ },
+ "spread_night": {
+  "about": "T8: during the night, one town a frame, each town's trades are worked out ahead; at sunrise they are used only if what they were made from is exactly the same. Its own switch (not the new time's); flag --spreadnight / --nospreadnight.",
+  "on": false
  }
 }

@@ -4938,3 +4938,13 @@ With "New time" on:
   PROGRESS.md (T7). Try it with Test tools "New time" or `--newtime`.
 - The house card's larder lines with the new time on: "In the larder: 2 crates of food", "At sunrise it ate: lemons".
 - DESIGN.md has a section on how the new time works.
+
+## v1.262 · The end of a sunrise measured; night work behind a switch (17 Dec 2026; plan T8)
+- **Measured** (README and PROGRESS.md T8): the families' day is still over 150 ms in the cloud (250 to 320 ms on the
+  day-100 save, 472 ms on Adam's own day-905 save), so the plan's step was tried.
+- **Tried: the night's work, one town a frame** (`time.json` `spread_night`, flags `--spreadnight` / `--nospreadnight`;
+  **off**): during the night each town's trades are worked out ahead, one town a frame; at sunrise they are used only if
+  everything they were made from is exactly the same, else worked out again. **30 sunrises play exactly the same** with
+  it on and off (coin, stock, families, levels and every crate; `--spreadtest=speed`). But the night's own jobs move the
+  stock before sunrise, so the work could be used at only 17 of 60 town-sunrises, and the longest frame fell only from
+  840 to 792 ms (cloud). Left off: it costs night frames for little gain.

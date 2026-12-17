@@ -25,6 +25,10 @@ static func ready() -> void:
 		on = true
 	if "--nonewtime" in ua:
 		on = false
+	if "--spreadnight" in ua:                              # T8's own switch
+		cfg.get_or_add("spread_night", {})["on"] = true
+	if "--nospreadnight" in ua:
+		cfg.get_or_add("spread_night", {})["on"] = false
 
 
 static func _day() -> Dictionary:

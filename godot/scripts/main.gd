@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.261 · New time tested; left switched off"
+const VERSION := "v1.262 · The end of a sunrise measured; night work behind a switch"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1916,6 +1916,13 @@ func _ready() -> void:
 		if arg == "--foodpicktest" and field and not Engine.has_meta("f1"):   # F1 (roofs run): with --freshstart, under xvfb: right-click each food in the food panel
 			Engine.set_meta("f1", true)
 			_food_pick_test()
+		if arg.begins_with("--spreadtest=") and field:      # T8: load a slot, play 30 sunrises with real frames between, print the state
+			if not Engine.has_meta("sp_loaded"):
+				Engine.set_meta("sp_loaded", true)
+				Engine.set_meta("pd_before", true)
+				field.load_game(arg.trim_prefix("--spreadtest="))
+				return
+			_spread_test()
 		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
 			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
@@ -6229,6 +6236,8 @@ func _set_time(h: float) -> void:
 
 func _process(delta: float) -> void:
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
+	if field != null:
+		field.night_pump()                                # T8: the night's work, one town a frame (switch off by default)
 	if SeaRocks.changed and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too
@@ -9069,6 +9078,46 @@ func _oldroute_test() -> void:
 ## Plan H1: the pier rules in the real game with no window (--freshstart --pierrules): a pier from a gentle
 ## shore, a T and an L from it, by the rules; then the game is saved and read back, and the piers must be there
 ## as they were.
+## T8 test: 30 sunrises played from a save with real frames between (so the night's work can run), then every town's
+## coin, stock, families and levels, and live crates, printed as one line to compare between the switch off and on.
+func _spread_test() -> void:
+	if Engine.has_meta("spt"):
+		return
+	Engine.set_meta("spt", true)
+	for fr in 20:
+		await get_tree().process_frame
+	Play.ready()
+	Play.cfg["autosave"] = false
+	var day0 := Records.today
+	var t0 := Time.get_ticks_msec()
+	var longest := 0
+	while Records.today < day0 + 30:
+		var f0 := Time.get_ticks_usec()
+		field._play_tick(2.0)
+		longest = maxi(longest, int((Time.get_ticks_usec() - f0) / 1000))
+		await get_tree().process_frame
+	var out := []
+	for tid in Towns.ids():
+		var b := Towns.book(int(tid))
+		var st := (b.stock as Dictionary).keys()
+		st.sort()
+		out.append("town %s: coin %d, stock %s" % [str(tid), int(b.purse), str(st.map(func(k): return "%s %s" % [k, str(b.stock[k])]))])
+	var lv := {}
+	var fam := 0
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) == "annex":
+			continue
+		fam += int(h.get("families", 1))
+		var l := int(field.households.house_level_of(field.house_id(h)))
+		lv[l] = int(lv.get(l, 0)) + 1
+	out.append("families %d, houses by level %s" % [fam, str(lv)])
+	for tid in LiveFish.towns:
+		out.append("live %s: %s" % [str(tid), str(LiveFish.towns[tid].count)])
+	print("Spread test: %d sunrises in %.1f s, the longest frame %d ms, night work used at %d sunrises (%d towns worked out at night)" % [Records.today - day0, (Time.get_ticks_msec() - t0) / 1000.0, longest, field.night_hits, field.night_runs])
+	print("Spread test state: " + " | ".join(out))
+	get_tree().quit()
+
+
 ## F1 test: the food panel of the top bar opened by moving the mouse onto the food item, then each food's picture
 ## right-clicked: that food must be tracked; right-clicked again: nothing tracked. Input events only.
 func _food_pick_test() -> void:
