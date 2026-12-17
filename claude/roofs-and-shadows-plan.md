@@ -38,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Then, added 18 Dec, in the order Adam chose: **Z1** the placeholder lighthouse, **P1 to P4** the Cala piazza as a 3D model, **Z2 and Z3** the placeholder boatyards. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Then, added 18 Dec, in the order Adam chose: **OS1 to OS3** the osterias, **Z1** the placeholder lighthouse, **P1 to P4** the Cala piazza as a 3D model, **Z2 and Z3** the placeholder boatyards. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -349,9 +349,62 @@ unticked box first.
 
 ---
 
+## OS · Osterias that each look different (Adam, 18 Dec, 7:15 am: "the next item")
+
+**Do this first, before Z1.** It is about the osteria **house function** (O1, v1.215). What it does in the game does not change; only its looks do.
+
+**What Adam wants**
+- New pieces from his pictures, built and put straight into the game (he does not need to approve pictures first).
+- The game chooses which pieces each osteria gets, from the size and shape of the building and the space in front, with a little chance, so
+  **each town's osteria looks a little different**.
+- Perhaps different pieces at different house levels.
+
+Pictures (Adam, made with Gemini): `docs/reference/osteria/osteria-asset-sheet.png` (the pieces) and `osteria-scene.png` (how it looks together, and
+the doors standing open). How it looked at v1.214: `docs/progress/v1.215/pc/`. It had no door on the piazza side, no sign, and metal café tables.
+
+- [ ] **OS1 · The new pieces** (Blender, the "gozzo treatment", as in the earlier prop packs)
+  - Arched tavern doors in a stone surround, closed and standing open. Start from the kit's `archdoor_1800_ground` and `archdoor_2400_ground`.
+  - Hanging sign on an iron bracket, with grapes. Two or three shapes.
+  - Long signboard for over the door. Three or four wordings: "Osteria con Cucina", "Osteria", "Vino e Cucina", "Osteria del Porto"
+    (the last three are Claude's picks). Real, sharp lettering, not copied from the picture.
+  - Wooden table with two benches. Barrel table with two stools. These replace the metal `cafe_set` at osterias.
+  - If there is time: chalkboard, wicker wine jars, bottle crate. **Not now:** the pergola (Adam will send better vine pictures), the woodshed, the
+    hanging chillies, and the sheet's building, shutters, balcony, chimney and roof.
+  - Reuse what the game has: `awning` (add two or three stripe colours), `barrel_group`, `wine_cask`, `pot_herbs`, `pot_geranium`, `planter`.
+  - Keep them light, because his graphics card is slow: under 3,000 triangles each, sharing materials (Claude's pick).
+- [ ] **OS2 · The game chooses the pieces**
+  - **Make it a general "shop front" rule in data, not one for osterias only.** A Sali e Tabacchi and other shops will use it later. Each shop type has a
+    list of pieces; each piece has its size, where it goes (wall, over the door, beside the door, out on the paving), the least wall width and
+    clear space it needs, the house levels it belongs to, and how likely it is.
+  - **Every osteria always has** a door people can use and one sign. The rest fills whatever space is left, the most important first.
+  - **Space decides first, then chance.** A narrow house gets the hanging sign, a short awning and perhaps a barrel table. A wide one gets the long signboard,
+    tables and barrels. A corner house may dress both sides.
+  - **The choice stays the same** for a house: worked out from its place on the map, so it does not change on a redraw, a load or a new day. It may
+    change when the house is upgraded.
+  - **Towns differ:** the rule looks at the osterias already there and avoids giving two the same sign, awning colour and main furniture.
+  - **The door on sloping ground:** in the v1.214 picture the piazza was well below the ground floor. Add steps where needed. If a door cannot fit, use the
+    nearest wall that can take one. If none can, say so in the handoff; do not leave a door hanging in the air.
+  - Nothing may stand on a lane, in an entrance, on a stall, in the well's clear space or inside another house. People must still get past.
+  - **By house level** (Claude's picks, for Adam to check; all in data):
+    1. Level 1: door, plain hanging sign, barrel table. Rough and simple.
+    2. Level 2: adds an awning or a wooden table with benches, and a pot or two.
+    3. Level 3: the long signboard, more tables, stacked barrels.
+    4. Level 4 and 5: the grape sign, the smartest awning, planters and flowers, lamps by the door, and a warm glow inside at night.
+       The pergola joins here later.
+- [ ] **OS3 · Show it**
+  - Pictures (PC renderer, close and from the usual height, one at dusk) of at least six osterias: a narrow, a middle and a wide house, a corner, a sloping
+    site, and levels 1, 3 and 5. Put them side by side on one sheet so that Adam can see how much they differ.
+  - A button in Test tools, "Osteria: try another look", that picks again for the osteria he has clicked.
+  - *Done when* a test makes 30 osterias over different houses and every one has a door and a sign, nothing overlaps or floats, at least 15 different
+    looks come out, each stays the same after a save and a load; and the fresh-start game still passes. Say honestly which pieces look weakest.
+
+Everything goes behind one switch, "Osteria fronts", **on** from the start, since he asked for it straight in the game. Off = as before.
+
+---
+
 ## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
 
-**Order (Adam, 18 Dec, 6:47 am): Z1 the lighthouse first, then Part P the piazza, then Z2 and Z3 the boatyards.** The notes here are for all
+**Order (Adam, 18 Dec): OS1 to OS3 the osterias, then Z1 the lighthouse, then Part P the piazza, then Z2 and Z3 the boatyards.** The notes here are for all
 three Z jobs.
 **Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
 seen. Every choice is Adam's unless marked "Claude's pick".
