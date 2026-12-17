@@ -4660,3 +4660,16 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   Adam's PC, and never in the frame that approves a house.
 - **Check:** `godot --headless --path godot --script tools/roof_check.gd` builds 28 roof shapes (square, long, L, corner,
   wedge, triangle, skew, pentagon; hipped, one gable, terrace; and the plain rectangles) and finds no hole and no stray tile.
+
+## v1.243 · Tiled roofs on: near and far (17 Dec 2026; roofs and shadows plan R2)
+- **What:** the ridged tiled roof close up, the flat painted roof (same colours and tile rows) from 90 m, swapped by
+  Godot's visibility range with a 10 m margin, the way the trees swap their leaves. Both roofs cast their own shadow in
+  their own range. The chimney, gable walls, eave boards and soffits stay in the house's ordinary roof mesh, built once.
+  Godot's own reduced versions are not used for these roofs (they only exist for imported models).
+- **Switched on.** Test tools "Tiled roofs" turns both off (every house is drawn again); flag `--notiledroofs`; data
+  `data/roofs.json` `on`. `--roofswap=N` takes pictures with the swap at N metres.
+- **Distance:** near and far were pictured at 50, 70 and 100 m (`docs/progress/roofs/r2-near-vs-far-50-70-100m.jpg`):
+  at 50 m the ridges are clearly seen, at 70 m a little, at 100 m not at all; 90 m was chosen. A row of stills from 70 to
+  110 m (`r2-flight-70-110m.jpg`) shows no pop.
+- **Triangles drawn** (browser renderer, scripted town of 14 houses): town view 3.62 M (v1.241), 3.70 M (R1, near roof
+  everywhere), 3.70 M (R2); whole island 1.04 M, 1.08 M, 1.04 M. Close up the same in all three (3.53 M).

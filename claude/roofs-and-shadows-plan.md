@@ -61,7 +61,7 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
   - *Done when* pictures from the mock-up's views match roof 2, a test walks every roof shape and finds no hole or stray tile, approving a house
     adds no freeze over 50 ms in the cloud because of its roof, and the building time before and after is in the handoff.
 
-- [ ] **R2 · Near and far roofs, then switch on**
+- [x] v1.243 **R2 · Near and far roofs, then switch on**
   - Roof 2 near, roof 1 (flat, painted, same colours and tile numbers, `mode == 1`) far, by `visibility_range` with a margin, the way
     `island_trees.gd` swaps its leaves. Start at 70 m (Claude's pick) and choose the distance where the swap cannot be seen.
   - The chimney, gable walls and the boards under the eaves are in the same mesh in the mock-up. Split them off so they are not built or

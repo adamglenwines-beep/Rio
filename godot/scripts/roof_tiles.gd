@@ -94,6 +94,10 @@ static func ready() -> void:
 		on = true
 	if "--notiledroofs" in ua:
 		on = false
+	for a in ua:
+		if a.begins_with("--roofswap="):             # R2: pictures with the swap at another distance
+			far_from = float(a.trim_prefix("--roofswap="))
+			cfg["swap"] = true
 	_ks = PackedFloat64Array()
 	var m := 6
 	for i in m + 1:
@@ -374,7 +378,6 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 		if k == 2:
 			mi.visibility_range_end = far_from
 			mi.visibility_range_end_margin = margin
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the far roof casts the shadow at every distance
 		else:
 			mi.visibility_range_begin = far_from
 			mi.visibility_range_begin_margin = margin

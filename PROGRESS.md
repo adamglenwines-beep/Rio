@@ -4372,3 +4372,10 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 - Pictures (browser renderer, 1 pm): `docs/progress/roofs/r1-before-after.jpg` (off, on, on close up).
 - Claude's picks: the chimney's bright orange top is dulled to the roof's clay when the tiles are on (as in the mock-up).
 - Not covered: the tower houses and other placed buildings keep the old roof (that is R3).
+
+### v1.243 · Tiled roofs on: near and far (R2)
+- Swap at 90 m (Claude's pick after pictures at 50, 70, 100 m; the plan's start was 70 m, where the ridges still show a
+  little against the flat roof). Margin 10 m. Flight stills 70 to 110 m: no pop seen (cloud stills; crawling or
+  sparkling while moving can only be judged on Adam's PC).
+- Triangles: town view +2% with R1 or R2; whole island +4% with R1, +0% with R2.
+- Switched on (roofs.json `on`).

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.242 · Tiled roofs, built (switched off)"
+const VERSION := "v1.243 · Tiled roofs on: near and far"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2104,7 +2104,7 @@ func _ready() -> void:
 				field.show_town(int(st_ids[st_i]))
 				var st_at: Vector2 = Towns.book(int(st_ids[st_i])).at   # M2: a view named "town" looks at that town's well
 				for v in views:
-					if str(v.name) == "town":
+					if str(v.name) == "town" or str(v.name).begins_with("town_"):   # R2: town_* views too
 						v.target = Vector3(st_at.x, field.height(st_at.x, st_at.y) + float(v.target.y), st_at.y)
 		if arg.begins_with("--production") and field and field.game_ui:   # P2: open the production screen, for pictures: --production=good,span,scope
 			var pa := arg.trim_prefix("--production").trim_prefix("=").split(",")
