@@ -535,6 +535,21 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
+## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
+Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:
+- One sunrise to sunrise on screen (still 210 s at normal speed) counts as **a week** in the rules; counts that ran by
+  the day keep their numbers. The top bar shows "early June" / "late June" (4 sunrises a month), not a date; words that
+  meant a day say week.
+- One food icon is **a crate that feeds one family for that week**; every family eats **1 crate a sunrise**, from its
+  larder of 2 (this sunrise's and a spare). No 19:00 meal. "Eating the spare" (yellow) warns a sunrise before hungry (red).
+- **Variety, not volume:** level 2 needs 2 different kinds over its last 2 sunrises, level 3 and up 3 over their last 3.
+- People, mules and carts walk **at a believable speed per real second**, the same by day and by night (person 4, mule
+  4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
+- Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
+  carried live as crates; unsold fresh food spoils at the end of the sunrise after it was made (lemons keep 2).
+- Stone, wood, cloth and pottery stay on the daily sum. Rent and upkeep amounts, the arrival clock and the 210 s day
+  are unchanged. Spreading the end-of-sunrise work: measured, see PROGRESS.md (T8).
+
 ## One sea, several islands (built as Godot v1.89 to v1.90, 12 Dec 2026)
 - The sea holds **three islands**: Capraia (home), Giannutri (low crescent: fish, shellfish, vines, lemons) and
   Palmaria (small and steep: stone, wood; its shape is a stand-in). Where each sits is in `godot/data/sea.json`.

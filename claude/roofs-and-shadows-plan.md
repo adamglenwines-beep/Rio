@@ -305,7 +305,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - *Done when* families at each level on day 130 are reported off and on, and no level sinks by more than one step in the L6 game without a
     reason found (Claude's pick for the bar; report it either way).
 
-- [ ] **T7 · Switch on, or not**
+- [x] (v1.261, left off) **T7 · Switch on, or not**
   - Run everything again: the six towns, the L6 game, the bad town, `--speedtest`. Switch the new time **on** only if every crate is counted, every
     sensible town is fed, every old test passes with it off, and the end of a sunrise is no slower than T0. Otherwise leave it off and say why.
   - Update `DESIGN.md` (how time works), `godot/README.md` and the live goods card words.

@@ -4931,3 +4931,10 @@ With "New time" on:
   eaten, `LiveFish ... ate_log`, `time.json` `variety_keep` 3). Still 1 crate a sunrise at every level. At sunrise a
   family eats from its larder the kind its variety needs most.
 - In this build too (F1's code, switched in with the next versions): a right-click on a food in the top bar's food panel.
+
+## v1.261 · New time tested; left switched off (17 Dec 2026; plan T7)
+- Everything run again; the new time **stays off** (the end of a sunrise is up to 13% slower than before in the speed
+  test, one family goes short in the 30-day game, and no house reached level 5 with it). Table and reasons in
+  PROGRESS.md (T7). Try it with Test tools "New time" or `--newtime`.
+- The house card's larder lines with the new time on: "In the larder: 2 crates of food", "At sunrise it ate: lemons".
+- DESIGN.md has a section on how the new time works.

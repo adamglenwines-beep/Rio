@@ -305,6 +305,15 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 			had = had or (LT.get("fed", {}) as Dictionary).has("%s/%d" % [id, f])
 		var lt := str(lw.larder) % [nl, "" if nl == 1 else "s"]
 		lt += "\n" + str(lw.last_meal) % (str(lw.source) if had else str(lw.no_fish))
+		if NewTime.on:                                         # T7: crates of any food, eaten at sunrise
+			var cw: Dictionary = NewTime.cfg.get("card", {})
+			var ate := ""
+			for f in maxi(1, homes):
+				var g := str((LT.get("ate_food", {}) as Dictionary).get("%s/%d" % [id, f], ""))
+				if g != "" and not ate.contains(g):
+					ate += ("" if ate == "" else ", ") + g.replace("_", " ")
+			lt = str(cw.get("larder", "In the larder: %d crate%s")) % [nl, "" if nl == 1 else "s"]
+			lt += "\n" + str(cw.get("last_meal", "At sunrise it ate: %s")) % (ate if ate != "" else str(cw.get("nothing", "nothing")))
 		if NewTime.on:                                         # T2: a sunrise before it goes hungry, it eats the spare
 			var sp := false
 			var hu := false

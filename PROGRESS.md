@@ -4577,3 +4577,17 @@ Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" abov
   sunrise only families near stalls of three foods manage it every sunrise. That is the rule as agreed; Adam may judge it
   too hard (question 3 in the handoff). Within Claude's bar ("no level sinks by more than one step without a reason
   found"): L5 drops one step to L4 with the reason above.
+
+### T7 · Switch on, or not: **left OFF** (17 Dec 2026)
+| check | result |
+|---|---|
+| every crate counted | yes: all test towns over 30 sunrises, and the L6 game (`every fish counted: yes`) |
+| every sensible town fed | the six test towns: yes; the L6 game, two towns, 30 days: 96 of 97 fed (one family short) |
+| the badly laid out town shows "eating the spare" first | yes (65 family-days on the spare; then 535 hungry) |
+| every old test passes with it off | the L2 check and the L6 game pass with it off; `--f3test` and `--berthtest` FAIL as they already did at v1.241 (older faults) |
+| the end of a sunrise no slower than T0 | **no**: speed test, day-100 save, two towns: 692 ms off, 784 ms on (+13%; +3% without the test's jump over the rest of the afternoon) |
+- **Decision: the new time stays OFF.** It nearly passes, but the plan's bar is "no slower than T0" and it is up to 13%
+  slower in the speed test, one family goes short in the 30-day game, and no house reached level 5 with it (T6). It is
+  complete and can be tried any time with Test tools "New time" (or `--newtime`); everything is counted and drawn.
+- Updated: DESIGN.md ("How time works: the new time"), godot/README.md, the house card's larder words (with it on: "In
+  the larder: 2 crates of food", "At sunrise it ate: lemons").
