@@ -1,5 +1,7 @@
 # Claude's working notes (copies)
 
+**Next run (17 Dec 2026):** `roofs-and-shadows-plan.md`: the new 3D tiled roofs with a near and a far version, and darker shadows. Not started. Mock-up on branch `test/cala-roofs` (never merge it).
+
 **Newest (17 Dec 2026):** `handoff-2026-12-17-plot-drawing-run.md` (v1.231 to v1.241: plot drawing by hand, now on; new trees; roof edge shade; four speed chunks; and the test-only graphics mockup and clear-sea test at Cala). Its brief, `plot-drawing-plan.md`, is finished.
 
 **Before it (16 Dec 2026):** `plot-drawing-plan.md`, drawing house plots by hand (finished 17 Dec: see the newest handoff above). Its mockup is in `docs/mockups/plot-drawing/`. It also holds T1 and T2 (new lemon, date palm and oleander trees; picture in `docs/reference/`).
