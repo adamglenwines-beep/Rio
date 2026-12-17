@@ -60,6 +60,10 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T.hour = 0.0
 	T.shopped = {}
 	T.ate = {}
+	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
+		for ld in T.loads:
+			if str(ld.get("who", "")) == "shopper":
+				T.shopped[str(ld.fam)] = true
 	T.plan = {}                                               # a new day: every boat goes out again
 	for ld in T.loads:                                        # L6: the day's hours start again: what is under way keeps its time
 		ld.left = float(ld.left) - 24.0
@@ -81,11 +85,21 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 				keep.append(b)
 		T.places[key] = keep
 	set_plan(T, plan)
+	var lsize := larder_size()
 	for s in plan.get("shoppers", []) + _own_fams(plan):
 		var f := str(s.fam) if s is Dictionary else str(s)
 		if not T.larder.has(f):
-			T.larder[f] = [[int(cfg.larder), day]]
-			T.count.start = int(T.count.start) + int(cfg.larder)
+			T.larder[f] = [[lsize, day]]
+			T.count.start = int(T.count.start) + lsize
+	if NewTime.on:                                            # T2: no meal hour: every family eats at sunrise
+		var still := []
+		for ld in T.loads:                                    # a shopper still on the way home counts as home
+			if str(ld.get("who", "")) == "shopper" and str(ld.get("leg", "")) == "home":
+				_larder_add(T, str(ld.fam), ld.items)
+			else:
+				still.append(ld)
+		T.loads = still
+		sunrise_meal(T)
 
 
 static func _own_fams(plan: Dictionary) -> Array:
@@ -146,8 +160,10 @@ static func _sum(items: Array) -> int:
 	return n
 
 
-static func _hours(eff: float, who: String) -> float:
+static func _hours(eff: float, who: String, t := -1.0) -> float:
 	ready()
+	if NewTime.on:                                             # T1: per real second, the same by day and night
+		return NewTime.trip_hours(eff, who, t if t >= 0.0 else 10.0)
 	return eff / maxf(1.0, float(cfg.speed.get(who, 2400.0)))
 
 
@@ -186,7 +202,7 @@ static func _step(T: Dictionary, t: float) -> void:
 		_arrive(T, ld, still)
 	T.loads = still
 	# 3. person 1 of each fishing house carries the catch from the landing to the drop-off, 3 at a time
-	for L in P.get("landings", []):
+	for L in (P.get("landings", []) if not (NewTime.on and not day_time(t)) else []):   # T2: no new trip after dusk
 		var key := "land:" + str(L.house)
 		if held(T, key) <= 0:
 			continue
@@ -200,13 +216,18 @@ static func _step(T: Dictionary, t: float) -> void:
 		var items := _take(T.places[key], load_of("person"))
 		_send(T, items, key, str(L.to), float(L.eff), "person", who, t, {"at": L.at})
 	# 4. store houses send on to their stalls: mules and carts wait for a full load, porters take 3
-	_store_runs(T, t)
+	if not (NewTime.on and not day_time(t)):
+		_store_runs(T, t)
 	# 5. person 2 of each family walks to its stall and back with one fish, once a day, when the larder has room
-	for S in P.get("shoppers", []):
+	var shoppers: Array = P.get("shoppers", [])
+	if NewTime.on:                                            # T2: an empty larder first, then those on their spare, then the rest
+		shoppers = shoppers.duplicate()
+		shoppers.sort_custom(func(a, b): return _larder_n(T, str(a.fam)) < _larder_n(T, str(b.fam)))
+	for S in (shoppers if not (NewTime.on and not day_time(t)) else []):
 		var f := str(S.fam)
-		if T.shopped.has(f) or _larder_n(T, f) >= int(cfg.larder) or is_inf(float(S.eff)):
+		if T.shopped.has(f) or _larder_n(T, f) >= larder_size() or is_inf(float(S.eff)):
 			continue
-		if not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
+		if not NewTime.on and not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
 			continue                                          # L6: a family with other food waits for what is left over
 		var sk := str(S.stall)
 		if held(T, sk) - int(T.waiting.get(sk, 0)) <= 0:
@@ -214,9 +235,9 @@ static func _step(T: Dictionary, t: float) -> void:
 		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
 		T.shopped[f] = true
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
-			"left": t, "arrive": t + _hours(float(S.eff), "person"), "eff": float(S.eff), "fam": f, "leg": "out"})
-	# 6. the meal
-	if t >= float(cfg.meal_hour) and not T.ate.has("_done"):
+			"left": t, "arrive": t + _hours(float(S.eff), "person", t), "eff": float(S.eff), "fam": f, "leg": "out"})
+	# 6. the meal (T2: with the new time, at sunrise instead: sunrise_meal)
+	if not NewTime.on and t >= float(cfg.meal_hour) and not T.ate.has("_done"):
 		T.ate["_done"] = true
 		T.fed = {}
 		for f in T.larder:
@@ -224,6 +245,36 @@ static func _step(T: Dictionary, t: float) -> void:
 				_take(T.larder[f], 1)
 				T.count.eaten = int(T.count.eaten) + 1
 				T.fed[f] = true
+
+
+## T2: how many crates a larder holds (old: one meal of fish).
+static func larder_size() -> int:
+	return int(NewTime.cfg.get("larder", 2)) if NewTime.on else int(cfg.larder)
+
+
+## T2: is hour t between dawn and dusk (trips may start)?
+static func day_time(t: float) -> bool:
+	Coin.ready()
+	var h := fposmod(t, 24.0)
+	return h >= float(Coin.cfg.day.dawn_hour) and h < float(Coin.cfg.day.dusk_hour)
+
+
+## T2: at sunrise each family eats one crate from its larder. "spare": it ate its last (the spare), a sunrise before
+## it goes hungry; "hungry": the larder was empty.
+static func sunrise_meal(T: Dictionary) -> void:
+	T.fed = {}
+	T["spare"] = {}
+	T["hungry"] = {}
+	for f in T.larder:
+		var n := _larder_n(T, f)
+		if n > 0:
+			_take(T.larder[f], 1)
+			T.count.eaten = int(T.count.eaten) + 1
+			T.fed[f] = true
+			if n == 1:
+				T.spare[f] = true
+		else:
+			T.hungry[f] = true
 
 
 static func _id(T: Dictionary) -> int:
@@ -234,8 +285,8 @@ static func _id(T: Dictionary) -> int:
 static func _send(T: Dictionary, items: Array, from: String, to: String, eff: float, who: String, carrier: String, t: float, more := {}) -> void:
 	if items.is_empty():
 		return
-	var h := _hours(eff, who)
-	T.busy[carrier] = t + h * 2.0                               # busy until it is back
+	var h := _hours(eff, who, t)
+	T.busy[carrier] = (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0   # busy until it is back
 	var ld := {"id": _id(T), "who": who, "carrier": carrier, "n": _sum(items), "items": items, "from": from, "to": to, "left": t, "arrive": t + h, "eff": eff}
 	ld.merge(more)
 	T.loads.append(ld)
@@ -251,7 +302,8 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 			ld.items = got
 			ld.n = _sum(got)
 			ld.leg = "home"
-			ld.arrive = float(ld.arrive) + _hours(float(ld.eff), "person")
+			ld.left = float(ld.arrive) if NewTime.on else float(ld.left)   # T1: the walk home is its own leg
+			ld.arrive = float(ld.arrive) + _hours(float(ld.eff), "person", float(ld.arrive))
 			ld.from = to
 			ld.to = "home:" + str(ld.fam)
 			still.append(ld)
@@ -270,7 +322,7 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 		if other != "" and not bool(ld.get("redirected", false)):
 			ld.to = other
 			ld.redirected = true
-			ld.arrive = float(ld.arrive) + _hours(float(ld.eff) * 0.5, str(ld.who))
+			ld.arrive = float(ld.arrive) + _hours(float(ld.eff) * 0.5, str(ld.who), float(ld.arrive))
 			still.append(ld)
 			return
 		_put(T, str(ld.from), ld.items)                        # nowhere else in reach: back where it came from

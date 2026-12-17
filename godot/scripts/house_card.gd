@@ -305,6 +305,16 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 			had = had or (LT.get("fed", {}) as Dictionary).has("%s/%d" % [id, f])
 		var lt := str(lw.larder) % [nl, "" if nl == 1 else "s"]
 		lt += "\n" + str(lw.last_meal) % (str(lw.source) if had else str(lw.no_fish))
+		if NewTime.on:                                         # T2: a sunrise before it goes hungry, it eats the spare
+			var sp := false
+			var hu := false
+			for f in maxi(1, homes):
+				sp = sp or (LT.get("spare", {}) as Dictionary).has("%s/%d" % [id, f])
+				hu = hu or (LT.get("hungry", {}) as Dictionary).has("%s/%d" % [id, f])
+			if hu:
+				lt += "\n" + str(NewTime.cfg.get("hungry_words", "Hungry"))
+			elif sp:
+				lt += "\n" + str(NewTime.cfg.get("spare_words", "Eating the spare"))
 		_wrap(_label(box, lt, "text")).name = "Larder"
 	# --- U1: being made bigger
 	if BuildingWorks.has(id):

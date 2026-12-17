@@ -4443,3 +4443,7 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 
 ### v1.254 · A mix of wall stones (W2)
 - Claude's picks: shares 0.5 / 0.3 / 0.2; the third stone stone_wall_04 (CC0, Poly Haven). Ask Adam which to keep.
+
+### v1.255 · New time: walking per real second (T1; switch off)
+- `tools/t1_check.gd` PASS (see README v1.255). Old behaviour with the switch off is untouched in the rules (every new
+  branch is behind `NewTime.on`).

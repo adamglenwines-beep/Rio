@@ -9103,9 +9103,11 @@ func live_plan(tid: int) -> Dictionary:
 			if str(m.get("id", "")) == hid and str(m.get("good", "")) == "fish":
 				for f in int(m.get("n", 1)):
 					own.append("%s/%d" % [hid, f])
-		var span := float(LiveFish.cfg.home_to) - float(LiveFish.cfg.home_from)
+		var h_from := float(NewTime.cfg.landing.from) if NewTime.on else float(LiveFish.cfg.home_from)   # T2: boats land 9:00 to 10:30
+		var h_to := float(NewTime.cfg.landing.to) if NewTime.on else float(LiveFish.cfg.home_to)
+		var span := h_to - h_from
 		plan.landings.append({"house": hid, "at": land, "n": int(tr.n), "own": own, "salted": set_aside if first else 0, "to": to, "park": str(park.get("kind", "anchor")),
-			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": float(LiveFish.cfg.home_from) + span * float(abs(hash(hid)) % 101) / 100.0})
+			"row": float(park.get("row", 0.0)), "eff": float(park.get("eff", INF)), "hour": h_from + span * float(abs(hash(hid)) % 101) / 100.0})
 		first = false
 	if not fish_stalls.is_empty():                            # person 2 of each family not fishing shops at its nearest fish stall in reach
 		var reach := float(Households.cfg.needs.food.reach)

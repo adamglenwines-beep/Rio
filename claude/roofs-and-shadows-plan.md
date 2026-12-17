@@ -251,7 +251,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - No version is published for T0. Write the tables in `PROGRESS.md` as "T0, before".
   - *Done when* the tables are there and the six towns run.
 
-- [ ] **T1 · Walking per real second** (new time switch, off)
+- [x] v1.255 **T1 · Walking per real second** (new time switch, off)
   - With the switch on, a trip of E effort takes E ÷ speed real seconds at normal speed, whatever the hour; game speed (fast) scales it as it
     scales the clock. Start: person 4, mule 4.3, cart 5 effort a second (Claude's pick: the old ratios; about 3 times a real walk). The pictures
     (Movers, load badges, arrows' green/yellow/red) must match the rules.

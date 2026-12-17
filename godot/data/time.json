@@ -1,0 +1,17 @@
+{
+ "about": "New time (roofs and shadows run, T0 to T8, 17 Dec 2026; agreed with Adam in a chat that night). on = false: the game exactly as before. The switch for the whole T section: Test tools 'New time'; flags --newtime / --nonewtime. One sunrise to sunrise on screen (still 210 s at normal speed) counts as a week in the rules. speed: how far people, mules and carts walk, in effort a REAL second at normal speed, the same by day and by night (Claude's pick: the old ratios, about three times a real walk); game speed (fast) scales it as it scales the clock. T2: no meal hour: at sunrise each family eats 1 crate from its larder, which holds `larder` (this sunrise's and a spare). No new trip of any kind starts after dusk (coin.json dusk_hour) or before dawn; a trip under way finishes. Who shops first: an empty larder, then those on their spare, then the rest.",
+ "on": false,
+ "speed": {
+  "person": 4.0,
+  "mule": 4.3,
+  "cart": 5.0
+ },
+ "landing": {
+  "about": "T2: fishing boats go out at dawn (07:00) and land between from and to, spread over the fishing houses.",
+  "from": 9.0,
+  "to": 10.5
+ },
+ "larder": 2,
+ "spare_words": "Eating the spare",
+ "hungry_words": "Hungry: the larder is empty"
+}

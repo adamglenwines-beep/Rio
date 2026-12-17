@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.254 · A mix of wall stones"
+const VERSION := "v1.255 · New time: walking per real second (switched off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -302,6 +302,7 @@ var edges_btn: Button
 var sea1_btn: Button
 var sea_rocks_btn: Button
 var sea2_btn: Button
+var newtime_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -519,6 +520,7 @@ func _ready() -> void:
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
+	NewTime.ready()                                      # T section (data/time.json)
 	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
 	if not Engine.has_meta("sea2_set"):
 		Engine.set_meta("sea2_set", true)
@@ -6725,6 +6727,14 @@ func _ui() -> void:
 		sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
 		_shore_switch())
 	row.add_child(sea2_btn)
+	newtime_btn = Button.new()                                # T section: the one switch for the new time
+	newtime_btn.text = " New time: on " if NewTime.on else " New time: off "
+	newtime_btn.tooltip_text = "T1 to T7: a sunrise is a week, food comes in crates, people walk at a believable speed. Off = time as before"
+	newtime_btn.focus_mode = Control.FOCUS_NONE
+	newtime_btn.pressed.connect(func():
+		NewTime.on = not NewTime.on
+		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
+	row.add_child(newtime_btn)
 	for wk in [["w1", " Stone walls: bumps ", "W1: bumps, damp foot and streaks on bare stone houses"], ["w2", " Stone walls: mix ", "W2: each bare stone house takes one of three stones, in its island's colour"]]:
 		var swb := Button.new()
 		swb.text = str(wk[1]) + ("on " if (Look.w1_on if wk[0] == "w1" else Look.w2_on) else "off ")

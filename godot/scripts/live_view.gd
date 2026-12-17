@@ -53,11 +53,71 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 	var u := clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
 	if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
 		u = clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
+	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
+		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
 	var at: Vector2 = BoatRoutes.along(p, u).at if p.size() >= 2 else (a as Vector2).lerp(b, u)
 	return {"at": at}
 
 
+var _marks: MultiMeshInstance3D = null
+var _marks_t := 0.0
+var marks_shown := 0                   # T2: houses marked last time (for tests)
+
+
+## T2: over each house whose family ate its spare at sunrise, a yellow mark; over a hungry one, a red mark. One
+## MultiMesh for the lot, drawn again twice a second.
+func _larder_marks(delta: float) -> void:
+	_marks_t -= delta
+	if _marks_t > 0.0:
+		return
+	_marks_t = 0.5
+	if _marks == null:
+		_marks = MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var sm := SphereMesh.new()
+		sm.radius = 0.7
+		sm.height = 1.4
+		sm.radial_segments = 12
+		sm.rings = 6
+		mm.mesh = sm
+		_marks.multimesh = mm
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		_marks.material_override = mat
+		add_child(_marks)
+	var spots := []
+	if NewTime.on and LiveFish.on() and Play.on:
+		for h in field.plots.houses:
+			if str(h.get("kind", "")) == "annex":
+				continue
+			var T: Dictionary = LiveFish.towns.get(int(h.get("town", 0)), {})
+			if T.is_empty():
+				continue
+			var hid: String = field.house_id(h)
+			var col := Color(0, 0, 0, 0)
+			for f in int(h.get("families", 1)):
+				var fk := "%s/%d" % [hid, f]
+				if (T.get("hungry", {}) as Dictionary).has(fk):
+					col = Color(0.92, 0.18, 0.12)
+				elif (T.get("spare", {}) as Dictionary).has(fk) and col.a == 0.0:
+					col = Color(0.98, 0.82, 0.15)
+			if col.a > 0.0:
+				var m: Vector2 = h.m
+				var y := PlotField.height(m.x, m.y) + float(h.get("floor_y", 0.0)) * 0.0 + float(h.get("floors", 1)) * 3.0 + 3.5
+				spots.append([Vector3(m.x, y, m.y), col])
+	var mmm := _marks.multimesh
+	mmm.instance_count = spots.size()
+	for i in spots.size():
+		mmm.set_instance_transform(i, Transform3D(Basis.IDENTITY, spots[i][0]))
+		mmm.set_instance_color(i, spots[i][1])
+	marks_shown = spots.size()
+
+
 func _process(_delta: float) -> void:
+	_larder_marks(_delta)
 	var want := Play.on and Track.on() and ((LiveFish.on() and Track.good == "fish") or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	if not want:
 		if not _nodes.is_empty():

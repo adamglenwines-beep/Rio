@@ -4852,3 +4852,18 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Picture:** `docs/progress/cala-look-game/w2-stone-mix.jpg` (PC renderer, 13:00; left before, right after). In the
   scripted town only two houses are bare stone, so the mix shows little; it still reads as one town.
 - **Question for Adam:** which stones to keep: all three, or only the first two?
+
+## v1.255 · New time: walking per real second (17 Dec 2026; roofs and shadows plan T1; switched off)
+- **The switch for the whole T section:** Test tools "New time"; flags `--newtime` / `--nonewtime`; `data/time.json`
+  `on`. **Off** (as published) = the game exactly as before.
+- **What T1 does with it on:** a trip of E effort takes E ÷ speed real seconds at normal speed, whatever the hour
+  (person 4, mule 4.3, cart 5 effort a second: the old ratios, about three times a real walk; Claude's pick). Game speed
+  scales it as it scales the clock. The rules turn real seconds into clock hours through the day's own clock
+  (`scripts/new_time.gd`: 16.5 s an hour by day, about 2 s by night), so live fish keeps its 5-minute steps.
+- Loads on the map move at an even pace in real time (`live_view.gd`). The arrows' green, yellow and red are by effort,
+  so they still match. A trip may now run into the next day: whoever is still out at sunrise stays out (a shopper does
+  not set out twice); carriers and loads keep their times across the day's turn (the L6 fault stays mended).
+- **Check:** `godot --headless --path godot --script tools/t1_check.gd`: PASS. With the new time on, 400 effort from a
+  landing to a stall takes 100 real seconds at 10:00 (6.1 clock hours) and at 22:00 (14.0 clock hours); off, 10 clock
+  minutes either way, as before.
+- T2's code (sunrise meals, the larder of two, no trips at night) is in this build too, behind the same switch.
