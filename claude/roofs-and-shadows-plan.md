@@ -32,7 +32,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 the clear water at Cala, K1 the shore rocks, SEA2 the boulders on its sea floor. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 the clear water at Cala, K1 the shore rocks, SEA2 the boulders on its sea floor. V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -140,6 +140,22 @@ visibly repeats, the land does not move). Target: `docs/reference/cala-sea-targe
 **Cost of all three:** Adam's graphics card is already the slow part. Give each switch's cloud cost as a rough guide only. If a chunk adds more than
 about 5% to a frame in the cloud, make it cheaper before switching it on. In the handoff, give him plain steps to compare frames a
 second at Cala with SEA1, K1 and SEA2 on and off.
+
+### Always the last chunk
+**Anything Adam adds to this run goes in front of V1, not after it** (Adam, 17 Dec, evening). Before starting V1, read this file again and do every other
+unticked box first.
+
+- [ ] **V1 · One test villager, made in Blender** (files and pictures only, not in the game)
+  - Adam wants to see the standard before deciding on proper people. **The plain block people stay in the game as placeholders for now.**
+  - One simple grown-up villager in clothes that fit a 1920s Ligurian fishing village, about 1.7 m tall, in the game's style. Most players see people from a
+    middle distance, so shape, clothes and walk matter more than face and hands. Keep it light, because his graphics card is slow: aim
+    for under 3,000 triangles and one material (Claude's pick).
+  - Give it a skeleton and a walk that loops with no jump. Adam has the free Universal Animation Library (Quaternius, Standard version) and
+    it has walks in it. If it is not in the repo and cannot be downloaded, make a simple walk by hand and say so. Note the licence of anything used.
+  - Keep the files in `godot/kit/people/test/`, loaded by nothing in the game. Up to three real tries.
+  - *Done when* the handoff has pictures close up and from the game's usual height, beside a house door for size, a row of stills of the
+    walk, the triangle count, and an honest note on how it would hold up with a hundred people on screen.
+  - Ask Adam: keep this style, change it, or leave people as blocks.
 
 ---
 
