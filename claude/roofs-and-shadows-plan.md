@@ -12,7 +12,7 @@ them in the handoff. Live when this was written: v1.241. Fetch first and build o
   these choices: keep SEA1's colours and net of light; keep the wider shallows, but narrower; keep SEA2's boulders and weed, but
   crisper; Cala only for now.
 - **The test town's rocks in the real game, in the sea at Cala** (17 Dec, evening: "Can we put these in the game and on the roadmap?"). The
-  rocks only, not the new piazza model.
+  rocks only, not the new piazza model (that came later: see Part P, 18 Dec).
 - **The rest of the Cala look in the real game** (17 Dec, evening): darker and grassier ground, no haze, and more bushes on the hillsides.
 - **Three small jobs from the graphics report** (17 Dec, evening): soft dark edges in corners, bumps and damp on stone houses, and a mix of wall
   stones. This lifts his earlier "stone is parked" for house walls only.
@@ -38,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Z1 to Z3 the placeholder lighthouse and boatyards, **last** (added 18 Dec, after V1 was done). Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. P1 to P4 the Cala piazza as a 3D model (added 18 Dec). Z1 to Z3 the placeholder lighthouse and boatyards, **last** (added 18 Dec, after V1 was done). Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -349,9 +349,61 @@ unticked box first.
 
 ---
 
+## P · Cala del Ceppo's piazza as a 3D model (Adam, 18 Dec)
+
+The look test is done (16 Dec). This is the next stage: bring the piazza model into the real game and prove that roads, houses and
+people work with it. **Cala only, level 1 look only.** Finished art comes after this, and then the other springs.
+
+**What Adam decided (18 Dec)**
+- Keep the test piazza's shape (a half circle with a straight sea wall) and its height (2.3 m above the sea, about 1 m higher than now).
+- Roads join only at **fixed entrances**, and at least one is level, because carts can't use steps.
+- The slipway, dock stairs and wall walkway get fixed places in the sea wall **later, not now**. Leave room for them.
+- It goes into the real game **behind a switch that is off**, so he can judge it first.
+- From 16 Dec: the enlarge, raise and lower buttons go for this piazza, and there are no pots on it (they floated).
+
+**Where the test is.** Branch `test/cala-town`; never merge it. Read `tools/look_test/README.md` there and
+`claude/cala-look-handoff-2026-12-16.md` first. Copy across by hand: `godot/kit/test/piazza_ceppo.glb` (built by `asset2.py`),
+`godot/data/ceppo_outline.json`, and the ideas in `_as_asset`, `_draw_asset` and `_shape_piazzas` in `plot_field.gd`. The test's patches are
+hard-coded: write them again properly, with the numbers in data. Take the version from `test/cala-town`, not `test/cala-look`:
+the sea rocks at Cala are already in the game (K1), so do not bring a second set.
+
+- [ ] **P1 · The model in the game** (switch off)
+  - A well placed at Cala's spring gets this model, its outline and its height. Every other spring stays as now.
+  - The ground is shaped to meet it, with no gaps, floating edges or sea showing through. The well and its five looks still stand on it.
+  - Hide the enlarge, raise and lower buttons for this piazza, and say why on the well's card in a few words.
+  - K1's rocks, SEA1 and SEA2 still look right against the new sea wall.
+  - *Done when* it can be placed, saved, loaded and removed with the switch on; with the switch off the game is exactly as before; and there
+    are before and after pictures from 170 m, 80 m and close up.
+- [ ] **P2 · Fixed entrances**
+  - Claude's picks, for Adam to check: three entrances. One level way in at the back for carts, and one on each side where the coast lanes
+    arrive. Their places, widths and heights are in data. If the land makes a side one need steps, the steps are part of the piazza.
+  - A road drawn to the piazza snaps to the nearest entrance. While a road is being drawn, the entrances show.
+  - A road drawn at any other part of the edge is led to an entrance, or refused with the reason.
+  - Houses never block an entrance.
+  - *Done when* a test draws roads by real clicks to every entrance and to a closed part of the edge, and people, mules and carts all
+    get on and off (carts by the level way only).
+- [ ] **P3 · The town works round it**
+  - Houses line the edge as in the test (31 houses, no gaps). Doors and arches should face the piazza: the test showed none. See whether
+    M1's report found the cause (`docs/reports/cala-graphics-report.pdf`); if not, find it and say so. Fix it here if it is small.
+  - Stalls: two of nine were refused in the test for being too close to the well (shellfish, salted fish). Make room for all nine.
+  - People, mules and carts walk on it at the right height. Reach, markets, carrying, the dock, piers and ramps near it still work.
+  - **Town level:** the piazza is about 278 m² and can no longer be enlarged, but Parish asks for 350 m² and Borgo and Città for 700.
+    Piazzettas already count towards the total (v1.189). Check that Cala can still reach 700 with piazzettas, and have the town card say
+    that this is how. If there is no room for enough of them, do not change the rule: report it to Adam.
+  - *Done when* the fresh-start game runs 30 sunrises at Cala with the switch on and does no worse than with it off; all of it is
+    saved and loaded; and the cost in triangles and frame time is in the handoff (cloud numbers, and say so).
+- [ ] **P4 · Room for the harbour later** (a note and a picture only; build nothing)
+  - Mark on a picture of the sea wall where the slipway (two possible places), the dock stairs and the walkway would go. Check no
+    entrance or house from P2 and P3 is in their way. Adam picks from it later.
+
+**In the handoff ask Adam:** is the look good enough to switch on; are the three entrances in the right places; frames a second at Cala with the
+switch on and off; and which spring to do next.
+
+---
+
 ## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
 
-Adam asked for this at the very end of the roadmap, so it comes after V1 and is done last.
+Adam asked for this at the very end of the roadmap, so it comes after everything else, Part P included, and is done last.
 **Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
 seen. Every choice is Adam's unless marked "Claude's pick".
 
@@ -399,7 +451,7 @@ material before going on); and a fresh start still passes. Old saves do not matt
 - Darker chimneys with open tops, as in his picture. Perhaps as a small Blender piece.
 
 ## Not in this run
-The new piazza model, its doors and its fixed harbour places: still on the test branches. The new sea anywhere but Cala, waves washing in round
+The harbour places in the piazza's sea wall (P4 only marks them), finished art for the piazza, and piazza models anywhere but Cala. The new sea anywhere but Cala, waves washing in round
 the rocks, and new sparkles on the water. Stone on steps, house bases and
 retaining walls: parked by Adam. From the T section: seasons, meat, new preserved foods, proper walking people in the game, stone, wood,
 cloth and pottery carried live, and a longer or shorter day on screen (it stays 210 seconds).
