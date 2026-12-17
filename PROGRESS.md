@@ -4379,3 +4379,11 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   sparkling while moving can only be judged on Adam's PC).
 - Triangles: town view +2% with R1 or R2; whole island +4% with R1, +0% with R2.
 - Switched on (roofs.json `on`).
+
+### v1.244 · Tiled roofs on the other buildings (R3)
+- Listed in README v1.244. Code-drawn: show houses get the new roof (tiles bent with `crook.gd` corner by corner, rows not
+  cut finer: Claude's pick, no gap seen in the pictures). Models: colour only (Claude's pick, as the plan says).
+- Look out of place: the Blender models' roofs (store house, stables, cottages, church) are flat pictures beside 3D tiles,
+  most visible close up; from 100 m they match. Pictures `docs/progress/roofs/r3-town.jpg` and `r3-town_w.jpg`.
+- Slate: still works; the chapel's slates sit fine beside the new roofs.
+- A whole town view shows no bright orange roof or ridge left.

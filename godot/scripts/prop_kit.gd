@@ -125,6 +125,8 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		col = col * (colours._tint as Color)
 	elif TINT.has(slot):
 		col = TINT[slot]
+	if not slate and not colours.has(slot) and RoofTiles.on and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
+		col = RoofTiles.model_tint(src, col)
 	var key := "%s|%s%s" % [slot, col.to_html(), "|slate" if slate else ""]
 	if _mats.has(key):
 		return _mats[key]

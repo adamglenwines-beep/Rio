@@ -1,11 +1,67 @@
 {
  "about": "R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof (roof 2 of the Cala mock-up, branch test/cala-roofs). on: false = the roofs exactly as v1.241. tiles: column width, row length, the round cover's share of a column and how high it stands, how far the channel sinks (metres). colours: the five clay colours for the default palette (dark, red, mid, pale, cream), from the mock-up; other palettes move them by how far their three roof colours (palettes.json roof) are from default_three. swap (R2): the ridged roof close up, the flat painted roof from far_from metres, with margin. per_frame_ms: how long each frame may spend building near roofs; until a house's near roof is built it shows the flat one. Switch: Test tools 'Tiled roofs'; flags --tiledroofs / --notiledroofs.",
  "on": true,
- "tiles": {"column": 0.34, "row": 0.50, "cover": 0.80, "height": 0.105, "dip": 0.025},
- "colours": [[0.42, 0.25, 0.19], [0.60, 0.36, 0.27], [0.69, 0.465, 0.36], [0.76, 0.575, 0.465], [0.82, 0.685, 0.58]],
- "default_three": [[0.74, 0.38, 0.26], [0.84, 0.52, 0.36], [0.58, 0.29, 0.21]],
+ "tiles": {
+  "column": 0.34,
+  "row": 0.5,
+  "cover": 0.8,
+  "height": 0.105,
+  "dip": 0.025
+ },
+ "colours": [
+  [
+   0.42,
+   0.25,
+   0.19
+  ],
+  [
+   0.6,
+   0.36,
+   0.27
+  ],
+  [
+   0.69,
+   0.465,
+   0.36
+  ],
+  [
+   0.76,
+   0.575,
+   0.465
+  ],
+  [
+   0.82,
+   0.685,
+   0.58
+  ]
+ ],
+ "default_three": [
+  [
+   0.74,
+   0.38,
+   0.26
+  ],
+  [
+   0.84,
+   0.52,
+   0.36
+  ],
+  [
+   0.58,
+   0.29,
+   0.21
+  ]
+ ],
  "swap": true,
  "far_from": 90.0,
  "margin": 10.0,
- "per_frame_ms": 4.0
+ "per_frame_ms": 4.0,
+ "models": {
+  "about": "R3: clay roofs on Blender models (stables, store house, church, chapel, cottages, osteria, trade post, cistern, the dockhouse) keep their shape and picture; only the colour is moved to the tiled roofs' average (mid and pale mixed, times shade). Claude's pick. Slots are the models' material names.",
+  "slots": [
+   "BldCoppo",
+   "DockRoof"
+  ],
+  "shade": 0.85
+ }
 }

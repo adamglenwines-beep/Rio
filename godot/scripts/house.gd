@@ -59,7 +59,12 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 		var s: Array = sides[name]
 		_side(mb, rng, spec, name, s[0], s[1], s[2], s[3], hgt, shared_vs)
 
+	var tiled: bool = RoofTiles.on and spec.get("mat_roof", "roof") == "roof"   # R3: the tiled roof here too
+	if tiled:
+		RoofTiles.far = RoofTiles.Sink.new()
 	_roof(mb, spec, w, d, hgt)
+	var far_sink := RoofTiles.far
+	RoofTiles.far = null
 	if ck > 0.0:
 		# dark lining just inside the walls, so no hairline seam between bent pieces can show daylight
 		mb.box("paint", Vector3(0, hgt * 0.5, 0), Vector3(w - 0.64, hgt - 0.1, d - 0.64), Basis.IDENTITY,
@@ -70,8 +75,15 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) 
 	var mi := MeshInstance3D.new()
 	var all := mats.duplicate()
 	all["wall"] = wall_mat
+	if tiled:
+		RoofTiles.dull(mb)
 	mi.mesh = mb.commit(all)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	if tiled:
+		var bend: Callable = last_crook.apply if last_crook != null else Callable()
+		RoofTiles.bend(far_sink, bend)
+		RoofTiles.attach(mi, far_sink, 1)
+		RoofTiles.later(mi, func() -> void: _roof(MeshBuilder.new(), spec, w, d, hgt), bend)
 	return mi
 
 

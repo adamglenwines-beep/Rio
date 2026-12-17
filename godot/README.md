@@ -4673,3 +4673,18 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   110 m (`r2-flight-70-110m.jpg`) shows no pop.
 - **Triangles drawn** (browser renderer, scripted town of 14 houses): town view 3.62 M (v1.241), 3.70 M (R1, near roof
   everywhere), 3.70 M (R2); whole island 1.04 M, 1.08 M, 1.04 M. Close up the same in all three (3.53 M).
+
+## v1.244 · Tiled roofs on the other buildings (17 Dec 2026; roofs and shadows plan R3)
+- **What else shows clay tiles, and how each is made:**
+  - Planner houses (`KitHouse`): the new roof since v1.242/v1.243.
+  - The hand-placed show houses (the tall red harbour houses and the others in `HOUSES`, drawn by `House.build`, some
+    slightly bent by `crook.gd`): **now the new roof too**, near and far, its tiles bent with the house.
+  - Blender models with a clay roof picture (material `BldCoppo`: store house, mule stables and the small stable, rustic
+    church, chapel, cottages, osteria, trade post, cistern, building site props; `DockRoof`: the dockhouse): **colour
+    only**, moved to the tiled roofs' average (`roofs.json` `models`; never a multiplier above 1). Claude's pick.
+  - The spring hut (code-drawn, picture `roof_tiles_c.jpg`): colour only, the same way.
+  - Slate roofs (`roof_slate`) are untouched and keep their flat slates and the terracotta ridge.
+- **Look:** the models' roofs now sit in the same clay colour as the houses but stay flat pictures, so close up they look
+  flatter than the houses beside them (`docs/progress/roofs/r3-town.jpg`, `r3-town_w.jpg`).
+- Picture runs now build every waiting near roof before each picture.
+- Switch: Test tools "Tiled roofs" (houses at once; the models' colour after the next start), `--notiledroofs`.

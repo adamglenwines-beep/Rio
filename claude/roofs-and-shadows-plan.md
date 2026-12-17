@@ -72,7 +72,7 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
     crawling or sparkling, and the triangles drawn are reported for v1.241, R1 and R2 at close, town and whole-island views.
   - Then switch both on.
 
-- [ ] **R3 · Everything else with a tiled roof**
+- [x] v1.244 **R3 · Everything else with a tiled roof**
   - List what else shows clay tiles (church, dockhouse, stables, sheds, stores, placed buildings) and how each is made: some use
     `roof.gdshader`, some have a picture on a Blender model.
   - The ones drawn in code get the new roof. For Blender models only match the colour (Claude's pick); say in the handoff which

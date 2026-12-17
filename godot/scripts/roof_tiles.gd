@@ -387,8 +387,16 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 
 
 ## A near roof to build later: `draw` re-draws the roof with `near` set. Until then the far roof shows.
-static func later(root: Node3D, draw: Callable) -> void:
-	queue.append([root, draw])
+static func later(root: Node3D, draw: Callable, warp := Callable()) -> void:
+	queue.append([root, draw, warp])
+
+
+## R3: a bent house (scripts/crook.gd) bends its roof's tiles too, corner by corner.
+static func bend(s: Sink, warp: Callable) -> void:
+	if not warp.is_valid():
+		return
+	for i in s.v.size():
+		s.v[i] = warp.call(s.v[i])
 
 
 ## Build queued near roofs for up to per_frame_ms (or all of them with ms < 0).
@@ -410,6 +418,7 @@ static func pump(ms := -2.0) -> void:
 		var s := near
 		near = null
 		far = oldfar
+		bend(s, job[2])
 		attach(root, s, 2)
 		if not bool(cfg.get("swap", false)):            # R1: no far view yet: the flat roof only fills in until this is ready
 			var f := (root as Node).get_node_or_null("RoofTilesFar")
@@ -419,3 +428,37 @@ static func pump(ms := -2.0) -> void:
 		build_ms += (Time.get_ticks_usec() - t1) / 1000.0
 		if budget >= 0.0 and (Time.get_ticks_usec() - t0) / 1000.0 > budget:
 			break
+
+
+## R3: the clay-roof materials on Blender models (data/roofs.json models.slots): only their colour is matched.
+static func model_slots() -> Array:
+	ready()
+	return cfg.get("models", {}).get("slots", [])
+
+
+static var _tex_mean := {}
+
+## The colour to give a model's clay so that, with its own picture, it comes out at the tiled roof's average colour.
+## Never above 1 (engine-facts: multipliers above 1 differ between the two renderers).
+static func model_tint(src: StandardMaterial3D, col: Color) -> Color:
+	var mean := Color(1, 1, 1)
+	if src.albedo_texture:
+		var p := src.albedo_texture.resource_path
+		if not _tex_mean.has(p):
+			var img := src.albedo_texture.get_image()
+			if img:
+				img = img.duplicate()
+				if img.is_compressed():
+					img.decompress()
+				img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+				_tex_mean[p] = img.get_pixel(0, 0)
+			else:
+				_tex_mean[p] = Color(1, 1, 1)
+		mean = _tex_mean[p]
+	var five: Array = cfg.get("colours", [])
+	if five.size() < 5:
+		return col
+	var k := float(cfg.get("models", {}).get("shade", 0.85))
+	var t := Color(lerpf(five[2][0], five[3][0], 0.42) * k, lerpf(five[2][1], five[3][1], 0.42) * k, lerpf(five[2][2], five[3][2], 0.42) * k)
+	var now := Color(col.r * mean.r, col.g * mean.g, col.b * mean.b)
+	return Color(clampf(col.r * t.r / maxf(now.r, 0.01), 0.0, 1.0), clampf(col.g * t.g / maxf(now.g, 0.01), 0.0, 1.0), clampf(col.b * t.b / maxf(now.b, 0.01), 0.0, 1.0))

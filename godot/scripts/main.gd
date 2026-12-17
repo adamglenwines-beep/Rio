@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.243 · Tiled roofs on: near and far"
+const VERSION := "v1.244 · Tiled roofs on the other buildings"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -6776,6 +6776,7 @@ func _shots(dir: String) -> void:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue
 		cam.set_view(v)
+		RoofTiles.pump(-1.0)                             # R1: every near roof built before the picture
 		for i in (24 if lighting_full else 4):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
