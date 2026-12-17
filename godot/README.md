@@ -4961,6 +4961,37 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.266 · Osterias that each look different (17 Dec 2026; plan OS1 to OS3)
+- **New pieces** (buildings pack 9, `tools/kit/props/buildings9.py`, `data/kit_buildings9.json`), from Adam's asset sheet
+  and scene (`docs/reference/osteria/`): arched tavern doors in a dressed stone surround, shut or standing open, 1.2 m
+  and 1.5 m (`osteria_door`); a hanging sign on a scrolled iron bracket, as a shield with grapes, an oval or a square
+  board (`osteria_sign`); the long signboard over the door with real raised lettering (`osteria_board`: "OSTERIA con
+  CUCINA / VINO · CUCINA · RISTORO", "OSTERIA", "VINO e CUCINA", "OSTERIA del PORTO"); a wooden table with two
+  benches (`osteria_table`); a barrel table with two stools (`osteria_barrel`); and a chalkboard, wicker wine jars,
+  a bottle crate, a light stack of barrels and an iron wall lantern (`osteria_extras`). Every piece is under 2,000
+  triangles and uses the game's own materials. The awning gets four stripe colours (red, green, blue, ochre).
+- **The game chooses** (`scripts/shop_fronts.gd`, `data/shop_fronts.json`): a general "shop front" rule, so a Sali e
+  Tabacchi can use it later. Each osteria always gets a door people can use and a sign; then the pieces that fit, the
+  most important first: the wall facing the paving, the space in front of it and the house's level decide, and then
+  chance. A narrow house gets a hanging sign and a barrel table; a wide one the signboard, tables and barrels. Level
+  1 is rough (door, plain sign, barrel table); level 2 adds an awning or a table and a pot; level 3 the signboard,
+  more tables, barrels, the chalkboard; levels 4 and 5 the grape sign, lamps by the door, planters and geraniums.
+  Nothing stands off the paving, near the well, on a stall, in a house or on a lane, and a path is kept clear in
+  front of the door. If the floor is above the paving, stone steps lead up to the door; if a wall cannot take a door
+  (more than 1.45 m up) the next wall facing the paving is tried.
+- **It stays the same**: the choice comes from the house's place and level, so a redraw, a load or a new day do not
+  change it; moving up a level may. The town's osterias avoid each other's signs, awning colours and main furniture.
+- **Switch:** Test tools "Osteria fronts" (on), `--noshopfronts`, `on` in data. Off = the v1.215 front. Test tools
+  "Osteria: try another look" picks again for the osteria house whose card was opened last (kept with the game).
+- **Checks:** `--ostest` with a big town (`--loadtest=late`): 30 fronts over 11 houses and the five levels, every one
+  with a door and a sign, nothing on its paving overlapping or where it may not stand, **26 different looks**, the
+  same after a redraw: **PASS**; then `--loadtest=ostest --ostestafter`: the same after a save and a load: **PASS**.
+  `tools/os_check.gd` runs the rule alone on made-up walls (47 looks, none without a door or a sign). Fresh start:
+  **PASS**. Pictures: `docs/progress/os/`.
+- **Not done:** a corner house dresses only one side (the second wall is used only for the door when the first
+  cannot take one); no warm glow inside at night yet; the pergola, the woodshed and the chillies wait for Adam's
+  better pictures, as the plan says.
+
 ## v1.265 · The lighthouse: 12 m, with a free upgrade to 19.4 m (17 Dec 2026; Adam's ask)
 - **Two heights:** a new lighthouse is **12 m** to the vane's tip (about four storeys). Its card has an **"Upgrade to
   19.4 m (free)"** button, which raises it once to **19.4 m** (about six and a half storeys, a little over the red tower).

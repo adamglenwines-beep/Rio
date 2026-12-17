@@ -1,0 +1,805 @@
+{
+ "about": "Buildings pack 9 (plan OS1): the osteria's pieces (tools/kit/props/buildings9.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files). Lettering is real text (DejaVu Serif Bold) turned into a mesh.",
+ "textured_slots": [
+  "BldIron",
+  "BldSignWood",
+  "BldStone",
+  "BldTimber"
+ ],
+ "texture_sources": {
+  "BldStone": "rock_face_03",
+  "BldTimber": "Planks012",
+  "BldIron": "Metal041B",
+  "BldDark": "flat colour (dark inside)",
+  "BldWicker": "flat colour (wicker)",
+  "BldGrape": "flat colour (grapes)",
+  "BldBottle": "flat colour (dark green glass)",
+  "BldSignWood": "Planks012",
+  "BldLetter": "flat colour (painted lettering)",
+  "BldChalk": "flat colour (blackboard)",
+  "BldChalkLine": "flat colour (chalk)",
+  "BldLeaf": "flat colour (vine leaf)",
+  "BldJug": "flat colour (terracotta jug)",
+  "BldLampGlass": "flat colour (lantern glass)"
+ },
+ "texture_files": {
+  "BldStone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldIron": {
+   "c": "kit/props/dockhouse/dockhouse_DockIron_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockIron_n.jpg"
+  },
+  "BldDark": {},
+  "BldWicker": {},
+  "BldGrape": {},
+  "BldBottle": {},
+  "BldSignWood": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldLetter": {},
+  "BldChalk": {},
+  "BldChalkLine": {},
+  "BldLeaf": {},
+  "BldJug": {},
+  "BldLampGlass": {}
+ },
+ "material_factors": {
+  "BldStone": [
+   0.9,
+   0.79,
+   0.62
+  ],
+  "BldDark": [
+   0.016,
+   0.014,
+   0.012
+  ],
+  "BldWicker": [
+   0.62,
+   0.46,
+   0.26
+  ],
+  "BldGrape": [
+   0.22,
+   0.07,
+   0.2
+  ],
+  "BldBottle": [
+   0.05,
+   0.13,
+   0.07
+  ],
+  "BldSignWood": [
+   1.18,
+   1.08,
+   0.92
+  ],
+  "BldLetter": [
+   0.16,
+   0.08,
+   0.05
+  ],
+  "BldChalk": [
+   0.07,
+   0.08,
+   0.075
+  ],
+  "BldChalkLine": [
+   0.8,
+   0.8,
+   0.76
+  ],
+  "BldLeaf": [
+   0.2,
+   0.32,
+   0.1
+  ],
+  "BldJug": [
+   0.62,
+   0.3,
+   0.17
+  ],
+  "BldLampGlass": [
+   0.55,
+   0.5,
+   0.36
+  ]
+ },
+ "tile_m": {
+  "BldStone": 1.5,
+  "BldTimber": 1.8,
+  "BldIron": 0.9,
+  "BldSignWood": 1.8
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings9": {
+   "osteria_door": {
+    "file": "kit/props/buildings/osteria_door.glb",
+    "description": "Arched tavern doors in a dressed stone surround, set against a house wall: plank leaves with iron hinges, a stone sill and a step out. Closed / Open (1.2 m opening, 1.95 m to the arch's spring), WideClosed / WideOpen (1.5 m). Open: the leaves stand back against the wall and the room inside is dark.",
+    "pivot": "the middle of the door's foot, on the wall face (y = 0); it stands 0.14 m off the wall and its step 0.44 m",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.18,
+     "d": 1.06,
+     "h": 3.23,
+     "min_y": -0.25,
+     "max_y": 2.98,
+     "aabb_godot": {
+      "min": [
+       -1.09,
+       -0.25,
+       -0.62
+      ],
+      "max": [
+       1.09,
+       2.98,
+       0.44
+      ]
+     }
+    },
+    "tris": 7304,
+    "file_kb": 558,
+    "materials": [
+     "BldDark",
+     "BldStone",
+     "BldTimber",
+     "BldIron"
+    ],
+    "variants": {
+     "Closed": {
+      "node": "Closed",
+      "description": "1.2 m opening, doors shut",
+      "size_m": {
+       "w": 1.88,
+       "d": 0.44,
+       "h": 3.08,
+       "min_y": -0.25,
+       "max_y": 2.83,
+       "aabb_godot": {
+        "min": [
+         -0.94,
+         -0.25,
+         -0.0
+        ],
+        "max": [
+         0.94,
+         2.83,
+         0.44
+        ]
+       }
+      },
+      "tris": 1660,
+      "materials": [
+       "BldDark",
+       "BldStone",
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "Open": {
+      "node": "Open",
+      "description": "1.2 m opening, doors open",
+      "size_m": {
+       "w": 1.88,
+       "d": 0.91,
+       "h": 3.08,
+       "min_y": -0.25,
+       "max_y": 2.83,
+       "aabb_godot": {
+        "min": [
+         -0.94,
+         -0.25,
+         -0.47
+        ],
+        "max": [
+         0.94,
+         2.83,
+         0.44
+        ]
+       }
+      },
+      "tris": 1960,
+      "materials": [
+       "BldDark",
+       "BldStone",
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "WideClosed": {
+      "node": "WideClosed",
+      "description": "1.5 m opening, doors shut",
+      "size_m": {
+       "w": 2.18,
+       "d": 0.44,
+       "h": 3.23,
+       "min_y": -0.25,
+       "max_y": 2.98,
+       "aabb_godot": {
+        "min": [
+         -1.09,
+         -0.25,
+         -0.0
+        ],
+        "max": [
+         1.09,
+         2.98,
+         0.44
+        ]
+       }
+      },
+      "tris": 1692,
+      "materials": [
+       "BldDark",
+       "BldStone",
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "WideOpen": {
+      "node": "WideOpen",
+      "description": "1.5 m opening, doors open",
+      "size_m": {
+       "w": 2.18,
+       "d": 1.06,
+       "h": 3.23,
+       "min_y": -0.25,
+       "max_y": 2.98,
+       "aabb_godot": {
+        "min": [
+         -1.09,
+         -0.25,
+         -0.62
+        ],
+        "max": [
+         1.09,
+         2.98,
+         0.44
+        ]
+       }
+      },
+      "tris": 1992,
+      "materials": [
+       "BldDark",
+       "BldStone",
+       "BldTimber",
+       "BldIron"
+      ]
+     }
+    }
+   },
+   "osteria_sign": {
+    "file": "kit/props/buildings/osteria_sign.glb",
+    "description": "A hanging sign on a scrolled iron bracket 0.85 m out from the wall, about 2.95 m up. Grapes: a shield lettered OSTERIA with a bunch of grapes. Oval: a plain oval board lettered OSTERIA. Board: a small square board lettered VINO with a jug.",
+    "pivot": "the bracket's wall plate, on the wall (y = 0) at ground level; it reaches out along +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 0.57,
+     "d": 0.86,
+     "h": 0.85,
+     "min_y": 2.29,
+     "max_y": 3.14,
+     "aabb_godot": {
+      "min": [
+       -0.29,
+       2.29,
+       -0.01
+      ],
+      "max": [
+       0.29,
+       3.14,
+       0.85
+      ]
+     }
+    },
+    "tris": 2950,
+    "file_kb": 205,
+    "materials": [
+     "BldIron",
+     "BldSignWood",
+     "BldLetter",
+     "BldGrape",
+     "BldLeaf",
+     "BldJug"
+    ],
+    "variants": {
+     "Grapes": {
+      "node": "Grapes",
+      "description": "shield with grapes",
+      "size_m": {
+       "w": 0.51,
+       "d": 0.86,
+       "h": 0.85,
+       "min_y": 2.29,
+       "max_y": 3.14,
+       "aabb_godot": {
+        "min": [
+         -0.26,
+         2.29,
+         -0.01
+        ],
+        "max": [
+         0.26,
+         3.14,
+         0.85
+        ]
+       }
+      },
+      "tris": 1622,
+      "materials": [
+       "BldIron",
+       "BldSignWood",
+       "BldLetter",
+       "BldGrape",
+       "BldLeaf"
+      ]
+     },
+     "Oval": {
+      "node": "Oval",
+      "description": "plain oval board",
+      "size_m": {
+       "w": 0.57,
+       "d": 0.86,
+       "h": 0.7,
+       "min_y": 2.44,
+       "max_y": 3.14,
+       "aabb_godot": {
+        "min": [
+         -0.29,
+         2.44,
+         -0.01
+        ],
+        "max": [
+         0.29,
+         3.14,
+         0.85
+        ]
+       }
+      },
+      "tris": 788,
+      "materials": [
+       "BldIron",
+       "BldSignWood",
+       "BldLetter"
+      ]
+     },
+     "Board": {
+      "node": "Board",
+      "description": "square board with a jug",
+      "size_m": {
+       "w": 0.44,
+       "d": 0.86,
+       "h": 0.73,
+       "min_y": 2.41,
+       "max_y": 3.14,
+       "aabb_godot": {
+        "min": [
+         -0.22,
+         2.41,
+         -0.01
+        ],
+        "max": [
+         0.22,
+         3.14,
+         0.85
+        ]
+       }
+      },
+      "tris": 540,
+      "materials": [
+       "BldIron",
+       "BldSignWood",
+       "BldJug",
+       "BldLetter"
+      ]
+     }
+    }
+   },
+   "osteria_board": {
+    "file": "kit/props/buildings/osteria_board.glb",
+    "description": "The long signboard for over the door: a framed weathered board with raised lettering, its bottom edge 2.55 m up. Cucina: OSTERIA con CUCINA / VINO \u00b7 CUCINA \u00b7 RISTORO (2.5 m). Osteria: OSTERIA (1.7 m). VinoCucina: VINO e CUCINA (2.1 m). Porto: OSTERIA del PORTO (2.5 m).",
+    "pivot": "the middle of the board's foot line, on the wall (y = 0), at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.5,
+     "d": 0.08,
+     "h": 0.5,
+     "min_y": 2.55,
+     "max_y": 3.05,
+     "aabb_godot": {
+      "min": [
+       -1.25,
+       2.55,
+       -0.0
+      ],
+      "max": [
+       1.25,
+       3.05,
+       0.08
+      ]
+     }
+    },
+    "tris": 2595,
+    "file_kb": 157,
+    "materials": [
+     "BldSignWood",
+     "BldLetter",
+     "BldIron"
+    ],
+    "variants": {
+     "Cucina": {
+      "node": "Cucina",
+      "description": "OSTERIA con CUCINA (2.5 m wide)",
+      "size_m": {
+       "w": 2.5,
+       "d": 0.08,
+       "h": 0.5,
+       "min_y": 2.55,
+       "max_y": 3.05,
+       "aabb_godot": {
+        "min": [
+         -1.25,
+         2.55,
+         -0.0
+        ],
+        "max": [
+         1.25,
+         3.05,
+         0.08
+        ]
+       }
+      },
+      "tris": 990,
+      "materials": [
+       "BldSignWood",
+       "BldLetter",
+       "BldIron"
+      ]
+     },
+     "Osteria": {
+      "node": "Osteria",
+      "description": "OSTERIA (1.7 m wide)",
+      "size_m": {
+       "w": 1.7,
+       "d": 0.08,
+       "h": 0.4,
+       "min_y": 2.55,
+       "max_y": 2.95,
+       "aabb_godot": {
+        "min": [
+         -0.85,
+         2.55,
+         -0.0
+        ],
+        "max": [
+         0.85,
+         2.95,
+         0.08
+        ]
+       }
+      },
+      "tris": 436,
+      "materials": [
+       "BldSignWood",
+       "BldLetter",
+       "BldIron"
+      ]
+     },
+     "VinoCucina": {
+      "node": "VinoCucina",
+      "description": "VINO e CUCINA (2.1 m wide)",
+      "size_m": {
+       "w": 2.1,
+       "d": 0.08,
+       "h": 0.4,
+       "min_y": 2.55,
+       "max_y": 2.95,
+       "aabb_godot": {
+        "min": [
+         -1.05,
+         2.55,
+         -0.0
+        ],
+        "max": [
+         1.05,
+         2.95,
+         0.08
+        ]
+       }
+      },
+      "tris": 495,
+      "materials": [
+       "BldSignWood",
+       "BldLetter",
+       "BldIron"
+      ]
+     },
+     "Porto": {
+      "node": "Porto",
+      "description": "OSTERIA del PORTO (2.5 m wide)",
+      "size_m": {
+       "w": 2.5,
+       "d": 0.08,
+       "h": 0.4,
+       "min_y": 2.55,
+       "max_y": 2.95,
+       "aabb_godot": {
+        "min": [
+         -1.25,
+         2.55,
+         -0.0
+        ],
+        "max": [
+         1.25,
+         2.95,
+         0.08
+        ]
+       }
+      },
+      "tris": 674,
+      "materials": [
+       "BldSignWood",
+       "BldLetter",
+       "BldIron"
+      ]
+     }
+    }
+   },
+   "osteria_table": {
+    "file": "kit/props/buildings/osteria_table.glb",
+    "description": "A rough wooden table of four planks with two benches, a terracotta jug and two cups. 1.7 x 1.64 m.",
+    "pivot": "the middle of the table at ground level; the benches are along +-Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 1.7,
+     "d": 1.64,
+     "h": 1.01,
+     "min_y": 0.0,
+     "max_y": 1.01,
+     "aabb_godot": {
+      "min": [
+       -0.85,
+       0.0,
+       -0.82
+      ],
+      "max": [
+       0.85,
+       1.01,
+       0.82
+      ]
+     }
+    },
+    "tris": 724,
+    "file_kb": 56,
+    "materials": [
+     "BldTimber",
+     "BldJug"
+    ],
+    "node": "osteria_table.001"
+   },
+   "osteria_barrel": {
+    "file": "kit/props/buildings/osteria_barrel.glb",
+    "description": "A wine barrel standing as a table with a round top, two three-legged stools, a bottle and a cup.",
+    "pivot": "the barrel's foot at ground level; the stools are along +-X",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 1.7,
+     "d": 0.8,
+     "h": 1.28,
+     "min_y": -0.0,
+     "max_y": 1.28,
+     "aabb_godot": {
+      "min": [
+       -0.85,
+       -0.0,
+       -0.4
+      ],
+      "max": [
+       0.85,
+       1.28,
+       0.4
+      ]
+     }
+    },
+    "tris": 676,
+    "file_kb": 49,
+    "materials": [
+     "BldTimber",
+     "BldIron",
+     "BldBottle",
+     "BldJug"
+    ],
+    "node": "osteria_barrel.001"
+   },
+   "osteria_extras": {
+    "file": "kit/props/buildings/osteria_extras.glb",
+    "description": "Small osteria things, one per child node.",
+    "pivot": "each child: its own foot at ground level; Lamp: its wall plate on the wall (y = 0)",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 1.97,
+     "d": 1.17,
+     "h": 2.61,
+     "min_y": -0.0,
+     "max_y": 2.61,
+     "aabb_godot": {
+      "min": [
+       -0.75,
+       -0.0,
+       -0.65
+      ],
+      "max": [
+       1.22,
+       2.61,
+       0.52
+      ]
+     }
+    },
+    "tris": 2668,
+    "file_kb": 180,
+    "materials": [
+     "BldTimber",
+     "BldChalk",
+     "BldChalkLine",
+     "BldWicker",
+     "BldBottle",
+     "BldIron",
+     "BldLampGlass"
+    ],
+    "variants": {
+     "Chalkboard": {
+      "node": "Chalkboard",
+      "description": "a menu easel lettered OSTERIA",
+      "size_m": {
+       "w": 0.64,
+       "d": 0.42,
+       "h": 1.01,
+       "min_y": -0.0,
+       "max_y": 1.0,
+       "aabb_godot": {
+        "min": [
+         -0.32,
+         -0.0,
+         -0.22
+        ],
+        "max": [
+         0.32,
+         1.0,
+         0.2
+        ]
+       }
+      },
+      "tris": 400,
+      "materials": [
+       "BldTimber",
+       "BldChalk",
+       "BldChalkLine"
+      ]
+     },
+     "Demijohns": {
+      "node": "Demijohns",
+      "description": "two wicker wine jars and a basket",
+      "size_m": {
+       "w": 0.83,
+       "d": 0.78,
+       "h": 0.64,
+       "min_y": 0.0,
+       "max_y": 0.64,
+       "aabb_godot": {
+        "min": [
+         -0.44,
+         0.0,
+         -0.26
+        ],
+        "max": [
+         0.39,
+         0.64,
+         0.52
+        ]
+       }
+      },
+      "tris": 472,
+      "materials": [
+       "BldWicker",
+       "BldBottle"
+      ]
+     },
+     "Crate": {
+      "node": "Crate",
+      "description": "a crate of twelve bottles",
+      "size_m": {
+       "w": 0.54,
+       "d": 0.38,
+       "h": 0.36,
+       "min_y": 0.0,
+       "max_y": 0.36,
+       "aabb_godot": {
+        "min": [
+         -0.27,
+         0.0,
+         -0.19
+        ],
+        "max": [
+         0.27,
+         0.36,
+         0.19
+        ]
+       }
+      },
+      "tris": 644,
+      "materials": [
+       "BldTimber",
+       "BldBottle"
+      ]
+     },
+     "Barrels": {
+      "node": "Barrels",
+      "description": "two barrels lying on a cradle and one standing",
+      "size_m": {
+       "w": 1.97,
+       "d": 0.95,
+       "h": 1.17,
+       "min_y": 0.0,
+       "max_y": 1.17,
+       "aabb_godot": {
+        "min": [
+         -0.75,
+         0.0,
+         -0.65
+        ],
+        "max": [
+         1.22,
+         1.17,
+         0.3
+        ]
+       }
+      },
+      "tris": 984,
+      "materials": [
+       "BldTimber",
+       "BldIron"
+      ]
+     },
+     "Lamp": {
+      "node": "Lamp",
+      "description": "an iron wall lantern 2.25 m up; glass slot BldLampGlass",
+      "size_m": {
+       "w": 0.22,
+       "d": 0.42,
+       "h": 0.36,
+       "min_y": 2.25,
+       "max_y": 2.61,
+       "aabb_godot": {
+        "min": [
+         -0.11,
+         2.25,
+         -0.01
+        ],
+        "max": [
+         0.11,
+         2.61,
+         0.42
+        ]
+       }
+      },
+      "tris": 168,
+      "materials": [
+       "BldIron",
+       "BldLampGlass"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

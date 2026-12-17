@@ -4685,3 +4685,13 @@ on their plots (before) about 30 ms.
 - Adam asked for two versions: built at 12 m, upgradable for free to 19.4 m. Done as a button on its card; no way back.
 - Upgrade check: PASS.
 
+### v1.266 · Osterias that each look different (OS1 to OS3, 17 Dec 2026)
+- OS1 to OS3 published together as one version (Claude's pick): the pieces cannot be seen until the rule places them.
+- Tests: `--ostest` on late.save PASS (30 fronts, 11 houses, 26 looks); after a load PASS; fresh start PASS.
+- Pictures (PC renderer): `docs/progress/os/os3-six-osterias-pc.jpg` (labels say each one's level and pieces),
+  `os3-dusk-pc.jpg` (the door lamps glow). The high views missed and are left out.
+- Honest weak points: the test town's piazza is crowded with stalls and building scaffolding, so the fronts are
+  partly hidden; the walls facing the piazza were all 3.6 to 6.6 m, so no very wide house was seen; no corner
+  house dresses two sides; no sloping site with steps was among the six (steps are in the code, rise up to 1.45 m).
+  The weakest pieces: the flat painted lettering can only be read close up, and the open door's dark room is plain.
+

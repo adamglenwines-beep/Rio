@@ -399,6 +399,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
+- **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
+  house's wall that faces the paving, the space in front and the house's level, with a little chance: always an
+  arched tavern door (with stone steps up if the floor is above the paving) and a sign; then, as they fit, an
+  awning, the long signboard, a hanging grape sign, lamps, wooden tables with benches, barrel tables, barrels,
+  wine jars and pots. Rough at level 1, smart at level 5. The choice comes from the house's place, so it stays
+  the same until the house moves up a level; a town's osterias avoid each other's signs, awning colours and
+  main furniture. The rule is general (data/shop_fronts.json), for other shops later.
 - **Anchovies and night fishing (v1.214).** Anchovy grounds lie off the coves; an anchovy family on a
   shore plot near one fishes at night from a gozzo with a lampara and brings its catch, a food of its
   own, to the anchovy stall at dawn.

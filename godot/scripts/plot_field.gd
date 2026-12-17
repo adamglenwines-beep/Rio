@@ -741,6 +741,136 @@ func _sync_osteria_houses() -> void:
 		services_changed.call_deferred()
 
 
+## OS2: the fronts of every osteria house, chosen by ShopFronts: {house id: front}. Worked out town by town in a fixed
+## order, so each avoids what the town's earlier osterias already have.
+var osteria_looks := {}
+func _osteria_looks() -> Dictionary:
+	ShopFronts.ready()
+	var out := {}
+	if not ShopFronts.on:
+		return out
+	var by_id := {}
+	for h in plots.houses:
+		if h.kind != "annex" and str(h.get("use", "home")) == "osteria_house":
+			by_id[house_id(h)] = h
+	var svs := services.filter(func(sv): return sv.has("house") and by_id.has(str(sv.house)))
+	svs.sort_custom(func(x, y): return str(x.house) < str(y.house))
+	var used_by_town := {}
+	for sv in svs:
+		var h: Dictionary = by_id[str(sv.house)]
+		var f := shop_front_for(h, sv, used_by_town.get_or_add(int(sv.get("town", 0)), {}))
+		if not f.is_empty():
+			out[str(sv.house)] = f
+	return out
+
+
+## OS2: the walls of a house that face the paving in front of it, best first, for ShopFronts.pick.
+func shop_walls(h: Dictionary, pc: Vector2) -> Array:
+	var poly: Array = h.get("poly", [])
+	var hc: Vector2 = h.get("c", h.m)
+	var fy := float(h.get("floor_y", 0.0)) if hill else 0.0
+	var walls := []
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		if a.distance_to(b) < 1.0:
+			continue
+		var m := (a + b) * 0.5
+		var n := (b - a).normalized().orthogonal()
+		if n.dot(m - hc) < 0.0:
+			n = -n
+		var face := n.dot((pc - m).normalized())
+		if face < 0.35 or not Towns.on_piazza(pc, m + n * 0.3, float(Uses.cfg.get("osteria_house", {}).get("touch_m", 1.5)) + 0.3):
+			continue
+		var foot := m + n * 0.6
+		walls.append({"a": a, "b": b, "n": n, "rise": fy - height(foot.x, foot.y) if hill else 0.0, "face": face})
+	walls.sort_custom(func(x, y): return float(x.face) > float(y.face))
+	return walls
+
+
+## OS2: may a piece of radius r stand at `at` on the paving at `pc`? On the paving, clear of the well, of every building
+## and stall, of every house and of the lanes.
+func shop_free(at: Vector2, r: float, pc: Vector2, own: Dictionary) -> bool:
+	var steps := r < 0.0                                     # the foot of a door's steps: not on the paving necessarily, but clear of buildings
+	r = absf(r)
+	if not steps and not Towns.on_piazza(pc, at, -r * 0.6):
+		return false
+	var SF: Dictionary = ShopFronts.cfg
+	for sv in services:
+		if sv.has("house"):
+			continue
+		var k := str(sv.kind)
+		if Towns.has_piazza(k):
+			if Towns.is_well(k) and (sv.at as Vector2).distance_to(at) < float(SF.get("well_clear", 2.8)) + r:
+				return false
+			continue
+		var S: Dictionary = Households.cfg.services.get(k, {})
+		var hf: Array = S.get("half", [1.0, 1.0])
+		if (sv.at as Vector2).distance_to(at) < maxf(float(hf[0]), float(hf[1])) + r * 0.7:
+			return false
+	for h in plots.houses:
+		if ((h.c if h.has("c") else h.m) as Vector2).distance_to(at) > 25.0:
+			continue
+		for q in [at, at + Vector2(r * 0.7, 0), at - Vector2(r * 0.7, 0), at + Vector2(0, r * 0.7), at - Vector2(0, r * 0.7)]:
+			if Plots._inside(h.poly, q):
+				return false
+	if not steps and plots.lane_dist(at) < plots.half_w + r * 0.5:
+		return false
+	return true
+
+
+## OS2: the front for one osteria house (empty if no wall faces its paving).
+func shop_front_for(h: Dictionary, sv: Dictionary, used: Dictionary) -> Dictionary:
+	var f := osteria_front(h)
+	if f.is_empty():
+		return {}
+	var pc: Vector2 = f.piazza
+	var walls := shop_walls(h, pc)
+	var lv := households.house_level_peek(house_id(h)) if Households.ladder() else 1
+	var res: Dictionary = ShopFronts.pick("osteria", house_id(h), walls, func(at: Vector2, r: float) -> bool: return shop_free(at, r, pc, h), clampi(lv, 1, 5), used, int(sv.get("look_try", 0)))
+	res["walls"] = walls
+	res["level"] = lv
+	return res
+
+
+## OS2: draw a chosen shop front. Wall pieces stand on the house's floor (on its wall, facing out); pieces on the paving
+## stand on the paving's height; stone steps lead up to a door above the paving.
+func _draw_shop_front(root: Node3D, s: Dictionary, f: Dictionary, mb: MeshBuilder) -> void:
+	root.basis = Basis.IDENTITY
+	var o := root.position
+	var h: Dictionary = {}
+	for hh in plots.houses:
+		if hh.kind != "annex" and house_id(hh) == str(s.house):
+			h = hh
+			break
+	var fy := (float(h.get("floor_y", 0.0)) if hill else 0.0) if not h.is_empty() else o.y
+	for P in f.pieces:
+		var at: Vector2 = P.at
+		var n: Vector2 = P.n
+		var yaw := rad_to_deg(atan2(n.x, n.y)) + float(P.get("turn", 0.0))
+		var y := 0.0
+		if str(P.kind) == "wall":
+			var ground := height((at + n * 0.6).x, (at + n * 0.6).y) if hill else 0.0
+			y = maxf(fy, ground)
+		else:
+			y = height(at.x, at.y) if hill else 0.0
+		var node := PropKit.add(root, str(P.prop), Vector3(at.x - o.x, y - o.y, at.y - o.z), yaw, str(P.variant), P.colours)
+		if node:
+			node.set_meta("shop_piece", str(P.prop))
+		var nst := int(P.get("steps", 0))
+		if nst > 0:                                         # stone steps from the paving up to the door
+			var D: Dictionary = ShopFronts.cfg.shops.osteria.door
+			var run := float(D.step_run)
+			var ground0 := height((at + n * (0.3 + nst * run)).x, (at + n * (0.3 + nst * run)).y)
+			var rise := (fy - ground0) / float(nst)
+			var bas := Basis(Vector3.UP, atan2(n.x, n.y))
+			for k in nst:
+				var top := fy - rise * k
+				var c2 := at + n * (0.3 + run * (k + 0.5))
+				var bot := ground0 - 0.3
+				mb.box("stone", Vector3(c2.x, (top + bot) * 0.5, c2.y), Vector3(float(P.get("step_w", 2.0)), top - bot, run + 0.02), bas)
+
+
 ## O1: an osteria house's front on the piazza: an awning over its door, tables and chairs, pot plants.
 func _draw_osteria_front(root: Node3D, s: Dictionary) -> void:
 	var dir: Vector2 = (s.get("dir", Vector2(0, 1)) as Vector2).normalized()
@@ -7311,6 +7441,7 @@ func services_changed() -> void:
 	var mb := MeshBuilder.new()
 	var stone := Color(0.70, 0.67, 0.61)
 	well_looks = _well_looks()
+	osteria_looks = _osteria_looks()
 	for s in services:
 		var S: Dictionary = C.services[s.kind]
 		var yaw := svc_yaw(s)                                   # R8: NAN = square to the map, as before
@@ -7327,7 +7458,10 @@ func services_changed() -> void:
 			_draw_town_site(root, s, mb)
 			continue
 		if s.has("house"):                                     # O1: an osteria house's tables on the piazza, not the building
-			_draw_osteria_front(root, s)
+			if ShopFronts.on and osteria_looks.has(str(s.house)):   # OS2: the front the game chose for this house
+				_draw_shop_front(root, s, osteria_looks[str(s.house)], mb)
+			else:
+				_draw_osteria_front(root, s)
 			continue
 		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
 			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
