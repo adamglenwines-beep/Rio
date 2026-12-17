@@ -89,15 +89,15 @@
   "buildings8": {
    "lighthouse": {
     "file": "kit/props/buildings/lighthouse.glb",
-    "description": "Placeholder lighthouse (plan Z1): plain tapering tower on a flat stone base, pale plaster over stone, arched door and windows, corbelled iron-railed gallery, glazed lantern, dark dome, plain arrow weathervane. About 8.5 m to the dome. Looks only.",
+    "description": "Placeholder lighthouse (plan Z1): plain tapering tower on a flat stone base, pale plaster over stone, arched door and windows, corbelled iron-railed gallery, glazed lantern, dark dome, plain arrow weathervane. 12 m to the vane, as built. Looks only.",
     "pivot": "centre of the base at ground level",
     "front": "+Z in Godot",
     "size_m": {
      "w": 3.9,
      "d": 4.35,
-     "h": 8.75,
+     "h": 12.0,
      "min_y": 0.0,
-     "max_y": 8.75,
+     "max_y": 12.0,
      "aabb_godot": {
       "min": [
        -1.95,
@@ -106,13 +106,13 @@
       ],
       "max": [
        1.95,
-       8.75,
+       12.0,
        2.4
       ]
      }
     },
-    "tris": 2703,
-    "file_kb": 193,
+    "tris": 2931,
+    "file_kb": 210,
     "materials": [
      "BldPlinth",
      "BldStone",
@@ -124,6 +124,44 @@
      "BldDome"
     ],
     "node": "lighthouse.001"
+   },
+   "lighthouse_tall": {
+    "file": "kit/props/buildings/lighthouse_tall.glb",
+    "description": "The same lighthouse after its free upgrade: 19.4 m to the vane, a slimmer top and more windows.",
+    "pivot": "centre of the base at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 3.9,
+     "d": 4.35,
+     "h": 19.4,
+     "min_y": 0.0,
+     "max_y": 19.4,
+     "aabb_godot": {
+      "min": [
+       -1.95,
+       0.0,
+       -1.95
+      ],
+      "max": [
+       1.95,
+       19.4,
+       2.4
+      ]
+     }
+    },
+    "tris": 3479,
+    "file_kb": 252,
+    "materials": [
+     "BldPlinth",
+     "BldStone",
+     "BldPlasterCream",
+     "BldTimber",
+     "BldGlass",
+     "BldIron",
+     "BldLampGlass",
+     "BldDome"
+    ],
+    "node": "lighthouse_tall.001"
    }
   }
  }

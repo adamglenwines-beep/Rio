@@ -316,7 +316,7 @@
    "name": "lighthouse",
    "serves": "nothing: a placeholder to look at (plan Z1)",
    "needs_spring": false,
-   "props": [{"prop": "lighthouse", "at": [0, 0, 0], "yaw": 0}],
+   "props": [{"prop": "lighthouse", "prop_by_level": ["lighthouse", "lighthouse_tall"], "at": [0, 0, 0], "yaw": 0}],
    "box": [0.92, 0.9, 0.84],
    "box_name": "pale stone",
    "own_base": true,

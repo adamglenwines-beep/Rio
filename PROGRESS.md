@@ -4680,3 +4680,8 @@ on their plots (before) about 30 ms.
   grey-green; the plaster is a little greyer than the picture (the game's plaster, as the plan asked).
 - Not done: a pier-end placement (piers only take harbour pieces); no light at night (looks only).
 - Fresh start: PASS.
+
+### v1.265 · The lighthouse at two heights (17 Dec 2026)
+- Adam asked for two versions: built at 12 m, upgradable for free to 19.4 m. Done as a button on its card; no way back.
+- Upgrade check: PASS.
+

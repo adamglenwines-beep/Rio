@@ -2997,6 +2997,16 @@ func raise_dockhouse(s: Dictionary) -> String:
 	return ""
 
 
+## The lighthouse's free upgrade (Adam, 17 Dec 2026): built 12 m tall, raised once to 19.4 m. No cost, no way back.
+func raise_lighthouse(s: Dictionary) -> String:
+	if int(s.get("level", 1)) >= 2:
+		return "the lighthouse is already at its full height"
+	s["level"] = 2
+	_save_services()
+	services_changed()
+	return ""
+
+
 ## X1: a town's highest dockhouse level (0 = none).
 func dockhouse_level(tid: int) -> int:
 	var lv := 0
@@ -7445,7 +7455,11 @@ func services_changed() -> void:
 				if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
 					pcols = pcols.duplicate()
 					pcols["Terracotta"] = clay_colour(owner_town(s.at))
-				PropKit.add(root, pr.prop, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
+				var pname: String = str(pr.prop)
+				if pr.has("prop_by_level"):                     # the lighthouse: 12 m, then 19.4 m after its free upgrade
+					var pbl: Array = pr.prop_by_level
+					pname = str(pbl[clampi(int(s.get("level", 1)) - 1, 0, pbl.size() - 1)])
+				PropKit.add(root, pname, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
@@ -11492,6 +11506,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
+		var lsaid := GameUI.style_label(Label.new(), "text")
+		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")
+		picker_box.add_child(lsaid)
+		if int(s.get("level", 1)) < 2:
+			var lb := GameUI.style_button(_button(picker_box, " Upgrade to 19.4 m (free) ", "Raise the tower to its full height. Free, and it cannot be lowered again.", func():
+				raise_lighthouse(s)
+				_fill_service_popup(s)))
+			lb.name = "RaiseLighthouse"
 	if is_dock and dock_tab == "routes" and not bool(Routes.cfg.on):
 		var offl := GameUI.style_label(Label.new(), "quiet")
 		offl.text = "Boat routes are switched off (Test tools)."

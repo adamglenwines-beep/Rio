@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.264 · A placeholder lighthouse"
+const VERSION := "v1.265 · The lighthouse: 12 m, with a free upgrade to 19.4 m"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1943,6 +1943,11 @@ func _ready() -> void:
 						lh_best = q                              # the nearest spot to the town the rules allow
 			var lh_why: String = field.place_service("lighthouse", lh_best) if lh_best != Vector2.INF else "no spot found"
 			print("Lighthouse: placed at %s, %.1f m up: %s" % [str(lh_best), lh_bh, "placed" if lh_why == "" else lh_why])
+			for ls in field.services:                          # the free upgrade: --lighthousetall raises it to 19.4 m and checks it goes only once
+				if str(ls.kind) == "lighthouse" and "--lighthousetall" in OS.get_cmdline_user_args():
+					var lr1: String = field.raise_lighthouse(ls)
+					var lr2: String = field.raise_lighthouse(ls)
+					print("Lighthouse upgrade: %s (level %d, second try: %s)" % ["PASS" if lr1 == "" and lr2 != "" and int(ls.level) == 2 else "FAIL", int(ls.get("level", 1)), lr2])
 			for v in views:
 				if str(v.name).begins_with("lh"):
 					v.target = Vector3(lh_best.x, PlotField.height(lh_best.x, lh_best.y) + float(v.target.y), lh_best.y)

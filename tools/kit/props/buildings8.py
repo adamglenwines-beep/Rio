@@ -42,8 +42,26 @@ def tower_r(z):
     return R0 + (R1 - R0) * (z - Z0) / (Z1 - Z0)
 
 
-def lighthouse(parent, rng):
-    p = BPart("lighthouse")
+def set_height(top):
+    """Two heights (Adam, 17 Dec 2026): 12 m when built, 19.4 m after the free upgrade. top = metres to the vane's tip."""
+    global Z1, R1, GAL_Z
+    Z1 = top - 3.1
+    R1 = 1.18 if top < 15 else 1.0
+    GAL_Z = Z1 + 0.35
+
+
+def lighthouse_12(parent, rng):
+    set_height(12.0)
+    return lighthouse(parent, rng, "lighthouse")
+
+
+def lighthouse_19(parent, rng):
+    set_height(19.4)
+    return lighthouse(parent, rng, "lighthouse_tall")
+
+
+def lighthouse(parent, rng, name="lighthouse"):
+    p = BPart(name)
     p.bevel_min = 0.02
     # base and the foot band of dressed stone
     p.cyl("BldPlinth", BASE_R, BASE_H, segs=20, m=M((0, 0, 0)))
@@ -52,9 +70,9 @@ def lighthouse(parent, rng):
     # the plastered tower
     p.cyl("BldPlasterCream", tower_r(BASE_H + 0.9), Z1 - (BASE_H + 0.9), segs=20, m=M((0, 0, BASE_H + 0.9)), r2=R1)
     # patches of stone showing through the plaster
-    for k in range(7):
+    for k in range(int(7 * (Z1 - 1.6) / 4.0)):
         a = rng.uniform(0, 2 * math.pi)
-        z = rng.uniform(1.6, 5.0)
+        z = rng.uniform(1.6, Z1 - 0.7)
         r = tower_r(z)
         w, h = rng.uniform(0.35, 0.7), rng.uniform(0.25, 0.45)
         p.box("BldStone", (-w / 2, -0.04, -h / 2), (w / 2, 0.03, h / 2),
@@ -65,7 +83,9 @@ def lighthouse(parent, rng):
     p.box("BldTimber", (-0.38, -0.16, 0.0), (0.38, -0.08, 1.6), m=M((0, -dr, BASE_H)))
     p.cyl("BldTimber", 0.38, 0.08, segs=10, m=M((0, -dr - 0.12, BASE_H + 1.6), (math.pi / 2, 0, 0)))
     # small arched windows climbing round the tower
-    for k, (a_deg, z) in enumerate([(-90 + 40, 2.2), (-90 - 70, 3.25), (-90 + 150, 4.25), (-90 + 30, 4.95)]):
+    nw = max(4, int((Z1 - 2.2) / 1.05) + 1)
+    wins = [(-90 + 40 + k * 110, 2.2 + k * (Z1 - 0.7 - 2.2) / (nw - 1)) for k in range(nw)]
+    for k, (a_deg, z) in enumerate(wins):
         a = math.radians(a_deg)
         r = tower_r(z)
         mm = M((math.cos(a) * r, math.sin(a) * r, z), (0, 0, a + math.pi / 2))
@@ -107,8 +127,11 @@ def lighthouse(parent, rng):
 
 
 PIECES = [
-    ("lighthouse", lighthouse, dict(
-        desc="Placeholder lighthouse (plan Z1): plain tapering tower on a flat stone base, pale plaster over stone, arched door and windows, corbelled iron-railed gallery, glazed lantern, dark dome, plain arrow weathervane. About 8.5 m to the dome. Looks only.",
+    ("lighthouse", lighthouse_12, dict(
+        desc="Placeholder lighthouse (plan Z1): plain tapering tower on a flat stone base, pale plaster over stone, arched door and windows, corbelled iron-railed gallery, glazed lantern, dark dome, plain arrow weathervane. 12 m to the vane, as built. Looks only.",
+        pivot="centre of the base at ground level", ground=True, ao_dist=0.9)),
+    ("lighthouse_tall", lighthouse_19, dict(
+        desc="The same lighthouse after its free upgrade: 19.4 m to the vane, a slimmer top and more windows.",
         pivot="centre of the base at ground level", ground=True, ao_dist=0.9)),
 ]
 

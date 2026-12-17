@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.265 · The lighthouse: 12 m, with a free upgrade to 19.4 m (17 Dec 2026; Adam's ask)
+- **Two heights:** a new lighthouse is **12 m** to the vane's tip (about four storeys). Its card has an **"Upgrade to
+  19.4 m (free)"** button, which raises it once to **19.4 m** (about six and a half storeys, a little over the red tower).
+  No cost, no way back down, kept in the saved game (the service's `level`, 1 or 2).
+- **Models:** `lighthouse` (12 m, 2,931 triangles) and `lighthouse_tall` (19.4 m, 3,479 triangles, a slimmer top and more
+  windows), both from `tools/kit/props/buildings8.py` (`set_height`). The base, door, gallery and lamp room are the same.
+- **Data:** households.json `lighthouse.props[0].prop_by_level` picks the model by level (any building's prop can use it).
+- **Check:** `--lighthouse --lighthousetall` places one, upgrades it and tries a second upgrade: **PASS** (the second is
+  refused). Pictures (12 m left, 19.4 m right): `docs/progress/z1/z1b-12m-and-19m-near.jpg`, `z1b-12m-and-19m-game.jpg`.
+
 ## v1.264 · A placeholder lighthouse (18 Dec 2026; plan Z1)
 - **What:** a lighthouse from Adam's picture (`docs/reference/placeholder-models/z1-lighthouse-USE-THIS.png`): a plain
   tapering tower on a flat stone base, pale plaster over stone, an arched plank door, small arched windows climbing
