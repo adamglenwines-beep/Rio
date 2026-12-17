@@ -403,10 +403,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   shore plot near one fishes at night from a gozzo with a lampara and brings its catch, a food of its
   own, to the anchovy stall at dawn.
 - **A fishing house's boats are its upgrade (v1.213).** Level 2 needs a free gozzo; levels 3 and 4 need a
-  boatyard and a berth deep enough for a leudo, which the boatyard builds as part of the cost; the old
-  gozzo is broken up. A drop turns a leudo back into a gozzo.
-- **Leudos and tuna (v1.212).** A fishing house reaches level 4 at most. Its boats follow its families:
-  1 gozzo, 2 gozzos, 1 gozzo and 1 leudo, 2 leudos. A leudo catches 10 fish and 5 tuna; tuna is its own
+  boatyard and a berth deep enough for a tartana (2 m), which the boatyard builds as part of the cost; the old
+  gozzo is broken up. A drop turns a tartana back into a gozzo. (Adam, 17 Dec 2026: the fishing house's
+  bigger boat is a **tartana**, not a leudo; the leudo stays the big trading boat on routes.)
+- **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
+  1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,

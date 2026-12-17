@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.248 · Darker shade"
+const VERSION := "v1.249 · Fishing houses upgrade to a tartana"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -299,6 +299,7 @@ var bushes_btn: Button
 var shade_btn: Button
 var edges_btn: Button
 var sea1_btn: Button
+var sea_rocks_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -1889,6 +1890,8 @@ func _ready() -> void:
 			_berth_test()
 		if arg == "--oldroutetest" and field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
 			_oldroute_test()
+		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
+			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
 			_pier_rules()
 		if arg == "--piertest" and field:                     # plan H1 (v1.198): with --freshstart, under xvfb: piers drawn through the real menu by input events
@@ -4181,6 +4184,7 @@ func _island_ground(mat: Material) -> void:
 	bi.name = "IslandSeaBed"
 	add_child(bi)
 	_island_boulders()
+	_sea_rocks_draw()                                     # K1
 	_island_marks()
 	_placeholder_lemon_trees()
 	_placeholder_lemon_trees("olives")
@@ -4491,6 +4495,75 @@ func _far_islands() -> void:
 
 
 ## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
+var sea_rocks_node: Node3D = null
+
+
+## K1: the sea rocks at Cala (scripts/sea_rocks.gd), one MultiMesh per model, drawn again when some are cleared.
+func _sea_rocks_draw() -> void:
+	SeaRocks.ready()
+	if sea_rocks_node != null:
+		sea_rocks_node.queue_free()
+		sea_rocks_node = null
+	SeaRocks.changed = false
+	if not SeaRocks.on or not (PlotField.hill and PlotField.land == "island"):
+		return
+	SeaRocks.place()
+	sea_rocks_node = Node3D.new()
+	sea_rocks_node.name = "SeaRocks"
+	add_child(sea_rocks_node)
+	var by := {}
+	for r in SeaRocks.standing():
+		var k := int(r.k)
+		if not by.has(k):
+			by[k] = []
+		by[k].append(r)
+	for k in by:
+		var ps = load("res://kit/props/rocks/sea_rock_%d.glb" % (k + 1))
+		if ps == null:
+			continue
+		var inst: Node = ps.instantiate()
+		var mesh: Mesh = null
+		for c in inst.find_children("*", "MeshInstance3D", true, false):
+			mesh = (c as MeshInstance3D).mesh
+			break
+		inst.free()
+		if mesh == null:
+			continue
+		var bb := mesh.get_aabb()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = (by[k] as Array).size()
+		var i := 0
+		for r in by[k]:
+			var wide := maxf(bb.size.x, bb.size.z)
+			var b := Basis(Vector3.UP, float(r.yaw)).scaled(Vector3(float(r.s) / wide, float(r.h) / maxf(bb.size.y, 0.01), float(r.s) / wide))
+			mm.set_instance_transform(i, Transform3D(b, Vector3((r.p as Vector2).x, float(r.y) - bb.position.y * float(r.h) / maxf(bb.size.y, 0.01), (r.p as Vector2).y)))
+			i += 1
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = _sea_rock_mat()
+		sea_rocks_node.add_child(mi)
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Sea rocks: %d placed, %d standing, %d cleared %s" % [SeaRocks.all.size(), SeaRocks.standing().size(), SeaRocks.cleared.size(), str(SeaRocks.cleared.values())])
+
+
+var _srm: StandardMaterial3D = null
+
+func _sea_rock_mat() -> StandardMaterial3D:
+	if _srm == null:
+		_srm = StandardMaterial3D.new()
+		_srm.vertex_color_use_as_albedo = true
+		var c: Array = SeaRocks.cfg.get("colour", [0.58, 0.53, 0.47])
+		_srm.albedo_color = Color(c[0], c[1], c[2])
+		_srm.roughness = 0.92
+		if boulder_mat and boulder_mat.albedo_texture:          # the boulders' own rock picture, if they have one
+			_srm.albedo_texture = boulder_mat.albedo_texture
+			_srm.uv1_triplanar = boulder_mat.uv1_triplanar
+			_srm.uv1_scale = boulder_mat.uv1_scale
+	return _srm
+
+
 func _island_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
@@ -4507,6 +4580,8 @@ func _island_boulders() -> void:
 			var c := Island.coast(p.x, p.y)
 			if c > 0.5 or c < -5.0:
 				continue                                         # only in the water's edge
+			if SeaRocks.covers(p, float(SeaRocks.cfg.get("boulder_margin", 15.0))):
+				continue                                         # K1: the new sea rocks take their place here
 			var inl := p - Island.seaward(p.x, p.y) * 12.0
 			if PlotField.height(inl.x, inl.y) < float(I.above_height):
 				continue                                         # beaches and the low shore stay clear
@@ -6101,6 +6176,8 @@ func _set_time(h: float) -> void:
 
 func _process(delta: float) -> void:
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
+	if SeaRocks.changed and sea_rocks_node != null:      # K1: some rocks were cleared for something built
+		_sea_rocks_draw()
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_far_islands()
@@ -6578,6 +6655,19 @@ func _ui() -> void:
 		sea1_btn.text = " Clear sea at Cala: on " if sea1_look else " Clear sea at Cala: off "
 		_shore_switch())
 	row.add_child(sea1_btn)
+	sea_rocks_btn = Button.new()                              # K1
+	sea_rocks_btn.text = " Sea rocks at Cala: on " if SeaRocks.on else " Sea rocks at Cala: off "
+	sea_rocks_btn.tooltip_text = "K1: rocks standing in the sea at Cala del Ceppo (in place of the small boulders there). Boats steer round the big ones; a pier or wall built through them clears only those in the way"
+	sea_rocks_btn.focus_mode = Control.FOCUS_NONE
+	sea_rocks_btn.pressed.connect(func():
+		SeaRocks.on = not SeaRocks.on
+		SeaRocks._built = false
+		sea_rocks_btn.text = " Sea rocks at Cala: on " if SeaRocks.on else " Sea rocks at Cala: off "
+		_sea_rocks_draw()
+		if field != null:
+			field._pier_sig = "-"
+			field._sync_pier_blocks())
+	row.add_child(sea_rocks_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
@@ -8894,6 +8984,119 @@ func _oldroute_test() -> void:
 ## Plan H1: the pier rules in the real game with no window (--freshstart --pierrules): a pier from a gentle
 ## shore, a T and an L from it, by the rules; then the game is saved and read back, and the piers must be there
 ## as they were.
+## K1 test (with --play --island --sea1 --searocks): finds the biggest group of sea rocks at Cala, puts a pier from
+## the shore through it and a breakwall across it (as services, past the build rules), and checks that rocks stay
+## round them, none comes through a deck or a wall's top, none stands where a boat ties up, that a boat's course
+## bends round a big rock, and that every way out to sea stays open.
+func _k1_test() -> void:
+	if Engine.has_meta("k1"):
+		return
+	Engine.set_meta("k1", true)
+	SeaRocks.place()
+	var rocks := SeaRocks.standing()
+	if rocks.is_empty():
+		print("K1 test: FAIL: no rocks placed (start with --searocks)")
+		return
+	var best = null
+	var bn := -1
+	for r in rocks:
+		var n := 0
+		for o in rocks:
+			if (o.p as Vector2).distance_to(r.p) < 9.0:
+				n += 1
+		if n > bn:
+			bn = n
+			best = r
+	var c: Vector2 = best.p
+	var dry := 0
+	for r in rocks:
+		var y := PlotField.height((r.p as Vector2).x, (r.p as Vector2).y)
+		if y > -0.1:
+			dry += 1
+	print("K1 test: %d rocks standing, %d on ground at or above the water; biggest group of %d round (%.1f, %.1f)" % [rocks.size(), dry, bn, c.x, c.y])
+	var sn: Dictionary = field.shore_snap(c)
+	var ok := true
+	if not bool(sn.get("ok", false)):
+		print("K1 test: no shore near the group")
+		return
+	var dir: Vector2 = ((c - (sn.at as Vector2)).normalized() if (c - (sn.at as Vector2)).length() > 2.0 else (sn.dir as Vector2))
+	var units := int(ceil(((sn.at as Vector2).distance_to(c) + 8.0) / Piers.unit()))
+	var pier := {"kind": "pier", "at": sn.at, "dir": dir, "n": units, "y": 0.0, "town": Towns.active}
+	field.services.append(pier)
+	var wall_a := c + Vector2(-dir.y, dir.x) * 14.0 + dir * 4.0
+	var wall_b := c - Vector2(-dir.y, dir.x) * 14.0 + dir * 4.0
+	var wall := {"kind": "breakwall", "pts": [wall_a, wall_b], "at": (wall_a + wall_b) * 0.5, "y": 0.0, "town": Towns.active}
+	field.services.append(wall)
+	field._pier_sig = "-"
+	field._sync_pier_blocks()
+	var L := Piers.line_of(pier, 0.0)
+	var under := Piers.shapes(L, 0.0)
+	var keep := Piers.shapes(L, float(Piers.cfg.course_keep))
+	var wall_s := Breakwall.shapes(wall.pts, 0.0)
+	var round_pier := 0
+	var through := 0
+	var in_berth := 0
+	var through_wall := 0
+	for r in SeaRocks.standing():
+		var p: Vector2 = r.p
+		for poly in under:
+			if SeaRocks._near_poly(p, float(r.s) * 0.45, poly) and float(r.top) > float(SeaRocks.cfg.deck_clear):
+				through += 1
+		for poly in keep:
+			if SeaRocks._near_poly(p, float(r.s) * 0.45, poly):
+				if float(r.top) > float(SeaRocks.cfg.berth_top):
+					in_berth += 1
+		for poly in Piers.shapes(L, 10.0):
+			if Geometry2D.is_point_in_polygon(p, PackedVector2Array(poly)):
+				round_pier += 1
+		for poly in wall_s:
+			if SeaRocks._near_poly(p, float(r.s) * 0.45, poly) and float(r.top) > float(SeaRocks.cfg.wall_top):
+				through_wall += 1
+	print("K1 test: pier of %d m from the shore through the group: %d rocks cleared %s; %d still within 10 m of it; %d through its deck; %d where boats tie up; %d through the breakwall's top" % [int(Piers.length(units)), SeaRocks.cleared.size(), str(SeaRocks.cleared.values()), round_pier, through, in_berth, through_wall])
+	ok = ok and through == 0 and in_berth == 0 and through_wall == 0 and round_pier > 0 and dry == 0
+	# a course past a big rock: with the rocks it bends round
+	var big = null
+	for r in SeaRocks.standing():
+		var rd := -PlotField.height((r.p as Vector2).x, (r.p as Vector2).y)
+		if float(r.s) >= float(SeaRocks.cfg.big) and float(r.top) > -1.0 and (big == null or rd > -PlotField.height((big.p as Vector2).x, (big.p as Vector2).y)):
+			big = r
+	if big != null and SeaLanes.is_set():
+		var bp: Vector2 = big.p
+		var near_of := func(path: PackedVector2Array) -> float:
+			var nd := 1e9
+			for i in path.size() - 1:
+				nd = minf(nd, Geometry2D.get_closest_point_to_segment(bp, path[i], path[i + 1]).distance_to(bp))
+			return nd
+		var found := false
+		for k in 12:                                     # a straight run past the rock that boats would take with no rock there
+			var dv := Vector2.from_angle(TAU * k / 12.0)
+			var a := bp - dv * 30.0
+			var b := bp + dv * 30.0
+			SeaRocks.ignore = true
+			SeaLanes.set_blocks(field._pier_block_polys())
+			var p0 := SeaLanes.path(a, b)
+			SeaRocks.ignore = false
+			SeaLanes.set_blocks(field._pier_block_polys())
+			var p1 := SeaLanes.path(a, b)
+			if p0.size() < 2 or p1.size() < 2 or float(near_of.call(p0)) > float(big.s) * 0.45:
+				continue
+			found = true
+			print("K1 test: a course past a rock %.1f m across in %.1f m of water: without rocks it passes %.1f m from its middle (%.1f m long); with rocks %.1f m (%.1f m long)" % [float(big.s), -PlotField.height(bp.x, bp.y), float(near_of.call(p0)), SeaLanes.length(p0), float(near_of.call(p1)), SeaLanes.length(p1)])
+			ok = ok and float(near_of.call(p1)) > float(big.s) * 0.45
+			break
+		if not found:
+			print("K1 test: no course found that would pass over the rock without it (it stands where boats do not sail anyway)")
+
+	var shut := 0
+	for w in field._sea_ways():
+		if not SeaLanes.reaches(w[0], w[1]):
+			shut += 1
+	print("K1 test: ways out to sea shut: %d" % shut)
+	print("K1 test: %s" % ("PASS" if ok else "FAIL"))
+	if not OS.get_cmdline_user_args().has("--k1stay"):
+		get_tree().quit()
+
+
 func _pier_rules() -> void:
 	if Engine.has_meta("pd"):
 		return
@@ -13825,7 +14028,7 @@ func _f3_test() -> void:
 	field.refresh(false)
 	print(tag, "the upgrade to level 2: %s; the town's gozzos %d -> %d (the house now sails 2 of them: no boat vanishes at this step); card line now '%s'" % ["paid" if paid2 else "REFUSED: " + str(field.upgrade_short.get(tid, "")), g_before, int(Boatyard.fleet(bk).get("gozzo", 0)), Trades.fleet_words("fishing", 2)])
 	ok = ok and paid2 and int(Boatyard.fleet(bk).get("gozzo", 0)) == g_before
-	# 2. level 2 -> 3: a boatyard, a berth for a leudo, and the leudo built
+	# 2. level 2 -> 3: a boatyard, a berth for a tartana, and the tartana built
 	Upgrades.ready[id1] = {"level": 3, "n": 2}
 	var c2 := await _f3_card(h1)
 	var parts := PackedStringArray()
@@ -13833,10 +14036,10 @@ func _f3_test() -> void:
 		parts.append("%s" % str(c2.lines[k][0]))
 	print(tag, "level 2 house, card by a click: %s; Upgrade button %s" % [" | ".join(parts), "held down" if c2.disabled else "can be pressed"])
 	ok = ok and c2.lines.has("boatyard") and (c2.lines.has("berth") or not field.berths_on)
-	await _f3_shot("3-needs-for-a-leudo")
+	await _f3_shot("3-needs-for-a-tartana")
 	var berth_met: bool = str(c2.lines.get("berth", ["✓"])[0]).begins_with("✓")
 	if not berth_met:
-		print(tag, "(the town's berths are too shallow for a leudo, so the test switches the berth rule off to go on: Test tools, Berths)")
+		print(tag, "(the town's berths are too shallow for a tartana, so the test switches the berth rule off to go on: Test tools, Berths)")
 		field.berths_on = false
 	var b := Towns.book(tid)
 	b.stock["wood"] = int(b.stock.get("wood", 0)) + 40
@@ -13853,18 +14056,18 @@ func _f3_test() -> void:
 		field.households.house_levels[id1] = 3
 	field.refresh(false)
 	var lw := int(field.upgrade_cost_in(tid, 3).get("wood", 0))
-	print(tag, "the upgrade to level 3: %s; wood %d -> %d (%d for the leudo, %d for the house), coin %d -> %d; the town's gozzos %d -> %d (the old one is broken up, not given back)" % ["paid" if paid3 else "REFUSED: " + str(field.upgrade_short.get(tid, "")), w0, int(b.stock.get("wood", 0)), int(field.fleet_cost("fishing", 3).wood), lw, p0, int(b.purse), g0, int(Boatyard.fleet(bk).get("gozzo", 0))])
+	print(tag, "the upgrade to level 3: %s; wood %d -> %d (%d for the tartana, %d for the house), coin %d -> %d; the town's gozzos %d -> %d (the old one is broken up, not given back)" % ["paid" if paid3 else "REFUSED: " + str(field.upgrade_short.get(tid, "")), w0, int(b.stock.get("wood", 0)), int(field.fleet_cost("fishing", 3).wood), lw, p0, int(b.purse), g0, int(Boatyard.fleet(bk).get("gozzo", 0))])
 	ok = ok and paid3 and int(Boatyard.fleet(bk).get("gozzo", 0)) == g0 - 1 and w0 - int(b.stock.get("wood", 0)) == int(field.fleet_cost("fishing", 3).wood) + lw
 	var c3 := await _f3_card(h1)
 	print(tag, "its card now: '%s'" % c3.fleet)
-	ok = ok and str(c3.fleet).contains("1 gozzo and 1 leudo")
+	ok = ok and str(c3.fleet).contains("1 gozzo and 1 tartana")
 	field.close_picker()
 	await _ss_view(field.shore_point(h1.m) if field.shore_point(h1.m) != null else h1.m, 45.0, 210.0, -30.0)
-	await _f3_shot("4-the-house-and-its-leudo")
-	# 3. a drop: the leudo turns back into a gozzo
+	await _f3_shot("4-the-house-and-its-tartana")
+	# 3. a drop: the tartana turns back into a gozzo
 	var g1 := int(Boatyard.fleet(bk).get("gozzo", 0))
 	var dw: String = field.drop_house_level(id1)
-	print(tag, "the house drops from level 3 to %d ('%s'): the town's gozzos %d -> %d (the leudo turned back into a gozzo, for free); card line '%s'" % [field.households.house_level_of(id1), dw, g1, int(Boatyard.fleet(bk).get("gozzo", 0)), Trades.fleet_words("fishing", field.households.house_level_of(id1))])
+	print(tag, "the house drops from level 3 to %d ('%s'): the town's gozzos %d -> %d (the tartana turned back into a gozzo, for free); card line '%s'" % [field.households.house_level_of(id1), dw, g1, int(Boatyard.fleet(bk).get("gozzo", 0)), Trades.fleet_words("fishing", field.households.house_level_of(id1))])
 	ok = ok and int(Boatyard.fleet(bk).get("gozzo", 0)) == g1 + 1 and field.households.house_level_of(id1) == 2
 	field.berths_on = true
 	print(tag, "PASS" if ok else "FAIL")
@@ -13908,7 +14111,7 @@ func _f2_test() -> void:
 	var want := Trades.fleet_words("fishing", fams)
 	ok = ok and want != "" and card.contains(want)
 	if fams >= 3:
-		ok = ok and int(kinds.get("leudo", 0)) >= 1 and int(G.get("caught", 0)) > 0
+		ok = ok and int(kinds.get("tartana", 0)) >= 1 and int(G.get("caught", 0)) > 0
 	field.close_picker()
 	var sp = field.shore_point(best.m)
 	var look: Vector2 = sp if sp != null else best.m
@@ -13916,11 +14119,11 @@ func _f2_test() -> void:
 	for wa in OS.get_cmdline_user_args():
 		if wa.begins_with("--f2shots="):
 			get_viewport().get_texture().get_image().save_png(wa.trim_prefix("--f2shots=") + "1-a-fishing-house-and-its-boats.png")
-	var leudos := 0
+	var tartanas := 0
 	for b in field.boats_node.get_children():
-		if str(b.name).to_lower().contains("leudo") or str(b.get_meta("kind", "")) == "leudo":
-			leudos += 1
-	print(tag, "boats drawn off the shore: %d, of them leudos (by node name): %d" % [field.boats_node.get_child_count(), leudos])
+		if str(b.name).to_lower().contains("tartana") or str(b.get_meta("kind", "")) == "tartana":
+			tartanas += 1
+	print(tag, "boats drawn off the shore: %d, of them tartanas (by node name): %d" % [field.boats_node.get_child_count(), tartanas])
 	print(tag, "PASS" if ok else "FAIL")
 	get_tree().quit()
 

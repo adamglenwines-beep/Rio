@@ -2438,7 +2438,7 @@ func _draw_boats() -> void:
 			var is_leudo: bool = not kinds.is_empty() and k >= int(kinds.get("gozzo", 0))
 			if k == 0 and on_ramp and not is_leudo:
 				continue                                            # this one lives on the ramp
-			var L: Dictionary = B.get("leudo", {}) if is_leudo else {}
+			var L: Dictionary = B.get("tartana", {}) if is_leudo else {}
 			var b_out := float(L.get("out", B.out))
 			var b_apart := float(L.get("apart", B.apart))
 			var b_depth := float(L.get("depth", B.depth))
@@ -2457,7 +2457,7 @@ func _draw_boats() -> void:
 				shift = b_apart * ((tries + 1) / 2) * (1.0 if tries % 2 == 1 else -1.0)
 			taken.append(at)
 			var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
-			var boat := PropKit.add(boats_node, str(L.get("model", "leudo")) if is_leudo else "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
+			var boat := PropKit.add(boats_node, str(L.get("model", "tartana")) if is_leudo else "gozzo", Vector3(at.x, 0.0, at.y), rad_to_deg(atan2(side.x, side.y)) + rng.randf_range(-25.0, 25.0), "Afloat",
 				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
 			if boat:                                            # its day (C1): mooring, fishing spot, and the way between
 				var S: Dictionary = B.sail
@@ -6252,6 +6252,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 				var dl := Piers.line_of(s, dock_walk)
 				var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
 				ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+		SeaRocks.ignore = true                                   # K1: a rock is never why a pier is refused
 		_pier_sig = "-"
 		_sync_pier_blocks()
 		var open := []                                           # the ways that are open now: only those can be shut by this pier
@@ -6264,6 +6265,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 		for i in ways.size():
 			if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 				shut = true
+		SeaRocks.ignore = false
 		_pier_sig = "-"
 		_sync_pier_blocks()
 		if shut:
@@ -6348,7 +6350,30 @@ func _pier_block_polys() -> Array:
 			polys.append_array(Piers.shapes(Piers.line_of(s, 0.0), float(Piers.cfg.course_keep)))
 		if str(s.kind) == "breakwall" and s.has("pts"):        # L4: boats sail round a breakwall
 			polys.append_array(Breakwall.shapes(s.pts, float(Breakwall.cfg.keep)))
+	polys.append_array(SeaRocks.blocks())                     # K1: and round the big rocks at Cala (not in shut-in checks)
 	return polys
+
+
+## K1: every way a boat must keep: the day's courses, and each dock's, pier's and boat ramp's way to the open sea.
+func _sea_ways() -> Array:
+	var Z: Dictionary = Piers.cfg
+	var ways := []
+	for c in boat_courses():
+		var cp := PackedVector2Array(c)
+		if cp.size() >= 2:
+			ways.append([cp[0], cp[cp.size() - 1]])
+	for s in services:
+		if s.has("site"):
+			continue
+		if str(s.kind) in ["dock", "pier"]:
+			var dl := Piers.line_of(s, dock_length() - Piers.head())
+			var berth: Vector2 = (dl.at as Vector2) + (dl.dir as Vector2) * (float(dl.len) + 6.0)
+			ways.append([berth, berth + (dl.dir as Vector2) * float(Z.get("open_sea", 150.0))])
+		elif str(s.kind) == "slipway":
+			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
+			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
+	return ways
 
 
 ## Tell the sea lanes where the piers are, when they have changed.
@@ -6362,10 +6387,18 @@ func _sync_pier_blocks() -> void:
 	for s in services:                                        # L4: breakwalls block the way too
 		if str(s.kind) == "breakwall" and s.has("pts"):
 			sig += "w%s;" % str(s.pts)
+	if SeaRocks.on and land == "island" and not SeaRocks.ignore:   # K1: rocks in the way of what is built go
+		SeaRocks.place()
+		SeaRocks.update(services, dock_length() - Piers.head())
+		sig += SeaRocks.sig()
+	var base_sig := sig.trim_suffix(SeaRocks.sig()) if SeaRocks.sig() != "" else sig
 	if sig == _pier_sig or not SeaLanes.is_set():
 		return
 	_pier_sig = sig
 	SeaLanes.set_blocks(_pier_block_polys() if sig != "" else [])
+	if SeaRocks.on and not SeaRocks.ignore and SeaRocks.sig() != "":
+		SeaRocks.open_ways(_sea_ways(), func() -> void: SeaLanes.set_blocks(_pier_block_polys()))
+		_pier_sig = base_sig + SeaRocks.sig()                  # rocks taken away for the way out: their new count
 
 
 var depth_shade: MeshInstance3D = null        # H2: the water shaded by depth band while the Pier tool is picked
@@ -6498,6 +6531,7 @@ func wall_shuts(pts: Array) -> bool:
 			var sd: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
 			var foot: Vector2 = (s.at as Vector2) + sd * 10.0
 			ways.append([foot, foot + sd * float(Z.get("open_sea", 150.0))])
+	SeaRocks.ignore = true                                       # K1: a rock is never why a wall is refused
 	_pier_sig = "-"
 	_sync_pier_blocks()
 	var open := []
@@ -6510,6 +6544,7 @@ func wall_shuts(pts: Array) -> bool:
 	for i in ways.size():
 		if bool(open[i]) and not SeaLanes.reaches(ways[i][0], ways[i][1]):
 			shut = true
+	SeaRocks.ignore = false
 	_pier_sig = "-"
 	_sync_pier_blocks()
 	return shut

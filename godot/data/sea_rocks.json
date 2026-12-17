@@ -1,0 +1,50 @@
+{
+ "about": "K1 (roofs and shadows run, 17 Dec 2026): rocks in the sea at Cala del Ceppo, from the test town's rocks (test/cala-sea), as eight small models (kit/props/rocks/sea_rock_1..8.glb, tools/kit/rocks/sea_rocks.py) used again and again, turned and scaled. Only in the sea, never on the shore. They take the place of the code-made boulders inside each spot's radius (plus boulder_margin). spots: at, radius (metres), seed; groups: how many loose groups; per_group: [fewest, most] rocks in a group; spread: metres (a group's spread); size: [smallest, largest] metres across; depth: [shallowest, deepest] water a rock may stand in (most stand out of it); wet_margin: its foot must be this far under the water all round; sink: share of its height sunk into the floor; open: [angle in degrees (0 east, 90 south), half width in metres] of water left open from the cove to the open sea. Built things: deck_clear: a rock under a pier or dock whose top is higher than this (metres; the deck is at 1.2) goes; berth_top: one in a pier's keep-off band (where boats tie up) whose top is higher than this goes; wall_top: the same under a breakwall; all on a boat ramp go. big: rocks at least this size are steered round by boats (block_top: unless their top is this deep). models: how many models. Switch: Test tools 'Sea rocks at Cala'; flags --searocks / --nosearocks. Claude's picks. above: the share of rocks sized to stand out of the water. colour: the rock material's colour (times the model's own light and dark).",
+ "on": false,
+ "models": 8,
+ "spots": [
+  {
+   "name": "Cala del Ceppo",
+   "at": [
+    75.0,
+    78.0
+   ],
+   "radius": 95.0,
+   "seed": 77,
+   "groups": 24,
+   "per_group": [
+    2,
+    7
+   ],
+   "spread": 4.0,
+   "size": [
+    0.8,
+    3.6
+   ],
+   "depth": [
+    0.25,
+    2.4
+   ],
+   "wet_margin": 0.12,
+   "sink": 0.3,
+   "open": [
+    [
+     30.0,
+     12.0
+    ]
+   ],
+   "above": 0.75
+  }
+ ],
+ "boulder_margin": 15.0,
+ "deck_clear": 1.0,
+ "berth_top": -1.0,
+ "wall_top": 0.8,
+ "big": 1.8,
+ "block_top": -1.2,
+ "colour": [
+  0.58,
+  0.53,
+  0.47
+ ]
+}

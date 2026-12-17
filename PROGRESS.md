@@ -4413,3 +4413,10 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   the shade (pictures). Default "darker" as the plan says; Adam can pick by eye (Test tools "Shade").
 - G1 looked again in the PC renderer: the darker ground is milder there than in the browser (brighter light).
 - Not done: the grey flat light and 350 m shadow reach of the test copy (the plan said: only if wanted; kept as they are).
+
+### v1.249 · Fishing houses upgrade to a tartana (Adam's correction, mid-run)
+- Adam said mid-run that the fishing house goes from a gozzo to a **tartana**, not a leudo. Every reference in the fishing
+  fleet (data, rules, drawing, words, F3 test, DESIGN.md) now says tartana. Old saves with a fishing "leudo" in a house's
+  boats will not count it (old saves do not matter).
+- Found on the way, older than this run: `--f3test` and `--berthtest` both FAIL at v1.241 too (the scripted upgrades are
+  refused with an empty reason; "the Build button did not answer" in the berth test).

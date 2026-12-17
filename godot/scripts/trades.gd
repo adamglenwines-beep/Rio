@@ -61,13 +61,13 @@ static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
 	var fam := level if families < 0 else families
 	var n := clampi(level, 1, int(F.level_most))
 	var boats: Dictionary = F.by_families.get(str(n), {})
-	var lc := int(F.crew.get("leudo", 2))
-	var sail_l := mini(int(boats.get("leudo", 0)), fam / maxi(1, lc))
+	var lc := int(F.crew.get("tartana", 2))
+	var sail_l := mini(int(boats.get("tartana", 0)), fam / maxi(1, lc))
 	var gz := mini(int(boats.get("gozzo", 0)), maxi(0, fam - sail_l * lc))
 	var extra := {}
-	for g in F.catch.get("leudo", {}):
+	for g in F.catch.get("tartana", {}):
 		if g != str(cfg.trades[trade].good) and sail_l > 0:
-			extra[g] = sail_l * int(F.catch.leudo[g])
+			extra[g] = sail_l * int(F.catch.tartana[g])
 	return {"boats": boats, "leudo_sail": sail_l, "gozzo_crews": gz, "extra": extra, "extra_crew": fam if not extra.is_empty() else 0}
 
 
@@ -82,7 +82,7 @@ static func fleet_words(trade: String, level: int) -> String:
 		parts.append("%d %s" % [int(fl.boats[kind]), str(W.boats[kind][0 if int(fl.boats[kind]) == 1 else 1])])
 	var t := str(W.line) % " and ".join(parts)
 	for g in fl.extra:
-		t += " " + str(W.tuna) % int(cfg.trades[trade].fleet.catch.leudo[g])
+		t += " " + str(W.tuna) % int(cfg.trades[trade].fleet.catch.tartana[g])
 	return t
 
 
@@ -495,7 +495,7 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			var took := can_sail * int(T.boats_per_family)
 			if not fleet.is_empty():                              # F2: only the house's gozzos are the town's; a leudo is the house's own and its crew always sails
 				took = mini(int(fleet.gozzo_crews), maxi(0, int(hulls_left.get(hk, 0))))
-				can_sail = int(fleet.leudo_sail) * int(cfg.trades[fn].fleet.crew.get("leudo", 2)) + took
+				can_sail = int(fleet.leudo_sail) * int(cfg.trades[fn].fleet.crew.get("tartana", 2)) + took
 			out.goods[T.good].makers += fishers - can_sail
 			if can_sail < fishers:
 				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - can_sail
@@ -569,8 +569,8 @@ static func _work(town: Dictionary, hh: Households, order: Dictionary) -> Dictio
 			out.boats[h.id] = fishers * int(T.boats_per_family)
 			if not fleet.is_empty():                              # F2: the house's boats by kind; idle families' gozzos stay ashore
 				var kinds: Dictionary = (fleet.boats as Dictionary).duplicate()
-				kinds["gozzo"] = mini(int(kinds.get("gozzo", 0)), maxi(0, fishers - int(fleet.leudo_sail) * int(cfg.trades[fn].fleet.crew.get("leudo", 2))))   # F3: the gozzos out today; the leudos lie off the shore crewed or not
-				out.boats[h.id] = int(kinds.get("gozzo", 0)) + int(kinds.get("leudo", 0))
+				kinds["gozzo"] = mini(int(kinds.get("gozzo", 0)), maxi(0, fishers - int(fleet.leudo_sail) * int(cfg.trades[fn].fleet.crew.get("tartana", 2))))   # F3: the gozzos out today; the leudos lie off the shore crewed or not
+				out.boats[h.id] = int(kinds.get("gozzo", 0)) + int(kinds.get("tartana", 0))
 				if not out.has("boat_kinds"):
 					out["boat_kinds"] = {}
 				out.boat_kinds[h.id] = kinds

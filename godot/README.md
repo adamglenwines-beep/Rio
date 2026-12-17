@@ -4741,3 +4741,14 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   hardly move (40, 38, 37).
 - **Pictures** (PC renderer; left as now, right darker): `docs/progress/cala-look-game/s1-shade.jpg` (10:00 high, 13:00
   high from the other side, 13:00 street, 16:00 street); `s1-three-steps.jpg` (13:00 street: as now, darker, darkest).
+
+## v1.249 · Fishing houses upgrade to a tartana (17 Dec 2026; Adam's correction)
+- **What:** a fishing house's bigger boat at levels 3 and 4 is now a **tartana** (13.5 m fishing boat), not a leudo.
+  Adam: "I meant they upgraded from a gozzo to a tartana fishing boat." Changed in `data/trades.json` (`fishing.fleet`:
+  boats by families, crew, catch, the upgrade's berth and build, the words, the drop back to a gozzo, the boat shown
+  off the shore, tuna "eaten by the tartana crews"), `scripts/trades.gd`, `scripts/plot_field.gd` (the boat drawn) and
+  the F3 test. Numbers kept: 2 families crew it, 10 fish and 5 tuna a day.
+- **What it changes:** the berth it needs is a tartana's (2 m of water, not 3.5 m), and the boatyard's tartana price
+  (6 wood, less than a leudo's 10). The leudo stays the big trading boat on boat routes.
+- **Tests:** the F3 test ends FAIL exactly as it already did at v1.241 (its upgrade steps are refused with no reason,
+  before the boat comes into it): an older fault, noted for a later run. The berth test also failed the same way at v1.241.
