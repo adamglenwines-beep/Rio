@@ -4892,3 +4892,16 @@ With "New time" on (Test tools; `--newtime`), for fish:
 - Results in PROGRESS.md (v1.257): every sensible test town fully fed, the badly laid out town shows "eating the spare"
   before anyone goes hungry; the L6 game with the new time: 96 of 98 fed (the second town's fish is two crates short of
   its families; shellfish fed them with the old daily sum, and it is carried live only from T5).
+
+## v1.258 · New time: a sunrise is a week (17 Dec 2026; plan T4; switched off)
+With "New time" on:
+- **The top bar** shows the month half and the clock, "early June 10:30", not a date: 4 sunrises a month, 2 to each
+  half, starting in early April (Claude's pick). `time.json` `calendar`; `NewTime.month()` is where seasons could read
+  the month later.
+- **Words that mean a sunrise say week** in the game's panels and top bar (rent day becomes rent week, "for 2 days"
+  becomes "for 2 weeks", daily becomes weekly; "today" and "midday" stay). Numbers stay as they are.
+- **Keeping:** lemons keep 2 sunrises (they kept 7, which would now be 7 weeks; Claude's pick). Salted fish and wood
+  never spoil, as before (`time.json` `keeps`).
+- **Check:** `godot --headless --path godot --script tools/t4_check.gd`: PASS (day 9, after 8 sunrises, is early June).
+  Pictures with the new time on: `docs/progress/time/t4-top-bar-and-house-card.jpg` (also showing T2's "Eating the
+  spare" and the yellow marks) and `t4-top-bar-month.jpg`.

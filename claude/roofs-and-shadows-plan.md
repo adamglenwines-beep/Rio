@@ -279,7 +279,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - *Done when* every sensible town is fully fed with the switch on, the bad town shows "eating the spare" before anyone goes hungry, and the
     table is in `PROGRESS.md`. If a sensible town cannot be fed in three tries, say which leg is the bottleneck and leave the switch off.
 
-- [ ] **T4 · A sunrise is a week: the calendar and words** (switch off)
+- [x] v1.258 **T4 · A sunrise is a week: the calendar and words** (switch off)
   - The top bar shows the month half, "early June" or "late June" (Claude's pick: start in early April), 4 sunrises a month. No exact date.
     Data: `time.json calendar`. No seasons yet, but keep the month where seasons could read it later.
   - Words that mean a sunrise say "week" with the switch on (rent day becomes rent week, "for 2 days" becomes "for 2 weeks" and so on).

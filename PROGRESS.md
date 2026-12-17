@@ -4535,3 +4535,6 @@ Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" abov
   1.50 ms (0.64 with the old time), the end of day 785 ms (709 with the old time: +11%), most loads out at once 10 (4
   before), every fish counted. Families at each level on day 144: L1 29, L2 14, L3 42, L4 8, L5 5 (the same as off).
 - The end of day is about 10% slower; to be looked at again in T8.
+
+### v1.258 · New time: a sunrise is a week (T4; switch off)
+- t4_check PASS. The word pass runs over the game's panels twice a second only once the new time has been switched on.
