@@ -4698,4 +4698,10 @@ on their plots (before) about 30 ms.
 ### v1.267 · Cala piazza model, switch off (P1, 17 Dec 2026)
 - Model, outline and height brought from test/cala-town by hand; data in piazza_models.json. Pictures in docs/progress/p1.
 - Not scripted: place/save/load/remove with it on. With it on in late.save the plots round the piazza are laid out again.
+- P2, P3 and P4 not done in this run: P2/P3 reach deep into roads and plots; for P4 the sea side of the outline could
+  not be told from the outline alone, so no picture was made rather than a guessed one.
+
+### v1.268 · Placeholder boatyards (Z2, Z3, 17 Dec 2026)
+- Shed, half-built gozzo or tartana, props; ramp and rails by code. Pictures docs/progress/z2. Fresh start: PASS.
+- No rule raises a boatyard to level 2 (looks only); Z3 shows with the service's level 2 or --boatyard2.
 

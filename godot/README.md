@@ -4961,6 +4961,22 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.268 · Placeholder boatyards (17 Dec 2026; plans Z2 and Z3)
+- **Looks only**, from Adam's pictures. Buildings pack 10 (`tools/kit/props/buildings10.py`, `data/kit_buildings10.json`):
+  `boatyard_shed` (Small: an open stone shed with a tiled roof on timber posts, a workbench, tools and a ladder;
+  Big: an 8 x 5 m workshop with a timber rack), `boat_frame` (Gozzo: a half-built 6 m gozzo on props, keel, posts,
+  bare ribs and the lower planks; Tartana: a 9 m open tartana, no deck house, no mast) and `boatyard_props` (timber
+  stack, sawhorses with a saw, barrels, a coil of rope, a winch, wood shavings). Each under 3,200 triangles.
+- The black placeholder box is gone: the boatyard draws these behind its shore point (households.json
+  `boatyard.props`), and the **ramp and two launch rails are laid by code** down the real ground into the water
+  (`boatyard.slip`). The models bring no ground, ramp or water of their own.
+- Level 1 shows Z2, level 2 shows Z3 (the boatyard's `level`; `--boatyard2` for pictures). There is no rule yet that
+  raises a boatyard: no upgrade rules, as the plan says. `--boatyardbox` gives the old box back.
+- The ribs came out clean enough to keep (the plan's fallback, a finished hull, was not needed; the game's finished
+  hulls carry masts).
+- Pictures (browser renderer, 13:00, the game camera beside the houses): `docs/progress/z2/`. Beside the houses the
+  detail does **not** look too busy: plain stone, tiles and timber, the same as the houses. Fresh start: see PROGRESS.
+
 ## v1.267 · Cala del Ceppo's piazza as a 3D model, behind a switch that is off (17 Dec 2026; plan P1)
 - The test model from `test/cala-town` (copied by hand, not merged): `kit/piazzas/piazza_ceppo.glb` (built by
   `tools/piazza/asset2.py`), its outline `data/ceppo_outline.json`, 2.3 m up. Numbers in `data/piazza_models.json`

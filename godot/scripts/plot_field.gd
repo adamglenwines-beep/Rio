@@ -741,6 +741,36 @@ func _sync_osteria_houses() -> void:
 		services_changed.call_deferred()
 
 
+## Z2/Z3: the boatyard's ramp and two launch rails, laid down the real ground into the water along its +Z.
+func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void:
+	var mb := MeshBuilder.new()
+	var timber := Color(0.42, 0.30, 0.19)
+	var stone := Color(0.62, 0.58, 0.52)
+	var z := float(SL.start)
+	var st := float(SL.step)
+	while z < float(SL.start) + float(SL.len):
+		var wa: Vector3 = root.transform * Vector3(0, 0, z)
+		var wb: Vector3 = root.transform * Vector3(0, 0, z + st)
+		var ya := maxf(height(wa.x, wa.z), -0.6)
+		var yb := maxf(height(wb.x, wb.z), -0.6)
+		var ym := (ya + yb) * 0.5
+		var tilt := Basis(Vector3.RIGHT, atan2(ya - yb, st))
+		mb.box("ramp", Vector3(0, ym - 0.1, z + st * 0.5), Vector3(float(SL.ramp_w), 0.22, st + 0.04), tilt, stone)
+		for sg in [-1.0, 1.0]:
+			mb.box("ramp", Vector3(float(sg) * float(SL.rail_gap) * 0.5, ym + 0.07, z + st * 0.5), Vector3(0.18, 0.14, st + 0.02), tilt, timber)
+		mb.box("ramp", Vector3(0, ym + 0.02, z + st * 0.5), Vector3(float(SL.rail_gap) + 0.6, 0.06, 0.16), Basis.IDENTITY, timber.darkened(0.2))
+		if yb < -0.5:
+			break
+		z += st
+	var mi := MeshInstance3D.new()
+	mi.name = "Slip"
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.95
+	mi.mesh = mb.commit({"ramp": m})
+	root.add_child(mi)
+
+
 ## P1: draw a piazza model at its well.
 func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
 	var PM := piazza_model(s)
@@ -2326,6 +2356,19 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			var sh := PropKit.add(root, "dock_pile_shaft", top, 0.0)
 			if sh:
 				sh.scale = Vector3(1.0, maxf(0.1, top.y - bed), 1.0)
+	if what == "boatyard" and (Households.cfg.services[s.kind].get("props", []) as Array).size() > 0 and not flag("--boatyardbox"):   # Z2/Z3: the placeholder models, the ramp and rails by code
+		var SB: Dictionary = Households.cfg.services[s.kind]
+		var lv := 2 if flag("--boatyard2") else int(s.get("level", 1))
+		for pr in SB.props:
+			var lp := Vector3(float(pr.at[0]), 0.0, float(pr.at[2]))
+			var w: Vector3 = root.transform * lp
+			lp.y = maxf(height(w.x, w.z), 0.2)
+			var v := str(pr.get("variant", ""))
+			if pr.has("variant_by_level"):
+				v = str(pr.variant_by_level[clampi(lv - 1, 0, (pr.variant_by_level as Array).size() - 1)])
+			PropKit.add(root, str(pr.prop), lp, float(pr.get("yaw", 0)), v)
+		_draw_slip(root, s, SB.slip)
+		return
 	if what == "boatyard":                                    # S3: PLACEHOLDER in code: a dark box on the shore and a plain ramp into the sea
 		Boatyard.ready()
 		var BX: Dictionary = Boatyard.cfg.box
@@ -7655,6 +7698,9 @@ func services_changed() -> void:
 					pcols = pcols.duplicate()
 					pcols["Terracotta"] = clay_colour(owner_town(s.at))
 				var pname: String = str(pr.prop)
+				if pr.has("variant_by_level"):                  # Z2/Z3: the boatyard's look by its level
+					var vbl: Array = pr.variant_by_level
+					variant = str(vbl[clampi(int(s.get("level", 2 if flag("--boatyard2") else 1)) - 1, 0, vbl.size() - 1)])
 				if pr.has("prop_by_level"):                     # the lighthouse: 12 m, then 19.4 m after its free upgrade
 					var pbl: Array = pr.prop_by_level
 					pname = str(pbl[clampi(int(s.get("level", 1)) - 1, 0, pbl.size() - 1)])

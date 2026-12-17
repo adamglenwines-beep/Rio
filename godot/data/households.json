@@ -264,8 +264,10 @@
   "about": "The stand-in buildings the player can place (G2). Each supplies without limit for now. needs_spring: can only stand on a spring unless the 'anywhere' switch is on. gap = least metres between two services. props = what is drawn: prop id (or kit piece), offset [x, up, z] in metres, turn in degrees, variant. clear (v1.57) = metres kept free of houses all round the pad: no house is built on a plot that comes this close, and nothing can be placed this close to a standing house. box = the colour of its box in the boxes view. v1.59: fish_stall sells the fishing families' catch (trades.json); its fish slab shows empty, half or full by how much fish it has (variant_by_stock). A2: a prop {\"hut\": [wide, wall height, deep, roof rise]} is a plain stone store with a tiled roof drawn by code (the store house's stand-in until it has a model). B1: a service with `shore` is a harbour piece: it can only be placed at the water's edge (the click is moved to the shore within harbour.snap metres) and faces the sea; `harbour` says what is drawn (data/harbour.json). B1: a service with `building` is one of the piazza scene's buildings (main.gd EXTRA, by name), placed whole, door to the south; `half` = half its width and depth in metres, kept free of houses. They have no rule. building_drop = the most the ground may fall across a building's footprint, in metres; building_min_y = the lowest ground it may stand on (metres above the sea). G1: a prop with from_stock is only drawn when its stall holds at least that much (the shellfish trays: one from 1, the second from 5). G3: the osteria is a Blender model (data/kit_buildings2.json) with its own base; it is turned to face its well, and its vine terrace reaches 2.4 m out in front of the wall. F4: the store house, the chapel and the two churches are Blender-made models (data/kit_buildings.json): own_base = the model has its own stone base, so no pad is drawn; half = half its width and depth, kept free of houses. G7: drop (on a service) = the fall its footprint may have, in place of building_drop; terrace = it is set with its door end at ground level and a plain stone terrace is drawn under the low side (the two churches: a 20 m church finds no level ground on a steep island otherwise). J6: near_kind (on a service) = it must stand within `within` metres of a placed thing of that kind belonging to the same town, and it is turned to face it (the trade post by its dock). min_y (on a service) = the lowest ground it may stand on, in place of building_min_y (the trade post stands at the water's edge).",
   "door_about": "R8 (v1.180): each building's `door` is the side of its model the door is on, as [x, z] of the model: [0, 1] = the front (+z), [0, -1] the back, [1, 0] / [-1, 0] a side. A building with a door entry, placed within reach of a lane, is turned to the lane's angle with that side towards it.",
   "order": [
-   "fountain", "cistern",
-   "shrine", "lighthouse",
+   "fountain",
+   "cistern",
+   "shrine",
+   "lighthouse",
    "market_stall",
    "wood_store",
    "store_house",
@@ -316,12 +318,36 @@
    "name": "lighthouse",
    "serves": "nothing: a placeholder to look at (plan Z1)",
    "needs_spring": false,
-   "props": [{"prop": "lighthouse", "prop_by_level": ["lighthouse", "lighthouse_tall"], "at": [0, 0, 0], "yaw": 0}],
-   "box": [0.92, 0.9, 0.84],
+   "props": [
+    {
+     "prop": "lighthouse",
+     "prop_by_level": [
+      "lighthouse",
+      "lighthouse_tall"
+     ],
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "box": [
+    0.92,
+    0.9,
+    0.84
+   ],
    "box_name": "pale stone",
    "own_base": true,
-   "half": [2.0, 2.2],
-   "door": [0, 1]
+   "half": [
+    2.0,
+    2.2
+   ],
+   "door": [
+    0,
+    1
+   ]
   },
   "shrine": {
    "door": [
@@ -698,8 +724,43 @@
    ],
    "box_name": "dark brown"
   },
-  "cistern": {"about": "W2 (v1.208): a rainwater tank. It needs no spring. Houses in reach of it that no well reaches live on its water and stop at level 2 (data/cisterns.json: how many it feeds, the reach, the cap). Not in needs.water.from: scripts/households.gd shares it out after the wells. whole + too_steep: it may stand on a hillside, on the game's own rubble base.", "door": [0, 1], "name": "cistern", "serves": "rainwater for up to 8 homes that no well reaches; needs no spring; those homes stop at level 2", "needs_spring": false, "props": [{"prop": "cistern", "at": [0, 0, 0], "yaw": 0}], "half": [2.2, 2.2], "whole": true, "too_steep": 0.6, "pad": 1.6, "pad_material": "rubble", "base_margin": 0.1, "box": [0.45, 0.7, 0.85], "box_name": "pale blue"},
-		"small_mule_stable": {
+  "cistern": {
+   "about": "W2 (v1.208): a rainwater tank. It needs no spring. Houses in reach of it that no well reaches live on its water and stop at level 2 (data/cisterns.json: how many it feeds, the reach, the cap). Not in needs.water.from: scripts/households.gd shares it out after the wells. whole + too_steep: it may stand on a hillside, on the game's own rubble base.",
+   "door": [
+    0,
+    1
+   ],
+   "name": "cistern",
+   "serves": "rainwater for up to 8 homes that no well reaches; needs no spring; those homes stop at level 2",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "cistern",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "half": [
+    2.2,
+    2.2
+   ],
+   "whole": true,
+   "too_steep": 0.6,
+   "pad": 1.6,
+   "pad_material": "rubble",
+   "base_margin": 0.1,
+   "box": [
+    0.45,
+    0.7,
+    0.85
+   ],
+   "box_name": "pale blue"
+  },
+  "small_mule_stable": {
    "about": "M1 (v1.206): a small stable for steep ground, about half the big one's footprint, for 1 mule (data/carrying.json stables). too_steep: the steepest ground it may stand on, in metres up per metre, in place of slope_rule.too_steep (the big stable asks for nearly level ground: at most building_drop metres of fall under it). whole: it is a whole building (keeps its footprint clear of other buildings and follows the slope rule), with the game's own rubble base filling down the slope under its stone foot.",
    "door": [
     0,
@@ -799,7 +860,57 @@
   },
   "building_drop": 2.4,
   "building_min_y": 0.8,
-  "anchovy_stall": {"name": "anchovy stall", "serves": "anchovies (their own kind of food), if anchovy families in reach bring their night's catch and a plain home in reach gives a seller", "needs_spring": false, "props": [{"prop": "market_stall", "at": [0, 0, 0], "yaw": 0}, {"prop": "display_anchovies", "at": [-0.55, 0.84, 0.0], "yaw": 0, "from_stock": 1}, {"prop": "display_anchovies", "at": [0.55, 0.84, 0.0], "yaw": 180, "from_stock": 5}, {"prop": "basket_stack", "at": [-1.2, 0, 0.3], "yaw": -15}], "box": [0.8, 0.26, 0.58], "box_name": "magenta"},
+  "anchovy_stall": {
+   "name": "anchovy stall",
+   "serves": "anchovies (their own kind of food), if anchovy families in reach bring their night's catch and a plain home in reach gives a seller",
+   "needs_spring": false,
+   "props": [
+    {
+     "prop": "market_stall",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "display_anchovies",
+     "at": [
+      -0.55,
+      0.84,
+      0.0
+     ],
+     "yaw": 0,
+     "from_stock": 1
+    },
+    {
+     "prop": "display_anchovies",
+     "at": [
+      0.55,
+      0.84,
+      0.0
+     ],
+     "yaw": 180,
+     "from_stock": 5
+    },
+    {
+     "prop": "basket_stack",
+     "at": [
+      -1.2,
+      0,
+      0.3
+     ],
+     "yaw": -15
+    }
+   ],
+   "box": [
+    0.8,
+    0.26,
+    0.58
+   ],
+   "box_name": "magenta"
+  },
   "shellfish_stall": {
    "name": "shellfish stall",
    "serves": "shellfish (a second food), if shellfish families in reach bring their gathering and a plain home in reach gives a seller",
@@ -1546,13 +1657,110 @@
    "needs_spring": false,
    "shore": true,
    "harbour": "boatyard",
-   "props": [],
+   "props": [
+    {
+     "prop": "boatyard_shed",
+     "variant_by_level": [
+      "Small",
+      "Big"
+     ],
+     "at": [
+      0,
+      0,
+      -10.5
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "boat_frame",
+     "variant_by_level": [
+      "Gozzo",
+      "Tartana"
+     ],
+     "at": [
+      0,
+      0,
+      -4.0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Timber",
+     "at": [
+      4.6,
+      0,
+      -8.0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Sawhorses",
+     "at": [
+      3.4,
+      0,
+      -4.8
+     ],
+     "yaw": 20
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Barrels",
+     "at": [
+      -3.8,
+      0,
+      -7.8
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Rope",
+     "at": [
+      -2.6,
+      0,
+      -6.4
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Winch",
+     "at": [
+      0,
+      0,
+      -7.9
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "boatyard_props",
+     "variant": "Shavings",
+     "at": [
+      2.2,
+      0,
+      -6.6
+     ],
+     "yaw": 0
+    }
+   ],
    "box": [
     0.1,
     0.1,
     0.11
    ],
-   "box_name": "black"
+   "box_name": "black",
+   "slip": {
+    "about": "Z2/Z3 (17 Dec 2026): looks only. The yard stands behind its shore point (props at negative z, the sea along +z, as the boatyard's dir). The ramp and two launch rails are laid by code from `start` metres (local z) down the real ground into the water, `len` metres at most; sleepers every `step` metres.",
+    "reach": 14.0,
+    "start": -6.5,
+    "len": 14.0,
+    "step": 1.2,
+    "rail_gap": 1.2,
+    "ramp_w": 4.0
+   },
+   "about_z": "Z2/Z3: placeholder boatyard looks (buildings pack 10). Level 1 (Z2): open shed, half-built gozzo; level 2 (Z3, the service's level, shown with --boatyard2): bigger workshop, half-built tartana."
   },
   "salted_fish_stall": {
    "name": "salted fish stall",

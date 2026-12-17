@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.267 · Cala piazza as a 3D model (switch off)"
+const VERSION := "v1.268 · Placeholder boatyards"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1962,6 +1962,20 @@ func _ready() -> void:
 				_os_test()
 		if arg == "--ostestafter" and field:                  # OS3: with --loadtest=ostest: the same fronts after a load
 			_os_test_after()
+		if arg == "--boatyardplace" and field and not Engine.has_meta("byp"):   # Z2/Z3: a boatyard on the shore nearest the first town, for pictures (views by*)
+			Engine.set_meta("byp", true)
+			var by_at: Vector2 = Towns.book(int(Towns.ids()[0])).at
+			var by_best := Vector2.INF
+			for br in range(20, 160, 6):
+				for bk in 32:
+					var bq: Vector2 = by_at + Vector2.from_angle(TAU * bk / 32.0) * float(br)
+					if by_best == Vector2.INF and field.place_service("boatyard", bq, false, true) == "":
+						by_best = bq
+			var by_why: String = field.place_service("boatyard", by_best) if by_best != Vector2.INF else "no spot found"
+			print("Boatyard: placed at %s: %s" % [str(by_best), "placed" if by_why == "" else by_why])
+			for v in views:
+				if str(v.name).begins_with("by"):
+					v.target = Vector3(by_best.x, PlotField.height(by_best.x, by_best.y) + float(v.target.y), by_best.y)
 		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
 			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
