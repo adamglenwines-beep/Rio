@@ -503,10 +503,26 @@ The notes at the top of Part Z are for these too.
 houses; the handoff says honestly whether the detail looks too busy beside the existing houses (if it does, simplify the
 material before going on); and a fresh start still passes. Old saves do not matter.
 
+
+---
+
+## RC · Paler, softer roof colour (Adam, 18 Dec: "do roofs as optional on/off, add to end of roadmap")
+Last in line, after Z3.
+- [ ] **RC1 · Paler roofs, with a switch**
+  - What Adam said (17 Dec): "their roofs are a little bit lighter, like a little less red or orange or something." Measured then (1 pm, two
+    sunlit roofs, the darker-shade mock-up against his picture): the hue is the same (about 22 degrees); his are a little lighter (lightness
+    53 to 57, ours 50 to 52) and less strongly coloured (saturation 38 to 44, ours 44 to 48). So: paler and softer, not a different colour.
+  - Measure again first, now that S1's darker shade is in (same spot and hour, PC renderer), then set a second set of the five clay colours in
+    `data/roofs.json` that matches his picture. Every palette follows (its five are worked out from its three, as now).
+  - **Optional:** Test tools "Roof colour: as now / paler", a flag, and `on` in data. Off = the roofs exactly as now. Claude's pick for the default:
+    off, until Adam has seen it.
+  - Also the Blender models' clay (R3's colour match) and the spring hut follow the switch.
+  - *Done when* before and after pictures (high and at street level, 1 pm) and the measured numbers against his picture are in the handoff.
+
 ---
 
 ## Noted, not to be done yet
-- **Roof colour (Adam, 17 Dec):** "their roofs are a little bit lighter, like a little less red or orange or something. Note that,
+- **Roof colour (Adam, 17 Dec):** now scheduled as RC1 at the end (18 Dec). "their roofs are a little bit lighter, like a little less red or orange or something. Note that,
   we'll come back to it." Measured on two sunlit roofs at 1 pm, the darker-shade mock-up against his picture: the hue is the same (about 22 degrees). His
   is a little lighter (lightness 53 to 57, ours 50 to 52) and less strongly coloured (saturation 38 to 44, ours 44 to 48).
   So the change would be paler and softer, not a different colour. **Do not change it until he says so.** S1 will shift how it looks,
