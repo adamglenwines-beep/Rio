@@ -4420,3 +4420,8 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   boats will not count it (old saves do not matter).
 - Found on the way, older than this run: `--f3test` and `--berthtest` both FAIL at v1.241 too (the scripted upgrades are
   refused with an empty reason; "the Build button did not answer" in the berth test).
+
+### v1.250 · Clear sea at Cala (SEA1)
+- Two tries: 1 the look over a 160-320 m circle: a lighter patch showed in the deep water from 170 m; 2 kept: faded from
+  100 to 480 m. A faint soft edge of the shelf itself still shows from 170 m at 13:00.
+- Harbour table and the save behaviour are in README v1.250. Pier rules PASS with the new floor.

@@ -132,7 +132,7 @@ SEA1 and SEA2 parts of `claude/plot-drawing-plan.md` (their rules still hold: th
 visibly repeats, the land does not move). Target: `docs/reference/cala-sea-target.jpg`. The working test is on branch `test/cala-sea`:
 **never merge it**, copy the code across by hand. Each has its own switch in Test tools and a flag. Up to three real tries each.
 
-- [ ] **SEA1 · Clear water and gentler shallows at Cala, in the real game**
+- [x] v1.250 **SEA1 · Clear water and gentler shallows at Cala, in the real game**
   - Keep the test's colours, its net of light at height, and its slower fade into deep blue. The test copy has different light, so match
     what is seen on screen, not the numbers in the files.
   - **Narrower shallows than the test.** The test sloped out for about 120 m and faded back by 180 m. Aim for about half: a slope of about

@@ -4752,3 +4752,42 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   (6 wood, less than a leudo's 10). The leudo stays the big trading boat on boat routes.
 - **Tests:** the F3 test ends FAIL exactly as it already did at v1.241 (its upgrade steps are refused with no reason,
   before the boat comes into it): an older fault, noted for a later run. The berth test also failed the same way at v1.241.
+
+## v1.250 · Clear sea at Cala (17 Dec 2026; roofs and shadows plan SEA1)
+- **What:** at Cala del Ceppo only, the test copy's clear green-blue water, its net of light kept from higher up, and its
+  slower fade into deep blue (`data/water.json` `sea1`, shader `sea1_*` in `shaders/water.gdshader`; full within 100 m
+  of the cove, gone by 480 m, so there is no border in the open sea). And gentler shallows: the sea floor round Cala
+  slopes out over about 60 m and is back to the old floor by about 90 m: half the test's 120 m and 180 m (Claude's pick).
+- **Floor:** in the island's source file (`tools/island/capraia_source.json` -> `sea_floor` -> `shelf_spots`, worked out
+  by `tools/island/sea_floor.py`), saved as `data/islands/capraia_sea1.bin` and `capraia_sea1_floor.bin`; the old files
+  stay for `--nosea1`. **Land check:** all 45,433 land squares, terraces and distances to the coast are bit for bit the
+  same; 9,671 sea squares changed.
+- **Switches:** Test tools "Clear sea at Cala" (the water's look, any time); the floor is read at start: flags
+  `--sea1` / `--nosea1`, data `water.json` `sea1.on`.
+- **Harbour table** (from the middle of the Cala harbour, (75, 57); 0° east, 90° south; where the water first reaches each
+  depth, before / after). A gozzo needs no depth, a tartana 2 m, a leudo (the biggest boat) 3.5 m; a breakwall may stand
+  in at most 12 m:
+
+| direction | 2 m (tartana) | 3.5 m (leudo) | 12 m (breakwall limit) |
+|---|---|---|---|
+| -10° | 17 / 20 m | 22 / 27 m | 29 / 42 m |
+| 0° | 15 / 17 m | 20 / 24 m | 26 / 42 m |
+| 10° | 14 / 14 m | 19 / 21 m | 22 / 42 m |
+| 20° | 14 / 14 m | 18 / 19 m | 21 / 41 m |
+| 30° to 70° | 12 to 15 m, the same | 17 to 18 m, the same | 21 to 22 / 37 to 41 m |
+| 80° | 13 / 13 m | 20 / 20 m | 24 / 44 m |
+| 90° | 14 / 14 m | 24 / 24 m | 28 / 52 m |
+| 100° | 32 / 32 m | 32 / 32 m | 33 / 59 m |
+
+  - A pier for a tartana is at most 3 m longer, for a leudo at most 7 m (only towards east and east-south-east); in most
+    directions nothing changes. No deep berth is lost: the deep water still starts within 17 to 32 m. A breakwall can
+    stand 13 to 26 m further out than before.
+- **Harbours already built in a save:** berth depths are read from the floor every time, so a pier whose end is now
+  shallower simply has fewer berths deep enough; a boat route that needs more depth stops and says why on its card
+  ("does not reach deep enough water for a ..."), never silently and with no crash. Boats are drawn at the water's
+  surface, and no berth lost more than about a metre of water, so no hull sits on the floor. The pier rule test passes
+  with and without the new floor.
+- **Pictures** (browser renderer; left before, right after; rows 10:00, 13:00, 17:30): `docs/progress/cala-look-game/
+  sea1-tgt.jpg`, `sea1-m80.jpg`, `sea1-m170.jpg`, `sea1-close.jpg`. The hard line from turquoise to navy is gone close up
+  and at 80 m; from 170 m the outer edge of the gentler shelf shows as a soft, faint curve in the deep water.
+- **Cost:** two more texture reads a pixel near Cala (the far nets); not measured on a graphics card.
