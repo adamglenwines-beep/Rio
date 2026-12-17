@@ -4700,3 +4700,15 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   the far islands). Colours are clearer; the horizon stays soft, with no hard edge.
 - `scripts/look.gd` and `data/look.json` are new: they will hold G1, B1 and S1 too (G1 and B1 are already in the code,
   switched off until their own versions).
+
+## v1.246 · Darker, grassier ground (17 Dec 2026; roofs and shadows plan G1)
+- **What:** the painted ground colours in `shaders/field.gdshader` (grass, dry grass, earth, scrub, terrace soil and its
+  green, cliff rock, sand, trodden ground, and slow light and dark patches) are now data (`data/look.json` `g1`, with the
+  old values under `old`). The new ones are the Cala test's (`test/cala-look`), raised a little (1.3, 1.2, 0.9) because
+  the game's violet shade light made the same numbers darker and bluer on screen than in the test. Everywhere, all islands.
+  The piazza's floor (`ground.gdshader`) is not touched.
+- **Dusk and night:** the ground eases halfway back to the old colours as the light goes (`dusk_keep` 0.5), so it does
+  not go black. Lanes, plot outlines and map rings stay readable (pictures).
+- **Switch:** Test tools "Ground: darker / as before"; flags `--newground` / `--oldground`.
+- **Pictures** (left before, right after; rows 10:00, 13:00, 17:30, 20:10): `docs/progress/cala-look-game/g1-town_c.jpg`,
+  `g1-town_170.jpg`, `g1-town_isle.jpg`.

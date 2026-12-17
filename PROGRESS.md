@@ -4392,3 +4392,11 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 - Haze by day times 0.12 (Claude's pick: 0 left a slightly hard horizon in the far view in an earlier thought; 0.12 keeps
   the far islands soft). PC volumetric fog off by day. Pictures in `docs/progress/cala-look-game/a1-*.jpg`.
 - Not checked: the PC renderer (Forward+) pictures for A1; only the browser renderer was pictured.
+
+### v1.246 · Darker, grassier ground (G1)
+- Three tries: 1 the test's numbers as they are: too dark and bluish-grey in the game's light (hillside (93, 101, 83) on
+  screen against the test's (118, 111, 68)); 2 raised (1.3, 1.2, 0.9) and then yellower: ochre close up; 3 kept: raised,
+  grass and scrub a little greener, eased back at dusk.
+- **Weaker than the test:** close up the ground reads browner than "grassier" (the dry-grass picture dominates); from 170 m
+  it is darker and richer, as asked. Adam may want it greener: `g1.grass` and `g1.scrub` in `data/look.json`.
+- A bug found on the way: `Look.ground` ran before `data/look.json` was read; it now reads it first.

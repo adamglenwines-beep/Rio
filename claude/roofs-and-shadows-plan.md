@@ -90,7 +90,7 @@ another layout, so compare the values, not the lines. Everywhere on the islands,
   - Far islands and the edge of the sea must still look far away. If they look cut out or show a hard edge, keep a very thin haze far off only.
   - *Done when* pictures close up, at 170 m and of the whole island, at 10 am, 1 pm and late, show clearer colours with a good horizon.
 
-- [ ] **G1 · Darker, grassier ground**
+- [x] v1.246 **G1 · Darker, grassier ground** (browner than the test close up: see PROGRESS)
   - The colours are in `field.gdshader` (grass, dry grass, earth, scrub, terrace soil and green, rock, sand, trodden ground, and a slow light and dark
     patchiness). Put the numbers in data. Leave out the piazza's own floor and its weeds (`ground.gdshader`): they belong to the piazza model.
   - It must work with the Colours button, and at dusk and night without going black. Lanes, plot outlines, drawn zones and map marks must stay easy to

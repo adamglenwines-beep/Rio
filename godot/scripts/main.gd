@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.245 · No haze by day"
+const VERSION := "v1.246 · Darker, grassier ground"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -295,6 +295,8 @@ var tiled_roofs_btn: Button
 var haze_btn: Button
 var ground_btn: Button
 var bushes_btn: Button
+var shade_btn: Button
+var edges_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -6005,6 +6007,13 @@ func _apply_time() -> void:
 	moon.visible = night > 0.01
 	fill.light_energy = base.fill * day
 	bounce.light_energy = base.bounce * day
+	if not lighting_full:                                # S1: darker shade by day (data/look.json s1)
+		var sh := Look.shade_step()
+		sun.light_energy *= lerpf(1.0, float(sh.sun), day)
+		fill.light_energy *= lerpf(1.0, float(sh.fill), day)
+		bounce.light_energy *= lerpf(1.0, float(sh.fill), day)
+		sun.shadow_blur = lerpf(1.4, float(sh.blur), day)
+	env.ssao_light_affect = (float(Look.cfg.s1.edges.light_affect) * day if Look.edges_on else 0.0) if not lighting_full else 0.12
 
 	var top: Color = Color(0.02, 0.035, 0.09).lerp(Color(0.22, 0.47, 0.88), day)
 	var hor: Color = Color(0.05, 0.07, 0.14).lerp(Color(0.72, 0.84, 0.96), day).lerp(Color(1.0, 0.70, 0.50), low * 0.6)
@@ -6028,6 +6037,10 @@ func _apply_time() -> void:
 		env.volumetric_fog_density = 0.004
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
+	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
+		Look.ground(field_mat, day)
+	if not lighting_full:                                # S1
+		env.ambient_light_energy *= lerpf(1.0, float(Look.shade_step().ambient), day)
 	env.glow_intensity = base.glow + 0.55 * lamps
 	env.tonemap_exposure = lerpf(1.25, 1.0, day) * (1.1 if lighting_full and TONES[tone_idx][0] == "AgX" else 1.0)
 
@@ -6521,6 +6534,24 @@ func _ui() -> void:
 			gc._cands = {}
 			gc.rebuild())
 	row.add_child(bushes_btn)
+	shade_btn = Button.new()                                  # S1
+	shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
+	shade_btn.tooltip_text = "S1: how dark the shade is by day: as now, darker, darkest. Night and lamps stay the same"
+	shade_btn.focus_mode = Control.FOCUS_NONE
+	shade_btn.pressed.connect(func():
+		Look.shade = (Look.shade + 1) % 3
+		shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
+		_apply_time())
+	row.add_child(shade_btn)
+	edges_btn = Button.new()                                  # S1
+	edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
+	edges_btn.tooltip_text = "S1: soft dark edges in corners and under eaves, also in sunlight (PC renderer). May slow the graphics card"
+	edges_btn.focus_mode = Control.FOCUS_NONE
+	edges_btn.pressed.connect(func():
+		Look.edges_on = not Look.edges_on
+		edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
+		_apply_time())
+	row.add_child(edges_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
