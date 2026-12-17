@@ -4633,3 +4633,6 @@ on their plots (before) about 30 ms.
   - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --speedtest=speed`
   - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --newtime --speedtest=speed`
   - `"C:\path\to\Godot_v4.7.2-stable_win64_console.exe" --headless --path godot -- --play --speedtest=late` (with late.save in the saves folder)
+
+### v1.263 · Right-click a food (F1)
+- `--foodpicktest` PASS (three foods in the scripted town's panel at day 30; each tracked, marked, named, and off again).

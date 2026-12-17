@@ -320,7 +320,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - Do not cut the work into finer slices than a town in this run. Say what is left and roughly what each town's piece would cost on his PC.
   - *Done when* the before and after table is in `PROGRESS.md`, with the exact `--speedtest` lines for Adam's PC.
 
-- [ ] **F1 · Right-click a food to show that food on the map** (keep this the last chunk but one, just before V1)
+- [x] v1.263 **F1 · Right-click a food to show that food on the map** (keep this the last chunk but one, just before V1)
   - Adam: "Show the icon you click on - if right click lemons, it should show lemons - so can right click on food in the hover menu that drops down."
   - Today a right-click on food in the top bar always shows fish (`bar_goods` in the bar's data: food is fish).
   - In the panel that drops down from food, each food's picture and number (`Food_<key>` in `_bar_fill_hover`, `game_ui.gd`) takes a right-click and

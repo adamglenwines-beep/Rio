@@ -4948,3 +4948,15 @@ With "New time" on:
   it on and off (coin, stock, families, levels and every crate; `--spreadtest=speed`). But the night's own jobs move the
   stock before sunrise, so the work could be used at only 17 of 60 town-sunrises, and the longest frame fell only from
   840 to 792 ms (cloud). Left off: it costs night frames for little gain.
+
+## v1.263 · Right-click a food to show it on the map (17 Dec 2026; plan F1)
+- **What:** in the panel that drops down from Food on the top bar, each food's picture and number takes a right-click
+  and shows that food on the map (`Track.toggle`); a second right-click turns it off. The tracked one is marked with a
+  bar beside it, and the banner names it ("Showing lemons on the map"). A line in the panel says so: "Right-click a food
+  to show it on the map (again to stop)." The panel stays open while the mouse is on it. Right-clicking the Food heading
+  itself still shows fish (Claude's pick).
+- **Moving loads:** with the new time on (every food live) the tracked food's loads move on the map; a food still on
+  the daily sum shows what the game knows (who makes it, where it is kept and sold, how much), as before. No moving
+  loads are made up.
+- **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
+  the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
