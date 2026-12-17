@@ -3,7 +3,7 @@
 Brief: `claude/roofs-and-shadows-plan.md`. Every box in it is ticked or marked. **Please copy this file to the Rio project on
 claude.ai.**
 
-**Live now:** v1.263 · Right-click a food to show it on the map. https://adamglenwines-beep.github.io/Rio/godot-web/
+**Live now:** v1.269 · Paler roofs (switch off). (The second part of this run, v1.264 to v1.269, is at the end: "Part two".) https://adamglenwines-beep.github.io/Rio/godot-web/
 (a hard refresh may be needed: Ctrl+F5).
 
 ## What was done
@@ -136,3 +136,35 @@ to the block people beyond about 60 m or bake the walk into a texture so one Mul
 - The new time's end-of-sunrise cost (the live shopping step and the store runs) so it can meet "no slower", then switch it
   on; check level 5 with the variety rule.
 - G1 greener close up; SEA2's dark rings; K1's rock colour; real 3D clay roofs on the Blender models.
+
+
+---
+
+## Part two (17 Dec 2026, evening, unattended): v1.264 to v1.269
+
+| version | chunk | what | switch (Test tools / flag) | on? |
+|---|---|---|---|---|
+| v1.264 | Z1 | placeholder lighthouse | Build menu, Harbour | - |
+| v1.265 | (yours) | the lighthouse is 12 m when built, with a free "Upgrade to 19.4 m" on its card (no way back) | - | - |
+| v1.266 | OS1 to OS3 | osterias that each look different: new doors, signs, signboards, tables, barrel tables, lamps, extras; the game chooses them by wall, space and level | "Osteria fronts" / `--noshopfronts`; "Osteria: try another look" | **on** |
+| v1.267 | P1 | Cala's piazza as the 3D model from the look test | "Cala piazza model" / `--piazzamodel` | **off** |
+| v1.268 | Z2, Z3 | placeholder boatyards: shed, half-built gozzo (level 1) or tartana (level 2), props, ramp and rails by code | `--boatyardbox` gives the old box | on |
+| v1.269 | RC1 | paler, softer roof clay | "Roof colour" / `--paleroofs` | **off** |
+
+**Not done:** P2 (fixed entrances), P3 (the town round the model) and P4 (the harbour places marked in the sea wall). P2 and
+P3 reach deep into the road and plot rules and did not fit in this run; for P4 I could not tell from the outline alone
+which side is the sea, so I made no picture rather than a guessed one. They are the next job.
+
+**Claude's picks:** the signboard wordings (as you agreed); OS1 to OS3 published as one version (the pieces cannot be seen
+until the rule places them); the house-level list of pieces in `data/shop_fronts.json`; awning colours red, green, blue,
+ochre; the boatyard keeps its own bare-rib hull (the finished hulls have masts); RC1 lightness +0.045 and colour x 0.86.
+
+**What got worse / weak:** the osterias' painted lettering only reads close up; the open door's room is plain dark; a
+corner house dresses only one side; no warm glow inside at night (the door lamps do glow). Turning the piazza model on in
+an existing town lays the plots round it out again (houses move). No rule raises a boatyard to level 2 yet.
+
+**For you to check on your PC:** frames a second in a town with several osterias (Osteria fronts on and off); whether
+the piazza model at Cala looks good enough to switch on; whether the paler roofs are right (Roof colour switch).
+
+**Tests:** lighthouse upgrade PASS; `--ostest` (late.save) PASS, 30 fronts, 26 looks; after a load PASS; fresh start PASS
+after each version.

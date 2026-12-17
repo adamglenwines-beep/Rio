@@ -79,6 +79,7 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
+	pale_on = bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))
@@ -144,9 +145,28 @@ static func material(k: int) -> ShaderMaterial:
 
 ## The five clay colours from a palette's three roof colours: the mock-up's five, moved by how far the palette's
 ## average is from the default palette's average (so the default palette gives exactly the mock-up's five).
+static var pale_on := false
+## RC1: the five clay colours in use (paler ones when Roof colour is set to paler).
+static func five() -> Array:
+	return cfg.get("colours_pale", cfg.get("colours", [])) if pale_on else cfg.get("colours", [])
+
+
+## RC1: any clay colour made paler and softer the same way, when the switch is on (the spring hut's tiles).
+static func pale_of(c: Color) -> Color:
+	if not pale_on:
+		return c
+	var P: Dictionary = cfg.get("pale", {})
+	return Color.from_hsv(c.h, c.s * float(P.get("less_colour", 0.86)), minf(1.0, c.v + float(P.get("lighter", 0.045))))
+
+
+static var last_three := []
 static func set_colours(three: Array) -> void:
 	ready()
-	var five: Array = cfg.get("colours", [])
+	if not three.is_empty():
+		last_three = three
+	if three.is_empty():
+		three = last_three
+	var five: Array = five()
 	var base: Array = cfg.get("default_three", [])
 	var k := Vector3.ONE
 	if three.size() == 3 and base.size() == 3:
@@ -455,7 +475,7 @@ static func model_tint(src: StandardMaterial3D, col: Color) -> Color:
 			else:
 				_tex_mean[p] = Color(1, 1, 1)
 		mean = _tex_mean[p]
-	var five: Array = cfg.get("colours", [])
+	var five: Array = five()
 	if five.size() < 5:
 		return col
 	var k := float(cfg.get("models", {}).get("shade", 0.85))

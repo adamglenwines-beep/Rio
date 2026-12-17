@@ -4705,3 +4705,6 @@ on their plots (before) about 30 ms.
 - Shed, half-built gozzo or tartana, props; ramp and rails by code. Pictures docs/progress/z2. Fresh start: PASS.
 - No rule raises a boatyard to level 2 (looks only); Z3 shows with the service's level 2 or --boatyard2.
 
+### v1.269 · Paler roofs, switch off (RC1, 17 Dec 2026)
+- Same hue, lighter and softer; measured 55/35 -> 57/34 (lightness/saturation, all clay-coloured pixels). Pictures docs/progress/rc1.
+

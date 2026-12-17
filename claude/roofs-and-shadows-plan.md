@@ -446,14 +446,14 @@ people work with it. **Cala only, level 1 look only.** Finished art comes after 
 hard-coded: write them again properly, with the numbers in data. Take the version from `test/cala-town`, not `test/cala-look`:
 the sea rocks at Cala are already in the game (K1), so do not bring a second set.
 
-- [ ] **P1 · The model in the game** (switch off)
+- [x] v1.267 **P1 · The model in the game** (switch off) (see PROGRESS: place/load/remove not scripted)
   - A well placed at Cala's spring gets this model, its outline and its height. Every other spring stays as now.
   - The ground is shaped to meet it, with no gaps, floating edges or sea showing through. The well and its five looks still stand on it.
   - Hide the enlarge, raise and lower buttons for this piazza, and say why on the well's card in a few words.
   - K1's rocks, SEA1 and SEA2 still look right against the new sea wall.
   - *Done when* it can be placed, saved, loaded and removed with the switch on; with the switch off the game is exactly as before; and there
     are before and after pictures from 170 m, 80 m and close up.
-- [ ] **P2 · Fixed entrances**
+- [ ] **P2 · Fixed entrances** (not done in the 17 Dec run: next job)
   - Claude's picks, for Adam to check: three entrances. One level way in at the back for carts, and one on each side where the coast lanes
     arrive. Their places, widths and heights are in data. If the land makes a side one need steps, the steps are part of the piazza.
   - A road drawn to the piazza snaps to the nearest entrance. While a road is being drawn, the entrances show.
@@ -461,7 +461,7 @@ the sea rocks at Cala are already in the game (K1), so do not bring a second set
   - Houses never block an entrance.
   - *Done when* a test draws roads by real clicks to every entrance and to a closed part of the edge, and people, mules and carts all
     get on and off (carts by the level way only).
-- [ ] **P3 · The town works round it**
+- [ ] **P3 · The town works round it** (not done in the 17 Dec run)
   - Houses line the edge as in the test (31 houses, no gaps). Doors and arches should face the piazza: the test showed none. See whether
     M1's report found the cause (`docs/reports/cala-graphics-report.pdf`); if not, find it and say so. Fix it here if it is small.
   - Stalls: two of nine were refused in the test for being too close to the well (shellfish, salted fish). Make room for all nine.
@@ -471,7 +471,7 @@ the sea rocks at Cala are already in the game (K1), so do not bring a second set
     that this is how. If there is no room for enough of them, do not change the rule: report it to Adam.
   - *Done when* the fresh-start game runs 30 sunrises at Cala with the switch on and does no worse than with it off; all of it is
     saved and loaded; and the cost in triangles and frame time is in the handoff (cloud numbers, and say so).
-- [ ] **P4 · Room for the harbour later** (a note and a picture only; build nothing)
+- [ ] **P4 · Room for the harbour later** (not done: needs the map to tell the sea side) (a note and a picture only; build nothing)
   - Mark on a picture of the sea wall where the slipway (two possible places), the dock stairs and the walkway would go. Check no
     entrance or house from P2 and P3 is in their way. Adam picks from it later.
 
@@ -484,7 +484,7 @@ switch on and off; and which spring to do next.
 
 The notes at the top of Part Z are for these too.
 
-- [ ] **Z2 · Boatyard level 1 (placeholder)**
+- [x] v1.268 **Z2 · Boatyard level 1 (placeholder)**
   - Look target: the level 1 scene (open shed, half-built gozzo with bare ribs on props, timber, winch): `z2-boatyard-level1-USE-THIS.jpg`.
     The shed is `z2-shed-alone-USE-THIS.jpg` and the props are `z2-z3-prop-sheet-USE-THIS.jpg`.
   - Pieces as separate models: the open stone shed with a tiled roof (the shed-alone picture), the half-built gozzo on props,
@@ -492,7 +492,7 @@ The notes at the top of Part Z are for these too.
   - The ramp and the launch rails are built by code down the real shore slope to the water. The models never bring their own
     ground, ramp or water.
   - If the bare ribs come out messy, use a finished gozzo hull on props instead (Claude's pick).
-- [ ] **Z3 · Boatyard level 2 (placeholder)**
+- [x] v1.268 **Z3 · Boatyard level 2 (placeholder)**
   - Look target: the level 2 scene with the open-fronted shed: `z3-boatyard-level2-USE-THIS.jpg`. Do not copy the picture's decked ship, its mast, or the dormer
     windows and balcony from the other version.
   - Pieces: a bigger stone workshop, a broader half-built tartana on props (open fishing boat, no deck house, no mast), and
@@ -508,7 +508,7 @@ material before going on); and a fresh start still passes. Old saves do not matt
 
 ## RC · Paler, softer roof colour (Adam, 18 Dec: "do roofs as optional on/off, add to end of roadmap")
 Last in line, after Z3.
-- [ ] **RC1 · Paler roofs, with a switch**
+- [x] v1.269 **RC1 · Paler roofs, with a switch** (off)
   - What Adam said (17 Dec): "their roofs are a little bit lighter, like a little less red or orange or something." Measured then (1 pm, two
     sunlit roofs, the darker-shade mock-up against his picture): the hue is the same (about 22 degrees); his are a little lighter (lightness
     53 to 57, ours 50 to 52) and less strongly coloured (saturation 38 to 44, ours 44 to 48). So: paler and softer, not a different colour.

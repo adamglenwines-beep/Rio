@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.268 · Placeholder boatyards"
+const VERSION := "v1.269 · Paler roofs (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -6712,6 +6712,20 @@ func _ui() -> void:
 		if field != null:
 			field.refresh(false))
 	row.add_child(tiled_roofs_btn)
+	var rcb := Button.new()                                   # RC1
+	RoofTiles.ready()
+	rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
+	rcb.name = "RoofColourSwitch"
+	rcb.tooltip_text = "RC1: paler, softer clay roofs (same hue, a little lighter and less strongly coloured), on the tiled roofs, the models' clay and the spring huts. As now = the roofs exactly as before"
+	rcb.focus_mode = Control.FOCUS_NONE
+	rcb.pressed.connect(func():
+		RoofTiles.pale_on = not RoofTiles.pale_on
+		rcb.text = " Roof colour: paler " if RoofTiles.pale_on else " Roof colour: as now "
+		RoofTiles.set_colours([])
+		if field != null:
+			field.refresh(false)
+			field.services_changed())
+	row.add_child(rcb)
 	var osb := Button.new()                                   # OS2
 	osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
 	osb.name = "OsteriaFrontsSwitch"

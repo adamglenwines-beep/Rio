@@ -7655,7 +7655,7 @@ func services_changed() -> void:
 				var rr := float(hz[3])
 				var o := root.position
 				var wall := Color(0.80, 0.74, 0.64)
-				var hut_tiles := Color(0.78, 0.42, 0.27)
+				var hut_tiles := RoofTiles.pale_of(Color(0.78, 0.42, 0.27))   # RC1
 				var bc := building_colours(s)                        # M2: of its own stone, under slate or tiles
 				if not bc.is_empty():
 					wall = wall * (bc._tint as Color)

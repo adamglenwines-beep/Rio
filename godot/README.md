@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.269 · Paler, softer roofs, behind a switch that is off (17 Dec 2026; plan RC1)
+- `data/roofs.json` `colours_pale`: the five clay colours with the same hue, lightness + 0.045 and saturation x 0.86
+  (`pale`). Every palette follows (its five are worked out from its three, as before); the models' clay (R3) and the
+  spring huts follow too.
+- **Switch:** Test tools "Roof colour: as now / paler", `--paleroofs`, `pale.on` in data. **Off** (Claude's pick, until
+  you have seen it). Off = the roofs exactly as before.
+- Measured (PC renderer, 1 pm, the town from above, every sunlit clay-coloured pixel): as now lightness 55, saturation
+  35; paler 57, 34. That measure also catches some dry ground, so the roofs alone move more than that: your picture
+  had lightness 53 to 57 and saturation 38 to 44. Pictures: `docs/progress/rc1/`.
+
 ## v1.268 · Placeholder boatyards (17 Dec 2026; plans Z2 and Z3)
 - **Looks only**, from Adam's pictures. Buildings pack 10 (`tools/kit/props/buildings10.py`, `data/kit_buildings10.json`):
   `boatyard_shed` (Small: an open stone shed with a tiled roof on timber posts, a workbench, tools and a ladder;
