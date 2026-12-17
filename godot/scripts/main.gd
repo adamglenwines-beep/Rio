@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.251 · Rocks in the sea at Cala"
+const VERSION := "v1.252 · Boulders and weed under the sea at Cala"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -250,6 +250,7 @@ var water_mat: ShaderMaterial
 var valley_water: ShaderMaterial          # the sea of the valley on the paths test (recoloured by the palette)
 static var shore_new := true             # the shore look of v1.39 (data/water.json); off = the flat sheet of v1.38
 static var wcfg := {}                    # data/water.json
+static var sea2_floor := false            # SEA2: the modelled sea floor at Cala (data/water.json sea2; --sea2 / --nosea2)
 static var sea1_look := false             # SEA1: clear water at Cala (data/water.json sea1; Test tools; --sea1 / --nosea1)
 static var pc_water := true             # the PC water pass of v1.41 (reflections, colour); off = v1.40's water on the PC
 static var waves_on := true              # waves, surf and sea bed of v1.40; off = the still shore of v1.39
@@ -300,6 +301,7 @@ var shade_btn: Button
 var edges_btn: Button
 var sea1_btn: Button
 var sea_rocks_btn: Button
+var sea2_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -518,6 +520,14 @@ func _ready() -> void:
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
+	if not Engine.has_meta("sea2_set"):
+		Engine.set_meta("sea2_set", true)
+		var w2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
+		sea2_floor = bool(w2.get("sea2", {}).get("on", false)) if w2 is Dictionary else false
+		if "--sea2" in OS.get_cmdline_user_args():
+			sea2_floor = true
+		if "--nosea2" in OS.get_cmdline_user_args():
+			sea2_floor = false
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
@@ -1890,6 +1900,16 @@ func _ready() -> void:
 			_berth_test()
 		if arg == "--oldroutetest" and field:                 # plan H2: with --freshstart (the whole game), no window: a route from before v1.199 keeps sailing
 			_oldroute_test()
+		if arg == "--dumprocks" and field:                    # SEA2: the sea rocks' places, for tools/sea/cala_floor.py
+			SeaRocks.place()
+			var rl := []
+			for r in SeaRocks.all:
+				rl.append({"x": (r.p as Vector2).x, "z": (r.p as Vector2).y, "s": float(r.s), "y": float(r.y), "top": float(r.top), "id": int(r.id)})
+			var fw := FileAccess.open(ProjectSettings.globalize_path("res://kit/sea/cala_rocks.json"), FileAccess.WRITE)
+			fw.store_string(JSON.stringify({"rocks": rl}))
+			fw.close()
+			print("Sea rocks written: %d" % rl.size())
+			get_tree().quit()
 		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
 			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
@@ -4904,6 +4924,14 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	if FileAccess.file_exists("res://kit/sea/cala_floor.json"):     # SEA2: the Cala floor pictures
+		var cf: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://kit/sea/cala_floor.json"))
+		m.set_shader_parameter("sea2_col", load("res://kit/sea/cala_floor_c.png"))
+		m.set_shader_parameter("sea2_hgt", load("res://kit/sea/cala_floor_h.png"))
+		m.set_shader_parameter("sea2_rect", Vector4(cf.rect[0], cf.rect[1], cf.rect[2], cf.rect[3]))
+		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
+		for key in ["bright", "sun", "keep"]:
+			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
 	var S1: Dictionary = wcfg.get("sea1", {})                # SEA1: its numbers, all as sea1_<key>
 	for key in S1:
 		var sv = S1[key]
@@ -5112,6 +5140,16 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
+			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and painted_floor and m == valley_water else 0.0)   # SEA2
+			if m == valley_water:
+				var cuts := []
+				for r in SeaRocks.all:
+					if SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
+						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
+				m.set_shader_parameter("sea2_ncut", cuts.size())
+				while cuts.size() < 32:
+					cuts.append(Vector4.ZERO)
+				m.set_shader_parameter("sea2_cut", cuts)
 			m.set_shader_parameter("soft_on", 1.0 if soft_shore and shore_new and waves_on and rolling and m == valley_water else 0.0)
 			m.set_shader_parameter("polish_on", 1.0 if Sea.polish and shore_new and waves_on and rolling and m == valley_water else 0.0)
 	_water_pc(lighting_full and pc_water)
@@ -6178,6 +6216,7 @@ func _process(delta: float) -> void:
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if SeaRocks.changed and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
+		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_far_islands()
@@ -6668,6 +6707,15 @@ func _ui() -> void:
 			field._pier_sig = "-"
 			field._sync_pier_blocks())
 	row.add_child(sea_rocks_btn)
+	sea2_btn = Button.new()                                   # SEA2
+	sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
+	sea2_btn.tooltip_text = "SEA2: boulders, stones and weed on the sea floor at Cala del Ceppo, seen through the water"
+	sea2_btn.focus_mode = Control.FOCUS_NONE
+	sea2_btn.pressed.connect(func():
+		sea2_floor = not sea2_floor
+		sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
+		_shore_switch())
+	row.add_child(sea2_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"

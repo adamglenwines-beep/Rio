@@ -169,7 +169,7 @@ visibly repeats, the land does not move). Target: `docs/reference/cala-sea-targe
     breakwall built through a group of rocks keep the rocks round them, with none through the top; a boat's course is seen to bend round a big
     rock; a test finds no rock in a berth or on a course; and the triangles before and after are in the handoff.
 
-- [ ] **SEA2 · Boulders and weed on the sea floor at Cala, in the real game**
+- [x] v1.252 **SEA2 · Boulders and weed on the sea floor at Cala, in the real game**
   - Keep the test's way of doing it: a modelled floor pictured from straight above (colour and height), shown by the solid water shader.
     Remake it to fit SEA1's narrower shallows.
   - **Crisper boulders.** In the test they were soft close up. Aim for clear edges and bright sunlit tops, as in the target, and let the net of

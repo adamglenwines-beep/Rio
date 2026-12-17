@@ -445,5 +445,12 @@
   "caus_far": 1.6,
   "caus_deep": 1.6,
   "flat": 0.35
+ },
+ "sea2": {
+  "_about": "SEA2 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): boulders and weed on the sea floor at Cala, from two pictures made by tools/sea/cala_floor.py (kit/sea/cala_floor_c.png, _h.png, cala_floor.json), crisper than the test's (7.5 cm a dot, steeper boulder sides). K1's rocks carry on below the water in it. bright: the floor picture's brightness; sun: how much of its light comes from the sun on its slopes; keep: a rock cleared for something built leaves no floor higher than this under the water. on: Test tools 'Sea floor at Cala'; flags --sea2 / --nosea2.",
+  "on": true,
+  "bright": 1.2,
+  "sun": 0.9,
+  "keep": 0.8
  }
 }

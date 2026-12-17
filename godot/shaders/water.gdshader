@@ -164,6 +164,21 @@ uniform float sea1_caus_gone = 0.9;
 uniform float sea1_caus_far = 1.6;
 uniform float sea1_caus_deep = 1.6;
 uniform float sea1_flat = 0.35;
+// SEA2 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea; tools/sea/cala_floor.py; Test tools "Sea floor
+// at Cala"). A piece of sea floor for Cala as two pictures from straight above: colour (alpha = how much shows) and
+// height over the plain floor. The line of sight is stepped back up through the height picture, so a boulder is met where
+// it stands, and it is shaded from the height picture's slopes by the sun. sea2_cut: rocks cleared for something built
+// (x, z, radius): no height there above sea2_keep under the surface. sea2_on = 0 gives the painted floor alone.
+uniform float sea2_on = 0.0;
+uniform sampler2D sea2_col : source_color, repeat_disable, filter_linear_mipmap;
+uniform sampler2D sea2_hgt : repeat_disable, filter_linear_mipmap;
+uniform vec4 sea2_rect = vec4(-20.8, -9.8, 153.6, 153.6);
+uniform float sea2_hmax = 4.0;
+uniform float sea2_bright = 1.15;
+uniform float sea2_sun = 0.85;
+uniform float sea2_keep = 0.8;
+uniform int sea2_ncut = 0;
+uniform vec4 sea2_cut[32];
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
@@ -454,6 +469,43 @@ void fragment() {
 			rock = clamp(rock * smoothstep(0.3, 1.2, fdep), 0.0, 1.0);
 			fl = mix(sand, weedc, weed);
 			fl = mix(fl, rockc, rock);
+			if (sea2_on > 0.5) {
+				vec2 cuv = (fq - sea2_rect.xy) / sea2_rect.zw;
+				if (cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0) {
+					vec2 cgx = dFdx(cuv);
+					vec2 cgy = dFdy(cuv);
+					vec2 up_uv = -ray_m / sea2_rect.zw;
+					float top = min(sea2_hmax, fdep);
+					float s_hit = 0.0;
+					vec2 qh = cuv;
+					for (int k = 0; k < 14; k++) {
+						float s_k = top * (1.0 - float(k) / 14.0);
+						vec2 q = cuv + up_uv * s_k;
+						if (textureGrad(sea2_hgt, q, cgx, cgy).r * sea2_hmax >= s_k) {
+							s_hit = s_k;
+							qh = q;
+							break;
+						}
+					}
+					vec2 wq = sea2_rect.xy + qh * sea2_rect.zw;
+					for (int ci = 0; ci < sea2_ncut; ci++) {          // a rock cleared for something built: only a low mound left
+						if (distance(wq, sea2_cut[ci].xy) < sea2_cut[ci].z) {
+							s_hit = min(s_hit, max(fdep - sea2_keep, 0.0));
+						}
+					}
+					vec4 cc = textureGrad(sea2_col, qh, cgx, cgy);
+					vec2 e = vec2(1.0 / float(textureSize(sea2_hgt, 0).x), 0.0);
+					float hx = (textureGrad(sea2_hgt, qh + e.xy, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.xy, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.z);
+					float hz = (textureGrad(sea2_hgt, qh + e.yx, cgx, cgy).r - textureGrad(sea2_hgt, qh - e.yx, cgx, cgy).r) * sea2_hmax / (2.0 * e.x * sea2_rect.w);
+					vec3 nrm = normalize(vec3(-hx, 1.0, -hz));
+					vec3 sunv = normalize(sun_dir);
+					float flat_l = 1.0 - sea2_sun + sea2_sun * max(sunv.y, 0.0);
+					float lit = (1.0 - sea2_sun + sea2_sun * max(dot(nrm, sunv), 0.0)) / max(flat_l, 0.2);
+					fl = mix(fl, cc.rgb * lit * sea2_bright, cc.a);
+					fdep = max(fdep - s_hit * cc.a, 0.05);
+					fq = wq;
+				}
+			}
 			// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 			float shade = 0.0;
 			if (sun_dir.y > 0.05) {

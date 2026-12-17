@@ -4811,3 +4811,23 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Triangles** (browser renderer, 10:00): close view 3.462 M to 3.474 M (+12,000), 80 m +6,600, 170 m +700.
 - **Switch:** Test tools "Sea rocks at Cala" (the old boulders come back only after a restart); flags `--searocks` /
   `--nosearocks`. Picture: `docs/progress/cala-look-game/k1-rocks.jpg`.
+
+## v1.252 · Boulders and weed under the sea at Cala (17 Dec 2026; roofs and shadows plan SEA2)
+- **What:** the test's way, remade for SEA1's narrower shallows: a modelled piece of floor at Cala (boulders 1 to 4 m,
+  smaller stones, pale gravel, weed patches) as two pictures from straight above, colour and height, shown by the solid
+  water shader with its bending, fading, sun shading and net of light (the net now lies on the boulders: it is worked
+  out after the boulder is found). `tools/sea/cala_floor.py` makes `kit/sea/cala_floor_c.png`, `_h.png` and
+  `cala_floor.json`; numbers in `data/water.json` `sea2`.
+- **Crisper than the test:** 7.5 cm a dot instead of 10 (2048 x 2048 over 153.6 m), steeper boulder sides, a tighter
+  dark edge where a boulder meets the floor, brighter sunlit tops (bright 1.2, sun 0.9). Memory: about 16 MB for the
+  colour picture (lossy in the download) and 4 MB for the height; the download grew by about 1.1 MB.
+- **K1's rocks carry on below the water** in the height picture (`kit/sea/cala_rocks.json`, written by the game with
+  `--dumprocks`), so there is no cut-off line at the surface. A rock cleared for something built leaves only a low mound
+  at least 0.8 m under the water (`sea2_cut` in the shader).
+- **Boats:** every boulder's top stays at least 0.8 m under the water (and so under every pier deck and breakwall top);
+  only K1's rocks reach the surface, and boats already steer round them.
+- It fades into the ordinary floor at the square's edges (14 m) and between 9 and 14 m of water. Cala only.
+- **Switch:** Test tools "Sea floor at Cala"; flags `--sea2` / `--nosea2`. Cloud cost: +2% frame time at the target
+  view, within noise elsewhere.
+- **Pictures:** `docs/progress/cala-look-game/sea2-target-sea1-sea2.jpg` (target, SEA1, SEA1 with SEA2) and
+  `sea2-views.jpg` (80 m, close, at a slant; left SEA1, right with SEA2).

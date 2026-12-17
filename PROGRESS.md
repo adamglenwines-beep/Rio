@@ -4431,3 +4431,9 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   depth. Still a little warm in colour in the browser renderer. Not pictured: the pier and breakwall through a group (the
   test checks them by numbers).
 - Claude's picks: eight models, 432 triangles each; 47 rocks; the open channel at 30° (east-south-east), 12 m each side.
+
+### v1.252 · Boulders and weed under the sea at Cala (SEA2)
+- Two tries: 1 sides too steep (streaks) and dark rings at the rocks' feet; 2 kept: a little softer, less dark there.
+  Still weaker than the target: some dark rings round the rocks' underwater parts, and the floor is busier and greener
+  than the target's.
+- **For later (the plan's idea):** a set of reusable boulder pieces for other coasts rather than one big picture each.
