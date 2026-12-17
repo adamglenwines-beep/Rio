@@ -38,3 +38,13 @@ People walking, carts, saving, speed on a real graphics card, Windows start file
   old ones back). `tools/look_test/rocks_at_sea.py` reads the model's rocks at the waterline (`cala_rocks.json`);
   `tools/look_test/cala_floor.py` makes `godot/kit/test/cala_floor_c.png`, `cala_floor_h.png` and `cala_floor.json`.
   Shader: `sea1_*` and `sea2_*` in `godot/shaders/water.gdshader`; numbers in `godot/data/water.json` under `sea1` and `sea2`.
+
+## The roof and shadow test (`test/cala-roofs`, 17 Dec 2026, chat with Adam)
+On top of `test/cala-sea`. Plan for the real game: `claude/roofs-and-shadows-plan.md` on `godot-v1`.
+- `godot/scripts/roof_test.gd` and `godot/shaders/roof_test.gdshader`; called from `kit_house.gd` (`roof_polygon`, the roof part of `build`).
+- `ROOFTEST=0,1,2,3` builds every kind of roof on every house and `--shots` takes each view with each: 0 now, 1 flat painted,
+  2 real 3D ridges (Adam's choice), 3 every tile a shape. Without `ROOFTEST` the roofs are as before.
+- `LOOKS=name:hour:ambient x:fill x:shadow reach:ssao in sun:sun x:blur,...` takes each view with roof 2 in those lights.
+  The darker shade shown to Adam: `f13:13:0.65:0.5:130:0.2:1.05:0.9`.
+- `roof_pictures.sh` is the script used in the cloud (change its paths). Example views: `--views=tgt --cam=tgt,75,3,57.5,62,-50,50,42`.
+- Not here: the near and far swap, slate, the church and other placed buildings. Not tried on a real graphics card.

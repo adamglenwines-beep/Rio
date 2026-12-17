@@ -261,42 +261,59 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 					gp.append({"piece": "drainpipe", "node": node, "u": u, "v": 0.0 if f == 0 else gh + uh * (f - 1)})
 			Kit.place_all(w.node, gp, km)
 
-	# roof (and chimney), drawn in code as before
-	var mb := MeshBuilder.new()
-	if terrace:
-		var open_sides := []
-		for i in n:
-			open_sides.append(face_of.call(i) != "party")
-		roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"), eaves, open_sides)
-		if spec.get("chimney", true):
-			var cen := Vector2.ZERO
-			for q in pts:
-				cen += q
-			cen /= n
-			var cmb := MeshBuilder.new()
-			House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3)
-			var cmi := MeshInstance3D.new()
-			cmi.name = "Chimney"
-			var call := mats.duplicate()
-			call["wall"] = wall_mat
-			cmi.mesh = cmb.commit(call)
-			cmi.position = Vector3(cen.x, 0, cen.y)
-			root.add_child(cmi)
-	elif n == 4 and not spec.has("footprint"):
-		House._roof(mb, spec, spec.w, spec.d, hgt)
-		if spec.get("chimney", true):
-			House._chimney(mb, rng, spec.w, spec.d, hgt)
-	else:
-		roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"))
-		if spec.get("chimney", true):
-			House._chimney(mb, rng, 2.0, 2.0, hgt)
-	var all := mats.duplicate()
-	all["wall"] = wall_mat
-	var roof := MeshInstance3D.new()
-	roof.name = "Roof"
-	roof.mesh = mb.commit(all)
-	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-	root.add_child(roof)
+	# roof (and chimney), drawn in code as before. TEST: with ROOFTEST every kind is built (scripts/roof_test.gd)
+	var rstate := rng.state
+	for rm in (4 if RoofTest.on() else 1):
+		RoofTest.mode = rm
+		rng.state = rstate
+		var t_r := Time.get_ticks_usec()
+		var mb := MeshBuilder.new()
+		if terrace:
+			var open_sides := []
+			for i in n:
+				open_sides.append(face_of.call(i) != "party")
+			roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"), eaves, open_sides)
+			if spec.get("chimney", true):
+				var cen := Vector2.ZERO
+				for q in pts:
+					cen += q
+				cen /= n
+				var cmb := MeshBuilder.new()
+				House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3)
+				RoofTest.dull(cmb)
+				var cmi := MeshInstance3D.new()
+				cmi.name = "Chimney"
+				var call := mats.duplicate()
+				call["wall"] = wall_mat
+				cmi.mesh = cmb.commit(call)
+				cmi.position = Vector3(cen.x, 0, cen.y)
+				root.add_child(cmi)
+				if RoofTest.on():
+					cmi.add_to_group("rooft_%d" % rm)
+					cmi.visible = rm == 0
+		elif n == 4 and not spec.has("footprint"):
+			House._roof(mb, spec, spec.w, spec.d, hgt)
+			if spec.get("chimney", true):
+				House._chimney(mb, rng, spec.w, spec.d, hgt)
+		else:
+			roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"))
+			if spec.get("chimney", true):
+				House._chimney(mb, rng, 2.0, 2.0, hgt)
+		var all := mats.duplicate()
+		all["wall"] = wall_mat
+		if rm > 0:
+			all["rooft"] = RoofTest.material(rm)
+		var roof := MeshInstance3D.new()
+		roof.name = "Roof"
+		roof.mesh = mb.commit(all)
+		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		root.add_child(roof)
+		if RoofTest.on():
+			roof.add_to_group("rooft_%d" % rm)
+			roof.visible = rm == 0
+			for s_i in roof.mesh.get_surface_count():
+				RoofTest.counts[rm] += (roof.mesh as ArrayMesh).surface_get_array_len(s_i) / 3
+			RoofTest.ms[rm] += (Time.get_ticks_usec() - t_r) / 1000.0
 	root.set_meta("info", info)
 	if spec.get("plants", true):
 		HousePlants.dress(info, spec)
@@ -410,7 +427,10 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 			var dist: float = -((q as Vector2) - ei).dot(ni)
 			v3.append(_v3(q, y1 + dist * tanp))
 			uv.append(Vector2(((q as Vector2) - ei).dot(along), dist / cos(pitch)))
-		for k in range(1, v3.size() - 1):
+		var sc := fposmod(absf(pts[0].x * 3.7 + pts[0].y * 5.3 + pts[2].x * 1.9) + i * 0.37, 1.0)
+		if RoofTest.mode > 0:
+			RoofTest.slope(mb, v3, uv, fn, Vector3(along.x, 0, along.y), Vector3(-ni.x * cos(pitch), sin(pitch), -ni.y * cos(pitch)), _v3(ei, y1), sc)
+		for k in (range(1, v3.size() - 1) if RoofTest.mode == 0 else []):
 			mb.tri(rmat, v3[0], v3[k], v3[k + 1], fn, Color.WHITE, uv[0], uv[k], uv[k + 1])
 		# hip and ridge tiles along every edge that is not an eave
 		for k in v3.size():
@@ -424,6 +444,11 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 			if seen.has(key):
 				continue
 			seen[key] = true
+			if RoofTest.mode > 0:
+				var lo: Vector3 = a3 if a3.y <= b3.y else b3
+				var hi: Vector3 = b3 if a3.y <= b3.y else a3
+				RoofTest.cap(mb, lo, hi, sc, absf(a3.y - b3.y) > 0.01)
+				continue
 			if absf(a3.y - b3.y) < 0.01:
 				var dir2 := (b3 - a3).normalized()
 				mb.box("paint", (a3 + b3) * 0.5 + UP * 0.03, Vector3(a3.distance_to(b3) + 0.3, 0.12, 0.26), Basis(dir2, UP, dir2.cross(UP)), rcol)

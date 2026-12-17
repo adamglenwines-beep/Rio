@@ -6812,6 +6812,40 @@ func _shots(dir: String) -> void:
 		if shot_views.size() > 0 and not (v.name in shot_views):
 			continue
 		cam.set_view(v)
+		if RoofTest.on():                                    # the roof test: the same view with each kind of roof
+			if v == views[0] or not has_meta("rt"):
+				set_meta("rt", true)
+				print("Roof test: triangles ", RoofTest.counts, " build ms ", RoofTest.ms, " roofs ", get_tree().get_nodes_in_group("rooft_1").size())
+				for nd in get_tree().get_nodes_in_group("rooft_1"):
+					if nd is MeshInstance3D and not str(nd.name).begins_with("Chimney"):
+						print("RT ", ((nd as MeshInstance3D).global_transform * (nd as MeshInstance3D).get_aabb()).get_center().snapped(Vector3.ONE * 0.1))
+			if OS.get_environment("LOOKS") != "":            # shadow test: name:hour:ambient x:fill x:shadow reach m:ssao in sun:sun x:blur, comma between
+				RoofTest.show(get_tree(), 2)
+				for lk in OS.get_environment("LOOKS").split(","):
+					var q := lk.split(":")
+					time_h = float(q[1])
+					_apply_time()
+					env.ambient_light_energy *= float(q[2])
+					fill.light_energy *= float(q[3])
+					bounce.light_energy *= float(q[3])
+					sun.directional_shadow_max_distance = float(q[4])
+					env.ssao_light_affect = float(q[5])
+					sun.light_energy *= float(q[6])
+					sun.shadow_blur = float(q[7])
+					for i in 5:
+						await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(dir.path_join("%s-%s.png" % [v.name, q[0]]))
+				continue
+			for k in OS.get_environment("ROOFTEST").split(","):
+				RoofTest.show(get_tree(), int(k))
+				for i in int(OS.get_environment("FRAMES") if OS.has_environment("FRAMES") else "6"):
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(dir.path_join("%s-%s.png" % [v.name, RoofTest.NAMES[int(k)]]))
+				if OS.get_cmdline_user_args().has("--timing"):
+					print("Roof ", RoofTest.NAMES[int(k)], " in ", v.name, ": ", int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), " triangles drawn")
+			continue
 		for i in (24 if lighting_full else 4):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
