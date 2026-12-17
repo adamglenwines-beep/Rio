@@ -42,11 +42,16 @@ func _ready() -> void:
 	_mat.set_shader_parameter("sway", float(cfg.plants.sway))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	_meshes = {"tuft": [], "weed": [], "scrub": []}
+	_meshes = {"tuft": [], "weed": [], "scrub": [], "bush": []}
 	for i in 3:
 		_meshes.tuft.append(_blades(rng, 13, 0.36, 0.016, 0.42, Color(0.27, 0.27, 0.15), Color(0.56, 0.51, 0.35)))
 		_meshes.weed.append(_blades(rng, 10, 0.15, 0.05, 1.0, Color(0.16, 0.21, 0.11), Color(0.31, 0.37, 0.21)))
 		_meshes.scrub.append(_dome(rng, 3))
+	Look.ready()
+	var brng := RandomNumberGenerator.new()                  # B1: hillside bushes, a few shapes used again and again
+	brng.seed = 991
+	for i in int(Look.cfg.get("b1", {}).get("shapes", 4)):
+		_meshes.bush.append(_shrub(brng))
 
 
 ## The panel's on/off button for the plants.
@@ -255,6 +260,64 @@ func _candidates(mid: Vector2) -> void:
 			else:
 				col = Color(1, 1, 1).lerp(Color(1.15, 1.08, 0.9), rng.randf() * 0.5) * (0.8 + 0.3 * rng.randf())
 			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
+	if Look.b1_on and PlotField.hill:
+		_bushes(mid)
+
+
+## B1: bushes on the hillsides round this middle, in loose patches, thicker where steeper, never on rock.
+func _bushes(mid: Vector2) -> void:
+	var B: Dictionary = Look.cfg.b1
+	var scale_n := float(B.web_scale) if OS.has_feature("web") else 1.0
+	var step := 1.0 / sqrt(float(B.per_m2) * scale_n)
+	var extent := float(B.extent)
+	var fade := float(B.fade)
+	var valley := PlotField.land == "valley" or PlotField.land == "island"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5151
+	var nx := int(2.0 * (extent + fade) / step)
+	var shapes: int = _meshes.bush.size()
+	var why := {"tries": 0, "fade": 0, "map": 0, "low": 0, "flat": 0, "steep": 0, "terrace": 0, "patch": 0, "kept": 0}
+	for iz in nx:
+		for ix in nx:
+			var p := mid + Vector2((ix + rng.randf()) * step - extent - fade, (iz + rng.randf()) * step - extent - fade)
+			var k := rng.randf()
+			var k2 := rng.randf()
+			var dm := p.distance_to(mid)
+			why.tries += 1
+			if dm > extent and k2 > 1.0 - (dm - extent) / fade:
+				why.fade += 1
+				continue
+			if not PlotField.on_maps(p):
+				why.map += 1
+				continue
+			var y := PlotField.height(p.x, p.y)
+			if y < float(B.min_height):
+				why.low += 1
+				continue
+			var gx := PlotField.height(p.x + 0.8, p.y) - PlotField.height(p.x - 0.8, p.y)
+			var gz := PlotField.height(p.x, p.y + 0.8) - PlotField.height(p.x, p.y - 0.8)
+			var sl := Vector2(gx, gz).length() / 1.6
+			var steep := 1.0 - 1.0 / sqrt(1.0 + sl * sl)
+			if steep < float(B.steep_from):
+				why.flat += 1
+				continue
+			if steep > float(B.steep_to):
+				why.steep += 1
+				continue
+			if valley and PlotField.valley_parts(p.x, p.y).y > 0.5:     # a worked terrace
+				why.terrace += 1
+				continue
+			var patch := _noise_at(p.x * 0.022 + 0.31, p.y * 0.022 + 0.77) * 0.7 + _noise_at(p.x * 0.09 + 0.1, p.y * 0.09 + 0.4) * 0.3
+			var want := smoothstep(float(B.patch) - float(B.get("patch_edge", 0.12)), float(B.patch) + float(B.get("patch_edge", 0.12)), patch) * lerpf(0.35, 1.0, smoothstep(float(B.steep_from), float(B.steep_thick), steep))
+			if k > want:
+				why.patch += 1
+				continue
+			why.kept += 1
+			var size: float = lerpf(B.size[0], B.size[1], rng.randf() * rng.randf())
+			var col := Color(1, 1, 1).lerp(Color(1.1, 1.08, 0.86), rng.randf() * 0.6) * (0.75 + 0.35 * rng.randf())
+			_cand.append([p, y, "bush", size, col, rng.randf() * TAU, 0.75 + 0.35 * rng.randf(), rng.randi() % shapes, rng.randf()])
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Hill bushes round ", mid, ": ", why)
 
 
 func _scatter() -> void:
@@ -317,6 +380,8 @@ func _scatter() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position = Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)     # the far cut-off is measured from here
 		mi.visibility_range_end = range_end * (1.6 if key[2] == "scrub" else 1.0)
+		if key[2] == "bush":                                  # B1: drawn further, they are what makes the hills green
+			mi.visibility_range_end = float(Look.cfg.b1.range_web) if OS.has_feature("web") else float(Look.cfg.b1.range_pc)
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		_holder.add_child(mi)
@@ -359,6 +424,49 @@ func _blades(rng: RandomNumberGenerator, n: int, height: float, width: float, le
 
 
 ## Low scrub: a few squashed, lumpy domes run together. Dark underneath, lighter on top.
+## B1: a low Mediterranean shrub: five to seven flattened lumps of different sizes run together, darker inside.
+func _shrub(rng: RandomNumberGenerator) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var rings := 2
+	var segs := 6
+	var lobes := rng.randi_range(5, 7)
+	var tint: Color = [Color(0.17, 0.21, 0.10), Color(0.20, 0.22, 0.11), Color(0.15, 0.19, 0.11), Color(0.19, 0.20, 0.12)][rng.randi() % 4]
+	for lobe in lobes:
+		var a := rng.randf() * TAU
+		var off := 0.0 if lobe == 0 else rng.randf_range(0.18, 0.42)
+		var ctr := Vector3(cos(a) * off, rng.randf_range(-0.04, 0.06), sin(a) * off)
+		var rad := 0.42 * (1.0 if lobe == 0 else rng.randf_range(0.45, 0.8))
+		var ht := rad * rng.randf_range(0.6, 0.95) * (1.0 - off * 0.5)
+		var grid := []
+		for r in rings + 1:
+			var row := []
+			var phi := (PI * 0.5) * float(r) / rings
+			for sg in segs:
+				var th := TAU * float(sg) / segs + (0.35 if r % 2 == 1 else 0.0) + lobe
+				var bump := 1.0 + rng.randf_range(-0.22, 0.22) if r < rings else 1.0
+				var dir := Vector3(cos(th) * cos(phi), sin(phi), sin(th) * cos(phi))
+				row.append([ctr + Vector3(dir.x * rad * bump, maxf(dir.y * ht * bump, 0.0), dir.z * rad * bump) - Vector3(0, 0.04 if r == 0 else 0.0, 0), dir])
+			grid.append(row)
+		var leaf: Color = tint * rng.randf_range(0.8, 1.2)
+		for r in rings:
+			for sg in segs:
+				var s1 := (sg + 1) % segs
+				for tri in [[grid[r][sg], grid[r + 1][sg], grid[r][s1]], [grid[r][s1], grid[r + 1][sg], grid[r + 1][s1]]]:
+					var fleck := rng.randf_range(0.75, 1.3)
+					for k in 3:
+						var p: Vector3 = tri[k][0]
+						var d: Vector3 = tri[k][1]
+						v.append(p)
+						nr.append((d + Vector3.UP * 0.5).normalized())
+						var up := clampf(p.y / 0.4, 0.0, 1.0)
+						c.append(leaf * lerpf(0.6, 1.25, up) * fleck)
+						uv.append(Vector2(0.5, up * 0.2))
+	return _mesh(v, nr, c, uv)
+
+
 func _dome(rng: RandomNumberGenerator, lobes: int) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()

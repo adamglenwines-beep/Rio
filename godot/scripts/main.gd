@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.244 · Tiled roofs on the other buildings"
+const VERSION := "v1.245 · No haze by day"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -292,6 +292,9 @@ const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the defaul
 var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
 var tiled_roofs_btn: Button
+var haze_btn: Button
+var ground_btn: Button
+var bushes_btn: Button
 var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
@@ -508,6 +511,7 @@ func _ready() -> void:
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
@@ -3782,6 +3786,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		fm.set_shader_parameter(key, float(rock_cfg[key]))
 	fm.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
 	field_mat = fm
+	Look.ground(fm)                                      # G1
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
 	fm.set_shader_parameter("wear_colour", Color(gcfg.wear.colour[0], gcfg.wear.colour[1], gcfg.wear.colour[2]))
 	if OS.get_cmdline_user_args().has("--drawnbases"):
@@ -6015,6 +6020,12 @@ func _apply_time() -> void:
 	sky_mat.set_shader_parameter("cloud_offset", Vector2(time_h * 0.012, time_h * 0.004))
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
+	if Look.a1_on:                                       # A1: no haze by day, a trace kept far off
+		env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)
+		if lighting_full:
+			env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
+	elif lighting_full:
+		env.volumetric_fog_density = 0.004
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	env.glow_intensity = base.glow + 0.55 * lamps
@@ -6478,6 +6489,38 @@ func _ui() -> void:
 		if field != null:
 			field.refresh(false))
 	row.add_child(tiled_roofs_btn)
+	haze_btn = Button.new()                                   # A1
+	haze_btn.text = " Haze: thin by day " if Look.a1_on else " Haze: as before "
+	haze_btn.tooltip_text = "A1: no haze by day, a trace far off so the horizon stays far. As before = the old haze all day"
+	haze_btn.focus_mode = Control.FOCUS_NONE
+	haze_btn.pressed.connect(func():
+		Look.a1_on = not Look.a1_on
+		haze_btn.text = " Haze: thin by day " if Look.a1_on else " Haze: as before "
+		_apply_time())
+	row.add_child(haze_btn)
+	ground_btn = Button.new()                                 # G1
+	ground_btn.text = " Ground: darker " if Look.g1_on else " Ground: as before "
+	ground_btn.tooltip_text = "G1: darker, grassier ground everywhere (the Cala test's colours). As before = the old paler ground"
+	ground_btn.focus_mode = Control.FOCUS_NONE
+	ground_btn.pressed.connect(func():
+		Look.g1_on = not Look.g1_on
+		ground_btn.text = " Ground: darker " if Look.g1_on else " Ground: as before "
+		Look.ground(field_mat)
+		if crag_mat:
+			Look.ground(crag_mat))
+	row.add_child(ground_btn)
+	bushes_btn = Button.new()                                 # B1
+	bushes_btn.text = " Hill bushes: on " if Look.b1_on else " Hill bushes: off "
+	bushes_btn.tooltip_text = "B1: low Mediterranean bushes in loose patches on the hillsides (no more trees). Turn off if the game runs slowly"
+	bushes_btn.focus_mode = Control.FOCUS_NONE
+	bushes_btn.pressed.connect(func():
+		Look.b1_on = not Look.b1_on
+		bushes_btn.text = " Hill bushes: on " if Look.b1_on else " Hill bushes: off "
+		var gc := get_node_or_null("GroundCover")
+		if gc:
+			gc._cands = {}
+			gc.rebuild())
+	row.add_child(bushes_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"

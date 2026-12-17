@@ -4688,3 +4688,15 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   flatter than the houses beside them (`docs/progress/roofs/r3-town.jpg`, `r3-town_w.jpg`).
 - Picture runs now build every waiting near roof before each picture.
 - Switch: Test tools "Tiled roofs" (houses at once; the models' colour after the next start), `--notiledroofs`.
+
+## v1.245 · No haze by day (17 Dec 2026; roofs and shadows plan A1)
+- **What:** by day the haze is thinned to an eighth (`data/look.json` `a1.day_keep` 0.12), and the PC renderer's
+  volumetric fog goes by day (`vol_keep` 0). It comes back as before at dusk and night. A trace is kept so the far islands
+  and the sea's edge still read as far away. Only the haze changed (the grey shade light and the longer shadows belong
+  to S1).
+- **Switch:** Test tools "Haze: thin by day / as before"; flags `--nohaze` (this) and `--haze` (as before).
+- **Pictures** (browser renderer, left as before, right new; rows 10:00, 13:00, 17:30):
+  `docs/progress/cala-look-game/a1-town_c.jpg` (close), `a1-town_170.jpg` (170 m), `a1-town_isle.jpg` (whole island and
+  the far islands). Colours are clearer; the horizon stays soft, with no hard edge.
+- `scripts/look.gd` and `data/look.json` are new: they will hold G1, B1 and S1 too (G1 and B1 are already in the code,
+  switched off until their own versions).

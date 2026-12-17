@@ -84,7 +84,7 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
 branch `test/cala-look`. Never merge that branch. Compare its files with v1.230 (`f447ee6`) to see each change; its JSON files were also saved in
 another layout, so compare the values, not the lines. Everywhere on the islands, not only at Cala. Each has its own switch.
 
-- [ ] **A1 · No haze, stronger colours**
+- [x] v1.245 **A1 · No haze, stronger colours**
   - In the test: `env.fog_enabled = false` by day, in `_apply_time`. Change the haze only here. The grey shade light and the longer shadow reach that
     sat beside it belong to S1, if they are wanted at all.
   - Far islands and the edge of the sea must still look far away. If they look cut out or show a hard edge, keep a very thin haze far off only.

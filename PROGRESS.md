@@ -4387,3 +4387,8 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
   most visible close up; from 100 m they match. Pictures `docs/progress/roofs/r3-town.jpg` and `r3-town_w.jpg`.
 - Slate: still works; the chapel's slates sit fine beside the new roofs.
 - A whole town view shows no bright orange roof or ridge left.
+
+### v1.245 · No haze by day (A1)
+- Haze by day times 0.12 (Claude's pick: 0 left a slightly hard horizon in the far view in an earlier thought; 0.12 keeps
+  the far islands soft). PC volumetric fog off by day. Pictures in `docs/progress/cala-look-game/a1-*.jpg`.
+- Not checked: the PC renderer (Forward+) pictures for A1; only the browser renderer was pictured.
