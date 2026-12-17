@@ -4440,3 +4440,6 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 
 ### v1.253 · Bumps and damp on stone houses (W1)
 - One try, kept. The bump is clearest close up; at 80 m it hardly shows (as expected). Not checked: sparkle in motion.
+
+### v1.254 · A mix of wall stones (W2)
+- Claude's picks: shares 0.5 / 0.3 / 0.2; the third stone stone_wall_04 (CC0, Poly Haven). Ask Adam which to keep.

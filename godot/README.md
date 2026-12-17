@@ -4841,3 +4841,14 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
 - **Switch:** Test tools "Stone walls: bumps"; flags `--stonebumps` / `--nostonebumps`; `data/look.json` `w1`.
 - **Picture** (PC renderer, 13:00; left before, right after; the bottom row is a close crop):
   `docs/progress/cala-look-game/w1-stone.jpg`. Sparkle while the camera moves can only be judged on Adam's PC.
+
+## v1.254 · A mix of wall stones (17 Dec 2026; roofs and shadows plan W2)
+- **What:** each bare stone house takes one of three stones, always in its own island's colour (each picture is brought
+  to the island stone's brightness and tinted by `Origins.tint` as before), and keeps it (chosen from the house's own
+  height, base and colour, so it never changes): the present stone, also the country cottage's (half the houses),
+  `wall_stone_c` (three in ten) and, in place of `rock_face_03` (too rough for a wall, the report said), the calmer
+  **stone_wall_04** from Poly Haven (**CC0**; two in ten). `data/look.json` `w2`.
+- **Switch:** Test tools "Stone walls: mix"; flags `--stonemix` / `--nostonemix`.
+- **Picture:** `docs/progress/cala-look-game/w2-stone-mix.jpg` (PC renderer, 13:00; left before, right after). In the
+  scripted town only two houses are bare stone, so the mix shows little; it still reads as one town.
+- **Question for Adam:** which stones to keep: all three, or only the first two?

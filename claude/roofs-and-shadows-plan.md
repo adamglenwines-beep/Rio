@@ -196,7 +196,7 @@ terraces stay as they are, since those stone changes are still parked.
   - It must look right with E1's roof edge shade and S1's darker shade: no wall goes black. Check for sparkle while the camera moves.
   - *Done when* before and after pictures of level 1 houses, close up and at 80 m, in sun and in shade, look less like a flat print.
 
-- [ ] **W2 · A mix of wall stones**
+- [x] v1.254 **W2 · A mix of wall stones**
   - Each bare stone house takes one of three stones, always in its own island's colour (`Origins.tint`). A house keeps its stone for good.
   - Two are settled (Claude's pick): the present one, which is also the country cottage's wall stone he likes best, so use it most; and `wall_stone_c`.
   - The report found the third, `rock_face_03`, too rough for a wall. Try one calmer CC0 stone in its place, note the licence, and use
