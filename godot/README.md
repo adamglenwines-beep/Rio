@@ -4924,3 +4924,10 @@ With "New time" on:
   at most 40); any live food can be shown on the map (F1 will let a right-click pick it).
 - **Checks:** every crate of every food counted over 30 sunrises in the test towns and the scripted game; L6 10-day game
   (two towns): 96 of 97 fed. Times in PROGRESS.md.
+
+## v1.260 · New time: food variety for levels 2 and up (17 Dec 2026; plan T6; switched off)
+- With "New time" on, a level 2 family's "two kinds of food" means 2 different kinds eaten over its last 2 sunrises, and
+  level 3 and up's "three kinds" 3 kinds over its last 3 (`plot_field.gd`, from the larder's short record of what was
+  eaten, `LiveFish ... ate_log`, `time.json` `variety_keep` 3). Still 1 crate a sunrise at every level. At sunrise a
+  family eats from its larder the kind its variety needs most.
+- In this build too (F1's code, switched in with the next versions): a right-click on a food in the top bar's food panel.

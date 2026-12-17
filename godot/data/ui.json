@@ -207,6 +207,8 @@
   "on": true,
   "food_about": "Live goods L1b (v1.219): the food panel: Food, how many families have every food their level asks for and how many need some (in red; left out at 0), then each food as its picture and the number the town has now, in food_cols columns, pictures food_icon pixels. A food shows once any of the player's towns has made it or brought it in (saved), at 0 too.",
   "food_cols": 2,
+  "food_pick": "Right-click a food to show it on the map (again to stop).",
+  "food_pick_about": "F1 (roofs and shadows run): each food's picture and number in the food panel takes a right-click and shows that food on the map; a second right-click stops. The tracked one is marked. Right-clicking the food heading itself still shows fish.",
   "food_icon": 34,
   "left": ["families", "room", "porters", "mules", "boats", "approval", "water", "food", "fuel", "faith"],
   "right": ["coin", "stone", "wood", "lime", "tiles", "stuck"],

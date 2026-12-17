@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.259 · New time: every food carried live (switched off)"
+const VERSION := "v1.260 · New time: food variety for levels 2 and up (switched off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -651,7 +651,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1913,6 +1913,9 @@ func _ready() -> void:
 			fw.close()
 			print("Sea rocks written: %d" % rl.size())
 			get_tree().quit()
+		if arg == "--foodpicktest" and field and not Engine.has_meta("f1"):   # F1 (roofs run): with --freshstart, under xvfb: right-click each food in the food panel
+			Engine.set_meta("f1", true)
+			_food_pick_test()
 		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
 			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back
@@ -9066,6 +9069,49 @@ func _oldroute_test() -> void:
 ## Plan H1: the pier rules in the real game with no window (--freshstart --pierrules): a pier from a gentle
 ## shore, a T and an L from it, by the rules; then the game is saved and read back, and the piers must be there
 ## as they were.
+## F1 test: the food panel of the top bar opened by moving the mouse onto the food item, then each food's picture
+## right-clicked: that food must be tracked; right-clicked again: nothing tracked. Input events only.
+func _food_pick_test() -> void:
+	for fr in 20:
+		await get_tree().process_frame
+	var ui = field.game_ui
+	var item: Button = ui.bar_items.get("food", null)
+	if item == null:
+		print("F1 test: FAIL: no food item on the top bar")
+		get_tree().quit()
+		return
+	var out := []
+	var ok := true
+	var at := item.get_global_rect().get_center()
+	await _in_move(at)
+	for fr in 40:
+		await get_tree().process_frame
+	var cells: Array = ui.hover_box.find_children("Food_*", "", true, false)
+	var hint = ui.hover_box.find_child("FoodPickHint", true, false)
+	out.append("panel open %s, %d foods in it, hint line %s" % [str(ui.hover_panel.visible), cells.size(), "'%s'" % hint.text if hint else "MISSING"])
+	ok = ok and ui.hover_panel.visible and not cells.is_empty() and hint != null
+	for cell in cells:
+		var key := str(cell.name).trim_prefix("Food_")
+		if not Track.can(key):
+			out.append("%s: cannot be tracked (skipped)" % key)
+			continue
+		var c: Vector2 = (cell as Control).get_global_rect().get_center()
+		await _in_move(c)
+		await _in_click(c, MOUSE_BUTTON_RIGHT)
+		var t1 := Track.good
+		var marked := false
+		var tm = cell.get_node_or_null("Tracked")
+		marked = tm != null and tm.visible
+		var banner: String = ui.track_banner.text if ui.track_banner and ui.track_banner.visible else ""
+		await _in_click(c, MOUSE_BUTTON_RIGHT)
+		var t2 := Track.good
+		var still_open: bool = ui.hover_panel.visible
+		out.append("%s: right-click tracks '%s' (marked %s, banner '%s'); again: '%s'; panel still open %s" % [key, t1, str(marked), banner, t2, str(still_open)])
+		ok = ok and t1 == key and t2 == "" and marked and banner != ""
+	print("F1 test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
+	get_tree().quit()
+
+
 ## K1 test (with --play --island --sea1 --searocks): finds the biggest group of sea rocks at Cala, puts a pier from
 ## the shore through it and a breakwall across it (as services, past the build rules), and checks that rocks stay
 ## round them, none comes through a deck or a wall's top, none stands where a boat ties up, that a boat's course

@@ -4565,3 +4565,15 @@ Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" abov
   mixed: families by how many kinds they ate over their last 3 sunrises: { 2: 14, 3: 5, 1: 11 }
 | mixed (+60 m piers) | 32 | 900 of 960 | 90 | 0 | 0 | 07:07 | { "p1": 2.75, "p2": 1.0 } | 18 | 9.14 | yes |
 - Most loads out at once in the L6 game: 74 (all foods); drawn as one MultiMesh, badges capped at 40.
+
+### v1.260 · New time: food variety (T6; switch off)
+- **Families at each level** (the L6 game: the scripted fresh start, then 30 days):
+  - the old time (`--l6test`, day 141): L1 30, L2 10, L3 45, L4 8, L5 5;
+  - the new time on (`--newtime --l6test`, day 152): L1 28, L2 16, L3 45, L4 8; no level 5.
+  - Over the 30 days themselves, with the new time, no level sank at all (the same counts at the start and the end).
+- **The one difference: no level 5 with the new time.** The fresh start reached one house at level 5 with the old time
+  (5 families) and none with the new (the town levels at the end of the fresh start: old 23 / 18 / 3 / 1 houses at level
+  2+ / 3+ / 4+ / 5; new 25 / 17 / 2 / 0). Level 4 and 5 ask for three kinds over three sunrises, and with one crate a
+  sunrise only families near stalls of three foods manage it every sunrise. That is the rule as agreed; Adam may judge it
+  too hard (question 3 in the handoff). Within Claude's bar ("no level sinks by more than one step without a reason
+  found"): L5 drops one step to L4 with the reason above.

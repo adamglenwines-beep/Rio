@@ -299,7 +299,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - *Done when* every crate of every food is counted over 30 sunrises, the six towns are still fed, the end-of-day and road times are within
     10% of T4, and right-clicking a food (F1 later) has live loads to show.
 
-- [ ] **T6 · Food variety for levels 2 and up** (switch off)
+- [x] v1.260 **T6 · Food variety for levels 2 and up** (switch off)
   - With the switch on, `food2` = 2 different kinds eaten over the family's last 2 sunrises, `food3` = 3 kinds over the last 3. The larder keeps
     a short record of what was eaten. Still 1 crate a sunrise at every level.
   - *Done when* families at each level on day 130 are reported off and on, and no level sinks by more than one step in the L6 game without a

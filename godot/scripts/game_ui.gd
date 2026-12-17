@@ -1373,6 +1373,14 @@ func bar_lines(id: String) -> Array:
 	return lines
 
 
+## F1: the food panel's marks follow what is tracked.
+func _food_marks() -> void:
+	for cell in hover_box.find_children("Food_*", "", true, false):
+		var tm := cell.get_node_or_null("Tracked")
+		if tm:
+			tm.visible = Track.good == str(cell.name).trim_prefix("Food_")
+
+
 func _bar_fill_hover(id: String) -> void:
 	for ch in hover_box.get_children():
 		hover_box.remove_child(ch)
@@ -1408,8 +1416,28 @@ func _bar_fill_hover(id: String) -> void:
 				num.mouse_filter = Control.MOUSE_FILTER_PASS
 				num.custom_minimum_size = Vector2(44, 0)
 				cell.add_child(num)
+				var gk := str(g.key)                             # F1: a right-click shows this food on the map
+				if Track.can(gk):
+					cell.gui_input.connect(func(e: InputEvent):
+						if e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+							Track.toggle(gk)
+							_track_show()
+							_food_marks())
+					var tm := ColorRect.new()                      # the tracked one is marked, as on the bar
+					tm.name = "Tracked"
+					tm.color = col("good")
+					tm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					tm.custom_minimum_size = Vector2(4, isz)
+					tm.visible = Track.good == gk
+					cell.add_child(tm)
 				grid.add_child(cell)
 			hover_box.add_child(grid)
+			var hint := style_label(Label.new(), "quiet")      # F1: say so
+			hint.name = "FoodPickHint"
+			hint.text = str(TownBar.cfg.get("food_pick", "Right-click a food to show it on the map."))
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			hint.custom_minimum_size = Vector2(w, 0)
+			hover_box.add_child(hint)
 			n += 1
 			continue
 		if l.has("at") or l.has("open"):
