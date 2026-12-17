@@ -17,6 +17,8 @@ them in the handoff. Live when this was written: v1.241. Fetch first and build o
 - **Three small jobs from the graphics report** (17 Dec, evening): soft dark edges in corners, bumps and damp on stone houses, and a mix of wall
   stones. This lifts his earlier "stone is parked" for house walls only.
 - **Right-clicking a food shows that food on the map** (17 Dec, evening), as the last job but one.
+- **A new way for time to work** (17 Dec, evening, chunks T0 to T8; agreed in a chat that night). One sunrise counts as a week; food comes
+  in crates; people walk at a believable speed; the daily rhythm stays on screen. All behind one switch until tested. Details in the T section.
 - The roofs' colour is **noted for later, not for this run** (see "Noted, not to be done yet").
 
 Target picture: `docs/reference/cala-roof-target.jpg`. Mock-up pictures: `docs/progress/roofs/mockup-high.jpg`, `-mid.jpg`,
@@ -36,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. F1 right-click a food (**last but one**). V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -201,6 +203,123 @@ terraces stay as they are, since those stone changes are still parked.
     only the two if it doesn't look right.
   - *Done when* a picture of a level 1 street shows the mix and it still looks like one town. Ask Adam which stones to keep.
 
+**T0 to T8: how time works** (Adam, 17 Dec, evening; he took all of Claude's recommendations from a chat that night). Do these after W2 and
+before F1, in this order. Read first: `godot/data/live_fish.json`, `coin.json` (`rent.every_seconds`, `day`), `trades.json`, `households.json`,
+`trade_post.json`, `godot/scripts/live_fish.gd`, `live_tick` and `_play_tick` in `plot_field.gd`, `claude/live-goods-plan.md`,
+`claude/handoff-2026-12-16-live-goods-run.md`, `claude/next-roadmap-discussion-2026-12-14.md` (later ideas: do not block them) and
+`docs/progress/pc-speed/report.md` on branch `pc-speed`.
+
+**Why.** Carriers walk 2,400 effort a game hour (`live_fish.json speed`). A game hour is 16.5 real seconds by day and about 2 by night
+(`coin.json`: 210 s a day, `night_from` 0.88), so people move about 145 m a second by day and 8.4 times faster at night. That speed exists only
+so fish can get from the boat to the 19:00 meal within one short day.
+
+**What was agreed (the whole idea, in one place):**
+1. One sunrise to sunrise on screen (still 210 s at normal speed) counts as **a week** in the rules. Counts that run by the day keep their numbers.
+2. One food icon is **a crate that feeds one family for that week**. Every family eats **1 crate a sunrise, at every level**.
+3. **Variety, not volume:** level 2 needs 2 different kinds over its last 2 sunrises; level 3 and up need 3 kinds over their last 3.
+4. **No 19:00 meal.** Families eat at sunrise from the larder. The larder holds 2 crates: this sunrise's and **a spare**.
+5. People walk at **a believable speed, per real second**, the same by day and by night. A trip can carry on into the next sunrise.
+6. **Nobody starts a new trip after dusk.** A trip under way finishes. The town goes home at dusk; at night only anchovy boats move, lamps lit.
+7. Fishing boats **land 9:00 to 10:30** (they go out at dawn, 07:00).
+8. The top bar shows **"early June" / "late June"**, not a date. 4 sunrises a month, 2 to each half.
+9. Unsold fresh food spoils at the end of the sunrise after it lands or is made. In the larder it is eaten, not spoiled.
+10. **All foods**, not only fish: fish, anchovies, tuna, shellfish, lemons, bread and salted fish (the goods with `need: food` in `trades.json`).
+11. Spreading the end-of-day work: **measure first, then decide** (T8).
+
+**Rules for the T chunks:**
+- **One switch for the lot:** "New time" in Test tools, `godot/data/time.json` (`on`), flags `--newtime` / `--nonewtime`. It stays **off** until
+  T7's checks pass. Off = the game exactly as before T1, every old test passing.
+- Every number in `time.json` (or the file it belongs to): speeds, landing hours, larder size, variety sunrises, spoiling, calendar words.
+- **Do not touch:** the reach limits in `households.json` (how far food may be), the plot planner, roofs and every look chunk above, boat routes,
+  voyages and the trade post (beyond what T5 says), stone, wood, cloth and pottery (they stay on the daily sum and the daily carrying
+  allowance), the arrival clock (real seconds), rent and upkeep amounts, the 210 s day, night lights and anchovy boats' look, the block people.
+- **The end of a sunrise must not get slower.** Each chunk runs `--speedtest` on the day-100 save (two and three towns) and puts the table in
+  `PROGRESS.md`. If a chunk adds more than 10% to an ordinary end of day, or to finishing a road, make it cheaper before going on. On Adam's PC
+  multiply cloud times by about 3.6 (his save at v1.235: 7.2 s; the cloud at v1.237: 2.0 s).
+- Trips are 30 to 40 times longer, so **many more loads are on the road at once**. Report the most loads out at once and the badges drawn.
+  His graphics card is the slow part: draw loads cheaply (one MultiMesh, as `movers_view.gd`), never a node with a label per load.
+- Up to three real tries a chunk, as in "Running unattended". If a chunk cannot be made to work, keep the switch off and say so.
+
+- [ ] **T0 · Measure the game as it is now**
+  - Before changing anything, on the newest `godot-v1`: `--speedtest` on the day-100 save (two and three towns), and the L6 30-day game
+    (`claude/handoff-2026-12-16-live-goods-run.md`: fed, hungry, fish spoiled, approval, coin, first fish on a stall, a game step, end of day, most
+    loads out at once, every fish counted). Also: families at each level on day 130, and frames' triangles at town view.
+  - Add **three test towns** to the scripted game, for T3 onwards (Claude's pick for the layouts, inside the game's reach limits):
+    a small flat town (20 families, stall by the harbour, no store house); a big spread-out town (60 families, 2 store houses, 3 stalls up to 150
+    effort from them, 2 mules, 1 cart, 2 porters); a hilly town (30 families, store house at the harbour, stall 12 m up the hill, steps, 1 mule,
+    2 porters). Each **also with piers 60 m longer** (the sea near Cala may get wider shallows). Run all six with live fish as it is now.
+  - No version is published for T0. Write the tables in `PROGRESS.md` as "T0, before".
+  - *Done when* the tables are there and the six towns run.
+
+- [ ] **T1 · Walking per real second** (new time switch, off)
+  - With the switch on, a trip of E effort takes E ÷ speed real seconds at normal speed, whatever the hour; game speed (fast) scales it as it
+    scales the clock. Start: person 4, mule 4.3, cart 5 effort a second (Claude's pick: the old ratios; about 3 times a real walk). The pictures
+    (Movers, load badges, arrows' green/yellow/red) must match the rules.
+  - Live fish keeps its 5-minute steps; trips just get their arrival times from real seconds. Mend anything that assumed a trip ends the same day
+    (the L6 fault: carriers kept times across the turn of the day and stayed "busy" all the next day).
+  - *Done when* a test sends the same trip at 10:00 and at 22:00 and both take the same real seconds; with the switch off every old test passes.
+
+- [ ] **T2 · The day's rhythm and the larder** (fish only, switch off)
+  - Boats land 9:00 to 10:30, spread over the fishing houses (`home_from`, `home_to`; drop `out_h`, never used). Anchovy boats keep their night trip.
+  - No new trip of any kind starts after dusk (`coin.json dusk_hour`) or before dawn; trips under way finish.
+  - No meal hour. At sunrise each family eats 1 crate from its larder. Larder 2 crates. A family that ate its spare shows **"eating the spare"**
+    on its house card and as a mark on the map (yellow), a sunrise before it goes hungry (red). A shopper still on the way home at sunrise counts as home.
+  - Who shops first: families with an empty larder, then those on their spare, then the rest (this replaces `others_from_h`).
+  - Spoiling: fresh food left in a store house or on a stall spoils at the end of the sunrise after it landed (`fresh_days` 1, as now).
+  - *Done when* the L2 to L6 tests pass with the switch off, and with it on every crate is still counted (`balance`) over 30 sunrises.
+
+- [ ] **T3 · Fish at the new speed: test side by side and tune** (switch off)
+  - Run the six T0 towns, the L6 30-day game and the badly laid out town (far store house, no mules, one porter), off and on. For each: fed,
+    eating the spare, hungry, spoiled, first crate on a stall, trips per carrier per sunrise (fisher, shopper, mule, cart), most loads out at once,
+    end of day, a game step.
+  - **What should happen** (Claude's sums on paper, 17 Dec): the small and big towns feed everyone; the hilly town is about 2 crates short until it
+    gets one more porter or a mule; the badly laid out town shows the shortage clearly. Longer piers make trips longer but should not starve a
+    sensible town.
+  - Tune only speeds, load sizes, `wait_h` and landing hours, in that order. Never reach limits.
+  - *Done when* every sensible town is fully fed with the switch on, the bad town shows "eating the spare" before anyone goes hungry, and the
+    table is in `PROGRESS.md`. If a sensible town cannot be fed in three tries, say which leg is the bottleneck and leave the switch off.
+
+- [ ] **T4 · A sunrise is a week: the calendar and words** (switch off)
+  - The top bar shows the month half, "early June" or "late June" (Claude's pick: start in early April), 4 sunrises a month. No exact date.
+    Data: `time.json calendar`. No seasons yet, but keep the month where seasons could read it later.
+  - Words that mean a sunrise say "week" with the switch on (rent day becomes rent week, "for 2 days" becomes "for 2 weeks" and so on).
+    Numbers stay: rent and upkeep, production, selling caps, approval's 2 low sunrises, the trading ship every 2, boatyard 2/4/6, building works 1,
+    boat routes and voyages 1 to 2, records, autosave.
+  - Keeping: lemons keep 2 sunrises with the switch on (they keep 7 now, which would be 7 weeks; Claude's pick). Salted fish and wood never spoil.
+  - *Done when* a picture of the top bar and of a house card with the switch on is in `docs/progress/time/`, and a test checks the month after 8 sunrises.
+
+- [ ] **T5 · Every food carried live** (switch off)
+  - Anchovies, tuna, shellfish, lemons, bread and salted fish go through the same rules as fish, as crates. Nothing in the rules may say "fish".
+    Where each starts: anchovy boats land by dawn; shellfish gatherers carry from their spot; lemon growers from the terraces; bakers from the oven
+    (how much bread is made stays the daily sum; only its carrying is live); tuna and salted fish from wherever the game puts them in stock now.
+  - **One plan for all foods:** ways are found once per town and shared by every food, never once per food. Finishing a road must not get more
+    than 10% slower than T4.
+  - Families fetch one crate per trip, choosing the kind their variety needs most (T6), else the nearest. Fish taken by boat routes and the
+    trade post: take it from the live stores now, for every food.
+  - *Done when* every crate of every food is counted over 30 sunrises, the six towns are still fed, the end-of-day and road times are within
+    10% of T4, and right-clicking a food (F1 later) has live loads to show.
+
+- [ ] **T6 · Food variety for levels 2 and up** (switch off)
+  - With the switch on, `food2` = 2 different kinds eaten over the family's last 2 sunrises, `food3` = 3 kinds over the last 3. The larder keeps
+    a short record of what was eaten. Still 1 crate a sunrise at every level.
+  - *Done when* families at each level on day 130 are reported off and on, and no level sinks by more than one step in the L6 game without a
+    reason found (Claude's pick for the bar; report it either way).
+
+- [ ] **T7 · Switch on, or not**
+  - Run everything again: the six towns, the L6 game, the bad town, `--speedtest`. Switch the new time **on** only if every crate is counted, every
+    sensible town is fed, every old test passes with it off, and the end of a sunrise is no slower than T0. Otherwise leave it off and say why.
+  - Update `DESIGN.md` (how time works), `godot/README.md` and the live goods card words.
+  - *Done when* the decision and its table are in `PROGRESS.md`.
+
+- [ ] **T8 · The end-of-sunrise freeze: measure, then decide**
+  - Measure an ordinary end of a sunrise with the new time as T7 left it, on the day-100 save, two and three towns, and on `late.save` from
+    branch `pc-speed` (his own save at day 905) if it loads. Split it into its parts as the pc-speed report did.
+  - **If the families' day part is still over 150 ms in the cloud** (about half a second on his PC): spread it over the night, one town a
+    frame (L in `claude/speed-review.md`). Nothing moves at night now, so the night is the place for it. The order of the night's jobs must not
+    change, and 30 sunrises must give the same result to the last coin and crate as without spreading. Behind its own switch.
+  - Do not cut the work into finer slices than a town in this run. Say what is left and roughly what each town's piece would cost on his PC.
+  - *Done when* the before and after table is in `PROGRESS.md`, with the exact `--speedtest` lines for Adam's PC.
+
 - [ ] **F1 · Right-click a food to show that food on the map** (keep this the last chunk but one, just before V1)
   - Adam: "Show the icon you click on - if right click lemons, it should show lemons - so can right click on food in the hover menu that drops down."
   - Today a right-click on food in the top bar always shows fish (`bar_goods` in the bar's data: food is fish).
@@ -208,8 +327,8 @@ terraces stay as they are, since those stone changes are still parked.
     tracks that food (`Track.toggle`). A second right-click turns it off. The tracked one is marked in the panel, and the banner names it.
   - The panel must stay open long enough to move the mouse into it and click. Put a short line in it saying that you can right-click a food.
   - Right-clicking the food heading itself still shows fish (Claude's pick).
-  - **Only fish is carried live so far.** For the others show what the game knows: who makes it, where it is kept and sold, and how much. Do not make up
-    moving loads. Lemons are the next good he wants carried live, but that waits for the day length decision and is **not in this run**.
+  - **Foods carried live show their moving loads** (after T5, with the new time switched on that is every food). A food still on the daily sum
+    shows what the game knows: who makes it, where it is kept and sold, and how much. Never make up moving loads.
   - *Done when* the click test right-clicks every food in the panel, sees the right good tracked each time, and sees it turn off again.
 
 ### Always the last chunk
@@ -241,10 +360,20 @@ unticked box first.
 ## Not in this run
 The new piazza model, its doors and its fixed harbour places: still on the test branches. The new sea anywhere but Cala, waves washing in round
 the rocks, and new sparkles on the water. Stone on steps, house bases and
-retaining walls: parked by Adam. Lemons carried live, and anything about the length of a day or walking speed.
+retaining walls: parked by Adam. From the T section: seasons, meat, new preserved foods, proper walking people in the game, stone, wood,
+cloth and pottery carried live, and a longer or shorter day on screen (it stays 210 seconds).
 
 ## End
 Stop when every box is ticked or marked. Write a handoff in `claude/` and update `claude/README.md`: what was done, what got worse, the switches,
 every "Claude's pick", before and after pictures, and these things for Adam to check on his PC: the frames a second with the new roofs on and off,
 whether the roofs flicker while the camera moves, the frames a second at Cala with the new sea on and off, and the same
 with the bushes and the soft dark edges on and off. None of these can be checked in the cloud.
+
+For the T section the handoff also gives: the T0 and T8 tables side by side; the three test towns' results; every "Claude's pick"; whether the
+new time switch ended on or off and why; the exact `--speedtest` lines for his PC (with "run it in the game's own window, not F5"); and these
+tick-box questions for Adam:
+1. Does the walking speed look right?  [ ] yes  [ ] too slow  [ ] too fast
+2. Did you notice "eating the spare" in time to fix a shortage?  [ ] yes  [ ] too late  [ ] didn't see it
+3. Does the food variety rule feel fair for moving up a level?  [ ] yes  [ ] too hard  [ ] too easy
+4. Is "early June / late June" right in the top bar?  [ ] yes  [ ] change: ____
+5. Is the end of a week still a freeze on your PC?  [ ] no  [ ] short  [ ] still long: ____ seconds
