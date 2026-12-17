@@ -67,15 +67,16 @@ func _shot(name: String) -> void:
 
 func _go() -> void:
 	await process_frame
-	var v := _villager(Vector3.ZERO, PI + 0.5)
+	var v := _villager(Vector3.ZERO, 0.5)
 	var door: Node3D = (load("res://kit/base_door.glb") as PackedScene).instantiate()
 	door.position = Vector3(1.6, 0, -0.4)
 	root3.add_child(door)
 	var ap := _anim(v)
 	var names: Array = ap.get_animation_list() if ap else []
 	print("V1: animations ", names)
-	if ap and not names.is_empty():
-		ap.play(names[0])
+	var walk: String = "Walk" if names.has("Walk") else (names[0] if not names.is_empty() else "")
+	if ap and walk != "":
+		ap.play(walk)
 		ap.seek(0.0, true)
 		ap.pause()
 	cam.fov = 40
@@ -89,8 +90,8 @@ func _go() -> void:
 	cam.fov = 35
 	v.rotation.y = PI * 0.5
 	cam.look_at_from_position(Vector3(0.0, 1.0, 3.6), Vector3(0, 0.9, 0))
-	if ap and not names.is_empty():
-		var length: float = ap.get_animation(names[0]).length
+	if ap and walk != "":
+		var length: float = ap.get_animation(walk).length
 		for k in 8:
 			ap.seek(length * k / 8.0, true)
 			await _shot("v1_walk_%d" % k)

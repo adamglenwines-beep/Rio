@@ -4651,3 +4651,14 @@ on their plots (before) about 30 ms.
   close up; for crowds the usual answers are fewer bones, one shared animation clock, Godot's visibility range swapping to
   the block people beyond about 60 m, or baking the walk into a texture (vertex animation) so a MultiMesh can draw them.
   Not measured on his PC.
+
+### V1, second try: the library's walk (18 Dec 2026, after the run; Adam supplied the two zips)
+- `tools/kit/people/villager_ual.py` builds the same fisherman on the **Universal Animation Library's own skeleton**
+  (Quaternius, **CC0**, from `UAL1_Standard.glb` in Adam's zip; the zips are not in the repo), modelled in its T-pose and
+  scaled to 1.70 m. So every animation of the library fits him. Kept in the file: Walk, Walk_Formal, Idle, Idle_Talking,
+  Sitting_Idle, PickUp_Table, Push. **1,364 triangles, one material, 65 bones** (the library's, fingers included).
+- `godot/kit/people/test/villager.glb` is now this one; the hand-made walk (`villager.py`) is kept for comparison.
+- Pictures redone: `docs/progress/people/v1-villager.jpg` (close up, by the door, from the game's height, 8 stills of
+  the library's walk). Note: Godot drops "_Loop" from the names on import and marks those animations as looping.
+- With a hundred on screen: 65 bones each is heavier than the hand-made rig's 16; for crowds the fingers could be left
+  out or a lighter rig used. Not measured on Adam's PC.
