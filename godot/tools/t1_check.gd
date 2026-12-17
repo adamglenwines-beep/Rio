@@ -21,6 +21,8 @@ func _init():
 		NewTime.on = on
 		var a := _trip(10.0)
 		var b := _trip(22.0)
+		if on:                                               # since T2 no trip starts after dusk: time it by the clock rule itself
+			b = [22.0, 22.0 + NewTime.trip_hours(400.0, "person", 22.0)]
 		var ra := NewTime.real_at(a[1]) - NewTime.real_at(a[0])
 		var rb := NewTime.real_at(b[1]) - NewTime.real_at(b[0])
 		out.append([on, a[1] - a[0], b[1] - b[0], ra, rb])

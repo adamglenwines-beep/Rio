@@ -1,5 +1,5 @@
 {
- "about": "New time (roofs and shadows run, T0 to T8, 17 Dec 2026; agreed with Adam in a chat that night). on = false: the game exactly as before. The switch for the whole T section: Test tools 'New time'; flags --newtime / --nonewtime. One sunrise to sunrise on screen (still 210 s at normal speed) counts as a week in the rules. speed: how far people, mules and carts walk, in effort a REAL second at normal speed, the same by day and by night (Claude's pick: the old ratios, about three times a real walk); game speed (fast) scales it as it scales the clock. T2: no meal hour: at sunrise each family eats 1 crate from its larder, which holds `larder` (this sunrise's and a spare). No new trip of any kind starts after dusk (coin.json dusk_hour) or before dawn; a trip under way finishes. Who shops first: an empty larder, then those on their spare, then the rest.",
+ "about": "New time (roofs and shadows run, T0 to T8, 17 Dec 2026; agreed with Adam in a chat that night). on = false: the game exactly as before. The switch for the whole T section: Test tools 'New time'; flags --newtime / --nonewtime. One sunrise to sunrise on screen (still 210 s at normal speed) counts as a week in the rules. speed: how far people, mules and carts walk, in effort a REAL second at normal speed, the same by day and by night (Claude's pick: the old ratios, about three times a real walk); game speed (fast) scales it as it scales the clock. T2: no meal hour: at sunrise each family eats 1 crate from its larder, which holds `larder` (this sunrise's and a spare). No new trip of any kind starts after dusk (coin.json dusk_hour) or before dawn; a trip under way finishes. Who shops first: an empty larder, then those on their spare, then the rest. T5: every food in `foods` is carried live as crates (the goods with need food in trades.json).",
  "on": false,
  "speed": {
   "person": 4.0,
@@ -67,5 +67,24 @@
     "Weekly"
    ]
   ]
- }
+ },
+ "foods": [
+  "fish",
+  "anchovies",
+  "tuna",
+  "shellfish",
+  "lemons",
+  "bread",
+  "salted_fish"
+ ],
+ "ready_at": {
+  "about": "T5: the hour each food is ready where it is made (fish lands 9:00 to 10:30 as `landing`). Anchovy boats land by dawn; shellfish gatherers, lemon growers and bakers carry from their spot. Claude's picks.",
+  "anchovies": 6.5,
+  "tuna": 9.0,
+  "shellfish": 9.0,
+  "lemons": 9.5,
+  "bread": 7.5,
+  "salted_fish": 8.0
+ },
+ "variety_keep": 3
 }

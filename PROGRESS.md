@@ -4509,3 +4509,29 @@ the L6 game from T2 on (`_l6_line`); at the end of the fresh start: Porto Vecchi
 - "Eating the spare" is common in the test towns because their catch exactly equals their families: a family that once
   missed a crate never rebuilds its spare. That is what the mark should say (no buffer left), but in a real town with
   a little surplus it will be rarer. To judge in play.
+
+### v1.257 · New time: fish tested side by side and tuned (T3; switch off)
+Test towns, the new time ON (rules alone, 30 sunrises; compare "T0, before" above, the new time off):
+
+| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |
+|---|---|---|---|---|---|---|---|---|---|---|
+| small | 20 | 600 of 600 | 0 | 0 | 0 | 09:50 | { "p1": 2.0, "p2": 1.0 } | 16 | 30.87 | yes |
+| small (+60 m piers) | 20 | 600 of 600 | 0 | 0 | 0 | 10:45 | { "p1": 2.0, "p2": 1.0 } | 13 | 37.71 | yes |
+| big | 60 | 1800 of 1800 | 654 | 0 | 0 | 07:15 | { "p1": 2.0, "cart": 3.0, "mule": 2.0, "porter": 1.03, "p2": 0.98 } | 36 | 143.31 | yes |
+| big (+60 m piers) | 60 | 1800 of 1800 | 756 | 0 | 0 | 07:17 | { "p1": 2.0, "cart": 4.0, "mule": 2.48, "porter": 2.0, "p2": 0.98 } | 41 | 145.83 | yes |
+| hilly | 30 | 900 of 900 | 296 | 0 | 0 | 07:16 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.99 } | 14 | 58.44 | yes |
+| hilly (+60 m piers) | 30 | 900 of 900 | 360 | 0 | 0 | 07:18 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.98 } | 15 | 53.20 | yes |
+| bad | 25 | 215 of 750 | 65 | 535 | 520 | 17:04 | { "p1": 1.03, "porter": 1.0, "p2": 0.15 } | 8 | 63.73 | yes |
+| mixed | 32 | 900 of 960 | 90 | 0 | 0 | 07:07 | { "p1": 2.75, "p2": 1.0 } | 21 | 80.96 | yes |
+| mixed (+60 m piers) | 32 | 900 of 960 | 90 | 0 | 0 | 07:07 | { "p1": 2.75, "p2": 1.0 } | 19 | 74.89 | yes |
+
+- What happened against Claude's sums on paper: the small and big towns feed everyone (yes); the hilly town was expected
+  to be about 2 crates short until it gets one more porter or a mule: it is fed, but a third of its family-days are on
+  the spare (no buffer); the badly laid out town shows the shortage clearly (215 of 750 fed, 65 family-days on the spare
+  first). Longer piers do not starve a sensible town.
+- Two mends were needed (README v1.257); nothing was tuned in speeds, loads, wait_h or landing hours.
+- **L6 30-day game, two towns** (`--newtime --l6test`), live fish on: fed 96 of 98, hungry 2 (the second town's fish is
+  two crates short; its shellfish fed them on the daily sum), 0 spoiled, approval 84, coin 3370, a frame's game step
+  1.50 ms (0.64 with the old time), the end of day 785 ms (709 with the old time: +11%), most loads out at once 10 (4
+  before), every fish counted. Families at each level on day 144: L1 29, L2 14, L3 42, L4 8, L5 5 (the same as off).
+- The end of day is about 10% slower; to be looked at again in T8.

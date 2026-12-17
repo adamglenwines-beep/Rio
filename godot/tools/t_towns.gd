@@ -48,6 +48,18 @@ func _town(kind: String, pier_extra: float) -> Dictionary:
 				P.landings.append({"house": "f%d" % i, "at": Vector2.ZERO, "n": 4, "own": ["f%d/0" % i], "to": "store:0", "eff": 380.0 + pier_extra + rng.randf_range(0, 40), "hour": 0.0})
 			P.links = [{"from": "store:0", "to": "stall:0", "eff": 320.0, "cart": false}]
 			P.carriers = {"porter": 1}
+	if kind == "mixed":                                        # T5: 30 families, three foods: fish, bread and lemons, a stall each
+		P.places = ["stall:0", "stall:1", "stall:2"]
+		for i in 2:
+			P.landings.append({"house": "f%d" % i, "at": Vector2.ZERO, "n": 4, "own": ["f%d/0" % i], "to": "stall:0", "eff": 50.0 + pier_extra, "hour": 0.0})
+		P.landings.append({"house": "baker#bread", "at": Vector2.ZERO, "n": 11, "own": [], "to": "stall:1", "eff": 40.0, "hour": 7.5, "good": "bread"})
+		P.landings.append({"house": "grower#lemons", "at": Vector2.ZERO, "n": 9, "own": [], "to": "stall:2", "eff": 120.0, "hour": 9.5, "good": "lemons"})
+		P.carriers = {"porter": 0}
+		for i in 28:
+			P.shoppers.append({"fam": "h%d/0" % i, "stall": "stall:0", "eff": 60.0, "first": true,
+				"options": [{"stall": "stall:0", "eff": rng.randf_range(40.0, 160.0), "good": "fish"}, {"stall": "stall:1", "eff": rng.randf_range(40.0, 160.0), "good": "bread"},
+					{"stall": "stall:2", "eff": rng.randf_range(40.0, 160.0), "good": "lemons"}]})
+		return P
 	var fam_total := 0
 	for L in P.landings:
 		fam_total += int(L.n)
@@ -66,7 +78,8 @@ func _run(kind: String, pier_extra: float) -> Dictionary:
 	var h_from := float(NewTime.cfg.landing.from) if NewTime.on else float(LiveFish.cfg.home_from)
 	var h_to := float(NewTime.cfg.landing.to) if NewTime.on else float(LiveFish.cfg.home_to)
 	for i in P.landings.size():
-		P.landings[i].hour = h_from + (h_to - h_from) * float(i) / maxf(1.0, P.landings.size() - 1.0)
+		if not P.landings[i].has("good"):
+			P.landings[i].hour = h_from + (h_to - h_from) * float(i) / maxf(1.0, P.landings.size() - 1.0)
 	var T := LiveFish.blank(1)
 	var fams: int = P.shoppers.size() + P.landings.size()
 	var r := {"fed": 0, "spare": 0, "hungry": 0, "spoiled": 0, "first_stall": [], "most_loads": 0, "trips": {}, "days": 30, "families": fams}
@@ -104,6 +117,17 @@ func _run(kind: String, pier_extra: float) -> Dictionary:
 			r.fed += (T.fed as Dictionary).size()
 			r.hungry += fams - (T.fed as Dictionary).size()
 	r.spoiled = int(T.count.spoiled)
+	if kind == "mixed":
+		var kinds := {}
+		for f in T.get("ate_log", {}):
+			var lg: Array = T.ate_log[f]
+			var u := {}
+			for g in lg:
+				u[g] = true
+			kinds[u.size()] = int(kinds.get(u.size(), 0)) + 1
+		for f in ["h0/0", "h1/0", "h5/0", "h9/0"]:
+			print("   ", f, " ate ", T.ate_log.get(f, []), " larder ", T.larder.get(f, []))
+		print("  mixed: families by how many kinds they ate over their last 3 sunrises: ", kinds)
 	if "--why" in OS.get_cmdline_user_args():
 		print("  ", kind, " spoiled at ", T.get("spoiled_at", {}), "; held now ", LiveFish.where(T))
 	r.balance = LiveFish.balance(T).ok
@@ -125,7 +149,7 @@ func _init():
 		NewTime.on = true
 	print("| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |")
 	print("|---|---|---|---|---|---|---|---|---|---|---|")
-	for kind in ["small", "big", "hilly", "bad"]:
+	for kind in ["small", "big", "hilly", "bad"] + (["mixed"] if NewTime.on else []):
 		for extra in ([0.0, 60.0] if kind != "bad" else [0.0]):
 			var r := _run(kind, extra)
 			var fs: Array = r.first_stall

@@ -9017,11 +9017,23 @@ func _live_join(tid: int, w: Dictionary) -> void:
 	var fed: Dictionary = LiveFish.fed(T) if not T.is_empty() else {}
 	w["fish_sum"] = (w.had.get("fish", {}) as Dictionary).duplicate()   # L6: whom the daily sum would have given fish: they shop first
 	w.had["fish"] = {}
-	for fk in fed:
-		w.had.fish[str(fk)] = str(LiveFish.cfg.words.get("source", "fish from the larder"))
+	if NewTime.on:                                            # T5: every food is live: what each family ate at sunrise
+		var ate: Dictionary = T.get("ate_food", {}) if not T.is_empty() else {}
+		for g in NewTime.cfg.get("foods", []):
+			w.had[str(g)] = {}
+		for fk in fed:
+			var g := str(ate.get(fk, "fish"))
+			if not w.had.has(g):
+				w.had[g] = {}
+			w.had[g][str(fk)] = str(LiveFish.cfg.words.get("source", "fish from the larder")).replace("fish", Trades.cfg.goods.get(g, {}).get("name", g) if Trades.cfg.goods.get(g, {}) is Dictionary else g)
+	else:
+		for fk in fed:
+			w.had.fish[str(fk)] = str(LiveFish.cfg.words.get("source", "fish from the larder"))
 	var food := {}
-	for fk in fed:
-		food[str(fk)] = w.had.fish[str(fk)]
+	for g0 in w.had:
+		for fk in w.had[g0]:
+			if fed.has(fk) and (g0 == "fish" or NewTime.on):
+				food[str(fk)] = w.had[g0][fk]
 	for g in w.had:
 		if str(g) == "fish" or str(Trades.cfg.goods.get(g, {}).get("need", "")) != "food":
 			continue
@@ -9132,9 +9144,106 @@ func live_plan(tid: int) -> Dictionary:
 		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
+	if NewTime.on:                                            # T5: every food carried live, as crates, by the same rules
+		_live_plan_foods(tid, w, plan, idx, key_of, at_key, at_of, eff)
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
 	return plan
+
+
+var _way_cache := {}                         # T5: effort between two spots, found once and shared by every food
+var _way_sig := ""
+
+## T5: the foods other than fish join the live plan: where each is made (its maker's house) and the hour it is ready,
+## its stalls and the store houses that send to them; and each family's choices: the nearest stall of every food in
+## reach. The way between two spots is worked out once per town and kept while the lanes stay the same.
+func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary, at_of: Dictionary, eff: Callable) -> void:
+	var sig := "%d/%s" % [plots.paths.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	if sig != _way_sig:
+		_way_sig = sig
+		_way_cache = {}
+	var way := func(a: Vector2, b: Vector2) -> float:
+		var k := "%d,%d>%d,%d" % [int(a.x), int(a.y), int(b.x), int(b.y)]
+		if not _way_cache.has(k):
+			_way_cache[k] = eff.call(a, b)
+		return float(_way_cache[k])
+	var foods: Array = NewTime.cfg.get("foods", ["fish"])
+	var hours: Dictionary = NewTime.cfg.get("ready_at", {})
+	var stalls: Array = w.get("stalls", [])
+	var by_good := {}
+	for st in stalls:
+		var g := str(st.good)
+		if g == "fish" or not foods.has(g) or int(st.service) >= idx.size():
+			continue
+		var k: String = key_of.call("stall", int(st.service))
+		if not plan.places.has(k):
+			plan.places.append(k)
+		at_key[k] = services[idx[int(st.service)]].at
+		if not by_good.has(g):
+			by_good[g] = []
+		if not (by_good[g] as Array).has(k):
+			by_good[g].append(k)
+	for so in w.get("stores", []):
+		if int(so.service) >= idx.size():
+			continue
+		var k: String = key_of.call("store", int(so.service))
+		if not plan.places.has(k):
+			plan.places.append(k)
+		at_key[k] = services[idx[int(so.service)]].at
+		for gk in so.get("gave", {}):
+			var g := str(gk).get_slice("/", 0)
+			var kk := int(str(gk).get_slice("/", 1))
+			if g == "fish" or not foods.has(g) or kk >= stalls.size():
+				continue
+			var sk: String = key_of.call("stall", int(stalls[kk].service))
+			var have := false
+			for li in plan.links:
+				have = have or (str(li.from) == k and str(li.to) == sk)
+			if at_key.has(sk) and not have:
+				plan.links.append({"from": k, "to": sk, "eff": way.call(at_key[k], at_key[sk]), "cart": true})
+	for tr in w.get("trips", []):
+		var g := str(tr.good)
+		if g == "fish" or not foods.has(g) or not at_of.has(str(tr.id)):
+			continue
+		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
+		if not at_key.has(to):
+			continue
+		var hid := str(tr.id)
+		var h0 := float(hours.get(g, 9.0))
+		plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": [], "salted": 0, "to": to, "good": g,
+			"park": "house", "row": 0.0, "eff": way.call(at_of[hid], at_key[to]), "hour": h0 + 0.5 * float(abs(hash(hid)) % 101) / 100.0})
+	# each family's choices: its fish stall (already there) and the nearest stall of every other food in reach
+	var reach := float(Households.cfg.needs.food.reach)
+	var by_fam := {}
+	for S in plan.shoppers:
+		by_fam[str(S.fam)] = S
+		S["options"] = [{"stall": str(S.stall), "eff": float(S.eff), "good": "fish"}]
+	for h in plots.houses:
+		if str(h.get("kind", "")) == "annex" or int(h.get("town", 0)) != tid:
+			continue
+		var hid := house_id(h)
+		var opts := []
+		for g in by_good:
+			var best := ""
+			var be := INF
+			for k in by_good[g]:
+				if (at_key[k] as Vector2).distance_to(h.m) > reach * 1.5:
+					continue
+				var e: float = way.call(h.m, at_key[k])
+				if e < be:
+					be = e
+					best = k
+			if best != "" and be <= reach:
+				opts.append({"stall": best, "eff": be, "good": g})
+		if opts.is_empty():
+			continue
+		for f in int(h.get("families", 1)):
+			var fk := "%s/%d" % [hid, f]
+			if by_fam.has(fk):
+				(by_fam[fk].options as Array).append_array(opts)
+			elif str(h.get("use", "home")) != "fishing":
+				var o0: Dictionary = opts[0]
+				plan.shoppers.append({"fam": fk, "stall": str(o0.stall), "eff": float(o0.eff), "first": true, "options": opts.duplicate()})
 
 
 var live_parking := {}                      # L3: house id -> where its boat parks today {"kind", "at", "eff", "row", "hours"}
@@ -9285,6 +9394,11 @@ func _live_tick(new_day: bool) -> void:
 		var T: Dictionary = LiveFish.towns[tid]
 		if new_day:
 			LiveFish.advance(T, float(Coin.cfg.day.dawn_hour) + 24.0)
+			if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
+				var shp := shipped_today(tid)
+				for g in shp:
+					if (NewTime.cfg.get("foods", []) as Array).has(str(g)) and int(shp[g]) > 0:
+						LiveFish.ship_food(T, str(g), int(shp[g]))
 			LiveFish.new_day(T, Records.today, live_plan(tid))
 		elif sig != _live_sig:
 			LiveFish.set_plan(T, live_plan(tid))

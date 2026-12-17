@@ -76,7 +76,10 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	for key in T.places.keys():                               # fresh until the end of the day after it is landed
 		var keep := []
 		for b in T.places[key]:
-			if int(b[1]) < day - int(cfg.fresh_days):
+			var kd := int(cfg.fresh_days)
+			if NewTime.on:                                    # T5: each food keeps as long as it keeps (salted fish never spoils)
+				kd = Keeping.keeps(food_of(b))
+			if kd >= 0 and int(b[1]) < day - kd:
 				T.count.spoiled = int(T.count.spoiled) + int(b[0])
 				var sk := str(key).get_slice(":", 0)                 # where it spoiled (for the report)
 				var sa: Dictionary = T.get_or_add("spoiled_at", {})
@@ -127,7 +130,7 @@ static func _put(T: Dictionary, key: String, items: Array) -> void:
 	var list: Array = T.places.get(key, [])
 	for b in items:
 		if int(b[0]) > 0:
-			list.append([int(b[0]), int(b[1])])
+			list.append([int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])   # T5: [n, day, food]
 	list.sort_custom(func(a, b): return int(a[1]) < int(b[1]))
 	T.places[key] = list
 
@@ -140,17 +143,35 @@ static func held(T: Dictionary, key: String) -> int:
 
 
 ## Take up to `n`, oldest first. Returns the items taken.
-static func _take(list: Array, n: int) -> Array:
+static func _take(list: Array, n: int, good := "") -> Array:
 	var out := []
-	while n > 0 and not list.is_empty():
-		var b: Array = list[0]
+	var i := 0
+	while n > 0 and i < list.size():
+		var b: Array = list[i]
+		if good != "" and food_of(b) != good:                # T5: only crates of this food
+			i += 1
+			continue
 		var t := mini(n, int(b[0]))
-		out.append([t, int(b[1])])
+		out.append([t, int(b[1])] if b.size() < 3 else [t, int(b[1]), str(b[2])])
 		b[0] = int(b[0]) - t
 		n -= t
 		if int(b[0]) <= 0:
-			list.pop_front()
+			list.remove_at(i)
 	return out
+
+
+## T5: the food of a crate (the old lists hold fish only).
+static func food_of(b: Array) -> String:
+	return str(b[2]) if b.size() >= 3 else "fish"
+
+
+## T5: crates of one food at a place.
+static func held_food(T: Dictionary, key: String, good: String) -> int:
+	var n := 0
+	for b in T.places.get(key, []):
+		if good == "" or food_of(b) == good:
+			n += int(b[0])
+	return n
 
 
 static func _sum(items: Array) -> int:
@@ -188,11 +209,12 @@ static func _step(T: Dictionary, t: float) -> void:
 			continue
 		L["landed"] = true
 		var own: Array = L.get("own", [])
+		var lg := str(L.get("good", "fish"))
 		for f in own:
-			_larder_add(T, str(f), [[1, day]])
+			_larder_add(T, str(f), [[1, day] if lg == "fish" else [1, day, lg]])
 		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
-		_put(T, "land:" + str(L.house), [[int(L.n), day]])
+		_put(T, "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])
 	# 2. loads arrive
 	var still := []
 	for ld in T.loads:
@@ -222,20 +244,56 @@ static func _step(T: Dictionary, t: float) -> void:
 	var shoppers: Array = P.get("shoppers", [])
 	if NewTime.on:                                            # T2: an empty larder first, then those on their spare, then the rest
 		shoppers = shoppers.duplicate()
-		shoppers.sort_custom(func(a, b): return _larder_n(T, str(a.fam)) < _larder_n(T, str(b.fam)))
+		var keys := {}
+		for S0 in shoppers:
+			keys[str(S0.fam)] = _order_key(T, str(S0.fam))
+		shoppers.sort_custom(func(a, b): return int(keys[str(a.fam)]) < int(keys[str(b.fam)]))
+	var empties := {}                                        # T3: families of each stall with an empty larder still to shop today
+	if NewTime.on:
+		for S in shoppers:
+			if not T.shopped.has(str(S.fam)) and _larder_n(T, str(S.fam)) == 0 and not is_inf(float(S.eff)):
+				for o in _options(S):
+					empties[str(o.stall)] = int(empties.get(str(o.stall), 0)) + 1
 	for S in (shoppers if not (NewTime.on and not day_time(t)) else []):
 		var f := str(S.fam)
 		if T.shopped.has(f) or _larder_n(T, f) >= larder_size() or is_inf(float(S.eff)):
 			continue
 		if not NewTime.on and not bool(S.get("first", true)) and t < float(cfg.get("others_from_h", 0.0)):
 			continue                                          # L6: a family with other food waits for what is left over
-		var sk := str(S.stall)
-		if held(T, sk) - int(T.waiting.get(sk, 0)) <= 0:
+		# T5/T6: which stall and food: the kinds its variety needs most first, then the nearest
+		var want: Array = wanted_foods(T, f)
+		var pick = null
+		var pick_rank := 1e9
+		for o in _options(S):
+			var sk := str(o.stall)
+			var g := str(o.get("good", ""))
+			var keep_for := 0
+			if NewTime.on and _larder_n(T, f) > 0:            # T3: a family with a crate at home leaves the stall to empty larders
+				keep_for = int(empties.get(sk, 0))
+			var rk := sk + ("|" + g if g != "" else "")
+			var free := held_food(T, sk, g) - int(T.waiting.get(rk, 0)) - keep_for
+			if g != "":
+				free = mini(free, held(T, sk) - int(T.waiting.get(sk, 0)) - keep_for)
+			if free <= 0:
+				continue
+			var wi := want.find(g)
+			var rank := float(o.eff) + (0.0 if g == "" or wi < 0 else -1e6 + wi * 1e5)
+			if rank < pick_rank:
+				pick_rank = rank
+				pick = o
+		if pick == null:
 			continue                                          # nothing there not spoken for: they wait at home
-		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
+		var sk2 := str(pick.stall)
+		var g2 := str(pick.get("good", ""))
+		if NewTime.on and _larder_n(T, f) == 0:
+			for o in _options(S):
+				empties[str(o.stall)] = maxi(0, int(empties.get(str(o.stall), 0)) - 1)
+		T.waiting[sk2] = int(T.waiting.get(sk2, 0)) + 1         # set aside when they set out
+		if g2 != "":
+			T.waiting[sk2 + "|" + g2] = int(T.waiting.get(sk2 + "|" + g2, 0)) + 1
 		T.shopped[f] = true
-		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
-			"left": t, "arrive": t + _hours(float(S.eff), "person", t), "eff": float(S.eff), "fam": f, "leg": "out"})
+		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
+			"left": t, "arrive": t + _hours(float(pick.eff), "person", t), "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
 	# 6. the meal (T2: with the new time, at sunrise instead: sunrise_meal)
 	if not NewTime.on and t >= float(cfg.meal_hour) and not T.ate.has("_done"):
 		T.ate["_done"] = true
@@ -265,16 +323,80 @@ static func sunrise_meal(T: Dictionary) -> void:
 	T.fed = {}
 	T["spare"] = {}
 	T["hungry"] = {}
+	var rec: Dictionary = T.get_or_add("ate_log", {})          # T6: a short record of what each family ate
+	T["ate_food"] = {}
 	for f in T.larder:
 		var n := _larder_n(T, f)
 		if n > 0:
-			_take(T.larder[f], 1)
+			var want: Array = wanted_foods(T, f)
+			var got := []
+			for g in want:                                    # the kind its variety needs most, if it has one
+				got = _take(T.larder[f], 1, str(g))
+				if not got.is_empty():
+					break
+			if got.is_empty():
+				got = _take(T.larder[f], 1)
+			var g_ate := food_of(got[0]) if not got.is_empty() else "fish"
+			var lg: Array = rec.get(f, [])
+			lg.append(g_ate)
+			while lg.size() > int(NewTime.cfg.get("variety_keep", 3)):
+				lg.pop_front()
+			rec[f] = lg
+			T.ate_food[f] = g_ate
 			T.count.eaten = int(T.count.eaten) + 1
 			T.fed[f] = true
 			if n == 1:
 				T.spare[f] = true
 		else:
 			T.hungry[f] = true
+
+
+## T2/T6: who shops first: an empty larder, then those on their spare, then the rest; among those, the family that
+## ate the fewest different kinds lately goes first, so the foods in short supply go round.
+static func _order_key(T: Dictionary, f: String) -> int:
+	var u := {}
+	for g in T.get("ate_log", {}).get(f, []):
+		u[g] = true
+	return _larder_n(T, f) * 10 + u.size()
+
+
+## T5: a shopper's choices: [{"stall", "eff", "good"}] (the old plans name one stall and any food).
+static func _options(S: Dictionary) -> Array:
+	if S.has("options"):
+		return S.options
+	return [{"stall": str(S.stall), "eff": float(S.eff), "good": ""}]
+
+
+## T6: the foods a family wants most, best first: the kinds it has not eaten over its last few sunrises.
+static func wanted_foods(T: Dictionary, f: String) -> Array:
+	if not NewTime.on:
+		return []
+	var lg: Array = T.get("ate_log", {}).get(f, [])
+	var all: Array = NewTime.cfg.get("foods", ["fish"])
+	var out := []
+	for g in all:
+		if not lg.has(g):
+			out.append(g)
+	for i in range(lg.size() - 1, -1, -1):                 # then the ones eaten longest ago
+		if not out.has(lg[i]):
+			pass
+	for g in lg:
+		if not out.has(g):
+			out.append(g)
+	return out
+
+
+## T5: take `n` crates of a food from a town's stores, then its stalls (boat routes and the trade post took them).
+static func ship_food(T: Dictionary, good: String, n: int) -> int:
+	var got := 0
+	for pass_k in ["store:", "stall:"]:
+		for key in T.places.keys():
+			if got >= n or not str(key).begins_with(pass_k):
+				continue
+			var t := _sum(_take(T.places[key], n - got, good))
+			got += t
+	T.count.shipped = int(T.count.shipped) + got
+	return got
 
 
 static func _id(T: Dictionary) -> int:
@@ -298,7 +420,12 @@ static func _arrive(T: Dictionary, ld: Dictionary, still: Array) -> void:
 	if str(ld.who) == "shopper":
 		if str(ld.leg) == "out":                                # at the stall: the fish set aside is picked up
 			T.waiting[to] = maxi(0, int(T.waiting.get(to, 0)) - 1)
-			var got := _take(T.places.get(to, []), 1)
+			var sg := str(ld.get("good", ""))
+			if sg != "":
+				T.waiting[to + "|" + sg] = maxi(0, int(T.waiting.get(to + "|" + sg, 0)) - 1)
+			var got := _take(T.places.get(to, []), 1, sg)
+			if got.is_empty() and sg != "":
+				got = _take(T.places.get(to, []), 1)
 			ld.items = got
 			ld.n = _sum(got)
 			ld.leg = "home"
@@ -334,7 +461,7 @@ static func _larder_add(T: Dictionary, f: String, items: Array) -> void:
 	var list: Array = T.larder.get(f, [])
 	for b in items:
 		if int(b[0]) > 0:
-			list.append([int(b[0]), int(b[1])])
+			list.append([int(b[0]), int(b[1])] if b.size() < 3 else [int(b[0]), int(b[1]), str(b[2])])
 	T.larder[f] = list
 
 

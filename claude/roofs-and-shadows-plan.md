@@ -268,7 +268,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   - Spoiling: fresh food left in a store house or on a stall spoils at the end of the sunrise after it landed (`fresh_days` 1, as now).
   - *Done when* the L2 to L6 tests pass with the switch off, and with it on every crate is still counted (`balance`) over 30 sunrises.
 
-- [ ] **T3 · Fish at the new speed: test side by side and tune** (switch off)
+- [x] v1.257 **T3 · Fish at the new speed: test side by side and tune** (switch off)
   - Run the six T0 towns, the L6 30-day game and the badly laid out town (far store house, no mules, one porter), off and on. For each: fed,
     eating the spare, hungry, spoiled, first crate on a stall, trips per carrier per sunrise (fisher, shopper, mule, cart), most loads out at once,
     end of day, a game step.

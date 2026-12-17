@@ -4882,3 +4882,13 @@ With "New time" on (Test tools; `--newtime`), for fish:
 - Also (T3's mend, in this build): a store house sends first to the stall that needs fish most.
 - **Checks:** with the switch off, the L2 check passes; with it on, every crate is counted over 30 sunrises in all
   seven test towns (`tools/t_towns.gd -- --newtime`, table in PROGRESS.md).
+
+## v1.257 · New time: fish at the new speed, tested and tuned (17 Dec 2026; plan T3; switched off)
+- **Two mends to the rules** (only with the new time on): a store house sends first to the stall that needs fish most
+  (with trips 30 times longer, serving the first stall in its list starved the others); and a family that still has a
+  crate at home leaves the stall's crates to families whose larder is empty ("who shops first" made strict). Among
+  equals, the family that ate the fewest different kinds lately goes first.
+- **Speeds, load sizes, wait and landing hours: unchanged** (the start values worked once the two mends were in).
+- Results in PROGRESS.md (v1.257): every sensible test town fully fed, the badly laid out town shows "eating the spare"
+  before anyone goes hungry; the L6 game with the new time: 96 of 98 fed (the second town's fish is two crates short of
+  its families; shellfish fed them with the old daily sum, and it is carried live only from T5).
