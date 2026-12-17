@@ -223,3 +223,9 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   fell to that of no new trees at all, for that reason. Leaves keep `lod_bias` 128 (full); the saving came from changing
   to the lighter `LeavesFar` sooner (45 m instead of 85 m): a lemon grove at 45 m cost 6.1 s a frame on the cloud's
   software renderer with full leaves, 3.25 s with far leaves, 2.93 s with no new trees.
+
+## Click tests must run at 1600 x 900 (found 18 Dec 2026)
+- The game lays its screen out at 1600 x 900 and scales it to the window. Tests that send clicks (`_in_click`) use the
+  controls' laid-out positions, so in a smaller window (1280 x 720) the clicks land elsewhere: `--berthtest` then said
+  "the Build button did not answer" (the button sat at y 840 to 880 in a 720-high window). Run every click test with
+  `xvfb-run -s "-screen 0 1600x900x24"` and `--resolution 1600x900`. At that size `--berthtest` passes.

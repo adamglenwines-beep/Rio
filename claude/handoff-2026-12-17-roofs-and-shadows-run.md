@@ -50,8 +50,8 @@ Details of each are in `godot/README.md` (a section a version) and `PROGRESS.md`
   if the switch is turned off.
 - **The new time** is not switched on (T7): up to 13% slower end of a sunrise in the speed test, one family short in the
   30-day game, no house reached level 5 with it.
-- **Older faults found, not from this run:** `--f3test` and `--berthtest` fail exactly as they did at v1.241 (the scripted
-  upgrades are refused with an empty reason; "the Build button did not answer").
+- ~~Older failing tests~~: explained on 18 Dec, neither was a game fault: `--f3test` was out of date (since v1.222 the
+  builders finish an upgrade later; fixed, PASS) and `--berthtest` was run in a 1280 x 720 window (at 1600 x 900: PASS).
 
 ## Every "Claude's pick"
 - Roofs: swap at 90 m (not 70: the ridges still showed a little at 70); the five clay colours of other palettes moved by
@@ -136,4 +136,3 @@ to the block people beyond about 60 m or bake the walk into a texture so one Mul
 - The new time's end-of-sunrise cost (the live shopping step and the store runs) so it can meet "no slower", then switch it
   on; check level 5 with the variety rule.
 - G1 greener close up; SEA2's dark rings; K1's rock colour; real 3D clay roofs on the Blender models.
-- The two older failing tests (`--f3test`, `--berthtest`).

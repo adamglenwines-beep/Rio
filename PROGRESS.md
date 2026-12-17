@@ -4662,3 +4662,14 @@ on their plots (before) about 30 ms.
   the library's walk). Note: Godot drops "_Loop" from the names on import and marks those animations as looping.
 - With a hundred on screen: 65 bones each is heavier than the hand-made rig's 16; for crowds the fingers could be left
   out or a lighter rig used. Not measured on Adam's PC.
+
+### The two "older failing tests" explained (18 Dec 2026, after the run)
+- **`--f3test` (fishing-house boats):** the test was out of date, not the game. Since building works (U1, v1.222), paying
+  for an upgrade starts the builders and the house moves up when they finish, so `_pay_upgrade` answers "not yet"; the test
+  (from v1.213) read that as "refused" (with an empty reason, because the payment had gone through). The test now turns the
+  builders off for itself (it tests the boats): **PASS**, including the tartana: paid (6 wood for it), a gozzo broken up,
+  "1 gozzo and 1 tartana", and back to a gozzo on a drop.
+- **`--berthtest`:** run in the wrong window size. At 1280 x 720 the test's clicks miss the buttons (the screen is laid out
+  at 1600 x 900 and scaled); at 1600 x 900 it **PASSES** (pier drawn by clicks, the leudo route refused then set up and
+  sailing). Nothing was wrong in the game. Written into `claude/engine-facts.md`.
+- So neither was a fault in the game.
