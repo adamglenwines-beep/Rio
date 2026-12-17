@@ -4695,3 +4695,7 @@ on their plots (before) about 30 ms.
   house dresses two sides; no sloping site with steps was among the six (steps are in the code, rise up to 1.45 m).
   The weakest pieces: the flat painted lettering can only be read close up, and the open door's dark room is plain.
 
+### v1.267 · Cala piazza model, switch off (P1, 17 Dec 2026)
+- Model, outline and height brought from test/cala-town by hand; data in piazza_models.json. Pictures in docs/progress/p1.
+- Not scripted: place/save/load/remove with it on. With it on in late.save the plots round the piazza are laid out again.
+

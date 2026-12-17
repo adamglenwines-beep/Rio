@@ -4961,6 +4961,20 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.267 · Cala del Ceppo's piazza as a 3D model, behind a switch that is off (17 Dec 2026; plan P1)
+- The test model from `test/cala-town` (copied by hand, not merged): `kit/piazzas/piazza_ceppo.glb` (built by
+  `tools/piazza/asset2.py`), its outline `data/ceppo_outline.json`, 2.3 m up. Numbers in `data/piazza_models.json`
+  (the spot, how near the well must be, the file, the outline, the height, the stone and back colours, the card's
+  words). A well within 2 m of Cala's spring gets it; every other spring stays as before.
+- No pots on it; the raise, lower and enlarge buttons go and its card says why.
+- **Switch:** Test tools "Cala piazza model" (takes effect on a load or a new game), `--piazzamodel`, `on` in data.
+  **Off by default.** Off = the game exactly as before (the code is not reached).
+- Pictures (late.save, 13:00): `docs/progress/p1/` (off left, on right).
+- **Not done / honest:** turning it on in an existing town lays the plots round the piazza out again, so the houses
+  move; placing, saving, loading and removing a well with it on were not tested by script; the ground meeting the
+  sea wall and K1/SEA1/SEA2 beside it were only looked at from above. P2 (fixed entrances), P3 (the town round it)
+  and P4 are still to do.
+
 ## v1.266 · Osterias that each look different (17 Dec 2026; plan OS1 to OS3)
 - **New pieces** (buildings pack 9, `tools/kit/props/buildings9.py`, `data/kit_buildings9.json`), from Adam's asset sheet
   and scene (`docs/reference/osteria/`): arched tavern doors in a dressed stone surround, shut or standing open, 1.2 m

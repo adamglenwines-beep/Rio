@@ -741,6 +741,38 @@ func _sync_osteria_houses() -> void:
 		services_changed.call_deferred()
 
 
+## P1: draw a piazza model at its well.
+func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
+	var PM := piazza_model(s)
+	var sc: Node3D = load(str(PM.file)).instantiate()
+	sc.name = "PiazzaModel"
+	root.add_child(sc)
+	sc.position = Vector3(float(PM.at[0]), float(PM.y), float(PM.at[1])) - root.position
+	var ST: Dictionary = PM.stone
+	var st := StandardMaterial3D.new()
+	st.vertex_color_use_as_albedo = true
+	st.vertex_color_is_srgb = false
+	st.albedo_texture = load(str(ST.texture))
+	st.albedo_color = Color(float(ST.colour[0]), float(ST.colour[1]), float(ST.colour[2]))
+	st.normal_enabled = true
+	st.normal_texture = load(str(ST.normal))
+	st.normal_scale = float(ST.normal_scale)
+	st.roughness = float(ST.rough)
+	st.uv1_triplanar = true
+	st.uv1_scale = Vector3.ONE * float(ST.uv_scale)
+	var bk := StandardMaterial3D.new()
+	bk.albedo_color = Color(float(PM.back[0]), float(PM.back[1]), float(PM.back[2]))
+	bk.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for m in sc.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.name.begins_with("Stone"):
+			mi.material_override = st
+		elif mi.name.begins_with("Back"):
+			mi.material_override = bk
+		else:
+			mi.material_override = _paving_mat(lvl, false)
+
+
 ## OS2: the fronts of every osteria house, chosen by ShopFronts: {house id: front}. Worked out town by town in a fixed
 ## order, so each avoids what the town's earlier osterias already have.
 var osteria_looks := {}
@@ -3516,6 +3548,24 @@ func pad_of(at: Vector2, y: float) -> Dictionary:
 
 ## Follow-on B: every well's piazza gets its outline from the ground (kept with the well, so it is
 ## saved); worked out again when its size changes. Ground before levelling (height_raw).
+## P1: the piazza model for this well, or {} (data/piazza_models.json; off unless switched on).
+static var piazza_models := {}
+static func piazza_model(s: Dictionary) -> Dictionary:
+	if piazza_models.is_empty():
+		piazza_models = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_models.json"))
+		var a := OS.get_cmdline_user_args()
+		if a.has("--piazzamodel"):
+			piazza_models.on = true
+		if a.has("--nopiazzamodel"):
+			piazza_models.on = false
+	if not bool(piazza_models.on) or not Towns.is_well(str(s.get("kind", ""))) or s.has("site"):
+		return {}
+	for M in piazza_models.models:
+		if (s.at as Vector2).distance_to(Vector2(float(M.at[0]), float(M.at[1]))) < float(M.near):
+			return M
+	return {}
+
+
 func _shape_piazzas() -> void:
 	if not Towns.natural() or not hill:
 		plots.joins = {}
@@ -3534,6 +3584,18 @@ func _shape_piazzas() -> void:
 			s.erase("lanes_sig")
 		if not s.has("piazza_base"):                             # a save from before v1.165: its outline is the ground-made one
 			s["piazza_base"] = PackedVector2Array(s.piazza_poly)
+		var PM := piazza_model(s)
+		if not PM.is_empty():                                    # P1: the model's own outline and height
+			var opoly := PackedVector2Array()
+			for q in JSON.parse_string(FileAccess.get_file_as_string(str(PM.outline))):
+				opoly.append(Vector2(float(q[0]), float(q[1])))
+			s["piazza_base"] = opoly
+			s["piazza_poly"] = opoly
+			s["lanes_sig"] = "[]"
+			s["pad_y"] = float(PM.y)
+			s["y"] = float(PM.y)
+			Towns.set_shape(s.at, opoly)
+			continue
 		var base: PackedVector2Array = s.piazza_base
 		var ents := PiazzaShape.entries(base, piazza_lanes(), float(C.get("entry_merge", 2.5)), float(C.get("entry_reach", 6.0))) if bool(C.get("meet_lanes", false)) else []   # v1.165
 		var sig := str(ents.map(func(e): return [snappedf((e.p as Vector2).x, 0.1), snappedf((e.p as Vector2).y, 0.1)]))
@@ -7348,7 +7410,10 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
 			pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
 	if s.has("pad_y") and Levelling.on and hill:
-		_draw_pad(pm, s, root.position)
+		if not piazza_model(s).is_empty():
+			_draw_piazza_model(root, s, lvl)
+		else:
+			_draw_pad(pm, s, root.position)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
 	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat))})   # flat ground has no rubble stone (found by --switchtest)
@@ -7378,7 +7443,7 @@ func draw_pots() -> void:
 	if Play.on and Dressing.on:
 		for i in Towns.wells(services):
 			var s: Dictionary = services[i]
-			if s.has("site"):
+			if s.has("site") or not piazza_model(s).is_empty():   # P1: no pots on the model (they floated)
 				continue
 			var job := {"i": i, "s": s, "r": Towns.radius_at(s.at), "level": int(well_looks.get(i, 1)), "flight": pad_flights.get(i, {})}
 			jobs.append(job)
@@ -11706,7 +11771,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 				game_ui.toast("%d house%s moved up.%s" % [done, "" if done == 1 else "s", (" " + str(upgrade_short[tid2])) if upgrade_short.has(tid2) else ""])
 			_fill_service_popup(s)), true)
 		ab.name = "UpgradeAll"
-	if Levelling.on and hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site"):   # L1: the piazza's height is the player's to choose
+	if not piazza_model(s).is_empty():                        # P1: a fixed model: no raise, lower or enlarge
+		body.text = (body.text + "\n" + str(piazza_model(s).card)).strip_edges()
+		body.visible = true
+	if Levelling.on and hill and Towns.is_well(str(s.kind)) and s.has("pad_y") and not s.has("site") and piazza_model(s).is_empty():   # L1: the piazza's height is the player's to choose
 		var lh := level_heights(s.at)
 		var lsp := Levelling.spread(lh)
 		body.text += "\nThe piazza is levelled at %.1f m (the ground under it runs from %.1f to %.1f m)." % [float(s.pad_y), float(lsp.lo), float(lsp.hi)]
@@ -11729,7 +11797,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		HouseCard.market(self, int(s.get("town", 0)), zp, func():
 			refresh(false)
 			_fill_service_popup(s), Towns._rkey(s.at))
-	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site"):   # L2: a bigger piazza
+	if Play.on and Towns.is_well(str(s.kind)) and not s.has("site") and piazza_model(s).is_empty():   # L2: a bigger piazza
 		var nxs := Towns.next_size(Towns.radius_at(s.at))
 		if not nxs.is_empty():
 			var gb := GameUI.style_button(_button(picker_box, " Enlarge the piazza to %d m² (%d stone, %d coin) " % [Towns.area_of(float(nxs.r)), int(nxs.stone), int(nxs.coin)], "The piazza grows by one size. It can only grow over open ground and plots with no house yet, so enlarge it before houses ring it. The higher town levels ask for a bigger piazza. On a slope the extra levelling takes more stone.", func():

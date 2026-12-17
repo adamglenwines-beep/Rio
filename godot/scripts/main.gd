@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.266 · Osterias that each look different"
+const VERSION := "v1.267 · Cala piazza as a 3D model (switch off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -6710,6 +6710,15 @@ func _ui() -> void:
 		if field != null:
 			field.services_changed())
 	row.add_child(osb)
+	var pmb := Button.new()                                   # P1
+	pmb.text = " Cala piazza model: on " if bool(PlotField.piazza_model({"kind": "well", "at": Vector2.ZERO}).is_empty() == false or PlotField.piazza_models.get("on", false)) else " Cala piazza model: off "
+	pmb.name = "PiazzaModelSwitch"
+	pmb.tooltip_text = "P1: Cala del Ceppo's piazza as one 3D model (a half circle with a straight sea wall, 2.3 m up) instead of the levelled pad. Takes effect when a game is loaded or started (--piazzamodel)"
+	pmb.focus_mode = Control.FOCUS_NONE
+	pmb.pressed.connect(func():
+		PlotField.piazza_models.on = not bool(PlotField.piazza_models.get("on", false))
+		pmb.text = " Cala piazza model: on " if bool(PlotField.piazza_models.on) else " Cala piazza model: off ")
+	row.add_child(pmb)
 	var otb := Button.new()                                   # OS3
 	otb.text = " Osteria: try another look "
 	otb.name = "OsteriaTryAgain"
