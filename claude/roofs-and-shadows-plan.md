@@ -43,7 +43,7 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
 
 ---
 
-- [ ] **R1 · The new 3D tiled roofs on houses** (switch off until R2)
+- [x] v1.242 **R1 · The new 3D tiled roofs on houses** (switch off until R2)
   - On every house that has a clay roof: round ridges for each column of tiles, painted rows, open tile ends at the gutter, round
     tiles along the top and down the edges, mortar under them so nothing shows through. As `mode == 2` in `roof_test.gd`.
   - Leave out "every tile a shape" (mode 3) and the 4-kinds-at-once test code.

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.241 · Speed: a new road plans only its own island"
+const VERSION := "v1.242 · Tiled roofs, built (switched off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -291,6 +291,8 @@ var lighting_full := false
 const LIGHTING_NEW_BY_DEFAULT := false   # v1.55: the old lighting is the default (Adam, 10 Dec); --fulllight for the new
 var walls_painted := true
 var walls_stained := false     # v1.51: stains placed round the windows (kit.json -> rules.stains)
+var tiled_roofs_btn: Button
+var _roof_now := false              # R1: build every near roof at once (picture runs)
 var roof_shaded := true             # E1: shade under the roof edges (Test tools; --noroofshade)
 var cam: Camera3D
 var fader := ViewFader.new()
@@ -506,6 +508,8 @@ func _ready() -> void:
 		if arg == "--plainwalls":
 			walls_painted = false
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
+	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
+	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
 	Kit.ready()
 	var RS: Dictionary = Kit.rules.get("roof_shade", {})
@@ -6055,6 +6059,7 @@ func _set_time(h: float) -> void:
 
 
 func _process(delta: float) -> void:
+	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if field != null:                                        # plan Q1: the freeze log times every frame
 		FreezeLog.frame(Records.today, str(Growth.speed), VERSION, delta)
 	_far_islands()
@@ -6462,6 +6467,17 @@ func _ui() -> void:
 		RenderingServer.global_shader_parameter_set("roof_shade", 1.0 if roof_shaded else 0.0)
 		rsb.text = " Roof edge shade: on " if roof_shaded else " Roof edge shade: off ")
 	row.add_child(rsb)
+	tiled_roofs_btn = Button.new()                            # R1
+	tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
+	tiled_roofs_btn.name = "TiledRoofsSwitch"
+	tiled_roofs_btn.tooltip_text = "R1: clay roofs with real round tiles close up (the Cala mock-up's roof 2). Off = the painted roofs as before. Every house is drawn again"
+	tiled_roofs_btn.focus_mode = Control.FOCUS_NONE
+	tiled_roofs_btn.pressed.connect(func():
+		RoofTiles.on = not RoofTiles.on
+		tiled_roofs_btn.text = " Tiled roofs: on " if RoofTiles.on else " Tiled roofs: off "
+		if field != null:
+			field.refresh(false))
+	row.add_child(tiled_roofs_btn)
 	var stb := Button.new()
 	stb.text = " Stains: fitted " if walls_stained else " Stains: as before "
 	stb.tooltip_text = "Wall stains that know where the windows are (v1.51): streaks from sill ends, patches between windows, rust under balconies, flaking at the foot, eaves and corners"
@@ -11098,6 +11114,9 @@ func _palette_env() -> void:
 		rm.set_shader_parameter("tile_a", Palette.col(p.roof[0]))
 		rm.set_shader_parameter("tile_b", Palette.col(p.roof[1]))
 		rm.set_shader_parameter("tile_c", Palette.col(p.roof[2]))
+		RoofTiles.material(1)
+		RoofTiles.material(2)
+		RoofTiles.set_colours([Palette.col(p.roof[0]), Palette.col(p.roof[1]), Palette.col(p.roof[2])])
 	if p.has("cobble"):
 		var cm: ShaderMaterial = mats["cobble"]
 		cm.set_shader_parameter("tint", Palette.col(p.cobble[0]))

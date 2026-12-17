@@ -261,20 +261,40 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 					gp.append({"piece": "drainpipe", "node": node, "u": u, "v": 0.0 if f == 0 else gh + uh * (f - 1)})
 			Kit.place_all(w.node, gp, km)
 
-	# roof (and chimney), drawn in code as before
+	# roof (and chimney), drawn in code as before. R1: with tiled roofs on, the clay slopes and ridges go to their
+	# own meshes (scripts/roof_tiles.gd): the flat painted one now, the ridged one a few a frame
 	var mb := MeshBuilder.new()
+	var open_sides := []
 	if terrace:
-		var open_sides := []
 		for i in n:
 			open_sides.append(face_of.call(i) != "party")
-		roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"), eaves, open_sides)
-		if spec.get("chimney", true):
+	var rmat_s: String = spec.get("mat_roof", "roof")
+	var ov_s: float = spec.get("overhang", 0.55)
+	var pitch_s := deg_to_rad(spec.get("pitch", 23.0))
+	var rect := n == 4 and not spec.has("footprint")
+	var draw_roof := func(m: MeshBuilder) -> void:
+		if terrace:
+			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s, eaves, open_sides)
+		elif rect:
+			House._roof(m, spec, spec.w, spec.d, hgt)
+		else:
+			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s)
+	var tiled := RoofTiles.on and rmat_s == "roof"
+	if tiled:
+		RoofTiles.far = RoofTiles.Sink.new()
+	draw_roof.call(mb)
+	var far_sink := RoofTiles.far
+	RoofTiles.far = null
+	if spec.get("chimney", true):
+		if terrace:
 			var cen := Vector2.ZERO
 			for q in pts:
 				cen += q
 			cen /= n
 			var cmb := MeshBuilder.new()
 			House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3)
+			if tiled:
+				RoofTiles.dull(cmb)
 			var cmi := MeshInstance3D.new()
 			cmi.name = "Chimney"
 			var call := mats.duplicate()
@@ -282,14 +302,12 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			cmi.mesh = cmb.commit(call)
 			cmi.position = Vector3(cen.x, 0, cen.y)
 			root.add_child(cmi)
-	elif n == 4 and not spec.has("footprint"):
-		House._roof(mb, spec, spec.w, spec.d, hgt)
-		if spec.get("chimney", true):
+		elif rect:
 			House._chimney(mb, rng, spec.w, spec.d, hgt)
-	else:
-		roof_polygon(mb, pts, hgt, spec.get("overhang", 0.55), deg_to_rad(spec.get("pitch", 23.0)), spec.get("mat_roof", "roof"))
-		if spec.get("chimney", true):
+		else:
 			House._chimney(mb, rng, 2.0, 2.0, hgt)
+	if tiled:
+		RoofTiles.dull(mb)
 	var all := mats.duplicate()
 	all["wall"] = wall_mat
 	var roof := MeshInstance3D.new()
@@ -297,6 +315,9 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	roof.mesh = mb.commit(all)
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	root.add_child(roof)
+	if tiled:
+		RoofTiles.attach(root, far_sink, 1)
+		RoofTiles.later(root, func() -> void: draw_roof.call(MeshBuilder.new()))
 	root.set_meta("info", info)
 	if spec.get("plants", true):
 		HousePlants.dress(info, spec)
@@ -410,8 +431,13 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 			var dist: float = -((q as Vector2) - ei).dot(ni)
 			v3.append(_v3(q, y1 + dist * tanp))
 			uv.append(Vector2(((q as Vector2) - ei).dot(along), dist / cos(pitch)))
-		for k in range(1, v3.size() - 1):
-			mb.tri(rmat, v3[0], v3[k], v3[k + 1], fn, Color.WHITE, uv[0], uv[k], uv[k + 1])
+		var tiles := RoofTiles.takes(rmat)
+		var sc := fposmod(absf(pts[0].x * 3.7 + pts[0].y * 5.3 + pts[2].x * 1.9) + i * 0.37, 1.0)
+		if tiles:
+			RoofTiles.slope(v3, uv, fn, Vector3(along.x, 0, along.y), Vector3(-ni.x * cos(pitch), sin(pitch), -ni.y * cos(pitch)), _v3(ei, y1), sc)
+		else:
+			for k in range(1, v3.size() - 1):
+				mb.tri(rmat, v3[0], v3[k], v3[k + 1], fn, Color.WHITE, uv[0], uv[k], uv[k + 1])
 		# hip and ridge tiles along every edge that is not an eave
 		for k in v3.size():
 			var a3: Vector3 = v3[k]
@@ -424,6 +450,9 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 			if seen.has(key):
 				continue
 			seen[key] = true
+			if tiles:
+				RoofTiles.cap(a3 if a3.y <= b3.y else b3, b3 if a3.y <= b3.y else a3, sc, absf(a3.y - b3.y) > 0.01)
+				continue
 			if absf(a3.y - b3.y) < 0.01:
 				var dir2 := (b3 - a3).normalized()
 				mb.box("paint", (a3 + b3) * 0.5 + UP * 0.03, Vector3(a3.distance_to(b3) + 0.3, 0.12, 0.26), Basis(dir2, UP, dir2.cross(UP)), rcol)

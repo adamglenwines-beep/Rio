@@ -4646,3 +4646,17 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   (three-town save); the 20-road average for the whole road action 2.74 s to 2.55 s. The planner still lays the lane
   map, the back yards and the house faces for every island; most of a road's time is outside planning (fish, town
   life, the families' day, the uphill map).
+
+## v1.242 · Tiled roofs, built (switched off) (17 Dec 2026; roofs and shadows plan R1)
+- **What:** the 3D tiled clay roof from the Cala mock-up (roof 2, "real 3D ridges") on every planner house with a clay
+  roof: a round ridge for each column of tiles, painted rows, open tile ends at the gutter, round tiles along the top and
+  down the hips, mortar under them. `scripts/roof_tiles.gd`, `shaders/roof_tiles.gdshader`, numbers in `data/roofs.json`.
+- **Switched off** (as the plan says, until R2): Test tools "Tiled roofs", or start with `--tiledroofs`. Off = v1.241.
+- **How it is built:** the roof's shape is unchanged (`KitHouse.roof_polygon`, `House._roof`); only the clay slopes and
+  ridge tiles go to two new meshes per house: `RoofTilesFar` (flat, painted, built at once) and `RoofTilesNear` (the
+  ridged one, built a few a frame, `per_frame_ms` 4; the flat one shows until it is ready). A palette change only sets the
+  five colours (worked out from the palette's three roof colours; the default palette gives the mock-up's five).
+- **Building time:** an L-shaped near roof 3.2 ms in the cloud (the mock-up: about 17 ms a house), so about 10 ms on
+  Adam's PC, and never in the frame that approves a house.
+- **Check:** `godot --headless --path godot --script tools/roof_check.gd` builds 28 roof shapes (square, long, L, corner,
+  wedge, triangle, skew, pentagon; hipped, one gable, terrace; and the plain rectangles) and finds no hole and no stray tile.

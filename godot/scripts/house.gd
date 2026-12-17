@@ -538,7 +538,10 @@ static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: fl
 		var rb := Vector3(0, top, -gz)
 		_roof_face(mb, spec.get("mat_roof", "roof"), [Vector3(gx, gy, gz), Vector3(gx, gy, -gz), rb, rf])
 		_roof_face(mb, spec.get("mat_roof", "roof"), [Vector3(-gx, gy, -gz), Vector3(-gx, gy, gz), rf, rb])
-		mb.box("paint", (rf + rb) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, gz * 2), Basis.IDENTITY, Color(0.80, 0.42, 0.27))
+		if RoofTiles.takes(spec.get("mat_roof", "roof")):
+			RoofTiles.cap(rb, rf, fposmod(w * 3.7 + d * 5.3, 1.0), false)
+		else:
+			mb.box("paint", (rf + rb) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, gz * 2), Basis.IDENTITY, Color(0.80, 0.42, 0.27))
 		var apex := hgt + (w / 2) * tan(pitch)
 		for sgn in [1.0, -1.0]:
 			var z: float = sgn * d / 2
@@ -576,7 +579,11 @@ static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: fl
 		_roof_face(mb, rmat, [c[2], c[3], r0, r1])
 		_roof_face(mb, rmat, [c[1], c[2], r1])
 		_roof_face(mb, rmat, [c[3], c[0], r0])
-		mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3((ex - ez) * 2 + 0.3, 0.12, 0.26), Basis.IDENTITY, rcol)
+		if RoofTiles.takes(rmat):
+			if r0.distance_to(r1) > 0.05:
+				RoofTiles.cap(r0, r1, fposmod(w * 3.7 + d * 5.3, 1.0), false)
+		else:
+			mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3((ex - ez) * 2 + 0.3, 0.12, 0.26), Basis.IDENTITY, rcol)
 		for pair in [[c[0], r0], [c[1], r1], [c[2], r1], [c[3], r0]]:
 			_hip_cap(mb, pair[0], pair[1], rcol)
 	else:
@@ -587,12 +594,19 @@ static func _roof(mb: MeshBuilder, spec: Dictionary, w: float, d: float, hgt: fl
 		_roof_face(mb, rmat, [c[3], c[0], r0, r1])
 		_roof_face(mb, rmat, [c[0], c[1], r0])
 		_roof_face(mb, rmat, [c[2], c[3], r1])
-		mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, (ez - ex) * 2 + 0.3), Basis.IDENTITY, rcol)
+		if RoofTiles.takes(rmat):
+			if r0.distance_to(r1) > 0.05:
+				RoofTiles.cap(r0, r1, fposmod(w * 3.7 + d * 5.3, 1.0), false)
+		else:
+			mb.box("paint", (r0 + r1) * 0.5 + UP * 0.03, Vector3(0.26, 0.12, (ez - ex) * 2 + 0.3), Basis.IDENTITY, rcol)
 		for pair in [[c[0], r0], [c[1], r0], [c[2], r1], [c[3], r1]]:
 			_hip_cap(mb, pair[0], pair[1], rcol)
 
 
 static func _hip_cap(mb: MeshBuilder, a: Vector3, b: Vector3, col: Color) -> void:
+	if RoofTiles.near != null or RoofTiles.far != null:
+		RoofTiles.cap(a, b, fposmod(absf(a.x * 3.1 + b.z * 4.7), 1.0), true)
+		return
 	var dir := (b - a).normalized()
 	var side := dir.cross(UP).normalized()
 	var up := side.cross(dir).normalized()
@@ -611,6 +625,9 @@ static func _roof_face(mb: MeshBuilder, rmat: String, pts: Array) -> void:
 	var uv := []
 	for q in pts:
 		uv.append(Vector2((q - pts[0]).dot(e), (q - pts[0]).dot(s)))
+	if RoofTiles.takes(rmat):                            # R1: the tiled roof
+		RoofTiles.slope(pts, uv, n, e, s, pts[0], fposmod(absf(pts[0].x * 3.7 + pts[0].z * 5.3 + pts[2].y * 1.9), 1.0))
+		return
 	if pts.size() == 4:
 		mb.quad(rmat, pts[0], pts[1], pts[2], pts[3], n, Color.WHITE, uv)
 	else:

@@ -4359,3 +4359,16 @@ new branches are not allowed from here), not `run/draw-D1`.
 ### End of the run (17 Dec 2026)
 - Every box in `claude/plot-drawing-plan.md` is ticked or marked. Handoff: `claude/handoff-2026-12-17-plot-drawing-run.md`.
 
+
+## Run: roofs and shadows (unattended, 17 Dec 2026; brief `claude/roofs-and-shadows-plan.md`)
+Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk.
+
+### v1.242 · Tiled roofs, built (R1; switch off)
+- Ported roof 2 from `test/cala-roofs` by hand into `scripts/roof_tiles.gd` (only mode 2 and the flat mode 1; no mode 3,
+  no 4-at-once test code). Arrays filled straight, column profile worked out once, no clipping per tile.
+- `tools/roof_check.gd`: 28 of 28 roof shapes clean (no hole above the eave, no tile corner more than 0.3 m off the roof).
+  The eave line itself is left open, as on a real roof (the channels end 2.5 cm under the slope).
+- Near roof build: 3.2 ms for an L-shaped house (cloud); mock-up about 17 ms. Built 4 ms a frame at most.
+- Pictures (browser renderer, 1 pm): `docs/progress/roofs/r1-before-after.jpg` (off, on, on close up).
+- Claude's picks: the chimney's bright orange top is dulled to the roof's clay when the tiles are on (as in the mock-up).
+- Not covered: the tower houses and other placed buildings keep the old roof (that is R3).

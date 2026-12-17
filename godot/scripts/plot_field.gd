@@ -10153,6 +10153,8 @@ func _sync_houses() -> void:
 		if Households.on:
 			h.key += "w" + (h.wealth as String).left(1)
 		h.key += "f%d" % int(h.get("floors", 1))                 # U1: drawn again when it grows a storey
+		if RoofTiles.on:                                         # R1: drawn again when the tiled roofs are switched
+			h.key += "R"
 		if Play.on:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
