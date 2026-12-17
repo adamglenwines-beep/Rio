@@ -1,0 +1,55 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLACEHOLDER lemon trees: 67 sticks with blobs on 3 lemon terraces
+Cliff rocks: 8147 ledges in 1422 beds, 4157 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 408 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 112 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 95 ms
+Terrace walls: 0 runs, 0 caps, 0 flights of steps, 0 stretches of vine row in 0 batches, 68 ms
+Trees: 221 ({ "olive": 8, "cypress": 45, "stone_pine": 85, "carob": 51, "fig": 32 }) in 121 groups, 401 ms
+Test tools: 31 of 31 depth-run switches grouped
+SPEED loading slot 1
+PLACEHOLDER lemon trees: 67 sticks with blobs on 3 lemon terraces
+Cliff rocks: 8147 ledges in 1422 beds, 4167 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 323 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 101 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 86 ms
+Terrace walls: 0 runs, 0 caps, 0 flights of steps, 0 stretches of vine row in 0 batches, 77 ms
+Trees: 221 ({ "olive": 8, "cypress": 45, "stone_pine": 85, "carob": 51, "fig": 32 }) in 121 groups, 157 ms
+Test tools: 31 of 31 depth-run switches grouped
+SPEED how: headless | version v1.235 · Draw plots: on | towns 4 | families 99 | houses 65 | lanes 21 | buildings 50 | day 905 | window headless
+SPEED quiet days: from day 905, 32 days, speed fast, time x8
+SPEED day 906: scaffolding | families 99
+SPEED day 907: houses, levels, scaffolding, functions, piazza and lane looks | families 106
+SPEED day 908: houses, levels, scaffolding, functions | families 114
+SPEED day 909: nothing visible changed | families 117
+SPEED day 910: nothing visible changed | families 117
+SPEED day 911: nothing visible changed | families 117
+SPEED day 912: nothing visible changed | families 117
+SPEED day 913: nothing visible changed | families 117
+SPEED day 914: nothing visible changed | families 117
+SPEED day 915: nothing visible changed | families 117
+SPEED day 916: nothing visible changed | families 117
+SPEED day 917: nothing visible changed | families 117
+SPEED day 918: nothing visible changed | families 117
+SPEED day 919: nothing visible changed | families 117
+SPEED day 920: nothing visible changed | families 117
+SPEED day 921: nothing visible changed | families 117
+SPEED day 922: nothing visible changed | families 117
+SPEED day 923: nothing visible changed | families 117
+SPEED day 924: nothing visible changed | families 117
+SPEED day 925: nothing visible changed | families 117
+SPEED day 926: nothing visible changed | families 117
+SPEED day 927: nothing visible changed | families 117
+SPEED day 928: nothing visible changed | families 117
+SPEED day 929: nothing visible changed | families 117
+SPEED day 930: nothing visible changed | families 117
+SPEED day 931: nothing visible changed | families 117
+SPEED day 932: nothing visible changed | families 117
+SPEED day 933: nothing visible changed | families 117
+SPEED day 934: nothing visible changed | families 117
+SPEED day 935: nothing visible changed | families 117
+SPEED day 936: nothing visible changed | families 117
+SPEED day 937: nothing visible changed | families 117
+SPEED quiet days summary over 32 days: { "houses": 2, "levels": 2, "scaffolding": 3, "functions": 2, "lanes": 0, "buildings": 0, "piazza and lane looks": 1, "boats and routes": 0 } | days with no change at all: 29
+SPEED done, written to C:/Users/agwin/AppData/Roaming/Godot/app_userdata/Borgo Speed Test/probe-quiet.txt

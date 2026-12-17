@@ -1,0 +1,35 @@
+how: headless | version v1.235 · Draw plots: on | towns 4 | families 99 | houses 65 | lanes 21 | buildings 50 | day 905 | window headless
+quiet days: from day 905, 32 days, speed fast, time x8
+day 906: scaffolding | families 99
+day 907: houses, levels, scaffolding, functions, piazza and lane looks | families 106
+day 908: houses, levels, scaffolding, functions | families 114
+day 909: nothing visible changed | families 117
+day 910: nothing visible changed | families 117
+day 911: nothing visible changed | families 117
+day 912: nothing visible changed | families 117
+day 913: nothing visible changed | families 117
+day 914: nothing visible changed | families 117
+day 915: nothing visible changed | families 117
+day 916: nothing visible changed | families 117
+day 917: nothing visible changed | families 117
+day 918: nothing visible changed | families 117
+day 919: nothing visible changed | families 117
+day 920: nothing visible changed | families 117
+day 921: nothing visible changed | families 117
+day 922: nothing visible changed | families 117
+day 923: nothing visible changed | families 117
+day 924: nothing visible changed | families 117
+day 925: nothing visible changed | families 117
+day 926: nothing visible changed | families 117
+day 927: nothing visible changed | families 117
+day 928: nothing visible changed | families 117
+day 929: nothing visible changed | families 117
+day 930: nothing visible changed | families 117
+day 931: nothing visible changed | families 117
+day 932: nothing visible changed | families 117
+day 933: nothing visible changed | families 117
+day 934: nothing visible changed | families 117
+day 935: nothing visible changed | families 117
+day 936: nothing visible changed | families 117
+day 937: nothing visible changed | families 117
+quiet days summary over 32 days: { "houses": 2, "levels": 2, "scaffolding": 3, "functions": 2, "lanes": 0, "buildings": 0, "piazza and lane looks": 1, "boats and routes": 0 } | days with no change at all: 29

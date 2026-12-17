@@ -1,0 +1,373 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLACEHOLDER lemon trees: 67 sticks with blobs on 3 lemon terraces
+PLACEHOLDER olive trees: 8 sticks with blobs on 1 olive terraces
+Cliff rocks: 2906 ledges in 553 beds, 1681 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 325 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 100 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 84 ms
+Test tools: 31 of 31 depth-run switches grouped
+Fresh start: a new game on island. Purse 70, nothing else. The script never adds coin, stone, wood or families.
+Fresh start: day 1: Porto Vecchio builds a well (free: founds a new town) at (66.0, -66.0); purse now 40
+Fresh start: day 1: a lane is drawn
+Fresh start: day 1: plots approved with the brush: 6 free places in Porto Vecchio
+Fresh start: day 2: the house at (83.0986, -59.90006) becomes a fishing family
+Fresh start: day 2: Porto Vecchio builds a fish stall (30 coin) at (60.5, -68.5); purse now 8
+Fresh start: day 2: plots approved with the brush: 7 free places in Porto Vecchio
+Fresh start: day 2: the house at (74.73398, -56.74798) becomes a woodcutter family
+Fresh start: day 2: the house at (79.47618, -57.14214) becomes a quarry family
+Fresh start: day 3: Porto Vecchio builds a wood store (30 coin) at (56.0, -62.0); purse now 11
+Fresh start: day 3: the house at (89.96136, -49.714) becomes a fishing family
+Fresh start: day 5: plots approved with the brush: 9 free places in Porto Vecchio
+Fresh start: day 6: Porto Vecchio builds a boatyard (20 coin) at (99.8792, -64.23965); purse now 0
+Fresh start: day 8: the house at (87.64188, -58.02358) becomes a fishing family
+Fresh start: day 9: Porto Vecchio builds a shrine (35 coin) at (62.0, -54.0); purse now 34
+Fresh start: day 9: Porto Vecchio spends a development point on Good nets
+Fresh start: day 9: REACHED: a development point spent
+Fresh start: day 9: the house at (85.27374, -54.58887) becomes a shellfish family
+Fresh start: day 9: Porto Vecchio builds a shellfish stall (30 coin) at (70.5, -68.5); purse now 4
+Fresh start: day 9: the house at (93.41823, -31.80315) becomes a lemon grower family
+Fresh start: day 9: REACHED: the town raised a level
+Fresh start: day 9: Porto Vecchio reaches town level 2
+Fresh start: day 10: plots approved with the brush: 9 free places in Porto Vecchio
+Fresh start: day 10: the house at (91.24937, -53.58606) becomes a woodcutter family
+Fresh start: day 11: Porto Vecchio builds a lime kiln (25 coin) at (52.0, -56.0); purse now 3
+Fresh start: day 11: the house at (96.26241, -25.64888) becomes a fibre gatherer family (placeholder)
+Fresh start: day 16: Porto Vecchio orders a gozzo at its boatyard; it now has 3 gozzo (3 in use)
+Fresh start: day 17: REACHED: a boat built at a boatyard and launched
+Fresh start: day 22: Porto Vecchio orders a gozzo at its boatyard; it now has 4 gozzo (4 in use)
+Fresh start: day 22: 11 families in Porto Vecchio are short of fuel: the house at (91.66863, -44.63872) becomes a woodcutter family
+Fresh start: day 23: 12 families in Porto Vecchio are short of food2: the house at (92.94611, -38.29281) becomes a shellfish family
+Fresh start: day 25: Porto Vecchio orders a gozzo at its boatyard; it now has 5 gozzo (5 in use)
+Fresh start: ---- report ----
+Fresh start: 25 days played in 91 s; plan NOT finished (20 of 91 steps)
+Fresh start: level3       NOT REACHED
+Fresh start: town_level   day 9
+Fresh start: perk         day 9
+Fresh start: founded      NOT REACHED
+Fresh start: trade        NOT REACHED
+Fresh start: route        NOT REACHED
+Fresh start: outpost      NOT REACHED
+Fresh start: pottery      NOT REACHED
+Fresh start: bread        NOT REACHED
+Fresh start: oil          NOT REACHED
+Fresh start: boat         day 17
+Fresh start: salted_fish  NOT REACHED
+Fresh start: salted_fish_shipped NOT REACHED
+Fresh start: cloth        NOT REACHED
+Fresh start: level4       NOT REACHED
+Fresh start: dockhouse    NOT REACHED
+Fresh start: charted      NOT REACHED
+Fresh start: over_water   NOT REACHED
+Fresh start: coin curve of Porto Vecchio (purse at the end of the day): d1 38, d5 20, d10 28, d15 13, d20 2, d25 10
+Fresh start: the purse peaked at 69 coin; it was over 300 coin on 0 days (at most 6 allowed)
+Fresh start: late in the game Porto Vecchio gains 0.0 coin a day all told (rent less upkeep 18.9); the dearest building (360 coin) takes 36000 days to save for (at least 8 wanted)
+Fresh start: carrying in Porto Vecchio: goods waited for a carrier on 1 days; first mule stable never built; 0 stable(s) at the end; last day: Carriers: 9 porter families (no function, not selling), 0 mules and 0 carts. Today's carrying: 80 wanted, 80 done; nothing waits.
+Fresh start: boat courses: ; 0 of 0 cross land
+Fresh start: 20 stone across the island (269 m as the crow flies, 1060 effort over the hill, 424 m round by sea, landing on a beach): By land: 55 minutes, 40 porter trips. By sea: 1.5 hours, 1 boat trip. Cheaper by sea (1.6 carrier-hours against 35).
+Fresh start: across the island the sea is clearly cheaper (at least three times): yes
+Fresh start: 4 stone a short hop along the shore (150 m): By land: 25 minutes, 8 porter trips. By sea: 1.5 hours, 1 boat trip. Cheaper by sea (1.5 carrier-hours against 3.6).
+Fresh start: the short hop is cheaper by land: NO
+Fresh start: dockhouse of Porto Vecchio: level 0 (its crane loads 0 a day); 20 stone over 400 m between two docks: 1.07 hours with a bare dock, 1.07 with this dockhouse; to a beach: can be done
+Fresh start: the dockhouse speeds loading; stone can be landed on a beach, by gozzo only: NO
+Fresh start: X2: the grand church costs 360 coin + 18 stone (3 Portoro); Porto Vecchio holds 0 Portoro; a Borgo asks for: ["40 families (now 0)", "10 houses at level 3 or more (now 0)", "4 houses at level 4 or more (now 0)", "a piazza of 700 m², 35% built round (now 0 m², 0%)", "3 pieces of Portoro for the fountain (now 0)", "a harbour (a dock)"]
+Fresh start: X2 rules hold: yes
+Fresh start: stone in Porto Vecchio: 3 in stock = 3 Capraia dark stone
+Fresh start: upgrades by hand: the script approved 107 house upgrades; on 0 days some ready house could not be paid for; automatic upgrades are off
+Fresh start: lime: 4 in stock in Porto Vecchio; its kilns' last day: { "made": 0, "stone": 0, "wood": 0, "idle": 1, "why": "the town holds enough lime (5; it stops at 6)" }; 6 houses in all towns are still level 1 (bare stone)
+Fresh start: bread: sold to 0 families on the last day; in stock 0 grain, 0 flour; the mills' last day: {  }
+Fresh start: town level of Porto Vecchio: Town level 2 of 6: Hamlet. | Houses at level 2 or more: 17; level 3+: 0; level 4+: 0; level 5: 0. Families: 30. | Piazza: 284 m², buildings round 20% of its edge. | Next, Village: still needs a piazza of 150 m², 35% built round (now 284 m², 20%); |    a chapel. | Perks: Good nets. Development points to spend: 0.
+Fresh start: olive oil: made for 0 families on the last day, sold to 0 at the stall
+Fresh start: boats: the script ordered 3; Porto Vecchio: 5 gozzo (5 in use); boats free is off
+Fresh start: salted fish: 0 in stock, 0 salt; sold to 0 families on the last day; the works' last day: {  }
+Fresh start: pottery: sold to 0 families on the last day; in stock 0 clay, 0 roof tiles; the pots are of red clay bank
+Fresh start: placed buildings that took stone: Porto Vecchio: 5 gozzo (5 in use)
+Fresh start: stone from another island reached the second town by boat: yes; kinds seen in the game: capraia
+Fresh start: production records: 25 town-days written; 0 do not add up against the stock
+Fresh start: Porto Vecchio over the whole game: coin 697 made or brought, 742 used or sent; plain cloth 75 made or brought, 0 used or sent; lime 21 made or brought, 16 used or sent; stone 72 made or brought, 63 used or sent; wood 128 made or brought, 93 used or sent; fish 361 made or brought, 357 used or sent; firewood 330 made or brought, 330 used or sent; lemons 467 made or brought, 429 used or sent; shellfish 145 made or brought, 145 used or sent
+Fresh start: idle on the last day: 2 woodcutter families make less (6 each, not 10): far from the woods | 2 fisher families make less (5 each, not 6): no slipway or dock, the boat is beached | 2 fisher families make less (5 each, not 6): no slipway or dock, the boat is beached | 1 fisher family idle: no boat (every gozzo of the town is in use; order one at a boatyard) | 1 fisher family makes less (5 each, not 6): no slipway or dock, the boat is beached | 2 woodcutter families make less (4 each, not 10): far from the woods | 2 woodcutter families make less (4 each, not 10): far from the woods | 1 lemon grower family makes less (5 each, not 6): far from the lemon terraces | 1 lemon grower family has no lemon stall or store house in carrying reach (lemons for 4 families wasted) | No new homes: a home needs 2 wood (the town has 1)
+Fresh start: reason 'out of reach' on 24 days, first on day 2: 1 woodcutter family makes less (6 each, not 10): far from the woods
+Fresh start: reason 'no boat' on 24 days, first on day 2: 1 fisher family makes less (4 each, not 5): no slipway or dock, the boat is beached
+Fresh start: reason 'no input' on 24 days, first on day 2: No new homes: a home needs 1 stone (the town has 0) and 2 wood (the town has 0)
+Fresh start: reason 'no boat to fish from' on 11 days, first on day 15: 1 fisher family idle: no boat (every gozzo of the town is in use; order one at a boatyard)
+Fresh start: 10 of the last day's 10 reasons have a place to jump to
+Fresh start: top-ups by the script: 0 (it has no way to add any)
+Fresh start: FAIL (not everything was reached, or the records do not add up)
+# Speed run: built by the script; towns: Porto Vecchio 30 families, Cala del Ceppo 20 families; houses 44, approved plots 53, buildings 8, day 25
+
+whole game day with no frames drawn: 3527.5 ms a day
+## rent day, by job (ms a day)
+D/rent day TOTAL                                       1659.87 ms   (x8)
+d/17 REFRESH (day turn)                                1613.31 ms   (x8)
+d/09 AUTOSAVE                                            39.37 ms   (x8)
+d/19 status                                               2.42 ms   (x8)
+d/16 records                                              2.40 ms   (x8)
+d/04 lime                                                 0.66 ms   (x16)
+d/06 boatyard                                             0.56 ms   (x16)
+d/18 households panel                                     0.29 ms   (x8)
+d/15 keeping                                              0.24 ms   (x16)
+d/02 stone                                                0.16 ms   (x16)
+d/01 rent                                                 0.13 ms   (x16)
+d/03 stock                                                0.06 ms   (x16)
+d/08 approval                                             0.06 ms   (x16)
+d/05 works                                                0.06 ms   (x16)
+d/07 trade post                                           0.04 ms   (x16)
+d/13 charts                                               0.03 ms   (x8)
+d/11 sites                                                0.03 ms   (x8)
+d/10 routes                                               0.02 ms   (x8)
+d/14 outposts                                             0.01 ms   (x8)
+d/12 voyages                                              0.01 ms   (x8)
+d/11b EXTRA REFRESH when a ship or route has news         0.00 ms   (x8)
+d/14b (between)                                           0.00 ms   (x8)
+d/14c EXTRA REFRESH when a family leaves                  0.00 ms   (x8)
+## refresh, by step (ms a day; a day may refresh more than once)
+R/refresh TOTAL                                        3003.96 ms   (x17)
+r/10 uphill                                             990.06 ms   (x17)
+r/12 draw yards                                         511.20 ms   (x17)
+r/09 FAMILIES DAY (trades, carrying, needs)             459.01 ms   (x17)
+r/20 buildings redrawn (services_changed)               354.14 ms   (x17)
+r/17 draw life                                          268.42 ms   (x17)
+r/14 draw houses                                        118.18 ms   (x17)
+r/11 draw lanes                                          95.67 ms   (x17)
+r/15 draw steps                                          48.26 ms   (x17)
+r/06 lane heights                                        35.98 ms   (x17)
+r/04 settle families                                     30.51 ms   (x17)
+r/02 store plots                                         25.40 ms   (x17)
+r/18 draw empty plots                                    24.18 ms   (x17)
+r/08 shore, near, trades of houses                       16.51 ms   (x17)
+r/13 draw plots                                          12.12 ms   (x17)
+r/07 floors                                               7.95 ms   (x17)
+r/19 draw boats                                           2.54 ms   (x17)
+r/03 keep clear of buildings                              2.13 ms   (x17)
+r/05 house levels                                         1.05 ms   (x17)
+r/16 draw dressing                                        0.65 ms   (x17)
+## families' day inside refresh (ms a day)
+h/4 families needs (households.step)                    286.61 ms   (x17)
+h/2 trades and carrying (Trades.work)                   160.22 ms   (x34)
+h/1 gather town                                           3.44 ms   (x17)
+h/3 merge                                                 0.80 ms   (x17)
+autosave file: 164768 bytes
+## one refresh(false), as rent day ends with (ms)
+R/refresh TOTAL                                        1438.91 ms   (x1)
+r/10 uphill                                             483.93 ms   (x1)
+r/12 draw yards                                         243.73 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             221.25 ms   (x1)
+r/20 buildings redrawn (services_changed)               169.49 ms   (x1)
+r/17 draw life                                          123.50 ms   (x1)
+r/14 draw houses                                         49.71 ms   (x1)
+r/11 draw lanes                                          46.41 ms   (x1)
+r/15 draw steps                                          23.17 ms   (x1)
+r/06 lane heights                                        16.96 ms   (x1)
+r/04 settle families                                     15.49 ms   (x1)
+r/02 store plots                                         13.07 ms   (x1)
+r/18 draw empty plots                                    11.40 ms   (x1)
+r/08 shore, near, trades of houses                        8.01 ms   (x1)
+r/13 draw plots                                           5.69 ms   (x1)
+r/07 floors                                               3.86 ms   (x1)
+r/19 draw boats                                           1.28 ms   (x1)
+r/03 keep clear of buildings                              1.11 ms   (x1)
+r/05 house levels                                         0.48 ms   (x1)
+r/16 draw dressing                                        0.36 ms   (x1)
+h/4 families needs (households.step)                    137.49 ms   (x1)
+h/2 trades and carrying (Trades.work)                    77.87 ms   (x2)
+h/1 gather town                                           1.60 ms   (x1)
+h/3 merge                                                 0.37 ms   (x1)
+## one refresh() with the plots planned again (ms)
+R/refresh TOTAL                                        3211.17 ms   (x1)
+r/01 plan plots (only when replanning)                 1754.22 ms   (x1)
+r/10 uphill                                             468.81 ms   (x1)
+r/12 draw yards                                         233.26 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             222.18 ms   (x1)
+r/20 buildings redrawn (services_changed)               169.63 ms   (x1)
+r/17 draw life                                          128.87 ms   (x1)
+r/08 shore, near, trades of houses                       55.46 ms   (x1)
+r/14 draw houses                                         49.45 ms   (x1)
+r/11 draw lanes                                          45.11 ms   (x1)
+r/15 draw steps                                          22.87 ms   (x1)
+r/06 lane heights                                        16.95 ms   (x1)
+r/04 settle families                                     15.20 ms   (x1)
+r/18 draw empty plots                                    11.33 ms   (x1)
+r/13 draw plots                                           5.66 ms   (x1)
+r/02 store plots                                          5.10 ms   (x1)
+r/07 floors                                               4.13 ms   (x1)
+r/19 draw boats                                           1.29 ms   (x1)
+r/03 keep clear of buildings                              1.05 ms   (x1)
+r/16 draw dressing                                        0.38 ms   (x1)
+r/05 house levels                                         0.20 ms   (x1)
+h/4 families needs (households.step)                    138.13 ms   (x1)
+h/2 trades and carrying (Trades.work)                    78.17 ms   (x2)
+h/1 gather town                                           1.63 ms   (x1)
+h/3 merge                                                 0.40 ms   (x1)
+
+brush stroke 1 (nobody waiting): 34.9 ms; plots approved by it: 1
+## inside the stroke
+
+brush stroke 2 (a family waiting for a plot): 1649.7 ms; plots approved by it: 1
+## inside the stroke
+R/refresh TOTAL                                        1429.96 ms   (x1)
+r/10 uphill                                             479.90 ms   (x1)
+r/12 draw yards                                         233.26 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             209.30 ms   (x1)
+r/20 buildings redrawn (services_changed)               181.92 ms   (x1)
+r/17 draw life                                          120.81 ms   (x1)
+r/14 draw houses                                         58.75 ms   (x1)
+r/11 draw lanes                                          45.26 ms   (x1)
+r/15 draw steps                                          22.26 ms   (x1)
+h/4 families needs (households.step)                    128.99 ms   (x1)
+h/2 trades and carrying (Trades.work)                    74.61 ms   (x2)
+h/1 gather town                                           1.39 ms   (x1)
+h/3 merge                                                 0.36 ms   (x1)
+
+brush stroke 3 (a family waiting for a plot): 1721.5 ms; plots approved by it: 1
+## inside the stroke
+R/refresh TOTAL                                        1490.66 ms   (x1)
+r/10 uphill                                             485.33 ms   (x1)
+r/12 draw yards                                         247.02 ms   (x1)
+r/09 FAMILIES DAY (trades, carrying, needs)             220.28 ms   (x1)
+r/20 buildings redrawn (services_changed)               194.32 ms   (x1)
+r/17 draw life                                          132.81 ms   (x1)
+r/14 draw houses                                         65.98 ms   (x1)
+r/11 draw lanes                                          45.43 ms   (x1)
+r/15 draw steps                                          25.16 ms   (x1)
+h/4 families needs (households.step)                    140.74 ms   (x1)
+h/2 trades and carrying (Trades.work)                    73.49 ms   (x2)
+h/1 gather town                                           1.67 ms   (x1)
+h/3 merge                                                 0.37 ms   (x1)
+
+ordinary frames (no window, nothing drawn): 6.92 ms a frame in all
+## PlotField._process, by job (ms a frame)
+f/build_sites                                             1.06 ms   (x200)
+f/play_tick                                               0.10 ms   (x200)
+f/sail_boats                                              0.06 ms   (x200)
+f/sail_trade_ships                                        0.01 ms   (x200)
+f/sail_outposts                                           0.01 ms   (x200)
+f/sail_route_boats                                        0.01 ms   (x200)
+f/draw_found_hints                                        0.01 ms   (x200)
+f/draw_courses                                            0.01 ms   (x200)
+f/draw_moored                                             0.00 ms   (x200)
+f/sail_voyages                                            0.00 ms   (x200)
+f/apply_layers                                            0.00 ms   (x200)
+f/frame_time                                              0.00 ms   (x200)
+_process of main                                         0.054 ms a frame (called 100 times by hand)
+_process of game_ui                                      0.254 ms a frame (called 100 times by hand)
+_process of movers                                       0.001 ms a frame (called 100 times by hand)
+_process of camera                                       0.002 ms a frame (called 100 times by hand)
+_process of sea.gd                                       1.028 ms a frame (called 100 times by hand)
+_process of kiln_smoke.gd                                0.001 ms a frame (called 100 times by hand)
+_process of view_fader.gd                                0.026 ms a frame (called 100 times by hand)
+
+the top bar and panels worked out again (GameUI.update)      7.67 ms (it runs twice a second)
+PlotField._status                                         2.25 ms
+the Production screen drawn again (fish)                  0.25 ms
+GameUI.update with the Production screen open             8.39 ms
+frames with the Production screen open                    6.82 ms a frame
+Movers switched on: its _process                         0.105 ms a frame (216 trips)
+Movers: the day's trips worked out again                299.05 ms (once after every refresh)
+
+## sizes now
+field._built                                         46
+field._carry                                          2
+field._court_cut                                4366976
+field._dbg                                           22
+field._empty                                         35
+field._kit_copies                                     1
+field._lane_looks                                     3
+field._lane_mats                                      2
+field._own_maps                                       2
+field._planned                                       81
+field._shore                                         44
+field._stock_fed                                      2
+field._stone_kms                                      2
+field._usable                                        81
+field.approval_by                                     2
+field.cut                                       4366976
+field.dug                                       4366976
+field.fam_by_house                                   44
+field.fams_by                                         2
+field.hh                                              8
+field.home_short                                      1
+field.house_nodes                                    46
+field.house_town                                     44
+field.lane_ys                                         3
+field.last_fams                                      64
+field.level_log                                       1
+field.mats                                           34
+field.nodes                                       16128
+field.pad_flights                                     2
+field.pad_walls                                       2
+field.route_pick                                      7
+field.services                                        8
+field.sites                                          44
+field.town_sum                                        2
+field.trade                                          17
+field.trade_by                                        2
+field.upgrades_today                                  1
+field.use_counts                                     12
+field.well_looks                                      2
+field.yards                                          17
+fieldnode.@MeshInstance3D@519                         1
+fieldnode.@MeshInstance3D@520                         1
+fieldnode.@MeshInstance3D@521                         1
+fieldnode.@MeshInstance3D@522                         1
+fieldnode.@MeshInstance3D@523                         1
+fieldnode.@MeshInstance3D@524                         1
+fieldnode.@MeshInstance3D@525                         1
+fieldnode.@MeshInstance3D@526                         1
+fieldnode.@MeshInstance3D@528                         1
+fieldnode.@MeshInstance3D@529                         1
+fieldnode.@MeshInstance3D@531                         1
+fieldnode.@MeshInstance3D@532                         1
+fieldnode.@Node3D@527                                17
+fieldnode.@Node3D@530                                66
+fieldnode.@Node3D@533                                25
+fieldnode.@Node3D@534                             15436
+fieldnode.BaseKit                                    40
+fieldnode.BoatCourses                                 1
+fieldnode.GameUI                                    291
+fieldnode.MooredBoats                                 1
+fieldnode.Movers                                      4
+fieldnode.PiazzaPots                                 94
+fieldnode.PlotUI                                    115
+fieldnode.StepKit                                     3
+fieldnode.TradeProps                                 22
+game.approved                                        56
+game.day                                             35
+game.families                                        62
+game.houses                                          46
+game.services                                         8
+game.towns                                            2
+main.EXTRA                                            3
+main.HOUSES                                           6
+main.KIT_HOUSES                                       3
+main.KIT_STREET                                       6
+main.PLOT_VIEWS                                       6
+main.SLOPE_ROWS                                       4
+main.TEX_HOUSES                                       3
+main.VIEWS                                           52
+main.WEALTH_ROW                                       3
+main._crag_args                                       2
+main.base                                             6
+main.chart_hide                                       3
+main.chart_labels                                     2
+main.crag_xf                                          3
+main.far_cfg                                          6
+main.map_buttons                                      3
+main.map_icons                                       51
+main.mats                                            34
+main.other_islands                                    2
+main.parallax_mats                                    7
+main.rock_cfg                                        15
+main.terrace_walls_more                               2
+main.views                                           10
+mon.memory_mb                                       386
+mon.nodes                                         21752
+mon.objects                                       26963
+mon.orphan_nodes                                      0
+mon.resources                                      1219
+movers._mm                                            3
+movers.nodes                                          4
+movers.trips                                        216
+ui.bar_items                                          9
+ui.nodes                                            291
+ui.tool_buttons                                       7
+

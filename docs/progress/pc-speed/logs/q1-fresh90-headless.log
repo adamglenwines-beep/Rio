@@ -1,0 +1,185 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PLACEHOLDER lemon trees: 67 sticks with blobs on 3 lemon terraces
+Cliff rocks: 8147 ledges in 1422 beds, 4118 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 339 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 90 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 78 ms
+Terrace walls: 0 runs, 0 caps, 0 flights of steps, 0 stretches of vine row in 0 batches, 72 ms
+Trees: 221 ({ "olive": 8, "cypress": 45, "stone_pine": 85, "carob": 51, "fig": 32 }) in 121 groups, 390 ms
+Test tools: 31 of 31 depth-run switches grouped
+Fresh start: a new game on island. Purse 70, nothing else. The script never adds coin, stone, wood or families.
+Fresh start: day 1: Porto Vecchio builds a well (free: founds a new town) at (66.0, -66.0); purse now 40
+Fresh start: day 1: a lane is drawn
+Fresh start: day 1: plots approved with the brush: 6 free places in Porto Vecchio
+Fresh start: day 2: the house at (83.0986, -59.90006) becomes a fishing family
+Fresh start: day 2: Porto Vecchio builds a fish stall (30 coin) at (60.5, -68.5); purse now 8
+Fresh start: day 2: plots approved with the brush: 7 free places in Porto Vecchio
+Fresh start: day 2: the house at (74.73398, -56.74798) becomes a woodcutter family
+Fresh start: day 2: the house at (79.47618, -57.14214) becomes a quarry family
+Fresh start: day 3: Porto Vecchio builds a wood store (30 coin) at (56.0, -62.0); purse now 11
+Fresh start: day 3: the house at (91.66863, -44.63872) becomes a fishing family
+Fresh start: day 5: plots approved with the brush: 9 free places in Porto Vecchio
+Fresh start: day 7: Porto Vecchio builds a boatyard (20 coin) at (99.8792, -64.23965); purse now 0
+Fresh start: day 8: the house at (87.64188, -58.02358) becomes a fishing family
+Fresh start: day 10: 5 families in Porto Vecchio are short of food: the house at (92.94611, -38.29281) becomes a shellfish family
+Fresh start: day 13: Porto Vecchio orders a gozzo at its boatyard; it now has 3 gozzo (3 in use)
+Fresh start: day 13: 7 families in Porto Vecchio are short of food: the house at (95.30193, -42.69723) becomes a shellfish family
+Fresh start: day 14: REACHED: a boat built at a boatyard and launched
+Fresh start: day 15: 6 families in Porto Vecchio are short of food: the house at (95.65466, -20.89025) becomes a fishing family
+Fresh start: day 17: Porto Vecchio builds a shrine (35 coin) at (62.0, -54.0); purse now 60
+Fresh start: day 17: Porto Vecchio spends a development point on Good nets
+Fresh start: day 17: REACHED: a development point spent
+Fresh start: day 17: the house at (85.27374, -54.58887) becomes a shellfish family
+Fresh start: day 17: Porto Vecchio builds a shellfish stall (30 coin) at (70.5, -68.5); purse now 30
+Fresh start: day 17: Porto Vecchio builds a lime kiln (25 coin) at (52.0, -56.0); purse now 5
+Fresh start: day 17: the house at (92.30861, -19.20984) becomes a lemon grower family
+Fresh start: day 17: plots approved with the brush: 5 free places in Porto Vecchio
+Fresh start: day 17: the house at (91.24937, -53.58606) becomes a woodcutter family
+Fresh start: day 17: the house at (93.1599, -25.34897) becomes a fibre gatherer family (placeholder)
+Fresh start: day 17: REACHED: the town raised a level
+Fresh start: day 17: Porto Vecchio reaches town level 2
+Fresh start: day 21: Porto Vecchio builds a lemon stall (30 coin) at (57.05585, -71.81491); purse now 7
+Fresh start: day 22: Porto Vecchio builds a cloth stall (placeholder) (10 coin) at (61.5, -71.5); purse now 2
+Fresh start: day 22: Porto Vecchio keeps a reserve of 10 fibre
+Fresh start: day 22: the house at (89.96136, -49.714) becomes a winemaker family
+Fresh start: day 22: plots approved with the brush: 9 free places in Porto Vecchio
+Fresh start: day 22: the house at (93.84929, -47.82676) becomes a winemaker family
+Fresh start: day 22: REACHED: plain cloth sold at a cloth stall (S5)
+Fresh start: day 23: the house at (94.70242, -15.62622) becomes a lemon grower family
+Fresh start: day 29: Porto Vecchio builds a store house (60 coin) at (61.44415, -41.68509); purse now 16
+Fresh start: day 32: Porto Vecchio builds a dock (60 coin) at (85.87926, -73.0135); purse now 22
+Fresh start: day 35: Porto Vecchio has had goods waiting for a carrier 3 days running: it builds a mule stable (70 coin) at (80.0, -28.0); purse now 30
+Fresh start: day 38: Porto Vecchio builds a trade post (120 coin + 6 stone) at (80.0, -78.5); purse now 1
+Fresh start: day 38: the trade post is set to export wine, lemons, fish, shellfish
+Fresh start: day 38: the house at (93.41823, -31.80315) becomes a quarry family
+Fresh start: day 38: the house at (96.46023, -30.4181) becomes a clothing workshop family (placeholder)
+Fresh start: day 38: the house at (93.86607, -10.57342) becomes a fibre gatherer family (placeholder)
+Fresh start: day 38: the house at (96.26241, -25.64888) becomes a clay digger family
+Fresh start: day 38: the house at (91.26418, -13.26933) becomes a potter family
+Fresh start: day 40: the trading ship called: The trading ship called. Sold 32 wine for 24 coin.
+Fresh start: day 40: REACHED: the trade post sold goods
+Fresh start: day 41: Porto Vecchio builds a osteria (90 coin + 4 stone) at (54.85195, -77.77164); purse now 4
+Fresh start: day 42: Porto Vecchio builds a clothing stall (placeholder) (30 coin) at (71.5, -63.5); purse now 7
+Fresh start: day 44: Porto Vecchio builds a pottery stall (30 coin) at (66.0, -72.0); purse now 36
+Fresh start: day 44: the trade post is set to export wine, lemons, fish, shellfish, tiles, pottery, stone
+Fresh start: day 46: Porto Vecchio has had goods waiting for a carrier 3 days running: it builds a mule stable (70 coin) at (66.60608, -23.66422); purse now 28
+Fresh start: day 46: REACHED: pottery sold at a pottery stall
+Fresh start: day 53: Porto Vecchio builds a rustic church (200 coin + 10 stone) at (44.77924, -87.57458); purse now 21
+Fresh start: day 53: a lane is drawn
+Fresh start: day 53: Porto Vecchio sends a gozzo to chart palmaria (349 m, 2 days out); purse now 15
+Fresh start: day 53: Porto Vecchio reaches town level 3
+Fresh start: day 54: Porto Vecchio orders a gozzo at its boatyard; it now has 4 gozzo (4 in use)
+Fresh start: day 55: REACHED: a house at level 3
+Fresh start: day 56: a lane is drawn and the plots along it approved
+Fresh start: day 56: palmaria is charted
+Fresh start: day 56: REACHED: an island charted by an exploring boat (X3)
+Fresh start: day 60: Porto Vecchio orders a gozzo at its boatyard; it now has 5 gozzo (5 in use)
+Fresh start: day 62: Porto Vecchio orders a gozzo at its boatyard; it now has 6 gozzo (6 in use)
+Fresh start: day 67: REACHED: a house at level 4 (H1)
+Fresh start: day 72: Porto Vecchio orders a tartana at its boatyard; it now has 7 gozzo (7 in use)
+Fresh start: day 76: Porto Vecchio sets up a quarry camp on palmaria with a tartana and 3 worker families
+Fresh start: day 76: Porto Vecchio sends a gozzo to chart giannutri (707 m, 3 days out); purse now 176
+Fresh start: day 76: Porto Vecchio builds a wood store (30 coin) at (102.0, -6.0); purse now 146
+Fresh start: day 76: Porto Vecchio builds a cart shed (90 coin) at (73.0, -44.0); purse now 56
+Fresh start: day 76: Porto Vecchio orders a gozzo at its boatyard; it now has 7 gozzo (7 in use), 1 tartana (1 in use)
+Fresh start: day 77: the camp's boat came home: Yesterday the tartana ferried 3 worker families and brought home 6 stone.
+Fresh start: day 77: REACHED: an outpost's boat brought produce home
+Fresh start: day 79: giannutri is charted
+Fresh start: day 81: Porto Vecchio orders a leudo at its boatyard; it now has 8 gozzo (8 in use), 1 tartana (1 in use)
+Fresh start: day 87: levelling the new piazza will take 3 stone: the boat carries it too
+Fresh start: day 87: Porto Vecchio loads Leudo with 11 stone, 140 coin, 2 food (family-days), 2 settler families (40 of 40 units) and sends it to found a town on giannutri; purse now 120
+Fresh start: day 88: Cala dello Spalmatoio is founded: purse 110, stone 0, wood 0, food for 2 family-days, 2 settler families to come
+Fresh start: day 88: a lane is drawn and the plots along it approved
+Fresh start: day 88: 2 settler families from Porto Vecchio have moved into Cala dello Spalmatoio
+Fresh start: day 88: REACHED: a town founded by boat and settled
+Fresh start: day 88: Porto Vecchio builds a mill (30 coin) at (50.0, -50.0); purse now 146
+Fresh start: day 88: Porto Vecchio builds a bread stall (30 coin) at (74.68198, -61.68198); purse now 116
+Fresh start: day 88: the house at (90.54652, -7.530073) becomes a baker family
+Fresh start: day 88: the trade post is set to import { "grain": 5 } a call
+Fresh start: day 88: Porto Vecchio sets a limit of 40 on grain (the stock is 0)
+Fresh start: day 88: Porto Vecchio builds a olive press (40 coin) at (68.2961, -34.45672); purse now 76
+Fresh start: day 88: the house at (93.4425, -5.776092) becomes a olive grower family
+Fresh start: day 88: Porto Vecchio builds a oil stall (30 coin) at (73.16726, -70.16727); purse now 46
+Fresh start: day 88: the trade post is set to export wine, lemons, fish, shellfish, tiles, pottery, stone, oil, bread
+Fresh start: day 88: Porto Vecchio builds a salting house (30 coin) at (78.0, -70.0); purse now 16
+Fresh start: day 88: the trade post is set to import { "grain": 5, "salt": 5 } a call
+Fresh start: day 88: Porto Vecchio sets a limit of 40 on salt (the stock is 0)
+Fresh start: day 88: REACHED: olive oil sold at an oil stall
+Fresh start: day 89: Porto Vecchio builds a salted fish stall (30 coin) at (76.20074, -64.51817); purse now 13
+Fresh start: day 89: the trade post is set to export wine, lemons, fish, shellfish, tiles, pottery, stone, oil, bread, salted_fish
+Fresh start: day 89: the house at (536.6147, 100.9548) becomes a fishing family
+Fresh start: day 89: Cala dello Spalmatoio builds a fish stall (30 coin) at (528.0, 114.0); purse now 100
+Fresh start: day 89: Cala dello Spalmatoio builds a dock (60 coin) at (536.3285, 130.7652); purse now 40
+Fresh start: day 89: Cala dello Spalmatoio builds a boatyard (20 coin) at (546.5958, 125.4987); purse now 20
+Fresh start: day 89: Porto Vecchio builds a pier from its dock's side, 19.2 m (16 wood + 6 stone); now: Berths: 1 of 9 in use. Deep enough for: gozzo 9, tartana 2, leudo 0. The deepest berth has 3.1 m of water.
+Fresh start: day 89: a route is set up: Wood: stock → Cala dello Spalmatoio, stock; Gozzo, up to 8 a trip, every day, 1 coin a day
+Fresh start: day 89: Porto Vecchio orders a gozzo at its boatyard; it now has 8 gozzo (8 in use), 1 tartana (1 in use)
+Fresh start: day 90: REACHED: focaccia sold at a bread stall
+Fresh start: day 90: REACHED: salted fish sold at a stall
+Fresh start: ---- report ----
+Fresh start: 90 days played in 558 s; plan NOT finished (81 of 92 steps)
+Fresh start: level3       day 55
+Fresh start: town_level   day 17
+Fresh start: perk         day 17
+Fresh start: founded      day 88
+Fresh start: trade        day 40
+Fresh start: route        NOT REACHED
+Fresh start: outpost      day 77
+Fresh start: pottery      day 46
+Fresh start: bread        day 90
+Fresh start: oil          day 88
+Fresh start: boat         day 14
+Fresh start: salted_fish  day 90
+Fresh start: salted_fish_shipped NOT REACHED
+Fresh start: cloth        day 22
+Fresh start: level4       day 67
+Fresh start: dockhouse    NOT REACHED
+Fresh start: charted      day 56
+Fresh start: over_water   NOT REACHED
+Fresh start: coin curve of Porto Vecchio (purse at the end of the day): d1 38, d5 18, d10 8, d15 30, d20 37, d25 22, d30 55, d35 71, d40 94, d45 98, d50 162, d55 8, d60 14, d65 9, d70 46, d75 222, d80 38, d85 231, d90 45
+Fresh start: the purse peaked at 262 coin; it was over 300 coin on 0 days (at most 6 allowed)
+Fresh start: late in the game Porto Vecchio gains 0.0 coin a day all told (rent less upkeep 31.3); the dearest building (360 coin) takes 36000 days to save for (at least 8 wanted)
+Fresh start: carrying in Porto Vecchio: goods waited for a carrier on 20 days; first mule stable on day 35; 2 stable(s) at the end; last day: Carriers: 1 porter family (no function, not selling), 6 mules and 1 cart. By cart today: 90. Today's carrying: 520 wanted, 520 done; nothing waits. Houses going up: 34. A cart takes their materials on from a store house, where a way with no steps joins the two: it reaches 33 of them. By cart to building sites today: 0 of the 68 loads they wanted. The others are behind steps (or the town has no store house): mules and porters carry for those.
+Fresh start: carrying in Cala dello Spalmatoio: goods waited for a carrier on 0 days; first mule stable never built; 0 stable(s) at the end; last day: Carriers: 4 porter families (no function, not selling), 0 mules and 0 carts. Today's carrying: 0 wanted, 0 done; nothing waits.
+Fresh start: water line on: 2 suggested plots stopped in the last plan (Porto Vecchio 2); 39 houses stand, 53 plots approved, 20 suggested plots left
+Fresh start: boat courses: 674 m (straight 509 m, 6 legs), 355 m (straight 355 m, 1 legs), 415 m (straight 415 m, 1 legs); 0 of 3 cross land
+Fresh start: 20 stone across the island (257 m as the crow flies, 1244 effort over the hill, 387 m round by sea, landing on a beach): By land: 1 hour, 10 mule trips. By sea: 1.5 hours, 1 boat trip. Cheaper by sea (1.6 carrier-hours against 10).
+Fresh start: across the island the sea is clearly cheaper (at least three times): yes
+Fresh start: 4 stone a short hop along the shore (150 m): By land: 25 minutes, 2 mule trips. By sea: 1.5 hours, 1 boat trip. Cheaper by land (0.9 carrier-hours against 1.5).
+Fresh start: the short hop is cheaper by land: yes
+Fresh start: dockhouse of Porto Vecchio: level 0 (its crane loads 0 a day); 20 stone over 400 m between two docks: 1.07 hours with a bare dock, 1.07 with this dockhouse; to a beach: can be done
+Fresh start: the dockhouse speeds loading; stone can be landed on a beach, by gozzo only: NO
+Fresh start: X2: the grand church costs 360 coin + 18 stone (3 Portoro); Porto Vecchio holds 0 Portoro; a Borgo asks for: ["40 families (now 0)", "10 houses at level 3 or more (now 0)", "4 houses at level 4 or more (now 0)", "a piazza of 700 m², 35% built round (now 0 m², 0%)", "3 pieces of Portoro for the fountain (now 0)", "a harbour (a dock)"]
+Fresh start: X2 rules hold: yes
+Fresh start: stone in Porto Vecchio: 20 in stock = 15 Capraia dark stone, 5 Palmaria grey stone
+Fresh start: stone in Cala dello Spalmatoio: 0 in stock = none
+Fresh start: upgrades by hand: the script approved 363 house upgrades; on 0 days some ready house could not be paid for; automatic upgrades are off
+Fresh start: lime: 5 in stock in Porto Vecchio; its kilns' last day: { "made": 0, "stone": 0, "wood": 0, "idle": 1, "why": "the town holds enough lime (5; it stops at 6)" }; 15 houses in all towns are still level 1 (bare stone)
+Fresh start: bread: sold to 14 families on the last day; in stock 3 grain, 2 flour; the mills' last day: { "mill": { "n": 1, "made": { "flour": 2 }, "used": { "grain": 2 }, "idle": 0, "why": "" }, "salting_house": { "n": 1, "made": { "salted_fish": 6 }, "used": { "salt": 2 }, "idle": 0, "why": "", "spare_used": { "fish": 6 } } }
+Fresh start: town level of Porto Vecchio: Town level 3 of 6: Village. | Houses at level 2 or more: 24; level 3+: 11; level 4+: 2; level 5: 0. Families: 70. | Piazza: 284 m², buildings round 35% of its edge. | Next, Parish: still needs a piazza of 350 m², 35% built round (now 284 m², 35%). | Perks: Good nets. Development points to spend: 1.
+Fresh start: town level of Cala dello Spalmatoio: Town level 1 of 6: Landing. | Houses at level 2 or more: 0; level 3+: 0; level 4+: 0; level 5: 0. Families: 6. | Piazza: 284 m², buildings round 25% of its edge. | Next, Hamlet: still needs a shrine. | Perks: none yet. Development points to spend: 0.
+Fresh start: olive oil: made for 10 families on the last day, sold to 8 at the stall
+Fresh start: boats: the script ordered 8; Porto Vecchio: 9 gozzo (8 in use), 1 tartana (1 in use); Cala dello Spalmatoio: 2 gozzo (1 in use), 1 leudo (0 in use); boats free is off
+Fresh start: salted fish: 6 in stock, 3 salt; sold to 3 families on the last day; the works' last day: { "n": 1, "made": { "salted_fish": 6 }, "used": { "salt": 2 }, "idle": 0, "why": "", "spare_used": { "fish": 6 } }
+Fresh start: pottery: sold to 18 families on the last day; in stock 96 clay, 24 roof tiles; the pots are of red clay bank
+Fresh start: placed buildings that took stone: Porto Vecchio: 9 gozzo (8 in use), 1 tartana (1 in use), Cala dello Spalmatoio: 2 gozzo (1 in use), 1 leudo (0 in use)
+Fresh start: stone from another island reached the second town by boat: NO; kinds seen in the game: capraia, palmaria
+Fresh start: production records: 94 town-days written; 0 do not add up against the stock
+Fresh start: Porto Vecchio over the whole game: clay 159 made or brought, 63 used or sent; coin 5898 made or brought, 5893 used or sent; plain cloth 965 made or brought, 312 used or sent; flour 2 made or brought, 0 used or sent; grain 5 made or brought, 2 used or sent; lime 30 made or brought, 25 used or sent; salt 5 made or brought, 2 used or sent; salted fish 6 made or brought, 0 used or sent; stone 772 made or brought, 735 used or sent; tiles 126 made or brought, 100 used or sent; wood 776 made or brought, 308 used or sent; focaccia 16 made or brought, 16 used or sent; clothing 630 made or brought, 566 used or sent; fish 2921 made or brought, 2827 used or sent; food 0 made or brought, 0 used or sent; firewood 2120 made or brought, 2120 used or sent; lemons 972 made or brought, 972 used or sent; olive oil 30 made or brought, 30 used or sent; pottery 630 made or brought, 585 used or sent; shellfish 2564 made or brought, 2564 used or sent; wine 1630 made or brought, 1398 used or sent
+Fresh start: idle on the last day: 4 woodcutter families make less (6 each, not 10): far from the woods | 3 winemaker families make less (5 each, not 8): far from the vine terraces | 3 woodcutter families make less (4 each, not 10): far from the woods | 2 olive grower families make less (5 each, not 6): far from the olive terraces | 3 winemaker families make less (5 each, not 8): far from the vine terraces
+Fresh start: reason 'out of reach' on 89 days, first on day 2: 1 woodcutter family makes less (6 each, not 10): far from the woods
+Fresh start: reason 'no input' on 28 days, first on day 3: No new homes: a home needs 2 wood (the town has 0)
+Fresh start: reason 'waiting for a carrier' on 17 days, first on day 22: Wood for 4 families left at a woodcutter's house: waiting for a carrier
+Fresh start: reason 'nothing to sell' on 6 days, first on day 42: The clothing stall has nothing to sell: nobody carries clothing to it
+Fresh start: reason 'no boat to fish from' on 7 days, first on day 53: 1 fisher family idle: no boat (every gozzo of the town is in use; order one at a boatyard)
+Fresh start: limit of 40 on grain from day 88: 1 days checked, nothing made on 1 of them, the limit broken on 0
+Fresh start: limit of 40 on salt from day 88: 1 days checked, nothing made on 1 of them, the limit broken on 0
+Fresh start: 5 of the last day's 5 reasons have a place to jump to
+Fresh start: top-ups by the script: 0 (it has no way to add any)
+Fresh start: FAIL (not everything was reached, or the records do not add up)
+SPEED how: headless | version v1.235 · Draw plots: on | towns 2 | families 76 | houses 39 | lanes 4 | buildings 32 | day 90 | window headless
+SPEED end of day 1: 5072 ms, rebuilds 2 | town life 1655, Q3 after_refresh (ground plants, terraces, crags, trees) 950, the families' day 929, the uphill map 887, buildings 672, Q3 buildings: services_changed 666, yards 441, Q3 households.step (both evaluates) 408, Q3 house_efforts (in evaluate) 391, Q3 Trades.work town 0 290, houses 227, live fish 130, lanes 120, Q3 Trades.work town 1 52, Q3 Play.settle 26, Q3 evaluate, the rest 14, Q3 after step: sums, approval, levels, goals 13, Q3 panel _status 4, Q3 buildings: _draw_boats 3, Q3 buildings: _draw_works 3, Q3 panel _households_panel 1, Q3 _draw_ready_marks 1, Q3 live fish join 0, Q3 _works_after 0 | counts { "Q3 Households.evaluate": 4, "Q3 panel _households_panel": 3, "Q3 panel _status": 5 }
+SPEED end of day 2: 5153 ms, rebuilds 2 | town life 1661, Q3 after_refresh (ground plants, terraces, crags, trees) 961, the families' day 949, the uphill map 946, buildings 669, Q3 buildings: services_changed 666, yards 450, Q3 households.step (both evaluates) 412, Q3 house_efforts (in evaluate) 398, Q3 Trades.work town 0 305, houses 210, live fish 130, lanes 126, Q3 Trades.work town 1 59, Q3 Play.settle 22, Q3 evaluate, the rest 12, Q3 after step: sums, approval, levels, goals 10, Q3 panel _status 5, Q3 buildings: _draw_boats 3, Q3 panel _households_panel 1, Q3 live fish join 0, Q3 _draw_ready_marks 0, Q3 buildings: _draw_works 0, Q3 _works_after 0 | counts { "Q3 Households.evaluate": 4, "Q3 panel _households_panel": 3, "Q3 panel _status": 5 }
+SPEED end of day 3: 5147 ms, rebuilds 2 | town life 1657, the families' day 971, Q3 after_refresh (ground plants, terraces, crags, trees) 956, the uphill map 903, buildings 694, Q3 buildings: services_changed 690, yards 463, Q3 households.step (both evaluates) 432, Q3 house_efforts (in evaluate) 417, Q3 Trades.work town 0 305, houses 187, live fish 131, lanes 130, Q3 Trades.work town 1 53, Q3 Play.settle 24, Q3 evaluate, the rest 12, Q3 after step: sums, approval, levels, goals 10, Q3 panel _status 4, Q3 buildings: _draw_boats 3, Q3 panel _households_panel 1, Q3 live fish join 0, Q3 _draw_ready_marks 0, Q3 buildings: _draw_works 0, Q3 _works_after 0 | counts { "Q3 Households.evaluate": 4, "Q3 panel _households_panel": 3, "Q3 panel _status": 5 }
+SPEED done, written to C:/Users/agwin/AppData/Roaming/Godot/app_userdata/Borgo Speed Test/probe-fresh90.txt
