@@ -355,11 +355,11 @@ Adam asked for this at the very end of the roadmap, so it comes after V1 and is 
 **Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
 seen. Every choice is Adam's unless marked "Claude's pick".
 
-The source pictures were made by Adam with Gemini on 17 Dec. They belong in `docs/reference/placeholder-models/`.
-**They were not in the repo when this was added. If they are still missing, stop this part and say so.**
+The source pictures were made by Adam with Gemini on 17 Dec. They are in `docs/reference/placeholder-models/` (added 18 Dec);
+its README says which picture is for which job.
 
 - [ ] **Z1 · Lighthouse (placeholder)**
-  - Source: the plain tower on a flat base (no rocks, no keeper's house).
+  - Source: the plain tower on a flat base (no rocks, no keeper's house): `z1-lighthouse-USE-THIS.png`.
   - Claude's picks for changes:
     1. Turn the picture into a 3D model with an image-to-3D tool, or model it simply in Blender if that fails twice.
     2. The weathervane becomes a plain arrow with no letters (the picture's letters are scrambled).
@@ -370,14 +370,15 @@ The source pictures were made by Adam with Gemini on 17 Dec. They belong in `doc
   - Placed from the Build menu as a free placeholder on a cliff top or pier end. The ground is fitted under it by code, as
     other buildings are. No light, no function.
 - [ ] **Z2 · Boatyard level 1 (placeholder)**
-  - Look target: the level 1 scene (open shed, half-built gozzo with bare ribs on props, timber, winch).
+  - Look target: the level 1 scene (open shed, half-built gozzo with bare ribs on props, timber, winch): `z2-boatyard-level1-USE-THIS.jpg`.
+    The shed is `z2-shed-alone-USE-THIS.jpg` and the props are `z2-z3-prop-sheet-USE-THIS.jpg`.
   - Pieces as separate models: the open stone shed with a tiled roof (the shed-alone picture), the half-built gozzo on props,
     and props from the prop sheet (timber stack, sawhorses, barrels, rope, winch, wood shavings).
   - The ramp and the launch rails are built by code down the real shore slope to the water. The models never bring their own
     ground, ramp or water.
   - If the bare ribs come out messy, use a finished gozzo hull on props instead (Claude's pick).
 - [ ] **Z3 · Boatyard level 2 (placeholder)**
-  - Look target: the level 2 scene with the open-fronted shed. Do not copy the picture's decked ship, its mast, or the dormer
+  - Look target: the level 2 scene with the open-fronted shed: `z3-boatyard-level2-USE-THIS.jpg`. Do not copy the picture's decked ship, its mast, or the dormer
     windows and balcony from the other version.
   - Pieces: a bigger stone workshop, a broader half-built tartana on props (open fishing boat, no deck house, no mast), and
     more of the same props.
