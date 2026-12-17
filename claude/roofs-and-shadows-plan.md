@@ -363,7 +363,7 @@ back to the rest of Part P. It is about the osteria **house function** (O1, v1.2
 Pictures (Adam, made with Gemini): `docs/reference/osteria/osteria-asset-sheet.png` (the pieces) and `osteria-scene.png` (how it looks together, and
 the doors standing open). How it looked at v1.214: `docs/progress/v1.215/pc/`. It had no door on the piazza side, no sign, and metal café tables.
 
-- [ ] **OS1 · The new pieces** (Blender, the "gozzo treatment", as in the earlier prop packs)
+- [x] v1.266 **OS1 · The new pieces** (Blender, the "gozzo treatment", as in the earlier prop packs)
   - Arched tavern doors in a stone surround, closed and standing open. Start from the kit's `archdoor_1800_ground` and `archdoor_2400_ground`.
   - Hanging sign on an iron bracket, with grapes. Two or three shapes.
   - Long signboard for over the door. Three or four wordings: "Osteria con Cucina", "Osteria", "Vino e Cucina", "Osteria del Porto"
@@ -373,7 +373,7 @@ the doors standing open). How it looked at v1.214: `docs/progress/v1.215/pc/`. I
     hanging chillies, and the sheet's building, shutters, balcony, chimney and roof.
   - Reuse what the game has: `awning` (add two or three stripe colours), `barrel_group`, `wine_cask`, `pot_herbs`, `pot_geranium`, `planter`.
   - Keep them light, because his graphics card is slow: under 3,000 triangles each, sharing materials (Claude's pick).
-- [ ] **OS2 · The game chooses the pieces**
+- [x] v1.266 **OS2 · The game chooses the pieces**
   - **Make it a general "shop front" rule in data, not one for osterias only.** A Sali e Tabacchi and other shops will use it later. Each shop type has a
     list of pieces; each piece has its size, where it goes (wall, over the door, beside the door, out on the paving), the least wall width and
     clear space it needs, the house levels it belongs to, and how likely it is.
@@ -392,7 +392,7 @@ the doors standing open). How it looked at v1.214: `docs/progress/v1.215/pc/`. I
     3. Level 3: the long signboard, more tables, stacked barrels.
     4. Level 4 and 5: the grape sign, the smartest awning, planters and flowers, lamps by the door, and a warm glow inside at night.
        The pergola joins here later.
-- [ ] **OS3 · Show it**
+- [x] v1.266 **OS3 · Show it** (see PROGRESS: corner houses one side only, no glow inside)
   - Pictures (PC renderer, close and from the usual height, one at dusk) of at least six osterias: a narrow, a middle and a wide house, a corner, a sloping
     site, and levels 1, 3 and 5. Put them side by side on one sheet so that Adam can see how much they differ.
   - A button in Test tools, "Osteria: try another look", that picks again for the osteria he has clicked.
