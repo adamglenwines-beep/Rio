@@ -67,3 +67,65 @@ static func frac(left: float, arrive: float, hour: float) -> float:
 	var a := real_at(left)
 	var b := real_at(arrive)
 	return clampf((real_at(hour) - a) / maxf(0.0001, b - a), 0.0, 1.0)
+
+
+## T4: the month (1..12) of a sunrise counted from 1, and whether it is in its early half.
+static func month(day: int) -> Dictionary:
+	ready()
+	var C: Dictionary = cfg.get("calendar", {})
+	var per := maxi(1, int(C.get("per_month", 4)))
+	var d0 := maxi(0, day - 1)
+	var m := (int(C.get("start_month", 4)) - 1 + d0 / per) % 12 + 1
+	return {"month": m, "early": (d0 % per) < per / 2}
+
+
+## T4: "early April" / "late April".
+static func month_words(day: int) -> String:
+	var M := month(day)
+	var C: Dictionary = cfg.get("calendar", {})
+	var names: Array = C.get("months", [])
+	return "%s %s" % [str(C.get("early", "early")) if bool(M.early) else str(C.get("late", "late")), str(names[int(M.month) - 1]) if names.size() >= 12 else str(M.month)]
+
+
+static var _rx: RegEx = null
+
+## T4: a text with the words for a day turned into the words for a week (whole words only, so "today" stays).
+static func weekly(t: String) -> String:
+	if not on or t == "":
+		return t
+	if _rx == null:
+		_rx = RegEx.new()
+		_rx.compile("\\b(Days|days|Day|day|daily|Daily)\\b")
+	var pairs := {}
+	for p in cfg.get("words", {}).get("pairs", []):
+		pairs[str(p[0])] = str(p[1])
+	var out := ""
+	var last := 0
+	for m in _rx.search_all(t):
+		out += t.substr(last, m.get_start() - last) + str(pairs.get(m.get_string(), m.get_string()))
+		last = m.get_end()
+	return out + t.substr(last)
+
+
+## T4: every label and button under `root` says week for day (the original text is kept, so switching back works).
+static var _ever := false
+
+static func weekly_tree(root: Node) -> void:
+	if root == null or not (on or _ever):
+		return
+	_ever = true
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if n is Label or n is Button or n is RichTextLabel:
+			var cur: String = n.text
+			var orig: String = n.get_meta("t4_orig", "")
+			var made: String = n.get_meta("t4_made", "")
+			if cur != made:                                    # the game wrote a new text: that is the original now
+				orig = cur
+				n.set_meta("t4_orig", orig)
+			var want := weekly(orig) if on else orig
+			if want != cur:
+				n.text = want
+			n.set_meta("t4_made", want)

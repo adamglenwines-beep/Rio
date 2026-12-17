@@ -712,6 +712,7 @@ func update() -> void:
 		_old_bar_update()
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
 	if chain != null and chain.visible:

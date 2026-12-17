@@ -13,5 +13,59 @@
  },
  "larder": 2,
  "spare_words": "Eating the spare",
- "hungry_words": "Hungry: the larder is empty"
+ "hungry_words": "Hungry: the larder is empty",
+ "keeps": {
+  "about": "T4: with the new time a sunrise is a week, so goods that kept for days keep this many sunrises instead (Claude's pick: lemons 2, not 7). Salted fish and wood never spoil, as before.",
+  "lemons": 2
+ },
+ "calendar": {
+  "about": "T4: the top bar shows the month half (early or late), not a date: per_month sunrises a month, half of them early. The game starts in start_month (1 = January; Claude's pick: April). No seasons yet; NewTime.month() is where they could read it later.",
+  "start_month": 4,
+  "per_month": 4,
+  "early": "early",
+  "late": "late",
+  "months": [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "November",
+   "December"
+  ]
+ },
+ "words": {
+  "about": "T4: words that mean a sunrise say week with the new time on (rent day becomes rent week, for 2 days becomes for 2 weeks). Numbers stay as they are. Applied to the game's panels and the top bar.",
+  "pairs": [
+   [
+    "Days",
+    "Weeks"
+   ],
+   [
+    "days",
+    "weeks"
+   ],
+   [
+    "Day",
+    "Week"
+   ],
+   [
+    "day",
+    "week"
+   ],
+   [
+    "daily",
+    "weekly"
+   ],
+   [
+    "Daily",
+    "Weekly"
+   ]
+  ]
+ }
 }

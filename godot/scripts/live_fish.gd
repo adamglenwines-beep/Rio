@@ -350,7 +350,11 @@ static func _larder_n(T: Dictionary, f: String) -> int:
 static func _store_runs(T: Dictionary, t: float) -> void:
 	var P: Dictionary = T.plan
 	var C: Dictionary = P.get("carriers", {})
-	for li in P.get("links", []):
+	var links: Array = P.get("links", [])
+	if NewTime.on:                                            # T3: trips are long now: a store house serves the stall that needs it most first
+		links = links.duplicate()
+		links.sort_custom(func(a, b): return held(T, str(a.to)) - _waiters(T, str(a.to)) < held(T, str(b.to)) - _waiters(T, str(b.to)))
+	for li in links:
 		var from := str(li.from)
 		var n := held(T, from)
 		if n <= 0:

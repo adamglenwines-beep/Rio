@@ -4447,3 +4447,65 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 ### v1.255 · New time: walking per real second (T1; switch off)
 - `tools/t1_check.gd` PASS (see README v1.255). Old behaviour with the switch off is untouched in the rules (every new
   branch is behind `NewTime.on`).
+
+### T0, before (measured on v1.254, the game as it was; no version published)
+**Speed test** (`--play --speedtest=speed` on the day-100 save made by `--play --freshstart --freshquiet --pdsave=speed`;
+two towns; cloud machine, headless; multiply by about 3.6 for Adam's PC):
+
+| action | ms | biggest parts (ms) |
+|---|---|---|
+| an ordinary end of day | 573 | the families' day 223, buildings 143, houses 68, live fish 60, lanes 43, town life 17 |
+| changing one house's function | 554 | town life 244, the families' day 98, yards 77, buildings 70, houses 42, lanes 19 |
+| approving a plot, nobody waiting | 44 | live fish 0 |
+| approving a plot with a family waiting | 758 | town life 292, the uphill map 148, the families' day 103, yards 77, houses 75, buildings 43 |
+| the approve brush dragged over 3 plots, families waiting: rebuilds during the drag 0, at the end 1 | 1053 | town life 307, the uphill map 187, the families' day 128, yards 99, houses 94, buildings 51 |
+| finishing a road of one point: rebuilds 0 | 0 |  |
+| placing a building (shrine: placed) | 964 | town life 310, buildings 188, the uphill map 172, the families' day 126, yards 102, houses 41 |
+| finishing a road (20 m) | 1716 | planning plots 742, live fish 417, town life 276, the families' day 187, the uphill map 157, buildings 128 |
+
+**L6 30-day game** (`--play --freshstart --freshquiet --l6test`, and `--l6test=three` with the third town at Cala):
+
+| | two towns | three towns |
+|---|---|---|
+| families fed (of 98) | 98 | 98 |
+| hungry | 0 | 0 |
+| fish spoiled in 30 days | 0 | 0 |
+| approval | 84 | 73 |
+| coin | 3350 | 3870 |
+| first fish on a stall | 13:06 | 13:06 |
+| a frame's game step | 0.59 ms | 0.69 ms |
+| an ordinary end of day | 681 ms | 752 ms |
+| most loads out at once | 4 | 4 |
+| every fish counted | yes | yes |
+
+(The three-town end of day is from the L6 game; the speed test's save has two towns.) Families at each level: printed by
+the L6 game from T2 on (`_l6_line`); at the end of the fresh start: Porto Vecchio has houses at level 2 or more 23, 3+ 18,
+4+ 3, 5 1 (78 families); Cala dello Spalmatoio 20 families at level 1. Triangles at the town view: 3.70 M (v1.243 on).
+
+**Test towns** (`tools/t_towns.gd`: the live fish rules alone, 30 days, Claude's layouts; see the file): the new time off:
+
+| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |
+|---|---|---|---|---|---|---|---|---|---|---|
+| small | 20 | 600 of 600 | 0 | 0 | 0 | 12:05 | { "p1": 2.0, "p2": 1.0 } | 16 | 7.18 | yes |
+| small (+60 m piers) | 20 | 600 of 600 | 0 | 0 | 0 | 12:05 | { "p1": 2.0, "p2": 1.0 } | 16 | 6.69 | yes |
+| big | 60 | 1800 of 1800 | 0 | 0 | 0 | 07:16 | { "p1": 2.0, "mule": 0.77, "cart": 6.87, "p2": 0.96 } | 44 | 25.30 | yes |
+| big (+60 m piers) | 60 | 1800 of 1800 | 0 | 0 | 0 | 07:16 | { "p1": 2.0, "mule": 0.77, "cart": 6.87, "p2": 0.96 } | 44 | 26.30 | yes |
+| hilly | 30 | 900 of 900 | 0 | 0 | 0 | 12:45 | { "p1": 2.0, "mule": 3.0, "p2": 1.0 } | 24 | 12.98 | yes |
+| hilly (+60 m piers) | 30 | 900 of 900 | 0 | 0 | 0 | 12:45 | { "p1": 2.0, "mule": 3.0, "p2": 1.0 } | 24 | 12.90 | yes |
+| bad | 25 | 750 of 750 | 0 | 0 | 0 | 12:25 | { "p1": 2.0, "porter": 10.0, "p2": 1.0 } | 20 | 10.90 | yes |
+
+### v1.256 · New time: the day's rhythm and the larder (T2; switch off)
+- With the switch off: `--l2check` PASS. With it on, the test towns over 30 sunrises (every crate counted in all):
+
+| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |
+|---|---|---|---|---|---|---|---|---|---|---|
+| small | 20 | 600 of 600 | 0 | 0 | 0 | 09:50 | { "p1": 2.0, "p2": 1.0 } | 16 | 26.03 | yes |
+| small (+60 m piers) | 20 | 600 of 600 | 0 | 0 | 0 | 10:45 | { "p1": 2.0, "p2": 1.0 } | 13 | 28.40 | yes |
+| big | 60 | 1800 of 1800 | 654 | 0 | 0 | 07:15 | { "p1": 2.0, "cart": 3.0, "mule": 2.0, "porter": 1.03, "p2": 0.98 } | 36 | 148.16 | yes |
+| big (+60 m piers) | 60 | 1800 of 1800 | 756 | 0 | 0 | 07:17 | { "p1": 2.0, "cart": 4.0, "mule": 2.48, "porter": 2.0, "p2": 0.98 } | 41 | 143.73 | yes |
+| hilly | 30 | 900 of 900 | 296 | 0 | 0 | 07:16 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.99 } | 14 | 54.97 | yes |
+| hilly (+60 m piers) | 30 | 900 of 900 | 360 | 0 | 0 | 07:18 | { "p1": 2.0, "mule": 2.0, "porter": 2.0, "p2": 0.98 } | 15 | 51.75 | yes |
+| bad | 25 | 215 of 750 | 65 | 535 | 520 | 17:04 | { "p1": 1.03, "porter": 1.0, "p2": 0.15 } | 8 | 32.65 | yes |
+- "Eating the spare" is common in the test towns because their catch exactly equals their families: a family that once
+  missed a crate never rebuilds its spare. That is what the mark should say (no buffer left), but in a real town with
+  a little surplus it will be rarer. To judge in play.

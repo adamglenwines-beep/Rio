@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.255 · New time: walking per real second (switched off)"
+const VERSION := "v1.256 · New time: the day's rhythm and the larder (switched off)"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -470,7 +470,8 @@ func _ready() -> void:
 	if field and field.game_ui:                              # the game's screen (U1) asks for the test switches when wanted
 		field.game_ui.clock_text = func() -> String: 
 			var hr: float = field.day_hour() if Play.on else time_h   # in the game the clock is the day (C1, F2)
-			return "%02d:%02d" % [int(hr), int(fmod(hr, 1.0) * 60.0)]
+			var ck := "%02d:%02d" % [int(hr), int(fmod(hr, 1.0) * 60.0)]
+			return (NewTime.month_words(Records.today) + "  " + ck) if NewTime.on and Play.on else ck   # T4: the month half, no date
 		field.game_ui.test_tools = func(on: bool) -> void:
 			var l := get_node_or_null("UI")
 			if l:
@@ -11773,6 +11774,15 @@ func _l6_run(days: int, live: bool) -> Dictionary:
 
 
 func _l6_line(label: String, r: Dictionary) -> String:
+	var lv := {}                                             # T0/T6: families at each level, and the day
+	for h in field.plots.houses:
+		if str(h.get("kind", "")) == "annex" or str(h.get("use", "home")) == "":
+			continue
+		var l := int(field.households.house_level_of(field.house_id(h)))
+		lv[l] = int(lv.get(l, 0)) + int(h.get("families", 1))
+	var lk := lv.keys()
+	lk.sort()
+	print("%s: day %d; families at each level %s" % [label, Records.today, ", ".join(lk.map(func(k): return "L%d %d" % [int(k), int(lv[k])]))])
 	var hs: Array = r.stall_hour
 	var avg_h := 0.0
 	for h in hs:

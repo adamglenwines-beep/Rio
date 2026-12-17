@@ -22,6 +22,9 @@ static func keeps(good: String) -> int:
 				break
 	if not bool(Trades.cfg.get("keeping", {}).get("on", true)):
 		return 1
+	NewTime.ready()
+	if NewTime.on and (NewTime.cfg.get("keeps", {}) as Dictionary).has(good):   # T4: a sunrise is a week
+		return int(NewTime.cfg.keeps[good])
 	return int((Trades.cfg.goods.get(good, {}) as Dictionary).get("keeps_days", 1))
 
 

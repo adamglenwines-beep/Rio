@@ -240,7 +240,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
   His graphics card is the slow part: draw loads cheaply (one MultiMesh, as `movers_view.gd`), never a node with a label per load.
 - Up to three real tries a chunk, as in "Running unattended". If a chunk cannot be made to work, keep the switch off and say so.
 
-- [ ] **T0 · Measure the game as it is now**
+- [x] (no version) **T0 · Measure the game as it is now** (tables in PROGRESS.md, "T0, before")
   - Before changing anything, on the newest `godot-v1`: `--speedtest` on the day-100 save (two and three towns), and the L6 30-day game
     (`claude/handoff-2026-12-16-live-goods-run.md`: fed, hungry, fish spoiled, approval, coin, first fish on a stall, a game step, end of day, most
     loads out at once, every fish counted). Also: families at each level on day 130, and frames' triangles at town view.
@@ -259,7 +259,7 @@ so fish can get from the boat to the 19:00 meal within one short day.
     (the L6 fault: carriers kept times across the turn of the day and stayed "busy" all the next day).
   - *Done when* a test sends the same trip at 10:00 and at 22:00 and both take the same real seconds; with the switch off every old test passes.
 
-- [ ] **T2 · The day's rhythm and the larder** (fish only, switch off)
+- [x] v1.256 **T2 · The day's rhythm and the larder** (fish only, switch off)
   - Boats land 9:00 to 10:30, spread over the fishing houses (`home_from`, `home_to`; drop `out_h`, never used). Anchovy boats keep their night trip.
   - No new trip of any kind starts after dusk (`coin.json dusk_hour`) or before dawn; trips under way finish.
   - No meal hour. At sunrise each family eats 1 crate from its larder. Larder 2 crates. A family that ate its spare shows **"eating the spare"**

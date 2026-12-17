@@ -77,8 +77,8 @@ func _larder_marks(delta: float) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		var sm := SphereMesh.new()
-		sm.radius = 0.7
-		sm.height = 1.4
+		sm.radius = 0.4
+		sm.height = 0.8
 		sm.radial_segments = 12
 		sm.rings = 6
 		mm.mesh = sm

@@ -4867,3 +4867,18 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   landing to a stall takes 100 real seconds at 10:00 (6.1 clock hours) and at 22:00 (14.0 clock hours); off, 10 clock
   minutes either way, as before.
 - T2's code (sunrise meals, the larder of two, no trips at night) is in this build too, behind the same switch.
+
+## v1.256 · New time: the day's rhythm and the larder (17 Dec 2026; plan T2; switched off)
+With "New time" on (Test tools; `--newtime`), for fish:
+- Fishing boats go out at dawn and **land 9:00 to 10:30**, spread over the fishing houses (`time.json` `landing`;
+  live_fish.json's `out_h` was never used). Anchovy boats keep their night trip (they are not live yet).
+- **No new trip of any kind starts after dusk** (coin.json `dusk_hour`) or before dawn; a trip under way finishes.
+- **No meal hour:** at sunrise each family eats 1 crate from its larder, which holds 2 (this sunrise's and a spare). A
+  shopper still walking home at sunrise counts as home. A family that ate its spare shows **"Eating the spare"** on its
+  house card and a **yellow** mark over its house; a hungry one "Hungry: the larder is empty" and a **red** mark (one
+  MultiMesh for all marks).
+- **Who shops first:** an empty larder, then those on their spare, then the rest (replaces `others_from_h`).
+- Fresh food left in a store house or on a stall spoils at the end of the sunrise after it landed (`fresh_days` 1).
+- Also (T3's mend, in this build): a store house sends first to the stall that needs fish most.
+- **Checks:** with the switch off, the L2 check passes; with it on, every crate is counted over 30 sunrises in all
+  seven test towns (`tools/t_towns.gd -- --newtime`, table in PROGRESS.md).
