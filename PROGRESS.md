@@ -4673,3 +4673,10 @@ on their plots (before) about 30 ms.
   at 1600 x 900 and scaled); at 1600 x 900 it **PASSES** (pier drawn by clicks, the leudo route refused then set up and
   sailing). Nothing was wrong in the game. Written into `claude/engine-facts.md`.
 - So neither was a fault in the game.
+
+### v1.264 · A placeholder lighthouse (Z1; 18 Dec 2026)
+- One try. Beside the houses it sits about three storeys high, under the five-storey red tower; the detail reads from the
+  game camera and does **not** look too busy next to the houses (the same stone and plaster). The lantern glass is a flat
+  grey-green; the plaster is a little greyer than the picture (the game's plaster, as the plan asked).
+- Not done: a pier-end placement (piers only take harbour pieces); no light at night (looks only).
+- Fresh start: PASS.

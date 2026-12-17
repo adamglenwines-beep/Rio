@@ -44,6 +44,7 @@
    "church": "church_big",
    "trade_post": "trade_post",
    "outpost": "outpost_camp",
+   "lighthouse": "dock",
    "pottery_stall": "clothing_stall",
    "lime_kiln": "store_house",
    "bread_stall": "lemon_stall",
@@ -422,7 +423,8 @@
     "boat_house_tall",
     "boat_house",
     "trade_post",
-    "outpost"
+    "outpost",
+    "lighthouse"
    ]
   }
  ],

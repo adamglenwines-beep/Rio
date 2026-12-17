@@ -265,7 +265,7 @@
   "door_about": "R8 (v1.180): each building's `door` is the side of its model the door is on, as [x, z] of the model: [0, 1] = the front (+z), [0, -1] the back, [1, 0] / [-1, 0] a side. A building with a door entry, placed within reach of a lane, is turned to the lane's angle with that side towards it.",
   "order": [
    "fountain", "cistern",
-   "shrine",
+   "shrine", "lighthouse",
    "market_stall",
    "wood_store",
    "store_house",
@@ -310,6 +310,18 @@
     1.0
    ],
    "box_name": "bright blue"
+  },
+  "lighthouse": {
+   "about": "Z1 (18 Dec 2026): a placeholder lighthouse, looks only: no light, no function, no cost, no workers. A Blender model (data/kit_buildings8.json, tools/kit/props/buildings8.py) with its own stone base; the ground is fitted under it as for the other buildings. Placed from the Build menu (Harbour), best on a cliff top.",
+   "name": "lighthouse",
+   "serves": "nothing: a placeholder to look at (plan Z1)",
+   "needs_spring": false,
+   "props": [{"prop": "lighthouse", "at": [0, 0, 0], "yaw": 0}],
+   "box": [0.92, 0.9, 0.84],
+   "box_name": "pale stone",
+   "own_base": true,
+   "half": [2.0, 2.2],
+   "door": [0, 1]
   },
   "shrine": {
    "door": [

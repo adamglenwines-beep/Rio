@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.263 · Right-click a food to show it on the map"
+const VERSION := "v1.264 · A placeholder lighthouse"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1929,6 +1929,23 @@ func _ready() -> void:
 				await get_tree().process_frame
 			print("Build click: ", await _in_build("pier"))
 			get_tree().quit()
+		if arg == "--lighthouse" and field and not Engine.has_meta("lh"):   # Z1: place a lighthouse at the nearest spot to the first town the rules allow (3 m up or more), for pictures
+			Engine.set_meta("lh", true)
+			var lh_at: Vector2 = Towns.book(int(Towns.ids()[0])).at
+			var lh_best := Vector2.INF
+			var lh_bh := -1e9
+			for lr in range(30, 140, 8):
+				for lk in 24:
+					var q: Vector2 = lh_at + Vector2.from_angle(TAU * lk / 24.0) * float(lr)
+					var qh := PlotField.height(q.x, q.y)
+					if lh_best == Vector2.INF and qh > 3.0 and field.place_service("lighthouse", q, false, true) == "":
+						lh_bh = qh
+						lh_best = q                              # the nearest spot to the town the rules allow
+			var lh_why: String = field.place_service("lighthouse", lh_best) if lh_best != Vector2.INF else "no spot found"
+			print("Lighthouse: placed at %s, %.1f m up: %s" % [str(lh_best), lh_bh, "placed" if lh_why == "" else lh_why])
+			for v in views:
+				if str(v.name).begins_with("lh"):
+					v.target = Vector3(lh_best.x, PlotField.height(lh_best.x, lh_best.y) + float(v.target.y), lh_best.y)
 		if arg == "--k1test" and field:                       # K1: rocks round a pier and a breakwall, and a course round a rock
 			_k1_test()
 		if arg == "--pierrules" and field:                    # plan H1: with --freshstart, no window needed: piers by the rules, saved and read back

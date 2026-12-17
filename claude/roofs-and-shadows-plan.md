@@ -359,7 +359,7 @@ seen. Every choice is Adam's unless marked "Claude's pick".
 The source pictures were made by Adam with Gemini on 17 Dec. They are in `docs/reference/placeholder-models/` (added 18 Dec);
 its README says which picture is for which job.
 
-- [ ] **Z1 · Lighthouse (placeholder)**
+- [x] v1.264 **Z1 · Lighthouse (placeholder)** (not on pier ends yet: see PROGRESS)
   - Source: the plain tower on a flat base (no rocks, no keeper's house): `z1-lighthouse-USE-THIS.png`.
   - Claude's picks for changes:
     1. Turn the picture into a 3D model with an image-to-3D tool, or model it simply in Blender if that fails twice.

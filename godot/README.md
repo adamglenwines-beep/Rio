@@ -4960,3 +4960,19 @@ With "New time" on:
   loads are made up.
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
+
+## v1.264 · A placeholder lighthouse (18 Dec 2026; plan Z1)
+- **What:** a lighthouse from Adam's picture (`docs/reference/placeholder-models/z1-lighthouse-USE-THIS.png`): a plain
+  tapering tower on a flat stone base, pale plaster over stone, an arched plank door, small arched windows climbing
+  round it, stone corbels under an iron-railed gallery, a glazed lantern, a dark dome with a ball, and a plain arrow
+  weathervane (no letters). **About 8.75 m** to the vane's tip, so about three of the game's storeys. **2,703 triangles**,
+  the game's own stone, plaster, timber and iron materials (buildings pack 8: `tools/kit/props/buildings8.py`,
+  `kit/props/buildings/lighthouse.glb`, `data/kit_buildings8.json`); Godot makes its far versions itself.
+- **Modelled simply in Blender** (Claude's pick, as the plan allows): no image-to-3D tool can be used in the cloud
+  workspace without sending Adam's picture to an outside service. The railing and the lantern are simple solid shapes.
+- **Looks only:** Build menu, Harbour, "lighthouse": free, no upkeep, no light, no workers, no function. Placed like the
+  other buildings (the ground is fitted under its own stone base); it can stand on a cliff top or on open ground near the
+  shore. Not on a pier end yet (piers take only harbour pieces).
+- **Check:** `--lighthouse` with a picture run places one at the nearest allowed spot to the first town; pictures (PC
+  renderer, 13:00): `docs/progress/z1/z1-lighthouse-in-game.jpg` (the game camera, beside the houses, close) and
+  `z1-close.jpg`. A fresh start still passes.
