@@ -13,6 +13,10 @@ them in the handoff. Live when this was written: v1.241. Fetch first and build o
   crisper; Cala only for now.
 - **The test town's rocks in the real game, in the sea at Cala** (17 Dec, evening: "Can we put these in the game and on the roadmap?"). The
   rocks only, not the new piazza model.
+- **The rest of the Cala look in the real game** (17 Dec, evening): darker and grassier ground, no haze, and more bushes on the hillsides.
+- **Three small jobs from the graphics report** (17 Dec, evening): soft dark edges in corners, bumps and damp on stone houses, and a mix of wall
+  stones. This lifts his earlier "stone is parked" for house walls only.
+- **Right-clicking a food shows that food on the map** (17 Dec, evening), as the last job but one.
 - The roofs' colour is **noted for later, not for this run** (see "Noted, not to be done yet").
 
 Target picture: `docs/reference/cala-roof-target.jpg`. Mock-up pictures: `docs/progress/roofs/mockup-high.jpg`, `-mid.jpg`,
@@ -32,7 +36,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. F1 right-click a food (**last but one**). V1 one test villager, **always last**: anything Adam adds later goes in front of it. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -74,6 +78,33 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
   - **Slate roofs** (`roof_slate`, flat slates) keep their flat look. Check they still work and sit well beside the new roofs.
   - *Done when* a picture of a whole town shows no bright orange roof or ridge left by accident.
 
+**A1, G1 and B1: the rest of the Cala look** (Adam, 17 Dec, evening). He gave it a "1000000% yes" on 16 Dec. Picture: `docs/progress/cala-look/before-after.jpg` on
+branch `test/cala-look`. Never merge that branch. Compare its files with v1.230 (`f447ee6`) to see each change; its JSON files were also saved in
+another layout, so compare the values, not the lines. Everywhere on the islands, not only at Cala. Each has its own switch.
+
+- [ ] **A1 · No haze, stronger colours**
+  - In the test: `env.fog_enabled = false` by day, in `_apply_time`. Change the haze only here. The grey shade light and the longer shadow reach that
+    sat beside it belong to S1, if they are wanted at all.
+  - Far islands and the edge of the sea must still look far away. If they look cut out or show a hard edge, keep a very thin haze far off only.
+  - *Done when* pictures close up, at 170 m and of the whole island, at 10 am, 1 pm and late, show clearer colours with a good horizon.
+
+- [ ] **G1 · Darker, grassier ground**
+  - The colours are in `field.gdshader` (grass, dry grass, earth, scrub, terrace soil and green, rock, sand, trodden ground, and a slow light and dark
+    patchiness). Put the numbers in data. Leave out the piazza's own floor and its weeds (`ground.gdshader`): they belong to the piazza model.
+  - It must work with the Colours button, and at dusk and night without going black. Lanes, plot outlines, drawn zones and map marks must stay easy to
+    read on the darker ground.
+  - *Done when* before and after pictures on all the islands, at the same hours as A1, match the test's ground and nothing is lost in black.
+
+- [ ] **B1 · More bushes on the hillsides, and no more trees**
+  - **Adam says the number of trees is right. Keep `trees.json` as it is.** Most of the "bushes" in the test picture were really small trees: it raised the
+    scattered trees from 64 to about 410. Do not copy that.
+  - Get the same look from bushes: low, rounded Mediterranean scrub in loose patches, thicker on steep and unused ground. The test also
+    raised `plants` in `ground.json` (scrub 0.05 to 0.22, 1.4 to 3.2 plants a square metre, drawn to 260 m, not 120). Start far below those numbers,
+    since they would be heavy for his card; a few light bush models used again and again may be cheaper. Not round green balls.
+  - None on lanes, plots, piazzas, terraces or anything built; they go when he builds, as the trees do. Building must not get slower.
+  - *Done when* the hillsides look as green as the test from 170 m, the tree count is unchanged, and triangles and cloud frame time
+    before and after are in the handoff.
+
 - [ ] **S1 · Darker shadows**
   - Adam: "I also want to make our shadows darker." Why they look weak now: soft extra light fills every shaded place, so shade never gets dark.
   - What worked on the test copy, at 1 pm: flat light times 0.65; the two fill lights (`fill`, `bounce`) times 0.5; shadow blur 1.4 to 0.9;
@@ -82,6 +113,9 @@ R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof
   - **The real game's light is not the test copy's.** The test copy has no haze, grey flat light at 0.50 and a 350 m shadow reach; the real game has
     violet flat light at 0.62, haze and 110 m. Use the numbers above as the aim, not as settings to copy. Change only the old lighting
     (his default), by day, through `_apply_time` and `_lighting_base`. Night and lamps stay as they are.
+  - **Soft dark edges in corners** (Adam ticked this from the report, 17 Dec): this is the `ssao_light_affect` change above. The report liked 0.25. Give it
+    **its own switch**, as it may slow his graphics card.
+  - A1 has already taken the haze away by now, and G1 has darkened the ground, so judge the shade again from there.
   - Keep some blue in the shade. No wall in shade may lose its colour or its windows.
   - Put a "Shade" slider or three steps (as now, darker, darkest) in Test tools, so Adam can pick by eye on his own PC. Default: darker.
   - **Always picture at 10 am, 1 pm and 4 pm**, and from two sides of the town. At 10 am the sun is behind the camera at Cala and shadows
@@ -150,6 +184,34 @@ visibly repeats, the land does not move). Target: `docs/reference/cala-sea-targe
 about 5% to a frame in the cloud, make it cheaper before switching it on. In the handoff, give him plain steps to compare frames a
 second at Cala with SEA1, K1 and SEA2 on and off.
 
+**W1 and W2: stone house walls** (Adam ticked both from the graphics report, 17 Dec, evening). The working code is on branch `test/cala-look-2` (`plaster.gdshader`,
+and the `STONE` and `STONETYPES` lines in `main.gd`). Never merge it: copy by hand. House walls only: steps, house bases, retaining walls and
+terraces stay as they are, since those stone changes are still parked.
+
+- [ ] **W1 · Bumps and damp on stone houses**
+  - Bare stone gets the bump picture already in the files (`stone_wall_n.jpg`), roughness that varies, a damp darker foot, faint streaks under the
+    sills, and a slightly different stone size and colour from house to house.
+  - It must look right with E1's roof edge shade and S1's darker shade: no wall goes black. Check for sparkle while the camera moves.
+  - *Done when* before and after pictures of level 1 houses, close up and at 80 m, in sun and in shade, look less like a flat print.
+
+- [ ] **W2 · A mix of wall stones**
+  - Each bare stone house takes one of three stones, always in its own island's colour (`Origins.tint`). A house keeps its stone for good.
+  - Two are settled (Claude's pick): the present one, which is also the country cottage's wall stone he likes best, so use it most; and `wall_stone_c`.
+  - The report found the third, `rock_face_03`, too rough for a wall. Try one calmer CC0 stone in its place, note the licence, and use
+    only the two if it doesn't look right.
+  - *Done when* a picture of a level 1 street shows the mix and it still looks like one town. Ask Adam which stones to keep.
+
+- [ ] **F1 · Right-click a food to show that food on the map** (keep this the last chunk but one, just before V1)
+  - Adam: "Show the icon you click on - if right click lemons, it should show lemons - so can right click on food in the hover menu that drops down."
+  - Today a right-click on food in the top bar always shows fish (`bar_goods` in the bar's data: food is fish).
+  - In the panel that drops down from food, each food's picture and number (`Food_<key>` in `_bar_fill_hover`, `game_ui.gd`) takes a right-click and
+    tracks that food (`Track.toggle`). A second right-click turns it off. The tracked one is marked in the panel, and the banner names it.
+  - The panel must stay open long enough to move the mouse into it and click. Put a short line in it saying that you can right-click a food.
+  - Right-clicking the food heading itself still shows fish (Claude's pick).
+  - **Only fish is carried live so far.** For the others show what the game knows: who makes it, where it is kept and sold, and how much. Do not make up
+    moving loads. Lemons are the next good he wants carried live, but that waits for the day length decision and is **not in this run**.
+  - *Done when* the click test right-clicks every food in the panel, sees the right good tracked each time, and sees it turn off again.
+
 ### Always the last chunk
 **Anything Adam adds to this run goes in front of V1, not after it** (Adam, 17 Dec, evening). Before starting V1, read this file again and do every other
 unticked box first.
@@ -177,10 +239,12 @@ unticked box first.
 - Darker chimneys with open tops, as in his picture. Perhaps as a small Blender piece.
 
 ## Not in this run
-The rest of the Cala look (ground, plants, piazza model): still on the test branches. The new sea anywhere but Cala, waves washing in round
-the rocks, and new sparkles on the water. Stone changes: parked by Adam.
+The new piazza model, its doors and its fixed harbour places: still on the test branches. The new sea anywhere but Cala, waves washing in round
+the rocks, and new sparkles on the water. Stone on steps, house bases and
+retaining walls: parked by Adam. Lemons carried live, and anything about the length of a day or walking speed.
 
 ## End
 Stop when every box is ticked or marked. Write a handoff in `claude/` and update `claude/README.md`: what was done, what got worse, the switches,
-every "Claude's pick", before and after pictures, and three things for Adam to check on his PC: the frames a second with the new roofs on and off,
-whether the roofs flicker while the camera moves, and the frames a second at Cala with the new sea on and off. None of these can be checked in the cloud.
+every "Claude's pick", before and after pictures, and these things for Adam to check on his PC: the frames a second with the new roofs on and off,
+whether the roofs flicker while the camera moves, the frames a second at Cala with the new sea on and off, and the same
+with the bushes and the soft dark edges on and off. None of these can be checked in the cloud.
