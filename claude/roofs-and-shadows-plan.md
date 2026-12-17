@@ -38,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. P1 to P4 the Cala piazza as a 3D model (added 18 Dec). Z1 to Z3 the placeholder lighthouse and boatyards, **last** (added 18 Dec, after V1 was done). Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Then, added 18 Dec, in the order Adam chose: **Z1** the placeholder lighthouse, **P1 to P4** the Cala piazza as a 3D model, **Z2 and Z3** the placeholder boatyards. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -349,6 +349,31 @@ unticked box first.
 
 ---
 
+## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
+
+**Order (Adam, 18 Dec, 6:47 am): Z1 the lighthouse first, then Part P the piazza, then Z2 and Z3 the boatyards.** The notes here are for all
+three Z jobs.
+**Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
+seen. Every choice is Adam's unless marked "Claude's pick".
+
+The source pictures were made by Adam with Gemini on 17 Dec. They are in `docs/reference/placeholder-models/` (added 18 Dec);
+its README says which picture is for which job.
+
+- [ ] **Z1 · Lighthouse (placeholder)**
+  - Source: the plain tower on a flat base (no rocks, no keeper's house): `z1-lighthouse-USE-THIS.png`.
+  - Claude's picks for changes:
+    1. Turn the picture into a 3D model with an image-to-3D tool, or model it simply in Blender if that fails twice.
+    2. The weathervane becomes a plain arrow with no letters (the picture's letters are scrambled).
+    3. If the railing or the glass lamp room comes out broken, make them simple solid shapes. They only need to read from
+       the game camera.
+    4. Size it to the game's houses: about two and a half to three house storeys tall. Not a giant.
+    5. Keep the colours to the game's own stone and plaster look, not the picture's brighter render.
+  - Placed from the Build menu as a free placeholder on a cliff top or pier end. The ground is fitted under it by code, as
+    other buildings are. No light, no function.
+*The "Z is done when" checks below the boatyards are for the lighthouse too.*
+
+---
+
 ## P · Cala del Ceppo's piazza as a 3D model (Adam, 18 Dec)
 
 The look test is done (16 Dec). This is the next stage: bring the piazza model into the real game and prove that roads, houses and
@@ -401,26 +426,10 @@ switch on and off; and which spring to do next.
 
 ---
 
-## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
+## Z, continued · The boatyards (after Part P)
 
-Adam asked for this at the very end of the roadmap, so it comes after everything else, Part P included, and is done last.
-**Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
-seen. Every choice is Adam's unless marked "Claude's pick".
+The notes at the top of Part Z are for these too.
 
-The source pictures were made by Adam with Gemini on 17 Dec. They are in `docs/reference/placeholder-models/` (added 18 Dec);
-its README says which picture is for which job.
-
-- [ ] **Z1 · Lighthouse (placeholder)**
-  - Source: the plain tower on a flat base (no rocks, no keeper's house): `z1-lighthouse-USE-THIS.png`.
-  - Claude's picks for changes:
-    1. Turn the picture into a 3D model with an image-to-3D tool, or model it simply in Blender if that fails twice.
-    2. The weathervane becomes a plain arrow with no letters (the picture's letters are scrambled).
-    3. If the railing or the glass lamp room comes out broken, make them simple solid shapes. They only need to read from
-       the game camera.
-    4. Size it to the game's houses: about two and a half to three house storeys tall. Not a giant.
-    5. Keep the colours to the game's own stone and plaster look, not the picture's brighter render.
-  - Placed from the Build menu as a free placeholder on a cliff top or pier end. The ground is fitted under it by code, as
-    other buildings are. No light, no function.
 - [ ] **Z2 · Boatyard level 1 (placeholder)**
   - Look target: the level 1 scene (open shed, half-built gozzo with bare ribs on props, timber, winch): `z2-boatyard-level1-USE-THIS.jpg`.
     The shed is `z2-shed-alone-USE-THIS.jpg` and the props are `z2-z3-prop-sheet-USE-THIS.jpg`.
