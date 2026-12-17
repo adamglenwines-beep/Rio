@@ -38,7 +38,7 @@ and the `LOOKS` part of `_shots` in `main.gd`. `tools/look_test/README.md` on th
 - The cloud has no graphics card: never report its frame times as if they were his.
 
 ## The order
-R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Then, added 18 Dec, in the order Adam chose: **OS1 to OS3** the osterias, **Z1** the placeholder lighthouse, **P1 to P4** the Cala piazza as a 3D model, **Z2 and Z3** the placeholder boatyards. Then the checks at the end.
+R1 the new roofs. R2 the near and far swap. R3 everything else with a tiled roof. A1 no haze, G1 the ground, B1 bushes: these come before the shadows, as they change how light and dark everything looks. S1 darker shadows. SEA1 the clear water at Cala, K1 the rocks in the sea, SEA2 the boulders on its sea floor. W1 stone walls, W2 a mix of stones. T0 to T8 how time works (added 17 Dec, evening; in that order). F1 right-click a food (**last but one**). V1 one test villager. Then, added 18 Dec, in the order Adam chose: **Z1** the placeholder lighthouse (done), **OS1 to OS3** the osterias, **P1 to P4** the Cala piazza as a 3D model, **Z2 and Z3** the placeholder boatyards. Then the checks at the end.
 **Publish R1 switched off.** Switch it on when R2 is done.
 
 ---
@@ -351,7 +351,8 @@ unticked box first.
 
 ## OS · Osterias that each look different (Adam, 18 Dec, 7:15 am: "the next item")
 
-**Do this first, before Z1.** It is about the osteria **house function** (O1, v1.215). What it does in the game does not change; only its looks do.
+**Do this next.** The lighthouse (Z1) is done. If you are part way through a chunk (P1, say), finish and publish that chunk, then do OS1 to OS3, then go
+back to the rest of Part P. It is about the osteria **house function** (O1, v1.215). What it does in the game does not change; only its looks do.
 
 **What Adam wants**
 - New pieces from his pictures, built and put straight into the game (he does not need to approve pictures first).
@@ -404,7 +405,7 @@ Everything goes behind one switch, "Osteria fronts", **on** from the start, sinc
 
 ## Z · Placeholder lighthouse and boatyard (Adam, 17 Dec, 23:45; added here 18 Dec)
 
-**Order (Adam, 18 Dec): OS1 to OS3 the osterias, then Z1 the lighthouse, then Part P the piazza, then Z2 and Z3 the boatyards.** The notes here are for all
+**Order (Adam, 18 Dec): Z1 the lighthouse (done), then OS1 to OS3 the osterias, then Part P the piazza, then Z2 and Z3 the boatyards.** The notes here are for all
 three Z jobs.
 **Looks only.** No function, no cost, no workers, no upgrade rules. These are placeholder models that can be placed and
 seen. Every choice is Adam's unless marked "Claude's pick".
