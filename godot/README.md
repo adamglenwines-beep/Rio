@@ -4791,3 +4791,23 @@ Adam: draw house plots by hand, as in Manor Lords, with as many points as he lik
   sea1-tgt.jpg`, `sea1-m80.jpg`, `sea1-m170.jpg`, `sea1-close.jpg`. The hard line from turquoise to navy is gone close up
   and at 80 m; from 170 m the outer edge of the gentler shelf shows as a soft, faint curve in the deep water.
 - **Cost:** two more texture reads a pixel near Cala (the far nets); not measured on a graphics card.
+
+## v1.251 · Rocks in the sea at Cala (17 Dec 2026; roofs and shadows plan K1)
+- **What:** rocks standing in the sea at Cala del Ceppo, made the same way as the test town's (`rock()` in
+  `tools/look_test/asset3.py`), but as **eight small models** of 432 triangles each (`kit/props/rocks/sea_rock_1..8.glb`,
+  `tools/kit/rocks/sea_rocks.py`), used again and again, turned and scaled (one MultiMesh per model; Godot makes their
+  far versions itself). 47 rocks in about 24 loose groups, placed by the real sea floor after SEA1, 0.25 to 2.4 m of
+  water, most sized to stand out of it, a channel of open water left from the cove to the open sea. **Only in the sea:**
+  every rock has water all round its foot. At Cala they replace the code-made boulders; the rest of Capraia and the
+  other islands keep theirs. Numbers: `data/sea_rocks.json` (more coves can be added as `spots`).
+- **When something is built:** rocks stay; only those in the way go: through a pier's or dock's deck, where boats tie
+  up (a pier's keep-off band), on a boat ramp, through a breakwall's top. Boats steer round the big ones (outlines
+  given to `SeaLanes` with the piers', at least a lane square across). The checks that refuse a pier or wall for
+  shutting a harbour in leave rocks out, and if rocks alone would shut a way out to sea, the nearest big rocks go.
+- **Test** `--play --island --freshstart --freshquiet --k1test`: PASS. 47 rocks, none on ground at or above the water; a
+  21 m pier through the biggest group: 7 cleared (all where boats tie up), 5 still within 10 m of it, none through the
+  deck, none where boats tie up, none through the breakwall across it; a course that would run over a 5 m rock passes
+  5.5 m from its middle with the rocks (60.0 to 61.7 m long); no way out to sea shut.
+- **Triangles** (browser renderer, 10:00): close view 3.462 M to 3.474 M (+12,000), 80 m +6,600, 170 m +700.
+- **Switch:** Test tools "Sea rocks at Cala" (the old boulders come back only after a restart); flags `--searocks` /
+  `--nosearocks`. Picture: `docs/progress/cala-look-game/k1-rocks.jpg`.

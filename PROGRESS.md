@@ -4425,3 +4425,9 @@ Work branch: `claude/cool-shannon-b4zhtq`, merged into `godot-v1` chunk by chunk
 - Two tries: 1 the look over a 160-320 m circle: a lighter patch showed in the deep water from 170 m; 2 kept: faded from
   100 to 480 m. A faint soft edge of the shelf itself still shows from 170 m at 13:00.
 - Harbour table and the save behaviour are in README v1.250. Pier rules PASS with the new floor.
+
+### v1.251 · Rocks in the sea at Cala (K1)
+- Two tries: 1 white and small (the boulder material; too few out of the water); 2 kept: own grey material, sized for the
+  depth. Still a little warm in colour in the browser renderer. Not pictured: the pier and breakwall through a group (the
+  test checks them by numbers).
+- Claude's picks: eight models, 432 triangles each; 47 rocks; the open channel at 30° (east-south-east), 12 m each side.

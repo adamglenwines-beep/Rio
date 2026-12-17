@@ -145,7 +145,7 @@ visibly repeats, the land does not move). Target: `docs/reference/cala-sea-targe
   - *Done when* before and after pictures from the report's cameras, at 10 am, 1 pm and late, show the clear water with no hard line; the land
     check passes; the harbour table is in the handoff; and the harbour tests pass.
 
-- [ ] **K1 · The test town's rocks in the sea at Cala, in the real game** (after SEA1, before SEA2)
+- [x] v1.251 **K1 · The test town's rocks in the sea at Cala, in the real game** (after SEA1, before SEA2)
   - In the test, the rocks are one mesh called `Rocks` inside `godot/kit/test/piazza_ceppo.glb`, made by `rock()` in
     `tools/look_test/asset3.py` on `test/cala-sea`. They were only ever placed for that one test town. **Bring across the rocks, not the piazza.**
   - **That mesh has about 191,000 triangles, too many for Adam's graphics card.** Make about 8 different rocks the same way (Claude's pick) as
