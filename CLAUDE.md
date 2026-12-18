@@ -56,6 +56,14 @@ when a design decision changes.
 - The user is not a professional developer: explain clearly, and ask before acting when
   a request is phrased as a question.
 
+## Lessons from other developers (Adam, 18 Dec 2026; details in `claude/lessons-from-other-devs.md`)
+
+- Measure before fixing slowness: time it first, fix, then run the same timing again.
+- Compare speed by running old and new versions taking turns on the same save; ignore gaps under the run-to-run noise.
+- If the game is too slow, cut visual detail before slowing the simulation.
+- Match the checks to the change: small changes get a quick check and one build; full test runs for big changes.
+- Keep this file to standing rules; put details in plan files.
+
 ## Code
 - Plain ES modules, Three.js from a CDN via the import map in `index.html`. There is no
   build step. All paths must be relative (the site lives under `/Rio/`).
