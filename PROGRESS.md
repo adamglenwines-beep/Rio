@@ -4708,3 +4708,6 @@ on their plots (before) about 30 ms.
 ### v1.269 · Paler roofs, switch off (RC1, 17 Dec 2026)
 - Same hue, lighter and softer; measured 55/35 -> 57/34 (lightness/saturation, all clay-coloured pixels). Pictures docs/progress/rc1.
 
+### v1.270 · Free boatyard upgrade (18 Dec 2026)
+- Button on the boatyard's card, as the lighthouse's. Upgrade check: PASS.
+

@@ -4961,6 +4961,12 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.270 · Free boatyard upgrade to level 2 (18 Dec 2026; Adam's ask)
+- The boatyard's card has an "Upgrade to level 2 (free)" button, like the lighthouse: the bigger workshop and the
+  half-built tartana (Z3). No cost, no way back, kept in the saved game (the service's `level`). Looks only: boats
+  are built as before. Check: `--boatyardplace --boatyardup`: PASS (a second upgrade is refused). Picture:
+  `docs/progress/z2/z3-after-free-upgrade.png`.
+
 ## v1.269 · Paler, softer roofs, behind a switch that is off (17 Dec 2026; plan RC1)
 - `data/roofs.json` `colours_pale`: the five clay colours with the same hue, lightness + 0.045 and saturation x 0.86
   (`pale`). Every palette follows (its five are worked out from its three, as before); the models' clay (R3) and the

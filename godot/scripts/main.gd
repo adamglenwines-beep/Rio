@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.269 · Paler roofs (switch off)"
+const VERSION := "v1.270 · Free boatyard upgrade to level 2"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1973,6 +1973,11 @@ func _ready() -> void:
 						by_best = bq
 			var by_why: String = field.place_service("boatyard", by_best) if by_best != Vector2.INF else "no spot found"
 			print("Boatyard: placed at %s: %s" % [str(by_best), "placed" if by_why == "" else by_why])
+			for bs in field.services:                          # --boatyardup: the free upgrade, and a second try that must be refused
+				if str(bs.kind) == "boatyard" and "--boatyardup" in OS.get_cmdline_user_args():
+					var b1: String = field.raise_boatyard(bs)
+					var b2: String = field.raise_boatyard(bs)
+					print("Boatyard upgrade: %s (level %d, second try: %s)" % ["PASS" if b1 == "" and b2 != "" and int(bs.level) == 2 else "FAIL", int(bs.get("level", 1)), b2])
 			for v in views:
 				if str(v.name).begins_with("by"):
 					v.target = Vector3(by_best.x, PlotField.height(by_best.x, by_best.y) + float(v.target.y), by_best.y)

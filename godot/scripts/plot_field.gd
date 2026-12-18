@@ -3202,6 +3202,16 @@ func raise_dockhouse(s: Dictionary) -> String:
 	return ""
 
 
+## The boatyard's free upgrade (Adam, 18 Dec 2026): the level 2 look (Z3). No cost, no way back, looks only.
+func raise_boatyard(s: Dictionary) -> String:
+	if int(s.get("level", 1)) >= 2:
+		return "the boatyard already has its level 2 look"
+	s["level"] = 2
+	_save_services()
+	services_changed()
+	return ""
+
+
 ## The lighthouse's free upgrade (Adam, 17 Dec 2026): built 12 m tall, raised once to 19.4 m. No cost, no way back.
 func raise_lighthouse(s: Dictionary) -> String:
 	if int(s.get("level", 1)) >= 2:
@@ -11751,6 +11761,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 				_fill_service_popup(s)))
 			ub.name = "RaiseLevel"
 			ub.disabled = not can
+	if s.kind == "boatyard" and not s.has("site"):             # the free upgrade to the level 2 look (Z3)
+		var bsaid := GameUI.style_label(Label.new(), "text")
+		bsaid.text = "Level %d look." % (2 if int(s.get("level", 1)) >= 2 else 1)
+		picker_box.add_child(bsaid)
+		if int(s.get("level", 1)) < 2:
+			var bb := GameUI.style_button(_button(picker_box, " Upgrade to level 2 (free) ", "A bigger workshop with a half-built tartana. Free, looks only (boats are built as before), and it cannot be undone.", func():
+				raise_boatyard(s)
+				_fill_service_popup(s)))
+			bb.name = "RaiseBoatyard"
 	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
 		var lsaid := GameUI.style_label(Label.new(), "text")
 		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")
