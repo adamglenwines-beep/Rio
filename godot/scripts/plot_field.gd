@@ -274,6 +274,7 @@ func _ready() -> void:
 		Households.on = true
 		Uses.auto = false
 		tool = "select"                                        # issue 2: the game opens on the neutral tool: a click looks, nothing is drawn
+	_point_uses_here()                                        # v1.277: before the first look at the houses, not after it
 	refresh()
 	if SaveGame.take_pending(self):                          # v1.141: coming back from a load: the families' levels
 		_households_turn()                                     # Adam's bug 3: the houses' storeys and looks come from this summary,
@@ -791,10 +792,14 @@ func osteria_front(h: Dictionary) -> Dictionary:
 	return best
 
 
-## O1: keep one osteria record at the piazza's edge for each osteria house, and none for any other house.
-func _sync_osteria_houses() -> void:
+func _point_uses_here() -> void:
 	if Uses.piazza_touch.get_object() != self:                # after a load the old field is gone: point at this one
 		Uses.piazza_touch = func(hh: Dictionary) -> bool: return not osteria_front(hh).is_empty()
+
+
+## O1: keep one osteria record at the piazza's edge for each osteria house, and none for any other house.
+func _sync_osteria_houses() -> void:
+	_point_uses_here()
 	var want := {}
 	for h in plots.houses:
 		if h.kind != "annex" and str(h.get("use", "home")) == "osteria_house":
@@ -6757,6 +6762,7 @@ func harbour_of(s: Dictionary) -> Dictionary:
 
 func _pier_block_polys() -> Array:
 	var polys := []
+	Breakwall.ready()                                         # v1.277: a save with a breakwall asks this before anything else has read its numbers
 	for s in services:
 		if str(s.kind) == "pier" and not s.has("site"):
 			polys.append_array(Piers.shapes(Piers.line_of(s, 0.0), float(Piers.cfg.course_keep)))

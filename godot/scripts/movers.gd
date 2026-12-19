@@ -3,15 +3,47 @@ extends RefCounted
 ## Follow-on D (v1.154): placeholder movers. Rules only (no drawing): which trips happen in a day,
 ## the way each one takes along the lanes, and where every mover is at an hour. Numbers in
 ## data/movers.json. A trip: {"kind": "people"/"mule"/"cart", "path": PackedVector2Array, "len",
-## "cum": PackedFloat32Array, "start": hour it leaves, "stay": hours at the far end, "speed", "back": true
-## if it comes back the same way}.
+## "cum": PackedFloat32Array, "start": when it leaves, "stay": how long at the far end, "end", "speed": metres a second}.
+## v1.277: times are seconds since dawn at the slow speed (Coin.clock), not hours: the night's hours pass quickly, and
+## nobody should run because of it. The hours in movers.json are turned into seconds by secs().
 
 static var cfg := {}
+static var pace := 1.0                 # v1.277: Menu, Movers: slower or faster than movers.json's speed
 
 
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/movers.json"))
+
+
+## v1.277: the next slower (-1) or faster (1) pace of movers.json "paces".
+static func step_pace(by: int) -> void:
+	ready()
+	var P: Array = cfg.paces
+	var at := 0
+	for i in P.size():
+		if absf(float(P[i]) - pace) < absf(float(P[at]) - pace):
+			at = i
+	pace = float(P[clampi(at + by, 0, P.size() - 1)])
+
+
+## v1.277: how fast this kind walks, in metres a second at the slow game speed.
+static func speed_of(kind: String) -> float:
+	ready()
+	return maxf(0.1, float(cfg.speed.get(kind, 4.0)) * pace)
+
+
+## v1.277: the second of the day (as Coin.clock) at which the clock shows `hour` (from dawn on).
+static func secs(hour: float) -> float:
+	Coin.ready()
+	var D: Dictionary = Coin.cfg.day
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var nf := clampf(float(D.night_from), 0.05, 1.0)
+	var dawn := float(D.dawn_hour)
+	var dusk := float(D.dusk_hour)
+	if hour <= dusk:
+		return maxf(0.0, (hour - dawn) / (dusk - dawn) * nf * day_s)
+	return (nf + (hour - dusk) / (dawn + 24.0 - dusk) * (1.0 - nf)) * day_s
 
 
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
@@ -46,9 +78,16 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 	var cum := PackedFloat32Array([0.0])
 	for i in range(1, path.size()):
 		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]))
-	var speed := float(cfg.speed.get(kind, 200.0))
-	return {"kind": kind, "path": path, "cum": cum, "len": cum[cum.size() - 1], "start": start, "stay": stay,
-		"speed": speed, "end": start + stay + 2.0 * cum[cum.size() - 1] / maxf(1.0, speed)}
+	var speed := speed_of(kind)
+	var t0 := secs(start)
+	var rest := secs(start + stay) - t0
+	var walk := 2.0 * cum[cum.size() - 1] / speed
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	if t0 + rest + walk > day_s:                              # home before the next dawn: it leaves earlier, and if need be stays less
+		t0 = maxf(0.0, day_s - rest - walk)
+		rest = clampf(day_s - t0 - walk, 0.0, rest)
+	return {"kind": kind, "path": path, "cum": cum, "len": cum[cum.size() - 1], "start": t0, "stay": rest,
+		"speed": speed, "end": t0 + rest + walk}
 
 
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
@@ -102,10 +141,10 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 	return out
 
 
-## Where a trip's mover is at `hour`: {"at": Vector2, "dir": Vector2, "seen": bool}. Out, wait, back.
-static func where(t: Dictionary, hour: float) -> Dictionary:
-	var go := float(t.len) / maxf(1.0, float(t.speed))      # hours to walk it
-	var e := hour - float(t.start)
+## Where a trip's mover is at `now` (seconds since dawn): {"at": Vector2, "dir": Vector2, "seen": bool}. Out, wait, back.
+static func where(t: Dictionary, now: float) -> Dictionary:
+	var go := maxf(0.01, float(t.len) / maxf(0.1, float(t.speed)))   # seconds to walk it
+	var e := now - float(t.start)
 	if e < 0.0 or e > go * 2.0 + float(t.stay):
 		return {"seen": false}
 	var s: float

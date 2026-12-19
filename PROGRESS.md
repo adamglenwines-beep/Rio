@@ -4756,3 +4756,9 @@ on their plots (before) about 30 ms.
 - **Checks to run before every release from now on** (these two faults were missed because old was only compared with new,
   and scripted runs draw at once): load a real late save with upgrades automatic and look at works and levels; watch a new
   family's house go up in real frames (`--playtimes`, "sites" above 0).
+
+### v1.277 · Movers at a walking pace (20 Dec 2026, on Adam's PC)
+- Measured on a copy of his save: people 4.1 to 4.3, mules 4.5 to 4.6, carts 5.1 to 5.4 metres a second, by day and by night; the buttons go
+  from 1.4 to 16. 214 trips worked out in about 0.1 s each time the pace changes.
+- Waiting for Adam: which pace looks right. The people blocks are brown and hard to see on the lanes in shade.
+- If he picks another pace, decide whether the new time's rule speeds (`time.json`) should follow it.

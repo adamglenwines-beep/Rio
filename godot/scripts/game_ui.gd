@@ -38,6 +38,8 @@ var goal_next: Label
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var movers_btn: Button                       # follow-on D: Menu, Movers on/off
+var movers_row: HBoxContainer                # v1.277: how fast they walk
+var movers_lbl: Label
 var map_btn: Button                          # overnight 5: Map layers
 var test_window: PanelContainer              # overnight 6: the Test tools, one window with tabs
 var test_tabs: TabContainer
@@ -327,6 +329,19 @@ func _top_bar() -> void:
 	movers_btn = _button(mb, "", "Follow-on D: placeholder movers. The trips the carrying rules work out, drawn as plain blocks on the real lanes: people brown, mules red, carts black. Off by default until Adam has seen it; flag --movers.", func():
 		MoversView.on = not MoversView.on
 		update())
+	movers_row = HBoxContainer.new()                       # v1.277: shown while the movers are on
+	movers_row.name = "MoversPace"
+	mb.add_child(movers_row)
+	var pace_step := func(by: int) -> void:
+		Movers.step_pace(by)
+		if field.movers:
+			field.movers.dirty = true
+		update()
+	_button(movers_row, "Slower", "The movers walk slower. Only how they look: the town runs the same.", pace_step.bind(-1)).name = "MoversSlower"
+	movers_lbl = style_label(Label.new(), "quiet")
+	movers_lbl.name = "MoversSpeed"
+	movers_row.add_child(movers_lbl)
+	_button(movers_row, "Faster", "The movers walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
@@ -871,6 +886,8 @@ func update() -> void:
 	Coin.ready()
 	if movers_btn:
 		movers_btn.text = "Movers (placeholder): %s" % ("on" if MoversView.on else "off")
+		movers_row.visible = MoversView.on
+		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
 	if TownBar.on:
 		_bar_update()
 	else:

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.276 · Scaffolding comes down"
+const VERSION := "v1.277 · Movers at a walking pace"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1422,7 +1422,7 @@ func _ready() -> void:
 					for k in range(1, int(a2.trim_prefix("--moverstress="))):
 						for t in base:
 							var c: Dictionary = t.duplicate()
-							c.start = fmod(float(t.start) + k * 0.37, 12.0) + 6.0
+							c.start = fmod(float(t.start) + k * 7.0, 180.0)
 							c.end = float(c.start) + float(t.end) - float(t.start)
 							field.movers.trips.append(c)
 					field.movers.dirty = false

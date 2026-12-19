@@ -155,7 +155,7 @@ func _process(_delta: float) -> void:
 	if trips.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
-	var hour: float = field.day_hour()
+	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var n := {"people": 0, "mule": 0, "cart": 0}
 	var mms := {}
 	var halves := {}
@@ -165,9 +165,9 @@ func _process(_delta: float) -> void:
 		if (mms[kind] as MultiMesh).instance_count < trips.size():
 			(mms[kind] as MultiMesh).instance_count = trips.size()   # the most that could ever be out at once
 	for t in trips:
-		if hour < float(t.start) or hour > float(t.end):            # not out now: skipped without a call
+		if now < float(t.start) or now > float(t.end):            # not out now: skipped without a call
 			continue
-		var w := Movers.where(t, hour)
+		var w := Movers.where(t, now)
 		if not bool(w.seen):
 			continue
 		var kind: String = t.kind

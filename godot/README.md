@@ -4961,6 +4961,15 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.277 · Movers at a walking pace (20 Dec 2026; Adam's yes)
+- **The placeholder movers walk at the new time's speeds** at the slow game speed: people 4, mules 4.3, carts 5 metres a
+  second (they went at about 16, 13 and 11). `data/movers.json` `speed` is now metres a second.
+- **Menu, Movers on: Slower and Faster** beside it, 1.4 to 16 metres a second for people (`paces`). Looks only; not
+  remembered when the game closes.
+- Trips are timed in seconds, not hours, so nobody runs at night; everyone is home before dawn.
+- **Two old faults while loading mended:** a save with a breakwall asked for its numbers before they were read, and the
+  osteria rule could ask the town that had just been closed.
+
 ## v1.276 · Scaffolding comes down (20 Dec 2026; Adam: "ALL my buildings have scaffolding")
 - **Loading a save no longer starts building works.** With houses upgrading by themselves, the first look at the families
   after a load took every house as level 1 and paid again for level 2 (15 coin and goods a house). The house was level 2
