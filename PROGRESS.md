@@ -4736,3 +4736,11 @@ on their plots (before) about 30 ms.
 - Worse: after a change the new look arrives a moment later, piece by piece, with several short hitches instead of one stop.
 - Left: a road still stops the game for about 4 s (the planner), and so can a change that has the plots planned again.
 - The export files are now on Adam's PC, so the website can be built there.
+
+### v1.275 · Scaffolding comes down (20 Dec 2026, on Adam's PC)
+- Found on a copy of Adam's autosave: 34 finished works on houses already at that level. After the fix: 0 works, levels as saved.
+- Upgrades still work: on the late test save 9 works under way went to 0 in two days, their houses level 1 to 2. `--u1test` could
+  not run its check (no ready houses in 12 days).
+- **Checks to run before every release from now on** (these two faults were missed because old was only compared with new,
+  and scripted runs draw at once): load a real late save with upgrades automatic and look at works and levels; watch a new
+  family's house go up in real frames (`--playtimes`, "sites" above 0).

@@ -193,6 +193,7 @@ var sites_node := Node3D.new()               # building sites: new houses going 
 var sites := []                              # {"id", "key", "t", "top", "root", "walls", "poles", "rafters"}
 var _built := {}                             # house ids that have been drawn once (they do not go up in stages again)
 var _settler_stage := false
+var _stage_new := false                      # v1.275: houses drawn for the first time now go up in stages
 var _stock_fed := {}                          # town id -> families fed today from the settlers' own food (T2)
 var _arrive_refresh := false                 # true while the town is re-planned because a family arrived
 var float_boat := Callable()                 # supplied by main.gd: (node) makes a boat ride the sea
@@ -395,6 +396,10 @@ func refresh(replan := true) -> void:
 	else:
 		_f2_restore_uphill()
 	_fz = FreezeLog.part("the uphill map", _fz)
+	_stage_new = _stage_new or _arrive_refresh               # v1.275: the houses are drawn a moment later: remember that a family came
+	if _settler_stage:
+		_settler_stage = false
+		_arrive_refresh = false
 	_draw_preview()
 	_steps = [
 		[func(): _draw_empty(), "houses"],
@@ -5640,6 +5645,13 @@ func _households_turn() -> void:
 				town.town_levels[tid2] = int(Towns.book(tid2).get("level", 1))
 		households.pay_upgrade = _pay_upgrade
 	T3["before needs"] = Time.get_ticks_usec() - _t3
+	if Play.on and BuildingWorks.on() and Households.ladder() and SaveGame.pending.is_empty():
+		for wid in BuildingWorks.list.keys():
+			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
+				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
+			elif BuildingWorks.done(str(wid)):                    # paid for and built: the house moves up, even if a need has gone short since
+				households.house_levels[str(wid)] = maxi(households.house_level_of(str(wid)), mini(int(BuildingWorks.list[wid].level), Households.top_level()))
+				_works_done[str(wid)] = true
 	Upgrades.begin()                                         # M6: who is ready is worked out afresh
 	var fams := households.step(town)
 	Upgrades.end()
@@ -10072,6 +10084,8 @@ func _draw_works() -> void:
 func _pay_upgrade(fam: Dictionary, level: int) -> bool:
 	var tid := int(house_town.get(fam.house, 0))
 	var hid := str(fam.house)
+	if not SaveGame.pending.is_empty():                        # v1.275: a save being loaded: the houses' levels are not back yet
+		return false
 	if Play.on and BuildingWorks.on() and BuildingWorks.has(hid):   # U1: being made bigger
 		if BuildingWorks.done(hid):
 			_works_done[hid] = true                              # the work is finished and paid for: the family moves up now
@@ -10915,9 +10929,7 @@ func _sync_houses() -> void:
 			spec.walls = walls
 		house_nodes[key] = build_house.call(spec)
 		_house_stage(h, key)
-	if _settler_stage:
-		_settler_stage = false
-		_arrive_refresh = false
+	_stage_new = false
 
 
 ## A new family's house goes up in stages (C1): the finished one is hidden until then.
@@ -10925,7 +10937,7 @@ func _house_stage(h: Dictionary, key: String) -> void:
 	if stages_on():
 		var hid := house_id(h)
 		var site = _site_for(hid)
-		if site == null and _arrive_refresh and not _built.has(hid):
+		if site == null and _stage_new and not _built.has(hid):
 			var hs := h
 			if h.has("cottage"):                                  # v1.217: the site is the house's walls, not its whole yard
 				var CM: Dictionary = Cottages.cfg.models[str(h.cottage)]

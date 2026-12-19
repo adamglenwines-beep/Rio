@@ -62,6 +62,8 @@ when a design decision changes.
 - Compare speed by running old and new versions taking turns on the same save; ignore gaps under the run-to-run noise.
 - If the game is too slow, cut visual detail before slowing the simulation.
 - Match the checks to the change: small changes get a quick check and one build; full test runs for big changes.
+- Before each release, play a real late save in real frames (`--playtimes=<slot>`), with houses upgrading by themselves: no building
+  works that were not there before the load, and a new house goes up in stages. Old against new cannot show a fault both have.
 - Keep this file to standing rules; put details in plan files.
 
 ## Code

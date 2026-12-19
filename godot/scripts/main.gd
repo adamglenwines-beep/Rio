@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.274 · Shorter freezes"
+const VERSION := "v1.275 · Scaffolding comes down"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -17515,7 +17515,7 @@ func _ft_watch(what: String, secs := 2.5) -> void:
 		for l in FreezeLog.recent:
 			print("FTL | ", l.get_slice(" | ", 3), " | ", l.get_slice(" | ", 4), " | ", l.get_slice(" | ", 5), " | ", l.get_slice(" | ", 6))
 		FreezeLog.recent.clear()
-	print("FT | %s | longest %.0f | next %.0f %.0f %.0f | over 100 ms: %d | usual %.0f" % [what, all[0], all[1], all[2], all[3], all.filter(func(m): return m > 100.0).size(), all[all.size() / 2]])
+	print("FT | %s | longest %.0f | next %.0f %.0f %.0f | over 100 ms: %d | usual %.0f | works %d, sites %d" % [what, all[0], all[1], all[2], all[3], all.filter(func(m): return m > 100.0).size(), all[all.size() / 2], BuildingWorks.list.size(), field.sites.size()])
 
 
 func _play_times() -> void:

@@ -4961,6 +4961,14 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.275 · Scaffolding comes down (20 Dec 2026; Adam: "ALL my buildings have scaffolding")
+- **Loading a save no longer starts building works.** With houses upgrading by themselves, the first look at the families
+  after a load took every house as level 1 and paid again for level 2 (15 coin and goods a house). The house was level 2
+  already, so the work never ended and its scaffolding stayed. Such works in a save are called off and paid back.
+- A house whose building work is paid for and done moves up even if one of its needs has gone short meanwhile.
+- **Mended from v1.274:** a new family's house goes up in stages again (it popped up finished).
+- `--playtimes=<slot>` also prints the building works and building sites.
+
 ## v1.274 · Shorter freezes (19 Dec 2026; Adam's ask)
 - **What was slow, and the numbers:** `docs/progress/freezes/report.md`. On Adam's PC, on the late save: an end of day
   2.8 s of work to 0.9, a family arriving on a new plot 6.7 to 1.8, a shrine 6.3 to 1.8, a road 13.9 to 7.1.
