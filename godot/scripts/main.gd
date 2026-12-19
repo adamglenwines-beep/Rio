@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.273 · A smoother game: lighter sea, steadier frames"
+const VERSION := "v1.274 · Shorter freezes"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1870,6 +1870,13 @@ func _ready() -> void:
 				field.load_game(arg.trim_prefix("--runsame=").get_slice(",", 0))
 				return
 			_run_same(int(arg.get_slice(",", 1)), arg.contains("three"))
+		if arg.begins_with("--playtimes=") and field:      # v1.274: play a loaded save in real frames and tell the longest
+			if not Engine.has_meta("st_loaded"):
+				Engine.set_meta("st_loaded", true)
+				Engine.set_meta("pd_before", true)
+				field.load_game(arg.trim_prefix("--playtimes="))
+				return
+			_play_times()
 		if arg.begins_with("--speedtest=") and field:       # speed plan F1: load a slot, time the usual freezes, print a table; writes no save
 			if not Engine.has_meta("st_loaded"):
 				Engine.set_meta("st_loaded", true)
@@ -3922,6 +3929,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	var on_island := PlotField.hill and PlotField.land == "island"
 	# J2: the plots' raster keeps a window for each island's lanes (scripts/plots.gd)
 	Plots.isle_of = Island.which_at if on_island and Island.isles.size() > 1 else Callable()
+	Plots.isle_box = Island.box_of if on_island and Island.isles.size() > 1 else Callable()
 	(func():                                             # the camera is made after the ground
 		if cam:
 			cam.set("dist_max", (float(Island.sea.get("camera_far", Island.cfg.camera_far)) if Island.isles.size() > 1 else float(Island.cfg.camera_far)) if on_island else 160.0)
@@ -4045,12 +4053,13 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_refresh = func():
-			cover.rebuild()
+		field.after_parts = [func(): cover.rebuild(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
-				tw3.rehide()
-			_crags_rehide(gcfg.crags, cover)
+				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
+		field.after_refresh = func():
+			for part in field.after_parts:
+				(part as Callable).call()
 	field.panel_extra = cover.add_button
 	if on_island and IslandTrees.used():                      # the trees (v1.230); --notrees
 		var trees := IslandTrees.new()
@@ -4062,14 +4071,20 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		for tn in trees.holders:
 			chart_hide[tn] = (chart_hide.get(tn, []) as Array) + [trees.holders[tn]]
 		_chart_v = -1
-		var before_trees := field.after_refresh
-		field.after_refresh = func():
-			before_trees.call()
-			trees.rehide()
+		if field.after_parts.is_empty():
+			field.after_parts = [field.after_refresh]
+			field.after_refresh = func():
+				for part in field.after_parts:
+					(part as Callable).call()
+		field.after_parts.append(func(): trees.rehide())
 		field.panel_extra = func(box: Control) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
 	field.palette_changed = _palette_env
+	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
+	for a in OS.get_cmdline_user_args():
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck"):
+			PlotField.spread = false
 	field.picture_changed = func(): Quality.apply(get_viewport(), env)   # v1.273
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
@@ -17482,6 +17497,97 @@ func _st_parts() -> String:
 	return ", ".join(out)
 
 
+## --playtimes=<slot>: the game played in real frames: five ends of day, families arriving, and a player's own actions,
+## each followed by two and a half seconds of play. Says the longest frames of each. Writes no save.
+func _ft_watch(what: String, secs := 2.5) -> void:
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	var all := []
+	while Time.get_ticks_usec() - t0 < int(secs * 1000000.0):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		all.append((now - last) / 1000.0)
+		last = now
+	all.append_array([0.0, 0.0, 0.0])
+	all.sort()
+	all.reverse()
+	if not FreezeLog.recent.is_empty():
+		for l in FreezeLog.recent:
+			print("FTL | ", l.get_slice(" | ", 3), " | ", l.get_slice(" | ", 4), " | ", l.get_slice(" | ", 5), " | ", l.get_slice(" | ", 6))
+		FreezeLog.recent.clear()
+	print("FT | %s | longest %.0f | next %.0f %.0f %.0f | over 100 ms: %d | usual %.0f" % [what, all[0], all[1], all[2], all[3], all.filter(func(m): return m > 100.0).size(), all[all.size() / 2]])
+
+
+func _play_times() -> void:
+	if Engine.has_meta("st_done"):
+		return
+	Engine.set_meta("st_done", true)
+	Play.ready()
+	Play.cfg["autosave"] = false
+	Growth.speed = "slow"
+	await _ft_watch("settling in", 5.0)
+	await _ft_watch("nothing happening")
+	var tid: int = int(Towns.ids()[0])
+	for d in 5:
+		Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.5
+		await _ft_watch("end of day %d" % (d + 1))
+	for k in 2:
+		Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0))
+		for t in Towns.ids():
+			if int(Play.room_by.get(t, 0)) > 0:
+				Towns.book(t).grow_t = 1e9
+		await _ft_watch("families arriving %d" % (k + 1))
+	var plots_todo := []
+	for h in field._empty:
+		if str(h.get("kind", "")) != "annex" and not Play.is_approved(h) and not h.has("zone"):
+			plots_todo.append(h.c)
+	for k in mini(3, plots_todo.size()):
+		Play.waiting_by[tid] = int(Play.waiting_by.get(tid, 0)) + 1
+		field.set_tool("approve")
+		field._hover = plots_todo[k * 7 % plots_todo.size()]
+		field._hover_ok = true
+		field._paint(false)
+		await _ft_watch("approving a plot %d, a family waiting" % (k + 1))
+	field.set_tool("select")
+	for k in 2:
+		for h in field.plots.houses:
+			var use := ""
+			if str(h.get("kind", "")) != "annex" and int(Play.homes.get(field.house_id(h), 0)) > 0:
+				for u in Uses.cfg.uses:
+					if use == "" and str(u) != str(h.get("use", "")) and Uses.can(h, str(u)) == "":
+						use = str(u)
+			if use != "":
+				field.set_tool("use")
+				field.picked = h.m
+				field.choose_function(use)
+				break
+		await _ft_watch("changing a house's function %d" % (k + 1))
+		field.close_picker()
+	var well: Vector2 = Towns.book(tid).at
+	for n in 2:
+		for k in range(n * 30, 150):
+			var q: Vector2 = field.place_spot("shrine", well + Vector2.from_angle(k * 0.7) * (12.0 + k * 0.8))
+			if field.place_service("shrine", q, false, true) == "":
+				await get_tree().process_frame
+				await get_tree().process_frame
+				field.set_tool("place")
+				field.place_service("shrine", q)
+				break
+		await _ft_watch("placing a shrine %d" % (n + 1))
+	var done := 0
+	for path in field.plots.paths.duplicate():
+		var pts: Array = path.pts
+		if done < 2 and not bool(path.closed) and pts.size() >= 2:
+			done += 1
+			field.set_tool("draw")
+			field.drawing = [pts[-1], (pts[-1] as Vector2) + ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized() * 20.0]
+			field.finish_path()
+			field.set_tool("select")
+			await _ft_watch("finishing a road %d" % done, 4.0)
+	get_viewport().get_texture().get_image().save_png("user://playtimes.png")
+	get_tree().quit()
+
+
 func _speed_test() -> void:
 	if Engine.has_meta("st_done"):
 		return
@@ -17494,6 +17600,14 @@ func _speed_test() -> void:
 	var row := func(what: String, ms: int) -> void:
 		rows.append([what, ms, _st_parts()])
 		field.set_meta("f2_label", what)                      # (the redraw check names the action it follows)
+		if OS.get_cmdline_user_args().has("--spdigest"):       # what came out, to hold one version against another
+			var o: Dictionary = field._f2_outputs()
+			o["day"] = str(var_to_str([field.hh, field.trade_by, field.lane_ys, field.use_counts]).hash())
+			o["fish"] = str(var_to_str(LiveFish.towns).hash())
+			o["marks"] = str(var_to_str([field.water_marks, field.reach_note, Play.homes]).hash())
+			o["plots"] = str(var_to_str(_np_sig()).hash())
+			for k in o:
+				print("DIGEST %s | %s | %s" % [what.left(40), k, str(o[k]).md5_text()])
 	var tid: int = int(Towns.ids()[0])
 	# 1. an ordinary end of day: the clock just short of rent day, one normal step across it
 	await get_tree().process_frame

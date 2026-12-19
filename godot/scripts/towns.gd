@@ -146,7 +146,8 @@ static func ready() -> void:
 
 
 static func is_well(kind: String) -> bool:
-	ready()
+	if cfg.is_empty():
+		ready()
 	return on and kind == str(cfg.well)
 
 

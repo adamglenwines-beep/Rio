@@ -241,3 +241,10 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - `if` round picture look-ups in a shader does save time on this card: the sea's share fell by more than half.
 - SSAO (half size) 7 to 11 ms; MSAA 4x to 2x 3 to 5 ms; FSR at 77% 8 to 12 ms; the sun's shadows 4 to 8 ms; the shadow
   filter's quality, a 2048 shadow map, anisotropic 8x to 2x: under 2 ms, about the noise.
+
+## Godot's script profiler works without the editor (found 19 Dec 2026, v1.274)
+- `godot -d --profiling --path godot -- --play --speedtest=9 < /dev/null` prints, for each long frame, every function with its
+  calls, total time and own time. It makes scripts about twice as slow; trust the ranking, not the times.
+- What it found: almost no single slow line, but the same sum repeated thousands of times. Remembering answers gave the
+  same results 3 to 5 times sooner.
+- A headless run that meets a parse error does not stop by itself. Watch its output and end it.

@@ -26,6 +26,17 @@ func _s(mat: String) -> Dictionary:
 	return d[mat]
 
 
+## v1.274: add everything another builder has collected (before any bend).
+func merge(o: MeshBuilder) -> void:
+	for mat in o.surf:
+		var s := _s(mat)
+		var t: Dictionary = o.surf[mat]
+		s.v.append_array(t.v)
+		s.n.append_array(t.n)
+		s.uv.append_array(t.uv)
+		s.c.append_array(t.c)
+
+
 ## If a part this big can be moved whole, returns where its centre goes and starts collecting
 ## it as already placed; the caller must call _end_place() afterwards.
 func _begin_place(center: Vector3, biggest: float) -> Vector3:

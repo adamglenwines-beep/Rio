@@ -21,33 +21,10 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 	var Bs: Array = hh.hooks(b, 0.0)
 	if As.is_empty() or Bs.is_empty():
 		return PackedVector2Array()
-	var n: int = hh._p.size()
-	var dist := PackedFloat64Array()
-	dist.resize(n)
-	dist.fill(INF)
-	var prev := PackedInt32Array()
-	prev.resize(n)
-	prev.fill(-1)
-	var heap := []
-	for hk in As:
-		dist[int(hk[0])] = float(hk[1])
-		Households._push(heap, [float(hk[1]), int(hk[0])])
+	var tree := hh.tree_from(a, 0.0, max_grade)              # v1.274: one search from each door, kept with the lanes
+	var dist: PackedFloat64Array = tree[0]
+	var prev: PackedInt32Array = tree[1]
 	var B := [-1, INF]
-	while not heap.is_empty():
-		var top: Array = Households._pop(heap)
-		var i: int = top[1]
-		if top[0] > dist[i]:
-			continue
-		var nb: PackedInt32Array = hh._nb[i][0]
-		var ne: PackedFloat32Array = hh._nb[i][1]
-		for k in nb.size():
-			if max_grade >= 0.0 and float(hh._nb[i][2][k]) > max_grade + 0.0001:
-				continue
-			var d: float = top[0] + ne[k]
-			if d < dist[nb[k]]:
-				dist[nb[k]] = d
-				prev[nb[k]] = i
-				Households._push(heap, [d, nb[k]])
 	var be := INF
 	for hk in Bs:
 		if dist[int(hk[0])] + float(hk[1]) < be:

@@ -235,7 +235,16 @@ static func fixed_list() -> Array:
 static func is_approved(h: Dictionary) -> bool:
 	if h.has("pid") and fixed.has(str(h.pid)):               # R1: a stored plot
 		return true
-	for a in approved:
+	if approved.is_empty():
+		return false
+	var lo: Vector2 = h.poly[0]                              # v1.274: only spots in the plot's own box are looked at closely
+	var hi := lo
+	for q in h.poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	for a: Vector2 in approved:
+		if a.x < lo.x - 0.01 or a.y < lo.y - 0.01 or a.x > hi.x + 0.01 or a.y > hi.y + 0.01:
+			continue
 		if Plots._inside(h.poly, a) and (fixed.is_empty() or not _held(a, h)):
 			return true
 	return false

@@ -229,6 +229,7 @@ var _hover_ok := false
 
 func _ready() -> void:
 	name = "Field"
+	forget_heights()
 	if Coin.cfg.is_empty():
 		Coin.reset()                                           # the first game of this run starts with the purse (v1.60)
 	base_kit.name = "BaseKit"
@@ -285,6 +286,7 @@ func _ready() -> void:
 ## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
 ## is kept and only what stands on it is worked out again.
 func refresh(replan := true) -> void:
+	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	sync_pads()
 	_route_obs = null
@@ -393,46 +395,97 @@ func refresh(replan := true) -> void:
 	else:
 		_f2_restore_uphill()
 	_fz = FreezeLog.part("the uphill map", _fz)
-	_draw_lanes()
-	_fz = FreezeLog.part("lanes", _fz)
-	if not _f2_skip("yards", _f2_key_yards()):
-		_draw_yards()
-	_fz = FreezeLog.part("yards", _fz)
-	_draw_plots()
-	var t2 := Time.get_ticks_msec()
-	_sync_houses()
-	_draw_steps()
-	_draw_dressing()
-	_fz = FreezeLog.part("houses", _fz)
-	if not _f2_skip("life", _f2_key_life()):
-		_draw_life()
-	_fz = FreezeLog.part("town life", _fz)
-	_draw_empty()
-	_fz = FreezeLog.part("houses", _fz)
-	_draw_boats()
-	_draw_works()                                            # U1
-	if not _f2_skip("buildings", _f2_key_buildings()):
-		services_changed()
-	else:                                                     # F2: what services_changed also does each time, which follows the day
-		kiln_smoke_update()
-		draw_pots()
-		_draw_reach()
-		_status()
-	_fz = FreezeLog.part("buildings", _fz)
-	if OS.get_cmdline_user_args().has("--timing"):
-		print("Plots: where ", " | ".join(_dbg))
-		print("Plots: rules %d ms, ground %d ms, houses %d ms; " % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2], plots.summary(), " yard rows ", plots.yard_rows.size())
+	_draw_preview()
+	_steps = [
+		[func(): _draw_empty(), "houses"],
+		[func():
+			if not _f2_skip("lanes", _f2_key_lanes()):
+				_draw_lanes(), "lanes"],
+		[func():
+			if not _f2_skip("yards", _f2_key_yards()):
+				_draw_yards(), "yards"],
+		[func():
+			_draw_plots()
+			_sync_houses()
+			_draw_steps()
+			_draw_dressing(), "houses"],
+		[func():
+			if not _f2_skip("life", _f2_key_life()):
+				_draw_life(), "town life"],
+		[func(): _draw_boats(), "buildings"],
+		[func(): _draw_works(), "buildings"],                  # U1
+		[func():
+			if not _f2_skip("buildings", _f2_key_buildings()):
+				services_changed()
+			else:                                                 # F2: what services_changed also does each time, which follows the day
+				kiln_smoke_update()
+				draw_pots()
+				_draw_reach()
+				_status(), "buildings"],
+		[_ground_steps, "town life"],
+		[func():
+			_f2_check()                                           # F2: --redrawcheck
+			_fill_picker()
+			_status(), "houses"],
+	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
 	track_tick += 1                                         # plan T3
-	if after_refresh.is_valid() and not _f2_skip("ground", _f2_key_ground()):
+	if not (spread and _frames_up > 5):
+		finish_steps()
+	keep_heights = true
+	if OS.get_cmdline_user_args().has("--timing"):
+		print("Plots: where ", " | ".join(_dbg))
+		print("Plots: rules %d ms, the rest %d ms; " % [t1 - t0, Time.get_ticks_msec() - t1], plots.summary(), " yard rows ", plots.yard_rows.size())
+
+
+## v1.274: the town's rules are worked out at once; what is drawn from them follows over the next frames, one step at a
+## time, so the picture keeps moving. A new refresh takes the place of what is still waiting.
+static var spread := false                # main.gd turns it on for play; scripted tests draw everything at once
+var _steps := []                          # what is waiting: [what to do, the freeze log's name for it]
+var _frames_up := 0
+func _drop_steps() -> void:
+	for st in _steps:
+		if after_parts.has(st[0]):                            # the ground half done: not to be taken as done
+			_f2_keys.erase("ground")
+	_steps.clear()
+
+
+func finish_steps() -> void:
+	while not _steps.is_empty():
+		_one_step()
+
+
+func _one_step() -> void:
+	var st: Array = _steps.pop_front()
+	var since := Time.get_ticks_usec()
+	(st[0] as Callable).call()
+	FreezeLog.part(str(st[1]), since)
+
+
+func _some_steps() -> void:
+	_frames_up += 1
+	if _steps.is_empty():
+		return
+	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("frame_ms", 12.0)) * 1000.0)
+	while not _steps.is_empty():
+		_one_step()
+		if Time.get_ticks_usec() >= until:
+			return
+
+
+## The trodden ground, the plants, rocks and trees: each its own step (after_parts), or all in one (after_refresh).
+func _ground_steps() -> void:
+	if not after_refresh.is_valid() or _f2_skip("ground", _f2_key_ground()):
+		return
+	if after_parts.is_empty():
 		after_refresh.call()
-	_fz = FreezeLog.part("town life", _fz)
-	_f2_check()                                               # F2: --redrawcheck
-	_fill_picker()
-	_draw_preview()
-	_fz = FreezeLog.part("houses", _fz)                     # (the card and the drawing tool's preview)
-	_status()
+		return
+	for i in range(after_parts.size() - 1, -1, -1):
+		_steps.push_front([after_parts[i], "town life"])
+
+
+var after_parts: Array = []               # after_refresh in pieces, set by main.gd
 
 
 ## The lanes with their heights, as the household rules want them.
@@ -999,7 +1052,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 		return 0
 	if cands.size() == 1:
 		return int(cands[0].get("town", 0))
-	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.summary().length)]
+	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.lane_length())]
 	if sig != _own_sig:                                       # worked out once per change of lanes or buildings
 		_own_sig = sig
 		_own_maps = {}
@@ -3600,6 +3653,7 @@ func sync_pads() -> void:
 	for s in services:
 		if s.has("pad_y") and Towns.has_piazza(str(s.kind)):
 			Levelling.pads.append(pad_of(s.at, float(s.pad_y)))
+	Levelling.pads_new()
 
 
 ## Follow-on B: the levelled platform of a piazza, for Levelling: a circle, or its own outline.
@@ -4507,7 +4561,7 @@ func promised_places(tid: int) -> Array:
 ## Plan T3: the way a load goes between two spots, along the lanes and paving where they join them, else
 ## straight. Uses the lanes land routes already keep (land_way_at); looked up once a pair of ends.
 func track_way(a: Vector2, b: Vector2) -> PackedVector2Array:
-	land_way_at(a, b)                                         # makes sure the lanes are read
+	_land_lanes()                                             # makes sure the lanes are read (v1.274: without working out the whole overland way)
 	var key := "t%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
 	if not _land_ways.has(key):
 		var w := Movers.route(_land_hh, a, b)
@@ -4848,17 +4902,21 @@ func route_end(tid: int, store_key := "") -> Vector2:
 ## Carts plan D3: the way by land between two spots along the drawn lanes and cart roads, over open ground
 ## where there is none (Haul.land_way). Worked out once, and again when a lane or a building changes.
 func land_way_at(a: Vector2, b: Vector2) -> Dictionary:
-	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.summary().length)]
+	_land_lanes()
+	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
+	if not _land_ways.has(key):
+		_land_ways[key] = Haul.land_way(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z), _land_hh)
+	return _land_ways[key]
+
+
+func _land_lanes() -> void:
+	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.lane_length())]
 	if sig != _land_sig or _land_hh == null:
 		_land_sig = sig
 		_land_ways = {}
 		_land_hh = Households.new()
 		var town := households_town()
 		_land_hh.set_lanes(town.lanes, Households.piazzas_of(town.services))
-	var key := "%s>%s" % [str(a.snapped(Vector2.ONE)), str(b.snapped(Vector2.ONE))]
-	if not _land_ways.has(key):
-		_land_ways[key] = Haul.land_way(a, b, func(x: float, z: float) -> float: return PlotField.height(x, z), _land_hh)
-	return _land_ways[key]
 
 
 ## Carts plan D3: the way a land route between two towns takes today: straight, or with a changeover at a
@@ -6030,6 +6088,7 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 	placed.merge(extra)
 	if placed.has("pad_y"):
 		Levelling.pads.append(pad_of(at, float(placed.pad_y)))
+		Levelling.pads_new()
 	for h in taken:                                           # the player agreed: these plots lose their approval
 		Play.unapprove(h)
 	_take_warn = {}
@@ -6198,7 +6257,7 @@ static func whole_building(kind: String) -> bool:
 func approved_under(sq: Array) -> Array:
 	var out := []
 	for h in _usable:
-		if h.kind != "annex" and Play.is_approved(h) and Plots._overlap(h.poly, sq):
+		if h.kind != "annex" and Plots._overlap(h.poly, sq) and Play.is_approved(h):
 			out.append(h)
 	return out
 
@@ -7424,11 +7483,19 @@ func _cut_pads() -> void:
 	var mr := maps_rect()
 	var cells_x := int(mr.size.x / CUT_CELL)
 	var cells_z := int(mr.size.y / CUT_CELL)
+	var kept := {}                                             # v1.274: the squares each piazza takes, worked out once for its shape
 	for p in Levelling.pads:
 		var at: Vector2 = p.at
 		var m0 := map_spot(at)
 		if is_inf(m0.x):
 			continue
+		var pkey := hash([p, mr, m0])
+		if _pad_cells.has(pkey):
+			kept[pkey] = _pad_cells[pkey]
+			for c in _pad_cells[pkey]:
+				cut[c] = 255
+			continue
+		var cells := PackedInt32Array()
 		var sh: Vector2 = m0 - at
 		var r := float(p.r) - 0.05
 		for iz in range(maxi(0, int((m0.y - r - mr.position.y) / CUT_CELL)), mini(cells_z, int((m0.y + r - mr.position.y) / CUT_CELL) + 1)):
@@ -7439,6 +7506,12 @@ func _cut_pads() -> void:
 					inside = PiazzaShape.edge_dist(p.poly, w) <= -0.05
 				if inside and height_raw(w.x, w.y) > float(p.y) - 0.02:
 					cut[iz * cells_x + ix] = 255
+					cells.append(iz * cells_x + ix)
+		kept[pkey] = cells
+	_pad_cells = kept
+
+
+var _pad_cells := {}
 
 
 ## A town's well at its look, and the piazza laid on the ground round it (W1).
@@ -7575,167 +7648,38 @@ func draw_pots() -> void:
 func services_changed() -> void:
 	Households.ready()
 	var C: Dictionary = Households.cfg
-	for c in services_node.get_children():
-		c.queue_free()
 	var mb := MeshBuilder.new()
-	var stone := Color(0.70, 0.67, 0.61)
 	well_looks = _well_looks()
 	osteria_looks = _osteria_looks()
-	for s in services:
-		var S: Dictionary = C.services[s.kind]
-		var yaw := svc_yaw(s)                                   # R8: NAN = square to the map, as before
-		var rb := Basis.IDENTITY if is_nan(yaw) else Basis(Vector3.UP, yaw)
-		var root := Node3D.new()
-		root.name = s.kind
-		root.position = Vector3(s.at.x, s.y, s.at.y)
-		root.set_meta("svc_kind", str(s.kind))
-		root.set_meta("svc_at", s.at)                          # so a click on the drawn building finds it (service_under)
-		services_node.add_child(root)
-		if S.has("smoke") and KilnSmoke.on():                  # smoke and fire glow, shown on days it burns (kiln_smoke.gd)
-			root.add_child(KilnSmoke.make(str(S.smoke)))
-		if s.has("site"):                                      # a town being founded (T2)
-			_draw_town_site(root, s, mb)
-			continue
-		if s.has("house"):                                     # O1: an osteria house's tables on the piazza, not the building
-			if ShopFronts.on and osteria_looks.has(str(s.house)):   # OS2: the front the game chose for this house
-				_draw_shop_front(root, s, osteria_looks[str(s.house)], mb)
-			else:
-				_draw_osteria_front(root, s)
-			continue
-		if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
-			_draw_well(root, s, int(well_looks.get(services.find(s), 1)))
-			continue
-		if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
-			var pw := Towns.well_of(int(s.get("town", 0)), services)
-			_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
-			continue
-		if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
-			_draw_breakwall(root, s)
-			continue
-		if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
-			_draw_harbour(root, s)
-			continue
-		if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
-			var hf: Array = S.half
-			if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
-				hf = [hf[1], hf[0]]
-			if not is_nan(yaw):
-				root.rotation.y = yaw
-			var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
-			mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
-			if s.has("over_water"):                            # X4: down to the sea bed
-				var bfb := float(s.over_water.bed) - 0.6
-				var wc2: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
-				mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), rb, Color(wc2[0], wc2[1], wc2[2]))
-			if building_hook.is_valid():
-				building_hook.call(root, str(S.building))
-			for pr0 in S.get("props", []):                       # overnight 7: a code-built building's own props (the olive press's mill)
-				if pr0.has("prop"):
-					var o0 := Vector3(float(pr0.at[0]), float(pr0.at[1]), float(pr0.at[2]))
-					var placed0 := PropKit.add(root, str(pr0.prop), o0, float(pr0.get("yaw", 0)), str(pr0.get("variant", "")))
-					if placed0 and hill:                            # set on the ground where it stands
-						var wp := root.to_global(o0)
-						placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
-			continue
-		var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
-		var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
-		if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
-			var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
-			mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
-		if s.has("base_low") or (bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0):   # G7: the terrace under a church on a slope; follow-on A: under any building on a slope
-			var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
-			var tt := float(s.y) - 0.08
-			var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
-			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2))), rb, Color.WHITE if s.has("base_low") else stone)
-		if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
-			var hw: Array = S.get("half", [pad, pad])
-			if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):
-				hw = [hw[1], hw[0]]
-			var fb := float(s.over_water.bed) - 0.6
-			var ft := float(s.y) - 0.04
-			var wc: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
-			mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), rb, Color(wc[0], wc[1], wc[2]))
-		if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
-			root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
-		if not is_nan(yaw):                                     # R8: door to the lane, plus any quarter turns by hand
-			root.rotation.y = yaw
-		elif int(s.get("turn", 0)) != 0 and not S.has("sit"):   # issue 14: turned by the player when placed
-			root.rotation.y += int(s.turn) * PI * 0.5
-		elif bool(S.get("face_downhill", false)) and hill:      # the lime kiln: its stoking mouth on the downhill side (a quarter turn at a time), unless the player turned it
-			root.rotation.y += snappedf(float(Sit.place(s.at, {"half": [1.5, 1.5]}, height).yaw), PI * 0.5)
-		if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
-			var LG: Dictionary = C.services.stall_legs
-			var lg := Sit.legs(s.at, LG.feet, height)
-			root.position.y = float(lg.y)
-			for li in (LG.feet as Array).size():
-				var gap := float(lg.gaps[li])
-				if gap > float(LG.least):
-					mb.box("stone", Vector3(s.at.x + float(LG.feet[li][0]), float(lg.y) - (gap + float(LG.into)) * 0.5 + 0.02, s.at.y + float(LG.feet[li][1])), Vector3(float(LG.thick), gap + float(LG.into) + 0.04, float(LG.thick)), Basis.IDENTITY, Color(LG.colour[0], LG.colour[1], LG.colour[2]))
-		if S.has("sit") and hill:                              # K5: a model with a deep base of its own, set into the slope and facing downhill
-			var sit := Sit.place(s.at, S.sit, height)
-			root.position.y = float(sit.y)
-			root.rotation.y = float(sit.yaw)
-		for pr in S.props:
-			if pr.has("only_outpost") and str(s.get("outpost", {}).get("kind", "")) != str(pr.only_outpost):   # K5: the day's stone or logs, by the camp's kind
+	# v1.274: a plain building or stall that looks as it did keeps its drawing; only the ones that changed are made again
+	var stocks := {}
+	for st in trade.get("stalls", []):
+		stocks[int(st.service)] = int(st.stock)
+	var all := str(hash([Levelling.pads, hill, Palette.idx, RoofTiles.on, KilnSmoke.on(), str(mats.get("service_stone", ""))]))
+	var was := _svc_kept
+	_svc_kept = {}
+	var keep := {}
+	for si in services.size():
+		var s: Dictionary = services[si]
+		var plain: bool = not (s.has("site") or s.has("house") or Towns.has_piazza(str(s.kind)) or Towns.is_second(str(s.kind)) or str(s.kind) == "breakwall" or C.services[s.kind].has("harbour"))
+		var key := ""
+		if plain:
+			var left := int(stocks.get(si, 0))
+			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
+			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
+				_svc_kept[key] = was[key]
+				keep[was[key][0]] = true
+				mb.merge(was[key][1])
 				continue
-			if pr.has("hut"):                                   # a plain stone store with a tiled roof (A2 stand-in): [wide, wall height, deep, roof rise]
-				var hz: Array = pr.hut
-				var hw := float(hz[0]) * 0.5
-				var hd := float(hz[2]) * 0.5
-				var wh := float(hz[1])
-				var rr := float(hz[3])
-				var o := root.position
-				var wall := Color(0.80, 0.74, 0.64)
-				var hut_tiles := RoofTiles.pale_of(Color(0.78, 0.42, 0.27))   # RC1
-				var bc := building_colours(s)                        # M2: of its own stone, under slate or tiles
-				if not bc.is_empty():
-					wall = wall * (bc._tint as Color)
-					if bc.has("_slate"):
-						hut_tiles = Origins.colour("slate") * 1.3
-				mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), rb, wall)
-				mb.box("stone", o + rb * Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), rb, Color(0.20, 0.14, 0.10))
-				for sx in [-1.0, 1.0]:                             # gable ends
-					mb.tri("stone", o + rb * Vector3(sx * hw, wh, -hd), o + rb * Vector3(sx * hw, wh, hd), o + rb * Vector3(sx * hw, wh + rr, 0), rb * Vector3(sx, 0, 0), wall)
-				var ov := 0.25
-				for sz2 in [-1.0, 1.0]:                            # two roof slopes, ridge along x
-					var nrm := rb * Vector3(0, hd, sz2 * rr).normalized()
-					var e0 := o + rb * Vector3(-hw - ov, wh - rr * ov / hd, sz2 * (hd + ov))
-					var e1 := o + rb * Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
-					var r0 := o + rb * Vector3(-hw - ov, wh + rr, 0)
-					var r1 := o + rb * Vector3(hw + ov, wh + rr, 0)
-					mb.quad("hut_roof", e0, e1, r1, r0, nrm, hut_tiles)
-				continue
-			if pr.has("pillar"):
-				var sz: Array = pr.pillar
-				mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), rb, stone)
-				continue
-			var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
-			if pr.has("kit"):
-				Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
-			else:
-				var variant: String = pr.get("variant", "")
-				var stock := 0
-				for st in trade.get("stalls", []):
-					if int(st.service) == services.find(s):
-						stock = int(st.stock)
-				if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
-					continue
-				if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
-					variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
-					if flag("--fullstalls"):                       # for pictures: every stall shown full
-						variant = pr.variant_by_stock[(pr.variant_by_stock as Array).size() - 1]
-				var pcols := building_colours(s)
-				if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
-					pcols = pcols.duplicate()
-					pcols["Terracotta"] = clay_colour(owner_town(s.at))
-				var pname: String = str(pr.prop)
-				if pr.has("variant_by_level"):                  # Z2/Z3: the boatyard's look by its level
-					var vbl: Array = pr.variant_by_level
-					variant = str(vbl[clampi(int(s.get("level", 2 if flag("--boatyard2") else 1)) - 1, 0, vbl.size() - 1)])
-				if pr.has("prop_by_level"):                     # the lighthouse: 12 m, then 19.4 m after its free upgrade
-					var pbl: Array = pr.prop_by_level
-					pname = str(pbl[clampi(int(s.get("level", 1)) - 1, 0, pbl.size() - 1)])
-				PropKit.add(root, pname, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
+		var own := MeshBuilder.new()
+		var root := _draw_service(s, si, own)
+		keep[root] = true
+		mb.merge(own)
+		if plain:
+			_svc_kept[key] = [root, own]
+	for c in services_node.get_children():
+		if not keep.has(c):
+			c.queue_free()
 	kiln_smoke_update()
 	# springs: a blue ring where the land has water
 	var free := Color(0.25, 0.62, 1.0, 0.9)
@@ -7769,6 +7713,168 @@ func services_changed() -> void:
 	draw_pots()
 	_draw_reach()
 	_status()
+
+
+var _svc_kept := {}                       # v1.274: how it looks -> [its node, its part of the shared stonework]
+## One placed thing, drawn: its node, with its part of the shared stonework put in `mb`.
+func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
+	var C: Dictionary = Households.cfg
+	var stone := Color(0.70, 0.67, 0.61)
+	var S: Dictionary = C.services[s.kind]
+	var yaw := svc_yaw(s)                                   # R8: NAN = square to the map, as before
+	var rb := Basis.IDENTITY if is_nan(yaw) else Basis(Vector3.UP, yaw)
+	var root := Node3D.new()
+	root.name = s.kind
+	root.position = Vector3(s.at.x, s.y, s.at.y)
+	root.set_meta("svc_kind", str(s.kind))
+	root.set_meta("svc_at", s.at)                          # so a click on the drawn building finds it (service_under)
+	services_node.add_child(root)
+	if S.has("smoke") and KilnSmoke.on():                  # smoke and fire glow, shown on days it burns (kiln_smoke.gd)
+		root.add_child(KilnSmoke.make(str(S.smoke)))
+	if s.has("site"):                                      # a town being founded (T2)
+		_draw_town_site(root, s, mb)
+		return root
+	if s.has("house"):                                     # O1: an osteria house's tables on the piazza, not the building
+		if ShopFronts.on and osteria_looks.has(str(s.house)):   # OS2: the front the game chose for this house
+			_draw_shop_front(root, s, osteria_looks[str(s.house)], mb)
+		else:
+			_draw_osteria_front(root, s)
+		return root
+	if Towns.is_well(str(s.kind)):                         # a town's well and its piazza (W1)
+		_draw_well(root, s, int(well_looks.get(si, 1)))
+		return root
+	if Towns.is_piazzetta(str(s.kind)) or Towns.is_second(str(s.kind)):   # B1: paving and walls as its town's piazza has them, and no well; B4: a second well has one
+		var pw := Towns.well_of(int(s.get("town", 0)), services)
+		_draw_well(root, s, int(well_looks.get(pw, 1)), Towns.is_second(str(s.kind)))
+		return root
+	if str(s.kind) == "breakwall":                         # L4: a placeholder of plain grey boxes, sea bed to above the water
+		_draw_breakwall(root, s)
+		return root
+	if S.has("harbour"):                                   # a dock, slipway or dockhouse (B1)
+		_draw_harbour(root, s)
+		return root
+	if S.has("building"):                                  # a piazza-scene building (B1): built by main.gd, on a stone footing
+		var hf: Array = S.half
+		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):  # issue 14: turned a quarter
+			hf = [hf[1], hf[0]]
+		if not is_nan(yaw):
+			root.rotation.y = yaw
+		var deep := maxf(3.04, float(s.y) - float(s.get("base_low", s.y)) + 0.9)   # follow-on A: down to the low side of a slope
+		mb.box("rubble" if s.has("base_low") else "stone", root.position + Vector3(0, -deep * 0.5 + 0.02, 0), Vector3(float(hf[0]) * 2.0 + 0.3, deep, float(hf[1]) * 2.0 + 0.3), rb, Color.WHITE if s.has("base_low") else stone)
+		if s.has("over_water"):                            # X4: down to the sea bed
+			var bfb := float(s.over_water.bed) - 0.6
+			var wc2: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
+			mb.box("stone", Vector3(root.position.x, (bfb + float(s.y)) * 0.5, root.position.z), Vector3(float(hf[0]) * 2.0 + 0.6, float(s.y) - bfb, float(hf[1]) * 2.0 + 0.6), rb, Color(wc2[0], wc2[1], wc2[2]))
+		if building_hook.is_valid():
+			building_hook.call(root, str(S.building))
+		for pr0 in S.get("props", []):                       # overnight 7: a code-built building's own props (the olive press's mill)
+			if pr0.has("prop"):
+				var o0 := Vector3(float(pr0.at[0]), float(pr0.at[1]), float(pr0.at[2]))
+				var placed0 := PropKit.add(root, str(pr0.prop), o0, float(pr0.get("yaw", 0)), str(pr0.get("variant", "")))
+				if placed0 and hill:                            # set on the ground where it stands
+					var wp := root.to_global(o0)
+					placed0.position.y = height(wp.x, wp.z) - root.global_position.y + float(pr0.at[1])
+		return root
+	var pad: float = float(S.get("pad", C.services.pad))   # a model with its own stone foot (the lime kiln) asks for a smaller pad, tucked under it
+	var on_paving: bool = Towns.is_stall(str(s.kind)) and not bool(C.services.get("stall_pads", false))   # G9: a stall stands straight on the piazza's cobbles
+	if not bool(S.get("own_base", false)) and not on_paving:   # F4: a kit building stands on its own stone base
+		var pm := str(S.get("pad_material", C.services.get("pad_material", "stone")))
+		mb.box(pm, root.position + Vector3(0, -0.4, 0), Vector3(pad * 2.0, 0.86, pad * 2.0), rb, stone if pm == "stone" else Color.WHITE)   # G9: cobbled, not a white box
+	if s.has("base_low") or (bool(S.get("terrace", false)) and float(s.get("y", 0.0)) - float(s.get("low", s.get("y", 0.0))) > 1.0):   # G7: the terrace under a church on a slope; follow-on A: under any building on a slope
+		var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
+		var tt := float(s.y) - 0.08
+		var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
+		mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2))), rb, Color.WHITE if s.has("base_low") else stone)
+	if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
+		var hw: Array = S.get("half", [pad, pad])
+		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):
+			hw = [hw[1], hw[0]]
+		var fb := float(s.over_water.bed) - 0.6
+		var ft := float(s.y) - 0.04
+		var wc: Array = WaterBuild.cfg.get("footing_colour", [0.6, 0.56, 0.5])
+		mb.box("stone", Vector3(root.position.x, (fb + ft) * 0.5, root.position.z), Vector3(float(hw[0]) * 2.0 + 0.8, ft - fb, float(hw[1]) * 2.0 + 0.8), rb, Color(wc[0], wc[1], wc[2]))
+	if s.has("dir") and bool(S.get("own_base", false)):    # G3: turned to face where it was told to (the osteria faces its well)
+		root.rotation.y = atan2((s.dir as Vector2).x, (s.dir as Vector2).y)
+	if not is_nan(yaw):                                     # R8: door to the lane, plus any quarter turns by hand
+		root.rotation.y = yaw
+	elif int(s.get("turn", 0)) != 0 and not S.has("sit"):   # issue 14: turned by the player when placed
+		root.rotation.y += int(s.turn) * PI * 0.5
+	elif bool(S.get("face_downhill", false)) and hill:      # the lime kiln: its stoking mouth on the downhill side (a quarter turn at a time), unless the player turned it
+		root.rotation.y += snappedf(float(Sit.place(s.at, {"half": [1.5, 1.5]}, height).yaw), PI * 0.5)
+	if Towns.is_stall(str(s.kind)) and hill and bool(C.services.get("stall_legs", {}).get("on", false)):   # K5: level on sloping paving, with longer legs
+		var LG: Dictionary = C.services.stall_legs
+		var lg := Sit.legs(s.at, LG.feet, height)
+		root.position.y = float(lg.y)
+		for li in (LG.feet as Array).size():
+			var gap := float(lg.gaps[li])
+			if gap > float(LG.least):
+				mb.box("stone", Vector3(s.at.x + float(LG.feet[li][0]), float(lg.y) - (gap + float(LG.into)) * 0.5 + 0.02, s.at.y + float(LG.feet[li][1])), Vector3(float(LG.thick), gap + float(LG.into) + 0.04, float(LG.thick)), Basis.IDENTITY, Color(LG.colour[0], LG.colour[1], LG.colour[2]))
+	if S.has("sit") and hill:                              # K5: a model with a deep base of its own, set into the slope and facing downhill
+		var sit := Sit.place(s.at, S.sit, height)
+		root.position.y = float(sit.y)
+		root.rotation.y = float(sit.yaw)
+	for pr in S.props:
+		if pr.has("only_outpost") and str(s.get("outpost", {}).get("kind", "")) != str(pr.only_outpost):   # K5: the day's stone or logs, by the camp's kind
+			continue
+		if pr.has("hut"):                                   # a plain stone store with a tiled roof (A2 stand-in): [wide, wall height, deep, roof rise]
+			var hz: Array = pr.hut
+			var hw := float(hz[0]) * 0.5
+			var hd := float(hz[2]) * 0.5
+			var wh := float(hz[1])
+			var rr := float(hz[3])
+			var o := root.position
+			var wall := Color(0.80, 0.74, 0.64)
+			var hut_tiles := RoofTiles.pale_of(Color(0.78, 0.42, 0.27))   # RC1
+			var bc := building_colours(s)                        # M2: of its own stone, under slate or tiles
+			if not bc.is_empty():
+				wall = wall * (bc._tint as Color)
+				if bc.has("_slate"):
+					hut_tiles = Origins.colour("slate") * 1.3
+			mb.box("stone", o + Vector3(0, wh * 0.5, 0), Vector3(hw * 2.0, wh, hd * 2.0), rb, wall)
+			mb.box("stone", o + rb * Vector3(0, 0.95, hd + 0.03), Vector3(1.2, 1.9, 0.08), rb, Color(0.20, 0.14, 0.10))
+			for sx in [-1.0, 1.0]:                             # gable ends
+				mb.tri("stone", o + rb * Vector3(sx * hw, wh, -hd), o + rb * Vector3(sx * hw, wh, hd), o + rb * Vector3(sx * hw, wh + rr, 0), rb * Vector3(sx, 0, 0), wall)
+			var ov := 0.25
+			for sz2 in [-1.0, 1.0]:                            # two roof slopes, ridge along x
+				var nrm := rb * Vector3(0, hd, sz2 * rr).normalized()
+				var e0 := o + rb * Vector3(-hw - ov, wh - rr * ov / hd, sz2 * (hd + ov))
+				var e1 := o + rb * Vector3(hw + ov, wh - rr * ov / hd, sz2 * (hd + ov))
+				var r0 := o + rb * Vector3(-hw - ov, wh + rr, 0)
+				var r1 := o + rb * Vector3(hw + ov, wh + rr, 0)
+				mb.quad("hut_roof", e0, e1, r1, r0, nrm, hut_tiles)
+			continue
+		if pr.has("pillar"):
+			var sz: Array = pr.pillar
+			mb.box("stone", root.position + Vector3(0, float(sz[1]) * 0.5, 0), Vector3(sz[0], sz[1], sz[2]), rb, stone)
+			continue
+		var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
+		if pr.has("kit"):
+			Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
+		else:
+			var variant: String = pr.get("variant", "")
+			var stock := 0
+			for st in trade.get("stalls", []):
+				if int(st.service) == si:
+					stock = int(st.stock)
+			if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
+				continue
+			if pr.has("variant_by_stock"):                 # empty, half or full by the fish it holds (v1.59)
+				variant = pr.variant_by_stock[clampi(0 if stock <= 0 else (1 if stock < 8 else 2), 0, (pr.variant_by_stock as Array).size() - 1)]
+				if flag("--fullstalls"):                       # for pictures: every stall shown full
+					variant = pr.variant_by_stock[(pr.variant_by_stock as Array).size() - 1]
+			var pcols := building_colours(s)
+			if bool(pr.get("clay", false)) and Play.on:     # M3: the pots are the colour of the town's clay
+				pcols = pcols.duplicate()
+				pcols["Terracotta"] = clay_colour(owner_town(s.at))
+			var pname: String = str(pr.prop)
+			if pr.has("variant_by_level"):                  # Z2/Z3: the boatyard's look by its level
+				var vbl: Array = pr.variant_by_level
+				variant = str(vbl[clampi(int(s.get("level", 2 if flag("--boatyard2") else 1)) - 1, 0, vbl.size() - 1)])
+			if pr.has("prop_by_level"):                     # the lighthouse: 12 m, then 19.4 m after its free upgrade
+				var pbl: Array = pr.prop_by_level
+				pname = str(pbl[clampi(int(s.get("level", 1)) - 1, 0, pbl.size() - 1)])
+			PropKit.add(root, pname, off, float(pr.get("yaw", 0)), variant, pcols, float(pr.get("scale", 1.0)))
+	return root
 
 
 ## The reach view: over each house a row of markers, one per need, bright when a service is in
@@ -7831,12 +7937,31 @@ static func height(x: float, z: float) -> float:
 	return g if Levelling.pads.is_empty() else Levelling.apply(x, z, g)   # L1: a levelled piazza is flat
 
 
+static var keep_heights := false         # on once the town is drawn (not while the land itself is being built)
+static var _heights := {}
+static func forget_heights() -> void:
+	keep_heights = false
+	_heights = {}
+
+
 ## The ground as the land made it, before any levelling (L1).
 static func height_raw(x: float, z: float) -> float:
 	if not hill:
 		return 0.0
 	if land == "valley" or land == "island":
-		return valley_height(x, z)
+		if not keep_heights:
+			return valley_height(x, z)
+		var at := Vector2(x, z)                              # v1.274: the land never moves: a spot asked before is remembered
+		if at.x != x or at.y != z:                           # (a number finer than the list can hold: worked out as it is)
+			return valley_height(x, z)
+		var was = _heights.get(at)
+		if was != null:
+			return was
+		if _heights.size() > 300000:
+			_heights.clear()
+		var y := valley_height(x, z)
+		_heights[at] = y
+		return y
 	var t := maxf(0.0, 30.0 - z)                 # rises to the north (towards -z), steeper the further up
 	var rise := 0.0022 * t * t if t < 90.0 else 0.0022 * 8100.0 + 0.396 * (t - 90.0)
 	var ax := absf(x)                            # and to both sides, so the middle is a shallow valley
@@ -7903,7 +8028,12 @@ func _g3(p: Vector2, dy := 0.0) -> Vector3:
 ## The height of every lane's surface along its length. A lane is level from side to side, at
 ## the height of the highest ground under it (so it never sinks into the hill; on the low side
 ## a retaining wall is drawn). Evened out over a few metres so it does not ripple.
+var _lane_ys_key := 0
 func _lane_heights() -> void:
+	var key := hash([plots.lines, Levelling.pads, hill, plots.half_w])      # v1.274: only again when a lane or a levelled piazza changes
+	if key == _lane_ys_key and lane_ys.size() == plots.lines.size() and not _f2_checking:
+		return
+	_lane_ys_key = key
 	lane_ys = []
 	var hw := plots.half_w
 	for ln in plots.lines:
@@ -8940,6 +9070,7 @@ func _draw_empty() -> void:
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_frame_time(delta)
+	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
 	if _paint_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -9859,7 +9990,7 @@ func works_spot(tid: int) -> Vector2:
 
 ## U2: does a lane join these two spots (the carriers keep to the lanes)?
 func lane_reaches(a: Vector2, b: Vector2) -> bool:
-	land_way_at(a, b)
+	_land_lanes()
 	var w := Movers.route(_land_hh, a, b)
 	return w.size() >= 2
 
@@ -14686,6 +14817,14 @@ func _f2_restore_uphill() -> void:
 		h["doors"] = (kept.doors as Dictionary).duplicate(true)
 
 
+func _f2_key_lanes() -> String:
+	var fronts := []
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex" and h.has("path"):
+			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
+	return "%s|%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(lanes_plain), str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
+
+
 func _f2_key_yards() -> String:
 	return "%s|%s|%s|%s|%s|%s|%s|%s" % [_f2_key_uphill(), str(hash(yards)), str(hash(plots.yard_rows)), str(block_paved()), str(hash(plots.wedges)), str(hash(_lane_looks)), _f2_sig.life, str(Plots.apron_reach)]
 
@@ -14734,6 +14873,7 @@ func _f2_digest(n: Node) -> String:
 			if not c.is_queued_for_deletion():
 				self_fn.call(self_fn, c)
 	walk.call(walk, n)
+	parts.sort()                                              # (the order things hang in does not matter)
 	return "\n".join(parts).md5_text()
 
 
@@ -14741,6 +14881,7 @@ func _f2_outputs() -> Dictionary:
 	var gc := get_parent().get_node_or_null("GroundCover") if get_parent() else null
 	var out := {
 		"uphill": (str(yards) + str(cut) + str(dug) + str(plots.houses.map(func(h): return [h.get("buried", {}), h.get("doors", {})]))).md5_text(),
+		"lanes": _f2_digest(lanes_mi),
 		"yards": _f2_digest(yards_mi) + _f2_digest(rows_mi) + _f2_digest(bases_mi),
 		"life": _f2_digest(life_mi) + _f2_digest(life_props),
 		"buildings": _f2_digest(services_node),
@@ -14764,6 +14905,7 @@ func _f2_check() -> void:
 	var a := _f2_outputs()                                    # at once, in the same rebuild (nodes on their way out are not counted)
 	_f2_checking = true
 	_uphill()
+	_draw_lanes()
 	_draw_yards()
 	_draw_life()
 	services_changed()

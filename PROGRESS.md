@@ -4727,3 +4727,12 @@ on their plots (before) about 30 ms.
 - Worse: "smooth" is a touch softer than full when very close. The sea floor is no longer seen at all under 20 m of water.
 - **Next: the freezes** (2.7 s at the end of a day, 6 s for an arrival on a new plot, 13 s for a road). Not mended.
 - **Still to do: rebuild `godot-web/` and push to `main`** (this PC has no export templates).
+
+### v1.274 · Shorter freezes (19 Dec 2026, on Adam's PC)
+- Report with all the numbers: `docs/progress/freezes/report.md`.
+- Checks: old and new taking turns, two rounds: all 90 digests the same; 40 scripted days: the same day by day (93 s to 48 s);
+  `--redrawcheck` on the speed test: no difference. With the drawing spread, the check names only the olive press, which
+  settles a moment after it is built.
+- Worse: after a change the new look arrives a moment later, piece by piece, with several short hitches instead of one stop.
+- Left: a road still stops the game for about 4 s (the planner), and so can a change that has the plots planned again.
+- The export files are now on Adam's PC, so the website can be built there.

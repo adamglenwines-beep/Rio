@@ -4961,6 +4961,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.274 · Shorter freezes (19 Dec 2026; Adam's ask)
+- **What was slow, and the numbers:** `docs/progress/freezes/report.md`. On Adam's PC, on the late save: an end of day
+  2.8 s of work to 0.9, a family arriving on a new plot 6.7 to 1.8, a shrine 6.3 to 1.8, a road 13.9 to 7.1.
+- **Most of it was the same sum done again and again.** Walking distances, hooks on to lanes, ground heights, the planner's
+  yards, the plants of each island and each building's drawing are now remembered until what they read changes.
+- **The drawing is spread over frames** (`plot_field.gd`, `_steps`; `data/play.json`, `spread`). The rules are worked out at
+  once; lanes, yards, houses, people, buildings and plants follow one step at a time while the picture keeps moving. A new
+  change takes the place of drawing still waiting. Scripted tests draw at once.
+- `--playtimes=<slot>` plays a save in real frames and prints the longest ones; `--speedtest=<slot> --spdigest` prints
+  digests of every result, to compare two versions.
+
 ## v1.273 · A smoother game: lighter sea, steadier frames (19 Dec 2026; Adam's ask)
 - **What was slow, measured one layer at a time:** `docs/progress/smooth/report.md`. On Adam's PC a frame at the usual
   height went from 59 to 36 ms, over the whole island from 66 to 29 ms.

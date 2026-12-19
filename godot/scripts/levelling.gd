@@ -71,7 +71,21 @@ static func cost(heights: Array, y: float) -> int:
 
 
 ## The ground height at a spot once the platforms are in: `ground` unless a platform is there.
+static var _near := {}                  # v1.274: the 32 m squares a platform reaches into (most ground has none near)
+static var _near_for := 0
+static func pads_new() -> void:
+	_near = {}
+	for p in pads:
+		var r := float(p.r) + 0.5
+		for ix in range(floori((p.at.x - r) / 32.0), floori((p.at.x + r) / 32.0) + 1):
+			for iz in range(floori((p.at.y - r) / 32.0), floori((p.at.y + r) / 32.0) + 1):
+				_near[Vector2i(ix, iz)] = true
+	_near_for = pads.size()
+
+
 static func apply(x: float, z: float, ground: float) -> float:
+	if _near_for == pads.size() and not _near.has(Vector2i(floori(x / 32.0), floori(z / 32.0))):
+		return ground
 	for p in pads:
 		var at: Vector2 = p.at
 		var dx := x - at.x

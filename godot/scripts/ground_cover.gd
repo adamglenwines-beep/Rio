@@ -68,11 +68,13 @@ func add_button(box: Control) -> void:
 func rebuild() -> void:
 	var t0 := Time.get_ticks_msec()
 	_paint_wear()
-	for c in _holder.get_children():
-		c.queue_free()
-	count = 0
 	if on:
 		_scatter()
+	else:
+		for c in _holder.get_children():
+			c.queue_free()
+		count = 0
+		_isle_kept = {}
 	ms = Time.get_ticks_msec() - t0
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Ground cover: %d plants, %d ms" % [count, ms])
@@ -114,7 +116,14 @@ func _paint_wear() -> void:
 	var reach := float(W.lane_reach)
 	var r_out: float = plots.half_w + reach
 	var rc := int(ceil(r_out / _cell))
+	var lane_pts := []                                       # v1.274: the lanes' part is kept until a lane changes
 	for line in plots.lines:
+		lane_pts.append(line.pts)
+	var lkey := hash([lane_pts, plots.half_w, mr, W])
+	var lanes_kept := lkey == _lane_wear_key and _lane_wear.size() == _wear.size()
+	if lanes_kept:
+		_wear = _lane_wear.duplicate()
+	for line in ([] if lanes_kept else plots.lines):
 		var pts: PackedVector2Array = line.pts
 		var last := Vector2(1e9, 1e9)
 		for p in pts:
@@ -131,6 +140,10 @@ func _paint_wear() -> void:
 					var q := Vector2((cx + dx + 0.5) * _cell + _lo.x, (cz + dz + 0.5) * _cell + _lo.y)
 					var d := q.distance_to(pm) - plots.half_w
 					_stamp(cx + dx, cz + dz, float(W.lane) * (1.0 - smoothstep(0.0, reach, d)))
+	if not lanes_kept:
+		_lane_wear_key = lkey
+		_lane_wear = _wear.duplicate()
+	_stamps_now = {}
 	# round houses, and under them
 	var hr := float(W.house_reach)
 	for h in plots.houses:
@@ -142,6 +155,7 @@ func _paint_wear() -> void:
 	# back yards dug into the hill
 	for y in field.yards:
 		_stamp_poly(y.poly, 1.0, float(W.yard), float(W.yard))
+	_stamps = _stamps_now
 	# inside closed blocks: the shared ground behind the houses
 	var inside := float(W.block)
 	if inside > 0.0 and plots._nx > 0 and field.block_paved():   # R6: the ground inside a block is normal ground, not trodden bare
@@ -168,7 +182,26 @@ func _paint_wear() -> void:
 
 
 ## Wear inside a shape (`inner`) and fading over `reach` metres outside it (from `edge`).
+var _lane_wear := PackedByteArray()
+var _lane_wear_key := 0
+var _stamps := {}                # v1.274: the squares each shape wears, [places, how much], kept from the last time
+var _stamps_now := {}
 func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
+	var key := hash([poly, reach, edge, inner, _cell, _lo, _cells, _cells_z])
+	if not _stamps.has(key):
+		_stamps[key] = _poly_stamps(poly, reach, edge, inner)
+	var st: Array = _stamps[key]
+	_stamps_now[key] = st
+	var at: PackedInt32Array = st[0]
+	var by: PackedByteArray = st[1]
+	for k in at.size():
+		if by[k] > _wear[at[k]]:
+			_wear[at[k]] = by[k]
+
+
+func _poly_stamps(poly: Array, reach: float, edge: float, inner: float) -> Array:
+	var at := PackedInt32Array()
+	var by := PackedByteArray()
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	for q in poly:
@@ -177,19 +210,24 @@ func _stamp_poly(poly: Array, reach: float, edge: float, inner: float) -> void:
 	var n := poly.size()
 	var m0 := PlotField.map_spot(poly[0])
 	if is_inf(m0.x):
-		return
+		return [at, by]
 	var sh: Vector2 = m0 - poly[0]                            # the whole shape is on one island
 	for iz in range(int((lo.y + sh.y - reach - _lo.y) / _cell), int((hi.y + sh.y + reach - _lo.y) / _cell) + 1):
 		for ix in range(int((lo.x + sh.x - reach - _lo.x) / _cell), int((hi.x + sh.x + reach - _lo.x) / _cell) + 1):
+			if ix < 0 or iz < 0 or ix >= _cells or iz >= _cells_z:
+				continue
 			var p := Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh
 			if Plots._inside(poly, p):
-				_stamp(ix, iz, inner)
+				at.append(iz * _cells + ix)
+				by.append(int(clampf(inner, 0.0, 1.0) * 255.0))
 				continue
 			var d := 1e9
 			for i in n:
 				d = minf(d, Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % n]).distance_to(p))
 			if d < reach:
-				_stamp(ix, iz, edge * (1.0 - smoothstep(0.0, reach, d)))
+				at.append(iz * _cells + ix)
+				by.append(int(clampf(edge * (1.0 - smoothstep(0.0, reach, d)), 0.0, 1.0) * 255.0))
+	return [at, by]
 
 
 # ---------------------------------------------------------------- plants
@@ -337,18 +375,61 @@ func _scatter() -> void:
 		sums[0] = [Vector2.ZERO, 1]
 	if PlotField.land != _cand_land:
 		_cands = {}
-	var all := []
 	for isle in sums:
 		var mid: Vector2 = ((sums[isle][0] as Vector2) / float(sums[isle][1])).snapped(Vector2(CHUNK, CHUNK))
 		if not _cands.has(isle) or _cands[isle][0] != mid:
 			_candidates(mid)
 			_cands[isle] = [mid, _cand]
-		all.append(_cands[isle][1])
 	for isle in _cands.keys():
 		if not sums.has(isle):
 			_cands.erase(isle)
+	# v1.274: an island whose ground is as it was keeps its plants
+	var was := _isle_kept
+	_isle_kept = {}
+	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P])
+	count = 0
+	for isle in sums:
+		var mine := []
+		for line in plots.lines:
+			if PlotField.isle_at(line.pts[0]) == isle:
+				mine.append(line.pts)
+		var key := hash([ground, _cands[isle][0], (_cands[isle][1] as Array).size(), mine, _wear_round(_cands[isle][0])])
+		if was.has(isle) and was[isle][0] == key and not field._f2_checking:
+			_isle_kept[isle] = was[isle]
+		else:
+			_isle_kept[isle] = [key, _plant_isle(isle)]
+		count += int(_isle_kept[isle][1][1])
+	for isle in was:
+		if not _isle_kept.has(isle) or not is_same(_isle_kept[isle], was[isle]):
+			for mi in was[isle][1][0]:
+				mi.queue_free()
+
+
+var _isle_kept := {}             # island -> [what its plants were drawn from, [its nodes, how many plants]]
+
+
+## The trodden ground an island's plants read, as one number.
+func _wear_round(mid: Vector2) -> int:
+	var P: Dictionary = cfg.plants
+	var far := maxf(float(P.extent) + float(P.fade), float(Look.cfg.b1.extent) + float(Look.cfg.b1.fade)) + 2.0
+	var m := PlotField.map_spot(mid)
+	if is_inf(m.x):
+		return hash(_wear)
+	var x0 := clampi(int((m.x - far - _lo.x) / _cell), 0, _cells)
+	var x1 := clampi(int((m.x + far - _lo.x) / _cell) + 1, 0, _cells)
+	var out := PackedInt32Array()
+	for iz in range(clampi(int((m.y - far - _lo.y) / _cell), 0, _cells_z), clampi(int((m.y + far - _lo.y) / _cell) + 1, 0, _cells_z)):
+		out.append(hash(_wear.slice(iz * _cells + x0, iz * _cells + x1)))
+	return hash(out)
+
+
+func _plant_isle(isle: int) -> Array:
+	var P: Dictionary = cfg.plants
+	var plots := field.plots
+	var nodes := []
+	var n := 0
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
-	for list in all:
+	for list in [_cands[isle][1]]:
 		for cnd in list:
 			var p: Vector2 = cnd[0]
 			var wear := wear_at(p)
@@ -385,7 +466,9 @@ func _scatter() -> void:
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		_holder.add_child(mi)
-		count += mm.instance_count
+		nodes.append(mi)
+		n += mm.instance_count
+	return [nodes, n]
 
 
 # ---------------------------------------------------------------- the three shapes, built here

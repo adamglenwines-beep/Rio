@@ -54,10 +54,20 @@ static var isle_of := Callable()
 var _shifts := {}                # island -> how far its lanes are moved to reach the raster
 var _wins := []                  # [[Rect2 in the raster, that shift], ...]
 
+static var isle_box := Callable()        # v1.274: (island) -> its square of ground, so spots near the last one need no looking up
+var _rs_box := Rect2()
+var _rs_shift := Vector2.ZERO
 func rs(p: Vector2) -> Vector2:
+	if _rs_box.has_point(p):
+		return p + _rs_shift
 	if _shifts.is_empty() or not isle_of.is_valid():
 		return p
-	return p + _shifts.get(int(isle_of.call(p)), Vector2.ZERO)
+	var isle := int(isle_of.call(p))
+	var sh: Vector2 = _shifts.get(isle, Vector2.ZERO)
+	if isle >= 0 and isle_box.is_valid():
+		_rs_box = isle_box.call(isle)
+		_rs_shift = sh
+	return p + sh
 
 func ws(q: Vector2) -> Vector2:
 	for w in _wins:
@@ -68,6 +78,7 @@ var _oz := 0.0
 var _nx := 0
 var _nz := 0
 var _lane := PackedInt32Array()
+var _lane_on := PackedByteArray()   # v1.274: 1 where any lane covers the square
 var _mark := PackedByteArray()   # per cell: 1 = open ground reached from outside, 2 = enclosed by lanes
 var _buckets := {}               # Vector2i (4 m squares) -> PackedInt32Array of [line, segment, line, segment, ...]
 var _tips := []                  # the paved tip in front of each wedge house's nose (gap filling leaves these alone)
@@ -286,6 +297,8 @@ func _raster() -> void:
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	_shifts = {}
+	_rs_box = Rect2()
+	_length = -1.0
 	_wins = []
 	var margin0: float = float(cfg.blocks.probe_max) + 3.0
 	if isle_of.is_valid() and not lines.is_empty():
@@ -305,14 +318,17 @@ func _raster() -> void:
 				_shifts[k] = sh
 				_wins.append([Rect2(bx.position + sh, bx.size).grow(margin0 + 1.0), sh])
 				at_x = bx.end.x + sh.x + 2.0 * margin0 + 4.0
+	_rs_box = Rect2()
 	for ln in lines:
 		for q in ln.pts:
 			lo = lo.min(rs(q))
 			hi = hi.max(rs(q))
 	_lane = PackedInt32Array()
+	_lane_on = PackedByteArray()
 	_nx = 0
 	_nz = 0
 	_buckets = {}
+	_near_kept = {}
 	_lane_polys = []
 	if lines.is_empty():
 		return
@@ -343,6 +359,7 @@ func _raster() -> void:
 	_nx = int(ceil((hi.x - lo.x + margin * 2.0) / _cell))
 	_nz = int(ceil((hi.y - lo.y + margin * 2.0) / _cell))
 	_lane.resize(_nx * _nz)
+	_lane_on.resize(_nx * _nz)
 	var reach := int(ceil(half_w / _cell)) + 1
 	var r2 := half_w * half_w
 	for pi in lines.size():
@@ -360,6 +377,7 @@ func _raster() -> void:
 					var c := Vector2(_ox + (ix + 0.5) * _cell, _oz + (iz + 0.5) * _cell)
 					if c.distance_squared_to(q) <= r2:
 						_lane[iz * _nx + ix] |= bit
+						_lane_on[iz * _nx + ix] = 1
 
 
 ## Which lanes cover this spot (0 = open ground). One bit per path.
@@ -1241,77 +1259,115 @@ func _faces() -> void:
 ## The ground enclosed by lanes: flood the open ground in from the edge of the raster; whatever
 ## the flood cannot reach is inside a closed block.
 func _yards() -> void:
+	_laid += 1
 	_mark = PackedByteArray()
 	if _nx == 0:
 		return
-	var size := _nx * _nz
-	var mark := PackedByteArray()
-	mark.resize(size)                                         # 0 unknown, 1 reached from outside, 2 enclosed
-	var stack := PackedInt32Array()
-	for ix in _nx:
-		stack.append(ix)
-		stack.append((_nz - 1) * _nx + ix)
+	# v1.274: worked out in whole runs of open squares along each row, joined where they touch the row before, instead of
+	# one square at a time: the same ground, many times quicker
+	var r_from := PackedInt32Array()                          # each run: its first square, the one after its last ...
+	var r_to := PackedInt32Array()
+	var boss := PackedInt32Array()                            # ... and the run it is joined to
+	var first := PackedInt32Array()                           # each row's first run
 	for iz in _nz:
-		stack.append(iz * _nx)
-		stack.append(iz * _nx + _nx - 1)
-	while stack.size() > 0:
-		var k := stack[stack.size() - 1]
-		stack.resize(stack.size() - 1)
-		if mark[k] != 0 or _lane[k] != 0:
-			continue
-		mark[k] = 1
-		var ix := k % _nx
-		if ix > 0:
-			stack.append(k - 1)
-		if ix < _nx - 1:
-			stack.append(k + 1)
-		if k >= _nx:
-			stack.append(k - _nx)
-		if k < size - _nx:
-			stack.append(k + _nx)
-	# count the separate blocks (ignoring specks under 6 square metres)
-	for k0 in size:
-		if mark[k0] != 0 or _lane[k0] != 0:
-			continue
-		var cells := 0
-		stack.append(k0)
-		while stack.size() > 0:
-			var k := stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			if mark[k] != 0 or _lane[k] != 0:
+		first.append(r_from.size())
+		var row := _lane_on.slice(iz * _nx, (iz + 1) * _nx)
+		var at := 0
+		while at < _nx:
+			var s0 := row.find(0, at)
+			if s0 < 0:
+				break
+			var s1 := row.find(1, s0)
+			if s1 < 0:
+				s1 = _nx
+			boss.append(r_from.size())
+			r_from.append(s0)
+			r_to.append(s1)
+			at = s1
+	first.append(r_from.size())
+	var n := r_from.size()
+	boss.append(n)                                            # the last one is the open ground outside
+	for iz in _nz:
+		var up := first[iz - 1] if iz > 0 else 0
+		for r in range(first[iz], first[iz + 1]):
+			if iz == 0 or iz == _nz - 1 or r_from[r] == 0 or r_to[r] == _nx:
+				_join(boss, r, n)
+			if iz == 0:
 				continue
-			mark[k] = 2
-			cells += 1
-			var ix := k % _nx
-			if ix > 0:
-				stack.append(k - 1)
-			if ix < _nx - 1:
-				stack.append(k + 1)
-			if k >= _nx:
-				stack.append(k - _nx)
-			if k < size - _nx:
-				stack.append(k + _nx)
-		if cells * _cell * _cell >= 6.0:
+			while up < first[iz] and r_to[up] <= r_from[r]:
+				up += 1
+			var u := up
+			while u < first[iz] and r_from[u] < r_to[r]:
+				_join(boss, r, u)
+				u += 1
+	var outside := _boss(boss, n)
+	var cells := {}                                           # each enclosed piece of ground: its squares
+	var held := PackedByteArray()                             # run -> enclosed?
+	held.resize(n)
+	var mark := PackedByteArray()
+	mark.resize(_nx * _nz)                                    # 2 enclosed (the rest is left at 0)
+	for iz in _nz:
+		for r in range(first[iz], first[iz + 1]):
+			var b := _boss(boss, r)
+			if b == outside:
+				continue
+			held[r] = 1
+			cells[b] = int(cells.get(b, 0)) + r_to[r] - r_from[r]
+			for ix in range(iz * _nx + r_from[r], iz * _nx + r_to[r]):
+				mark[ix] = 2
+	for b in cells:                                           # count the separate blocks (ignoring specks under 6 square metres)
+		if int(cells[b]) * _cell * _cell >= 6.0:
 			blocks += 1
 	_mark = mark
 	# rows of enclosed cells, grown by one cell so the paving tucks under the lane's edge
 	for iz in _nz:
-		var start := -1
-		for ix in _nx + 1:
-			var on := false
-			if ix < _nx:
-				for dz in [-1, 0, 1]:
-					for dx in [-1, 0, 1]:
-						var jx: int = ix + dx
-						var jz: int = iz + dz
-						if jx >= 0 and jz >= 0 and jx < _nx and jz < _nz and mark[jz * _nx + jx] == 2:
-							on = true
-			if on and start < 0:
-				start = ix
-			elif not on and start >= 0:
-				var r0 := ws(Vector2(_ox + start * _cell, _oz + iz * _cell))    # a row lies on one island
-				yard_rows.append([r0.x, r0.x + (ix - start) * _cell, r0.y, r0.y + _cell])
-				start = -1
+		var near := []
+		for jz in range(maxi(0, iz - 1), mini(_nz, iz + 2)):
+			for r in range(first[jz], first[jz + 1]):
+				if held[r] == 1:
+					near.append(Vector2i(maxi(0, r_from[r] - 1), mini(_nx, r_to[r] + 1)))
+		if near.is_empty():
+			continue
+		near.sort()
+		var start: int = near[0].x
+		var end: int = near[0].y
+		for k in range(1, near.size() + 1):
+			if k < near.size() and near[k].x <= end:
+				end = maxi(end, near[k].y)
+				continue
+			var r0 := ws(Vector2(_ox + start * _cell, _oz + iz * _cell))    # a row lies on one island
+			yard_rows.append([r0.x, r0.x + (end - start) * _cell, r0.y, r0.y + _cell])
+			if k < near.size():
+				start = near[k].x
+				end = near[k].y
+
+
+static func _boss(b: PackedInt32Array, i: int) -> int:
+	while b[i] != i:
+		b[i] = b[b[i]]
+		i = b[i]
+	return i
+
+
+static func _join(b: PackedInt32Array, i: int, j: int) -> void:
+	var p := _boss(b, i)
+	var q := _boss(b, j)
+	if p != q:
+		b[p] = q
+
+
+## v1.274: the metres of lane there are (as summary().length), added up once for each laying of the lanes.
+var _length := -1.0
+var _length_n := -1
+func lane_length() -> float:
+	if _length < 0.0 or _length_n != lines.size():
+		_length = 0.0
+		_length_n = lines.size()
+		for ln in lines:
+			var cum: PackedFloat32Array = ln.cum
+			if cum.size() > 0:
+				_length += cum[cum.size() - 1]
+	return _length
 
 
 ## A short account for the screen: how many of what.
@@ -1362,7 +1418,10 @@ func lane_dist(p: Vector2) -> float:
 
 
 ## The lane sample nearest a spot: [line, index, distance] ([-1, 0, 99] if none within about 6 m).
+var _near_kept := {}             # v1.274: what it found, until the lanes are laid again (the same paving corners ask at every redraw)
 func nearest_sample(p: Vector2) -> Array:
+	if _near_kept.has(p):
+		return _near_kept[p]
 	var best := [-1, 0, 99.0]
 	var bx := int(floor(p.x / BUCKET))
 	var bz := int(floor(p.y / BUCKET))
@@ -1379,7 +1438,31 @@ func nearest_sample(p: Vector2) -> Array:
 				if d < best[2]:
 					best = [arr[k], si, d]
 				k += 2
+	if _near_kept.size() > 80000:
+		_near_kept.clear()
+	_near_kept[p] = best
 	return best
+
+
+## v1.274: the squares enclosed by lanes, looked for a metre apart over the whole raster (YardLife's wells): the list is
+## made once for each laying of the lanes, not at every redraw.
+var _enclosed := []
+var _enclosed_of := -1
+var _laid := 0                   # counts up each time _yards() marks the ground
+func enclosed_spots() -> Array:
+	if _enclosed_of != _laid:
+		_enclosed_of = _laid
+		_enclosed = []
+		var z := _oz + 1.0
+		while z < _oz + _nz * _cell:
+			var x := _ox + 1.0
+			while x < _ox + _nx * _cell:
+				var p := ws(Vector2(x, z))
+				if enclosed_at(p):
+					_enclosed.append(p)
+				x += 1.0
+			z += 1.0
+	return _enclosed
 
 
 static func _area(poly: Array) -> float:

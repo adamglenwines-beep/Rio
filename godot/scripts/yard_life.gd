@@ -104,24 +104,19 @@ static func plan(plots: Plots, stretches: Array, level_ok: Callable) -> Array:
 	var W: Dictionary = cfg.well
 	var clear: float = W.clear
 	var spots := []
-	var z := org.y + 1.0
-	while z < org.y + nz * cell:
-		var x := org.x + 1.0
-		while x < org.x + nx * cell:
-			var p := plots.ws(Vector2(x, z))
-			if plots.enclosed_at(p) and open.call(p):
-				var room := 0.0
-				var ok := true
-				while ok and room < 8.0:
-					for a in 8:
-						if not open.call(p + Vector2.from_angle(a * TAU / 8.0) * (room + 0.6)):
-							ok = false
-					if ok:
-						room += 0.6
-				if room >= clear:
-					spots.append([room, p])
-			x += 1.0
-		z += 1.0
+	for p: Vector2 in plots.enclosed_spots():
+		if open.call(p):
+			var room := 0.0
+			var ok := true
+			while ok and room < 8.0:
+				for a in 8:
+					if not open.call(p + Vector2.from_angle(a * TAU / 8.0) * (room + 0.6)):
+						ok = false
+						break
+				if ok:
+					room += 0.6
+			if room >= clear:
+				spots.append([room, p])
 	spots.sort_custom(func(a, b): return a[0] > b[0])
 	var wells := []
 	for sp in spots:

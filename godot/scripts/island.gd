@@ -67,6 +67,7 @@ static func reset() -> void:
 	cfg = {}
 	sea = {}
 	_packs = [{}, {}]
+	PlotField.forget_heights()
 
 
 ## One island's ground from its file. Where the file is missing and sea.json gives a `stand_in`
@@ -384,6 +385,23 @@ static func from_map(q: Vector2, which_map := 0) -> Vector2:
 ## Which island a spot is on, for Plots.isle_of (-1 = the open sea).
 static func which_at(p: Vector2) -> int:
 	return which(p.x, p.y)
+
+
+## v1.274: an island's square of ground, a hair inside its edge, for Plots.rs (nothing if it lies over an earlier one's).
+static func box_of(i: int) -> Rect2:
+	var out := Rect2()
+	for k in i + 1:
+		var hw := half if k == 0 else float(isles[k].half)
+		var at := Vector2.ZERO if k == 0 else (isles[k].at as Vector2)
+		var r := Rect2(at - Vector2(hw, hw), Vector2(hw, hw) * 2.0)
+		if k == i:
+			out = r
+	for k in i:
+		var hw := half if k == 0 else float(isles[k].half)
+		var at := Vector2.ZERO if k == 0 else (isles[k].at as Vector2)
+		if out.intersects(Rect2(at - Vector2(hw, hw), Vector2(hw, hw) * 2.0)):
+			return Rect2()
+	return out.grow(-0.01)
 
 
 ## What a shader needs to do the same (shaders/isles.gdshaderinc): the islands beyond the home
