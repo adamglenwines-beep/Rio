@@ -4961,6 +4961,18 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.275 · Textured shrines (19 Dec 2026; Adam's ask, a chat session)
+- **The wall shrine on house fronts** is remade with image textures and baked contact shading, in four kinds: gable
+  (blue niche, tiled roof, candles), round arch with a mosaic icon, green-and-white marble with an open iron door, and
+  old brick. Same rules as before (front walls only, a blank ground-floor bay); `Facade` picks the kind from the
+  house's seed (`kit.json` piece `shrine`, `wall_kinds`).
+- **The shrine the player places** (a basic town's) is now a freestanding roadside shrine from Adam's photo: sandy
+  stone pillar, arched niche with a brick arch, painted saints, statue, brick cornice, stone gable, iron cross
+  (`households.json` `shrine.props`: `ShrineRoadside`). The code-drawn box is gone. About 2.95 m tall.
+- Made by `tools/kit/props/shrines.py`; notes and pictures in `tools/kit/props/SHRINES.md`,
+  `godot/screenshots/shrines/` and `docs/progress/shrines/`. `Kit.add` now keeps the textures of pack materials
+  (`Shr*`, `Bld*`, `LampGlow`) through `PropKit._mat`, so candle flames glow at night.
+
 ## v1.274 · Shorter freezes (19 Dec 2026; Adam's ask)
 - **What was slow, and the numbers:** `docs/progress/freezes/report.md`. On Adam's PC, on the late save: an end of day
   2.8 s of work to 0.9, a family arriving on a new plot 6.7 to 1.8, a shrine 6.3 to 1.8, a road 13.9 to 7.1.

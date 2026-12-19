@@ -4736,3 +4736,16 @@ on their plots (before) about 30 ms.
 - Worse: after a change the new look arrives a moment later, piece by piece, with several short hitches instead of one stop.
 - Left: a road still stops the game for about 4 s (the planner), and so can a change that has the plots planned again.
 - The export files are now on Adam's PC, so the website can be built there.
+
+## v1.275 · Textured shrines (chat session, 19 Dec 2026)
+- Adam asked for the wall shrine to get "the gozzo treatment" from his Gemini pictures, then for all four kinds to
+  replace the house-front shrine (fronts only, nothing else changed), and for his photo of a roadside edicola to be the
+  placed shrine for a basic town. Details: `tools/kit/props/SHRINES.md`.
+- Decided without Adam: the stone pillar from his Gemini picture (`ShrinePillar`) is kept in the file but not used,
+  since the edicola replaced it. The edicola's stock photo is not stored in the repo (it is watermarked and the repo is
+  public); the painted saints are drawn by the script.
+- Checked: Blender renders, a Godot test scene (PC renderer), the island town with the shrine placed (PC renderer,
+  `docs/progress/shrines/`), and the approval, reach, piazza and separate-towns tests. Not checked on Adam's PC.
+- What got worse: the roadside shrine is about 20,000 triangles (a church is 19,000) and the pack adds about 3 MB.
+  Next to tune: the painted saints and the statues are simple close up.
+
