@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.312 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050 Ti
+
+Cliff rocks: 8147 ledges in 1422 beds, 4108 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 325 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 112 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 93 ms
+Terrace walls: 0 runs, 0 caps, 0 flights of steps, 0 stretches of vine row in 0 batches, 71 ms
+Trees: 332 ({ "olive": 8, "cypress": 45, "stone_pine": 85, "carob": 51, "fig": 32, "lemon": 41, "oleander": 70 }) in 157 groups, 937 ms
+Test tools: 31 of 31 depth-run switches grouped
+SPEED loading slot 1
+Cliff rocks: 8147 ledges in 1422 beds, 4048 ms
+Terrace walls: 598 runs, 563 caps, 10 flights of steps, 974 stretches of vine row in 183 batches, 324 ms
+Terrace walls: 120 runs, 98 caps, 2 flights of steps, 182 stretches of vine row in 61 batches, 107 ms
+Terrace walls: 128 runs, 122 caps, 1 flights of steps, 228 stretches of vine row in 46 batches, 86 ms
+Terrace walls: 0 runs, 0 caps, 0 flights of steps, 0 stretches of vine row in 0 batches, 77 ms
+Trees: 332 ({ "olive": 8, "cypress": 45, "stone_pine": 85, "carob": 51, "fig": 32, "lemon": 41, "oleander": 70 }) in 157 groups, 254 ms
+Test tools: 31 of 31 depth-run switches grouped
+Trees: 12 date palms by the piazzas and docks
+SPEED how: Godot program, own window | version v1.241 · Speed: a new road plans only its own island | towns 4 | families 99 | houses 65 | lanes 21 | buildings 50 | day 905 | window Windows
+SPEED end of day 1: 2776 ms, rebuilds 1 | the families' day 1231, buildings 618, houses 406, Q3 house_efforts (in evaluate) 318, lanes 287, live fish 173, town life 5, the uphill map 5, Q3 evaluate, the rest 3, yards 1 | counts { "Q3 Households.evaluate": 1 }
+SPEED end of day 2: 4692 ms, rebuilds 2 | the families' day 2399, buildings 940, Q3 house_efforts (in evaluate) 658, lanes 575, houses 509, live fish 185, the uphill map 10, town life 10, Q3 evaluate, the rest 7, yards 1 | counts { "Q3 Households.evaluate": 2 }
+SPEED end of day 3: 2379 ms, rebuilds 1 | the families' day 1215, buildings 377, Q3 house_efforts (in evaluate) 327, lanes 291, houses 253, live fish 193, the uphill map 5, town life 5, Q3 evaluate, the rest 4, yards 0 | counts { "Q3 Households.evaluate": 1 }
+SPEED done, written to probe-v1241-2.txt

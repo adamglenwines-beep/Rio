@@ -1,0 +1,258 @@
+diff --git a/godot/project.godot b/godot/project.godot
+index 40e93fa..2d9339b 100644
+--- a/godot/project.godot
++++ b/godot/project.godot
+@@ -3,7 +3,7 @@ config_version=5
+ 
+ [application]
+ 
+-config/name="Borgo Godot Test"
++config/name="Borgo Speed Test"
+ config/description="Small hand-built Ligurian test scene: piazza, lane and six houses."
+ run/main_scene="res://main.tscn"
+ config/features=PackedStringArray("4.7")
+diff --git a/godot/scripts/freeze_log.gd b/godot/scripts/freeze_log.gd
+index 9a6f68c..768d2d2 100644
+--- a/godot/scripts/freeze_log.gd
++++ b/godot/scripts/freeze_log.gd
+@@ -35,7 +35,12 @@ static var last_line := ""         # the last freeze line (for tests)
+ static var cost_us := 0            # what frame() itself took the last time (for tests)
+ static var cost_sum := 0           # all frames' frame() time, and how many (for tests)
+ static var cost_n := 0
+-static var recent := PackedStringArray()   # the last freeze lines (for tests)
++static var recent := PackedStringArray()
++static var counts := {}           # PC speed test: how many times each stop-watch ran
++
++
++static func count(name: String) -> void:
++	counts[name] = int(counts.get(name, 0)) + 1   # the last freeze lines (for tests)
+ 
+ 
+ static func ready() -> void:
+diff --git a/godot/scripts/households.gd b/godot/scripts/households.gd
+index a4958ab..f5f4fae 100644
+--- a/godot/scripts/households.gd
++++ b/godot/scripts/households.gd
+@@ -476,7 +476,10 @@ func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dict
+ ## Each: {"house", "floor", "level", "needs": {need: {"met", "effort", "reach"}}, "met", "of",
+ ## "wealth", "band"}.
+ func evaluate(town: Dictionary) -> Array:
++	var _q0 := Time.get_ticks_usec()
++	FreezeLog.count("Q3 Households.evaluate")
+ 	var eff := house_efforts(town)
++	_q0 = FreezeLog.part("Q3 house_efforts (in evaluate)", _q0)
+ 	var supply: Dictionary = town.get("supply", {})
+ 	var out := []
+ 	for h in town.get("houses", []):
+@@ -507,6 +510,7 @@ func evaluate(town: Dictionary) -> Array:
+ 			var wealth := float(met) / maxf(1.0, float(L.needs.size()))
+ 			out.append({"house": h.id, "floor": f, "level": level, "needs": needs, "met": met, "of": L.needs.size(),
+ 				"wealth": wealth, "band": band_of(wealth)})
++	FreezeLog.part("Q3 evaluate, the rest", _q0)
+ 	return out
+ 
+ 
+diff --git a/godot/scripts/main.gd b/godot/scripts/main.gd
+index 8663cc3..81594f5 100644
+--- a/godot/scripts/main.gd
++++ b/godot/scripts/main.gd
+@@ -2163,6 +2163,8 @@ func _ready() -> void:
+ 					break
+ 		if arg.begins_with("--playisland=") and field:      # J2: the first steps on another island, by script
+ 			_play_island(arg.trim_prefix("--playisland="))
++		if arg.begins_with("--speedprobe=") and field:       # PC speed test (measuring only)
++			_speed_probe(arg.trim_prefix("--speedprobe="))
+ 		if arg == "--freezetest" and field:                   # plan Q1 (v1.216): with --freshstart --freshdays=N, in a window: freezes forced from each cause, by input where it can be
+ 			_freeze_test()
+ 		if arg == "--o1test" and field:                       # plan O1 (v1.215): with --freshstart --freshdays=40, in a window: osteria houses on a piazza and a piazzetta, by clicks
+@@ -17716,3 +17718,190 @@ func _run_same(days: int, three: bool) -> void:
+ 	print("Run same: %d days, %d towns, %d families, coin %d, %d ms" % [days, Towns.ids().size(), Play.families(), coin, Time.get_ticks_msec() - t0])
+ 	SaveGame.save(field, "same_out")
+ 	get_tree().quit()
++## PC speed test (measuring only): --speedprobe=<slot or "fresh"> [--probedays=N] [--probeout=<file>]
++## Loads the slot (never saves to it: autosave is switched off first), then times ordinary ends of day:
++## the clock set just short of rent day and one normal small step, N times, with every stop-watch part.
++func _speed_probe(slot: String) -> void:
++	if Engine.has_meta("sp_busy"):
++		return
++	if slot != "fresh" and not Engine.has_meta("sp_loaded"):
++		Engine.set_meta("sp_loaded", true)
++		Play.cfg["autosave"] = false
++		print("SPEED loading slot ", slot)
++		field.load_game(slot)
++		return
++	Engine.set_meta("sp_busy", true)
++	Play.cfg["autosave"] = false
++	var days := 3
++	var out_path := "user://speedprobe.txt"
++	for a in OS.get_cmdline_user_args():
++		if a.begins_with("--probedays="):
++			days = int(a.trim_prefix("--probedays="))
++		if a.begins_with("--probeout="):
++			out_path = a.trim_prefix("--probeout=")
++	for i in 90:
++		await get_tree().process_frame
++	var lines := PackedStringArray()
++	var say := func(t: String) -> void:
++		print("SPEED ", t)
++		lines.append(t)
++	var houses: int = field.plots.houses.filter(func(h): return h.kind != "annex").size()
++	var lanes: int = field.plots.paths.size()
++	var boats := 0
++	for tid in Towns.ids():
++		boats += int(field.boats_used(tid).size()) if field.has_method("boats_used") else 0
++	say.call("how: %s | version %s | towns %d | families %d | houses %d | lanes %d | buildings %d | day %d | window %s" % [
++		"headless" if DisplayServer.get_name() == "headless" else ("from the editor (F5), debugger on" if EngineDebugger.is_active() else "Godot program, own window"),
++		VERSION, Towns.ids().size(), Play.families(), houses, lanes, field.services.size(), Records.today, DisplayServer.get_name()])
++	if OS.get_cmdline_user_args().has("--probeflight"):
++		await _speed_flight(say)
++		days = 0
++	for a in OS.get_cmdline_user_args():
++		if a.begins_with("--probequiet="):
++			await _speed_quiet(int(a.trim_prefix("--probequiet=")), say)
++			days = 0
++	for d in days:
++		Coin.clock = float(Coin.cfg.rent.every_seconds) - 0.01
++		FreezeLog._parts = {}
++		FreezeLog.counts = {}
++		FreezeLog._redraws = 0
++		var t0 := Time.get_ticks_usec()
++		field._play_tick(0.05)
++		var ms := (Time.get_ticks_usec() - t0) / 1000.0
++		var parts := PackedStringArray()
++		var keys := FreezeLog._parts.keys()
++		keys.sort_custom(func(a, b): return int(FreezeLog._parts[a]) > int(FreezeLog._parts[b]))
++		for k in keys:
++			parts.append("%s %.0f" % [k, float(FreezeLog._parts[k]) / 1000.0])
++		say.call("end of day %d: %.0f ms, rebuilds %d | %s | counts %s" % [d + 1, ms, FreezeLog._redraws, ", ".join(parts), str(FreezeLog.counts)])
++		for i in 120:
++			await get_tree().process_frame
++	var f := FileAccess.open(out_path, FileAccess.WRITE)
++	if f:
++		f.store_string("\n".join(lines) + "\n")
++		f.close()
++	print("SPEED done, written to ", ProjectSettings.globalize_path(out_path))
++	if not OS.get_cmdline_user_args().has("--probestay"):
++		get_tree().quit()
++
++
++## PC speed test, question 2: the save played on at fast speed (time sped up, small steps, never a whole day
++## at once); after each rent day, what visible things changed since the day before.
++func _speed_snap() -> Dictionary:
++	var f := field
++	var hs := []
++	var fn := []
++	for h in f.plots.houses:
++		if h.kind != "annex":
++			hs.append(str(f.house_id(h)))
++			fn.append("%s=%s" % [str(f.house_id(h)), str(h.get("use", "home"))])
++	hs.sort()
++	fn.sort()
++	var sv := []
++	for sv1 in f.services:
++		sv.append("%s@%s%s" % [str(sv1.kind), str(sv1.at), " site" if sv1.has("site") else ""])
++	sv.sort()
++	var npts := 0
++	for pth in f.plots.paths:
++		npts += (pth.pts as PackedVector2Array).size()
++	var sc := []
++	for st in f.sites:
++		sc.append(str(st.get("id", "")))
++	sc.sort()
++	var tl := []
++	for tid in Towns.ids():
++		tl.append(int(Towns.book(tid).get("level", 1)))
++	return {
++		"houses": str(hs),
++		"levels": str(f.households.house_levels) if f.households != null else "",
++		"scaffolding": str(sc) + str(BuildingWorks.list.keys()),
++		"functions": str(fn),
++		"lanes": "%d/%d" % [f.plots.paths.size(), npts],
++		"buildings": str(sv),
++		"piazza and lane looks": str(f._lane_looks) + str(f.well_looks) + str(tl),
++		"boats and routes": str(Voyages.list.size()) + str(Routes.list) + str(f.boat_load),
++	}
++
++
++func _speed_quiet(n: int, say: Callable) -> void:
++	Growth.speed = "fast"
++	Engine.time_scale = 8.0
++	var prev := _speed_snap()
++	var day0 := int(Records.today)
++	var counts := {}
++	for k in prev:
++		counts[k] = 0
++	var none := 0
++	var seen := 0
++	say.call("quiet days: from day %d, %d days, speed fast, time x8" % [day0, n])
++	var t_wall := Time.get_ticks_msec()
++	while seen < n and Time.get_ticks_msec() - t_wall < 3600000:
++		await get_tree().process_frame
++		if int(Records.today) != day0 + seen:
++			for i in 3:
++				await get_tree().process_frame
++			seen = int(Records.today) - day0
++			var now := _speed_snap()
++			var changed := []
++			for k in now:
++				if str(now[k]) != str(prev[k]):
++					changed.append(k)
++					counts[k] = int(counts[k]) + 1
++			if changed.is_empty():
++				none += 1
++			say.call("day %d: %s | families %d" % [int(Records.today), ", ".join(changed) if not changed.is_empty() else "nothing visible changed", Play.families()])
++			prev = now
++	Engine.time_scale = 1.0
++	say.call("quiet days summary over %d days: %s | days with no change at all: %d" % [seen, str(counts), none])
++
++
++## PC speed test, question 4: the same camera flight twice (game paused, so no rebuilds). Frames over 50 ms on
++## the first flight only are graphics warm-up. Also the usual frame time close up and far off, and the card's own time.
++func _speed_flight(say: Callable) -> void:
++	Growth.speed = "paused"
++	var legs := []
++	legs.append({"name": "whole sea", "target": Vector3(0, 0, 0), "yaw": 30.0, "pitch": -55.0, "dist": 1400.0, "fov": 50.0})
++	for tid in Towns.ids():
++		var at: Vector2 = Towns.book(tid).get("at", Vector2.ZERO) if Towns.book(tid).get("at", null) is Vector2 else Vector2.ZERO
++		var nm := str(Towns.book(tid).name)
++		legs.append({"name": nm + " far", "target": Vector3(at.x, 10, at.y), "yaw": 20.0, "pitch": -45.0, "dist": 260.0, "fov": 46.0})
++		legs.append({"name": nm + " close", "target": Vector3(at.x, 4, at.y), "yaw": 140.0, "pitch": -22.0, "dist": 45.0, "fov": 46.0})
++		legs.append({"name": nm + " close, round", "target": Vector3(at.x, 4, at.y), "yaw": 300.0, "pitch": -18.0, "dist": 35.0, "fov": 46.0})
++	for isle in Island.isles:
++		var ia: Vector2 = isle.at
++		legs.append({"name": "island " + str(isle.name), "target": Vector3(ia.x, 10, ia.y), "yaw": 70.0, "pitch": -40.0, "dist": 420.0, "fov": 46.0})
++	legs.append({"name": "whole sea again", "target": Vector3(0, 0, 0), "yaw": 200.0, "pitch": -55.0, "dist": 1400.0, "fov": 50.0})
++	var vp := get_viewport().get_viewport_rid()
++	RenderingServer.viewport_set_measure_render_time(vp, true)
++	for flight in 2:
++		var slow := []
++		var by_leg := {}
++		var t_start := Time.get_ticks_msec()
++		var last := Time.get_ticks_usec()
++		for li in range(1, legs.size()):
++			var a: Dictionary = legs[li - 1]
++			var b: Dictionary = legs[li]
++			var frames := 0
++			var sum := 0.0
++			var gpu := 0.0
++			var t_leg := Time.get_ticks_msec()
++			while Time.get_ticks_msec() - t_leg < 14000:
++				var k := clampf(float(Time.get_ticks_msec() - t_leg) / 10000.0, 0.0, 1.0)
++				var e := k * k * (3.0 - 2.0 * k)
++				cam.set_view({"target": (a.target as Vector3).lerp(b.target, e), "yaw": lerpf(a.yaw, b.yaw, e), "pitch": lerpf(a.pitch, b.pitch, e),
++					"dist": exp(lerpf(log(float(a.dist)), log(float(b.dist)), e)), "fov": lerpf(a.fov, b.fov, e)})
++				await RenderingServer.frame_post_draw
++				var now := Time.get_ticks_usec()
++				var ms := (now - last) / 1000.0
++				last = now
++				frames += 1
++				sum += ms
++				gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
++				if ms > 50.0:
++					slow.append("%.1f s, on the way to %s: %.0f ms" % [(Time.get_ticks_msec() - t_start) / 1000.0, str(b.name), ms])
++			by_leg[str(b.name)] = "%.1f ms a frame (card %.1f ms), %d frames" % [sum / maxf(1, frames), gpu / maxf(1, frames), frames]
++		say.call("flight %d: %d frames over 50 ms" % [flight + 1, slow.size()])
++		for sl in slow:
++			say.call("  flight %d slow frame: %s" % [flight + 1, sl])
++		for k in by_leg:
++			say.call("  flight %d, towards %s: %s" % [flight + 1, k, by_leg[k]])
