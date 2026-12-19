@@ -339,7 +339,8 @@ func calm_at(p: Vector2) -> float:
 ## waves shorter than a few of its squares, and the moving surface stops far from the camera), so a
 ## boat rides the surface that is drawn, not waves nobody can see. false = every wave, as before.
 func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
-	if not rolling():
+	_numbers_now()
+	if not _n_roll:
 		return rest_y
 	if t < 0.0:
 		t = now()
@@ -347,22 +348,52 @@ func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	var h := 0.0
 	var sp := drawn_square(p) if drawn else 0.0
 	var far := 1.0
-	if drawn and polish and float(mat.get_shader_parameter("polish_on")) > 0.5 and _cam_seen:
-		far = 1.0 - smoothstep(float(mat.get_shader_parameter("wave_far_from")), float(mat.get_shader_parameter("wave_far_to")), p.distance_to(_cam_xz))
+	if drawn and polish and _n_polish and _cam_seen:
+		far = 1.0 - smoothstep(_n_far_from, _n_far_to, p.distance_to(_cam_xz))
+	if far <= 0.0:                                          # the drawn sea is still there
+		return rest_y
+	var fits := PackedFloat32Array()                        # each wave's height here, worked out once (v1.273)
+	for w in waves:
+		fits.append(float(w[2]) * (smoothstep(4.0 * sp, 8.0 * sp, float(w[6])) if drawn else 1.0))
+	var sets: bool = polish and set_amount > 0.0 and _n_polish
 	for step in 3:
 		var calm := calm_at(q) * far
 		var off := Vector2.ZERO
 		h = 0.0
 		var env := 1.0
-		if polish and set_amount > 0.0 and float(mat.get_shader_parameter("polish_on")) > 0.5:   # W3: sets, as the shader
+		if sets:   # W3: sets, as the shader
 			env = 1.0 + set_amount * sin(set_k * set_dir.dot(q) - set_w * t + 0.4)
-		for w in waves:
+		for i in fits.size():
+			var amp: float = fits[i] * calm                 # as the shader's `fit`
+			if amp == 0.0:
+				continue
+			var w: Array = waves[i]
 			var f: float = w[1] * w[0].dot(q) - w[4] * t + w[5]
-			var amp: float = w[2] * calm * (smoothstep(4.0 * sp, 8.0 * sp, float(w[6])) if drawn else 1.0)   # as the shader's `fit`
 			off += w[0] * (w[3] * amp * cos(f))
 			h += amp * (env if float(w[6]) >= set_from else 1.0) * sin(f)
 		q = p - off
 	return rest_y + h
+
+
+## v1.273: the numbers height_at needs from the material, read once a frame (reading a material is slow).
+var _n_frame := -1
+var _n_roll := false
+var _n_polish := false
+var _n_far_from := 400.0
+var _n_far_to := 1000.0
+func _numbers_now() -> void:
+	if _n_frame == Engine.get_process_frames():
+		return
+	_n_frame = Engine.get_process_frames()
+	_n_roll = rolling()
+	if mat == null:
+		return
+	var v = mat.get_shader_parameter("polish_on")
+	_n_polish = v != null and float(v) > 0.5
+	v = mat.get_shader_parameter("wave_far_from")
+	_n_far_from = float(v) if v != null else 400.0
+	v = mat.get_shader_parameter("wave_far_to")
+	_n_far_to = float(v) if v != null else 1000.0
 
 
 ## Issue 4: the size of the sea grid's squares at p (metres), as the shader sees it (UV.x * roll_zoom).
@@ -398,6 +429,7 @@ func _process(_delta: float) -> void:
 		_feed_hulls()
 		return
 	var bob: Dictionary = cfg.get("bob", {})
+	var planes: Array = cam3.get_frustum() if cam3 else []
 	var follow := float(bob.get("follow", 1.0)) if rolling() else 0.0
 	var tip := float(bob.get("tip", 1.0))
 	var most := deg_to_rad(float(bob.get("max_tip_deg", 9.0)))
@@ -409,6 +441,15 @@ func _process(_delta: float) -> void:
 		if not is_instance_valid(node):
 			continue
 		var base: Transform3D = f.base
+		# v1.273: a boat nowhere near the picture (30 m or more outside it) does not bob
+		if cam3 and planes.size() > 0:
+			var out := false
+			for pl in planes:
+				if pl.distance_to(base.origin) > 30.0:
+					out = true
+					break
+			if out:
+				continue
 		var wet := 1.0 - float(f.get("dry", 0.0))
 		if follow * wet <= 0.0:
 			node.transform = base

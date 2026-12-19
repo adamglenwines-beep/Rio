@@ -463,7 +463,8 @@ func _put_fixed() -> void:
 		for x in extra:
 			var c: Dictionary = (x as Dictionary).duplicate(true)
 			c["owner"] = at
-			c["of_pid"] = h.pid
+			if h.has("pid"):                                      # v1.273: another island's suggested plot, kept as it was (F4), has none
+				c["of_pid"] = h.pid
 			houses.append(c)
 
 

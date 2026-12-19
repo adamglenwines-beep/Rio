@@ -4718,3 +4718,12 @@ on their plots (before) about 30 ms.
 - All of `claude/build-bar-plan.md`, B1 to B5, as one version. Build bar check: PASS. Details in `godot/README.md`.
 - Worse or left: tools have no words on screen until hovered; several cards share a stand-in picture; stall cards look alike.
 - **To do in the next cloud run: rebuild `godot-web/` and push to `main`** (this PC has no export templates).
+
+### v1.273 · A smoother game (19 Dec 2026, on Adam's PC, unattended)
+- Report with all the numbers: `docs/progress/smooth/report.md`. Pictures beside it.
+- Checks: before and after taking turns; `--speedtest` with `--redrawcheck` on the late save: no difference; 93 days of the scripted game with `--redrawcheck` (stopped by a time limit, second town founded): no difference; 40 scripted days in v1.272 and v1.273: the same day by day;
+  `--nearplantest` (first 2 of 20 roads, then out of time): no script error now, houses the same, the same small paving
+  difference as v1.272. The browser-style renderer loads both shaders (looked at, not timed against v1.272).
+- Worse: "smooth" is a touch softer than full when very close. The sea floor is no longer seen at all under 20 m of water.
+- **Next: the freezes** (2.7 s at the end of a day, 6 s for an arrival on a new plot, 13 s for a road). Not mended.
+- **Still to do: rebuild `godot-web/` and push to `main`** (this PC has no export templates).

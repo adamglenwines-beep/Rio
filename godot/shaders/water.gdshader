@@ -179,6 +179,7 @@ uniform float sea2_sun = 0.85;
 uniform float sea2_keep = 0.8;
 uniform int sea2_ncut = 0;
 uniform vec4 sea2_cut[32];
+uniform float floor_gone = 20.0;              // v1.273: metres of water from which the floor cannot be seen (data/water.json -> depth)
 uniform int floor_steps = 6;                  // steps down the line of sight to find the floor
 uniform float floor_reach = 12.0;             // metres of depth the search goes down at most
 
@@ -307,6 +308,10 @@ void fragment() {
 	}
 	for (int i = 0; i < boat_count; i++) {
 		vec2 dv = wpos.xz - boats[i].xy;
+		float hl = hull_steps[clamp(int(boat_tilt[i].x + 0.5), 0, 5)] * 14.0 + 1.5;
+		if (dot(dv, dv) > hl * hl) {
+			continue;                         // v1.273: nowhere near this boat
+		}
 		float lx = dv.x * boats[i].z - dv.y * boats[i].w;
 		float lz = dv.x * boats[i].w + dv.y * boats[i].z;
 		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
@@ -347,12 +352,27 @@ void fragment() {
 			expo = mix(soft_cove, 1.0, smoothstep(soft_expose.x, soft_expose.y, ar - sd));
 		}
 		float dep = -1.0;                                 // metres of water (W1); -1 = the look by distance
-		vec3 bed = texture(bed_tex, uv / bed_tile).rgb;
+		vec3 bed = vec3(0.0);
+		if (depth_on < 0.5 || floor_on < 0.5) {
+			bed = texture(bed_tex, uv / bed_tile).rgb;
+		}
 		vec3 col;
 		vec3 pale = mix(shallow, lagoon_colour, lagoon_mix);
 		if (depth_on > 0.5) {
 		// ---- the sea by depth (ocean run W1) ----
-		dep = depth_far;
+		dep = spot.z > 0.5 ? max(-textureLod(depth_tex, suv, 0.0).r, 0.0) : depth_far;
+		// v1.273: where the water is so deep that the floor is lost in its colour, none of the floor is worked out
+		bool deep_here = dep >= floor_gone;
+		if (deep_here && spot.z > 0.5) {
+			// and along the line of sight too (a steep shore can rise into it)
+			vec3 ev = normalize(wpos - CAMERA_POSITION_WORLD);
+			deep_here = floor_depth(uv + ev.xz * floor_reach) >= floor_gone;
+		}
+		if (deep_here) {
+			float s1d = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(uv, sea1_at)));
+			col = mix(mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, dep)),
+				mix(sea1_shallow, sea1_deep, smoothstep(sea1_body.x, sea1_body.y, dep)), s1d);
+		} else {
 		float relief = 0.0;
 		float steep = 0.0;
 		vec2 fq = uv;                                     // the spot of sea floor seen here (W2: moved by the bend of light)
@@ -360,7 +380,6 @@ void fragment() {
 		float fdep = depth_far;                           // and the depth of water over it
 		float path = depth_path;
 		if (spot.z > 0.5) {
-			dep = max(-textureLod(depth_tex, suv, 0.0).r, 0.0);
 			vec2 fuv = suv;
 			fdep = dep;
 			if (floor_on > 0.5) {
@@ -565,12 +584,13 @@ void fragment() {
 			fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
 		}
 		float s1b = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));
-		vec3 trans = exp(-mix(depth_absorb, sea1_absorb, s1b) * fdep * path);
+		vec3 trans = exp(-mix(depth_absorb, sea1_absorb, s1b) * fdep * path) * (1.0 - smoothstep(floor_gone * 0.7, floor_gone, fdep));
 		vec3 body = mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, fdep));
 		body = mix(body, mix(sea1_shallow, sea1_deep, smoothstep(sea1_body.x, sea1_body.y, fdep)), s1b);
 		col = fl * trans + body * (1.0 - trans);
 		if (soft_on > 0.5) {
 			col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
+		}
 		}
 		} else {
 		// colour by distance from land: turquoise shallows, the palette's shallow blue, then its
@@ -614,7 +634,7 @@ void fragment() {
 		// in broad patches, as wind does on real water.
 		vec2 r1 = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
 		vec2 u2 = vec2(uv.x * 0.9511 - uv.y * 0.3090, uv.x * 0.3090 + uv.y * 0.9511);      // turned 18 degrees
-		vec2 q2 = texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5;
+		vec2 q2 = polish_on < 0.5 || hsum > 0.79 ? texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5 : vec2(0.0);
 		vec2 r2 = vec2(q2.x * 0.9511 + q2.y * 0.3090, -q2.x * 0.3090 + q2.y * 0.9511);
 		float gust = mix(0.35, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, uv * 0.0067 + vec2(t * 0.0021, t * 0.0013)).b));
 		vec2 rip = (r1 + r2 * 0.6) * ripple_amount * gust * (0.45 + 0.55 * rc);
@@ -626,7 +646,7 @@ void fragment() {
 			float sz = texture(noise_tex, su + vec2(0.0, 4.0 / swell_tile)).g;
 			vec2 broad = vec2(sx - s0, sz - s0) * swell_tile * 0.25 * swell_amount * 0.1;
 			vec2 gu = vec2(uv.x * glitter_turn.x - uv.y * glitter_turn.y, uv.x * glitter_turn.y + uv.y * glitter_turn.x);
-			vec2 g2 = texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(t * 0.041, -t * 0.029)).rg - 0.5;
+			vec2 g2 = px < 0.12 ? texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(t * 0.041, -t * 0.029)).rg - 0.5 : vec2(0.0);
 			vec2 fine = vec2(g2.x * glitter_turn.x + g2.y * glitter_turn.y, -g2.x * glitter_turn.y + g2.y * glitter_turn.x);
 			fine *= 1.0 - smoothstep(0.03, 0.12, px);   // too small to see far off: leave it to the sparkle's broad path
 			rip = (broad + (r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust) * (0.45 + 0.55 * rc);
@@ -634,6 +654,16 @@ void fragment() {
 		// a thread of light along the tops, broken by the ripples
 		col += vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
 
+		float foam = 0.0;
+		// and on the sharpest crests of the open sea
+		float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
+		// v1.273: the foam is only worked out where some can be: near land, where waves break, on sharp crests
+		float hh = 0.0;
+		for (int i = 0; i < roll_count; i++) {
+			hh += roll_a[i].w * roll_a[i].w;
+		}
+		float hb = 2.0 * sqrt(hh) * break_scale / break_ratio;    // the depth where breaking starts
+		if (sd < max(foam_width * (1.0 + surf) * (1.0 + soft_width) * (foam_spread + 0.4), break_reach) || (dep >= 0.0 && dep < hb) || capf > 0.0) {
 		// foam, drawn as a net: solid white at the land, opening into lace further out
 		float l1 = texture(lace_tex, uv / lace_tile + vec2(t * 0.012, -t * 0.008)).r;
 		float l2 = texture(lace_tex, uv / (lace_tile * 0.43) + vec2(-t * 0.016, -t * 0.011)).r;
@@ -653,18 +683,10 @@ void fragment() {
 		if (dep >= 0.0) {
 			// W1: where the water is shallow enough for the waves to break: height > break_ratio x depth.
 			// The waves' height is twice the root of their heights squared (crest to trough of the sea).
-			float hh = 0.0;
-			for (int i = 0; i < roll_count; i++) {
-				hh += roll_a[i].w * roll_a[i].w;
-			}
-			float hb = 2.0 * sqrt(hh) * break_scale / break_ratio;    // the depth where breaking starts
 			zone = smoothstep(0.05, 0.3, dep) * smoothstep(0.15, 0.8, sd) * (1.0 - smoothstep(hb * 0.75, hb, dep));
 		}
 		float along = smoothstep(0.36, 0.62, texture(noise_tex, uv * 0.045 + vec2(t * 0.004, 0.0)).r);
 		float brk = max(1.0 - smoothstep(0.03, 0.12, ph), (1.0 - smoothstep(0.0, 0.32, ph)) * 0.62) * zone * along * break_amount;
-		// and on the sharpest crests of the open sea
-		float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
-		float foam;
 		if (soft_on > 0.5) {
 			// calmer foam: less of it in coves, never solid white; from far off a smooth band in place of the net
 			amt *= expo;
@@ -680,6 +702,7 @@ void fragment() {
 			amt = max(amt, max(brk, capf));
 			foam = smoothstep(1.0 - amt - 0.14, 1.0 - amt + 0.14, lace) * smoothstep(0.0, 0.1, amt) * 0.95;
 			col = mix(col, foam_colour, foam);
+		}
 		}
 
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));

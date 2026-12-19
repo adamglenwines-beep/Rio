@@ -520,6 +520,9 @@ func _water_held(list: Array) -> Array:
 
 
 ## W1: the plan without the suggested plots that are beyond the water line. Built and approved plots stay.
+var _watered_key := 0
+var _watered_eff := []
+var _watered_by := []
 func _keep_watered(list: Array) -> Array:
 	water_stopped = 0
 	water_gone = []
@@ -543,7 +546,22 @@ func _keep_watered(list: Array) -> Array:
 	for i in cand:
 		var h: Dictionary = list[i]
 		spots.append({"at": h.m, "y": lane_y_at(h.m) if hill else 0.0, "town": owner_town(h.m, true)})
-	var eff := water_efforts(spots, _water_held(list))
+	# v1.273: the walk to water is only worked out again when a lane, a house, a plot or a water place is not as it was
+	var held := _water_held(list)
+	var svk := []
+	for s in _hh_services():
+		svk.append([str(s.kind), s.at, s.get("y", 0.0), s.get("town", 0), s.get("edge_r", 0.0), s.get("rim", null)])
+	var wkey := hash([spots, held, _hh_lanes(), svk, Cisterns.cfg, WaterLine.cfg])
+	if wkey != _watered_key or _watered_eff.size() != spots.size() or OS.get_cmdline_user_args().has("--redrawcheck"):
+		var fresh := water_efforts(spots, held)
+		if wkey == _watered_key and str(fresh) + str(water_by) != str(_watered_eff) + str(_watered_by):
+			f2_faults.append("water line differs")
+			print("Redraw check: the water line DIFFERS")
+		_watered_key = wkey
+		_watered_eff = fresh
+		_watered_by = water_by
+	water_by = _watered_by
+	var eff := _watered_eff
 	for k in spots.size():
 		spots[k]["effort"] = eff[k]
 	var gone := {}
@@ -5335,6 +5353,9 @@ func _show_site(s: Dictionary) -> void:
 
 
 ## The building sites move on; a finished one gives way to its house (C1).
+var picture_changed := Callable()        # v1.273: set by main.gd: the Menu's Picture choice was changed
+var layers_btn: Button
+var layer_test: LayerTest
 var frame_label: Label  # K6: frames a second, for the player to read on their own machine (Test tools)
 var _frame_age := 0.0
 var _frame_n := 0
@@ -9787,6 +9808,9 @@ func works_tick(days: float) -> void:
 ## its well) to the houses being made bigger, in real loads; a house removed meanwhile gets its goods back to the stock.
 var _works_eff := {}
 var _works_eff_sig := ""
+var _works_men := {}
+var _works_men_n := -1
+var _works_men_at := 0
 func _works_carry(days: float) -> void:
 	var at_of := {}
 	for h in plots.houses:
@@ -9799,8 +9823,14 @@ func _works_carry(days: float) -> void:
 	if sig != _works_eff_sig:
 		_works_eff_sig = sig
 		_works_eff = {}
-	var carriers := {}
-	for tid in Towns.ids():
+	# v1.273: who can carry is counted twice a second of real time, or when the services change, not on every frame
+	var now_ms := Time.get_ticks_msec()
+	if _works_men.is_empty() or _works_men_n != services.size() or now_ms - _works_men_at > 500:
+		_works_men_n = services.size()
+		_works_men_at = now_ms
+		_works_men = {}
+	var carriers := _works_men
+	for tid in (Towns.ids() if _works_men.is_empty() else []):
 		var svs := services.filter(func(s): return int(s.get("town", 0)) == int(tid))
 		var C: Dictionary = carry_for(int(tid), svs).get("carry", {})
 		carriers[int(tid)] = {"cart": int(C.get("carts", 0)), "mule": int(C.get("mules", 0)), "porter": int(BuildingWorks.cfg.get("porters", 2))}
@@ -12750,6 +12780,13 @@ func _ui() -> void:
 		services_changed())
 	ft_btn = _button(more_box, " Frame time shown: off ", "K6: shows frames a second and milliseconds a frame in the bottom left corner, so you can see how the game runs on your machine", func():
 		ft_btn.text = " Frame time shown: %s " % ("on" if show_frame_time() else "off"))
+	layers_btn = _button(more_box, " Layers drawn: everything ", "v1.273: builds the picture up one layer at a time: the land, then the sea, terraces, plants, trees, roads, houses and so on, back to everything. With the frame time shown you can read what each one costs. Only the drawing changes; the town lives on.", func():
+		if layer_test == null:
+			layer_test = LayerTest.start(get_parent(), self)
+		layers_btn.text = " Layers drawn: %s " % layer_test.more()
+		if frame_label == null or not frame_label.visible:
+			show_frame_time()
+			ft_btn.text = " Frame time shown: on ")
 	Origins.ready()
 	lux_btn = _button(more_box, " Portoro for the fountain and church: %s " % ("on" if bool(Origins.cfg.luxury.on) else "off"), "X2: a town needs 3 pieces of Portoro in its stone to become a Borgo (they go into its fountain), and 3 of the grand church's stone must be Portoro. Portoro comes from its quarry spot on Palmaria. Off = neither asks for it, as before v1.127. Needs Stone origins on.", func():
 		Origins.cfg.luxury.on = not bool(Origins.cfg.luxury.on)
@@ -14669,7 +14706,11 @@ func _f2_key_buildings() -> String:
 
 
 func _f2_key_ground() -> String:
-	return "%s|%s|%s|%s|%s|%s" % [_f2_sig.life, _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(Play.homes))]
+	# v1.273: the trodden ground, plants and trees follow the shapes on the ground, not who lives there or how high a house is
+	var shapes := []
+	for h in plots.houses:
+		shapes.append([str(h.kind), h.poly])
+	return "%s|%s|%s|%s|%s|%s|%s" % [str(hash(shapes)), _f2_sig.lanes, _f2_sig.places, _f2_sig.look, str(hash(cut)), str(hash(yards)) + str(hash(court)), str(block_paved())]
 
 
 ## A digest of what a node draws: its meshes' points and colours, and every child's place.

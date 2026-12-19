@@ -229,3 +229,15 @@ Facts found by testing, so no chat or Code run has to find them again or build a
   controls' laid-out positions, so in a smaller window (1280 x 720) the clicks land elsewhere: `--berthtest` then said
   "the Build button did not answer" (the button sat at y 840 to 880 in a 720-high window). Run every click test with
   `xvfb-run -s "-screen 0 1600x900x24"` and `--resolution 1600x900`. At that size `--berthtest` passes.
+
+## A static var named `changed` cannot be read from another script (found 19 Dec 2026, v1.273)
+- `SomeClass.changed`, where `changed` is a static var of that script, reads as the signal `changed` that every script
+  file (a Resource) has. A signal is always true, so `if SomeClass.changed:` always runs. Inside the class it reads the var.
+  It had the sea rocks built again every frame. Do not name a static var after a signal or property of Resource.
+
+## What costs on a GTX 1050 Ti at 1920 x 1080 (measured 19 Dec 2026, `docs/progress/smooth/report.md`)
+- The cost follows the number of dots and the work per dot, not the number of things: 2,800 draw calls took 71 ms where
+  the sea filled the view, 6,900 took 48 ms close in the town.
+- `if` round picture look-ups in a shader does save time on this card: the sea's share fell by more than half.
+- SSAO (half size) 7 to 11 ms; MSAA 4x to 2x 3 to 5 ms; FSR at 77% 8 to 12 ms; the sun's shadows 4 to 8 ms; the shadow
+  filter's quality, a 2048 shadow map, anisotropic 8x to 2x: under 2 ms, about the noise.

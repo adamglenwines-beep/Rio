@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.272 · A new build bar: picture buttons, keys and tall cards"
+const VERSION := "v1.273 · A smoother game: lighter sea, steadier frames"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1803,6 +1803,14 @@ func _ready() -> void:
 		if arg == "--barpeek" and field and not Engine.has_meta("bpk"):   # plan T2: with --freshstart --freshdays=N, in a window: the bar with every picture showing (the town is lent a tartana and a leudo, and one stuck line), saved to --barshots=
 			Engine.set_meta("bpk", true)
 			_bar_peek()
+		if arg.begins_with("--layertest=") and field and not Engine.has_meta("lt_run"):   # v1.273: what each layer of the picture costs (scripts/layer_test.gd)
+			Play.cfg["autosave"] = false
+			if Engine.has_meta("lt_loaded"):
+				Engine.set_meta("lt_run", true)
+				LayerTest.start(self, field).run()
+			else:
+				Engine.set_meta("lt_loaded", true)
+				field.load_game(arg.trim_prefix("--layertest="))
 		if arg == "--buildbartest" and field and not Engine.has_meta("bbt"):   # build-bar plan (v1.272): with --freshstart, in a window: the tools' keys, the cards, pictures to --buildbarshots=
 			Engine.set_meta("bbt", true)
 			_buildbar_test()
@@ -4062,6 +4070,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			cover.add_button(box)
 			trees.add_button(box)
 	field.palette_changed = _palette_env
+	field.picture_changed = func(): Quality.apply(get_viewport(), env)   # v1.273
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
@@ -4607,7 +4616,7 @@ func _sea_rocks_draw() -> void:
 	if sea_rocks_node != null:
 		sea_rocks_node.queue_free()
 		sea_rocks_node = null
-	SeaRocks.changed = false
+	SeaRocks.redraw_due = false
 	if not SeaRocks.on or not (PlotField.hill and PlotField.land == "island"):
 		return
 	SeaRocks.place()
@@ -6299,7 +6308,7 @@ func _process(delta: float) -> void:
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if field != null:
 		field.night_pump()                                # T8: the night's work, one town a frame (switch off by default)
-	if SeaRocks.changed and sea_rocks_node != null:      # K1: some rocks were cleared for something built
+	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too
 	if field != null:                                        # plan Q1: the freeze log times every frame
@@ -6343,6 +6352,7 @@ func _lamp_lights() -> void:
 ## "Full" needs the Forward+ renderer: real bounced light, contact shading and reflections.
 func _apply_lighting(full: bool) -> void:
 	_lighting_base(full)
+	Quality.apply(get_viewport(), env)                       # v1.273: the Menu's Picture choice
 	if lighting_full:
 		env.tonemap_mode = TONES[tone_idx][1]
 		if TONES[tone_idx][0] == "AgX":

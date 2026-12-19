@@ -18,7 +18,7 @@ static var all := []          # every rock: {"p": Vector2, "y": float, "s": floa
 static var cleared := {}      # rock id -> why it went
 static var ignore := false    # true while a shut-in check runs: rocks do not count there
 static var _built := false
-static var changed := false
+static var redraw_due := false      # v1.273: was "changed", which from outside reads as Godot's own signal of that name: always true
 
 
 static func ready() -> void:
@@ -161,7 +161,7 @@ static func update(services: Array, dock_walk: float) -> bool:
 			for poly in near:
 				if _near_poly(p, rr, poly) and (kind == "slipway" or float(r.top) > berth_top):
 					cleared[int(r.id)] = "where boats tie up at a %s" % kind if kind != "slipway" else "on a boat ramp"
-	changed = cleared.size() != before or changed
+	redraw_due = cleared.size() != before or redraw_due
 	return cleared.size() != before
 
 
@@ -230,7 +230,7 @@ static func open_ways(ways: Array, set_blocks: Callable) -> void:
 			if best == null:
 				break
 			cleared[int(best.id)] = "kept the way out to sea open"
-			changed = true
+			redraw_due = true
 			set_blocks.call()
 			if SeaLanes.reaches(w[0], w[1]):
 				break

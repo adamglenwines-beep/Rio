@@ -45,6 +45,7 @@ var test_filter: LineEdit
 var map_panel: PanelContainer
 var map_tip: Label                 # v1.141: the save and load buttons in the menu
 var menu_btn: Button
+var picture_btn: Button              # v1.273
 var pace_btn: Button
 var reach_btn: Button
 var test_btn: Button
@@ -334,6 +335,13 @@ func _top_bar() -> void:
 	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
+	if Quality.can():                                       # v1.273: how finely the picture is drawn
+		picture_btn = _button(mb, "Picture: " + Quality.name(), "How finely the picture is drawn. Full: the finest, the slowest. Smooth: nearly the same, much quicker. Smoothest: a little softer, without the soft dark in corners. Remembered for next time.", func():
+			Quality.next()
+			picture_btn.text = "Picture: " + Quality.name()
+			if field.picture_changed.is_valid():
+				field.picture_changed.call())
+		picture_btn.name = "PictureButton"
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)

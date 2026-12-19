@@ -111,22 +111,41 @@ void fragment() {
 	vec2 uv_f = mat2(vec2(0.819, 0.574), vec2(-0.574, 0.819)) * wp.xz / tile_far + vec2(0.31, 0.57);
 	vec3 nh_scrub = texture(scrub_nh, uv_n).rgb;
 	vec3 nh_dry = texture(dry_nh, uv_n).rgb;
-	vec3 nh_soil = texture(soil_nh, uv_n).rgb;
+	float w_soil = relief > 0.0 ? tilled : 0.0;
+	// v1.273: a picture that cannot show here is not looked up (soil off the terraces, rock on the flat, sand up the hill, the far copies close up)
+	vec3 nh_soil = w_soil > 0.0 ? texture(soil_nh, uv_n).rgb : vec3(0.5);
 	// ---- which kind of ground: green or dry by the noise, settled by height where they meet
 	float a_dry = smoothstep(0.35, 0.65, n1);
 	float a_earth = smoothstep(0.55, 0.8, n2) * 0.6;
 	float w_dry = clamp(a_dry + a_earth, 0.0, 1.0);
 	w_dry = mix(w_dry, height_mix(w_dry, nh_scrub.b, nh_dry.b), tex_amount);
 	vec3 c = mix(grass, mix(dry, earth, a_earth / max(a_dry + a_earth, 0.001)), w_dry);
-	float w_soil = relief > 0.0 ? tilled : 0.0;
 	// each set's average colour, read from its smallest mip level, so the textures only add
 	// their variation and the ground keeps the overall brightness it had
 	vec3 scrub_mean = textureLod(scrub_tex, uv_n, 20.0).rgb;
 	vec3 dry_mean = textureLod(dry_tex, uv_n, 20.0).rgb;
-	vec3 soil_mean = textureLod(soil_tex, uv_n, 20.0).rgb;
-	vec3 t_scrub = mix(texture(scrub_tex, uv_n).rgb, texture(scrub_tex, uv_f).rgb, far * 0.75) / scrub_mean;
-	vec3 t_dry = mix(texture(dry_tex, uv_n).rgb, texture(dry_tex, uv_f).rgb, far * 0.75) / dry_mean;
-	vec3 t_soil = mix(texture(soil_tex, uv_n).rgb, texture(soil_tex, uv_f).rgb, far * 0.75) / soil_mean;
+	vec3 soil_mean = w_soil > 0.0 ? textureLod(soil_tex, uv_n, 20.0).rgb : vec3(1.0);
+	vec3 t_scrub = vec3(1.0);
+	vec3 t_dry = vec3(1.0);
+	vec3 t_soil = vec3(1.0);
+	vec3 dry_f = far > 0.0 ? texture(dry_tex, uv_f).rgb : vec3(0.0);
+	if (w_dry < 1.0 && w_soil < 1.0) {
+		t_scrub = texture(scrub_tex, uv_n).rgb;
+		if (far > 0.0) {
+			t_scrub = mix(t_scrub, texture(scrub_tex, uv_f).rgb, far * 0.75);
+		}
+		t_scrub /= scrub_mean;
+	}
+	if (w_dry > 0.0 && w_soil < 1.0) {
+		t_dry = mix(texture(dry_tex, uv_n).rgb, dry_f, far * 0.75) / dry_mean;
+	}
+	if (w_soil > 0.0) {
+		t_soil = texture(soil_tex, uv_n).rgb;
+		if (far > 0.0) {
+			t_soil = mix(t_soil, texture(soil_tex, uv_f).rgb, far * 0.75);
+		}
+		t_soil /= soil_mean;
+	}
 	vec3 rel = mix(mix(t_scrub, t_dry, w_dry), t_soil, w_soil);          // 1 = the set's average
 	vec3 own = mix(mix(scrub_mean, dry_mean, w_dry), soil_mean, w_soil);
 	vec3 nh = mix(mix(nh_scrub, nh_dry, w_dry), nh_soil, w_soil);
@@ -139,7 +158,10 @@ void fragment() {
 	// ground below (its stones) are the last to be covered.
 	float worn = texture(wear_tex, (spot.xy - wear_rect.xy) * wear_rect.zw).r * wear_amount * spot.z;
 	worn = smoothstep(0.38, 0.62, worn * 1.25 + (n2 - 0.5) * 0.45 - (nh.b - 0.5) * 0.4 * tex_amount);
-	vec3 packed = wear_colour * g_packed * (0.9 + 0.2 * n3) * mix(vec3(1.0), mix(texture(dry_tex, uv_n * 1.7 + vec2(0.4, 0.1)).rgb, texture(dry_tex, uv_f).rgb, far * 0.75) / dry_mean, 0.55 * tex_amount);
+	vec3 packed = wear_colour * g_packed;
+	if (worn > 0.0) {
+		packed *= (0.9 + 0.2 * n3) * mix(vec3(1.0), mix(texture(dry_tex, uv_n * 1.7 + vec2(0.4, 0.1)).rgb, dry_f, far * 0.75) / dry_mean, 0.55 * tex_amount);
+	}
 	float lum_c;
 	float lum_own = dot(own, vec3(0.3, 0.55, 0.15));
 	if (relief > 0.0) {
@@ -148,8 +170,9 @@ void fragment() {
 		c = mix(c, g_scrub * (0.8 + 0.4 * n3), relief * scrub * 0.8 * (1.0 - tilled) * (1.0 - worn));
 		// worked terraces: paler tilled earth with rows of low green
 		vec3 soil = g_soil * (0.8 + 0.4 * n3);
-		float bush = smoothstep(0.55, 0.7, texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r);
-		float rows = smoothstep(0.42, 0.52, texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r);
+		float bn = tilled > 0.0 ? texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r : 0.0;
+		float bush = smoothstep(0.55, 0.7, bn);
+		float rows = smoothstep(0.42, 0.52, bn);
 		float green = max(bush, rows * 0.8) * painted_rows;
 		c = mix(c, mix(soil, g_green * (0.75 + 0.5 * n3), green), tilled * 0.9);
 		ground_w *= 1.0 - 0.6 * green * tilled;
@@ -162,13 +185,15 @@ void fragment() {
 		ground_w *= 1.0 - relief * smoothstep(0.13, 0.26, steep);
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);
 		// rock: looked up from the side it faces, so cliff faces are not smeared; uneven beds
+		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
+		rock_w = relief * smoothstep(0.13, 0.26, steep);
+		if (rock_w > 0.0) {
 		vec3 an = abs(normalize(wn));
 		float sidex = an.x / (an.x + an.z + 0.0001);
 		float beds = mix(texture(noise_tex, wp.xy * vec2(0.035, 0.19)).r, texture(noise_tex, wp.zy * vec2(0.035, 0.19)).r, sidex);
 		float grain = mix(texture(noise_tex, wp.xy * 0.45).r, texture(noise_tex, wp.zy * 0.45).r, sidex);
 		vec3 rock = mix(g_rock_a, g_rock_b, smoothstep(0.35, 0.65, beds));
 		rock *= mix(0.78 + 0.44 * grain, 0.92 + 0.16 * grain, rock_amount);
-		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
 		if (rock_amount > 0.0) {
 			vec3 tw = an * an * an * an;
 			tw /= tw.x + tw.y + tw.z;
@@ -182,8 +207,9 @@ void fragment() {
 			vec3 tr = mix(rock * mix(vec3(1.0), rvar, rock_contrast), rp_mean.rgb * rrel * (lum_r / dot(rp_mean.rgb, vec3(0.3, 0.55, 0.15))), rock_hue);
 			rock = mix(rock, tr, rock_amount);
 		}
-		rock_w = relief * smoothstep(0.13, 0.26, steep);
 		c = mix(c, rock, rock_w);
+		}
+		if (wp.y < 1.3) {
 		vec3 sand = g_sand * (0.85 + 0.3 * n3);
 		if (rock_amount > 0.0) {
 			// shingle: pebbles on the beach, strongest in a band above the wet sand
@@ -199,6 +225,7 @@ void fragment() {
 			sand *= mix(1.0, pow(pb, pebble_contrast), clamp(pebble_amount * band * rock_amount, 0.0, 1.0));
 		}
 		c = mix(c, sand, relief * smoothstep(1.3, 0.4, wp.y));
+		}
 		c = mix(c, c * 0.55, relief * smoothstep(0.25, -0.3, wp.y));
 		float wet = wet_height > 0.0 ? relief * smoothstep(wet_height * (0.75 + 0.5 * n3), wet_height * 0.35, wp.y) : 0.0;
 		c = mix(c, c * vec3(wet_dark * 0.96, wet_dark, wet_dark * 1.04), wet);

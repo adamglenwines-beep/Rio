@@ -4961,6 +4961,21 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.273 · A smoother game: lighter sea, steadier frames (19 Dec 2026; Adam's ask)
+- **What was slow, measured one layer at a time:** `docs/progress/smooth/report.md`. On Adam's PC a frame at the usual
+  height went from 59 to 36 ms, over the whole island from 66 to 29 ms.
+- **The sea and the ground** (`water.gdshader`, `field.gdshader`) only work out what can show at each dot. The floor is
+  left out from `floor_gone` (20) metres of water; it fades away from 14 m. Same look otherwise.
+- **A fault mended:** the sea rocks were built again every frame since v1.249 (`SeaRocks.changed` read as Godot's own signal).
+- **Menu, Picture: full / smooth / smoothest** (`data/quality.json`, `scripts/quality.gd`; `--quality=full`). Starts on
+  smooth; kept in `user://picture.json`. PC version only.
+- **Test tools, Layers drawn:** builds the picture up one layer at a time, with the frame time beside it.
+  `--layertest=<slot>` prints the whole table; `--layerstill` the full picture only (`scripts/layer_test.gd`).
+- Boats more than 30 m outside the picture do not bob. The walk to water and the trodden ground are only worked out again
+  when something they read has changed. Who can carry to building works is counted twice a second.
+- **Another fault mended:** finishing a road could stop the planner half way when another island had suggested plots with
+  added pieces (`plots.gd`, `_put_fixed`).
+
 ## v1.272 · A new build bar: picture buttons, keys and tall cards (19 Dec 2026; `claude/build-bar-plan.md` B1 to B5; Adam's ask)
 - **Keys:** L roads, K cart road, P plots, O approve plots, N change plots, C build, H functions, B boxes view, G production.
   The same key again puts the tool away. Hovering a button names it and its key. (W A S D Q E R F move the camera, 1 to 9
