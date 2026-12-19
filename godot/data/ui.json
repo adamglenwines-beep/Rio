@@ -4,6 +4,11 @@
  "hover_delay": 0.1,
  "toast_seconds": 7.0,
  "low_need": 0.5,
+ "bar": {
+  "_about": "Build-bar plan (v1.272; the layout learnt from Manor Lords): tool = the side of a square tool button, tool_icon = the picture in it, gap = between buttons, pad = the bar's own edge; group_w/group_h = a group tab; card_w/card_h/card_pic = a tall card and its picture's width; card_text = its words; badge = the small cost pictures; set_gap = the space between a group's sets; wrap = letters on one line of a tip. icons.on=false or --noicons gives the text bar back.",
+  "tool": 48, "tool_icon": 32, "gap": 6, "pad": 6, "group_w": 60, "group_h": 40,
+  "card_w": 104, "card_h": 148, "card_pic": 96, "card_text": 13, "badge": 18, "set_gap": 14, "wrap": 62, "by_length": "by its length", "free": "free"
+ },
  "icons": {
   "on": true,
   "cards_per_row": 9,
@@ -307,58 +312,79 @@
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
+ "_tools_about": "Build-bar plan B1, B2 (v1.272): key = the letter that picks the tool (free letters only: W A S D Q E R F T, M, X, Z, Y and 1 to 9 are taken); icon = its line picture on the square button.",
  "tools": [
   {
    "id": "draw",
+   "key": "L",
+   "icon": "res://ui/tools/roads.svg",
    "name": "Roads",
    "tip": "Draw paths: click points on the ground, Enter to finish. Plots appear beside the lane."
   },
   {
    "id": "cart",
+   "key": "K",
+   "icon": "res://ui/tools/cart.svg",
    "name": "Cart road",
    "tip": "Draw a cart road: a lane with no steps, so carts can use it. It is refused where too steep: the ground is shaded green (any way), amber (only across the slope) and red (too steep) while this tool is picked."
   },
   {
    "id": "zone",
+   "key": "P",
+   "icon": "res://ui/tools/plots.svg",
    "name": "Plots",
    "tip": "Draw plots: click points round a piece of ground, then the tick. The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
   },
   {
    "id": "approve",
+   "key": "O",
+   "icon": "res://ui/tools/approve.svg",
    "name": "Approve plots",
    "tip": "Drag over the outlined plots to approve them. Families build only on approved plots."
   },
   {
    "id": "edit",
+   "key": "N",
+   "icon": "res://ui/tools/change.svg",
    "name": "Change plots",
    "tip": "Change the plots the game suggests before you approve them: click plots to pick them, drag a corner, merge, delete, undo, approve."
   },
   {
    "id": "place",
+   "key": "C",
+   "icon": "res://ui/tools/build.svg",
    "name": "Build",
    "tip": "Place a building. Each costs coin."
   },
   {
    "id": "use",
+   "key": "H",
+   "icon": "res://ui/tools/functions.svg",
    "name": "Functions",
    "tip": "Click a house to see who lives there and to choose its function."
   },
   {
    "id": "boxes",
-   "name": "Boxes view (B)",
+   "key": "B",
+   "icon": "res://ui/tools/boxes.svg",
+   "name": "Boxes view",
    "tip": "Every building as a flat box in the colour of its function."
   },
   {
    "id": "production",
+   "key": "G",
+   "icon": "res://ui/tools/production.svg",
    "name": "Production",
    "tip": "What each town makes and uses, day by day, as a graph: pick a good, a time span, and this town, this island or all towns."
   }
  ],
- "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.",
+ "help": "Move: W A S D or right-drag.  Turn: Q E or middle-drag.  Zoom: wheel.\nRoads: click points, Enter or double-click to finish, Backspace takes a point back, Esc gives up.\nB: boxes view.  Esc: close a pop-up and go back to looking (no tool).  Ctrl+S: quick save (slot 1); Menu: save and load.\nTools: L roads, K cart road, P plots, O approve, N change plots, C build, H functions, B boxes view, G production.",
  "build_groups": [
   {
    "id": "town",
    "name": "Town and water",
+   "icon": "well",
+   "gaps": [],
    "kinds": [
     "fountain",
     "cistern",
@@ -368,25 +394,29 @@
   {
    "id": "food",
    "name": "Food and market",
+   "icon": "fish_stall",
+   "gaps": ["lemon_stall", "cloth_stall", "market_stall"],
    "kinds": [
     "fish_stall",
     "shellfish_stall",
     "anchovy_stall",
+    "salted_fish_stall",
     "lemon_stall",
+    "bread_stall",
+    "oil_stall",
     "cloth_stall",
     "clothing_stall",
     "pottery_stall",
-    "bread_stall",
-    "oil_stall",
-    "salted_fish_stall",
+    "luxury_stall",
     "market_stall",
-    "osteria",
-    "luxury_stall"
+    "osteria"
    ]
   },
   {
    "id": "work",
    "name": "Work and stores",
+   "icon": "store_house",
+   "gaps": ["mule_stable", "lime_kiln"],
    "kinds": [
     "wood_store",
     "store_house",
@@ -403,6 +433,8 @@
   {
    "id": "faith",
    "name": "Faith",
+   "icon": "church",
+   "gaps": [],
    "kinds": [
     "shrine",
     "chapel",
@@ -413,6 +445,8 @@
   {
    "id": "harbour",
    "name": "Harbour",
+   "icon": "slipway",
+   "gaps": ["slipway", "trade_post"],
    "kinds": [
     "dock",
     "pier",

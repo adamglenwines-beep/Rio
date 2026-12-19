@@ -11197,6 +11197,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				if (e.ctrl_pressed or e.meta_pressed) and Play.on:   # v1.141: quick save to slot 1
 					save_game(str(Play.cfg.get("quick_save_slot", "1")))
 					get_viewport().set_input_as_handled()
+			_:
+				if game_ui and not (e.ctrl_pressed or e.meta_pressed or e.alt_pressed) and game_ui.tool_key(e.keycode):   # build-bar plan B1: a tool by its letter
+					get_viewport().set_input_as_handled()
 
 
 func _click() -> void:

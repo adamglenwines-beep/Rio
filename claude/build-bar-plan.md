@@ -20,6 +20,9 @@ Learn from the layout only; draw our own pictures in our own style. Reference pi
 - Cards: landscape 256 × 192 pictures drawn 104 wide, with name and price as text under the picture.
 - Road drawing: the strip shows "Finish path (Enter)", "Undo point (Backspace)" etc. as buttons.
 
+**Status: B1 to B5 built as v1.272 (19 Dec 2026). Left: the browser build, and own pictures for buildings that share one.
+What differs from this plan is in `godot/README.md`, v1.272.**
+
 ## Chunks (in order; each its own version)
 - **B1 · Keys and tooltips.** Give each main-bar tool a key (suggest R roads, C build, P plots, F functions, keep B, G production)
   and show it in the hover as "Build (C)". Keys only where nothing else uses them. *Done when* every tool opens by its key and the hover names it.

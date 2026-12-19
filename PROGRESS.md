@@ -4714,3 +4714,7 @@ on their plots (before) about 30 ms.
 ### v1.271 · Paler roofs on by default (19 Dec 2026)
 - Adam chose it after seeing v1.269. One data change.
 
+### v1.272 · A new build bar (19 Dec 2026, on Adam's PC)
+- All of `claude/build-bar-plan.md`, B1 to B5, as one version. Build bar check: PASS. Details in `godot/README.md`.
+- Worse or left: tools have no words on screen until hovered; several cards share a stand-in picture; stall cards look alike.
+- **To do in the next cloud run: rebuild `godot-web/` and push to `main`** (this PC has no export templates).

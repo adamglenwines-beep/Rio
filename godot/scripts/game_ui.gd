@@ -396,6 +396,162 @@ func _goal_card() -> void:
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
 
 
+## Are the picture buttons on? (icons.on=false or --noicons gives the text bar back)
+static func pictures() -> bool:
+	ready()
+	return bool(cfg.icons.on) and not icons_off
+
+
+## Long words broken into lines for a tip (Godot's own tips never wrap).
+static func wrap_tip(t: String) -> String:
+	var out := PackedStringArray()
+	for para in t.split("\n"):
+		var line := ""
+		for w in para.split(" "):
+			if line != "" and line.length() + w.length() + 1 > int(cfg.bar.wrap):
+				out.append(line)
+				line = w
+			else:
+				line = w if line == "" else line + " " + w
+		out.append(line)
+	return "\n".join(out)
+
+
+## Pick a tool, by its button or its key; the chosen one again puts it away.
+func tool_press(id: String) -> void:
+	if id == "production":                                 # P2: the production screen opens over the game
+		if production.visible or chain.visible:
+			production.visible = false
+			chain.visible = false
+		else:
+			production.open()
+	elif id == "boxes":
+		field.set_view("houses" if field.view == "boxes" else "boxes")
+	elif id == "draw" or id == "cart":                      # carts plan D1: two road tools; the chosen one again = back to looking
+		var cart: bool = id == "cart"
+		var again: bool = field.tool == "draw" and field.cart_mode == cart and Play.on
+		field.set_cart_mode(cart and not again)
+		field.set_tool("select" if again else "draw")
+	else:
+		field.set_tool("select" if field.tool == id and Play.on else id)   # issue 2: the chosen tool again = back to looking
+	update()
+
+
+## B1: the tool whose letter this is, if its button is showing. True when a tool took the key.
+func tool_key(code: int) -> bool:
+	if not visible or not Play.on:
+		return false
+	for t in cfg.tools:
+		if tool_buttons.has(t.id) and (tool_buttons[t.id] as Control).visible and OS.find_keycode_from_string(str(t.key)) == code:
+			tool_press(str(t.id))
+			return true
+	return false
+
+
+## A square picture button's look: a thin frame, lit when chosen. tint: colour a line picture (the models' pictures keep theirs).
+static func square_style(b: Button, chosen: bool, tint: bool) -> void:
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		var over: bool = state == "hover" or state == "pressed"
+		sb.bg_color = col("accent") if chosen else col("raised_hover" if over else "raised")
+		sb.border_color = col("accent", 1.0 if chosen or over else 0.45)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(6)
+		sb.set_content_margin_all(4)
+		b.add_theme_stylebox_override(state, sb)
+	if tint:
+		var c := col("panel") if chosen else col("text")
+		for n in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]:
+			b.add_theme_color_override(n, c)
+
+
+## B5: a quiet hint: small key caps (they can be clicked too) and what they do.
+func _key_hint(keys: Array, word: String, action: Callable) -> void:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 5)
+	strip_box.add_child(box)
+	for k in keys:
+		var b := _button(box, str(k), word, action)
+		b.add_theme_font_size_override("font_size", int(cfg.sizes.quiet))
+		for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := b.get_theme_stylebox(state) as StyleBoxFlat
+			sb.content_margin_left = 7
+			sb.content_margin_right = 7
+			sb.content_margin_top = 2
+			sb.content_margin_bottom = 2
+			sb.border_color = col("quiet", 0.6)
+			sb.set_border_width_all(1)
+	var l := style_label(Label.new(), "quiet")
+	l.text = word
+	box.add_child(l)
+
+
+## B4: a tall card: the picture, the name, and what it costs as small badges along the bottom.
+func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
+	var C: Dictionary = cfg.bar
+	var short := Coin.cannot_afford(k)
+	var nm := (s.name as String).capitalize()
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip("Serves %s. Click, then click the ground." % str(s.serves)), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
+	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
+	square_style(b, false, false)
+	if k == field.place_kind:
+		for state in ["normal", "hover", "pressed"]:
+			var sb := b.get_theme_stylebox(state) as StyleBoxFlat
+			sb.border_color = col("accent")
+			sb.set_border_width_all(2)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 4
+	v.offset_right = -4
+	v.offset_top = float(C.card_pic) * 0.75 + 5.0
+	v.offset_bottom = -5
+	v.add_theme_constant_override("separation", 0)
+	b.add_child(v)
+	var l := style_label(Label.new(), "text")
+	l.text = nm
+	l.add_theme_font_size_override("font_size", int(C.card_text))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(l)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 3)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(row)
+	var held: Dictionary = Towns.book().stock
+	var bits := [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	if not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
+		bits = []
+		var w := style_label(Label.new(), "quiet")
+		w.text = str(C.by_length) if (Coin.cfg.get("price_words", {}) as Dictionary).has(k) else str(C.free)
+		w.add_theme_font_size_override("font_size", int(C.card_text) - 1)
+		w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(w)
+	for x in bits:
+		if int(x[1]) <= 0 and not (x[0] == "coin" and Coin.cost_stone(k) + Coin.cost_lime(k) <= 0):
+			continue
+		var pic := TextureRect.new()
+		pic.texture = icon(str(x[0]))
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2.ONE * float(C.badge)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(pic)
+		var n := style_label(Label.new(), "text")
+		n.text = str(int(x[1]))
+		n.add_theme_font_size_override("font_size", int(C.card_text))
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if int(x[1]) > int(x[2]):
+			n.add_theme_color_override("font_color", col("problem"))
+		row.add_child(n)
+	return b
+
+
 func _tool_bar() -> void:
 	tool_bar = PanelContainer.new()
 	tool_bar.name = "ToolBar"
@@ -406,33 +562,27 @@ func _tool_bar() -> void:
 	tool_bar.offset_bottom = -10
 	tool_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	tool_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	tool_bar.add_theme_stylebox_override("panel", panel_style())
+	var tb_style := panel_style()
+	if pictures():
+		tb_style.set_content_margin_all(float(cfg.bar.pad))
+	tool_bar.add_theme_stylebox_override("panel", tb_style)
 	add_child(tool_bar)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", int(cfg.bar.gap) if pictures() else 8)
 	tool_bar.add_child(row)
 	for t in cfg.tools:
 		if str(t.id) == "edit" and not PlotEdit.on():        # plan G1: its off switch
 			continue
 		var draws: bool = str(t.id) == "zone"                  # plot drawing: shown only with the switch on
-		var b := _button(row, str(t.name), str(t.tip), func():
-			if t.id == "production":                        # P2: the production screen opens over the game
-				if production.visible or chain.visible:
-					production.visible = false
-					chain.visible = false
-				else:
-					production.open()
-			elif t.id == "boxes":
-				field.set_view("houses" if field.view == "boxes" else "boxes")
-			elif t.id == "draw" or t.id == "cart":              # carts plan D1: two road tools; the chosen one again = back to looking
-				var cart: bool = t.id == "cart"
-				var again: bool = field.tool == "draw" and field.cart_mode == cart and Play.on
-				field.set_cart_mode(cart and not again)
-				field.set_tool("select" if again else "draw")
-			else:
-				field.set_tool("select" if field.tool == t.id and Play.on else t.id)   # issue 2: the chosen tool again = back to looking
-			update())
-		b.custom_minimum_size = Vector2(128, 40)
+		var b := _button(row, "" if pictures() else str(t.name), "%s (%s)\n%s" % [str(t.name), str(t.key), wrap_tip(str(t.tip))], tool_press.bind(str(t.id)))
+		if pictures():                                         # B2: a square button with only its picture; the words are in its tip
+			b.icon = load(str(t.icon))
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_constant_override("icon_max_width", int(cfg.bar.tool_icon))
+			b.custom_minimum_size = Vector2.ONE * float(cfg.bar.tool)
+		else:
+			b.custom_minimum_size = Vector2(128, 40)
 		b.name = "Tool_" + str(t.id)
 		if draws:
 			b.visible = PlotDraw.on()
@@ -443,10 +593,15 @@ func _tool_bar() -> void:
 	strip.anchor_right = 0.5
 	strip.anchor_top = 1.0
 	strip.anchor_bottom = 1.0
-	strip.offset_bottom = -76
+	strip.offset_bottom = -76 if not pictures() else -10.0 - float(cfg.bar.tool) - 2.0 * float(cfg.bar.pad)   # B3: the row sits right on the tool bar
 	strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	strip.add_theme_stylebox_override("panel", panel_style())
+	var st_style := panel_style()
+	if pictures():
+		st_style.corner_radius_bottom_left = 0
+		st_style.corner_radius_bottom_right = 0
+		st_style.set_content_margin_all(6)
+	strip.add_theme_stylebox_override("panel", st_style)
 	add_child(strip)
 	var sv := VBoxContainer.new()
 	strip.add_child(sv)
@@ -464,6 +619,8 @@ func _tool_bar() -> void:
 	strip_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip_hint.custom_minimum_size = Vector2(620, 0)
 	sv.add_child(strip_hint)
+	if pictures():
+		sv.move_child(strip_hint, 1)                           # B3: cards, the hint, then the row touching the tool bar
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
 		p.modulate.a = 0.0
@@ -754,7 +911,11 @@ func _old_bar_update() -> void:
 
 
 func _tool_style(id: String) -> void:
-	style_button(tool_buttons[id], (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint"))
+	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
+	if pictures():
+		square_style(tool_buttons[id], chosen, true)
+	else:
+		style_button(tool_buttons[id], chosen)
 	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
 		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 
@@ -791,8 +952,14 @@ func _fill_strip() -> void:
 			strip_box.remove_child(c)
 			c.queue_free()
 		if t == "draw" or t == "delete":
-			_button(strip_box, "Finish path (Enter)", "End the path at its last point. A double-click or a right-click does the same.", field.finish_path)
-			_button(strip_box, "Undo point (Backspace)", "Take back the last point of the path being drawn.", field.undo_point)
+			if pictures():                                       # B5: quiet key hints in place of big buttons
+				if t == "draw":
+					_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
+					_key_hint(["Backspace"], "Undo point", field.undo_point)
+					_key_hint(["Esc"], "Give up", field.cancel_path)
+			else:
+				_button(strip_box, "Finish path (Enter)", "End the path at its last point. A double-click or a right-click does the same.", field.finish_path)
+				_button(strip_box, "Undo point (Backspace)", "Take back the last point of the path being drawn.", field.undo_point)
 			style_button(_button(strip_box, "Delete a path", "Then click a lane to remove it, or a placed thing to take it away (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update()), t == "delete")
@@ -900,32 +1067,45 @@ func _fill_strip() -> void:
 					build_group = str(g.id)
 					update())
 				gb.name = "Group_" + str(g.id)
-				gb.custom_minimum_size = Vector2(float(cfg.sizes.group_button), float(cfg.sizes.group_height))
-				style_button(gb, build_group == str(g.id))
+				if pictures():                                     # B3: a tab with only its picture
+					gb.text = ""
+					set_icon(gb, str(g.icon), int(cfg.bar.group_w) - 12)
+					gb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+					gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
+					gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
+					square_style(gb, build_group == str(g.id), false)
+				else:
+					gb.custom_minimum_size = Vector2(float(cfg.sizes.group_button), float(cfg.sizes.group_height))
+					style_button(gb, build_group == str(g.id))
 				if cards_open and build_group == str(g.id):
 					for k in g.kinds:
 						var s: Dictionary = Households.cfg.services[k]
-						var b := _button(strip_cards, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), func():
+						var take := func():
 							field.place_kind = k
 							field.set_tool("place")
 							cards_open = false                        # the strip shrinks out of the way for placing
-							update())
+							update()
+						if pictures():
+							if (g.gaps as Array).has(k) and strip_cards.get_child_count() > 0:   # B4: a small space between a group's sets
+								var gap := Control.new()
+								gap.custom_minimum_size = Vector2(float(cfg.bar.set_gap), 0)
+								strip_cards.add_child(gap)
+							_tall_card(k, s, take).name = "Card_" + k
+							continue
+						var b := _button(strip_cards, "%s\n%s" % [(s.name as String).capitalize(), Coin.price(k)], "Serves %s. Click, then click the ground." % str(s.serves), take)
 						b.custom_minimum_size = Vector2(120, 52)
-						if icon(str(cfg.icons.cards.get(k, ""))) != null:
-							set_icon(b, str(cfg.icons.cards[k]), int(cfg.icons.card), true)
-							b.custom_minimum_size = Vector2(float(cfg.icons.card) + 24.0, float(cfg.icons.card) * 0.75 + float(cfg.icons.card_text))
 						b.name = "Card_" + k
 						style_button(b, k == field.place_kind)
 						if Coin.cannot_afford(k) != "":
 							b.add_theme_color_override("font_color", col("problem"))
 							b.tooltip_text = Coin.cannot_afford(k)
 	strip_cards.visible = strip_cards.get_child_count() > 0
-	strip_hint.text = field.tool_hint()
+	strip_hint.text = field.tool_hint() if not pictures() else field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
 	strip_box.visible = strip_box.get_child_count() > 0
 
 
 ## The Build groups (F3; data: ui.json build_groups), each with the placeable things of this
-## game that belong to it, in the game's order. A thing no group names goes to the group
+## game that belong to it, in the group's own order. A thing no group names goes to the group
 ## marked "rest". Groups with nothing in them are left out.
 func build_groups() -> Array:
 	var order: Array = field.service_order()
@@ -936,11 +1116,15 @@ func build_groups() -> Array:
 	var out := []
 	for g in cfg.build_groups:
 		var kinds := []
-		for k in order:
-			if (g.kinds as Array).has(k) or (bool(g.get("rest", false)) and not named.has(k)):
+		for k in g.kinds:                                      # B4: in the group's own order, so its sets stay together
+			if order.has(k):
 				kinds.append(k)
+		if bool(g.get("rest", false)):
+			for k in order:
+				if not named.has(k):
+					kinds.append(k)
 		if not kinds.is_empty():
-			out.append({"id": str(g.id), "name": str(g.name), "kinds": kinds})
+			out.append({"id": str(g.id), "name": str(g.name), "kinds": kinds, "icon": str(g.get("icon", "")), "gaps": g.get("gaps", [])})
 	return out
 
 

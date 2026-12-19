@@ -4961,6 +4961,22 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.272 · A new build bar: picture buttons, keys and tall cards (19 Dec 2026; `claude/build-bar-plan.md` B1 to B5; Adam's ask)
+- **Keys:** L roads, K cart road, P plots, O approve plots, N change plots, C build, H functions, B boxes view, G production.
+  The same key again puts the tool away. Hovering a button names it and its key. (W A S D Q E R F move the camera, 1 to 9
+  and M are views, T turns a building, so those letters were not free.) `data/ui.json` `tools[].key`.
+- **Square picture buttons** (48 x 48) with line pictures drawn for the game (`godot/ui/tools/*.svg`); the chosen one is lit.
+- **One joined block:** the Build groups are picture tabs sitting right on the tool bar, with the open group's cards above.
+- **Tall cards** (104 x 148): picture, name, and the cost as small coin, stone and lime badges; what is short is red. Each group
+  is split into sets (`build_groups[].gaps`). Harbour's 11 cards used to run off both edges at 1600 x 900; now they fit.
+- **Drawing a road:** quiet key caps (Enter, Right-click, Backspace, Esc; they can be clicked too) in place of big buttons.
+- **Off switch:** `icons.on=false` in `data/ui.json` or `--noicons` gives the text bar back. Sizes: `data/ui.json` `bar`.
+- **Differs from the plan:** names stay on the cards, because many buildings still share a stand-in picture; the tool pictures
+  are line drawings, not Blender renders (no Blender on this PC); snap and undo for plots were left as they were.
+- **Check:** `--play --freshstart --freshquiet --freshdays=30 --buildbartest` in a window: PASS.  The small stable, pier and B5 tests (30 days) give the same results as v1.271, line for line, including their fails. The Plots key was not tried
+  (Draw plots was off). Pictures: `docs/progress/build-bar/`.
+- **Browser version not rebuilt** (no export templates on Adam's PC): the website still shows v1.271.
+
 ## v1.271 · Paler roofs on by default (19 Dec 2026; Adam's ask)
 - RC1's paler, softer clay is now on from the start (`data/roofs.json` `pale.on`). Test tools "Roof colour" still
   switches it back for the session; `--nopaleroofs` starts without it.
