@@ -4711,3 +4711,6 @@ on their plots (before) about 30 ms.
 ### v1.270 · Free boatyard upgrade (18 Dec 2026)
 - Button on the boatyard's card, as the lighthouse's. Upgrade check: PASS.
 
+### v1.271 · Paler roofs on by default (19 Dec 2026)
+- Adam chose it after seeing v1.269. One data change.
+

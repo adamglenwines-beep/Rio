@@ -4961,6 +4961,10 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.271 · Paler roofs on by default (19 Dec 2026; Adam's ask)
+- RC1's paler, softer clay is now on from the start (`data/roofs.json` `pale.on`). Test tools "Roof colour" still
+  switches it back for the session; `--nopaleroofs` starts without it.
+
 ## v1.270 · Free boatyard upgrade to level 2 (18 Dec 2026; Adam's ask)
 - The boatyard's card has an "Upgrade to level 2 (free)" button, like the lighthouse: the bigger workshop and the
   half-built tartana (Z3). No cost, no way back, kept in the saved game (the service's `level`). Looks only: boats

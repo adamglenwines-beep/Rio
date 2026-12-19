@@ -399,6 +399,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **The osteria house (v1.215).** A house that touches a piazza or piazzetta can be an osteria: it pours
   wine like the osteria building, its own family keeping the inn, with tables, an awning and pot plants
   on the paving in front.
+- **Roof colour (v1.271).** Clay roofs are a little paler and softer than the first tiled roofs (same hue).
 - **Shop fronts (v1.266, plan OS).** Each osteria looks a little different. The game chooses its front from the
   house's wall that faces the paving, the space in front and the house's level, with a little chance: always an
   arched tavern door (with stone steps up if the floor is above the paving) and a sign; then, as they fit, an

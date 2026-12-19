@@ -79,7 +79,7 @@ static func ready() -> void:
 		cfg = JSON.parse_string(f.get_as_text())
 	if cfg == null:
 		cfg = {}
-	pale_on = bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")   # RC1
+	pale_on = (bool(cfg.get("pale", {}).get("on", false)) or OS.get_cmdline_user_args().has("--paleroofs")) and not OS.get_cmdline_user_args().has("--nopaleroofs")   # RC1
 	var t: Dictionary = cfg.get("tiles", {})
 	W = float(t.get("column", W))
 	L = float(t.get("row", L))

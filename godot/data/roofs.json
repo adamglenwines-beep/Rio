@@ -92,9 +92,9 @@
   ]
  ],
  "pale": {
-  "on": false,
+  "on": true,
   "lighter": 0.045,
   "less_colour": 0.86,
-  "about": "RC1 (17 Dec 2026): paler, softer clay, as Adam asked (17 Dec: 'a little less red or orange'). colours_pale = the five colours with the same hue, lightness raised by `lighter` and saturation times `less_colour` (from his measured numbers: lightness 53-57 against ours 50-52, saturation 38-44 against 44-48). The models' clay and the spring hut follow. Off = the roofs exactly as before. Test tools 'Roof colour'; --paleroofs."
+  "about": "RC1 (17 Dec 2026): paler, softer clay, as Adam asked (17 Dec: 'a little less red or orange'). colours_pale = the five colours with the same hue, lightness raised by `lighter` and saturation times `less_colour` (from his measured numbers: lightness 53-57 against ours 50-52, saturation 38-44 against 44-48). The models' clay and the spring hut follow. On by default since v1.271 (Adam, 19 Dec 2026). Off = the roofs as before v1.269. Test tools 'Roof colour'; --paleroofs."
  }
 }
