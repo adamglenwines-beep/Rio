@@ -359,11 +359,14 @@
    "needs_spring": false,
    "props": [
     {
-     "pillar": [
-      0.74,
-      1.15,
-      0.5
-     ]
+     "kit": "shrine",
+     "node": "ShrinePillar",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "yaw": 0
     },
     {
      "kit": "shrine",
@@ -371,7 +374,7 @@
      "at": [
       0,
       0.55,
-      0.25
+      0.262
      ],
      "yaw": 0
     }

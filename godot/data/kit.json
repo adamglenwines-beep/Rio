@@ -1211,21 +1211,25 @@
   },
   {
    "id": "shrine",
-   "file": "res://kit/shrine.glb",
+   "file": "res://kit/props/buildings/shrines.glb",
+   "about": "v1.272: the shrines pack (tools/kit/props/shrines.py), with image textures and baked contact shading. Four kinds of wall shrine (wall_kinds); Facade picks one per house by its seed. ShrinePillar is the stone pillar the placed roadside shrine stands on (households.json). The old flat-colour piece (fixings.py, res://kit/shrine.glb) is kept for the build-menu icon.",
    "width": 0.62,
    "height": 0.9,
    "level": "any",
    "nodes": [
-    "Shrine"
+    "Shrine",
+    "ShrineArch",
+    "ShrineMarble",
+    "ShrineBrick",
+    "ShrinePillar"
    ],
-   "slots": [
-    "Stone",
-    "Frame",
-    "Terracotta",
-    "Flower"
+   "wall_kinds": [
+    "Shrine",
+    "ShrineArch",
+    "ShrineMarble",
+    "ShrineBrick"
    ],
-   "tris": 439,
-   "kind": "fixing"
+   "slots": []
   },
   {
    "id": "shutter_1000x1200",
