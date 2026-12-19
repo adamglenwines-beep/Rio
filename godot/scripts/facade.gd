@@ -386,7 +386,8 @@ static func _fixings(run: Dictionary, bays: Array, balc: Dictionary) -> Array:
 	if run.get("shrine", false) or rng.randf() < float(S.chance.get(faces, 0.0)):
 		for bay in bays:
 			if bay.ground == "plain":
-				out.append({"piece": "shrine", "node": "Shrine", "u": bay.u, "v": float(S.height)})
+				var kinds: Array = Kit.pieces["shrine"].get("wall_kinds", ["Shrine"]) if Kit.has("shrine") else ["Shrine"]   # v1.272: one of the four kinds
+				out.append({"piece": "shrine", "node": str(kinds[rng.randi() % kinds.size()]), "u": bay.u, "v": float(S.height)})
 				break
 	return out
 

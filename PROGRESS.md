@@ -4737,7 +4737,19 @@ on their plots (before) about 30 ms.
 - Left: a road still stops the game for about 4 s (the planner), and so can a change that has the plots planned again.
 - The export files are now on Adam's PC, so the website can be built there.
 
-### v1.275 · Scaffolding comes down (20 Dec 2026, on Adam's PC)
+## v1.275 · Textured shrines (chat session, 19 Dec 2026)
+- Adam asked for the wall shrine to get "the gozzo treatment" from his Gemini pictures, then for all four kinds to
+  replace the house-front shrine (fronts only, nothing else changed), and for his photo of a roadside edicola to be the
+  placed shrine for a basic town. Details: `tools/kit/props/SHRINES.md`.
+- Decided without Adam: the stone pillar from his Gemini picture (`ShrinePillar`) is kept in the file but not used,
+  since the edicola replaced it. The edicola's stock photo is not stored in the repo (it is watermarked and the repo is
+  public); the painted saints are drawn by the script.
+- Checked: Blender renders, a Godot test scene (PC renderer), the island town with the shrine placed (PC renderer,
+  `docs/progress/shrines/`), and the approval, reach, piazza and separate-towns tests. Not checked on Adam's PC.
+- What got worse: the roadside shrine is about 20,000 triangles (a church is 19,000) and the pack adds about 3 MB.
+  Next to tune: the painted saints and the statues are simple close up.
+
+### v1.276 · Scaffolding comes down (20 Dec 2026, on Adam's PC)
 - Found on a copy of Adam's autosave: 34 finished works on houses already at that level. After the fix: 0 works, levels as saved.
 - Upgrades still work: on the late test save 9 works under way went to 0 in two days, their houses level 1 to 2. `--u1test` could
   not run its check (no ready houses in 12 days).
