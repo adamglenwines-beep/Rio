@@ -26,6 +26,9 @@ def main():
         o = obs[n]
         o.location = (i * 0.95 - 1.42, 0.0, 1.4)
     pil = obs.get("ShrinePillar")
+    road = obs.get("ShrineRoadside")
+    if road:
+        road.hide_render = True
     pillar_mode = "--pillar" in sys.argv
     bpy.context.view_layer.update()
     # use the baked contact shading (COLOR_0) in the preview, multiplied into the base colour
@@ -63,6 +66,25 @@ def main():
     cam = C.setup_render_scene(res=(1600, 700) if not quick else (1000, 440), samples=48 if not quick else 16)
     sun = bpy.data.objects["Sun"]
     sun.rotation_euler = (math.radians(55), 0, math.radians(-30))
+    if "--roadside" in sys.argv:
+        for n in NAMES + ["ShrinePillar"]:
+            obs[n].hide_render = True
+        bpy.data.objects["_wall"].hide_render = True
+        road.hide_render = False
+        road.location = (0, 3.0, 0)
+        bpy.context.view_layer.update()
+        bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = (800, 1100) if not quick else (560, 770)
+        for tag, d in (("hero", (-0.6, -1.0, 0.3)), ("front", (0.0, -1.0, 0.08)), ("side", (1.0, -0.2, 0.15)),
+                       ("back", (0.5, 1.0, 0.3)), ("close", (-0.2, -1.0, 0.1))):
+            pts = C._corner_points([road])
+            if tag == "close":
+                pts = [q for q in pts]
+                lo = road.location
+                pts = [lo + Vector(v) for v in ((-0.45, -0.5, 0.8), (0.45, -0.5, 0.8), (-0.45, -0.5, 2.0), (0.45, -0.5, 2.0))]
+            C.aim_and_fit(cam, pts, d, margin=0.05)
+            bpy.context.scene.render.filepath = os.path.join(out, "roadside-%s.jpg" % tag)
+            bpy.ops.render.render(write_still=True)
+        return
     if pillar_mode:
         # the roadside shrine as the game places it: the pillar, a gable shrine on its front at 0.55 m
         for n in NAMES:

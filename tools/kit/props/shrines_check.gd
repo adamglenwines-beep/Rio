@@ -35,8 +35,7 @@ func _init():
 	# the roadside shrine, as households.json lists its props
 	var svc := Node3D.new()
 	root.add_child(svc)
-	Kit.add(svc, "shrine", "ShrinePillar", Transform3D(Basis(), Vector3.ZERO), {})
-	Kit.add(svc, "shrine", "Shrine", Transform3D(Basis(), Vector3(0, 0.55, 0.262)), {})
+	Kit.add(svc, "shrine", "ShrineRoadside", Transform3D(Basis(), Vector3.ZERO), {})
 	# a house wall with the four wall shrines at the height Facade uses
 	var wall := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -54,8 +53,8 @@ func _init():
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.fov = 40
-	var views := {"roadside": [Vector3(1.6, 1.6, 2.6), Vector3(0, 0.9, 0)],
-				  "roadside-far": [Vector3(6, 7, 12), Vector3(0, 0.8, 0)],
+	var views := {"roadside": [Vector3(2.0, 2.2, 3.6), Vector3(0, 1.4, 0)],
+				  "roadside-far": [Vector3(6, 8, 13), Vector3(1.5, 1.2, 0)],
 				  "wall": [Vector3(4.5, 2.1, 4.2), Vector3(4.5, 1.9, 0)]}
 	for k in views:
 		cam.look_at_from_position(views[k][0], views[k][1])

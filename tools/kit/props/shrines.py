@@ -55,7 +55,13 @@ B.MATS.update({
     "ShrFieldOchre":  dict(B.MATS["BldStone"], factor=(0.80, 0.58, 0.36), tile=0.8),
     "ShrFieldGrey":   dict(B.MATS["BldStone"], factor=(0.66, 0.63, 0.57), tile=0.8),
     "ShrFieldDamp":   dict(B.MATS["BldStone"], factor=(0.50, 0.52, 0.36), tile=0.8),
-    "ShrMortar":      dict(_PL, factor=(0.52, 0.46, 0.37), tile=1.0),
+    "ShrSand":        dict(B.MATS["BldStone"], factor=(0.92, 0.72, 0.48), tile=0.8),
+    "ShrSandPale":    dict(B.MATS["BldStone"], factor=(0.96, 0.84, 0.64), tile=0.8),
+    "ShrBrickRed":    dict(c="tex/CotBrick_c.jpg", n="tex/CotBrick_n.jpg", rough=0.9, tile=0.6, src="Bricks094",
+                           factor=(1.0, 0.42, 0.22)),
+    "ShrPlasterCream": dict(_PL, factor=(0.90, 0.80, 0.64), tile=1.2),
+    "ShrFresco":      dict(c="tex/ShrFresco_c.jpg", rough=0.9, tile=1.0, src="painted by shrines.py (fresco)", uv="keep"),
+    "ShrMortar":      dict(_PL, factor=(0.64, 0.56, 0.44), tile=1.0),
     "ShrLimestone":   dict(B.MATS["BldStone"], factor=(0.98, 0.93, 0.82), tile=0.9),
     "ShrBrick":       dict(c="tex/CotBrick_c.jpg", n="tex/CotBrick_n.jpg", rough=0.9, tile=0.75, src="Bricks094"),
     "ShrMarbleGreen": dict(B.MATS["BldMarble"], factor=(0.55, 0.66, 0.58), tile=0.7),
@@ -484,7 +490,7 @@ def face_stone(p, slot, x0, x1, z0, z1, depth, rng, m):
     proud = rng.uniform(-0.006, 0.016)
     tmp = bmesh.new()
     bmesh.ops.create_cube(tmp, size=1.0)
-    if w > 0.2:
+    if w > 0.28:
         bmesh.ops.subdivide_edges(tmp, edges=[e for e in tmp.edges if abs(e.verts[0].co.y - e.verts[1].co.y) < 1e-6 and
                                               e.verts[0].co.y < 0], cuts=1, use_grid_fill=True)
     for v in tmp.verts:
@@ -541,6 +547,259 @@ def course(p, rng, length, z0, z1, m, own_ends, end_depth, lmin=0.13, lmax=0.3):
         first = False
 
 
+def course_range(p, rng, xa0, xb0, z0, z1, m, own_l, own_r, end_depth, lmin=0.16, lmax=0.4, slots=None,
+                 skip=None):
+    """A course of face stones from x = xa0 to xb0 (face coordinates). own_l/own_r: the end stone at that side runs to
+    the corner and is end_depth deep. skip(xmid, zmid) -> True leaves a stone out (the niche, the arch)."""
+    gap = 0.011
+    x = xa0
+    first = True
+    while x < xb0 - 0.03:
+        w = rng.uniform(lmin, lmax)
+        if xb0 - (x + w) < lmin * 0.7:
+            w = xb0 - x
+        last = abs(x + w - xb0) < 1e-6
+        if skip and skip(x + w / 2, (z0 + z1) / 2):
+            x += w
+            first = False
+            continue
+        corner = (first and own_l) or (last and own_r)
+        d = end_depth if corner else rng.uniform(0.09, 0.15)
+        xa = x + (0 if (first and own_l) else gap / 2)
+        xb = x + w - (0 if (last and own_r) else gap / 2)
+        slot = rng.choice(slots) if slots else pick_slot(rng)
+        face_stone(p, slot, xa, xb, z0 + gap / 2, z1 - gap / 2, d, rng, m)
+        x += w
+        first = False
+
+
+def make_fresco(path, w=256, h=256):
+    """Two half-length saints with haloes on an ochre ground, faded and flaking (drawn by this script)."""
+    rng = np.random.default_rng(11)
+    im = Image.new("RGB", (w, h), (176, 140, 96))
+    d = ImageDraw.Draw(im)
+    d.ellipse((-40, -60, w + 40, h + 120), fill=(150, 120, 84))                 # darker round field behind them
+    for cx, robe, mantle in ((84, (120, 40, 34), (150, 54, 40)), (170, (30, 44, 104), (40, 60, 130))):
+        d.ellipse((cx - 30, 40, cx + 30, 100), fill=(206, 170, 92))             # halo
+        d.polygon([(cx - 52, h), (cx - 44, 150), (cx - 20, 118), (cx + 20, 118), (cx + 44, 150), (cx + 52, h)], fill=robe)
+        d.polygon([(cx - 30, 124), (cx + 30, 124), (cx + 40, h), (cx + 6, h), (cx - 14, 150)], fill=mantle)
+        d.ellipse((cx - 17, 56, cx + 17, 98), fill=(210, 166, 128))             # face
+        d.ellipse((cx - 19, 50, cx + 19, 74), fill=(70, 46, 34))                # hair
+        d.line([(cx - 7, 78), (cx - 2, 78)], fill=(80, 50, 40), width=2)
+        d.line([(cx + 2, 78), (cx + 7, 78)], fill=(80, 50, 40), width=2)
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.4))).astype(np.float32)
+    # fade, grain and flaking: patches of bare cream plaster
+    a = a * 0.86 + 30
+    a += rng.normal(0, 7, a.shape[:2])[..., None]
+    yy, xx = np.mgrid[0:h, 0:w]
+    for _ in range(18):
+        cx, cy, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(4, 18)
+        mask = ((xx - cx) ** 2 / (r * rng.uniform(0.5, 1.5)) ** 2 + (yy - cy) ** 2 / r ** 2) < 1
+        a[mask] = a[mask] * 0.25 + np.array([214, 200, 172]) * 0.75
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(path, quality=88)
+
+
+def roadside(rng):
+    """The freestanding roadside shrine (Adam's photo of a Ligurian edicola, 19 Dec): a tall pillar of sandy
+    limestone courses, an arched niche with a red brick arch and brick quoins, a painted niche (two saints above
+    worn blue paint), a small statue, a stone shelf, a plastered panel below, a brick cornice, a low stone gable
+    with brick coping and an iron cross."""
+    from mathutils import Matrix
+    W, D, H = 1.16, 0.78, 2.02          # body width, depth, height to the cornice
+    NX, NZ0, NSP, ND = 0.31, 0.92, 1.52, 0.42     # niche half width, sill, arch spring, depth
+    NTOP = NSP + NX
+    p = BPart("ShrineRoadside")
+    inset = 0.022
+    fy = -D / 2 + inset
+    # mortar core with the niche left open
+    p.box("ShrMortar", (-W / 2 + inset, fy, 0.0), (W / 2 - inset, D / 2 - inset, NZ0))
+    p.box("ShrMortar", (-W / 2 + inset, fy, NZ0), (-NX, D / 2 - inset, H))
+    p.box("ShrMortar", (NX, fy, NZ0), (W / 2 - inset, D / 2 - inset, H))
+    p.box("ShrMortar", (-NX, -D / 2 + ND, NZ0), (NX, D / 2 - inset, H))
+    arch_pts = arc(0.0, NSP, NX, 0.0, PI, 16)
+    prism(p, "ShrMortar", [(NX, NSP), (NX, H), (-NX, H), (-NX, NSP)] + [(x, z) for x, z in arch_pts[1:-1]][::-1],
+          fy, -D / 2 + ND)
+    faces = [(Matrix.Translation((0, -D / 2, 0)), W, True), (Matrix.Translation((0, D / 2, 0)) @ Matrix.Rotation(PI, 4, "Z"), W, False),
+             (Matrix.Translation((W / 2, 0, 0)) @ Matrix.Rotation(PI / 2, 4, "Z"), D, False),
+             (Matrix.Translation((-W / 2, 0, 0)) @ Matrix.Rotation(-PI / 2, 4, "Z"), D, False)]
+    sand = ["ShrSand", "ShrSand", "ShrSandPale", "ShrFieldOchre", "ShrFieldTan"]
+
+    def niche_skip(x, z):
+        if abs(x) < NX + 0.02 and NZ0 - 0.01 < z < NSP:
+            return True
+        return z >= NSP and math.hypot(x, z - NSP) < NX + 0.085            # the brick arch ring takes these
+
+    def quoin(face_i, z):
+        return z > 1.42 and face_i in (0, 2, 3)                           # brick quoins high on the corners
+    def front_cut(z0, z1):
+        """Half width of the opening (niche, or niche plus brick arch) across this course; 0 if none."""
+        if z1 <= NZ0 - 0.005:
+            return 0.0
+        c = 0.0
+        for zz in (z0, z1):
+            if zz < NSP:
+                c = max(c, NX + 0.004)
+            elif zz - NSP < NX + 0.085:
+                c = max(c, math.sqrt((NX + 0.085) ** 2 - (zz - NSP) ** 2) + 0.004)
+        return c
+
+    def run(fi, mt, xa0, xb0, z0, z1, own_l, own_r, end_depth):
+        c = front_cut(z0, z1) if fi == 0 else 0.0
+        if c <= 0.0 or xb0 <= -c or xa0 >= c:
+            course_range(p, rng, xa0, xb0, z0, z1, mt, own_l, own_r, end_depth, slots=sand)
+            return
+        if xa0 < -c - 0.05:
+            course_range(p, rng, xa0, -c, z0, z1, mt, own_l, False, end_depth, slots=sand)
+        if xb0 > c + 0.05:
+            course_range(p, rng, c, xb0, z0, z1, mt, False, own_r, end_depth, slots=sand)
+    z, k = 0.0, 0
+    while z < H - 0.04:
+        h = rng.uniform(0.075, 0.13) if z < 1.4 else rng.uniform(0.07, 0.1)
+        if H - (z + h) < 0.05:
+            h = H - z
+        for fi, (mt, ln, front) in enumerate(faces):
+            long_face = fi < 2
+            own = long_face == (k % 2 == 0)
+            if quoin(fi, z) and not (fi == 1):
+                # red bricks at the two front corners (front face) and the front end of the side faces
+                for side in ((-1, 1) if fi == 0 else ((-1,) if fi == 2 else (1,))):
+                    bl = rng.uniform(0.17, 0.24) if (k % 2 == 0) == long_face else rng.uniform(0.1, 0.13)
+                    if fi == 0:
+                        xa, xb = (-ln / 2, -ln / 2 + bl) if side < 0 else (ln / 2 - bl, ln / 2)
+                    else:
+                        xa, xb = (-ln / 2, -ln / 2 + bl) if fi == 2 else (ln / 2 - bl, ln / 2)
+                    face_stone(p, "ShrBrickRed", xa, xb, z + 0.006, z + h - 0.006, 0.12, rng, mt)
+                inner = 0.25
+                xa0 = -ln / 2 + (inner if fi in (0, 2) else 0)
+                xb0 = ln / 2 - (inner if fi in (0, 3) else 0)
+                run(fi, mt, xa0, xb0, z, z + h, False, False, 0.15)
+            else:
+                run(fi, mt, -ln / 2, ln / 2, z, z + h, own, own, 0.16 if long_face else 0.17)
+        z += h
+        k += 1
+    # the plastered panel on the lower front, flaking at its edges
+    pts = []
+    for i in range(28):
+        t = i / 28
+        if t < 0.25:
+            x, zz = -0.34 + 0.68 * t / 0.25, 0.1
+        elif t < 0.5:
+            x, zz = 0.34, 0.1 + 0.68 * (t - 0.25) / 0.25
+        elif t < 0.75:
+            x, zz = 0.34 - 0.68 * (t - 0.5) / 0.25, 0.78
+        else:
+            x, zz = -0.34, 0.78 - 0.68 * (t - 0.75) / 0.25
+        pts.append((x + rng.uniform(-0.025, 0.025), zz + rng.uniform(-0.025, 0.025)))
+    prism(p, "ShrPlasterCream", pts, -D / 2 - 0.02, -D / 2 + 0.01)
+    for _ in range(9):                                                     # scraps of old plaster on the stones
+        x, zz = rng.uniform(-0.5, 0.5), rng.uniform(0.9, 1.9)
+        if abs(x) < NX + 0.1:
+            continue
+        q = [(x + 0.05 * math.cos(t) * rng.uniform(0.5, 1.4), zz + 0.04 * math.sin(t) * rng.uniform(0.5, 1.4))
+             for t in [2 * PI * i / 8 for i in range(8)]]
+        prism(p, "ShrPlasterCream", q, -D / 2 - 0.019, -D / 2 + 0.005)
+    # old lime plaster behind the stones round the arch (shows where stones are small or missing); the niche stays open
+    R = NX + 0.09
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * (W / 2 - 0.03), sx * R))
+        q = [(xa, NZ0 + 0.2 + rng.uniform(-0.04, 0.06)), (xb, NZ0 + 0.25 + rng.uniform(-0.04, 0.06)), (xb, H - 0.01), (xa, H - 0.01)]
+        prism(p, "ShrPlasterCream", q, -D / 2 + 0.003, -D / 2 + 0.02)
+    top = [(R, NSP), (R, H - 0.01), (-R, H - 0.01), (-R, NSP)] + [(x, z) for x, z in arc(0.0, NSP, R, 0.0, PI, 16)[1:-1]][::-1]
+    prism(p, "ShrPlasterCream", top, -D / 2 + 0.003, -D / 2 + 0.02)
+    # the shelf: a long stone slab across the front, a little proud, with the sill inside
+    slab(p, "ShrSandPale", -0.46, 0.46, -D / 2 - 0.06, NZ0 - 0.07, NZ0, rng, chips=5)
+    p.box("ShrSandPale", (-NX, -D / 2, NZ0 - 0.07), (NX, -D / 2 + ND, NZ0), bevel=0.006)
+    # inside the niche: blue painted plaster on the sides and back, the fresco on the back, cream vault
+    by = -D / 2 + ND
+    p.tone = 1.25
+    p.box("ShrNicheBlue", (-NX, by - 0.012, NZ0), (NX, by, NSP))
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * NX, sx * (NX - 0.012)))
+        p.box("ShrNicheBlue", (xa, -D / 2, NZ0), (xb, by, NSP))
+    p.tone = None
+    rows = []
+    for i in range(13):                                                    # the vault: a half cylinder ending in a flat back
+        a = PI * i / 12
+        rows.append([(NX * math.cos(a) * 0.995, y, NSP + NX * math.sin(a) * 0.995) for y in (-D / 2, by - 0.012)])
+    p.grid("ShrPlasterCream", rows, flip=True)
+    fx0, fx1, fz0, fz1 = -0.2, 0.2, NSP - 0.25, NSP + 0.2
+    q = [(fx0, fz0), (fx1, fz0), (fx1, fz1), (fx0, fz1)]
+    p.add("ShrFresco", [(x, by - 0.0125, z) for x, z in q], [(0, 1, 2, 3)])
+    back_top = [(-NX, NSP)] + arc(0.0, NSP, NX * 0.995, PI, 0.0, 16)[1:-1] + [(NX, NSP)]
+    prism(p, "ShrPlasterCream", back_top, by - 0.012, by)
+    for _ in range(10):                                                    # worn blue: patches of bare plaster
+        x, zz = rng.uniform(-NX + 0.04, NX - 0.04), rng.uniform(NZ0 + 0.05, NSP - 0.28)
+        q = [(x + 0.03 * math.cos(t) * rng.uniform(0.4, 1.6), zz + 0.025 * math.sin(t) * rng.uniform(0.4, 1.6))
+             for t in [2 * PI * i / 9 for i in range(9)]]
+        prism(p, "ShrPlasterBare", q, by - 0.0135, by - 0.011)
+    # the brick arch over the niche
+    ring_o = arc(0.0, NSP, NX + 0.08, 0.0, PI, 13)
+    ring_i = arc(0.0, NSP, NX, PI, 0.0, 13)
+    for i in range(13):
+        p.tone = 1.0 + rng.uniform(-0.12, 0.08)
+        prism(p, "ShrBrickRed", [ring_o[i], ring_o[i + 1], ring_i[12 - i], ring_i[13 - i]], -D / 2 - 0.012, -D / 2 + 0.11)
+    p.tone = None
+    # the cornice: a band of bricks round the top, then a projecting stone course
+    p.box("ShrBrickRed", (-W / 2 - 0.02, -D / 2 - 0.02, H), (W / 2 + 0.02, D / 2 + 0.02, H + 0.06), bevel=0.006)
+    p.box("ShrSandPale", (-W / 2 - 0.07, -D / 2 - 0.07, H + 0.06), (W / 2 + 0.07, D / 2 + 0.07, H + 0.12), bevel=0.012)
+    # the gable: front and back of stone courses in a triangle, a stone roof, brick coping on the rakes and ridge
+    G0, RISE = H + 0.12, 0.46
+    HW = W / 2 + 0.03
+    prism(p, "ShrMortar", [(-HW + 0.02, G0), (HW - 0.02, G0), (0.0, G0 + RISE - 0.03)], -D / 2 + 0.05, D / 2 - 0.05)
+    for mt in (faces[0][0], faces[1][0]):
+        z = G0
+        while z < G0 + RISE - 0.08:
+            h = rng.uniform(0.06, 0.09)
+            half = HW * (1 - (z + h - G0) / RISE) - 0.02
+            if half < 0.08:
+                break
+            course_range(p, rng, -half, half, z, z + h, mt @ Matrix.Translation((0, 0.03, 0)), False, False, 0.12,
+                         lmin=0.1, lmax=0.26, slots=sand)
+            z += h
+    for sx in (-1, 1):
+        e = (sx * (HW + 0.05), G0 - 0.02)
+        r_ = (0.0, G0 + RISE)
+        dx, dz = r_[0] - e[0], r_[1] - e[1]
+        ln = math.hypot(dx, dz)
+        nx, nz = -dz / ln * sx * -1, dx / ln * sx * -1
+        if nz < 0:
+            nx, nz = -nx, -nz
+        pts = [(e[0], e[1]), (r_[0], r_[1]), (r_[0] + nx * 0.05, r_[1] + nz * 0.05), (e[0] + nx * 0.05, e[1] + nz * 0.05)]
+        prism(p, "BldStone", pts, -D / 2 - 0.06, D / 2 + 0.06)
+        n = int(ln / 0.11)
+        for yv in (-D / 2 - 0.06, D / 2 + 0.06 - 0.12):                     # bricks laid along each rake, front and back
+            for j in range(n):
+                t0, t1 = j / n, (j + 1) / n - 0.08 / n
+                a0 = (e[0] + dx * t0 + nx * 0.05, e[1] + dz * t0 + nz * 0.05)
+                a1 = (e[0] + dx * t1 + nx * 0.05, e[1] + dz * t1 + nz * 0.05)
+                q = [a0, a1, (a1[0] + nx * 0.055, a1[1] + nz * 0.055), (a0[0] + nx * 0.055, a0[1] + nz * 0.055)]
+                p.tone = 1.0 + rng.uniform(-0.15, 0.08)
+                prism(p, "ShrBrickRed", q, yv, yv + 0.12)
+        p.tone = None
+    rod(p, "ShrBrickRed", (0.0, -D / 2 - 0.06, G0 + RISE + 0.07), (0.0, D / 2 + 0.06, G0 + RISE + 0.07), 0.045, segs=6)
+    # the iron cross on the front of the ridge, its arms ending in small crosses
+    cz = G0 + RISE + 0.1
+    cy = -D / 2 + 0.02
+    rod(p, "BldIron", (0, cy, cz), (0, cy, cz + 0.34), 0.008, segs=5)
+    rod(p, "BldIron", (-0.12, cy, cz + 0.22), (0.12, cy, cz + 0.22), 0.007, segs=5)
+    for (ax, az, hor) in ((-0.12, 0.22, False), (0.12, 0.22, False), (0.0, 0.34, True)):
+        if hor:
+            rod(p, "BldIron", (-0.03, cy, cz + az), (0.03, cy, cz + az), 0.005, segs=4)
+        else:
+            rod(p, "BldIron", (ax, cy, cz + az - 0.03), (ax, cy, cz + az + 0.03), 0.005, segs=4)
+    for k2 in range(4):                                                    # small rays between the arms
+        a = PI / 4 + k2 * PI / 2
+        rod(p, "BldIron", (0, cy, cz + 0.22), (0.06 * math.cos(a), cy, cz + 0.22 + 0.06 * math.sin(a)), 0.003, segs=3)
+    # in the niche: a small statue on a stone block, flowers, a dark lamp box
+    p.box("ShrSandPale", (-0.06, by - 0.12, NZ0), (0.06, by - 0.02, NZ0 + 0.06), bevel=0.006)
+    madonna(p, 0.0, by - 0.07, NZ0 + 0.06, 0.3, rng, "pray")
+    pot_flowers(p, -0.15, by - 0.1, NZ0, rng, pot="white", flower="ShrFlowerPink", r=0.03, h=0.04, round_pot=True)
+    p.box("BldDark", (0.13, by - 0.13, NZ0), (0.25, by - 0.02, NZ0 + 0.1), bevel=0.008)
+    p.sphere("BldDark", (0.06, 0.055, 0.03), segs=8, rings=4, m=M((0.19, by - 0.075, NZ0 + 0.1)))
+    p.box("ShrSandPale", (0.11, -D / 2 + 0.02, NZ0), (0.27, by - 0.13, NZ0 + 0.06), bevel=0.006)   # a loose stone on the sill
+    return p, (fx0, fx1, fz0, fz1)
+
+
 def pillar(rng):
     from mathutils import Matrix
     p = BPart("ShrinePillar")
@@ -590,6 +849,7 @@ PIECES = [
     ("ShrineArch", "Round-arched stone frame with a mosaic icon, iron cross, pink flowers and a brass oil lamp"),
     ("ShrineMarble", "Green-and-white marble tabernacle, arched pediment, open iron door, standing Madonna, lavender"),
     ("ShrineBrick", "Old brick and rubble niche, carved lintel, mossy sill, praying Madonna, two white pots of flowers"),
+    ("ShrineRoadside", "The freestanding roadside shrine for a basic town: sandy limestone pillar, arched niche with a red brick arch and quoins, painted saints above worn blue, statue, plastered panel, brick cornice, stone gable with brick coping, iron cross. 1.3 x 0.9 m, about 2.95 m to the cross; pivot at the middle of its foot"),
     ("ShrinePillar", "The pillar under a roadside shrine: hand-laid tan and grey stones, recessed mortar, two pale cap slabs, moss low down. 0.8 x 0.5 m, 1.68 m tall; pivot at the middle of its foot"),
 ]
 
@@ -597,6 +857,7 @@ PIECES = [
 def main():
     os.makedirs(B.TEX_OUT, exist_ok=True)
     make_mosaic(MOSAIC)
+    make_fresco(os.path.join(B.TEX_OUT, "ShrFresco_c.jpg"))
     B.register_slots()
     C.clear_scene()
     B.register_slots()
@@ -609,14 +870,17 @@ def main():
             p, rect_ = arch(rng)
         elif name == "ShrineMarble":
             p, rect_ = marble(rng), None
+        elif name == "ShrineRoadside":
+            p, rect_ = roadside(rng)
         elif name == "ShrineBrick":
             p, rect_ = brick(rng), None
         else:
             p, rect_ = pillar(rng), None
         ob = B.finish(p, None, rng, name)
         if rect_:
-            keep_uv(ob, "ShrMosaic", *rect_)
-        B.bake(ob, ground=name == "ShrinePillar", dist=0.12 if name != "ShrinePillar" else 0.06, rays=32)
+            keep_uv(ob, "ShrMosaic" if name == "ShrineArch" else "ShrFresco", *rect_)
+        big = name in ("ShrinePillar", "ShrineRoadside")
+        B.bake(ob, ground=big, dist=0.06 if big else 0.12, rays=32)
         objs.append(ob)
     B.export(objs, OUT)
     ents = {}
@@ -637,7 +901,7 @@ def main():
         "textured_slots": sorted(k for k, v in mats.items() if "c" in v),
         "texture_sources": {k: v["src"] for k, v in mats.items()},
         "material_factors": {k: list(v["factor"]) for k, v in mats.items() if "factor" in v},
-        "new_textures": ["kit/props/buildings/tex/ShrMosaic_c.jpg"],
+        "new_textures": ["kit/props/buildings/tex/ShrMosaic_c.jpg", "kit/props/buildings/tex/ShrFresco_c.jpg"],
         "groups": {GROUP: {"shrines": {"file": os.path.relpath(OUT, C.GODOT).replace(os.sep, "/"),
                                        "file_kb": round(os.path.getsize(OUT) / 1024), "variants": ents,
                                        "description": "Wall shrines", "pivot": "middle of the back, foot of the shelf"}}},

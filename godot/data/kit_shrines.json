@@ -9,10 +9,12 @@
   "BldTimber",
   "BldTimberDark",
   "ShrBrick",
+  "ShrBrickRed",
   "ShrFieldDamp",
   "ShrFieldGrey",
   "ShrFieldOchre",
   "ShrFieldTan",
+  "ShrFresco",
   "ShrLimestone",
   "ShrMarbleGreen",
   "ShrMarbleWhite",
@@ -21,7 +23,10 @@
   "ShrNicheBlue",
   "ShrNicheRose",
   "ShrPlasterBare",
+  "ShrPlasterCream",
   "ShrRust",
+  "ShrSand",
+  "ShrSandPale",
   "ShrStatue"
  ],
  "texture_sources": {
@@ -41,6 +46,11 @@
   "ShrFieldOchre": "rock_face_03",
   "ShrFieldGrey": "rock_face_03",
   "ShrFieldDamp": "rock_face_03",
+  "ShrSand": "rock_face_03",
+  "ShrSandPale": "rock_face_03",
+  "ShrBrickRed": "Bricks094",
+  "ShrPlasterCream": "Plaster003",
+  "ShrFresco": "painted by shrines.py (fresco)",
   "ShrMortar": "Plaster003",
   "ShrLimestone": "rock_face_03",
   "ShrBrick": "Bricks094",
@@ -125,10 +135,30 @@
    0.52,
    0.36
   ],
+  "ShrSand": [
+   0.92,
+   0.72,
+   0.48
+  ],
+  "ShrSandPale": [
+   0.96,
+   0.84,
+   0.64
+  ],
+  "ShrBrickRed": [
+   1.0,
+   0.42,
+   0.22
+  ],
+  "ShrPlasterCream": [
+   0.9,
+   0.8,
+   0.64
+  ],
   "ShrMortar": [
-   0.52,
-   0.46,
-   0.37
+   0.64,
+   0.56,
+   0.44
   ],
   "ShrLimestone": [
    0.98,
@@ -202,13 +232,14 @@
   ]
  },
  "new_textures": [
-  "kit/props/buildings/tex/ShrMosaic_c.jpg"
+  "kit/props/buildings/tex/ShrMosaic_c.jpg",
+  "kit/props/buildings/tex/ShrFresco_c.jpg"
  ],
  "groups": {
   "shrines": {
    "shrines": {
     "file": "kit/props/buildings/shrines.glb",
-    "file_kb": 1749,
+    "file_kb": 3221,
     "variants": {
      "Shrine": {
       "node": "Shrine",
@@ -353,11 +384,55 @@
        "ShrFlowerLilac"
       ]
      },
+     "ShrineRoadside": {
+      "node": "ShrineRoadside",
+      "description": "The freestanding roadside shrine for a basic town: sandy limestone pillar, arched niche with a red brick arch and quoins, painted saints above worn blue, statue, plastered panel, brick cornice, stone gable with brick coping, iron cross. 1.3 x 0.9 m, about 2.95 m to the cross; pivot at the middle of its foot",
+      "size_m": {
+       "w": 1.44,
+       "d": 0.92,
+       "h": 3.06,
+       "min_y": -0.02,
+       "max_y": 3.05,
+       "aabb_godot": {
+        "min": [
+         -0.72,
+         -0.02,
+         -0.46
+        ],
+        "max": [
+         0.72,
+         3.05,
+         0.46
+        ]
+       }
+      },
+      "tris": 20584,
+      "materials": [
+       "ShrMortar",
+       "ShrSand",
+       "ShrFieldTan",
+       "ShrSandPale",
+       "ShrFieldOchre",
+       "ShrBrickRed",
+       "ShrPlasterCream",
+       "ShrNicheBlue",
+       "ShrFresco",
+       "ShrPlasterBare",
+       "BldStone",
+       "BldIron",
+       "ShrStatue",
+       "ShrRobe",
+       "ShrPotWhite",
+       "ShrLeaf",
+       "ShrFlowerPink",
+       "BldDark"
+      ]
+     },
      "ShrinePillar": {
       "node": "ShrinePillar",
       "description": "The pillar under a roadside shrine: hand-laid tan and grey stones, recessed mortar, two pale cap slabs, moss low down. 0.8 x 0.5 m, 1.68 m tall; pivot at the middle of its foot",
       "size_m": {
-       "w": 0.91,
+       "w": 0.9,
        "d": 0.62,
        "h": 1.69,
        "min_y": -0.0,
@@ -375,13 +450,13 @@
         ]
        }
       },
-      "tris": 9076,
+      "tris": 7208,
       "materials": [
        "ShrMortar",
        "ShrFieldDamp",
+       "ShrFieldOchre",
        "ShrFieldTan",
        "ShrFieldGrey",
-       "ShrFieldOchre",
        "ShrLimestone",
        "ShrMoss"
       ]

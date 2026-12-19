@@ -360,21 +360,11 @@
    "props": [
     {
      "kit": "shrine",
-     "node": "ShrinePillar",
+     "node": "ShrineRoadside",
      "at": [
       0,
       0,
       0
-     ],
-     "yaw": 0
-    },
-    {
-     "kit": "shrine",
-     "node": "Shrine",
-     "at": [
-      0,
-      0.55,
-      0.262
      ],
      "yaw": 0
     }
