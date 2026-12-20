@@ -48,6 +48,6 @@ func _init() -> void:
 		ok(absf(float(g.len) - 60.0) < 1.0, "straight to the trees where no lane goes: %.1f m" % float(g.len))
 		var w := Movers.where(g, float(g.start) + float(g.len) / float(g.speed) + 1.0)
 		ok(bool(w.seen) and (w.at as Vector2).distance_to(Vector2(60, 0)) < 1.0, "it stands at the trees while it picks")
-		ok(float(g.end) < Movers.secs(float(Coin.cfg.day.dusk_hour)), "home before dusk: %.0f s" % float(g.end))
+		ok(float(g.end) <= float(Coin.cfg.rent.every_seconds) + 0.01, "home by dawn: %.0f s" % float(g.end))   # v1.290: at the half pace a 60 m way no longer ends before dusk
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
