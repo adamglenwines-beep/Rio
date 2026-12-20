@@ -130,7 +130,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - Town levels keep meaning something: the level 1 floor is the roughest (earth showing between stones), higher levels
     tidier. Claude's pick: one stone set, with the share of earth and the neatness set by level. Say what you did.
   - *Done when* the four views show the same piazza old, in slabs and in cobbles.
-- [ ] **PL4 · Edges and wear.**
+- [x] **PL4 · Edges and wear.** *(done, v1.295. Corners have no rule of their own; weeds are colour in the joints, not plants. Amounts in `piazza_look.json` `wear`.)*
   - Dirt: the floor darkens within about a metre of walls, house fronts and the kerb, and in corners.
   - A paler, smoother worn track from each entrance to the well.
   - Grass and small weeds in the joints near the edges, thinning toward the middle. None on the worn tracks.

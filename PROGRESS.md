@@ -4881,3 +4881,16 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   palest. The slabs are crazy paving (irregular shapes), not squared flagstones. Where two layings meet, a few stones are
   cut short by a neighbour. Level 1 no longer looks like beaten earth with nothing on it: it is earth with stones in it.
 - **Size:** the six new pictures add 1.8 MB: `index.pck` is now 94,736,452 bytes, 90% of the 104,857,600 limit. The next run that adds pictures should first look for old ones to drop.
+
+### v1.295 · Piazza edges and wear (chunk PL4)
+- Dirt and weeds at the edge, worn tracks from each entrance to the well, a ragged edge on piazzas that lie on the
+  ground, loose stones at the wall's foot. Details in `godot/README.md`.
+- **Decided without Adam:** an entrance is where a lane crosses or ends at the piazza's edge, plus the flight of steps;
+  the weeds are colour in the joints, not separate plants; the ragged edge reaches 45 cm out; no ragged edge on a
+  levelled piazza (its kerb is its edge).
+- **Not done from the plan's list:** "in corners" has no rule of its own: a corner gets the same dirt as any edge.
+  Dirt follows the piazza's edge only, so a house standing well inside the edge line gets no dirt at its own wall.
+- **What got worse:** on a level 1 piazza the outer metre is nearly all earth, so the ragged stones hardly show there
+  (they show from level 2 up). The worn track is drawn as a straight band with a wander; where two meet at the well
+  they make a pale patch. Loose stones are small and easy to miss from the normal camera.
+- The pictures of the piazza lying on the ground were made by switching levelling off in a town whose ground was already cut level: the grey and blue patch behind the well is that test's leftover, not the game.

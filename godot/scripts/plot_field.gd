@@ -7462,18 +7462,86 @@ func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial:
 
 ## PL3: the piazza's floor: the new slabs or cobbles (data/piazza_look.json floors) when the new
 ## stonework is on, the old picture otherwise. kind "cobbles" = the step treads.
-func _floor_mat(lvl: int, apron: bool, kind := "", tread := false) -> ShaderMaterial:
+func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary = {}) -> ShaderMaterial:
 	StoneWall.ready()
 	if not StoneWall.on:
 		return _paving_mat(lvl, apron)
 	var k := kind if kind != "" else StoneWall.floor_kind
+	var own: bool = StoneWall.wear_on and not tread and not s.is_empty()   # PL4: a floor with worn tracks is that piazza's own
 	var key := "floor_%d_%s%s" % [lvl, k, "_t" if tread else ""]
+	if own:
+		key += "_%d" % hash([snappedf(s.at.x, 0.01), snappedf(s.at.y, 0.01)])
 	if not mats.has(key):
 		var m := StoneWall.floor_material(lvl, k, tread)
 		if paving_hook.is_valid():
 			paving_hook.call(m)
 		mats[key] = m
+	if own:
+		floor_worn[key] = s
+		_floor_tracks(mats[key], s)
 	return mats[key]
+
+
+var floor_worn := {}                        # PL4: floor material key -> the piazza it belongs to (its worn tracks follow the lanes)
+
+
+## PL4: where people come onto a piazza: the head of its flight of steps and every place a lane crosses
+## or ends at its edge. For the worn tracks; drawing only.
+func piazza_gates(s: Dictionary) -> Array:
+	var at: Vector2 = s.at
+	var out := []
+	var fi := services.find(s)
+	if pad_flights.has(fi):
+		out.append(pad_flights[fi].top)
+	var found := []
+	for p in plots.paths:
+		var pts: Array = p.pts
+		var n := pts.size()
+		for i in n:
+			var a: Vector2 = pts[i]
+			var ina := Towns.on_piazza(at, a)
+			if i + 1 < n or (bool(p.closed) and n > 2):
+				var b: Vector2 = pts[(i + 1) % n]
+				if ina != Towns.on_piazza(at, b):
+					var lo := a if ina else b                   # lo is on the piazza, hi is off it
+					var hi := b if ina else a
+					for it in 10:
+						var mid := (lo + hi) * 0.5
+						if Towns.on_piazza(at, mid):
+							lo = mid
+						else:
+							hi = mid
+					found.append(lo)
+			if (i == 0 or i == n - 1) and not bool(p.closed) and not ina and Towns.on_piazza(at, a, 1.5):
+				found.append(a)
+	for g in found:
+		var near := false
+		for o in out:
+			if (o as Vector2).distance_to(g) < 2.0:
+				near = true
+		if not near:
+			out.append(g)
+	return out.slice(0, int(StoneWall.cfg.wear.tracks_most))
+
+
+func _floor_tracks(m: ShaderMaterial, s: Dictionary) -> void:
+	var arr := PackedVector4Array()
+	var at: Vector2 = s.at
+	for g in piazza_gates(s):
+		arr.append(Vector4(g.x, g.y, at.x, at.y))
+	m.set_shader_parameter("track_n", arr.size())
+	while arr.size() < 6:
+		arr.append(Vector4.ZERO)
+	m.set_shader_parameter("tracks", arr)
+
+
+## PL4: lanes changed: every piazza's worn tracks follow them.
+func floor_tracks_refresh() -> void:
+	for key in floor_worn.keys():
+		if services.has(floor_worn[key]) and mats.has(key):
+			_floor_tracks(mats[key], floor_worn[key])
+		else:
+			floor_worn.erase(key)
 
 
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
@@ -7636,6 +7704,25 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			bot.append(rim_g[k] - 0.4)
 			top.append(y + 0.05)
 		sw.wall(line, bot, top, 1.0, tint, false)
+	if StoneWall.wear_on:                                       # PL4: a few loose stones at the wall's foot
+		var LS: Dictionary = StoneWall.cfg.wear.loose
+		var lrng := RandomNumberGenerator.new()
+		lrng.seed = hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01), 43])
+		var li := 0
+		for k in n:
+			if rim_kind[k] != 1:
+				continue
+			var a: Vector2 = rim_pt[k]
+			var b: Vector2 = rim_pt[(k + 1) % n]
+			var want := a.distance_to(b) * float(LS.wall_per_m)
+			var cnt := int(want) + (1 if lrng.randf() < want - int(want) else 0)
+			for c in cnt:
+				var p := a.lerp(b, lrng.randf())
+				p += (p - at).normalized() * lrng.randf_range(0.25, float(LS.wall_out))
+				var size := lrng.randf_range(float(LS.size[0]), float(LS.size[1]))
+				li += 1
+				if not skip.call(p - (p - at).normalized() * 0.5) and absf(height_raw(p.x, p.y) - rim_g[k]) < 0.6:
+					sw.loose(Vector3(p.x, height_raw(p.x, p.y), p.y), size, tint, li)
 	for run in runs.call(func(kd: int) -> bool: return kd != 2):     # the kerb: cap stones wherever no wall stands up
 		var line := PackedVector2Array()
 		var top := PackedFloat32Array()
@@ -7832,6 +7919,31 @@ func _cut_pads() -> void:
 var _pad_cells := {}
 
 
+## PL4: a few small loose stones along the ragged edge of a piazza that lies on the ground.
+func _edge_stones(s: Dictionary, root: Node3D, r_out: float, skm: float) -> void:
+	var L: Dictionary = StoneWall.cfg.wear.loose
+	var at: Vector2 = s.at
+	var seed_ := hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01), 41])
+	var sw := StoneWall.new(seed_)
+	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var gates := piazza_gates(s)
+	var shaped := not Towns.shape_of(at).is_empty()
+	for i in int(TAU * r_out * float(L.edge_per_m)):
+		var a := rng.randf() * TAU
+		var rr := Towns.rim(at, a) if shaped else r_out
+		var p := at + Vector2(cos(a), sin(a)) * (rr + rng.randf_range(0.0, skm + 0.3))
+		var size := rng.randf_range(float(L.size[0]), float(L.size[1]))
+		var near := false
+		for g in gates:
+			if (g as Vector2).distance_to(p) < float(L.gap):
+				near = true
+		if not near:
+			sw.loose(Vector3(p.x, height(p.x, p.y) if hill else 0.0, p.y), size, tint, i)
+	sw.commit(root, root.position)
+
+
 ## A town's well at its look, and the piazza laid on the ground round it (W1).
 func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> void:
 	var L: Dictionary = Towns.cfg.levels[lvl - 1]
@@ -7870,10 +7982,44 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 		if j == rings and not padded:
 			y -= 0.08                                           # the rim tucks into the ground (issue 1: not on a levelled piazza, where there is no ground under it)
 		return Vector3(p.x, y, p.y) - root.position
-	for j in rings:
-		for k in segs:
-			var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
-			pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
+	StoneWall.ready()
+	var worn: bool = StoneWall.on and StoneWall.wear_on         # PL4: dirt and weeds at the edge, and a ragged strip past it
+	if worn:
+		var W: Dictionary = StoneWall.cfg.wear
+		var em := float(W.edge_m)
+		var skm := 0.0 if padded else float(W.skirt_m)          # a levelled piazza ends at its kerb
+		segs = 64
+		var wp := func(k: int, j: int) -> Array:                # a point of the floor, and [how near the edge, how far across the strip]
+			var a := TAU * (k % segs) / segs
+			var rr := Towns.rim(at, a) if not Towns.shape_of(at).is_empty() else r_out
+			var r := lerpf(r_in, maxf(r_in, rr - em), float(mini(j, rings)) / rings)
+			var uv := Vector2.ZERO
+			if j == rings + 1:
+				r = maxf(r_in, rr - em * 0.45)
+				uv = Vector2(0.55, 0.0)
+			elif j == rings + 2:
+				r = rr
+				uv = Vector2(1.0, 0.0)
+			elif j == rings + 3:
+				r = rr + skm
+				uv = Vector2(1.0, 1.0)
+			var p := at + Vector2(cos(a), sin(a)) * r
+			var lift := 0.0 if j == 0 else (0.02 if j == rings + 3 else 0.065)
+			return [Vector3(p.x, (height(p.x, p.y) if hill else 0.0) + lift, p.y) - root.position, uv]
+		for j in rings + (3 if skm > 0.0 else 2):
+			for k in segs:
+				var q1: Array = wp.call(k, j + 1)
+				var q2: Array = wp.call(k + 1, j + 1)
+				var q3: Array = wp.call(k + 1, j)
+				var q4: Array = wp.call(k, j)
+				pm.quad("piazza", q1[0], q2[0], q3[0], q4[0], Vector3.UP, Color.WHITE, [q1[1], q2[1], q3[1], q4[1]])
+		if skm > 0.0:
+			_edge_stones(s, root, r_out, skm)
+	else:
+		for j in rings:
+			for k in segs:
+				var shade := Color(1, 1, 1) if j < rings - 1 else Color(0.86, 0.84, 0.80)
+				pm.quad("piazza", pt.call(k, j + 1), pt.call(k + 1, j + 1), pt.call(k + 1, j), pt.call(k, j), Vector3.UP, shade)
 	if s.has("pad_y") and Levelling.on and hill:
 		if not piazza_model(s).is_empty():
 			_draw_piazza_model(root, s, lvl)
@@ -7881,7 +8027,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			_draw_pad(pm, s, root.position, root)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
+	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 
@@ -11051,6 +11197,7 @@ func _draw_lanes() -> void:
 	for k in lane_mats:
 		lm["lane_%d" % k] = lane_mats[k]
 	lanes_mi.mesh = mb.commit(lm)
+	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
 
 
 func _draw_yards() -> void:

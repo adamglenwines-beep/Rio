@@ -34,10 +34,25 @@ uniform float punch = 0.6;             // how strongly the picture's light and d
 uniform float keep_far = 0.5;          // how much of the pattern is still drawn far away
 uniform float second = 1.0;            // 1 = the second, turned laying is mixed in (hides the repeat); 0 = one laying
 
+// PL4, edges and wear (wear = 1 turns it on; the mesh says how near the edge each point is)
+uniform float wear = 0.0;
+uniform float dirt = 0.3;              // how much darker the floor is at its edge
+uniform float edge_earth = 0.15;       // extra earth at the edge
+uniform float weeds = 0.6;             // how much green grows in the joints at the edge
+uniform vec3 weed_col : source_color = vec3(0.36, 0.42, 0.2);
+uniform vec4 tracks[6];                // worn tracks: from an entrance (x, z) to the well (x, z)
+uniform int track_n = 0;
+uniform float track_w = 1.1;           // half the width of a worn track, metres
+uniform float track_light = 0.12;      // how much paler a worn track is
+uniform float track_smooth = 0.5;      // how far a track's stones are worn toward one even colour
+uniform float skirt_gap = 2.0;         // no ragged edge within this many metres of an entrance
+
 varying vec3 wpos;
+varying vec2 edge_uv;                  // x: 0 a metre or more inside, 1 at the edge; y: 0 on the floor, 0 to 1 across the ragged strip outside it
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	edge_uv = UV;
 }
 
 
@@ -115,16 +130,55 @@ void fragment() {
 	vec3 hue = (c / max(lc, 0.004)) / (tex_mean / lm);
 	vec3 tex = tint * pow(clamp(lc / lm, 0.25, 1.7), punch) * mix(vec3(1.0), hue, hue_keep) * tone * vec3(1.0 + drift, 1.0, 1.0 - drift);
 	tex *= mix(1.0, joint_dark, m.b * detail);
+	// PL4: how near the edge, how worn by feet, and the ragged strip outside the edge
+	float ed = 0.0;
+	float tr = 0.0;
+	float strip = 0.0;
+	float wn = 0.5;
+	if (wear > 0.5) {
+		wn = texture(noise_tex, wpos.xz * 0.11 + vec2(0.71, 0.23)).g;
+		vec2 q = wpos.xz + (texture(noise_tex, wpos.xz * 0.05).rb - 0.5) * 1.0;      // tracks wander a little
+		float gate = 1000.0;
+		for (int i = 0; i < track_n; i++) {
+			vec2 a = tracks[i].xy;
+			vec2 ab = tracks[i].zw - a;
+			float t = clamp(dot(q - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+			tr = max(tr, 1.0 - smoothstep(track_w * 0.35, track_w, length(q - a - ab * t)));
+			gate = min(gate, length(wpos.xz - a));
+		}
+		ed = clamp(edge_uv.x + (wn - 0.5) * 0.7 * step(0.001, edge_uv.x), 0.0, 1.0);
+		ed = ed * ed * (1.0 - tr);
+		float sk = edge_uv.y;
+		if (sk > 0.001) {
+			if (gate < skirt_gap) {
+				discard;                                          // a lane comes in here: the floor ends on its line
+			}
+			// the outermost stones lie whole or cut short over the ground; between and beyond them a strip of earth that frays out
+			bool stone_here = m.b < 0.5 && id * 0.9 + 0.1 > sk;
+			if (!stone_here) {
+				if (wn * 0.8 + 0.1 < sk) {
+					discard;
+				}
+				strip = 1.0;
+			}
+			ed = 1.0;
+		}
+	}
 	// earth in the joints, and over the lower stones when there is more of it
 	float e_noise = texture(noise_tex, wpos.xz * 0.09).b;
-	float lvl = earth * (0.6 + 0.8 * e_noise);
+	float earth_here = (earth + ed * edge_earth) * (1.0 - 0.7 * tr);
+	float lvl = earth_here * (0.6 + 0.8 * e_noise);
 	float e_low = smoothstep(lvl + 0.06, lvl - 0.06, m.r);                       // over the lower stones
-	float jt = 1.0 - earth * 2.2;
+	float jt = 1.0 - earth_here * 2.2;
 	float e_joint = smoothstep(jt, jt + 0.25, m.b);                              // filling the joints
 	float e_gone = step(m.g, earth * 0.45) * smoothstep(0.35, 0.6, e_noise) * (1.0 - m.b);   // a stone missing here and there
-	float e = max(max(e_low, e_joint), e_gone);
+	float e = max(max(max(e_low, e_joint), e_gone * (1.0 - tr)), strip);
 	vec3 soil = earth_col * (0.85 + 0.3 * texture(noise_tex, wpos.xz * 0.9).r);
-	tex = mix(tex, soil, e * step(0.001, earth));
+	tex = mix(tex, tint * (1.0 + track_light), tr * track_smooth);                  // feet wear the stones pale and even
+	tex *= 1.0 - dirt * ed;                                                         // dirt gathers at the edge
+	tex = mix(tex, soil, e * step(0.001, earth_here));
+	float grow = ed * weeds * smoothstep(0.3, 0.6, texture(noise_tex, wpos.xz * 0.37 + vec2(0.3, 0.8)).r) * max(max(m.b, e), strip * 0.6);
+	tex = mix(tex, weed_col * (0.7 + 0.6 * wn), clamp(grow, 0.0, 1.0));
 	vec3 col = mix(calm_col, tex, clamp(contrast * mix(keep_far, 1.0, detail), 0.0, 1.0));
 	// broad, soft patches: worn paths, damp, sun-bleached areas
 	float b1 = texture(noise_tex, wpos.xz * 0.013).r;
@@ -134,7 +188,7 @@ void fragment() {
 	col *= mix(1.0, COLOR.r, vertex_shade);
 	ALBEDO = col;
 	NORMAL_MAP = mix(nm, vec3(0.5, 0.5, 1.0), e * 0.8);
-	NORMAL_MAP_DEPTH = bump * (0.35 + 0.65 * detail);
+	NORMAL_MAP_DEPTH = bump * (0.35 + 0.65 * detail) * (1.0 - 0.5 * tr);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.3;
 }

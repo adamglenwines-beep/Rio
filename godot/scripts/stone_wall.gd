@@ -27,6 +27,7 @@ var _run := 0
 var count := 0
 
 
+static var wear_on := true                       # PL4: edges and wear on the floor (piazza_look.json wear; --nopiazzawear)
 static var floor_kind := "slabs"                 # PL3: the piazza's floor, slabs or cobbles (piazza_look.json floors)
 
 
@@ -59,6 +60,11 @@ static func floor_material(lvl: int, kind := "", tread := false) -> ShaderMateri
 	m.set_shader_parameter("earth", float(L.earth) * (float(F.tread_earth) if tread else 1.0))
 	m.set_shader_parameter("earth_col", Color(F.earth_col[0], F.earth_col[1], F.earth_col[2]))
 	m.set_shader_parameter("vertex_shade", 1.0)
+	var W: Dictionary = cfg.wear
+	m.set_shader_parameter("wear", 1.0 if wear_on and not tread else 0.0)
+	for k in ["dirt", "edge_earth", "weeds", "track_w", "track_light", "track_smooth", "skirt_gap"]:
+		m.set_shader_parameter(k, float(W[k]))
+	m.set_shader_parameter("weed_col", Color(W.weed_col[0], W.weed_col[1], W.weed_col[2]))
 	return m
 
 
@@ -69,9 +75,12 @@ static func ready() -> void:
 	on = bool(cfg.get("on", true))
 	style = str(cfg.wall.style)
 	floor_kind = str(cfg.get("floor", "slabs"))
+	wear_on = bool(cfg.wear.on)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--floor=") and cfg.floors.has(a.trim_prefix("--floor=")):
 			floor_kind = a.trim_prefix("--floor=")
+		if a == "--nopiazzawear":
+			wear_on = false
 		if a == "--oldpiazza":
 			on = false
 		if a.begins_with("--wallstyle=") and cfg.wall.styles.has(a.trim_prefix("--wallstyle=")):
@@ -219,6 +228,16 @@ func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, 
 	(_col[si] as Array).append(col)
 	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))
 	count += 1
+
+
+## PL4: one small loose stone lying on the ground at `at`, about `size` metres across.
+func loose(at: Vector3, size: float, tint_: Color, key: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed, key, 7717])
+	var a := rng.randf() * TAU
+	var b := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3))
+	var sz := Vector3(size * rng.randf_range(1.0, 1.6), size * rng.randf_range(0.45, 0.75), size * rng.randf_range(0.8, 1.2))
+	_put(rng, at + Vector3(0, sz.y * 0.3, 0), b.x, b.y, b.z, sz, _colour(rng, tint_), 0.0)
 
 
 func _colour(rng: RandomNumberGenerator, tint_: Color, light := 1.0) -> Color:

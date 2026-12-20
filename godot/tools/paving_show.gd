@@ -2,7 +2,7 @@ extends SceneTree
 ## Piazza look run, PL3: a quick look at the piazza floors without the game. Five strips, town levels 1 to 5
 ## from left to right; the near half is slabs and the far half cobbles (or one floor with --floor=<name>).
 ## Under xvfb:
-##   godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility -s tools/paving_show.gd -- <out.png> [--high] [--floor=cobbles]
+##   godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility -s tools/paving_show.gd -- <out.png> [--high] [--floor=cobbles] [--edge]
 func _initialize() -> void:
 	var root3 := Node3D.new()
 	get_root().add_child(root3)
@@ -25,20 +25,54 @@ func _initialize() -> void:
 	for a in args:
 		if a.begins_with("--floor="):
 			only = a.trim_prefix("--floor=")
+	var edge := args.has("--edge")                           # PL4: each strip's near end is a piazza's edge: dirt, weeds, the ragged strip; a worn track runs up the middle
 	for lvl in range(1, 6):
 		for half in 2:
+			if edge and half == 1:
+				continue
 			var mi := MeshInstance3D.new()
-			var pl := PlaneMesh.new()
-			pl.size = Vector2(7.6, 20.0)
-			mi.mesh = pl
-			mi.position = Vector3((lvl - 3) * 8.0, 0.0, half * 20.0)
-			mi.material_override = StoneWall.floor_material(lvl, only if only != "" else ("slabs" if half == 0 else "cobbles"))
-			(mi.material_override as ShaderMaterial).set_shader_parameter("vertex_shade", 0.0)
+			var x0 := (lvl - 3) * 8.0 - 3.8
+			var mat := StoneWall.floor_material(lvl, only if only != "" else ("slabs" if half == 0 else "cobbles"))
+			mat.set_shader_parameter("vertex_shade", 0.0)
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var W: Dictionary = StoneWall.cfg.wear
+			var z0 := -10.0 + half * 20.0
+			var rows := [[z0 + 20.0, Vector2.ZERO], [z0 + float(W.edge_m), Vector2.ZERO], [z0, Vector2(1, 0)], [z0 - float(W.skirt_m), Vector2(1, 1)]] if edge else [[z0 + 20.0, Vector2.ZERO], [z0, Vector2.ZERO]]
+			for i in rows.size() - 1:
+				var a: Array = rows[i]
+				var b: Array = rows[i + 1]
+				for v in [[x0, a], [x0 + 7.6, b], [x0 + 7.6, a], [x0, a], [x0, b], [x0 + 7.6, b]]:
+					st.set_normal(Vector3.UP)
+					st.set_uv(v[1][1])
+					st.add_vertex(Vector3(v[0], 0.0, v[1][0]))
+			mi.mesh = st.commit()
+			if edge:
+				mat.set_shader_parameter("wear", 1.0)
+				mat.set_shader_parameter("track_n", 1)
+				var tr := PackedVector4Array([Vector4(x0 + 3.8, 30.0, x0 + 3.8, -4.0)])
+				tr.resize(6)
+				mat.set_shader_parameter("tracks", tr)
+			else:
+				mat.set_shader_parameter("wear", 0.0)
+			mi.material_override = mat
 			root3.add_child(mi)
+	var gr := MeshInstance3D.new()                           # the ground the ragged edge lies on
+	var gp := PlaneMesh.new()
+	gp.size = Vector2(80, 80)
+	gr.mesh = gp
+	gr.position.y = -0.03
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(0.45, 0.47, 0.3)
+	gr.material_override = gm
+	if edge:
+		root3.add_child(gr)
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	root3.add_child(cam)
-	if args.has("--high"):
+	if edge:
+		cam.look_at_from_position(Vector3(0.0, 7.0, -19.0), Vector3(0.0, 0.0, -6.0))
+	elif args.has("--high"):
 		cam.look_at_from_position(Vector3(0.0, 70.0, -50.0), Vector3(0.0, 0.0, 8.0))
 	else:
 		cam.look_at_from_position(Vector3(0.0, 9.0, -22.0), Vector3(0.0, 0.0, 2.0))

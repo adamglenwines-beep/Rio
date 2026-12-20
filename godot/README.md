@@ -4961,6 +4961,26 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.295 · Piazza edges and wear (20 Dec 2026; piazza look plan, chunk PL4)
+- **Dirt at the edge:** within about 1.3 m of the piazza's edge (its kerb, its walls and the house fronts that stand on
+  it) the floor is darker, with more earth in the joints.
+- **Worn tracks:** a paler, smoother track about 2 m wide runs from each entrance to the well. Entrances are the head of
+  the flight of steps and every place a lane crosses or ends at the piazza's edge (`piazza_gates`), six at most. The
+  tracks follow the lanes as they are drawn and wander a little.
+- **Weeds:** green in the joints near the edge, thinning toward the middle, none on the tracks.
+- **A ragged edge on a piazza that lies on the ground:** the drawing reaches 45 cm past the rules' edge. The outermost
+  stones lie whole or cut short over the ground, with a strip of earth and weeds between and beyond them that frays out,
+  and a few small loose stones. Within 2.2 m of an entrance the floor ends on a clean line so a lane meets it. A
+  levelled piazza ends at its kerb as before. **Only the drawing moves:** the edge that houses, lanes and stalls use is
+  untouched, and the drawing only ever reaches further out, never in, so no house wall can show a gap.
+- **Loose stones at the foot of the retaining wall:** about seven for every ten metres of wall, 8 to 26 cm across, the
+  same stones as the wall.
+- All by rule from the piazza's own place (the same every time it is drawn; `--piazzacheck` passes), on every piazza and
+  piazzetta, with the amounts in `data/piazza_look.json` `wear`. Flag `--nopiazzawear` draws the floor as v1.294.
+  **Piazza stonework: old** still draws the old piazza exactly.
+- `tools/paving_show.gd --edge` shows the edge and a track on all five town levels in two seconds.
+- Pictures: `docs/progress/piazza-look/pl4/` (before and after in the four views, levelled and lying on the ground).
+
 ## v1.294 · Piazza floors of slabs or cobbles (20 Dec 2026; piazza look plan, chunk PL3)
 - **Why the old floor read as flat (found first, as the plan asked).** Four causes together, none of them the bump
   pictures being missing: (1) the floor's shader pulled the picture toward one even "calm" colour, a fifth of the way
