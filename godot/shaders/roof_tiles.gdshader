@@ -14,7 +14,10 @@ uniform vec3 mid : source_color = vec3(0.69, 0.465, 0.36);
 uniform vec3 pale : source_color = vec3(0.76, 0.575, 0.465);
 uniform vec3 cream : source_color = vec3(0.82, 0.685, 0.58);
 uniform float gain = 1.0;
-uniform float house_vary = 0.0;   // v1.282: how much whole roofs differ (0 = as before): some darker, some paler, some greyed with age
+uniform float house_vary = 0.0;
+// v1.284: one roof colour for each island: (x, z, radius, how grey 0..1) for up to 8 islands; every roof inside is greyed alike
+uniform vec4 isle_roof[8];
+uniform int isle_n = 0;   // v1.282: how much whole roofs differ (0 = as before): some darker, some paler, some greyed with age
 varying vec3 wpos;
 varying flat float hs;
 
@@ -72,6 +75,12 @@ void fragment() {
 		col *= mix(1.0, mix(0.74, 1.14, house), house_vary);
 		vec3 grey = vec3(dot(col, vec3(0.34, 0.36, 0.30))) * vec3(1.0, 0.97, 0.93);
 		col = mix(col, grey, house_vary * 0.75 * smoothstep(0.55, 0.95, h2));
+	}
+	for (int ii = 0; ii < isle_n; ii++) {
+		if (isle_roof[ii].w > 0.0 && distance(wpos.xz, isle_roof[ii].xy) < isle_roof[ii].z) {
+			vec3 g2 = vec3(dot(col, vec3(0.34, 0.36, 0.30))) * vec3(1.0, 0.97, 0.93);
+			col = mix(col, g2, isle_roof[ii].w);
+		}
 	}
 	float ao = 1.0;
 	if (!is_cap) {

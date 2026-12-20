@@ -144,6 +144,7 @@ static func material(k: int) -> ShaderMaterial:
 				hv = float(a.trim_prefix("--roofvary="))
 		m.set_shader_parameter("house_vary", hv)
 		_mat[k] = m
+		set_islands()
 		set_colours([])
 	return _mat[k]
 
@@ -162,6 +163,26 @@ static func pale_of(c: Color) -> Color:
 		return c
 	var P: Dictionary = cfg.get("pale", {})
 	return Color.from_hsv(c.h, c.s * float(P.get("less_colour", 0.86)), minf(1.0, c.v + float(P.get("lighter", 0.045))))
+
+
+## v1.284 (Adam, 20 Dec 2026): towns on different islands may have different roofs, but every roof in a town alike.
+## data/roofs.json by_island: how grey each island's clay roofs are (0 = the orange clay, 1 = the grey). Called again
+## when the islands are known.
+static func set_islands() -> void:
+	var B: Dictionary = cfg.get("by_island", {})
+	var list: Array = []
+	if bool(B.get("on", false)) and not OS.get_cmdline_user_args().has("--oneroof"):
+		for S in Island.isles:
+			var g := float(B.get("grey", {}).get(str(S.name), 0.0)) * float(B.get("amount", 0.75))
+			var hf: Vector2 = S.half if S.half is Vector2 else Vector2(float(S.half), float(S.half))
+			if g > 0.0 and list.size() < 8:
+				list.append(Vector4(S.at.x, S.at.y, hf.length() * float(B.get("reach", 1.2)), g))
+	var n := list.size()
+	while list.size() < 8:
+		list.append(Vector4.ZERO)
+	for m in _mat.values():
+		(m as ShaderMaterial).set_shader_parameter("isle_roof", list)
+		(m as ShaderMaterial).set_shader_parameter("isle_n", n)
 
 
 static var last_three := []
@@ -187,6 +208,7 @@ static func set_colours(three: Array) -> void:
 		for i in mini(5, five.size()):
 			var c: Array = five[i]
 			(m as ShaderMaterial).set_shader_parameter(names[i], Color(minf(c[0] * k.x, 1.0), minf(c[1] * k.y, 1.0), minf(c[2] * k.z, 1.0)))
+	set_islands()
 
 
 ## True while a roof is being drawn the new way and `rmat` is clay.

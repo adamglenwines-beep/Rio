@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.283 · Roofs one colour again"
+const VERSION := "v1.284 · A roof colour for each island"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -12501,6 +12501,9 @@ func _look_tour() -> void:
 	for t in Towns.ids():
 		if Play.families(int(t)) > Play.families(tid):
 			tid = int(t)
+	for a0 in OS.get_cmdline_user_args():                    # --looktown=<n>: the n-th town instead of the biggest
+		if a0.begins_with("--looktown="):
+			tid = int(Towns.ids()[clampi(int(a0.trim_prefix("--looktown=")), 0, Towns.ids().size() - 1)])
 	var at: Vector2 = Towns.book(tid).at
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var nf := float(Coin.cfg.day.night_from)

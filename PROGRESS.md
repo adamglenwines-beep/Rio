@@ -4799,3 +4799,6 @@ on their plots (before) about 30 ms.
 
 ## v1.283 · Roofs one colour again (chat session on Adam's PC, 20 Dec 2026)
 - Adam asked for the roofs as before: `house_vary` back to 0. The house card run (`claude/house-card-plan.md`) starts after this commit, tagged `before-house-card`.
+
+## v1.284 · A roof colour for each island (chat session on Adam's PC, 20 Dec 2026)
+- One roof colour per island (Palmaria and Gorgona grey, Claude's pick). Not done: the model roofs of placed buildings still clay on a grey island.

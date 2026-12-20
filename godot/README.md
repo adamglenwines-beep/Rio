@@ -4961,6 +4961,14 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.284 · A roof colour for each island (20 Dec 2026; Adam: "towns on different islands can have different roof colour, but uniform ... not a mix in the same town")
+
+`data/roofs.json` `by_island`: every tiled house roof on an island is the same, and islands differ. Capraia and
+Giannutri keep the orange clay; Palmaria and Gorgona are grey (Claude's pick which; `grey` per island, `amount` how
+grey). Placed buildings' model roofs (church, stables, store house) keep the clay colour for now. Flag `--oneroof` =
+every island orange. Checked on Adam's save: Porto Vecchio and Cala del Ceppo orange, Terrizzo (Palmaria) all grey
+(`docs/progress/cleaner-softer-town/grey-roofs-terrizzo.png`). `--looktown=<n>` points the look-round tool at the n-th town.
+
 ## v1.283 · Roofs one colour again (20 Dec 2026; Adam: "go back to the prior roof view - with all the same colour")
 
 `data/roofs.json` `house_vary` is 0 again: every clay roof has the same colours, as up to v1.281. The switch stays
