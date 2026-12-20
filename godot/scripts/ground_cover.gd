@@ -66,8 +66,13 @@ func add_button(box: Control) -> void:
 
 ## Work everything out again from the town as it stands.
 func rebuild() -> void:
-	var t0 := Time.get_ticks_msec()
 	_paint_wear()
+	replant()
+
+
+## The second half of rebuild(): the plants, once the trodden ground is known.
+func replant() -> void:
+	var t0 := Time.get_ticks_msec()
 	if on:
 		_scatter()
 	else:

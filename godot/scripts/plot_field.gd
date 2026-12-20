@@ -287,7 +287,12 @@ func _ready() -> void:
 
 ## `replan` false: the lanes have not changed, only how far the town has grown, so the plan
 ## is kept and only what stands on it is worked out again.
-func refresh(replan := true) -> void:
+## `by_parts` (v1.278, a road finished by the player): planning, the walking distances and the families' day each in a
+## picture of their own, so the game never stands still for all of them together. The town stays as it was until then.
+var _owed := false                        # a new plan whose later parts (shores, courtyards) have not been worked out yet
+func refresh(replan := true, by_parts := false) -> void:
+	by_parts = by_parts and spread and _frames_up > 5
+	var houses_was: Array = plots.houses
 	_drop_steps()                                           # (drawing still waiting from the last one is out of date: this one does it)
 	var _fz := Time.get_ticks_usec()                        # plan Q1: the freeze log's parts
 	sync_pads()
@@ -328,6 +333,8 @@ func refresh(replan := true) -> void:
 			follow_plots(mv)
 			if not SaveGame.pending.is_empty():
 				SaveGame.moved = mv
+	_owed = _owed or _replanned
+	_replanned = _owed
 	if Play.on:
 		Play.fix_plots(_planned)                                # R1: every approved plot is stored from now on (an old save's, after its first plan)
 	_empty = []
@@ -368,6 +375,38 @@ func refresh(replan := true) -> void:
 	if OS.get_cmdline_user_args().has("--f3time"):
 		print("Before the families' turn (ms, running): %s" % str(T4))
 	_fz = FreezeLog.part("the families' day", _fz)          # (settling the families on their plots)
+	if by_parts:
+		var houses_new: Array = plots.houses
+		plots.houses = houses_was
+		_steps = [
+			[_walks_ahead, "the families' day"],
+			[func():
+				plots.houses = houses_new
+				_refresh_rest(t0, t1), "the families' day"],
+		]
+		return
+	_refresh_rest(t0, t1)
+
+
+## v1.278: the walking distances of the new lanes, for every town, before the families' day asks for them: one town at
+## a time, then all of them together.
+func _walks_ahead() -> void:
+	if not Households.on or households == null:
+		return
+	_lane_heights()
+	var lanes := _hh_lanes()
+	var svs := _hh_services()
+	var todo := []
+	for tid in Towns.ids():
+		todo.append(svs.filter(func(s): return int(s.get("town", 0)) == tid))
+	todo.append(svs)
+	for i in range(todo.size() - 1, -1, -1):
+		_steps.push_front([func(): households.set_lanes(lanes, Households.piazzas_of(todo[i])), "the families' day"])
+
+
+## The rest of refresh(): what follows from the plan.
+func _refresh_rest(t0: int, t1: int) -> void:
+	var _fz := Time.get_ticks_usec()
 	_lane_heights()
 	_fz = FreezeLog.part("lanes", _fz)
 	_floors()
@@ -391,18 +430,20 @@ func refresh(replan := true) -> void:
 		use_counts = Uses.assign(plots.houses, plots.lines)
 	_fz = FreezeLog.part("the families' day", _fz)
 	_f2_begin()                                              # F2: each drawing step below skips itself when what it is drawn from is the same
-	if not _f2_skip("uphill", _f2_key_uphill()):
-		_uphill()
-		_f2_keep_uphill()
-	else:
-		_f2_restore_uphill()
-	_fz = FreezeLog.part("the uphill map", _fz)
 	_stage_new = _stage_new or _arrive_refresh               # v1.275: the houses are drawn a moment later: remember that a family came
 	if _settler_stage:
 		_settler_stage = false
 		_arrive_refresh = false
-	_draw_preview()
 	_steps = [
+		[func():
+			_replanned = _owed
+			if not _f2_skip("uphill", _f2_key_uphill()):
+				_uphill()
+				_f2_keep_uphill()
+			else:
+				_f2_restore_uphill()
+			_owed = false
+			_draw_preview(), "the uphill map"],
 		[func(): _draw_empty(), "houses"],
 		[func():
 			if not _f2_skip("lanes", _f2_key_lanes()):
@@ -472,6 +513,12 @@ func _one_step() -> void:
 func _some_steps() -> void:
 	_frames_up += 1
 	if _steps.is_empty():
+		if _marks_late:
+			_marks_late = false
+			if water_shown():
+				_draw_water()
+				if game_ui:
+					game_ui.strip_hint.text = tool_hint()
 		return
 	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("frame_ms", 12.0)) * 1000.0)
 	while not _steps.is_empty():
@@ -639,9 +686,17 @@ func _keep_watered(list: Array) -> Array:
 
 
 ## The marking along the lanes (worked out when asked for, and only again after the plan changed).
+var _marks_late := false
+func _marks_key() -> String:
+	return "%d|%d|%d|%s|%s|%d" % [plots.lines.size(), services.size(), track_tick, str(WaterLine.on()), str(Cisterns.on()), Play.homes.size() + Play.approved.size()]
+
+
 func water_marks_now() -> Array:
-	var key := "%d|%d|%d|%s|%s|%d" % [plots.lines.size(), services.size(), track_tick, str(WaterLine.on()), str(Cisterns.on()), Play.homes.size() + Play.approved.size()]
+	var key := _marks_key()
 	if key == water_marks_for:
+		return water_marks
+	if spread and _frames_up > 5 and not _steps.is_empty():   # v1.278: the town is still being drawn: the marks come last
+		_marks_late = true
 		return water_marks
 	water_marks_for = key
 	water_marks = []
@@ -2244,15 +2299,25 @@ func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array:
 
 ## Metres from a house to the sea (INF if there is none within trades.json -> boats.search),
 ## found by looking outward in rings for ground under the water. Kept per plan.
+var _shore_at := {}
+var _shore_pads := 0
 func shore_dist(h: Dictionary) -> float:
 	var id := house_id(h)
 	if _shore.has(id):
 		return _shore[id]
 	var d := INF
 	if land == "valley" or land == "island":
-		var sp = shore_point(h.m)
-		if sp != null:
-			d = (sp as Vector2).distance_to(h.m)
+		var pk := hash([Levelling.pads, Levelling.on, hill])       # v1.278: the same spot is as far from the sea as before, until ground is levelled
+		if pk != _shore_pads:
+			_shore_pads = pk
+			_shore_at = {}
+		if _shore_at.has(h.m):
+			d = _shore_at[h.m]
+		else:
+			var sp = shore_point(h.m)
+			if sp != null:
+				d = (sp as Vector2).distance_to(h.m)
+			_shore_at[h.m] = d
 	_shore[id] = d
 	return d
 
@@ -8136,6 +8201,32 @@ func _lane_y_on(li: int, p: Vector2) -> float:
 	return lane_ys[li][best] if bd < 36.0 else lane_y_at(p)
 
 
+## v1.278: what somebody walking stands on at a spot: the lane, a courtyard, a boat ramp and its landing, a dock or a
+## pier, else the ground.
+func walk_y(p: Vector2) -> float:
+	if not hill:
+		return 0.0
+	var y := _ground_y(p)
+	var ns := plots.nearest_sample(p)
+	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
+		y = maxf(y, lane_ys[ns[0]][ns[1]])
+	for s in services:
+		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
+			continue
+		var d: Vector2 = s.get("dir", Vector2(1, 0))
+		var out := (p - (s.at as Vector2)).dot(d)
+		var side := absf((p - (s.at as Vector2)).dot(Vector2(-d.y, d.x)))
+		var deck := float(harbour_cfg().deck_above_water)
+		if str(s.kind) == "slipway":
+			var SL: Dictionary = harbour_cfg().slipway
+			if out > -float(SL.get("landing_max", 8.0)) - 3.0 and out < 7.0 and side < float(SL.get("landing_half", 2.5)):
+				var back := -out - float(SL.get("landing_max", 8.0))
+				y = maxf(y, deck - 0.03 - maxf(0.0, out) * tan(deg_to_rad(16.7)) - maxf(0.0, back) * float(SL.get("step_rise", 0.2)) / float(SL.get("step_tread", 0.35)))
+		elif out > -0.3 and side < 1.4:
+			y = maxf(y, deck)
+	return y
+
+
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.
 func _pave_y(p: Vector2) -> float:
 	if not hill:
@@ -9905,6 +9996,7 @@ func live_tick(new_day: bool) -> void:
 
 func _live_tick(new_day: bool) -> void:
 	var sig := "%d/%d/%d" % [plots.paths.size(), services.size(), str(plots.paths.map(func(p): return p.pts.size())).hash()]
+	var wait_sig := false
 	for tid in Towns.ids():
 		if not LiveFish.towns.has(tid):
 			LiveFish.towns[tid] = LiveFish.blank(Records.today)
@@ -9926,11 +10018,15 @@ func _live_tick(new_day: bool) -> void:
 			LiveFish.new_day(T, Records.today, lp)
 			FreezeLog.part("live fish: the new day", _ln)
 		elif sig != _live_sig:
-			LiveFish.set_plan(T, live_plan(tid))
+			if spread and _frames_up > 5 and not _steps.is_empty():   # v1.278: after the town has been drawn
+				wait_sig = true
+			else:
+				LiveFish.set_plan(T, live_plan(tid))
 		var _la := Time.get_ticks_usec()
 		LiveFish.advance(T, live_hour())
 		FreezeLog.part("live fish: the hours", _la)
-	_live_sig = sig
+	if not wait_sig:
+		_live_sig = sig
 
 
 ## U1 (v1.222): the town has paid: the builders start, and the family stays at its old level until they finish.
@@ -12548,7 +12644,7 @@ func finish_path() -> void:
 		plots.add_path(r.pts, false, cart_mode)
 		plan_near = isle_at((r.pts as Array)[0])               # F4: plan again only on the island the road is on
 	drawing = []
-	refresh()
+	refresh(true, true)
 
 
 ## R2 (v1.174): the lane as it will really run through the clicked points `pts`: round every approved or

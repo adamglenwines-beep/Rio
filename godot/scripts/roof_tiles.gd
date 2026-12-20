@@ -395,13 +395,14 @@ static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 	mi.mesh = s.mesh(material(k))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	if bool(cfg.get("swap", false)):
+		# v1.278: no waiting margin on either. With one, a house first seen from just about far_from away showed neither
+		# roof (each waited for the camera to go well past the line). The two overlap by half a metre instead, and the
+		# far one shows from close up too until the near one is there (pump).
 		if k == 2:
-			mi.visibility_range_end = far_from
-			mi.visibility_range_end_margin = margin
-		else:
-			mi.visibility_range_begin = far_from
-			mi.visibility_range_begin_margin = margin
-			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			mi.visibility_range_end = far_from + 0.5
+			var f := root.get_node_or_null("RoofTilesFar") as MeshInstance3D
+			if f:
+				f.visibility_range_begin = far_from
 	root.add_child(mi)
 	return mi
 

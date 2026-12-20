@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.277 · Movers at a walking pace"
+const VERSION := "v1.278 · People on the lanes, roads without the wait"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -4053,7 +4053,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		_rock_look()
 		_vine_look()
 		terrace_grid = []
-		field.after_parts = [func(): cover.rebuild(), func():
+		field.after_parts = [func(): cover._paint_wear(), func(): cover.replant(), func():
 			terrace_walls.rehide()
 			for tw3 in terrace_walls_more:
 				tw3.rehide(), func(): _crags_rehide(gcfg.crags, cover)]
@@ -4083,7 +4083,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck"):
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers"):
 			PlotField.spread = false
 	field.picture_changed = func(): Quality.apply(get_viewport(), env)   # v1.273
 	_palette_env.call_deferred()
@@ -4103,6 +4103,9 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		Play.colours = false
 	if OS.get_cmdline_user_args().has("--plainlanes"):     # follow-on C: every lane cobbled as before
 		field.lanes_plain = true
+	if Play.on and PlotField.spread:                       # v1.278: people, mules and carts are there from the start of a game
+		Movers.ready()
+		MoversView.on = bool(Movers.cfg.on) and not OS.get_cmdline_user_args().has("--nomovers")
 	if OS.get_cmdline_user_args().has("--movers"):         # follow-on D: the placeholder movers on
 		MoversView.on = true
 	field.map_icon_query = func(pos: Vector2) -> String: return map_icon_under(pos)   # overnight 5
@@ -4288,14 +4291,12 @@ func _island_ground(mat: Material) -> void:
 			if am.get_surface_count() > 0:
 				var g := MeshInstance3D.new()
 				g.mesh = am
-				g.visibility_range_end = beyond
-				g.visibility_range_end_margin = 12.0
+				g.visibility_range_end = beyond + 1.0              # v1.278: (no waiting margins: a piece first seen from about this far showed neither copy)
 				near.add_child(g)
 				# the far copy: big squares, set a little lower so no gap shows beside a near tile
 				var f := MeshInstance3D.new()
 				f.mesh = _island_coarse(hf, n, half, Vector2.ZERO, tx, tz, x1, z1, cc, float(G.coarse_drop), mat)
 				f.visibility_range_begin = beyond
-				f.visibility_range_begin_margin = 12.0
 				far.add_child(f)
 			tx += tile
 		tz += tile

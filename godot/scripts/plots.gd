@@ -150,8 +150,13 @@ func _save() -> void:
 ## path is -1 if there are no lanes.
 func nearest(q: Vector2) -> Dictionary:
 	var best := {"path": -1, "point": q, "dist": 1e9}
+	var boxed := _boxes.size() == lines.size()
 	for i in lines.size():
 		var pts: PackedVector2Array = lines[i].pts
+		if boxed:                                              # v1.278: a lane wholly further off than the nearest so far
+			var bx: Rect2 = _boxes[i]
+			if q.distance_to(q.clamp(bx.position, bx.end)) > float(best.dist) + 0.01:
+				continue
 		for k in pts.size() - 1:
 			var c := Geometry2D.get_closest_point_to_segment(q, pts[k], pts[k + 1])
 			var d := c.distance_to(q)
@@ -189,7 +194,18 @@ func snap(q: Vector2, drawing: Array) -> Dictionary:
 
 ## A gently curving line through the clicked points (centripetal Catmull-Rom, which does not
 ## loop or overshoot between unevenly spaced points), as a point every `step` metres.
+## v1.278: kept by its points: a road drawn or taken away leaves every other lane as it was.
+static var _smoothed := {}
 static func smooth(pts: Array, closed: bool, step: float) -> PackedVector2Array:
+	var key := [pts.duplicate(), closed, step]
+	if not _smoothed.has(key):
+		if _smoothed.size() > 400:
+			_smoothed.clear()
+		_smoothed[key] = _smooth_work(pts, closed, step)
+	return (_smoothed[key] as PackedVector2Array).duplicate()
+
+
+static func _smooth_work(pts: Array, closed: bool, step: float) -> PackedVector2Array:
 	var p := []
 	for q in pts:
 		if p.is_empty() or (p[-1] as Vector2).distance_to(q) > 0.3:
@@ -293,7 +309,20 @@ static func _line(pts: PackedVector2Array, closed: bool) -> Dictionary:
 
 # ---------------------------------------------------------------- the lane raster
 
+var _boxes := []                 # v1.278: per lane, the box round it
+var _line_polys := {}            # v1.278: a lane's points -> its short outlines; its place on the raster -> the squares it covers
+var _line_cells := {}
 func _raster() -> void:
+	_boxes = []
+	for ln in lines:
+		var bx := Rect2(ln.pts[0], Vector2.ZERO) if ln.pts.size() > 0 else Rect2()
+		for q in ln.pts:
+			bx = bx.expand(q)
+		_boxes.append(bx)
+	if _line_polys.size() > 300:
+		_line_polys.clear()
+	if _line_cells.size() > 300:
+		_line_cells.clear()
 	var lo := Vector2(1e9, 1e9)
 	var hi := Vector2(-1e9, -1e9)
 	_shifts = {}
@@ -341,6 +370,11 @@ func _raster() -> void:
 				_buckets[bk] = PackedInt32Array()
 			_buckets[bk].append(li)
 			_buckets[bk].append(si)
+		var pkey := [lp, half_w]
+		if _line_polys.has(pkey):
+			_lane_polys.append_array(_line_polys[pkey])
+			continue
+		var mine := []
 		var at := 0
 		while at < lp.size() - 1:
 			var chunk := lp.slice(at, mini(at + 9, lp.size()))
@@ -351,8 +385,10 @@ func _raster() -> void:
 					var bb := Rect2(op[0], Vector2.ZERO)
 					for q in op:
 						bb = bb.expand(q)
-					_lane_polys.append([bb, op])
+					mine.append([bb, op])
 			at += 7
+		_line_polys[[lp.duplicate(), half_w]] = mine
+		_lane_polys.append_array(mine)
 	var margin: float = float(cfg.blocks.probe_max) + 3.0
 	_ox = lo.x - margin
 	_oz = lo.y - margin
@@ -364,20 +400,28 @@ func _raster() -> void:
 	var r2 := half_w * half_w
 	for pi in lines.size():
 		var bit := 1 << (pi % 30)
-		for q0 in lines[pi].pts:
-			var q := rs(q0)
-			var cx := int(floor((q.x - _ox) / _cell))
-			var cz := int(floor((q.y - _oz) / _cell))
-			for dz in range(-reach, reach + 1):
-				for dx in range(-reach, reach + 1):
-					var ix := cx + dx
-					var iz := cz + dz
-					if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
-						continue
-					var c := Vector2(_ox + (ix + 0.5) * _cell, _oz + (iz + 0.5) * _cell)
-					if c.distance_squared_to(q) <= r2:
-						_lane[iz * _nx + ix] |= bit
-						_lane_on[iz * _nx + ix] = 1
+		var lp: PackedVector2Array = lines[pi].pts
+		var ckey := [lp, _ox, _oz, _nx, _nz, _cell, half_w, rs(lp[0]) if lp.size() > 0 else Vector2.ZERO, rs(lp[lp.size() - 1]) if lp.size() > 0 else Vector2.ZERO]
+		if not _line_cells.has(ckey):
+			var seen := {}
+			for q0 in lp:
+				var q := rs(q0)
+				var cx := int(floor((q.x - _ox) / _cell))
+				var cz := int(floor((q.y - _oz) / _cell))
+				for dz in range(-reach, reach + 1):
+					for dx in range(-reach, reach + 1):
+						var ix := cx + dx
+						var iz := cz + dz
+						if ix < 0 or iz < 0 or ix >= _nx or iz >= _nz:
+							continue
+						var c := Vector2(_ox + (ix + 0.5) * _cell, _oz + (iz + 0.5) * _cell)
+						if c.distance_squared_to(q) <= r2:
+							seen[iz * _nx + ix] = true
+			ckey[0] = lp.duplicate()
+			_line_cells[ckey] = PackedInt32Array(seen.keys())
+		for at in _line_cells[ckey]:
+			_lane[at] |= bit
+			_lane_on[at] = 1
 
 
 ## Which lanes cover this spot (0 = open ground). One bit per path.
@@ -1455,8 +1499,19 @@ func enclosed_spots() -> Array:
 		_enclosed = []
 		var z := _oz + 1.0
 		while z < _oz + _nz * _cell:
+			var row := int(floor((z - _oz) / _cell))              # v1.278: a row with no enclosed square in it, or beside it, has nothing to find
+			var any := false
+			for r in range(maxi(0, row - 1), mini(_nz, row + 2)):
+				any = any or (_mark.size() > 0 and _mark.slice(r * _nx, (r + 1) * _nx).has(2))
+			if not any:
+				z += 1.0
+				continue
 			var x := _ox + 1.0
 			while x < _ox + _nx * _cell:
+				var sq := row * _nx + clampi(int(floor((x - _ox) / _cell)), 1, _nx - 2)
+				if _mark[sq] != 2 and _mark[sq - 1] != 2 and _mark[sq + 1] != 2 and (row == 0 or _mark[sq - _nx] != 2) and (row >= _nz - 1 or _mark[sq + _nx] != 2):
+					x += 1.0
+					continue
 				var p := ws(Vector2(x, z))
 				if enclosed_at(p):
 					_enclosed.append(p)

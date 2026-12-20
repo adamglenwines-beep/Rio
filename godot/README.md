@@ -4961,6 +4961,21 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.278 · People on the lanes, roads without the wait (20 Dec 2026; Adam: "please work through these - 1.4m/s looks good")
+- **People, mules and carts** instead of blocks, on from the start of a game (Menu: People and carts; `--nomovers`,
+  `--moverblocks`). `tools/bake_walkers.gd` makes `kit/people/walkers.res`: the villager's walk, a woman made from him (skirt,
+  headscarf), a pack mule and a mule cart, each as 12 plain meshes round one stride and one standing. `movers_view.gd` draws
+  them with one MultiMesh per moment; `shaders/walkers.gdshader` gives each their own clothes or coat. They walk on what is drawn
+  (`PlotField.walk_y`: lane, courtyard, boat ramp, dock, pier), keep to one side and off house walls, turn corners, and stop a
+  step or two before the well. The trips are worked out a town a frame, once the town itself has been drawn.
+- **1.4 m/s** for people, 1.5 mules, 1.75 carts (`data/movers.json`). Looks only. The rules' own speeds (`data/time.json`, used only
+  with New time, which is off) stay at 4: at 1.4 Adam's town fed 65 to 94 of 129 families a day instead of 100 to 108.
+- **Finishing a road** on Adam's town stopped the game for about 3 s; now about 0.4 s, with the rest spread over the next moments
+  (several stops of 0.25 to 0.45 s). Lanes joined once for all towns, the planner's questions about lanes kept, the new ones
+  asked on all threads, drawing after planning. Same plots and same town as before (24 planner cases, two towns).
+- **Houses without roofs**: the near and far roofs each waited 10 m before showing, so a house first seen from about 80 to 100 m
+  showed neither. Now the far roof shows until the near one is there. The same fault in the ground's near and far tiles is mended.
+
 ## v1.277 · Movers at a walking pace (20 Dec 2026; Adam's yes)
 - **The placeholder movers walk at the new time's speeds** at the slow game speed: people 4, mules 4.3, carts 5 metres a
   second (they went at about 16, 13 and 11). `data/movers.json` `speed` is now metres a second.

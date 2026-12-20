@@ -4762,3 +4762,13 @@ on their plots (before) about 30 ms.
   from 1.4 to 16. 214 trips worked out in about 0.1 s each time the pace changes.
 - Waiting for Adam: which pace looks right. The people blocks are brown and hard to see on the lanes in shade.
 - If he picks another pace, decide whether the new time's rule speeds (`time.json`) should follow it.
+
+### v1.278 · People on the lanes, roads without the wait (20 Dec 2026, on Adam's PC)
+- Adam picked 1.4 m/s and asked for four things in order: the road freeze, the roofless houses, the speed, real figures. All in one version.
+- Checked on a copy of his autosave: full `--playtimes`, close-up pictures of people, mules and a cart, the starting view with all its roofs.
+- Families fed over ten days with New time on: 100 to 108 of 129 at 4 m/s, 65 to 94 at 1.4. So a real walking pace in the rules
+  needs a much longer day (210 s now) or carriers who bring more; not changed, New time stays off.
+- Worse or simple: everybody wears the villager's one shape (waistcoat, cap with a bobble); the mule is a horse made smaller with long ears; nobody
+  leads the mule; people pass through each other, and through stalls and steps beside a house; with "Draw plots" off a road still takes about 4 s to plan.
+- The mule comes from `Horse.fbx` in Quaternius' Farm Animals pack (on Adam's PC, not in the repo); only the baked result is here.
+- Next to tune: a few more kinds of people (old, child, priest), water jars in hand, somebody leading the mule.

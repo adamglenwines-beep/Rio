@@ -99,7 +99,7 @@ static var _graphs := {}              # F3 (speed plan): the lane graphs built l
 static var _graph_order := []
 # v1.274: the answers already worked out on this graph, kept with it. Lanes change seldom; the same doors and shops
 # ask the same questions at every redraw. Nobody may write into what these hand out.
-var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}}
+var _kept := {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}}
 static var graph_keep := true          # F3: off = the graph is built again every time, as before
 
 
@@ -120,6 +120,15 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 			return
 	_set_lanes_build(lanes, piazzas)
 	if graph_keep:
+		var sort := ""                                         # a town asks of its own lanes and piazzas: last time's questions of the same piazzas
+		for z in _piazzas:
+			sort += str(z.at)
+		if ahead and _asked.has(sort):
+			_ask_ahead(_asked[sort])
+		_asked.erase(sort)
+		_asked[sort] = _kept
+		while _asked.size() > 12:
+			_asked.erase(_asked.keys()[0])
 		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept]
 		_graph_order.append(gkey)
 		while _graph_order.size() > 8:
@@ -127,50 +136,20 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 
 
 func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
-	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}}
+	_kept = {"hooks": {}, "maps": {}, "trees": {}, "grid": {}, "asked_h": {}, "asked_m": {}, "asked_t": {}}
 	_p = PackedVector2Array()
 	_y = PackedFloat32Array()
 	_nb = []
 	_piazzas = piazzas if bool(cfg.effort.get("piazza_open", true)) and open_piazzas else []
-	var lane_of := PackedInt32Array()
-	for li in lanes.size():
-		var L: Dictionary = lanes[li]
-		var pts: Array = Array(L.pts)
-		var ys: Array = Array(L.get("ys", []))
-		var first := _p.size()
-		for i in pts.size():
-			_p.append(pts[i])
-			_y.append(float(ys[i]) if i < ys.size() else 0.0)
-			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])   # C2: third = the lane's slope there for a cart (-1 at a junction between two lanes)
-			lane_of.append(li)
-		# C2: the slope a cart feels is taken over cart_span metres of lane, so one step in a level street does not stop it
-		var cum := PackedFloat32Array([0.0])
-		for i in range(1, pts.size()):
-			cum.append(cum[i - 1] + (pts[i] as Vector2).distance_to(pts[i - 1]))
-		var span := float(cfg.effort.get("cart_span", 4.0))
-		for i in range(1, pts.size()):
-			var mid := (cum[i - 1] + cum[i]) * 0.5
-			var s0 := maxf(0.0, mid - span * 0.5)
-			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
-			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
-			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
-		if L.get("closed", false) and pts.size() > 2:
-			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
-	# junctions: points of different lanes within `join` of each other
-	var join := float(cfg.effort.join)
-	var buckets := {}
-	for i in _p.size():
-		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
-		if not buckets.has(key):
-			buckets[key] = PackedInt32Array()
-		buckets[key].append(i)
-	for i in _p.size():
-		var c := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
-		for dx in [-1, 0, 1]:
-			for dz in [-1, 0, 1]:
-				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
-					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
-						_link(i, j, -1.0)
+	var lkey := hash([lanes, cfg.effort])                        # v1.278: every town starts from the same lanes: those are joined up once
+	if graph_keep and not _lanes_only.is_empty() and int(_lanes_only[0]) == lkey:
+		_p = (_lanes_only[1] as PackedVector2Array).duplicate()
+		_y = (_lanes_only[2] as PackedFloat32Array).duplicate()
+		_nb = _copied(_lanes_only[3])
+	else:
+		_join_lanes(lanes)
+		if graph_keep:
+			_lanes_only = [lkey, _p.duplicate(), _y.duplicate(), _copied(_nb)]
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
@@ -211,6 +190,59 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 					_net[j] = nets
 					todo.append(j)
 		nets += 1
+
+
+static var _lanes_only := []           # [hash, points, heights, neighbours] of the lanes last joined up
+
+## Everybody's neighbours, as lists of their own (a plain copy would share them).
+static func _copied(nb: Array) -> Array:
+	var out := []
+	for N in nb:
+		out.append([N[0].duplicate(), N[1].duplicate(), N[2].duplicate()])
+	return out
+
+
+## Every lane's points, joined to the next ones and to other lanes where they meet.
+func _join_lanes(lanes: Array) -> void:
+	var lane_of := PackedInt32Array()
+	for li in lanes.size():
+		var L: Dictionary = lanes[li]
+		var pts: Array = Array(L.pts)
+		var ys: Array = Array(L.get("ys", []))
+		var first := _p.size()
+		for i in pts.size():
+			_p.append(pts[i])
+			_y.append(float(ys[i]) if i < ys.size() else 0.0)
+			_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])   # C2: third = the lane's slope there for a cart (-1 at a junction between two lanes)
+			lane_of.append(li)
+		# C2: the slope a cart feels is taken over cart_span metres of lane, so one step in a level street does not stop it
+		var cum := PackedFloat32Array([0.0])
+		for i in range(1, pts.size()):
+			cum.append(cum[i - 1] + (pts[i] as Vector2).distance_to(pts[i - 1]))
+		var span := float(cfg.effort.get("cart_span", 4.0))
+		for i in range(1, pts.size()):
+			var mid := (cum[i - 1] + cum[i]) * 0.5
+			var s0 := maxf(0.0, mid - span * 0.5)
+			var s1 := minf(cum[pts.size() - 1], mid + span * 0.5)
+			var g := absf(_lane_y(first, cum, s1) - _lane_y(first, cum, s0)) / maxf(s1 - s0, 0.01)
+			_link(first + i - 1, first + i, 0.0 if bool(L.get("cart", false)) else g)   # carts plan D1: a cart road has no steps anywhere
+		if L.get("closed", false) and pts.size() > 2:
+			_link(first, _p.size() - 1, absf(_y[first] - _y[_p.size() - 1]) / maxf(_p[first].distance_to(_p[_p.size() - 1]), 0.01))
+	# junctions: points of different lanes within `join` of each other
+	var join := float(cfg.effort.join)
+	var buckets := {}
+	for i in _p.size():
+		var key := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
+		if not buckets.has(key):
+			buckets[key] = PackedInt32Array()
+		buckets[key].append(i)
+	for i in _p.size():
+		var c := Vector2i(floori(_p[i].x / join), floori(_p[i].y / join))
+		for dx in [-1, 0, 1]:
+			for dz in [-1, 0, 1]:
+				for j in buckets.get(c + Vector2i(dx, dz), PackedInt32Array()):
+					if j > i and lane_of[j] != lane_of[i] and _p[i].distance_to(_p[j]) <= join:
+						_link(i, j, -1.0)
 
 
 static var many_hooks := true          # R3: off (flag --onehook) = as before v1.175: a door or building hooks on to one lane point only
@@ -289,8 +321,18 @@ func _attach(at: Vector2, y: float) -> Array:
 func hooks(at: Vector2, y: float) -> Array:
 	var key := [at, y]
 	var kept: Dictionary = _kept.hooks
+	_kept.asked_h[key] = true
 	if graph_keep and kept.has(key):
 		return kept[key]
+	var out := _hooks_work(at, y)
+	if kept.size() > 20000:
+		kept.clear()
+	kept[key] = out
+	return out
+
+
+## hooks() worked out; writes nothing, so many can be worked out side by side.
+func _hooks_work(at: Vector2, y: float) -> Array:
 	var most := float(cfg.effort.max_off_lane)
 	var off := float(cfg.effort.off_lane)
 	var mine := {}                                             # the piazzas this spot stands on
@@ -314,10 +356,59 @@ func hooks(at: Vector2, y: float) -> Array:
 			if one.is_empty() or v[1] < one[1]:
 				one = v
 		out = [one]
-	if kept.size() > 20000:
-		kept.clear()
-	kept[key] = out
 	return out
+
+
+func _make_grid(cell: float) -> void:
+	var grid: Dictionary = _kept.grid
+	for i in _p.size():
+		var c := Vector2i(floori(_p[i].x / cell), floori(_p[i].y / cell))
+		if not grid.has(c):
+			grid[c] = PackedInt32Array()
+		grid[c].append(i)
+
+
+## v1.278: when the lanes change, nearly every question asked of the old ones (the way on to the lanes from each door,
+## the walk to each shop) is asked again of the new ones, one after another. Here they are all worked out side by side,
+## on every processor the computer has, and kept as if they had been asked. Only the time differs, not the answers.
+static var ahead := true
+static var _asked := {}                # by the piazzas taken in: what was kept for the last lanes they were joined to
+var _jobs := []
+var _done := []
+
+func _ask_ahead(was: Dictionary) -> void:
+	if _p.is_empty():
+		return
+	if _kept.grid.is_empty():
+		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
+	_plain_stretches()
+	_side_by_side(was.asked_h.keys(), func(i: int) -> void: _done[i] = _hooks_work(_jobs[i][0], _jobs[i][1]))
+	for i in _jobs.size():
+		_kept.hooks[_jobs[i]] = _done[i]
+	var jobs := []                                             # [[the ways on], steepest, which list, its key]
+	for key in was.asked_m:
+		var from := []
+		for k in range(1, (key as Array).size(), 2):
+			from.append_array(hooks(key[k], key[k + 1]))
+		jobs.append([from, key[0], "maps", key])
+	for key in was.asked_t:
+		jobs.append([hooks(key[0], key[1]), key[2], "trees", key])
+	_kept.asked_h.clear()
+	_side_by_side(jobs, func(i: int) -> void: _done[i] = spread(_jobs[i][0], _jobs[i][1]))
+	for i in jobs.size():
+		_kept[jobs[i][2]][jobs[i][3]] = _done[i][0] if jobs[i][2] == "maps" else _done[i]
+	_jobs = []
+	_done = []
+
+
+func _side_by_side(jobs: Array, work: Callable) -> void:
+	_jobs = jobs
+	_done = []
+	_done.resize(jobs.size())
+	if jobs.is_empty():
+		return
+	var g := WorkerThreadPool.add_group_task(work, jobs.size(), -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(g)
 
 
 ## v1.274: the lane points that can lie within `most` metres of a spot, in their own order (a few squares of a grid
@@ -326,11 +417,7 @@ func _points_near(at: Vector2, most: float) -> PackedInt32Array:
 	var cell := most + 0.5
 	var grid: Dictionary = _kept.grid
 	if grid.is_empty():
-		for i in _p.size():
-			var c := Vector2i(floori(_p[i].x / cell), floori(_p[i].y / cell))
-			if not grid.has(c):
-				grid[c] = PackedInt32Array()
-			grid[c].append(i)
+		_make_grid(cell)
 	var out := PackedInt32Array()
 	var m := Vector2i(floori(at.x / cell), floori(at.y / cell))
 	for dx in [-1, 0, 1]:
@@ -365,6 +452,7 @@ func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat
 		key.append(float(s.get("y", 0.0)))
 		from.append_array(hooks(s.at, float(s.get("y", 0.0))))   # R3: on to every network in reach
 	var kept: Dictionary = _kept.maps
+	_kept.asked_m[key] = true
 	if graph_keep and kept.has(key):
 		return kept[key]
 	var dist: PackedFloat64Array = spread(from, max_grade)[0]
@@ -374,9 +462,57 @@ func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat
 	return dist
 
 
+## v1.278: the points with exactly two different neighbours: who they are, the effort and the slope to each (-1: not such a point).
+func _plain_stretches() -> void:
+	if _kept.has("two"):
+		return
+	var n := _p.size()
+	var a := PackedInt32Array()
+	var b := PackedInt32Array()
+	var ea := PackedFloat32Array()
+	var eb := PackedFloat32Array()
+	var sa := PackedFloat32Array()
+	var sb := PackedFloat32Array()
+	for l in [a, b, ea, eb, sa, sb]:
+		l.resize(n)
+	a.fill(-1)
+	b.fill(-1)
+	for i in n:
+		var N: Array = _nb[i]
+		if N[0].size() == 2 and N[0][0] != N[0][1] and N[0][0] != i and N[0][1] != i:
+			a[i] = N[0][0]
+			b[i] = N[0][1]
+			ea[i] = N[1][0]
+			eb[i] = N[1][1]
+			sa[i] = N[2][0]
+			sb[i] = N[2][1]
+	var nfrom := PackedInt32Array()                            # and everybody's neighbours in four flat lists
+	var nto := PackedInt32Array()
+	var neff := PackedFloat32Array()
+	var nslope := PackedFloat32Array()
+	for i in n:
+		nfrom.append(nto.size())
+		nto.append_array(_nb[i][0])
+		neff.append_array(_nb[i][1])
+		nslope.append_array(_nb[i][2])
+	nfrom.append(nto.size())
+	_kept["two"] = [a, b, ea, eb, sa, sb, nfrom, nto, neff, nslope]
+
+
 ## v1.274: the least effort from some lane points ([[point, effort], ...]) to every point, and the point each was reached
 ## from: [PackedFloat64Array, PackedInt32Array]. The heap is two packed lists, written out here: no calls, no small lists.
 func spread(from: Array, max_grade := -1.0) -> Array:
+	_plain_stretches()
+	var nfrom: PackedInt32Array = _kept.two[6]
+	var nto: PackedInt32Array = _kept.two[7]
+	var neff: PackedFloat32Array = _kept.two[8]
+	var nslope: PackedFloat32Array = _kept.two[9]
+	var two_a: PackedInt32Array = _kept.two[0]
+	var two_b: PackedInt32Array = _kept.two[1]
+	var two_ea: PackedFloat32Array = _kept.two[2]
+	var two_eb: PackedFloat32Array = _kept.two[3]
+	var two_sa: PackedFloat32Array = _kept.two[4]
+	var two_sb: PackedFloat32Array = _kept.two[5]
 	var dist := PackedFloat64Array()                      # 64-bit: a 32-bit copy can round below the number just pushed
 	dist.resize(_p.size())
 	dist.fill(INF)
@@ -426,17 +562,42 @@ func spread(from: Array, max_grade := -1.0) -> Array:
 			hp[m] = lp
 		if top > dist[i]:
 			continue
-		var nbi: Array = _nb[i]
-		var nb: PackedInt32Array = nbi[0]
-		var ne: PackedFloat32Array = nbi[1]
-		for k in nb.size():
-			var to := nb[k]
-			var d := top + ne[k]
+		for k in range(nfrom[i], nfrom[i + 1]):
+			var to := nto[k]
+			var d := top + neff[k]
 			if d < dist[to]:
-				if max_grade >= 0.0 and nbi[2][k] > max_grade + 0.0001:
+				if max_grade >= 0.0 and nslope[k] > max_grade + 0.0001:
 					continue                                       # steps: no cart
 				dist[to] = d
 				prev[to] = i
+				# v1.278: along a plain stretch of lane there is one way on: walk it to its end at once, not point by point
+				# through the heap (the same least efforts: a better way found later writes over it)
+				var was := i
+				var on_now := true
+				while two_a[to] >= 0:
+					var nx := two_a[to]
+					var nd: float
+					if nx != was:
+						nd = d + two_ea[to]
+						if max_grade >= 0.0 and two_sa[to] > max_grade + 0.0001:
+							on_now = false
+							break
+					else:
+						nx = two_b[to]
+						nd = d + two_eb[to]
+						if max_grade >= 0.0 and two_sb[to] > max_grade + 0.0001:
+							on_now = false
+							break
+					if nd >= dist[nx]:
+						on_now = false
+						break
+					dist[nx] = nd
+					prev[nx] = to
+					was = to
+					to = nx
+					d = nd
+				if not on_now:
+					continue
 				if n < he.size():
 					he[n] = d
 					hp[n] = to
@@ -461,6 +622,7 @@ func spread(from: Array, max_grade := -1.0) -> Array:
 func tree_from(at: Vector2, y: float, max_grade := -1.0) -> Array:
 	var key := [at, y, max_grade]
 	var kept: Dictionary = _kept.trees
+	_kept.asked_t[key] = true
 	if graph_keep and kept.has(key):
 		return kept[key]
 	var t := spread(hooks(at, y), max_grade)

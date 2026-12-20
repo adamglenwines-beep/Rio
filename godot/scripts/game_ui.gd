@@ -326,7 +326,7 @@ func _top_bar() -> void:
 		vl.text = version_text
 		vl.name = "VersionFull"
 		mb.add_child(vl)
-	movers_btn = _button(mb, "", "Follow-on D: placeholder movers. The trips the carrying rules work out, drawn as plain blocks on the real lanes: people brown, mules red, carts black. Off by default until Adam has seen it; flag --movers.", func():
+	movers_btn = _button(mb, "", "The people, mules and carts on the lanes: the trips the rules work out, drawn. Off = nobody to be seen; the town runs the same.", func():
 		MoversView.on = not MoversView.on
 		update())
 	movers_row = HBoxContainer.new()                       # v1.277: shown while the movers are on
@@ -337,11 +337,11 @@ func _top_bar() -> void:
 		if field.movers:
 			field.movers.dirty = true
 		update()
-	_button(movers_row, "Slower", "The movers walk slower. Only how they look: the town runs the same.", pace_step.bind(-1)).name = "MoversSlower"
+	_button(movers_row, "Slower", "They walk slower. Only how they look: the town runs the same.", pace_step.bind(-1)).name = "MoversSlower"
 	movers_lbl = style_label(Label.new(), "quiet")
 	movers_lbl.name = "MoversSpeed"
 	movers_row.add_child(movers_lbl)
-	_button(movers_row, "Faster", "The movers walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
+	_button(movers_row, "Faster", "They walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	pace_btn = _button(mb, "", "How fast time passes for arrivals and rent: slow, fast or paused.", func():
@@ -885,7 +885,7 @@ func update() -> void:
 		return
 	Coin.ready()
 	if movers_btn:
-		movers_btn.text = "Movers (placeholder): %s" % ("on" if MoversView.on else "off")
+		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on
 		movers_lbl.text = "people %.1f m a second" % Movers.speed_of("people")
 	if TownBar.on:

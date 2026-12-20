@@ -63,3 +63,5 @@ that each licence allows use in a game you may sell.
 
 Not recommended: paid texture subscriptions (Poliigon, Textures.com). The CC0 library
 already in `assets/textures/` covers every surface used so far.
+
+- **Walkers (v1.278)**: `godot/kit/people/walkers.res`, baked from our villager (walk from Quaternius' Universal Animation Library, CC0) and the Horse of Quaternius' Farm Animals pack (its folder has no licence file; his packs are published as CC0).
