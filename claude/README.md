@@ -1,6 +1,8 @@
 # Claude's working notes (copies)
 
-**Newest plan (20 Dec 2026):** `house-card-plan.md`: the new house info card (Needs, People, Function), after the approved mockup in `docs/mockups/house-card/`. Not started.
+**Newest plan (20 Dec 2026, night):** `piazza-look-plan.md`: the best look for the code-drawn piazza (walls of real stones, steps, paving, edges and wear), after Adam's marked-up picture in `docs/mockups/piazza-look/`. Not started. The Cala piazza model (Part P) is parked.
+
+**Plan before it (20 Dec 2026):** `house-card-plan.md`: the new house info card (Needs, People, Function), after the approved mockup in `docs/mockups/house-card/`. Done (v1.285 to v1.288): see `handoff-2026-12-20-house-card-run.md`.
 
 **Newest (17 Dec 2026, roofs and shadows run):** `handoff-2026-12-17-roofs-and-shadows-run.md` (v1.242 to v1.263: tiled roofs near and far, the rest of the Cala look (no haze, ground, bushes, darker shade), clear sea, rocks and sea floor at Cala, stone walls, the tartana fix, the new time (built, left off), right-click a food, and a test villager). Part two of the same file covers v1.264 to v1.269 (lighthouse, osterias, Cala piazza model (off), boatyards, paler roofs (off)). The brief is finished except P2, P3 and P4 (the Cala piazza's entrances, the town round it, the harbour places).
 
