@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.286 · House card: hover boxes, upgrade under way"
+const VERSION := "v1.287 · House card: People and Function"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -7457,7 +7457,7 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 			list.append(hq)
 			break
 	for hq in field.plots.houses:
-		if str(hq.get("use", "")) == "lemon_grower" and str(hq.get("kind", "")) != "annex" and int(hq.get("town", 0)) == 0:
+		if str(hq.get("use", "")) == "lemon_grower" and str(hq.get("kind", "")) != "annex":
 			list.append(hq)
 			break
 	for k in list.size():
@@ -7468,6 +7468,11 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 			await get_tree().process_frame
 		var hid: String = field.house_id(hq)
 		var who := "%s %s" % [str(hq.get("use", "home")), hid]
+		if not picked_ok(field, hid) and k > 0:               # something stands in front of it: opened without the click
+			field.picked = hq.m
+			field._fill_picker()
+			for fr in 4:
+				await get_tree().process_frame
 		if not picked_ok(field, hid):
 			if k == 0:
 				faults.append("%s: the click did not open the card" % who)
@@ -7594,7 +7599,7 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 			await _open_house(hq)
 			for fr in 3:
 				await get_tree().process_frame
-		if k == list.size() - 1 or k == 1:
+		if k >= 1:
 			for t in [1, 2, 0]:
 				var tb := _card_node("Tab%d" % t) as Button
 				if tb == null:
@@ -7604,8 +7609,12 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 				await get_tree().process_frame
 				if field.card_tab != t:
 					faults.append("tab %d did not open" % t)
-				if t == 2 and _card_node("FunctionGrid") == null:
+				if t == 2 and (_card_node("FunctionGrid") == null or _card_node("FunctionNow") == null):
 					faults.append("no functions on the function tab")
+				if t == 1 and field.picker_box.find_children("Family_*", "", true, false).size() != (field.fam_by_house.get(hid, []) as Array).size():
+					faults.append("%s: the People tab has not one block for each family" % who)
+				if t != 0:
+					print("HC tab %d, %s: %s" % [t, who, JSON.stringify(field.card_tabs(hq).people if t == 1 else field.card_tabs(hq).function)])
 				var ft: int = field.game_ui.check(field.picker)
 				if ft > 0:
 					faults.append("%s: %d on-screen faults on tab %d" % [who, ft, t])

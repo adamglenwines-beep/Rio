@@ -4961,6 +4961,23 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.287 · House card: People and Function (20 Dec 2026; house card run HC4)
+- **People.** A block for each family, lowest floor first: "Floor 1 family, level 1", its band, "2 adults, 2 children"; **Works**: the job,
+  where, the walk there in its colour, and for a fishing house what the boats brought in today; **Shops**: the stall the family shops at
+  with the walk, and whether it has shopped today (or "Fed from the house's own catch", "No food stall to shop at"); its larder squares
+  and last meal; "Has / Lacks" for its needs.
+- **Function.** What the house does now: workplace with the walk, its boats (how many, which kind, where they lie), what it landed today and
+  where that goes with the walk; for a woodcutter and a quarry the line the old card had. Below, "Change function": the same buttons in
+  the light style, the present one dark, and the reason under the grid for every one that is greyed out.
+- **Left out, because the game does not hold it:** what a worker who is not a fisher brought in today; what a house that is not a
+  fishing house made today and where it goes (the game sums these for the town, not the house); where the shopper went *last* and what
+  they carried home (it holds only "has shopped today" and the larder's count); who in the family does which job (the two people are a
+  manner of speaking: the game has families, not persons).
+- **How.** `plot_field.gd` `card_tabs(h)` gathers plain data; `house_card_new.gd` `_people`, `_function` draw it; words in `ui.json`
+  `house_card.new.words.people_tab` and `function_tab`.
+- **Checked.** `--housecard` opens both tabs for a fishing house and a lemon grower, counts a block for each family, and runs the
+  on-screen check. Pictures: `docs/progress/house-card/hc4-*.png`. At the right edge of the screen the card can lap over the small map.
+
 ## v1.286 · House card: hover boxes, upgrade under way (20 Dec 2026; house card run HC3)
 - **Hover boxes.** Point at a need row: a dark box under it says in plain words why it is met or not ("They ate fish today, so the need
   is met. Nothing is stored as backup."). It stays inside the screen.

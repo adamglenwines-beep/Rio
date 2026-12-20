@@ -4812,3 +4812,6 @@ on their plots (before) about 30 ms.
 ## v1.286 · House card run, HC3 (chat session on Adam's PC, 20 Dec 2026)
 - Hover boxes on every need row; the upgrade box shows what has arrived and the time left while the builders are at work.
 - The card uses its full allowed height. What got worse: it is now up to 680 tall at 1600x900 and covers most of one side of the screen.
+
+## v1.287 · House card run, HC4 (chat session on Adam's PC, 20 Dec 2026)
+- People and Function tabs in the new style, from what the game holds; four kinds of line left out (listed in the README).

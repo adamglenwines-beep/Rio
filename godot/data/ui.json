@@ -818,6 +818,10 @@
    },
    "words": {
     "level_of": "Level %d of %d",
+    "larder_word": "Larder",
+    "change_head": "Change function",
+    "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
+    "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day"},
     "auto": "Upgrade every house when ready",
     "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
     "tax_day": "+%d a day",

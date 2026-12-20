@@ -121,7 +121,7 @@ frame, no new painted art.
   same parts in the same places, and the three screen sizes fit. Published.
 - [x] **HC3 · Hover boxes and the upgrade under way.** (done 20 Dec, v1.286; the amber and under-way pictures are staged by the test, as the 30-day test town has neither) Decisions 8 and 11. *Done when* pictures show a hover box on
   a met, an amber and an unmet need, and a house with scaffolding showing "4 of 10". Published.
-- [ ] **HC4 · People and Function tabs.** As above. Leave out any line the game does not hold and list it.
+- [x] **HC4 · People and Function tabs.** (done 20 Dec, v1.287; lines left out are listed in `godot/README.md` v1.287 and the handoff) As above. Leave out any line the game does not hold and list it.
   *Done when* pictures of both tabs for a fishing house and a lemon grower read correctly. Published.
 - [ ] **HC5 · Eating order, and the checks.** Decision 12, in the rules: read how a family chooses what to eat now
   (old time and new time); change it only if it differs; rule test. Then the full test run, the late save in real

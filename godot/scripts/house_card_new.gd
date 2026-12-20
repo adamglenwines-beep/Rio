@@ -234,10 +234,9 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	if tab == 0:
 		_needs(field, h, id, F, body, box)
 	elif tab == 1:
-		var fams: Array = field.fam_by_house.get(id, [])
-		_old_body(body, func(b2: VBoxContainer): HouseCard._families_tab(field, h, fams, b2))
+		_people(field.card_tabs(h), body)
 	else:
-		_old_body(body, func(b2: VBoxContainer): HouseCard._function_tab(field, h, b2))
+		_function(field, h, field.card_tabs(h), body)
 
 
 ## Until HC4: the People and Function tabs as they were, on a dark inset so their light text can be read.
@@ -633,3 +632,141 @@ static func hide_hover(box: VBoxContainer) -> void:
 	var hv := box.get_node_or_null("HoverBox") as Control
 	if hv != null:
 		hv.visible = false
+
+
+static func band_col(band: String) -> Color:
+	match band:
+		"quick": return col("green")
+		"slow": return col("amber")
+		"very_slow", "too_far": return col("red")
+	return col("quiet")
+
+
+## "85 · quick", in the band's colour.
+static func walk_label(parent: Control, walk: Dictionary) -> void:
+	if walk.is_empty():
+		return
+	var band := str(walk.band)
+	var l := label(parent, "%d · %s" % [roundi(float(walk.effort)), str((W("pace") as Dictionary).get(band, band))], "text", band_col(band), true)
+	l.name = "Walk"
+	l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+
+## HC4: the People tab: a block for each family, lowest floor first.
+static func _people(T: Dictionary, body: VBoxContainer) -> void:
+	var i := 0
+	for blk in T.people:
+		var p := panel(body, "box", 10)
+		p.name = "Family_%d" % i
+		i += 1
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 5)
+		p.add_child(v)
+		var hd := HBoxContainer.new()
+		v.add_child(hd)
+		label(hd, str(blk.head), "text", col("text"), true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label(hd, HouseFacts.cap(str(blk.band)), "text", col("text"))
+		label(v, str(blk.people), "quiet", col("quiet"))
+		for ln in blk.lines:
+			var rule := ColorRect.new()
+			rule.color = col("line")
+			rule.custom_minimum_size.y = 1
+			v.add_child(rule)
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			v.add_child(row)
+			var who := label(row, str(ln.who), "quiet", col("quiet"), true)
+			who.custom_minimum_size.x = 76
+			who.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			var tx := VBoxContainer.new()
+			tx.add_theme_constant_override("separation", -2)
+			tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(tx)
+			wrapl(label(tx, str(ln.words)))
+			if str(ln.get("more", "")) != "":
+				wrapl(label(tx, str(ln.more), "quiet", col("quiet")))
+			walk_label(row, ln.get("walk", {}))
+		if blk.has("larder"):
+			var rule2 := ColorRect.new()
+			rule2.color = col("line")
+			rule2.custom_minimum_size.y = 1
+			v.add_child(rule2)
+			var lr := HBoxContainer.new()
+			lr.add_theme_constant_override("separation", 10)
+			v.add_child(lr)
+			var lw := label(lr, str(W("larder_word")), "quiet", col("quiet"), true)
+			lw.custom_minimum_size.x = 76
+			lw.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			lr.add_child(larder(int(blk.larder.places), int(blk.larder.filled)))
+			label(lr, str(blk.larder.ate), "text", col("text")).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if str(blk.has) != "":
+			wrapl(label(v, str(blk.has), "quiet", col("green"))).name = "Has"
+		if str(blk.lacks) != "":
+			wrapl(label(v, str(blk.lacks), "quiet", col("red"))).name = "Lacks"
+	if str(T.facts) != "":
+		wrapl(label(body, str(T.facts), "quiet", col("quiet"))).name = "HouseNotes"
+
+
+## HC4: the Function tab: what the house does now, then the buttons to change it.
+static func _function(field, h: Dictionary, T: Dictionary, body: VBoxContainer) -> void:
+	var p := panel(body, "box", 10)
+	p.name = "FunctionNow"
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	p.add_child(v)
+	var first := true
+	for ln in T.function:
+		if not first:
+			var rule := ColorRect.new()
+			rule.color = col("line")
+			rule.custom_minimum_size.y = 1
+			v.add_child(rule)
+		first = false
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		v.add_child(row)
+		var lb := label(row, str(ln.label), "quiet", col("quiet"), true)
+		lb.custom_minimum_size.x = 110
+		lb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		wrapl(label(row, str(ln.words)))
+		walk_label(row, ln.get("walk", {}))
+	label(body, str(W("change_head")), "text", col("text"), true)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.name = "FunctionGrid"
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	body.add_child(grid)
+	var now := str(h.get("use", "home"))
+	for use in field.function_list():
+		var why := Uses.can(h, use)
+		var b: Button = field._button(grid, "", str(Uses.cfg.uses[use].tip), func(): field.choose_function(use))
+		b.name = "Fn_" + str(use)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var short := str(Uses.cfg.uses[use].pick).get_slice(" (", 0).trim_prefix("A ").trim_prefix("An ")
+		b.text = " %s " % HouseFacts.cap(short)
+		b.tooltip_text = str(Uses.cfg.uses[use].pick) + "\n" + b.tooltip_text
+		b.clip_text = true
+		b.custom_minimum_size = Vector2(200, 38)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = col("box_alt") if use != now else col("button")
+			if st == "hover":
+				sb.bg_color = sb.bg_color.darkened(0.06)
+			if st == "disabled":
+				sb.bg_color = col("button_off")
+			sb.border_color = col("line")
+			sb.set_border_width_all(1)
+			sb.set_corner_radius_all(5)
+			sb.content_margin_left = 8
+			sb.content_margin_right = 8
+			b.add_theme_stylebox_override(st, sb)
+		for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+			b.add_theme_color_override(st, col("button_text") if use == now else col("text"))
+		GameUI.set_icon(b, str(GameUI.cfg.icons.jobs.get(use, "")), 28)
+		if why != "":
+			b.disabled = true
+			b.tooltip_text = why + "\n" + b.tooltip_text
+			var wl := wrapl(label(body, "%s: %s." % [HouseFacts.cap(short), why], "quiet", col("red")))
+			wl.name = "Why_" + str(use)

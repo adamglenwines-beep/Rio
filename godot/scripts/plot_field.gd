@@ -12512,6 +12512,120 @@ func house_facts(h: Dictionary) -> String:
 	return t.strip_edges()
 
 
+## A live-goods place key ("stall:12", "store:9": the number is the building's place in `services`) in words.
+func _live_place_words(key: String) -> String:
+	var i := int(key.get_slice(":", 1)) if key.contains(":") else -1
+	if i >= 0 and i < services.size() and key.get_slice(":", 1).is_valid_int():
+		return str(services[i].kind).replace("_", " ")
+	return key.get_slice(":", 0).replace("_", " ")
+
+
+## House card run HC4: what the People and Function tabs show, as plain data. Only what the game holds: a line the
+## game cannot fill is left out (listed in the handoff).
+func card_tabs(h: Dictionary) -> Dictionary:
+	var id := house_id(h)
+	var tid := int(h.get("town", 0))
+	var use := str(h.get("use", "home"))
+	var W: Dictionary = GameUI.cfg.house_card.new.words
+	var P: Dictionary = W.people_tab
+	var Fw: Dictionary = W.function_tab
+	var fams: Array = (fam_by_house.get(id, []) as Array).duplicate()
+	fams.sort_custom(func(a, b): return int(a.floor) < int(b.floor))
+	var level := int(households.house_level_of(id)) if Households.ladder() else int(hh.get("house_level", {}).get(id, 1))
+	var wp := work_place(h)
+	var eff := walk_effort(h.m, wp.at) if not wp.is_empty() else 0.0
+	var job := str(trade.get("jobs", {}).get(id, ""))
+	var LT: Dictionary = LiveFish.towns.get(tid, {}) if LiveFish.on() else {}
+	var landing := {}
+	for L in (LT.get("plan", {}) as Dictionary).get("landings", []):
+		if str(L.house) == id:
+			landing = L
+	var shop_of := {}
+	for S in (LT.get("plan", {}) as Dictionary).get("shoppers", []):
+		shop_of[str(S.fam)] = S
+	var people := []
+	for fam in fams:
+		var fk := "%s/%d" % [id, int(fam.floor)]
+		var blk := {"head": str(P.family) % [int(fam.floor) + 1, int(fam.level)], "band": str(fam.band).replace("_", " "),
+			"people": str(W.people) % [int(GameUI.cfg.house_card.new.people.adults), int(GameUI.cfg.house_card.new.people.children)], "lines": []}
+		# person 1, the worker
+		var one := ""
+		if job == "":
+			one = str(P.no_job)
+		elif wp.is_empty():
+			one = str(P.works_home) % job
+		else:
+			one = str(P.works_at) % [job, str(wp.name)]
+		var one_walk := {} if wp.is_empty() or job == "" else {"effort": eff, "band": HouseFacts.walk_band(eff, -1.0)}
+		var brought := ""
+		if not landing.is_empty() and int(landing.get("n", 0)) > 0 and int(fam.floor) == int(fams[0].floor):
+			brought = str(P.brought) % [int(landing.n), str(landing.get("good", "fish")).replace("_", " ")]
+		blk.lines.append({"who": str(P.worker), "words": one, "walk": one_walk, "more": brought})
+		# person 2, who shops and runs the home
+		if not LT.is_empty():
+			var two := ""
+			var two_walk := {}
+			var more := ""
+			if shop_of.has(fk):
+				var S: Dictionary = shop_of[fk]
+				var stall := _live_place_words(str(S.get("stall", "")))
+				if is_inf(float(S.eff)):
+					two = str(P.shop_no_way) % stall
+				else:
+					two = str(P.shops_at) % stall
+					two_walk = {"effort": float(S.eff), "band": HouseFacts.walk_band(float(S.eff), -1.0)}
+				var n_l := LiveFish._larder_n(LT, fk)
+				more = str(P.came_home) % n_l if (LT.get("shopped", {}) as Dictionary).has(fk) else str(P.not_yet)
+			elif not landing.is_empty() and (landing.get("own", []) as Array).has(fk):
+				two = str(P.own_catch)
+			else:
+				two = str(P.no_stall)
+			blk.lines.append({"who": str(P.shopper), "words": two, "walk": two_walk, "more": more})
+			var ate := str((LT.get("ate_food", {}) as Dictionary).get(fk, "")).replace("_", " ")
+			if ate == "" and (LT.get("fed", {}) as Dictionary).has(fk):
+				ate = str(Trades.cfg.trades.fishing.good)
+			var per := int(NewTime.cfg.get("larder", 2)) if NewTime.on else int(LiveFish.cfg.get("larder", 1))
+			blk["larder"] = {"places": per, "filled": LiveFish._larder_n(LT, fk), "ate": str(W.last_ate) % ate if ate != "" else str(W.last_ate_none)}
+		var yes := PackedStringArray()
+		var no := PackedStringArray()
+		for need in fam.needs:
+			(yes if bool(fam.needs[need].met) else no).append(str(need_words([need])[0]))
+		blk["has"] = "" if yes.is_empty() else str(P.has) % ", ".join(yes)
+		blk["lacks"] = "" if no.is_empty() else str(P.lacks) % ", ".join(no)
+		people.append(blk)
+	# --- the Function tab: what the house does now
+	var fn := []
+	fn.append({"label": str(Fw.now), "words": HouseFacts.cap(str(Uses.cfg.uses[use].now))})
+	if not wp.is_empty():
+		fn.append({"label": str(Fw.workplace), "words": HouseFacts.cap(str(wp.name)), "walk": {"effort": eff, "band": HouseFacts.walk_band(eff, -1.0)}})
+	elif job != "":
+		fn.append({"label": str(Fw.workplace), "words": str(Fw.at_home)})
+	var fl: Dictionary = Trades.fleet_of(use, level, fams.size())
+	if not fl.is_empty():
+		var bw := PackedStringArray()
+		for kind in ["gozzo", "tartana", "leudo"]:
+			var nb := int(fl.gozzo_crews) if kind == "gozzo" else (int(fl.leudo_sail) if kind == "tartana" else 0)
+			if nb > 0:
+				bw.append("%d %s" % [nb, kind])
+		if not bw.is_empty():
+			var lie := str(Fw.lie) % str(wp.name) if not wp.is_empty() else ""
+			fn.append({"label": str(Fw.boats), "words": ", ".join(bw) + lie})
+	elif trade.get("boats", {}).has(id):
+		fn.append({"label": str(Fw.boats), "words": str(int(trade.boats[id]))})
+	if not landing.is_empty():
+		fn.append({"label": str(Fw.made), "words": str(Fw.made_n) % [int(landing.get("n", 0)), str(landing.get("good", "fish")).replace("_", " ")]})
+		var to := str(landing.get("to", ""))
+		if to != "":
+			var tw := HouseFacts.cap(_live_place_words(to))
+			var te := float(landing.get("eff", INF))
+			fn.append({"label": str(Fw.goes), "words": tw if not is_inf(te) else str(Fw.no_way) % tw, "walk": {} if is_inf(te) else {"effort": te, "band": HouseFacts.walk_band(te, -1.0)}})
+	elif use == "woodcutter":
+		fn.append({"label": str(Fw.made), "words": str(Fw.warms) % (Trades.supplies("woodcutter", h.get("near", {})) * maxi(1, fams.size()))})
+	elif use == "quarry":
+		fn.append({"label": str(Fw.made), "words": str(Fw.stone) % (int(Trades.cfg.trades.quarry.yield) * maxi(1, fams.size()))})
+	return {"people": people, "function": fn, "facts": house_facts(h)}
+
+
 ## House card run HC1: the walking effort between two spots, along the lanes where they join them (as the tracking
 ## arrows measure it): metres plus climb.
 func walk_effort(a: Vector2, b: Vector2) -> float:
