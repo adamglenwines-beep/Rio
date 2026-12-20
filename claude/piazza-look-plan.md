@@ -1,5 +1,7 @@
 # Piazza look run: the plan and checklist (Adam, 20 Dec 2026)
 
+**Added 20 Dec, 10:57 pm: chunk B1, a smaller tartana. It comes first.**
+
 This file is the whole brief for the piazza look run. Every session reads it, does the next unticked chunk, ticks it
 off here, and carries on until every box is ticked or marked. Do not ask Adam anything and do not wait for a yes.
 Details marked "Claude's pick" are ones he has not checked; list them in the handoff.
@@ -80,6 +82,19 @@ Reference photos he was shown (not in the repo; described so no one has to guess
 
 ## Chunks
 
+- [ ] **B1 · A smaller tartana** (Adam, 20 Dec, 10:57 pm; added after the rest. Do it first: it is quick and stands alone.)
+  - Adam: the second ship looks too much like the third. In `data/kit_boats.json` the gozzo is 7.06 m long, the tartana
+    18.2 m and the leudo 19.19 m. He wants the tartana **halfway between the gozzo and the leudo: about 13.1 m**.
+  - His choice of method: **shrink the whole model** evenly (about 0.72 of its size now). Do not rebuild it in Blender.
+  - One number in data, used everywhere a tartana is drawn: afloat, sailing, beached, at a berth, on a ramp, on a voyage,
+    and the half-built tartana at the level 2 boatyard. Work the number out from the three lengths, so it stays halfway
+    if a model changes.
+  - Anything that reads the tartana's size (berth length, room at a pier, the water depth it needs, where it sits on the
+    waterline, where its crew and cargo show) must read the new size.
+  - What it carries and who may own one stay as they are. Ask Adam in the handoff whether a smaller tartana should carry less.
+  - Not part of the piazza switch. Publish it as its own version.
+  - *Done when* one picture shows a gozzo, the tartana and a leudo side by side at a pier, before and after, and a
+    tartana is shown at a berth, beached and at the boatyard.
 - [ ] **PL1 · Walls of real stones.**
   - A new script (for example `stone_wall.gd`) that builds a wall along any line, between a bottom line that follows the
     ground and a top height, out of separate stones laid in rows. It takes a few stone shapes (Claude's pick: eight to
@@ -136,6 +151,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
     below as tick boxes with a picture beside each.
 
 ## Questions for Adam in the handoff
+- Should the smaller tartana carry less?
 - Wall style: in between, or dry-stone?
 - Floor: slabs, or cobbles?
 - Is the wall's lean and the cap right?
