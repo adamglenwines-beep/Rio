@@ -68,7 +68,7 @@ static func cannot_order(book: Dictionary, kind: String, yards: int) -> String:
 	if yards <= 0:
 		return "The town has no finished boatyard."
 	if orders(book).size() >= int(cfg.queue_most):
-		return "The boatyard has %d boats on order already." % orders(book).size()
+		return "%d boats are on order already, the most it takes: wait for one to be launched." % orders(book).size()
 	var B: Dictionary = cfg.build[kind]
 	if int(book.get("stock", {}).get("wood", 0)) < int(B.wood):
 		return "A %s takes %d wood; the town has %d." % [str(B.name), int(B.wood), int(book.get("stock", {}).get("wood", 0))]

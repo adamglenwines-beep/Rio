@@ -4772,3 +4772,9 @@ on their plots (before) about 30 ms.
   leads the mule; people pass through each other, and through stalls and steps beside a house; with "Draw plots" off a road still takes about 4 s to plan.
 - The mule comes from `Horse.fbx` in Quaternius' Farm Animals pack (on Adam's PC, not in the repo); only the baked result is here.
 - Next to tune: a few more kinds of people (old, child, priest), water jars in hand, somebody leading the mule.
+
+### v1.279 · Boatyards always build (20 Dec 2026, on Adam's PC)
+- Found in Adam's save: Cala del Ceppo had four paid orders unmoved for over 100 days though families were free, and a sea route using a
+  leudo it does not own, which only "Boats free" allows. The switch is not saved and goes off at each start, so this is worked out, not seen.
+- Checked on a copy of that save: real clicks on the Build button at each yard, then 7 days with the switch on and 7 with it off; every
+  yard launched its boats, and the four stuck orders were finished.

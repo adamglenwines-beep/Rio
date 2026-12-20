@@ -1426,9 +1426,8 @@ func boatwrights(tid: int) -> Dictionary:
 
 
 ## One rent day at the town's boatyards.
+## (v1.279: with Boats free on too: the orders are paid for, so they are built.)
 func boatyard_day(tid: int) -> void:
-	if not Boatyard.on:
-		return
 	var b := boat_book(tid)
 	var staffed := boatwrights(tid).size()
 	b["yards_staffed"] = staffed
@@ -11824,12 +11823,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var ytid := int(s.get("town", 0))
 		var yb := boat_book(ytid)
 		var wrights := boatwrights(ytid).size()
-		body.text = "Builds boats for %s. PLACEHOLDER MODEL (a dark box and a ramp).\nThe town's boats: %s." % [str(yb.name), Boatyard.words(yb, boats_used(ytid))]
+		body.text = "Builds boats for %s.\nThe town's boats: %s." % [str(yb.name), Boatyard.words(yb, boats_used(ytid))]
 		body.text += "\nEach fishing family needs a gozzo; each sea route, outpost camp and founding voyage needs a boat of its kind."
 		if s.has("site"):
 			body.text += "\nStill being built."
 		elif wrights < town_boatyards(ytid).size():
-			body.text += "\nNO BOATWRIGHT: no family with no function is free. Nothing is built until one is."
+			body.text += "\nNO BOATWRIGHT: every family has a job, so nothing is built. Set a house's function back to Home, or let a new family come."
 		else:
 			body.text += "\nBoatwright: a family from a plain home."
 		var oq: Array = Boatyard.orders(yb)
@@ -11841,7 +11840,15 @@ func _fill_service_popup(s: Dictionary) -> void:
 				ol.append("%s (%d day%s of work left)" % [str(Boatyard.cfg.build[od.kind].name), int(od.left), "" if int(od.left) == 1 else "s"])
 			body.text += "\nOn order: %s." % ", ".join(ol)
 		if not Boatyard.on:
-			body.text += "\nBoats are free (Test tools): no boat needs building."
+			body.text += "\nBoats free is on (Test tools): nobody needs a boat to work. The yard still builds what you order."
+		if not s.has("site"):                                   # v1.279: why a boat cannot be ordered, in plain sight
+			var ywhys := []
+			for bk3 in Boatyard.cfg.build:
+				var yw := Boatyard.cannot_order(yb, str(bk3), town_boatyards(ytid).size())
+				if yw != "" and not ywhys.has(yw):
+					ywhys.append(yw)
+			if not ywhys.is_empty():
+				body.text += "\nCANNOT ORDER: " + " ".join(ywhys)
 	if str(s.kind) == "olive_press" and Play.on:              # S2
 		var ptid := owner_town(s.at)
 		var growers := 0
@@ -12008,7 +12015,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var wl := GameUI.style_label(Label.new(), "text")
 		wl.text = " Worker families: %d" % int(o2.workers)
 		wrow.add_child(wl)
-	if str(s.kind) == "boatyard" and Play.on and Boatyard.on and not s.has("site"):   # S3: order a boat
+	if str(s.kind) == "boatyard" and Play.on and not s.has("site"):   # S3: order a boat (v1.279: with Boats free on too)
 		var ytid2 := int(s.get("town", 0))
 		for bkind in Boatyard.cfg.build:
 			var BB: Dictionary = Boatyard.cfg.build[bkind]

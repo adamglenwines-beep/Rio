@@ -4961,6 +4961,12 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.279 · Boatyards always build (20 Dec 2026; Adam: "cant build boats at boatyards")
+- With the Test tools switch "Boats free" on, the yards did no work, orders already paid for stood still, and the yard's card hid its Build
+  buttons. Now a yard takes orders and builds with the switch on or off; on only means that nobody needs a boat to work.
+- The card says in plain sight why a boat cannot be ordered (queue full, wood, coin), not only in the button's tooltip, and what to do
+  when there is no boatwright. Its old "PLACEHOLDER MODEL" line is gone.
+
 ## v1.278 · People on the lanes, roads without the wait (20 Dec 2026; Adam: "please work through these - 1.4m/s looks good")
 - **People, mules and carts** instead of blocks, on from the start of a game (Menu: People and carts; `--nomovers`,
   `--moverblocks`). `tools/bake_walkers.gd` makes `kit/people/walkers.res`: the villager's walk, a woman made from him (skirt,
