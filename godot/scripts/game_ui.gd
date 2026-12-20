@@ -277,12 +277,21 @@ func _top_bar() -> void:
 	for key in MapLayers.cfg.layers:
 		var cb := CheckBox.new()
 		cb.text = str(MapLayers.cfg.names.get(key, key))
-		cb.button_pressed = MapLayers.shown(str(key))
+		cb.button_pressed = MapLayers.ticked(str(key))
 		cb.focus_mode = Control.FOCUS_NONE
 		cb.name = "Layer_" + str(key)
 		var k: String = str(key)
 		cb.toggled.connect(func(v: bool): MapLayers.set_layer(k, v))
 		lb.add_child(cb)
+	if MapLayers.cfg.has("clean"):                           # v1.282: the clean view
+		var cc := CheckBox.new()
+		cc.text = str(MapLayers.cfg.clean.name)
+		cc.tooltip_text = "Resource and spring rings, signs and icons are only drawn while a building tool is chosen."
+		cc.button_pressed = MapLayers.clean_on()
+		cc.focus_mode = Control.FOCUS_NONE
+		cc.name = "Layer_clean"
+		cc.toggled.connect(func(v: bool): MapLayers.set_clean(v))
+		lb.add_child(cc)
 	if Track.on():                                           # plan T3: pick a good to show on the map
 		var tl := style_label(Label.new(), "heading")
 		tl.text = str(Track.cfg.words.layer)

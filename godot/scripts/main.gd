@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.281 · Lemons from the trees"
+const VERSION := "v1.282 · A cleaner, softer town"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1872,6 +1872,12 @@ func _ready() -> void:
 				field.load_game(arg.trim_prefix("--runsame=").get_slice(",", 0))
 				return
 			_run_same(int(arg.get_slice(",", 1)), arg.contains("three"))
+		if arg.begins_with("--looktour=") and field:       # v1.282: load a save and take pictures of its biggest town from a set of views and hours (into BORGO_OUT)
+			if not Engine.has_meta("st_loaded"):
+				Engine.set_meta("st_loaded", true)
+				field.load_game(arg.trim_prefix("--looktour="))
+				return
+			_look_tour()
 		if arg.begins_with("--playtimes=") and field:      # v1.274: play a loaded save in real frames and tell the longest
 			if not Engine.has_meta("st_loaded"):
 				Engine.set_meta("st_loaded", true)
@@ -3913,6 +3919,12 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	for key in ["rock_tile", "rock_tile_far", "rock_hue", "rock_contrast", "pebble_amount", "pebble_contrast", "pebble_tile", "pebble_tile_far"]:
 		fm.set_shader_parameter(key, float(rock_cfg[key]))
 	fm.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+	var BP: Dictionary = rock_cfg.get("beach", {})                # v1.282: the sea bed's pebbles on the dry beach
+	if bool(BP.get("on", false)) and not OS.get_cmdline_user_args().has("--nobeachpebbles"):
+		fm.set_shader_parameter("beach_tex", load("res://textures/pebbles_c.jpg"))
+		fm.set_shader_parameter("beach_amount", float(BP.amount))
+		fm.set_shader_parameter("beach_tile", float(BP.tile))
+		fm.set_shader_parameter("beach_tint", Vector3(BP.tint[0], BP.tint[1], BP.tint[2]))
 	field_mat = fm
 	Look.ground(fm)                                      # G1
 	fm.set_shader_parameter("wear_amount", 0.0 if plain_ground or OS.get_cmdline_user_args().has("--nowear") else float(gcfg.wear.amount))
@@ -4561,6 +4573,12 @@ func _chart_look() -> void:
 			chart_mat.set_shader_parameter(key, Vector3(L[key][0], L[key][1], L[key][2]))
 		for key in ["contour_m", "coast_m", "hatch"]:
 			chart_mat.set_shader_parameter(key, float(L[key]))
+		var FL: Dictionary = L.get("far_land", {})                # v1.282: plain far-off land instead of the chart drawing
+		if bool(FL.get("on", false)) and not OS.get_cmdline_user_args().has("--oldchart"):
+			chart_mat.set_shader_parameter("land", 1.0)
+			chart_mat.set_shader_parameter("haze", float(FL.haze))
+			for key in ["land_grass", "land_dry", "land_rock", "land_sand", "haze_col"]:
+				chart_mat.set_shader_parameter(key, Vector3(FL[key][0], FL[key][1], FL[key][2]))
 	for o in other_islands:
 		var nm := str(o.get("name", ""))
 		var known := Chart.known(nm)
@@ -4579,7 +4597,7 @@ func _chart_look() -> void:
 			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			lb.fixed_size = true
 			lb.pixel_size = 0.0012
-			lb.font_size = 26
+			lb.font_size = int(Chart.cfg.look.get("sign_font", 26))
 			lb.outline_size = 8
 			lb.modulate = Color(0.95, 0.88, 0.70)
 			lb.outline_modulate = Color(0.30, 0.20, 0.12)
@@ -4897,6 +4915,9 @@ func _island_marks() -> void:
 		var from := cam.global_position
 		MapLayers.ready()
 		var far := smoothstep(float(MapLayers.cfg.icons_from), float(MapLayers.cfg.icons_full), float(cam.dist))   # overnight 5: icons when zoomed out
+		for cn in chart_labels:                                 # v1.282: the "not yet charted" signs follow the clean view
+			if is_instance_valid(chart_labels[cn]):
+				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources")
 		for c in root.get_children():
 			if c is MeshInstance3D and c.has_meta("layer"):
 				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
@@ -6275,7 +6296,11 @@ func _apply_time() -> void:
 			env.volumetric_fog_density = 0.004 * lerpf(1.0, float(Look.cfg.a1.vol_keep), day)
 	elif lighting_full:
 		env.volumetric_fog_density = 0.004
-	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(Color(0.66, 0.64, 0.80), day)
+	var amb_day := Color(0.66, 0.64, 0.80)
+	if not lighting_full and Look.shade_step().has("shade_colour"):   # v1.282: the colour of shade by day (less violet)
+		var sc: Array = Look.shade_step().shade_colour
+		amb_day = Color(sc[0], sc[1], sc[2])
+	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(amb_day, day)
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
@@ -6839,7 +6864,7 @@ func _ui() -> void:
 	shade_btn.tooltip_text = "S1: how dark the shade is by day: as now, darker, darkest. Night and lamps stay the same"
 	shade_btn.focus_mode = Control.FOCUS_NONE
 	shade_btn.pressed.connect(func():
-		Look.shade = (Look.shade + 1) % 3
+		Look.shade = (Look.shade + 1) % maxi(1, (Look.cfg.s1.steps as Array).size())
 		shade_btn.text = " Shade: %s " % str(Look.shade_step().name)
 		_apply_time())
 	row.add_child(shade_btn)
@@ -12459,6 +12484,76 @@ func _gather_test() -> void:
 	print("GT through the morning: %s; most at once %d of %d; lines from the trees %d; pictures %s; the day's trips took %d ms to work out (%d trips)" % [str(seen), top, want_n, lines, str(shots), field.movers.build_ms, field.movers.trips.size()])
 	var ok: bool = not mine.is_empty() and top == want_n and seen.size() >= 4 and int(seen[seen.size() - 1]) == 0 and lines == mine.size() and shots.values().count(true) == 2
 	print("Gather test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## v1.282: a look round a loaded game, for judging the graphics: the biggest town from the views a player uses
+## (far, usual, close, street, harbour, the hills behind) at midday, late afternoon and night. Pictures go to BORGO_OUT.
+func _look_tour() -> void:
+	if Engine.has_meta("look_x"):
+		return
+	Engine.set_meta("look_x", true)
+	Play.ready()
+	Play.cfg["autosave"] = false
+	for fr in 400:
+		await get_tree().process_frame
+	var tid := int(Towns.ids()[0])
+	for t in Towns.ids():
+		if Play.families(int(t)) > Play.families(tid):
+			tid = int(t)
+	var at: Vector2 = Towns.book(tid).at
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var nf := float(Coin.cfg.day.night_from)
+	var dock: Vector2 = at
+	for sv in field.services:
+		if int(sv.get("town", 0)) == tid and str(sv.kind) in ["dock", "pier"]:
+			dock = sv.at
+	var y0: float = field.height(at.x, at.y)
+	var views := []
+	for yaw in [0.0, 90.0, 180.0, 270.0]:
+		views.append(["far-%d" % int(yaw), at, yaw, -24.0, 260.0, 0.45])
+		views.append(["usual-%d" % int(yaw), at, yaw, -42.0, 110.0, 0.45])
+	views.append(["close-well", at, 200.0, -28.0, 38.0, 0.45])
+	views.append(["street", at, 135.0, -14.0, 22.0, 0.45])
+	views.append(["harbour", dock, 200.0, -30.0, 60.0, 0.45])
+	views.append(["harbour-low", dock, 20.0, -12.0, 45.0, 0.45])
+	views.append(["high", at, 200.0, -65.0, 420.0, 0.45])
+	views.append(["usual-morning", at, 200.0, -42.0, 110.0, 0.12])
+	views.append(["usual-late", at, 200.0, -42.0, 110.0, 0.92])
+	views.append(["far-late", at, 0.0, -24.0, 260.0, 0.92])
+	views.append(["usual-night", at, 200.0, -42.0, 110.0, 1.08])
+	var tag := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lookname="):
+			tag = a.trim_prefix("--lookname=") + "-"
+		if a.begins_with("--lookonly="):
+			var keep := a.trim_prefix("--lookonly=").split(",")
+			views = views.filter(func(v: Array) -> bool: return keep.has(str(v[0])))
+	if OS.get_cmdline_user_args().has("--lookfacts"):
+		var seen := {}
+		for c in field.boats_node.get_children():
+			var nm := str(c.name).rstrip("0123456789_@")
+			seen[nm] = int(seen.get(nm, 0)) + 1
+		print("LOOKF fishing boats drawn: ", seen)
+		print("LOOKF boat kinds by house: ", field.trade_by.get(tid, {}).get("boat_kinds", {}))
+		for h in field.plots.houses:
+			if str(h.get("use", "")) == "fishing":
+				print("LOOKF fishing house %s: level %d, boats %s" % [field.house_id(h), field.households.house_level_of(field.house_id(h)), str(field.trade_by.get(tid, {}).get("boat_kinds", {}).get(field.house_id(h), "?"))])
+		for sv in field.services:
+			if int(sv.get("town", 0)) == tid:
+				print("LOOKF service %s at %s%s" % [str(sv.kind), str(sv.at), " (site)" if sv.has("site") else ""])
+		print("LOOKF town boats: ", field.boat_book(tid))
+	print("LOOK town %d, %d families, well at %s, dock at %s" % [tid, Play.families(tid), str(at), str(dock)])
+	for v in views:
+		var p: Vector2 = v[1]
+		Coin.clock = float(v[5]) * nf * day_s
+		cam.set_view({"target": Vector3(p.x, maxf(0.0, field.height(p.x, p.y)), p.y), "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
+		for fr in 50:
+			Coin.clock = float(v[5]) * nf * day_s
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(_l5_dir() + "/look-%s%s.png" % [tag, str(v[0])])
+		print("LOOK %s, %d fps" % [str(v[0]), int(Engine.get_frames_per_second())])
+	print("Look tour: done")
 	get_tree().quit()
 
 

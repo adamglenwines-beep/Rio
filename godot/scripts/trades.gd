@@ -946,7 +946,25 @@ static func colour(function: String, seed: int, avoid := -1) -> Dictionary:
 	var c := Color.from_hsv(fposmod(base.h + rng.randf_range(-float(v.hue), float(v.hue)), 1.0),
 		clampf(base.s * rng.randf_range(float(v.sat[0]), float(v.sat[1])), 0.0, 1.0),
 		clampf(base.v * rng.randf_range(float(v.val[0]), float(v.val[1])), 0.0, 1.0))
+	c = soften(c)
 	return {"tint": c, "shade": base_n + pick}
+
+
+## v1.282: softer trade colours (colours.soften in data/trades.json): the same hue, less strong and nearer one brightness,
+## so a town reads as weathered plaster. Off = the colours as before. Flags --softcolours / --strongcolours.
+static var soft_on := -1
+static func soften(c: Color) -> Color:
+	var S: Dictionary = cfg.colours.get("soften", {})
+	if soft_on < 0:
+		soft_on = 1 if bool(S.get("on", false)) else 0
+		var args := OS.get_cmdline_user_args()
+		if args.has("--softcolours"):
+			soft_on = 1
+		if args.has("--strongcolours"):
+			soft_on = 0
+	if soft_on == 0 or S.is_empty():
+		return c
+	return Color.from_hsv(c.h, c.s * float(S.strength), lerpf(c.v, float(S.bright), float(S.bright_mix)))
 
 
 ## V1: the plain colour of a function (its first shade), for keys and buttons. Grey if none.
@@ -955,4 +973,4 @@ static func key_colour(function: String) -> Color:
 	if not cfg.colours.has(function):
 		return Color(0.6, 0.6, 0.6)
 	var b: Array = cfg.colours[function].shades[0]
-	return Color(b[0], b[1], b[2])
+	return soften(Color(b[0], b[1], b[2]))

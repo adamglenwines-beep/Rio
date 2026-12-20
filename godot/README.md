@@ -4961,6 +4961,32 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.282 · A cleaner, softer town (20 Dec 2026; Adam, after a look round his 105-family Porto Vecchio: "2,3,4, Shadows", then "as for colours/roofs, go with B")
+
+Looks only; no rule of the game changed. Each part has its own switch in a data file.
+
+- **Clean view** (`data/map_layers.json` `clean`). While no building tool is chosen, the resource and spring rings, their
+  signs and the round map icons are not drawn, and neither are the "not yet charted" signs. Choose any tool and they are
+  back. The Map layers menu has a tick, "Only while a building tool is chosen". Flags `--cleanview` / `--nocleanview`.
+- **Softer trade colours** (`data/trades.json` `colours.soften`; mock-up B). Every trade keeps its hue, at 0.58 of its
+  strength and pulled half-way to one brightness. The keys under the function buttons follow. Softened, the potter and
+  the quarry, and the olive grower and the clay digger, came too close to tell apart (the trade test's rule), so the
+  potter's shades are redder and the olive grower's a little greener. Flags `--softcolours` / `--strongcolours`.
+- **Roofs differ** (`data/roofs.json` `house_vary`, 1.0): whole roofs are darker or paler than their neighbours and about
+  one in four is greyed with age. Flag `--roofvary=<number>`; 0 = as before.
+- **Pebbles on the dry beach** (`data/ground.json` `rock.beach`; Adam's picture, `docs/reference/pebbles-for-grey-ground-2026-12-20.webp`):
+  the coloured pebbles of the sea bed (`textures/pebbles_c.jpg`) are drawn on the beach above the water as well. Flag `--nobeachpebbles`.
+- **An uncharted island is plain far-off land** (`data/chart.json` `look.far_land`): grass, rock on steep ground, sand at
+  the shore, a little haze, in place of the parchment chart drawing. Nothing is marked on it, as before. Flag `--oldchart`.
+- **Softer shade by day** (`data/look.json` `s1`, a fourth step "softer (v1.282)", now the default): between "as now" and
+  "darker", and the flat light is a neutral blue-grey instead of violet. The Test tools Shade button steps through all four.
+- **A look-round tool**: `--play --looktour=<save slot>` loads a save and takes pictures of its biggest town from set
+  views and hours into `BORGO_OUT`; `--lookonly=<views>`, `--lookname=<tag>`, `--lookfacts` (boats and buildings printed).
+
+Not done: the plain slabs (the slipways from above, the church's apron) and the flat tan of the lanes. Checks: trade tests
+141, track 47, gather 13, live fish 37, all passing; the same views of the same save ran at 17 to 19 frames a second
+before and after on the PC. Not played by hand. Pictures: `docs/progress/cleaner-softer-town/`.
+
 ## v1.281 · Lemons from the trees (20 Dec 2026; Adam: "lemons next")
 - A lemon grower no longer only appears at the house: in the morning (07:12 to 07:48) one of the family walks to the nearest lemon
   ground, picks there for two and a half hours, and walks the day's lemons home. Each house has its own spot among the trees.

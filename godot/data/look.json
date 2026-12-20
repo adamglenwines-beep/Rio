@@ -138,7 +138,7 @@
  },
  "s1": {
   "about": "S1: darker shade by day, on the old lighting (Adam's default; not the 'full' PC lighting). Shade steps: 0 as now, 1 darker, 2 darkest; each multiplies by day the flat light (ambient), the two fill lights (fill, bounce) and the sun, and sets the shadow blur. Night and lamps are not touched. edges: 'soft dark edges in corners' (SSAO's light_affect, PC renderer only), its own switch as it may slow his card. Switch: Test tools 'Shade' (three steps) and 'Soft dark edges'; flags --shade=0/1/2, --edges / --noedges.",
-  "step": 1,
+  "step": 3,
   "steps": [
    {
     "name": "as now",
@@ -160,6 +160,15 @@
     "fill": 0.45,
     "sun": 1.06,
     "blur": 0.9
+   },
+   {
+    "name": "softer (v1.282)",
+    "about": "v1.282 (Adam, 20 Dec: the midday shadows were very dark and purple): between 'as now' and 'darker', and shade_colour = the colour of the flat light by day, a neutral blue-grey instead of violet (0.66, 0.64, 0.80).",
+    "ambient": 0.92,
+    "fill": 0.85,
+    "sun": 1.02,
+    "blur": 1.2,
+    "shade_colour": [0.70, 0.72, 0.78]
    }
   ],
   "edges": {

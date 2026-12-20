@@ -10,6 +10,17 @@
   "contour": [0.55, 0.40, 0.26],
   "contour_m": 3.0,
   "coast_m": 0.9,
-  "hatch": 0.55
+  "hatch": 0.55,
+  "sign_font": 18,
+  "far_land": {
+   "about": "v1.282: an island not yet charted is drawn as plain land seen from far off (grass, dry grass, rock on steep ground, sand at the shore, all hazed towards haze_col by `haze`) instead of the parchment chart drawing, which read as an unfinished block beside the real island. It still has no trees, walls or resources marked, and its sign shows with the map's resource layer. on: false = the parchment chart as before. Flag --oldchart.",
+   "on": true,
+   "haze": 0.3,
+   "land_grass": [0.30, 0.34, 0.20],
+   "land_dry": [0.46, 0.41, 0.27],
+   "land_rock": [0.50, 0.46, 0.40],
+   "land_sand": [0.70, 0.64, 0.52],
+   "haze_col": [0.55, 0.66, 0.78]
+  }
  }
 }

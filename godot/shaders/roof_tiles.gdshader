@@ -14,6 +14,7 @@ uniform vec3 mid : source_color = vec3(0.69, 0.465, 0.36);
 uniform vec3 pale : source_color = vec3(0.76, 0.575, 0.465);
 uniform vec3 cream : source_color = vec3(0.82, 0.685, 0.58);
 uniform float gain = 1.0;
+uniform float house_vary = 0.0;   // v1.282: how much whole roofs differ (0 = as before): some darker, some paler, some greyed with age
 varying vec3 wpos;
 varying flat float hs;
 
@@ -66,6 +67,12 @@ void fragment() {
 	col = mix(avg, col, keep_u * keep_v);
 	col *= age * mix(1.0, mix(0.86, 1.09, fine), keep_u);
 	col = mix(col, col * vec3(0.62, 0.60, 0.55), smoothstep(0.80, 0.95, vn(UV * 9.0 + hs)) * 0.45 * keep_u);
+	if (house_vary > 0.0) {
+		float h2 = hash(vec2(hs * 1.7 + 5.0, 9.1));
+		col *= mix(1.0, mix(0.74, 1.14, house), house_vary);
+		vec3 grey = vec3(dot(col, vec3(0.34, 0.36, 0.30))) * vec3(1.0, 0.97, 0.93);
+		col = mix(col, grey, house_vary * 0.75 * smoothstep(0.55, 0.95, h2));
+	}
 	float ao = 1.0;
 	if (!is_cap) {
 		// the channels are dark: less sky reaches them

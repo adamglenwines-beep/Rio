@@ -9200,6 +9200,7 @@ func _process(delta: float) -> void:
 		_build_sites(delta)
 		_draw_moored(delta)                                    # overnight 3
 		_draw_found_hints()                                    # overnight 4
+		MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
 		_apply_layers()                                        # overnight 5
 		track_view.sync(delta)                                 # plan T3
 	if water_shown() and _hover_ok and game_ui and _hover.distance_to(_water_hover) > 1.0:   # W1: the hover line follows the mouse, a metre at a time

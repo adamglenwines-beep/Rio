@@ -11,6 +11,14 @@ uniform vec3 contour = vec3(0.55, 0.40, 0.26);
 uniform float contour_m = 6.0;
 uniform float coast_m = 0.9;
 uniform float hatch = 0.55;
+// v1.282: land = 1 draws the island as plain land seen from far off (no chart lines), hazed towards `haze_col`
+uniform float land = 0.0;
+uniform float haze = 0.35;
+uniform vec3 land_grass = vec3(0.30, 0.34, 0.20);
+uniform vec3 land_dry = vec3(0.46, 0.41, 0.27);
+uniform vec3 land_rock = vec3(0.50, 0.46, 0.40);
+uniform vec3 land_sand = vec3(0.70, 0.64, 0.52);
+uniform vec3 haze_col = vec3(0.55, 0.66, 0.78);
 varying vec3 wp;
 varying vec3 wn;
 
@@ -37,6 +45,13 @@ void fragment() {
 	float sw = max(fwidth((wp.x + wp.z) * 0.55), 0.001);
 	float hat = (1.0 - smoothstep(0.08, 0.08 + 1.5 * sw, stroke)) * steep * hatch;
 	c = mix(c, ink, hat * 0.6);
+	if (land > 0.0) {
+		vec3 g = mix(land_grass, land_dry, smoothstep(0.3, 0.75, mott));
+		g = mix(g, land_rock * mix(0.8, 1.1, texture(noise_tex, wp.xz * 0.02 + wp.y * 0.03).r), smoothstep(0.5, 0.95, steep));
+		g = mix(land_sand, g, smoothstep(0.2, 2.5, wp.y));
+		g = mix(g, haze_col, haze);
+		c = mix(c, pow(g, vec3(2.2)), land);       // the colours are given as seen on screen
+	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

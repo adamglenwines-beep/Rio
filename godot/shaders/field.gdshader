@@ -56,6 +56,11 @@ uniform float pebble_amount = 0.8;
 uniform float pebble_tile = 1.6;
 uniform float pebble_contrast = 1.0;  // above 1 the stones stand out more
 uniform float pebble_tile_far = 9.0;
+// v1.282: the sea bed's coloured pebbles (pebbles_c.jpg) on the dry beach too (data/ground.json rock.beach)
+uniform sampler2D beach_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float beach_amount = 0.0;
+uniform float beach_tile = 3.0;
+uniform vec3 beach_tint = vec3(1.0);
 uniform float pebble_mix = 0.0;       // close-up (13 Dec 2026): a second turned copy of the beach pebbles mixed in by patches
 uniform float pebble_far_flat = 0.0;  // soft shore (13 Dec 2026): far off, this share of the pebbles' speckle is flattened away
 uniform float rock_fill_other = 0.0;  // V3: own light on cliff rock of the islands other than the home one, as a share of its colour, so a cliff in shade is not a black hole
@@ -223,6 +228,12 @@ void fragment() {
 			float band = mix(0.6, 1.0, smoothstep(0.25, 0.75, n2));
 			pb = mix(pb, 1.0, far * pebble_far_flat);
 			sand *= mix(1.0, pow(pb, pebble_contrast), clamp(pebble_amount * band * rock_amount, 0.0, 1.0));
+		}
+		if (beach_amount > 0.0) {
+			vec3 bp = texture(beach_tex, wp.xz / beach_tile).rgb;
+			vec3 bp2 = texture(beach_tex, mat2(vec2(0.574, -0.819), vec2(0.819, 0.574)) * wp.xz / (beach_tile * 1.31) + vec2(0.27, 0.61)).rgb;
+			bp = mix(bp, bp2, smoothstep(0.35, 0.65, texture(noise_tex, wp.xz * 0.09 + vec2(0.31, 0.77)).g));
+			sand = mix(sand, bp * beach_tint * (0.92 + 0.16 * n3), beach_amount);
 		}
 		c = mix(c, sand, relief * smoothstep(1.3, 0.4, wp.y));
 		}

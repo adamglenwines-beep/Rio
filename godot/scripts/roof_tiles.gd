@@ -138,6 +138,11 @@ static func material(k: int) -> ShaderMaterial:
 		m.set_shader_parameter("mode", k)
 		for u in [["W", W], ["L", L], ["COVER", COVER], ["H", H], ["DIP", DIP]]:
 			m.set_shader_parameter(u[0], float(u[1]))
+		var hv := float(cfg.get("house_vary", 0.0))
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--roofvary="):
+				hv = float(a.trim_prefix("--roofvary="))
+		m.set_shader_parameter("house_vary", hv)
 		_mat[k] = m
 		set_colours([])
 	return _mat[k]

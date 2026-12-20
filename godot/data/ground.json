@@ -25,6 +25,13 @@
 		"pebble_contrast": 1.8,
 		"pebble_tile": 1.6,
 		"pebble_tile_far": 9.0,
+		"beach": {
+			"_about": "v1.282 (Adam, 20 Dec 2026: 'use these pebbles for this grey ground'): the coloured pebbles seen under the shallow water (textures/pebbles_c.jpg, the sea bed's picture) are drawn on the dry beach as well, in place of the flat grey-tan sand. amount: 0 to 1, how much of the pebbles replaces the sand colour; tile: metres one copy covers (the sea bed's is 3); tint: multiplies the pebbles' colour (dry stones are paler than wet). on: false, or flag --nobeachpebbles, gives the beach as before.",
+			"on": true,
+			"amount": 0.85,
+			"tile": 3.0,
+			"tint": [1.15, 1.12, 1.08]
+		},
 		"wall": {
 			"scale": 0.28,
 			"tint": [

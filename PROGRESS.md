@@ -4789,3 +4789,10 @@ on their plots (before) about 30 ms.
 - Adam's answers of 20 Dec are in the roadmap: 0.7 m/s is looks only; routes and the Port Vecchio harbour he will come back to.
 - Claude's pick: looks only, not the rules, because lemons are still on the day's sum; the real version waits on the new time.
 
+## v1.282 · A cleaner, softer town (chat session on Adam's PC, 20 Dec 2026)
+- Adam asked for a look at what would improve the graphics most. A scripted camera (`--looktour`) took 17 views of his 105-family save; the list and his picks (clean view, town-edge ground, Gorgona, shadows, colours B) are in `godot/README.md`.
+- Built: clean view, softer trade colours with roofs that differ, sea-bed pebbles on the dry beach, uncharted islands as far-off land, a softer and less violet shade. Looks only.
+- What got worse: trade colours are closer together than before (two were moved to keep them apart); with the clean view a new player sees no resource marks until a tool is chosen.
+- Not done: the plain slabs (slipways, the church's apron) and the flat lanes. Tune next: how far up the shore the pebbles reach, and the strength of the softening.
+- Adam's question on fishing boats: in his save no fishing house has a leudo; levels 1 and 2 have gozzos, level 3 a gozzo and a tartana, level 4 two tartanas. Nothing changed; waiting for which he means.
+- Test runs now go through `bb-tools/play-apart.sh`, which runs the working copy under its own save folder so Adam's saves and autosave are never written.

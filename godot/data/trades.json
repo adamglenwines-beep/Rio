@@ -717,33 +717,7 @@
    ]
   },
   "potter": {
-   "shades": [
-    [
-     0.9,
-     0.5,
-     0.16
-    ],
-    [
-     0.86,
-     0.46,
-     0.14
-    ],
-    [
-     0.93,
-     0.56,
-     0.2
-    ],
-    [
-     0.82,
-     0.44,
-     0.16
-    ],
-    [
-     0.9,
-     0.52,
-     0.1
-    ]
-   ]
+   "shades": [[0.9, 0.4, 0.16], [0.86, 0.36, 0.14], [0.93, 0.46, 0.2], [0.82, 0.34, 0.16], [0.9, 0.42, 0.1]]
   },
   "baker": {
    "shades": [
@@ -775,36 +749,11 @@
    ]
   },
   "olive_grower": {
-   "shades": [
-    [
-     0.56,
-     0.62,
-     0.4
-    ],
-    [
-     0.52,
-     0.58,
-     0.38
-    ],
-    [
-     0.6,
-     0.66,
-     0.44
-    ],
-    [
-     0.5,
-     0.6,
-     0.42
-    ],
-    [
-     0.58,
-     0.6,
-     0.36
-    ]
-   ]
+   "shades": [[0.56, 0.68, 0.4], [0.52, 0.64, 0.38], [0.6, 0.72, 0.44], [0.5, 0.66, 0.42], [0.58, 0.66, 0.36]]
   },
   "anchovy": {"about": "F4: magenta, a colour no other trade uses (Claude's pick).", "shades": [[0.8, 0.26, 0.58], [0.74, 0.22, 0.54], [0.86, 0.32, 0.64], [0.7, 0.24, 0.5], [0.82, 0.3, 0.6]]},
   "osteria_house": {"about": "O1: lime green, a colour no other trade uses (Claude's pick).", "shades": [[0.62, 0.82, 0.18], [0.56, 0.76, 0.16], [0.68, 0.86, 0.24], [0.58, 0.8, 0.22], [0.66, 0.84, 0.14]]},
+  "soften": {"about": "v1.282 mock-up: every trade colour keeps its hue but is less strong (strength times its saturation) and pulled bright_mix of the way to one brightness (bright). on: false = the colours as before. Flags --softcolours / --strongcolours.", "on": true, "strength": 0.58, "bright": 0.86, "bright_mix": 0.5},
   "neighbour_m": 14.0,
   "bare_shutters": true
  },
