@@ -4819,3 +4819,8 @@ on their plots (before) about 30 ms.
 ## v1.288 · House card run, HC5 and the end of the run (chat session on Adam's PC, 20 Dec 2026)
 - Eating order with the new time: soonest to spoil first. Full test run, late save in real frames, handoff written.
 - Found, not changed: `sea_sets_test` fails 2 of 4; salted fish is given 1 sunrise by the spoiling rule with the new time.
+
+## v1.289 · Cala piazza model, plan P2: fixed entrances (chat session on Adam's PC, 20 Dec 2026)
+- Three entrances in data (level back way, south steps, east steps); roads are led to them or refused; cart roads by the level way only; plots kept clear in front; steps built with the piazza. The model's switch stays off.
+- Test `--entrancetest` passes by real clicks. Not watched: people, mules and carts moving. Next: P3, P4.
+- Questions for Adam: are the three entrances in the right places; is the look good enough to switch the model on.

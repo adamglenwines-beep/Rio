@@ -453,7 +453,7 @@ the sea rocks at Cala are already in the game (K1), so do not bring a second set
   - K1's rocks, SEA1 and SEA2 still look right against the new sea wall.
   - *Done when* it can be placed, saved, loaded and removed with the switch on; with the switch off the game is exactly as before; and there
     are before and after pictures from 170 m, 80 m and close up.
-- [ ] **P2 · Fixed entrances** (not done in the 17 Dec run: next job)
+- [x] v1.289 **P2 · Fixed entrances** (20 Dec; mules and carts not walked by script: see `godot/README.md` v1.289)
   - Claude's picks, for Adam to check: three entrances. One level way in at the back for carts, and one on each side where the coast lanes
     arrive. Their places, widths and heights are in data. If the land makes a side one need steps, the steps are part of the piazza.
   - A road drawn to the piazza snaps to the nearest entrance. While a road is being drawn, the entrances show.

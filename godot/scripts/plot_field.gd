@@ -937,6 +937,40 @@ func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
 			mi.material_override = bk
 		else:
 			mi.material_override = _paving_mat(lvl, false)
+	var stt := SurfaceTool.new()                               # plan P2: the steps of the stepped entrances, part of the piazza
+	stt.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+		var nrm := (b - a).cross(d - a).normalized()
+		for tri in [[a, b, c], [a, c, d], [c, b, a], [d, c, a]]:
+			for v in tri:
+				stt.set_normal(nrm)
+				stt.set_color(Color(0.9, 0.88, 0.84))
+				stt.add_vertex((v as Vector3) - root.position)
+	for E in piazza_entrances(s):
+		if bool(E.level) or int(E.steps) <= 0:
+			continue
+		any = true
+		var o: Vector2 = E.out
+		var sd := Vector2(-o.y, o.x) * float(E.width) * 0.5
+		var y0 := float(PM.y)
+		var rise := float(PM.steps.rise)
+		var tread := float(PM.steps.tread)
+		for i in int(E.steps):
+			var f0: Vector2 = (E.at as Vector2) + o * (i * tread)
+			var f1: Vector2 = (E.at as Vector2) + o * ((i + 1) * tread)
+			var ty := y0 - (i + 1) * rise
+			quad.call(_v3(f0 - sd, ty + rise), _v3(f0 + sd, ty + rise), _v3(f0 + sd, ty), _v3(f0 - sd, ty))        # the riser
+			quad.call(_v3(f0 - sd, ty), _v3(f0 + sd, ty), _v3(f1 + sd, ty), _v3(f1 - sd, ty))                      # the tread
+			var gy := minf(height_raw(f1.x, f1.y), ty) - 0.5
+			for k in [-1.0, 1.0]:                                  # cheeks, so the flight is solid from the side
+				quad.call(_v3(f0 + sd * k, gy), _v3(f1 + sd * k, gy), _v3(f1 + sd * k, ty), _v3(f0 + sd * k, ty + rise))
+	if any:
+		var smi := MeshInstance3D.new()
+		smi.name = "EntranceSteps"
+		smi.mesh = stt.commit()
+		smi.material_override = st
+		root.add_child(smi)
 
 
 ## OS2: the fronts of every osteria house, chosen by ShopFronts: {house id: front}. Worked out town by town in a fixed
@@ -3767,6 +3801,63 @@ static func piazza_model(s: Dictionary) -> Dictionary:
 	return {}
 
 
+## Plan P2: the fixed ways in to a model piazza: [{name, at, out, width, level, foot (where a road ends), drop}], or [].
+func piazza_entrances(s: Dictionary) -> Array:
+	var PM := piazza_model(s)
+	if PM.is_empty() or not bool(PM.get("entrances_on", false)) or flag("--noentrances"):
+		return []
+	var out := []
+	var y := float(PM.y)
+	for E in PM.get("entrances", []):
+		var at := Vector2(float(E.at[0]), float(E.at[1]))
+		var o := Vector2(float(E.out[0]), float(E.out[1])).normalized()
+		var foot := at
+		var n := 0
+		if not bool(E.level):                                   # steps down (or up) to the ground: the road ends at their foot
+			var run := 0.0
+			while n < 40:
+				n += 1
+				run = n * float(PM.steps.tread)
+				var g := height_raw(at.x + o.x * (run + 0.4), at.y + o.y * (run + 0.4))
+				if y - n * float(PM.steps.rise) <= g + 0.05:
+					break
+			foot = at + o * (run + 0.3)
+		out.append({"name": str(E.name), "at": at, "out": o, "width": float(E.width), "level": bool(E.level), "foot": foot, "steps": n})
+	return out
+
+
+## Plan P2: a road point clicked at `p`: {} when it is not at a model piazza; {"point", "name"} when it is led to an
+## entrance; {"refuse": words} when that side is closed (or, for a cart road, has only steps near).
+func entrance_lead(p: Vector2, cart: bool) -> Dictionary:
+	for s in services:
+		var ents := piazza_entrances(s)
+		if ents.is_empty() or not s.has("piazza_poly"):
+			continue
+		var PM := piazza_model(s)
+		var poly: PackedVector2Array = s.piazza_poly
+		var d := INF
+		for i in poly.size():
+			d = minf(d, Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()]).distance_to(p))
+		var at_foot := false
+		for E in ents:
+			at_foot = at_foot or (E.foot as Vector2).distance_to(p) <= float(PM.snap)
+		if not Geometry2D.is_point_in_polygon(p, poly) and d > float(PM.snap) and not at_foot:
+			continue
+		var best := {}
+		var bd := float(PM.lead)
+		for E in ents:
+			if cart and not bool(E.level):
+				continue
+			var de := (E.at as Vector2).distance_to(p)
+			if de < bd:
+				bd = de
+				best = E
+		if best.is_empty():
+			return {"refuse": str(PM.words.cart) if cart else str(PM.words.closed)}
+		return {"point": best.foot, "name": str(best.name), "words": str(PM.words.led) % str(best.name)}
+	return {}
+
+
 func _shape_piazzas() -> void:
 	if not Towns.natural() or not hill:
 		plots.joins = {}
@@ -3858,6 +3949,12 @@ func _set_piazza_fronts() -> void:
 			open.append(falls)
 		plots.fronts.append({"poly": poly, "open": open, "at": at})
 		plots.keep_out.append(Towns.piazza(at, float(Households.cfg.services.clear)))
+		for E in piazza_entrances(s):                           # plan P2: no plot or house in front of an entrance
+			var eo: Vector2 = E.out
+			var es := Vector2(-eo.y, eo.x) * (float(E.width) * 0.5 + 0.6)
+			var e0: Vector2 = (E.at as Vector2) - eo * 0.5
+			var e1: Vector2 = (E.at as Vector2) + eo * float(piazza_model(s).clear)
+			plots.keep_out.append(PackedVector2Array([e0 - es, e0 + es, e1 + es, e1 - es]))
 	if bool(PF.get("fit_round_buildings", true)):            # plots are fitted round every placed building, not laid and then set aside
 		for s in services:
 			if not Towns.has_piazza(str(s.kind)) and not s.has("site"):
@@ -11336,10 +11433,22 @@ func _draw_preview() -> void:
 		if _hover_ok:
 			var sn := plots.snap(_hover, drawing)
 			closing = sn.kind == "close"
+			var lead := entrance_lead(sn.point, cart_mode) if sn.kind == "free" else {}   # plan P2
+			if lead.has("point"):
+				sn = {"kind": "entrance", "point": lead.point}
 			if not closing:
 				pts.append(sn.point)
 			_dot(mb, sn.point, 1.5 if sn.kind != "free" else 0.9,
-				Color(1.0, 0.85, 0.2, 0.95) if sn.kind != "free" else Color(1, 1, 1, 0.9))
+				Color(0.95, 0.2, 0.15, 0.95) if lead.has("refuse") else (Color(1.0, 0.85, 0.2, 0.95) if sn.kind != "free" else Color(1, 1, 1, 0.9)))
+		for s in services:                                      # plan P2: while a road is drawn, a model piazza's entrances show
+			for E in piazza_entrances(s):
+				var side := Vector2(-(E.out as Vector2).y, (E.out as Vector2).x) * float(E.width) * 0.5
+				var ecol := Color(0.3, 0.9, 0.35, 0.95) if bool(E.level) else Color(1.0, 0.85, 0.2, 0.95)
+				if cart_mode and not bool(E.level):
+					ecol = Color(0.6, 0.6, 0.6, 0.6)
+				for k in 5:
+					_dot(mb, (E.foot as Vector2) + side * (k / 2.0 - 1.0), 0.55, ecol)
+				_dot(mb, (E.foot as Vector2) + (E.out as Vector2) * 1.6, 0.9, ecol)
 		if cart_mode:                                           # carts plan D1: the cart roads already there, marked while the tool is picked
 			for li in mini(plots.lines.size(), plots.paths.size()):
 				if bool(plots.paths[li].get("cart", false)):
@@ -11604,6 +11713,17 @@ func _click() -> void:
 			drawing = []
 			refresh()
 			return
+		var lead := entrance_lead(sn.point, cart_mode) if sn.kind == "free" else {}   # plan P2: a model piazza takes roads at its entrances only
+		if lead.has("refuse"):
+			note = str(lead.refuse)
+			if game_ui:
+				game_ui.toast(note)
+			_draw_preview()
+			_status()
+			return
+		if lead.has("point"):
+			sn = {"kind": "entrance", "point": lead.point}
+			note = str(lead.words)
 		if not drawing.is_empty() and (drawing[-1] as Vector2).distance_to(sn.point) < float(plots.cfg.lane.min_point_gap):
 			return                                    # a second click on the same spot
 		if cart_mode:                                           # carts plan D1: a stretch too steep for a cart is refused where it is clicked

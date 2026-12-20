@@ -4961,6 +4961,24 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.289 · Cala piazza model: three ways in (20 Dec 2026; Adam: "work on 3d asset piazza at cala"; plan P2 in `claude/roofs-and-shadows-plan.md`)
+- **Still behind its switch, which is off** (Test tools "Cala piazza model", `--piazzamodel`). With it off nothing changes.
+- **Three entrances** (Claude's picks, in `data/piazza_models.json` `entrances`): the **back way** on the land side, level with the ground,
+  for carts; the **south steps** and the **east steps** at the two ends of the sea wall's arc, where the ground is about a metre lower. The
+  steps are built with the piazza (six steps each).
+- **Roads.** A road point clicked on the piazza or within 5 m of its edge is led to the nearest entrance within 9 m and the road ends
+  there; the status line says which. Anywhere else on the edge it is refused with the reason. A cart road may only use the level back
+  way. While the Roads tool is open the entrances show: green for the level way, yellow for the steps (grey for a cart road).
+- **Houses.** No plot or house may stand in the 7 m in front of an entrance.
+- **Test:** `--play --freshstart --freshquiet --freshdays=2 --piazzamodel --entrancetest[=folder]` founds a well at Cala's spring and
+  draws, by real clicks, a cart road and a plain road to each entrance and a road to a closed part of the edge: PASS. Every road ends
+  at its entrance and the far end reaches the well on foot. `--piazzaedge` prints the ground heights round the model's edge.
+- **Not done / honest:** people, mules and carts were not *watched* walking on and off: the test checks that a way on foot exists, and
+  that a cart road is accepted at the level way and refused at the steps. Roads already drawn to another part of the edge in a saved
+  game stay where they are. The ground dips by up to 0.3 m in the first metre outside the level way. Looked at in pictures only
+  (`docs/progress/p2/`), not played by hand. P3 (the town round it: doors facing the piazza, room for all nine stalls, the 700 m² rule)
+  and P4 (a picture marking where the slipway, dock stairs and walkway could go) are still to do.
+
 ## v1.288 · Eat what spoils soonest (20 Dec 2026; house card run HC5, Adam's decision 12)
 - **The rule.** Old time: one food (fish), oldest first; that already ate what spoils soonest, so nothing changed. New time: a family
   used to eat the kind its variety wanted most; now it eats the crate that will spoil soonest and keeps the longest lasting as its

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.288 · Eat what spoils soonest"
+const VERSION := "v1.289 · Cala piazza model: three ways in"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -651,7 +651,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria="):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1343,6 +1343,9 @@ func _ready() -> void:
 				print("Corner check: plan written to ", ProjectSettings.globalize_path("user://corner_dump.json"))
 			print("Corner check: %s" % ("PASS" if okc and not lines.is_empty() else "FAIL"))
 			get_tree().quit()
+		if arg.begins_with("--entrancetest") and field:      # plan P2 (with --freshstart --piazzamodel): roads to the piazza model's entrances, by clicks
+			await _entrance_test(arg.trim_prefix("--entrancetest").trim_prefix("="))
+			get_tree().quit()
 		if arg.begins_with("--housecard") and field:         # overnight 9: the house card, through the clicks, with pictures
 			await _house_card_test(arg.trim_prefix("--housecard").trim_prefix("="))
 			get_tree().quit()
@@ -1759,6 +1762,19 @@ func _ready() -> void:
 		if arg == "--nodoors":                               # A2: no selling from the maker's door
 			Trades.ready()
 			Trades.cfg.direct.on = false
+		if arg == "--piazzaedge" and field and not Engine.has_meta("pze"):   # plan P2: the ground round each piazza model's edge, for placing its entrances
+			Engine.set_meta("pze", true)
+			PlotField.piazza_model({})
+			for M in PlotField.piazza_models.models:
+				var ol: Array = JSON.parse_string(FileAccess.get_file_as_string(str(M.outline)))
+				for i in ol.size():
+					var a2 := Vector2(float(ol[i][0]), float(ol[i][1]))
+					var b2 := Vector2(float(ol[(i + 1) % ol.size()][0]), float(ol[(i + 1) % ol.size()][1]))
+					var mid := (a2 + b2) * 0.5
+					var o := (mid - Vector2(float(M.at[0]), float(M.at[1]))).normalized()
+					print("PZ %s edge %d mid %s len %.1f out %s | ground at 0, 2, 4, 8, 12 m out: %.1f %.1f %.1f %.1f %.1f (piazza %.1f)" % [str(M.name), i, str(mid.snapped(Vector2(0.1, 0.1))), a2.distance_to(b2), str(o.snapped(Vector2(0.01, 0.01))),
+						field.height_raw(mid.x, mid.y), field.height_raw(mid.x + o.x * 2.0, mid.y + o.y * 2.0), field.height_raw(mid.x + o.x * 4.0, mid.y + o.y * 4.0), field.height_raw(mid.x + o.x * 8.0, mid.y + o.y * 8.0), field.height_raw(mid.x + o.x * 12.0, mid.y + o.y * 12.0), float(M.y)])
+			get_tree().quit()
 		if arg == "--gozzotest" and field:                   # A3 (v1.185): with --freshstart --freshdays=90: a town with no dock, reached by gozzo only
 			_gozzo_test()
 		if arg == "--anybeach":                              # A3: as before v1.185: any boat may be beached, the sender needs a dock
@@ -7445,6 +7461,152 @@ func _house_card_test(shots: String) -> void:
 	print("House card test at %dx%d: %s: %s%s" % [int(view.x), int(view.y), "PASS" if faults.is_empty() else "FAIL", res, "" if faults.is_empty() else " | " + "; ".join(faults)])
 
 
+## Plan P2, --entrancetest[=folder] (with --freshstart --piazzamodel): a well is placed at Cala's spring, then roads are
+## drawn by real clicks: to each entrance, to a closed part of the edge (refused), and a cart road to the steps (refused)
+## and to the level way. Each road must end at its entrance's foot and reach the well on foot.
+func _road_click(p: Vector2) -> void:
+	cam.set_view({"target": Vector3(p.x, field.height(p.x, p.y), p.y), "yaw": 20.0, "pitch": -60.0, "dist": 45.0, "fov": 50.0})
+	for fr in 4:
+		await get_tree().process_frame
+	var sp := get_viewport().get_camera_3d().unproject_position(Vector3(p.x, field.height(p.x, p.y), p.y))
+	var mv := InputEventMouseMotion.new()
+	mv.position = sp
+	field._unhandled_input(mv)
+	await get_tree().process_frame
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.position = sp
+		ev.pressed = pressed
+		field._unhandled_input(ev)
+	for fr in 3:
+		await get_tree().process_frame
+
+
+func _entrance_test(shots: String) -> void:
+	var faults := []
+	PlotField.piazza_model({})
+	var M: Dictionary = PlotField.piazza_models.models[0]
+	var well_at := Vector2(float(M.at[0]), float(M.at[1]))
+	field.set_tool("select")
+	var why: String = field.place_service(str(Towns.cfg.well), well_at, true)
+	print("ENT well placed at %s: '%s'" % [str(well_at), why])
+	for fr in 30:
+		await get_tree().process_frame
+	var well = null
+	for sv in field.services:
+		if (sv.at as Vector2).distance_to(well_at) < 2.5 and Towns.is_well(str(sv.kind)):
+			well = sv
+	if well == null:
+		print("ENT entrance test: FAIL: no well at Cala's spring (%s)" % why)
+		return
+	if well.has("site"):                                    # the founding finished at once, as sites_day does when all has come
+		well.erase("site")
+		var nb := Towns.book(int(well.town))
+		Founding.found(nb, 0)
+		Boatyard.found(field.boat_book(int(well.town)), "")
+		field._save_services()
+		field.services_changed()
+		field.refresh(true, true)
+		for fr in 40:
+			await get_tree().process_frame
+	print("ENT the well stands at %s, kind %s, site %s, model '%s', models on %s, poly %d" % [str(well.at), str(well.kind), str(well.has("site")), str(PlotField.piazza_model(well).get("name", "")), str(PlotField.piazza_models.on), (well.get("piazza_poly", []) as Array).size() if well.get("piazza_poly", []) is Array else -1])
+	var ents: Array = field.piazza_entrances(well)
+	print("ENT %d entrances: %s" % [ents.size(), str(ents.map(func(e): return "%s at %s, foot %s, %d steps, %s" % [str(e.name), str((e.at as Vector2).snapped(Vector2(0.1, 0.1))), str((e.foot as Vector2).snapped(Vector2(0.1, 0.1))), int(e.steps), "level" if bool(e.level) else "steps"]))])
+	if ents.size() != 3:
+		faults.append("%d entrances, want 3" % ents.size())
+	if shots != "":
+		DirAccess.make_dir_recursive_absolute(shots)
+	for cart in [true, false]:
+		field.set_tool("draw")
+		field.set_cart_mode(cart)
+		for E in ents:
+			var o: Vector2 = E.out
+			var n0: int = field.plots.paths.size()
+			var start: Vector2 = (E.foot as Vector2) + o * 22.0
+			var found := false
+			for dist in [22.0, 14.0, 9.0, 30.0]:                    # a dry start out from the entrance (for a cart road: one a cart can run from)
+				for turn in [0.0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]:
+					start = (E.foot as Vector2) + o.rotated(turn) * dist
+					if not found and field.height_raw(start.x, start.y) > 0.6 and (not cart or (field.cart_refusal([], start) == "" and field.cart_refusal([start], E.foot) == "")):
+						found = true
+						break
+				if found:
+					break
+			field.drawing = []
+			field.note = ""
+			await _road_click(start)
+			var began: bool = field.drawing.size() == 1
+			field.note = ""
+			await _road_click(E.at)                                # the click is on the piazza's edge, not on the mark
+			var made: bool = field.plots.paths.size() == n0 + 1
+			var note: String = field.note
+			if cart and not bool(E.level):
+				var said := str(field.entrance_lead(E.at, true).get("refuse", ""))   # the words the click showed (the status line then takes the note back)
+				if made or field.drawing.size() != 1 or said == "":
+					faults.append("cart road to %s: not refused (made %s, points %d)" % [str(E.name), str(made), field.drawing.size()])
+				print("ENT cart road to %s: refused: %s" % [str(E.name), said])
+				field.drawing = []
+				continue
+			if not began or not made:
+				faults.append("%s to %s: no road made (began %s, note '%s')" % ["cart road" if cart else "road", str(E.name), str(began), note])
+				field.drawing = []
+				continue
+			var pts: Array = field.plots.paths[n0].pts
+			var endp: Vector2 = pts[pts.size() - 1]
+			if endp.distance_to(E.foot) > 0.6:
+				faults.append("road to %s ends %.1f m from its foot" % [str(E.name), endp.distance_to(E.foot)])
+			for fr in 20:
+				await get_tree().process_frame
+			var walks: bool = field.lane_reaches(pts[0], well.at)
+			var eff: float = field.walk_effort(pts[0], well.at)
+			if not walks:
+				faults.append("road to %s: no way on foot from its far end to the well" % str(E.name))
+			print("ENT %s to %s: made, ends %.2f m from the foot, on foot to the well: %s (effort %d), cart road: %s, note '%s'" % ["cart road" if cart else "road", str(E.name), endp.distance_to(E.foot), str(walks), roundi(eff), str(bool(field.plots.paths[n0].get("cart", false))), note])
+			if shots != "" and not cart:
+				cam.set_view({"target": Vector3((E.at as Vector2).x, 2.3, (E.at as Vector2).y), "yaw": rad_to_deg(atan2(o.x, o.y)) + 25.0, "pitch": -28.0, "dist": 26.0, "fov": 50.0})
+				for fr in 8:
+					await get_tree().process_frame
+				get_viewport().get_texture().get_image().save_png(shots + "/entrance_%s.png" % str(E.name).replace(" ", "_"))
+	field.set_cart_mode(false)                                # a closed part of the edge: the north of the arc
+	field.set_tool("draw")
+	var poly: PackedVector2Array = well.piazza_poly
+	var closed_at := Vector2.ZERO
+	var far := 0.0
+	for i in poly.size():
+		var mid := (poly[i] + poly[(i + 1) % poly.size()]) * 0.5
+		var near := INF
+		for E in ents:
+			near = minf(near, mid.distance_to(E.at))
+		if near > far and field.height_raw(mid.x, mid.y) > 0.6 and field.height_raw(mid.x + (mid - well_at).normalized().x * 20.0, mid.y + (mid - well_at).normalized().y * 20.0) > 0.6:
+			far = near
+			closed_at = mid
+	var n1: int = field.plots.paths.size()
+	field.drawing = []
+	await _road_click(closed_at + (closed_at - well_at).normalized() * 20.0)
+	await _road_click(closed_at)
+	if field.plots.paths.size() != n1 or field.drawing.size() != 1 or field.note != str(M.words.closed):
+		faults.append("a road to the closed edge at %s was not refused (paths %d -> %d, drawing %d, note '%s')" % [str(closed_at), n1, field.plots.paths.size(), field.drawing.size(), field.note])
+	print("ENT road to a closed part of the edge at %s (%.1f m from an entrance): refused: %s" % [str(closed_at.snapped(Vector2(0.1, 0.1))), far, field.note])
+	if shots != "":                                           # the entrances as they show while a road is being drawn
+		cam.set_view({"target": Vector3(well_at.x, 2.3, well_at.y), "yaw": 200.0, "pitch": -55.0, "dist": 60.0, "fov": 50.0})
+		field._draw_preview()
+		for fr in 8:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(shots + "/entrances_shown.png")
+	field.drawing = []
+	field.set_tool("select")
+	var blocked := 0                                          # no plot stands in front of an entrance
+	for E in ents:
+		var q: Vector2 = (E.at as Vector2) + (E.out as Vector2) * 3.0
+		for h in field.plots.houses:
+			if Geometry2D.is_point_in_polygon(q, PackedVector2Array(h.poly)):
+				blocked += 1
+	if blocked > 0:
+		faults.append("%d houses stand in front of an entrance" % blocked)
+	print("ENT entrance test: %s%s" % ["PASS" if faults.is_empty() else "FAIL", "" if faults.is_empty() else " | " + "; ".join(faults)])
+
+
 ## House card run HC2: the new card of `best` (already open), part by part against its facts; then a level 1 fishing
 ## house for the picture beside the mockup; the tabs; the card inside the screen and off the house.
 func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: Vector2) -> void:
@@ -12724,6 +12886,19 @@ func _look_tour() -> void:
 		if a0.begins_with("--looktown="):
 			tid = int(Towns.ids()[clampi(int(a0.trim_prefix("--looktown=")), 0, Towns.ids().size() - 1)])
 	var at: Vector2 = Towns.book(tid).at
+	if OS.get_cmdline_user_args().has("--piazzaedge2"):      # plan P2: the ground as the game shaped it round each piazza model's edge
+		for sv in field.services:
+			var PM2: Dictionary = PlotField.piazza_model(sv)
+			if PM2.is_empty():
+				continue
+			var ol: PackedVector2Array = sv.piazza_poly
+			for i in ol.size():
+				var mid := (ol[i] + ol[(i + 1) % ol.size()]) * 0.5
+				var o := (mid - (sv.at as Vector2)).normalized()
+				var hs := PackedStringArray()
+				for d in [-1.0, 0.0, 1.0, 2.0, 4.0, 8.0]:
+					hs.append("%.1f" % field.height(mid.x + o.x * d, mid.y + o.y * d))
+				print("PZ2 edge %d mid %s out %s | shaped ground at -1, 0, 1, 2, 4, 8 m out: %s (well at %s, y %.2f)" % [i, str(mid.snapped(Vector2(0.1, 0.1))), str(o.snapped(Vector2(0.01, 0.01))), " ".join(hs), str(sv.at), float(sv.get("pad_y", -9.0))])
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var nf := float(Coin.cfg.day.night_from)
 	var dock: Vector2 = at
