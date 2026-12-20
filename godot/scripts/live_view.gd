@@ -13,6 +13,7 @@ var _paths := {}                       # "from>to" -> PackedVector2Array along t
 var cfg := {}
 var shown := 0                         # badges on screen last frame (for tests)
 var last := []                         # [{at, n, who}] drawn last frame (for tests)
+var boats := []                        # v1.280: [{id, at, n}] the catch aboard each fishing boat, drawn last frame
 
 
 func _ready() -> void:
@@ -129,6 +130,7 @@ func _process(_delta: float) -> void:
 			_blocks.multimesh.instance_count = 0
 		shown = 0
 		last = []
+		boats = []
 		return
 	var hour := field.live_hour()
 	var cam := get_viewport().get_camera_3d()
@@ -203,6 +205,18 @@ func _process(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
+	boats = field.boats_catch(Track.good) if live_good else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
+	for b in boats:
+		var bk := str(b.id)
+		seen[bk] = true
+		var bnode: Dictionary = _nodes.get(bk, {})
+		if bnode.is_empty():
+			bnode = _make("boat")
+			_nodes[bk] = bnode
+		bnode.root.position = Vector3((b.at as Vector2).x, 0.0, (b.at as Vector2).y)
+		var bt := str(int(b.n))
+		if bnode.label.text != bt:
+			bnode.label.text = bt
 	for k in _nodes.keys():
 		if not seen.has(k):
 			_nodes[k].root.queue_free()

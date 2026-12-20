@@ -4778,3 +4778,8 @@ on their plots (before) about 30 ms.
   leudo it does not own, which only "Boats free" allows. The switch is not saved and goes off at each start, so this is worked out, not seen.
 - Checked on a copy of that save: real clicks on the Build button at each yard, then 7 days with the switch on and 7 with it off; every
   yard launched its boats, and the four stuck orders were finished.
+
+## v1.280 · The catch counts up on the boat (chat session on Adam's PC, 20 Dec 2026)
+- Fish shown on the map: the catch counts up on each boat while it fishes, then lands as before (details in `godot/README.md`).
+- New roadmap started with Adam: `claude/roadmap-2026-12-20.md` (his items of 20 Dec, and notes on making every resource at its real place, with what Foundation does).
+- Seen, not looked into: the game's window ends with a crash report (exit 139) when `--l5test` closes it on the PC; the test itself passes.

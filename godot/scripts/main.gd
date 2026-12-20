@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.279 · Boatyards always build"
+const VERSION := "v1.280 · The catch counts up on the boat"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -12390,10 +12390,16 @@ func _u2_test() -> void:
 
 func _l5_log(line: String) -> void:
 	print("L5 step: " + line)
-	var lf := FileAccess.open("/tmp/arr/l5-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/l5-steps.txt") else FileAccess.WRITE)
+	var lf := FileAccess.open(_l5_dir() + "/l5-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists(_l5_dir() + "/l5-steps.txt") else FileAccess.WRITE)
 	lf.seek_end()
 	lf.store_line(line)
 	lf.close()
+
+
+## v1.280: where the L5 test writes (the cloud machines use /tmp/arr; on a PC set BORGO_OUT to a folder).
+func _l5_dir() -> String:
+	var d := OS.get_environment("BORGO_OUT")
+	return d if d != "" else "/tmp/arr"
 
 
 func _l5_test() -> void:
@@ -12422,6 +12428,8 @@ func _l5_test() -> void:
 	var guard := 0
 	var mismatch := 0
 	var looked := 0
+	var aboard_seen := []
+	var aboard_shot := false
 	while field.live_hour() < 18.0 and guard < 400:
 		guard += 1
 		field._play_tick(day_s / 300.0)
@@ -12458,6 +12466,19 @@ func _l5_test() -> void:
 		looked += 1
 		if marks_n != true_n:
 			mismatch += 1
+		var aboard_n := 0                                     # v1.280: the catch aboard the boats goes up as they fish
+		for b in field.live_view.boats:
+			aboard_n += int(b.n)
+		if aboard_seen.is_empty() or int(aboard_seen[aboard_seen.size() - 1]) != aboard_n:
+			aboard_seen.append(aboard_n)
+			_l5_log("%.2f h: aboard the boats %d (on %d boats)" % [field.live_hour(), aboard_n, field.live_view.boats.size()])
+		if aboard_n >= 3 and not aboard_shot:
+			aboard_shot = true
+			var bat: Vector2 = field.live_view.boats[0].at
+			cam.set_view({"target": Vector3(bat.x, 0.0, bat.y), "yaw": 200.0, "pitch": -40.0, "dist": 60.0, "fov": 50.0})
+			for fr in 8:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_l5_dir() + "/l5-0-catch-aboard.png")
 		var want := ""
 		if from_land and not shots["1-a-load-leaves-the-boat"]:
 			want = "1-a-load-leaves-the-boat"
@@ -12472,10 +12493,12 @@ func _l5_test() -> void:
 			cam.set_view({"target": Vector3((store as Vector2).x, field.height((store as Vector2).x, (store as Vector2).y), (store as Vector2).y), "yaw": 200.0, "pitch": -45.0, "dist": 70.0, "fov": 50.0})
 			for fr in 8:
 				await get_tree().process_frame
-			get_viewport().get_texture().get_image().save_png("/tmp/arr/l5-%s.png" % want)
+			get_viewport().get_texture().get_image().save_png(_l5_dir() + "/l5-%s.png" % want)
 			_l5_log("%.2f h, %s: the marks say %d, the fish in places is %d; on the road %d (badges show %d); in the store houses %d, on the stalls %d" % [field.live_hour(), want, marks_n, true_n, road, badge_n, in_store, on_stall])
 	_l5_log("through the day: %d looks, the marks' numbers differed from the fish truly there %d times; pictures: %s" % [looked, mismatch, str(shots)])
 	ok = ok and mismatch == 0 and shots.values().count(true) >= 3
+	_l5_log("aboard the boats through the day: %s" % str(aboard_seen))
+	ok = ok and aboard_seen.size() >= 4 and int(aboard_seen[aboard_seen.size() - 1]) == 0
 	var fam_card := ""
 	for h in field.plots.houses:
 		if str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) == "home" and fam_card == "":

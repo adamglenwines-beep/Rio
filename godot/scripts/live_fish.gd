@@ -126,6 +126,39 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 			L["landed"] = true
 
 
+## v1.280: the hours of a fishing boat's day. It is at its fishing spot from "from" to "to" and back at its mooring by
+## "home". The boats on the sea (plot_field._sail_boats) and the catch counted aboard both read these, so they agree.
+static func fishing_hours() -> Dictionary:
+	ready()
+	Coin.ready()
+	NewTime.ready()
+	var dawn := float(Coin.cfg.day.dawn_hour)
+	var F: Dictionary = cfg.get("fishing", {})
+	var hf := float(NewTime.cfg.landing.from) if NewTime.on else float(cfg.home_from)
+	var ht := float(NewTime.cfg.landing.to) if NewTime.on else float(cfg.home_to)
+	var from := dawn + float(F.get("out_h", 1.5))
+	var to := hf - float(F.get("back_before_h", 1.0))
+	if to < from + 0.25:                                     # boats land early (the new time): half the morning out, half fishing
+		to = maxf(to, dawn + 0.5)
+		from = dawn + (to - dawn) * 0.5
+	return {"from": from, "to": to, "home": maxf(to, (hf + ht) * 0.5)}
+
+
+## v1.280: the catch aboard a fishing boat at hour t. It goes up fish by fish while the boat is at its fishing spot,
+## stays whole on the sail home, and is 0 once it has landed (from then on the fish is at its landing place). Only
+## read for showing: the fish is counted as caught when it lands, as before.
+static func aboard(L: Dictionary, t: float) -> int:
+	if bool(L.get("landed", false)) or str(L.get("park", "")) == "house":
+		return 0
+	var total := int(L.get("n", 0)) + (L.get("own", []) as Array).size() + int(L.get("salted", 0))
+	var H := fishing_hours()
+	var u := clampf((t - float(H.from)) / maxf(0.001, float(H.to) - float(H.from)), 0.0, 1.0)
+	if u <= 0.0 or u >= 1.0:
+		return 0 if u <= 0.0 else total
+	var own_beat := float(abs(hash(str(L.get("house", "")))) % 100) / 100.0   # each boat lands its fish at its own moments, not all together
+	return clampi(int(floor(float(total) * u + own_beat)), 0, total)
+
+
 static func _put(T: Dictionary, key: String, items: Array) -> void:
 	var list: Array = T.places.get(key, [])
 	for b in items:

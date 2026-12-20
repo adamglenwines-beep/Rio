@@ -43,6 +43,30 @@ func _init() -> void:
 	LiveFish.ready()
 	ok(LiveFish.load_of("person") == 3 and LiveFish.load_of("mule") == 8 and LiveFish.load_of("cart") == 20, "loads: a person 3, a mule 8, a cart 20")
 	ok(LiveFish.load_of("person", "stone") == 1 and LiveFish.load_of("mule", "stone") == 4 and LiveFish.load_of("cart", "stone") == 10, "stone takes 2 places: 1, 4, 10")
+	# v1.280: the catch goes up aboard the boat while it fishes, then comes ashore whole
+	var FH := LiveFish.fishing_hours()
+	ok(float(FH.from) < float(FH.to) and float(FH.to) <= float(FH.home), "the boat fishes, then sails home: %s" % FH)
+	var TA := LiveFish.blank(0)
+	LiveFish.new_day(TA, 1, plan())
+	var L3: Dictionary = TA.plan.landings[2]                 # 6 to carry, 1 for its own family, 1 for salting: 8 caught
+	ok(LiveFish.aboard(L3, float(FH.from)) == 0, "nothing aboard when it reaches its spot")
+	var seen_n := {}
+	var prev := 0
+	var never_down := true
+	var hh := float(FH.from)
+	while hh <= float(FH.to) + 0.001:
+		var a := LiveFish.aboard(L3, hh)
+		never_down = never_down and a >= prev
+		prev = a
+		seen_n[a] = true
+		hh += 1.0 / 60.0
+	ok(never_down and seen_n.size() == 9, "aboard goes up a fish at a time, 0 to 8: %s" % str(seen_n.keys()))
+	ok(LiveFish.aboard(L3, float(FH.to) + 0.5) == 8, "the whole catch is aboard on the sail home")
+	LiveFish.advance(TA, 14.0)
+	ok(LiveFish.aboard(L3, 14.0) == 8 and LiveFish.held(TA, "land:f3") == 0, "still aboard just before it lands")
+	LiveFish.advance(TA, 14.5)
+	ok(LiveFish.aboard(L3, 14.5) == 0 and LiveFish.held(TA, "land:f3") + LiveFish._sum(TA.loads.filter(func(l): return str(l.from) == "land:f3").map(func(l): return [int(l.n), 0])) == 6, "landed: none aboard, the 6 to carry are ashore")
+	ok(LiveFish.aboard({"house": "x#lemons", "n": 5, "park": "house"}, 12.0) == 0, "a food made at a house has no boat")
 	# one day, watched hour by hour
 	var T := LiveFish.blank(0)
 	LiveFish.new_day(T, 1, plan())

@@ -4961,6 +4961,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.280 · The catch counts up on the boat (20 Dec 2026; Adam: "I want this to slower increase as the fishing boats harvest it")
+- With fish shown on the map, each fishing boat carries the fish badge with the catch aboard. It goes up a fish at a time while the boat
+  is at its fishing spot (08:30 to 11:00), stays whole on the sail home, and comes ashore when the boat lands, as before. A house with
+  several boats shares its catch between them; each boat ticks at its own moments.
+- Rules: `LiveFish.fishing_hours()` (data `live_fish.json` `fishing`; the boats on the sea read the same hours) and `LiveFish.aboard()`.
+  Only a number for showing: the fish is still counted as caught when it lands, so the day's sums are unchanged. Drawing:
+  `PlotField.boats_catch()` and `live_view.gd`. Each boat now knows its house (`house` on the boat).
+- Tests: `tests/live_fish_test.gd` (37 checks); `--l5test` PASS on the PC (set `BORGO_OUT` to a folder for its pictures). Picture:
+  `docs/progress/catch-aboard/fish-aboard-the-boats.png`.
+- Not done: the other goods (plan and roadmap in `claude/roadmap-2026-12-20.md`); no line on the fishing house's card yet.
+
 ## v1.279 · Boatyards always build (20 Dec 2026; Adam: "cant build boats at boatyards")
 - With the Test tools switch "Boats free" on, the yards did no work, orders already paid for stood still, and the yard's card hid its Build
   buttons. Now a yard takes orders and builds with the switch on or off; on only means that nobody needs a boat to work.

@@ -2814,6 +2814,7 @@ func _draw_boats() -> void:
 				var deep := func(p: Vector2) -> bool: return height(p.x, p.y) < -float(S.clear_depth) and not _by_dock(p, float(S.dock_clear)) and not in_sea_block(p)
 				var plan := BoatRoutes.plan(at, out, deep, S, boats_node.get_child_count() - 1, sea_route)
 				boat.set_meta("t0", boat.transform)
+				boat.set_meta("house", house_id(h))                 # v1.280: whose boat it is (its catch is shown aboard)
 				boat.set_meta("home", at)
 				boat.set_meta("spot", plan.spot)
 				boat.set_meta("way", plan.get("way", PackedVector2Array()))   # L4: round a breakwall or pier
@@ -2918,6 +2919,7 @@ func _ramp_boat(h: Dictionary, s: Dictionary, B: Dictionary, HS: Dictionary) -> 
 	if boat == null:
 		return false
 	boat.set_meta("t0", boat.transform)
+	boat.set_meta("house", house_id(h))
 	boat.set_meta("home", home)
 	boat.set_meta("spot", plan.spot)
 	boat.set_meta("way", plan.get("way", PackedVector2Array()))
@@ -5240,9 +5242,10 @@ func _sail_boats() -> void:
 		var nf := float(Coin.cfg.day.night_from)
 		var ph := func(hr: float) -> float: return clampf((hr - float(Coin.cfg.day.dawn_hour)) / span * nf, 0.0, 1.0)
 		S.out_from = 0.0
-		S.out_to = ph.call(float(Coin.cfg.day.dawn_hour) + 1.5)
-		S.back_from = ph.call(float(LiveFish.cfg.home_from) - 1.0)
-		S.back_to = ph.call((float(LiveFish.cfg.home_from) + float(LiveFish.cfg.home_to)) * 0.5)
+		var FH := LiveFish.fishing_hours()                      # v1.280: the same hours the catch aboard is counted by
+		S.out_to = ph.call(float(FH.from))
+		S.back_from = ph.call(float(FH.to))
+		S.back_to = ph.call(float(FH.home))
 	if not bool(S.on) or flag("--nosail"):
 		return
 	var phase := day_phase()
@@ -9974,6 +9977,34 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 		taken[str(best.claim)] = true
 	live_parking[hid] = best
 	return best
+
+
+## v1.280: the catch aboard each fishing boat now, where the boat is: [{"id", "at", "n"}]. A house with several boats
+## has its catch shared between them. LiveFish.aboard has the rule; live_view draws the badges.
+func boats_catch(good: String) -> Array:
+	var by := {}
+	for boat in boats_node.get_children():
+		if boat.has_meta("house") and not boat.is_queued_for_deletion():
+			(by.get_or_add(str(boat.get_meta("house")), []) as Array).append(boat)
+	var hour := live_hour()
+	var out := []
+	for tid in LiveFish.towns:
+		for L in (LiveFish.towns[tid] as Dictionary).get("plan", {}).get("landings", []):
+			if str(L.get("good", "fish")) != good:
+				continue
+			var n := LiveFish.aboard(L, hour)
+			if n <= 0:
+				continue
+			var bs: Array = by.get(str(L.house), [])
+			if bs.is_empty():                                   # no boat drawn: the number stands where it will land
+				out.append({"id": "boat:%s" % str(L.house), "at": L.at, "n": n})
+				continue
+			for i in bs.size():
+				var share := n / bs.size() + (1 if i < n % bs.size() else 0)
+				var gp: Vector3 = (bs[i] as Node3D).global_position
+				if share > 0:
+					out.append({"id": "boat:%s:%d" % [str(L.house), i], "at": Vector2(gp.x, gp.z), "n": share})
+	return out
 
 
 ## L2: the live fish's hour of the day: from dawn (the rent day starts at dawn) on, past midnight as 24 and over.
