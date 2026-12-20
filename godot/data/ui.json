@@ -808,6 +808,225 @@
    "close_tip": "Close (Esc)"
   },
   "alpha": 0.985,
+  "new_card": false,
+  "new": {
+   "about": "House card run (claude/house-card-plan.md, v1.285 on): the new house card. new_card (beside this) = the switch: off, or flag --oldhousecard, = the card exactly as v1.282. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
+   "work_names": {"ramp": "the slipway", "berth": "its berth", "shore": "the shore", "anchor": "its boat"},
+   "people": {
+    "adults": 2,
+    "children": 2
+   },
+   "words": {
+    "level_of": "Level %d of %d",
+    "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
+    "tax_day": "+%d a day",
+    "tax_week": "+%d a week",
+    "tax": "Tax",
+    "population": "Population",
+    "people": "%d adults, %d children",
+    "walk_head": "Walk from this house",
+    "walk_to": {
+     "work": "To workplace",
+     "piazza": "To piazza",
+     "well": "To well"
+    },
+    "walk_none": "no way",
+    "walk_home": "works at home",
+    "pace": {
+     "quick": "quick",
+     "slow": "fair",
+     "very_slow": "slow",
+     "too_far": "too far"
+    },
+    "tabs": [
+     "Needs",
+     "People",
+     "Function"
+    ],
+    "needs_head": "Level %d needs",
+    "today_head": "Today",
+    "home_head": "At home, or in reach",
+    "met": "Met",
+    "not_met": "Not met",
+    "hungry": "Hungry",
+    "fed_fresh": "Fed",
+    "fed_spare": "Fed, with a spare",
+    "fed_spare_gone": "Fed, nothing spare",
+    "last_ate": "Last ate: %s",
+    "last_ate_none": "Has not eaten yet",
+    "larder_empty": "Larder empty",
+    "larder_n": "%d crate%s",
+    "larder_fresh": "Bought fresh, nothing to store",
+    "from": "From %s",
+    "bought": "Bought at the market",
+    "reach": "The %s is %d away. The limit is %d.",
+    "reach_none": "There is no %s in the town.",
+    "key": [
+     "Green",
+     " is met with a spare.",
+     "Amber",
+     " is met with nothing spare.",
+     "Red",
+     " is not met."
+    ],
+    "lower_ok": "Floor %d family, level %d: every need met",
+    "lower_miss": "Floor %d family, level %d, lacks: %s",
+    "next_head": "Level %d will also need",
+    "next_state": {
+     "in_reach": "In reach",
+     "none_market": "None at the market",
+     "none_reach": "None in reach"
+    },
+    "next_note": "These do not stop the upgrade. They are what the house will ask for afterwards.",
+    "up_head": "Upgrade to Level %d costs",
+    "up_button": "Upgrade to Level %d",
+    "have": "have %d",
+    "blocked": "Blocked: %s.",
+    "and_word": "and",
+    "not_ready": "Not ready yet: the game checks again at the next rent day.",
+    "block_need": "%s is not met",
+    "block_short": "the town is short of %s",
+    "block_fleet": {
+     "free": "there is no free gozzo",
+     "boatyard": "the town has no boatyard",
+     "berth": "no berth is deep enough for a tartana"
+    },
+    "gives_head": "Upgrade gives",
+    "gives_family": "+%d famil%s",
+    "gives_good": "%+d %s a day",
+    "works_head": "Being built up to level %d",
+    "works_row": "%s %d of %d",
+    "works_time": "About %d hours of building left",
+    "works_wait": "Building starts when everything has arrived",
+    "top": "This house is at its top level.",
+    "hover": {
+     "food_green": "They ate %s today, so the need is met, and there is a spare in the larder.",
+     "food_fresh": "They ate %s today, so the need is met. It is bought fresh each day: a house keeps no spare.",
+     "food_amber": "They ate %s today, so the need is met. Nothing is stored as backup.",
+     "food_red": "They have not eaten today.",
+     "good_met": "%s is met: %s.",
+     "good_red": "%s is not met: %s.",
+     "reach_met": "%s is met. %s",
+     "reach_red": "%s is not met. %s"
+    }
+   },
+   "width": 760,
+   "left": 230,
+   "body_h": 430,
+   "colours": {
+    "about": "Light panels, dark text (the approved mockup). Contrast of text on panel checked by tests/house_facts_test.gd (at least 4.5).",
+    "head": [
+     0.31,
+     0.24,
+     0.18
+    ],
+    "head_text": [
+     0.97,
+     0.94,
+     0.87
+    ],
+    "head_quiet": [
+     0.86,
+     0.8,
+     0.7
+    ],
+    "panel": [
+     0.94,
+     0.9,
+     0.81
+    ],
+    "box": [
+     0.97,
+     0.94,
+     0.87
+    ],
+    "box_alt": [
+     0.87,
+     0.81,
+     0.68
+    ],
+    "line": [
+     0.8,
+     0.74,
+     0.62
+    ],
+    "table_head": [
+     0.4,
+     0.32,
+     0.24
+    ],
+    "text": [
+     0.17,
+     0.13,
+     0.09
+    ],
+    "quiet": [
+     0.36,
+     0.3,
+     0.23
+    ],
+    "green": [
+     0.16,
+     0.42,
+     0.22
+    ],
+    "amber": [
+     0.55,
+     0.36,
+     0.02
+    ],
+    "red": [
+     0.62,
+     0.14,
+     0.12
+    ],
+    "tile_short": [
+     0.96,
+     0.84,
+     0.82
+    ],
+    "button": [
+     0.42,
+     0.34,
+     0.24
+    ],
+    "button_off": [
+     0.74,
+     0.68,
+     0.56
+    ],
+    "button_text": [
+     0.98,
+     0.95,
+     0.88
+    ],
+    "tab": [
+     0.42,
+     0.34,
+     0.26
+    ],
+    "close": [
+     0.6,
+     0.16,
+     0.14
+    ],
+    "larder_full": [
+     0.55,
+     0.36,
+     0.22
+    ],
+    "hover_bg": [
+     0.16,
+     0.13,
+     0.1
+    ],
+    "hover_text": [
+     0.95,
+     0.92,
+     0.85
+    ]
+   }
+  },
   "well_words": {
    "about": "Issue 17 (v1.164): the words of the town card at the well.",
    "unnamed": "This town",

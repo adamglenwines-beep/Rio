@@ -109,7 +109,7 @@ frame, no new painted art.
 - Icons from `data/icons.json`. No emoji, no new art.
 
 ## Chunks
-- [ ] **HC1 · The facts, no drawing.** One function that returns everything the card shows for a house as a plain
+- [x] **HC1 · The facts, no drawing.** (done 20 Dec: `scripts/house_facts.gd`, `plot_field.gd card_facts`, `tests/house_facts_test.gd` 51 checks; not published) One function that returns everything the card shows for a house as a plain
   dictionary: each need's mark (green, amber, red), its reason, its distance and limit; larder places; last meal;
   tax; population; the three walks; next level's added needs and whether the town has them; each upgrade cost and
   what is held; every blocking reason; what the upgrade gives. Rule tests on small set-up towns, including a house

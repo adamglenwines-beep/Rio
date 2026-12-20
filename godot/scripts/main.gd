@@ -7350,6 +7350,15 @@ func _house_card_test(shots: String) -> void:
 	if best == null:
 		print("House card test: FAIL: no house")
 		return
+	for hq in field.plots.houses:                           # HC1: the facts behind the new card, for one fishing house (or the fullest house)
+		if str(hq.get("use", "")) == "fishing" and str(hq.get("kind", "")) != "annex" and int(hq.get("town", 0)) == 0:
+			print("HOUSE FACTS (fishing house %s): %s" % [field.house_id(hq), JSON.stringify(field.card_facts(hq), " ")])
+			break
+	var facts: Dictionary = field.card_facts(best)
+	print("HOUSE FACTS (house %s): %d need rows, tax %s, %d people, walks %s, upgrade line '%s', gives '%s'" % [field.house_id(best), facts.needs.size(), str(facts.tax.words), int(facts.people.n),
+		str((facts.walks as Array).map(func(w): return "%s %s" % [str(w.key), str(w.words)])), str(facts.upgrade.get("line", "")), str(facts.upgrade.get("gives", ""))])
+	if facts.needs.is_empty() or (facts.walks as Array).is_empty():
+		faults.append("the card's facts are empty")
 	await _open_house(best)
 	var hid: String = field.house_id(best)
 	if not picked_ok(field, hid):

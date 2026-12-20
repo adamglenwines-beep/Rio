@@ -12502,6 +12502,198 @@ func house_facts(h: Dictionary) -> String:
 	return t.strip_edges()
 
 
+## House card run HC1: the walking effort between two spots, along the lanes where they join them (as the tracking
+## arrows measure it): metres plus climb.
+func walk_effort(a: Vector2, b: Vector2) -> float:
+	var p := track_way(a, b)
+	var ys := PackedFloat32Array()
+	for q in p:
+		ys.append(maxf(0.0, height(q.x, q.y)))
+	return Track.effort_of(p, ys)
+
+
+## House card run HC1: where the people of this house work: {"name", "at"}, or {} when they work at home.
+func work_place(h: Dictionary) -> Dictionary:
+	var use := str(h.get("use", "home"))
+	var id := house_id(h)
+	var NW: Dictionary = GameUI.cfg.house_card.new.get("work_names", {})
+	if live_parking.has(id):                                   # a fishing house with live fish: where its boat lies
+		var pk: Dictionary = live_parking[id]
+		var k := str(pk.get("kind", "anchor"))
+		if k != "anchor" and pk.has("at"):
+			return {"name": str(NW.get(k, k)), "at": pk.at}
+	var T = Trades.cfg.trades.get(use, null)
+	if not (T is Dictionary):
+		return {}
+	if T.has("shore_within"):                                  # a boat off the house: the walk to the shore
+		var sp = shore_point(h.m)
+		return {"name": str(NW.get("shore", "the shore")), "at": sp} if sp != null else {}
+	if T.has("near"):                                          # a trade that works a resource: the nearest ground of it
+		var best := {}
+		var bd := INF
+		for r in Island.resources(str(T.near)):
+			var d: float = (r.at as Vector2).distance_to(h.m) - float(r.get("radius", 0.0)) * 0.5
+			if d < bd:
+				bd = d
+				best = r
+		if not best.is_empty():
+			var at: Vector2 = best.at
+			if Gather.has(str(T.get("good", ""))):
+				at = Gather.spot(h.m, str(T.good), Island.resources())
+			else:
+				at = (best.at as Vector2) + ((h.m as Vector2) - (best.at as Vector2)).normalized() * float(best.get("radius", 0.0)) * 0.5
+			return {"name": str(T.get("near_name", "the " + str(T.near))), "at": at}
+	return {}
+
+
+## House card run HC1: everything the new house card shows for this house (HouseFacts.build), from what the game holds.
+func card_facts(h: Dictionary) -> Dictionary:
+	var id := house_id(h)
+	var tid := int(h.get("town", 0))
+	var use := str(h.get("use", "home"))
+	var fams: Array = fam_by_house.get(id, [])
+	var level := int(hh.get("house_level", {}).get(id, 1))
+	if Households.ladder():
+		level = int(households.house_level_of(id))
+	var top := Households.top_level()
+	var top_words := ""
+	if house_capped(id, level):
+		top = level
+		top_words = Cisterns.say("capped", {"n": Cisterns.level_most()})
+		top_words = top_words.left(1).to_upper() + top_words.substr(1) + "."
+	var trade_top: int = Trades.level_most(use)
+	if trade_top > 0 and top > trade_top:
+		top = trade_top
+		if level >= top:
+			top_words = str(Trades.cfg.trades[use].fleet.words.top) % level
+	var NC: Dictionary = GameUI.cfg.house_card.new
+	var inp := {"use_name": str(Uses.cfg.uses[use].now), "level": level, "top": top, "at_top_words": top_words, "new_time": NewTime.on,
+		"fams": fams, "rent": Coin.cfg.rent, "people": NC.people, "stored": GameUI.cfg.house_card.market, "water_words": cistern_words(h)}
+	var ctx := {}
+	var names := {}
+	var served := {}
+	for fam in fams:
+		for need in fam.needs:
+			if not ctx.has(need):
+				ctx[need] = need_context(need, h)
+				names[need] = str(need_words([need])[0])
+				served[need] = str(ctx[need].get("name", names[need]))
+	inp["ctx"] = ctx
+	inp["names"] = names
+	inp["served"] = served
+	# --- the larder (live fish): places, what is in it, the last meal
+	var homes: int = maxi(1, fams.size())
+	if LiveFish.on() and LiveFish.towns.has(tid):
+		var LT: Dictionary = LiveFish.towns[tid]
+		var filled := 0
+		var ate := ""
+		var spare := false
+		var hungry := false
+		for f in homes:
+			var fk := "%s/%d" % [id, f]
+			filled += LiveFish._larder_n(LT, fk)
+			if NewTime.on:
+				var g := str((LT.get("ate_food", {}) as Dictionary).get(fk, ""))
+				if g != "" and not ate.contains(g.replace("_", " ")):
+					ate += ("" if ate == "" else ", ") + g.replace("_", " ")
+			elif (LT.get("fed", {}) as Dictionary).has(fk) and ate == "":
+				ate = str(Trades.cfg.trades.fishing.good)
+			spare = spare or (LT.get("spare", {}) as Dictionary).has(fk)
+			hungry = hungry or (LT.get("hungry", {}) as Dictionary).has(fk)
+		var per := int(NewTime.cfg.get("larder", 2)) if NewTime.on else int(LiveFish.cfg.get("larder", 1))
+		inp["larder"] = {"places": per * homes, "filled": filled, "ate": ate, "spare_gone": NewTime.on and spare, "hungry": hungry}
+	# --- the walks: to work, to the piazza, to the well
+	var walks := []
+	var wp := work_place(h)
+	if not wp.is_empty():
+		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
+	else:
+		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
+	if Towns.on:
+		walks.append({"key": "piazza", "name": "", "effort": walk_effort(h.m, Towns.book(tid).at), "limit": -1.0})
+	if not fams.is_empty() and (fams[0].needs as Dictionary).has("water"):
+		var wn: Dictionary = fams[0].needs.water
+		walks.append({"key": "well", "name": "", "effort": float(wn.get("effort", INF)), "limit": float(wn.get("reach", -1.0))})
+	inp["walks"] = walks
+	# --- what the next level adds, and whether the town has it now
+	if level < top:
+		var now: Array = Households.cfg.levels[str(level)].needs
+		var nn := []
+		var work: Dictionary = trade_by.get(tid, trade)
+		for need in Households.cfg.levels[str(level + 1)].needs:
+			if now.has(need):
+				continue
+			var c := need_context(need, h)
+			var N: Dictionary = Households.cfg.needs.get(need, {})
+			var state := "none_reach"
+			if (GameUI.cfg.house_card.market as Array).has(need):
+				state = "none_market"
+				if N.has("kinds"):                                    # two (three) kinds of food: how many kinds the town's stalls sold today
+					var kinds := 0
+					for g in work.get("goods", {}):
+						if Records.is_food(str(g)) and int(work.goods[g].get("sold", 0)) + int(work.goods[g].get("own", 0)) > 0:
+							kinds += 1
+					if kinds >= int(N.kinds):
+						state = "in_reach"
+				elif bool(c.get("supplied", false)) and bool(c.get("staffed", false)) and bool(c.get("exists", true)):
+					state = "in_reach"
+			else:
+				var best := INF
+				for s in services:
+					if (N.get("from", []) as Array).has(str(s.kind)) and not s.has("site") and int(s.get("town", 0)) == tid:
+						best = minf(best, walk_effort(h.m, s.at))
+				if best <= float(N.get("reach", 0.0)) and (not N.has("town_level") or int(c.get("town_level", 1)) >= int(N.town_level)):
+					state = "in_reach"
+			nn.append({"need": need, "name": str(need_words([need])[0]), "state": state})
+		inp["next_needs"] = nn
+		# --- the cost, with what the town holds, and the boats
+		var cost: Dictionary = Towns.trim(upgrade_cost_in(tid, level + 1), tid) if Towns.on else upgrade_cost_in(tid, level + 1)
+		var coin := int((Households.cfg.get("ladder", {}).get("coin", {}) as Dictionary).get(str(level + 1), 0)) if Households.ladder() else 0
+		var fc: Dictionary = fleet_cost(use, level + 1)
+		if int(fc.get("wood", 0)) > 0:
+			cost = cost.duplicate()
+			cost["wood"] = int(cost.get("wood", 0)) + int(fc.wood)
+		coin += int(fc.get("coin", 0))
+		var b := Towns.book(tid)
+		var costs := []
+		if coin > 0:
+			costs.append({"key": "coin", "name": "coin", "need": coin, "have": int(b.purse)})
+		for g in cost:
+			costs.append({"key": str(g), "name": str(g).replace("_", " "), "need": int(cost[g]), "have": int(b.stock.get(g, 0))})
+		var U: Dictionary = Trades.fleet_upgrade(use, level + 1)
+		if U.has("free"):                                        # a free boat of the town's is part of the price
+			var spare_n: int = Boatyard.spare(boat_book(tid), str(U.free), boats_used(tid)) if Boatyard.on else 1
+			costs.append({"key": "boat", "name": "free " + str(U.free), "need": 1, "have": maxi(0, spare_n)})
+		inp["costs"] = costs
+		inp["fleet"] = fleet_needs(tid, use, level + 1)
+		inp["ready"] = Upgrades.ready.has(id)
+		# --- what it gives
+		var gives := {"families": Households.family_floors(level + 1) - Households.family_floors(level), "boats": {}, "goods": {}}
+		var fa: Dictionary = Trades.fleet_of(use, level).get("boats", {})
+		var fb: Dictionary = Trades.fleet_of(use, level + 1).get("boats", {})
+		for k in fb:
+			gives.boats[k] = int(fb[k]) - int(fa.get(k, 0))
+		for k in fa:
+			if not fb.has(k):
+				gives.boats[k] = -int(fa[k])
+		var T = Trades.cfg.trades.get(use, null)
+		if T is Dictionary and T.has("good") and T.has("feeds"):
+			gives.goods[str(T.good).replace("_", " ")] = int(T.feeds) * int(gives.families)
+		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
+		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
+		for g in eb:
+			gives.goods[str(g).replace("_", " ")] = int(eb[g]) - int(ea.get(g, 0))
+		inp["gives"] = gives
+	# --- an upgrade under way
+	if BuildingWorks.has(id):
+		var w: Dictionary = BuildingWorks.list[id]
+		var rows := []
+		for g in w.get("need", {}):
+			rows.append({"name": str(g).replace("_", " "), "came": int(w.get("came", {}).get(g, 0)), "need": int(w.need[g])})
+		inp["works"] = {"rows": rows, "hours_left": BuildingWorks.hours_left(id), "words": BuildingWorks.words(id), "level": int(w.get("level", level + 1)), "supplied": BuildingWorks.supplied(id)}
+	return HouseFacts.build(inp)
+
+
 func house_lines(h: Dictionary) -> String:
 	var homes: int = int(h.get("families", maxi(1, int(h.floors) - 1)))
 	var fl := int(h.floors)
