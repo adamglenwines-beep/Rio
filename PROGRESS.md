@@ -4808,3 +4808,7 @@ on their plots (before) about 30 ms.
 - HC2: the Needs tab drawn after the mockup, on by default, old card behind "New house card: off" and `--oldhousecard`.
 - What got worse: the card is far bigger than the old one (760 against 400 wide) and hides more of the town; the view slides once when it would cover the house.
 - Left for later chunks: hover boxes and the upgrade under way (HC3), People and Function tabs (HC4), eating order and the full checks (HC5).
+
+## v1.286 · House card run, HC3 (chat session on Adam's PC, 20 Dec 2026)
+- Hover boxes on every need row; the upgrade box shows what has arrived and the time left while the builders are at work.
+- The card uses its full allowed height. What got worse: it is now up to 680 tall at 1600x900 and covers most of one side of the screen.

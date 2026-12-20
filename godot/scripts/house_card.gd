@@ -592,14 +592,24 @@ static func _function_tab(field, h: Dictionary, body: VBoxContainer) -> void:
 
 ## After the card is built: the body scrolls if the whole card would not fit between the top bar and
 ## the build bar.
+## How much of the foot of the screen the house card leaves free (the toasts and the build bar).
+static func bottom_reserve() -> float:
+	return float(C().new.bottom_reserve) if is_new() else float(C().bottom_reserve)
+
+
 static func fit(box: VBoxContainer, view_h: float) -> void:
 	var scroll := box.find_child("CardBody", true, false) as ScrollContainer
 	if scroll == null:
 		return
 	var body := scroll.get_child(0) as Control
 	var want := body.get_combined_minimum_size().y
+	var head := box.find_child("CardHead", true, false) as Control
+	if is_new() and head != null:                             # v1.286: the new card's left column is as tall as the body may be, so
+		var room2 := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - bottom_reserve() - head.get_combined_minimum_size().y - 36.0   # it is left out of the sum
+		scroll.custom_minimum_size.y = clampf(want, 60.0, maxf(60.0, room2))
+		return
 	var rest := box.get_combined_minimum_size().y - scroll.get_combined_minimum_size().y
-	var room := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - float(C().bottom_reserve) - rest - 24.0
+	var room := view_h - float(GameUI.cfg.sizes.bar_height) - 8.0 - bottom_reserve() - rest - 24.0
 	scroll.custom_minimum_size.y = clampf(want, 60.0, maxf(60.0, room))
 
 

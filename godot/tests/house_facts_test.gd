@@ -150,6 +150,9 @@ func _init() -> void:
 	ok(topf.upgrade.at_top and topf.next.is_empty() and not topf.upgrade.has("costs"), "at the top level there is no next level and no cost")
 	var wk: Dictionary = F.build(plain(of_house(fams, "near"), {"works": {"rows": [{"name": "wood", "came": 4, "need": 10}], "hours_left": 30, "words": "x", "level": 2}}))
 	ok(wk.works.rows[0].words == str(W.works_row) % ["Wood", 4, 10], "an upgrade under way: '%s'" % wk.works.rows[0].words)
+	ok(wk.works.time == str(W.works_time) % 30, "and the building time left: '%s'" % wk.works.time)
+	var wk2: Dictionary = F.build(plain(of_house(fams, "near"), {"works": {"rows": [{"name": "wood", "came": 4, "need": 10}], "hours_left": 30, "words": "x", "level": 2, "supplied": false}}))
+	ok(wk2.works.time == str(W.works_wait), "while goods are still coming it says the building has not started: '%s'" % wk2.works.time)
 
 	# 8. the card's text can be read on its panels (contrast by numbers, as for the other panels)
 	var C: Dictionary = GameUI.cfg.house_card.new.colours

@@ -232,7 +232,7 @@ static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
 	if not tw.is_empty():                                      # while a good is shown on the map: what this house does with it
 		wrapl(label(body, "\n".join(tw), "quiet", col("quiet"))).name = "TrackWords"
 	if tab == 0:
-		_needs(field, h, id, F, body)
+		_needs(field, h, id, F, body, box)
 	elif tab == 1:
 		var fams: Array = field.fam_by_house.get(id, [])
 		_old_body(body, func(b2: VBoxContainer): HouseCard._families_tab(field, h, fams, b2))
@@ -280,7 +280,7 @@ static func _left(field, h: Dictionary, F: Dictionary, left: VBoxContainer) -> v
 
 
 ## The Needs tab: the table, its key, the families below, what the next level adds, the upgrade.
-static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxContainer) -> void:
+static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxContainer, box: VBoxContainer) -> void:
 	var cfg := N()
 	if (F.needs as Array).is_empty():
 		wrapl(label(body, field.house_lines(h)))
@@ -321,8 +321,10 @@ static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxCo
 		var rp := MarginContainer.new()
 		rp.name = "Need_" + str(r.need)
 		rp.set_meta("mark", str(r.mark))
-		rp.tooltip_text = str(r.hover)
+		rp.set_meta("hover", str(r.hover))
 		rp.mouse_filter = Control.MOUSE_FILTER_STOP
+		rp.mouse_entered.connect(func(): show_hover(box, rp))
+		rp.mouse_exited.connect(func(): hide_hover(box))
 		rp.add_theme_constant_override("margin_left", 12)
 		rp.add_theme_constant_override("margin_right", 12)
 		rp.add_theme_constant_override("margin_top", 6)
@@ -378,7 +380,7 @@ static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxCo
 			hb.add_child(lc)
 		elif str(home.kind) == "reach" or not bool(r.met):
 			hcol = col("green") if bool(r.met) else col("red")
-		var hl := wrapl(label(hb, str(home.words), "text", hcol))
+		var hl := wrapl(label(hb, str(home.get("short", home.words)), "text", hcol))
 		hl.name = "Home"
 		hl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -462,10 +464,36 @@ static func _needs(field, h: Dictionary, id: String, F: Dictionary, body: VBoxCo
 	uv.add_theme_constant_override("separation", 6)
 	up.add_child(uv)
 	var wk: Dictionary = F.works
-	if not wk.is_empty():                                      # the builders are at work (HC3 draws what has arrived)
-		wrapl(label(uv, str(wk.head), "text", col("text"), true))
-		wrapl(label(uv, str(wk.words), "quiet", col("green"))).name = "BeingBuilt"
-		if not BuildingWorks.supplied(id) and not (wk.rows as Array).is_empty():
+	if not wk.is_empty():                                      # HC3: the builders are at work: what has arrived, and the time left
+		wrapl(label(uv, str(wk.head), "text", col("text"), true)).name = "BeingBuilt"
+		var wt := HFlowContainer.new()
+		wt.name = "Arrived"
+		wt.add_theme_constant_override("h_separation", 6)
+		wt.add_theme_constant_override("v_separation", 6)
+		uv.add_child(wt)
+		for r in wk.rows:
+			var full := int(r.came) >= int(r.need)
+			var rp2 := PanelContainer.new()
+			rp2.name = "Came_" + str(r.name).to_lower()
+			rp2.add_theme_stylebox_override("panel", box_style("box_alt", false, 5, 6))
+			wt.add_child(rp2)
+			var rv := VBoxContainer.new()
+			rv.add_theme_constant_override("separation", 2)
+			rp2.add_child(rv)
+			label(rv, str(r.words), "text", col("green") if full else col("text"), true)
+			var share := 1.0 if int(r.need) <= 0 else clampf(float(r.came) / float(r.need), 0.0, 1.0)
+			var bar := Control.new()
+			bar.custom_minimum_size = Vector2(96, 6)
+			var bc := col("green") if full else col("amber")
+			var bb := col("line")
+			bar.draw.connect(func():
+				bar.draw_rect(Rect2(Vector2.ZERO, bar.size), bb)
+				bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * share, bar.size.y)), bc))
+			rv.add_child(bar)
+		wrapl(label(uv, str(wk.time), "text", col("text"))).name = "TimeLeft"
+		if str(wk.words) != "":
+			wrapl(label(uv, str(wk.words), "quiet", col("quiet"))).name = "WorksWords"
+		if BuildingWorks.has(id) and not BuildingWorks.supplied(id) and not (wk.rows as Array).is_empty():
 			var cb: Button = field._button(uv, str(BuildingWorks.cfg.words.call_off), str(BuildingWorks.cfg.words.call_off_tip), func():
 				field.works_call_off(id)
 				field.note = str(BuildingWorks.cfg.words.called_off)
@@ -564,3 +592,44 @@ static func _tick_icon(on: bool) -> Texture2D:
 			var inner := on and x >= 5 and y >= 5 and x < n - 5 and y < n - 5
 			img.set_pixel(x, y, ink if edge or inner else Color(0, 0, 0, 0))
 	return ImageTexture.create_from_image(img)
+
+
+## HC3: the hover box of a need row: plain words on a dark box, under the row, kept inside the screen.
+static func show_hover(box: VBoxContainer, row: Control) -> void:
+	var hv := box.get_node_or_null("HoverBox") as PanelContainer
+	if hv == null:
+		hv = PanelContainer.new()
+		hv.name = "HoverBox"
+		hv.top_level = true
+		hv.z_index = 50
+		hv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = col("hover_bg")
+		sb.set_corner_radius_all(6)
+		sb.set_content_margin_all(10)
+		sb.shadow_color = Color(0, 0, 0, 0.35)
+		sb.shadow_size = 6
+		hv.add_theme_stylebox_override("panel", sb)
+		var l := label(hv, "", "text", col("hover_text"))
+		l.name = "Words"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = float(N().get("hover_w", 340))
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(hv)
+	(hv.get_node("Words") as Label).text = str(row.get_meta("hover", ""))
+	hv.set_meta("row", row.name)
+	hv.visible = true
+	hv.reset_size()
+	var r := row.get_global_rect()
+	var view := box.get_viewport().get_visible_rect().size
+	var at := Vector2(r.position.x + float(N().get("col_need", 118)), r.end.y + 2.0)
+	if at.y + hv.size.y > view.y - 8.0:
+		at.y = r.position.y - hv.size.y - 2.0
+	at.x = clampf(at.x, 8.0, view.x - hv.size.x - 8.0)
+	hv.global_position = at
+
+
+static func hide_hover(box: VBoxContainer) -> void:
+	var hv := box.get_node_or_null("HoverBox") as Control
+	if hv != null:
+		hv.visible = false

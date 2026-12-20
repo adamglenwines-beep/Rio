@@ -119,7 +119,7 @@ frame, no new painted art.
   table with the key, "Level 2 will also need", the upgrade box. Lower floors' families stay as short lines under
   the table. The switch goes on. *Done when* a picture of a level 1 fishing house beside `needs-tab.png` shows the
   same parts in the same places, and the three screen sizes fit. Published.
-- [ ] **HC3 · Hover boxes and the upgrade under way.** Decisions 8 and 11. *Done when* pictures show a hover box on
+- [x] **HC3 · Hover boxes and the upgrade under way.** (done 20 Dec, v1.286; the amber and under-way pictures are staged by the test, as the 30-day test town has neither) Decisions 8 and 11. *Done when* pictures show a hover box on
   a met, an amber and an unmet need, and a house with scaffolding showing "4 of 10". Published.
 - [ ] **HC4 · People and Function tabs.** As above. Leave out any line the game does not hold and list it.
   *Done when* pictures of both tabs for a fishing house and a lemon grower read correctly. Published.

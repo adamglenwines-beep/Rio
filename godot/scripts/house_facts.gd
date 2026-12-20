@@ -50,7 +50,12 @@ static func mark_of(met: bool, kept_at_home: bool, spare_gone: bool) -> String:
 ##   costs: [{key, name, need, have}]   fleet: [{key, met, words}]   ready (bool)
 ##   gives: {families, boats: {name: n}, goods: {name: n}}
 ##   works: {} or {rows: [{name, came, need}], hours_left, words}
-static func build(inp: Dictionary) -> Dictionary:
+static var stage := {}                # tests only (--housecard): facts laid over the game's, to picture a state the town is not in
+static func build(inp_in: Dictionary) -> Dictionary:
+	var inp := inp_in
+	if not stage.is_empty():
+		inp = inp_in.duplicate()
+		inp.merge(stage, true)
 	var W: Dictionary = N().words
 	var fams: Array = (inp.get("fams", []) as Array).duplicate()
 	fams.sort_custom(func(a, b): return int(a.floor) < int(b.floor))
@@ -125,15 +130,17 @@ static func build(inp: Dictionary) -> Dictionary:
 				row["today"] = str(W.met) if met else str(W.not_met)
 				var srv := str((inp.get("served", {}) as Dictionary).get(need, nm))
 				var words := ""
+				var short := ""
 				if need == "water" and met and str(inp.get("water_words", "")) != "":
 					words = str(inp.water_words)
 				elif is_inf(e):
 					words = cap(why) + "." if why != "" else str(W.reach_none) % srv
 				elif met or e > reach:
 					words = str(W.reach) % [srv, roundi(e), roundi(reach)]
+					short = str(W.reach_short) % [cap(srv), roundi(e), roundi(reach)]
 				else:
 					words = cap(why) + "."
-				row["home"] = {"kind": "reach", "words": words, "effort": e, "limit": reach}
+				row["home"] = {"kind": "reach", "words": words, "short": short if short != "" else words, "effort": e, "limit": reach}
 			row["hover"] = _hover(row, nm, W)
 			rows.append(row)
 		if i > 0:
@@ -189,10 +196,12 @@ static func build(inp: Dictionary) -> Dictionary:
 	# --- an upgrade under way: what has arrived
 	var wk: Dictionary = inp.get("works", {})
 	if not wk.is_empty():
+		var supplied := bool(wk.get("supplied", true))
 		var wr := []
 		for r in wk.get("rows", []):
 			wr.append({"name": cap(str(r.name)), "came": int(r.came), "need": int(r.need), "words": str(W.works_row) % [cap(str(r.name)), int(r.came), int(r.need)]})
-		out["works"] = {"rows": wr, "hours_left": int(wk.get("hours_left", 0)), "words": str(wk.get("words", "")), "head": str(W.works_head) % (int(wk.get("level", level + 1)))}
+		out["works"] = {"rows": wr, "hours_left": int(wk.get("hours_left", 0)), "words": str(wk.get("words", "")), "head": str(W.works_head) % (int(wk.get("level", level + 1))),
+			"supplied": supplied, "time": str(W.works_time) % int(wk.get("hours_left", 0)) if supplied else str(W.works_wait)}
 	else:
 		out["works"] = {}
 	return out

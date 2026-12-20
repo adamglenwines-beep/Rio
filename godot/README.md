@@ -4961,6 +4961,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.286 · House card: hover boxes, upgrade under way (20 Dec 2026; house card run HC3)
+- **Hover boxes.** Point at a need row: a dark box under it says in plain words why it is met or not ("They ate fish today, so the need
+  is met. Nothing is stored as backup."). It stays inside the screen.
+- **Upgrade under way.** While the builders are at a house the upgrade box shows what has arrived as tiles with a bar ("Wood 4 of 10",
+  green when full) and the building time left, or "Building starts when everything has arrived". Call off stays.
+- **Height.** The card now uses the room it is allowed (to just above the toasts), so a level 1 house shows everything with no scrolling;
+  the well and shrine distances are one short line ("Well 27 away, limit 140"); the full sentence is in the hover box.
+- **Checked.** `house_facts_test` 53 checks; `--housecard` opens the hover box on a met, an amber and an unmet row and checks its words and
+  place, and the under-way box. The amber and under-way states are laid over the test town by the test (`HouseFacts.stage`), as a 30-day
+  town has neither. One window size this time (1600x900). Pictures: `docs/progress/house-card/hc3-*.png`.
+
 ## v1.285 · The new house card: Needs (20 Dec 2026; house card run HC1 and HC2, `claude/house-card-plan.md`)
 - **What you see.** Click a house: a wider, light card after the approved mockup. Header: the function's name, "Level 1 of 4", tabs
   Needs / People / Function, close. Left: the house's picture, **Tax** (what the house pays a day), **Population**, and three walks

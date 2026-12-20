@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.285 · The new house card: Needs"
+const VERSION := "v1.286 · House card: hover boxes, upgrade under way"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -7483,7 +7483,7 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 		if rows.size() != (F.needs as Array).size():
 			faults.append("%s: %d need rows, the facts have %d" % [who, rows.size(), (F.needs as Array).size()])
 		for i in mini(rows.size(), (F.needs as Array).size()):
-			if str(rows[i].get_meta("mark", "")) != str(F.needs[i].mark) or str(rows[i].tooltip_text) == "":
+			if str(rows[i].get_meta("mark", "")) != str(F.needs[i].mark) or str(rows[i].get_meta("hover", "")) == "":
 				faults.append("%s: row %s mark or hover" % [who, str(F.needs[i].need)])
 		for part in ["HousePicture", "Tax", "Population", "Key", "NeedsTable"]:
 			if _card_node(part) == null:
@@ -7527,6 +7527,73 @@ func _house_card_new_test(shots: String, best: Dictionary, faults: Array, view: 
 			print("  house on screen at %s, half %s" % [str(hp.round()), str(field.popup_half)])
 		if shots != "":
 			get_viewport().get_texture().get_image().save_png(shots + "/card_%s_needs_%d_%s.png" % [tag, k, str(hq.get("use", "home"))])
+		if k == 1:                                            # HC3: the hover boxes (met, amber, not met) and an upgrade under way, pictured
+			var stages := [["met", "water", {}],
+				["amber", "food", {"new_time": true, "larder": {"places": 2, "filled": 0, "ate": "fish", "spare_gone": true, "hungry": false}}],
+				["notmet", "", {}],
+				["underway", "", {"works": {"rows": [{"name": "wood", "came": 4, "need": 10}, {"name": "stone", "came": 2, "need": 2}], "hours_left": 30, "words": "", "level": 2, "supplied": false}}]]
+			for sg in stages:
+				var hq2: Dictionary = hq
+				if str(sg[0]) == "notmet":                          # a house with a need not met, if the town has one
+					for h3 in field.plots.houses:
+						if str(h3.get("kind", "")) != "annex" and int(h3.get("town", 0)) == 0 and (field.card_facts(h3).needs as Array).any(func(r): return str(r.mark) == "red"):
+							hq2 = h3
+							break
+					field.close_picker()
+					await _open_house(hq2)
+				elif str(sg[0]) == "underway":
+					field.close_picker()
+					await _open_house(hq)
+				HouseFacts.stage = sg[2]
+				field._fill_picker()
+				for fr in 3:
+					await get_tree().process_frame
+				if str(sg[0]) == "underway":
+					(_card_node("CardBody") as ScrollContainer).scroll_vertical = 9999
+					await get_tree().process_frame
+				var F2: Dictionary = field.card_facts(hq2)
+				var want := str(sg[1])
+				var mk: String = {"met": "green", "amber": "amber", "notmet": "red"}.get(str(sg[0]), "")
+				for r2 in F2.needs:
+					if mk != "" and str(r2.mark) == mk and (want == "" or str(r2.need) == want):
+						want = str(r2.need)
+						break
+				if str(sg[0]) == "underway":
+					var tl := _card_node("TimeLeft") as Label
+					var cm := _card_node("Came_wood")
+					if tl == null or cm == null or (cm.find_children("*", "Label", true, false)[0] as Label).text != "Wood 4 of 10":
+						faults.append("under way: no 'Wood 4 of 10' or no time left")
+				else:
+					var rw := _card_node("Need_" + want) as Control
+					if rw == null or str(rw.get_meta("mark", "")) != str(mk):
+						faults.append("hover %s: no %s row to point at" % [str(sg[0]), str(mk)])
+					else:
+						var mv := InputEventMouseMotion.new()
+						mv.position = rw.get_global_rect().get_center()
+						mv.global_position = mv.position
+						get_viewport().push_input(mv, true)
+						for fr in 3:
+							await get_tree().process_frame
+						var hv := _card_node("HoverBox") as Control
+						if hv == null or not hv.visible or (hv.get_node("Words") as Label).text != str(rw.get_meta("hover", "")):
+							faults.append("hover %s: the box did not open over the %s row" % [str(sg[0]), want])
+						elif not Rect2(Vector2.ZERO, field.get_viewport().get_visible_rect().size).encloses(hv.get_global_rect()):
+							faults.append("hover %s: the box is not inside the screen" % str(sg[0]))
+						else:
+							print("HC hover %s: %s: %s" % [str(sg[0]), want, (hv.get_node("Words") as Label).text])
+				if shots != "":
+					await get_tree().process_frame
+					get_viewport().get_texture().get_image().save_png(shots + "/card_%s_hc3_%s.png" % [tag, str(sg[0])])
+				var away := InputEventMouseMotion.new()
+				away.position = Vector2(4, 4)
+				away.global_position = away.position
+				get_viewport().push_input(away, true)
+				await get_tree().process_frame
+			HouseFacts.stage = {}
+			field.close_picker()
+			await _open_house(hq)
+			for fr in 3:
+				await get_tree().process_frame
 		if k == list.size() - 1 or k == 1:
 			for t in [1, 2, 0]:
 				var tb := _card_node("Tab%d" % t) as Button

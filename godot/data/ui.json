@@ -861,6 +861,7 @@
     "from": "From %s",
     "bought": "Bought at the market",
     "reach": "The %s is %d away. The limit is %d.",
+    "reach_short": "%s %d away, limit %d",
     "reach_none": "There is no %s in the town.",
     "key": [
      "Green",
@@ -911,9 +912,10 @@
      "reach_red": "%s is not met. %s"
     }
    },
-   "width": 760, "picture": 96, "col_need": 118, "col_today": 176, "next_w": 214,
+   "width": 760, "picture": 96, "col_need": 108, "col_today": 172, "next_w": 214,
    "food_icons": {"fish": "fish", "lemons": "lemon_grower", "shellfish": "shellfish", "anchovies": "anchovy", "salted fish": "salted_fish", "tuna": "tuna", "bread": "bread"},
-   "left": 230,
+   "left": 210,
+   "bottom_reserve": 162,
    "body_h": 430,
    "colours": {
     "about": "Light panels, dark text (the approved mockup). Contrast of text on panel checked by tests/house_facts_test.gd (at least 4.5).",

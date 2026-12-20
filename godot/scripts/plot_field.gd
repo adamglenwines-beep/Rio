@@ -11721,6 +11721,13 @@ func close_picker() -> void:
 	_draw_preview()
 
 
+func _refit_card() -> void:
+	if picker == null or not picker.visible or picked_house() == null:
+		return
+	HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
+	picker.reset_size()
+
+
 ## Fill the picker for the picked house: one line per function, the present one marked, those
 ## it cannot take greyed with the reason.
 func _fill_picker() -> void:
@@ -11733,6 +11740,7 @@ func _fill_picker() -> void:
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
 		c.queue_free()
+	picker_box.custom_minimum_size.x = 0
 	popup_at = Vector3(h.c.x, lane_y_at(h.m) + 3.0, h.c.y) if h.has("c") else _g3(h.m, 3.0)
 	popup_half = maxf(float(h.get("w", 8.0)), float(h.get("d", 8.0))) * 0.5 + 1.0
 	if Play.on:                                              # beside the house, wherever it is on the screen (GameUI moves it)
@@ -11750,6 +11758,8 @@ func _fill_picker() -> void:
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)
 		picker.visible = true
 		picker.reset_size()
+		if HouseCard.is_new():                                  # v1.286: once the wrapped lines know their width, fit the height again
+			_refit_card.call_deferred()
 		return
 	var title := GameUI.style_label(Label.new(), "heading")
 	title.text = (Uses.cfg.uses[h.use].now as String).capitalize()
