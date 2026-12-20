@@ -79,6 +79,11 @@ func _initialize() -> void:
 	cam.current = true
 	for i in 8:
 		await process_frame
+	if args.has("--time"):                                   # how long a frame of nothing but floor takes (measure, change the shader, measure again)
+		var t0 := Time.get_ticks_usec()
+		for i in 24:
+			await process_frame
+		print("Paving show: %.1f ms a frame over 24 frames" % ((Time.get_ticks_usec() - t0) / 24000.0))
 	var out := "/tmp/paving_show.png"
 	for a in args:
 		if a.ends_with(".png"):

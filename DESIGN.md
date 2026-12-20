@@ -332,6 +332,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   outline, the way it faces, its town and its own id. Lanes added, deleted or moved, a piazza raised or
   enlarged, or a building placed nearby never move, reshape, turn or empty it. Only unapproved plots are
   planned again. Deleting the lane a built house faces leaves the house standing.
+- **How a piazza looks (v1.292 to v1.296, piazza look plan).** A levelled piazza's retaining walls, kerb and steps
+  are built of separate stones laid in rough rows, each its own size, tilt and colour, a quarter the island's own
+  stone. The floor is slabs (or cobbles), every stone a little different from the next, with more earth between the
+  stones at town level 1 and clean joints at level 5. The floor is darker and weedy at its edges, worn pale from each
+  entrance to the well, and frays into the ground where the piazza lies on a slope unlevelled. All of it is drawing:
+  the piazza's rules (outline, height, entrances, reach) do not read any of it. Numbers in `data/piazza_look.json`.
 - **A piazza is open ground (v1.175).** People and carriers walk straight across it; lanes at its edge, doors
   on its edge and everything standing on it are joined across the paving. It is not a lane: no plots come
   from it. A door or building joins every separate lane within reach, not one point. No lane may be drawn

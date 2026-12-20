@@ -21,7 +21,7 @@ uniform sampler2D hgt_tex : hint_default_white, repeat_enable, filter_linear_mip
 uniform int parallax_mode = 0;
 uniform float vertex_shade = 0.0;      // 1 = multiply the mesh's baked shading (vertex colour) in (W1 piazzas)
 uniform float parallax_depth = 0.05;   // metres between sett tops and joints
-uniform sampler2D map_tex : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D map_tex : hint_default_white, repeat_enable, filter_linear_mipmap;   // (plain filtering: it only says where stones and joints are)
 uniform float vary = 0.2;              // how much lighter or darker one stone is than the next
 uniform float warm = 0.05;             // how far one stone's tint drifts from the next
 uniform float earth = 0.1;             // 0 = clean joints; 0.5 = earth over the lower half of the stones

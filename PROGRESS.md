@@ -4903,3 +4903,18 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   cleared from a piazza there). `--piazzettaonly` prints FAIL for "0 new plots face it" on the script-built town; to be
   checked against the old stonework in PL6.
 - **What got worse:** nothing new seen in this chunk.
+
+### v1.297 · Piazza look, checked and a cheaper floor (chunk PL6)
+- The handoff is `claude/handoff-2026-12-20-piazza-look-run.md`: what was done, what got worse, Claude's picks, and seven
+  questions for Adam as tick boxes with a picture beside each.
+- Rule tests: 78 of 80 files pass. `fleet_test.gd` (known, from the 17 Dec rename) and `sea_sets_test.gd` (wave sets)
+  fail; neither touches anything this run changed.
+- The late save (the script-built game played to its end) in real frames, new and old taking turns twice: 3.45 s against
+  3.38 s a frame on the cloud's software renderer, inside the noise; no works appearing after the load.
+- `index.pck`: 94,751,620 bytes (90% of the limit).
+- New in `claude/engine-facts.md`: the browser renderer reads a plain number in a shader differently from a colour.
+- `DESIGN.md` has a new line on how a piazza looks. `claude/README.md` points to the handoff.
+- **Still owed:** frame time on Adam's PC, new against old, in the widest view.
+- Frame time, old and new taking turns three times each (software renderer): at 30 m the new floor cost 11%; the
+  stone map now uses plain filtering and the gap is 4%. At 170 m the gap is 4% before and after. Turns of the same
+  setting differ by 3 to 6%.

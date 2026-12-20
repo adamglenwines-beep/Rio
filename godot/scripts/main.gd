@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.296 · Piazza stone checked everywhere"
+const VERSION := "v1.297 · Piazza look, checked and a cheaper floor"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -4344,7 +4344,7 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers"):
+		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	field.picture_changed = func(): Quality.apply(get_viewport(), env)   # v1.273
 	_palette_env.call_deferred()

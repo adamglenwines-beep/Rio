@@ -248,3 +248,14 @@ Facts found by testing, so no chat or Code run has to find them again or build a
 - What it found: almost no single slow line, but the same sum repeated thousands of times. Remembering answers gave the
   same results 3 to 5 times sooner.
 - A headless run that meets a parse error does not stop by itself. Watch its output and end it.
+
+## The browser renderer reads a plain number in a shader differently from a colour (found 20 Dec 2026, v1.294)
+- A shader that divides a picture's colour by that picture's average needs the average handed over **as a colour**
+  (`uniform vec3 x : source_color`, set with a `Color`). Handed over as a plain `vec3`, the PC renderer (Forward+) gave
+  the right result and the browser renderer (Compatibility) read it about three times too dark, so the stones came out
+  nearly white. Measured with one flat test surface in both renderers: plain `vec3` 50 against 141; as a colour 141 and 141.
+- So: any number in a shader that stands for a colour gets `source_color`, and every look is checked in the browser
+  renderer too, not only on the PC renderer. v1.292 and v1.293 went out with pale wall stones in the browser for this reason.
+- Colours given to copies of a mesh (MultiMesh instance colours) are not converted either: use `srgb_to_linear()`.
+- When building the browser version from a script, never cut its output short (`| head`): the export stops half way
+  and leaves the old `index.pck` in place with no error.

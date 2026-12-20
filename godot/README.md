@@ -4961,6 +4961,21 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.297 · Piazza look, checked and a cheaper floor (20 Dec 2026; piazza look plan, chunk PL6)
+- **Checks:** the full rule tests (78 of 80 files pass; the two that fail, `fleet_test.gd` and `sea_sets_test.gd`,
+  are about boats' catch names and wave sets, which this plan never touched), the redraw check, a late save played in
+  real frames with the new and the old piazza taking turns, frame time in the 30 m and 170 m views, and the size of
+  the game file. Numbers in `claude/handoff-2026-12-20-piazza-look-run.md`.
+- **A cheaper floor:** timed first, the new floor cost about 11% of a frame in the 30 m view on the cloud's software
+  renderer (nothing above the noise at 170 m). The picture that says where stones and joints are is now read with
+  plain filtering: a frame of nothing but floor went from about 98 to 78 ms there, taking turns, with no change to be
+  seen, and the 30 m view's extra cost fell from 11% to 4% (measured again in the game; 4% at 170 m too, at the edge
+  of the noise). A second idea (reading only the laying that shows) was measured slower and was not kept.
+- The piazza look's switches (`--oldpiazza`, `--floor=`, `--wallstyle=`, `--nopiazzawear`) may now ride along with
+  `--playtimes` without changing how that test draws.
+- `tools/paving_show.gd --time` prints how long a frame of floor takes.
+- The handoff, with seven questions for Adam as tick boxes: `claude/handoff-2026-12-20-piazza-look-run.md`.
+
 ## v1.296 · The new piazza stone, checked everywhere (20 Dec 2026; piazza look plan, chunk PL5)
 - **Checked, with pictures in `docs/progress/piazza-look/pl5/`:** a piazzetta on flat ground and one on a slope; a piazza
   lying on the ground with levelling off (PL4's pictures); a piazza after enlarging (9.5 m to 11.5 m: walls, kerb, floor

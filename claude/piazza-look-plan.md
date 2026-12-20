@@ -144,7 +144,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - Check piazzettas, a piazza that is not levelled, a piazza after enlarging, and a second town on another island with a
     different stone colour. Fix what looks wrong. List any other stonework that now looks out of place beside the new
     walls (house bases, lane retaining walls, boat ramps, terrace walls) with a picture of each. Do not change them.
-- [ ] **PL6 · Checks and handoff.**
+- [x] **PL6 · Checks and handoff.** *(done, v1.297. Handoff: `claude/handoff-2026-12-20-piazza-look-run.md`. A real frame time on Adam's PC is still owed: the cloud has no graphics card.)*
   - The full rule tests. The late save in real frames, with the switch on and off, taking turns. Frame time in the widest
     view, on and off. The size of `index.pck`.
   - A handoff, `claude/handoff-<date>-piazza-look-run.md`: what was done, what got worse, Claude's picks, and the questions

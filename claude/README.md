@@ -1,6 +1,6 @@
 # Claude's working notes (copies)
 
-**Newest plan (20 Dec 2026, night):** `piazza-look-plan.md`: the best look for the code-drawn piazza (walls of real stones, steps, paving, edges and wear), after Adam's marked-up picture in `docs/mockups/piazza-look/`. Not started. The Cala piazza model (Part P) is parked.
+**Newest (20 Dec 2026, night, piazza look run):** `handoff-2026-12-20-piazza-look-run.md` (v1.291 to v1.296: a smaller tartana; the code-drawn piazza's walls and kerb of real stones, built steps, slab or cobble floors, edges and wear). Its brief, `piazza-look-plan.md`, is finished; the handoff ends with questions for Adam as tick boxes. The Cala piazza model (Part P) is still parked.
 
 **Plan before it (20 Dec 2026):** `house-card-plan.md`: the new house info card (Needs, People, Function), after the approved mockup in `docs/mockups/house-card/`. Done (v1.285 to v1.288): see `handoff-2026-12-20-house-card-run.md`.
 
