@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.289 · Cala piazza model: three ways in"
+const VERSION := "v1.290 · Half the walking pace"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1419,6 +1419,21 @@ func _ready() -> void:
 				var wy := str(t.get("why", "water or seller"))
 				whys[wy] = int(whys.get(wy, 0)) + 1
 			print("Movers: trips by what they are for: %s; houses going up %d" % [str(whys), field.sites.size()])
+			var by_kind := {}                                     # v1.290: how long the ways are, and how many walk faster to be home by dawn
+			for t in field.movers.trips:
+				var kd := str(t.kind)
+				if not by_kind.has(kd):
+					by_kind[kd] = {"n": 0, "sum": 0.0, "max": 0.0, "hurry": 0, "fastest": 0.0}
+				var B: Dictionary = by_kind[kd]
+				B.n += 1
+				B.sum += float(t.len)
+				B.max = maxf(float(B.max), float(t.len))
+				B.fastest = maxf(float(B.fastest), float(t.speed))
+				if float(t.speed) > Movers.speed_of(kd) + 0.001:
+					B.hurry += 1
+			for kd in by_kind:
+				var B: Dictionary = by_kind[kd]
+				print("Movers: %s: %d trips, way %.0f m on average, %.0f m the longest; usual pace %.2f m/s; %d hurry to be home by dawn (fastest %.2f m/s)" % [kd, int(B.n), float(B.sum) / maxf(1.0, float(B.n)), float(B.max), Movers.speed_of(kd), int(B.hurry), float(B.fastest)])
 			for a2 in OS.get_cmdline_user_args():
 				if a2.begins_with("--moverstress="):            # many movers: every trip repeated N times through the day
 					var base: Array = field.movers.trips.duplicate()

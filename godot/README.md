@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.290 · Half the walking pace (20 Dec 2026; Adam: "Go ahead with that now please but also halve the walking speed of carts and mules"; roadmap item 5)
+- **On screen people walk at 0.7 m/s, mules at 0.75, carts at 0.875** (were 1.4, 1.5, 1.75; `data/movers.json` `speed`). **Looks only:**
+  the rules, trip times and what gets carried are unchanged.
+- **How a slower walker still fits its trip:** a day is 210 s on screen, so a round trip of more than about 70 m does not fit at
+  this pace. Such a trip is walked just fast enough to be home by dawn (`least_stay`, 6 s at the far end). On the copy of Adam's late
+  save 12 of 271 trips do this, the fastest at 0.96 m/s; the other 259 go at the pace above. The ways there are 31 m on average.
+- **Worse:** more walkers are out at once (up to about 126 people at a time on that save), and moving them takes 1.5 to 3.4 ms a
+  frame there. The same figure at the old pace was not measured in this run. Menu "Slower" still goes below this pace (0.5 m/s).
+- `--moverscheck` now also prints the length of the ways and how many hurry. Checked by that print and two rule tests; not watched by hand.
+
 ## v1.289 · Cala piazza model: three ways in (20 Dec 2026; Adam: "work on 3d asset piazza at cala"; plan P2 in `claude/roofs-and-shadows-plan.md`)
 - **Still behind its switch, which is off** (Test tools "Cala piazza model", `--piazzamodel`). With it off nothing changes.
 - **Three entrances** (Claude's picks, in `data/piazza_models.json` `entrances`): the **back way** on the land side, level with the ground,

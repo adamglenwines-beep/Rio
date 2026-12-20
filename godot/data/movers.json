@@ -37,7 +37,8 @@
    0.06
   ]
  },
- "speed": {"people": 1.4, "mule": 1.5, "cart": 1.75},
+ "speed": {"people": 0.7, "mule": 0.75, "cart": 0.875},
+ "least_stay": 6.0,
  "stop_short": [1.6, 3.2],
  "paces": [0.7, 1.0, 1.5, 2.0, 3.0, 4.5, 7.0, 11.5],
  "per_trip": {

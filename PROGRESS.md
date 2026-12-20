@@ -4824,3 +4824,7 @@ on their plots (before) about 30 ms.
 - Three entrances in data (level back way, south steps, east steps); roads are led to them or refused; cart roads by the level way only; plots kept clear in front; steps built with the piazza. The model's switch stays off.
 - Test `--entrancetest` passes by real clicks. Not watched: people, mules and carts moving. Next: P3, P4.
 - Questions for Adam: are the three entrances in the right places; is the look good enough to switch the model on.
+
+## v1.290 · Half the walking pace (chat session on Adam's PC, 20 Dec 2026)
+- People 0.7, mules 0.75, carts 0.875 m/s on screen; looks only. Trips too long for the day at that pace go just fast enough to be home by dawn (12 of 271 on Adam's late save, at most 0.96 m/s).
+- Not measured: frame cost against the old pace. Not watched by hand.

@@ -95,8 +95,11 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 	var far := maxf(0.5, cum[cum.size() - 1] - short)         # v1.278: they stop a step or two before the well or the stall, not in it
 	var t0 := secs(start)
 	var rest := secs(start + stay) - t0
-	var walk := 2.0 * far / speed
 	var day_s := float(Coin.cfg.rent.every_seconds)
+	var least := float(cfg.get("least_stay", 6.0))            # v1.290: a way too long for the day at this pace is walked just fast enough to be home by dawn
+	if 2.0 * far / speed > day_s - least:
+		speed = 2.0 * far / maxf(1.0, day_s - least)
+	var walk := 2.0 * far / speed
 	if t0 + rest + walk > day_s:                              # home before the next dawn: it leaves earlier, and if need be stays less
 		t0 = maxf(0.0, day_s - rest - walk)
 		rest = clampf(day_s - t0 - walk, 0.0, rest)
