@@ -4961,6 +4961,40 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.292 · Piazza walls of real stones (20 Dec 2026; piazza look plan, chunk PL1)
+- **A levelled piazza's retaining wall, the wall up to the cut hill and the kerb are built of separate stones**
+  (`scripts/stone_wall.gd`, `class_name StoneWall`; numbers in the new `data/piazza_look.json`). Adam, 20 Dec: "This stone
+  too flat and too perfectly square"; of the Cala model's sea wall, "These stones look better".
+- **How a wall is laid:** in level rows from the top down. Each stone has its own length, height, depth, tilt and colour;
+  joints are kept off the joints of the row below; at a corner sharper than 22 degrees the rows of the two faces lock
+  into each other with bigger stones; the wall leans back 7 cm for each metre of height (the top stays on the piazza's
+  edge, the foot stands out). The cream kerb block is gone: a row of flat cap stones lies on top, overhanging a little,
+  and the paving runs out to it. Behind the stones the old flat wall stays, dark, so no gap shows daylight.
+- **The stones** are ten rounded block shapes made by code at the first use (48 triangles each, every face nearly flat
+  with crisp edges; an earlier try with smooth corners looked like pillows). One draw batch for each shape for each
+  piazza (MultiMesh). The surface is `rock_face_03` laid from three sides, shifted for every stone
+  (`shaders/stone_wall.gdshader`); the edges of every stone are shaded darker, which draws the joints.
+- **Two styles from the same code, one number each** (`wall.styles`, `roughness` 0 to 1): `in_between` 0.5 (the default,
+  Claude's pick) and `dry_stone` 0.95. Rougher = rows wander, stones vary more in size, tilt more and stand prouder.
+- **Colour:** a warm base mixed a quarter with the town's own stone (`stone.json`, by the island the piazza stands on),
+  each stone a little lighter, darker, warmer or cooler, one in ten of a darker kind.
+- **The same every time:** every random choice is seeded from the piazza's place, the stretch of wall, the row and
+  the stone's turn in it. Nothing reads the clock.
+- **Rules untouched:** the outline, height, entrances, enlarge, raise and lower are as before; only `_draw_pad` and the
+  new `_pad_stones` in `plot_field.gd` changed. The flight of steps is still the old one (PL2).
+- **Going back:** Test tools, "Piazza stonework: new / old"; `piazza_look.json` `on`; flag `--oldpiazza`. Old = exactly as
+  v1.291. "Piazza wall: in between / dry-stone" flips the style (`--wallstyle=dry_stone`).
+- **Past 170 m** the stones are not drawn and the flat wall stands in (`wall.range_m`). Stones cast no shadows.
+- **Checks.** `--piazzashots=<dir>` (with `--freshstart --freshdays=6`) takes the four views; with `--piazzacheck`: the
+  same piazza drawn twice gives the same 721 stones, raised it gives 816, lowered again 721: PASS. Enlarging was refused
+  by the game's own rule in that town (a house stands in the way), so the enlarged wall is checked in PL5.
+  `--piazzatime`: old and new taking turns in the 30 m view, 1.41 to 1.55 s a frame old, 1.40 to 1.49 s new, on this
+  cloud machine's software renderer: no difference above the noise. Porto Vecchio's wall is 721 stones, about 35,000
+  triangles in 10 batches. **Not measured on a graphics card, and not on Adam's late save** (it is not in the repository).
+- Pictures (PC renderer, run in software in the cloud): `docs/progress/piazza-look/pl1/`: each of the four views old, in
+  between and dry-stone; and a bare test wall in both styles (`tools/stone_wall_show.gd`, a two-second look at the wall
+  code without the game).
+
 ## v1.291 · A smaller tartana (20 Dec 2026; piazza look plan, chunk B1; Adam: the second ship looks too much like the third)
 - **The tartana is drawn at 0.72 of its model: 13.1 m long**, halfway between the gozzo (7.06 m) and the leudo (19.19 m). The
   whole model is shrunk evenly; nothing was rebuilt in Blender.

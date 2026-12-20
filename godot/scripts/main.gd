@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.291 · A smaller tartana"
+const VERSION := "v1.292 · Piazza walls of real stones"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -651,7 +651,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest") and not " ".join(OS.get_cmdline_user_args()).contains("--tartanashow"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest") and not " ".join(OS.get_cmdline_user_args()).contains("--tartanashow") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzashots"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -1080,6 +1080,93 @@ func _ready() -> void:
 						if "--carrydebug" in OS.get_cmdline_user_args():
 							notes.append("goods %s | carry %s" % [str(field.trade_by[0].get("goods", {}).get(best, {})), str(field.trade_by[0].carry.goods.get(best, {}))])
 			print("Carry check: %s: %s" % ["PASS" if ok else "FAIL", "; ".join(PackedStringArray(notes))])
+			get_tree().quit()
+		if arg.begins_with("--freshsave=") and field:        # piazza look run: after --freshstart --freshdays=N, save the game to this slot (a late save to play with --playtimes)
+			field.save_game(arg.trim_prefix("--freshsave="))
+			print("Fresh save: saved to slot '%s'" % arg.trim_prefix("--freshsave="))
+		if arg.begins_with("--piazzashots") and field:       # piazza look run: with --freshstart --freshdays=N: the four views of town 0's levelled piazza (close and low at its wall and steps, 30 m, 80 m, 170 m), saved to --piazzashots=<dir>; --piazzatag=<name> goes in front of each file's name
+			var pdir := arg.trim_prefix("--piazzashots").trim_prefix("=")
+			var ptag := ""
+			var pwhich := 0
+			for a4 in OS.get_cmdline_user_args():
+				if a4.begins_with("--piazzatag="):
+					ptag = a4.trim_prefix("--piazzatag=") + "_"
+				if a4.begins_with("--piazzatown="):
+					pwhich = int(a4.trim_prefix("--piazzatown="))
+			var psv = null
+			for sv in field.services:
+				if Towns.has_piazza(str(sv.kind)) and sv.has("pad_y") and int(sv.get("town", 0)) == pwhich and not sv.has("site"):
+					psv = sv
+					break
+			if psv == null:
+				print("Piazza shots: town %d has no levelled piazza" % pwhich)
+			else:
+				var pat: Vector2 = psv.at
+				var py := float(psv.pad_y)
+				var pout := Vector2.RIGHT                          # the way the land falls away most
+				var plow := INF
+				for k in 48:
+					var d := Vector2.from_angle(TAU * k / 48.0)
+					var r := Towns.rim(pat, TAU * k / 48.0) + 2.0
+					var g := PlotField.height_raw(pat.x + d.x * r, pat.y + d.y * r)
+					if g < plow:
+						plow = g
+						pout = d
+				var pfl: Dictionary = field.pad_flights.get(field.services.find(psv), {})
+				var ptop: Vector2 = pfl.get("top", pat + pout * Towns.rim(pat, pout.angle()))
+				if pfl.has("out"):
+					pout = pfl.out
+				var pside := pout.rotated(deg_to_rad(42.0))
+				var pyaw := rad_to_deg(atan2(pside.x, pside.y))
+				var pviews := [["1-close", Vector3(ptop.x, py - 0.9, ptop.y), pyaw, -22.0, 15.0], ["2-30m", Vector3(ptop.x, py - 0.5, ptop.y), pyaw, -28.0, 30.0],
+					["3-80m", Vector3(pat.x, py, pat.y), pyaw, -34.0, 80.0], ["4-170m", Vector3(pat.x, py, pat.y), pyaw, -40.0, 170.0]]
+				sun_follows = false                               # the same late-morning sun in every picture
+				_set_time(11.5)
+				for fr in 30:
+					await get_tree().process_frame
+				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); stonework %s, wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, "new" if StoneWall.on else "old", StoneWall.style_name(), StoneWall.last_count])
+				for v in pviews:
+					cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
+					for fr in 14:
+						await get_tree().process_frame
+					if pdir != "":
+						DirAccess.make_dir_recursive_absolute(pdir)
+						get_viewport().get_texture().get_image().save_png(pdir + "/%s%s.png" % [ptag, str(v[0])])
+				if OS.get_cmdline_user_args().has("--piazzacheck"):      # enlarge, raise and lower each lay the wall again: the stone count must follow, and the same piazza must give the same stones twice
+					var c0 := StoneWall.last_count
+					field.services_changed()
+					await get_tree().process_frame
+					var same := StoneWall.last_count == c0
+					var up_why: String = field.nudge_piazza(psv, true)
+					await get_tree().process_frame
+					var c_up := StoneWall.last_count
+					var dn_why: String = field.nudge_piazza(psv, false)
+					await get_tree().process_frame
+					var c_dn := StoneWall.last_count
+					var en_why: String = field.enlarge_piazza(psv)
+					await get_tree().process_frame
+					var c_en := StoneWall.last_count
+					print("Piazza check: %s. Drawn twice: %d and %d stones. Raised ('%s'): %d. Lowered again ('%s'): %d. Enlarged ('%s'): %d" % ["PASS" if same and c_dn == c0 and c_up != c0 and (en_why != "" or c_en != c0) else "FAIL", c0, StoneWall.last_count if same else -1, up_why, c_up, dn_why, c_dn, en_why, c_en])
+					cam.set_view({"target": pviews[1][1], "yaw": float(pviews[1][2]), "pitch": float(pviews[1][3]), "dist": 34.0, "fov": 45.0})
+					for fr in 14:
+						await get_tree().process_frame
+					if pdir != "":
+						get_viewport().get_texture().get_image().save_png(pdir + "/%s5-enlarged.png" % ptag)
+				if OS.get_cmdline_user_args().has("--piazzatime"):       # frame time with the stonework old and new, taking turns, in the 30 m and the 170 m view
+					for v in [pviews[1], pviews[3]]:
+						cam.set_view({"target": v[1], "yaw": float(v[2]), "pitch": float(v[3]), "dist": float(v[4]), "fov": 45.0})
+						var sums := {false: [], true: []}
+						for rep in 3:
+							for mode in [false, true]:
+								StoneWall.on = mode
+								field.services_changed()
+								for fr in 12:
+									await get_tree().process_frame
+								var t0 := Time.get_ticks_usec()
+								for fr in 30:
+									await get_tree().process_frame
+								(sums[mode] as Array).append((Time.get_ticks_usec() - t0) / 30000.0)
+						print("Piazza time: view %s: old %s ms a frame, new %s ms a frame (three turns each)" % [str(v[0]), str((sums[false] as Array).map(func(x): return snappedf(x, 0.1))), str((sums[true] as Array).map(func(x): return snappedf(x, 0.1)))])
 			get_tree().quit()
 		if arg.begins_with("--tartanashow") and field:       # B1 (piazza look plan): with --freshstart --freshdays=N: a gozzo, a tartana and a leudo side by side at the first dock, a tartana beached, and the boatyard; pictures to --tartanashow=<dir>
 			var tdir := arg.trim_prefix("--tartanashow").trim_prefix("=")

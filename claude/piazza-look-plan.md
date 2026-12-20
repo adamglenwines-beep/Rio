@@ -95,7 +95,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - Not part of the piazza switch. Publish it as its own version.
   - *Done when* one picture shows a gozzo, the tartana and a leudo side by side at a pier, before and after, and a
     tartana is shown at a berth, beached and at the boatyard.
-- [ ] **PL1 · Walls of real stones.**
+- [x] **PL1 · Walls of real stones.** *(done, v1.292. The tag could not be pushed from the cloud: the commit before PL1 is `5dcf193`. Frame time was measured old against new on the cloud's software renderer only, not on Adam's late save, which is not in the repository. Enlarge is checked in PL5: the test town refused it.)*
   - A new script (for example `stone_wall.gd`) that builds a wall along any line, between a bottom line that follows the
     ground and a top height, out of separate stones laid in rows. It takes a few stone shapes (Claude's pick: eight to
     twelve, made by code or by a tool in `tools/`, rounded corners, 30 to 80 triangles each) and lays copies of them.

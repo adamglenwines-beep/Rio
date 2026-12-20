@@ -7463,7 +7463,7 @@ func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial:
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
 ## the land falls away or was cut into, an apron where the difference is small, and a flight of
 ## steps down the steepest drop.
-func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
+func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null) -> void:
 	var C: Dictionary = Levelling.cfg
 	var at: Vector2 = s.at
 	var y := float(s.pad_y)
@@ -7474,6 +7474,12 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 	var two := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
 		pm.quad("rubble", a - off, b - off, c - off, d - off, n, col)
 		pm.quad("rubble", d - off, c - off, b - off, a - off, -n, col)   # issue 1: the back face faces the other way (it was lit from behind and shone like the sea)
+	StoneWall.ready()
+	var new_look: bool = StoneWall.on and root != null         # PL1: walls and kerb of separate stones (data/piazza_look.json)
+	var back := StoneWall.backing() if new_look else Color.WHITE
+	var rim_pt := PackedVector2Array()                         # PL1: the rim's corners, the ground outside each, and what stands on each stretch
+	var rim_g := PackedFloat32Array()
+	var rim_kind := PackedInt32Array()                         # 0 = apron, 1 = a wall down to the land, 2 = a wall up to the cut hill
 	var worst := -1
 	var worst_drop := 0.0
 	pad_flights.erase(services.find(s))
@@ -7496,23 +7502,32 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 		var ri1 := R1 - margin - 0.25
 		var g0 := height_raw(at.x + d0.x * (R0 + 0.3), at.y + d0.y * (R0 + 0.3))
 		var g1 := height_raw(at.x + d1.x * (R1 + 0.3), at.y + d1.y * (R1 + 0.3))
-		two.call(_v3(at + d0 * ri0, y + 0.05), _v3(at + d1 * ri1, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3.UP, stone)   # the kerb ring
+		if new_look:                                            # PL1: the paving runs out to the cap stones
+			pm.quad("piazza", _v3(at + d1 * R1, y + 0.05) - off, _v3(at + d0 * R0, y + 0.05) - off, _v3(at + d0 * ri0, y + 0.05) - off, _v3(at + d1 * ri1, y + 0.05) - off, Vector3.UP, Color(0.88, 0.86, 0.83))
+			two.call(_v3(at + d0 * ri0, y + 0.04), _v3(at + d1 * ri1, y + 0.04), _v3(at + d1 * R1, y + 0.04), _v3(at + d0 * R0, y + 0.04), Vector3.UP, back)
+		else:
+			two.call(_v3(at + d0 * ri0, y + 0.05), _v3(at + d1 * ri1, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3.UP, stone)   # the kerb ring
 		var drop := y - minf(g0, g1)
 		var rise := maxf(g0, g1) - y
+		rim_pt.append(at + d0 * R0)
+		rim_g.append(g0)
 		if drop > rise and Levelling.wants_wall(drop):          # the land falls away: a wall down to it (issue 1: only where it falls, not where it rises)
-			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), Color.WHITE)
+			rim_kind.append(1)
+			two.call(_v3(at + d0 * R0, g0 - 0.4), _v3(at + d1 * R1, g1 - 0.4), _v3(at + d1 * R1, y + 0.05), _v3(at + d0 * R0, y + 0.05), Vector3(dm.x, 0, dm.y), back)
 			if drop > worst_drop:
 				worst_drop = drop
 				worst = k
 		elif Levelling.wants_wall(rise):                        # cut into the hill: a wall up to the land
+			rim_kind.append(2)
 			rise_walls[k] = true
 			var t := float(C.wall_thick)
-			two.call(_v3(at + d0 * R0, y), _v3(at + d1 * R1, y), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d0 * R0, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), Color.WHITE)
-			two.call(_v3(at + d0 * R0, g0 + 0.12), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(at + d0 * (R0 + t), g0 + 0.12), Vector3.UP, stone)
+			two.call(_v3(at + d0 * R0, y), _v3(at + d1 * R1, y), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d0 * R0, g0 + 0.12), Vector3(-dm.x, 0, -dm.y), back)
+			two.call(_v3(at + d0 * R0, g0 + 0.12), _v3(at + d1 * R1, g1 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(at + d0 * (R0 + t), g0 + 0.12), Vector3.UP, back if new_look else stone)
 			var b0 := at + d0 * (R0 + t + 1.6)                      # a stony bank behind the wall covers the edge of the cut
 			var b1 := at + d1 * (R1 + t + 1.6)
 			two.call(_v3(at + d0 * (R0 + t), g0 + 0.12), _v3(at + d1 * (R1 + t), g1 + 0.12), _v3(b1, height_raw(b1.x, b1.y) - 0.05), _v3(b0, height_raw(b0.x, b0.y) - 0.05), Vector3.UP, Color(0.72, 0.69, 0.64))
 		else:                                                    # nearly level: an apron melts into the ground
+			rim_kind.append(0)
 			var e0 := height_raw(at.x + d0.x * (R0 + 1.4), at.y + d0.y * (R0 + 1.4)) - 0.03
 			var e1 := height_raw(at.x + d1.x * (R1 + 1.4), at.y + d1.y * (R1 + 1.4)) - 0.03
 			two.call(_v3(at + d0 * R0, y + 0.05), _v3(at + d1 * R1, y + 0.05), _v3(at + d1 * (R1 + 1.4), e1), _v3(at + d0 * (R0 + 1.4), e0), Vector3.UP, Color(0.8, 0.77, 0.72))
@@ -7545,6 +7560,78 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3) -> void:
 			i += 1
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
+	if new_look:
+		_pad_stones(s, root, off, rim_pt, rim_g, rim_kind, flights)
+
+
+## PL1: the levelled piazza's walls and kerb as separate stones (scripts/stone_wall.gd): a wall down to the
+## land where it falls away, a wall up to the cut hill, and a row of cap stones right round the rim.
+## rim_pt = the rim's corners in order, rim_g = the ground outside each, rim_kind = what stands on the
+## stretch from each corner to the next (0 apron, 1 wall down, 2 wall up); flights = [[top, out] ...].
+func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector2Array, rim_g: PackedFloat32Array, rim_kind: PackedInt32Array, flights: Array) -> void:
+	var C: Dictionary = Levelling.cfg
+	var at: Vector2 = s.at
+	var y := float(s.pad_y)
+	var n := rim_pt.size()
+	var sw := StoneWall.new(hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01)]))
+	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
+	var half := float(C.step_width) * 0.5 + 0.12
+	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
+		for fl in flights:
+			if p.distance_to(fl[0]) < half:
+				return true
+		return false
+	var runs := func(want: Callable) -> Array:                  # the stretches of the rim that `want`, each as a list of corner numbers
+		var out := []
+		var start := -1
+		for k in n:
+			if not want.call(rim_kind[k]):
+				start = k
+				break
+		if start < 0:
+			var all := []
+			for k in n + 1:
+				all.append(k % n)
+			return [all]
+		var cur := []
+		for j in n:
+			var k := (start + 1 + j) % n
+			if want.call(rim_kind[k]):
+				if cur.is_empty():
+					cur.append(k)
+				cur.append((k + 1) % n)
+			elif not cur.is_empty():
+				out.append(cur)
+				cur = []
+		if not cur.is_empty():
+			out.append(cur)
+		return out
+	for run in runs.call(func(kd: int) -> bool: return kd == 1):     # walls down to the land
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for k in run:
+			line.append(rim_pt[k])
+			bot.append(rim_g[k] - 0.4)
+			top.append(y + 0.05)
+		sw.wall(line, bot, top, 1.0, tint, false)
+	for run in runs.call(func(kd: int) -> bool: return kd != 2):     # the kerb: cap stones wherever no wall stands up
+		var line := PackedVector2Array()
+		var top := PackedFloat32Array()
+		for k in run:
+			line.append(rim_pt[k])
+			top.append(y + 0.05)
+		sw.caps(line, top, 1.0, tint, 0.0, skip)
+	for run in runs.call(func(kd: int) -> bool: return kd == 2):     # walls up to the cut hill, facing the piazza
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for k in run:
+			line.append(rim_pt[k])
+			bot.append(y)
+			top.append(rim_g[k] + 0.12)
+		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
+	sw.commit(root, off)
 
 
 static var face_on := true                  # R8 (v1.180): a placed building beside a lane turns its door to it; off (flag --noface) = as before
@@ -7613,6 +7700,8 @@ var dockhouse_btn: Button
 var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
+var pzl_btn: Button                         # piazza look run: stonework new / old
+var pzw_btn: Button                         # piazza look run: the wall's style
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
 
@@ -7746,7 +7835,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 		if not piazza_model(s).is_empty():
 			_draw_piazza_model(root, s, lvl)
 		else:
-			_draw_pad(pm, s, root.position)
+			_draw_pad(pm, s, root.position, root)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
 	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat))})   # flat ground has no rubble stone (found by --switchtest)
@@ -13847,6 +13936,15 @@ func _ui() -> void:
 		Towns.cfg.piazza.counts = not bool(Towns.cfg.piazza.counts)
 		psz_btn.text = " Piazza size counts: %s " % ("on" if bool(Towns.cfg.piazza.counts) else "off")
 		refresh(false))
+	StoneWall.ready()
+	pzl_btn = _button(more_box, " Piazza stonework: %s " % ("new" if StoneWall.on else "old"), "Piazza look run: a levelled piazza's walls and kerb are built of separate stones. Old = the flat stone picture and the cream kerb, as before v1.292. Looks only", func():
+		StoneWall.on = not StoneWall.on
+		pzl_btn.text = " Piazza stonework: %s " % ("new" if StoneWall.on else "old")
+		services_changed())
+	pzw_btn = _button(more_box, " Piazza wall: %s " % StoneWall.style_name(), "Piazza look run: how rough the stone walls are laid: in between (rough rows, built by a town) or dry-stone (a farmer's terrace wall). Looks only", func():
+		StoneWall.next_style()
+		pzw_btn.text = " Piazza wall: %s " % StoneWall.style_name()
+		services_changed())
 	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
 		Levelling.on = not Levelling.on
 		pad_btn.text = " Piazza levelling: %s " % ("on" if Levelling.on else "off")

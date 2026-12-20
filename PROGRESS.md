@@ -4841,3 +4841,16 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 - Found, not mended: `tests/fleet_test.gd` has a script error from the 17 Dec rename of the fishing leudo to a tartana.
 - Pictures are from the browser renderer (a cloud session has no graphics card; the PC renderer runs here in software, slowly).
 
+### v1.292 · Piazza walls of real stones (chunk PL1)
+- Walls, cut walls and kerb of a levelled piazza are separate stones; two styles; switch in Test tools. Details in `godot/README.md`.
+- The tag `before-piazza-look` could not be pushed from the cloud session (tags are refused): **the commit before PL1 is
+  `5dcf193` (v1.291)**. Adam or a PC session can tag it: `git tag before-piazza-look 5dcf193 && git push origin before-piazza-look`.
+- **Frame time:** Adam's late save is not in the repository, so it could not be played here. Old and new were timed taking
+  turns in the same game (the script-built Porto Vecchio, day 6) on the cloud's software renderer: no difference above
+  the noise at 30 m. The 170 m view timed out. A real measure on Adam's PC is still owed.
+- **Decided without Adam:** default style in between at roughness 0.5; lean 7 cm a metre; cap stones 14 cm high and 50 cm
+  deep, 3 cm above the old kerb level; colour a quarter the town's stone; stones stop being drawn past 170 m; no shadows
+  from single stones.
+- **What got worse:** from far off (80 m and more) the wall is darker than the old one and its top edge is less crisp.
+  On Capraia's dark stone the wall is greyer than the golden Cala wall Adam liked.
+
