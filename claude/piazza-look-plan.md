@@ -117,7 +117,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - People must still walk up and down it at the right height.
   - Lane steps (`_draw_steps`) are **not** in this chunk. Say in the handoff what it would take to give them the same look.
   - *Done when* the four views show the flight before and after, with a villager on it.
-- [ ] **PL3 · Paving.**
+- [x] **PL3 · Paving.** *(done, v1.294. Why it read flat: the shader pulled the picture toward one even colour, the height trick and bumps faded by 45 m, one 3 m picture repeated, and no stone differed from the next. One stone set for all levels, earth set by level.)*
   - First find out, and write down in a few lines, why the floor reads as flat when it already has bump pictures.
   - Two new floors, each with colour, bump and height pictures: **slabs** (large uneven flat stones, 0.3 to 0.8 m, sandy
     joints) and **cobbles** (small rounded stones, for step treads and as the other choice for the floor). Sources: free

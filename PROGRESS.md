@@ -4868,3 +4868,16 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   finding each step's edge line and side lines in `_draw_steps` (about 170 lines), the many more stones (every stepped lane
   in a hill town), and a distance cut-off so far lanes cost nothing. Half a day's run, with a frame time check on a big town.
 
+
+### v1.294 · Piazza floors of slabs or cobbles (chunk PL3)
+- Two new floors, slabs (default) and cobbles; a switch in Test tools; step treads are cobbles. Details and the "why it
+  read as flat" finding in `godot/README.md`.
+- **Decided without Adam:** slabs as the default (the plan's default); one stone set for all five town levels, with the
+  earth, the paleness and the smoothness set by level; the floor's colour is set in data, not taken from the photo, and
+  is a sandy stone for both floors; the well's own apron takes the same floor.
+- **Found and mended:** the wall stones of v1.292 and v1.293 were too pale in the browser version only. The cloud's
+  pictures for those two versions were mostly taken with the PC renderer, which was right, so it was missed.
+- **What got worse:** the level 5 "marble" piazza is no longer marble: it is the same stone as the others, cleanest and
+  palest. The slabs are crazy paving (irregular shapes), not squared flagstones. Where two layings meet, a few stones are
+  cut short by a neighbour. Level 1 no longer looks like beaten earth with nothing on it: it is earth with stones in it.
+- **Size:** the six new pictures add 1.8 MB: `index.pck` is now 94,736,452 bytes, 90% of the 104,857,600 limit. The next run that adds pictures should first look for old ones to drop.

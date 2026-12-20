@@ -27,13 +27,51 @@ var _run := 0
 var count := 0
 
 
+static var floor_kind := "slabs"                 # PL3: the piazza's floor, slabs or cobbles (piazza_look.json floors)
+
+
+## PL3: the floor's material for a town level. kind "" = the floor in use; "cobbles" for step treads.
+static func floor_material(lvl: int, kind := "", tread := false) -> ShaderMaterial:
+	ready()
+	var F: Dictionary = cfg.floors
+	var S: Dictionary = F[kind if kind != "" else floor_kind]
+	var L: Dictionary = F.levels[clampi(lvl, 1, F.levels.size()) - 1]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/paving.gdshader")
+	m.set_shader_parameter("col_tex", load(S.c))
+	m.set_shader_parameter("nrm_tex", load(S.n))
+	m.set_shader_parameter("map_tex", load(S.m))
+	m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	m.set_shader_parameter("tex_scale", 1.0 / float(S.tile_m))
+	var li := float(L.light)
+	m.set_shader_parameter("tint", Color(S.tint[0] * li, S.tint[1] * li, S.tint[2] * li))
+	m.set_shader_parameter("calm_col", Color(S.calm[0] * li, S.calm[1] * li, S.calm[2] * li))
+	m.set_shader_parameter("tex_mean", Color(S.mean[0], S.mean[1], S.mean[2]).linear_to_srgb())   # handed over as a colour, so both renderers treat it as they treat the picture (as plain numbers the browser renderer read it far too dark)
+	m.set_shader_parameter("contrast", 1.0)
+	m.set_shader_parameter("punch", float(S.punch))
+	m.set_shader_parameter("keep_far", float(S.keep_far))
+	m.set_shader_parameter("hue_keep", float(S.hue_keep))
+	m.set_shader_parameter("vary", float(S.vary))
+	m.set_shader_parameter("warm", float(S.warm))
+	m.set_shader_parameter("joint_dark", float(S.joint_dark))
+	m.set_shader_parameter("bump", float(S.bump) * float(L.bump))
+	m.set_shader_parameter("parallax_depth", float(S.depth))
+	m.set_shader_parameter("earth", float(L.earth) * (float(F.tread_earth) if tread else 1.0))
+	m.set_shader_parameter("earth_col", Color(F.earth_col[0], F.earth_col[1], F.earth_col[2]))
+	m.set_shader_parameter("vertex_shade", 1.0)
+	return m
+
+
 static func ready() -> void:
 	if not cfg.is_empty():
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_look.json"))
 	on = bool(cfg.get("on", true))
 	style = str(cfg.wall.style)
+	floor_kind = str(cfg.get("floor", "slabs"))
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--floor=") and cfg.floors.has(a.trim_prefix("--floor=")):
+			floor_kind = a.trim_prefix("--floor=")
 		if a == "--oldpiazza":
 			on = false
 		if a.begins_with("--wallstyle=") and cfg.wall.styles.has(a.trim_prefix("--wallstyle=")):
@@ -143,7 +181,7 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("col_tex", load(T.c))
 		_mat.set_shader_parameter("nrm_tex", load(T.n))
 		_mat.set_shader_parameter("tex_scale", 1.0 / float(T.tile_m))
-		_mat.set_shader_parameter("tex_mean", Vector3(T.mean[0], T.mean[1], T.mean[2]))
+		_mat.set_shader_parameter("tex_mean", Color(T.mean[0], T.mean[1], T.mean[2]).linear_to_srgb())   # PL3: as a colour (see floor_material)
 		_mat.set_shader_parameter("detail", float(T.detail))
 		_mat.set_shader_parameter("bump", float(T.bump))
 	return _mat

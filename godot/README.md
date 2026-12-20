@@ -4961,6 +4961,33 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.294 · Piazza floors of slabs or cobbles (20 Dec 2026; piazza look plan, chunk PL3)
+- **Why the old floor read as flat (found first, as the plan asked).** Four causes together, none of them the bump
+  pictures being missing: (1) the floor's shader pulled the picture toward one even "calm" colour, a fifth of the way
+  even close up and wholly from 85 m, so stones and joints had almost the same colour; (2) the height trick faded out
+  between 18 and 45 m and the bumps weakened with it; (3) one picture about 3 m across repeated with nothing to break
+  it, and no stone differed in colour from the next; (4) the level 2 floor used a wall's picture lying down. Adam,
+  20 Dec: "piazza floor still looks very flat, plasticky".
+- **Two new floors** (`data/piazza_look.json` `floors`; `shaders/paving.gdshader`): **slabs**, large uneven flat stones
+  of about 0.3 to 0.7 m, and **cobbles**, small rounded stones. Slabs are the default. Test tools **Piazza floor: slabs /
+  cobbles** flips it (flag `--floor=cobbles`). Step treads are cobbles either way. With **Piazza stonework: old** the
+  floor is the old one, exactly.
+- **Each stone differs from the next** in lightness and a little in tint. The pictures come with a third picture made by
+  `tools/paving/make_paving.py` that knows where each stone and each joint is.
+- **The repeat is hidden:** the floor is laid twice, the second time turned and shifted, and patches a few metres across
+  take one laying or the other; where two patches meet the higher stone wins, so the change-over runs along stone edges.
+  Stones stay readable at 80 m (the old floor had melted into one colour by then).
+- **Town levels still mean something, with one stone set** (Claude's pick, as the plan offered): level 1 has earth over
+  the lower stones, joints full of earth and a stone missing here and there; each level up has less earth, slightly
+  paler stone and smoother bumps; level 5 has clean joints. Step treads carry under half the level's earth.
+- **A fault in v1.292 and v1.293 mended:** in the browser version the wall stones were drawn far too pale and washed
+  out (the browser renderer read one of the shader's numbers differently from the PC renderer). Both renderers now agree.
+- The pictures are CC0 photo scans from Poly Haven: `monastery_stone_floor` (Amal Kumar) and `cobblestone_floor_08`
+  (Rob Tuytel); in `ASSETS.md` and `data/credits.json`. `tools/paving_show.gd` shows all five levels of both floors in
+  two seconds without the game.
+- Lanes, the quay and the parked Cala piazza model keep their old floors.
+- Pictures: `docs/progress/piazza-look/pl3/` (old, slabs, cobbles in the four views; the five levels side by side).
+
 ## v1.293 · Piazza steps that look built (20 Dec 2026; piazza look plan, chunk PL2)
 - **The levelled piazza's flight of steps:** each step has a row of block stones along its front edge (19 cm deep,
   40 to 78 cm long, the same stones as the walls) and a tread behind it. Rows are a little uneven: each row's edge sits

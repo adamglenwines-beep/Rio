@@ -7460,6 +7460,22 @@ func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial:
 	return mats[key]
 
 
+## PL3: the piazza's floor: the new slabs or cobbles (data/piazza_look.json floors) when the new
+## stonework is on, the old picture otherwise. kind "cobbles" = the step treads.
+func _floor_mat(lvl: int, apron: bool, kind := "", tread := false) -> ShaderMaterial:
+	StoneWall.ready()
+	if not StoneWall.on:
+		return _paving_mat(lvl, apron)
+	var k := kind if kind != "" else StoneWall.floor_kind
+	var key := "floor_%d_%s%s" % [lvl, k, "_t" if tread else ""]
+	if not mats.has(key):
+		var m := StoneWall.floor_material(lvl, k, tread)
+		if paving_hook.is_valid():
+			paving_hook.call(m)
+		mats[key] = m
+	return mats[key]
+
+
 ## L1: the levelled piazza's stonework: a kerb ring round the paving, a retaining wall where
 ## the land falls away or was cut into, an apron where the difference is small, and a flight of
 ## steps down the steepest drop.
@@ -7727,6 +7743,7 @@ var door_btn: Button
 var cap_btn: Button
 var shape_btn: Button                       # follow-on B: Test tools, the piazza's shape (a member, so its handler can reach it)
 var pzl_btn: Button                         # piazza look run: stonework new / old
+var pzf_btn: Button                         # piazza look run: the floor, slabs or cobbles
 var pzw_btn: Button                         # piazza look run: the wall's style
 var pad_walls := {}                         # issue 1: service index -> {"segs", "R", "rise": {segment: true}} from _draw_pad
 
@@ -7832,7 +7849,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			for i in mi.mesh.get_surface_count():
 				var m := mi.mesh.surface_get_material(i)
 				if m and m.resource_name.begins_with("Paving_"):
-					mi.set_surface_override_material(i, _paving_mat(lvl, true))
+					mi.set_surface_override_material(i, _floor_mat(lvl, true))
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
 	var r_out := Towns.radius_at(s.at)
@@ -7864,7 +7881,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			_draw_pad(pm, s, root.position, root)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _paving_mat(lvl, false)})   # PL2: the steps' treads (PL3 gives them their own cobbles)   # flat ground has no rubble stone (found by --switchtest)
+	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 
@@ -13975,6 +13992,10 @@ func _ui() -> void:
 	pzw_btn = _button(more_box, " Piazza wall: %s " % StoneWall.style_name(), "Piazza look run: how rough the stone walls are laid: in between (rough rows, built by a town) or dry-stone (a farmer's terrace wall). Looks only", func():
 		StoneWall.next_style()
 		pzw_btn.text = " Piazza wall: %s " % StoneWall.style_name()
+		services_changed())
+	pzf_btn = _button(more_box, " Piazza floor: %s " % StoneWall.floor_kind, "Piazza look run: what the piazza is paved with: slabs (large flat stones) or cobbles (small round ones). Step treads are cobbles either way. Needs 'Piazza stonework: new'. Looks only", func():
+		StoneWall.floor_kind = "cobbles" if StoneWall.floor_kind == "slabs" else "slabs"
+		pzf_btn.text = " Piazza floor: %s " % StoneWall.floor_kind
 		services_changed())
 	pad_btn = _button(more_box, " Piazza levelling: %s " % ("on" if Levelling.on else "off"), "L1: a well's piazza on a slope is a flat platform with a retaining wall and steps, and levelling costs stone. Off = the piazza lies on the slope as before", func():
 		Levelling.on = not Levelling.on

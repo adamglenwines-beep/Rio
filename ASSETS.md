@@ -65,3 +65,9 @@ Not recommended: paid texture subscriptions (Poliigon, Textures.com). The CC0 li
 already in `assets/textures/` covers every surface used so far.
 
 - **Walkers (v1.278)**: `godot/kit/people/walkers.res`, baked from our villager (walk from Quaternius' Universal Animation Library, CC0) and the Horse of Quaternius' Farm Animals pack (its folder has no licence file; his packs are published as CC0).
+
+- **Piazza floors (v1.294)**: `godot/textures/paving/slabs_*` from Poly Haven
+  [monastery_stone_floor](https://polyhaven.com/a/monastery_stone_floor) (Amal Kumar, CC0) and `cobbles_*` from
+  [cobblestone_floor_08](https://polyhaven.com/a/cobblestone_floor_08) (Rob Tuytel, CC0). `tools/paving/make_paving.py`
+  downloads the 1k sets and makes, for each, the colour picture, the bump picture and one packed picture (height, a grey
+  that differs from stone to stone, joints). 1.8 MB in the repository for the six pictures.
