@@ -14,6 +14,7 @@ var cfg := {}
 var shown := 0                         # badges on screen last frame (for tests)
 var last := []                         # [{at, n, who}] drawn last frame (for tests)
 var boats := []                        # v1.280: [{id, at, n}] the catch aboard each fishing boat, drawn last frame
+var picks := []                        # v1.281: [{id, at, n}] what each picker has, drawn last frame
 
 
 func _ready() -> void:
@@ -120,7 +121,7 @@ func _larder_marks(delta: float) -> void:
 func _process(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))   # T5: every live food
-	var want := Play.on and Track.on() and (live_good or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
+	var want := Play.on and Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -131,6 +132,7 @@ func _process(_delta: float) -> void:
 		shown = 0
 		last = []
 		boats = []
+		picks = []
 		return
 	var hour := field.live_hour()
 	var cam := get_viewport().get_camera_3d()
@@ -206,14 +208,16 @@ func _process(_delta: float) -> void:
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
 	boats = field.boats_catch(Track.good) if live_good else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
-	for b in boats:
+	picks = field.gather_now(Track.good)                      # v1.281: and what each picker has, at the trees and on the walk home
+	for b in boats + picks:
 		var bk := str(b.id)
 		seen[bk] = true
 		var bnode: Dictionary = _nodes.get(bk, {})
 		if bnode.is_empty():
-			bnode = _make("boat")
+			bnode = _make("pick" if bool(b.get("land", false)) else "boat")
 			_nodes[bk] = bnode
-		bnode.root.position = Vector3((b.at as Vector2).x, 0.0, (b.at as Vector2).y)
+		var by := maxf(0.0, PlotField.height((b.at as Vector2).x, (b.at as Vector2).y)) if bool(b.get("land", false)) else 0.0
+		bnode.root.position = Vector3((b.at as Vector2).x, by, (b.at as Vector2).y)
 		var bt := str(int(b.n))
 		if bnode.label.text != bt:
 			bnode.label.text = bt
@@ -240,7 +244,7 @@ func _make(who: String) -> Dictionary:
 	var tile_x := -wide * 0.5 + tile * 0.5 + float(cfg.badge_beside)
 	var box_x := wide * 0.5 - bw * 0.5 + float(cfg.badge_beside)
 	badge.add_child(_sprite(TrackView._rounded(int(tile), int(tile), int(B.radius), _col(C.colours.tile), _col(C.colours.tile_rim)), unit, Vector2(tile_x, 0), 6))
-	var pic := GameUI.icon(Track.icon_of(Track.good if NewTime.on else "fish"))
+	var pic := GameUI.icon(Track.icon_of(Track.good if (NewTime.on or who == "pick") else "fish"))
 	if pic != null:
 		badge.add_child(_sprite(pic, unit * (tile - float(B.inset) * 2.0) / float(pic.get_width()), Vector2(tile_x, 0), 7))
 	badge.add_child(_sprite(TrackView._rounded(int(bw), int(bh), int(B.radius), _col(C.colours.box), _col(C.colours.box)), unit, Vector2(box_x, 0), 7))

@@ -4783,3 +4783,9 @@ on their plots (before) about 30 ms.
 - Fish shown on the map: the catch counts up on each boat while it fishes, then lands as before (details in `godot/README.md`).
 - New roadmap started with Adam: `claude/roadmap-2026-12-20.md` (his items of 20 Dec, and notes on making every resource at its real place, with what Foundation does).
 - Seen, not looked into: the game's window ends with a crash report (exit 139) when `--l5test` closes it on the PC; the test itself passes.
+
+## v1.281 · Lemons from the trees (chat session on Adam's PC, 20 Dec 2026)
+- Roadmap item A2's test good: a picker walks to the lemon ground, the count builds there and is carried home (looks only; details in `godot/README.md`).
+- Adam's answers of 20 Dec are in the roadmap: 0.7 m/s is looks only; routes and the Port Vecchio harbour he will come back to.
+- Claude's pick: looks only, not the rules, because lemons are still on the day's sum; the real version waits on the new time.
+

@@ -110,7 +110,7 @@ func _build() -> void:
 			dv0["why"] = "store"
 		deliveries.append_array(extra_hauls(tid, idx))          # v1.165: building sites, boats, a new town's site
 		var tally: Dictionary = work.get("carry", {})
-		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid))
+		fresh.append_array(Movers.day(hh, houses, sellers, deliveries, {"mules": int(tally.get("mules", 0)), "carts": int(tally.get("carts", 0))}, 7 + tid, field.gatherers(tid)))
 	var rng := RandomNumberGenerator.new()
 	var room_of := {}
 	var walls := {}                                           # 8 m squares -> the outlines of the houses there

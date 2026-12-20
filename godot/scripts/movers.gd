@@ -107,7 +107,8 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
 ## [{"home", "stall"}]; `deliveries`: [{"from", "to", "units", "cart_ok" (no steps on the way)}];
 ## `carriers`: {"mules": n, "carts": n}. `seed` keeps the times the same from day to day.
-static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int) -> Array:
+## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
+static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array, carriers: Dictionary, seed: int, gatherers := []) -> Array:
 	ready()
 	var out := []
 	var rng := RandomNumberGenerator.new()
@@ -153,6 +154,20 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			out.append(tr)
 		if out.size() > int(cfg.most_movers):
 			break
+	var rng_g := RandomNumberGenerator.new()                 # their own stream, so everyone else leaves when they did before
+	rng_g.seed = seed * 31 + 5
+	for gt in gatherers:                                    # v1.281: to the trees (or the rock, the shore), pick, and home with the day's goods
+		var G: Dictionary = Gather.cfg.goods[str(gt.good)]
+		var p4: PackedVector2Array = way.call(gt.home, gt.spot, -1.0)
+		if p4.size() < 2:                                    # no lane that way: straight over the ground
+			p4 = _fine(PackedVector2Array([gt.home, gt.spot]))
+		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
+		tg["why"] = "gather"
+		tg["good"] = str(gt.good)
+		tg["n"] = int(gt.n)
+		tg["id"] = str(gt.id)
+		tg["beat"] = rng_g.randf()
+		out.append(tg)
 	return out
 
 

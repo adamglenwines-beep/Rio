@@ -4775,6 +4775,9 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				var k := int(str(gk).get_slice("/", 1))
 				if Records.day_key(str(gk).get_slice("/", 0)) == key and k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					F.hauls.append({"path": track_way(oat, services[idx[int(stalls[k].service)]].at), "n": int(so.gave[gk])})
+		for gt in gatherers(tid):                              # v1.281: from the trees to the house that picked there
+			if Records.day_key(str(gt.good)) == key:
+				F.hauls.append({"path": track_way(gt.spot, gt.home), "n": int(gt.n), "kind": "gather"})
 		for d in work.get("doors", []):
 			if Records.day_key(str(d.good)) == key:
 				F.doors.append({"at": d.at, "sold": int(d.sold)})
@@ -9977,6 +9980,48 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 		taken[str(best.claim)] = true
 	live_parking[hid] = best
 	return best
+
+
+## v1.281: the families of a town that pick their good where it grows today: [{"home", "spot", "good", "n", "id"}],
+## from what the day's sum made (Gather has the rules).
+func gatherers(tid: int) -> Array:
+	var out := []
+	if not Gather.on() or land != "island":
+		return out
+	var work: Dictionary = trade_by.get(tid, {})
+	var res := Island.resources()
+	for m in work.get("makers", []):
+		var g := str(m.get("good", ""))
+		if not Gather.has(g) or not m.has("at"):
+			continue
+		var sp = Gather.spot(m.at, g, res)
+		if sp == null:
+			continue
+		var total := int(m.get("made", 0))
+		for tr in work.get("trips", []):
+			if str(tr.id) == str(m.id) and str(tr.good) == g:
+				total = maxi(total, int(tr.n))
+		if total > 0:
+			out.append({"home": m.at, "spot": sp, "good": g, "n": total, "id": str(m.id)})
+	return out
+
+
+## v1.281: the goods each picker has now, where the picker is: [{"id", "at", "n"}] (drawn by live_view like the boats' catch).
+func gather_now(good: String) -> Array:
+	var out := []
+	if movers == null or not MoversView.on or not Gather.has(good):
+		return out
+	var now := Coin.clock
+	for t in movers.trips:
+		if str(t.get("why", "")) != "gather" or str(t.good) != good or now < float(t.start) or now > float(t.end):
+			continue
+		var n := Gather.count(t, now, int(t.n), float(t.get("beat", 0.0)))
+		if n <= 0:
+			continue
+		var w := Movers.where(t, now)
+		if bool(w.seen):
+			out.append({"id": "pick:%s:%s" % [str(t.id), good], "at": w.at, "n": n, "land": true})
+	return out
 
 
 ## v1.280: the catch aboard each fishing boat now, where the boat is: [{"id", "at", "n"}]. A house with several boats

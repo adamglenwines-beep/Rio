@@ -4961,6 +4961,21 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.281 · Lemons from the trees (20 Dec 2026; Adam: "lemons next")
+- A lemon grower no longer only appears at the house: in the morning (07:12 to 07:48) one of the family walks to the nearest lemon
+  ground, picks there for two and a half hours, and walks the day's lemons home. Each house has its own spot among the trees.
+- With lemons shown on the map, the lemon badge stands over the picker with the number picked so far (one more at a time at the
+  trees, all of them on the walk home), and a line runs from the trees to the house; from the house the lines go on as before.
+- **Looks only.** How many lemons are made, and when they are on the stall, is still the day's sum; a long walk to the trees costs
+  nothing yet. Making the walk count needs every food followed hour by hour (the new time, switched off): see the roadmap.
+- Rules: `scripts/gather.gd` (`Gather.spot`, `Gather.count`), data `data/gather.json` (other goods are added there: resource, hours,
+  how far into the ground); flags `--gather` / `--nogather`. The trip is one of the walkers' (`Movers.day`, why = "gather";
+  `PlotField.gatherers`), so it needs "People and carts" on. Where no lane goes to the trees the picker walks straight over the ground.
+- Tests: `tests/gather_test.gd` (13 checks); `--gathertest` with `--freshstart` PASS on the PC (2 pickers, 12 lemons). Speed: the
+  day's trips took 281 ms to work out with it and 277 ms without (163 and 161 trips). Pictures: `docs/progress/lemons-from-trees/`.
+- Weak: the picker carries nothing you can see without the badge; two neighbours' spots are close together; the picker and the
+  family's seller are two different people on the lanes.
+
 ## v1.280 · The catch counts up on the boat (20 Dec 2026; Adam: "I want this to slower increase as the fishing boats harvest it")
 - With fish shown on the map, each fishing boat carries the fish badge with the catch aboard. It goes up a fish at a time while the boat
   is at its fishing spot (08:30 to 11:00), stays whole on the sail home, and comes ashore when the boat lands, as before. A house with
