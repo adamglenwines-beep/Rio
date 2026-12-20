@@ -11743,7 +11743,7 @@ func _fill_picker() -> void:
 		if cid != _card_for:
 			card_tab = 0
 			_card_for = cid
-		picker.add_theme_stylebox_override("panel", HouseCard.frame_style())
+		picker.add_theme_stylebox_override("panel", HouseCard.frame_style(true))
 		HouseCard.fill(self, h, picker_box, card_tab)
 		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
 			mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
@@ -13287,6 +13287,12 @@ func _ui() -> void:
 		Play.colours = not Play.colours
 		colours_btn.text = " Trade colours: on " if Play.colours else " Trade colours: off "
 		refresh(false))
+	var card_btn: Array = [null]                              # house card run: the new house card, or the card as v1.282
+	card_btn[0] = _button(more_box, " New house card: %s " % ("on" if HouseCard.is_new() else "off"), "House card run (v1.285): the new, wider house card with the needs table. Off = the card exactly as v1.282. Flag --oldhousecard.", func():
+		HouseCard.new_on = 0 if HouseCard.is_new() else 1
+		(card_btn[0] as Button).text = " New house card: %s " % ("on" if HouseCard.is_new() else "off")
+		_fill_picker())
+	(card_btn[0] as Button).name = "NewCardSwitch"
 	SeaLanes.ready()                                          # K2: the rule switches of the depth run sit in Test tools
 	Routes.ready()
 	routes_btn = _button(more_box, " Boat routes: %s " % ("on" if bool(Routes.cfg.on) else "off"), "J4: the player's boat routes between towns. Off = no route sails or costs anything.", func():

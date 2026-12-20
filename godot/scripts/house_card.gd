@@ -23,8 +23,18 @@ static func _arr_col(c: Array) -> Color:
 	return Color(float(c[0]), float(c[1]), float(c[2]))
 
 
+## House card run (v1.285): is the new card on? data/ui.json house_card.new_card; flag --oldhousecard; Test tools.
+static var new_on := -1
+static func is_new() -> bool:
+	if new_on < 0:
+		new_on = 1 if bool(C().get("new_card", false)) and not OS.get_cmdline_user_args().has("--oldhousecard") else 0
+	return new_on == 1
+
+
 ## The card's frame: the game's panel with a gold edge.
-static func frame_style() -> StyleBoxFlat:
+static func frame_style(house := false) -> StyleBoxFlat:
+	if house and is_new():
+		return HouseCardNew.frame_style()
 	var sb := GameUI.panel_style(true)
 	sb.bg_color = colour("panel", float(C().get("alpha", 0.95)))
 	sb.border_color = colour("frame")
@@ -177,6 +187,9 @@ static func cost_tile(parent: Control, good: String, need: int, held: int) -> vo
 
 ## Fill `box` with the card for house `h`. `tab` is 0 needs, 1 families, 2 function.
 static func fill(field, h: Dictionary, box: VBoxContainer, tab: int) -> void:
+	if is_new():
+		HouseCardNew.fill(field, h, box, tab)
+		return
 	var cfg := C()
 	box.custom_minimum_size.x = float(cfg.width)
 	box.add_theme_constant_override("separation", 8)

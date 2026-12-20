@@ -115,7 +115,7 @@ frame, no new painted art.
   what is held; every blocking reason; what the upgrade gives. Rule tests on small set-up towns, including a house
   with two families, a fishing house with no free gozzo, and a house too far from the well. Not published.
   *Done when* the tests pass and `--housecard` prints the dictionary for one house.
-- [ ] **HC2 · The Needs tab.** Draw it from HC1's dictionary to match `needs-tab.png`: header, left column, needs
+- [x] **HC2 · The Needs tab.** (done 20 Dec, v1.285; pictures in `docs/progress/house-card/`; a house with six needs scrolls inside the card) Draw it from HC1's dictionary to match `needs-tab.png`: header, left column, needs
   table with the key, "Level 2 will also need", the upgrade box. Lower floors' families stay as short lines under
   the table. The switch goes on. *Done when* a picture of a level 1 fishing house beside `needs-tab.png` shows the
   same parts in the same places, and the three screen sizes fit. Published.

@@ -1209,6 +1209,8 @@ func _process(delta: float) -> void:
 ## room, else to its left, always on screen and never over the thing itself.
 func _place_popup() -> void:
 	var p: PanelContainer = field.picker
+	if p != null and not p.visible and p.has_meta("slid_for"):
+		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
 		return
 	var view := get_viewport().get_visible_rect().size
@@ -1223,6 +1225,13 @@ func _place_popup() -> void:
 	var x := mid.x + half + 16.0
 	if x + p.size.x > view.x - 8.0:
 		x = mid.x - half - 16.0 - p.size.x
+	if x < 8.0 and field.picked != null and HouseCard.is_new():   # v1.285: the wide house card fits on neither side: it takes the roomier
+		x = 8.0 if mid.x > view.x * 0.5 else view.x - p.size.x - 8.0   # side, and the view slides across once so the house stands clear of it
+		var over := (x + p.size.x + 16.0) - (mid.x - half) if x <= 8.0 else (x - 16.0) - (mid.x + half)
+		if str(p.get_meta("slid_for", "")) != field._card_for and field.cam.get("target") != null and absf(over) > 0.0 and ((x <= 8.0) == (over > 0.0)):
+			p.set_meta("slid_for", field._card_for)
+			var right: Vector3 = field.cam.global_transform.basis.x
+			field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / half
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)

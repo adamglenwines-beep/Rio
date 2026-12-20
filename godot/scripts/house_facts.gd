@@ -159,7 +159,7 @@ static func build(inp: Dictionary) -> Dictionary:
 			var ok := int(c.have) >= int(c.need)
 			costs.append({"key": str(c.key), "name": str(c.name), "need": int(c.need), "have": int(c.have), "ok": ok,
 				"words": "%d %s" % [int(c.need), str(c.name)], "have_words": str(W.have) % int(c.have)})
-			if not ok:
+			if not ok and str(c.key) != "boat":                   # the boat's reason comes from the fleet rule below
 				reasons.append(str(W.block_short) % str(c.name))
 		for f in inp.get("fleet", []):
 			if not bool(f.met):

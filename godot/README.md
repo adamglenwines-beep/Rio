@@ -4961,6 +4961,25 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.285 · The new house card: Needs (20 Dec 2026; house card run HC1 and HC2, `claude/house-card-plan.md`)
+- **What you see.** Click a house: a wider, light card after the approved mockup. Header: the function's name, "Level 1 of 4", tabs
+  Needs / People / Function, close. Left: the house's picture, **Tax** (what the house pays a day), **Population**, and three walks
+  from the house (workplace, piazza, well) as effort with the tracking arrows' bands (quick, fair, slow, too far). Right: the needs
+  table with a tick or cross for each need (green, amber, red), what the family last ate, the larder as squares, how far the well
+  and shrine are against their limits, the key, a short line for each family on another floor, "Level 2 will also need" with
+  whether the town has each, the upgrade's costs as tiles (a short one tinted red, a fishing house's boat as a tile too), the
+  Upgrade button (greyed when blocked, with every reason in one line under it) and what the upgrade gives.
+- **Switch.** Test tools, "New house card: on/off"; `data/ui.json` `house_card.new_card`; flag `--oldhousecard`. Off = the card as v1.282.
+- **How.** `scripts/house_facts.gd` (rules only) turns what the game holds into one dictionary; `plot_field.gd` `card_facts(h)` gathers
+  it; `scripts/house_card_new.gd` only draws it. Words, colours and sizes: `data/ui.json` `house_card.new`. The card is 760 wide; when
+  it fits on neither side of the house the view slides across once so the house stands clear.
+- **Checked.** `tests/house_facts_test.gd` 51 checks (two families, no free gozzo, too far from the well, larder marks, text contrast
+  4.5 or more). `--housecard` clicks houses open and checks every part against the facts at 1280x720, 1600x900 and 1920x1080.
+  Pictures: `docs/progress/house-card/`.
+- **Not yet.** The People and Function tabs still show the old lists on a dark inset (HC4). Hover boxes are plain tooltips (HC3).
+  A house with many needs scrolls inside the card. The header says "A fishing family's house" (the game's name for the function),
+  not "Fishing House".
+
 ## v1.284 · A roof colour for each island (20 Dec 2026; Adam: "towns on different islands can have different roof colour, but uniform ... not a mix in the same town")
 
 `data/roofs.json` `by_island`: every tiled house roof on an island is the same, and islands differ. Capraia and

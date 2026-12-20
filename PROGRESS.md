@@ -4802,3 +4802,9 @@ on their plots (before) about 30 ms.
 
 ## v1.284 · A roof colour for each island (chat session on Adam's PC, 20 Dec 2026)
 - One roof colour per island (Palmaria and Gorgona grey, Claude's pick). Not done: the model roofs of placed buildings still clay on a grey island.
+
+## v1.285 · House card run, HC1 and HC2 (chat session on Adam's PC, 20 Dec 2026)
+- HC1: the card's facts as one dictionary (`house_facts.gd`), 51 rule checks; not published on its own.
+- HC2: the Needs tab drawn after the mockup, on by default, old card behind "New house card: off" and `--oldhousecard`.
+- What got worse: the card is far bigger than the old one (760 against 400 wide) and hides more of the town; the view slides once when it would cover the house.
+- Left for later chunks: hover boxes and the upgrade under way (HC3), People and Function tabs (HC4), eating order and the full checks (HC5).
