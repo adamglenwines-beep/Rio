@@ -52,7 +52,7 @@
    0.21
   ]
  ],
- "house_vary": 1.0,
+ "house_vary": 0.0,
  "house_vary_about": "v1.282 mock-up: how much whole roofs differ from each other (0 = as before; 1 = some a quarter darker, some paler, about one in four greyed with age). Flag --roofvary=<number>.",
  "swap": true,
  "far_from": 90.0,

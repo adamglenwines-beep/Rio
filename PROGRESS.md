@@ -4796,3 +4796,6 @@ on their plots (before) about 30 ms.
 - Not done: the plain slabs (slipways, the church's apron) and the flat lanes. Tune next: how far up the shore the pebbles reach, and the strength of the softening.
 - Adam's question on fishing boats: in his save no fishing house has a leudo; levels 1 and 2 have gozzos, level 3 a gozzo and a tartana, level 4 two tartanas. Nothing changed; waiting for which he means.
 - Test runs now go through `bb-tools/play-apart.sh`, which runs the working copy under its own save folder so Adam's saves and autosave are never written.
+
+## v1.283 · Roofs one colour again (chat session on Adam's PC, 20 Dec 2026)
+- Adam asked for the roofs as before: `house_vary` back to 0. The house card run (`claude/house-card-plan.md`) starts after this commit, tagged `before-house-card`.

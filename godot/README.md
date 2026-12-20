@@ -4961,6 +4961,11 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.283 · Roofs one colour again (20 Dec 2026; Adam: "go back to the prior roof view - with all the same colour")
+
+`data/roofs.json` `house_vary` is 0 again: every clay roof has the same colours, as up to v1.281. The switch stays
+(`--roofvary=<number>`). The softer trade colours and the rest of v1.282 are unchanged. Checked: nothing but the number changed.
+
 ## v1.282 · A cleaner, softer town (20 Dec 2026; Adam, after a look round his 105-family Porto Vecchio: "2,3,4, Shadows", then "as for colours/roofs, go with B")
 
 Looks only; no rule of the game changed. Each part has its own switch in a data file.
