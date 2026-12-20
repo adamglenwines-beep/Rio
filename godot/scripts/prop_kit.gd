@@ -66,7 +66,7 @@ static func size(id: String, variant := "") -> Vector3:
 	var s: Dictionary = pieces[id].size_m
 	if variant != "" and pieces[id].get("variants", {}).has(variant):
 		s = pieces[id].variants[variant].size_m
-	return Vector3(s.w, s.h, s.d)
+	return Vector3(s.w, s.h, s.d) * BoatSizes.scale(id)
 
 
 ## Put a prop in the scene. variant: which child to show ("Fill2", "Open", "Afloat", ...; the
@@ -90,7 +90,7 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	_paint(inst, colours)
 	inst.position = at
 	inst.rotation_degrees.y = yaw_deg
-	inst.scale = Vector3.ONE * scale
+	inst.scale = Vector3.ONE * scale * BoatSizes.scale(id)   # B1: a shrunk boat model (boats.json sizes) is shrunk wherever it is drawn
 	inst.name = id
 	parent.add_child(inst, true)
 	return inst

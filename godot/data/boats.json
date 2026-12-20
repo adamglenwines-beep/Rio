@@ -23,6 +23,10 @@
    "model": "leudo"
   }
  },
+ "sizes": {
+  "about": "B1 (20 Dec 2026, Adam): the tartana looked too much like the leudo, so its whole model is drawn smaller: halfway (share 0.5) between the lengths of the two models named in `between`. The lengths are read from kit_boats.json (gozzo 7.06 m, tartana 18.2 m, leudo 19.19 m), so the tartana comes out 13.1 m long, 0.72 of its model, and stays halfway if a model changes. scripts/boat_sizes.gd works the number out; every place a tartana is drawn (PropKit.add) and every number that goes with its size (room when moored, room between fishing tartanas, the water it needs at a berth) is multiplied by it. What it carries and who may own one are not changed. share 0 = as small as the first model, 1 = as big as the second; take the tartana entry out to draw the model at its full size again.",
+  "tartana": {"model": "tartana", "between": ["gozzo_vela", "leudo"], "share": 0.5}
+ },
  "cargo": {
   "stone": {
    "name": "stone",

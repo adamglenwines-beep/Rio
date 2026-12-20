@@ -30,7 +30,9 @@ func _init() -> void:
 	var beach := Piers.berth_depths([dock], [dock], B, func(q: Vector2) -> float: return q.x * 0.02)
 	ok(beach.size() == 1, "on a very flat beach only the far end has water enough to float a boat (%s)" % str(beach))
 	# what each boat needs
-	ok(R.depth_need("gozzo") == 0.0 and R.depth_need("tartana") == 2.0 and R.depth_need("leudo") == 3.5, "gozzo any water, tartana 2 m, leudo 3.5 m")
+	var tk: float = load("res://scripts/boat_sizes.gd").scale("tartana")   # B1: the tartana is drawn smaller (boats.json sizes) and needs that much less water
+	ok(R.depth_need("gozzo") == 0.0 and is_equal_approx(R.depth_need("tartana"), 2.0 * tk) and R.depth_need("leudo") == 3.5, "gozzo any water, tartana 2 m times its drawn size, leudo 3.5 m")
+	ok(tk > 0.70 and tk < 0.74 and is_equal_approx(load("res://scripts/boat_sizes.gd").scale("leudo"), 1.0), "the tartana is drawn at about 0.72 of its model (halfway between gozzo and leudo), the leudo at full size (%.3f)" % tk)
 	var docks := {0: 0, 1: 0}
 	var names := {0: "Porto Vecchio", 1: "Cala"}
 	Haul.on = false

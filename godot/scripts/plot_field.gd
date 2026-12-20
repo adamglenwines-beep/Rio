@@ -2823,9 +2823,10 @@ func _draw_boats() -> void:
 			if k == 0 and on_ramp and not is_leudo:
 				continue                                            # this one lives on the ramp
 			var L: Dictionary = B.get("tartana", {}) if is_leudo else {}
-			var b_out := float(L.get("out", B.out))
-			var b_apart := float(L.get("apart", B.apart))
-			var b_depth := float(L.get("depth", B.depth))
+			var b_k := BoatSizes.scale(str(L.get("model", "tartana"))) if is_leudo else 1.0   # B1: a smaller tartana lies closer in, in less room and less water
+			var b_out := maxf(float(L.get("out", B.out)) * b_k, float(B.out))
+			var b_apart := maxf(float(L.get("apart", B.apart)) * b_k, float(B.apart))
+			var b_depth := maxf(float(L.get("depth", B.depth)) * b_k, float(B.depth))
 			var at: Vector2 = (sp as Vector2) + out * b_out
 			var tries := 0
 			var shift := 0.0
@@ -3018,7 +3019,7 @@ func _draw_moored(delta: float) -> void:
 		by_town[e.town].append(e)
 	for tid in by_town:
 		var boats: Array = by_town[tid]
-		boats.sort_custom(func(a, b): return bool(a.loaded) or (not bool(b.loaded) and float(M.get("length", {}).get(a.kind, 7.0)) > float(M.get("length", {}).get(b.kind, 7.0))))
+		boats.sort_custom(func(a, b): return bool(a.loaded) or (not bool(b.loaded) and float(M.get("length", {}).get(a.kind, 7.0)) * BoatSizes.scale(str(a.kind)) > float(M.get("length", {}).get(b.kind, 7.0)) * BoatSizes.scale(str(b.kind))))
 		var dock = _dock_of(tid)
 		var a: Vector2
 		var dir: Vector2
@@ -3041,8 +3042,8 @@ func _draw_moored(delta: float) -> void:
 		var beyond := 0.0
 		for i in boats.size():
 			var e: Dictionary = boats[i]
-			var ln := float(M.get("length", {}).get(e.kind, 7.0))
-			var bm := float(M.get("beam", {}).get(e.kind, 2.2))
+			var ln := float(M.get("length", {}).get(e.kind, 7.0)) * BoatSizes.scale(str(e.kind))   # B1: the model's length and beam, at the size it is drawn
+			var bm := float(M.get("beam", {}).get(e.kind, 2.2)) * BoatSizes.scale(str(e.kind))
 			var sd := i % 2
 			var at: Vector2
 			var yaw := rad_to_deg(atan2(dir.x, dir.y))

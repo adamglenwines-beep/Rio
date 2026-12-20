@@ -4828,3 +4828,16 @@ on their plots (before) about 30 ms.
 ## v1.290 · Half the walking pace (chat session on Adam's PC, 20 Dec 2026)
 - People 0.7, mules 0.75, carts 0.875 m/s on screen; looks only. Trips too long for the day at that pace go just fast enough to be home by dawn (12 of 271 on Adam's late save, at most 0.96 m/s).
 - Not measured: frame cost against the old pace. Not watched by hand.
+
+## Piazza look run (cloud session, unattended, 20 to 21 Dec 2026; brief `claude/piazza-look-plan.md`)
+Adam: "Please go ahead with these - unattended, overnight run" (the piazza and boat plan). Notes per chunk below.
+
+### v1.291 · A smaller tartana (chunk B1)
+- Done as the plan says: one number from the three models' lengths (0.721), used by everything that draws or sizes a tartana.
+- **Decided without Adam:** the water a tartana needs at a berth shrank with it (2 m to 1.44 m), because the plan lists "the
+  water depth it needs" among the things that must read the new size. This is the one rule that moved.
+- **Decided without Adam:** the half-built tartana at the level 2 boatyard was left at 9 m (see `godot/README.md`).
+- **Decided without Adam:** cargo pieces shrink with the deck.
+- Found, not mended: `tests/fleet_test.gd` has a script error from the 17 Dec rename of the fishing leudo to a tartana.
+- Pictures are from the browser renderer (a cloud session has no graphics card; the PC renderer runs here in software, slowly).
+

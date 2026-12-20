@@ -66,7 +66,7 @@ static func berth_rule() -> bool:
 ## Metres of water this boat needs at its berth.
 static func depth_need(boat: String) -> float:
 	ready()
-	return float(cfg.boats.get(boat, {}).get("depth", 0.0))
+	return float(cfg.boats.get(boat, {}).get("depth", 0.0)) * BoatSizes.scale(boat)   # B1: a boat drawn smaller draws less water
 
 
 ## The deepest berth a town has (-1 = it has none).

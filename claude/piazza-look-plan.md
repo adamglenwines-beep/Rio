@@ -82,7 +82,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
 
 ## Chunks
 
-- [ ] **B1 · A smaller tartana** (Adam, 20 Dec, 10:57 pm; added after the rest. Do it first: it is quick and stands alone.)
+- [x] **B1 · A smaller tartana** *(done, v1.291: 0.72 of the model, 13.1 m; the berth depth it needs went from 2 m to 1.44 m with it; the boatyard's half-built hull, already 9 m, was left alone)* (Adam, 20 Dec, 10:57 pm; added after the rest. Do it first: it is quick and stands alone.)
   - Adam: the second ship looks too much like the third. In `data/kit_boats.json` the gozzo is 7.06 m long, the tartana
     18.2 m and the leudo 19.19 m. He wants the tartana **halfway between the gozzo and the leudo: about 13.1 m**.
   - His choice of method: **shrink the whole model** evenly (about 0.72 of its size now). Do not rebuild it in Blender.

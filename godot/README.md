@@ -4961,6 +4961,28 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.291 · A smaller tartana (20 Dec 2026; piazza look plan, chunk B1; Adam: the second ship looks too much like the third)
+- **The tartana is drawn at 0.72 of its model: 13.1 m long**, halfway between the gozzo (7.06 m) and the leudo (19.19 m). The
+  whole model is shrunk evenly; nothing was rebuilt in Blender.
+- **One number, worked out from the three models' lengths** (`data/boats.json` `sizes`; `scripts/boat_sizes.gd`,
+  `BoatSizes.scale(model)`), so it stays halfway if a model changes. `PropKit.add` multiplies every boat it draws by it, so
+  it holds afloat, sailing, beached, moored at a dock, at a fishing house, on a route, on a founding voyage and at a camp.
+  `PropKit.size` gives the shrunk size too.
+- **What goes with its size follows the same number:** the room a moored tartana takes at a dock (`boatyard.json` `moored`
+  length and beam), how far out and how far apart a fishing house's tartanas lie and the water they float in (`trades.json`
+  `boats.tartana`, never less than a gozzo's), and **the water a tartana needs at a berth: 1.44 m, it was 2 m**
+  (`Routes.depth_need`). So a tartana can now use a slightly shallower pier. The Pier tool's hint says 1.4 m.
+- Cargo on its deck is a child of the boat, so the deck spots shrink with it; the crates and barrels shrink too (they would
+  overlap on the narrower deck at full size).
+- **Not changed:** what it carries, who may own one, its price. The half-built hull at the level 2 boatyard is a different
+  model, already 9 m, and was left alone: shrunk by the same number it would be 6.5 m, the same as the half-built gozzo beside it.
+- `--oldtartana` draws it at full size (for pictures). `--tartanashow=<dir>` (with `--freshstart --freshdays=40`) puts the
+  three boats at the first dock and a tartana on the shore, and saves pictures.
+- **Checks:** `tests/berths_test.gd` 22 checks (2 changed or new). Docks, routes, boatyard, voyages, cargo, haul, origins,
+  outposts and boat route tests pass. `tests/fleet_test.gd` stops with a script error at its line 51 (it still asks
+  `trades.json` for a "leudo" catch, renamed "tartana" on 17 Dec): there before this version, not mended here.
+- Pictures (browser renderer): `docs/progress/piazza-look/b1/`.
+
 ## v1.290 · Half the walking pace (20 Dec 2026; Adam: "Go ahead with that now please but also halve the walking speed of carts and mules"; roadmap item 5)
 - **On screen people walk at 0.7 m/s, mules at 0.75, carts at 0.875** (were 1.4, 1.5, 1.75; `data/movers.json` `speed`). **Looks only:**
   the rules, trip times and what gets carried are unchanged.
