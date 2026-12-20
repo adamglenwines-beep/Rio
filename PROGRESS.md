@@ -4894,3 +4894,12 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   (they show from level 2 up). The worn track is drawn as a straight band with a wander; where two meet at the well
   they make a pale patch. Loose stones are small and easy to miss from the normal camera.
 - The pictures of the piazza lying on the ground were made by switching levelling off in a town whose ground was already cut level: the grey and blue patch behind the well is that test's leftover, not the game.
+
+### v1.296 · The new piazza stone, checked everywhere (chunk PL5)
+- Piazzettas, an enlarged piazza, a piazza on the ground and Giannutri's pale stone all checked in pictures. Two faults
+  mended (the floor ignored the island's stone; the well's apron could take the edge wear). The list of other stonework
+  that now looks plain is in `godot/README.md`, pictures in `docs/progress/piazza-look/pl5/`.
+- **Seen, not mine, not changed:** on Giannutri a palm stands in the middle of the script-built piazza (trees are not
+  cleared from a piazza there). `--piazzettaonly` prints FAIL for "0 new plots face it" on the script-built town; to be
+  checked against the old stonework in PL6.
+- **What got worse:** nothing new seen in this chunk.

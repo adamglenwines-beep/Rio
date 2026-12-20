@@ -7467,12 +7467,18 @@ func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary
 	if not StoneWall.on:
 		return _paving_mat(lvl, apron)
 	var k := kind if kind != "" else StoneWall.floor_kind
-	var own: bool = StoneWall.wear_on and not tread and not s.is_empty()   # PL4: a floor with worn tracks is that piazza's own
-	var key := "floor_%d_%s%s" % [lvl, k, "_t" if tread else ""]
+	var own: bool = StoneWall.wear_on and not tread and not apron and not s.is_empty()   # PL4: a floor with worn tracks is that piazza's own
+	var key := "floor_%d_%s%s%s" % [lvl, k, "_t" if tread else "", "_a" if apron else ""]
+	var town_stone := Color(0, 0, 0, 0)
+	if not s.is_empty():                                        # PL5: the floor takes a share of its island's stone colour
+		var isle := isle_name(s.at)
+		key += "_" + isle
+		town_stone = Origins.colour(Origins.of_island(isle))
+		town_stone.a = 1.0
 	if own:
 		key += "_%d" % hash([snappedf(s.at.x, 0.01), snappedf(s.at.y, 0.01)])
 	if not mats.has(key):
-		var m := StoneWall.floor_material(lvl, k, tread)
+		var m := StoneWall.floor_material(lvl, k, tread, town_stone, own)
 		if paving_hook.is_valid():
 			paving_hook.call(m)
 		mats[key] = m
@@ -7961,7 +7967,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			for i in mi.mesh.get_surface_count():
 				var m := mi.mesh.surface_get_material(i)
 				if m and m.resource_name.begins_with("Paving_"):
-					mi.set_surface_override_material(i, _floor_mat(lvl, true))
+					mi.set_surface_override_material(i, _floor_mat(lvl, true, "", false, s))
 	# the piazza: rings from under the apron out to the rim, lying on the ground
 	var pm := MeshBuilder.new()
 	var r_out := Towns.radius_at(s.at)
@@ -8027,7 +8033,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			_draw_pad(pm, s, root.position, root)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
+	pmi.mesh = pm.commit({"piazza": _floor_mat(lvl, false, "", false, s), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _floor_mat(lvl, false, str(StoneWall.cfg.floors.tread), true, s)})   # PL3: the new floor; step treads are always cobbles   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 

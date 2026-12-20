@@ -140,7 +140,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - A few loose stones at the foot of the retaining wall.
   - All of it by rule and seeded, the same on every piazza and piazzetta, with amounts in data.
   - *Done when* the four views show before and after, and houses round the piazza still meet the floor cleanly.
-- [ ] **PL5 · Everywhere else the same stone shows up (short).**
+- [x] **PL5 · Everywhere else the same stone shows up (short).** *(done, v1.296. The floor now takes a share of the island's stone. The list and pictures: `godot/README.md` v1.296, `docs/progress/piazza-look/pl5/`. No boat ramp stood in the test towns.)*
   - Check piazzettas, a piazza that is not levelled, a piazza after enlarging, and a second town on another island with a
     different stone colour. Fix what looks wrong. List any other stonework that now looks out of place beside the new
     walls (house bases, lane retaining walls, boat ramps, terrace walls) with a picture of each. Do not change them.

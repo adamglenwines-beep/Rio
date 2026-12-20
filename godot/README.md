@@ -4961,6 +4961,22 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.296 · The new piazza stone, checked everywhere (20 Dec 2026; piazza look plan, chunk PL5)
+- **Checked, with pictures in `docs/progress/piazza-look/pl5/`:** a piazzetta on flat ground and one on a slope; a piazza
+  lying on the ground with levelling off (PL4's pictures); a piazza after enlarging (9.5 m to 11.5 m: walls, kerb, floor
+  and edge all redrawn at the new size); and a second town, on Giannutri, whose stone is pale where Capraia's is dark.
+- **Mended: the floor now takes a share of its island's stone,** as the walls do (`piazza_look.json` `floors`
+  `town_mix`, three parts in ten, at the floor's own lightness). Before, the floor was the same sand colour on every island.
+- **Mended: the well's own apron** (the ring of paving that is part of the well model) could pick up the edge wear of
+  v1.295 by mistake. It now never does.
+- **Stonework that now looks plain beside the new walls** (listed, not changed, as the plan asked):
+  1. lane retaining walls and lane steps: a flat stone picture with a straight top (`out-of-place-1`);
+  2. the walls and bases of stone houses, most of all half-built ones beside the piazza (`out-of-place-2`, `-3`);
+  3. terrace walls: fine from afar, flat pictures close up (`out-of-place-4`);
+  4. boat ramps and the quay: no ramp stood in the test towns, so no picture; they use the same flat stone picture.
+- New test flag `--piazzaall=<folder>` photographs every piazza and piazzetta in the game (`--piazzagrow` enlarges each
+  first; `--stonework` adds views from four sides); `--piazzaflat` with `--piazzashots` shows the piazza lying on the ground.
+
 ## v1.295 · Piazza edges and wear (20 Dec 2026; piazza look plan, chunk PL4)
 - **Dirt at the edge:** within about 1.3 m of the piazza's edge (its kerb, its walls and the house fronts that stand on
   it) the floor is darker, with more earth in the joints.

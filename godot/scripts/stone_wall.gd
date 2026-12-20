@@ -32,7 +32,7 @@ static var floor_kind := "slabs"                 # PL3: the piazza's floor, slab
 
 
 ## PL3: the floor's material for a town level. kind "" = the floor in use; "cobbles" for step treads.
-static func floor_material(lvl: int, kind := "", tread := false) -> ShaderMaterial:
+static func floor_material(lvl: int, kind := "", tread := false, town_stone := Color(0, 0, 0, 0), worn := true) -> ShaderMaterial:
 	ready()
 	var F: Dictionary = cfg.floors
 	var S: Dictionary = F[kind if kind != "" else floor_kind]
@@ -45,8 +45,16 @@ static func floor_material(lvl: int, kind := "", tread := false) -> ShaderMateri
 	m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	m.set_shader_parameter("tex_scale", 1.0 / float(S.tile_m))
 	var li := float(L.light)
-	m.set_shader_parameter("tint", Color(S.tint[0] * li, S.tint[1] * li, S.tint[2] * li))
-	m.set_shader_parameter("calm_col", Color(S.calm[0] * li, S.calm[1] * li, S.calm[2] * li))
+	var tn := Color(S.tint[0] * li, S.tint[1] * li, S.tint[2] * li)
+	var cm := Color(S.calm[0] * li, S.calm[1] * li, S.calm[2] * li)
+	if town_stone.a > 0.0:                                      # PL5: a share of the town's own stone in the floor's colour, at the floor's own lightness
+		var k := float(F.town_mix)
+		var own := town_stone * (tn.get_luminance() / maxf(0.05, town_stone.get_luminance()))
+		tn = Color(lerpf(tn.r, own.r, k), lerpf(tn.g, own.g, k), lerpf(tn.b, own.b, k))
+		own = town_stone * (cm.get_luminance() / maxf(0.05, town_stone.get_luminance()))
+		cm = Color(lerpf(cm.r, own.r, k), lerpf(cm.g, own.g, k), lerpf(cm.b, own.b, k))
+	m.set_shader_parameter("tint", tn)
+	m.set_shader_parameter("calm_col", cm)
 	m.set_shader_parameter("tex_mean", Color(S.mean[0], S.mean[1], S.mean[2]).linear_to_srgb())   # handed over as a colour, so both renderers treat it as they treat the picture (as plain numbers the browser renderer read it far too dark)
 	m.set_shader_parameter("contrast", 1.0)
 	m.set_shader_parameter("punch", float(S.punch))
@@ -61,7 +69,7 @@ static func floor_material(lvl: int, kind := "", tread := false) -> ShaderMateri
 	m.set_shader_parameter("earth_col", Color(F.earth_col[0], F.earth_col[1], F.earth_col[2]))
 	m.set_shader_parameter("vertex_shade", 1.0)
 	var W: Dictionary = cfg.wear
-	m.set_shader_parameter("wear", 1.0 if wear_on and not tread else 0.0)
+	m.set_shader_parameter("wear", 1.0 if wear_on and worn and not tread else 0.0)   # only a mesh that says how near its edge each point is (the piazza's own floor) can be worn
 	for k in ["dirt", "edge_earth", "weeds", "track_w", "track_light", "track_smooth", "skirt_gap"]:
 		m.set_shader_parameter(k, float(W[k]))
 	m.set_shader_parameter("weed_col", Color(W.weed_col[0], W.weed_col[1], W.weed_col[2]))
