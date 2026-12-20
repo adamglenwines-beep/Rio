@@ -123,7 +123,7 @@ frame, no new painted art.
   a met, an amber and an unmet need, and a house with scaffolding showing "4 of 10". Published.
 - [x] **HC4 · People and Function tabs.** (done 20 Dec, v1.287; lines left out are listed in `godot/README.md` v1.287 and the handoff) As above. Leave out any line the game does not hold and list it.
   *Done when* pictures of both tabs for a fishing house and a lemon grower read correctly. Published.
-- [ ] **HC5 · Eating order, and the checks.** Decision 12, in the rules: read how a family chooses what to eat now
+- [x] **HC5 · Eating order, and the checks.** (done 20 Dec, v1.288; handoff `claude/handoff-2026-12-20-house-card-run.md`) Decision 12, in the rules: read how a family chooses what to eat now
   (old time and new time); change it only if it differs; rule test. Then the full test run, the late save in real
   frames (`--playtimes`), and the handoff. Published.
 

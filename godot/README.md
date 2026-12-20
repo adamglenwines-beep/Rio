@@ -4961,6 +4961,15 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.288 · Eat what spoils soonest (20 Dec 2026; house card run HC5, Adam's decision 12)
+- **The rule.** Old time: one food (fish), oldest first; that already ate what spoils soonest, so nothing changed. New time: a family
+  used to eat the kind its variety wanted most; now it eats the crate that will spoil soonest and keeps the longest lasting as its
+  spare (`live_fish.gd` `soonest_food`). Equal: the kind its variety wants, then the older crate. The shopper still buys for variety.
+- **Checked.** `live_fish_test` 44 checks (7 new). Every rule test: 80 of 81 files pass; `sea_sets_test` fails 2 of 4 checks on the
+  waves, which this run did not touch. Adam's late save (a copy) played in real frames (`--playtimes`): no script errors, five ends of
+  day 590 to 860 ms longest frame, building works 12 at the load and 13 after (one house moved up by itself).
+- Handoff: `claude/handoff-2026-12-20-house-card-run.md`.
+
 ## v1.287 · House card: People and Function (20 Dec 2026; house card run HC4)
 - **People.** A block for each family, lowest floor first: "Floor 1 family, level 1", its band, "2 adults, 2 children"; **Works**: the job,
   where, the walk there in its colour, and for a fishing house what the boats brought in today; **Shops**: the stall the family shops at

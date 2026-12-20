@@ -208,5 +208,29 @@ func _init() -> void:
 	var pick := LiveFish.pick_parking([{"kind": "anchor", "eff": 300.0, "row": 0.75}, {"kind": "ramp", "eff": 220.0, "row": 0.0}, {"kind": "berth", "eff": 25.0, "row": 0.0}, {"kind": "berth", "eff": INF, "row": 0.0}])
 	ok(str(pick.kind) == "berth" and float(pick.eff) == 25.0, "the game picks the quickest spot to the drop-off: the berth")
 	ok(str(LiveFish.pick_parking([{"kind": "anchor", "eff": 60.0, "row": 0.75}, {"kind": "ramp", "eff": 3000.0, "row": 0.0}]).kind) == "anchor", "a ramp far from the store loses to anchoring near it")
+	# House card run HC5 (decision 12): a family eats what will spoil soonest and keeps the longest lasting as its spare
+	var nt_was := NewTime.on
+	NewTime.ready()
+	NewTime.on = true
+	var keep_fish := Keeping.keeps("fish")
+	var keep_lemons := Keeping.keeps("lemons")
+	ok(keep_lemons > keep_fish, "with the new time lemons keep longer than fish (%d against %d sunrises)" % [keep_lemons, keep_fish])
+	var TE := LiveFish.blank(10)
+	TE.larder["h/0"] = [[1, 10, "lemons"], [1, 10, "fish"]]       # both bought today; the family has eaten fish lately, so its variety wants lemons
+	TE["ate_log"] = {"h/0": ["fish", "fish"]}
+	ok(LiveFish.soonest_food(TE, "h/0") == "fish", "fresh fish and lemons in the larder: the fish is eaten first, though variety asks for lemons")
+	LiveFish.sunrise_meal(TE)
+	ok(str(TE.ate_food.get("h/0", "")) == "fish" and LiveFish._larder_n(TE, "h/0") == 1 and LiveFish.food_of(TE.larder["h/0"][0]) == "lemons", "after the meal the lemons are the spare")
+	ok(int(TE.count.spoiled) == 0 and TE.fed.has("h/0"), "nothing was thrown away, and the family is fed")
+	TE.larder["h/1"] = [[1, 10 - keep_lemons, "lemons"], [1, 10, "fish"]]   # old lemons on their last sunrise, fish landed today
+	ok(LiveFish.soonest_food(TE, "h/1") == ("lemons" if 10 - keep_lemons + keep_lemons < 10 + keep_fish else "fish"), "lemons on their last sunrise go before fresher fish, when they spoil sooner")
+	TE.larder["h/2"] = [[1, 9, "fish"], [1, 10, "fish"]]
+	LiveFish.sunrise_meal(TE)
+	ok(int(TE.larder["h/2"][0][1]) == 10, "two crates of one food: the older one is eaten")
+	NewTime.on = false
+	var TO := LiveFish.blank(10)
+	TO.larder["h/0"] = [[1, 9], [1, 10]]
+	ok(LiveFish.soonest_food(TO, "h/0") == "fish", "old time: fish is the only food, the oldest first (unchanged)")
+	NewTime.on = nt_was
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)

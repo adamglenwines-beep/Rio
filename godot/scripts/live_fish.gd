@@ -411,14 +411,7 @@ static func sunrise_meal(T: Dictionary) -> void:
 	for f in T.larder:
 		var n := _larder_n(T, f)
 		if n > 0:
-			var want: Array = wanted_foods(T, f)
-			var got := []
-			for g in want:                                    # the kind its variety needs most, if it has one
-				got = _take(T.larder[f], 1, str(g))
-				if not got.is_empty():
-					break
-			if got.is_empty():
-				got = _take(T.larder[f], 1)
+			var got := _take(T.larder[f], 1, soonest_food(T, f))   # v1.288: what will spoil soonest is eaten first
 			var g_ate := food_of(got[0]) if not got.is_empty() else "fish"
 			var lg: Array = rec.get(f, [])
 			lg.append(g_ate)
@@ -432,6 +425,26 @@ static func sunrise_meal(T: Dictionary) -> void:
 				T.spare[f] = true
 		else:
 			T.hungry[f] = true
+
+
+## House card run HC5 (v1.288; Adam's decision 12): of what is in a family's larder, the food to eat first is the
+## one that will spoil soonest, so the longest lasting is kept as the spare and nothing is thrown away to keep one.
+## Equal: the kind its variety needs most (T6), then the oldest crate. "" = the larder is empty.
+static func soonest_food(T: Dictionary, f: String) -> String:
+	var want: Array = wanted_foods(T, f)
+	var best := ""
+	var best_key := [INF, INF, INF]
+	for b in T.larder.get(f, []):
+		if int(b[0]) <= 0:
+			continue
+		var g := food_of(b)
+		var kd := Keeping.keeps(g) if NewTime.on else int(cfg.fresh_days)
+		var wi := want.find(g)
+		var key := [float(int(b[1]) + kd) if kd >= 0 else INF, float(wi if wi >= 0 else 999), float(int(b[1]))]
+		if key < best_key:
+			best_key = key
+			best = g
+	return best
 
 
 ## T2/T6: who shops first: an empty larder, then those on their spare, then the rest; among those, the family that

@@ -4815,3 +4815,7 @@ on their plots (before) about 30 ms.
 
 ## v1.287 · House card run, HC4 (chat session on Adam's PC, 20 Dec 2026)
 - People and Function tabs in the new style, from what the game holds; four kinds of line left out (listed in the README).
+
+## v1.288 · House card run, HC5 and the end of the run (chat session on Adam's PC, 20 Dec 2026)
+- Eating order with the new time: soonest to spoil first. Full test run, late save in real frames, handoff written.
+- Found, not changed: `sea_sets_test` fails 2 of 4; salted fish is given 1 sunrise by the spoiling rule with the new time.
