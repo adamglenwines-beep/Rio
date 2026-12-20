@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.292 · Piazza walls of real stones"
+const VERSION := "v1.293 · Piazza steps that look built"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -1122,6 +1122,26 @@ func _ready() -> void:
 					["3-80m", Vector3(pat.x, py, pat.y), pyaw, -34.0, 80.0], ["4-170m", Vector3(pat.x, py, pat.y), pyaw, -40.0, 170.0]]
 				sun_follows = false                               # the same late-morning sun in every picture
 				_set_time(11.5)
+				if pfl.has("count") and ResourceLoader.exists("res://kit/people/walkers.res"):   # a villager standing on the fourth step (PL2: the steps "with a villager on it")
+					var pwk: Dictionary = (load("res://kit/people/walkers.res") as Resource).get_meta("walkers")
+					if pwk.has("man"):
+						var pmm := MultiMesh.new()
+						pmm.transform_format = MultiMesh.TRANSFORM_3D
+						pmm.use_custom_data = true
+						pmm.use_colors = true
+						pmm.mesh = pwk.man.frames[-1]
+						pmm.instance_count = 1
+						var pstep := mini(4, int(pfl.count))
+						var pon: Vector2 = ptop + pout * ((pstep - 0.5) * float(Levelling.cfg.step_tread))
+						pmm.set_instance_transform(0, Transform3D(Basis(Vector3.UP, atan2(pout.x, pout.y)), Vector3(pon.x, float(pfl.y) - pstep * float(Levelling.cfg.step_rise), pon.y)))
+						pmm.set_instance_color(0, Color.WHITE)
+						pmm.set_instance_custom_data(0, Color(0.3, 0.5, 0.7, 1.0))
+						var pmi := MultiMeshInstance3D.new()
+						pmi.multimesh = pmm
+						var plook := ShaderMaterial.new()
+						plook.shader = load("res://shaders/walkers.gdshader")
+						pmi.material_override = plook
+						field.add_child(pmi)
 				for fr in 30:
 					await get_tree().process_frame
 				print("Piazza shots: piazza at %s, height %.2f, the land falls away towards %s (ground %.2f); stonework %s, wall style %s, %d stones in the wall last laid" % [pat, py, pout, plow, "new" if StoneWall.on else "old", StoneWall.style_name(), StoneWall.last_count])

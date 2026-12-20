@@ -4961,6 +4961,26 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.293 · Piazza steps that look built (20 Dec 2026; piazza look plan, chunk PL2)
+- **The levelled piazza's flight of steps:** each step has a row of block stones along its front edge (19 cm deep,
+  40 to 78 cm long, the same stones as the walls) and a tread behind it. Rows are a little uneven: each row's edge sits
+  up to 2.5 cm in or out and its top up to 8 mm up or down, each stone a little more. Adam, 20 Dec: "Steps don't look
+  as good and don't flow like real steps (eg bits sticking through them)".
+- **The sides of the flight are the same stone wall** as the piazza's, with a sloping row of cap stones standing 10 cm
+  above the treads. They start at the retaining wall's face, so the flight meets the wall with no gap and no flat edge.
+  The kerb's cap stones stop at the flight's sides, not across its head.
+- **The "bits sticking through" were the pots, confirmed:** `dressing.json` `steps` puts a pot on every second tread;
+  the pots are 35 to 39 cm across and a tread is 32 cm deep, so the step above cut through each pot (see the old half of
+  the close picture). Now a pot is shrunk until it stands wholly on its own tread with 5 cm to spare (about 0.73 of its
+  size), at that tread's height, 38 cm in from the side so it clears the stone side.
+- Numbers in `data/piazza_look.json` `steps`. `StoneWall.row()` lays one row of blocks.
+- **Nothing a walker uses moved:** the rise (18 cm), tread (32 cm) and width (2.4 m) are still `levelling.json`'s, and
+  `pad_flights` is as before. With the stonework old the flight is exactly as v1.291.
+- **The treads still carry the piazza's own paving** in the strip behind the blocks; PL3 gives them cobbles.
+- **Lane steps (`_draw_steps`) are not changed**, as the plan says.
+- Pictures (PC renderer in software): `docs/progress/piazza-look/pl2/`, the four views old and new, and the flight close
+  up with a villager standing on it. `--piazzashots` now stands a villager on the fourth step.
+
 ## v1.292 · Piazza walls of real stones (20 Dec 2026; piazza look plan, chunk PL1)
 - **A levelled piazza's retaining wall, the wall up to the cut hill and the kerb are built of separate stones**
   (`scripts/stone_wall.gd`, `class_name StoneWall`; numbers in the new `data/piazza_look.json`). Adam, 20 Dec: "This stone

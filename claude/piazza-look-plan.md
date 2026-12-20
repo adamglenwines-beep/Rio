@@ -108,7 +108,7 @@ Reference photos he was shown (not in the repo; described so no one has to guess
   - Use it for the piazza's retaining wall and its kerb in `_draw_pad`. The outline and heights the rules use do not move.
   - *Done when* the four views show Porto Vecchio's wall (or a test piazza like it) old, `in_between` and `dry_stone`
     side by side; frame time is measured; and enlarge, raise and lower each redraw the wall correctly.
-- [ ] **PL2 · Steps that look built.**
+- [x] **PL2 · Steps that look built.** *(done, v1.293. The bits sticking through were the pots, wider than a tread: now shrunk to fit. Treads get their cobbles in PL3.)*
   - The piazza's flight in `_draw_pad`: each step has a row of block stones along its front edge (PL1's stones), and a
     tread behind it. Treads are a little uneven in depth and not perfectly level. The sides of the flight are the same
     stone wall, and the flight meets the retaining wall with no gap and no sharp flat edge.

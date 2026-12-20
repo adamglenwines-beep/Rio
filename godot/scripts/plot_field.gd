@@ -7550,14 +7550,19 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 			var ty := y + 0.05 - i * float(C.step_rise)
 			var f0 := top + out * ((i - 1) * float(C.step_tread))
 			var f1 := top + out * (i * float(C.step_tread))
-			two.call(_v3(f0 - side, ty + float(C.step_rise)), _v3(f0 + side, ty + float(C.step_rise)), _v3(f0 + side, ty), _v3(f0 - side, ty), Vector3(out.x, 0, out.y), Color(0.8, 0.78, 0.74))
-			two.call(_v3(f0 - side, ty), _v3(f0 + side, ty), _v3(f1 + side, ty), _v3(f1 - side, ty), Vector3.UP, stone)
+			two.call(_v3(f0 - side, ty + float(C.step_rise)), _v3(f0 + side, ty + float(C.step_rise)), _v3(f0 + side, ty), _v3(f0 - side, ty), Vector3(out.x, 0, out.y), back if new_look else Color(0.8, 0.78, 0.74))
+			if new_look:                                         # PL2: a cobbled tread behind the row of block stones
+				pm.quad("tread", _v3(f1 - side, ty) - off, _v3(f1 + side, ty) - off, _v3(f0 + side, ty) - off, _v3(f0 - side, ty) - off, Vector3.UP, Color(0.9, 0.88, 0.85))
+				pm.quad("tread", _v3(f0 - side, ty) - off, _v3(f0 + side, ty) - off, _v3(f1 + side, ty) - off, _v3(f1 - side, ty) - off, Vector3.UP, Color(0.9, 0.88, 0.85))
+			else:
+				two.call(_v3(f0 - side, ty), _v3(f0 + side, ty), _v3(f1 + side, ty), _v3(f1 - side, ty), Vector3.UP, stone)
 			var gy := height_raw(f1.x, f1.y)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
-				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), Color.WHITE)
+				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
 			if ty <= gy + 0.02:
 				break
 			i += 1
+		fl.append(i)                                             # PL2: how many steps this flight has
 		if not pad_flights.has(services.find(s)):
 			pad_flights[services.find(s)] = {"out": out, "count": i, "y": y + 0.05, "r": (top - at).dot(out), "top": top}
 	if new_look:
@@ -7575,7 +7580,7 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var n := rim_pt.size()
 	var sw := StoneWall.new(hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01)]))
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
-	var half := float(C.step_width) * 0.5 + 0.12
+	var half := float(C.step_width) * 0.5 - 0.1
 	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
 		for fl in flights:
 			if p.distance_to(fl[0]) < half:
@@ -7631,6 +7636,27 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			bot.append(y)
 			top.append(rim_g[k] + 0.12)
 		sw.wall(line, bot, top, -1.0, tint, true, float(C.wall_thick) + 0.12, Callable(), 0.4)
+	var PS: Dictionary = StoneWall.cfg.steps                    # PL2: the flights: a row of block stones along each step's front edge, and stone sides
+	var rise := float(C.step_rise)
+	var tread := float(C.step_tread)
+	for fi in flights.size():
+		var ftop: Vector2 = flights[fi][0]
+		var fout: Vector2 = flights[fi][1]
+		var steps := int(flights[fi][2]) if (flights[fi] as Array).size() > 2 else 0
+		var fside := Vector2(-fout.y, fout.x) * float(C.step_width) * 0.5
+		for j in steps:
+			var edge: Vector2 = ftop + fout * (j * tread)
+			sw.row(edge - fside, edge + fside, y + 0.05 - j * rise + float(PS.block_lift), fout, tint, float(PS.block_depth), rise + float(PS.block_lift) + float(PS.sink), PS.block_length, [PS.uneven_depth, PS.uneven_level], fi * 100 + j, float(PS.block_proud))
+		for sd in [-1.0, 1.0]:
+			var line := PackedVector2Array()
+			var bot := PackedFloat32Array()
+			var top := PackedFloat32Array()
+			for j in steps + 1:
+				var p: Vector2 = ftop + fout * (j * tread) + fside * sd
+				line.append(p)
+				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
+				bot.append(minf(height_raw(p.x, p.y) - 0.4, y - j * rise - 0.3))
+			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
 	sw.commit(root, off)
 
 
@@ -7838,7 +7864,7 @@ func _draw_well(root: Node3D, s: Dictionary, lvl: int, with_well := true) -> voi
 			_draw_pad(pm, s, root.position, root)
 	var pmi := MeshInstance3D.new()
 	pmi.name = "Piazza"
-	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat))})   # flat ground has no rubble stone (found by --switchtest)
+	pmi.mesh = pm.commit({"piazza": _paving_mat(lvl, false), "rubble": mats.get("rubble", mats.get("stone", flat_mat)), "tread": _paving_mat(lvl, false)})   # PL2: the steps' treads (PL3 gives them their own cobbles)   # flat ground has no rubble stone (found by --switchtest)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(pmi)
 
@@ -7915,8 +7941,13 @@ func draw_pots() -> void:
 		var F: Dictionary = job.flight
 		if padded and not F.is_empty():
 			var LC: Dictionary = Levelling.cfg
-			for q in Dressing.flight(F.get("top", at + (F.out as Vector2) * float(F.r)), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed):
-				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop)), cols, 0.0)
+			var PS: Dictionary = StoneWall.cfg.get("steps", {}) if StoneWall.on else {}
+			for q in Dressing.flight(F.get("top", at + (F.out as Vector2) * float(F.r)), F.out, int(F.count), float(LC.step_tread), float(LC.step_rise), float(LC.step_width), int(job.level), seed, float(PS.get("pot_inset", -1.0))):
+				var fit := 1.0                                      # PL2: a pot stands wholly on its own tread (it was wider than the tread, and the step above cut through it)
+				if not PS.is_empty():
+					var psz := PropKit.size(q.prop, q.variant)
+					fit = minf(1.0, (float(LC.step_tread) - float(PS.pot_fit)) / maxf(0.05, maxf(psz.x, psz.z)))
+				HousePlants._put(pots_node, "yard", q.prop, q.variant, _v3(q.at, float(F.y) - float(q.drop) + (float(PS.get("block_lift", 0.0)) if fit < 1.0 else 0.0)), cols, 0.0, fit)
 
 
 ## Redraw the services, the springs and the reach view after anything about them changed.

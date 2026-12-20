@@ -4854,3 +4854,17 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 - **What got worse:** from far off (80 m and more) the wall is darker than the old one and its top edge is less crisp.
   On Capraia's dark stone the wall is greyer than the golden Cala wall Adam liked.
 
+### v1.293 · Piazza steps that look built (chunk PL2)
+- Block stones along each step's edge, stone sides with a sloping cap, pots shrunk to fit a tread. Details in `godot/README.md`.
+- **The cause of "bits sticking through", confirmed in a picture:** pots wider than a tread.
+- **Decided without Adam:** the pots stay on the steps, shrunk to about 0.73 (the plan allowed leaving them out); the
+  sides stand 10 cm above the treads with a sloping cap, not a stepped one; block stones are 19 cm deep so a strip of
+  tread shows behind them (a tread is only 32 cm deep by the rules).
+- **What got worse:** the sloping cap stones on the flight's sides look like separate tilted blocks, with small saw-tooth
+  gaps between them. At 80 m and more the flight is darker than before. This is the part most likely to need a second try.
+- **What lane steps would take (asked for in the plan):** `_draw_steps` draws each lane step as quads in the lane's own
+  mesh. To match, it would call `StoneWall.row()` for every step's edge and `StoneWall.wall()` for the side walls it
+  already draws, and hand the stones to one batch for each lane piece. The code for the stones is ready; the work is
+  finding each step's edge line and side lines in `_draw_steps` (about 170 lines), the many more stones (every stepped lane
+  in a hill town), and a distance cut-off so far lanes cost nothing. Half a day's run, with a frame time check on a big town.
+

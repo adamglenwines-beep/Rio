@@ -122,13 +122,13 @@ static func piazza(at: Vector2, r: float, level: int, seed: int, lanes: Array, w
 ## Small pots on a flight of `count` steps going out from `top` along `out` (unit), each tread
 ## `tread` deep and `rise` lower than the last, the flight `width` wide: [{at, drop, prop, variant}].
 ## `drop` = metres below the top landing. The middle of the flight stays free.
-static func flight(top: Vector2, dir: Vector2, count: int, tread: float, rise: float, width: float, level: int, seed: int) -> Array:
+static func flight(top: Vector2, dir: Vector2, count: int, tread: float, rise: float, width: float, level: int, seed: int, inset := -1.0) -> Array:
 	ready()
 	var out := []
 	var S: Dictionary = cfg.steps
 	if not on or level < int(S.from_level):
 		return out
-	var side := Vector2(-dir.y, dir.x) * (width * 0.5 - float(S.inset))
+	var side := Vector2(-dir.y, dir.x) * (width * 0.5 - (inset if inset >= 0.0 else float(S.inset)))   # PL2: further in when the flight has stone sides
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed, "step pots"])
 	var k := 0

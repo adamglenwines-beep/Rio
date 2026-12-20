@@ -372,6 +372,39 @@ func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_:
 	_run += 1
 
 
+## One straight row of block stones from a to b with their tops at y_top and their faces towards `out`
+## (the front edge of a step). depth = front to back, height = top to bottom, lens = [shortest, longest].
+## uneven = [metres the whole row's edge may sit in or out, metres its top may sit up or down].
+## proud = how far the faces stand in front of the line (the plain riser behind must never show in front of them).
+func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth: float, height: float, lens: Array, uneven: Array, key: int, proud := 0.045) -> void:
+	var L := a.distance_to(b)
+	if L < 0.05:
+		return
+	var W: Dictionary = cfg.wall
+	var r := roughness()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed, _run, "row", key])
+	var tan := (b - a) / L
+	var shift := rng.randf_range(-1.0, 1.0) * float(uneven[0])
+	var lift := rng.randf_range(-1.0, 1.0) * float(uneven[1])
+	var bx := Vector3(tan.x, 0, tan.y)
+	var bz := Vector3(out.x, 0, out.y)
+	var s := 0.0
+	while s < L - 0.01:
+		var l := rng.randf_range(float(lens[0]), float(lens[1]))
+		if s + l > L - float(lens[0]) * 0.6:
+			l = L - s
+		var mid := a + tan * (s + l * 0.5)
+		var hs := height * (1.0 + rng.randf_range(-0.04, 0.04))
+		var dep := depth * (1.0 + rng.randf_range(-0.1, 0.1))
+		var yaw := deg_to_rad(rng.randf_range(-1.0, 1.0) * (0.5 + 3.0 * r * r))
+		var up := rng.randf_range(-1.0, 1.0) * float(uneven[1])
+		var col := _colour(rng, tint_, float(W.colour.cap_light))
+		var c := Vector3(mid.x, y_top + lift + up - hs * 0.5, mid.y) + bz * (proud + shift + rng.randf_range(-0.012, 0.012) - dep * 0.5)
+		_put(rng, c, bx.rotated(Vector3.UP, yaw), Vector3.UP, bz.rotated(Vector3.UP, yaw), Vector3(maxf(0.1, l - float(W.gap) - 0.006), hs, dep), col, 0.75)
+		s += l
+
+
 ## Put the stones in the scene under `parent` (they were laid in world places; `off` = the parent's own place).
 func commit(parent: Node3D, off := Vector3.ZERO) -> void:
 	var ms := meshes()

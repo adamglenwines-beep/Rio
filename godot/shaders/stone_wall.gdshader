@@ -26,7 +26,12 @@ void fragment() {
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= (w.x + w.y + w.z);
 	vec3 c = texture(col_tex, tp.zy).rgb * w.x + texture(col_tex, tp.xz).rgb * w.y + texture(col_tex, tp.xy).rgb * w.z;
-	ALBEDO = COLOR.rgb * mix(vec3(1.0), c / tex_mean, detail);
+	// only the picture's light and dark is used (a little of its own colour is kept): dividing each colour
+	// channel by its own average turned the bright patches blue
+	const vec3 LUM = vec3(0.2126, 0.7152, 0.0722);
+	float l = dot(c, LUM) / max(0.001, dot(tex_mean, LUM));
+	vec3 hue = c / max(0.001, dot(c, LUM)) / (tex_mean / max(0.001, dot(tex_mean, LUM)));
+	ALBEDO = COLOR.rgb * mix(vec3(1.0), l * mix(vec3(1.0), hue, 0.25), detail);
 	vec3 tx = texture(nrm_tex, tp.zy).xyz * 2.0 - 1.0;
 	vec3 ty = texture(nrm_tex, tp.xz).xyz * 2.0 - 1.0;
 	vec3 tz = texture(nrm_tex, tp.xy).xyz * 2.0 - 1.0;
