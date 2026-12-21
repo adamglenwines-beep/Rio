@@ -4961,6 +4961,18 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.300 · Real carrying 3: the figure you see is the rule (21 Dec 2026; RC3)
+- With Real carrying on, every fish carrier the rules send is drawn, whether or not fish is shown on the map (one
+  MultiMesh of blocks, cheap far off); its number shows while fish is shown. Fish leaves the landing when the carrier
+  picks it up and reaches the store house only when the carrier arrives, at RC1's one speed.
+- A child is a smaller block 0.9 m behind its adult (`data/live_view.json` blocks.child, child_behind_m).
+- The rule for who goes runs inside LiveFish's fixed steps; ways along the lanes are found once and kept.
+- **Check** (`--rc3shots=<dir>`, the scripted town, 6 real seconds a step): the catch lands at 09:52; the fisher (3) and
+  child (1) leave; the store house holds 0 until they arrive at 12:00, then 1, 5, 9 as each town carrier comes in; at
+  02:00 nobody is on a lane: **PASS**. Numbers in `docs/progress/rc/rc3-landing-numbers.txt`, pictures beside them.
+- **Not done:** the walk back with empty hands is not drawn (the carrier is busy but unseen until it sets out again);
+  the fish waiting at a landing shows no number of its own.
+
 ## v1.299 · Real carrying 2: loads, and who carries (21 Dec 2026; RC2)
 - **Loads** (`data/real_carry.json` loads): a child 1, an adult 3, a mule 12, a cart 36. Stone takes 2 spaces, so an
   adult carries 1 stone and a child none.

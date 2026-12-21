@@ -4930,3 +4930,6 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.299 · RC2 loads and who carries
 - Loads, one boat table, the fisher and a child with the "fullest goes first" rule; check tools/rc2_check.gd matches
   Adam's two-family example. Part: stone in boats still takes 1 space. Claude's pick: one child on the boat leg.
+### v1.300 · RC3 the figure you see is the rule
+- Carriers always drawn with Real carrying on; numbers while fish is shown; child behind adult. --rc3shots check PASS
+  (store house rises only on arrival; nobody out at 02:00). Part: empty walks back not drawn; no number at the landing.

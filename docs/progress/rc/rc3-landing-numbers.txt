@@ -1,0 +1,37 @@
+RC3 09.10: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.25: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.39: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.54: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.68: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.83: at the landing 0; on the lane: nobody; at store:6 0
+RC3 09.97: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.12: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.26: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.41: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.55: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.70: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.84: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 10.99: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.13: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.28: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.42: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.57: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.72: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 11.86: at the landing 1; on the lane: person 3, child 1; at store:6 0
+RC3 12.01: at the landing 1; on the lane: nobody; at store:6 1
+RC3 12.15: at the landing 1; on the lane: nobody; at store:6 1
+RC3 12.30: at the landing 1; on the lane: nobody; at store:6 5
+RC3 12.44: at the landing 1; on the lane: nobody; at store:6 5
+RC3 12.59: at the landing 1; on the lane: nobody; at store:6 5
+RC3 12.73: at the landing 1; on the lane: nobody; at store:6 9
+RC3 12.88: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.02: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.17: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.31: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.46: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.60: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.75: at the landing 1; on the lane: nobody; at store:6 9
+RC3 13.89: at the landing 1; on the lane: nobody; at store:6 9
+RC3 14.04: at the landing 0; on the lane: child 1; at store:6 9
+RC3 14.18: at the landing 0; on the lane: child 1; at store:6 6
+RC3 02:00 (clock 26.09): 0 carriers or shoppers out on a lane: PASS

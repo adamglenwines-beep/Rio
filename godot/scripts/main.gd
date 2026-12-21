@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.299 · Real carrying 2: loads, and who carries"
+const VERSION := "v1.300 · Real carrying 3: the figure you see is the rule"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2230,6 +2230,9 @@ func _ready() -> void:
 			if not " ".join(OS.get_cmdline_user_args()).contains("--loadtest=") or int(Engine.get_meta("os_mk")) == 2:
 				Engine.set_meta("os2", true)
 				_os_make(arg.get_slice("=", 1))
+		if arg.begins_with("--rc3shots=") and field and not Engine.has_meta("rc3"):   # RC3: one landing watched, and nobody out at 02:00
+			Engine.set_meta("rc3", true)
+			_rc3_shots(arg.trim_prefix("--rc3shots="))
 		if arg == "--rc1table":                               # RC1: a walk timed by the rules and by the drawn speed, by day and by night
 			for wt in [[60.0, 10.0], [150.0, 10.0], [150.0, 17.5], [300.0, 9.0]]:
 				var W := RealCarry.walk_table(float(wt[0]), float(wt[1]))
@@ -12678,6 +12681,59 @@ func _track_frames(frames: int) -> Array:
 		whole += (Time.get_ticks_usec() - t0) / 1000.0
 		script += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	return [whole / frames, script / frames]
+
+
+## RC3: step the clock through the first landing of the day; each step a picture and the numbers: the catch at the
+## landing, the carriers on their way (with what they hold), what the drop-off holds. Then 02:00: who is on a lane.
+func _rc3_shots(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var nf := float(Coin.cfg.day.night_from)
+	var dawn := float(Coin.cfg.day.dawn_hour)
+	var work_h := float(Coin.cfg.day.dusk_hour) - dawn
+	Coin.clock = (8.9 - dawn) / work_h * nf * day_s           # just before the boats land
+	for i in 20:
+		await get_tree().process_frame
+	var tid0 = LiveFish.towns.keys()[0] if not LiveFish.towns.is_empty() else null
+	if tid0 == null:
+		print("RC3: no live fish town")
+		return
+	var T: Dictionary = LiveFish.towns[tid0]
+	var L0: Dictionary = {}
+	for L in T.get("plan", {}).get("landings", []):
+		L0 = L
+		break
+	if L0.is_empty():
+		print("RC3: no landing")
+		return
+	var at: Vector2 = L0.at
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		cam.global_position = Vector3(at.x + 14, PlotField.height(at.x, at.y) + 16, at.y + 14)
+		cam.look_at(Vector3(at.x, PlotField.height(at.x, at.y), at.y))
+	var to := str(L0.get("to", ""))
+	for step in 36:
+		field._play_tick(6.0)                                   # six real seconds at x1
+		for i in 4:
+			await get_tree().process_frame
+		var out := []
+		for ld in T.loads:
+			if str(ld.from) == "land:" + str(L0.house):
+				out.append("%s %d" % [str(ld.who), int(ld.n)])
+		print("RC3 %05.2f: at the landing %d; on the lane: %s; at %s %d" % [field.live_hour(), LiveFish.held(T, "land:" + str(L0.house)), ", ".join(out) if not out.is_empty() else "nobody", to, LiveFish.held(T, to)])
+		get_viewport().get_texture().get_image().save_png("%s/rc3_%02d.png" % [dir, step])
+	Coin.clock = (nf + (26.0 - float(Coin.cfg.day.dusk_hour)) / (24.0 - work_h) * (1.0 - nf)) * day_s   # 02:00
+	field._play_tick(0.5)
+	for i in 6:
+		await get_tree().process_frame
+	var night := 0
+	for tid in LiveFish.towns:
+		var TT: Dictionary = LiveFish.towns[tid]
+		for ld in TT.loads:
+			if str(ld.who) != "boat" and float(ld.left) <= field.live_hour() and float(ld.arrive) > field.live_hour():
+				night += 1
+	print("RC3 02:00 (clock %05.2f): %d carriers or shoppers out on a lane: %s" % [field.live_hour(), night, "PASS" if night == 0 else "FAIL"])
+	get_viewport().get_texture().get_image().save_png(dir + "/rc3_0200.png")
 
 
 ## Plan T3 (v1.203): a good tracked on the map in a three-town game, by input events. --trackshots=<prefix>.

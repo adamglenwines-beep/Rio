@@ -57,6 +57,11 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		u = clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
+	if str(ld.who) == "child" and p.size() >= 2:              # RC3: a child walks a little behind its adult
+		var plen := 0.0
+		for i in range(1, p.size()):
+			plen += p[i - 1].distance_to(p[i])
+		u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, plen))
 	var at: Vector2 = BoatRoutes.along(p, u).at if p.size() >= 2 else (a as Vector2).lerp(b, u)
 	return {"at": at}
 
@@ -122,6 +127,11 @@ func _process(_delta: float) -> void:
 	_larder_marks(_delta)
 	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))   # T5: every live food
 	var want := Play.on and Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
+	var always := Play.on and RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
+	if always and not want:
+		live_good = true
+	want = want or always
+	var numbers := Track.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -142,7 +152,7 @@ func _process(_delta: float) -> void:
 		var T: Dictionary = LiveFish.towns[tid]
 		for ld in (T.get("loads", []) if live_good else []):
 			var n := int(ld.get("n", 0))
-			if NewTime.on:                                      # T5: only the crates of the food shown
+			if NewTime.on and numbers:                          # T5: only the crates of the food shown
 				n = 0
 				var mine := str(ld.get("good", "")) == Track.good
 				for b in ld.get("items", []):
@@ -192,7 +202,7 @@ func _process(_delta: float) -> void:
 		var at: Vector2 = it.at
 		var y := maxf(0.0, PlotField.height(at.x, at.y))
 		var pos := Vector3(at.x, y, at.y)
-		var show_badge := int(it.n) > 0 and shown < max_b
+		var show_badge := int(it.n) > 0 and shown < max_b and (numbers or not str(it.id).contains(":") or str(it.id).begins_with("w:"))
 		if show_badge and str(it.who) == "shopper" and cam != null:   # a shopper's badge only when close or under the mouse
 			var close := cam.global_position.distance_to(pos) < float(cfg.shopper_close_m)
 			var under := get_viewport().get_mouse_position().distance_to(cam.unproject_position(pos)) < float(cfg.hover_px)

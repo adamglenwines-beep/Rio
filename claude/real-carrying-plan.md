@@ -113,7 +113,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* a test shows those loads for one family and for two, and a route boat, a founding boat and an outpost boat of
     the same type hold the same.
 
-- [ ] **RC3 · The figure you see is the rule**
+- [x] v1.300 **RC3 · The figure you see is the rule** `[part: empty walks back not drawn; no number on the fish waiting at a landing]`
   - With Real carrying on, **each fish load is one carrier that the rules move and the game draws**. No trip is counted in
     one place and acted out in another. Fish leaves the boat when the carrier picks it up and is in the store house only
     when the carrier arrives, at the one speed of RC1.
