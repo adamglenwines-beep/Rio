@@ -4960,3 +4960,7 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   now played by `tools/rc_review_check.gd` and `--rc4card`: carriers of a store house leaving one at a time, a mule given on a
   card not counting until the next sunrise, the clock jumping when the switch is pressed in mid-game, "Night: looks only"
   starting the day at midnight, and x10 offered with the switch off. `tests/fleet_test.gd` still asked for a leudo (v1.249).
+
+### v1.305 · New sack, fish crate and trough (chat session, 22 Dec 2026)
+- Adam picked the Opus 5.6 models; swapped in under the old names, textures kept through `textured_slots`. Checked with
+  before/after pictures and an 8-day fresh start (no script errors, records add up; too short to reach the test's goals, and the full run was not done). Details in godot/README.md.

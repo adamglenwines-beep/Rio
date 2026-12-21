@@ -4961,6 +4961,18 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.305 · New sack, fish crate and stone trough (22 Dec 2026)
+- Adam chose the Opus 5.6 versions after comparing them with Opus 5.5's and Fable 5.2's. They replace the old models under
+  the same names, so everywhere that shows a sack, a fish crate or a trough (carriers, boats, houses, stalls) has the new one.
+- They carry picture textures. Their material names are in `textured_slots` in `data/kit_props.json`, which `PropKit` now
+  reads, so the game keeps their own colours and shine instead of repainting them.
+- Triangles, old to new: sack 524 to 2,535; crate full 1,681 to 4,930, empty 372 to 432; trough 348 to 982. Godot makes the
+  far versions itself. `index.pck` went from 94.8 to 97.1 MB (limit 104.9). Speed with many carriers was not timed.
+- The sack pile, and the sacks built into other models, are still the old plain kind.
+- **Do not re-run** `resources.py` (sack), `harbour.py` (fish_crate) or `street.py` (trough) for these three: they would
+  write the old models back.
+- Pictures: `docs/progress/new-props/`.
+
 ## v1.304 · Real carrying, finished: fish only, mules on a leg, a card for each carrier (RC2 to RC6)
 Mended, in what v1.298 to v1.303 had wrong:
 - **Fish only.** Real carrying had switched every food to live crates; Adam asked for fish only. Now fish alone is live

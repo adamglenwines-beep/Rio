@@ -28,6 +28,8 @@ static func ready() -> void:
 		return
 	var f := FileAccess.open("res://data/kit_props.json", FileAccess.READ)
 	data = JSON.parse_string(f.get_as_text())
+	for slot in data.get("textured_slots", []):          # v1.305: the sack, fish crate and trough carry picture textures
+		textured[slot] = true
 	# The later packs keep their own lists (v1.35): the market pack and the goods props.
 	# The plants pack and the textured props (v1.38) are on display in the prop row only.
 	for extra in ["res://data/kit_market.json", "res://data/kit_goods.json", "res://data/kit_plants.json", "res://data/kit_textured.json", "res://data/kit_dockhouse.json", "res://data/kit_dock.json", "res://data/kit_boats.json", "res://data/kit_buildings.json", "res://data/kit_buildings2.json", "res://data/kit_buildings3.json", "res://data/kit_buildings4.json", "res://data/kit_buildings5.json", "res://data/kit_buildings6.json", "res://data/kit_buildings7.json", "res://data/kit_buildings8.json", "res://data/kit_buildings9.json", "res://data/kit_buildings10.json", "res://data/kit_camp.json", "res://data/kit_cottages.json", "res://data/kit_shrines.json"]:

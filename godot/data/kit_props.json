@@ -194,6 +194,14 @@
    "note": "flowers in planters (geranium red)"
   }
  },
+ "textured_slots": [
+  "SackCloth",
+  "CrateWood",
+  "CrateFish",
+  "TroughStone",
+  "TroughWater",
+  "TroughStream"
+ ],
  "groups": {
   "resources": {
    "stone_block": {
@@ -609,20 +617,19 @@
    },
    "sack": {
     "file": "kit/props/resources/sack.glb",
-    "description": "Filled grain/flour sack lying down, tied at the neck.",
+    "description": "Filled grain sack lying down, tied at the neck: weave, blue stripes and a patch (picture textures, v1.305).",
     "slots": [
-     "Cloth",
-     "Rope"
+     "SackCloth"
     ],
     "size_m": {
      "w": 0.82,
      "d": 0.48,
-     "h": 0.27,
+     "h": 0.25,
      "min_z": 0.0
     },
-    "tris": 524,
-    "tris_unique": 524,
-    "ao_baked": true,
+    "tris": 2535,
+    "tris_unique": 2535,
+    "ao_baked": false,
     "node": "Sack"
    },
    "sack_pile": {
@@ -990,10 +997,10 @@
    },
    "fish_crate": {
     "file": "kit/props/harbour/fish_crate.glb",
-    "description": "Shallow wooden fish crate with hand slots; Empty / Full (fish are a separate mesh).",
+    "description": "Shallow wooden fish crate, worn blue paint; Empty / Full (32 fish, a separate mesh; picture textures, v1.305).",
     "slots": [
-     "Wood",
-     "Fish"
+     "CrateWood",
+     "CrateFish"
     ],
     "size_m": {
      "w": 0.6,
@@ -1001,8 +1008,8 @@
      "h": 0.16,
      "min_z": 0.0
     },
-    "tris": 2053,
-    "tris_unique": 1681,
+    "tris": 5362,
+    "tris_unique": 4930,
     "ao_baked": true,
     "variants": {
      "Empty": {
@@ -1012,7 +1019,7 @@
        "h": 0.16,
        "min_z": 0.0
       },
-      "tris": 372,
+      "tris": 432,
       "children": [
        "Empty_crate"
       ]
@@ -1024,7 +1031,7 @@
        "h": 0.16,
        "min_z": 0.0
       },
-      "tris": 1681,
+      "tris": 4930,
       "children": [
        "Full_crate",
        "Full_fish"
@@ -1201,21 +1208,21 @@
    },
    "trough": {
     "file": "kit/props/street/trough.glb",
-    "description": "Stone drinking trough 1.8 m with a spout pillar at the +X end.",
+    "description": "Carved stone drinking trough with a spout pillar at the +X end; the falling water is its own node, Stream (picture textures, v1.305).",
     "slots": [
-     "Stone",
-     "Water",
-     "Iron"
+     "TroughStone",
+     "TroughWater",
+     "TroughStream"
     ],
     "size_m": {
-     "w": 2.15,
-     "d": 0.62,
+     "w": 2.16,
+     "d": 0.63,
      "h": 1.13,
-     "min_z": -0.0
+     "min_z": 0.0
     },
-    "tris": 348,
-    "tris_unique": 348,
-    "ao_baked": true,
+    "tris": 982,
+    "tris_unique": 982,
+    "ao_baked": false,
     "node": "Trough"
    },
    "steps_3_1200": {
