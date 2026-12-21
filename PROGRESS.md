@@ -4927,3 +4927,6 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 - **Fresh start FAILS with Real carrying on** (passes off): the town grows too slowly for the 127-day script (route,
   dockhouse, over water, salted fish shipped not reached). Left for RC6's tuning; the game itself plays.
 - The live_fish.json and time.json speeds are now spare while it is on (kept only so the switch off is v1.297).
+### v1.299 · RC2 loads and who carries
+- Loads, one boat table, the fisher and a child with the "fullest goes first" rule; check tools/rc2_check.gd matches
+  Adam's two-family example. Part: stone in boats still takes 1 space. Claude's pick: one child on the boat leg.

@@ -4961,6 +4961,18 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.299 · Real carrying 2: loads, and who carries (21 Dec 2026; RC2)
+- **Loads** (`data/real_carry.json` loads): a child 1, an adult 3, a mule 12, a cart 36. Stone takes 2 spaces, so an
+  adult carries 1 stone and a child none.
+- **Boats:** one table (`boats`) for routes, founding voyages and outposts alike: gozzo 24, tartana 72, leudo 144.
+- **Who carries the catch:** the fisher (3) and one child (1) (Claude's pick: the other child helps with the shopping).
+  *The free carrier who would leave fullest goes first; one leaves part full only when nothing more is coming and no
+  lighter carrier could take the rest full.* Nobody starts after dusk.
+- **Check** (`tools/rc2_check.gd`): two families landing 10 fish: 3, 1, 3, 1 at 09:00, then each child 1 at 10:18;
+  one family: 3+1, 3+1, then the child twice. Every boat type holds the same on all three kinds of trip.
+- **Not done:** stone taking 2 spaces in boats (the boats count units, not goods, in three places; left for later).
+  The free adult stays free, as the plan says.
+
 ## v1.298 · Real carrying 1: one walking speed and a 12 minute day (21 Dec 2026; real carrying plan, RC1)
 - **New switch for the whole run:** Test tools "Real carrying" (on by default), `--norealcarry`. Off = v1.297.
   Numbers in `data/real_carry.json`; `scripts/real_carry.gd` writes them into the clock (`coin.json` day), New time

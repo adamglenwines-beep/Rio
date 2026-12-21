@@ -33,11 +33,17 @@ static func apply() -> void:
 	NewTime.ready()
 	Movers.ready()
 	Trades.ready()
+	LiveFish.ready()
+	Routes.ready()
+	Voyages.ready()
+	Outposts.ready()
 	if _was.is_empty():
 		_was = {"every": float(Coin.cfg.rent.every_seconds), "day": (Coin.cfg.day as Dictionary).duplicate(),
 			"nt_on": NewTime.on, "nt_speed": (NewTime.cfg.get("speed", {}) as Dictionary).duplicate(),
 			"mv_speed": (Movers.cfg.get("speed", {}) as Dictionary).duplicate(),
-			"nb": (Trades.cfg.night_boats as Dictionary).duplicate()}
+			"nb": (Trades.cfg.night_boats as Dictionary).duplicate(),
+			"loads": (LiveFish.cfg.loads as Dictionary).duplicate(),
+			"holds": [_holds(Routes.cfg.boats), _holds(Voyages.cfg.boats), _holds(Outposts.cfg.boats)]}
 	if not on:
 		Coin.cfg.rent.every_seconds = _was.every
 		Coin.cfg.day = (_was.day as Dictionary).duplicate()
@@ -45,6 +51,10 @@ static func apply() -> void:
 		NewTime.cfg["speed"] = (_was.nt_speed as Dictionary).duplicate()
 		Movers.cfg["speed"] = (_was.mv_speed as Dictionary).duplicate()
 		Trades.cfg.night_boats = (_was.nb as Dictionary).duplicate()
+		LiveFish.cfg.loads = (_was.loads as Dictionary).duplicate()
+		_set_holds(Routes.cfg.boats, _was.holds[0])
+		_set_holds(Voyages.cfg.boats, _was.holds[1])
+		_set_holds(Outposts.cfg.boats, _was.holds[2])
 		return
 	var D: Dictionary = cfg.day
 	Coin.cfg.rent.every_seconds = float(D.seconds)
@@ -54,6 +64,15 @@ static func apply() -> void:
 	NewTime.on = true
 	NewTime.cfg["speed"] = {"person": float(S.person), "child": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
 	Movers.cfg["speed"] = {"people": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
+	var LD: Dictionary = cfg.loads                             # RC2: loads for one trip
+	LiveFish.cfg.loads = {"child": int(LD.child), "person": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}
+	var BH: Dictionary = cfg.boats                             # RC2: one hold for every kind of boat trip
+	var hh := {}
+	for b in BH:
+		if b != "about":
+			hh[b] = int(BH[b])
+	for t in [Routes.cfg.boats, Voyages.cfg.boats, Outposts.cfg.boats]:
+		_set_holds(t, hh)
 	for k in ["from", "span", "lit_from", "lit_to"]:          # the anchovy boats leave halfway through the night
 		Trades.cfg.night_boats[k] = float(cfg.fish.anchovy_boats[k])
 
@@ -87,3 +106,17 @@ static func season_words(day: int) -> String:
 static func walk_table(metres: float, hour: float) -> Dictionary:
 	var secs := metres / speed("person")
 	return {"metres": metres, "real_s": secs, "rule_hours": NewTime.trip_hours(metres, "person", hour), "clock_hours": NewTime.hour_at(NewTime.real_at(hour) + secs) - hour}
+
+
+static func _holds(boats: Dictionary) -> Dictionary:
+	var o := {}
+	for b in boats:
+		if boats[b] is Dictionary and (boats[b] as Dictionary).has("hold"):
+			o[b] = int(boats[b].hold)
+	return o
+
+
+static func _set_holds(boats: Dictionary, h: Dictionary) -> void:
+	for b in h:
+		if boats.has(b) and boats[b] is Dictionary:
+			boats[b]["hold"] = int(h[b])

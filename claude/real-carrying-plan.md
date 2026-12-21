@@ -95,7 +95,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* a 12 minute day plays with a 3 minute night, the clock, sun and people agree, and a written table shows a
     person's walk from the pier to the store house taking the same time on screen as in the rules.
 
-- [ ] **RC2 · Loads, and who carries**
+- [x] v1.299 **RC2 · Loads, and who carries** `[part: stone still takes 1 space in boats]`
   - **Loads for one trip** (Adam): a child **1**, an adult **3**, a mule **12**, a cart **36** (they were 3, 8 and 20).
   - **Boats** (Adam): a gozzo **24**, a tartana **72**, a leudo **144**, and **the same on every kind of trip**: routes,
     founding trips and outposts (they were 8, 20, 40 and 6, 12, 24). One table in data.

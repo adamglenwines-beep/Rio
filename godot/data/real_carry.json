@@ -42,5 +42,25 @@
    "lit_from": 0.88,
    "lit_to": 0.02
   }
+ },
+ "loads": {
+  "about": "RC2 (Adam): what one trip carries. child 1, adult 3, mule 12, cart 36 (were 3, 8, 20 and no child). Stone takes 2 spaces (live_fish.json space), so a child can never carry stone.",
+  "child": 1,
+  "person": 3,
+  "mule": 12,
+  "cart": 36
+ },
+ "boats": {
+  "about": "RC2 (Adam): one table for every kind of boat trip: routes (routes.json), founding voyages (boats.json) and outposts (outposts.json). They were 8, 20, 40 (routes, founding) and 6, 12, 24 (outposts). Claude's reading: stone takes 2 spaces in boats too (not yet: see PROGRESS).",
+  "gozzo": 24,
+  "tartana": 72,
+  "leudo": 144
+ },
+ "carriers": {
+  "about": "RC2 (Adam): every family is 2 adults and 2 children. On the boat leg the fisher and one child carry (Claude's pick: the other child helps the shopper). Rule for who goes: of the free carriers, the one who would leave fullest goes first; a carrier leaves part full only when nothing more is coming and no lighter carrier of the family could take it full. Nobody waits past dusk (Claude's pick).",
+  "boat_leg": [
+   "person",
+   "child"
+  ]
  }
 }

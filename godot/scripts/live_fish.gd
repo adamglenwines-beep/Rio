@@ -38,7 +38,10 @@ static func reset() -> void:
 static func load_of(carrier: String, good := "fish") -> int:
 	ready()
 	var room := int(cfg.loads.get(carrier, 3))
-	return maxi(1, room / maxi(1, int(cfg.space.get(good, cfg.space.get("default", 1)))))
+	var sp := maxi(1, int(cfg.space.get(good, cfg.space.get("default", 1))))
+	if RealCarry.on and room < sp:                           # RC2: a child (1) can never carry stone (2)
+		return 0
+	return maxi(1, room / sp)
 
 
 static func blank(day: int) -> Dictionary:
@@ -280,6 +283,9 @@ static func _step(T: Dictionary, t: float) -> void:
 			T.stuck[key] = str(cfg.words.no_way)
 			continue
 		T.stuck.erase(key)
+		if RealCarry.on:                                      # RC2: the fisher and a child; the fullest goes first
+			_boat_leg(T, L, key, t)
+			continue
 		var who := "p1:" + str(L.house)
 		if float(T.busy.get(who, 0.0)) > t:
 			continue
@@ -302,6 +308,43 @@ static func _step(T: Dictionary, t: float) -> void:
 				_take(T.larder[f], 1)
 				T.count.eaten = int(T.count.eaten) + 1
 				T.fed[f] = true
+
+
+## RC2: the boat leg with Real carrying: the family's carriers (data/real_carry.json carriers.boat_leg) take the catch from
+## the landing. Of the free carriers the one who would leave fullest goes first; a carrier leaves part full only when
+## nothing more is coming and no lighter carrier of the family (free or on its way back) could take what is left full.
+static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> void:
+	var kinds: Array = RealCarry.cfg.carriers.boat_leg
+	var more_coming := not bool(L.get("landed", false))
+	while held(T, key) > 0:
+		var n := held(T, key)
+		var best := ""
+		var best_n := 0
+		var best_kind := ""
+		for i in kinds.size():
+			var kind := str(kinds[i])
+			var who := "%s%d:%s" % ["c" if kind == "child" else "p", i + 1, str(L.house)]
+			if float(T.busy.get(who, 0.0)) > t:
+				continue
+			var room := load_of(kind)
+			var take := mini(room, n)
+			if take < room:                                      # part full: only if nothing more is coming and no lighter carrier could take it full
+				if more_coming:
+					continue
+				var lighter := false
+				for k2 in kinds:
+					if load_of(str(k2)) < room and load_of(str(k2)) <= n:
+						lighter = true
+				if lighter:
+					continue
+			if take > best_n:
+				best_n = take
+				best = who
+				best_kind = kind
+		if best == "":
+			return
+		var items := _take(T.places[key], best_n)
+		_send(T, items, key, str(L.to), float(L.eff), best_kind, best, t, {"at": L.at})
 
 
 ## The shopping as it was before the new time (one stall, fish).
