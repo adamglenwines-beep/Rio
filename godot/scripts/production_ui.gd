@@ -572,6 +572,8 @@ func refresh() -> void:
 		return
 	var ids := towns()
 	var keys := Records.keys(ids)
+	if RealCarry.on and keys.any(func(k): return Records.is_food(str(k))):
+		keys.push_front("food")                                # RC5: the generic food picture: every food added together
 	if good == "" or not keys.has(good):
 		good = "fish" if keys.has("fish") else (str(keys[0]) if not keys.is_empty() else "")
 	var sig := "%d|%s|%s|%d|%s|%s|%s" % [Records.today, str(ids), good, span, scope, str(keys), sort]
@@ -597,7 +599,10 @@ func refresh() -> void:
 	_clear(span_box)
 	var spans: Array = Records.cfg.spans
 	for i in spans.size():
-		_pick(span_box, str(spans[i].name), i == span, str(spans[i].tip), func():
+		var sn := str(spans[i].name)
+		if NewTime.on and int(spans[i].days) < 9999 and i < spans.size() - 1:   # a sunrise is a week: "1 week", "7 weeks", not two buttons that both say Week
+			sn = "%d week%s" % [int(spans[i].days), "" if int(spans[i].days) == 1 else "s"]
+		_pick(span_box, sn, i == span, str(spans[i].tip), func():
 			span = i
 			refresh())
 	_clear(sort_box)                                       # v1.170: the list by housing level or A to Z
@@ -616,6 +621,8 @@ func refresh() -> void:
 		head.text = "Production records are switched off (Test tools). Nothing is being written down."
 	var listed := keys.duplicate()
 	listed.sort_custom(func(a, b):
+		if (str(a) == "food") != (str(b) == "food"):            # all food first
+			return str(a) == "food"
 		if sort == "level" and level_of(str(a)) != level_of(str(b)):
 			return level_of(str(a)) < level_of(str(b))
 		return _title(str(a)).to_lower() < _title(str(b)).to_lower())
@@ -663,7 +670,7 @@ func refresh() -> void:
 	_fill_who(ids, days)
 	_fill_limits()
 	title_l.text = str(PW.title) % _title(good)
-	chain_button.visible = good != "coin" and chain != null
+	chain_button.visible = good != "coin" and good != "food" and chain != null
 	track_button.visible = Track.can(good)
 	track_button.text = str(Track.cfg.words.button_off if Track.good == good else Track.cfg.words.button)
 	chain_button.text = str(PW.open_chain) % Records.name_of(good).replace(" (placeholder)", "")
@@ -700,7 +707,7 @@ func refresh() -> void:
 		var sup := []
 		var eaten: Array = Records.series(ids, good, "eaten", days).values
 		var bought: Array = Records.series(ids, good, "bought", days).values
-		var KG: Dictionary = Trades.cfg.goods.get(good, {}) if Trades.cfg.goods.get(good, {}) is Dictionary else {}
+		var KG: Dictionary = {} if good == "food" else Trades.cfg.goods.get(good, {}) if Trades.cfg.goods.get(good, {}) is Dictionary else {}
 		for i in want.size():                                  # a kept good (salted fish, plain cloth) is sold from the stock in pieces
 			sup.append(float(bought[i]) * float(KG.get("serves", 1)) if bool(KG.get("kept", false)) else (float(got[i]) if stored else float(eaten[i]) + float(bought[i])))
 		var first_day := int(made.first) + from              # days before the demand was written down are left out
@@ -745,6 +752,8 @@ func refresh() -> void:
 	var verdict := "About even"
 	if avg_up > avg_down * 1.08 + 0.3:
 		verdict = "More comes in than is used: the stock grows" if stored else ("More is made than is used: the rest is lost each day" if Keeping.keeps(good) == 1 else "More is made than is used: the rest is kept until it spoils (%s)" % Keeping.words(good))
+		if good == "food":
+			verdict = "More is made than is used: what keeps is kept until it spoils"
 	elif avg_down > avg_up * 1.08 + 0.3:
 		verdict = "More is used than comes in: the stock is falling"
 	if n == 1:

@@ -34,6 +34,45 @@ static func toggle(key: String) -> String:
 	return good
 
 
+## RC5: does what is shown on the map take in this good? "food" (the generic food picture) shows every food at once.
+static func shows(key: String) -> bool:
+	return key != "" and (good == key or (good == "food" and Records.is_food(key)))
+
+
+## RC5: the goods shown now: one, or every food.
+static func shown() -> Array:
+	if good != "food":
+		return [good] if good != "" else []
+	Trades.ready()
+	return Trades.cfg.goods.keys().filter(func(g): return Records.is_food(str(g)))
+
+
+## RC5: several goods' marks as one set: one mark a place, its number the sum; red if any of them is.
+static func together(results: Array) -> Dictionary:
+	var by := {}
+	var out := {"marks": [], "lines": []}
+	for R in results:
+		out.lines.append_array(R.res.lines)
+		for m in R.res.marks:
+			var k := str((m.at as Vector2).snapped(Vector2.ONE))
+			var said: Array = (m.lines as Array).map(func(t): return "%s: %s" % [str(R.name).capitalize(), str(t)])
+			if not by.has(k):
+				by[k] = (m as Dictionary).duplicate()
+				by[k].lines = said
+				by[k]["places"] = [{"at": m.at, "lines": said}]
+				out.marks.append(by[k])
+				continue
+			var o: Dictionary = by[k]
+			o.n = int(o.n) + int(m.n)
+			o.red = bool(o.red) or bool(m.red)
+			o.stuck = bool(o.stuck) or bool(m.stuck)
+			(o.lines as Array).append_array(said)
+			for r in m.roles:
+				if not (r in o.roles):
+					o.roles.append(r)
+	return out
+
+
 static func stop() -> bool:
 	if good == "":
 		return false

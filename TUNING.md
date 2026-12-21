@@ -749,3 +749,24 @@ key to rename and where.
 | The goals of every town after the first (families, rewards) | `coin.json` | `goals_later` | 4 / 8 / 14 families; rewards 20 / 40 / 0 |
 | How near a named place a well must be to take its name | `towns.json` | `name_within` | 40 m |
 | Town names | `islands/capraia.json` | `sites.*.town_name` | Porto Vecchio, Cala del Ceppo |
+
+## Real carrying (v1.298 to v1.304; all in `data/real_carry.json`; with the switch off the old numbers count)
+| What it does | Key | Now | Was |
+|---|---|---|---|
+| A person's walk, metres a real second (seen and counted) | `speed.person` | 1.4 | drawn 0.7; counted 2400 effort a game hour (about 274 a second) |
+| A mule's, a cart's | `speed.mule`, `speed.cart` | 2.1, 2.45 | drawn 0.75, 0.875; counted 2600, 3000 an hour |
+| The day, real seconds; the share that is daylight | `day.seconds`, `day.night_from` | 720, 0.75 | 210, 0.88 |
+| Dawn, dusk | `day.dawn_hour`, `day.dusk_hour` | 6:00, 18:00 | 7:00, 18:12 |
+| Loads: child, adult, mule, cart | `loads` | 1, 3, 12, 36 | none, 3, 8, 20 |
+| Boats: gozzo, tartana, leudo | `boats` | 24, 72, 144 on every trip | routes and founding 8, 20, 40; outposts 6, 12, 24 |
+| Spaces stone takes in a boat | `live_fish.json` `space.stone` | 2 | 1 |
+| Wait for the next family (after the first 4) | `arrivals.by_day` | 3.43 times longer | 40 s at the plain pace |
+| Families with other food may buy fish from | `fish.others_from_hour` | 12:00 | 18:00 |
+| Fish spoils | `fish.spoil_hour` | 22:00 the day after landing | the end of that day |
+| Anchovy boats leave, share of the day | `fish.anchovy_boats.from` | 0.875 | 0.78 |
+| "Coming soon": how far ahead a carrier waits for a boat | `carriers.coming_soon_h` | 1 h | waiting rules of `live_fish.json` |
+| Before dusk anyone may leave part full | `carriers.last_call_h` | 0.75 h | none |
+| Water, sellers, store runs of other goods | `others` | 6:24 to 8:12 and 14:48 to 16:24; 6:06 to 17:30; 7:30 to 15:00; home by 18:30 | 7 to 9 and 16:30 to 18:30; 7:30 to 18:00; 8 to 16 |
+
+Catches, stall sizes and reach were **not** changed: at 1.4 m a second every sensibly laid out test town feeds everyone, and
+the badly laid out one shows its shortage (260 of 750 family-weeks fed).

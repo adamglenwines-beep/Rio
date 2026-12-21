@@ -27,7 +27,8 @@
  ],
  "names": {
   "fuel": "firewood",
-  "coin": "coin"
+  "coin": "coin",
+  "food": "all food"
  },
  "reasons": {
   "made": {

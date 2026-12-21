@@ -4949,3 +4949,14 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
   and carried a "low effort" setting into an unattended run. Now each unbuilt piece gets its three real tries.
 ### v1.303 · RC1 x10 step, RC2 stone in boats
 - x10 timed and kept (cloud, no drawing: 7.0 ms average, longest 23 ms). Stone 2 spaces in routes, founding, outposts.
+
+### v1.304 · RC2 to RC6 finished
+- Found on going back: (1) Real carrying had made every food live, not fish only; (2) the movers acted out the store house's
+  fish runs a second time (the mules with no number); (3) the one rule covered only the boat leg; (4) people other than the
+  fish carriers were out at night; (5) arrivals run on real seconds, so 3.4 times as many families came each sunrise, which
+  is why the fresh start failed. All mended; the tables are in godot/README.md v1.304 and the handoff.
+- The rules are event-driven now; the end of a sunrise is no slower than with the switch off (344 and 396 against 416 and 427 ms).
+- An independent reviewer read the whole change against the plan before publishing; it found five faults, all mended and
+  now played by `tools/rc_review_check.gd` and `--rc4card`: carriers of a store house leaving one at a time, a mule given on a
+  card not counting until the next sunrise, the clock jumping when the switch is pressed in mid-game, "Night: looks only"
+  starting the day at midnight, and x10 offered with the switch off. `tests/fleet_test.gd` still asked for a leudo (v1.249).

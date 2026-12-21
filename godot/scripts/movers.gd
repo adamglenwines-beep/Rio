@@ -97,12 +97,17 @@ static func _trip(kind: String, path: PackedVector2Array, start: float, stay: fl
 	var rest := secs(start + stay) - t0
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var least := float(cfg.get("least_stay", 6.0))            # v1.290: a way too long for the day at this pace is walked just fast enough to be home by dawn
+	var last := day_s
+	if RealCarry.on:                                          # RC3: home by home_by where the daylight allows; a longer way is walked into the night, never faster
+		last = day_s if RealCarry.night_looks_only else secs(float(RealCarry.cfg.others.home_by))
+		if rest + 2.0 * far / speed > last:
+			last = minf(day_s, rest + 2.0 * far / speed)
 	if 2.0 * far / speed > day_s - least:
 		speed = 2.0 * far / maxf(1.0, day_s - least)
 	var walk := 2.0 * far / speed
-	if t0 + rest + walk > day_s:                              # home before the next dawn: it leaves earlier, and if need be stays less
-		t0 = maxf(0.0, day_s - rest - walk)
-		rest = clampf(day_s - t0 - walk, 0.0, rest)
+	if t0 + rest + walk > last:                               # home before the next dawn: it leaves earlier, and if need be stays less
+		t0 = maxf(0.0, last - rest - walk)
+		rest = clampf(last - t0 - walk, 0.0, rest)
 	return {"kind": kind, "path": path, "cum": cum, "len": far, "start": t0, "stay": rest,
 		"speed": speed, "end": t0 + rest + walk}
 
@@ -153,6 +158,9 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 		var trips := clampi(int(ceil(float(dv.units) / float(cfg.per_trip.get(kind, 2)))), 1, int(cfg.most_trips))
 		for k in trips:
 			var tr := _trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell), 1.5 if kind != "cart" else 3.0)
+			if dv.has("good"):                                    # RC5: what it carries on the way out, so the map can show the number
+				tr["good"] = str(dv.good)
+				tr["n"] = int(dv.units) / trips + (1 if k < int(dv.units) % trips else 0)
 			tr["why"] = str(dv.get("why", "store"))             # v1.165: what the trip is for (store, site, boat, founding)
 			out.append(tr)
 		if out.size() > int(cfg.most_movers):

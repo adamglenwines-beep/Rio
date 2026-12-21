@@ -18,7 +18,7 @@ var _edge_mat: StandardMaterial3D
 func sync(delta: float) -> void:
 	_wait = maxf(0.0, _wait - delta)
 	var sig := "%s|%d|%d|%d|%d" % [Track.good, Track.version, field.track_tick, Records.today, _zoom_step()]   # L1c: and the zoom, a step at a time
-	if Track.good == "fish" and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
+	if Track.shows("fish") and Play.on and LiveFish.on():    # L5: live fish: the marks follow the fish, every five game minutes
 		sig += "|%d" % int(field.live_hour() * 12.0)
 	if sig == _sig:
 		return
@@ -39,7 +39,11 @@ func build() -> void:
 	var C: Dictionary = Track.cfg
 	_wait = float(C.redraw_s)
 	for tid in Towns.ids():
-		var res := Track.marks(field.track_facts(tid, Track.good))
+		var res: Dictionary
+		if Track.good == "food":                               # RC5: every food together
+			res = Track.together(Track.shown().map(func(g): return {"name": Records.name_of(str(g)), "res": Track.marks(field.track_facts(tid, str(g)))}))
+		else:
+			res = Track.marks(field.track_facts(tid, Track.good))
 		for m in res.marks:
 			m["town"] = tid
 		last.marks.append_array(res.marks)

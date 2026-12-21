@@ -233,7 +233,7 @@ func _top_bar() -> void:
 				b.custom_minimum_size = Vector2(float(cfg.icons.bar_short if bar_short(id) else cfg.icons.bar_item), 0)
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			if cfg.production.bar_goods.has(id):                # P2: a click opens the production screen at that good
-				b.pressed.connect(func(): production.open(str(cfg.production.bar_goods[id])))
+				b.pressed.connect(func(): production.open(bar_good(id)))
 			b.mouse_entered.connect(func():
 				_hover_id = id
 				_hover_t = 0.0)
@@ -1356,12 +1356,17 @@ func _bar_item(row: Control, id: String) -> Button:
 
 
 ## Plan T3: the good a bar item stands for when it is tracked on the map ("" = it cannot be).
+## The good a picture on the bar stands for. RC5: with Real carrying the generic food picture is all food (it was fish).
+static func bar_good(id: String) -> String:
+	return "food" if id == "food" and RealCarry.on else str(cfg.production.bar_goods.get(id, id))
+
+
 func track_key(id: String) -> String:
 	var key := ""
 	if id in TownBar.cfg.materials:
 		key = id
 	elif cfg.production.bar_goods.has(id):
-		key = str(cfg.production.bar_goods[id])
+		key = bar_good(id)
 	return key if Track.can(key) else ""
 
 
@@ -1405,7 +1410,10 @@ func _track_fill() -> void:
 	for c in track_pick.get_children():
 		track_pick.remove_child(c)
 		c.queue_free()
-	for key in Records.keys(Towns.ids()):
+	var pick_keys := Records.keys(Towns.ids())
+	if RealCarry.on and pick_keys.any(func(k): return Records.is_food(str(k))):
+		pick_keys.push_front("food")                           # RC5: all food at once
+	for key in pick_keys:
 		var k := str(key)
 		if not Track.can(k):
 			continue
@@ -1560,7 +1568,7 @@ func _bar_click(id: String) -> void:
 	elif id in TownBar.cfg.materials or id == "coin" or cfg.production.bar_goods.has(id):
 		hover_panel.visible = false
 		_hover_id = ""
-		production.open(str(cfg.production.bar_goods.get(id, id)))
+		production.open((bar_good(id) if cfg.production.bar_goods.has(id) else id))
 		return
 	if places.is_empty():
 		return
@@ -1583,14 +1591,14 @@ func bar_lines(id: String) -> Array:
 	if id == "food" and bool(TownBar.cfg.get("food_cols", 0)):   # live goods L1b: the short food panel
 		var fl: Array = field.food_panel_lines(Towns.active if Play.on else 0)
 		if cfg.production.bar_goods.has(id):
-			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": str(cfg.production.bar_goods[id])})
+			fl.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
 			fl.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 		return fl
 	if id in ["approval"] + Array(cfg.needs):               # these keep their words from before v1.201
 		var out := [{"text": detail(id), "kind": "text"}]
 		if cfg.production.bar_goods.has(id):
-			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": str(cfg.production.bar_goods[id])})
+			out.append({"text": str(TownBar.cfg.words.to_production), "kind": "quiet", "open": bar_good(id)})
 		if track_key(id) != "":
 			out.append({"text": str(Track.cfg.words.bar_tip), "kind": "quiet"})
 		return out

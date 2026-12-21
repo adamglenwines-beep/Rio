@@ -549,17 +549,28 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
-## Real carrying (Adam 21 Dec 2026; built from v1.298, on by default)
-One switch for the run (Test tools "Real carrying", `--norealcarry`; numbers in `data/real_carry.json`). It does not add a
-second set of rules: it puts its numbers into the clock (`coin.json` day), the new time below (which it switches on) and
-the drawn people (`movers.json`), so what is seen and what is counted are the same thing.
-- **One walking speed:** 1.4 metres a real second at x1, by day and night, adults and children alike; mules 2.1, carts 2.45.
-- **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00) and 3 of night (the clock runs three times faster at night).
-- **A sunrise is a week; four sunrises are a month, and a month is a season** (the top bar names it). Nothing else
-  changes with the season yet.
-- **Night is real but short:** no new trip starts after dusk; a trip under way finishes. "Night: looks only" lets work
-  go on round the clock. Anchovy boats leave halfway through the night. Fish spoils at 22:00 on the day after it was landed.
-- **Fish only** is carried live in this run; every other good stays on the daily sum for now.
+## Real carrying (Adam 21 Dec 2026; built v1.298 to v1.304, on by default)
+One switch for the run (Test tools "Real carrying", `--norealcarry`; numbers in `data/real_carry.json`). It is not a second
+set of rules: it puts its numbers into the clock, the new time (which it switches on), live fish and the drawn people, so
+what is seen and what is counted are the same thing. Off = v1.297.
+- **One walking speed:** 1.4 metres a real second at x1, day and night, adults and children alike; mules 2.1, carts 2.45.
+- **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00), 3 of night. Families arrive as often for each sunrise as before
+  (the wait grew with the day), the first four at the old quick pace. Speeds x1, x4, x10.
+- **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
+- **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
+  "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
+- **Loads:** child 1, adult 3, mule 12, cart 36; gozzo 24, tartana 72, leudo 144 on every kind of trip. Stone takes 2 spaces.
+- **Who carries:** the fisher and a child, or the mule given to the fishing house; from the store house its own mules, else the
+  town's porters, else a cart where there are no steps. Never a mule from a stall to a home. *The free carrier who would leave
+  fullest goes first; one leaves part full only when nothing more is coming.* (`LiveFish._who`: nothing in it is about fish.)
+- **The player chooses** where a fishing house delivers (store house, dockhouse, fish stall), which stalls a store house
+  supplies, and which leg a mule works (by locking it to that house).
+- **How fish joins the other goods:** only fish is carried live (`live_foods`). Every other food, and stone, wood, cloth and
+  the rest, stay on the daily sum, worked out once a sunrise. A family is fed if it ate fish from its larder *or* the daily sum
+  gave it another food; the families with nothing else are served fish first, the others from noon. To make another good
+  live, add it to `live_foods`.
+- **On the map:** each carrier is a walking figure with the number it holds while its good is shown; click it for its card.
+  No white 0; a red 0 means something is wrong. Tracking stops at the point of sale. The food picture shows every food at once.
 
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
 Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:

@@ -265,7 +265,12 @@ static func series(tids: Array, key: String, field: String, span: int) -> Dictio
 	var first := maxi(maxi(1, oldest), newest - span + 1)     # not before the oldest of these towns' first days
 	for tid in tids:
 		for e in days.get(tid, []):
-			if int(e.day) < first or not e.goods.has(key):
+			if int(e.day) < first:
+				continue
+			if key == "food":                                  # RC5: every food added together
+				by_day[int(e.day)] = float(by_day.get(int(e.day), 0.0)) + _food_sum(e, field)
+				continue
+			if not e.goods.has(key):
 				continue
 			var v := float(e.goods[key][field]) if e.goods[key].has(field) else float((e.goods[key].get("by", {}) as Dictionary).get(field, 0))   # a side, or one reason (issue 19)
 			by_day[int(e.day)] = float(by_day.get(int(e.day), 0.0)) + v
@@ -276,15 +281,40 @@ static func series(tids: Array, key: String, field: String, span: int) -> Dictio
 	return {"first": first, "values": values}
 
 
+## RC5: one side of a day's entry over every food. What was made, eaten and bought is added up (pieces of a kept food
+## as the families they feed); the families that want food, and those that got some, are counted once, not once a food.
+static func _food_sum(e: Dictionary, field: String) -> float:
+	var sum := 0.0
+	for g in e.goods:
+		if not is_food(str(g)):
+			continue
+		var E: Dictionary = e.goods[g]
+		var v := float(E[field]) if E.has(field) else float((E.get("by", {}) as Dictionary).get(field, 0))
+		if field in ["wanted", "got"]:
+			sum = maxf(sum, v)
+		else:
+			var G: Dictionary = Trades.cfg.goods[g]
+			sum += v * (float(G.get("serves", 1)) if field == "bought" and bool(G.get("kept", false)) else 1.0)
+	return sum
+
+
+## RC5: is this record's key the good asked about ("food" = any food)?
+static func _same(key: String, want: String) -> bool:
+	return key == want or (want == "food" and is_food(key))
+
+
 ## The latest entry's breakdown for a key over these towns: {reason: n}.
 static func latest_by(tids: Array, key: String) -> Dictionary:
 	var out := {}
 	for tid in tids:
 		var list: Array = days.get(tid, [])
-		if list.is_empty() or not list[-1].goods.has(key):
+		if list.is_empty():
 			continue
-		for r in list[-1].goods[key].by:
-			out[r] = int(out.get(r, 0)) + int(list[-1].goods[key].by[r])
+		for g in list[-1].goods:
+			if not _same(str(g), key):
+				continue
+			for r in list[-1].goods[g].by:
+				out[r] = int(out.get(r, 0)) + int(list[-1].goods[g].by[r])
 	return out
 
 
@@ -312,7 +342,7 @@ static func latest_who(tids: Array, key: String, side: String) -> Array:
 		if list.is_empty():
 			continue
 		for m in list[-1].get(side, []):
-			if str(m.key) != key:
+			if not _same(str(m.key), key):
 				continue
 			var gk := "%d|%s" % [int(tid), str(m.job)]
 			if not groups.has(gk):
@@ -342,7 +372,7 @@ static func latest_who(tids: Array, key: String, side: String) -> Array:
 static func latest_idle_for(tids: Array, key: String) -> Array:
 	var out := []
 	for w in latest_idle(tids):
-		if str(w.get("key", w.get("good", ""))) == key or str(w.get("input", "")) == key:
+		if _same(str(w.get("key", w.get("good", ""))), key) or str(w.get("input", "")) == key:
 			out.append(w)
 	return out
 

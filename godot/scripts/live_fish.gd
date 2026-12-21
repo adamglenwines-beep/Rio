@@ -61,10 +61,11 @@ static func blank(day: int) -> Dictionary:
 static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	ready()
 	T.day = day
-	T.hour = 0.0
+	T.hour = float(Coin.cfg.day.dawn_hour) if RealCarry.on else 0.0   # RC3: the live day starts at dawn, not at midnight: nothing may set out before it
 	T.shopped = {}
 	T.ate = {}
 	T.erase("spoil_checked")
+	T["changed"] = true
 	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
 		for ld in T.loads:
 			if str(ld.get("who", "")) == "shopper":
@@ -129,6 +130,7 @@ static func set_plan(T: Dictionary, plan: Dictionary) -> void:
 		if bool(L.get("landed", false)):
 			landed[str(L.house)] = true
 	T.plan = plan.duplicate(true)
+	T["changed"] = true
 	for L in T.plan.get("landings", []):
 		if landed.has(str(L.house)):
 			L["landed"] = true
@@ -168,6 +170,8 @@ static func aboard(L: Dictionary, t: float) -> int:
 
 
 static func _put(T: Dictionary, key: String, items: Array) -> void:
+	if key.begins_with("stall:"):
+		T["shop"] = true
 	var list: Array = T.places.get(key, [])
 	for b in items:
 		if int(b[0]) > 0:
@@ -232,6 +236,9 @@ static func _hours(eff: float, who: String, t := -1.0) -> float:
 ## Move the town's day on to `hour` (0 to 24), in fixed steps.
 static func advance(T: Dictionary, hour: float) -> void:
 	ready()
+	if RealCarry.on:
+		_advance_events(T, hour)
+		return
 	var per_h := int(round(1.0 / float(cfg.step_h)))             # steps an hour, counted whole so nothing drifts
 	var want := int(floor(hour * per_h + 0.0001))
 	var done := int(round(float(T.hour) * per_h))
@@ -239,6 +246,54 @@ static func advance(T: Dictionary, hour: float) -> void:
 		done += 1
 		T.hour = float(done) / float(per_h)
 		_step(T, float(T.hour))
+
+
+## RC3: the rules run only when something happens (goods arrive, a boat lands, a carrier is free again, an hour the rules
+## know of strikes, or the plan changed), at the very moment it does: not every few minutes. Between events nothing runs.
+static func _advance_events(T: Dictionary, hour: float) -> void:
+	if bool(T.get("changed", true)) and float(T.hour) <= hour:   # a new day or a new plan: look at once
+		T["changed"] = false
+		T["shop"] = true
+		_step(T, float(T.hour))
+		T["next"] = _next_event(T, float(T.hour))
+	var guard := 0
+	while float(T.get("next", INF)) <= hour and guard < 20000:
+		guard += 1
+		T.hour = float(T.next)
+		for gate in [float(Coin.cfg.day.dawn_hour), float(RealCarry.cfg.fish.others_from_hour)]:
+			if absf(float(T.hour) - gate) < 0.0001:
+				T["shop"] = true
+		_step(T, float(T.hour))
+		T["next"] = _next_event(T, float(T.hour))
+	T.hour = maxf(float(T.hour), hour)
+
+
+## RC3: the next moment after `t` at which anything can change.
+static func _next_event(T: Dictionary, t: float) -> float:
+	var e := INF
+	var after := t + 0.00001
+	for ld in T.loads:
+		if float(ld.arrive) > after:
+			e = minf(e, float(ld.arrive))
+		else:
+			e = minf(e, t + 0.001)                             # (never left behind)
+	for k in T.busy:
+		if float(T.busy[k]) > after:
+			e = minf(e, float(T.busy[k]))
+	var soon := float(RealCarry.cfg.carriers.coming_soon_h)
+	for L in T.get("plan", {}).get("landings", []):
+		if bool(L.get("landed", false)):
+			continue
+		var h := float(L.hour) + float(L.get("row", 0.0))
+		for x in [h, h - soon]:
+			if x > after:
+				e = minf(e, x)
+	var D: Dictionary = Coin.cfg.day
+	var dusk := float(D.dusk_hour)
+	for x in [float(D.dawn_hour), float(RealCarry.cfg.fish.others_from_hour), dusk - float(RealCarry.cfg.carriers.last_call_h), dusk, float(RealCarry.cfg.fish.spoil_hour)]:
+		if x > after:
+			e = minf(e, x)
+	return e
 
 
 static func _step(T: Dictionary, t: float) -> void:
@@ -308,7 +363,11 @@ static func _step(T: Dictionary, t: float) -> void:
 		else:
 			_store_runs(T, t)
 	# 5. person 2 of each family walks to its stall and back with one crate, once a day, when the larder has room
-	if NewTime.on:
+	if RealCarry.on:                                          # RC3: looked at again only when fish has reached a stall, at dawn, at noon, or with a new plan
+		if bool(T.get("shop", true)) and day_time(t):
+			T["shop"] = false
+			_shop_new(T, P, t)
+	elif NewTime.on:
 		_shop_new(T, P, t)
 	else:
 		_shop_old(T, P, t)
@@ -367,10 +426,24 @@ static func _boat_leg(T: Dictionary, L: Dictionary, key: String, t: float) -> vo
 ## RC2, RC4: store houses send on to the stalls they supply by the same rule: the mules given to the store house, else
 ## the town's porters; a town's carts too where the lane has no steps. The stall in most need first.
 static func _store_legs(T: Dictionary, t: float) -> void:
+	while _store_pass(T, t):                                  # everyone who may go goes now, not one an event; each trip leaves less behind, so it ends
+		pass
+
+
+## One look along the links: whoever goes is sent. Returns whether anybody was.
+static func _store_pass(T: Dictionary, t: float) -> bool:
+	var sent := false
 	var P: Dictionary = T.plan
 	var C: Dictionary = P.get("carriers", {})
-	var links: Array = (P.get("links", []) as Array).duplicate()
-	links.sort_custom(func(a, b): return held(T, str(a.to)) - _waiters(T, str(a.to)) < held(T, str(b.to)) - _waiters(T, str(b.to)))
+	var links: Array = (P.get("links", []) as Array).filter(func(l): return held(T, str(l.from)) > 0)   # nothing in a store house: nothing to send
+	if links.is_empty():
+		return false
+	if links.size() > 1:
+		var need := {}                                         # how short each stall is, worked out once
+		for l in links:
+			if not need.has(str(l.to)):
+				need[str(l.to)] = held(T, str(l.to)) - _waiters(T, str(l.to))
+		links.sort_custom(func(a, b): return int(need[str(a.to)]) < int(need[str(b.to)]))
 	var soon := t + float(RealCarry.cfg.carriers.coming_soon_h)
 	for li in links:
 		var from := str(li.from)
@@ -402,7 +475,11 @@ static func _store_legs(T: Dictionary, t: float) -> void:
 		for g in goods:
 			if _sum(items) < int(c.room):
 				items.append_array(_take(T.places[from], int(c.room) - _sum(items), str(g)))
+		if items.is_empty():
+			continue
 		_send(T, items, from, str(li.to), float(li.eff), str(c.kind), str(c.id), t)
+		sent = true
+	return sent
 
 
 ## The shopping as it was before the new time (one stall, fish).
@@ -828,3 +905,9 @@ static func from_save(d) -> void:
 				deliver = (d[k] as Dictionary).duplicate()
 				continue
 			towns[int(k)] = d[k]
+
+
+## RC1: a switch was pressed: every town looks at once again at who may go.
+static func look_again() -> void:
+	for tid in towns:
+		towns[tid]["changed"] = true

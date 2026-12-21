@@ -143,7 +143,7 @@ func _process(_delta: float) -> void:
 		_ways = {}
 		if RealCarry.on:
 			_paths = {}
-	var numbers := Track.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))
+	var numbers := Track.on() and (Track.shows("fish") or (NewTime.on and NewTime.foods().any(func(g): return Track.shows(str(g)))))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -156,6 +156,12 @@ func _process(_delta: float) -> void:
 		boats = []
 		picks = []
 		return
+	if _seen_version != Track.version:                         # another good is shown: the badges' pictures are made again
+		_seen_version = Track.version
+		for k in _nodes:
+			_nodes[k].root.queue_free()
+		_nodes = {}
+	carriers = []
 	var hour := field.live_hour()
 	var cam := get_viewport().get_camera_3d()
 	var seen := {}
@@ -167,7 +173,7 @@ func _process(_delta: float) -> void:
 			if RealCarry.on:                                    # RC3: every carrier is seen; the number is of the good shown on the map
 				n = 0
 				for b in ld.get("items", []):
-					if numbers and LiveFish.food_of(b) == Track.good:
+					if numbers and Track.shows(LiveFish.food_of(b)):
 						n += int(b[0])
 			elif NewTime.on:                                    # T5: only the crates of the food shown
 				n = 0
@@ -186,6 +192,7 @@ func _process(_delta: float) -> void:
 			var itm := {"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to), "carrier": str(ld.get("carrier", ld.id))}
 			if w.has("w"):
 				itm["w"] = w.w
+				carriers.append({"tid": tid, "carrier": str(itm.carrier), "ld": ld, "back": false, "at": Vector3(w.at.x, float(w.w.y), w.at.y)})
 			items.append(itm)
 	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
 		for tid in LiveFish.towns:
@@ -193,6 +200,8 @@ func _process(_delta: float) -> void:
 			for r in TR.get("returns", []):
 				var wr := where_load(r, TR, hour)
 				if not wr.is_empty() and float(r.left) <= hour:
+					if wr.has("w"):
+						carriers.append({"tid": tid, "carrier": str(r.carrier), "ld": r, "back": true, "at": Vector3(wr.at.x, float(wr.w.y), wr.at.y)})
 					items.append({"w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
@@ -231,7 +240,9 @@ func _process(_delta: float) -> void:
 		for tid in LiveFish.towns:
 			var TL: Dictionary = LiveFish.towns[tid]
 			for L in TL.get("plan", {}).get("landings", []):
-				var nl := LiveFish.held_food(TL, "land:" + str(L.house), Track.good) if NewTime.on else LiveFish.held(TL, "land:" + str(L.house))
+				var nl := 0
+				for b in TL.get("places", {}).get("land:" + str(L.house), []):
+					nl += int(b[0]) if Track.shows(LiveFish.food_of(b)) else 0
 				if nl > 0:
 					joined.append({"ids": ["land%s:%s" % [str(tid), str(L.house)]], "at": L.at, "n": nl, "who": "landing", "to": ""})
 	var max_b := int(cfg.get("max_badges", 40))
@@ -255,8 +266,13 @@ func _process(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
-	boats = field.boats_catch(Track.good) if (numbers if RealCarry.on else live_good) else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
-	picks = field.gather_now(Track.good)                      # v1.281: and what each picker has, at the trees and on the walk home
+	boats = field.boats_catch("fish" if RealCarry.on else Track.good) if (numbers if RealCarry.on else live_good) else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
+	picks = []
+	for rn in field.runs_now():                               # RC5: the other goods' carriers can be clicked too
+		carriers.append({"tid": -1, "carrier": str(rn.id), "ld": rn, "back": false, "at": rn.at3, "run": rn})
+	for g in Track.shown():
+		picks.append_array(field.gather_now(str(g)))
+		picks.append_array(field.runs_now(str(g)))            # RC5: and the acted-out store runs of the goods still on the daily sum
 	for b in boats + picks:
 		var bk := str(b.id)
 		seen[bk] = true
@@ -269,6 +285,7 @@ func _process(_delta: float) -> void:
 		var bt := str(int(b.n))
 		if bnode.label.text != bt:
 			bnode.label.text = bt
+	field._carrier_card()
 	for k in _nodes.keys():
 		if not seen.has(k):
 			_nodes[k].root.queue_free()
@@ -309,6 +326,41 @@ func _make(who: String) -> Dictionary:
 	lb.offset = Vector2(box_x, 0)
 	badge.add_child(lb)
 	return {"root": root, "badge": badge, "label": lb, "box": box}
+
+
+var _seen_version := -1
+var carriers := []                     # RC5: the carriers out now, for a click: [{"tid", "carrier", "ld", "back", "at": Vector3}]
+
+
+## RC5: the carrier under the mouse (its figure, or the number riding over it), or {}.
+func carrier_under(pos: Vector2, cam: Camera3D) -> Dictionary:
+	var best := {}
+	var bd := float(RealCarry.cfg.card.click_px)
+	for c in carriers:
+		var p: Vector3 = c.at
+		if cam == null or cam.is_position_behind(p):
+			continue
+		var feet := cam.unproject_position(p)
+		var head := cam.unproject_position(p + Vector3(0, 1.8, 0))
+		var d := Geometry2D.get_closest_point_to_segment(pos, feet, head).distance_to(pos)
+		if d < bd and field.house_between(p + Vector3(0, 0.9, 0)):   # hidden behind a house: only its number, which shows over the roof, can be clicked
+			d = INF
+		if Track.good != "":
+			var up := cam.unproject_position(p + Vector3(0, float(cfg.badge_above), 0)) - pos
+			if absf(up.y) < bd and absf(up.x) < bd * 2.2:
+				d = minf(d, bd * 0.9)
+		if d < bd:
+			bd = d
+			best = c
+	return best
+
+
+## The carrier of this town with this name, if it is out now (it keeps its name there and back).
+func carrier_named(tid: int, who: String) -> Dictionary:
+	for c in carriers:
+		if int(c.tid) == tid and str(c.carrier) == who:
+			return c
+	return {}
 
 
 var _sig_ways := ""

@@ -4961,6 +4961,50 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.304 · Real carrying, finished: fish only, mules on a leg, a card for each carrier (RC2 to RC6)
+Mended, in what v1.298 to v1.303 had wrong:
+- **Fish only.** Real carrying had switched every food to live crates; Adam asked for fish only. Now fish alone is live
+  (`real_carry.json` live_foods); lemons, shellfish, bread, anchovies, tuna and salted fish are on the daily sum as in
+  v1.297, and a family fed by them is not called hungry.
+- **One trip, one figure.** The movers also acted out the daily sum's fish runs from the store house: a second copy, and
+  the mules Adam saw with no number. They no longer carry fish. The live carriers are now the game's own walking people,
+  mules and carts, not plain blocks; the walk back empty-handed is seen.
+- **One rule for who goes, on every leg** (`LiveFish._who`): family, porters, mules, carts. It had covered the boat only.
+- **Everyone is home at night:** water, sellers and store runs had hours for the old dusk. At 02:00 nobody is out; the
+  last of the other trips is home at 20:11.
+New:
+- **RC4, a mule on a leg:** a mule locked to a fishing house carries the catch (the family does not); one locked to a
+  store house carries its runs to the stalls; otherwise the family and the porters. Never from a stall to a home. A
+  store house sends fish to every stall in reach that its card leaves on, also when it is only the player's choice. The
+  dockhouse counts as a drop-off. A town's carts take a store leg where the lane has no steps, by the same rule.
+- **RC5:** click a carrier (or its number) for a small card that walks with it ("The fishing family's mule. Carrying 5 of
+  12 (fish). From: the boat. To: the store house"); one hidden behind a house is not clicked through the house.
+  Right-click the bar's food picture, or Map layers "All food": every food at once, one number a place; the fish picture
+  still means fish. Production has "All food": the foods' supply added up against the families that want food (counted
+  once, not once a food). The fish left at a landing has its number, and so have the acted-out runs of other goods.
+- **RC3:** the rules run only when something happens, at that moment (`_advance_events`), not every five game minutes.
+- **RC6, balance:** families arrive on a clock of real seconds, so the 12 minute day brought 3.4 times as many a
+  sunrise. After the first four, the wait is now longer by the same 3.4 (`arrivals.by_day`).
+- **From an independent review before publishing:** free carriers leave together (the second used to stand idle until the first
+  arrived); a mule given or a stall switched on a card counts at once, not at the next sunrise; the switch in mid-game keeps
+  the hour; "Night: looks only" no longer starts the day at midnight, and now holds for everyone, not only the fish carriers;
+  dock and trading-post runs show numbers and can be clicked too; x10 is offered only with Real carrying on.
+**Checks** (all with Real carrying on unless said):
+
+| what | result |
+|---|---|
+| fresh start | **PASS**, 92 of 92 steps in 113 days (it failed in v1.298 to v1.303); off: PASS, the same milestones and coin as before |
+| three test towns, 30 sunrises (`tools/t_towns.gd`) | small 600 of 600, big 1800 of 1800, hilly 900 of 900 fed, nothing spoiled; the badly laid out town 260 of 750 (the old rules hid it: 750) |
+| three-town game, 30 sunrises (`--l6test=three`) | 97 of 99 families fed (daily sum 99), 0 spoiled, every fish counted; the two are last in line where the catch just equals the need |
+| first fish at a stall (`--rc4test`) | by the store house 13:23, with mules 12:59; straight to the stall 10:35, with mules 10:19 |
+| end of a sunrise, same save, in turns | on **344 and 396 ms**, off 416 and 427 (v1.302: on 412, off 308; the machine was busier this time) |
+| the card and its choices (`--rc4card`), the map and graph by real clicks (`--rc5test`, `--rc5graph`) | PASS |
+| one landing and 02:00 (`--rc3shots`) | PASS |
+| the faults an independent review found, played again (`tools/rc_review_check.gd`) | PASS |
+| the project's rule tests | all pass but `sea_sets_test`, which fails the same way at v1.297 |
+
+Pictures: `docs/progress/rc/`.
+
 ## v1.303 · A x10 speed step, and stone takes 2 spaces in boats (22 Dec 2026; RC1 and RC2, finished)
 - **Speed "fastest" (x10)**: the "Families arrive" button now steps slow (x1), fast (x4), fastest (x10), paused
   (`play.json` arrivals.speeds, `growth.json` speeds and speed_order). Timed first (`--pdload=late --speedsteps`, the

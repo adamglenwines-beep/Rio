@@ -80,6 +80,15 @@ func _run(kind: String, pier_extra: float) -> Dictionary:
 	for i in P.landings.size():
 		if not P.landings[i].has("good"):
 			P.landings[i].hour = h_from + (h_to - h_from) * float(i) / maxf(1.0, P.landings.size() - 1.0)
+	if RealCarry.on:                                          # RC4: the town's mules are given to its store houses, one each in turn; the rest is the porters'
+		var stores: Array = P.places.filter(func(p): return str(p).begins_with("store"))
+		var given := {}
+		for i in (int(P.carriers.get("mule", 0)) if not stores.is_empty() else 0):
+			var st: String = stores[i % stores.size()]
+			given[st] = int(given.get(st, 0)) + 1
+		for li in P.links:
+			li["mules"] = int(given.get(str(li.from), 0))
+			li["goods"] = ["fish"]
 	var T := LiveFish.blank(1)
 	var fams: int = P.shoppers.size() + P.landings.size()
 	var r := {"fed": 0, "spare": 0, "hungry": 0, "spoiled": 0, "first_stall": [], "most_loads": 0, "trips": {}, "days": 30, "families": fams}
@@ -144,12 +153,12 @@ func _run(kind: String, pier_extra: float) -> Dictionary:
 
 
 func _init():
-	NewTime.ready()
+	RealCarry.apply()                                         # Real carrying as its data and flags say (--norealcarry: the towns as they were)
 	if "--newtime" in OS.get_cmdline_user_args():
 		NewTime.on = true
 	print("| town | families | fed (of family-days) | eating the spare | hungry | spoiled | first crate on a stall | trips a carrier a day | most loads out | ms a day | every crate counted |")
 	print("|---|---|---|---|---|---|---|---|---|---|---|")
-	for kind in ["small", "big", "hilly", "bad"] + (["mixed"] if NewTime.on else []):
+	for kind in ["small", "big", "hilly", "bad"] + (["mixed"] if NewTime.all_live() else []):
 		for extra in ([0.0, 60.0] if kind != "bad" else [0.0]):
 			var r := _run(kind, extra)
 			var fs: Array = r.first_stall

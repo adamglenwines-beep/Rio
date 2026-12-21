@@ -12,7 +12,8 @@
   "fibre": "fibre_gatherer",
   "salted_fish": "salted_fish",
   "clay": "quarry",
-  "anchovies": "anchovy"
+  "anchovies": "anchovy",
+  "food": "food"
  },
  "merge_m": 14.0,
  "above": 11.0,

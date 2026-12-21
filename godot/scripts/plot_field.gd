@@ -973,6 +973,101 @@ func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
 		root.add_child(smi)
 
 
+## RC5: the card of a carrier: who it is, "carrying 1 of 1", from where and to where. It stays beside the carrier as it
+## walks, changes when it turns for home, and closes when it is back.
+var carrier_open := {}                       # {"tid", "carrier"} while such a card is open
+var _carrier_said := ""
+func open_carrier(tid: int, who: String) -> void:
+	carrier_open = {"tid": tid, "carrier": who}
+	_carrier_said = ""
+	_carrier_card()
+
+
+func _carrier_card() -> void:
+	if carrier_open.is_empty() or picker == null or live_view == null:
+		return
+	var c: Dictionary = live_view.carrier_named(int(carrier_open.tid), str(carrier_open.carrier))
+	if c.is_empty() or (_carrier_said != "" and not picker.visible):   # it is home, or the player closed the card
+		if picker.visible and _carrier_said != "":
+			picker.visible = false
+			popup_at = null
+		carrier_open = {}
+		return
+	popup_at = (c.at as Vector3) + Vector3(0, 1.0, 0)
+	popup_half = 1.0
+	var lines := carrier_lines(c)
+	var said := "\n".join(lines)
+	if said == _carrier_said:
+		return
+	_carrier_said = said
+	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))
+	picker_box.custom_minimum_size.x = 0
+	_card_for = ""
+	for ch in picker_box.get_children():
+		picker_box.remove_child(ch)
+		ch.queue_free()
+	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	picker.grow_horizontal = Control.GROW_DIRECTION_END
+	picker.grow_vertical = Control.GROW_DIRECTION_END
+	for i in lines.size():
+		var lb := GameUI.style_label(Label.new(), "heading" if i == 0 else "text")
+		lb.name = "Carrier%d" % i
+		lb.text = lines[i]
+		picker_box.add_child(lb)
+	picker.reset_size()
+	picker.visible = true
+
+
+## The words of a carrier's card.
+func carrier_lines(c: Dictionary) -> PackedStringArray:
+	var W: Dictionary = RealCarry.cfg.card
+	if c.has("run"):                                          # one of the other goods, on the daily sum
+		var R: Dictionary = c.run
+		return PackedStringArray([str(W.who[{"mule": "town_mule", "cart": "cart"}.get(str(R.kind), "porter")]),
+			str(W.holding).replace("{n}", str(int(R.n))).replace("{room}", str(maxi(int(R.room), int(R.n)))).replace("{good}", Records.name_of(str(R.good))),
+			str(W.from).replace("{place}", _place_name(R.from)), str(W.to).replace("{place}", _place_name(R.to))])
+	var ld: Dictionary = c.ld
+	var id := str(c.carrier)
+	var who := str(ld.who)
+	var key := "porter"
+	if who == "shopper":
+		key = "shopper"
+	elif who == "child":
+		key = "child"
+	elif who == "cart":
+		key = "cart"
+	elif who == "mule":
+		key = "store_mule" if id.begins_with("mule:") else "boat_mule"
+	elif id.begins_with("p1:"):
+		key = "fisher"
+	var out := PackedStringArray([str(W.who[key])])
+	var n := int(ld.get("n", 0))
+	var room := LiveFish.load_of("person" if who == "shopper" else who)
+	if n > 0:
+		var g := LiveFish.food_of(ld.items[0]) if not (ld.get("items", []) as Array).is_empty() else "fish"
+		if who == "shopper":
+			room = n                                             # a shopper goes for one crate: 1 of 1
+		out.append(str(W.holding).replace("{n}", str(n)).replace("{room}", str(room)).replace("{good}", Records.name_of(g)))
+	else:
+		out.append(str(W.empty_cart if who == "cart" else W.empty))
+	if who == "shopper" and n <= 0:
+		out.append(str(W.market))
+	elif bool(c.back):
+		out.append(str(W.back))
+	out.append(str(W.from).replace("{place}", _carry_place(str(ld.from), int(c.tid))))
+	out.append(str(W.to).replace("{place}", _carry_place(str(ld.to), int(c.tid))))
+	return out
+
+
+func _carry_place(key: String, _tid: int) -> String:
+	if key.begins_with("land:"):
+		return str(RealCarry.cfg.card.landing)
+	if key.begins_with("home:"):
+		return str(RealCarry.cfg.card.home)
+	var i := int(key.get_slice(":", 1))
+	return "the " + str(Households.cfg.services[str(services[i].kind)].name).to_lower() if i >= 0 and i < services.size() else "a building"
+
+
 ## RC4: can a cart go from a to b: a lane all the way with no steps on it?
 var _cart_ways := {}
 var _cart_ways_sig := ""
@@ -1394,12 +1489,14 @@ func mule_lock_row(parent: Control, tid: int, key: String, again: Callable) -> v
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var less: Button = GameUI.style_button(_button(row, " - ", "Free one mule: it roams to any job again.", func():
 		Carrying.lock(Towns.book(tid), key, -1, town_mules(tid))
+		_live_sig = ""                                         # RC4: the live carriers hear of it now, not at the next sunrise
 		refresh(false)
 		again.call()))
 	less.name = "MuleLess"
 	less.disabled = here <= 0
 	var more: Button = GameUI.style_button(_button(row, " + ", "Lock one mule to this building: it carries only goods going into or out of here, even when it has nothing to do.", func():
 		Carrying.lock(Towns.book(tid), key, 1, town_mules(tid))
+		_live_sig = ""
 		refresh(false)
 		again.call()))
 	more.name = "MuleMore"
@@ -10506,6 +10603,26 @@ func gatherers(tid: int) -> Array:
 	return out
 
 
+## RC5: the acted-out runs of the goods on the daily sum (store house to stall, dock and trading post) that hold something
+## now, on their way out: [{"id", "at", "n", "good", "kind", "at3", "from", "to", "room"}]. "" = every good.
+func runs_now(good := "") -> Array:
+	var out := []
+	if movers == null or not MoversView.on or not RealCarry.on:
+		return out
+	var now := Coin.clock
+	var k := 0
+	for t in movers.trips:
+		k += 1
+		if now < float(t.start) or now > float(t.end) or int(t.get("n", 0)) <= 0 or not (str(t.get("why", "")) in ["store", "boat"]) or (good != "" and str(t.good) != good):
+			continue
+		var w := Movers.where(t, now)
+		if bool(w.seen) and not bool(w.back) and not bool(w.still):
+			var p: PackedVector2Array = t.path
+			out.append({"id": "run:%d:%s" % [k, str(t.good)], "at": w.at, "n": int(t.n), "land": true, "good": str(t.good), "kind": str(t.kind),
+				"at3": Vector3(w.at.x, float(w.y), w.at.y), "from": p[0], "to": p[p.size() - 1], "room": int(Movers.cfg.per_trip.get(str(t.kind), 3))})
+	return out
+
+
 ## v1.281: the goods each picker has now, where the picker is: [{"id", "at", "n"}] (drawn by live_view like the boats' catch).
 func gather_now(good: String) -> Array:
 	var out := []
@@ -12157,6 +12274,15 @@ func _click() -> void:
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
 ## what it can be, with its present function marked. The rules (uses.gd) say what it can take.
 func _click_use() -> void:
+	if RealCarry.on and Play.on and live_view != null:         # RC5: a carrier on the lane: its small card
+		var cr: Dictionary = live_view.carrier_under(_click_pos, cam)
+		if not cr.is_empty():
+			picked = null
+			note = ""
+			open_carrier(int(cr.tid), str(cr.carrier))
+			_status()
+			return
+	carrier_open = {}
 	var mb = moored_under(_click_pos)                          # overnight 4: a boat of the town's at its dock: the dock's boat page
 	if mb != null:
 		var dk = _dock_of(int(mb.town))
@@ -12258,8 +12384,10 @@ func _fill_picker() -> void:
 	if picker == null:
 		return
 	if h == null:
-		picker.visible = false
+		if carrier_open.is_empty():                              # RC5: a carrier's card stays open when the town is worked out again
+			picker.visible = false
 		return
+	carrier_open = {}
 	for c in picker_box.get_children():
 		picker_box.remove_child(c)
 		c.queue_free()
@@ -12328,6 +12456,7 @@ func _fill_picker() -> void:
 func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
+	carrier_open = {}
 	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))   # overnight 9: the house card has its own frame and width
 	picker_box.custom_minimum_size.x = 0
 	_card_for = ""
@@ -12548,6 +12677,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 			else:
 				off.append(sv.at)
 			s["off"] = off
+			_live_sig = ""                                       # RC4: at once
 			_save_services()
 			refresh(false)
 			_fill_service_popup(s)), bool(l.on))
@@ -12610,7 +12740,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("outpost") and Play.on:                           # J5: the boat and the workers
 		var o2: Dictionary = s.outpost
 		var B2: Dictionary = Outposts.cfg.boats[o2.boat]
-		var kb := GameUI.style_button(_button(picker_box, " Boat: %s (ferries %d families, brings home %d) " % [str(B2.name), int(B2.crew), int(B2.hold)], "Press for the next kind of boat.", func():
+		var kb := GameUI.style_button(_button(picker_box, " Boat: %s (ferries %d families, brings home %d) " % [str(B2.name), int(B2.crew), RealCarry.hold_for(int(B2.hold), str(Outposts.cfg.kinds[o2.kind].good))], "Press for the next kind of boat.", func():
 			Outposts.next_boat(o2)
 			_outpost_ab.clear()
 			_save_services()
@@ -13532,6 +13662,25 @@ func _drawn_box(n: Node) -> AABB:
 	return out
 
 
+## RC5: does a house stand between the camera and this point?
+func house_between(to: Vector3) -> bool:
+	if cam == null:
+		return false
+	var from := cam.global_position
+	var far := from.distance_to(to) - 0.8
+	var dir := (to - from).normalized()
+	var t := 0.0
+	while t < far:
+		var p := from + dir * t
+		var q := Vector2(p.x, p.z)
+		for h in plots.houses:
+			if (h.c as Vector2).distance_squared_to(q) <= 400.0 and p.y <= float(h.get("floor_y", 0.0)) + float(h.get("floors", 2)) * 3.0 + 1.0 \
+					and p.y >= float(h.get("low_y", 0.0)) - 0.5 and Plots._inside(h.poly, q):
+				return true
+		t += 0.5
+	return false
+
+
 func house_under(pos: Vector2):
 	if cam != null:
 		var from := cam.project_ray_origin(pos)
@@ -14281,7 +14430,7 @@ func _ui() -> void:
 		mat_btn.text = look_text.call()
 		services_changed())
 	speed_btn = _button(box, " Families arrive: %s " % Growth.speed, "How fast time passes for arrivals: slow, fast or paused", func():
-		var order: Array = Growth.cfg.speed_order
+		var order: Array = (Growth.cfg.speed_order as Array).filter(func(x): return RealCarry.on or str(x) != "fastest")   # x10 came with the long day
 		Growth.speed = order[(order.find(Growth.speed) + 1) % order.size()]
 		speed_btn.text = " Families arrive: %s " % Growth.speed
 		_households_panel())

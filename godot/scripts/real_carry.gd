@@ -6,7 +6,7 @@ class_name RealCarry
 ## switch off gives v1.297 back.
 
 static var cfg := {}
-static var on := true
+static var on := false                 # until the game sets it up (ready(), called from main): the rule tests of the older rules run without it
 static var night_looks_only := false
 static var _was := {}
 
@@ -41,6 +41,8 @@ static func apply() -> void:
 		_was = {"every": float(Coin.cfg.rent.every_seconds), "day": (Coin.cfg.day as Dictionary).duplicate(),
 			"nt_on": NewTime.on, "nt_speed": (NewTime.cfg.get("speed", {}) as Dictionary).duplicate(),
 			"mv_speed": (Movers.cfg.get("speed", {}) as Dictionary).duplicate(),
+			"mv_hours": {"water_hours": Movers.cfg.water_hours, "seller_out": Movers.cfg.seller_out, "seller_back": Movers.cfg.seller_back, "carry_hours": Movers.cfg.carry_hours},
+			"mv_trip": (Movers.cfg.get("per_trip", {}) as Dictionary).duplicate(),
 			"nb": (Trades.cfg.night_boats as Dictionary).duplicate(),
 			"loads": (LiveFish.cfg.loads as Dictionary).duplicate(),
 			"holds": [_holds(Routes.cfg.boats), _holds(Voyages.cfg.boats), _holds(Outposts.cfg.boats)]}
@@ -51,6 +53,9 @@ static func apply() -> void:
 		NewTime.cfg["speed"] = (_was.nt_speed as Dictionary).duplicate()
 		Movers.cfg["speed"] = (_was.mv_speed as Dictionary).duplicate()
 		Trades.cfg.night_boats = (_was.nb as Dictionary).duplicate()
+		for k in _was.mv_hours:
+			Movers.cfg[k] = _was.mv_hours[k]
+		Movers.cfg["per_trip"] = (_was.mv_trip as Dictionary).duplicate()
 		LiveFish.cfg.loads = (_was.loads as Dictionary).duplicate()
 		_set_holds(Routes.cfg.boats, _was.holds[0])
 		_set_holds(Voyages.cfg.boats, _was.holds[1])
@@ -66,6 +71,9 @@ static func apply() -> void:
 	Movers.cfg["speed"] = {"people": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
 	var LD: Dictionary = cfg.loads                             # RC2: loads for one trip
 	LiveFish.cfg.loads = {"child": int(LD.child), "person": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}
+	for k in ["water_hours", "seller_out", "seller_back", "carry_hours"]:   # the other people's hours, for the new dusk
+		Movers.cfg[k] = (cfg.others_night if night_looks_only else cfg.others)[k]
+	Movers.cfg["per_trip"] = {"people": int(LD.person), "mule": int(LD.mule), "cart": int(LD.cart)}   # the acted-out runs of the other goods too
 	var BH: Dictionary = cfg.boats                             # RC2: one hold for every kind of boat trip
 	var hh := {}
 	for b in BH:
@@ -83,13 +91,17 @@ static func speed(who: String) -> float:
 	return float(cfg.speed.get("person" if who in ["child", "people"] else who, cfg.speed.person))
 
 
-## RC1: may a new trip start at this hour? Not after dusk, unless night is looks only.
-static func may_start(hour: float) -> bool:
-	if not on or night_looks_only:
-		return true
-	var D: Dictionary = cfg.day
-	var h := fposmod(hour, 24.0)
-	return h >= float(D.dawn_hour) and h < float(D.dusk_hour)
+## The switch pressed in mid-game: the clock keeps its hour (it counts seconds, and the day changes length), and a speed
+## only the long day has goes back to x4.
+static func turn(to: bool) -> void:
+	apply()
+	var hour := NewTime.hour_at(Coin.clock)
+	on = to
+	apply()
+	Coin.clock = clampf(NewTime.real_at(hour), 0.0, float(Coin.cfg.rent.every_seconds) - 0.5)
+	if not on and Growth.speed == "fastest":
+		Growth.speed = "fast"
+	LiveFish.look_again()
 
 
 ## RC1: the season's words for a sunrise counted from 1 ("Spring, week 2").
@@ -125,8 +137,7 @@ static func _set_holds(boats: Dictionary, h: Dictionary) -> void:
 ## RC2: how many of a good fit in a boat's hold: stone takes 2 spaces "due to weight" (live_fish.json space), every
 ## other good 1. With Real carrying off the hold counts every good as 1, as before.
 static func hold_for(hold: int, good: String) -> int:
-	ready()
-	if not on:
+	if not on:                                                # (before ready(): only the game itself switches it on)
 		return hold
 	LiveFish.ready()
 	var sp := maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))
@@ -135,8 +146,7 @@ static func hold_for(hold: int, good: String) -> int:
 
 ## RC2: the spaces one unit of a good takes in a boat (1 with Real carrying off).
 static func space_of(good: String) -> int:
-	ready()
-	if not on:
+	if not on:                                                # (before ready(): only the game itself switches it on)
 		return 1
 	LiveFish.ready()
 	return maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))

@@ -130,7 +130,7 @@ func _draw() -> void:
 	for i in marks:
 		var a := HORIZONTAL_ALIGNMENT_LEFT if i == 0 else (HORIZONTAL_ALIGNMENT_RIGHT if i == n - 1 else HORIZONTAL_ALIGNMENT_CENTER)
 		var x0 := _x(i, n, r) - (0.0 if i == 0 else (120.0 if i == n - 1 else 60.0))
-		draw_string(font, Vector2(x0, r.end.y + fs + 4.0), "day %d" % (first + i), a, 120.0, fs, quiet)
+		draw_string(font, Vector2(x0, r.end.y + fs + 4.0), "%s %d" % ["week" if NewTime.on else "day", first + i], a, 120.0, fs, quiet)
 	if shade.has("top") and (shade.top as Array).size() == n and (shade.bottom as Array).size() == n:   # v1.170: the shortage band
 		for i in range(1, n):
 			var t0 := maxf(float(shade.top[i - 1]), float(shade.bottom[i - 1]))

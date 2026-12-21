@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.303 · Real carrying: a x10 speed, and stone takes 2 spaces in boats"
+const VERSION := "v1.304 · Real carrying: fish only, mules on a leg, a card for each carrier"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2236,6 +2236,15 @@ func _ready() -> void:
 		if arg.begins_with("--rc3shots=") and field and not Engine.has_meta("rc3"):   # RC3: one landing watched, and nobody out at 02:00
 			Engine.set_meta("rc3", true)
 			_rc3_shots(arg.trim_prefix("--rc3shots="))
+		if arg == "--rc4card" and field and not Engine.has_meta("rc4c"):
+			Engine.set_meta("rc4c", true)
+			_rc4_card()
+		if arg.begins_with("--rc5graph=") and field and not Engine.has_meta("rc5"):
+			Engine.set_meta("rc5", true)
+			_rc5_graph(arg.trim_prefix("--rc5graph="))
+		if arg.begins_with("--rc5test=") and field and not Engine.has_meta("rc5"):
+			Engine.set_meta("rc5", true)
+			_rc5_test(arg.trim_prefix("--rc5test="))
 		if arg.begins_with("--rc4test=") and field and not Engine.has_meta("rc4"):   # RC4: every fishing house delivers to a store house or straight to a stall; the hour fish first reaches a stall
 			Engine.set_meta("rc4", true)
 			_rc4_test(arg.trim_prefix("--rc4test="))
@@ -7056,10 +7065,12 @@ func _ui() -> void:
 	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
 	rcarry.focus_mode = Control.FOCUS_NONE
 	rcarry.pressed.connect(func():
-		RealCarry.on = not RealCarry.on
-		RealCarry.apply()
+		RealCarry.turn(not RealCarry.on)
 		rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
 		if field != null:
+			field._live_sig = ""
+			if field.movers != null:
+				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
 	var nlo := Button.new()                                   # RC1
@@ -7068,6 +7079,10 @@ func _ui() -> void:
 	nlo.focus_mode = Control.FOCUS_NONE
 	nlo.pressed.connect(func():
 		RealCarry.night_looks_only = not RealCarry.night_looks_only
+		RealCarry.apply()
+		LiveFish.look_again()
+		if field != null and field.movers != null:
+			field.movers.dirty = true
 		nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real ")
 	row.add_child(nlo)
 	var osb := Button.new()                                   # OS2
@@ -12704,7 +12719,15 @@ func _rc4_test(arg: String) -> void:
 				LiveFish.deliver[field.house_id(h)] = o.at
 				n += 1
 				break
-	if mules:                                                 # a stable first (locks hold only for mules the town has), then a mule to each fishing house and one to each store house
+	if mules:
+		await _rc_mules()
+	field._live_sig = ""
+	await _rc4_day(way, mules, n)
+
+
+## RC4, RC5 tests: a stable first (locks hold only for mules the town has), then a mule to each fishing house and one to each store house.
+func _rc_mules() -> void:
+	if true:
 		var tid0 := int(Towns.ids()[0])
 		var bk := Towns.book(tid0)
 		bk.purse = int(bk.purse) + 500
@@ -12727,7 +12750,9 @@ func _rc4_test(arg: String) -> void:
 			if str(sv.kind) == "store_house" and not sv.has("site"):
 				Carrying.lock(bk, Carrying.key_service(sv.at), 1, all)
 		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(bk.get("mule_locks", {}))])
-	field._live_sig = ""
+
+
+func _rc4_day(way: String, mules: bool, n: int) -> void:
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var nf := float(Coin.cfg.day.night_from)
 	var dawn := float(Coin.cfg.day.dawn_hour)
@@ -12755,15 +12780,241 @@ func _rc4_test(arg: String) -> void:
 	print("RC4 RESULT %s%s: %d fishing houses set; drop-offs used: %s; carriers seen: %s; first fish at a stall at %s" % [way, " with mules" if mules else "", n, str(to_set.keys()), str(whos.keys()), "%05.2f" % first if first >= 0.0 else "never by dusk"])
 
 
+## RC4: the card's "Deliver to" button, pressed through every choice and back to the nearest; each choice is where the plan
+## then sends the catch; it is kept by a save and a load; and a store house switched off for a stall sends it nothing.
+func _rc4_card() -> void:
+	var ok := true
+	var h = null
+	for hh in field.plots.houses:
+		if str(hh.get("use", "")) == "fishing" and str(hh.get("kind", "")) != "annex" and hh.has("pid"):
+			h = hh
+			break
+	if h == null:
+		print("RC4 CARD: no fishing house")
+		return
+	var hid := PlotField.house_id(h)
+	var opts: Array = field.deliver_options(h)
+	print("RC4 CARD: house %s may deliver to %s" % [hid, str(opts.map(func(o): return "%s %d m" % [str(o.name), int(o.d)]))])
+	field.picked = h.m
+	field._fill_picker()
+	for i in opts.size() + 1:
+		var b := field.picker_box.find_child("DeliverTo", true, false) as Button
+		if b == null:
+			ok = false
+			print("RC4 CARD: no button")
+			break
+		b.pressed.emit()
+		await get_tree().process_frame
+		field.live_tick(false)
+		var want: String = field.deliver_key(hid)
+		var to := ""
+		for L in LiveFish.towns[int(h.town)].plan.get("landings", []):
+			if str(L.house) == hid:
+				to = str(L.to)
+		var good: bool = (want == "" and i == opts.size()) or (want != "" and to == want)
+		ok = ok and good
+		b = field.picker_box.find_child("DeliverTo", true, false) as Button
+		print("RC4 CARD: press %d: '%s'; the plan sends its catch to %s: %s" % [i + 1, b.text.strip_edges() if b else "?", to, "PASS" if good else "FAIL"])
+	# a mule given to the boat leg by the card's "+": the live plan hears of it at once
+	await _rc_mules()
+	Towns.book(int(h.town))["mule_locks"] = {}
+	field._live_sig = ""
+	field.live_tick(false)
+	field.picked = h.m
+	field._fill_picker()
+	for nm in ["MuleMore", "MuleLess"]:
+		var mb := field.picker_box.find_child(nm, true, false) as Button
+		var was := mb != null
+		if was:
+			mb.pressed.emit()
+		await get_tree().process_frame
+		field.live_tick(false)
+		var given := -1
+		for L in LiveFish.towns[int(h.town)].plan.get("landings", []):
+			if str(L.house) == hid:
+				given = int(L.get("mules", 0))
+		var good: bool = was and given == (1 if nm == "MuleMore" else 0)
+		ok = ok and good
+		print("RC4 CARD: '%s' at Mules locked here: the boat leg now has %d mule(s), without waiting for a sunrise: %s" % ["+" if nm == "MuleMore" else "-", given, "PASS" if good else "FAIL"])
+	LiveFish.deliver[hid] = opts[0].at
+	var kept: Dictionary = LiveFish.deliver.duplicate()
+	var data = LiveFish.to_save()
+	LiveFish.from_save(str_to_var(var_to_str(data)))
+	var sv_ok: bool = LiveFish.deliver == kept and not LiveFish.towns.is_empty()
+	ok = ok and sv_ok
+	print("RC4 CARD: the choice after a save and a load: %s" % ("PASS" if sv_ok else "FAIL"))
+	# a store house's card: a stall switched off gets nothing from it
+	var tid := int(h.town)
+	for i in field.services.size():
+		var sv: Dictionary = field.services[i]
+		if str(sv.kind) != "store_house" or int(sv.get("town", 0)) != tid or sv.has("site"):
+			continue
+		var plan0: Dictionary = field.live_plan(tid)
+		var mine: Array = plan0.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var off := []
+		for l in mine:
+			off.append(field.services[int(str(l.to).get_slice(":", 1))].at)
+		sv["off"] = off
+		field.refresh(false)
+		var plan1: Dictionary = field.live_plan(tid)
+		var left: Array = plan1.links.filter(func(l): return str(l.from) == "store:%d" % i)
+		var good: bool = mine.size() > 0 and left.is_empty()
+		ok = ok and good
+		print("RC4 CARD: the store house supplies %d fish stall(s); switched off on its card: %d: %s" % [mine.size(), left.size(), "PASS" if good else "FAIL"])
+		break
+	print("RC4 CARD RESULT: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
+## RC5 by real clicks and input events (1600 x 900): no white 0 on the map; a mule with its number; a shopper with none;
+## a carrier's card on a click; all food by a right-click on the bar's food picture; the all-food graph.
+func _rc5_test(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var ok := true
+	var shot := func(nm: String) -> void:
+		for i in 6:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, nm])
+	var ui: GameUI = field.game_ui
+	ui.hidden = false
+	ui.visible = true
+	MoversView.on = true
+	field.close_picker()
+	await _rc_mules()
+	field._live_sig = ""
+	field.set_tool("select")
+	for i in 20:
+		await get_tree().process_frame
+	# 1. right-click the food picture on the bar: all food
+	var fb: Control = ui.bar_items.get("food")
+	await _in_click(fb.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await _in_move(Vector2(900, 600))
+	var t1 := Track.good == "food"
+	ok = ok and t1
+	print("RC5: right-click on the bar's food picture shows '%s' (%s): %s" % [Track.good, ui.track_banner.text if ui.track_banner else "", "PASS" if t1 else "FAIL"])
+	# 2. no white 0 anywhere
+	for i in 30:
+		await get_tree().process_frame
+	var white0 := 0
+	var red0 := 0
+	var shown := 0
+	for lb in field.track_view.find_children("*", "Label3D", true, false) + field.live_view.find_children("*", "Label3D", true, false):
+		if lb.is_queued_for_deletion():
+			continue
+		shown += 1
+		if (lb as Label3D).text == "0":
+			if (lb as Label3D).modulate.is_equal_approx(field.track_view._col(Track.cfg.colours.red_number)):
+				red0 += 1
+			else:
+				white0 += 1
+	ok = ok and white0 == 0 and shown > 0
+	print("RC5: %d numbers on the map, %d white 0s, %d red 0s: %s" % [shown, white0, red0, "PASS" if white0 == 0 and shown > 0 else "FAIL"])
+	await shot.call("rc5_all_food")
+	# 3. step the day until a mule carries fish; its number, then its card by a click
+	Track.toggle("fish")
+	ui._track_show()
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	Coin.clock = (9.6 - 6.0) / 12.0 * 0.75 * day_s
+	var seen := {"mule": false, "shopper": false, "shopper_n": false, "card": false}
+	var cam := get_viewport().get_camera_3d()
+	for step in 90:
+		field._play_tick(6.0)
+		for i in 2:
+			await get_tree().process_frame
+		for l in field.live_view.last:
+			if str(l.who) == "mule" and int(l.n) > 0 and bool(l.badge):
+				seen.mule = true
+			if str(l.who) == "shopper":
+				seen.shopper = true
+				seen.shopper_n = seen.shopper_n or bool(l.badge)
+		if seen.mule and not seen.card:
+			for c in field.live_view.carriers:
+				if str(c.ld.who) != "mule" or bool(c.back) or int(c.ld.n) <= 0:
+					continue
+				var at: Vector3 = c.at
+				if at.y < 0.1:
+					continue
+				cam.set_view({"name": "rc5", "target": at + Vector3(0, 1, 0), "yaw": 35.0, "pitch": -38.0, "dist": 22.0, "fov": 45.0})
+				for i in 3:
+					await get_tree().process_frame
+				var now: Dictionary = field.live_view.carrier_named(int(c.tid), str(c.carrier))
+				if now.is_empty():
+					continue
+				var sp := cam.unproject_position((now.at as Vector3) + Vector3(0, 0.9, 0))
+				await _in_click(sp)
+				var said := []
+				for lb in field.picker_box.get_children():
+					if lb is Label:
+						said.append(lb.text)
+				seen.card = field.picker.visible and " | ".join(said).contains("Carrying") and " | ".join(said).contains("of 12")
+				print("RC5: a click on the mule at %s: card '%s'" % [str(sp), " | ".join(said)])
+				await shot.call("rc5_mule_card")
+				break
+		if seen.mule and seen.card and seen.shopper:
+			break
+	ok = ok and seen.mule and seen.card and not seen.shopper_n
+	print("RC5: a mule with its number: %s; its card by a click: %s; shoppers seen %s, with a number: %s" % ["PASS" if seen.mule else "FAIL", "PASS" if seen.card else "FAIL", seen.shopper, "FAIL" if seen.shopper_n else "none (PASS)"])
+	field.close_picker()
+	await _rc5_graph(dir, ok)
+
+
+## RC5: the all-food graph (4. of the test; alone: --rc5graph=<dir>), after four sunrises.
+func _rc5_graph(dir: String, ok := true) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var ui: GameUI = field.game_ui
+	ui.hidden = false
+	ui.visible = true
+	ui.update()
+	for d in 4:
+		for k in 24:
+			field._play_tick(float(Coin.cfg.rent.every_seconds) / 24.0)
+		await get_tree().process_frame
+	Track.stop()
+	ui._track_show()
+	var fb: Control = ui.bar_items.get("food")
+	var shot := func(nm: String) -> void:
+		for i in 6:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, nm])
+	# 4. the all-food graph, by a click on the bar's food picture
+	await _in_click(fb.get_global_rect().get_center())
+	for i in 6:
+		await get_tree().process_frame
+	var P = ui.production
+	var ids: Array = P.towns()
+	var sup := 0.0
+	var want := 0.0
+	for g in Records.keys(ids):
+		if Records.is_food(str(g)):
+			for f in ["eaten", "bought"]:
+				var v: Array = Records.series(ids, str(g), f, 1).values
+				sup += float(v[-1]) if not v.is_empty() else 0.0
+			var wv: Array = Records.series(ids, str(g), "wanted", 1).values
+			want = maxf(want, float(wv[-1]) if not wv.is_empty() else 0.0)
+	var se: Array = Records.series(ids, "food", "eaten", 1).values
+	var sb: Array = Records.series(ids, "food", "bought", 1).values
+	var sw: Array = Records.series(ids, "food", "wanted", 1).values
+	var all := (float(se[-1]) if not se.is_empty() else 0.0) + (float(sb[-1]) if not sb.is_empty() else 0.0)
+	var g_ok: bool = P.visible and str(P.good) == "food" and is_equal_approx(all, sup) and not sw.is_empty() and is_equal_approx(float(sw[-1]), want)
+	ok = ok and g_ok
+	print("RC5: the food picture opens the graph of '%s': supply %.0f (the foods one by one add to %.0f), wanted by %.0f families: %s" % [str(P.good), all, sup, want, "PASS" if g_ok else "FAIL"])
+	await shot.call("rc5_all_food_graph")
+	print("RC5 RESULT: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
+
+
 ## RC3: step the clock through the first landing of the day; each step a picture and the numbers: the catch at the
 ## landing, the carriers on their way (with what they hold), what the drop-off holds. Then 02:00: who is on a lane.
 func _rc3_shots(dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
+	MoversView.on = true
+	if field.movers:
+		field.movers.dirty = true
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var nf := float(Coin.cfg.day.night_from)
 	var dawn := float(Coin.cfg.day.dawn_hour)
 	var work_h := float(Coin.cfg.day.dusk_hour) - dawn
-	Coin.clock = (8.9 - dawn) / work_h * nf * day_s           # just before the boats land
+	Coin.clock = (9.7 - dawn) / work_h * nf * day_s           # just before the boats land
 	for i in 20:
 		await get_tree().process_frame
 	var tid0 = LiveFish.towns.keys()[0] if not LiveFish.towns.is_empty() else null
@@ -12781,11 +13032,10 @@ func _rc3_shots(dir: String) -> void:
 	var at: Vector2 = L0.at
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		cam.global_position = Vector3(at.x + 14, PlotField.height(at.x, at.y) + 16, at.y + 14)
-		cam.look_at(Vector3(at.x, PlotField.height(at.x, at.y), at.y))
+		cam.set_view({"name": "rc3", "target": Vector3(at.x, PlotField.height(at.x, at.y), at.y), "yaw": 45.0, "pitch": -36.0, "dist": 34.0, "fov": 45.0})
 	var to := str(L0.get("to", ""))
-	for step in 36:
-		field._play_tick(6.0)                                   # six real seconds at x1
+	for step in 24:
+		field._play_tick(9.0)                                   # nine real seconds at x1
 		for i in 4:
 			await get_tree().process_frame
 		var out := []
@@ -12810,6 +13060,15 @@ func _rc3_shots(dir: String) -> void:
 		for r in TT.get("returns", []):
 			if float(r.left) <= field.live_hour() and float(r.arrive) > field.live_hour():
 				night += 1
+	if field.movers != null and MoversView.on:                 # the other people too: water, stalls, the store runs of the other goods
+		var late := 0
+		var last_home := 0.0
+		for tr in field.movers.trips:
+			last_home = maxf(last_home, float(tr.end))
+			if Coin.clock >= float(tr.start) and Coin.clock <= float(tr.end):
+				late += 1
+		print("RC3 02:00: of %d other trips a day %d are out; the last is home at %05.2f" % [field.movers.trips.size(), late, fposmod(NewTime.hour_at(last_home), 24.0)])
+		night += late
 	print("RC3 02:00 (clock %05.2f): %d carriers or shoppers out on a lane: %s" % [field.live_hour(), night, "PASS" if night == 0 else "FAIL"])
 	get_viewport().get_texture().get_image().save_png(dir + "/rc3_0200.png")
 
@@ -12950,6 +13209,7 @@ func _arrow_shots(dir: String) -> void:
 
 func _l6_log(line: String) -> void:
 	print("L6 step: " + line)
+	DirAccess.make_dir_recursive_absolute("/tmp/arr")
 	var lf := FileAccess.open("/tmp/arr/l6-steps.txt", FileAccess.READ_WRITE if FileAccess.file_exists("/tmp/arr/l6-steps.txt") else FileAccess.WRITE)
 	lf.seek_end()
 	lf.store_line(line)

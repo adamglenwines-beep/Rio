@@ -107,7 +107,7 @@ func _build() -> void:
 				if RealCarry.on and LiveFish.on() and NewTime.foods().has(str(gk).get_slice("/", 0)):
 					continue                                  # RC3: fish is carried by the live carriers (guests below), not acted out a second time
 				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
-					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk])})
+					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk]), "good": str(gk).get_slice("/", 0)})
 		for dv0 in deliveries:
 			dv0["why"] = "store"
 		deliveries.append_array(extra_hauls(tid, idx))          # v1.165: building sites, boats, a new town's site
@@ -243,6 +243,18 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 			var at = dock if w == "dock" else post
 			if at == null:
 				at = dock if dock != null else post
+			if RealCarry.on:                                     # RC5: good by good, so each run knows what it carries and can show its number
+				for g in Records.keys([tid]):
+					if str(g) == "coin":
+						continue
+					var by: Dictionary = Records.latest_by([tid], str(g))
+					var up := int(by.get("route_in", 0)) + int(by.get("founding_in", 0)) if w == "dock" else int(by.get("ship_in", 0))
+					var down := absi(int(by.get("route_out", 0))) + absi(int(by.get("founding_out", 0))) if w == "dock" else absi(int(by.get("ship_out", 0)))
+					if up > 0:
+						out.append({"from": at, "to": store, "units": up, "why": "boat", "good": str(g)})
+					if down > 0:
+						out.append({"from": store, "to": at, "units": down, "why": "boat", "good": str(g)})
+				continue
 			if int(landed[w]) > 0:
 				out.append({"from": at, "to": store, "units": int(landed[w]), "why": "boat"})
 			if int(loaded[w]) > 0:

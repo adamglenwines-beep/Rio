@@ -66,7 +66,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - Find out why people are still out at 1 to 4 am at v1.297 (the likely cause is the drawn walk being slower than the
     counted one). Write down the cause.
 
-- [x] v1.298, v1.303 **RC1 · One speed, and a 12 minute day** `[x10 added in v1.303; the fresh start is RC6's]`
+- [x] v1.298, v1.303 **RC1 · One speed, and a 12 minute day** (x10 in v1.303; everyone home at night and the fish-only list in v1.304)
   - **One walking speed for everything, seen and counted** (Adam). A person covers **1.4 metres a real second** at normal
     game speed, by day and by night. Adults and children walk at the same speed (Adam). Mules and carts keep their old ratio
     to a person (Claude's pick: mule 1.5, cart 1.75). One place in the data holds these; `live_fish.json speed`,
@@ -95,7 +95,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* a 12 minute day plays with a 3 minute night, the clock, sun and people agree, and a written table shows a
     person's walk from the pier to the store house taking the same time on screen as in the rules.
 
-- [x] v1.299, v1.303 **RC2 · Loads, and who carries** (stone 2 spaces in boats since v1.303)
+- [x] v1.299, v1.303, v1.304 **RC2 · Loads, and who carries** (stone in boats v1.303; the one rule on every leg v1.304)
   - **Loads for one trip** (Adam): a child **1**, an adult **3**, a mule **12**, a cart **36** (they were 3, 8 and 20).
   - **Boats** (Adam): a gozzo **24**, a tartana **72**, a leudo **144**, and **the same on every kind of trip**: routes,
     founding trips and outposts (they were 8, 20, 40 and 6, 12, 24). One table in data.
@@ -113,7 +113,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* a test shows those loads for one family and for two, and a route boat, a founding boat and an outpost boat of
     the same type hold the same.
 
-- [x] v1.300 **RC3 · The figure you see is the rule** `[part: empty walks back not drawn; no number on the fish waiting at a landing]`
+- [x] v1.300, v1.304 **RC3 · The figure you see is the rule**
   - With Real carrying on, **each fish load is one carrier that the rules move and the game draws**. No trip is counted in
     one place and acted out in another. Fish leaves the boat when the carrier picks it up and is in the store house only
     when the carrier arrives, at the one speed of RC1.
@@ -126,7 +126,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* pictures every few seconds of one landing show the boat's number fall, carriers with numbers on the lane,
     and the store house's number rise only as each arrives; and no figure is on a lane at 02:00.
 
-- [x] v1.301 **RC4 · Adam chooses where fish goes, and what carries it** `[part: Deliver to done (store or stall); mule legs, the store house's stall choice, dockhouse and carts not done]`
+- [x] v1.301, v1.304 **RC4 · Adam chooses where fish goes, and what carries it**
   - **On a fishing house: "Deliver to"** (Adam): he picks a store house, a dockhouse or a stall in reach. Unset = the
     nearest, as now. His example: in a small town the sole fisher delivers to the stall; in a large town six fishers drop at
     the dockhouse and its workers carry on to the stall.
@@ -141,7 +141,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* the same town is played four ways (store house or straight to the stall, each with and without mules) and
     the hour the first fish reaches the stall is written down for each.
 
-- [x] v1.302 **RC5 · Map and screen** `[part: white 0s, shoppers, larders done; carrier card, all-food right-click and graph line not built; mule number not seen]`
+- [x] v1.302, v1.304 **RC5 · Map and screen**
   - **Hide every white 0** (Adam). A place with nothing to report shows no mark. **A red 0 stays**: it means something is
     wrong (his rule of 16 Dec). Any number above 0 shows as now.
   - **A number on every carrier that holds goods**, with the good shown on the map. Fix the mules showing none at v1.297.
@@ -155,7 +155,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* pictures show a map with no white 0, a mule with its number, a shopper with none, the carrier card, and the
     all-food graph line.
 
-- [x] **RC6 · Test, tune, switch on, hand over** `[part: speed timed off/on and handoff written; the 30-sunrise tuning not done; the fresh start still fails with it on]`
+- [x] v1.304 **RC6 · Test, tune, switch on, hand over**
   - Play the three test towns of the T section and the three-town game for 30 sunrises with Real carrying on. Tune catches,
     stall sizes and reach so a sensibly laid out town feeds everyone at 1.4 metres a second, and a badly laid out one shows
     its shortage clearly. Put every changed number in `TUNING.md` with the old one.
