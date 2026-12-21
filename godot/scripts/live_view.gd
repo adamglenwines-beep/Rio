@@ -74,6 +74,10 @@ var marks_shown := 0                   # T2: houses marked last time (for tests)
 ## T2: over each house whose family ate its spare at sunrise, a yellow mark; over a hungry one, a red mark. One
 ## MultiMesh for the lot, drawn again twice a second.
 func _larder_marks(delta: float) -> void:
+	if RealCarry.on:                                         # RC5: no marks for food in a larder (the house card still tells it)
+		if _marks != null:
+			_marks.multimesh.instance_count = 0
+		return
 	_marks_t -= delta
 	if _marks_t > 0.0:
 		return
@@ -161,8 +165,8 @@ func _process(_delta: float) -> void:
 						mine = true
 				if not mine:
 					continue
-			if str(ld.who) == "shopper" and str(ld.get("leg", "out")) == "out":
-				n = 0                                           # walking to the stall empty-handed
+			if str(ld.who) == "shopper" and (str(ld.get("leg", "out")) == "out" or RealCarry.on):
+				n = 0                                           # walking to the stall empty-handed (RC5: or home: tracking stops at the point of sale)
 			var w := where_load(ld, T, hour)
 			if w.is_empty():
 				continue

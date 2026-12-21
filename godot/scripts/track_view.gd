@@ -48,6 +48,8 @@ func build() -> void:
 	var unit := float(C.unit)
 	var B: Dictionary = C.badge
 	for m in last.marks:                                      # L1b: the good's picture on a pale tile and one number, how many are there now
+		if RealCarry.on and int(m.n) == 0 and not bool(m.red):   # RC5: a place with nothing to report shows no mark (a red 0 stays)
+			continue
 		var at: Vector2 = m.at
 		var pos := Vector3(at.x, maxf(0.0, PlotField.height(at.x, at.y)) + float(C.above), at.y)
 		var text := str(int(m.n))

@@ -4936,3 +4936,6 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.301 · RC4 Deliver to
 - Store house 13:32 against straight to the stall 10:41 for the first fish at a stall. Part: no mule legs, no store
   house stall choice, no dockhouse drop-off, no carts (they need the mule locks reworked: next session).
+### v1.302 · RC5 map marks
+- Done: white 0s hidden, red 0 kept, no shopper numbers, no larder marks. Part: carrier card, all-food right-click and
+  graph line not built; the mule number not checked in a picture.

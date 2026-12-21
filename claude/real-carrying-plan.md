@@ -141,7 +141,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* the same town is played four ways (store house or straight to the stall, each with and without mules) and
     the hour the first fish reaches the stall is written down for each.
 
-- [ ] **RC5 · Map and screen**
+- [x] v1.302 **RC5 · Map and screen** `[part: white 0s, shoppers, larders done; carrier card, all-food right-click and graph line not built; mule number not seen]`
   - **Hide every white 0** (Adam). A place with nothing to report shows no mark. **A red 0 stays**: it means something is
     wrong (his rule of 16 Dec). Any number above 0 shows as now.
   - **A number on every carrier that holds goods**, with the good shown on the map. Fix the mules showing none at v1.297.

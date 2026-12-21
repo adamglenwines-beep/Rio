@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.302 · Real carrying 5: map marks (21 Dec 2026; RC5)
+- With Real carrying on: **no white 0** on the map (a place with nothing shows no mark); **a red 0 stays**.
+- **Tracking stops at the point of sale:** a shopper carrying food home has no number, and there are no marks for
+  food in larders (the house card still tells the larder).
+- Every carrier holding fish has its number while fish is shown (mules included: their loads are the live loads now).
+- Picture: `docs/progress/rc/rc5-off-left-on-right-fish-shown.jpg`.
+- **Not done:** clicking a carrier for its card ("carrying 1 of 1"); right-clicking the generic food icon to show all
+  food; the all-food line in the production graphs. Whether mules now show their number was not seen in a picture
+  (no mule run in the scripted town at that hour).
+
 ## v1.301 · Real carrying 4: "Deliver to" on fishing houses (21 Dec 2026; RC4)
 - A fishing house's card has **"Deliver to: ... ›"**: click through its town's store houses and fish stalls, nearest
   first, then back to "the nearest (as the town chooses)". The live plan sends that family's catch there. Kept in the
