@@ -31,6 +31,7 @@ static func on() -> bool:
 
 
 static func reset() -> void:
+	deliver = {}
 	towns = {}
 
 
@@ -751,12 +752,20 @@ static func fed(T: Dictionary) -> Dictionary:
 	return T.get("fed", {})
 
 
+static var deliver := {}                                      # RC4: house id -> the chosen drop-off's spot (Vector2)
+
 static func to_save() -> Dictionary:
-	return towns.duplicate(true)                                # the save keeps Vector2 and the like (var_to_str)
+	var d := towns.duplicate(true)                              # the save keeps Vector2 and the like (var_to_str)
+	d["_deliver"] = deliver.duplicate()
+	return d
 
 
 static func from_save(d) -> void:
 	towns = {}
+	deliver = {}
 	if d is Dictionary:
 		for k in d:
+			if str(k) == "_deliver":
+				deliver = (d[k] as Dictionary).duplicate()
+				continue
 			towns[int(k)] = d[k]

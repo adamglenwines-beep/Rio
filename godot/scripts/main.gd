@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.300 · Real carrying 3: the figure you see is the rule"
+const VERSION := "v1.301 · Real carrying 4: Deliver to, on fishing houses"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2233,6 +2233,9 @@ func _ready() -> void:
 		if arg.begins_with("--rc3shots=") and field and not Engine.has_meta("rc3"):   # RC3: one landing watched, and nobody out at 02:00
 			Engine.set_meta("rc3", true)
 			_rc3_shots(arg.trim_prefix("--rc3shots="))
+		if arg.begins_with("--rc4test=") and field and not Engine.has_meta("rc4"):   # RC4: every fishing house delivers to a store house or straight to a stall; the hour fish first reaches a stall
+			Engine.set_meta("rc4", true)
+			_rc4_test(arg.trim_prefix("--rc4test="))
 		if arg == "--rc1table":                               # RC1: a walk timed by the rules and by the drawn speed, by day and by night
 			for wt in [[60.0, 10.0], [150.0, 10.0], [150.0, 17.5], [300.0, 9.0]]:
 				var W := RealCarry.walk_table(float(wt[0]), float(wt[1]))
@@ -12681,6 +12684,44 @@ func _track_frames(frames: int) -> Array:
 		whole += (Time.get_ticks_usec() - t0) / 1000.0
 		script += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	return [whole / frames, script / frames]
+
+
+## RC4: "store" or "stall": every fishing house's Deliver to set to its town's nearest store house or fish stall (by the
+## same choice the card offers); then the day is stepped and the hour fish first reaches a stall is printed.
+func _rc4_test(way: String) -> void:
+	var n := 0
+	for h in field.plots.houses:
+		if str(h.get("use", "")) != "fishing" or str(h.get("kind", "")) == "annex":
+			continue
+		for o in field.deliver_options(h):
+			var is_store := not str(o.name).contains("stall")
+			if (way == "store") == is_store:
+				LiveFish.deliver[field.house_id(h)] = o.at
+				n += 1
+				break
+	field._live_sig = ""
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	var nf := float(Coin.cfg.day.night_from)
+	var dawn := float(Coin.cfg.day.dawn_hour)
+	var work_h := float(Coin.cfg.day.dusk_hour) - dawn
+	Coin.clock = (8.5 - dawn) / work_h * nf * day_s
+	for i in 10:
+		await get_tree().process_frame
+	var first := -1.0
+	var to_set := {}
+	for step in 200:
+		field._play_tick(3.0)
+		await get_tree().process_frame
+		for tid in LiveFish.towns:
+			var T: Dictionary = LiveFish.towns[tid]
+			for L in T.get("plan", {}).get("landings", []):
+				to_set[str(L.to)] = true
+			for k in T.places:
+				if str(k).begins_with("stall:") and first < 0.0 and LiveFish.held_food(T, str(k), "fish") > 0:
+					first = field.live_hour()
+		if first >= 0.0 or field.live_hour() > 18.0:
+			break
+	print("RC4 %s: %d fishing houses set; drop-offs used: %s; first fish at a stall at %s" % [way, n, str(to_set.keys()), "%05.2f" % first if first >= 0.0 else "never by dusk"])
 
 
 ## RC3: step the clock through the first landing of the day; each step a picture and the numbers: the catch at the

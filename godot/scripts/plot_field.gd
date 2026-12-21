@@ -973,6 +973,61 @@ func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
 		root.add_child(smi)
 
 
+## RC4: a fishing house's chosen drop-off ("Deliver to"), as a LiveFish place key ("store:12", "stall:7"), or "" for
+## the nearest (as before). Kept in LiveFish.deliver (house id -> the service's spot), saved with live fish.
+func deliver_key(hid: String) -> String:
+	if not RealCarry.on:
+		return ""
+	for h in plots.houses:
+		if str(h.get("kind", "")) != "annex" and house_id(h) == hid and LiveFish.deliver.has(hid):
+			var at: Vector2 = LiveFish.deliver[hid]
+			for i in services.size():
+				if (services[i].at as Vector2).distance_to(at) < 0.5 and not services[i].has("site"):
+					var k := str(services[i].kind)
+					if Trades.cfg.get("stores", {}).has(k):
+						return "store:%d" % i
+					if Towns.is_stall(k):
+						return "stall:%d" % i
+	return ""
+
+
+## RC4: the drop-offs a fishing house may choose: its town's store houses and fish stalls, nearest first.
+func deliver_options(h: Dictionary) -> Array:
+	var out := []
+	var tid := int(h.get("town", 0))
+	for i in services.size():
+		var sv: Dictionary = services[i]
+		if int(sv.get("town", 0)) != tid or sv.has("site"):
+			continue
+		var k := str(sv.kind)
+		if Trades.cfg.get("stores", {}).has(k) or k == "fish_stall":
+			out.append({"at": sv.at, "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
+	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
+	return out
+
+
+## RC4: the "Deliver to" row on a fishing house's card: one button that steps through nearest, then each choice.
+func deliver_row(box: VBoxContainer, h: Dictionary) -> void:
+	var opts := deliver_options(h)
+	var now := "the nearest (as the town chooses)"
+	var cur := -1
+	var hid := house_id(h)
+	if LiveFish.deliver.has(hid):
+		for i in opts.size():
+			if (opts[i].at as Vector2).distance_to(LiveFish.deliver[hid]) < 0.5:
+				cur = i
+				now = "%s, %d m away" % [str(opts[i].name), int(opts[i].d)]
+	var b := GameUI.style_button(_button(box, " Deliver to: %s › " % now, "Where this family takes its catch: a store house or a fish stall of its town. Click for the next one; after the last comes 'the nearest' again.", func():
+		var nx := cur + 1
+		if nx >= opts.size():
+			LiveFish.deliver.erase(hid)
+		else:
+			LiveFish.deliver[hid] = opts[nx].at
+		_live_sig = ""
+		_fill_picker()))
+	b.name = "DeliverTo"
+
+
 ## OS2: the fronts of every osteria house, chosen by ShopFronts: {house id: front}. Worked out town by town in a fixed
 ## order, so each avoids what the town's earlier osterias already have.
 var osteria_looks := {}
@@ -10102,6 +10157,9 @@ func live_plan(tid: int) -> Dictionary:
 			continue
 		var hid := str(tr.id)
 		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
+		var dv := deliver_key(hid)                               # RC4: the player's choice of drop-off, if it is still there
+		if dv != "" and plan.places.has(dv):
+			to = dv
 		var park := _live_park(hid, at_of[hid], at_key.get(to, null), tid, eff, taken)   # L3: anchored, a ramp or a berth: the quickest to the drop-off
 		var land: Vector2 = park.get("at", at_of[hid])
 		var own := []
@@ -12164,6 +12222,8 @@ func _fill_picker() -> void:
 			_card_for = cid
 		picker.add_theme_stylebox_override("panel", HouseCard.frame_style(true))
 		HouseCard.fill(self, h, picker_box, card_tab)
+		if RealCarry.on and str(h.get("use", "home")) == "fishing" and h.has("pid"):   # RC4: where the catch goes
+			deliver_row(picker_box, h)
 		if h.has("pid") and Trades.cfg.trades.has(str(h.get("use", "home"))):   # mules plan C1: a maker's house can have a mule of its own
 			mule_lock_row(picker_box, int(house_town.get(cid, 0)), Carrying.key_house(cid), func(): _fill_picker())
 		HouseCard.fit(picker_box, get_viewport().get_visible_rect().size.y)

@@ -4933,3 +4933,6 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.300 · RC3 the figure you see is the rule
 - Carriers always drawn with Real carrying on; numbers while fish is shown; child behind adult. --rc3shots check PASS
   (store house rises only on arrival; nobody out at 02:00). Part: empty walks back not drawn; no number at the landing.
+### v1.301 · RC4 Deliver to
+- Store house 13:32 against straight to the stall 10:41 for the first fish at a stall. Part: no mule legs, no store
+  house stall choice, no dockhouse drop-off, no carts (they need the mule locks reworked: next session).

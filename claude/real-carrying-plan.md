@@ -126,7 +126,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* pictures every few seconds of one landing show the boat's number fall, carriers with numbers on the lane,
     and the store house's number rise only as each arrives; and no figure is on a lane at 02:00.
 
-- [ ] **RC4 · Adam chooses where fish goes, and what carries it**
+- [x] v1.301 **RC4 · Adam chooses where fish goes, and what carries it** `[part: Deliver to done (store or stall); mule legs, the store house's stall choice, dockhouse and carts not done]`
   - **On a fishing house: "Deliver to"** (Adam): he picks a store house, a dockhouse or a stall in reach. Unset = the
     nearest, as now. His example: in a small town the sole fisher delivers to the stall; in a large town six fishers drop at
     the dockhouse and its workers carry on to the stall.

@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.301 · Real carrying 4: "Deliver to" on fishing houses (21 Dec 2026; RC4)
+- A fishing house's card has **"Deliver to: ... ›"**: click through its town's store houses and fish stalls, nearest
+  first, then back to "the nearest (as the town chooses)". The live plan sends that family's catch there. Kept in the
+  saved game (with live fish). Written for any trade's drop-off (`deliver_key`, `deliver_options`); only fish uses it.
+- **Check** (`--rc4test=store|stall`, the scripted town): every fishing house to a store house: first fish at a stall
+  at **13:32**; straight to the stall: **10:41**.
+- **Not done:** a mule given to a leg (boat to drop-off, store house to stall), the store house's choice of stalls
+  (the town's own links are kept), carts on a leg, and the dockhouse as a drop-off. So only two of the plan's four
+  ways could be timed.
+
 ## v1.300 · Real carrying 3: the figure you see is the rule (21 Dec 2026; RC3)
 - With Real carrying on, every fish carrier the rules send is drawn, whether or not fish is shown on the map (one
   MultiMesh of blocks, cheap far off); its number shows while fish is shown. Fish leaves the landing when the carrier
