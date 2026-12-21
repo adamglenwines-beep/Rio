@@ -31,7 +31,9 @@ long enough to walk in.** He agreed the rest of this plan in the same chat, with
 - **Old saves do not matter.** Do not spend work on them.
 - Every number goes in a JSON file under `godot/data/`. Each chunk is its own published version.
 - One switch for the whole run: Test tools "Real carrying", flags `--realcarry` / `--norealcarry`. **Off = exactly as v1.297.**
-  It is switched **on** at RC6 if the checks pass, because Adam wants to play it. Say plainly in the handoff if it stayed off.
+  **It is ON by default from the first chunk** (Adam, 21 Dec, 11:13 pm): he turns it OFF with the switch if he wants the old
+  game. Do not wait for the tests at RC6 to switch it on. If a published chunk leaves the game unplayable with it on, mend
+  that before going on, and say so in the handoff.
 - **Adam's PC is the one that counts, and it is slow** (GTX 1050 Ti, i7-3770). Multiply cloud building times by 3. Never
   report the cloud's frame times as his.
 - **Do not build a second set of rules beside the old ones for fish.** Where "New time" (`new_time.gd`, `time.json`) or live
@@ -51,12 +53,12 @@ long enough to walk in.** He agreed the rest of this plan in the same chat, with
 - The run ends only when every box is ticked or marked and the handoff is written.
 
 ## The order
-RC0 measure. RC1 one speed and the 12 minute day. RC2 loads and who carries. RC3 the same figure is the rule and the
+RC0 measure (**skipped for now**: Adam, 21 Dec). RC1 one speed and the 12 minute day. RC2 loads and who carries. RC3 the same figure is the rule and the
 picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch on, handoff.
 
 ---
 
-- [ ] **RC0 · Measure before changing anything**
+- [ ] **RC0 · Measure before changing anything** `[skipped for now: Adam, 21 Dec, 11:13 pm. Start at RC1. Do not do this chunk unless he puts it back.]`
   - Run the speed tests of the T section (`--speedtest`, the three test towns, the fresh start) at v1.297 and write the
     numbers in `PROGRESS.md`. Count how many people, mules and carts move in the three-town game at once.
   - Find out why a landed gozzo shows 6 when `trades.json` `catch.gozzo.fish` is 5. Report it; fix it only if it is a plain
@@ -88,7 +90,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
     of the day it was landed. One check a day for each place that holds fish. Never a timer for each fish.
   - **Shoppers set out early in the morning for yesterday's fish.** They must not wait for today's catch and then get home
     late (Adam saw this).
-  - Game speeds: keep the present ones. Add a x10 step only if RC0's speed test shows the game holds up at it (Adam asked
+  - Game speeds: keep the present ones. Add a x10 step only if a quick timing shows the game holds up at it (Adam asked
     about "ten X"); otherwise say what the fastest safe step is.
   - *Done when* a 12 minute day plays with a 3 minute night, the clock, sun and people agree, and a written table shows a
     person's walk from the pier to the store house taking the same time on screen as in the rules.
@@ -157,11 +159,12 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - Play the three test towns of the T section and the three-town game for 30 sunrises with Real carrying on. Tune catches,
     stall sizes and reach so a sensibly laid out town feeds everyone at 1.4 metres a second, and a badly laid out one shows
     its shortage clearly. Put every changed number in `TUNING.md` with the old one.
-  - Speed: run RC0's tests again and put the two side by side. If the end of a sunrise or the frame rate is worse, say by
-    how much and what you would do.
+  - Speed: RC0 was skipped, so there is no "before" table. Time the same save with Real carrying off and then on, taking
+    turns (the switch off is v1.297's rules), and put the two side by side. If the end of a sunrise or the frame rate is
+    worse, say by how much and what you would do.
   - The fresh start must pass. Fix what the longer day breaks elsewhere (rent, upgrades, routes, outposts, the trade post)
     or list it.
-  - Switch Real carrying on by default if these pass.
+  - Real carrying is already on by default. If these checks fail badly, leave it on, and put the failures at the top of the handoff.
   - **Handoff** `claude/handoff-<date>-real-carrying-run.md`: what was done, every "Claude's pick", what got worse, and
     tick-box questions for Adam: Does the walk look right? Is 9 and 3 right? Is the night dead or fine? Did you see both
     trips from a gozzo? Is the mule's number clear? Did the delivery choices do what you expected?
