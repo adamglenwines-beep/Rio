@@ -65,7 +65,7 @@ static func day(o: Dictionary, book: Dictionary, metres: float, jobless: int) ->
 		out.why = why
 	if why == "":
 		out.workers = crew(o, jobless)
-		out.made = mini(out.workers * int(K.per_worker), int(B.hold))
+		out.made = mini(out.workers * int(K.per_worker), RealCarry.hold_for(int(B.hold), str(K.good)))   # RC2: stone takes 2 spaces
 		if lim >= 0:
 			out.made = mini(int(out.made), lim - int(book.get("stock", {}).get(K.good, 0)))
 		book.purse = int(book.purse) - int(B.upkeep)

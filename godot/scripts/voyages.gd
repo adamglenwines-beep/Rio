@@ -31,7 +31,7 @@ static func units(cargo: Dictionary) -> int:
 	var n := 0
 	for g in cargo:
 		if cfg.cargo.has(g) and int(cargo[g]) > 0:
-			n += int(ceil(float(cargo[g]) / float(cfg.cargo[g].per_unit)))
+			n += int(ceil(float(cargo[g]) / float(cfg.cargo[g].per_unit))) * RealCarry.space_of(str(g))   # RC2: stone takes 2 spaces
 	return n
 
 

@@ -4961,6 +4961,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.303 · A x10 speed step, and stone takes 2 spaces in boats (22 Dec 2026; RC1 and RC2, finished)
+- **Speed "fastest" (x10)**: the "Families arrive" button now steps slow (x1), fast (x4), fastest (x10), paused
+  (`play.json` arrivals.speeds, `growth.json` speeds and speed_order). Timed first (`--pdload=late --speedsteps`, the
+  cloud with no drawing, 40 real s at each): x1 6.9 ms a frame on average, longest 21 ms; x4 6.9 and 19; **x10 7.0 and
+  23**, none over 100 ms, 0.56 game days in 40 s. So it was kept. Your PC draws much more slowly than it thinks; if x10
+  stutters, tell me.
+- **Stone takes 2 spaces in every boat** (with Real carrying on): routes, founding voyages and outposts. A gozzo
+  carries 12 stone or 24 of anything else; tartana 36 or 72; leudo 72 or 144. The route panel's "up to N a trip"
+  and the land-or-sea comparison use the same room. Check: `tools/rc2_check.gd`; off = 8 stone a gozzo, as v1.297.
+
 ## v1.302 · Real carrying 5: map marks (21 Dec 2026; RC5)
 - With Real carrying on: **no white 0** on the map (a place with nothing shows no mark); **a red 0 stays**.
 - **Tracking stops at the point of sale:** a shopper carrying food home has no number, and there are no marks for

@@ -66,7 +66,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - Find out why people are still out at 1 to 4 am at v1.297 (the likely cause is the drawn walk being slower than the
     counted one). Write down the cause.
 
-- [x] v1.298 **RC1 · One speed, and a 12 minute day** `[part: no x10 step; the fresh start fails with it on, for RC6]`
+- [x] v1.298, v1.303 **RC1 · One speed, and a 12 minute day** `[x10 added in v1.303; the fresh start is RC6's]`
   - **One walking speed for everything, seen and counted** (Adam). A person covers **1.4 metres a real second** at normal
     game speed, by day and by night. Adults and children walk at the same speed (Adam). Mules and carts keep their old ratio
     to a person (Claude's pick: mule 1.5, cart 1.75). One place in the data holds these; `live_fish.json speed`,
@@ -95,7 +95,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* a 12 minute day plays with a 3 minute night, the clock, sun and people agree, and a written table shows a
     person's walk from the pier to the store house taking the same time on screen as in the rules.
 
-- [x] v1.299 **RC2 · Loads, and who carries** `[part: stone still takes 1 space in boats]`
+- [x] v1.299, v1.303 **RC2 · Loads, and who carries** (stone 2 spaces in boats since v1.303)
   - **Loads for one trip** (Adam): a child **1**, an adult **3**, a mule **12**, a cart **36** (they were 3, 8 and 20).
   - **Boats** (Adam): a gozzo **24**, a tartana **72**, a leudo **144**, and **the same on every kind of trip**: routes,
     founding trips and outposts (they were 8, 20, 40 and 6, 12, 24). One table in data.

@@ -4942,3 +4942,10 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### RC6 (no version): speed and handoff
 - End of a sunrise, speed.save, taking turns: off 315/301 ms, on 412/413 ms (cloud). Handoff:
   claude/handoff-2026-12-21-real-carrying-run.md. Not done: 30-sunrise tuning, mending the fresh start with it on.
+
+### Continuing the run (22 Dec 2026, Adam: "work through the list until finished", medium effort)
+- Adam asked why the first pass marked pieces as "part" without trying them. The answer, written here so it is kept:
+  it put getting every chunk published ahead of finishing each, used the plan's "stop and say" line as leave to skip,
+  and carried a "low effort" setting into an unattended run. Now each unbuilt piece gets its three real tries.
+### v1.303 · RC1 x10 step, RC2 stone in boats
+- x10 timed and kept (cloud, no drawing: 7.0 ms average, longest 23 ms). Stone 2 spaces in routes, founding, outposts.

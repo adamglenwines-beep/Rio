@@ -5204,12 +5204,12 @@ func town_has_mules(tid: int) -> bool:
 ## C3: the two lines of the route panel: the same load by land and by sea.
 func route_compare(from_t: int, to_t: int, good: String, boat: String) -> String:
 	var B: Dictionary = Routes.cfg.boats[boat]
-	var units := int(B.hold)
+	var units := RealCarry.hold_for(int(B.hold), good)          # RC2: stone takes 2 spaces
 	var land := Haul.by_land(units, good, land_effort_between(from_t, to_t), town_has_mules(from_t))
 	if Haul.roads_on:                                          # carts plan D3: along the roads, by cart where one joins the two ends
 		var w := land_way_between(from_t, to_t, str(route_pick.from_store), str(route_pick.to_store))
 		land = Haul.by_land(units, good, float(w.effort), town_has_mules(from_t), w, town_has_carts(from_t))
-	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), int(B.hold), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
+	var sea := Haul.by_sea(units, SeaLanes.length(sea_path(haul_spot(from_t), haul_spot(to_t))), RealCarry.hold_for(int(B.hold), good), _dock_of(from_t) != null, _dock_of(to_t) != null, dockhouse_level(from_t), dockhouse_level(to_t), good)
 	return "%d %s: %s" % [units, str(Routes.cfg.goods[good].name), Haul.words(land, sea)]
 
 
@@ -5238,7 +5238,7 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 	var plain := "purse" if Routes.is_coin(str(r.good)) else "stock"
 	var t := "%s: %s → %s, %s" % [str(Routes.cfg.goods[r.good].name).capitalize(), store_name(int(r.from), str(r.get("from_store", "")), "quay" if day_good else plain), str(names.get(int(r.to), "a town")), store_name(int(r.to), str(r.get("to_store", "")), "stalls" if day_good else plain)]
 	t += "
-%s, up to %d a trip, every %s, %d coin a day" % [str(B.name).capitalize(), int(B.hold), "day" if e == 1 else "%d days" % e, Routes.route_upkeep(r)]
+%s, up to %d a trip, every %s, %d coin a day" % [str(B.name).capitalize(), RealCarry.hold_for(int(B.hold), str(r.good)), "day" if e == 1 else "%d days" % e, Routes.route_upkeep(r)]
 	if int(r.last) > 0:
 		t += "; last trip %d" % int(r.last)
 	if int(r.waiting) > 0:

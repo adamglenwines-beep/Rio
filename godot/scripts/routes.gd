@@ -296,7 +296,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			var have := int(spare.get(int(r.from), {}).get(g, 0))
 			if k3 and r.has("from_store"):                              # only what that store has left
 				have = mini(have, int(sspare.get(int(r.from), {}).get(str(r.from_store), {}).get(g, 0)))
-			var take := mini(have, (9999 if is_land(r) else int(B.hold)) - int(r.waiting))
+			var take := mini(have, (9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))) - int(r.waiting))
 			if take > 0:
 				r.waiting = int(r.waiting) + take
 				if not took.has(int(r.from)):
@@ -344,7 +344,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var a: Dictionary = books[int(r.from)]
 		var b: Dictionary = books[int(r.to)]
 		var n := 0
-		var hold := 9999 if is_land(r) else int(B.hold)
+		var hold := 9999 if is_land(r) else RealCarry.hold_for(int(B.hold), str(g))   # RC2: stone takes 2 spaces
 		var ta: Dictionary = opts.get("carry", {}).get(int(r.from), {})
 		var tb: Dictionary = opts.get("carry", {}).get(int(r.to), {})
 		var has_docks: bool = opts.has("docks")
@@ -430,7 +430,7 @@ static func used(book: Dictionary) -> void:
 static func words(r: Dictionary, names: Dictionary) -> String:
 	ready()
 	var B: Dictionary = cfg.boats[r.boat]
-	var t := "%s%s to %s%s: %s by %s (up to %d a trip, every %s, %d coin a day)" % [str(names.get(int(r.from), "a town")), " (a store house)" if r.has("from_store") else "", str(names.get(int(r.to), "a town")), " (a store house)" if r.has("to_store") else "", str(cfg.goods[r.good].name), str(B.name), int(B.hold),
+	var t := "%s%s to %s%s: %s by %s (up to %d a trip, every %s, %d coin a day)" % [str(names.get(int(r.from), "a town")), " (a store house)" if r.has("from_store") else "", str(names.get(int(r.to), "a town")), " (a store house)" if r.has("to_store") else "", str(cfg.goods[r.good].name), str(B.name), RealCarry.hold_for(int(B.hold), str(r.good)),
 		"day" if every(r) == 1 else "%d days" % every(r), route_upkeep(r)]
 	if int(r.last) > 0:
 		t += "; last trip carried %d" % int(r.last)

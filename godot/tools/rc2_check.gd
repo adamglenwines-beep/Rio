@@ -23,4 +23,9 @@ func _init() -> void:
 	print("RC2 loads: child %d, adult %d, mule %d, cart %d; stone: adult %d, child %d" % [LiveFish.load_of("child"), LiveFish.load_of("person"), LiveFish.load_of("mule"), LiveFish.load_of("cart"), LiveFish.load_of("person", "stone"), LiveFish.load_of("child", "stone")])
 	for b in ["gozzo", "tartana", "leudo"]:
 		print("RC2 %s: route %d, founding %d, outpost %d" % [b, int(Routes.cfg.boats[b].hold), int(Voyages.cfg.boats[b].hold), int(Outposts.cfg.boats[b].hold)])
+	for b in ["gozzo", "tartana", "leudo"]:
+		print("RC2 %s room: route stone %d, route wine %d; founding 10 stone take %d of %d spaces; an outpost's stone up to %d" % [b, RealCarry.hold_for(int(Routes.cfg.boats[b].hold), "stone"), RealCarry.hold_for(int(Routes.cfg.boats[b].hold), "wine"), Voyages.units({"stone": 10}), int(Voyages.cfg.boats[b].hold), RealCarry.hold_for(int(Outposts.cfg.boats[b].hold), "stone")])
+	RealCarry.on = false
+	RealCarry.apply()
+	print("RC2 off: gozzo route stone %d, founding 10 stone take %d spaces" % [RealCarry.hold_for(int(Routes.cfg.boats.gozzo.hold), "stone"), Voyages.units({"stone": 10})])
 	quit()

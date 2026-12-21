@@ -120,3 +120,23 @@ static func _set_holds(boats: Dictionary, h: Dictionary) -> void:
 	for b in h:
 		if boats.has(b) and boats[b] is Dictionary:
 			boats[b]["hold"] = int(h[b])
+
+
+## RC2: how many of a good fit in a boat's hold: stone takes 2 spaces "due to weight" (live_fish.json space), every
+## other good 1. With Real carrying off the hold counts every good as 1, as before.
+static func hold_for(hold: int, good: String) -> int:
+	ready()
+	if not on:
+		return hold
+	LiveFish.ready()
+	var sp := maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))
+	return hold / sp
+
+
+## RC2: the spaces one unit of a good takes in a boat (1 with Real carrying off).
+static func space_of(good: String) -> int:
+	ready()
+	if not on:
+		return 1
+	LiveFish.ready()
+	return maxi(1, int(LiveFish.cfg.space.get(good, LiveFish.cfg.space.get("default", 1))))

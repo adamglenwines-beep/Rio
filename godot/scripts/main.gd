@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.302 · Real carrying 5: map marks"
+const VERSION := "v1.303 · Real carrying: a x10 speed, and stone takes 2 spaces in boats"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2153,6 +2153,9 @@ func _ready() -> void:
 			SaveGame.save(field, arg.trim_prefix("--pdsave="))
 			print("Draw test: saved the town to slot " + arg.trim_prefix("--pdsave="))
 			get_tree().quit()
+		if arg == "--speedsteps" and field and Engine.has_meta("pd_loaded") and not Engine.has_meta("ss_done"):   # RC1: with --pdload=<slot>: is x10 safe? frames at each speed step
+			Engine.set_meta("ss_done", true)
+			_speed_steps()
 		if arg.begins_with("--pdload=") and field and not Engine.has_meta("pd_loaded"):
 			Engine.set_meta("pd_loaded", true)
 			field.load_game(arg.trim_prefix("--pdload="))
@@ -18453,6 +18456,35 @@ func _ft_watch(what: String, secs := 2.5) -> void:
 			print("FTL | ", l.get_slice(" | ", 3), " | ", l.get_slice(" | ", 4), " | ", l.get_slice(" | ", 5), " | ", l.get_slice(" | ", 6))
 		FreezeLog.recent.clear()
 	print("FT | %s | longest %.0f | next %.0f %.0f %.0f | over 100 ms: %d | usual %.0f | works %d, sites %d" % [what, all[0], all[1], all[2], all[3], all.filter(func(m): return m > 100.0).size(), all[all.size() / 2], BuildingWorks.list.size(), field.sites.size()])
+
+
+## RC1: play the loaded town 40 real seconds at each fast speed step; the average and longest frame, and how much game
+## time passed (in days), so the x10 step is kept only if the game holds up at it.
+func _speed_steps() -> void:
+	Play.ready()
+	Play.cfg["autosave"] = false
+	for i in 30:
+		await get_tree().process_frame
+	for sp in ["slow", "fast", "fastest"]:
+		Growth.speed = sp
+		var frames := 0
+		var total := 0.0
+		var worst := 0.0
+		var over := 0
+		var c0 := Coin.clock + float(Records.today) * float(Coin.cfg.rent.every_seconds)
+		var t_end := Time.get_ticks_msec() + 40000
+		while Time.get_ticks_msec() < t_end:
+			var t0 := Time.get_ticks_usec()
+			await get_tree().process_frame
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0
+			frames += 1
+			total += ms
+			worst = maxf(worst, ms)
+			if ms > 100.0:
+				over += 1
+		var c1 := Coin.clock + float(Records.today) * float(Coin.cfg.rent.every_seconds)
+		print("Speed step %s (x%.0f): %d frames, average %.1f ms, longest %.0f ms, %d over 100 ms; %.2f game days in 40 s" % [sp, float(Play.cfg.arrivals.speeds[sp]), frames, total / maxf(1, frames), worst, over, (c1 - c0) / float(Coin.cfg.rent.every_seconds)])
+	get_tree().quit()
 
 
 func _play_times() -> void:
