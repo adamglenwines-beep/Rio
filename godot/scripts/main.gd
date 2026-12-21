@@ -12691,7 +12691,9 @@ func _track_frames(frames: int) -> Array:
 
 ## RC4: "store" or "stall": every fishing house's Deliver to set to its town's nearest store house or fish stall (by the
 ## same choice the card offers); then the day is stepped and the hour fish first reaches a stall is printed.
-func _rc4_test(way: String) -> void:
+func _rc4_test(arg: String) -> void:
+	var way := arg.get_slice(",", 0)
+	var mules := arg.contains("mules")
 	var n := 0
 	for h in field.plots.houses:
 		if str(h.get("use", "")) != "fishing" or str(h.get("kind", "")) == "annex":
@@ -12702,6 +12704,29 @@ func _rc4_test(way: String) -> void:
 				LiveFish.deliver[field.house_id(h)] = o.at
 				n += 1
 				break
+	if mules:                                                 # a stable first (locks hold only for mules the town has), then a mule to each fishing house and one to each store house
+		var tid0 := int(Towns.ids()[0])
+		var bk := Towns.book(tid0)
+		bk.purse = int(bk.purse) + 500
+		for g in ["stone", "wood"]:
+			bk.stock[g] = int(bk.stock.get(g, 0)) + 100
+		var put := ""
+		for ring in range(16, 90, 4):
+			for a in 24:
+				var q: Vector2 = bk.at + Vector2.from_angle(TAU * a / 24.0) * float(ring)
+				if put == "" and field.place_service("mule_stable", q, false, true) == "" and field.place_service("mule_stable", q) == "":
+					put = str(q)
+		field.refresh(false)
+		for i in 5:
+			await get_tree().process_frame
+		var all: int = field.town_mules(tid0)
+		for h in field.plots.houses:
+			if str(h.get("use", "")) == "fishing" and str(h.get("kind", "")) != "annex":
+				Carrying.lock(bk, Carrying.key_house(field.house_id(h)), 1, all)
+		for sv in field.services:
+			if str(sv.kind) == "store_house" and not sv.has("site"):
+				Carrying.lock(bk, Carrying.key_service(sv.at), 1, all)
+		print("RC4: stable at %s, %d mules, locks %s" % [put, all, str(bk.get("mule_locks", {}))])
 	field._live_sig = ""
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var nf := float(Coin.cfg.day.night_from)
@@ -12712,6 +12737,7 @@ func _rc4_test(way: String) -> void:
 		await get_tree().process_frame
 	var first := -1.0
 	var to_set := {}
+	var whos := {}
 	for step in 200:
 		field._play_tick(3.0)
 		await get_tree().process_frame
@@ -12722,9 +12748,11 @@ func _rc4_test(way: String) -> void:
 			for k in T.places:
 				if str(k).begins_with("stall:") and first < 0.0 and LiveFish.held_food(T, str(k), "fish") > 0:
 					first = field.live_hour()
+			for ld in T.loads:
+				whos[str(ld.who)] = true
 		if first >= 0.0 or field.live_hour() > 18.0:
 			break
-	print("RC4 %s: %d fishing houses set; drop-offs used: %s; first fish at a stall at %s" % [way, n, str(to_set.keys()), "%05.2f" % first if first >= 0.0 else "never by dusk"])
+	print("RC4 RESULT %s%s: %d fishing houses set; drop-offs used: %s; carriers seen: %s; first fish at a stall at %s" % [way, " with mules" if mules else "", n, str(to_set.keys()), str(whos.keys()), "%05.2f" % first if first >= 0.0 else "never by dusk"])
 
 
 ## RC3: step the clock through the first landing of the day; each step a picture and the numbers: the catch at the
@@ -12764,6 +12792,9 @@ func _rc3_shots(dir: String) -> void:
 		for ld in T.loads:
 			if str(ld.from) == "land:" + str(L0.house):
 				out.append("%s %d" % [str(ld.who), int(ld.n)])
+		for r in T.get("returns", []):                         # walking back empty-handed
+			if str(r.to) == "land:" + str(L0.house) and float(r.left) <= field.live_hour():
+				out.append("%s back, empty" % str(r.who))
 		print("RC3 %05.2f: at the landing %d; on the lane: %s; at %s %d" % [field.live_hour(), LiveFish.held(T, "land:" + str(L0.house)), ", ".join(out) if not out.is_empty() else "nobody", to, LiveFish.held(T, to)])
 		get_viewport().get_texture().get_image().save_png("%s/rc3_%02d.png" % [dir, step])
 	Coin.clock = (nf + (26.0 - float(Coin.cfg.day.dusk_hour)) / (24.0 - work_h) * (1.0 - nf)) * day_s   # 02:00
@@ -12775,6 +12806,9 @@ func _rc3_shots(dir: String) -> void:
 		var TT: Dictionary = LiveFish.towns[tid]
 		for ld in TT.loads:
 			if str(ld.who) != "boat" and float(ld.left) <= field.live_hour() and float(ld.arrive) > field.live_hour():
+				night += 1
+		for r in TT.get("returns", []):
+			if float(r.left) <= field.live_hour() and float(r.arrive) > field.live_hour():
 				night += 1
 	print("RC3 02:00 (clock %05.2f): %d carriers or shoppers out on a lane: %s" % [field.live_hour(), night, "PASS" if night == 0 else "FAIL"])
 	get_viewport().get_texture().get_image().save_png(dir + "/rc3_0200.png")

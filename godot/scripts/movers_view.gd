@@ -104,6 +104,8 @@ func _build() -> void:
 				continue
 			for gk in so.get("gave", {}):
 				var k := int(str(gk).get_slice("/", 1))
+				if RealCarry.on and LiveFish.on() and NewTime.foods().has(str(gk).get_slice("/", 0)):
+					continue                                  # RC3: fish is carried by the live carriers (guests below), not acted out a second time
 				if k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					deliveries.append({"from": field.services[idx[int(so.service)]].at, "to": field.services[idx[int(stalls[k].service)]].at, "units": int(so.gave[gk])})
 		for dv0 in deliveries:
@@ -252,19 +254,25 @@ func extra_hauls(tid: int, idx: Array) -> Array:
 	return out
 
 
+## RC3: the carriers the live rules move (LiveView hands them over each frame): drawn as the same walking figures, whether
+## or not the other people are switched on. [{"kind": people / child / mule / cart, "w": as Movers.where gives, "aside",
+## "look", "tall", "who", "step"}]
+var guests: Array = []
+
+
 func _process(_delta: float) -> void:
-	visible = on and Play.on
+	visible = (on or not guests.is_empty()) and Play.on
 	if not visible or field == null:
 		return
-	if dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
+	if on and dirty and not _building and (not PlotField.spread or field._steps.is_empty()):   # v1.278: once the town itself has been drawn
 		_build()
-	if trips.is_empty():
+	if trips.is_empty() and guests.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
 	_out = {"people": 0, "mule": 0, "cart": 0}
-	for t in trips:
+	for t in (trips if on else []):
 		if now < float(t.start) or now > float(t.end):            # not out now: skipped without a call
 			continue
 		var w := Movers.where(t, now)
@@ -294,6 +302,30 @@ func _process(_delta: float) -> void:
 			put[key] = []
 		put[key].append(Transform3D(basis, Vector3(at.x, float(w.y) + up, at.y)))
 		put[key].append(t.look)
+	for g in guests:                                         # RC3: the live carriers
+		var w: Dictionary = g.w
+		var kind: String = g.kind
+		var d: Vector2 = w.dir
+		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * float(g.aside)
+		var up := 0.0
+		var f := 0
+		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
+		if walkers.is_empty():
+			kind = "people" if kind == "child" else kind
+			up = float(Movers.cfg[kind].size[1]) * 0.5
+		else:
+			if kind in ["people", "child"]:
+				kind = str(g.who)
+				basis = basis.scaled(Vector3.ONE * float(g.tall))
+			else:
+				basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
+			var n: int = walkers[kind].frames.size() - 1
+			f = n if bool(w.still) else int(fposmod(float(w.walked) / (float(walkers[kind].stride) * float(g.tall)) + float(g.step), 1.0) * n) % n
+		var key := [kind, f]
+		if not put.has(key):
+			put[key] = []
+		put[key].append(Transform3D(basis, Vector3(at.x, float(w.y) + up, at.y)))
+		put[key].append(g.look)
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]

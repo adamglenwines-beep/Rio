@@ -30,7 +30,7 @@
   "on": false
  },
  "fish": {
-  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_out_hour). Fish spoils at spoil_hour on the day after it was landed. Shoppers set out at shop_hour for yesterday's fish.",
+  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_out_hour). Fish spoils at spoil_hour on the day after it was landed. Shoppers set out at shop_hour for yesterday's fish. others_from_hour: families the daily sum already feeds with another food leave the stall's fish to those with nothing else until this hour (Claude's pick; it was 18:00 in live_fish.json, which is dusk now).",
   "anchovy_out_hour": 0.0,
   "spoil_hour": 22.0,
   "spoil_days": 1,
@@ -41,7 +41,8 @@
    "span": 0.16,
    "lit_from": 0.88,
    "lit_to": 0.02
-  }
+  },
+  "others_from_hour": 12.0
  },
  "loads": {
   "about": "RC2 (Adam): what one trip carries. child 1, adult 3, mule 12, cart 36 (were 3, 8, 20 and no child). Stone takes 2 spaces (live_fish.json space), so a child can never carry stone.",
@@ -57,10 +58,22 @@
   "leudo": 144
  },
  "carriers": {
-  "about": "RC2 (Adam): every family is 2 adults and 2 children. On the boat leg the fisher and one child carry (Claude's pick: the other child helps the shopper). Rule for who goes: of the free carriers, the one who would leave fullest goes first; a carrier leaves part full only when nothing more is coming and no lighter carrier of the family could take it full. Nobody waits past dusk (Claude's pick).",
+  "about": "RC2 (Adam): every family is 2 adults and 2 children. On the boat leg the fisher and one child carry (Claude's pick: his two-family example has one child each). ONE RULE for who goes, on every leg (family, porters, mules, carts; LiveFish._who): of the free carriers, the one who would leave fullest (its load over its room) goes first; equally full, the bigger load. A carrier leaves part full only when nothing more is coming and no lighter carrier of that leg could take it full. 'Coming' = fish waiting at a landing for this place, on the road to it, or on a boat due within coming_soon_h hours (Claude's pick, so yesterday's fish does not wait in the store for boats still at sea). Safety: from last_call_h hours before dusk anyone may leave part full, so nothing waits past dusk. A mule goes only on a leg it is given to (locked to the fishing house or the store house); with one there, the family or the porters do not carry that leg.",
   "boat_leg": [
    "person",
    "child"
+  ],
+  "coming_soon_h": 1.0,
+  "last_call_h": 0.75
+ },
+ "live_foods": {
+  "about": "Fish only in this run (Adam, 21 Dec): the foods carried live, a crate at a time, by carriers you can see. Every other food (lemons, shellfish, bread, anchovies, tuna, salted fish) stays on the daily sum, exactly as in v1.297: a family the sum fed another food is fed, and is never called hungry for want of fish. Add a food here to carry it live by the same rules (the new time already knows how).",
+  "foods": [
+   "fish"
   ]
+ },
+ "arrivals": {
+  "about": "RC6 (Claude's pick): families arrive on a clock of real seconds (play.json arrivals.seconds), while food, wood, stone and rent come once a sunrise. The sunrise is 3.4 times longer now, so the wait is longer by the same amount (by_day: new day over old day) and as many families arrive for each sunrise as in v1.297. The first play.json first_families come at the old quick pace, so a new game does not open with minutes of nobody.",
+  "by_day": true
  }
 }

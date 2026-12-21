@@ -60,5 +60,6 @@
   ]
  },
  "child_behind_m": 0.9,
- "about_rc3": "RC3 (Real carrying): every fish carrier is drawn whether or not fish is shown on the map; numbers show only while it is. A child is a smaller block (blocks.child) walking child_behind_m metres behind its adult, never on top of them."
+ "about_rc3": "RC3 (Real carrying): every fish carrier is drawn whether or not fish is shown on the map, as one of the game's walking figures (MoversView); numbers show only while fish is shown. A child is child_tall of a grown figure and walks child_behind_m metres behind its adult, never on top of them.",
+ "child_tall": 0.66
 }

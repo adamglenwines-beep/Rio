@@ -453,4 +453,4 @@ static func arrival_seconds(n_families: int, wealth: float, speed: String) -> fl
 	var rate := arrival_rate(n_families, wealth) * float(cfg.arrivals.speeds.get(speed, 1.0))
 	if rate <= 0.0:
 		return 0.0
-	return float(cfg.arrivals.seconds) / rate
+	return float(cfg.arrivals.seconds) * RealCarry.arrival_wait(n_families) / rate

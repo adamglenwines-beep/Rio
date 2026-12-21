@@ -64,7 +64,7 @@ static func rate(n_families: int, approval: float) -> float:
 ## Seconds until the next family at this speed setting (0 = nobody is coming).
 static func arrival_seconds(n_families: int, approval: float, speed: String) -> float:
 	var r := rate(n_families, approval) * float(Play.cfg.arrivals.speeds.get(speed, 1.0))
-	return 0.0 if r <= 0.0 else float(Play.cfg.arrivals.seconds) / r
+	return 0.0 if r <= 0.0 else float(Play.cfg.arrivals.seconds) * RealCarry.arrival_wait(n_families) / r
 
 
 ## A rent day passes in a town with this approval. `book` (the town's book) keeps count of the

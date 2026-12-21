@@ -973,6 +973,20 @@ func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void:
 		root.add_child(smi)
 
 
+## RC4: can a cart go from a to b: a lane all the way with no steps on it?
+var _cart_ways := {}
+var _cart_ways_sig := ""
+func _cart_way(a: Vector2, b: Vector2) -> bool:
+	if _cart_ways_sig != _way_sig + _own_sig:
+		_cart_ways_sig = _way_sig + _own_sig
+		_cart_ways = {}
+	var k := "%s>%s" % [a.snapped(Vector2.ONE), b.snapped(Vector2.ONE)]
+	if not _cart_ways.has(k):
+		_land_lanes()
+		_cart_ways[k] = Movers.route(_land_hh, a, b, float(Carrying.cfg.get("cart_grade", 0.2))).size() >= 2
+	return _cart_ways[k]
+
+
 ## RC4: a fishing house's chosen drop-off ("Deliver to"), as a LiveFish place key ("store:12", "stall:7"), or "" for
 ## the nearest (as before). Kept in LiveFish.deliver (house id -> the service's spot), saved with live fish.
 func deliver_key(hid: String) -> String:
@@ -1001,6 +1015,12 @@ func deliver_options(h: Dictionary) -> Array:
 			continue
 		var k := str(sv.kind)
 		if Trades.cfg.get("stores", {}).has(k) or k == "fish_stall":
+			var way := track_way(h.m, sv.at)                    # in reach along the lanes, as for the trade's own carrying
+			var ys := PackedFloat32Array()
+			for q in way:
+				ys.append(maxf(0.0, height(q.x, q.y)))
+			if Track.effort_of(way, ys) > float(Trades.cfg.trades.fishing.get("carry_reach", 220.0)):
+				continue
 			out.append({"at": sv.at, "name": str(Households.cfg.services.get(k, {}).get("name", k)), "d": (sv.at as Vector2).distance_to(h.m)})
 	out.sort_custom(func(a, b): return float(a.d) < float(b.d))
 	return out
@@ -5851,7 +5871,7 @@ func _households_turn() -> void:
 				kinds[fk] = 1
 		for want in [2, 3]:
 			var got := {}
-			if NewTime.on and LiveFish.on():                     # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
+			if NewTime.all_live() and LiveFish.on():             # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
 				for ltid in LiveFish.towns:
 					var logs: Dictionary = LiveFish.towns[ltid].get("ate_log", {})
 					for fk in logs:
@@ -10067,7 +10087,7 @@ func _live_join(tid: int, w: Dictionary) -> void:
 		var live_goods := {"fish": true}                         # only foods that really have live sources here today
 		for L in (T.get("plan", {}).get("landings", []) if not T.is_empty() else []):
 			live_goods[str(L.get("good", "fish"))] = true
-		for g in NewTime.cfg.get("foods", []):
+		for g in NewTime.foods():
 			if live_goods.has(str(g)):
 				w.had[str(g)] = {}
 		for fk in fed:
@@ -10089,6 +10109,11 @@ func _live_join(tid: int, w: Dictionary) -> void:
 		for fk in w.had[g]:
 			if not food.has(fk):
 				food[fk] = w.had[g][fk]
+				if RealCarry.on and not T.is_empty():             # fish only: this family ate another food, from the daily sum: it is not hungry
+					(T.get_or_add("ate_food", {}) as Dictionary)[str(fk)] = str(g)
+					(T.get_or_add("hungry", {}) as Dictionary).erase(str(fk))
+			if RealCarry.on and not T.is_empty():
+				(T.get_or_add("spare", {}) as Dictionary).erase(str(fk))   # nor is it on its last crate of food
 	w.supplied["food"] = food
 	w.fed = food
 
@@ -10200,6 +10225,35 @@ func live_plan(tid: int) -> Dictionary:
 		_live_plan_foods(tid, w, plan, idx, key_of, at_key, at_of, eff)
 	var C: Dictionary = carry_for(tid, svs).get("carry", {})
 	plan.carriers = {"mule": int(C.get("mules", 0)), "cart": int(C.get("carts", 0)), "porter": 0 if int(C.get("mules", 0)) + int(C.get("carts", 0)) > 0 else int(LiveFish.cfg.porters)}
+	if RealCarry.on:                                          # RC4: a mule goes only where it is given: a leg is carried by the mules locked to it
+		var locks: Dictionary = Towns.book(tid).get("mule_locks", {})
+		for L in plan.landings:                               # the boat leg: a mule locked to the fishing house carries instead of the family
+			L["mules"] = int(locks.get(Carrying.key_house(str(L.house).get_slice("#", 0)), 0))
+		var old_links: Array = plan.links                     # RC4: a store house supplies every fish stall in its reach that its card leaves on,
+		plan.links = []                                        # not only those the daily sum sent fish to (it may be the player's choice of drop-off)
+		for so in w.get("stores", []):
+			if int(so.service) >= idx.size():
+				continue
+			var fk: String = key_of.call("store", int(so.service))
+			for l in so.get("links", []):
+				var ks := int(l.stall)
+				if not bool(l.get("on", true)) or ks >= stalls.size() or not NewTime.foods().has(str(stalls[ks].good)) or int(stalls[ks].service) >= idx.size():
+					continue
+				var tk: String = key_of.call("stall", int(stalls[ks].service))
+				if not at_key.has(fk) or not at_key.has(tk):
+					continue
+				var e0 := INF
+				for ol in old_links:
+					if str(ol.from) == fk and str(ol.to) == tk:
+						e0 = float(ol.eff)
+				if is_inf(e0):
+					e0 = eff.call(at_key[fk], at_key[tk])
+				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [str(stalls[ks].good)]})
+		for li in plan.links:                                 # the store house leg: mules locked to the store house; otherwise the town's porters
+			var sv_i := int(str(li.from).get_slice(":", 1))
+			li["mules"] = int(locks.get(Carrying.key_service(services[sv_i].at), 0)) if sv_i >= 0 and sv_i < services.size() else 0
+		plan.carriers.porter = int(LiveFish.cfg.porters)
+		plan.carriers.mule = 0
 	return plan
 
 
@@ -10219,7 +10273,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		if not _way_cache.has(k):
 			_way_cache[k] = eff.call(a, b)
 		return float(_way_cache[k])
-	var foods: Array = NewTime.cfg.get("foods", ["fish"])
+	var foods: Array = NewTime.foods()
 	var hours: Dictionary = NewTime.cfg.get("ready_at", {})
 	var stalls: Array = w.get("stalls", [])
 	var by_good := {}
@@ -10530,7 +10584,7 @@ func _live_tick(new_day: bool) -> void:
 			if NewTime.on:                                    # T5: food taken by boat routes and the trade post leaves the live stores
 				var shp := shipped_today(tid)
 				for g in shp:
-					if (NewTime.cfg.get("foods", []) as Array).has(str(g)) and int(shp[g]) > 0:
+					if NewTime.foods().has(str(g)) and int(shp[g]) > 0:
 						LiveFish.ship_food(T, str(g), int(shp[g]))
 			var _lp := Time.get_ticks_usec()
 			var lp := live_plan(tid)

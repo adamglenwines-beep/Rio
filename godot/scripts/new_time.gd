@@ -135,3 +135,17 @@ static func weekly_tree(root: Node) -> void:
 			if want != cur:
 				n.text = want
 			n.set_meta("t4_made", want)
+
+
+## The foods carried live, as crates: with Real carrying only its own list (fish), otherwise every food of T5.
+static func foods() -> Array:
+	ready()
+	if RealCarry.on:
+		RealCarry.ready()
+		return RealCarry.cfg.get("live_foods", {}).get("foods", ["fish"])
+	return cfg.get("foods", ["fish"])
+
+
+## Is every food live (T5)? Not with Real carrying: there the foods outside its list stay on the daily sum.
+static func all_live() -> bool:
+	return on and not RealCarry.on

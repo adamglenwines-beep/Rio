@@ -57,11 +57,12 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		u = clampf((hour - float(ld.left)) / leg, 0.0, 1.0)
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		u = NewTime.frac(float(ld.left), float(ld.arrive), hour)
-	if str(ld.who) == "child" and p.size() >= 2:              # RC3: a child walks a little behind its adult
-		var plen := 0.0
-		for i in range(1, p.size()):
-			plen += p[i - 1].distance_to(p[i])
-		u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, plen))
+	if RealCarry.on and p.size() >= 2:                        # RC3: where on the way, which way it faces and how far it has walked, for the figure
+		var W: Dictionary = _way(key, p)
+		if str(ld.who) == "child":                             # a child walks a little behind its adult
+			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
+		var w := Movers.where(W, u)
+		return {"at": w.at, "w": w}
 	var at: Vector2 = BoatRoutes.along(p, u).at if p.size() >= 2 else (a as Vector2).lerp(b, u)
 	return {"at": at}
 
@@ -129,13 +130,20 @@ func _larder_marks(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	_larder_marks(_delta)
-	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))   # T5: every live food
+	var live_good := LiveFish.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))   # T5: every live food
 	var want := Play.on and Track.on() and (live_good or Gather.has(Track.good) or BuildingWorks.loads.any(func(l): return str(l.good) == Track.good))
 	var always := Play.on and RealCarry.on and LiveFish.on()  # RC3: the carriers are always seen; numbers only while fish is shown
-	if always and not want:
+	if always:
 		live_good = true
 	want = want or always
-	var numbers := Track.on() and (Track.good == "fish" or (NewTime.on and (NewTime.cfg.get("foods", []) as Array).has(Track.good)))
+	if not always and field.movers != null and not field.movers.guests.is_empty():
+		field.movers.guests = []
+	if _sig_ways != str(field._live_sig):                      # lanes or buildings changed: the ways are found again
+		_sig_ways = str(field._live_sig)
+		_ways = {}
+		if RealCarry.on:
+			_paths = {}
+	var numbers := Track.on() and (Track.good == "fish" or (NewTime.on and NewTime.foods().has(Track.good)))
 	if not want:
 		if not _nodes.is_empty():
 			for k in _nodes:
@@ -156,7 +164,12 @@ func _process(_delta: float) -> void:
 		var T: Dictionary = LiveFish.towns[tid]
 		for ld in (T.get("loads", []) if live_good else []):
 			var n := int(ld.get("n", 0))
-			if NewTime.on and numbers:                          # T5: only the crates of the food shown
+			if RealCarry.on:                                    # RC3: every carrier is seen; the number is of the good shown on the map
+				n = 0
+				for b in ld.get("items", []):
+					if numbers and LiveFish.food_of(b) == Track.good:
+						n += int(b[0])
+			elif NewTime.on:                                    # T5: only the crates of the food shown
 				n = 0
 				var mine := str(ld.get("good", "")) == Track.good
 				for b in ld.get("items", []):
@@ -170,7 +183,17 @@ func _process(_delta: float) -> void:
 			var w := where_load(ld, T, hour)
 			if w.is_empty():
 				continue
-			items.append({"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to)})
+			var itm := {"id": str(tid) + ":" + str(ld.id), "at": w.at, "n": n, "who": str(ld.who), "to": str(ld.to), "carrier": str(ld.get("carrier", ld.id))}
+			if w.has("w"):
+				itm["w"] = w.w
+			items.append(itm)
+	if RealCarry.on:                                          # RC3: carriers walking back empty-handed: a block, no number
+		for tid in LiveFish.towns:
+			var TR: Dictionary = LiveFish.towns[tid]
+			for r in TR.get("returns", []):
+				var wr := where_load(r, TR, hour)
+				if not wr.is_empty() and float(r.left) <= hour:
+					items.append({"w": wr.get("w"), "carrier": str(r.carrier), "id": "r%s:%s:%s" % [str(tid), str(r.carrier), str(r.left)], "at": wr.at, "n": 0, "who": str(r.who), "to": str(r.to)})
 	for ld in BuildingWorks.loads:                            # U2: building goods on their way to a house being made bigger
 		if str(ld.good) != Track.good:
 			continue
@@ -199,14 +222,25 @@ func _process(_delta: float) -> void:
 			joined.append(c)
 	shown = 0
 	last = []
-	_draw_blocks(items)                                       # T section: every carrier's block in one MultiMesh
+	if RealCarry.on and field.movers != null:                 # RC3: walking figures; a plain block only for what has no figure's way
+		field.movers.guests = _guests(items)
+		_draw_blocks(items.filter(func(x): return x.get("w") == null))
+	else:
+		_draw_blocks(items)                                     # T section: every carrier's block in one MultiMesh
+	if RealCarry.on and numbers:                              # RC3: the fish waiting at a landing has its own number
+		for tid in LiveFish.towns:
+			var TL: Dictionary = LiveFish.towns[tid]
+			for L in TL.get("plan", {}).get("landings", []):
+				var nl := LiveFish.held_food(TL, "land:" + str(L.house), Track.good) if NewTime.on else LiveFish.held(TL, "land:" + str(L.house))
+				if nl > 0:
+					joined.append({"ids": ["land%s:%s" % [str(tid), str(L.house)]], "at": L.at, "n": nl, "who": "landing", "to": ""})
 	var max_b := int(cfg.get("max_badges", 40))
 	for it in joined:
 		var k := str(it.ids[0])
 		var at: Vector2 = it.at
 		var y := maxf(0.0, PlotField.height(at.x, at.y))
 		var pos := Vector3(at.x, y, at.y)
-		var show_badge := int(it.n) > 0 and shown < max_b and (numbers or not str(it.id).contains(":") or str(it.id).begins_with("w:"))
+		var show_badge := int(it.n) > 0 and shown < max_b and (numbers or not str(it.ids[0]).contains(":") or str(it.ids[0]).begins_with("w:"))
 		if show_badge and str(it.who) == "shopper" and cam != null:   # a shopper's badge only when close or under the mouse
 			var close := cam.global_position.distance_to(pos) < float(cfg.shopper_close_m)
 			var under := get_viewport().get_mouse_position().distance_to(cam.unproject_position(pos)) < float(cfg.hover_px)
@@ -221,7 +255,7 @@ func _process(_delta: float) -> void:
 			node.label.text = str(int(it.n))
 			shown += 1
 		last.append({"at": at, "n": int(it.n), "who": str(it.who), "badge": show_badge})
-	boats = field.boats_catch(Track.good) if live_good else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
+	boats = field.boats_catch(Track.good) if (numbers if RealCarry.on else live_good) else []   # v1.280: the catch aboard each fishing boat, going up as it fishes
 	picks = field.gather_now(Track.good)                      # v1.281: and what each picker has, at the trees and on the walk home
 	for b in boats + picks:
 		var bk := str(b.id)
@@ -275,6 +309,42 @@ func _make(who: String) -> Dictionary:
 	lb.offset = Vector2(box_x, 0)
 	badge.add_child(lb)
 	return {"root": root, "badge": badge, "label": lb, "box": box}
+
+
+var _sig_ways := ""
+var _ways := {}                        # RC3: the ways as Movers.where reads them: {"path", "cum", "ys", "len", speed so that u = 0 to 1}
+func _way(key: String, p: PackedVector2Array) -> Dictionary:
+	if not _ways.has(key):
+		var f := Movers._fine(p)
+		var cum := PackedFloat32Array([0.0])
+		for i in range(1, f.size()):
+			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]))
+		var ys := PackedFloat32Array()
+		for q in f:
+			ys.append(field.walk_y(q))
+		var even := ys.duplicate()
+		for i in range(1, ys.size() - 1):
+			even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
+		var ln := maxf(0.5, cum[cum.size() - 1])
+		_ways[key] = {"path": f, "cum": cum, "ys": even, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+	return _ways[key]
+
+
+## RC3: each live carrier as one of the game's walking figures (MoversView draws them). A family's child keeps to its
+## adult's side of the lane, a step behind; who a carrier is stays the same from day to day.
+func _guests(items: Array) -> Array:
+	var out := []
+	for it in items:
+		if not it.has("w"):
+			continue
+		var who := str(it.who)
+		var kind := who if who in ["mule", "cart", "child"] else "people"
+		var fam := str(it.get("carrier", it.id)).get_slice(":", 1)
+		var rf := absf(float(hash(fam) % 1000)) / 1000.0         # the family: which side of the lane
+		var rc := absf(float(hash(str(it.get("carrier", it.id))) % 1000)) / 1000.0
+		out.append({"kind": kind, "w": it.w, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
+			"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc})
+	return out
 
 
 var _blocks: MultiMeshInstance3D = null
