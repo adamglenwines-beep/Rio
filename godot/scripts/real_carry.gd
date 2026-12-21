@@ -1,0 +1,89 @@
+class_name RealCarry
+## Real carrying run (claude/real-carrying-plan.md). One switch for the run; numbers in data/real_carry.json.
+## RC1: one walking speed for what is seen and what is counted, and a 12 minute day. Rather than a second set of
+## rules, apply() writes this file's numbers into the existing clock (coin.json day), New time (time.json, which it
+## switches on: walking per real second) and the drawn movers (movers.json), and remembers what they were, so the
+## switch off gives v1.297 back.
+
+static var cfg := {}
+static var on := true
+static var night_looks_only := false
+static var _was := {}
+
+
+static func ready() -> void:
+	if not cfg.is_empty():
+		return
+	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/real_carry.json"))
+	on = bool(cfg.get("on", true))
+	night_looks_only = bool(cfg.get("night_looks_only", {}).get("on", false))
+	var ua := OS.get_cmdline_user_args()
+	if "--realcarry" in ua:
+		on = true
+	if "--norealcarry" in ua:
+		on = false
+	if "--nightlooks" in ua:
+		night_looks_only = true
+
+
+## Put the run's numbers into the clock, New time and the movers (or give the old ones back).
+static func apply() -> void:
+	ready()
+	Coin.ready()
+	NewTime.ready()
+	Movers.ready()
+	Trades.ready()
+	if _was.is_empty():
+		_was = {"every": float(Coin.cfg.rent.every_seconds), "day": (Coin.cfg.day as Dictionary).duplicate(),
+			"nt_on": NewTime.on, "nt_speed": (NewTime.cfg.get("speed", {}) as Dictionary).duplicate(),
+			"mv_speed": (Movers.cfg.get("speed", {}) as Dictionary).duplicate(),
+			"nb": (Trades.cfg.night_boats as Dictionary).duplicate()}
+	if not on:
+		Coin.cfg.rent.every_seconds = _was.every
+		Coin.cfg.day = (_was.day as Dictionary).duplicate()
+		NewTime.on = bool(_was.nt_on)
+		NewTime.cfg["speed"] = (_was.nt_speed as Dictionary).duplicate()
+		Movers.cfg["speed"] = (_was.mv_speed as Dictionary).duplicate()
+		Trades.cfg.night_boats = (_was.nb as Dictionary).duplicate()
+		return
+	var D: Dictionary = cfg.day
+	Coin.cfg.rent.every_seconds = float(D.seconds)
+	for k in ["dawn_hour", "dusk_hour", "night_from"]:
+		Coin.cfg.day[k] = float(D[k])
+	var S: Dictionary = cfg.speed
+	NewTime.on = true
+	NewTime.cfg["speed"] = {"person": float(S.person), "child": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
+	Movers.cfg["speed"] = {"people": float(S.person), "mule": float(S.mule), "cart": float(S.cart)}
+	for k in ["from", "span", "lit_from", "lit_to"]:          # the anchovy boats leave halfway through the night
+		Trades.cfg.night_boats[k] = float(cfg.fish.anchovy_boats[k])
+
+
+## Metres a real second for a walker of this kind (person, child, mule, cart).
+static func speed(who: String) -> float:
+	ready()
+	return float(cfg.speed.get("person" if who in ["child", "people"] else who, cfg.speed.person))
+
+
+## RC1: may a new trip start at this hour? Not after dusk, unless night is looks only.
+static func may_start(hour: float) -> bool:
+	if not on or night_looks_only:
+		return true
+	var D: Dictionary = cfg.day
+	var h := fposmod(hour, 24.0)
+	return h >= float(D.dawn_hour) and h < float(D.dusk_hour)
+
+
+## RC1: the season's words for a sunrise counted from 1 ("Spring, week 2").
+static func season_words(day: int) -> String:
+	ready()
+	var Z: Dictionary = cfg.seasons
+	var per := maxi(1, int(Z.per_season))
+	var d0 := maxi(0, day - 1)
+	var names: Array = Z.names
+	return str(Z.words) % [str(names[(d0 / per) % names.size()]), d0 % per + 1]
+
+
+## RC1: the written table: a walk of `metres` takes this many real seconds, and this many clock hours if it starts at `hour`.
+static func walk_table(metres: float, hour: float) -> Dictionary:
+	var secs := metres / speed("person")
+	return {"metres": metres, "real_s": secs, "rule_hours": NewTime.trip_hours(metres, "person", hour), "clock_hours": NewTime.hour_at(NewTime.real_at(hour) + secs) - hour}

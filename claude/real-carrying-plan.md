@@ -66,7 +66,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - Find out why people are still out at 1 to 4 am at v1.297 (the likely cause is the drawn walk being slower than the
     counted one). Write down the cause.
 
-- [ ] **RC1 · One speed, and a 12 minute day**
+- [x] v1.298 **RC1 · One speed, and a 12 minute day** `[part: no x10 step; the fresh start fails with it on, for RC6]`
   - **One walking speed for everything, seen and counted** (Adam). A person covers **1.4 metres a real second** at normal
     game speed, by day and by night. Adults and children walk at the same speed (Adam). Mules and carts keep their old ratio
     to a person (Claude's pick: mule 1.5, cart 1.75). One place in the data holds these; `live_fish.json speed`,

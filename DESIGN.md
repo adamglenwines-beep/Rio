@@ -549,6 +549,18 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
+## Real carrying (Adam 21 Dec 2026; built from v1.298, on by default)
+One switch for the run (Test tools "Real carrying", `--norealcarry`; numbers in `data/real_carry.json`). It does not add a
+second set of rules: it puts its numbers into the clock (`coin.json` day), the new time below (which it switches on) and
+the drawn people (`movers.json`), so what is seen and what is counted are the same thing.
+- **One walking speed:** 1.4 metres a real second at x1, by day and night, adults and children alike; mules 2.1, carts 2.45.
+- **A 12 minute day:** 9 minutes of daylight (06:00 to 18:00) and 3 of night (the clock runs three times faster at night).
+- **A sunrise is a week; four sunrises are a month, and a month is a season** (the top bar names it). Nothing else
+  changes with the season yet.
+- **Night is real but short:** no new trip starts after dusk; a trip under way finishes. "Night: looks only" lets work
+  go on round the clock. Anchovy boats leave halfway through the night. Fish spoils at 22:00 on the day after it was landed.
+- **Fish only** is carried live in this run; every other good stays on the daily sum for now.
+
 ## How time works: the new time (agreed with Adam 17 Dec 2026; built as Godot v1.255 to v1.260, switched off)
 Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); off = time as before. With it on:
 - One sunrise to sunrise on screen (still 210 s at normal speed) counts as **a week** in the rules; counts that ran by

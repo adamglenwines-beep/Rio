@@ -1,0 +1,46 @@
+{
+ "about": "Real carrying run (claude/real-carrying-plan.md, Adam 21 Dec 2026). One switch: Test tools 'Real carrying', --realcarry / --norealcarry. ON by default. Off = exactly as v1.297. This file is the one place for the walking speed and the day: RealCarry.apply() puts them into coin.json's day, time.json's speeds (New time, switched on with it) and movers.json's drawn speeds, so what is seen and what is counted agree.",
+ "on": true,
+ "speed": {
+  "about": "RC1: metres a real second at the normal game speed (x1), by day and by night. Adults and children alike (Adam). Mule and cart keep their old ratio to a person (Claude's pick: 1.5 and 1.75).",
+  "person": 1.4,
+  "mule": 2.1,
+  "cart": 2.45
+ },
+ "day": {
+  "about": "RC1: the day on screen is 12 minutes at x1: 9 minutes of daylight (dawn 06:00 to dusk 18:00, 45 s an hour) and 3 of night (15 s an hour). Claude's pick: 24 even clock hours with the night running three times faster. The other way would be even hours with dawn 04:30 and dusk 22:30.",
+  "seconds": 720.0,
+  "dawn_hour": 6.0,
+  "dusk_hour": 18.0,
+  "night_from": 0.75
+ },
+ "seasons": {
+  "about": "RC1: a sunrise is a week; four sunrises a month, and a month is a season (Adam). The top bar names the season. Nothing else changes with it yet.",
+  "per_season": 4,
+  "names": [
+   "Spring",
+   "Summer",
+   "Autumn",
+   "Winter"
+  ],
+  "words": "%s, week %d"
+ },
+ "night_looks_only": {
+  "about": "RC1: on = work goes on round the clock and only the light changes (after Manor Lords). Off by default. Test tools 'Night: looks only'.",
+  "on": false
+ },
+ "fish": {
+  "about": "RC1: fishing boats land 09:00 to 10:30 (time.json landing). Anchovy boats leave halfway through the night (anchovy_out_hour). Fish spoils at spoil_hour on the day after it was landed. Shoppers set out at shop_hour for yesterday's fish.",
+  "anchovy_out_hour": 0.0,
+  "spoil_hour": 22.0,
+  "spoil_days": 1,
+  "shop_hour": 6.5,
+  "anchovy_boats": {
+   "about": "RC1: the anchovy boats' share of the day (trades.json night_boats) with Real carrying on: they leave halfway through the night (0.75 + 0.125) and are home a little after dawn; the lamp is lit while they are out.",
+   "from": 0.875,
+   "span": 0.16,
+   "lit_from": 0.88,
+   "lit_to": 0.02
+  }
+ }
+}

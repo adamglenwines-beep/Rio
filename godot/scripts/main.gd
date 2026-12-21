@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.297 · Piazza look, checked and a cheaper floor"
+const VERSION := "v1.298 · Real carrying 1: one walking speed and a 12 minute day"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -522,6 +522,7 @@ func _ready() -> void:
 			RenderingServer.global_shader_parameter_set("wall_paint", 0.0)
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
+	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
 	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
 	if not Engine.has_meta("sea2_set"):
 		Engine.set_meta("sea2_set", true)
@@ -2229,6 +2230,12 @@ func _ready() -> void:
 			if not " ".join(OS.get_cmdline_user_args()).contains("--loadtest=") or int(Engine.get_meta("os_mk")) == 2:
 				Engine.set_meta("os2", true)
 				_os_make(arg.get_slice("=", 1))
+		if arg == "--rc1table":                               # RC1: a walk timed by the rules and by the drawn speed, by day and by night
+			for wt in [[60.0, 10.0], [150.0, 10.0], [150.0, 17.5], [300.0, 9.0]]:
+				var W := RealCarry.walk_table(float(wt[0]), float(wt[1]))
+				var drawn := float(wt[0]) / Movers.speed_of("people")
+				print("RC1 walk: %d m from %05.2f: %.1f real s by the rules, %.1f real s drawn; %.2f clock hours" % [int(wt[0]), float(wt[1]), float(W.real_s), drawn, float(W.rule_hours)])
+			print("RC1 day: %.0f s, dawn %.1f, dusk %.1f, daylight %.0f s, night %.0f s; sunrise 9 is '%s'" % [float(Coin.cfg.rent.every_seconds), float(Coin.cfg.day.dawn_hour), float(Coin.cfg.day.dusk_hour), float(Coin.cfg.rent.every_seconds) * float(Coin.cfg.day.night_from), float(Coin.cfg.rent.every_seconds) * (1.0 - float(Coin.cfg.day.night_from)), NewTime.month_words(9)])
 		if arg == "--ostest" and field:                       # OS3: 30 osteria fronts over different houses and levels, checked (with --loadtest=<a big town>: after its load)
 			Engine.set_meta("os_pass", int(Engine.get_meta("os_pass", 0)) + 1)
 			if not " ".join(OS.get_cmdline_user_args()).contains("--loadtest=") or int(Engine.get_meta("os_pass")) == 2:
@@ -7034,6 +7041,26 @@ func _ui() -> void:
 			field.refresh(false)
 			field.services_changed())
 	row.add_child(rcb)
+	var rcarry := Button.new()                                # Real carrying run
+	rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
+	rcarry.name = "RealCarrySwitch"
+	rcarry.tooltip_text = "Real carrying run: one walking speed (1.4 m a second) for what is seen and what is counted, a 12 minute day (9 of daylight, 3 of night), seasons in the top bar. Off = exactly as v1.297"
+	rcarry.focus_mode = Control.FOCUS_NONE
+	rcarry.pressed.connect(func():
+		RealCarry.on = not RealCarry.on
+		RealCarry.apply()
+		rcarry.text = " Real carrying: on " if RealCarry.on else " Real carrying: off "
+		if field != null:
+			field.refresh(false))
+	row.add_child(rcarry)
+	var nlo := Button.new()                                   # RC1
+	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
+	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"
+	nlo.focus_mode = Control.FOCUS_NONE
+	nlo.pressed.connect(func():
+		RealCarry.night_looks_only = not RealCarry.night_looks_only
+		nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real ")
+	row.add_child(nlo)
 	var osb := Button.new()                                   # OS2
 	osb.text = " Osteria fronts: on " if ShopFronts.on else " Osteria fronts: off "
 	osb.name = "OsteriaFrontsSwitch"

@@ -4918,3 +4918,12 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 - Frame time, old and new taking turns three times each (software renderer): at 30 m the new floor cost 11%; the
   stone map now uses plain filtering and the gap is 4%. At 170 m the gap is 4% before and after. Turns of the same
   setting differ by 3 to 6%.
+
+
+## Run: real carrying (unattended, from 21 Dec 2026; brief `claude/real-carrying-plan.md`)
+### v1.298 · RC1 one speed and a 12 minute day
+- Done as described in godot/README.md. Claude's picks: mule 2.1 and cart 2.45 m/s; even 24 clock hours with a faster
+  night; anchovy boats 0.875 to 1.035 of the day; no x10 step.
+- **Fresh start FAILS with Real carrying on** (passes off): the town grows too slowly for the 127-day script (route,
+  dockhouse, over water, salted fish shipped not reached). Left for RC6's tuning; the game itself plays.
+- The live_fish.json and time.json speeds are now spare while it is on (kept only so the switch off is v1.297).

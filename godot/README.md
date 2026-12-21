@@ -4961,6 +4961,23 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.298 · Real carrying 1: one walking speed and a 12 minute day (21 Dec 2026; real carrying plan, RC1)
+- **New switch for the whole run:** Test tools "Real carrying" (on by default), `--norealcarry`. Off = v1.297.
+  Numbers in `data/real_carry.json`; `scripts/real_carry.gd` writes them into the clock (`coin.json` day), New time
+  (switched on with it) and the drawn people (`movers.json`), so they cannot disagree.
+- **One speed:** 1.4 m a real second at x1 for everyone, day and night (mules 2.1, carts 2.45: Claude's pick, the old
+  ratio). Measured (`--rc1table`): 60 m takes 42.9 s by the rules and 42.9 s drawn; 150 m 107.1 s both; 300 m 214.3 s.
+- **A 12 minute day:** daylight 06:00 to 18:00 in 540 s (45 s an hour), night in 180 s (15 s an hour). Claude's pick;
+  the other way would be even hours with dawn 04:30 and dusk 22:30.
+- **Seasons:** a sunrise is a week, four make a season; the top bar says e.g. "Autumn, week 1".
+- **Night:** no new trip after dusk (New time already did this); Test tools "Night: looks only" (off) lets work go on.
+  Anchovy boats leave halfway through the night (0.875 of the day). Fish spoils at 22:00 the day after landing (one
+  check a day per place). Shoppers already set out from dawn for whatever fish the stall holds.
+- **Speeds:** the present steps are kept (x1, x4); no x10 step was added (not timed yet).
+- **Checks:** walk table above; noon, 19:00 and 02:00 pictures (`docs/progress/rc/`); a real late save played in real
+  frames: no new building works, a new house in stages. **The fresh start FAILS with it on** (81 of 92 steps in its 127
+  days: no route, dockhouse, over-water building or salted fish shipped); it passes with it off. To tune at RC6.
+
 ## v1.297 · Piazza look, checked and a cheaper floor (20 Dec 2026; piazza look plan, chunk PL6)
 - **Checks:** the full rule tests (78 of 80 files pass; the two that fail, `fleet_test.gd` and `sea_sets_test.gd`,
   are about boats' catch names and wave sets, which this plan never touched), the redraw check, a late save played in

@@ -85,6 +85,8 @@ static func month(day: int) -> Dictionary:
 
 ## T4: "early April" / "late April".
 static func month_words(day: int) -> String:
+	if RealCarry.on:                                         # RC1: a month is a season; the top bar names it
+		return RealCarry.season_words(day)
 	var M := month(day)
 	var C: Dictionary = cfg.get("calendar", {})
 	var names: Array = C.get("months", [])

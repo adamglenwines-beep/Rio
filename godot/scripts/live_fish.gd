@@ -60,6 +60,7 @@ static func new_day(T: Dictionary, day: int, plan: Dictionary) -> void:
 	T.hour = 0.0
 	T.shopped = {}
 	T.ate = {}
+	T.erase("spoil_checked")
 	if NewTime.on:                                            # T1: a trip can run into the next day: whoever is still out stays out
 		for ld in T.loads:
 			if str(ld.get("who", "")) == "shopper":
@@ -248,6 +249,20 @@ static func _step(T: Dictionary, t: float) -> void:
 		T.count.caught = int(T.count.caught) + int(L.n) + own.size() + int(L.get("salted", 0))
 		T.count.salted = int(T.count.salted) + int(L.get("salted", 0))
 		_put(T, "land:" + str(L.house), [[int(L.n), day] if lg == "fish" else [int(L.n), day, lg]])
+	# 1b. RC1: fish spoils at a fixed hour, the day after it was landed (one check a day for each place, no timers)
+	if RealCarry.on and not T.has("spoil_checked") and t >= float(RealCarry.cfg.fish.spoil_hour):
+		T["spoil_checked"] = true
+		var sdays := int(RealCarry.cfg.fish.spoil_days)
+		for key in T.places.keys():
+			var keep2 := []
+			for b in T.places[key]:
+				if food_of(b) == "fish" and int(b[1]) <= day - sdays:
+					T.count.spoiled = int(T.count.spoiled) + int(b[0])
+					var sa2: Dictionary = T.get_or_add("spoiled_at", {})
+					sa2[str(key).get_slice(":", 0)] = int(sa2.get(str(key).get_slice(":", 0), 0)) + int(b[0])
+				else:
+					keep2.append(b)
+			T.places[key] = keep2
 	# 2. loads arrive
 	var still := []
 	for ld in T.loads:
@@ -395,6 +410,8 @@ static func larder_size() -> int:
 
 ## T2: is hour t between dawn and dusk (trips may start)?
 static func day_time(t: float) -> bool:
+	if RealCarry.on and RealCarry.night_looks_only:          # RC1: work goes on round the clock
+		return true
 	Coin.ready()
 	var h := fposmod(t, 24.0)
 	return h >= float(Coin.cfg.day.dawn_hour) and h < float(Coin.cfg.day.dusk_hour)
