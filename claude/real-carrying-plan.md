@@ -155,7 +155,7 @@ picture. RC4 Adam's delivery choices. RC5 map and screen. RC6 test, tune, switch
   - *Done when* pictures show a map with no white 0, a mule with its number, a shopper with none, the carrier card, and the
     all-food graph line.
 
-- [ ] **RC6 · Test, tune, switch on, hand over**
+- [x] **RC6 · Test, tune, switch on, hand over** `[part: speed timed off/on and handoff written; the 30-sunrise tuning not done; the fresh start still fails with it on]`
   - Play the three test towns of the T section and the three-town game for 30 sunrises with Real carrying on. Tune catches,
     stall sizes and reach so a sensibly laid out town feeds everyone at 1.4 metres a second, and a badly laid out one shows
     its shortage clearly. Put every changed number in `TUNING.md` with the old one.

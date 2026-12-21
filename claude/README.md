@@ -1,6 +1,8 @@
 # Claude's working notes (copies)
 
-**Newest (20 Dec 2026, night, piazza look run):** `handoff-2026-12-20-piazza-look-run.md` (v1.291 to v1.296: a smaller tartana; the code-drawn piazza's walls and kerb of real stones, built steps, slab or cobble floors, edges and wear). Its brief, `piazza-look-plan.md`, is finished; the handoff ends with questions for Adam as tick boxes. The Cala piazza model (Part P) is still parked.
+**Newest (21 Dec 2026, real carrying run):** `handoff-2026-12-21-real-carrying-run.md` (v1.298 to v1.302: one walking speed, a 12 minute day, loads, carriers you can watch, Deliver to, map marks; the fresh start fails with it on).
+
+**Earlier (20 Dec 2026, night, piazza look run):** `handoff-2026-12-20-piazza-look-run.md` (v1.291 to v1.296: a smaller tartana; the code-drawn piazza's walls and kerb of real stones, built steps, slab or cobble floors, edges and wear). Its brief, `piazza-look-plan.md`, is finished; the handoff ends with questions for Adam as tick boxes. The Cala piazza model (Part P) is still parked.
 
 **Plan before it (20 Dec 2026):** `house-card-plan.md`: the new house info card (Needs, People, Function), after the approved mockup in `docs/mockups/house-card/`. Done (v1.285 to v1.288): see `handoff-2026-12-20-house-card-run.md`.
 

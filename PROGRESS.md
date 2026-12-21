@@ -4939,3 +4939,6 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.302 · RC5 map marks
 - Done: white 0s hidden, red 0 kept, no shopper numbers, no larder marks. Part: carrier card, all-food right-click and
   graph line not built; the mule number not checked in a picture.
+### RC6 (no version): speed and handoff
+- End of a sunrise, speed.save, taking turns: off 315/301 ms, on 412/413 ms (cloud). Handoff:
+  claude/handoff-2026-12-21-real-carrying-run.md. Not done: 30-sunrise tuning, mending the fresh start with it on.
