@@ -407,6 +407,8 @@ static func expand_bay(id: String, u: float, v: float, sx: float, opts: Dictiona
 	if opts.get("plinth", true) and p.get("options", {}).has("plinth"):
 		nodes.append(p.options.plinth)
 	for nd in nodes:
+		if nd == "Wall" and wealth == "poor" and (p.nodes as Array).has("WallPoor"):   # v1.311: poor houses have a plank door
+			nd = "WallPoor"
 		out.append({"piece": id, "node": nd, "u": u, "v": v, "sx": sx})
 	var att: Dictionary = p.get("attach", {})
 	var shut: String = opts.get("shut", "OO")

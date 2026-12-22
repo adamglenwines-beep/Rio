@@ -1046,47 +1046,54 @@
      "h": 0.93,
      "min_z": -0.61
     },
-    "tris": 4863,
+    "tris": 300,
     "tris_unique": 4863,
     "ao_baked": true,
     "variants": {
      "Geranium": {
       "size_m": {
-       "w": 0.42,
-       "d": 0.4,
-       "h": 0.55,
+       "w": 0.33,
+       "d": 0.35,
+       "h": 0.66,
        "min_z": -0.23
       },
-      "tris": 1693,
+      "tris": 100,
       "children": [
        "Geranium_mesh"
       ]
      },
      "Petunia": {
       "size_m": {
-       "w": 0.41,
-       "d": 0.42,
-       "h": 0.59,
+       "w": 0.33,
+       "d": 0.35,
+       "h": 0.66,
        "min_z": -0.36
       },
-      "tris": 1482,
+      "tris": 100,
       "children": [
        "Petunia_mesh"
       ]
      },
      "Ivy": {
       "size_m": {
-       "w": 0.37,
-       "d": 0.42,
-       "h": 0.76,
+       "w": 0.33,
+       "d": 0.35,
+       "h": 0.54,
        "min_z": -0.61
       },
-      "tris": 1688,
+      "tris": 100,
       "children": [
        "Ivy_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts",
+     "HouseParts2"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    },
    "windowbox_flowers": {
     "file": "kit/props/plants/windowbox_flowers.glb",
@@ -1112,107 +1119,113 @@
      "h": 1.07,
      "min_z": -0.4
     },
-    "tris": 19931,
+    "tris": 768,
     "tris_unique": 19931,
     "ao_baked": true,
     "variants": {
      "Box760_Geranium": {
       "size_m": {
-       "w": 0.92,
-       "d": 0.4,
-       "h": 0.61,
+       "w": 0.82,
+       "d": 0.38,
+       "h": 0.76,
        "min_z": -0.2
       },
-      "tris": 2334,
+      "tris": 90,
       "children": [
        "Box760_Geranium_mesh"
       ]
      },
      "Box1000_Geranium": {
       "size_m": {
-       "w": 1.16,
-       "d": 0.4,
-       "h": 0.59,
+       "w": 1.01,
+       "d": 0.38,
+       "h": 0.76,
        "min_z": -0.2
       },
-      "tris": 3054,
+      "tris": 114,
       "children": [
        "Box1000_Geranium_mesh"
       ]
      },
      "Box760_Trailing": {
       "size_m": {
-       "w": 1.01,
-       "d": 0.46,
-       "h": 0.61,
+       "w": 0.86,
+       "d": 0.38,
+       "h": 0.77,
        "min_z": -0.3
       },
-      "tris": 2862,
+      "tris": 90,
       "children": [
        "Box760_Trailing_mesh"
       ]
      },
      "Box1000_Trailing": {
       "size_m": {
-       "w": 1.16,
-       "d": 0.45,
-       "h": 0.63,
+       "w": 1.02,
+       "d": 0.38,
+       "h": 0.79,
        "min_z": -0.31
       },
-      "tris": 3610,
+      "tris": 114,
       "children": [
        "Box1000_Trailing_mesh"
       ]
      },
      "Box760_Mixed": {
       "size_m": {
-       "w": 0.92,
-       "d": 0.4,
-       "h": 0.71,
+       "w": 0.87,
+       "d": 0.37,
+       "h": 0.82,
        "min_z": -0.33
       },
-      "tris": 2159,
+      "tris": 90,
       "children": [
        "Box760_Mixed_mesh"
       ]
      },
      "Box1000_Mixed": {
       "size_m": {
-       "w": 1.16,
-       "d": 0.4,
-       "h": 0.79,
+       "w": 1.05,
+       "d": 0.37,
+       "h": 0.83,
        "min_z": -0.4
       },
-      "tris": 2866,
+      "tris": 106,
       "children": [
        "Box1000_Mixed_mesh"
       ]
      },
      "Box760_Herbs": {
       "size_m": {
-       "w": 0.98,
-       "d": 0.49,
-       "h": 0.87,
+       "w": 0.77,
+       "d": 0.35,
+       "h": 0.72,
        "min_z": -0.2
       },
-      "tris": 1418,
+      "tris": 74,
       "children": [
        "Box760_Herbs_mesh"
       ]
      },
      "Box1000_Herbs": {
       "size_m": {
-       "w": 1.16,
-       "d": 0.43,
-       "h": 0.85,
+       "w": 1.01,
+       "d": 0.37,
+       "h": 0.72,
        "min_z": -0.2
       },
-      "tris": 1628,
+      "tris": 90,
       "children": [
        "Box1000_Herbs_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    },
    "sill_pots": {
     "file": "kit/props/plants/sill_pots.glb",
@@ -1239,59 +1252,65 @@
      "h": 0.63,
      "min_z": 0.0
     },
-    "tris": 9968,
+    "tris": 1012,
     "tris_unique": 9968,
     "ao_baked": true,
     "variants": {
      "Sill760_A": {
       "size_m": {
-       "w": 0.87,
-       "d": 0.28,
-       "h": 0.3,
+       "w": 0.69,
+       "d": 0.22,
+       "h": 0.41,
        "min_z": 0.0
       },
-      "tris": 2058,
+      "tris": 218,
       "children": [
        "Sill760_A_mesh"
       ]
      },
      "Sill1000_A": {
       "size_m": {
-       "w": 1.01,
-       "d": 0.31,
-       "h": 0.33,
+       "w": 0.94,
+       "d": 0.25,
+       "h": 0.41,
        "min_z": 0.0
       },
-      "tris": 2614,
+      "tris": 296,
       "children": [
        "Sill1000_A_mesh"
       ]
      },
      "Sill760_B": {
       "size_m": {
-       "w": 0.85,
-       "d": 0.37,
-       "h": 0.61,
+       "w": 0.68,
+       "d": 0.24,
+       "h": 0.55,
        "min_z": 0.0
       },
-      "tris": 2289,
+      "tris": 218,
       "children": [
        "Sill760_B_mesh"
       ]
      },
      "Sill1000_B": {
       "size_m": {
-       "w": 1.12,
-       "d": 0.42,
-       "h": 0.63,
+       "w": 0.96,
+       "d": 0.24,
+       "h": 0.55,
        "min_z": 0.0
       },
-      "tris": 3007,
+      "tris": 280,
       "children": [
        "Sill1000_B_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts2"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    },
    "balcony_rail_boxes": {
     "file": "kit/props/plants/balcony_rail_boxes.glb",
@@ -1316,83 +1335,89 @@
      "h": 0.95,
      "min_z": 0.31
     },
-    "tris": 29965,
+    "tris": 1160,
     "tris_unique": 29965,
     "ao_baked": true,
     "variants": {
      "Rail1720_Trailing": {
       "size_m": {
-       "w": 1.51,
-       "d": 0.4,
-       "h": 0.84,
+       "w": 1.7,
+       "d": 0.31,
+       "h": 0.8,
        "min_z": 0.32
       },
-      "tris": 4761,
+      "tris": 180,
       "children": [
        "Rail1720_Trailing_mesh"
       ]
      },
      "Rail2200_Trailing": {
       "size_m": {
-       "w": 1.99,
-       "d": 0.41,
-       "h": 0.85,
+       "w": 2.17,
+       "d": 0.31,
+       "h": 0.82,
        "min_z": 0.31
       },
-      "tris": 7192,
+      "tris": 228,
       "children": [
        "Rail2200_Trailing_mesh"
       ]
      },
      "Rail1720_Geranium": {
       "size_m": {
-       "w": 1.5,
-       "d": 0.39,
-       "h": 0.42,
+       "w": 1.7,
+       "d": 0.3,
+       "h": 0.65,
        "min_z": 0.83
       },
-      "tris": 3244,
+      "tris": 180,
       "children": [
        "Rail1720_Geranium_mesh"
       ]
      },
      "Rail2200_Geranium": {
       "size_m": {
-       "w": 2.02,
-       "d": 0.41,
-       "h": 0.41,
+       "w": 2.17,
+       "d": 0.3,
+       "h": 0.67,
        "min_z": 0.83
       },
-      "tris": 4866,
+      "tris": 228,
       "children": [
        "Rail2200_Geranium_mesh"
       ]
      },
      "Rail1720_Mixed": {
       "size_m": {
-       "w": 1.5,
-       "d": 0.4,
-       "h": 0.94,
+       "w": 1.72,
+       "d": 0.3,
+       "h": 0.8,
        "min_z": 0.32
       },
-      "tris": 4137,
+      "tris": 156,
       "children": [
        "Rail1720_Mixed_mesh"
       ]
      },
      "Rail2200_Mixed": {
       "size_m": {
-       "w": 2.02,
-       "d": 0.44,
-       "h": 0.92,
+       "w": 2.15,
+       "d": 0.29,
+       "h": 0.8,
        "min_z": 0.34
       },
-      "tris": 5765,
+      "tris": 188,
       "children": [
        "Rail2200_Mixed_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    },
    "balcony_pots": {
     "file": "kit/props/plants/balcony_pots.glb",
@@ -1422,42 +1447,42 @@
      "h": 1.35,
      "min_z": 0.03
     },
-    "tris": 22598,
+    "tris": 1524,
     "tris_unique": 22598,
     "ao_baked": true,
     "variants": {
      "Floor1720_A": {
       "size_m": {
-       "w": 1.68,
-       "d": 0.85,
-       "h": 0.7,
+       "w": 1.72,
+       "d": 0.62,
+       "h": 0.69,
        "min_z": 0.05
       },
-      "tris": 4961,
+      "tris": 323,
       "children": [
        "Floor1720_A_mesh"
       ]
      },
      "Floor2200_A": {
       "size_m": {
-       "w": 2.2,
-       "d": 0.78,
-       "h": 0.71,
+       "w": 2.1,
+       "d": 0.62,
+       "h": 0.69,
        "min_z": 0.05
       },
-      "tris": 6934,
+      "tris": 323,
       "children": [
        "Floor2200_A_mesh"
       ]
      },
      "Floor1720_B": {
       "size_m": {
-       "w": 1.7,
-       "d": 0.81,
-       "h": 1.34,
+       "w": 1.8,
+       "d": 0.7,
+       "h": 1.16,
        "min_z": 0.03
       },
-      "tris": 4443,
+      "tris": 439,
       "children": [
        "Floor1720_B_mesh"
       ]
@@ -1465,16 +1490,23 @@
      "Floor2200_B": {
       "size_m": {
        "w": 2.18,
-       "d": 0.75,
-       "h": 1.34,
+       "d": 0.7,
+       "h": 1.16,
        "min_z": 0.05
       },
-      "tris": 6260,
+      "tris": 439,
       "children": [
        "Floor2200_B_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts",
+     "HouseParts2"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    },
    "doorstep_pots": {
     "file": "kit/props/plants/doorstep_pots.glb",
@@ -1502,83 +1534,90 @@
      "h": 1.37,
      "min_z": 0.0
     },
-    "tris": 22343,
+    "tris": 1906,
     "tris_unique": 22343,
     "ao_baked": true,
     "variants": {
      "Narrow_Pair": {
       "size_m": {
-       "w": 2.21,
-       "d": 0.6,
-       "h": 0.76,
+       "w": 2.55,
+       "d": 0.59,
+       "h": 0.78,
        "min_z": 0.0
       },
-      "tris": 2876,
+      "tris": 172,
       "children": [
        "Narrow_Pair_mesh"
       ]
      },
      "Narrow_Bay": {
       "size_m": {
-       "w": 2.2,
-       "d": 0.57,
-       "h": 1.36,
+       "w": 2.73,
+       "d": 0.64,
+       "h": 1.31,
        "min_z": 0.0
       },
-      "tris": 2504,
+      "tris": 232,
       "children": [
        "Narrow_Bay_mesh"
       ]
      },
      "Narrow_Jumble": {
       "size_m": {
-       "w": 2.74,
-       "d": 0.78,
-       "h": 0.75,
+       "w": 3.16,
+       "d": 0.81,
+       "h": 0.92,
        "min_z": 0.0
       },
-      "tris": 5786,
+      "tris": 549,
       "children": [
        "Narrow_Jumble_mesh"
       ]
      },
      "Wide_Pair": {
       "size_m": {
-       "w": 2.68,
-       "d": 0.61,
-       "h": 0.75,
+       "w": 3.15,
+       "d": 0.59,
+       "h": 0.78,
        "min_z": 0.0
       },
-      "tris": 2876,
+      "tris": 172,
       "children": [
        "Wide_Pair_mesh"
       ]
      },
      "Wide_Bay": {
       "size_m": {
-       "w": 2.62,
-       "d": 0.61,
-       "h": 1.37,
+       "w": 3.33,
+       "d": 0.64,
+       "h": 1.31,
        "min_z": 0.0
       },
-      "tris": 2504,
+      "tris": 232,
       "children": [
        "Wide_Bay_mesh"
       ]
      },
      "Wide_Jumble": {
       "size_m": {
-       "w": 3.1,
-       "d": 0.78,
-       "h": 0.75,
+       "w": 3.76,
+       "d": 0.81,
+       "h": 0.92,
        "min_z": 0.0
       },
-      "tris": 5797,
+      "tris": 549,
       "children": [
        "Wide_Jumble_mesh"
       ]
      }
-    }
+    },
+    "materials": [
+     "HouseCards",
+     "HouseCards2",
+     "HouseParts",
+     "HouseParts2"
+    ],
+    "made": "v1.311 (tools/kit/opus56/house)"
    }
   }
  },
@@ -1686,5 +1725,13 @@
    }
   },
   "flower_colours": "FlowerPink / FlowerRed / FlowerPurple / FlowerWhite / FlowerYellow are separate slots so a house can repaint its flowers; leaves are Plant / PlantDark / PlantLight / PlantGrey."
- }
+ },
+ "textured_slots": [
+  "HouseParts",
+  "HouseParts2",
+  "HouseStone",
+  "HouseStone2",
+  "HouseCards",
+  "HouseCards2"
+ ]
 }

@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.310 · Moving plot corners no longer crashes"
+const VERSION := "v1.311 · New windows, doors, balconies and flowers on every house"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -795,6 +795,30 @@ func _ready() -> void:
 					cyaw = float(a3.trim_prefix("--camyaw="))
 			views = []
 			for kd in arg.trim_prefix("--camat=").split(","):
+				if kd.begins_with("steps") and kd.trim_prefix("steps").is_valid_int():   # v1.311: the n-th landing with steps up to a door
+					var lands := []
+					for sm in field.step_kit.get_children():
+						if sm is MultiMeshInstance3D and not sm.is_queued_for_deletion() and (sm as MultiMeshInstance3D).multimesh.mesh and (sm as MultiMeshInstance3D).multimesh.mesh.get_aabb().size.x > 1.0 and (sm as MultiMeshInstance3D).multimesh.mesh.get_aabb().size.y > 1.0:
+							for q in (sm as MultiMeshInstance3D).multimesh.instance_count:
+								lands.append((sm as MultiMeshInstance3D).multimesh.get_instance_transform(q))
+					print("Landings: %d" % lands.size())
+					var ln := int(kd.trim_prefix("steps"))
+					if ln < lands.size():
+						var lt: Transform3D = lands[ln]
+						views.append({"name": kd, "target": lt.origin + Vector3(0, 0.6, 0), "yaw": rad_to_deg(atan2(lt.basis.z.x, lt.basis.z.z)) + cyaw, "pitch": -20.0, "dist": dd, "fov": 50.0})
+				for wl in ["poor", "middle", "rich"]:               # v1.311: poor0, rich2 ...: the front of the n-th house of that wealth
+					if kd.begins_with(wl) and kd.trim_prefix(wl).is_valid_int():
+						var nth := int(kd.trim_prefix(wl))
+						for hh in field.plots.houses:
+							if hh.wealth != wl or not field.house_nodes.has(hh.key) or not (field.house_nodes[hh.key] as Node).has_meta("info"):
+								continue
+							nth -= 1
+							if nth < 0:
+								var hw0: Dictionary = (field.house_nodes[hh.key].get_meta("info").walls as Array)[0]
+								var hn: Vector3 = (hw0.node as Node3D).global_basis.z
+								var hc: Vector3 = (hw0.node as Node3D).global_transform * Vector3(float(hw0.length) * 0.5, 3.0, 0)
+								views.append({"name": kd, "target": hc, "yaw": rad_to_deg(atan2(hn.x, hn.z)) + cyaw, "pitch": -14.0, "dist": dd, "fov": 50.0})
+								break
 				for sv in field.services:
 					if str(sv.kind) == kd:
 						var vy := cyaw
@@ -3894,7 +3918,27 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.set_shader_parameter("bare_tex", load("res://textures/Planks012_c.jpg"))
 		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 		return m
+	# v1.311: the baked shutters and doors: neutral paint in the picture, coloured here
+	var painted := func(c: Color, atlas: String) -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/house_paint.gdshader")
+		m.set_shader_parameter("paint", c)
+		m.set_shader_parameter("wear", float(spec.get("paint_wear", paint.get("wear", 0.2))))
+		m.set_shader_parameter("fade", float(spec.get("paint_fade", paint.get("fade", 0.1))))
+		m.set_shader_parameter("c_tex", load("res://kit/house_tex/%s_c.jpg" % atlas))
+		m.set_shader_parameter("n_tex", load("res://kit/house_tex/%s_n.jpg" % atlas))
+		m.set_shader_parameter("m_tex", load("res://kit/house_tex/%s_m.jpg" % atlas))
+		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		return m
+	# the baked stone leans to the house's own trim colour (which already carries its town's stone, M2)
+	var hst: Color = Color(1.12, 1.10, 1.06).lerp(Color(trim.r / 0.70, trim.g / 0.66, trim.b / 0.59), 0.65)
+	var house := {"_tint": Color(snappedf(hst.r, 0.02), snappedf(hst.g, 0.02), snappedf(hst.b, 0.02)), "_slots": ["HouseStone", "HouseStone2"]}
 	return {
+		"_house": house,
+		"HpShutter": painted.call(shutter, "HouseParts"),
+		"HpShutter2": painted.call(shutter, "HouseParts2"),
+		"HpDoor": painted.call(door, "HouseParts"),
+		"HpDoor2": painted.call(door, "HouseParts2"),
 		"Plaster": wall,
 		"Trim": solid.call(trim, 0.8),
 		"Sill": mats["kit_sill"],
@@ -6626,6 +6670,10 @@ func _apply_time() -> void:
 		kg.emission_enabled = true
 		kg.emission = Color(1.0, 0.70, 0.36)
 		kg.emission_energy_multiplier = 1.0 * lamps
+	PropKit.house_lamps = lamps                              # v1.311: the baked house pieces' panes and lamps
+	RenderingServer.global_shader_parameter_set("house_lamps", lamps)
+	for hg in PropKit.house_glow:
+		hg.emission_energy_multiplier = lamps * PropKit.HOUSE_LIT_ENERGY
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	for l in lamp_lights:

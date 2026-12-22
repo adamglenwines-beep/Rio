@@ -7,6 +7,13 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Run: finished house pieces, v1.311 (chat session, 22 Dec 2026)
+- Installed Adam's approved windows, doors, shutters, balconies, stone, pipes, lamp, washing and plants on every house, and the outside steps
+  up to a door. Weak spots fixed first: bigger petunias, a real plank door for poor houses, the drainpipe's bend. Details: `godot/README.md` v1.311.
+- **Worse:** flowers no longer change colour from house to house; the row of small blocks under the richest roof moulding is only faintly seen;
+  shutter slats are a picture, so they look flat very close up.
+- **Next to tune:** flower colours per house; loose pots and step pots in the new style; time it on Adam's PC.
+
 ## Fix: piazza stones twinkling, v1.309 (chat session, 22 Dec 2026)
 - Mipmaps switched on for `rock_face_03` (colour and bumps). Details and numbers: `godot/README.md` v1.309.
 - The plot corner crash found the same evening is fixed in v1.310: `godot/README.md`.

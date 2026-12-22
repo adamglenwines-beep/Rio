@@ -4985,6 +4985,24 @@ With "New time" on:
 - **Same setting still off** in other pictures drawn in 3D, not touched: `cobble*`, `Paving_Earth/Flags/Marble`, `QuayStone`, `pebbles`, `brick`.
 - Picture: `docs/progress/piazza-look/v1.309/`.
 
+## v1.311 · New windows, doors, balconies and flowers on every house (22 Dec 2026)
+- Adam approved these Opus 5.6 models. **Same names, sizes and mounting points as before**, so the facade rules are unchanged. Replaced: windows
+  (three kinds, two widths), shutters (six sizes, open and shut, plank and slatted), front, arched, shop, boat store and cellar doors, balconies,
+  corner stones (every angle), mouldings, foot course, gutter, drainpipe, wall lamp, washing, plain pots, the outside steps, and the
+  window box, sill, balcony, doorstep and wall pot plants. The plaster of each wall is the old one, untouched.
+- **Pictures:** `kit/house_tex/`: two baked atlases and two sheets of leaves and flowers, shared by all. `_c` colour, `_n` normal, `_r` roughness,
+  `_e` what shines at night, `_m` (for the paint) red = where paint is, green = roughness, blue = night light.
+- **Slots:** `HouseParts(2)`, `HouseStone(2)` (leans to the house's trim colour and its town's stone), `HouseCards(2)`, `HpShutter(2)`, `HpDoor(2)`
+  (`shaders/house_paint.gdshader`: the house's own colour, with the same `wear` and `fade` as before).
+- **Rules added:** a door piece may have a `WallPoor` node: poor houses get the plank door (`facade.gd`). `house_lamps` is a shader global.
+- **Triangles, all versions together:** 186,386 to 18,168. **In four views of a 110-day town, old and new:** 17 to 22% fewer draw calls, 7 to 11%
+  fewer triangles in the whole picture (the rest is ground, trees, roofs and sea).
+- **Checks:** a 30-day fresh start plays line for line the same as v1.310. Day and night pictures: `docs/progress/house-pieces-v1.311/`.
+- **Not checked:** speed and looks on the GTX 1050 Ti (PC renderer).
+- **Not replaced:** foundation rubble and its corner stones, barred vents, shrines, loose garden pots, and the pots standing on steps.
+- For pictures: `--camat=poor0,middle1,rich2,steps0` with `--camdist`, `--camyaw` (yaw from the house's own front); `--wealthdemo` mixes wealth.
+- **Do not re-run** `tools/kit/make_kit.py` for these pieces. New: `tools/kit/opus56/house/mk.py` (needs the old kit for the plaster), then `put.py`.
+
 ## v1.308 · New osteria pieces and four rebuilt buildings (22 Dec 2026)
 - Adam approved these Opus 5.6 models. **Replaced under the same names:** the osteria, store house, trade post and mule stable, and the
   osteria's door, hanging signs, signboards, table, barrel table and extras.

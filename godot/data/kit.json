@@ -60,16 +60,12 @@
     "Plinth"
    ],
    "slots": [
+    "HouseStone2",
+    "HpDoor2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Glass",
-    "Frame",
     "Trim"
    ],
-   "tris": 3027,
+   "tris": 527,
    "kind": "archdoor",
    "base": [
     "Wall"
@@ -92,7 +88,8 @@
     "half_width": 0.5,
     "sill": 0.0,
     "head": 2.4
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "archdoor_2400_ground",
@@ -108,16 +105,12 @@
     "Plinth"
    ],
    "slots": [
+    "HouseStone2",
+    "HpDoor2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Glass",
-    "Frame",
     "Trim"
    ],
-   "tris": 3115,
+   "tris": 527,
    "kind": "archdoor",
    "base": [
     "Wall"
@@ -140,7 +133,8 @@
     "half_width": 0.6,
     "sill": 0.0,
     "head": 2.5
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "balcony_1800_upper",
@@ -156,15 +150,15 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseCards",
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Frame",
-    "Glass",
-    "Iron",
     "Trim"
    ],
-   "tris": 2072,
+   "tris": 619,
    "kind": "balcony",
    "base": [
     "Wall",
@@ -194,7 +188,8 @@
     "half_width": 0.4,
     "sill": 0.05,
     "head": 2.35
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "balcony_2400_upper",
@@ -210,15 +205,15 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseCards",
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Frame",
-    "Glass",
-    "Iron",
     "Trim"
    ],
-   "tris": 2120,
+   "tris": 645,
    "kind": "balcony",
    "base": [
     "Wall",
@@ -248,7 +243,8 @@
     "half_width": 0.525,
     "sill": 0.05,
     "head": 2.35
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "base_2400",
@@ -298,17 +294,15 @@
     "Door"
    ],
    "slots": [
-    "Stone",
-    "Interior",
-    "Wood",
-    "Iron"
+    "HouseParts2"
    ],
-   "tris": 1013,
+   "tris": 109,
    "kind": "base_door",
    "base": [
     "Door"
    ],
-   "needs": 1.58
+   "needs": 1.58,
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "base_quoins",
@@ -362,13 +356,11 @@
     "Surround"
    ],
    "slots": [
-    "Plaster",
-    "Stone",
-    "Interior",
-    "Door",
-    "Iron"
+    "HouseStone2",
+    "HpDoor2",
+    "Plaster"
    ],
-   "tris": 1452,
+   "tris": 179,
    "kind": "boat",
    "base": [
     "Wall",
@@ -378,7 +370,8 @@
     "half_width": 0.98,
     "sill": 0.0,
     "head": 2.33
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_100_ground",
@@ -396,11 +389,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 100,
    "leg": 0.3,
@@ -416,7 +408,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_100_upper",
@@ -432,10 +425,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 100,
    "leg": 0.3,
@@ -449,7 +442,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_105_ground",
@@ -467,11 +461,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 105,
    "leg": 0.3,
@@ -487,7 +480,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_105_upper",
@@ -503,10 +497,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 105,
    "leg": 0.3,
@@ -520,7 +514,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_112_ground",
@@ -538,11 +533,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 112.5,
    "leg": 0.3,
@@ -558,7 +552,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_112_upper",
@@ -574,10 +569,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 112.5,
    "leg": 0.3,
@@ -591,7 +586,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_120_ground",
@@ -609,11 +605,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 120,
    "leg": 0.3,
@@ -629,7 +624,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_120_upper",
@@ -645,10 +641,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 120,
    "leg": 0.3,
@@ -662,7 +658,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_135_ground",
@@ -680,11 +677,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 135,
    "leg": 0.3,
@@ -700,7 +696,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_135_upper",
@@ -716,10 +713,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 135,
    "leg": 0.3,
@@ -733,7 +730,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_90_ground",
@@ -751,11 +749,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 494,
+   "tris": 204,
    "kind": "corner",
    "angle": 90,
    "leg": 0.3,
@@ -771,7 +768,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "corner_90_upper",
@@ -787,10 +785,10 @@
     "CorniceRich"
    ],
    "slots": [
-    "Plaster",
-    "Trim"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 414,
+   "tris": 168,
    "kind": "corner",
    "angle": 90,
    "leg": 0.3,
@@ -804,7 +802,8 @@
     "poor": "CornicePoor",
     "middle": "Cornice",
     "rich": "CorniceRich"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "crag",
@@ -846,20 +845,19 @@
     "Surround",
     "SurroundPoor",
     "SurroundRich",
-    "Plinth"
+    "Plinth",
+    "WallPoor"
    ],
    "slots": [
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
+    "HpDoor",
+    "HpDoor2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Frame",
-    "Glass",
-    "Wood",
     "Trim"
    ],
-   "tris": 2748,
+   "tris": 448,
    "kind": "door",
    "base": [
     "Wall"
@@ -882,7 +880,8 @@
     "half_width": 0.45,
     "sill": 0.0,
     "head": 2.6
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "door_1800_upper",
@@ -894,17 +893,18 @@
     "Wall",
     "Surround",
     "SurroundPoor",
-    "SurroundRich"
+    "SurroundRich",
+    "WallPoor"
    ],
    "slots": [
-    "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Wood"
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
+    "HpDoor",
+    "HpDoor2",
+    "Plaster"
    ],
-   "tris": 2218,
+   "tris": 400,
    "kind": "door",
    "base": [
     "Wall"
@@ -924,7 +924,8 @@
     "half_width": 0.45,
     "sill": 0.0,
     "head": 2.32
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "door_2400_ground",
@@ -937,20 +938,19 @@
     "Surround",
     "SurroundPoor",
     "SurroundRich",
-    "Plinth"
+    "Plinth",
+    "WallPoor"
    ],
    "slots": [
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
+    "HpDoor",
+    "HpDoor2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Frame",
-    "Glass",
-    "Wood",
     "Trim"
    ],
-   "tris": 2760,
+   "tris": 448,
    "kind": "door",
    "base": [
     "Wall"
@@ -973,7 +973,8 @@
     "half_width": 0.52,
     "sill": 0.0,
     "head": 2.6
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "door_2400_upper",
@@ -985,17 +986,18 @@
     "Wall",
     "Surround",
     "SurroundPoor",
-    "SurroundRich"
+    "SurroundRich",
+    "WallPoor"
    ],
    "slots": [
-    "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Iron",
-    "Wood"
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
+    "HpDoor",
+    "HpDoor2",
+    "Plaster"
    ],
-   "tris": 2218,
+   "tris": 400,
    "kind": "door",
    "base": [
     "Wall"
@@ -1015,7 +1017,8 @@
     "half_width": 0.52,
     "sill": 0.0,
     "head": 2.32
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "drainpipe",
@@ -1029,17 +1032,17 @@
     "PipeUpperTop"
    ],
    "slots": [
-    "Copper",
-    "Iron"
+    "HouseParts2"
    ],
-   "tris": 324,
+   "tris": 96,
    "kind": "fixing",
    "eave_out": 0.62,
    "floors": {
     "ground": "PipeGround",
     "upper": "PipeUpper",
     "top": "PipeUpperTop"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "gutter",
@@ -1051,12 +1054,13 @@
     "Gutter"
    ],
    "slots": [
-    "Copper"
+    "HouseParts2"
    ],
-   "tris": 52,
+   "tris": 12,
    "kind": "fixing",
    "eave_out": 0.62,
-   "stretch": "free"
+   "stretch": "free",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "plain_1800_ground",
@@ -1069,17 +1073,18 @@
     "Plinth"
    ],
    "slots": [
-    "Plaster",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 26,
+   "tris": 6,
    "kind": "plain",
    "base": [
     "Wall"
    ],
    "options": {
     "plinth": "Plinth"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "plain_1800_upper",
@@ -1110,17 +1115,18 @@
     "Plinth"
    ],
    "slots": [
-    "Plaster",
-    "Stone"
+    "HouseStone2",
+    "Plaster"
    ],
-   "tris": 26,
+   "tris": 6,
    "kind": "plain",
    "base": [
     "Wall"
    ],
    "options": {
     "plinth": "Plinth"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "plain_2400_upper",
@@ -1153,19 +1159,20 @@
     "PotJar"
    ],
    "slots": [
-    "Terracotta",
-    "Plant",
-    "Flower",
-    "Wood"
+    "HouseCards",
+    "HouseCards2",
+    "HouseParts",
+    "HouseParts2"
    ],
-   "tris": 1140,
+   "tris": 377,
    "kind": "fixing",
    "sizes": {
     "PotS": 0.12,
     "PotM": 0.17,
     "PotL": 0.3,
     "PotJar": 0.25
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shop_2400_ground",
@@ -1180,14 +1187,12 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseStone2",
+    "HpDoor2",
     "Plaster",
-    "Interior",
-    "Stone",
-    "Door",
-    "Glass",
     "Trim"
    ],
-   "tris": 2281,
+   "tris": 473,
    "kind": "shop",
    "base": [
     "Wall"
@@ -1207,7 +1212,8 @@
     "half_width": 0.92,
     "sill": 0.0,
     "head": 2.47
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shrine",
@@ -1249,17 +1255,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 4768,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shutter_1000x1600",
@@ -1278,17 +1285,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 5248,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shutter_1050x2300",
@@ -1307,17 +1315,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 6192,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shutter_760x1200",
@@ -1336,17 +1345,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 4768,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shutter_760x1600",
@@ -1365,17 +1375,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 5248,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "shutter_800x2300",
@@ -1394,17 +1405,18 @@
     "ShutR_Closed_Poor"
    ],
    "slots": [
-    "Shutter",
-    "Iron"
+    "HpShutter",
+    "HpShutter2"
    ],
-   "tris": 6192,
+   "tris": 272,
    "kind": "shutter",
    "leaf_nodes": "Shut{side}_{state}{suffix}",
    "suffix": {
     "poor": "_Poor",
     "middle": "",
     "rich": ""
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "steps",
@@ -1420,10 +1432,10 @@
     "Threshold"
    ],
    "slots": [
-    "Stone",
+    "HouseStone2",
     "Rubble"
    ],
-   "tris": 268,
+   "tris": 94,
    "kind": "steps",
    "ao_wall": false,
    "landing": "Landing",
@@ -1432,7 +1444,8 @@
     "StepB",
     "StepC"
    ],
-   "threshold": "Threshold"
+   "threshold": "Threshold",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "trim_1800",
@@ -1447,9 +1460,9 @@
     "CorniceRich"
    ],
    "slots": [
-    "Trim"
+    "HouseStone2"
    ],
-   "tris": 272,
+   "tris": 48,
    "kind": "trim",
    "anchors": {
     "String": "floor_line",
@@ -1462,7 +1475,8 @@
     "middle": "Cornice",
     "rich": "CorniceRich"
    },
-   "string": "String"
+   "string": "String",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "trim_2400",
@@ -1477,9 +1491,9 @@
     "CorniceRich"
    ],
    "slots": [
-    "Trim"
+    "HouseStone2"
    ],
-   "tris": 320,
+   "tris": 48,
    "kind": "trim",
    "anchors": {
     "String": "floor_line",
@@ -1492,7 +1506,8 @@
     "middle": "Cornice",
     "rich": "CorniceRich"
    },
-   "string": "String"
+   "string": "String",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "twall_2000",
@@ -1576,12 +1591,12 @@
     "Lamp"
    ],
    "slots": [
-    "Iron",
-    "Lamp"
+    "HouseParts2"
    ],
-   "tris": 176,
+   "tris": 66,
    "kind": "fixing",
-   "reach": 0.42
+   "reach": 0.42,
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "washing",
@@ -1594,15 +1609,15 @@
     "LineB"
    ],
    "slots": [
-    "Iron",
-    "Cloth",
-    "Wood"
+    "HouseCards",
+    "HouseParts"
    ],
-   "tris": 618,
+   "tris": 204,
    "kind": "fixing",
    "span": 2.4,
    "drop": 0.85,
-   "stretch": "free"
+   "stretch": "free",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "window_1800_ground",
@@ -1618,15 +1633,14 @@
     "Plinth"
    ],
    "slots": [
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
-    "Trim",
-    "Stone"
+    "Trim"
    ],
-   "tris": 1620,
+   "tris": 291,
    "kind": "window",
    "base": [
     "Wall"
@@ -1666,7 +1680,8 @@
    },
    "options": {
     "plinth": "Plinth"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "window_1800_upper",
@@ -1681,14 +1696,14 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
     "Trim"
    ],
-   "tris": 1596,
+   "tris": 287,
    "kind": "window",
    "base": [
     "Wall"
@@ -1725,7 +1740,8 @@
     "half_width": 0.38,
     "sill": 0.85,
     "head": 2.45
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "window_2400_ground",
@@ -1741,15 +1757,14 @@
     "Plinth"
    ],
    "slots": [
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
-    "Trim",
-    "Stone"
+    "Trim"
    ],
-   "tris": 1620,
+   "tris": 291,
    "kind": "window",
    "base": [
     "Wall"
@@ -1789,7 +1804,8 @@
    },
    "options": {
     "plinth": "Plinth"
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "window_2400_upper",
@@ -1804,14 +1820,14 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseParts",
+    "HouseParts2",
+    "HouseStone",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
     "Trim"
    ],
-   "tris": 1596,
+   "tris": 287,
    "kind": "window",
    "base": [
     "Wall"
@@ -1848,7 +1864,8 @@
     "half_width": 0.5,
     "sill": 0.85,
     "head": 2.45
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "windowbox",
@@ -1861,13 +1878,12 @@
     "Box760"
    ],
    "slots": [
-    "Terracotta",
-    "Plant",
-    "Iron",
-    "Flower"
+    "HouseCards",
+    "HouseParts"
    ],
-   "tris": 1160,
-   "kind": "windowbox"
+   "tris": 204,
+   "kind": "windowbox",
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "windowsmall_1800_upper",
@@ -1882,14 +1898,12 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseParts2",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
     "Trim"
    ],
-   "tris": 1508,
+   "tris": 271,
    "kind": "window_small",
    "base": [
     "Wall"
@@ -1926,7 +1940,8 @@
     "half_width": 0.38,
     "sill": 1.0,
     "head": 2.2
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   },
   {
    "id": "windowsmall_2400_upper",
@@ -1941,14 +1956,12 @@
     "SurroundRich"
    ],
    "slots": [
+    "HouseParts2",
+    "HouseStone2",
     "Plaster",
-    "Interior",
-    "Sill",
-    "Frame",
-    "Glass",
     "Trim"
    ],
-   "tris": 1508,
+   "tris": 271,
    "kind": "window_small",
    "base": [
     "Wall"
@@ -1985,7 +1998,8 @@
     "half_width": 0.5,
     "sill": 1.0,
     "head": 2.2
-   }
+   },
+   "made": "v1.311 (tools/kit/opus56/house)"
   }
  ],
  "rules": {
@@ -2138,7 +2152,11 @@
    "line": 0.6,
    "fade_m": 0.8,
    "fade": 0.28,
-   "colour": [0.42, 0.29, 0.21]
+   "colour": [
+    0.42,
+    0.29,
+    0.21
+   ]
   },
   "stains": {
    "about": "Wall stains that know where the openings are (v1.51). Each is a strength 0..1, scaled again by how worn the house is (rules.house.wear, so by wealth). sill_streaks = drip line under a sill and a streak from each end; fitted_patches = repainted panels under sills and on the piers between openings; rust = runs below a balcony; flaking = paint flaked to the paler coat at the foot, eaves, corners and edges of openings. blank_wall = how much of the general weathering a wall with no openings keeps. streak_length in metres. brick_keeps_clear = how strongly bare brick avoids windows and doors.",

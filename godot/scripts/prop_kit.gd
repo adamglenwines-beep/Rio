@@ -8,6 +8,10 @@ static var data := {}
 static var pieces := {}       # prop id -> its entry in kit_props.json (with "group" added)
 static var _scenes := {}      # prop id -> PackedScene
 static var _mats := {}        # slot + colour -> material
+const HOUSE_LIT := ["HouseParts", "HouseParts2"]   # v1.311
+const HOUSE_LIT_ENERGY := 1.8
+static var house_glow := []
+static var house_lamps := 0.0
 static var textured := {}     # slots that carry their own image textures (kit_textured.json): keep them
 static var lamp_glow: Array[StandardMaterial3D] = []   # brightened at dusk by main.gd
 static var hull_profile := PackedFloat32Array()        # the gozzo's half-width along its length, at the waterline
@@ -129,7 +133,7 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		col = TINT[slot]
 	if not slate and not colours.has(slot) and RoofTiles.on and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
 		col = RoofTiles.model_tint(src, col)
-	var key := "%s|%s%s|%s" % [slot, col.to_html(), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures
+	var key := "%s|%s%s|%s" % [slot, str(col), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures
 	if _mats.has(key):
 		return _mats[key]
 	var m: StandardMaterial3D = src.duplicate()
@@ -142,6 +146,13 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 	m.metallic = 0.0
 	if slot != "Net":
 		m.vertex_color_use_as_albedo = true      # the baked contact shading
+	if slot in HOUSE_LIT:                         # v1.311: panes, curtains and lamp glass shine at night (main.gd sets how much)
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.70, 0.36)
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.emission_texture = load("res://kit/house_tex/%s_e.jpg" % slot)
+		m.emission_energy_multiplier = house_lamps * HOUSE_LIT_ENERGY
+		house_glow.append(m)
 	if slot == "LampGlow":
 		m.emission_enabled = true
 		m.emission = Color(1.0, 0.75, 0.4)
