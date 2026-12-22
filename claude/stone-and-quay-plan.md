@@ -216,7 +216,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
     remove a stall mid-game and ways change; a top-down picture with the walks drawn on it; how many houses' reach changed;
     redraw and end-of-day times in a big town, old and new.
 
-- [ ] **W2 · Ramps that join** a piazza or a road.
+- [x] **W2 (v1.321) · Ramps that join** a piazza or a road.
   - If a ramp's top is within about 4 m of a piazza wall or a lane's edge (one number in data), a stone landing joins them. Side
     walls in S1 stone, a cobbled top, steps where the heights differ. Further away it stays a plain cobbled ramp with stone edges.
   - The landing opens the wall's caps where it meets a piazza. It is redrawn when the piazza is enlarged, raised or lowered, and

@@ -536,6 +536,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   it may sell of each good in a day. No number = no limit; zero = not sold there. What is not sold stays in the
   store house so a boat route can take it to a town that is short. Set on the town card's Market tab. Today a
   market is a town's piazza and its stalls; later each piazzetta has its own list.
+- **A boat ramp joins what is behind it (v1.321).** Within about 4 m of its landing, a piazza's wall or a lane's edge is
+  joined by a cobbled way with stone sides and steps; people walk over it. Further off it stands on its own.
 - **A boat ramp holds one fishing boat (v1.181).** It rests on the ramp, slides off in the morning and is hauled
   back in the afternoon. The ramp is solid stone with a paved landing behind it.
 - **A placed building faces the road (v1.180).** Beside a lane it stands against it, at the lane's angle, door

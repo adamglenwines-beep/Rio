@@ -549,7 +549,97 @@ func _hh_lanes() -> Array:
 		if hill and li < lane_ys.size():
 			ys = Array(lane_ys[li])
 		lanes.append({"pts": Array(plots.lines[li].pts), "ys": ys, "closed": plots.paths[li].closed, "cart": bool(plots.paths[li].get("cart", false))})
+	if StoneRun.on("walk"):                                   # W2: a ramp's way to its piazza or lane is walked as a short lane
+		var J := ramp_joins()
+		for at in J:
+			if J[at].is_empty():
+				continue
+			var pts := Array(J[at].line)
+			var ys := Array(J[at].ys)
+			var e: Dictionary = J[at].end
+			pts.append((e.at as Vector2) + (e["in"] as Vector2) * (1.0 if str(e.kind) == "piazza" else plots.half_w))
+			ys.append(float(e.y))
+			lanes.append({"pts": pts, "ys": ys, "closed": false, "cart": false})
 	return lanes
+
+
+## W2: do ramps join what is behind them? With the new stonework or open ground walking on.
+static func ramp_joins_on() -> bool:
+	return StoneRun.on("stone") or StoneRun.on("walk")
+
+
+## W2: the stone way behind each boat ramp: ramp's spot -> as RampJoin.find gives ({} = it stands on its own). Found again when
+## a piazza, lane, house or building changes.
+var _joins := {}
+var _joins_for := 0
+var _runs := {}                             # W2: ramp's spot -> its paved run, joined or not (_ramp_run); emptied with _joins
+var _lanes_joins := 0                       # W2: the joins the lanes were last drawn with
+func ramp_joins() -> Dictionary:
+	if not ramp_joins_on() or not hill:
+		return {}
+	var sig := [StoneRun.on("walk")]
+	var any := false
+	for s in services:
+		any = any or str(s.kind) == "slipway"
+		sig.append([s.at, s.kind, s.get("pad_y", 0.0), s.get("dir", 0), s.has("site"), Towns.shape_of(s.at) if Towns.has_piazza(str(s.kind)) else 0])
+	if not any:
+		_joins = {}
+		_joins_for = 0
+		return {}
+	sig.append([plots.lines.size(), plots.lane_length(), plots.houses.size(), hash(lane_ys)])
+	var key := hash(sig)
+	if key != _joins_for:
+		_joins_for = key
+		_joins = {}
+		_runs = {}
+		for s in services:
+			if str(s.kind) == "slipway" and not s.has("site"):
+				_joins[s.at] = ramp_join_at(s.at, s.dir)
+	return _joins
+
+
+## W2: what a ramp at this spot would join.
+func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
+	var C := RampJoin.cfg()
+	var within := float(C.within)
+	var targets := []
+	for s in services:
+		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
+			continue
+		var m := float(Levelling.cfg.margin)
+		for k in 48:
+			var a := TAU * k / 48.0
+			var q: Vector2 = (s.at as Vector2) + Vector2.from_angle(a) * (Towns.rim(s.at, a) + m)
+			if q.distance_to(at) <= within:
+				var q0: Vector2 = (s.at as Vector2) + Vector2.from_angle(a - TAU / 48.0) * (Towns.rim(s.at, a - TAU / 48.0) + m)
+				var q1: Vector2 = (s.at as Vector2) + Vector2.from_angle(a + TAU / 48.0) * (Towns.rim(s.at, a + TAU / 48.0) + m)
+				var into := (q1 - q0).normalized().orthogonal()
+				if into.dot((s.at as Vector2) - q) < 0.0:
+					into = -into
+				targets.append({"kind": "piazza", "at": q, "in": into, "y": float(s.pad_y), "of": s.at})
+	for li in plots.lines.size():
+		var pts: PackedVector2Array = plots.lines[li].pts
+		if li >= lane_ys.size():
+			continue
+		for i in pts.size():
+			if pts[i].distance_to(at) > within + plots.half_w or _on_pad(pts[i]):
+				continue
+			var n: Vector2 = plots.lines[li].nrm[i]
+			if n.dot(at - pts[i]) < 0.0:
+				n = -n
+			var stepped := i > 0 and absf(lane_ys[li][i] - lane_ys[li][i - 1]) > 0.12
+			if not stepped:
+				targets.append({"kind": "lane", "at": pts[i] + n * plots.half_w, "in": -n, "y": float(lane_ys[li][i]), "of": pts[i]})
+	var stand := []
+	for h in plots.houses:
+		if (h.poly[0] as Vector2).distance_to(at) < within + 25.0:
+			stand.append(PackedVector2Array(h.poly))
+	for s in services:
+		if (s.at as Vector2).distance_to(at) < within + 12.0 and (s.at as Vector2).distance_to(at) > 0.6 and not Towns.has_piazza(str(s.kind)) and not (str(s.kind) in ["dock", "pier", "breakwall"]):
+			stand.append(PackedVector2Array(service_shape(s)))
+	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
+		func(p: Vector2) -> float: return height_raw(p.x, p.y),
+		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)))
 
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
@@ -586,7 +676,7 @@ var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and Levelling.on and hill):
 		return []
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at)])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins()])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var C: Dictionary = Levelling.cfg
@@ -616,6 +706,7 @@ func pad_stairs(s: Dictionary) -> Array:
 		if worst >= 0 and Levelling.wants_steps(least):
 			var am := TAU * (worst + 0.5) / 48.0
 			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
+	tops = tops.filter(func(t): return not _ramp_takes(at, t[0], t[1]))
 	var out := []
 	for t in tops:
 		var q: Vector2 = t[0]
@@ -629,6 +720,20 @@ func pad_stairs(s: Dictionary) -> Array:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
 	return out
+
+
+## W2: does a ramp's way come in where this piazza (at `at`) would have a flight of steps down to the shore?
+func _ramp_takes(at: Vector2, top: Vector2, out: Vector2) -> bool:
+	if not StoneRun.on("stone"):
+		return false
+	var J := ramp_joins()
+	for k in J:
+		if J[k].is_empty() or str(J[k].kind) != "piazza" or (J[k].end.of as Vector2).distance_to(at) > 0.5:
+			continue
+		for d: float in [0.0, 1.0, 2.0]:
+			if RampJoin.beside(J[k], top + out * d)[1] < float(RampJoin.cfg().half) + float(Levelling.cfg.step_width) * 0.5:
+				return true
+	return false
 
 
 ## W1: what a new thing standing on a piazza would shut in ("" = nothing). Kept for the last spot asked about.
@@ -666,6 +771,10 @@ func shut_in_by(new: Dictionary, shape: Array) -> String:
 					break
 		for st in pad_stairs(s):
 			places.append([st[2], "steps"])
+		var J := ramp_joins()
+		for k in J:
+			if not J[k].is_empty() and str(J[k].kind) == "piazza" and (J[k].end.of as Vector2).distance_to(s.at) < 0.5:
+				places.append([J[k].end.at, "steps"])
 		places.append([new.at, "new one"])
 		_shut_word = OpenGround.shut_by(ground, PackedVector2Array(shape), places)
 		if _shut_word != "":
@@ -2827,12 +2936,7 @@ func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 					walls_laid[k][0].free()
 					walls_laid.erase(k)
 			var laid := Node3D.new()
-			if walls_store == null:
-				walls_store = Node3D.new()
-				walls_store.name = "BreakwallsLaid"
-				walls_store.visible = false
-				add_child(walls_store)
-			walls_store.add_child(laid)
+			_hold_laid().add_child(laid)
 			walls_laid[key] = [laid, s.pts]
 			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
 				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
@@ -2981,7 +3085,9 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
 		PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
-		if ramps_on:
+		if ramps_on and StoneRun.on("stone") and StoneWall.on and hill:   # W2
+			_ramp_new(root, s, deck)
+		elif ramps_on:
 			_ramp_stone(root, deck)
 		if bool(H.slipway.boat) or not ramps_on:
 			var boat := PropKit.add(root, "gozzo", Vector3(0, deck - 3.0 * tan(deg_to_rad(16.7)) + 0.05, 3.0), 0.0, "Beached")
@@ -2989,6 +3095,222 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 				boat.rotation_degrees.x = 16.7
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
+
+
+## W2: the paved run behind a ramp's top: to what it joins, or a plain landing back to where the ground meets it (steps down
+## if it does not): {"line", "ys", "steps", "steps_from", "long", "end" or none}.
+func _ramp_run(s: Dictionary) -> Dictionary:
+	if not _runs.has(s.at):
+		_runs[s.at] = _ramp_run_new(s)
+	return _runs[s.at]
+
+
+func _ramp_run_new(s: Dictionary) -> Dictionary:
+	var j: Dictionary = ramp_joins().get(s.at, {})
+	if not j.is_empty():
+		return j
+	var C := RampJoin.cfg()
+	var SL: Dictionary = harbour_cfg().slipway
+	var deck := float(harbour_cfg().deck_above_water) - 0.05
+	var d: Vector2 = s.dir
+	var side := d.orthogonal() * float(C.half)
+	var back := 0.0
+	var met := false
+	while back < float(SL.landing_max):
+		var low := INF
+		for q: float in [-1.0, 0.0, 1.0]:
+			var p: Vector2 = (s.at as Vector2) - d * (back + 0.5) + side * q
+			low = minf(low, height_raw(p.x, p.y))
+		if low >= deck - 0.1:
+			met = true
+			break
+		back += 0.5
+	back = maxf(back, 1.0)
+	var steps := 0
+	var y1 := deck
+	if not met:
+		var p: Vector2 = (s.at as Vector2) - d * back
+		steps = clampi(roundi((deck - height_raw(p.x, p.y)) / float(C.step_rise)), 0, 12)
+		y1 = deck - steps * float(C.step_rise)
+	var a: Vector2 = (s.at as Vector2) + d * float(C.start)
+	var flat := back + float(C.start)
+	var long := flat + steps * float(C.step_tread)
+	var line := RampJoin.even(PackedVector2Array([a, a - d * long]), 0.3)
+	var ys := PackedFloat32Array()
+	for i in line.size():
+		ys.append(deck if line[i].distance_to(a) <= flat else lerpf(deck, y1, (line[i].distance_to(a) - flat) / maxf(0.01, long - flat)))
+	return {"kind": "ground", "line": line, "ys": ys, "steps": steps, "steps_from": flat, "steps_to": long, "long": long, "y0": deck, "y2": y1}
+
+
+var ramps_laid := {}                        # W2: a ramp's stonework: its spot -> [what it was laid for, its parts at the origin]
+func _ramp_new(root: Node3D, s: Dictionary, deck: float) -> void:
+	ramp_joins()                                               # (empties the runs if something about them changed)
+	var r := _ramp_run(s)
+	var near := []
+	for i in range(0, (r.line as PackedVector2Array).size(), 3):
+		near.append(snappedf(height_raw(r.line[i].x, r.line[i].y), 0.02))
+	var key := hash([r, s.dir, near, StoneWall.style])
+	if ramps_laid.has(s.at) and ramps_laid[s.at][0] != key:
+		ramps_laid[s.at][1].free()
+		ramps_laid.erase(s.at)
+	if not ramps_laid.has(s.at):
+		var node := Node3D.new()
+		_hold_laid().add_child(node)
+		ramps_laid[s.at] = [key, node]
+		_lay_ramp(node, s, r, deck)
+	var copy: Node3D = (ramps_laid[s.at][1] as Node3D).duplicate()
+	copy.name = "RampStone"
+	root.add_child(copy)
+	copy.transform = root.transform.affine_inverse()            # (it is laid in the map's own metres)
+	root.set_meta("landing_back", float(r.long))
+	root.set_meta("landing_met", str(r.kind) != "ground" or int(r.steps) == 0)
+
+
+func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
+	LaneStone.ready()
+	BreakwallStone.ready()
+	var C := RampJoin.cfg()
+	var hw := float(C.half)
+	var line: PackedVector2Array = r.line
+	var ys: PackedFloat32Array = r.ys
+	var n := line.size()
+	var isle := isle_name(s.at)
+	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle)))
+	var ground := func(p: Vector2) -> float: return height_raw(p.x, p.y)
+	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "ramp"]))
+	sw.datum = _rows_from(s.at)
+	sw.few = int(LaneStone.cfg.few)
+	sw.wet_y = float(BreakwallStone.cfg.wet)
+	sw.wet_dark = float(BreakwallStone.cfg.wet_dark)
+	var foot := LaneStone.Foot.new(ground)
+	var mb := MeshBuilder.new()
+	var nrm := PackedVector2Array()
+	var cum := PackedFloat32Array([0.0])
+	for i in n:
+		nrm.append((line[mini(i + 1, n - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal())
+		if i > 0:
+			cum.append(cum[i - 1] + line[i].distance_to(line[i - 1]))
+	var at_s := func(d: float) -> Array:                       # [place, sideways] at so many metres along
+		var i := clampi(cum.bsearch(d), 1, n - 1)
+		var u := clampf((d - cum[i - 1]) / maxf(0.001, cum[i] - cum[i - 1]), 0.0, 1.0)
+		return [line[i - 1].lerp(line[i], u), nrm[i - 1].lerp(nrm[i], u).normalized()]
+	var steps := int(r.steps)
+	var from := float(r.steps_from)
+	var y0 := float(r.y0)
+	var to := float(r.steps_to)
+	var y2 := float(r.y2)
+	for i in n - 1:                                            # the cobbled top, before and after the steps
+		if steps > 0 and cum[i] > from - 0.01 and cum[i + 1] < to + 0.01:
+			continue
+		var a := line[i]
+		var b := line[i + 1]
+		var na := nrm[i] * hw
+		var nb := nrm[i + 1] * hw
+		var ya := ys[i]
+		var yb := ys[i + 1]
+		if steps > 0 and cum[i] < from - 0.01 and cum[i + 1] > from:
+			var e: Array = at_s.call(from)
+			b = e[0]
+			nb = e[1] * hw
+			yb = y0
+		elif steps > 0 and cum[i] >= from - 0.01:
+			var e: Array = at_s.call(to)
+			a = e[0]
+			na = e[1] * hw
+			ya = y2
+		var along := Vector3(b.x - a.x, yb - ya, b.y - a.y)
+		var up := Vector3(na.x, 0, na.y).cross(along).normalized()
+		mb.quad("cobble", _v3(a - na, ya + 0.05), _v3(a + na, ya + 0.05), _v3(b + nb, yb + 0.05), _v3(b - nb, yb + 0.05), up if up.y > 0.0 else -up)
+	var St: Dictionary = LaneStone.cfg.stairs
+	if steps > 0:
+		var tread := (to - from) / steps
+		var rise := (y2 - y0) / steps
+		for k in steps:
+			var e0: Array = at_s.call(from + k * tread)
+			var e1: Array = at_s.call(from + (k + 1) * tread)
+			sw.step(e0[0], e0[1], e1[0], e1[1], hw, y0 + (k + 0.5) * rise + 0.05, rise, tint, St, k)
+		var lip: Array = at_s.call(from if rise < 0.0 else to)   # the edge of the paving above the top step
+		var t := (line[n - 1] - line[n - 2]).normalized() * (1.0 if rise < 0.0 else -1.0)
+		sw.row(lip[0] - lip[1] * hw, lip[0] + lip[1] * hw, maxf(y0, y2) + 0.055, t, tint, float(St.lip_depth), absf(rise) * 0.5 + 0.12, St.length, [St.uneven_edge, St.uneven_top], 77)
+	for sd: float in [1.0, -1.0]:                              # both sides, from over the ramp's top to the end
+		var E := {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0}
+		for i in n:
+			var p := line[i] + nrm[i] * hw * sd
+			var g := minf(height_raw(p.x, p.y), minf(height_raw(p.x + nrm[i].x * sd * 0.4, p.y + nrm[i].y * sd * 0.4), ys[i]))
+			E.pts.append(p)
+			E.top.append(ys[i] + 0.05 + (absf(y2 - y0) / maxi(1, steps) * 0.5 if steps > 0 and cum[i] > from - 0.05 and cum[i] < to + 0.05 else 0.0))
+			E.bot.append(g - 0.4)
+			if i < n - 1:
+				E.kind.append(2 if ys[i] + 0.05 - g > float(LaneStone.cfg.wall_from) or ys[i + 1] - g > 0.3 else 1)
+		var t3 := line[1] - line[0]
+		E.face = 1.0 if Vector2(t3.y, -t3.x).dot(nrm[0] * sd) > 0.0 else -1.0
+		_lane_runs(E, 0)
+		var i := 0
+		while i < n - 1:
+			var j := i
+			while j < n - 1 and E.kind[j] == E.kind[i]:
+				j += 1
+			lane_stone._run(sw, foot, E, i, j, E.kind[i], tint)
+			i = j
+	# the ramp's own body: upright stone sides and foot under the slab, a plain sheet below the stones
+	var d: Vector2 = s.dir
+	var SL: Dictionary = harbour_cfg().slipway
+	var info: Dictionary = PropKit.pieces.get("slipway", {})
+	var length := float(info.get("length_m", 7.0))
+	var slope := tan(deg_to_rad(float(info.get("slope_deg", 16.7))))
+	var bw := float(SL.solid_half)
+	var out: Vector2 = d.orthogonal()
+	var under := tint * 0.4
+	under.a = 1.0
+	var core := StandardMaterial3D.new()
+	core.vertex_color_use_as_albedo = true
+	core.vertex_color_is_srgb = true
+	core.cull_mode = BaseMaterial3D.CULL_DISABLED
+	core.roughness = 1.0
+	var low := -float(BreakwallStone.cfg.stone_down)
+	var top_at := func(z: float) -> float: return deck - z * slope - 0.03
+	for sd: float in [1.0, -1.0]:
+		var L := PackedVector2Array()
+		var tp := PackedFloat32Array()
+		var bt := PackedFloat32Array()
+		for k in 15:
+			var z := lerpf(0.2, length, k / 14.0)
+			var p: Vector2 = (s.at as Vector2) + d * z + out * bw * sd
+			L.append(p)
+			tp.append(top_at.call(z))
+			bt.append(minf(tp[k] - 0.1, maxf(height_raw(p.x, p.y) - 0.35, low)))
+			if k > 0:
+				var q := L[k - 1]
+				var g0 := minf(height_raw(q.x, q.y), height_raw(p.x, p.y)) - 0.5
+				var o := -out * sd * 0.12
+				mb.quad("core", _v3(q + o, g0), _v3(p + o, g0), _v3(p + o, tp[k] - 0.05), _v3(q + o, tp[k - 1] - 0.05), Vector3(out.x * sd, 0, out.y * sd), under)
+		sw.wall(L, bt, tp, (1.0 if Vector2(d.y, -d.x).dot(out * sd) > 0.0 else -1.0), tint, false, 0.0, Callable(), 0.4)
+		# the landing's front beside the slab
+		var f0: Vector2 = line[0] + out * hw * sd
+		var f1: Vector2 = line[0] + out * (bw - 0.1) * sd
+		var fb := maxf(minf(height_raw(f0.x, f0.y), height_raw(f1.x, f1.y)) - 0.4, low)
+		var ft := f1 - f0
+		sw.wall(PackedVector2Array([f0, f1]), PackedFloat32Array([fb, fb]), PackedFloat32Array([ys[0] + 0.05, ys[0] + 0.05]), 1.0 if Vector2(ft.y, -ft.x).dot(d) > 0.0 else -1.0, tint, true, float(LaneStone.cfg.cap_depth), Callable(), 0.2)
+	var e0: Vector2 = (s.at as Vector2) + d * length - out * bw
+	var e1: Vector2 = (s.at as Vector2) + d * length + out * bw
+	var eg := minf(height_raw(e0.x, e0.y), height_raw(e1.x, e1.y)) - 0.5
+	mb.quad("core", _v3(e0, eg), _v3(e1, eg), _v3(e1, top_at.call(length) - 0.02), _v3(e0, top_at.call(length) - 0.02), Vector3(d.x, 0, d.y), under)
+	var mi := MeshInstance3D.new()
+	mi.name = "Paving"
+	mi.mesh = mb.commit({"cobble": _floor_mat(int(LaneStone.cfg.paving_levels[3]), true, str(LaneStone.cfg.paving), false, {"at": s.at}), "core": core})
+	node.add_child(mi)
+	foot.commit(node, sw, tint)
+	sw.commit(node, Vector3.ZERO, 32.0)
+
+
+## Where stonework that is laid once and then copied is kept (never shown itself).
+func _hold_laid() -> Node3D:
+	if walls_store == null:
+		walls_store = Node3D.new()
+		walls_store.name = "BreakwallsLaid"
+		walls_store.visible = false
+		add_child(walls_store)
+	return walls_store
 
 
 ## R9 (v1.181): the stone a boat ramp stands on, drawn in the ramp's own frame (z runs out to sea from its top).
@@ -6742,6 +7064,14 @@ func _update_ghost() -> void:
 	if faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
 		_ghost["face"] = place_face
 	note = why if why != "" else "Click to build here: %s." % Coin.price(place_kind)   # overnight 4: the cost, where it can go
+	if place_kind == "slipway" and why == "" and ramp_joins_on() and hill:   # W2: will it join?
+		var snap := shore_snap(spot)
+		if snap.ok:
+			var way := ramp_join_at(snap.at, snap.dir)
+			var jk := str(way.get("kind", "ground"))
+			_ghost["joins"] = way
+			_ghost["ramp"] = [snap.at, snap.dir]
+			note = str(RampJoin.cfg().words[jk]) + " " + note
 	if game_ui:
 		game_ui.update.call_deferred()
 
@@ -7855,6 +8185,9 @@ func stone_floors_reset() -> void:
 	for k in walls_laid:
 		walls_laid[k][0].free()
 	walls_laid = {}
+	for k in ramps_laid:
+		ramps_laid[k][1].free()
+	ramps_laid = {}
 	for k in mats.keys():
 		if str(k).begins_with("floor_"):
 			mats.erase(k)
@@ -8004,6 +8337,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
 		var am := TAU * (worst + 0.5) / segs
 		flights.append([at + Vector2(cos(am), sin(am)) * (Towns.rim(at, am) + margin), Vector2(cos(am), sin(am))])   # follow-on B
+	flights = flights.filter(func(f): return not _ramp_takes(at, f[0], f[1]))   # W2: a ramp's way stands there instead
 	for fl in flights:
 		var top: Vector2 = fl[0]
 		var out: Vector2 = fl[1]
@@ -8048,7 +8382,15 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 		foot = LaneStone.Foot.new(func(p: Vector2) -> float: return height_raw(p.x, p.y))
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
 	var half := float(C.step_width) * 0.5 - 0.1
+	var opens := []                                             # W2: where a ramp's way comes in
+	var J := ramp_joins()
+	for k in J:
+		if not J[k].is_empty() and str(J[k].kind) == "piazza" and (J[k].end.of as Vector2).distance_to(at) < 0.5:
+			opens.append(J[k].end.at)
 	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
+		for o: Vector2 in opens:
+			if p.distance_to(o) < float(RampJoin.cfg().half) - 0.05:
+				return true
 		for fl in flights:
 			if p.distance_to(fl[0]) < half:
 				return true
@@ -8503,6 +8845,8 @@ func draw_pots() -> void:
 ## Redraw the services, the springs and the reach view after anything about them changed.
 func services_changed() -> void:
 	Households.ready()
+	if StoneRun.on("stone") and StoneWall.on and hill and hash(ramp_joins()) != _lanes_joins:   # W2: a ramp's way opens a lane's edge
+		_draw_lanes()
 	var C: Dictionary = Households.cfg
 	var mb := MeshBuilder.new()
 	well_looks = _well_looks()
@@ -8992,12 +9336,25 @@ func walk_y(p: Vector2) -> float:
 		var deck := float(harbour_cfg().deck_above_water)
 		if str(s.kind) == "slipway":
 			var SL: Dictionary = harbour_cfg().slipway
+			if ramp_joins_on():                                    # W2: on its landing and the way behind it, which may bend
+				y = maxf(y, _ramp_way_y(s, p))
+				if out < 0.0:
+					continue
 			if out > -float(SL.get("landing_max", 8.0)) - 3.0 and out < 7.0 and side < float(SL.get("landing_half", 2.5)):
 				var back := -out - float(SL.get("landing_max", 8.0))
 				y = maxf(y, deck - 0.03 - maxf(0.0, out) * tan(deg_to_rad(16.7)) - maxf(0.0, back) * float(SL.get("step_rise", 0.2)) / float(SL.get("step_tread", 0.35)))
 		elif out > -0.3 and side < 1.4:
 			y = maxf(y, deck)
 	return y
+
+
+## W2: the height of a ramp's landing and way at a spot, or -INF beside it.
+func _ramp_way_y(s: Dictionary, p: Vector2) -> float:
+	var r := _ramp_run(s)
+	var b := RampJoin.beside(r, p)
+	if b[1] > float(RampJoin.cfg().half) + 0.05:
+		return -INF
+	return float(b[2]) + 0.05
 
 
 ## The paving height at a spot: lane level beside a lane, the ground elsewhere.
@@ -11654,6 +12011,12 @@ func _draw_lanes() -> void:
 	var stone: bool = StoneRun.on("stone") and StoneWall.on      # S2: edges and walls in separate stones, floors in worn cobbles
 	LaneStone.ready()
 	var beside := _beside_lanes() if stone else {}
+	if stone:                                                 # W2: no wall or edging stones where a ramp's way comes in
+		var J := ramp_joins()
+		_lanes_joins = hash(J)
+		for k in J:
+			if not J[k].is_empty() and str(J[k].kind) == "lane":
+				_note_beside(beside, RampJoin.shape(J[k], float(RampJoin.cfg().half)))
 	if stone:
 		LaneStone.ready()
 		if lane_stone.root.get_parent() == null:
@@ -11880,6 +12243,19 @@ func _beside_lanes(paving := true) -> Dictionary:
 						out[k] = []
 					out[k].append(PackedVector2Array(w))
 	return out
+
+
+func _note_beside(out: Dictionary, w: PackedVector2Array) -> void:
+	var box := Rect2(w[0], Vector2.ZERO)
+	for p in w:
+		box = box.expand(p)
+	box = box.grow(0.6)
+	for ix in range(floori(box.position.x / 4.0), floori(box.end.x / 4.0) + 1):
+		for iz in range(floori(box.position.y / 4.0), floori(box.end.y / 4.0) + 1):
+			var k := Vector2i(ix, iz)
+			if not out.has(k):
+				out[k] = []
+			out[k].append(w)
 
 
 func _paved_beside(grid: Dictionary, p: Vector2) -> bool:
@@ -12468,6 +12844,9 @@ func _draw_preview() -> void:
 		var col := Color(gc[0], gc[1], gc[2], gc[3])
 		var sq := service_shape(_ghost)
 		var lift := 0.25
+		var two_ghost := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, cc: Color) -> void:
+			mb.quad("ghost", a, b, c, d, Vector3.UP, cc)
+			mb.quad("ghost", d, c, b, a, Vector3.UP, cc)
 		if _ghost.has("dir") and str(_ghost.kind) == "dockhouse":   # H3: over the water, at the deck's height
 			var dy := float(harbour_cfg().deck_above_water) + 0.15
 			for k in 4:
@@ -12486,6 +12865,20 @@ func _draw_preview() -> void:
 		if sq.size() == 4:
 			mb.quad("ghost", _g3(sq[0], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[3], lift - 0.05), Vector3.UP, col)
 			mb.quad("ghost", _g3(sq[3], lift - 0.05), _g3(sq[2], lift - 0.05), _g3(sq[1], lift - 0.05), _g3(sq[0], lift - 0.05), Vector3.UP, col)
+		if _ghost.has("ramp"):                                  # W2: the ramp itself where it would stand, and the way to what it joins
+			var rd: Vector2 = _ghost.ramp[1]
+			var rs := rd.orthogonal() * float(harbour_cfg().slipway.solid_half)
+			var ry := float(harbour_cfg().deck_above_water) + 0.12
+			var r0: Vector2 = _ghost.ramp[0]
+			var r1 := r0 + rd * 7.0
+			two_ghost.call(_v3(r0 - rs, ry), _v3(r0 + rs, ry), _v3(r1 + rs, ry - 2.1), _v3(r1 - rs, ry - 2.1), col)
+			var way: Dictionary = _ghost.joins
+			if not way.is_empty():
+				var wl: PackedVector2Array = way.line
+				for k in wl.size() - 1:
+					var n0 := (wl[k + 1] - wl[maxi(k - 1, 0)]).normalized().orthogonal() * float(RampJoin.cfg().half)
+					var n1 := (wl[mini(k + 2, wl.size() - 1)] - wl[k]).normalized().orthogonal() * float(RampJoin.cfg().half)
+					two_ghost.call(_v3(wl[k] - n0, way.ys[k] + 0.2), _v3(wl[k] + n0, way.ys[k] + 0.2), _v3(wl[k + 1] + n1, way.ys[k + 1] + 0.2), _v3(wl[k + 1] - n1, way.ys[k + 1] + 0.2), col)
 		if can_turn(str(_ghost.kind)):                          # the front: a short white bar on the side it faces (turn 0 = towards +z)
 			var fwd := Vector2(0, 1).rotated(-int(_ghost.turn) * PI * 0.5)
 			var reach := float(svc_half(str(_ghost.kind))[(int(_ghost.turn) + 1) % 2])

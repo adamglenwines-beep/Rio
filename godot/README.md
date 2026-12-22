@@ -4992,6 +4992,23 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.321 · Ramps that join
+Stone and quay run, W2. A boat ramp near a piazza or a lane is now built as one piece with it.
+- **How it looks:** from the ramp's top a cobbled way about 5 m wide runs back to the piazza's wall or the lane's edge, with side walls and caps
+  in the same stone as the piazza. Where the two are at different heights it slopes a little and climbs the rest by steps. The piazza's caps (or the
+  lane's wall) open where it comes in. The timber runners stay.
+- **When:** the ramp's top must be within 7 m of the wall or lane. The plain landing is itself about 3 m deep, so that is Adam's "about 4 m"
+  beyond it (Claude's pick; `within` in `data/harbour.json slipway.join`). Not if a house stands between, the turn would be too
+  sharp, or the climb too steep. Otherwise the ramp keeps a plain cobbled landing with stone edges.
+- **It follows changes:** it is worked out again when a piazza is enlarged or changes height, and when a lane, house or building is added or removed.
+  If the piazza had a flight of steps down to the beach in the same place, the ramp's way takes its place.
+- **People use it:** the way is a short lane to the walking rules. A fisher was followed from the boat up the steps and over the paving with a catch
+  (in this save it goes to the store house, which supplies the stall).
+- **While placing:** the ramp and its way are drawn in green, and the line of text says whether it joins a piazza, a lane or nothing.
+- Follows the switches "New stonework" (`--oldstone`: the old landing) and "Open ground walking" (`--oldwalk`: not walked as a lane).
+- Falls short of picture 6: the ramp is still the 3.2 m kit piece, not the broad one in the picture; its own sloping stones are the old greyer ones.
+- Files: `scripts/ramp_join.gd` (rules only), `plot_field.gd` (`ramp_joins`, `_ramp_run`, `_lay_ramp`). Test: `tests/ramp_join_test.gd`.
+
 ## v1.318 · Lane stairs of separate stones (23 Dec 2026; stone and quay plan S3)
 - Each step is a row of worn blocks with uneven lengths, front edges and tops, dark joints and its own colour stone by stone. The stripes (every
   third step darker) are gone. Steep stretches get more steps, none higher than 20 cm.

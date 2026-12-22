@@ -191,6 +191,8 @@ class Foot:
 						g.append(float(ground.call(p)))
 					if maxf(maxf(g[0], g[1]), maxf(g[2], g[3])) - minf(minf(g[0], g[1]), minf(g[2], g[3])) > 0.7:   # over a step in the ground: none
 						continue
+					if minf(minf(g[0], g[1]), minf(g[2], g[3])) < 0.25:   # nor where the waves reach
+						continue
 					any = true
 					var u0 := s + l * c / cuts
 					var u1 := s + l * (c + 1) / cuts
@@ -203,6 +205,8 @@ class Foot:
 					var near := rng.randf()
 					var p := line[i].lerp(line[i + 1], f) + o0.lerp(o1, f) * lerpf(float(F.out[0]), float(F.out[1]), near * near)
 					var at := Vector3(p.x, float(ground.call(p)), p.y)
+					if at.y < 0.25:
+						continue
 					if kind[1] == "":
 						stones.append([at, rng.randf_range(float(F.size[0]), float(F.size[1]))])
 					else:
