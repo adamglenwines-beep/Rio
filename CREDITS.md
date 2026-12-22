@@ -23,6 +23,14 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
+## Models
+
+### The MakeHuman project: the townspeople's bodies (CC0)
+- The new man and woman (`godot/kit/people/people.res`, v1.335) are built on the MakeHuman base mesh, its shapes and bone weights,
+  taken from the Python package `anny` 0.6.2 (`anny/data/mpfb2`), whose own LICENSE.md says CC0. http://www.makehumancommunity.org
+- CC0 asks for no credit; it is given all the same. How they were made: `tools/kit/people/new/README.md`.
+- Their walk is the game's own, from Quaternius' Universal Animation Library (CC0).
+
 ## Methods learned from, no code copied
 - Antz, "Endless Ocean with Buoyancy" (Godot forum, itch.io): no licence stated and no source
   published, so nothing is copied; the ideas (one endless sea, boats floated by script, works in

@@ -36,6 +36,15 @@
    "work": "cobblestone_floor_08 (Poly Haven)",
    "url": "https://polyhaven.com/a/cobblestone_floor_08",
    "licence": "CC0"
+  },
+  {
+   "kind": "picture",
+   "in_game": true,
+   "what": "The bodies of the townspeople",
+   "who": "The MakeHuman project",
+   "work": "the MakeHuman base mesh, its shapes and bone weights",
+   "url": "http://www.makehumancommunity.org",
+   "licence": "CC0"
   }
  ]
 }

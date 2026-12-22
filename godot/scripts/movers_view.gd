@@ -16,12 +16,18 @@ var frame_us := 0                      # the last frame's update, in microsecond
 
 var walkers := {}                      # v1.278: kit/people/walkers.res: kind -> {"frames": the walk in 12 moments, then standing, "stride"}
 static var figures := true             # v1.278: off (flag --moverblocks) = the plain blocks
+static var detailed := true            # the new man and woman (kit/people/people.res); off (flag --oldpeople) = the plain ones of v1.278
 
 
 func _ready() -> void:
 	Movers.ready()
 	if OS.get_cmdline_user_args().has("--moverblocks"):
 		figures = false
+	if OS.get_cmdline_user_args().has("--oldpeople"):
+		detailed = false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--peopleshots="):
+			_people_shots(a.trim_prefix("--peopleshots="))
 	var C: Dictionary = Movers.cfg
 	if figures and ResourceLoader.exists("res://kit/people/walkers.res"):
 		walkers = (load("res://kit/people/walkers.res") as Resource).get_meta("walkers")
@@ -36,10 +42,53 @@ func _ready() -> void:
 			mat.roughness = 0.9
 			_mm[kind] = [_drawn(kind, box, mat)]
 		return
+	var looks := {}
+	if detailed and ResourceLoader.exists("res://kit/people/people.res"):
+		var people: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
+		for kind in people:                                  # "man" and "woman": in full, and "_far" with few triangles
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/people.gdshader")
+			m.set_shader_parameter("colour", load("res://kit/people/%s_c.webp" % kind))
+			m.set_shader_parameter("bumps", load("res://kit/people/%s_n.webp" % kind))
+			m.set_shader_parameter("woman", kind == "woman")
+			walkers[kind] = {"frames": people[kind].frames, "stride": people[kind].stride, "far": true}
+			walkers[kind + "_far"] = {"frames": people[kind].far, "stride": people[kind].stride}
+			walkers[kind + "_shade"] = {"frames": people[kind].far, "stride": people[kind].stride}   # throws the near one's shadow
+			looks[kind] = m
+			looks[kind + "_far"] = m
+			looks[kind + "_shade"] = m
 	for kind in walkers:
 		_mm[kind] = []
 		for f in walkers[kind].frames.size():
-			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], look))
+			_mm[kind].append(_drawn("%s_%d" % [kind, f], walkers[kind].frames[f], looks.get(kind, look)))
+			var mi: MultiMeshInstance3D = _mm[kind][-1]
+			if walkers[kind].has("far"):                       # P1: in full only for the eye; its shadow comes from the light one
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif str(kind).ends_with("_shade"):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+
+## One more person, mule or cart to draw. A person far off is the light figure; one nearby is the full one, with the light
+## one's shadow.
+func _put(put: Dictionary, kind: String, f: int, where: Transform3D, look: Color, far: bool) -> void:
+	var kinds := [kind]
+	if walkers.has(kind) and walkers[kind].has("far"):
+		kinds = [kind + "_far"] if far else [kind, kind + "_shade"]
+	for k in kinds:
+		var key := [k, f]
+		if not put.has(key):
+			put[key] = []
+		put[key].append(where)
+		put[key].append(look)
+
+
+## Which moment of the walk: [the mesh, how far on towards the next one (0 to 1)].
+func _moment(kind: String, still: bool, steps: float) -> Array:
+	var n: int = walkers[kind].frames.size() - 1
+	if still:
+		return [n, 0.0]
+	var on_ := fposmod(steps, 1.0) * n
+	return [int(on_) % n, on_ - floorf(on_)]
 
 
 func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
@@ -298,6 +347,9 @@ func _process(_delta: float) -> void:
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
 	var put := {}                                            # [kind, moment of the walk] -> [place, colours, ...]
 	_out = {"people": 0, "mule": 0, "cart": 0}
+	var cam := get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam != null else Vector3.ZERO
+	var near_sq := pow(float(Movers.cfg.get("near_m", 30.0)), 2.0)   # farther than this a person is drawn with few triangles
 	for t in (trips if on else []):
 		if now < float(t.start) or now > float(t.end):            # not out now: skipped without a call
 			continue
@@ -310,6 +362,7 @@ func _process(_delta: float) -> void:
 		var at: Vector2 = w.at
 		var up := 0.0
 		var f := 0
+		var look: Color = t.look
 		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
 		if walkers.is_empty():
 			up = float(Movers.cfg[kind].size[1]) * 0.5
@@ -321,13 +374,11 @@ func _process(_delta: float) -> void:
 			else:
 				kind = t.who
 				basis = basis.scaled(Vector3.ONE * float(t.tall))
-			var n: int = walkers[kind].frames.size() - 1
-			f = n if bool(w.still) else int(fposmod(float(w.walked) / float(walkers[kind].stride) + float(t.step), 1.0) * n) % n
-		var key := [kind, f]
-		if not put.has(key):
-			put[key] = []
-		put[key].append(Transform3D(basis, Vector3(at.x, float(w.y) + up, at.y)))
-		put[key].append(t.look)
+			var mo := _moment(kind, bool(w.still), float(w.walked) / float(walkers[kind].stride) + float(t.step))
+			f = mo[0]
+			look = Color(t.look, mo[1])
+		var spot := Vector3(at.x, float(w.y) + up, at.y)
+		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
 	for g in guests:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
@@ -339,6 +390,7 @@ func _process(_delta: float) -> void:
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var up := 0.0
 		var f := 0
+		var look: Color = g.look
 		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
 		if walkers.is_empty():
 			kind = "people" if kind == "child" else kind
@@ -349,13 +401,11 @@ func _process(_delta: float) -> void:
 				basis = basis.scaled(Vector3.ONE * float(g.tall))
 			else:
 				basis = basis * Basis(Vector3.RIGHT, -atan(clampf(float(w.slope), -0.5, 0.5)))
-			var n: int = walkers[kind].frames.size() - 1
-			f = n if bool(w.still) else int(fposmod(float(w.walked) / (float(walkers[kind].stride) * float(g.tall)) + float(g.step), 1.0) * n) % n
-		var key := [kind, f]
-		if not put.has(key):
-			put[key] = []
-		put[key].append(Transform3D(basis, Vector3(at.x, float(w.y) + up, at.y)))
-		put[key].append(g.look)
+			var mo := _moment(kind, bool(w.still), float(w.walked) / (float(walkers[kind].stride) * float(g.tall)) + float(g.step))
+			f = mo[0]
+			look = Color(g.look, mo[1])
+		var spot := Vector3(at.x, float(w.y) + up, at.y)
+		_put(put, kind, f, Transform3D(basis, spot), look, spot.distance_squared_to(eye) > near_sq)
 	for kind in _mm:
 		for f in _mm[kind].size():
 			var mi: MultiMeshInstance3D = _mm[kind][f]
@@ -373,6 +423,52 @@ func _process(_delta: float) -> void:
 				mm.set_instance_custom_data(i, L[i * 2 + 1])
 			mm.visible_instance_count = L.size() / 2
 	frame_us = Time.get_ticks_usec() - t0
+
+
+## For pictures (--peopleshots=<dir>, with --play --freshstart --freshdays=6): the busiest spot on the lanes at three times of
+## the day, from 6, 20 and 60 m.
+func _people_shots(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	while field == null or not Play.on:
+		await get_tree().process_frame
+	for i in 60:
+		await get_tree().process_frame
+	on = true
+	dirty = true
+	for i in 200:
+		await get_tree().process_frame
+		if not dirty and not _building:
+			break
+	print("People: %d trips, detailed %s" % [trips.size(), str(detailed)])
+	var cam := get_viewport().get_camera_3d()
+	var day_s := float(Coin.cfg.rent.every_seconds)
+	for ph in [0.12, 0.3, 0.5]:
+		Coin.clock = ph * day_s
+		var out: Array = []
+		for t in trips:
+			if t.kind == "people" and Coin.clock >= float(t.start) and Coin.clock <= float(t.end):
+				var w := Movers.where(t, Coin.clock)
+				if bool(w.seen):
+					out.append(w)
+		var best: Dictionary = {}
+		var most := -1
+		for w in out:
+			var k := out.filter(func(q): return (q.at as Vector2).distance_to(w.at) < 5.0).size()
+			if k > most:
+				most = k
+				best = w
+		print("People: at %.2f of the day %d out, %d together" % [ph, out.size(), most])
+		if best.is_empty():
+			continue
+		for d in [6.0, 20.0, 60.0]:
+			Coin.clock = ph * day_s
+			cam.set_view({"name": "p", "target": Vector3(best.at.x, float(best.y) + 0.8, best.at.y), "yaw": rad_to_deg(atan2(best.dir.x, best.dir.y)) + 25.0, "pitch": -24.0 if d < 10.0 else -38.0, "dist": d, "fov": 45.0})
+			for i in 8:
+				await get_tree().process_frame
+				Coin.clock = ph * day_s
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%s-%02d-%02dm.png" % [dir, "new" if detailed else "old", int(ph * 100), int(d)])
+	get_tree().quit()
 
 
 var _out := {"people": 0, "mule": 0, "cart": 0}

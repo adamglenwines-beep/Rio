@@ -4992,6 +4992,18 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.335 · The new man and woman (stone and quay run, P1)
+- **Adam's new villagers are in the game**, in place of the plain ones: bodies, faces, cloth and moving skirts, with six colours of shirt, skirt, trousers and cap. The figures were not
+  changed. Mules, carts and every trip stay as they were. `--oldpeople` brings the old ones back.
+- **Checked:** by the well, behind a stall, on steps, on a sloping lane, and children (drawn as small adults) from 6, 20 and 60 m, beside the old ones.
+- **Two savings, the models uncut:** a person nearer than `near_m` is drawn in full, but the light figure throws their shadow; and `near_m` went from 30 to 20 m (`data/movers.json`).
+  At 20 m the full and the light figure cannot be told apart in the pictures.
+- **Timing** (cloud machine, late save, busiest moment with 48 people out and 26 of them on one corner, old and new taking turns). Close to that corner: 1106 against 1033 ms a frame,
+  7% more; it was 33% before the two savings. From 45 m and from 150 m: no difference. Placing everybody takes 1.2 against 0.7 ms.
+- **What falls short:** children are small adults; the walking hands are empty; from 60 m the softer clothes are harder to spot than the old bright red ones.
+- MakeHuman (CC0) is named in `CREDITS.md` and in the game's credits list.
+- Pictures: `docs/progress/stone-and-quay/P1-*.jpg`.
+
 ## v1.334 · Cracked grey cliffs (stone and quay run, C2)
 - **Steep ground is now broken rock**: blocks with flat faces, upright splits with deep shade in them, level ledges with dry grass and shrubs, and fallen stones at the foot. All four
   islands have it.

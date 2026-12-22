@@ -400,7 +400,7 @@ island, and frame times on and off.
 
 ## Part P: the new man and woman (added by Adam, 23 Dec: "add this to repo, end of run, default in game")
 
-- [ ] **P1 · Swap in the new man and woman.** Small: one tested patch. **Last job before Z1.**
+- [x] **P1 (v1.335) · Swap in the new man and woman.** Small: one tested patch. **Last job before Z1.**
   - The figures are finished: **do not remake, recolour or re-bake them.** Pictures: `docs/mockups/people/new-villagers.jpg` (before
     and after); Adam's targets are `target-man.jpg` and `target-manor-lords.jpg` beside it.
   - The files are already here and nothing uses them yet: `godot/kit/people/people.res`, `man_c/_n.webp`, `woman_c/_n.webp` (keep their

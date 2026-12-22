@@ -32,6 +32,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **T1, v1.332:** The approved lemon tree is on every lemon terrace; the old one and its scripts' part are gone.
 - **C1, v1.333:** Farm terraces are grey dry-stone walls with uneven tops, single vines on stakes and dry soil. Why the old ones did not show is written in the README.
 - **C2, v1.334:** Steep ground is cracked grey rock with ledges, splits, grass and fallen stones: a drawn skin made beforehand. Heights and rules untouched.
+- **P1, v1.335:** Adam's new man and woman are the people of the town; light figures beyond 20 m and for shadows. --oldpeople brings the old ones back.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its
