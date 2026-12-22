@@ -24,6 +24,12 @@
    "off": "--oldlevel1",
    "button": "Level 1 stone houses",
    "tip": "H1 to H3: bare stone houses in honey stone on Capraia, with filled joints. Off = v1.312"
+  },
+  "hill": {
+   "on": true,
+   "off": "--oldhill",
+   "button": "New hillside and plaster",
+   "tip": "L1, L2: dry grass near the camera, spiky shrubs, half-buried stones, grass on the ground further off, and weathered plaster. Off = v1.324"
   }
  }
 }

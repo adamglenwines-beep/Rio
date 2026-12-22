@@ -14,6 +14,7 @@ var field: PlotField
 var ground_mat: ShaderMaterial
 var cfg := {}
 static var on := true                  # plants shown; kept while the scene is reloaded or switched
+var planted := Callable()              # L1: called when the trodden ground is known again
 var count := 0                         # plants standing after the last build
 var ms := 0                            # how long the last build took
 var _wear := PackedByteArray()
@@ -24,6 +25,7 @@ var _cell := 1.0
 var _noise: Image
 var _meshes := {}                      # kind -> Array of ArrayMesh (a few shapes each)
 var _mat: ShaderMaterial
+var _stone_mat: ShaderMaterial          # L1
 var _holder := Node3D.new()
 var _cand := []                         # see _candidates
 var _cand_mid := Vector2.ZERO
@@ -53,6 +55,16 @@ func _ready() -> void:
 	brng.seed = 991
 	for i in int(Look.cfg.get("b1", {}).get("shapes", 4)):
 		_meshes.bush.append(_shrub(brng))
+	HillGrass.ready()                                         # L1: low spiky shrubs in place of the round ones, and pale stones
+	_meshes["scrub_new"] = []
+	_meshes["bush_new"] = []
+	for i in 4:
+		_meshes.scrub_new.append(_spiky(brng, i))
+		_meshes.bush_new.append(_spiky(brng, i + 1))
+	_meshes["stone"] = BreakwallStone.rock_meshes()
+	_stone_mat = BreakwallStone.rock_material().duplicate()
+	var SC: Array = HillGrass.cfg.stones.colour
+	_stone_mat.set_shader_parameter("colour", Color(SC[0], SC[1], SC[2]))
 
 
 ## The panel's on/off button for the plants.
@@ -82,6 +94,8 @@ func replant() -> void:
 		count = 0
 		_isle_kept = {}
 	ms = Time.get_ticks_msec() - t0
+	if planted.is_valid():
+		planted.call()
 	if OS.get_cmdline_user_args().has("--timing"):
 		print("Ground cover: %d plants, %d ms" % [count, ms])
 
@@ -306,6 +320,8 @@ func _candidates(mid: Vector2) -> void:
 			_cand.append([p, y, kind, size, col, rng.randf() * TAU, 0.8 + 0.4 * rng.randf(), rng.randi() % 3, rng.randf()])
 	if Look.b1_on and PlotField.hill:
 		_bushes(mid)
+	if PlotField.hill and PlotField.land != "valley":
+		_stones(mid)
 
 
 ## B1: bushes on the hillsides round this middle, in loose patches, thicker where steeper, never on rock.
@@ -364,6 +380,39 @@ func _bushes(mid: Vector2) -> void:
 		print("Hill bushes round ", mid, ": ", why)
 
 
+## L1: half-buried pale stones on the open hill, in loose drifts (data/hill_look.json stones). Shown with the new hillside only.
+func _stones(mid: Vector2) -> void:
+	var S: Dictionary = HillGrass.cfg.stones
+	var step := 1.0 / sqrt(float(S.per_m2))
+	var extent := float(cfg.plants.extent) + float(cfg.plants.fade)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6161
+	var nx := int(2.0 * extent / step)
+	for iz in nx:
+		for ix in nx:
+			var p := mid + Vector2((ix + rng.randf()) * step - extent, (iz + rng.randf()) * step - extent)
+			var k := rng.randf()
+			var big := rng.randf()
+			var turn := rng.randf() * TAU
+			var flat := rng.randf_range(0.7, 1.0)
+			var shape := rng.randi() % 8
+			var luck := rng.randf()
+			if p.distance_to(mid) > extent or not PlotField.on_maps(p):
+				continue
+			var drift := _noise_at(p.x * 0.026 + 0.63, p.y * 0.026 + 0.17) * 0.65 + _noise_at(p.x * 0.11 + 0.2, p.y * 0.11 + 0.9) * 0.35
+			if k > smoothstep(float(S.patch) - 0.16, float(S.patch) + 0.16, drift):
+				continue
+			var y := PlotField.height(p.x, p.y)
+			if y < 1.6 or PlotField.valley_parts(p.x, p.y).y > 0.5:
+				continue
+			var gx := PlotField.height(p.x + 0.8, p.y) - PlotField.height(p.x - 0.8, p.y)
+			var gz := PlotField.height(p.x, p.y + 0.8) - PlotField.height(p.x, p.y - 0.8)
+			var sl := Vector2(gx, gz).length() / 1.6
+			if 1.0 - 1.0 / sqrt(1.0 + sl * sl) > 0.2:
+				continue
+			_cand.append([p, y, "stone", lerpf(float(S.size[0]), float(S.size[1]), big * big * big), Color(1, 1, 1) * (0.85 + 0.3 * luck), turn, flat, shape, luck])
+
+
 func _scatter() -> void:
 	var P: Dictionary = cfg.plants
 	var plots := field.plots
@@ -392,7 +441,7 @@ func _scatter() -> void:
 	# v1.274: an island whose ground is as it was keeps its plants
 	var was := _isle_kept
 	_isle_kept = {}
-	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P])
+	var ground := hash([field.dug, field.court, PlotField.maps_rect(), plots.half_w, P, StoneRun.on("hill"), field.services.map(func(sv): return sv.at) if StoneRun.on("hill") else []])
 	count = 0
 	for isle in sums:
 		var mine := []
@@ -435,9 +484,14 @@ func _plant_isle(isle: int) -> Array:
 	var nodes := []
 	var n := 0
 	var groups := {}                                          # [chunk x, chunk z, kind, shape] -> [Transform3D, Color, ...]
+	var hill_new := StoneRun.on("hill")
+	var placed: Array = field.services.map(func(sv): return sv.at)
+	var clear := float(HillGrass.cfg.stones.clear_m)
 	for list in [_cands[isle][1]]:
 		for cnd in list:
 			var p: Vector2 = cnd[0]
+			if cnd[2] == "stone" and (not hill_new or placed.any(func(q: Vector2) -> bool: return p.distance_squared_to(q) < clear * clear)):
+				continue
 			var wear := wear_at(p)
 			if wear > 0.12 + 0.5 * cnd[8]:
 				continue
@@ -446,9 +500,15 @@ func _plant_isle(isle: int) -> Array:
 			var size: float = cnd[3] * (1.0 - 0.45 * wear)
 			var basis := Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
 			var key := [int(floor(p.x / CHUNK)), int(floor(p.y / CHUNK)), cnd[2], cnd[7]]
+			var down := 0.02
+			if cnd[2] == "stone":                                 # L1: as wide as asked, its foot in the ground
+				var bb: AABB = (_meshes.stone[cnd[7]] as Mesh).get_aabb()
+				size = cnd[3] / maxf(bb.size.x, bb.size.z)
+				basis = Basis(Vector3.UP, cnd[5]).scaled(Vector3(size, size * cnd[6], size))
+				down = (bb.position.y + bb.size.y * float(HillGrass.cfg.stones.sunk)) * size * cnd[6]
 			if not groups.has(key):
 				groups[key] = []
-			groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - 0.02, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
+			groups[key].append(Transform3D(basis, Vector3(p.x, cnd[1] - down, p.y) - Vector3((key[0] + 0.5) * CHUNK, 0, (key[1] + 0.5) * CHUNK)))
 			groups[key].append(cnd[4])
 	var range_end := float(P.range_web) if OS.has_feature("web") else float(P.range_pc)
 	for key in groups:
@@ -456,7 +516,8 @@ func _plant_isle(isle: int) -> Array:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = _meshes[key[2]][key[3]]
+		var kind := str(key[2]) + ("_new" if hill_new and _meshes.has(str(key[2]) + "_new") else "")
+		mm.mesh = _meshes[kind][key[3] % (_meshes[kind] as Array).size()]
 		mm.instance_count = arr.size() / 2
 		for i in mm.instance_count:
 			mm.set_instance_transform(i, arr[i * 2])
@@ -469,6 +530,9 @@ func _plant_isle(isle: int) -> Array:
 		mi.visibility_range_end = range_end * (1.6 if key[2] == "scrub" else 1.0)
 		if key[2] == "bush":                                  # B1: drawn further, they are what makes the hills green
 			mi.visibility_range_end = float(Look.cfg.b1.range_web) if OS.has_feature("web") else float(Look.cfg.b1.range_pc)
+		if key[2] == "stone":
+			mi.material_override = _stone_mat
+			mi.visibility_range_end = float(HillGrass.cfg.stones.range_m)
 		mi.visibility_range_end_margin = 12.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		_holder.add_child(mi)
@@ -553,6 +617,51 @@ func _shrub(rng: RandomNumberGenerator) -> ArrayMesh:
 						var up := clampf(p.y / 0.4, 0.0, 1.0)
 						c.append(leaf * lerpf(0.6, 1.25, up) * fleck)
 						uv.append(Vector2(0.5, up * 0.2))
+	return _mesh(v, nr, c, uv)
+
+
+## L1: a low shrub of the dry hills (lentisk, cistus, wild lavender): narrow grey-green leaves standing out of a small dark middle.
+func _spiky(rng: RandomNumberGenerator, which: int) -> ArrayMesh:
+	var S: Dictionary = HillGrass.cfg.shrubs
+	var CC: Array = S.colours[which % (S.colours as Array).size()]
+	var leaf := Color(CC[0], CC[1], CC[2])
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var hearts := [Vector3.ZERO]
+	for i in rng.randi_range(2, 3):
+		var a := rng.randf() * TAU
+		hearts.append(Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.18, 0.34))
+	for h: Vector3 in hearts:                                 # the dark middles, so nothing is seen through
+		var r := 0.20 if h == Vector3.ZERO else 0.15
+		for s in 6:
+			var a0 := TAU * s / 6.0
+			var a1 := TAU * (s + 1) / 6.0
+			for e in [h + Vector3(cos(a0) * r, -0.04, sin(a0) * r), h + Vector3(cos(a1) * r, -0.04, sin(a1) * r), h + Vector3(0, r * 1.1, 0)]:
+				v.append(e)
+				nr.append(((e - h) + Vector3.UP * 0.4).normalized())
+				c.append(leaf * 0.38)
+				uv.append(Vector2(0.5, 0.0))
+	for i in int(S.spikes):
+		var h: Vector3 = hearts[i % hearts.size()]
+		var a := rng.randf() * TAU
+		var phi := asin(rng.randf_range(0.08, 1.0))
+		var dir := Vector3(cos(a) * cos(phi), sin(phi), sin(a) * cos(phi))
+		var side := dir.cross(Vector3.UP).normalized().rotated(dir, rng.randf_range(-0.9, 0.9)) * float(S.wide)
+		var ln := rng.randf_range(float(S.long[0]), float(S.long[1])) * (1.0 if h == Vector3.ZERO else 0.8)
+		var root := h + dir * 0.10
+		var top := root + dir * ln + Vector3(0, -0.04, 0)
+		var shade := rng.randf_range(0.75, 1.3) * lerpf(0.75, 1.15, dir.y)
+		var mid := root.lerp(top, 0.45)
+		var nn := (dir + Vector3.UP * 0.5).normalized()
+		for tri in [[root, mid - side, mid + side], [mid + side, mid - side, top]]:
+			for e: Vector3 in tri:
+				v.append(e)
+				nr.append(nn)
+				var f := clampf((e - root).length() / ln, 0.0, 1.0)
+				c.append(leaf * shade * lerpf(0.5, 1.25, f))
+				uv.append(Vector2(0.5, f * dir.y * 0.4))
 	return _mesh(v, nr, c, uv)
 
 

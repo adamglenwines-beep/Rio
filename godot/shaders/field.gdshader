@@ -77,6 +77,12 @@ uniform vec3 g_sand = vec3(0.70, 0.64, 0.52);
 uniform vec3 g_packed = vec3(1.0);
 uniform float g_patch = 0.0;
 uniform float painted_rows = 1.0;    // the painted green on worked terraces; less when real vine rows stand there (v1.49)
+// L1 (stone and quay run): dry grass on the open ground (data/hill_look.json ground; 0 = as before)
+#include "res://shaders/hill_colour.gdshaderinc"
+uniform sampler2D hill_tex : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform float hill_amount = 0.0;
+uniform float hill_near = 4.2;
+uniform float hill_far = 17.0;
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
@@ -173,6 +179,9 @@ void fragment() {
 		float steep = 1.0 - normalize(wn).y;
 		float scrub = smoothstep(0.52, 0.7, texture(noise_tex, wp.xz * 0.031 + vec2(0.5, 0.2)).r);
 		c = mix(c, g_scrub * (0.8 + 0.4 * n3), relief * scrub * 0.8 * (1.0 - tilled) * (1.0 - worn));
+		if (hill_amount > 0.0) {
+			c = mix(c, hill_lean(c, texture(noise_tex, wp.xz * 0.055 + vec2(0.11, 0.83)).r), (1.0 - tilled) * (1.0 - worn));
+		}
 		// worked terraces: paler tilled earth with rows of low green
 		vec3 soil = g_soil * (0.8 + 0.4 * n3);
 		float bn = tilled > 0.0 ? texture(noise_tex, wp.xz * 0.21 + vec2(0.13, 0.71)).r : 0.0;
@@ -185,7 +194,15 @@ void fragment() {
 		// the textured ground goes on before rock and sand, which keep their painted look
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);
-		c = mix(c, tg, tex_amount * ground_w);
+		c = mix(c, tg, tex_amount * ground_w * (1.0 - 0.45 * hill_amount * (1.0 - tilled)));
+		float hw = hill_amount * (1.0 - tilled) * (1.0 - worn) * (1.0 - smoothstep(0.13, 0.26, steep)) * smoothstep(0.8, 1.8, wp.y);
+		if (hw > 0.0) {
+			// clumps of dry grass seen from above: light and dark, and each blade a little more straw or more green
+			vec3 hg = texture(hill_tex, wp.xz / hill_near).rgb;
+			vec3 hf = texture(hill_tex, mat2(vec2(0.819, 0.574), vec2(-0.574, 0.819)) * wp.xz / hill_far).rgb;
+			hg = mix(hg, hf, 0.22 + 0.4 * far);
+			c *= mix(vec3(1.0), max(0.35, 2.3 * hg.r - 0.15) * mix(vec3(0.90, 1.02, 0.86), vec3(1.10, 1.0, 0.94), smoothstep(0.25, 0.7, hg.b)), hw);
+		}
 		c = mix(c, packed, worn * 0.92);
 		ground_w *= 1.0 - relief * smoothstep(0.13, 0.26, steep);
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);

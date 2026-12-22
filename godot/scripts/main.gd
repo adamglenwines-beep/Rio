@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.324 · Level 1 chimneys and roof edge"
+const VERSION := "v1.325 · Dry grass, spiky shrubs and stones on the hill"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -4320,6 +4320,12 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	if not bool(gcfg.plants.on) or plain_ground or OS.get_cmdline_user_args().has("--noplants"):
 		GroundCover.on = false
 	add_child(cover)
+	hill_grass = HillGrass.new()                               # L1: dry grass near the camera
+	hill_grass.cover = cover
+	cover.planted = func(): hill_grass.town_changed()
+	hill_grass.ground_mat = fm
+	add_child(hill_grass)
+	_hill_switched()
 	field.after_refresh = cover.rebuild
 	# crags set into the cliffs (v1.50); --nocrags
 	if PlotField.hill and (PlotField.land == "valley" or on_island) and bool(gcfg.crags.on):
@@ -4395,7 +4401,12 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 	for a in OS.get_cmdline_user_args():
 		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--playtimes") or a == "--redrawcheck" or a == "--nomovers" or a == "--oldpiazza" or a == "--nopiazzawear" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
-	field.picture_changed = func(): Quality.apply(get_viewport(), env)   # v1.273
+	field.picture_changed = func():
+		Quality.apply(get_viewport(), env)                     # v1.273
+		if hill_grass:                                         # L1: less grass on the lighter picture settings
+			hill_grass.take_colours()
+			hill_grass.clear()
+			_hill_switched()
 	_palette_env.call_deferred()
 	field.build_house = func(spec: Dictionary) -> Node3D: return _kit_house(spec, wall_shader)
 	field.float_boat = func(boat: Node3D) -> void:          # fishing boats ride the valley's sea (v1.59)
@@ -5582,7 +5593,22 @@ func _water_pc(on: bool) -> void:
 
 
 ## The stone and quay run: one of its switches was pressed in Test tools.
+## L1: the hillside's switch, for the ground and the grass on it. The shrubs and stones follow at the next redraw.
+var hill_grass: HillGrass
+func _hill_switched() -> void:
+	if hill_grass == null:
+		return
+	var yes := StoneRun.on("hill") and PlotField.hill and PlotField.land == "island"
+	HillGrass.ground_look(hill_grass.ground_mat, yes)
+	hill_grass.visible = yes and GroundCover.on
+	if not hill_grass.visible:
+		hill_grass.clear()
+
+
 func _stone_switched(what: String) -> void:
+	if what == "hill" and field:
+		_hill_switched()
+		field.refresh()
 	if what == "weave":
 		_shore_switch()
 	if what == "level1" and field:                             # H1 to H3
@@ -6650,6 +6676,8 @@ func _apply_time() -> void:
 	env.ambient_light_energy = base.ambient * lerpf(0.30 if lighting_full else 0.42, 1.0, day)
 	if Look.g1_on and field_mat:                         # G1: the darker ground eases back towards the old at dusk
 		Look.ground(field_mat, day)
+		if hill_grass:                                         # L1: the grass follows the ground
+			Look.ground(hill_grass.mat, day)
 	if not lighting_full:                                # S1
 		env.ambient_light_energy *= lerpf(1.0, float(Look.shade_step().ambient), day)
 	env.glow_intensity = base.glow + 0.55 * lamps

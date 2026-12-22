@@ -273,7 +273,7 @@ Count triangles and drawing jobs for a row of ten houses before and after each c
 ## Part L: hillside and plaster (pictures 7 and 8)
 These are Claude's reading of Adam's newest pictures. Try each once, show it, and list it for his verdict.
 
-- [ ] **L1 · The hill.**
+- [x] **L1 (v1.325) · The hill.**
   - The ground reads as blurred paint. Add real dry grass in clumps near the camera, thinning with distance into a ground colour
     that matches it, so there is no visible line where grass stops.
   - Replace the round green blobs with low, spiky, grey-green shrubs, and add half-buried pale stones.

@@ -4992,6 +4992,22 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.325 · The hill: dry grass, spiky shrubs, half-buried stones
+Stone and quay run, L1. Picture 8 is the target.
+- **Real dry grass near the camera** (`scripts/hill_grass.gd`): clumps of blades laid in 8 m squares as the camera moves, all of them up to 32 m,
+  fewer and lower out to 95 m, none beyond. The foot of each blade has the colour the ground has at that spot, so there is no line where the
+  grass stops. None on lanes, trodden ground, piazzas, yards, terraces, rock or the beach. The same clump is always in the same place.
+- **The ground further off** has a picture of dry grass from above (our own drawing, `tools/textures/hill_grass.py`), leans more to straw, and
+  has patches of brown earth, where the drawn grass is thin too.
+- **Low, spiky, grey-green shrubs** in place of the round green blobs, in the same places.
+- **Half-buried pale stones** in loose drifts, never within 5 m of a placed building; grit and small stones along the trodden edges of lanes
+  and stairs.
+- **It follows the Picture setting:** full = all of it; smooth = 70% of the clumps and 90% of the distance; smoothest = 35% and 65%.
+- Numbers in `data/hill_look.json`. New switch "New hillside and plaster" (`--oldhill`).
+- Cost, in the cloud, old and new taking turns (not his PC's times): the wide view 1421 ms old, 1459 new a frame; 34 m from a grassy hill 1210
+  old, 1270 new. Whole-town redraw the same within the noise.
+- Falls short of picture 8: the grass is finer and more even than the shaggy clumps there, and from above 95 m only the painted ground shows.
+
 ## v1.324 · Level 1 houses: chimneys and roof edge
 Stone and quay run, H3. Small.
 - **Poor Level 1 houses** have a plain square brick chimney with an open top, a few timber ends under an open gable, and fewer plants (row
