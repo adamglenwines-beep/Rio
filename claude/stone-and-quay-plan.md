@@ -27,6 +27,11 @@ steps, changed house colours, added props and garbled the writing.
 | `6-wide-target-quay-ramp-MAIN.jpg` | **The wide target.** Adam loves the overall look, "including the stone ramp that connected to the rest of the scene and the water over the boat ramp" |
 | `7-cala-stairs-hill-BEFORE.jpg` | Cala del Ceppo now: striped stairs, blurred hill, round green blobs |
 | `8-cala-stairs-hill-target-MAIN.jpg` | **The stairs, hill and plaster target** |
+| `9-level1-houses-target-MAIN.jpg` | **The Level 1 house target. Adam: "THE MAJOR INSPIRATION".** Honey stone, pale filled joints, soft corners, grass at the foot |
+| `10-level1-prosperous-target.jpg` | Only its trim: pediments, corner stones, the row of small blocks under the roof. Not its grey stone |
+| `11-level1-getting-by-target.jpg` | Only its plain stone lintels, wooden doors, rough mossy stone foot. Not its grey stone |
+| `12-level1-poor-target.jpg` | Only its roof timbers at the gable, plain brick chimney, few plants. Not its grey stone |
+| `13-level1-houses-BEFORE-v1.310.jpg` | Level 1 houses before: poor, getting by, prosperous. v1.311 has since changed the windows, doors and plants |
 
 ## What Adam decided (22 Dec)
 - Lanes: cobbles, smaller and plainer than the piazza's slabs, in the same colours. The 3rd and 4th pictures were weighed in
@@ -38,7 +43,11 @@ steps, changed house colours, added props and garbled the writing.
 - Quay: **a paved shore.** The player draws the sea edge and the ground behind is paved back to the lane or piazza. In this
   first version people walk on it, boats tie up to it, and the dockhouse can stand on it.
 - From before and still true: a quay is open to any town that can pay for it; boats never pass through a pier or wall.
-- This lifts his 21 Dec hold on putting the new stones on lanes. **House bases and terrace walls are still on hold.**
+- This lifts his 21 Dec hold on putting the new stones on lanes. **Terrace walls are still on hold, and so are house
+  bases, except under Level 1 houses (Part H).**
+- **Level 1 houses, added 22 Dec, 11:30 pm** (Part H): on Capraia their walls become **honey stone**, in place of the dark
+  volcanic colour. Other islands keep their own colours. **Shutter and door colours stay as they are in the game today**, trade
+  colours included, although the pictures show faded ones. This job goes in before the quay.
 
 ## Rules for the run
 - As in `claude/real-carrying-plan.md`, "Rules for the run" and "Running unattended", and `claude/live-goods-plan.md`,
@@ -65,6 +74,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 - "Open ground walking" (W1, W2), `--oldwalk`
 - "Quay" (all Q chunks), `--noquay`
 - "New hillside and plaster" (L chunks), `--oldhill`
+- "Level 1 stone houses" (H chunks), `--oldlevel1`. Off = as v1.311.
 
 ## Where things are (read from the code at v1.310; check, do not trust)
 - `scripts/stone_wall.gd`, `shaders/stone_wall.gdshader`, `data/piazza_look.json` `wall`: the separate-stone walls. `gap` is
@@ -86,6 +96,15 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   quay pieces being placed in the old test scene.
 - `scripts/ground_cover.gd` (tufts, weeds, scrub domes, bushes), `data/ground.json`, `shaders/field.gdshader`: the hillside.
 - `shaders/plaster*.gdshader`: plaster.
+- Level 1 houses (read at v1.311):
+  - `scripts/plot_field.gd` `_sync_houses`: `house_bare(h)` is true for Level 1. `spec.bare_tint` = the island's stone colour times
+    `data/lime.json` `bare_shade` (1.25). `spec.stone_tint` colours the dressed stone. `scripts/main.gd` `_house_wall_mat` hands them
+    to `shaders/plaster.gdshader` (`bare`, `stone_pick`).
+  - **Why the walls are dark:** `stone_wall_c.jpg` is already honey-coloured. Capraia's colour in `data/stone.json` (0.36, 0.33, 0.32)
+    turns it dark brown.
+  - `data/look.json` `w2`: the three wall pictures. **`wall_stone_c.jpg`, on 3 houses in 10, is a photo of a cliff face, not a
+    built wall.** All three share one bump picture, `stone_wall_n.jpg`, which only fits the first.
+  - `data/kit.json` `rules.house`: chances of corner stones, string course and foot band (`plinth`) by wealth.
 
 ---
 
@@ -161,6 +180,48 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - While placing a ramp, show whether it will join.
   - *Done when* pictures show Porto Vecchio's right-hand ramp joined to its piazza, a ramp joined to a lane and one joined to
     nothing, and a fisher is followed from boat to stall over the join.
+
+## Part H: Level 1 houses (added by Adam, 22 Dec, 11:30 pm)
+Pictures 9 to 13. Bare stone houses only (`house_bare`), on every plot shape. **Not** plastered houses at Level 2 and up, and
+not the country cottages. Build on v1.311's new windows, doors, plants and steps: do not remake them. No change to house sizes,
+plot shapes, storeys, costs or rules.
+
+- [ ] **H1 · The walls.**
+  - **Honey stone on Capraia.** Give house walls their own colour in data, apart from the quarry stone's colour, so that
+    piazzas, lanes, placed buildings, stone goods and the words in the game do not change. Start from `stone_wall_c.jpg` with
+    little or no tint and match it by eye to picture 9 in the game's own daylight. Palmaria, Giannutri and Gorgona keep theirs.
+  - **Pale, filled joints.** Sandy mortar nearly level with the stones, a little uneven, with thin shadow lines. No dark gaps.
+  - **Real walls only.** Replace the cliff photo with a built stone wall and give each picture its own matching bumps. Two good
+    walls are better than three. If a new CC0 picture is needed, note its licence as before.
+  - Small changes from house to house and stone to stone in colour and size, so a row does not look copied. A house keeps its look.
+  - A few larger, flatter stones near the ground, and small worn patches of old mortar or plaster with soft broken edges.
+  - The rising bare wall on a building site matches the finished wall.
+  - *Done when* a row of Level 1 houses at Cala del Ceppo stands beside picture 9 in sun and in shade, from his usual height and
+    close up, with one house from each other island to show it has not changed.
+
+- [ ] **H2 · Corners, surrounds and the foot.**
+  - **Corners:** on every Level 1 house, slightly larger stones in the wall's own colour, set in turn left and right. Prosperous
+    houses keep clearer dressed corners (picture 10), in worn stone, not white. No sharp seam where two walls meet.
+  - **Surrounds, sills, cornices and string courses:** worn stone a little paler than the wall, not cream paint. Leave out the
+    string course on poor and getting by houses.
+  - **The foot:** take away the flat smooth band. Poor and prosperous walls run straight into the ground. Getting by houses have a
+    low rough stone foot with a little moss (picture 11). On a slope the wall's own stone carries on down as the base, with no
+    change of colour at the floor line.
+  - **Grass and dirt** at the foot of the walls, thin and uneven, never in front of a door or through paving. Use what S2 made
+    for the foot of lane walls.
+  - Shutters and doors: **colours stay as they are.** Do not fade them.
+  - *Done when* poor, getting by and prosperous houses are shown beside pictures 9 to 12, on flat ground and on a slope.
+
+- [ ] **H3 · Roof edge and chimney by wealth.** Small. Skip it if H1 and H2 took long.
+  - Poor: a few plain timber ends showing under the gable, a plain square brick chimney, fewer plants (`data/plants.json`).
+  - Prosperous: bring back the row of small blocks under the roof edge, which nearly vanished in v1.311.
+  - **Leave the roof tiles alone.**
+  - Two small faults found on 22 Dec: slate roofs have bright orange ridges and edges, because `RoofTiles.dull` runs only for clay
+    roofs (`kit_house.gd`). Two iron straps float above the arch of the cellar door (`kit/base_door.glb`). Fix both.
+  - *Done when* one house of each wealth, a slate roof and a cellar door are shown before and after.
+
+**Speed for Part H:** mostly surface work in one shader, so keep it to at most two more picture reads for each wall point.
+Count triangles and drawing jobs for a row of ten houses before and after each chunk; H1 should add none.
 
 ## Part L: hillside and plaster (pictures 7 and 8)
 These are Claude's reading of Adam's newest pictures. Try each once, show it, and list it for his verdict.
@@ -245,7 +306,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.
 
 ## The order, and what to do if time runs out
-S1, S2, S3, S4, W1, W2, L1, L2, Q1, Q2, Q3, R1, T1, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
+S1, S2, S3, S4, W1, W2, H1, H2, H3, L1, L2, Q1, Q2, Q3, R1, T1, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
 small and needs nothing above it.** Then write a short handoff at the last published chunk;
 the next session goes on from the first unticked box. If W1 fails, W2 is drawn for looks only and Q2 waits. If Q1 fails after
 three tries, leave its switch **off**, say so, and do R1.
@@ -254,8 +315,10 @@ three tries, leave its switch **off**, say so, and do R1.
 - S1 to W2 is a fair goal for one night. The rest probably needs a second.
 - Stone: about 75 to 80% of the targets from the usual height, less close up. Ramp joins: about 70%. Quay after one try: about
   60%, in simple places only. Hillside: about 60%, as thick grass is dear on his graphics card.
+- Level 1 houses: about 75% of picture 9 from the usual height, and 50 to 60% of pictures 10 to 12 close up. Two or three rounds.
 - The targets have painted light the game cannot fully match.
 
 ## Not in this run
-Cliff rock and terraces (in picture 8, but a large job), house bases, terrace walls, house models and colours, people stepping
+Cliff rock and terraces (in picture 8, but a large job), terrace walls, bases of Level 2 houses and up, house models and
+colours other than Part H, people stepping
 aside for each other, new coasts, and the rest of the sea rounds.
