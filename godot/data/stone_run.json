@@ -1,7 +1,23 @@
 {
  "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
  "switches": {
-  "weave": {"on": true, "off": "--oldweave", "button": "Sea: small waves", "tip": "F2: small waves of many directions, bent by slow noise, so the sea shows no cloth-like weave. Off = v1.313"},
-  "stone": {"on": true, "off": "--oldstone", "button": "New stonework", "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"}
+  "weave": {
+   "on": true,
+   "off": "--oldweave",
+   "button": "Sea: small waves",
+   "tip": "F2: small waves of many directions, bent by slow noise, so the sea shows no cloth-like weave. Off = v1.313"
+  },
+  "stone": {
+   "on": true,
+   "off": "--oldstone",
+   "button": "New stonework",
+   "tip": "S1 to S4: walls of close-laid stones with mortar between them and flat caps; the same work on lanes, stairs, breakwalls and ramps. Off = v1.315"
+  },
+  "walk": {
+   "on": true,
+   "off": "--oldwalk",
+   "button": "Open ground walking",
+   "tip": "W1: people cross piazzas in any direction, by the shortest clear way round wells, stalls and houses. Off = v1.319: by way of the middle and 16 places round the edge"
+  }
  }
 }

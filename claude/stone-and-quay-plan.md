@@ -196,7 +196,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 
 ## Part W: walking
 
-- [ ] **W1 · Open ground.** Adam's six rules, all agreed:
+- [x] **W1 (v1.320) · Open ground.** Adam's six rules, all agreed:
   1. Piazzas, quays and ramp landings are one kind of open ground.
   2. People cross it in any direction, by the shortest clear way.
   3. Wells, stalls, buildings, large props and beached boats are blocked, with a little space round them.

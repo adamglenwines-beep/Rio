@@ -471,6 +471,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Materials carried (v1.227).** An approved upgrade's goods are set aside and carried to the house in real loads
   (a person 3, a mule 8, a cart 20; stone takes 2 places) by the town's carts, mules and porters; the building time
   starts when everything has come. It can be called off, and everything goes back.
+- **Open ground (v1.320).** A piazza is one piece of open ground: people, mules and carts cross it in any direction by the
+  shortest clear way round wells, stalls, buildings and houses. They get on and off it where a lane meets it level, or by its
+  steps; nobody walks through a wall. Quays and ramp landings will use the same rules. What a trip counts is what is walked.
+  Nothing may be built where it would shut in a door, the well, a stall or a lane.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder

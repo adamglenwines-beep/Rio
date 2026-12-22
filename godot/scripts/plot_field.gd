@@ -554,6 +554,8 @@ func _hh_lanes() -> Array:
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
 func _hh_services() -> Array:
+	if not Households.level_at.is_valid():                    # W1: the height somebody at a spot stands at
+		Households.level_at = func(p: Vector2) -> float: return PlotField.height(p.x, p.y) if PlotField.hill else 0.0
 	var svs := []                                            # T2: a site serves nobody; everything is marked with its town
 	for s in services:
 		var c: Dictionary = s
@@ -572,8 +574,145 @@ func _hh_services() -> Array:
 			for k in 48:
 				rims.append(Towns.rim(s.at, TAU * k / 48.0))
 			c["rim"] = rims
+			if StoneRun.on("walk"):
+				c["blocks"] = ground_blocks(s.at, Towns.radius_at(s.at) + 8.0)
+				c["stairs"] = pad_stairs(s)
 		svs.append(c)
 	return svs
+
+
+## W1: the flights of steps a levelled piazza has (as _draw_pad builds them): [[the foot, its height, the top], ...].
+var _stairs_kept := {}
+func pad_stairs(s: Dictionary) -> Array:
+	if not (s.has("pad_y") and Levelling.on and hill):
+		return []
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at)])
+	if _stairs_kept.has(key):
+		return _stairs_kept[key]
+	var C: Dictionary = Levelling.cfg
+	var at: Vector2 = s.at
+	var y := float(s.pad_y)
+	var margin := float(C.margin)
+	var tops := []
+	for e in s.get("lane_entries", []):
+		var ep := Vector2(float(e[0]), float(e[1]))
+		var eo := Vector2(float(e[2]), float(e[3]))
+		var q := ep + eo * (margin + 1.0)
+		if Levelling.wants_steps(y - height_raw(q.x, q.y)):
+			tops.append([ep + eo * margin, eo])
+	if tops.is_empty():
+		var worst := -1
+		var least := 0.0
+		for k in 48:
+			var g := INF
+			var up := -INF
+			for a in [TAU * k / 48.0, TAU * (k + 1) / 48.0]:
+				var q := at + Vector2.from_angle(a) * (Towns.rim(at, a) + margin + 0.3)
+				g = minf(g, height_raw(q.x, q.y))
+				up = maxf(up, height_raw(q.x, q.y))
+			if y - g > up - y and Levelling.wants_wall(y - g) and y - g > least:
+				least = y - g
+				worst = k
+		if worst >= 0 and Levelling.wants_steps(least):
+			var am := TAU * (worst + 0.5) / 48.0
+			tops.append([at + Vector2.from_angle(am) * (Towns.rim(at, am) + margin), Vector2.from_angle(am)])
+	var out := []
+	for t in tops:
+		var q: Vector2 = t[0]
+		for i in range(1, 80):
+			q = (t[0] as Vector2) + (t[1] as Vector2) * (i * float(C.step_tread))
+			if y + 0.05 - i * float(C.step_rise) <= height_raw(q.x, q.y) + 0.02:
+				break
+		q += (t[1] as Vector2) * 0.4
+		out.append([q, height_raw(q.x, q.y), t[0]])
+	if _stairs_kept.size() > 60:
+		_stairs_kept.clear()
+	_stairs_kept[key] = out
+	return out
+
+
+## W1: what a new thing standing on a piazza would shut in ("" = nothing). Kept for the last spot asked about.
+var _shut_for := 0
+var _shut_word := ""
+func shut_in_by(new: Dictionary, shape: Array) -> String:
+	OpenGround.ready()
+	var key := hash([shape, services.size(), plots.houses.size()])
+	if key == _shut_for:
+		return _shut_word
+	_shut_for = key
+	_shut_word = ""
+	for s in services:
+		if not Towns.has_piazza(str(s.kind)) or s.has("site") or (s.at as Vector2).distance_to(new.at) > Towns.radius_at(s.at) + 6.0:
+			continue
+		var rims := PackedFloat32Array()
+		for k in 48:
+			rims.append(Towns.rim(s.at, TAU * k / 48.0))
+		var y := float(s.get("pad_y", s.get("y", 0.0)))
+		var ground := {"at": s.at, "y": y, "rim": rims, "blocks": ground_blocks(s.at, Towns.radius_at(s.at) + 8.0)}
+		var G := OpenGround.of(ground)
+		var places := []
+		var edge := float(OpenGround.cfg.reach)
+		for o in services:
+			if G.away(o.at) <= 1.0 and not Towns.is_piazzetta(str(o.kind)):
+				places.append([o.at, str(Households.cfg.services[str(o.kind)].name)])
+		for h in plots.houses:
+			if str(h.get("kind", "")) != "annex" and G.away(h.m) <= edge and absf(float(h.get("floor_y", y)) - y) <= float(OpenGround.cfg.level):
+				places.append([h.m, "door of a house"])
+		for li in plots.lines.size():
+			var pts: PackedVector2Array = plots.lines[li].pts
+			for i in pts.size():
+				if pts[i].distance_to(s.at) < 40.0 and G.away(pts[i]) <= float(OpenGround.cfg.touch) and (not hill or li >= lane_ys.size() or absf(float(lane_ys[li][i]) - y) <= float(OpenGround.cfg.level)):
+					places.append([pts[i], "lane"])
+					break
+		for st in pad_stairs(s):
+			places.append([st[2], "steps"])
+		places.append([new.at, "new one"])
+		_shut_word = OpenGround.shut_by(ground, PackedVector2Array(shape), places)
+		if _shut_word != "":
+			break
+	return _shut_word
+
+
+## W1: everything that stands in a walker's way within `far` metres of a spot: wells, stalls, buildings (with the props beside them) and houses.
+func ground_blocks(at: Vector2, far: float) -> Array:
+	OpenGround.ready()
+	var O := OpenGround.cfg
+	var out := []
+	for i in services.size():
+		var s: Dictionary = services[i]
+		var kind := str(s.kind)
+		if s.has("site") or kind in ["dock", "pier", "breakwall", "slipway"] or (s.at as Vector2).distance_to(at) > far + 4.0:
+			continue
+		if Towns.has_piazza(kind):
+			if Towns.is_piazzetta(kind):
+				continue
+			var look := int(well_looks.get(Towns.well_of(int(s.get("town", 0)), services) if Towns.is_second(kind) else i, 1))
+			var r := float(O.wells[clampi(look, 1, 5) - 1])
+			var ring := []
+			for k in 8:
+				ring.append((s.at as Vector2) + Vector2.from_angle(TAU * k / 8.0) * r)
+			out.append(ring)
+			continue
+		var yaw := svc_yaw(s)
+		if is_nan(yaw):
+			yaw = int(s.get("turn", 0)) * PI * 0.5
+		if Towns.is_stall(kind) and not s.has("house"):
+			out.append(turned_rect(s.at, float(O.stall[0]), float(O.stall[1]), yaw))
+			continue
+		out.append(service_shape(s))
+		var S: Dictionary = Households.cfg.services.get(kind, {})
+		var hf := svc_half(kind)
+		for p in S.get("props", []):
+			var off := Vector2(float(p.at[0]), float(p.at[2]))
+			if absf(off.x) > float(hf[0]) or absf(off.y) > float(hf[1]):
+				out.append(turned_rect((s.at as Vector2) + Vector2(cos(yaw), -sin(yaw)) * off.x + Vector2(sin(yaw), cos(yaw)) * off.y, float(O.prop), float(O.prop), yaw))
+	for h in plots.houses:
+		for v in h.poly:
+			if (v as Vector2).distance_to(at) < far:
+				var thin := Geometry2D.offset_polygon(PackedVector2Array(h.poly), -0.15)   # (a door stands just outside its wall)
+				out.append(thin[0] if not thin.is_empty() else PackedVector2Array(h.poly))
+				break
+	return out
 
 
 ## ---- plan W1: the water line
@@ -5304,6 +5443,8 @@ func land_way_at(a: Vector2, b: Vector2) -> Dictionary:
 
 func _land_lanes() -> void:
 	var sig := "%d|%d|%d" % [plots.lines.size(), services.size(), int(plots.lane_length())]
+	if StoneRun.on("walk"):                                   # W1: a stall moved or swapped changes the ways too
+		sig += "|%d|%d" % [plots.houses.size(), hash(services.map(func(s): return [s.at, s.kind, s.get("turn", 0), s.has("site")]))]
 	if sig != _land_sig or _land_hh == null:
 		_land_sig = sig
 		_land_ways = {}
@@ -6404,6 +6545,10 @@ func place_service(kind: String, at: Vector2, take_plots := false, dry := false)
 		placed["low"] = placed.y
 		for c in own:
 			placed.low = minf(float(placed.low), height(c.x, c.y))
+	if StoneRun.on("walk") and not Towns.has_piazza(kind):    # W1: nothing may shut in a door, the well, a stall or a lane
+		var shuts := shut_in_by(placed, own if not Towns.is_stall(kind) else turned_rect(at, float(OpenGround.cfg.stall[0]), float(OpenGround.cfg.stall[1]), turn * PI * 0.5))
+		if shuts != "":
+			return str(OpenGround.cfg.words.shuts) % shuts
 	if Play.on:                                               # F1: every placed thing belongs to one town, which pays for it
 		var later_well := Towns.is_well(kind) and bool(Towns.book(0).placed)
 		var free_well := later_well and bool(Coin.cfg.get("founding_well_free", true))   # issue 21: a new town's well costs nothing; no town pays for another's

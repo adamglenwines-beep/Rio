@@ -69,6 +69,19 @@ var _pz := PackedInt32Array()         # R3: per point, the piazza whose paving i
 var _piazzas := []                    # R3: the piazzas taken in with the lanes: {"at", "y", "rim" or "edge_r"}
 
 
+static var level_at := Callable()     # W1: (Vector2) -> the height somebody there stands at; set by the game, unset in tests (0)
+
+
+## W1: the height of a spot for a walk between two spots: the paving's when it stands on it.
+func y_of(at: Vector2) -> float:
+	if _grounds.is_empty():
+		return 0.0
+	for G: OpenGround in _grounds:
+		if G.outline.size() > 2 and G.has(at):
+			return G.y
+	return float(level_at.call(at)) if level_at.is_valid() else 0.0
+
+
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
@@ -107,7 +120,7 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 	ready()
 	var gkey := 0
 	if graph_keep:
-		gkey = hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort])
+		gkey = hash([lanes, piazzas, open_piazzas, many_hooks, cfg.effort, StoneRun.on("walk")])
 		if _graphs.has(gkey):                                 # F3: the same lanes and piazzas as a graph built lately: use it again
 			var g: Array = _graphs[gkey]
 			_p = g[0]
@@ -117,6 +130,7 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 			_pz = g[4]
 			_piazzas = g[5]
 			_kept = g[6]
+			_grounds = g[7]
 			return
 	_set_lanes_build(lanes, piazzas)
 	if graph_keep:
@@ -129,7 +143,7 @@ func set_lanes(lanes: Array, piazzas := []) -> void:
 		_asked[sort] = _kept
 		while _asked.size() > 12:
 			_asked.erase(_asked.keys()[0])
-		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept]
+		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept, _grounds]
 		_graph_order.append(gkey)
 		while _graph_order.size() > 8:
 			_graphs.erase(_graph_order.pop_front())
@@ -153,6 +167,12 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 	_pz = PackedInt32Array()
 	_pz.resize(_p.size())
 	_pz.fill(-1)
+	_grounds = []
+	if StoneRun.on("walk"):                                    # W1: open ground, walked round what stands on it
+		_open_grounds(lanes)
+		_nets()
+		_join_far(lanes)
+		return
 	var n_lane := _p.size()
 	var around := int(cfg.effort.get("piazza_points", 16))
 	for k in _piazzas.size():                                  # R3: the paving of each piazza
@@ -173,6 +193,10 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 			if on_piazza(_p[i], k):
 				for j in range(first, _p.size()):
 					_link(i, j, -1.0)
+	_nets()
+
+
+func _nets() -> void:
 	_net = PackedInt32Array()                                  # which points can be walked between at all
 	_net.resize(_p.size())
 	_net.fill(-1)
@@ -190,6 +214,171 @@ func _set_lanes_build(lanes: Array, piazzas: Array) -> void:
 					_net[j] = nets
 					todo.append(j)
 		nets += 1
+
+
+## W1: the open grounds as points: the corners to turn at, the gates where lanes come on, and the spots walked to.
+var _grounds := []                     # OpenGround, one for each piazza
+
+func _open_grounds(lanes: Array) -> void:
+	OpenGround.ready()
+	var O := OpenGround.cfg
+	var n_lane := _p.size()
+	var add := func(at: Vector2, y: float, k: int) -> int:
+		_p.append(at)
+		_y.append(y)
+		_nb.append([PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array()])
+		_pz.append(k)
+		return _p.size() - 1
+	for k in _piazzas.size():
+		var z: Dictionary = _piazzas[k]
+		var G := OpenGround.of(z)
+		_grounds.append(G)
+		if G.outline.size() < 3:
+			continue
+		var gates := []                                          # [the lane's point, where it comes on to the paving]
+		var i0 := 0
+		var box := Rect2(G.outline[0], Vector2.ZERO)
+		for q in G.outline:
+			box = box.expand(q)
+		box = box.grow(float(O.reach))
+		for L in lanes:
+			var i1: int = i0 + (L.pts as Array).size()
+			var run := []                                          # the points of one stretch of this lane beside or on the paving, at its height
+			for i in range(i0, i1 + 1):
+				var far := INF
+				if i < i1 and box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(O.level):
+					far = G.away(_p[i])
+				if far <= float(O.reach):
+					run.append([i, far])
+					continue
+				if run.is_empty():
+					continue
+				var near := run.filter(func(r): return r[1] <= float(O.touch))
+				if near.is_empty():
+					run.sort_custom(func(a, b): return a[1] < b[1])
+					near = [run[0]]
+				var last := Vector2(INF, INF)
+				for r in near.size():
+					var at := _p[near[r][0]]
+					if r == 0 or r == near.size() - 1 or at.distance_to(last) >= float(O.along):
+						gates.append([near[r][0], at if near[r][1] <= 0.0 else G.onto(at)])
+						last = at
+				run = []
+			if (L.pts as Array).size() > 1:                        # the lane itself may not run on through a stall: the way round is on the paving
+				for i in range(i0, i1 - 1):
+					if box.has_point(_p[i]) and absf(_y[i] - G.y) <= float(O.level) and G.has(_p[i]) and not G.sees(_p[i], _p[i + 1], G.inside(_p[i]), G.inside(_p[i + 1])):
+						_unlink(i, i + 1)
+			i0 = i1
+		for st in z.get("stairs", []):                            # a flight of steps down to the ground outside: its foot can be walked to
+			var foot: int = add.call(st[0], float(st[1]), -1)
+			gates.append([foot, G.onto(st[2], 0.5)])
+			for i in n_lane:
+				if _p[i].distance_to(st[0]) <= float(cfg.effort.join) and absf(_y[i] - float(st[1])) < 1.0:
+					_link(i, foot, -1.0)
+		G.first = _p.size()
+		for c in G.corners:
+			add.call(c, G.y, k)
+		for i in G.corners.size():
+			for j in range(i + 1, G.corners.size()):
+				var d := G.corners[j] - G.corners[i]
+				if G.taut(i, d) and G.taut(j, d) and G.sees(G.corners[i], G.corners[j]):
+					_link(G.first + i, G.first + j, 0.0)
+		var ins := []
+		for g in gates.size():
+			var id: int = gates[g][0]
+			if gates[g][1] != _p[id]:                              # the lane ends beside the paving: a gate on its edge
+				id = add.call(gates[g][1], G.y, k)
+				_link(gates[g][0], id, _step_slope(gates[g][0], id))
+			G.gates.append(id)
+			ins.append(G.inside(_p[id]))
+		for a in G.gates.size():
+			var ia := G.gates[a]
+			var some := false
+			for i in G.corners.size():
+				if G.taut(i, _p[ia] - G.corners[i]) and G.sees(_p[ia], G.corners[i], ins[a]):
+					_link(ia, G.first + i, _step_slope(ia, G.first + i))
+					some = true
+			for b in range(0, G.gates.size()):
+				if b != a and G.sees(_p[ia], _p[G.gates[b]], ins[a], ins[b]):
+					some = true
+					if b > a:
+						_link(ia, G.gates[b], _step_slope(ia, G.gates[b]))
+			if not some and G.gates.size() + G.corners.size() > 1:  # nothing to be seen from here: the old way, straight across
+				OpenGround.shut_in(_p[ia])
+				for b in G.gates.size():
+					if b != a:
+						_link(ia, G.gates[b], -1.0)
+				for i in G.corners.size():
+					_link(ia, G.first + i, -1.0)
+		G.spot_first = _p.size()
+		for sp in z.get("spots", []):
+			G.spots.append(sp)
+			add.call(sp, G.y, k)
+
+
+## A join between a lane and the paving: level is free for a cart, a height to climb is steps.
+func _step_slope(a: int, b: int) -> float:
+	var up := absf(_y[a] - _y[b])
+	return -1.0 if up <= float(OpenGround.cfg.step) else up / minf(1.0, maxf(0.3, _p[a].distance_to(_p[b])))
+
+
+func _unlink(a: int, b: int) -> void:
+	for pair in [[a, b], [b, a]]:
+		var N: Array = _nb[pair[0]]
+		var at: int = N[0].find(pair[1])
+		if at >= 0:
+			for l in 3:
+				N[l].remove_at(at)
+
+
+## W1: a lane that comes to the paving's edge but nowhere at its height, and is joined to it no other way: steps where the
+## difference is least. And a spot's number belongs to the network of the ground it stands on.
+func _join_far(lanes: Array) -> void:
+	var again := false
+	for k in _grounds.size():
+		var G: OpenGround = _grounds[k]
+		if G.outline.size() < 3:
+			continue
+		var mine := {}
+		for g in G.gates:
+			mine[_net[g]] = true
+		var best := {}                                           # network -> [height to climb, its point]
+		var n := 0
+		for L in lanes:
+			n += (L.pts as Array).size()
+		for i in n:
+			if mine.has(_net[i]) or _p[i].distance_to(_piazzas[k].at) > 60.0 or not on_piazza(_p[i], k):
+				continue
+			var up := absf(_y[i] - G.y)
+			if not best.has(_net[i]) or up < float(best[_net[i]][0]):
+				best[_net[i]] = [up, i]
+		for t in best:
+			var i: int = best[t][1]
+			var q := G.onto(_p[i])
+			var kq := G.inside(q)
+			var some := false
+			for c in G.corners.size():
+				if G.sees(q, G.corners[c], kq):
+					_link(i, G.first + c, float(best[t][0]))
+					some = true
+			for g in G.gates:
+				if G.sees(q, _p[g], kq, G.inside(_p[g])):
+					_link(i, g, float(best[t][0]))
+					some = true
+			G.gates.append(i)
+			again = true
+	if again:
+		_nets()
+	for k in _grounds.size():
+		var G: OpenGround = _grounds[k]
+		var net := -1
+		if not G.gates.is_empty():
+			net = _net[G.gates[0]]
+		elif not G.corners.is_empty():
+			net = _net[G.first]
+		if net >= 0:
+			for i in G.spots.size():
+				_net[G.spot_first + i] = net
 
 
 static var _lanes_only := []           # [hash, points, heights, neighbours] of the lanes last joined up
@@ -258,7 +447,18 @@ static func piazzas_of(services: Array) -> Array:
 			var z := {"at": s.at, "y": float(s.get("y", 0.0)), "edge_r": float(s.edge_r)}
 			if s.has("rim"):
 				z["rim"] = s.rim
+			if StoneRun.on("walk"):                              # W1: what stands in the way on it, and what is walked to there
+				z["blocks"] = s.get("blocks", [])
+				z["stairs"] = s.get("stairs", [])
+				var spots := PackedVector2Array()
+				for o in services:
+					var d: Vector2 = (o.at as Vector2) - (s.at as Vector2)
+					if d.length() <= _rim(z, d.angle()) + 1.0:
+						spots.append(o.at)
+				z["spots"] = spots
 			out.append(z)
+		if s.has("ground") and StoneRun.on("walk"):             # W2, Q2: other paved ground (a ramp's landing, a quay)
+			out.append(s.ground)
 	return out
 
 
@@ -273,6 +473,8 @@ static func _rim(z: Dictionary, ang: float) -> float:
 ## Is a spot on piazza `k`'s paving, or at its edge (within effort.piazza_edge metres of it)?
 func on_piazza(at: Vector2, k: int) -> bool:
 	var z: Dictionary = _piazzas[k]
+	if z.has("outline"):
+		return (_grounds[k] as OpenGround).away(at) <= maxf(0.0, float(cfg.effort.get("piazza_edge", 3.0)))
 	var d: Vector2 = at - (z.at as Vector2)
 	return d.length() <= _rim(z, d.angle()) + maxf(0.0, float(cfg.effort.get("piazza_edge", 3.0)))
 
@@ -341,14 +543,35 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			mine[k] = true
 	var best := {}                                             # network -> [point, effort]
 	var climb := float(cfg.effort.climb)
+	var open := []                                             # W1: on open ground: every corner, gate and spot in plain sight
+	var walk := not _grounds.is_empty()
+	if walk:
+		for k in mine.keys():
+			if not _steps_on(at, y, k):                          # its door looks the other way, or stands above or below the wall
+				mine.erase(k)
+				continue
+			_open_hooks(at, y, k, open)
 	for i in _points_near(at, most):
 		var away := at.distance_to(_p[i])
 		if away > most:
+			continue
+		if walk and _pz[i] >= 0:
 			continue
 		var e := away * (1.0 if _pz.size() > i and mine.has(_pz[i]) else off) + absf(y - _y[i]) * climb   # (as effort())
 		var net := _net[i] if _net.size() > i else 0
 		if not best.has(net) or e < best[net][1]:
 			best[net] = [i, e]
+	if walk:                                                   # W1: a door a little way off steps on to the paving where it is nearest, if that is its nearest way on
+		for k in _grounds.size():
+			var G: OpenGround = _grounds[k]
+			if mine.has(k) or G.outline.size() < 3 or G.gates.size() + G.corners.size() == 0:
+				continue
+			var d := G.away(at)
+			var net := _net[G.gates[0] if not G.gates.is_empty() else G.first]
+			var e := d * off + absf(y - G.y) * climb
+			if d <= most and (not best.has(net) or e < float(best[net][1])) and (_steps_on(at, y, k) or (open.is_empty() and not best.has(net))):
+				best.erase(net)
+				_open_hooks(at, y, k, open, off)
 	var out: Array = best.values()
 	if not many_hooks and best.size() > 1:                     # as before v1.175: the one point that is least effort
 		var one := []
@@ -356,7 +579,60 @@ func _hooks_work(at: Vector2, y: float) -> Array:
 			if one.is_empty() or v[1] < one[1]:
 				one = v
 		out = [one]
+	out.append_array(open)
 	return out
+
+
+func steps_on(at: Vector2, G: OpenGround) -> bool:
+	return _steps_on(at, y_of(at), _grounds.find(G))
+
+
+## W1: may somebody at a spot step straight on to open ground k? Not through a house, nor up or down its wall.
+func _steps_on(at: Vector2, y: float, k: int) -> bool:
+	var G: OpenGround = _grounds[k]
+	if G.outline.size() < 3:
+		return false
+	if G.has(at):
+		return true
+	var q := G.onto(at)
+	return absf(y - G.y) <= float(OpenGround.cfg.level) and G.sees(at, q, G.inside(at), G.inside(q))
+
+
+## W1: the ways on to open ground k for somebody standing on it or at its edge: [[point, effort], ...] added to `out`.
+func _open_hooks(at: Vector2, y: float, k: int, out: Array, off := 1.0) -> void:
+	var G: OpenGround = _grounds[k]
+	if G.outline.size() < 3:
+		return
+	var from := G.from(at)
+	var ka := G.inside(from)
+	var up := absf(y - G.y) * float(cfg.effort.climb) + from.distance_to(at) * off
+	var n := out.size()
+	for i in G.corners.size():
+		if G.taut(i, from - G.corners[i]) and G.sees(from, G.corners[i], ka):
+			out.append([G.first + i, up + from.distance_to(G.corners[i])])
+	for g in G.gates:
+		if G.sees(from, G.onto(_p[g]), ka, G.inside(G.onto(_p[g]))):
+			out.append([g, absf(y - _y[g]) * float(cfg.effort.climb) + from.distance_to(at) * off + from.distance_to(_p[g])])
+	if out.size() == n and G.corners.size() + G.gates.size() > 0:   # shut in: the old way, straight across
+		OpenGround.shut_in(at)
+		for i in G.corners.size():
+			out.append([G.first + i, up + from.distance_to(G.corners[i])])
+		for g in G.gates:
+			out.append([g, absf(y - _y[g]) * float(cfg.effort.climb) + from.distance_to(at) * off + from.distance_to(_p[g])])
+	for s in G.spots.size():
+		if G.spots[s].distance_to(at) < 0.05:
+			out.append([G.spot_first + s, 0.0])
+		elif G.sees(from, G.spots[s], ka, G.inside(G.spots[s])):
+			out.append([G.spot_first + s, up + from.distance_to(G.spots[s])])
+
+
+## W1: the hooks of the one end of a walk, without the other places in sight: nobody walks through a stall to the next one.
+func own_hooks(hks: Array, at: Vector2) -> Array:
+	if _grounds.is_empty():
+		return hks
+	return hks.filter(func(h):
+		var k := _pz[int(h[0])]
+		return k < 0 or int(h[0]) < (_grounds[k] as OpenGround).spot_first or _p[int(h[0])].distance_to(at) < 0.05)
 
 
 func _make_grid(cell: float) -> void:
@@ -389,7 +665,7 @@ func _ask_ahead(was: Dictionary) -> void:
 	for key in was.asked_m:
 		var from := []
 		for k in range(1, (key as Array).size(), 2):
-			from.append_array(hooks(key[k], key[k + 1]))
+			from.append_array(own_hooks(hooks(key[k], key[k + 1]), key[k]))
 		jobs.append([from, key[0], "maps", key])
 	for key in was.asked_t:
 		jobs.append([hooks(key[0], key[1]), key[2], "trees", key])
@@ -450,7 +726,7 @@ func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat
 			continue
 		key.append(s.at)
 		key.append(float(s.get("y", 0.0)))
-		from.append_array(hooks(s.at, float(s.get("y", 0.0))))   # R3: on to every network in reach
+		from.append_array(own_hooks(hooks(s.at, float(s.get("y", 0.0))), s.at))   # R3: on to every network in reach
 	var kept: Dictionary = _kept.maps
 	_kept.asked_m[key] = true
 	if graph_keep and kept.has(key):
@@ -696,7 +972,7 @@ func house_efforts(town: Dictionary, only: Array = []) -> Dictionary:
 				if int(h.get("town", -1)) != tn:
 					continue
 				per[h.id] = over(dist, at[h.id])
-				if edge >= 0.0:                                     # issue 20: a door at a piazza's edge walks straight across to its well
+				if edge >= 0.0 and _grounds.is_empty():             # issue 20: a door at a piazza's edge walks straight across to its well
 					for s in mine:
 						var er := float(s.get("edge_r", 0.0))
 						if s.has("rim"):                                # follow-on B: a piazza shaped by the ground, its edge in 48 directions

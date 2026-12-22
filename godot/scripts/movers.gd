@@ -49,16 +49,17 @@ static func secs(hour: float) -> float:
 ## The way from a to b along the lanes of `hh` (a Households whose lanes are set), door to door:
 ## the least-effort path over the lane points (Dijkstra). Empty if no lane joins them.
 static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> PackedVector2Array:
-	var As: Array = hh.hooks(a, 0.0)                         # R3: on to every lane network in reach, at both ends
-	var Bs: Array = hh.hooks(b, 0.0)
+	var ya := hh.y_of(a)                                     # W1: at the height they stand (0 before)
+	var As: Array = hh.hooks(a, ya)                          # R3: on to every lane network in reach, at both ends
+	var Bs: Array = hh.hooks(b, hh.y_of(b))
 	if As.is_empty() or Bs.is_empty():
 		return PackedVector2Array()
-	var tree := hh.tree_from(a, 0.0, max_grade)              # v1.274: one search from each door, kept with the lanes
+	var tree := hh.tree_from(a, ya, max_grade)              # v1.274: one search from each door, kept with the lanes
 	var dist: PackedFloat64Array = tree[0]
 	var prev: PackedInt32Array = tree[1]
 	var B := [-1, INF]
 	var be := INF
-	for hk in Bs:
+	for hk in hh.own_hooks(Bs, b):
 		if dist[int(hk[0])] + float(hk[1]) < be:
 			be = dist[int(hk[0])] + float(hk[1])
 			B = hk
@@ -71,6 +72,12 @@ static func route(hh: Households, a: Vector2, b: Vector2, max_grade := -1.0) -> 
 		j = prev[j]
 	rev.append(a)
 	rev.reverse()
+	if not hh._grounds.is_empty():                            # W1: straight across where nothing stands between, no sharp corners, and not into the stall
+		for G: OpenGround in hh._grounds:
+			if G.outline.size() > 2 and G.away(a) <= float(OpenGround.cfg.reach) and G.away(b) <= float(OpenGround.cfg.reach) and hh.steps_on(a, G) and hh.steps_on(b, G) and G.sees(G.from(a), G.from(b), G.inside(G.from(a)), G.inside(G.from(b))):
+				rev = PackedVector2Array([a, G.from(a), G.from(b), b])
+				break
+		return OpenGround.smooth(rev, hh._grounds)
 	return rev
 
 
@@ -85,6 +92,34 @@ static func _fine(p: PackedVector2Array, step := 0.6) -> PackedVector2Array:
 		if out.is_empty() or out[out.size() - 1].distance_to(p[i]) > 0.01:
 			out.append(p[i])
 	return out
+
+
+## W1: each house has its own place at the well, up to a third of the way round it from where it arrives, and turns to face it.
+static func _round_the_well(hh: Households, home: Vector2, well: Vector2, p: PackedVector2Array) -> PackedVector2Array:
+	for G: OpenGround in hh._grounds:
+		if G.outline.size() < 3 or not G.has(well):
+			continue
+		var k := -1
+		for i in G.raws.size():
+			if Geometry2D.is_point_in_polygon(well, G.raws[i]):
+				k = i
+		if k < 0:
+			return p
+		var turn := (absf(float(hash(home) % 1000)) / 1000.0 - 0.5) * float(OpenGround.cfg.well_spread)
+		var out := (p[p.size() - 1] - well).normalized().rotated(turn)
+		for i in G.grown[k].size():
+			var q = Geometry2D.segment_intersects_segment(well, well + out * 9.0, G.grown[k][i - 1], G.grown[k][i])
+			if q == null:
+				continue
+			var spot: Vector2 = q + out * 0.05
+			if not G.has(spot) or not G.inside(spot).is_empty():
+				return p
+			var w := _fine(route(hh, home, spot))
+			if w.size() < 2:
+				return p
+			w.append(spot - out * 0.12)
+			return w
+	return p
 
 
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
@@ -133,15 +168,16 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 		var p: PackedVector2Array = way.call(h.at, h.water_at, -1.0)
 		if p.size() < 2:
 			continue
+		p = _round_the_well(hh, h.at, h.water_at, p)
 		for w in cfg.water_hours:
-			out.append(_trip("people", p, rng.randf_range(float(w[0]), float(w[1])), float(cfg.dwell), rng.randf_range(float(cfg.stop_short[0]), float(cfg.stop_short[1]))))
+			out.append(_trip("people", p, rng.randf_range(float(w[0]), float(w[1])), float(cfg.dwell), maxf(0.0, rng.randf_range(float(cfg.stop_short[0]), float(cfg.stop_short[1])) - p[-1].distance_to(h.water_at))))
 			out[-1]["why"] = "water"
 	for sl in sellers:                                      # sellers: out in the morning, stand at the stall, home at dusk
 		var p2: PackedVector2Array = way.call(sl.home, sl.stall, -1.0)
 		if p2.size() < 2:
 			continue
 		var t0 := float(cfg.seller_out) + rng.randf_range(0.0, 0.5)
-		out.append(_trip("people", p2, t0, float(cfg.seller_back) - t0 - 0.2, 1.3))
+		out.append(_trip("people", p2, t0, float(cfg.seller_back) - t0 - 0.2, maxf(0.0, 1.3 - p2[-1].distance_to(sl.stall))))
 	var grade := float(Carrying.cfg.get("cart_grade", 0.2))
 	for dv in deliveries:                                   # store to stall: by cart if it can, else mule, else porter
 		var kind := "people"
@@ -157,7 +193,7 @@ static func day(hh: Households, houses: Array, sellers: Array, deliveries: Array
 			kind = "mule" if int(carriers.get("mules", 0)) > 0 else "people"
 		var trips := clampi(int(ceil(float(dv.units) / float(cfg.per_trip.get(kind, 2)))), 1, int(cfg.most_trips))
 		for k in trips:
-			var tr := _trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell), 1.5 if kind != "cart" else 3.0)
+			var tr := _trip(kind, p3, lerpf(float(cfg.carry_hours[0]), float(cfg.carry_hours[1]), (k + rng.randf()) / trips), float(cfg.dwell), maxf(0.0, (1.5 if kind != "cart" else 3.0) - p3[-1].distance_to(dv.to)))
 			if dv.has("good"):                                    # RC5: what it carries on the way out, so the map can show the number
 				tr["good"] = str(dv.good)
 				tr["n"] = int(dv.units) / trips + (1 if k < int(dv.units) % trips else 0)

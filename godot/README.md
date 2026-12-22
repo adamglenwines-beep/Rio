@@ -4975,6 +4975,23 @@ With "New time" on:
 - Falls short: the boulders all share one rock picture, so close up they look related; the end of the paving is square under its
   rounded heap. Pictures: `docs/progress/stone-and-quay/S4-breakwall-before-left-after-right.jpg`.
 
+**v1.320 · Open ground walking** (stone and quay run, W1; 23 Dec 2026)
+- People cross a piazza in any direction by the shortest clear way. They go round the well, stalls, buildings and houses, with a
+  little room to spare, in smooth lines. Before, they went by way of the middle and 16 places round the edge, straight through
+  whatever stood there.
+- They get on to the paving where a lane meets it level, or by its steps, or straight from a door beside it. **Nobody walks
+  through a piazza's wall any more.** People coming up from the shore use the stone steps.
+- Each house has its own place at the well and faces it. Sellers stand at their counters, not in them.
+- When a stall is added or taken away the ways are found again. A stall or building may not shut in a door, the well, another stall or
+  a lane: the game says so and refuses. If something is shut in anyway, people go the old way and the log names the place.
+- What a trip counts is what is walked: the rules and the figures use the same ways.
+- **Some walks count longer now**, because they used to cut through a wall. In the late test town 4 of 53 houses no longer reach
+  the well (their walk went from about 125 to 141 or more; the limit is 140). No other need changed.
+- Test (`tests/open_ground_test.gd`): a well, eight stalls and a building, 200 walks: none enters anything, none fails, the
+  longest is 2% over the shortest clear way. Redraw and end-of-day times are the same within the noise.
+- Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
+  (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
+
 ## v1.318 · Lane stairs of separate stones (23 Dec 2026; stone and quay plan S3)
 - Each step is a row of worn blocks with uneven lengths, front edges and tops, dark joints and its own colour stone by stone. The stripes (every
   third step darker) are gone. Steep stretches get more steps, none higher than 20 cm.

@@ -17,6 +17,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **S2, v1.317:** lanes, yards and piazzas share one stonework, rows meeting at corners; cobbled lanes; dirt and weeds at walls; clearer slabs.
 - **S3, v1.318:** lane stairs are rows of worn blocks, fanning on bends; hanging paving beside steep lanes gone.
 - **S4, v1.319:** S4 v1.319: the breakwall in stone and boulders; breakwall, calm and boat route tests 0 failed; kept between redraws (under 1 ms).
+- **W1, v1.320:** W1 v1.320: open ground walking; 200 walks round 8 stalls, worst 2% over the shortest; 4 of 53 houses lost the well (they used to walk through a wall); 22 rule tests 0 failed; no slower.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

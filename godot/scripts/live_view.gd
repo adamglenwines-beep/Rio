@@ -62,6 +62,8 @@ func where_load(ld: Dictionary, T: Dictionary, hour: float) -> Dictionary:
 		if str(ld.who) == "child":                             # a child walks a little behind its adult
 			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
 		var w := Movers.where(W, u)
+		if W.has("room"):
+			w["room"] = W.room
 		return {"at": w.at, "w": w}
 	var at: Vector2 = BoatRoutes.along(p, u).at if p.size() >= 2 else (a as Vector2).lerp(b, u)
 	return {"at": at}
@@ -379,6 +381,8 @@ func _way(key: String, p: PackedVector2Array) -> Dictionary:
 			even[i] = (ys[i - 1] + 2.0 * ys[i] + ys[i + 1]) * 0.25
 		var ln := maxf(0.5, cum[cum.size() - 1])
 		_ways[key] = {"path": f, "cum": cum, "ys": even, "len": ln, "speed": ln, "start": 0.0, "stay": 0.0}
+		if StoneRun.on("walk") and field.movers != null and not field.movers.walls_now.is_empty():
+			_ways[key]["room"] = field.movers._room(f, 0.32, field.movers.walls_now)
 	return _ways[key]
 
 

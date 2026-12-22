@@ -59,6 +59,7 @@ func _drawn(what: String, mesh: Mesh, mat: Material) -> MultiMeshInstance3D:
 	return mi
 
 
+var walls_now := {}                    # W1: 8 m squares -> the outlines of what stands there, for the live carriers' ways too
 var _building := false
 ## Work the day's trips out. In play one town a frame (v1.278), the old trips walking on meanwhile.
 func _build() -> void:
@@ -128,6 +129,19 @@ func _build() -> void:
 				if not walls.has(c):
 					walls[c] = []
 				walls[c].append(poly)
+	for G: OpenGround in hh._grounds:                         # W1: and of what stands on open ground
+		for poly in G.raws:
+			var box := Rect2(poly[0], Vector2.ZERO)
+			for q in poly:
+				box = box.expand(q)
+			box = box.grow(1.6)
+			for x in range(int(floor(box.position.x / 8.0)), int(floor(box.end.x / 8.0)) + 1):
+				for z in range(int(floor(box.position.y / 8.0)), int(floor(box.end.y / 8.0)) + 1):
+					var c := Vector2i(x, z)
+					if not walls.has(c):
+						walls[c] = []
+					walls[c].append(poly)
+	walls_now = walls
 	var ys_of := {}                                           # one height list per way (trips share ways)
 	for t in fresh:
 		var key: int = hash(t.path)
@@ -318,7 +332,11 @@ func _process(_delta: float) -> void:
 		var w: Dictionary = g.w
 		var kind: String = g.kind
 		var d: Vector2 = w.dir
-		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * float(g.aside)
+		var out_by := float(g.aside)
+		if w.has("room"):                                     # W1: off the stalls and walls, as everybody else
+			var room: PackedFloat32Array = w.room[1 if bool(w.back) else 0]
+			out_by = minf(out_by, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var up := 0.0
 		var f := 0
 		var basis := Basis(Vector3.UP, atan2(d.x, d.y))
