@@ -227,6 +227,7 @@ A **Manor Lords-style hybrid**:
   stone way. Bollards and heaps of gear stand on it and are walked round.
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
+- **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

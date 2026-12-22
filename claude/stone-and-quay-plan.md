@@ -346,7 +346,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 ## Part R: water
 
-- [ ] **R1 · Water washing over the ramps** (picture 6). A thin sheet slides up the ramp and drains back with the waves, leaving
+- [x] **R1 (v1.331) · Water washing over the ramps** (picture 6). A thin sheet slides up the ramp and drains back with the waves, leaving
   dark, wet stone that dries. A little foam at its front edge. Use the sea's own wave clock (`sea_wash.gd`). Not water curling
   round each timber. Visuals only. Only the ramps: the rest of sea round two is not in this run.
   - *Done when* a row of frames shows one wave going up and back.

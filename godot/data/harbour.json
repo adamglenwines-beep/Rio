@@ -83,6 +83,13 @@
   },
   "boat": false,
   "ramp_boats": true,
+  "setts_about": "R1: the ramp's own stones made this much lighter and warmer (red, green, blue; 1 = as the kit's picture), to go with the paving it joins",
+  "setts": [1.32, 1.18, 0.98],
+  "wash": {
+   "about": "R1 (stone and quay run): the sea washing up a ramp and draining back (scripts/ramp_wash.gd; flag --norampwash turns it off), on the sea's own clock (water.json waves.break_period). reach = metres up the ramp the biggest wave gets on open water, times calm for calmer water; least = the smallest wave gets this share of that. up_share = this share of a wave's time it runs up, the rest it drains. dry = seconds until wet stone is mostly dry. wet_dark, water_alpha, foam_amount = how strongly wet stone, water and foam show, 0 to 1; foam_wide = metres of foam at its front; water = the water's colour. half = half its width; lift = metres over the stones; under = metres it goes on under the sea; seen = metres from the camera it is drawn to.",
+   "on": true, "reach": 2.9, "calm": {"calm": 0.6, "half": 0.8, "open": 1.0}, "least": 0.55, "up_share": 0.3, "dry": 9.0, "wet_dark": 0.82, "water_alpha": 0.34, "foam_amount": 0.95, "foam_wide": 0.3,
+   "water": [0.62, 0.82, 0.76], "half": 1.6, "lift": 0.012, "under": 1.0, "seen": 160.0, "lace": "res://textures/foam_lace.png"
+  },
   "rest": 3.0,
   "launch": [10.0, 13.0, 16.0, 20.0],
   "keel": 0.49,

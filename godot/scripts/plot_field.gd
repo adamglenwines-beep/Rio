@@ -3126,17 +3126,36 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 		PropKit.add(root, H.dock.head[0], Vector3(0, deck, z), 0.0, H.dock.head[1])
 		shafts.call(Vector3(0, deck, z), PropKit.pieces[H.dock.head[0]].get("piles", []))
 	elif what == "slipway":
-		PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
+		var slip := PropKit.add(root, "slipway", Vector3(0, deck, 0), 0.0)
+		if ramps_on and StoneRun.on("stone") and slip:            # (R1: its stones as warm as the paving it joins, so wet stone shows dark)
+			_warm_setts(slip)
 		if ramps_on and StoneRun.on("stone") and StoneWall.on and hill:   # W2
 			_ramp_new(root, s, deck)
 		elif ramps_on:
 			_ramp_stone(root, deck)
+		if land == "island" and hill:                             # R1: the sea washes up it
+			var SI: Dictionary = PropKit.pieces.get("slipway", {})
+			RampWash.add(root, deck, tan(deg_to_rad(float(SI.get("slope_deg", 16.7)))), float(SI.get("length_m", 7.0)), calm_at((s.at as Vector2) + dir.normalized() * 7.0))
 		if bool(H.slipway.boat) or not ramps_on:
 			var boat := PropKit.add(root, "gozzo", Vector3(0, deck - 3.0 * tan(deg_to_rad(16.7)) + 0.05, 3.0), 0.0, "Beached")
 			if boat:
 				boat.rotation_degrees.x = 16.7
 	elif what == "dockhouse":
 		PropKit.add(root, "dockhouse", Vector3(0, 0, 0), 180.0, "Level%d" % clampi(int(s.get("level", 1)), 1, 5))
+
+
+static var _setts_mat: StandardMaterial3D
+func _warm_setts(slip: Node3D) -> void:
+	for mi in slip.find_children("*", "MeshInstance3D", true, false) + ([slip] if slip is MeshInstance3D else []):
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).mesh.surface_get_material(i) as StandardMaterial3D
+			if m == null or not m.resource_name.begins_with("Setts"):
+				continue
+			if _setts_mat == null:
+				_setts_mat = m.duplicate()
+				var c: Array = harbour_cfg().slipway.setts
+				_setts_mat.albedo_color = Color(c[0], c[1], c[2])
+			(mi as MeshInstance3D).set_surface_override_material(i, _setts_mat)
 
 
 ## W2: the paved run behind a ramp's top: to what it joins, or a plain landing back to where the ground meets it (steps down

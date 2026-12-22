@@ -4992,6 +4992,15 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.331 · The sea washes up the ramps (stone and quay run, R1)
+- **A thin sheet of water slides up each boat ramp and drains back**, with a ragged line of foam at its front. It leaves dark, wet stone that dries over about nine seconds, so the last
+  few waves' marks show.
+- **It keeps the sea's time**: a wave starts up the ramp when a breaking line of the sea reaches the shore there. No two waves are the same size or shape. Calmer water gives smaller ones.
+- **The ramp's own stones are lighter and warmer**, to go with the paving they join. Dark grey stone could not show wet. This also closes a gap left by W2 ("greyer stones").
+- **What falls short:** the timbers on the ramp do not get wet, and a boat resting there does not part the water. The ramp is still the narrow kit piece, not picture 6's broad slabs.
+- Visuals only; one flat sheet a ramp, so the cost is too small to measure. Numbers: `data/harbour.json` slipway.wash. `--norampwash` starts without it. A row of nine frames of a wave:
+  `docs/progress/stone-and-quay/R1-one-wave-up-and-back.jpg`.
+
 ## v1.330 · Boats at the quay (stone and quay run, Q3)
 - **Boats tie up at a quay.** Gozzi lie nose in, side by side. Tartane and leudi lie alongside. Each only where the water is deep enough, at the spacing piers use. Ropes go to the nearest
   bollard. The preview and the quay's panel say how many would find room.
