@@ -4992,6 +4992,19 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.329 · Walking on the quay (stone and quay run, Q2)
+- **People and carriers cross a quay in any direction**, as they do a piazza, by the shortest clear way round what stands on it.
+- **It joins what it touches.** A lane or piazza at its height is walked straight on to. A higher one gets a flight of steps, up to 3 m of it. A piazza's own stairs come down on to the
+  quay. Piers and boat ramps that start from it are part of the way.
+- **A lane close by that does not touch it gets a short stone way**, up to 7 m, as wide as there is room for. At Porto Vecchio it is a cobbled alley up between the osteria and the bell
+  tower.
+- **Things on it:** stone bollards along the water, some with a rope, and heaps of gear along the back: nets, rope coils, fish crates, lobster pots, a barrel. Always the same for the same
+  quay, and never where they would block a way.
+- **Checked:** one catch followed from its boat, over the quay, up the piazza steps to its store, then a family's fish from its stall to their house, feet on the ground all the way.
+  `tests/quay_walk_test.gd` (new): 200 walks on a quay, none into anything, the worst 1.6% longer than the shortest. The same after a save and a load; taken away, the beach is as it was.
+- **What falls short:** finding the way to a nearby lane takes about 0.17 of a second in the cloud, once, when something is built there. The gear is for looks only: nobody works at it.
+- The numbers are in `data/quay.json` (walk, things). No boat lies on the paving itself. Pictures: `docs/progress/stone-and-quay/Q2-*.jpg`.
+
 ## v1.328 · The quay (stone and quay run, Q1)
 - **New in Build, Harbour: Quay.** Click along the water's edge, corner by corner. Enter or a right-click builds it, Backspace takes a point back, Esc gives up. White shows the paving
   you would get, with its size and price; red means no, and the line says why.

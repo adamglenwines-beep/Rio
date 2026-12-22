@@ -561,6 +561,10 @@ func _hh_lanes() -> Array:
 			pts.append((e.at as Vector2) + (e["in"] as Vector2) * (1.0 if str(e.kind) == "piazza" else plots.half_w))
 			ys.append(float(e.y))
 			lanes.append({"pts": pts, "ys": ys, "closed": false, "cart": false})
+		if Quay.on():                                         # Q2: where a quay meets lanes, piazzas, piers and ramps
+			for q in quays().standing():
+				for w in quays().ways(q):
+					lanes.append({"pts": w.pts, "ys": w.ys, "closed": false, "cart": false})
 	return lanes
 
 
@@ -581,7 +585,7 @@ func ramp_joins() -> Dictionary:
 	var sig := [StoneRun.on("walk")]
 	var any := false
 	for s in services:
-		any = any or str(s.kind) == "slipway"
+		any = any or str(s.kind) == "slipway" or str(s.kind) == "quay"
 		sig.append([s.at, s.kind, s.get("pad_y", 0.0), s.get("dir", 0), s.has("site"), Towns.shape_of(s.at) if Towns.has_piazza(str(s.kind)) else 0])
 	if not any:
 		_joins = {}
@@ -596,18 +600,22 @@ func ramp_joins() -> Dictionary:
 		for s in services:
 			if str(s.kind) == "slipway" and not s.has("site"):
 				_joins[s.at] = ramp_join_at(s.at, s.dir)
+			if str(s.kind) == "quay" and s.has("poly") and Quay.on():   # Q2: and a quay's way to a lane that runs close by
+				var qw := quays().lane_way(s)
+				if not qw.is_empty():
+					_joins[qw.at] = qw.r
 	return _joins
 
 
-## W2: what a ramp at this spot would join.
-func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
-	if not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
+## W2: what a ramp at this spot would join (Q2: `lanes_only` and `half` for a quay's way to a lane).
+func ramp_join_at(at: Vector2, dir: Vector2, lanes_only := false, half := -1.0) -> Dictionary:
+	if not lanes_only and not quays().at(at - dir * 0.9, 0.3).is_empty():         # Q1: it starts from a quay: nothing to join
 		return {}
 	var C := RampJoin.cfg()
 	var within := float(C.within)
 	var targets := []
 	for s in services:
-		if not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
+		if lanes_only or not s.has("pad_y") or s.has("site") or (s.at as Vector2).distance_to(at) > within + 30.0:
 			continue
 		var m := float(Levelling.cfg.margin)
 		for k in 48:
@@ -642,13 +650,13 @@ func ramp_join_at(at: Vector2, dir: Vector2) -> Dictionary:
 			stand.append(PackedVector2Array(service_shape(s)))
 	return RampJoin.find(at, dir, float(harbour_cfg().deck_above_water) - 0.05, targets,
 		func(p: Vector2) -> float: return height_raw(p.x, p.y),
-		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)))
+		func(p: Vector2) -> bool: return stand.any(func(w: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, w)), half)
 
 
 ## The placed buildings as the household rules want them (a site serves nobody; each marked with its town).
 func _hh_services() -> Array:
 	if not Households.level_at.is_valid():                    # W1: the height somebody at a spot stands at
-		Households.level_at = func(p: Vector2) -> float: return PlotField.height(p.x, p.y) if PlotField.hill else 0.0
+		Households.level_at = func(p: Vector2) -> float: return stand_y(p)
 	var svs := []                                            # T2: a site serves nobody; everything is marked with its town
 	for s in services:
 		var c: Dictionary = s
@@ -670,8 +678,19 @@ func _hh_services() -> Array:
 			if StoneRun.on("walk"):
 				c["blocks"] = ground_blocks(s.at, Towns.radius_at(s.at) + 8.0)
 				c["stairs"] = pad_stairs(s)
+		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("walk") and Quay.on():   # Q2: open ground
+			c = c.duplicate() if c == s else c
+			c["ground"] = quays().ground(s)
 		svs.append(c)
 	return svs
+
+
+## Q2: the height somebody at a spot stands at: on a quay's edge, where a ramp or a pier begins, that is its deck.
+func stand_y(p: Vector2) -> float:
+	if not hill:
+		return 0.0
+	var q := quays().at(p, 0.8)
+	return maxf(height(p.x, p.y), float(q.y_deck) if not q.is_empty() else -INF)
 
 
 ## W1: the flights of steps a levelled piazza has (as _draw_pad builds them): [[the foot, its height, the top], ...].
@@ -679,7 +698,7 @@ var _stairs_kept := {}
 func pad_stairs(s: Dictionary) -> Array:
 	if not (s.has("pad_y") and Levelling.on and hill):
 		return []
-	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins()])
+	var key := hash([s.at, s.pad_y, s.get("lane_entries", []), Towns.shape_of(s.at), ramp_joins(), quays().standing().map(func(q): return q.at)])
 	if _stairs_kept.has(key):
 		return _stairs_kept[key]
 	var C: Dictionary = Levelling.cfg
@@ -691,7 +710,7 @@ func pad_stairs(s: Dictionary) -> Array:
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var q := ep + eo * (margin + 1.0)
-		if Levelling.wants_steps(y - height_raw(q.x, q.y)):
+		if Levelling.wants_steps(y - quays().land_y(q)):
 			tops.append([ep + eo * margin, eo])
 	if tops.is_empty():
 		var worst := -1
@@ -715,10 +734,10 @@ func pad_stairs(s: Dictionary) -> Array:
 		var q: Vector2 = t[0]
 		for i in range(1, 80):
 			q = (t[0] as Vector2) + (t[1] as Vector2) * (i * float(C.step_tread))
-			if y + 0.05 - i * float(C.step_rise) <= height_raw(q.x, q.y) + 0.02:
+			if y + 0.05 - i * float(C.step_rise) <= quays().land_y(q) + 0.02:
 				break
 		q += (t[1] as Vector2) * 0.4
-		out.append([q, height_raw(q.x, q.y), t[0]])
+		out.append([q, quays().land_y(q), t[0]])
 	if _stairs_kept.size() > 60:
 		_stairs_kept.clear()
 	_stairs_kept[key] = out
@@ -3194,7 +3213,7 @@ func _lay_ramp(node: Node3D, s: Dictionary, r: Dictionary, deck: float) -> void:
 	LaneStone.ready()
 	BreakwallStone.ready()
 	var C := RampJoin.cfg()
-	var hw := float(C.half)
+	var hw := RampJoin.half_of(r)
 	var line: PackedVector2Array = r.line
 	var ys: PackedFloat32Array = r.ys
 	var n := line.size()
@@ -8572,7 +8591,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 		var ep := Vector2(float(e[0]), float(e[1]))
 		var eo := Vector2(float(e[2]), float(e[3]))
 		var foot := ep + eo * (margin + 1.0)
-		if Levelling.wants_steps(y - height_raw(foot.x, foot.y)):
+		if Levelling.wants_steps(y - quays().land_y(foot)):
 			flights.append([ep + eo * margin, eo])
 	if flights.is_empty() and worst >= 0 and Levelling.wants_steps(worst_drop):   # no lane comes down here: steps down the steepest side
 		var am := TAU * (worst + 0.5) / segs
@@ -8593,7 +8612,7 @@ func _draw_pad(pm: MeshBuilder, s: Dictionary, off: Vector3, root: Node3D = null
 				pm.quad("tread", _v3(f0 - side, ty) - off, _v3(f0 + side, ty) - off, _v3(f1 + side, ty) - off, _v3(f1 - side, ty) - off, Vector3.UP, Color(0.9, 0.88, 0.85))
 			else:
 				two.call(_v3(f0 - side, ty), _v3(f0 + side, ty), _v3(f1 + side, ty), _v3(f1 - side, ty), Vector3.UP, stone)
-			var gy := height_raw(f1.x, f1.y)
+			var gy := quays().land_y(f1)
 			for sd in [-1.0, 1.0]:                                # cheeks, so the flight is solid from the side
 				two.call(_v3(f0 + side * sd, gy - 0.4), _v3(f1 + side * sd, gy - 0.4), _v3(f1 + side * sd, ty), _v3(f0 + side * sd, ty + float(C.step_rise)), Vector3(side.x * sd, 0, side.y * sd).normalized(), back)
 			if ty <= gy + 0.02:
@@ -9570,6 +9589,7 @@ func walk_y(p: Vector2) -> float:
 	var ns := plots.nearest_sample(p)
 	if ns[0] >= 0 and ns[0] < lane_ys.size() and ns[2] < plots.half_w + 0.2:
 		y = maxf(y, lane_ys[ns[0]][ns[1]])
+	y = maxf(y, quays().steps_y(p))
 	for s in services:
 		if not (str(s.kind) in ["dock", "pier", "slipway"]) or (s.at as Vector2).distance_squared_to(p) > 1600.0:
 			continue
@@ -12412,7 +12432,7 @@ func _draw_lanes() -> void:
 		_lanes_joins = hash(J)
 		for k in J:
 			if not J[k].is_empty() and str(J[k].kind) == "lane":
-				_note_beside(beside, RampJoin.shape(J[k], float(RampJoin.cfg().half)))
+				_note_beside(beside, RampJoin.shape(J[k], RampJoin.half_of(J[k])))
 	if stone:
 		LaneStone.ready()
 		if lane_stone.root.get_parent() == null:

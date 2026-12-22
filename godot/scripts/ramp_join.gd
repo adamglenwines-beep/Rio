@@ -11,7 +11,7 @@ static func cfg() -> Dictionary:
 ## A way from the ramp's top at `at` (dir = out to sea, deck = its height). targets: [{"kind", "at" (on the edge), "in" (the
 ## way in, unit), "y"}]. ground(Vector2) -> height; blocked(Vector2) -> true where a house or building stands.
 ## {} = none can be built; else {"kind", "line", "ys", "from_step" (its first point that is steps, or -1), "end": the target}
-static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable) -> Dictionary:
+static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0) -> Dictionary:
 	var C := cfg()
 	var order := []
 	for t in targets:
@@ -25,15 +25,15 @@ static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground:
 		order.append([d + turn / 25.0 + rad_to_deg(absf((-dir).angle_to(to))) / 30.0, t])
 	order.sort_custom(func(a, b): return a[0] < b[0])
 	for i in mini(order.size(), 14):
-		var r := way(at, dir, deck, order[i][1], ground, blocked)
+		var r := way(at, dir, deck, order[i][1], ground, blocked, half)
 		if not r.is_empty():
 			return r
 	return {}
 
 
-static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: Callable, blocked: Callable) -> Dictionary:
+static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: Callable, blocked: Callable, wide := -1.0) -> Dictionary:
 	var C := cfg()
-	var half := float(C.half)
+	var half := wide if wide > 0.0 else float(C.half)
 	var a := at + dir * float(C.start)
 	var b: Vector2 = t.at
 	var pull := a.distance_to(b) * 0.36
@@ -91,8 +91,13 @@ static func way(at: Vector2, dir: Vector2, deck: float, t: Dictionary, ground: C
 						break
 					ys.append(y)
 				if ys.size() == n:
-					return {"kind": t.kind, "line": line, "ys": ys, "steps": steps, "steps_from": from, "steps_to": from + run, "long": long, "y0": y0, "y2": y2, "end": t}
+					return {"kind": t.kind, "line": line, "ys": ys, "steps": steps, "steps_from": from, "steps_to": from + run, "long": long, "y0": y0, "y2": y2, "end": t, "half": half}
 	return {}
+
+
+## Half the width of a way (a quay's is narrower than a ramp's).
+static func half_of(r: Dictionary) -> float:
+	return float(r.get("half", cfg().half))
 
 
 ## The same line with a point about every `step` metres.

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Draw it under `root` (at the origin). poly = the paving's outline, y = its height; ground(Vector2) -> the ground's height round it;
 ## stop(Vector2) -> what stands there ("lane" and "piazza" have cap stones of their own); floor_mat = the cobbles.
-static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, tint: Color, floor_mat: Material) -> void:
+static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, flights: Array, doors: Array, tint: Color, floor_mat: Material) -> void:
 	Quay.ready()
 	StoneWall.ready()
 	var L: Dictionary = Quay.cfg.look
@@ -30,6 +30,9 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 			k = 1
 		elif gm - y > float(L.wall_from):
 			k = 3 if str(stop.call(m)) in ["lane", "piazza"] else 2
+		var here := (ring[i] + ring[j]) * 0.5
+		if doors.any(func(e): return (e[0] as Vector2).distance_to(here) < float(e[1])):
+			k = 4                                                # Q2: its way to a lane leaves here: nothing across it
 		kind.append(k)
 	var sw := StoneWall.new(hash([(s.at as Vector2).snapped(Vector2(0.01, 0.01)), "quay"]))
 	sw.datum = y
@@ -78,7 +81,9 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				_:
 					bot.append(y - 0.1)
 					top.append(maxf(g[at], y + 0.1) + (float(L.back_over) if k == 2 else 0.0))
-		if k == 1:
+		if k == 4:
+			pass
+		elif k == 1:
 			sw.wall(line, bot, top, 1.0, tint, true, float(L.cap_depth), skip, 0.4)
 			foot.along(line, 1.0)
 			for q in line.size() - 1:                          # a plain sheet behind the stones, down to the sea bed
@@ -123,8 +128,33 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 	mi.name = "QuayTop"
 	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
 	root.add_child(mi)
+	for k in flights.size():
+		_steps(sw, flights[k], tint, k * 50)
 	foot.commit(root, sw, tint)
 	sw.commit(root, Vector3.ZERO, 32.0)
+
+
+## Q2: a flight of steps up to a lane or piazza, between two low walls of its own stone.
+static func _steps(sw: StoneWall, w: Dictionary, tint: Color, key: int) -> void:
+	LaneStone.ready()
+	var hw := float(Quay.cfg.walk.half)
+	var d: Vector2 = w["in"]
+	var side := d.orthogonal()
+	var n := int(w.n)
+	var tread := float(w.long) / n
+	var rise := (float(w.low) - float(w.y)) / n
+	for k in n:
+		var a: Vector2 = (w.top as Vector2) + d * tread * k
+		sw.step(a, side, a + d * tread, side, hw, float(w.y) + (k + 0.5) * rise, rise, tint, LaneStone.cfg.stairs, key + k)
+	for sd: float in [1.0, -1.0]:
+		var line := PackedVector2Array()
+		var bot := PackedFloat32Array()
+		var top := PackedFloat32Array()
+		for k in n + 1:
+			line.append((w.top as Vector2) + d * tread * k + side * hw * sd)
+			bot.append(float(w.low) - 0.12)
+			top.append(maxf(float(w.low) + 0.02, float(w.y) + minf(k, n - 0.5) * rise - 0.03))
+		sw.wall(line, bot, top, -sd, tint, false, 0.0, Callable(), 0.0)
 
 
 ## The outline turned so that its outside is on the right of its direction, as StoneWall wants it.

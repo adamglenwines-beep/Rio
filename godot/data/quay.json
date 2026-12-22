@@ -15,6 +15,15 @@
   "about": "how it is drawn. cap_depth = the stones along the sea edge, front to back; stone_down = how far under the water separate stones go (a plain sheet below); cut = metres between points along a wall; wall_from = a drop or rise bigger than this gets a wall, else the paving meets the ground; back_over = how far a wall that holds the hill back stands over the ground; paving_level = the paving's row in piazza_look.json floors.levels; ragged = metres the last of the paving runs out under the earth where it meets the ground; wet, wet_dark = the wet band at the water.",
   "cap_depth": 0.62, "stone_down": 1.5, "cut": 1.2, "wall_from": 0.16, "back_over": 0.14, "paving_level": 2, "wet": 0.45, "wet_dark": 0.55, "ragged": 0.4
  },
+ "walk_about": "Q2: how a quay joins what it touches. near = metres from its edge to a lane's or piazza's stones that still counts as touching. level = a lane or piazza within this height of the deck is walked straight on to; a bigger difference gets a flight of steps, up to most metres of it; below = a lane this much under the deck at most gets steps down to it. rise, tread, half = one step's height and depth and half the flight's width. every = metres between the places where a level piazza is stepped on to. way_half = half the width of the stone way to a lane that runs close by without touching, the widest there is room for (its other numbers: harbour.json slipway.join).",
+ "walk": {"near": 0.7, "level": 0.28, "most": 3.0, "below": 0.9, "rise": 0.19, "tread": 0.34, "half": 1.1, "every": 3.0, "way_half": [1.5, 1.1, 0.8]},
+ "things_about": "Q2: what stands on it; people walk round it. bollard_every, bollard_in = metres between the bollards along the water, and in from the edge; roped = the share of them with a rope. off = room kept clear round steps, ramps, piers, lanes and doors. area_each = one heap of gear for so many square metres, most = at most so many. in = metres in from the back edge. sets = the heaps: each prop's id, version, place beside the heap's middle (metres) and turn (degrees); half = half the heap's width and depth.",
+ "things": {"bollard_every": 6.0, "bollard_in": 0.95, "roped": 0.4, "bollard_r": 0.3, "off": 2.4, "area_each": 45.0, "most": 7, "in": 1.05, "sets": [
+  {"half": [1.0, 0.65], "props": [["net_heap", "", 0.0, 0.0, 10], ["rope_coil", "", 0.95, 0.45, 40]]},
+  {"half": [0.95, 0.5], "props": [["fish_crate", "Empty", -0.5, 0.0, 4], ["fish_crate", "Empty", 0.25, 0.08, -8], ["fish_crate", "Empty", -0.42, 0.0, 12, 0.17]]},
+  {"half": [0.98, 0.5], "props": [["crate_stack", "", 0.0, 0.0, 6]]},
+  {"half": [0.75, 0.45], "props": [["lobster_pot", "", -0.4, 0.0, 0], ["lobster_pot", "", 0.28, 0.1, 70]]},
+  {"half": [0.6, 0.45], "props": [["barrel", "", 0.0, 0.0, 0], ["rope_coil", "", 0.65, 0.15, 0]]}]},
  "words": {
   "first": "Quay: click along the water's edge, where the quay begins.",
   "next": "Click each corner along the water. Enter or a right-click finishes; Backspace takes a point back; Esc gives up.",

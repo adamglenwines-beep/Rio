@@ -223,6 +223,8 @@ A **Manor Lords-style hybrid**:
   the ground between that edge and the nearest lane, piazza, building or rising ground, at most 12 m back. Its deck is flat and stands at the height docks, piers and ramps share, so
   they can start from it. It costs stone and coin by its area; half comes back when it is taken away. Any town may build one. Cliffs, deep water and places with only water behind are
   refused in words. It never covers a house, an approved plot, a ramp or a pier. Rules `godot/scripts/quay.gd`, numbers `godot/data/quay.json`.
+  (v1.329) People cross it in any direction, like a piazza, and it joins the lanes, piazzas, piers and ramps it touches, with steps where heights differ. A lane within 7 m gets a short
+  stone way. Bollards and heaps of gear stand on it and are walked round.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

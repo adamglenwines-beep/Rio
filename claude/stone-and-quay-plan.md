@@ -333,7 +333,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   - *Done when* a quay at Porto Vecchio joins its lane, piazza and ramp and stands beside picture 6, with one bend, and it is the
     same after a save and a load.
 
-- [ ] **Q2 · Walk on it.** The quay is open ground (W1). Lanes, piazzas, ramps and piers that touch it join it, with steps where
+- [x] **Q2 (v1.329) · Walk on it.** The quay is open ground (W1). Lanes, piazzas, ramps and piers that touch it join it, with steps where
   heights differ. Bollards, crates and boats on it are blocked shapes.
   - *Done when* a carrier is followed from boat to quay to piazza to house, and W1's test passes on a quay.
 
