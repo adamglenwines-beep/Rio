@@ -193,6 +193,11 @@ static func update(services: Array, dock_walk: float) -> bool:
 			under = Breakwall.shapes(s.pts, 0.5)
 		elif kind == "slipway":
 			near = [PlotField.service_shape(s, 2.0)]
+		elif kind == "boatyard":                               # S1 (v1.316): the water its boats are launched into and lie on
+			var B: Array = cfg.get("yard_clear", [16.0, 9.0])
+			var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+			var sd := Vector2(-d.y, d.x) * float(B[1])
+			near = [PackedVector2Array([s.at - sd, s.at + sd, s.at + sd + d * float(B[0]), s.at - sd + d * float(B[0])])]
 		else:
 			continue
 		for r in all:
@@ -204,8 +209,8 @@ static func update(services: Array, dock_walk: float) -> bool:
 				if _near_poly(p, rr, poly) and float(r.top) > (deck if kind != "breakwall" else float(cfg.get("wall_top", 0.8))):
 					cleared[int(r.id)] = "through the deck of a %s" % kind
 			for poly in near:
-				if _near_poly(p, rr, poly) and (kind == "slipway" or float(r.top) > berth_top):
-					cleared[int(r.id)] = "where boats tie up at a %s" % kind if kind != "slipway" else "on a boat ramp"
+				if _near_poly(p, rr, poly) and (kind in ["slipway", "boatyard"] or float(r.top) > berth_top):
+					cleared[int(r.id)] = "where boats tie up at a %s" % kind if not kind in ["slipway", "boatyard"] else ("on a boat ramp" if kind == "slipway" else "before a boatyard")
 	redraw_due = cleared.size() != before or redraw_due
 	return cleared.size() != before
 

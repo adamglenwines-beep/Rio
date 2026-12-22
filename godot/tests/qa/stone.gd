@@ -33,7 +33,7 @@ func run(m) -> void:
 		if QA.arg("only") != "" and not v[0] in QA.arg("only").split(","):
 			continue
 		QA.look(m, v[1], v[2], v[3], v[4])
-		await QA.snap(m, "%s/%s.jpg" % [out, v[0]], 12)
+		await QA.snap(m, "%s/%s.jpg" % [out, v[0]], int(QA.arg("frames", "5")))
 	if QA.has("time"):
 		await _time(m, f)
 	print("QA stone: done")

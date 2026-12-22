@@ -89,6 +89,28 @@
   "range_margin": 15.0,
   "shadows": false
  },
+ "fit": {
+  "about": "S1 (stone and quay run): closer work, laid over `wall` while Test tools 'New stonework' is on (--oldstone = off). square / knock: how square the blocks are and how far they are knocked about, neatest and roughest block. wander, tilt: shares of the old unevenness of height and tilt that are kept. proud: how far the faces stand out; proud_vary more or less; gap / gap_vary: metres between stones. wedge: a small stone in the hole where corners meet, at this share of the joints: size in metres, behind = metres behind the faces, light = times the colour. cap: uneven = share of the old tilt kept, step = metres one top may lie below the next, ragged = metres the front edge wanders. mortar: the sheet between the stones, `behind` metres behind their faces: sand and earth are its two colours, town = share of the town's stone in them, shade = how dark it lies in the joints, bump = roughness. Far off the stones are not drawn (range_m) and the same sheet shows them as a picture, coming in from far_from to far_to of that distance: far_light = its lightness, joint = width of its joints in metres, joint_dark their darkness. paving_warm: the plain grey paving is multiplied by this [r, g, b], so it does not turn blue in shade. shadow_m: within this many metres every stone throws a shadow (0 = none).",
+  "square": [18.0, 8.0],
+  "knock": [0.008, 0.035],
+  "wander": 0.25,
+  "tilt": 0.4,
+  "course": 0.23,
+  "length": [0.22, 0.78],
+  "proud": 0.06,
+  "proud_vary": 0.014,
+  "gap": 0.004,
+  "gap_vary": 0.012,
+  "batter": 0.06,
+  "wedge": {"share": 0.6, "size": [0.05, 0.11], "behind": 0.012, "light": 0.92},
+  "cap": {"height": 0.13, "overhang": 0.045, "uneven": 0.15, "step": 0.006, "ragged": 0.012, "length": [0.45, 1.0]},
+  "colour": {"vary": 0.2},
+  "mortar": {"behind": 0.032, "sand": [0.74, 0.65, 0.5], "earth": [0.56, 0.46, 0.34], "town": 0.3, "shade": 0.62, "bump": 0.6, "far_light": 0.9, "joint": 0.022, "joint_dark": 0.55, "far_from": 0.6, "far_to": 0.88},
+  "paving_warm": [1.1, 1.0, 0.82],
+  "shadow_m": 45.0,
+  "range_m": 110.0,
+  "range_margin": 6.0
+ },
  "floor": "slabs",
  "floors": {
   "about": "PL3: the piazza's floor (shaders/paving.gdshader). floor above picks one: slabs (large uneven flat stones) or cobbles (small rounded stones); Test tools 'Piazza floor', flag --floor=cobbles. Step treads are always cobbles. Each floor: c = colour picture, n = bumps, m = one picture holding height (red), a grey that differs from stone to stone (green) and the joints (blue), all made by tools/paving/make_paving.py from CC0 photo scans (Poly Haven). tile_m = metres one picture covers. mean = the average colour of the stone tops in the colour picture, in linear light (the picture then gives only light and dark, and tint the colour). punch = how strongly the picture's light and dark come through (1 = as photographed, 0 = none). tint = the floor's colour [r, g, b]; calm = the colour it settles toward far away. vary = how much lighter or darker one stone is than the next, warm = how far its tint drifts. depth = metres between stone tops and joints (the height trick close up). bump = strength of the bumps. joint_dark = shading in the joints. keep_far = how much of the stones' pattern is still drawn far away (the old floor kept none past 85 m). hue_keep = how much of the photo's own colour differences are kept. levels: one entry per town level, 1 to 5: earth = how much earth shows (0 = clean joints, 0.2 = joints full of earth, 0.45 = earth over the lower stones: the roughest), light = how much lighter the stone is (a richer town has cleaner, paler stone), bump = times the floor's bump (worn smoother as the town grows). earth_col = the earth's colour. tread = the floor the step treads use; tread_earth = times the level's earth on the treads (feet keep steps cleaner). town_mix = the share of the town's own stone colour (stone.json, by island) in the floor's colour, at the floor's own lightness.",

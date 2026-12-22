@@ -21,6 +21,7 @@ static func prep(m, hour := 13.0) -> void:
 		m.sea_map.visible = false
 	if m.field:
 		m.field.get_node("PlotUI").visible = false
+		m.field.empty_mi.visible = false                       # the outlines of plots waiting to be built are marks, not stone
 		if m.field.preview_mi:
 			m.field.preview_mi.visible = false
 		if m.field.game_ui:

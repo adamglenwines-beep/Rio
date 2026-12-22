@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.315 · Rocks along the coast from Cala to the north point"
+const VERSION := "v1.316 · The piazza wall fits"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -5580,6 +5580,11 @@ func _water_pc(on: bool) -> void:
 func _stone_switched(what: String) -> void:
 	if what == "weave":
 		_shore_switch()
+	if what == "stone" and field:                              # S1 to S4
+		StoneWall.reset()
+		_palette_env()
+		field.services_changed()
+		field.refresh()
 
 
 ## Turn the new shore on or off everywhere it shows.
@@ -12700,8 +12705,8 @@ func _palette_env() -> void:
 		RoofTiles.set_colours([Palette.col(p.roof[0]), Palette.col(p.roof[1]), Palette.col(p.roof[2])])
 	if p.has("cobble"):
 		var cm: ShaderMaterial = mats["cobble"]
-		cm.set_shader_parameter("tint", Palette.col(p.cobble[0]))
-		cm.set_shader_parameter("calm_col", Palette.col(p.cobble[1]))
+		cm.set_shader_parameter("tint", _stone_tone(Palette.col(p.cobble[0])))
+		cm.set_shader_parameter("calm_col", _stone_tone(Palette.col(p.cobble[1])))
 	if p.has("sea") and valley_water:
 		valley_water.set_shader_parameter("shallow", Palette.col(p.sea[0]))
 		valley_water.set_shader_parameter("deep", Palette.col(p.sea[1]))
@@ -12709,6 +12714,15 @@ func _palette_env() -> void:
 		water_mat.set_shader_parameter("shallow", Palette.col(p.sea[0]))
 		water_mat.set_shader_parameter("deep", Palette.col(p.sea[1]))
 	_apply_time()
+
+
+## S1: the grey paving turned toward the walls' warm stone at the same lightness: a grey floor goes blue in the shade.
+func _stone_tone(c: Color) -> Color:
+	if not StoneRun.on("stone"):
+		return c
+	StoneWall.ready()
+	var T: Array = StoneWall.cfg.fit.paving_warm
+	return Color(c.r * float(T[0]), c.g * float(T[1]), c.b * float(T[2]))
 
 
 func _palette_sky() -> void:

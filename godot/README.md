@@ -4964,6 +4964,22 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.316 · The piazza wall fits, and three faults (23 Dec 2026; stone and quay plan S1)
+- **The wall:** a sheet of sandy mortar and earth now lies just behind the stone faces, so no hole reads as empty space. Stones are squarer,
+  closer and flatter, vary more in length, are cut to fit under a sloping top, and small wedge stones fill the bigger holes. Thin dark joints kept.
+- **Caps:** level and flat with a slight overhang. The gaps in the sloping caps beside the steps came from laying them out by their length
+  seen from above, not along the slope.
+- **Shadows:** stones within 45 m of the camera throw their own shadows. Past 110 m the separate stones stop and the sheet behind shows a
+  picture of the same rows and colours (`shaders/wall_mortar.gdshader`).
+- **White slabs, two causes fixed:** the pale outline of a plot waiting to be built stood up as a white sheet wherever it crossed a wall (the
+  outline now lies on the ground in short pieces and stops at a step), and the boatyard's ramp was painted in light in place of paint. Slabs by a
+  stall post were not seen again in two saves; if one is still there, a picture of it will find it.
+- **Blue cobbles:** ramps, landings and the grey paving are turned to the town's warm stone (`fit.paving_warm`). Rocks keep off a boatyard's water.
+- Numbers: `data/piazza_look.json` `fit`. Switch "New stonework" (`--oldstone`), names in `data/stone_run.json`.
+- Cost in the cloud, old and new taking turns in one late game (three rounds): whole-town redraw 858 against 909 ms, wide view 1274 against
+  1269 ms a frame, near view 1135 against 1173 ms. Rule tests for berths, routes, boatyard, dock house and ramps: 0 failed.
+- **Falls short of picture 3:** the stones' colours run darker and greyer than the painting. Lanes and stairs beside it are still the old kind (S2, S3).
+
 ## v1.315 · Rocks along the coast from Cala to Porto Vecchio and on (23 Dec 2026; stone and quay plan F3)
 - 72 more sea rocks, the same eight models as at Cala, from Cala del Ceppo past Porto Vecchio to the north point. `data/sea_rocks.json`:
   a spot may now be a stretch of coast (`box`) in place of a round place. Groups fall most at points of land and under high ground, few along

@@ -19,6 +19,7 @@ static var _meshes: Array = []
 static var _mat: ShaderMaterial
 static var last_count := 0             # stones in the wall last committed (for checks)
 
+var _bed: MeshBuilder = null            # S1: the mortar behind the stones
 var _xf: Array = []                    # for each shape: its copies' transforms
 var _col: Array = []
 var _cus: Array = []
@@ -95,23 +96,85 @@ static func ready() -> void:
 			style = a.trim_prefix("--wallstyle=")
 
 
+## S1 (stone and quay run): the wall's numbers in use: `wall`, with `fit` laid over it when the new stonework is on.
+static func w() -> Dictionary:
+	ready()
+	if not StoneRun.on("stone"):
+		return cfg.wall
+	if _fit.is_empty():
+		_fit = _over(cfg.wall, cfg.fit)
+	return _fit
+
+
+static var _fit := {}
+
+static func _over(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out := a.duplicate(true)
+	for k in b:
+		out[k] = _over(out[k], b[k]) if b[k] is Dictionary and out.get(k) is Dictionary else b[k]
+	return out
+
+
+## The switch was thrown: the blocks and the surface are made again.
+static func reset() -> void:
+	_meshes = []
+	_mat = null
+	_mortar = null
+	_capm = null
+
+
 ## 0 = neat rows, 1 = dry-stone: the number of the style in use.
 static func roughness() -> float:
 	ready()
-	return clampf(float(cfg.wall.styles.get(style, {}).get("roughness", 0.45)), 0.0, 1.0)
+	return clampf(float(w().styles.get(style, {}).get("roughness", 0.45)), 0.0, 1.0)
+
+
+static var _mortar: ShaderMaterial = null
+
+## S1: what lies between the stones, and the whole wall's look from far off (shaders/wall_mortar.gdshader).
+static func mortar_material() -> ShaderMaterial:
+	if _mortar == null:
+		var M: Dictionary = w().mortar
+		var W: Dictionary = w()
+		_mortar = ShaderMaterial.new()
+		_mortar.shader = load("res://shaders/wall_mortar.gdshader")
+		_mortar.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		for k in ["sand", "earth"]:
+			_mortar.set_shader_parameter(k, Color(M[k][0], M[k][1], M[k][2]))
+		for k in ["town", "shade", "bump", "far_light", "joint", "joint_dark"]:
+			_mortar.set_shader_parameter(k, float(M[k]))
+		_mortar.set_shader_parameter("course", float(W.course))
+		_mortar.set_shader_parameter("len", (float(W.length[0]) + float(W.length[1])) * 0.5)
+		_mortar.set_shader_parameter("cap_len", (float(W.cap.length[0]) + float(W.cap.length[1])) * 0.5)
+		_mortar.set_shader_parameter("vary", float(W.colour.vary))
+		_mortar.set_shader_parameter("warm", float(W.colour.warm))
+		_mortar.set_shader_parameter("odd_share", float(W.colour.odd_share))
+		_mortar.set_shader_parameter("odd_dark", float(W.colour.odd_dark))
+		_mortar.set_shader_parameter("far_from", float(W.range_m) * float(M.far_from))
+		_mortar.set_shader_parameter("far_to", float(W.range_m) * float(M.far_to))
+	return _mortar
+
+
+static var _capm: ShaderMaterial = null
+
+static func cap_material() -> ShaderMaterial:
+	if _capm == null:
+		_capm = mortar_material().duplicate()
+		_capm.set_shader_parameter("cap", 1.0)
+	return _capm
 
 
 ## The next style in the data's list (Test tools).
 static func next_style() -> String:
 	ready()
-	var ks: Array = cfg.wall.styles.keys()
+	var ks: Array = w().styles.keys()
 	style = str(ks[(ks.find(style) + 1) % ks.size()])
 	return style
 
 
 static func style_name() -> String:
 	ready()
-	return str(cfg.wall.styles.get(style, {}).get("name", style))
+	return str(w().styles.get(style, {}).get("name", style))
 
 
 static func _hash3(a: int, b: int, c: int) -> float:
@@ -125,14 +188,17 @@ static func meshes() -> Array:
 	ready()
 	if not _meshes.is_empty():
 		return _meshes
-	var n := int(cfg.wall.shapes)
-	var T: Dictionary = cfg.wall.texture
+	var n := int(w().shapes)
+	var T: Dictionary = w().texture
 	var edge_dark := float(T.edge_dark)
 	var soft := float(T.get("soft", 0.3))                   # how far a face's shading bends toward its edges (0 = flat faces)
 	for si in n:
 		var rough := float(si) / maxf(1.0, n - 1.0)
 		var k := lerpf(14.0, 4.5, rough)
 		var amp := lerpf(0.012, 0.07, rough)
+		if w().has("square"):                               # S1: squarer blocks leave smaller holes where four corners meet
+			k = lerpf(float(w().square[0]), float(w().square[1]), rough)
+			amp = lerpf(float(w().knock[0]), float(w().knock[1]), rough)
 		var pos := {}                                       # grid corner -> its place
 		for ix in 3:
 			for iy in 3:
@@ -192,7 +258,7 @@ static func meshes() -> Array:
 static func material() -> ShaderMaterial:
 	ready()
 	if _mat == null:
-		var T: Dictionary = cfg.wall.texture
+		var T: Dictionary = w().texture
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/stone_wall.gdshader")
 		_mat.set_shader_parameter("col_tex", load(T.c))
@@ -207,19 +273,19 @@ static func material() -> ShaderMaterial:
 ## The stone colour of a wall in a town whose own stone has this colour.
 static func tint(town_stone: Color) -> Color:
 	ready()
-	var C: Dictionary = cfg.wall.colour
+	var C: Dictionary = w().colour
 	return Color(C.base[0], C.base[1], C.base[2]).lerp(town_stone, float(C.town_mix))
 
 
 static func backing() -> Color:
 	ready()
-	return Color(cfg.wall.backing[0], cfg.wall.backing[1], cfg.wall.backing[2])
+	return Color(w().backing[0], w().backing[1], w().backing[2])
 
 
 func _init(seed_: int) -> void:
 	ready()
 	_seed = seed_
-	for i in int(cfg.wall.shapes):
+	for i in int(w().shapes):
 		_xf.append([])
 		_col.append([])
 		_cus.append([])
@@ -249,7 +315,7 @@ func loose(at: Vector3, size: float, tint_: Color, key: int) -> void:
 
 
 func _colour(rng: RandomNumberGenerator, tint_: Color, light := 1.0) -> Color:
-	var C: Dictionary = cfg.wall.colour
+	var C: Dictionary = w().colour
 	var v := (1.0 + rng.randf_range(-float(C.vary), float(C.vary))) * light
 	var w := rng.randf_range(-float(C.warm), float(C.warm))
 	if rng.randf() < float(C.odd_share):
@@ -271,7 +337,7 @@ static func _at(line: PackedVector2Array, acc: PackedFloat32Array, s: float) -> 
 ## The line cut into faces at every corner sharper than the data's limit:
 ## [{line, bot, top, turn0, turn1}] (turn = the signed turn in degrees at that end, 0 = a free end).
 func _faces(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array) -> Array:
-	var limit := float(cfg.wall.corner_turn_deg)
+	var limit := float(w().corner_turn_deg)
 	var out := []
 	var cur := {"line": PackedVector2Array([line[0]]), "bot": PackedFloat32Array([bot[0]]), "top": PackedFloat32Array([top[0]]), "turn0": 0.0, "turn1": 0.0}
 	for i in range(1, line.size()):
@@ -298,7 +364,7 @@ func _faces(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat3
 func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32Array, face: float, tint_: Color, with_cap := true, cap_depth := 0.0, skip_cap := Callable(), lean := 1.0) -> void:
 	if line.size() < 2:
 		return
-	var W: Dictionary = cfg.wall
+	var W: Dictionary = w()
 	var r := roughness()
 	var cap_h := float(W.cap.height) if with_cap else 0.0
 	var lift := float(W.cap.lift) if with_cap else 0.0
@@ -326,6 +392,7 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash([_seed, _run, fi, course])
 			var h := float(W.course) * (1.0 + rng.randf_range(-1.0, 1.0) * (0.06 + 0.22 * r))
+			var new: bool = W.has("mortar")
 			var yc := y - h * 0.5
 			var ext0 := float(W.depth) * 0.55 if quoin0 and course % 2 == 0 else 0.0
 			var ext1 := float(W.depth) * 0.55 if quoin1 and course % 2 == 1 else 0.0
@@ -354,9 +421,10 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 				var tb := lerpf(F.bot[i0], F.bot[i0 + 1], P[3])
 				var tt := lerpf(F.top[i0], F.top[i0 + 1], P[3]) - cap_h + lift
 				var hs := h * (1.0 + rng.randf_range(-1.0, 1.0) * (0.03 + 0.2 * r * r))
+				var ys := yc
 				var dy := rng.randf_range(-1.0, 1.0) * h * (0.01 + 0.1 * r * r)
 				var grow := float(W.corner_grow) if is_quoin else 1.0
-				var draw := yc + hs * 0.5 <= tt + 0.03 and yc + hs * 0.5 > tb
+				var draw := ys + hs * 0.5 <= tt + 0.03 and ys + hs * 0.5 > tb
 				# every random number below is drawn whether the stone is laid or not, so a wall cut shorter keeps its other stones
 				var tilt := deg_to_rad(rng.randf_range(-1.0, 1.0) * (0.4 + 7.0 * r * r)) * (0.3 if is_quoin else 1.0)
 				var nod := deg_to_rad(rng.randf_range(-1.0, 1.0) * (0.4 + 5.0 * r * r))
@@ -364,22 +432,45 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 				var dep := float(W.depth) * grow * (1.0 + rng.randf_range(-0.15, 0.15))
 				var col := _colour(rng, tint_)
 				var keep := rng.randf()
+				if new:                                             # S1: closer, flatter work; the stones under a sloping top are cut to fit
+					dy *= float(W.wander)
+					tilt *= float(W.tilt)
+					nod *= float(W.tilt)
+					pr = float(W.proud) + rng.randf_range(-1.0, 1.0) * float(W.proud_vary)
+					var Pa := _at(fl, acc, clampf(s, 0.0, L))
+					var Pb := _at(fl, acc, clampf(s + l, 0.0, L))
+					var tm := minf(lerpf(F.top[Pa[2]], F.top[Pa[2] + 1], Pa[3]), lerpf(F.top[Pb[2]], F.top[Pb[2] + 1], Pb[3])) - cap_h + lift
+					if ys + hs * 0.5 > tm + 0.02:
+						hs = tm - (ys - h * 0.5)
+						dy = 0.0
+						draw = hs > 0.06 and tm > tb
+						ys = tm - hs * 0.5
 				if draw:
 					var tan: Vector2 = P[1]
 					var nrm := Vector2(tan.y, -tan.x) * face
 					var mid: Vector2 = (P[0] as Vector2) + tan * ((s + l * 0.5) - sm)
-					var lean_out := float(W.batter) * lean * maxf(0.0, (top_max - yc))
-					var c := Vector3(mid.x, yc + dy, mid.y) + Vector3(nrm.x, 0, nrm.y) * (pr + lean_out - dep * 0.5)
+					var lean_out := float(W.batter) * lean * maxf(0.0, (top_max - ys))
+					var c := Vector3(mid.x, ys + dy, mid.y) + Vector3(nrm.x, 0, nrm.y) * (pr + lean_out - dep * 0.5)
 					var bx := Vector3(tan.x, 0, tan.y)
 					var bz := Vector3(nrm.x, 0, nrm.y)
 					var basis := Basis(bx, Vector3.UP, bz).rotated(bz, tilt).rotated(bx.rotated(bz, tilt), nod)
-					var gap := float(W.gap) + 0.022 * r * keep
+					var gap := float(W.gap) + (0.022 if not new else float(W.gap_vary)) * r * keep
 					_put(rng, c, basis.x, basis.y, basis.z, Vector3(maxf(0.08, l - gap), hs - gap * 0.6, dep), col, 1.0 if is_quoin else 0.0)
+					if new and rng.randf() < float(W.wedge.share) and s + l < end - 0.1:   # S1: a small wedge stone in the hole where the corners meet
+						var ws := rng.randf_range(float(W.wedge.size[0]), float(W.wedge.size[1]))
+						var e := (P[0] as Vector2) + tan * (s + l - sm)
+						var ey := ys + (hs * 0.5 if rng.randf() < 0.5 else -hs * 0.5)
+						if ey < tt - 0.06 and ey > tb:
+							var wc := Vector3(e.x, ey, e.y) + bz * (float(W.proud) + float(W.batter) * lean * maxf(0.0, top_max - ey) - float(W.wedge.behind) - 0.09)
+							var wb := basis.rotated(bz, rng.randf_range(-0.7, 0.7))
+							_put(rng, wc, wb.x, wb.y, wb.z, Vector3(ws * rng.randf_range(1.0, 1.7), ws, 0.18), _colour(rng, tint_, float(W.wedge.light)), 0.0)
 				s += l
 				joints.append(s)
 			prev = joints
 			y -= h
 			course += 1
+		if W.has("mortar"):
+			_bed_wall(F, acc, top_max, cap_h - lift, face, tint_, lean)
 	if with_cap:
 		caps(line, top, face, tint_, cap_depth, skip_cap)
 	_run += 1
@@ -390,7 +481,7 @@ func wall(line: PackedVector2Array, bot: PackedFloat32Array, top: PackedFloat32A
 func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_: Color, depth := 0.0, skip := Callable()) -> void:
 	if line.size() < 2:
 		return
-	var W: Dictionary = cfg.wall
+	var W: Dictionary = w()
 	var K: Dictionary = W.cap
 	var r := roughness()
 	var dep0 := depth if depth > 0.0 else float(K.depth)
@@ -423,6 +514,15 @@ func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_:
 			var over := float(K.overhang) + rng.randf_range(-1.0, 1.0) * (0.01 + 0.05 * r)
 			var tilt := deg_to_rad(rng.randf_range(-1.0, 1.0) * (0.4 + 3.0 * r * r))
 			var yaw := deg_to_rad(rng.randf_range(-1.0, 1.0) * (0.5 + 5.0 * r * r))
+			var drop := 0.0
+			var long := l
+			if W.has("mortar"):                                 # S1: flat, level caps: the tops in one plane, each stone's thickness taken off below
+				tilt *= float(K.uneven)
+				yaw *= float(K.uneven)
+				over = float(K.overhang) + rng.randf_range(-1.0, 1.0) * float(K.ragged)
+				hs = float(K.height) * (1.0 + rng.randf_range(0.0, 0.25))
+				drop = (hs - float(K.height)) * 0.5 + rng.randf_range(0.0, float(K.step))
+				long = l / cos(slope)                           # a cap on a slope is as long as the slope: this left the gaps beside the piazza steps
 			var col := _colour(rng, tint_, float(W.colour.cap_light))
 			var tan: Vector2 = P[1]
 			var mid: Vector2 = (P[0] as Vector2) + tan * ((s + l * 0.5) - sm)
@@ -431,10 +531,71 @@ func caps(line: PackedVector2Array, top: PackedFloat32Array, face: float, tint_:
 				var bx := Vector3(tan.x, 0, tan.y).rotated(Vector3.UP, yaw)
 				var bz := Vector3(nrm.x, 0, nrm.y).rotated(Vector3.UP, yaw)
 				var basis := Basis(bx, Vector3.UP, bz).rotated(bz, -slope * face + tilt)
-				var c := Vector3(mid.x, ty + float(K.lift) - float(K.height) * 0.5, mid.y) + Vector3(nrm.x, 0, nrm.y) * (float(W.proud) + over - dep * 0.5)
-				_put(rng, c, basis.x, basis.y, basis.z, Vector3(maxf(0.1, l - float(W.gap) - 0.015 * r), hs, dep), col, 0.7)
+				var c := Vector3(mid.x, ty + float(K.lift) - float(K.height) * 0.5 - drop, mid.y) + Vector3(nrm.x, 0, nrm.y) * (float(W.proud) + over - dep * 0.5)
+				_put(rng, c, basis.x, basis.y, basis.z, Vector3(maxf(0.1, long - float(W.gap) - (0.015 * r if not W.has("mortar") else 0.004)), hs, dep), col, 0.7)
+				if W.has("mortar"):
+					_bed_cap(mid - tan * l * 0.5, mid + tan * l * 0.5, ty - slope_drop(slope, l), ty + slope_drop(slope, l), nrm, dep0, tint_, s)
 			s += l
 	_run += 1
+
+
+static func slope_drop(slope: float, l: float) -> float:
+	return tan(slope) * l * 0.5
+
+
+## S1: the mortar and earth of one face of a wall: a sheet just behind the stones' faces, leaning as they do. From far off the
+## same sheet shows the stones themselves as a picture, so the stones need not be drawn there. uv = metres along, metres
+## below the top; uv2.x = 1 on a cap.
+func _bed_wall(F: Dictionary, acc: PackedFloat32Array, top_max: float, under: float, face: float, tint_: Color, lean: float) -> void:
+	var W: Dictionary = w()
+	if _bed == null:
+		_bed = MeshBuilder.new()
+	var fl: PackedVector2Array = F.line
+	var out_at := func(i: int) -> Vector2:                      # the way out at a corner of the line, long enough to keep the sheet whole round it
+		var a: Vector2 = (fl[i] - fl[i - 1]).normalized() if i > 0 else (fl[1] - fl[0]).normalized()
+		var b: Vector2 = (fl[i + 1] - fl[i]).normalized() if i < fl.size() - 1 else a
+		var na := Vector2(a.y, -a.x) * face
+		var nb := Vector2(b.y, -b.x) * face
+		var n := (na + nb).normalized()
+		return n / maxf(0.5, n.dot(na))
+	var pd := float(W.proud) - float(W.mortar.behind)
+	var bt := float(W.batter) * lean
+	var spot := func(i: int, y: float) -> Vector3:
+		var d := pd + bt * maxf(0.0, top_max - y)
+		var p: Vector2 = fl[i] + (out_at.call(i) as Vector2) * d
+		if i == 0 and float(F.turn0) * face > 0.0:               # at an outside corner the two sheets meet
+			p -= (fl[1] - fl[0]).normalized() * d * tan(deg_to_rad(absf(F.turn0)) * 0.5)
+		if i == fl.size() - 1 and float(F.turn1) * face > 0.0:
+			p += (fl[i] - fl[i - 1]).normalized() * d * tan(deg_to_rad(absf(F.turn1)) * 0.5)
+		return Vector3(p.x, y, p.y)
+	for i in fl.size() - 1:
+		var t := (fl[i + 1] - fl[i]).normalized()
+		var n := Vector3(t.y * face, bt, -t.x * face).normalized()
+		var y0: float = F.top[i] - under * 0.5
+		var y1: float = F.top[i + 1] - under * 0.5
+		_bed.quad("bed", spot.call(i, F.bot[i]), spot.call(i + 1, F.bot[i + 1]), spot.call(i + 1, y1), spot.call(i, y0), n, tint_,
+			[Vector2(acc[i], top_max - F.bot[i]), Vector2(acc[i + 1], top_max - F.bot[i + 1]), Vector2(acc[i + 1], top_max - y1), Vector2(acc[i], top_max - y0)])
+
+
+## S1: under one cap stone: the bed it lies in, and its stand-in from far off.
+func _bed_cap(a: Vector2, b: Vector2, ya: float, yb: float, nrm: Vector2, dep: float, tint_: Color, s: float) -> void:
+	var W: Dictionary = w()
+	if _bed == null:
+		_bed = MeshBuilder.new()
+	var o := nrm * (float(W.proud) + float(W.cap.overhang) - 0.03)
+	var i := nrm * (float(W.proud) + float(W.cap.overhang) + 0.03 - dep)
+	var li := float(W.cap.lift) - 0.025
+	var hh := float(W.cap.height) - 0.03
+	var A := Vector3(a.x + o.x, ya + li, a.y + o.y)
+	var B := Vector3(b.x + o.x, yb + li, b.y + o.y)
+	var C := Vector3(b.x + i.x, yb + li, b.y + i.y)
+	var D := Vector3(a.x + i.x, ya + li, a.y + i.y)
+	var dn := Vector3(0, -hh, 0)
+	var L := a.distance_to(b)
+	var col := tint_ * float(W.colour.cap_light)
+	_bed.quad("cap", A, B, C, D, Vector3.UP, col, [Vector2(s, 0), Vector2(s + L, 0), Vector2(s + L, dep), Vector2(s, dep)])
+	_bed.quad("cap", A + dn, B + dn, B, A, Vector3(nrm.x, 0, nrm.y), col, [Vector2(s, hh), Vector2(s + L, hh), Vector2(s + L, 0), Vector2(s, 0)])
+	_bed.quad("cap", D + dn, C + dn, C, D, Vector3(-nrm.x, 0, -nrm.y), col, [Vector2(s, hh), Vector2(s + L, hh), Vector2(s + L, 0), Vector2(s, 0)])
 
 
 ## One straight row of block stones from a to b with their tops at y_top and their faces towards `out`
@@ -445,7 +606,7 @@ func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth
 	var L := a.distance_to(b)
 	if L < 0.05:
 		return
-	var W: Dictionary = cfg.wall
+	var W: Dictionary = w()
 	var r := roughness()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, _run, "row", key])
@@ -493,8 +654,22 @@ func commit(parent: Node3D, off := Vector3.ZERO) -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Stones%d" % i
 		mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(cfg.wall.shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = float(cfg.wall.range_m)
-		mi.visibility_range_end_margin = float(cfg.wall.range_margin)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(w().shadows) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = float(w().range_m)
+		mi.visibility_range_end_margin = float(w().range_margin)
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		parent.add_child(mi)
+		if w().has("mortar") and float(w().shadow_m) > 0.0:         # S1: near by, every stone throws its shadow
+			var sh := MultiMeshInstance3D.new()
+			sh.name = "StoneShadows%d" % i
+			sh.multimesh = mm
+			sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			sh.visibility_range_end = float(w().shadow_m)
+			parent.add_child(sh)
+	if _bed != null:
+		var bed := MeshInstance3D.new()
+		bed.name = "StoneBed"
+		bed.mesh = _bed.commit({"bed": mortar_material(), "cap": cap_material()})
+		bed.position = -off
+		parent.add_child(bed)
+		_bed = null

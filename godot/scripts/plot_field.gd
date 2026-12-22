@@ -877,6 +877,11 @@ func _sync_osteria_houses() -> void:
 		services_changed.call_deferred()
 
 
+## S1: small cobbles in the town's own stone, for ramps and landings (the plain "cobble" is grey, and shade turns grey blue).
+func town_cobble(s: Dictionary) -> Material:
+	return _floor_mat(3, true, "cobbles", false, s) if StoneRun.on("stone") else mats.get("cobble", mats.get("stone", flat_mat))
+
+
 ## Z2/Z3: the boatyard's ramp and two launch rails, laid down the real ground into the water along its +Z.
 func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void:
 	var mb := MeshBuilder.new()
@@ -891,7 +896,7 @@ func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void:
 		var yb := maxf(height(wb.x, wb.z), -0.6)
 		var ym := (ya + yb) * 0.5
 		var tilt := Basis(Vector3.RIGHT, atan2(ya - yb, st))
-		mb.box("ramp", Vector3(0, ym - 0.1, z + st * 0.5), Vector3(float(SL.ramp_w), 0.22, st + 0.04), tilt, stone)
+		mb.box("paved" if StoneRun.on("stone") else "ramp", Vector3(0, ym - 0.1, z + st * 0.5), Vector3(float(SL.ramp_w), 0.22, st + 0.04), tilt, stone if not StoneRun.on("stone") else Color.WHITE)
 		for sg in [-1.0, 1.0]:
 			mb.box("ramp", Vector3(float(sg) * float(SL.rail_gap) * 0.5, ym + 0.07, z + st * 0.5), Vector3(0.18, 0.14, st + 0.02), tilt, timber)
 		mb.box("ramp", Vector3(0, ym + 0.02, z + st * 0.5), Vector3(float(SL.rail_gap) + 0.6, 0.06, 0.16), Basis.IDENTITY, timber.darkened(0.2))
@@ -903,7 +908,8 @@ func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.roughness = 0.95
-	mi.mesh = mb.commit({"ramp": m})
+	m.vertex_color_is_srgb = StoneRun.on("stone")               # S1: the colours were read as light, not as paint: the ramp came out a plain white slab
+	mi.mesh = mb.commit({"ramp": m, "paved": town_cobble(s)})
 	root.add_child(mi)
 
 
@@ -2896,7 +2902,9 @@ func _ramp_stone(root: Node3D, deck: float) -> void:
 		root.set_meta("landing_met", met)
 	var mi := MeshInstance3D.new()
 	mi.name = "RampStone"
-	mi.mesh = mb.commit(mats)
+	var rm := mats.duplicate()
+	rm["cobble"] = town_cobble({"at": Vector2(root.position.x, root.position.z)})
+	mi.mesh = mb.commit(rm)
 	root.add_child(mi)
 
 
@@ -9711,6 +9719,27 @@ func _draw_dressing() -> void:
 	dress_mi.mesh = mb.commit(mats)
 
 
+## S1 (v1.316): a thin mark lying on the ground from a to b. In short pieces, each level across, and left out where the
+## ground steps (a piazza's edge, a lane's wall): one long strip with its two edges at different heights stood up there
+## as a plain white slab.
+func _ground_line(mb: MeshBuilder, a: Vector2, b: Vector2, half: float, lift: float, col: Color) -> void:
+	var L := a.distance_to(b)
+	if L < 0.01:
+		return
+	var n := Vector2(-(b - a).y, (b - a).x).normalized() * half
+	var cnt := maxi(1, ceili(L / 0.5))
+	var y0 := height(a.x, a.y)
+	for i in cnt:
+		var p := a.lerp(b, float(i) / cnt)
+		var q := a.lerp(b, float(i + 1) / cnt)
+		var y1 := height(q.x, q.y)
+		var low := minf(height(p.x - n.x, p.y - n.y), height(q.x + n.x, q.y + n.y))
+		var top := maxf(height(p.x - n.x, p.y - n.y), height(q.x + n.x, q.y + n.y))
+		if maxf(absf(y1 - y0), top - low) < 0.75 * L / cnt:
+			mb.quad("preview", _v3(p - n, y0 + lift), _v3(p + n, y0 + lift), _v3(q + n, y1 + lift), _v3(q - n, y1 + lift), Vector3.UP, col)
+		y0 = y1
+
+
 ## While the town grows (v1.34): the plots nobody has built on yet, as pale outlines.
 func _draw_empty() -> void:
 	var mb := MeshBuilder.new()
@@ -9733,8 +9762,7 @@ func _draw_empty() -> void:
 		for k in q.size():
 			var a: Vector2 = (q[k] as Vector2) + (cc - q[k]).normalized() * 0.25
 			var b: Vector2 = (q[(k + 1) % q.size()] as Vector2) + (cc - q[(k + 1) % q.size()]).normalized() * 0.25
-			var n := Vector2(-(b - a).y, (b - a).x).normalized() * 0.07
-			mb.quad("preview", _g3(a - n, 0.1), _g3(a + n, 0.1), _g3(b + n, 0.1), _g3(b - n, 0.1), Vector3.UP, col)
+			_ground_line(mb, a, b, 0.07, 0.1, col)
 	empty_mi.mesh = mb.commit({"preview": preview_mat})
 	empty_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	empty_mi.visible = show_houses or view == "boxes"

@@ -156,7 +156,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 
 ## Part S: stone
 
-- [ ] **S1 · The piazza wall, and three faults.**
+- [x] **S1 (v1.316) · The piazza wall, and three faults.**
   - **Gaps.** Bring the backing forward to just behind the stone faces and make it look like sandy mortar and earth, a little
     uneven, not one dark colour. Fit stones closer. Put small wedge stones in the holes where corners meet. Vary stone sizes a
     little more. Reduce how far stones stick out. **Keep thin dark joints**, or the wall goes flat again.
