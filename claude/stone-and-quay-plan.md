@@ -320,7 +320,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 ## Part Q: the quay. The riskiest part, so it comes after everything above is published
 
-- [ ] **Q1 · Draw it and see it.**
+- [x] **Q1 (v1.328) · Draw it and see it.**
   - In the Harbour menu, drawn like a pier or breakwall: straight runs along the shore, clicking each corner. The player draws
     the sea edge; **the ground between that edge and the nearest lane, piazza or rising ground is paved** (at most 12 m back:
     approved by Adam, 22 Dec). The preview shows the paved area and the cost, and says why if it is refused.

@@ -44,7 +44,7 @@
   "luxury_stall": 40,
   "second_well": 30
  },
- "price_words": {"about": "Things whose price is not one number: what the Build menu card says instead.", "pier": "wood and stone by its length", "breakwall": "2 stone for every 2.4 m"},
+ "price_words": {"about": "Things whose price is not one number: what the Build menu card says instead.", "pier": "wood and stone by its length", "breakwall": "2 stone for every 2.4 m", "quay": "stone and coin by its size"},
  "refund_share": 0.5,
  "rent": {
   "about": "On every rent day each family pays by its wealth band (richer pays more). every_seconds = seconds in a day at the 'slow' speed (F2: 210, three and a half minutes; it was 30); 'fast' shortens it by the same factor as arrivals; paused stops it. The sun, the clock and the boats follow the same day.",

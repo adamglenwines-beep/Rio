@@ -168,6 +168,18 @@ func _paint_wear() -> void:
 	var hr := float(W.house_reach)
 	for h in plots.houses:
 		_stamp_poly(h.poly, hr, float(W.house), 1.0)
+	for q in field.quays().standing():                       # Q1: a quay is paved too, and its stones have a little earth beside them
+		var g := Geometry2D.offset_polygon(PackedVector2Array(q.poly), 0.35)
+		var poly: PackedVector2Array = g[0] if not g.is_empty() else PackedVector2Array(q.poly)
+		var m := PlotField.map_spot(q.at)
+		if is_inf(m.x):
+			continue
+		var sh: Vector2 = m - (q.at as Vector2)
+		var rq := float(q.far) + 0.5
+		for iz in range(int((m.y - rq - _lo.y) / _cell), int((m.y + rq - _lo.y) / _cell) + 2):
+			for ix in range(int((m.x - rq - _lo.x) / _cell), int((m.x + rq - _lo.x) / _cell) + 2):
+				if Geometry2D.is_point_in_polygon(Vector2((ix + 0.5) * _cell + _lo.x, (iz + 0.5) * _cell + _lo.y) - sh, poly):
+					_stamp(ix, iz, 1.0)
 	# a town's piazza: paved, nothing grows (W1)
 	for s in field.services:
 		if Towns.has_piazza(str(s.kind)):

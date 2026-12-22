@@ -191,6 +191,9 @@ static func update(services: Array, dock_walk: float) -> bool:
 			near = Piers.shapes(L, float(Piers.cfg.course_keep))
 		elif kind == "breakwall" and s.has("pts"):
 			under = Breakwall.shapes(s.pts, 0.5)
+		elif kind == "quay" and s.has("poly"):                  # Q1: none under it, none where boats lie along it
+			under = Quay.parts(s.poly, 0.4)
+			near = Quay.parts(s.poly, float(Piers.cfg.course_keep))
 		elif kind == "slipway":
 			near = [PlotField.service_shape(s, 2.0)]
 		elif kind == "boatyard":                               # S1 (v1.316): the water its boats are launched into and lie on

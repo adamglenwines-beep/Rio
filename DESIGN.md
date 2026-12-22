@@ -219,6 +219,10 @@ A **Manor Lords-style hybrid**:
 - **Flow:** produce on the hills → process in town → trade at the harbour.
 
 ### Harbour
+- **Quay** (v1.328, stone and quay run Q1; approved by Adam 22 Dec 2026). A stone quay is drawn along the water, clicking each corner. The player draws the sea edge; the game paves
+  the ground between that edge and the nearest lane, piazza, building or rising ground, at most 12 m back. Its deck is flat and stands at the height docks, piers and ramps share, so
+  they can start from it. It costs stone and coin by its area; half comes back when it is taken away. Any town may build one. Cliffs, deep water and places with only water behind are
+  refused in words. It never covers a house, an approved plot, a ramp or a pier. Rules `godot/scripts/quay.gd`, numbers `godot/data/quay.json`.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

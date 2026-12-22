@@ -23,7 +23,7 @@ static func fresh() -> void:
 static func signature(tree: SceneTree, services: Array) -> String:
 	var n := 0
 	for s in services:
-		if str(s.kind) in ["pier", "dock", "breakwall"]:
+		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
 			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site")])
 	return "%s/%d/%d/%d" % [SeaRocks.sig(), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
 
@@ -55,6 +55,12 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 		if str(s.kind) == "breakwall" and s.has("pts"):
 			for i in s.pts.size() - 1:
 				_run(d, w, h, o, to_map.call(s.pts[i]), to_map.call(s.pts[i + 1]), float(Breakwall.cfg.width) * 0.5)
+		if str(s.kind) == "quay" and s.has("poly"):              # Q1: along every face that stands in the water
+			for i in s.poly.size():
+				var a: Vector2 = s.poly[i]
+				var b: Vector2 = s.poly[(i + 1) % s.poly.size()]
+				if minf(PlotField.height_raw(a.x, a.y), PlotField.height_raw(b.x, b.y)) < 0.4:
+					_run(d, w, h, o, to_map.call(a), to_map.call(b), 0.1)
 	_img = Image.create_from_data(w, h, false, Image.FORMAT_R8, d)
 	_tex = ImageTexture.create_from_image(_img)
 	return _tex

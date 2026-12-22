@@ -275,6 +275,7 @@
    "dock",
    "pier",
    "breakwall",
+   "quay",
    "slipway",
    "dockhouse",
    "boat_house_tall",
@@ -595,6 +596,21 @@
     0.22
    ],
    "box_name": "dark timber"
+  },
+  "quay": {
+   "drawn": true,
+   "name": "quay",
+   "serves": "flat paved ground along the water; piers and ramps may start from it",
+   "needs_spring": false,
+   "shore": true,
+   "harbour": "quay",
+   "props": [],
+   "box": [
+    0.6,
+    0.58,
+    0.52
+   ],
+   "box_name": "honey stone"
   },
   "breakwall": {
    "drawn": true,

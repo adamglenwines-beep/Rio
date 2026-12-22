@@ -4992,6 +4992,21 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.328 · The quay (stone and quay run, Q1)
+- **New in Build, Harbour: Quay.** Click along the water's edge, corner by corner. Enter or a right-click builds it, Backspace takes a point back, Esc gives up. White shows the paving
+  you would get, with its size and price; red means no, and the line says why.
+- **You draw the sea edge, the game paves the rest:** back to the nearest lane, piazza, building or rising ground, 12 m at most. It goes round houses and approved plots.
+- **How it looks:** one flat deck at the height of docks and piers, cobbles as on the lanes, the run's own stone for the face down to the sea bed, big cap stones along the edge and a wet
+  band at the water. A low stone wall holds back higher ground behind. Waves and foam meet its face. No grass grows through it.
+- **Piers and boat ramps can start from it.** A ramp's top runs straight into the paving. While something stands on it or starts from it, the quay cannot be taken away.
+- **Price (Claude's pick):** 1 stone for every 10 m² and 3 coin for every 10 m². The test quay at Porto Vecchio is 256 m²: 26 stone and 77 coin. Half comes back.
+- **Refused, in words:** cliffs, water over 5 m deep, too far inland, only water behind it, runs under 3 m, over 90 m in all, very sharp corners, and shutting a harbour's way to the sea.
+- **Checked:** a quay with one bend at Porto Vecchio, joined to the piazza's steps, a ramp and a pier; the same to the centimetre after a save and a load; taken away again, the beach is
+  as it was. `tests/quay_test.gd` is new (29 checks). A redraw with a quay standing took about 100 thousandths of a second in the cloud, as without one.
+- **What falls short of picture 6:** the edge is straight runs, not a curve; no coils, crates or posts on it yet (Q2); the boat ramp is still the narrow one with greyer stones, not the
+  broad one in the picture. **People do not use the quay as open ground yet (Q2), and boats do not tie up to it yet (Q3).**
+- Off: Test tools "Quay", or `--noquay` (the tool goes away; quays already built stay). Pictures: `docs/progress/stone-and-quay/Q1-*.jpg`.
+
 ## v1.327 · One harbour master (stone and quay run, M1)
 - **Every boat of a town now gets its place from one set of rules** (`scripts/harbour_master.gd`, numbers in `data/mooring.json`): fishing boats, idle boats, cargo boats,
   outpost boats and boats loading for a new town. The rules (how long the catch takes ashore) and the drawing both ask it, so they cannot disagree. No two places overlap.

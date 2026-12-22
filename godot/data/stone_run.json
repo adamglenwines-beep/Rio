@@ -36,6 +36,12 @@
    "off": "--oldmooring",
    "button": "New mooring",
    "tip": "M1: one harbour master gives every boat its place: gozzi nose in at docks and piers, big boats alongside, then an empty beach, then rows of buoys. Off = v1.326"
+  },
+  "quay": {
+   "on": true,
+   "off": "--noquay",
+   "button": "Quay",
+   "tip": "Q1 to Q3: the Quay tool in Build, Harbour: draw a stone quay along the water. Off = the tool is not there; quays already built stay"
   }
  }
 }
