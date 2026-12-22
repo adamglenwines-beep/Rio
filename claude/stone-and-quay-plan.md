@@ -1,0 +1,237 @@
+# Stone, walking and quay run: the plan and checklist (Adam, 22 Dec 2026)
+
+This file is the whole brief for the run. Every session reads it, does the next unticked chunk, ticks it off here, and
+carries on until every box is ticked or marked. Details marked "Claude's pick" are ones Adam has not checked; list them in
+the handoff. Live when this was written: v1.310. Fetch first and build on the newest `godot-v1`.
+
+**PC only.** No browser version, no web export, no live link (`CLAUDE.md`, "Workflow").
+
+## What Adam wants
+1. The stonework to look like one town built it: walls, lanes, stairs, ramps, breakwall and quay.
+2. **Good pathfinding.** His words: "I want pathfinding to be very important here. People can walk pretty much anywhere in a
+   piazza like real life (except through spaces occupied by markets / wells etc)".
+3. A real stone quay and a real breakwall, in this run.
+4. The wider look of his before and target pictures, including the hillside at Cala del Ceppo.
+
+## The pictures (`docs/mockups/stone-and-quay/`)
+The targets were made by an image generator from his screenshots. Copy the **look**, not the changes of layout: it moved
+steps, changed house colours, added props and garbled the writing.
+
+| File | What to take from it |
+|---|---|
+| `1-adam-notes-corner-BEFORE.jpg` | His notes at Porto Vecchio. 1 lane paving, 2 lane wall, 3 piazza floor, 4 piazza wall. Orange: "Gaps between these stones too wide or bare (it looks like empty space too much)" |
+| `3-corner-target-MAIN.jpg` | **The close-up target.** Filled joints, flat caps, one wall round the corner, grass at the foot |
+| `2-corner-target-stone-only.jpg` | The same stone, less planting |
+| `4-corner-target-cobbled-lane.jpg` | Only its cobbled lane, sunlit stone and plants along the wall |
+| `5-wide-BEFORE.jpg` | Porto Vecchio now, from his usual height |
+| `6-wide-target-quay-ramp-MAIN.jpg` | **The wide target.** Adam loves the overall look, "including the stone ramp that connected to the rest of the scene and the water over the boat ramp" |
+| `7-cala-stairs-hill-BEFORE.jpg` | Cala del Ceppo now: striped stairs, blurred hill, round green blobs |
+| `8-cala-stairs-hill-target-MAIN.jpg` | **The stairs, hill and plaster target** |
+
+## What Adam decided (22 Dec)
+- Lanes: cobbles, smaller and plainer than the piazza's slabs, in the same colours. The 3rd and 4th pictures were weighed in
+  chat and cobbles were Claude's advice; he said to add all of it.
+- Breakwall: **rough boulders on the sea side, a flat-topped stone wall on the harbour side.**
+- A ramp joins up **only when the player places it against a piazza or a road.** Piazzas have no set place for one.
+- **People and mules really use the join**; it is not for looks only.
+- Piazzas, quays and ramp landings are **one kind of open ground**, with the six rules in chunk W1. He said yes to each.
+- Quay: **a paved shore.** The player draws the sea edge and the ground behind is paved back to the lane or piazza. In this
+  first version people walk on it, boats tie up to it, and the dockhouse can stand on it.
+- From before and still true: a quay is open to any town that can pay for it; boats never pass through a pier or wall.
+- This lifts his 21 Dec hold on putting the new stones on lanes. **House bases and terrace walls are still on hold.**
+
+## Rules for the run
+- As in `claude/real-carrying-plan.md`, "Rules for the run" and "Running unattended", and `claude/live-goods-plan.md`,
+  "Running unattended". Read `CLAUDE.md`, `godot/README.md`, `claude/engine-facts.md`, `claude/speed-review.md` and the newest
+  handoff first. Ignore any browser steps in them.
+- **Read this file again after every chunk** (fetch `godot-v1` first). Adam may add to it.
+- Adam is asleep. Do not stop to ask. Take the most sensible reading, note it as a "Claude's pick", and go on. Three real
+  tries a chunk; then keep the part that works, mark the line `[part: why]` or `[skipped: why]`, and go on.
+- Each finished chunk is its own published version. Nothing half done on `godot-v1` or `main`. Never force-push.
+- Adam watches usage. Small checks for small chunks: pictures and the tests the chunk touches. The full sweep is chunk Z1.
+- Every number goes in data under `godot/data/`, with an "about" line in plain words.
+- **Real pictures from the game, PC renderer**, before and after, from the same places as his own pictures: the Porto Vecchio
+  corner, the wide view, and the Cala stairs. Take them **in full daylight as well**: his Porto Vecchio pictures are in shade.
+  Keep them in `docs/progress/stone-and-quay/`. Put each beside its target and say plainly what still falls short.
+- Every random choice is seeded from the place, never the clock: the same after a redraw, a save and a load.
+- **Speed.** Adam's PC is a GTX 1050 Ti with an i7-3770 and big towns are already slow at times. Time a big town before S1
+  and after every chunk, old and new taking turns. If a chunk costs over about 5% of a frame in the wide view, or lengthens a
+  whole-town redraw by over about 5%, make it cheaper before going on. Never report cloud times as his.
+- Old saves do not matter.
+
+## Switches
+Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
+- "New stonework" (S1 to S4 and the ramp's look), `--oldstone`
+- "Open ground walking" (W1, W2), `--oldwalk`
+- "Quay" (all Q chunks), `--noquay`
+- "New hillside and plaster" (L chunks), `--oldhill`
+
+## Where things are (read from the code at v1.310; check, do not trust)
+- `scripts/stone_wall.gd`, `shaders/stone_wall.gdshader`, `data/piazza_look.json` `wall`: the separate-stone walls. `gap` is
+  0.012 m, so the holes Adam sees come from the stones' rounded corners, uneven `proud`, and a dark `backing` set behind them.
+  **`"shadows": false`: the stones cast no shadow.**
+- `scripts/plot_field.gd`:
+  - `_draw_lanes`: lanes. Stepped pieces are flat quads, each tread `tread_col.darkened(0.05 * (i % 3))`. **That is the cause of
+    the stripes on the stairs.** The side wall is one flat `rubble` quad, the edge band a flat pale `stone` quad. Paving is
+    `cobble_warm`, or `lane_N` by the level of the houses along it (`play.json` `lane_surface`).
+  - `_draw_steps`: doorsteps, **not** lane stairs. (The v1.293 note in `PROGRESS.md` names the wrong function.)
+  - `_draw_pad`: the piazza. `_draw_harbour`: docks, piers, ramps. `_ramp_stone`: the ramp's sides and its landing (back up to
+    8 m to where the ground meets it, else steps down). `_draw_breakwall`: plain grey boxes.
+- The ramp landing uses `mats["cobble"]` (`main.gd`, calm colour 0.45, 0.42, 0.38), which turns blue-purple in shade.
+- `scripts/breakwall.gd`, `data/breakwall.json`, `scripts/calm.gd`: placing, cost and calm water. These work.
+- `scripts/households.gd`: `set_lanes`, `hooks`, `tree_from`: the lane network and reach. **A piazza is 17 points, its middle
+  and 16 round the edge**, and the middle is the well. `scripts/movers.gd` `route` returns the way; `scripts/movers_view.gd`
+  `_room` keeps walkers off house walls. Nothing was found that steers them round a well or a stall.
+- `data/kit_dock.json`: quay wall 2.4 m (three variants), quay corner, quay steps, slipway. `main.gd` about line 6086 shows the
+  quay pieces being placed in the old test scene.
+- `scripts/ground_cover.gd` (tufts, weeds, scrub domes, bushes), `data/ground.json`, `shaders/field.gdshader`: the hillside.
+- `shaders/plaster*.gdshader`: plaster.
+
+---
+
+## Part S: stone
+
+- [ ] **S1 · The piazza wall, and three faults.**
+  - **Gaps.** Bring the backing forward to just behind the stone faces and make it look like sandy mortar and earth, a little
+    uneven, not one dark colour. Fit stones closer. Put small wedge stones in the holes where corners meet. Vary stone sizes a
+    little more. Reduce how far stones stick out. **Keep thin dark joints**, or the wall goes flat again.
+  - **Shadows.** Turn the stones' shadows on near the camera and measure. If too dear, darken the joints in the shader instead.
+  - **Caps.** Flat, fairly level, slight overhang, never overlapping like roof tiles. Give the sloping caps beside the piazza
+    steps a second try.
+  - **White slabs.** Plain white slabs lie by the lane wall and under a stall post in picture 1. Find what they are (perhaps an
+    unfinished prop, a missing material, or a leftover piece) and fix the cause, not the one place.
+  - **Blue cobbles.** The ramp landings and some paving look blue-purple in shade. Bring them to the town's stone colour.
+  - *Done when* the corner view beside picture 3 shows no hole that reads as empty space, in sun and in shade.
+
+- [ ] **S2 · Lanes.**
+  - Lane side walls and edge bands become the S1 wall with the S1 caps. Where a lane wall meets a piazza wall, **the stones carry
+    on round the corner**, with no straight seam.
+  - Lane paving: small worn cobbles with earth and grit in the joints, in the piazza's colours. Keep the rule that a lane starts
+    rough and gets better as its houses rise. No white kerbs. Aprons beside lanes follow, as they do now.
+  - Dirt, small weeds and a few loose stones at the foot of lane walls and piazza walls.
+  - The piazza floor must read as slabs from his usual height (picture 5): stronger colour differences between stones, kept with
+    distance, with no pattern to find.
+  - Lanes are long. Separate stones only near the camera; past that a flat wall whose colour and size of stone match.
+  - *Done when* the corner and wide views stand beside pictures 3 and 6, and a big town's frame and redraw times are given.
+
+- [ ] **S3 · Lane stairs** (pictures 7 and 8).
+  - Remove the stripes. Each step is a row of worn, separate stone blocks: slightly uneven front edges, lengths and heights,
+    dark joints, soft worn corners. Colour varies from stone to stone, never by every third step.
+  - Low stone edging or side walls where the ground falls away; grass and dirt creeping in at the sides.
+  - On a bend the blocks fan out, with no thin wedges or gaps. Stairs meet lanes and piazzas cleanly.
+  - People still walk at the right height, and carts still may not use stairs.
+  - *Done when* the Cala view stands beside picture 8, with a villager on the stairs, plus one straight and one curved flight.
+
+- [ ] **S4 · The breakwall.**
+  - Sea side: piled, weathered boulders of mixed sizes (the kit's sea boulders), going down under the water. Harbour side: an
+    upright wall of S1 stones. Top: flat stone paving with caps. The outer end is rounded off with boulders.
+  - Bends, joins and the shore end have no gaps. Wet and darker near the waterline. The foam already forms round breakwalls; keep
+    it. Placing, cost and calm water do not change. No boulder may block water the rules call open.
+  - *Done when* it is shown from the harbour, the sea and the wide view, with one bend.
+
+## Part W: walking
+
+- [ ] **W1 · Open ground.** Adam's six rules, all agreed:
+  1. Piazzas, quays and ramp landings are one kind of open ground.
+  2. People cross it in any direction, by the shortest clear way.
+  3. Wells, stalls, buildings, large props and beached boats are blocked, with a little space round them.
+  4. When something is added or removed, the ways round it are worked out again.
+  5. Lanes join the open ground wherever they touch it, so boat to ramp to piazza to lane is one smooth walk.
+  6. Mules use it too, and carts, but not where there are steps.
+  - Build it as one thing any paved shape can use (an outline, a height, blocked shapes), so W2 and Q2 only add shapes to it.
+    Claude's pick: join up the corners of the blocked shapes and the points where lanes enter, and search that. It is exact and
+    small. A fine grid is the fall-back.
+  - **Keep the rules and the picture the same**: what a trip counts is what is walked on screen (as the real carrying run did).
+    Do not build a second network beside the lanes' one. Keep the kept answers (`_kept`, `_graphs`) working.
+  - Ways are smooth, with no sharp zigzag, and people spread out a little instead of sharing one line.
+  - A stall may never seal off a door, the well or a lane. If a place is walled in, fall back to the old way and log it.
+  - People passing through each other is **not** part of this run.
+  - *Done when* a test puts a well, eight stalls and a building on a piazza and walks 200 trips between edges, doors, stalls
+    and the well: none enters a blocked shape, none fails, and none is more than 10% longer than the shortest clear way. Also:
+    remove a stall mid-game and ways change; a top-down picture with the walks drawn on it; how many houses' reach changed;
+    redraw and end-of-day times in a big town, old and new.
+
+- [ ] **W2 · Ramps that join** a piazza or a road.
+  - If a ramp's top is within about 4 m of a piazza wall or a lane's edge (one number in data), a stone landing joins them. Side
+    walls in S1 stone, a cobbled top, steps where the heights differ. Further away it stays a plain cobbled ramp with stone edges.
+  - The landing opens the wall's caps where it meets a piazza. It is redrawn when the piazza is enlarged, raised or lowered, and
+    when a lane is added, moved or removed.
+  - Ramp, landing and what it joins look built as one piece (picture 6). Timber runners stay.
+  - People and mules use the join through W1's open ground, round a beached boat. A fisher's walk takes it if it is shorter.
+  - While placing a ramp, show whether it will join.
+  - *Done when* pictures show Porto Vecchio's right-hand ramp joined to its piazza, a ramp joined to a lane and one joined to
+    nothing, and a fisher is followed from boat to stall over the join.
+
+## Part L: hillside and plaster (pictures 7 and 8)
+These are Claude's reading of Adam's newest pictures. Try each once, show it, and list it for his verdict.
+
+- [ ] **L1 · The hill.**
+  - The ground reads as blurred paint. Add real dry grass in clumps near the camera, thinning with distance into a ground colour
+    that matches it, so there is no visible line where grass stops.
+  - Replace the round green blobs with low, spiky, grey-green shrubs, and add half-buried pale stones.
+  - Bare earth and small stones along the edges of paths and stairs, fading into grass.
+  - Grass is the likeliest thing here to slow the PC. Give it a density number and a distance number, and follow the Picture
+    setting (`quality.json`): less on "smooth", least on "smoothest".
+  - *Done when* the Cala view stands beside picture 8, and frame times are given with grass on and off.
+
+- [ ] **L2 · Weathered plaster**, chapel first.
+  - The chapel's walls are clean and flat. Add soft stains under the eaves, grime at the foot, faint patches and small areas where
+    stone shows through with a soft broken edge.
+  - The brown patches of missing plaster on houses look like stickers. Give them a broken edge, a little depth and paler plaster
+    round them. Keep the rule tying wear to wealth. **Do not change house colours or models.**
+  - *Done when* the chapel and one poor, one middle and one rich house are shown before and after.
+
+## Part Q: the quay. The riskiest part, so it comes after everything above is published
+
+- [ ] **Q1 · Draw it and see it.**
+  - In the Harbour menu, drawn like a pier or breakwall: straight runs along the shore, clicking each corner. The player draws
+    the sea edge; **the ground between that edge and the nearest lane, piazza or rising ground is paved** (Claude's pick: at most
+    12 m back). The preview shows the paved area and the cost, and says why if it is refused.
+  - A flat deck at one height above the water. Face: the kit's quay wall pieces, or S1 stone if it matches better, down to the sea
+    bed. Caps along the edge. Cobbles as on the lanes. Where the ground behind is higher, a retaining wall in S1 stone.
+  - Start with simple shores: fairly straight and not steep. Refuse cliffs politely.
+  - It must not cover ramps, piers, houses or approved plots; it stops cleanly beside them. Ramps and piers may start from it.
+  - Costs stone and coin by its area (Claude's pick; list the numbers). Any town may build one. It can be removed.
+  - Foam and waves meet its face properly. No sea shows through the paving, and no grass pokes up through it.
+  - *Done when* a quay at Porto Vecchio joins its lane, piazza and ramp and stands beside picture 6, with one bend, and it is the
+    same after a save and a load.
+
+- [ ] **Q2 · Walk on it.** The quay is open ground (W1). Lanes, piazzas, ramps and piers that touch it join it, with steps where
+  heights differ. Bollards, crates and boats on it are blocked shapes.
+  - *Done when* a carrier is followed from boat to quay to piazza to house, and W1's test passes on a quay.
+
+- [ ] **Q3 · Boats and the dockhouse.**
+  - Boats tie up alongside its sea edge. Berths by its length, with the water depth rule and spacing piers use, and the calm water
+    rule. They never pass through it, and sail round it.
+  - The dockhouse may stand on it, as it may on a pier, and is the harbour's fixed point there.
+  - *Done when* a gozzo, a tartana and a leudo each berth where the depth allows and are refused where it does not; a route runs
+    ten days to a dockhouse on a quay; and no boat crosses a quay, pier or breakwall.
+
+## Part R: water
+
+- [ ] **R1 · Water washing over the ramps** (picture 6). A thin sheet slides up the ramp and drains back with the waves, leaving
+  dark, wet stone that dries. A little foam at its front edge. Use the sea's own wave clock (`sea_wash.gd`). Not water curling
+  round each timber. Visuals only. Only the ramps: the rest of sea round two is not in this run.
+  - *Done when* a row of frames shows one wave going up and back.
+
+## Part Z: finish
+
+- [ ] **Z1 · Checks and handoff.**
+  - The full rule tests; a late save in real frames (`--playtimes`); every switch on and off, taking turns.
+  - `claude/handoff-<date>-stone-and-quay-run.md`: what was done, what got worse, Claude's picks, what to look at on his PC and
+    where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.
+
+## The order, and what to do if time runs out
+S1, S2, S3, S4, W1, W2, L1, L2, Q1, Q2, Q3, R1, Z1. If the night ends early, write a short handoff at the last published chunk;
+the next session goes on from the first unticked box. If W1 fails, W2 is drawn for looks only and Q2 waits. If Q1 fails after
+three tries, leave its switch **off**, say so, and do R1.
+
+## Honest limits (Claude, 22 Dec)
+- S1 to W2 is a fair goal for one night. The rest probably needs a second.
+- Stone: about 75 to 80% of the targets from the usual height, less close up. Ramp joins: about 70%. Quay after one try: about
+  60%, in simple places only. Hillside: about 60%, as thick grass is dear on his graphics card.
+- The targets have painted light the game cannot fully match.
+
+## Not in this run
+Cliff rock and terraces (in picture 8, but a large job), house bases, terrace walls, house models and colours, people stepping
+aside for each other, new coasts, and the rest of the sea rounds.
