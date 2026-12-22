@@ -50,6 +50,9 @@ when a design decision changes.
   "Earlier runs" section (or to `docs/progress-archive/`); don't overwrite them.
 - For visual changes, take before/after screenshots (postcard, aerial, and close-ups
   relevant to the change) and keep comparison images in `docs/progress/`.
+- **Pictures older than 17 Dec 2026 were cleared out on 23 Dec 2026 (Adam agreed), and so was `godot-web/`.** Links to them in
+  older notes no longer open. They are all still in the history: `git show 6dd4de9:<path>`. Do not put `godot-web/` back.
+  `godot/screenshots/` has a `.gdignore`, so Godot skips that folder: keep it, and commit no `.import` files there.
 - At the end of a round, report what got worse and what you'd tune next.
 - The user is not a professional developer: explain clearly, and ask before acting when
   a request is phrased as a question.

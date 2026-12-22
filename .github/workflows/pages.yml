@@ -8,6 +8,7 @@
 name: Publish website
 
 # 22 Dec 2026: the game is PC only (Adam), so this no longer runs on every push. It can still be started by hand.
+# 23 Dec 2026: godot-web/ was taken out of the repo (last in commit 6dd4de9), so starting this by hand now fails. The site stays as it was.
 on:
   workflow_dispatch:
 

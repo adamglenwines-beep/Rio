@@ -7,6 +7,12 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Repo tidy-up, 23 Dec 2026 (no change to the game, still v1.336)
+Adam agreed to it once the stone and quay run had finished. Taken out: the frozen browser build (`godot-web/`), pictures in
+`docs/progress/` and `godot/screenshots/` from before 17 Dec, and Godot's `.import` files for the screenshots. Kept: newer pictures,
+Adam's own sketches, target comparisons, island maps, every picture that a plan, a handoff or a kit note points to, and all reports and figures.
+`godot/screenshots/.gdignore` stops Godot processing that folder. Everything removed can be read from commit `6dd4de9`.
+
 ## Run: stone and quay, v1.313 on (overnight, 22 to 23 Dec 2026)
 Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per version in `godot/README.md`.
 - **F1, v1.313:** the hole in the sea follows each hull's own slices. Both causes in the plan were right (the tartana's scale, the flare).
