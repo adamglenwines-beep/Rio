@@ -2,9 +2,10 @@ import numpy as np,cv2,sys,os
 OUT='/home/claude/t/kit/people/';os.makedirs(OUT,exist_ok=True)
 def g(v): return np.stack([v[...,0],v[...,2],-v[...,1]],-1)
 for k in(sys.argv[1:] or ('man','woman')):
-    D=np.load(k+'_frames.npz');X=g(D['X']-[0,-.2*(k=='mule'),0]);n=len(X);o=open(f'{OUT}{k}.bin','wb')
+    D=np.load(k+'_frames.npz');sh=float(D['shift']) if 'shift' in D else(-.2 if k=='mule' else 0.);sq=(lambda a:a) if 'closed' in D else(lambda a:np.concatenate([a[:-1],a[:1],a[-1:]]));X=g(sq(D['X'])-[0,sh,0]);n=len(X);o=open(f'{OUT}{k}.bin','wb')
     np.array([n,2],np.int32).tofile(o);np.array([D['stride']],np.float32).tofile(o)
-    for T,TU,TP,N in((D['T'],D['TU'],D['TP'],D['N']),(D['FT'],D['FU'],D['FP'],D['FN'])):
+    FN_=sq(D['FN']);NN_=sq(D['N'])
+    for T,TU,TP,N in((D['T'],D['TU'],D['TP'],NN_),(D['FT'],D['FU'],D['FP'],FN_)):
         N=g(N);c=np.c_[T.reshape(-1),np.round(TU.reshape(-1,2)*8192),np.repeat(TP,3)].astype(np.int64)
         u,first,inv=np.unique(c,axis=0,return_index=True,return_inverse=True);inv=inv.reshape(-1,3)[:,::-1]   # Godot's front is clockwise
         vid=u[:,0];uv=TU.reshape(-1,2)[first].copy();uv[:,1]=1-uv[:,1];part=u[:,3]

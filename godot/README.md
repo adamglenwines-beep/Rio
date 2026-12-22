@@ -1179,6 +1179,17 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.338 · The new carts
+- **New mule carts**, in place of the angular ones, at the same size: grey weathered planks with curved sides, spoked wheels with iron tyres, tool box and
+  chain, and the new mule in a collar and harness. The wheels turn with the ground (a third of a turn a stride).
+- **Three kinds from one model**, picked at random: open with sacks and lemons, open with barrels and crates, and covered with patched canvas. What a
+  cart does not have is folded away in `shaders/cart.gdshader`. The load shown is not yet what the rules say it carries.
+- 13,266 triangles near (all three kinds together), 3,163 far (the old one had 1,314). `kit/people/cart.res`, `cart_c/_n.webp` (3072 wide). `--oldmule` brings
+  the old mule and cart back.
+- **Checked** in the PC renderer in a small scene (walking, standing, near and light versions), and in the game on Porto Vecchio's piazza with the simpler renderer
+  only: the cloud machine ran out of memory with the full one. **Not timed** on a late save, and not looked at on a slope.
+- How they were made: `tools/kit/people/new/README.md`. Picture: `docs/progress/people/v1338-carts.jpg`.
+
 ## v1.337 · The new mules
 - **New mules**, in place of the angular ones: a modelled animal with a painted coat, upright mane, harness, saddle cloth, canvas bags, a
   roll on top and a lead rope. Four coats and four canvases. A four-beat walk in 16 moments, blended as the people's is.

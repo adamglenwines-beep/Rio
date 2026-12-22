@@ -28,8 +28,10 @@ func _initialize() -> void:
 			for p in part:
 				uv2.append(Vector2(p, 0))
 			var frames := []
-			for i in n:
-				var j := i if i == n - 1 else (i + 1) % (n - 1)
+			for i in n:                                        # the walk, the moment that closes it (only aimed at), standing
+				if i == n - 2:
+					continue
+				var j := i if i == n - 1 else i + 1
 				var A := []
 				A.resize(Mesh.ARRAY_MAX)
 				A[Mesh.ARRAY_VERTEX] = pos[i]

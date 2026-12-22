@@ -7,6 +7,10 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## New carts, v1.338 (23 Dec 2026, from a chat)
+Adam's picture of a covered wagon was for inspiration, not a target: "keep closer to current cart size". He liked it without the cover and asked for both, so carts
+are open or covered. Next to look at: time it on the late save, a cart on a slope, and matching the load to the goods.
+
 ## New mules, v1.337 (23 Dec 2026, from a chat)
 Adam sent a pack donkey picture as the target. Modelled, simulated and baked in the chat, then put straight in, as the stone and quay run
 had finished. He looked at the head (muzzle a little long) and chose to leave it. A cart of the same standard is next.
