@@ -4961,6 +4961,21 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.306 · Ten new goods and harbour models (22 Dec 2026)
+- Adam approved these ten Opus 5.6 models. They replace the old ones under the same names, versions and nodes: sack pile,
+  barrel, crate, lemon basket, amphora, stone bollard, net heap, rope coil, stone bench, bread display.
+- Picture textures, kept through `textured_slots` in `kit_props.json`, `kit_goods.json` and `kit_market.json`. No script change
+  but the version label.
+- Triangles, old to new (fullest version): sack pile 6,288 to 11,544; barrel 5,212 to 1,102; crate 576 to 728; lemon basket 5,268
+  to 2,646; amphora 748 to 912; bollard 938 to 1,426; net heap 1,640 to 2,728; rope coil 1,676 to 1,732; bench 276 to 476;
+  bread 4,812 to 3,872.
+- **`index.pck` went from 97.1 to 102.8 MB; the limit is 104.9.** Room must be made before the next textured pack goes in.
+- Checked: pictures in the test scene; an 8-day fresh start gives the same results line for line as v1.305 (8 days is too short to
+  reach its goals, so it prints FAIL in both). Speed was not timed.
+- The barrel group, crate stack and amphora group are still the old plain kind, so they look different beside the new ones.
+- **Do not re-run** the old scripts for these ten. The new ones are in `tools/kit/props/textured_goods/`.
+- Pictures: `docs/progress/new-props/`.
+
 ## v1.305 · New sack, fish crate and stone trough (22 Dec 2026)
 - Adam chose the Opus 5.6 versions after comparing them with Opus 5.5's and Fable 5.2's. They replace the old models under
   the same names, so everywhere that shows a sack, a fish crate or a trough (carriers, boats, houses, stalls) has the new one.

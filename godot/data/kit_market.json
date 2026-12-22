@@ -596,30 +596,29 @@
    },
    "display_bread": {
     "file": "kit/props/market/display_bread.glb",
-    "description": "Table display: bread board with round loaves, long loaves and a basket of rolls. Fill0-2.",
+    "description": "Slashed loaves on a board with a basket of rolls; Fill0 to Fill2 (picture textures, v1.306).",
     "slots": [
-     "Wood",
-     "Wicker",
-     "Bread"
+     "BreadBoard",
+     "BreadCrust"
     ],
     "size_m": {
-     "w": 0.93,
-     "d": 0.66,
-     "h": 0.21,
+     "w": 0.86,
+     "d": 0.61,
+     "h": 0.15,
      "min_z": 0.0
     },
-    "tris": 11080,
-    "tris_unique": 7096,
+    "tris": 7292,
+    "tris_unique": 6380,
     "ao_baked": true,
     "variants": {
      "Fill0": {
       "size_m": {
-       "w": 0.93,
-       "d": 0.66,
-       "h": 0.17,
+       "w": 0.86,
+       "d": 0.61,
+       "h": 0.14,
        "min_z": 0.0
       },
-      "tris": 2568,
+      "tris": 1228,
       "children": [
        "Fill0_base",
        "Fill0_goods"
@@ -627,12 +626,12 @@
      },
      "Fill1": {
       "size_m": {
-       "w": 0.93,
-       "d": 0.66,
-       "h": 0.17,
+       "w": 0.86,
+       "d": 0.61,
+       "h": 0.14,
        "min_z": 0.0
       },
-      "tris": 3700,
+      "tris": 2192,
       "children": [
        "Fill1_base",
        "Fill1_goods"
@@ -640,12 +639,12 @@
      },
      "Fill2": {
       "size_m": {
-       "w": 0.93,
-       "d": 0.66,
-       "h": 0.21,
+       "w": 0.86,
+       "d": 0.61,
+       "h": 0.15,
        "min_z": 0.0
       },
-      "tris": 4812,
+      "tris": 3872,
       "children": [
        "Fill2_base",
        "Fill2_goods"
@@ -939,5 +938,9 @@
    "basket_stack",
    "hawker_cart"
   ]
- }
+ },
+ "textured_slots": [
+  "BreadBoard",
+  "BreadCrust"
+ ]
 }

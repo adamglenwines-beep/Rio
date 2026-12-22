@@ -262,19 +262,19 @@
   "goods": {
    "amphora": {
     "file": "kit/props/goods/amphora.glb",
-    "description": "Two-handled terracotta amphora, 0.73 m, flat foot so it stands.",
+    "description": "Clay amphora with throwing rings, salt stains and a stopper (picture textures, v1.306).",
     "slots": [
-     "Terracotta"
+     "AmphoraClay"
     ],
     "size_m": {
      "w": 0.41,
-     "d": 0.4,
-     "h": 0.73,
+     "d": 0.39,
+     "h": 0.72,
      "min_z": 0.0
     },
-    "tris": 748,
-    "tris_unique": 748,
-    "ao_baked": true,
+    "tris": 912,
+    "tris_unique": 912,
+    "ao_baked": false,
     "node": "Amphora"
    },
    "amphora_group": {
@@ -980,5 +980,8 @@
     "node": "OliveMill"
    }
   }
- }
+ },
+ "textured_slots": [
+  "AmphoraClay"
+ ]
 }

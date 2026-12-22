@@ -24,6 +24,9 @@ KIT_BACKFACE=1 python3 ... --render DIR                  # debug render: back fa
 **Since v1.305, do not rebuild `sack`, `fish_crate` or `trough` with these scripts.** Those three were replaced by newer
 textured models; re-running would write the old ones back over them (use `--only` to build other pieces).
 
+**Since v1.306 the same goes for** `sack_pile`, `barrel`, `crate`, `lemon_basket`, `amphora`, `bollard_stone`, `net_heap`, `rope_coil`,
+`bench_stone` and `display_bread`. The scripts for the new versions are in `textured_goods/`.
+
 | File | What it does |
 |---|---|
 | `common.py` | Shared helpers: mesh building (boxes, rough stones, lathes, sweeps), material slots, the AO bake, export, the manifest, contact-sheet rendering |

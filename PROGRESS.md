@@ -4964,3 +4964,7 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.305 · New sack, fish crate and trough (chat session, 22 Dec 2026)
 - Adam picked the Opus 5.6 models; swapped in under the old names, textures kept through `textured_slots`. Checked with
   before/after pictures and an 8-day fresh start (no script errors, records add up; too short to reach the test's goals, and the full run was not done). Details in godot/README.md.
+
+### v1.306 · Ten new goods and harbour models (chat session, 22 Dec 2026)
+- Ten more Opus 5.6 models swapped in under the old names. Same fresh-start results as v1.305. Details in godot/README.md.
+- `index.pck` is 102.8 MB of the 104.9 allowed: the next textured pack needs room made first.
