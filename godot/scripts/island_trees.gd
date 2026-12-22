@@ -36,6 +36,14 @@ static func new_used() -> bool:
 	return bool(cfg().get("new_on", false)) and not OS.get_cmdline_user_args().has("--nonewtrees")
 
 
+static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial:
+	var out := ShaderMaterial.new()
+	out.shader = load("res://kit/props/trees_lemon2/lemon_leaves.gdshader")
+	out.set_shader_parameter("tex", m.albedo_texture)
+	out.set_shader_parameter("cut", cut)
+	return out
+
+
 static func meshes(kind: String) -> Dictionary:
 	if not _meshes.has(kind):
 		var file := str(cfg().get("files", {}).get(kind, "kit/props/trees/%s.gltf" % kind))   # T2: the new trees have their own folder
@@ -43,6 +51,11 @@ static func meshes(kind: String) -> Dictionary:
 		var out := {}
 		for part in [["Trunk", "trunk"], ["Leaves", "leaves"], ["LeavesFar", "far"]]:
 			var m: Mesh = (root.find_child(part[0], true, false) as MeshInstance3D).mesh
+			if kind == "lemon" and part[0] != "Trunk":            # T1 (v1.332): its leaf cards are stored once and drawn from both sides by their own shader
+				m = m.duplicate()
+				m.surface_set_material(0, _lemon_leaves(m.surface_get_material(0) as BaseMaterial3D, 0.45 if part[1] == "leaves" else 0.3))
+				out[part[1]] = m
+				continue
 			(m.surface_get_material(0) as BaseMaterial3D).vertex_color_use_as_albedo = true     # the baked shading
 			if part[0] != "Trunk":
 				(m.surface_get_material(0) as BaseMaterial3D).metallic_specular = 0.0     # no shine: lit from behind the camera, the leaves went white

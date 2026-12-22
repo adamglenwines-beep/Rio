@@ -29,6 +29,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **Q2, v1.329:** People walk the quay like a piazza; it joins lanes, piazzas, piers and ramps, with steps where heights differ and a stone alley to a lane close by. Bollards and gear on it are walked round. One catch followed from boat to house.
 - **Q3, v1.330:** Boats tie up at a quay (gozzi nose in, bigger ones alongside, by depth); a dockhouse may stand against it; a quay is a harbour by itself. Ten days of routes, a whole day of every boat. A fault after loading a second game fixed.
 - **R1, v1.331:** The sea washes up boat ramps and drains back on its own clock, with foam at the front and wet stone that dries. The ramp's stones are warmer.
+- **T1, v1.332:** The approved lemon tree is on every lemon terrace; the old one and its scripts' part are gone.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

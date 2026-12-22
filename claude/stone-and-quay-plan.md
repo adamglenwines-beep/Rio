@@ -353,7 +353,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 ## Part T: the new lemon tree (added 22 Dec, 11 pm)
 
-- [ ] **T1 · Swap in the approved lemon tree.** Small and on its own: about one file of code and one of data.
+- [x] **T1 (v1.332) · Swap in the approved lemon tree.** Small and on its own: about one file of code and one of data.
   - Adam approved this lemon tree on 22 Dec. The model is finished: **do not remake or recolour it.**
   - The files are in `godot/kit/props/trees_lemon2/`: `lemon.gltf` with its pictures, and `lemon_leaves.gdshader`. It has the
     same parts (`Trunk`, `Leaves`, `LeavesFar`), size and pivot rules as the old one. Approved look:

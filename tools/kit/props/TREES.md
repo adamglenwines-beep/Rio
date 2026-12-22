@@ -11,6 +11,13 @@ In the game through `godot/scripts/island_trees.gd`; numbers in `godot/data/tree
   `python3 tools/kit/props/trees.py godot/kit/props/trees`
 - Weak: the fig's leaves look flat and star-like; cards seen edge-on are thin streaks; the olive's hollows are small.
 
+## The lemon tree of 22 Dec 2026 (v1.332)
+
+Adam approved a new lemon on 22 Dec 2026: `docs/mockups/lemon-tree/lemon-before-after.jpg`. It is in `godot/kit/props/trees_lemon2/` (Trunk 724
+triangles, Leaves 2,454, LeavesFar 512; 5.4 m tall, 5.5 x 5.0 m wide). It is finished: do not remake or recolour it. Its leaf cards are stored
+once and `lemon_leaves.gdshader` draws both sides, so it needs that shader (`scripts/island_trees.gd`, `meshes()`). The old lemon was deleted and
+taken out of `trees_new.py` and `trees_new_tex.py`, so a rebuild does not bring it back. What is said of the lemon below is about the old one.
+
 ## Three new trees: lemon, date palm, oleander (chunk T1, 16 Dec 2026; not in the game yet)
 
 From Adam's picture `docs/reference/trees-lemon-palm-oleander.png`. Files: `godot/kit/props/trees_new/`, listed in

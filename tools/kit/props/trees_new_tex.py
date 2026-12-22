@@ -1,4 +1,4 @@
-"""Leaf sheets (painted) and bark for the three new trees: lemon, date palm, oleander. From the repo root:
+"""Leaf sheets (painted) and bark for two of the new trees: date palm, oleander (the lemon is in kit/props/trees_lemon2/). From the repo root:
 python3 tools/kit/props/trees_new_tex.py assets/textures godot/kit/props/trees_new
 Same method as trees_tex.py (which makes the five older trees and is not changed by this file): four 512 px cells per
 sheet, each a sprig growing up from the bottom middle. The palm's trunk is drawn here too (old leaf bases in a crosshatch),
@@ -27,34 +27,6 @@ def walk(x,y,a,L,n,r,bend=.12):
     P=[(x,y)];A=[a]
     for i in range(n): a+=r.uniform(-bend,bend); x+=math.sin(a)*L/n; y-=math.cos(a)*L/n; P.append((x,y));A.append(a)
     return P,A
-
-# ---------- lemon: glossy oval leaves, lemons hanging among them (cell 0: three, cell 1: two, cells 2-3: none)
-def lemon_fruit(g,x,y,ang,L,r):
-    W=L*.72; g.save(); g.translate(x,y); g.rotate(ang)
-    g.set_source_rgb(*rgb(92,90,40)); g.set_line_width(3); g.move_to(0,-6); g.line_to(0,4); g.stroke()
-    g.translate(0,4+L/2); g.save(); g.scale(W/2,L/2); g.arc(0,0,1,0,2*math.pi); g.restore()
-    g.move_to(-3,L/2-2); g.line_to(0,L/2+5); g.line_to(3,L/2-2)
-    base=jit(rgb(236,204,46),r,.05); p=cairo.RadialGradient(-W*.22,-L*.18,1,0,0,L*.62)
-    p.add_color_stop_rgb(0,*mix(base,(1,1,.8),.45)); p.add_color_stop_rgb(.45,*base); p.add_color_stop_rgb(1,*mix(base,rgb(120,90,10),.55))
-    g.set_source(p); g.fill_preserve(); g.set_source_rgba(.35,.27,.02,.6); g.set_line_width(1.2); g.stroke(); g.restore()
-def lemon(g,r,fruit):
-    tw=rgb(96,84,58); S=[]; P,A=walk(C/2,C-6,0,430,11,r,.1); S.append((P,A,7))
-    for k in range(2,10):
-        for s in(-1,1):
-            if r.random()<.8: L=(200-14*k)*r.uniform(.75,1.1); S.append((*walk(*P[k],A[k]+s*r.uniform(.6,1.0),L,max(3,int(L/32)),r,.14),4))
-    LV=[]
-    for P,A,w in S:
-        twig(g,P,w,tw)
-        for k in range(1,len(P)):
-            for s in(-1,1): LV.append((r.random(),*P[k],A[k]+s*r.uniform(.5,1.05),r.uniform(56,74)))
-        LV.append((1,*P[-1],A[-1],66))
-    LV.sort(); spots=[S[i][0][len(S[i][0])//2] for i in r.sample(range(1,len(S)),min(fruit,len(S)-1))]
-    for j,(t,x,y,a,L) in enumerate(LV):
-        if spots and j==int(len(LV)*.92):
-            for (fx,fy) in spots: lemon_fruit(g,fx,fy,r.uniform(-.35,.35),r.uniform(72,84),r)
-        c=mix(rgb(20,44,22),rgb(70,110,44),t)
-        if r.random()<.18: c=mix(c,rgb(118,146,60),.5)
-        lance(g,x,y,a,L,L*.5,jit(c,r,.05),mix(c,(1,1,.85),.35),.75)
 
 # ---------- oleander: narrow leaves in threes, pink clusters at the tips (cells 0-1: big cluster, 2: small, 3: none)
 def flower(g,x,y,R,col,r):
@@ -156,9 +128,7 @@ def palm_bark():
     nv=np.dstack([-gx,gy,np.ones_like(gx)]); nv/=np.linalg.norm(nv,axis=2,keepdims=True)
     enc=((nv*.5+.5)*255).clip(0,255); cv2.imwrite(f'{OUT}/palm_bark_n.jpg',enc[...,::-1].astype(np.uint8),[1,92])
 
-sheet('lemon',[lambda g,r:lemon(g,r,4),lambda g,r:lemon(g,r,3),lambda g,r:lemon(g,r,2),lambda g,r:lemon(g,r,0)],100)
 sheet('oleander',[lambda g,r:oleander(g,r,2),lambda g,r:oleander(g,r,2),lambda g,r:oleander(g,r,1),lambda g,r:oleander(g,r,0)],120)
 sheet('palm',[lambda g,r:frond(g,r,False)]*3+[lambda g,r:frond(g,r,True)],140,scale=1.0)
-bark('lemon','Bark002',(84,66,52),(150,124,98),.75,1.0,.5)
 bark('oleander','Bark002',(78,74,62),(146,138,118),.6,1.2,.4)
 palm_bark()

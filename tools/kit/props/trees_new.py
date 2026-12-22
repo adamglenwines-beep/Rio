@@ -1,7 +1,7 @@
 """Three more Mediterranean trees: lemon, Riviera date palm (Phoenix canariensis), oleander. Kept out of the game for now.
 From the repo root:
   python3 tools/kit/props/trees_new_tex.py assets/textures godot/kit/props/trees_new
-  python3 tools/kit/props/trees_new.py godot/kit/props/trees_new [--only lemon,palm]
+  python3 tools/kit/props/trees_new.py godot/kit/props/trees_new [--only palm]
 Same method as trees.py, which this file imports and does not change (the five older trees come out the same).
 Pivot: bottom centre on the ground, metres, +Z up in Blender. Nodes: Trunk, Leaves, LeavesFar. Shading baked in vertex colour.
 The palm's fronds are bent strips with a V across (the leaflets rise from the midrib); its far copy is every frond again,
@@ -80,24 +80,6 @@ class NewTree(T.Tree):
         bpy.ops.export_scene.gltf(filepath=f'{out}/{s.name}.gltf',export_format='GLTF_SEPARATE',export_vertex_color='ACTIVE',export_yup=True,export_image_format='AUTO')
         A=np.vstack([s.W[0],s.L[0]]); d=dict(name=s.name,file=f'kit/props/trees_new/{s.name}.gltf',size_m=[round(float(v),1) for v in (A.max(0)-A.min(0))],triangles=tris,bin_kb=os.path.getsize(f'{out}/{s.name}.bin')//1024); print(d,flush=True); return d
 
-def lemon():
-    """Citrus limon in a garden: a short grey trunk, three or four limbs, a dense round crown about 4.8 m across, fruit among the leaves"""
-    s=NewTree('lemon',21,.5); r=s.r; s.zfork=1.0; s.centre=V(0,0,3.0)
-    s.tube(smooth([(0,0,-.15,.15),(0,0,.3,.12),(.03,0,.7,.115),(.02,0,1.0,.13)],3),8,T.flare(.5,.18,4,.3,.05,r),cap=False)
-    m=T.flare(0,1,1,0,.06,r)
-    for a,R,z in((.3,1.25,2.7),(2.4,1.3,2.6),(4.3,1.2,2.8),(1.4,.4,3.6)):
-        o=V(math.cos(a),math.sin(a),0); s.tube(smooth([(0,0,.85,.1),tuple(o*R*.45+V(0,0,1.6))+(.075,),tuple(o*R+V(0,0,z))+(.045,)],3),6,m)
-    C=[]
-    for i in range(50):
-        z=1-1.75*(i+.5)/50; a=i*2.4; q=math.sqrt(max(0,1-z*z)); f=r.uniform(.88,1.02); C.append(V(q*math.cos(a)*1.95*f,q*math.sin(a)*1.85*f,3.05+z*(1.75 if z>0 else 1.55)*f))
-    for i in range(6): a=i*2.4; C.append(V(.8*math.cos(a),.8*math.sin(a),3.1+r.uniform(-.3,.6)))
-    for i,c in enumerate(C):
-        if c[2]<3.1 and i<50: s.branch_to(c-V(0,0,.1),segs=3,up=.1,n=2)
-    for i,c in enumerate(C):
-        low=np.clip((3.6-c[2])/2,0,1)                                    # more fruit low and outside, as in the picture
-        s.puff2(c,.45,10 if i<50 else 6,.78,[.22+.12*low,.2+.1*low,.3,.28],up=.3,w=1.0,bend=.15,nup=.45,var=.10,warm=.03,inner=.0)
-    return s,dict(k=.6,leaf_lo=.38)
-
 def palm():
     """Phoenix canariensis: a thick trunk about 1 m across, covered in old leaf bases, under a crown of about 56 fronds 3-5 m long"""
     s=NewTree('palm',31,1.0); r=s.r; s.zfork=5.0; top=5.7; s.centre=V(0,0,top+.6)
@@ -140,8 +122,11 @@ def oleander():
         s.puff2(c,.45,12,.86,[.04+.34*hi,.04+.34*hi,.06+.18*hi,.86-.66*hi],up=.55,w=1.0,bend=.2,nup=.5,var=.10,warm=.03,inner=.0)
     return s,dict(k=.6,leaf_lo=.40)
 
-ALL=dict(lemon=lemon,palm=palm,oleander=oleander)
+ALL=dict(palm=palm,oleander=oleander)            # the lemon was taken out on 22 Dec 2026: it is godot/kit/props/trees_lemon2/ now (TREES.md)
 if __name__=='__main__':
     only=sys.argv[sys.argv.index('--only')+1].split(',') if '--only' in sys.argv else list(ALL); L=[]
     for nm in only: t,kw=ALL[nm](); L.append(t.build(sys.argv[1],**kw))
-    if len(only)==len(ALL): json.dump(L,open(os.path.join(sys.argv[1],'..','..','..','data','kit_trees_new.json'),'w'),indent=1)
+    if len(only)==len(ALL):
+        F=os.path.join(sys.argv[1],'..','..','..','data','kit_trees_new.json')
+        keep=[e for e in json.load(open(F)) if e['name'] not in ALL] if os.path.exists(F) else []      # (the lemon's own entry stays)
+        json.dump(keep+L,open(F,'w'),indent=1)

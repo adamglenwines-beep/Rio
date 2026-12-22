@@ -4992,6 +4992,13 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.332 · The new lemon tree (stone and quay run, T1)
+- **The lemon tree Adam approved on 22 December stands on every lemon terrace**, in place of the old one: whole round lemons, darker leaves and a more open crown that shows its limbs.
+- The old lemon is gone: its nine files, and its part of the scripts that make the trees. The other trees, how many there are and where they stand are unchanged (41 lemon trees, as before).
+- It has 3,178 triangles near and 512 far, about as many as the old one, so it costs no more. The model and its colours were not touched.
+- **What falls short:** right up close a lemon has six flat sides. From 60 m its fruit hardly shows, as in the approved picture's far trees.
+- Before and after at 22, 60 and 11 m: `docs/progress/stone-and-quay/T1-lemon-before-after.jpg`. Notes: `tools/kit/props/TREES.md`.
+
 ## v1.331 · The sea washes up the ramps (stone and quay run, R1)
 - **A thin sheet of water slides up each boat ramp and drains back**, with a ragged line of foam at its front. It leaves dark, wet stone that dries over about nine seconds, so the last
   few waves' marks show.

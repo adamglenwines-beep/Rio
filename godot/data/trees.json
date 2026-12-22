@@ -63,12 +63,12 @@
  "new_on": true,
  "files": {
   "about": "T2 (16 Dec): the three trees made in T1 live in their own folder (kit/props/trees_new, listed in kit_trees_new.json). A kind not named here is kit/props/trees/<kind>.gltf.",
-  "lemon": "kit/props/trees_new/lemon.gltf",
+  "lemon": "kit/props/trees_lemon2/lemon.gltf",
   "palm": "kit/props/trees_new/palm.gltf",
   "oleander": "kit/props/trees_new/oleander.gltf"
  },
  "lemons": {
-  "about": "T2 (Claude's pick): lemon trees on every lemon terrace, in place of the stick-and-blob stand-ins: metres apart, nudge, smallest and largest size (1 = the model, 5.9 m tall).",
+  "about": "T2 (Claude's pick): lemon trees on every lemon terrace, in place of the stick-and-blob stand-ins: metres apart, nudge, smallest and largest size (1 = the model, 5.4 m tall).",
   "spacing": 5.0,
   "jitter": 0.7,
   "size": [

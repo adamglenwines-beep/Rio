@@ -1,18 +1,18 @@
 [
  {
   "name": "lemon",
-  "file": "kit/props/trees_new/lemon.gltf",
+  "file": "kit/props/trees_lemon2/lemon.gltf",
   "size_m": [
-   5.6,
-   5.2,
-   5.9
+   5.5,
+   5.0,
+   5.4
   ],
   "triangles": {
-   "Trunk": 1050,
-   "Leaves": 2144,
-   "LeavesFar": 716
+   "Trunk": 724,
+   "Leaves": 2454,
+   "LeavesFar": 512
   },
-  "bin_kb": 275
+  "bin_kb": 158
  },
  {
   "name": "palm",
