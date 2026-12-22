@@ -24,6 +24,8 @@
   {"half": [0.98, 0.5], "props": [["crate_stack", "", 0.0, 0.0, 6]]},
   {"half": [0.75, 0.45], "props": [["lobster_pot", "", -0.4, 0.0, 0], ["lobster_pot", "", 0.28, 0.1, 70]]},
   {"half": [0.6, 0.45], "props": [["barrel", "", 0.0, 0.0, 0], ["rope_coil", "", 0.65, 0.15, 0]]}]},
+ "berths_about": "Q3: boats at it (their spacing is mooring.json's, as at a pier). least = a straight run shorter than this takes no boats. keep = metres from a run's end to the middle of the first gozzo. in = where a catch is handed up, metres in from the edge. front = where goods come and go, metres in from the middle of its longest run. front_clear = no buoys within this of its edge. rope = boats tie to a bollard this near, else to a ring in the edge; rope_up = how high on it. house_every = metres between the places a dockhouse may stand along it.",
+ "berths": {"least": 3.0, "keep": 1.8, "in": 0.9, "front": 2.0, "front_clear": 20.0, "rope": 3.6, "rope_up": 0.42, "house_every": 2.4},
  "words": {
   "first": "Quay: click along the water's edge, where the quay begins.",
   "next": "Click each corner along the water. Enter or a right-click finishes; Backspace takes a point back; Esc gives up.",

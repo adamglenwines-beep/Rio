@@ -225,6 +225,8 @@ A **Manor Lords-style hybrid**:
   refused in words. It never covers a house, an approved plot, a ramp or a pier. Rules `godot/scripts/quay.gd`, numbers `godot/data/quay.json`.
   (v1.329) People cross it in any direction, like a piazza, and it joins the lanes, piazzas, piers and ramps it touches, with steps where heights differ. A lane within 7 m gets a short
   stone way. Bollards and heaps of gear stand on it and are walked round.
+  (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
+  no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

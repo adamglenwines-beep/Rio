@@ -1135,7 +1135,7 @@ static func place_check(kind: String, at: Vector2, springs: Array, services: Arr
 	for s in services:
 		if Towns.is_piazzetta(str(s.kind)) and Trades.sells(kind):   # B2: a stall stands on a piazzetta
 			continue
-		if (s.at as Vector2).distance_to(at) < float(cfg.services.gap):
+		if str(s.kind) != "quay" and (s.at as Vector2).distance_to(at) < float(cfg.services.gap):   # (Q3: a quay is ground to stand on)
 			return {"ok": false, "at": at, "why": "Too close to the %s already there." % cfg.services[s.kind].name}
 	return {"ok": true, "at": at, "why": ""}
 

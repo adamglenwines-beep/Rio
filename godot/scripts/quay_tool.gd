@@ -193,6 +193,8 @@ func words(P: Dictionary) -> String:
 	var c := Quay.cost(float(P.area))
 	if float(P.area) <= 0.0:
 		return why
+	if why == "" and HarbourMaster.on():                         # Q3: how many boats would find room
+		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
 	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
 
 
@@ -219,19 +221,33 @@ func finish() -> bool:
 
 
 ## Build it. Returns why not, or "".
+## Q3: where goods come and go on a quay: a little in from the middle of its longest run, and the way out to sea there.
+static func front(poly: Array, pts: Array) -> Array:
+	var best := -1.0
+	var out := [Vector2.ZERO, Vector2(1, 0)]
+	for L in Quay.runs(poly, pts, 0.0):
+		if float(L.len) > best:
+			best = float(L.len)
+			var m: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * 0.5
+			var back := float(Quay.cfg.berths.front)
+			while back > 0.5 and not Geometry2D.is_point_in_polygon(m - (L.out as Vector2) * (back + 0.8), PackedVector2Array(poly)):
+				back -= 0.25
+			out = [m - (L.out as Vector2) * back, L.out]
+	return out
+
+
 func build(P: Dictionary) -> String:
 	var why := check(P, true)
 	if why != "":
 		return why
 	var tid: int = f.owner_town(P.pts[0], true) if Play.on else 0
 	var c := Quay.cost(float(P.area))
-	var mid := Vector2.ZERO
-	for q in P.poly:
-		mid += q / float(P.poly.size())
+	var fr := front(P.poly, P.pts)
+	var mid: Vector2 = fr[0]
 	var far := 0.0
 	for q in P.poly:
 		far = maxf(far, mid.distance_to(q))
-	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "pts": (P.pts as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
+	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
 	if Play.on:
 		var b := Towns.book(tid)
 		if Origins.on:
@@ -371,6 +387,31 @@ func forget() -> void:
 	_laid = {}
 
 
+## ---- Q3: boats at it
+
+## Its straight runs, as the harbour master reads a pier (HarbourMaster hosts): boats on the sea side only.
+func hosts(s: Dictionary) -> Array:
+	var out := []
+	var R := Quay.runs(s.poly, s.pts, float(Quay.cfg.berths.least))
+	for i in R.size():
+		out.append({"id": "quay@%s:%d" % [str(s.at), i], "town": int(s.get("town", 0)), "line": R[i], "sides": [R[i].side]})
+	return out
+
+
+## The bollards of a quay near a spot, the nearest first within `far`: a place to tie to, or INF.
+func bollard_near(p: Vector2, far: float) -> Vector2:
+	var s := at(p, 0.6)
+	var best := Vector2.INF
+	if s.is_empty():
+		return best
+	for t in things(s):
+		var d := (t.at as Vector2).distance_to(p)
+		if str(t.props[0][0]).begins_with("bollard") and d < far:
+			far = d
+			best = t.at
+	return best
+
+
 ## ---- Q2: walking on it
 
 var _ways := {}                             # quay's spot -> [what it was worked out for, its ways]
@@ -500,9 +541,17 @@ func _find_ways(s: Dictionary) -> Array:
 	for e in doors(s):                                          # (walked as a lane of its own: _hh_lanes)
 		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [e[2].line[0], e[0]], "ys": [y, y]})
 	for o in f.services:                                        # what starts from it
-		if o.has("site") or not (str(o.kind) in ["dock", "pier", "slipway"]) or Quay.away(s.poly, o.at) > 0.8:
+		if o.has("site") or not (str(o.kind) in ["dock", "pier", "slipway", "dockhouse"]) or Quay.away(s.poly, o.at) > 0.8:
 			continue
-		var d: Vector2 = (o.dir as Vector2).normalized()
+		var d: Vector2 = (o.get("dir", Vector2(1, 0)) as Vector2).normalized()
+		if str(o.kind) == "dockhouse":                           # Q3: its landward side stays clear
+			var wide := float(PlotField.dockhouse_size(int(o.get("level", 1)))[0]) * 0.5
+			var side := d.orthogonal()
+			var row := []
+			for k in [-0.8, -0.4, 0.4, 0.8, 0.0]:
+				row.append((o.at as Vector2) - d * 0.9 + side * wide * float(k))
+			out.append({"kind": "dockhouse", "top": o.at, "in": -d, "pts": row, "ys": [y, y, y, y, y]})
+			continue
 		if str(o.kind) == "slipway":
 			out.append({"kind": "ramp", "top": o.at, "in": -d, "pts": [(o.at as Vector2) + d * 0.3, (o.at as Vector2) - d * 0.5, (o.at as Vector2) - d * 1.2], "ys": [y, y, y]})
 			continue

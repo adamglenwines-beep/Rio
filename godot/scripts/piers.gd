@@ -85,6 +85,11 @@ static func back(paid: Dictionary, share: float) -> Dictionary:
 ## `dock_walk` = the fixed dock's walkway length.
 static func line_of(s: Dictionary, dock_walk: float) -> Dictionary:
 	var d: Vector2 = (s.get("dir", Vector2(1, 0)) as Vector2).normalized()
+	if str(s.kind) == "quay":                                 # Q3: from where its goods come and go to its edge
+		var m := 0.0
+		while m < 8.0 and Geometry2D.is_point_in_polygon((s.at as Vector2) + d * (m + 0.1), PackedVector2Array(s.poly)):
+			m += 0.1
+		return {"at": s.at as Vector2, "dir": d, "walk": m, "len": m}
 	var walk := dock_walk if str(s.kind) != "pier" else int(s.get("n", 1)) * unit()
 	return {"at": s.at as Vector2, "dir": d, "walk": walk, "len": walk + head()}
 

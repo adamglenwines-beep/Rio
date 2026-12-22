@@ -157,11 +157,17 @@ func world() -> Dictionary:
 
 ## For the Pier tool: how many gozzi, or how many tartane, would find room at a dock or pier not yet built.
 var _room := ["", ""]
-func room_words(h: Dictionary) -> String:
-	var key := str([(h.line.at as Vector2).snapped(Vector2(0.5, 0.5)), (h.line.dir as Vector2).snapped(Vector2(0.02, 0.02)), h.line.len, version])
+func room_words(hs) -> String:                                # one line, or each run of a quay
+	var all: Array = hs if hs is Array else [hs]
+	var key := str(version)
+	for h in all:
+		key += str([(h.line.at as Vector2).snapped(Vector2(0.5, 0.5)), (h.line.dir as Vector2).snapped(Vector2(0.02, 0.02)), snappedf(h.line.len, 0.5)])
 	if _room[0] != key:
 		var W := {"solids": _solid_things(), "depth": func(p: Vector2) -> float: return -PlotField.height(p.x, p.y)}
-		var n := HarbourMaster.room(h, W, _boat("g", "gozzo", 0, h.line.at, h.line.at), _boat("t", "tartana", 0, h.line.at, h.line.at))
+		var n := [0, 0]
+		for h in all:
+			var r := HarbourMaster.room(h, W, _boat("g", "gozzo", 0, h.line.at, h.line.at), _boat("t", "tartana", 0, h.line.at, h.line.at))
+			n = [n[0] + r[0], n[1] + r[1]]
 		var w: Dictionary = HarbourMaster.cfg.words
 		_room = [key, str(w.room) % n if n[0] + n[1] > 0 else str(w.room_none)]
 	return _room[1]
@@ -171,6 +177,8 @@ func room_words(h: Dictionary) -> String:
 func hosts() -> Array:
 	var out := []
 	for s in f.services:
+		if str(s.kind) == "quay" and s.has("poly") and StoneRun.on("quay"):   # Q3: each straight run of its sea edge
+			out.append_array(f.quays().hosts(s))
 		if str(s.kind) in ["dock", "pier"] and not s.has("site"):
 			out.append({"id": "%s@%s" % [s.kind, str(s.at)], "town": int(s.get("town", 0)), "line": Piers.line_of(s, PlotField.dock_length() - Piers.head()), "sides": [1.0, -1.0]})
 	return out
@@ -214,6 +222,10 @@ func _solid_things() -> Array:
 				out.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) - (L.dir as Vector2) * 7.0, L.at, 5.0, 0.0)))   # the way to it
 			"dockhouse":
 				out.append(HarbourMaster.solid(PlotField.dockhouse_rect(s, 0.4)))
+			"quay":
+				if s.has("poly"):
+					for q in Quay.parts(s.poly):
+						out.append(HarbourMaster.solid(q))
 			"breakwall":
 				if s.has("pts"):
 					for q in Breakwall.shapes(s.pts, 0.6):
@@ -237,7 +249,7 @@ func _solid_things() -> Array:
 func _centres(tid: int) -> Array:
 	var out := []
 	for h in hosts():
-		if int(h.town) == tid:
+		if int(h.town) == tid and not (h.line.has("quay") and not str(h.id).ends_with(":0")):
 			out.append(h.line.at)
 	for s in f.services:
 		if str(s.kind) in ["slipway", "boatyard"] and int(s.get("town", 0)) == tid and not s.has("site"):
@@ -329,6 +341,10 @@ func buoys(tid: int, big: bool) -> Array:
 		var keep := []                                        # kept clear: ahead of each head, and the courses boats sail
 		for o in hosts():
 			var L: Dictionary = o.line
+			if L.has("quay"):                                     # the water in front of a quay, all along it
+				var m: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * float(L.len) * 0.5
+				keep.append(HarbourMaster.solid(HarbourMaster.strip(m, m + (L.out as Vector2) * float(Quay.cfg.berths.front_clear), float(L.len) + 4.0, 0.0)))
+				continue
 			keep.append(HarbourMaster.solid(HarbourMaster.strip((L.at as Vector2) + (L.dir as Vector2) * float(L.len), (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + float(Y.clear_head)), float(Y.head_half) * 2.0, 0.0)))
 		for path in _lanes:
 			var P := PackedVector2Array(path)
@@ -504,6 +520,9 @@ func _round_docks(c: PackedVector2Array, start: int) -> PackedVector2Array:
 				var k := 8.0
 				while k < 45.0:                                 # out past the head, until both halves are clear
 					var w: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) + k)
+					if L.has("quay"):                             # out from whichever end of the run is nearer
+						var e: Vector2 = (L.at as Vector2) + (L.dir as Vector2) * (float(L.len) if c[i].distance_to(L.at) + c[i + 1].distance_to(L.at) > float(L.len) + c[i].distance_to((L.at as Vector2) + (L.dir as Vector2) * float(L.len)) + c[i + 1].distance_to((L.at as Vector2) + (L.dir as Vector2) * float(L.len)) - float(L.len) else 0.0)
+						w = e + (L.out as Vector2) * k
 					if PlotField.height(w.x, w.y) < -0.6 and not decks.any(func(q): return Plots._overlap(HarbourMaster.strip(c[i], w, 3.0, 0.0), q) or Plots._overlap(HarbourMaster.strip(w, c[i + 1], 3.0, 0.0), q)):
 						c.insert(i + 1, w)
 						i += 1
@@ -613,9 +632,15 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 		var y := float(PlotField.harbour_cfg().deck_above_water)
 		for e in sp.tie:
 			var q: Vector2 = (sp.foot as Vector2) + (e[1] as Vector2)
+			var up := 0.12
+			if str(sp.id.host).begins_with("quay"):                # to the nearest bollard, or a ring in the edge
+				var bo: Vector2 = f.quays().bollard_near(q, float(Quay.cfg.berths.rope))
+				if bo != Vector2.INF:
+					q = bo
+					up = float(Quay.cfg.berths.rope_up)
 			var a: Vector3 = e[0]
 			a.y = 0.95 if HarbourMaster.is_big(sp) == false else 1.7
-			_rope(st, a * k, (inv * Vector3(q.x, y + 0.12, q.y)) * k, k)
+			_rope(st, a * k, (inv * Vector3(q.x, y + up, q.y)) * k, k)
 	else:
 		var a := Vector3(0, 0.9 if sp.kind == "gozzo" else 1.6, size_of(sp.kind).x * 0.46)
 		_rope(st, a * k, (inv * Vector3(sp.float.x, 0.1, sp.float.y)) * k, k)

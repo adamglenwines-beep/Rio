@@ -337,7 +337,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   heights differ. Bollards, crates and boats on it are blocked shapes.
   - *Done when* a carrier is followed from boat to quay to piazza to house, and W1's test passes on a quay.
 
-- [ ] **Q3 · Boats and the dockhouse.**
+- [x] **Q3 (v1.330) · Boats and the dockhouse.**
   - Boats tie up at its sea edge through M1: gozzi nose in, bigger boats alongside. Berths by its length, with the water depth rule and spacing piers use, and the calm water
     rule. They never pass through it, and sail round it.
   - The dockhouse may stand on it, as it may on a pier, and is the harbour's fixed point there.

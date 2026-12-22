@@ -33,9 +33,19 @@ static func allot(boats: Array, W: Dictionary, kept := {}) -> Dictionary:
 			var sp := _again(b, kept[b.key], W, taken, out)
 			if not sp.is_empty():
 				_give(out, taken, b, sp)
+	var off := {}                                             # towns where a new big boat found gozzi in all the deep berths
 	for b in boats:
 		if not out.has(b.key):
 			_give(out, taken, b, _first(b, W, taken, out))
+			if is_big(b) and not kept.is_empty() and str(out.get(b.key, {}).get("how", "buoy")) == "buoy":
+				off[int(b.town)] = true
+	if not off.is_empty():                                    # Q3: there the gozzi choose again after it
+		var keep := {}
+		for b in boats:
+			if kept.has(b.key) and not (off.has(int(b.town)) and not is_big(b) and str(kept[b.key].get("how", "")) == "deck"):
+				keep[b.key] = kept[b.key]
+		if keep.size() < kept.size():
+			return allot(boats, W, keep)
 	_ways_out(out, W)
 	return out
 
@@ -141,18 +151,26 @@ static func _on_deck(b: Dictionary, h: Dictionary, W: Dictionary, taken: Array) 
 			t -= float(cfg.big.step)
 	else:                                                     # nose in, from the shore out: the shallow part
 		var every := float(cfg.gozzo.every)
-		var n := int(floor((float(L.len) - float(b.bm) * 0.5 - float(cfg.gozzo.shore_keep)) / every))
+		var keep := float(L.get("keep", cfg.gozzo.shore_keep))  # (a quay has no shallow end to keep off)
+		var n := int(floor((float(L.len) - float(b.bm) * 0.5 - keep) / every))
 		for k in n + 1:
 			for side in h.sides:
-				var sp := _deck_place(b, h, float(side), float(cfg.gozzo.shore_keep) + k * every, W, taken)
+				var sp := _deck_place(b, h, float(side), keep + k * every, W, taken)
 				if not sp.is_empty():
 					return sp
 	return {}
 
 
+## Where a catch is handed up: on a deck's near side, or a step in on a quay.
+static func _land(L: Dictionary, foot: Vector2, p: Vector2, half: float) -> Vector2:
+	return foot - p * float(L["in"]) if L.has("quay") else foot + p * half * 0.6
+
+
 static func _deck_place(b: Dictionary, h: Dictionary, side: float, t: float, W: Dictionary, taken: Array) -> Dictionary:
 	Piers.ready()
 	var L: Dictionary = h.line
+	if L.has("quay") and t > float(L.len):                    # (a kept place on a quay that is shorter now)
+		return {}
 	var d: Vector2 = L.dir
 	var p := Vector2(-d.y, d.x) * side
 	var foot: Vector2 = (L.at as Vector2) + d * t
@@ -172,7 +190,7 @@ static func _deck_place(b: Dictionary, h: Dictionary, side: float, t: float, W: 
 		for go in [d * (float(L.len) - t + ln * 0.5 + 3.0), p * (float(cfg.gozzo.astern) + 7.0)]:   # straight ahead if nothing lies there, else sideways off the deck
 			var lane := strip(at, at + go, bm + 0.5, ln if (go as Vector2).dot(d) < 0.1 else bm)
 			if not _hits(lane, W.solids) and not _on_places(lane, taken, false) and _wet(at, at + go, float(b.need), W):
-				return {"how": "deck", "at": at, "yaw": atan2(d.x, d.y), "poly": hull(at, d, ln, bm), "lane": lane, "way": [at + go], "land": foot + p * half * 0.6, "along": t, "id": id,
+				return {"how": "deck", "at": at, "yaw": atan2(d.x, d.y), "poly": hull(at, d, ln, bm), "lane": lane, "way": [at + go], "land": _land(L, foot, p, half), "along": 0.0 if L.has("quay") else t, "id": id,
 					"tie": [[Vector3(0, 0, ln * 0.40), p * half + d * (ln * 0.46)], [Vector3(0, 0, -ln * 0.40), p * half - d * (ln * 0.46)]], "foot": foot}
 		return {}
 	if t + bm * 0.5 + 0.1 > float(L.walk):                    # beside the wider head
@@ -187,7 +205,7 @@ static func _deck_place(b: Dictionary, h: Dictionary, side: float, t: float, W: 
 	var ln2 := strip(c + p * ln * 0.5, back, bm + 0.4, 0.0)
 	if _hits(ln2, W.solids) or _on_places(ln2, taken, false) or not _wet(c, back, float(cfg.gozzo.lane_depth), W):
 		return {}
-	return {"how": "deck", "at": c, "yaw": atan2(head.x, head.y), "poly": hull(c, head, ln, bm), "lane": ln2, "way": [back], "land": foot + p * half * 0.6, "along": t, "id": id,
+	return {"how": "deck", "at": c, "yaw": atan2(head.x, head.y), "poly": hull(c, head, ln, bm), "lane": ln2, "way": [back], "land": _land(L, foot, p, half), "along": 0.0 if L.has("quay") else t, "id": id,
 		"tie": [[Vector3(0, 0, ln * 0.47), p * (half - 0.1)]], "foot": foot}
 
 
@@ -198,7 +216,7 @@ static func _on_beach(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array)
 	var poly := hull(s.at, d, float(b.ln), float(b.bm), 0.2, float(cfg.beach.side_keep))
 	var lane := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * float(cfg.beach.front), float(b.bm) + 0.4, 0.0)
 	var far := strip((s.at as Vector2) + d * float(b.ln) * 0.5, (s.at as Vector2) + d * (float(cfg.beach.front) + float(cfg.beach.way_out)), float(b.bm) + 0.4, 0.0)   # no buoys straight ahead
-	if _hits(poly, W.solids) or _on_places(poly, taken, true) or _hits(lane, W.solids) or _on_places(far, taken, false):
+	if _hits(poly, W.solids) or _on_places(poly, taken, true) or _hits(lane, W.solids) or _on_places(far, taken, true):   # (v1.330: nor across another's way out: two beached boats sailed into each other)
 		return {}
 	return {"how": "beach", "at": s.at, "yaw": atan2(d.x, d.y), "poly": hull(s.at, d, float(b.ln), float(b.bm)), "lane": far, "way": [], "land": s.at, "along": 0.0,
 		"beach": s, "id": {"how": "beach", "at": s.at}}
@@ -230,8 +248,10 @@ static func _ways_out(out: Dictionary, W: Dictionary) -> void:
 			var from: Vector2 = sp.way[sp.way.size() - 1]
 			for h2 in W.hosts:
 				if str(h2.id) == str(sp.id.host):
-					var d: Vector2 = h2.line.dir
+					var d: Vector2 = h2.line.get("out", h2.line.dir)   # (off a quay: straight out)
 					var rest := float(h2.line.len) + 7.0 - (from - (h2.line.at as Vector2)).dot(d)
+					if h2.line.has("quay"):
+						rest = float(cfg.gozzo.astern)
 					var others := out.values().filter(func(o): return o.key != sp.key)
 					for more in [rest, rest * 0.6]:
 						if rest < 1.0:

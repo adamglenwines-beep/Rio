@@ -4992,6 +4992,23 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.330 · Boats at the quay (stone and quay run, Q3)
+- **Boats tie up at a quay.** Gozzi lie nose in, side by side. Tartane and leudi lie alongside. Each only where the water is deep enough, at the spacing piers use. Ropes go to the nearest
+  bollard. The preview and the quay's panel say how many would find room.
+- **A dockhouse may stand against a quay**, out over the water, as against a pier. It is the harbour's fixed point: goods come and go there.
+- **A quay is a harbour by itself.** A town with no dock or pier uses its quay for routes, for boats to found towns and for outposts. Clicking it opens the dock's pages.
+- **Catches come up on the quay** where the boat lies.
+- **When a new big boat finds gozzi in all the deep berths, the gozzi choose again** after it. Before, it lay on a buoy. This holds at docks and piers too.
+- **Two beached gozzi no longer get places whose ways out cross**: at Porto Vecchio two sailed through each other.
+- **A fault fixed (since v1.323):** after loading a second game, people could for a moment be told their height by the closed game, which filled the log with errors. The older "slot" error at every
+  load came from the same thing. Both are gone: the log of a load, a save and a load again now has none.
+- **Checked:** `tests/quay_berth_test.gd` (new, 56 checks): a gozzo, a tartana and a leudo each berth where the depth allows and are refused where it does not. At Cala, with the old dock taken
+  away and a dockhouse on a 48 m quay, three routes ran ten days; the fourth, a leudo's, was refused because Porto Vecchio has no water that deep. Every boat followed for a whole day: none
+  crossed a quay, pier, breakwall, rock or land. The same after a save and a load.
+- **What falls short:** boats out at sea still pass through each other now and then, about ten moments in a day over all boats. A tight inner corner of a quay takes few boats, as they need room to
+  back out.
+- Numbers in `data/quay.json` (berths) and `data/mooring.json`. Pictures: `docs/progress/stone-and-quay/Q3-*.jpg`.
+
 ## v1.329 · Walking on the quay (stone and quay run, Q2)
 - **People and carriers cross a quay in any direction**, as they do a piazza, by the shortest clear way round what stands on it.
 - **It joins what it touches.** A lane or piazza at its height is walked straight on to. A higher one gets a flight of steps, up to 3 m of it. A piazza's own stairs come down on to the

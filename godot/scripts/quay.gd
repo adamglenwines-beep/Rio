@@ -279,6 +279,24 @@ static func tidy(poly: PackedVector2Array, pts: Array, tol: float) -> PackedVect
 
 
 ## True where a piece of the outline lies on the edge that was drawn.
+## Q3: its straight runs along the sea as lines (as Piers.line_of): boats lie on `side`; "out" = the way to sea.
+static func runs(poly: Array, pts: Array, least: float) -> Array:
+	var out := []
+	var ring := PackedVector2Array(poly)
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var L := a.distance_to(b)
+		if L < maxf(least, 0.1):
+			continue
+		var d := (b - a) / L
+		var side := 1.0
+		if Geometry2D.is_point_in_polygon((a + b) * 0.5 + Vector2(-d.y, d.x) * 0.4, ring):
+			side = -1.0
+		out.append({"at": a, "dir": d, "walk": L, "len": L, "walk_w": 0.0, "head_w": 0.0, "quay": true, "side": side, "out": Vector2(-d.y, d.x) * side, "in": float(cfg.berths["in"]), "keep": float(cfg.berths.keep)})
+	return out
+
+
 static func on_edge(p: Vector2, pts: Array, within := 0.08) -> bool:
 	for i in pts.size() - 1:
 		if Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1]).distance_to(p) < within:
