@@ -214,6 +214,26 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   round each timber. Visuals only. Only the ramps: the rest of sea round two is not in this run.
   - *Done when* a row of frames shows one wave going up and back.
 
+## Part T: the new lemon tree (added 22 Dec, 11 pm)
+
+- [ ] **T1 · Swap in the approved lemon tree.** Small and on its own: about one file of code and one of data.
+  - Adam approved this lemon tree on 22 Dec. The model is finished: **do not remake or recolour it.**
+  - The files are in `godot/kit/props/trees_lemon2/`: `lemon.gltf` with its pictures, and `lemon_leaves.gdshader`. It has the
+    same parts (`Trunk`, `Leaves`, `LeavesFar`), size and pivot rules as the old one. Approved look:
+    `docs/mockups/lemon-tree/lemon-before-after.jpg`.
+  - `data/trees.json`: point `files.lemon` at `kit/props/trees_lemon2/lemon.gltf`. Keep the old lemon's files.
+  - `scripts/island_trees.gd`, `meshes()`: for this lemon only, `Leaves` and `LeavesFar` each get a ShaderMaterial on
+    `lemon_leaves.gdshader`, with `tex` = the imported material's `albedo_texture` and `cut` = 0.45 near, 0.3 far. **This is
+    needed:** each leaf card is stored once and the shader draws both sides, so with the normal material leaves vanish from
+    behind. Skip the BaseMaterial3D leaf settings for it. `Trunk` stays as it is now.
+  - Keep `leaves_lod_bias` 128 and the 45 m near distance, and the committed `.import` settings (mipmaps on, or it glitters).
+  - Update the lemon's entry in `data/kit_trees_new.json`: Trunk 724, Leaves 2,454, LeavesFar 512; 5.5 x 5.0 x 5.4 m.
+  - Switch: Test tools "New lemon tree", on by default, `--oldlemon`. Off = as v1.310.
+  - **Leave the olive, stone pine and fig alone.** New versions were shown to Adam on 22 Dec and he turned them down. Do not
+    change how many trees there are, or where they stand.
+  - *Done when* a lemon terrace is shown before and after in the PC renderer, near and from 60 m, matching the approved picture;
+    the other trees are unchanged; and it is its own published version.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff.**
@@ -222,7 +242,8 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.
 
 ## The order, and what to do if time runs out
-S1, S2, S3, S4, W1, W2, L1, L2, Q1, Q2, Q3, R1, Z1. If the night ends early, write a short handoff at the last published chunk;
+S1, S2, S3, S4, W1, W2, L1, L2, Q1, Q2, Q3, R1, T1, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
+small and needs nothing above it.** Then write a short handoff at the last published chunk;
 the next session goes on from the first unticked box. If W1 fails, W2 is drawn for looks only and Q2 waits. If Q1 fails after
 three tries, leave its switch **off**, say so, and do R1.
 
