@@ -229,6 +229,7 @@ A **Manor Lords-style hybrid**:
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
+- **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

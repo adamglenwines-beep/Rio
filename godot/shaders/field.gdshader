@@ -88,6 +88,9 @@ uniform vec3 terr_grass = vec3(0.34, 0.32, 0.15);
 uniform float terr_share = 0.4;
 uniform float hill_near = 4.2;
 uniform float hill_far = 17.0;
+// C2: the new rock
+#include "res://shaders/cliff_rock.gdshaderinc"
+uniform float cliff_on = 0.0;
 varying vec3 wn;
 varying vec3 wp;
 varying float tilled;     // farm terraces (v1.31): 1 on the level strips
@@ -166,6 +169,7 @@ void fragment() {
 	vec3 own = mix(mix(scrub_mean, dry_mean, w_dry), soil_mean, w_soil);
 	vec3 nh = mix(mix(nh_scrub, nh_dry, w_dry), nh_soil, w_soil);
 	vec2 nm = nh.rg * 2.0 - 1.0;
+	vec3 rock_bend = vec3(0.0);
 	float rock_w = 0.0;         // how much of this spot is cliff rock
 	float ground_w = 1.0;       // how much of this spot is still open ground (not rock, sand or bushes)
 	c *= mix(1.0, 0.72 + 0.56 * smoothstep(0.3, 0.7, texture(noise_tex, wp.xz * 0.028 + vec2(0.2, 0.6)).r), g_patch);   // G1: slow light and dark patches
@@ -208,7 +212,7 @@ void fragment() {
 		lum_c = dot(c, vec3(0.3, 0.55, 0.15));
 		vec3 tg = mix(c * mix(vec3(1.0), rel, contrast), own * rel * (lum_c / lum_own), own_hue);
 		c = mix(c, tg, tex_amount * ground_w * (1.0 - 0.45 * hill_amount * (1.0 - tilled)));
-		float hw = hill_amount * (1.0 - tilled) * (1.0 - worn) * (1.0 - smoothstep(0.13, 0.26, steep)) * smoothstep(0.8, 1.8, wp.y);
+		float hw = hill_amount * (1.0 - tilled) * (1.0 - worn) * (1.0 - (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep))) * smoothstep(0.8, 1.8, wp.y);
 		if (hw > 0.0) {
 			// clumps of dry grass seen from above: light and dark, and each blade a little more straw or more green
 			vec3 hg = texture(hill_tex, wp.xz / hill_near).rgb;
@@ -217,12 +221,15 @@ void fragment() {
 			c *= mix(vec3(1.0), max(0.35, 2.3 * hg.r - 0.15) * mix(vec3(0.90, 1.02, 0.86), vec3(1.10, 1.0, 0.94), smoothstep(0.25, 0.7, hg.b)), hw);
 		}
 		c = mix(c, packed, worn * 0.92);
-		ground_w *= 1.0 - relief * smoothstep(0.13, 0.26, steep);
+		ground_w *= 1.0 - relief * (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep));
 		ground_w *= 1.0 - relief * smoothstep(1.3, 0.4, wp.y);
 		// rock: looked up from the side it faces, so cliff faces are not smeared; uneven beds
 		vec4 rp_mean = textureLod(rock_tex, vec2(0.5), 20.0);
-		rock_w = relief * smoothstep(0.13, 0.26, steep);
-		if (rock_w > 0.0) {
+		rock_w = relief * (cliff_on > 0.5 ? smoothstep(0.17, 0.32, steep + (n2 - 0.5) * 0.1) : smoothstep(0.13, 0.26, steep));
+		if (rock_w > 0.0 && cliff_on > 0.5) {
+			float ct = texture(noise_tex, wp.xz * 0.09 + wp.y * 0.13).r;
+			c = mix(c, cliff_rock(noise_tex, wp, normalize(wn), ct, far, rock_bend), rock_w);
+		} else if (rock_w > 0.0) {
 		vec3 an = abs(normalize(wn));
 		float sidex = an.x / (an.x + an.z + 0.0001);
 		float beds = mix(texture(noise_tex, wp.xy * vec2(0.035, 0.19)).r, texture(noise_tex, wp.zy * vec2(0.035, 0.19)).r, sidex);
@@ -280,7 +287,7 @@ void fragment() {
 	// flatter on worn ground
 	vec3 n = normalize(wn);
 	float bw = bump * tex_amount * ground_w * (1.0 - far) * smoothstep(0.6, 0.9, n.y) * (1.0 - 0.5 * worn);
-	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw);
+	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw + rock_bend * rock_w);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = c;
 	if (isle_n > 0 && rock_fill_other > 0.0 && (abs(wp.x) >= isle_home || abs(wp.z) >= isle_home)) {

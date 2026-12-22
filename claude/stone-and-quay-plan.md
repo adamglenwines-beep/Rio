@@ -386,7 +386,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   - Dry soil and some grass between rows. Walls end cleanly against rock. Flights of stone steps as in S3's look.
   - No change to which ground is terraced, or to any rule.
 
-- [ ] **C2 · Cliffs.** `field.gdshader` rock, `main.gd` crags (about line 5710), `tools/kit/rocks.py`.
+- [x] **C2 (v1.334) · Cliffs.** `field.gdshader` rock, `main.gd` crags (about line 5710), `tools/kit/rocks.py`.
   - Now: a smooth slope with a streaked picture and pale blocks stuck on it. Target: cracked grey rock with ledges, upright
     splits, deep shade in the cracks, and grass and shrubs on the ledges.
   - Look first at the picture and bumps on the ground itself (two sizes, upright cracks, no long level streaks), as it is the

@@ -4992,6 +4992,21 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.334 · Cracked grey cliffs (stone and quay run, C2)
+- **Steep ground is now broken rock**: blocks with flat faces, upright splits with deep shade in them, level ledges with dry grass and shrubs, and fallen stones at the foot. All four
+  islands have it.
+- **How:** the plan's two steps in one. A finer skin (a point every half metre) lies over the steep ground and is pushed out of it in blocks of two sizes, so no block looks stuck on.
+  The skin and the ground beside it are painted with the same grey rock. The old streaked picture and the pale blocks are gone while the switch is on.
+- **Drawing only.** The ground's heights and every rule are untouched. The rock sinks out of sight where a lane, house, yard or dug-out cellar is. Checked on the late save: of 157,000
+  rock points above the ground, none is in a house or lane, one is 1.6 m from the mill, and four are on the very edge of a terrace.
+- The skin is made beforehand by `godot/tools/bake_cliffs.gd` into `godot/kit/cliffs/` (5.7 MB). **Run it again if the ground of an island or `rock.shape` in `data/cliff_look.json` changes.**
+- Same switch as the terraces: "New cliffs and terraces", or `--oldcliffs`.
+- **Cost** (cloud machine, old and new taking turns; C1 and C2 together): wide view the same or a little faster, with half as many triangles, as the old blocks were heavy. Close to a rock
+  face about 13% slower. Whole-town redraw the same within the noise.
+- **What falls short:** close up (under 20 m) single flat triangles can be seen; the sheer west cliff falls in narrow upright strips like organ pipes; where rock meets the terraces there
+  is a plain grey strip; in evening shade the rock is bluer and flatter than picture 18.
+- Pictures: `docs/progress/stone-and-quay/C2-*.jpg`.
+
 ## v1.333 · Terraces that read as terraces (stone and quay run, C1)
 - **Why the old walls and vines did not show from Adam's height** (looked at first, as the plan asks):
   1. walls and soil were the same warm brown, so a wall read as a bank of earth;

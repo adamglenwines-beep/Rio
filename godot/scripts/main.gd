@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.333 · Terraces that read as terraces"
+const VERSION := "v1.334 · Cracked grey cliffs"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -282,6 +282,7 @@ var crag_mat: ShaderMaterial             # cliff rock pieces (v1.50)
 var far_cfg := {}                        # data/ground.json -> far_ridges (v1.50)
 var far_ridges_on := true
 var crag_holder: Node3D
+var cliffs: Array[Cliffs] = []           # C2: the skin of broken rock, one for each island
 static var crags_on := true
 var crag_xf := []                        # [MultiMesh, transforms, places] per shape, for hiding built-on ones
 var rock_on := true
@@ -4349,6 +4350,12 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 		add_child(terrace_walls)
 		terrace_walls.build(terrace_grid[0], terrace_grid[1], terrace_grid[2])
 		terrace_walls_more = []
+		cliffs = []
+		if on_island and crags_on:                                # C2
+			var cl1 := Cliffs.new()
+			add_child(cl1)
+			cl1.build(str(Island.isles[0].name), cover, field_mat)
+			cliffs.append(cl1)
 		for og in other_grids:                                 # V3: the other islands' terraces get their wall pieces too
 			var tw2 := TerraceWalls.new()
 			tw2.cfg = gcfg.terrace_walls
@@ -4360,10 +4367,15 @@ func _plot_field(wall_shader: Shader, example: String) -> void:
 			(og[4] as Node3D).add_child(tw2)                      # with the island's near ground: gone when it is far off
 			tw2.build(og[0], og[1], og[2])
 			terrace_walls_more.append(tw2)
+			if on_island and crags_on:                            # C2
+				var cl2 := Cliffs.new()
+				(og[4] as Node3D).add_child(cl2)
+				cl2.build(str(Island.isles[Island.which_at(og[3])].name), cover, field_mat)
+				cliffs.append(cl2)
 			var tw_isle := Island.which_at(og[3])
 			if tw_isle >= 0:
 				var twn := str(Island.isles[tw_isle].name)
-				chart_hide[twn] = (chart_hide.get(twn, []) as Array) + [tw2]
+				chart_hide[twn] = (chart_hide.get(twn, []) as Array) + [tw2] + (cliffs.slice(-1) if on_island and crags_on else [])
 				_chart_v = -1
 		other_grids = []
 		_rock_look()
@@ -5626,6 +5638,8 @@ func _stone_switched(what: String) -> void:
 			for tw4 in terrace_walls_more:
 				tw4.again()
 		_rock_look()
+		if not _crag_args.is_empty():
+			_crags_rehide(_crag_args[0], _crag_args[1])
 	if what == "weave":
 		_shore_switch()
 	if what == "level1" and field:                             # H1 to H3
@@ -5931,6 +5945,10 @@ func _crag_slope(p: Vector2) -> Vector3:
 ## Hide crags that stand where the town is built (after every re-plan).
 func _crags_rehide(cfg: Dictionary, cover: GroundCover) -> void:
 	_crag_args = [cfg, cover]
+	for cl in cliffs:                                          # C2
+		cl.follow(field_mat)
+	if crag_holder != null:
+		crag_holder.visible = crags_on and not (Cliffs.on() and not cliffs.is_empty())
 	var chart_on := field != null and not field.uncharted().is_empty()
 	for b in crag_xf:
 		var mm: MultiMesh = b[0]
