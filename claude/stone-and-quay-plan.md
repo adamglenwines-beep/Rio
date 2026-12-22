@@ -185,13 +185,13 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 - [ ] **Q1 · Draw it and see it.**
   - In the Harbour menu, drawn like a pier or breakwall: straight runs along the shore, clicking each corner. The player draws
-    the sea edge; **the ground between that edge and the nearest lane, piazza or rising ground is paved** (Claude's pick: at most
-    12 m back). The preview shows the paved area and the cost, and says why if it is refused.
+    the sea edge; **the ground between that edge and the nearest lane, piazza or rising ground is paved** (at most 12 m back:
+    approved by Adam, 22 Dec). The preview shows the paved area and the cost, and says why if it is refused.
   - A flat deck at one height above the water. Face: the kit's quay wall pieces, or S1 stone if it matches better, down to the sea
     bed. Caps along the edge. Cobbles as on the lanes. Where the ground behind is higher, a retaining wall in S1 stone.
   - Start with simple shores: fairly straight and not steep. Refuse cliffs politely.
   - It must not cover ramps, piers, houses or approved plots; it stops cleanly beside them. Ramps and piers may start from it.
-  - Costs stone and coin by its area (Claude's pick; list the numbers). Any town may build one. It can be removed.
+  - Costs stone and coin by its area (approved by Adam, 22 Dec; the numbers are Claude's pick, list them). Any town may build one. It can be removed.
   - Foam and waves meet its face properly. No sea shows through the paving, and no grass pokes up through it.
   - *Done when* a quay at Porto Vecchio joins its lane, piazza and ramp and stands beside picture 6, with one bend, and it is the
     same after a save and a load.
