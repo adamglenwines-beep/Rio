@@ -4964,6 +4964,20 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.317 · Lanes in the same stonework (23 Dec 2026; stone and quay plan S2)
+- **Walls and edges:** where the ground falls away beside a lane its side is now the piazza's wall of separate stones with flat caps; a paved
+  lane on level ground has a row of flat edging stones; an earth lane has none. No white kerbs. The walls round yards cut into the hill too.
+- **Round the corner:** rows are counted from the nearest piazza's height, so a lane's wall and the piazza's wall have their rows at the same
+  heights and carry on into each other.
+- **Paving:** worn cobbles with earth in the joints, in the piazza's colours; still rough at first and better as the houses rise. A lane is no
+  longer painted across a levelled piazza (the sandy patch round the well).
+- **Foot of walls:** a frayed strip of dirt, loose stones, leafy weeds and grass, at lane walls and piazza walls.
+- **Piazza floor:** stones differ more from each other and keep it further off (from 70 to 240 m, was 22 to 85 m).
+- New: `scripts/lane_stone.gd`, `data/lane_look.json`, `shaders/wall_foot.gdshader`. Each lane is kept until something about it changes.
+- Cost in the cloud, taking turns with the old in one late game: everyday redraw 743 against 738 ms; everything laid afresh (on loading or by
+  the switch) 1265 against 819 ms; wide view 1136 against 1155 ms a frame; near view 1051 against 1014 ms, 8% more triangles.
+- **Falls short of pictures 3 and 6:** the grass at the wall's foot is thinner than painted. Lane stairs are still the old striped ones (S3).
+
 ## v1.316 · The piazza wall fits, and three faults (23 Dec 2026; stone and quay plan S1)
 - **The wall:** a sheet of sandy mortar and earth now lies just behind the stone faces, so no hole reads as empty space. Stones are squarer,
   closer and flatter, vary more in length, are cut to fit under a sloping top, and small wedge stones fill the bigger holes. Thin dark joints kept.

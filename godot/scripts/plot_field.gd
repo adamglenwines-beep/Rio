@@ -7670,6 +7670,14 @@ func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary
 	return mats[key]
 
 
+## S2: the floors' materials are made again (the switch, or new numbers).
+func stone_floors_reset() -> void:
+	for k in mats.keys():
+		if str(k).begins_with("floor_"):
+			mats.erase(k)
+	floor_worn = {}
+
+
 var floor_worn := {}                        # PL4: floor material key -> the piazza it belongs to (its worn tracks follow the lanes)
 
 
@@ -7851,6 +7859,10 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 	var y := float(s.pad_y)
 	var n := rim_pt.size()
 	var sw := StoneWall.new(hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01)]))
+	var foot: LaneStone.Foot = null
+	if StoneRun.on("stone"):                                    # S2: rows at the heights the lanes' walls use too, and dirt at the foot
+		sw.datum = y + 0.05
+		foot = LaneStone.Foot.new(func(p: Vector2) -> float: return height_raw(p.x, p.y))
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(isle_name(at))))
 	var half := float(C.step_width) * 0.5 - 0.1
 	var skip := func(p: Vector2) -> bool:                       # no cap stones across the head of a flight of steps
@@ -7892,7 +7904,9 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 			bot.append(rim_g[k] - 0.4)
 			top.append(y + 0.05)
 		sw.wall(line, bot, top, 1.0, tint, false)
-	if StoneWall.wear_on:                                       # PL4: a few loose stones at the wall's foot
+		if foot != null:
+			foot.along(line, 1.0)
+	if StoneWall.wear_on and foot == null:                      # PL4: a few loose stones at the wall's foot
 		var LS: Dictionary = StoneWall.cfg.wear.loose
 		var lrng := RandomNumberGenerator.new()
 		lrng.seed = hash([snappedf(at.x, 0.01), snappedf(at.y, 0.01), 43])
@@ -7948,6 +7962,8 @@ func _pad_stones(s: Dictionary, root: Node3D, off: Vector3, rim_pt: PackedVector
 				top.append(y + 0.05 - j * rise + float(PS.cheek_rise))
 				bot.append(minf(height_raw(p.x, p.y) - 0.4, y - j * rise - 0.3))
 			sw.wall(line, bot, top, -sd, tint, true, float(PS.cheek_cap_depth), Callable(), 0.5)
+	if foot != null:
+		foot.commit(root, sw, tint, off)
 	sw.commit(root, off)
 
 
@@ -9277,17 +9293,75 @@ func cut_at(p: Vector2) -> bool:
 
 ## The back yards: paving at the house's floor level, and a rubble wall with a stone cap along
 ## the back and both ends, standing a little above the hill it holds.
+## S2: the walls round the yards cut into the hill, in the same separate stones and flat caps as the lanes' walls.
+func _stone_yards(H: Dictionary) -> void:
+	var isles := {}
+	for yd in yards:
+		var nm := isle_name(yd.poly[0])
+		if not isles.has(nm):
+			isles[nm] = []
+		isles[nm].append(yd)
+	lane_stone.only_yards(isles)
+	for nm in isles:
+		var works := []                                        # [line, bottoms, tops, face, with caps]
+		for yd in isles[nm]:
+			var q: Array = yd.poly
+			var y: float = yd.y
+			var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
+			var line := PackedVector2Array([q[0]])
+			for e in [[0, 3], [3, 2], [2, 1]]:
+				var a: Vector2 = q[e[0]]
+				var b: Vector2 = q[e[1]]
+				var segs := maxi(1, int(ceil(a.distance_to(b))))
+				for k in range(1, segs + 1):
+					line.append(a.lerp(b, float(k) / segs))
+			var t := (line[1] - line[0]).normalized()
+			var face := 1.0 if Vector2(t.y, -t.x).dot(mid - line[0]) > 0.0 else -1.0
+			var top := PackedFloat32Array()
+			var bot := PackedFloat32Array()
+			for p in line:
+				top.append(maxf(_ground_y(p) + float(H.wall_over), y + float(H.wall_min)))
+				bot.append(y - 0.2)
+			works.append([line, bot, top, face, true])
+			var out := PackedVector2Array()                      # the outer face, where the ground behind lies well below the wall's top
+			var ot := PackedFloat32Array()
+			var ob := PackedFloat32Array()
+			for i in line.size() + 1:
+				var low := INF
+				var o := Vector2.ZERO
+				if i < line.size():
+					var tn := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+					o = line[i] - Vector2(tn.y, -tn.x) * face * float(H.wall_thick)
+					low = _ground_y(o)
+				if i < line.size() and top[i] - low > 0.3:
+					out.append(o)
+					ot.append(top[i])
+					ob.append(low - 0.3)
+				else:
+					if out.size() > 1:
+						works.append([out, ob, ot, -face, false])
+					out = PackedVector2Array()
+					ot = PackedFloat32Array()
+					ob = PackedFloat32Array()
+		lane_stone.yards(nm, works, StoneWall.tint(Origins.colour(Origins.of_island(nm))), _rows_from(works[0][0][0]), float(H.wall_thick) + 0.12)
+
+
 func _draw_backyards(mb: MeshBuilder) -> void:
 	if not hill or yards.is_empty():
 		return
 	var H: Dictionary = plots.cfg.hill
 	var thick: float = H.wall_thick
 	var cap := Color(0.74, 0.71, 0.65)
+	var stone: bool = StoneRun.on("stone") and StoneWall.on
+	if stone:
+		_stone_yards(H)
 	for yd in yards:
 		var q: Array = yd.poly
 		var y: float = yd.y
 		# R6: the floor of the cut is trodden earth, not cobbles (the hill is not drawn here, so something must be)
 		mb.quad("cobble" if block_paved() else "yard_earth", _v3(q[0], y + 0.02), _v3(q[1], y + 0.02), _v3(q[2], y + 0.02), _v3(q[3], y + 0.02), Vector3.UP)
+		if stone:
+			continue
 		var mid: Vector2 = ((q[0] as Vector2) + q[1] + q[2] + q[3]) * 0.25
 		for e in [[3, 2, 0.0], [0, 3, 0.03], [1, 2, 0.03]]:
 			var a: Vector2 = q[e[0]]
@@ -11394,6 +11468,15 @@ func _draw_lanes() -> void:
 				by_lane[int(h.path)].append([h.m, int(h.get("level", 1))])
 	var lane_mats := {}
 	_lane_looks = {}
+	var stone: bool = StoneRun.on("stone") and StoneWall.on      # S2: edges and walls in separate stones, floors in worn cobbles
+	var beside := _beside_lanes() if stone else {}
+	if stone:
+		LaneStone.ready()
+		if lane_stone.root.get_parent() == null:
+			lanes_mi.add_child(lane_stone.root)
+		lane_stone.laid = 0
+		lane_stone.keep_only(plots.lines.size())
+	lane_stone.root.visible = stone
 	for pi in plots.lines.size():
 		var lk := PackedInt32Array()
 		lk.resize((plots.lines[pi].pts as PackedVector2Array).size())
@@ -11403,6 +11486,8 @@ func _draw_lanes() -> void:
 		var ys: PackedFloat32Array = lane_ys[pi]
 		var others := ~plots.path_bit(pi)
 		var prev_end := -1e9
+		var isle := isle_name(pts[0]) if pts.size() > 0 else ""
+		var edges := [_lane_edge(), _lane_edge()] if stone else []
 		for i in pts.size() - 1:
 			var a := pts[i]
 			var b := pts[i + 1]
@@ -11425,12 +11510,19 @@ func _draw_lanes() -> void:
 			if surf_on:
 				look = LaneSurface.look_at((a + b) * 0.5, by_lane.get(pi, []), LS)
 				lk[i] = look
-				if not lane_mats.has(look):
+				if stone:                                         # S2: each island's lanes in its own stone: look + 10 for each island
+					lk[i] = look + 10 * (absi(hash(isle)) % 1000)
+					if not lane_mats.has(lk[i]):
+						lane_mats[lk[i]] = _floor_mat(int(LaneStone.cfg.paving_levels[look - 1]), true, str(LaneStone.cfg.paving), false, {"at": pts[0]})
+				elif not lane_mats.has(look):
 					lane_mats[look] = _paving_mat(look, false)
-			if stepped:
+			var mc := (a + b) * 0.5
+			if stone and not stepped and absf(ya - _pad_at(mc)) < 0.15 and _on_pad(mc + na * hw) and _on_pad(mc - na * hw):
+				pass                                               # S2: across a levelled piazza its own floor is walked on; the lane is not drawn over it
+			elif stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
 			else:
-				mb.quad("cobble_warm" if look == 0 else "lane_%d" % look, _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
+				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
 			if prev_end > -1e8 and absf(prev_end - ya) > 0.01:
 				var lo := minf(prev_end, ya) + 0.05
@@ -11439,11 +11531,41 @@ func _draw_lanes() -> void:
 				mb.quad("stone", _v3(a - na * hw, lo), _v3(a + na * hw, lo), _v3(a + na * hw, hi), _v3(a - na * hw, hi), Vector3(-t.x, 0, -t.y), tread_col.darkened(0.22))
 			prev_end = yb
 			if surf_on and i == pts.size() - 2:
-				lk[i + 1] = look
+				lk[i + 1] = lk[i]
 				_lane_looks[pi] = lk                             # (a packed array is copied into the list, so it goes in when full)
 			for side: float in [1.0, -1.0]:
 				var o0 := a + na * (side * hw)
 				var o1 := b + nb * (side * hw)
+				if stone:
+					var E: Dictionary = edges[0 if side > 0.0 else 1]
+					var c := (o0 + o1) * 0.5
+					var n := (na + nb).normalized() * side
+					var kd := 0
+					if plots.lane_at(c + n * 0.15) & others == 0 and not _on_pad(c):
+						var gl := minf(height(c.x + n.x * float(LaneStone.cfg.wall_out), c.y + n.y * float(LaneStone.cfg.wall_out)), height(c.x + n.x * 0.12, c.y + n.y * 0.12))
+						if not _paved_beside(beside, c + n * 0.3):
+							if hill and minf(ya, yb) + 0.05 - gl > float(LaneStone.cfg.wall_from):
+								kd = 2
+							elif not stepped and look >= int(LS.get("kerb_from", 3)):
+								kd = 1
+						if hill:
+							E.low = minf(E.low, gl)
+					var step_up := absf(ys[i + 1] - ys[i]) * 0.5 if stepped else 0.0
+					if E.pts.is_empty():
+						E.pts.append(o0)
+						E.top.append(ys[i] + 0.05 + step_up)
+						E.bot.append(ys[i] - 0.4)
+						var t3 := Vector2(b.y - a.y, a.x - b.x)
+						E.face = 1.0 if t3.dot(n) > 0.0 else -1.0
+					E.pts.append(o1)
+					E.top[-1] = maxf(E.top[-1], ys[i] + 0.05 + step_up)
+					E.top.append(ys[i + 1] + 0.05 + step_up)
+					var under: float = (minf(height(o0.x, o0.y), minf(height(o1.x, o1.y), minf(ya, yb))) if not hill else E.low) - float(LaneStone.cfg.sink)
+					E.bot[-1] = minf(E.bot[-1], under)
+					E.bot.append(under)
+					E.low = INF
+					E.kind.append(kd)
+					continue
 				# on a hillside: a retaining wall from the lane's edge down into the ground
 				if hill:
 					var g0 := minf(height(o0.x, o0.y), height(o1.x, o1.y)) - 0.5
@@ -11457,6 +11579,11 @@ func _draw_lanes() -> void:
 				var i0 := a + na * (side * (hw - 0.26))
 				var i1 := b + nb * (side * (hw - 0.26))
 				mb.quad("stone", _v3(o0, ya + 0.064), _v3(o1, yb + 0.064), _v3(i1, yb + 0.064), _v3(i0, ya + 0.064), up, pale)
+		if stone and pts.size() > 1:
+			for E in edges:
+				_lane_runs(E, others)
+				E.erase("low")
+			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), func(p: Vector2) -> float: return height(p.x, p.y))
 	_lane_mats = lane_mats
 	var lm := mats.duplicate()
 	for k in lane_mats:
@@ -11464,6 +11591,87 @@ func _draw_lanes() -> void:
 	lanes_mi.mesh = mb.commit(lm)
 	floor_tracks_refresh()                                    # PL4: the piazzas' worn tracks follow the lanes
 
+
+
+## S2: one side of a lane, to be filled piece by piece (LaneStone.lane).
+static func _lane_edge() -> Dictionary:
+	return {"pts": PackedVector2Array(), "top": PackedFloat32Array(), "bot": PackedFloat32Array(), "kind": PackedInt32Array(), "face": 1.0, "low": INF}
+
+
+## S2: no scraps: a stretch of wall or edging shorter than a metre becomes what is on both sides of it; a wall that ends at a
+## piazza runs on into the piazza's own wall, so no gap shows in the corner.
+func _lane_runs(E: Dictionary, _others: int) -> void:
+	var k: PackedInt32Array = E.kind
+	var i := 0
+	while i < k.size():
+		var j := i
+		while j < k.size() and k[j] == k[i]:
+			j += 1
+		if j - i < 2 and i > 0 and j < k.size() and k[i - 1] == k[j]:
+			for q in range(i, j):
+				k[q] = k[j]
+		i = j
+	for q in range(1, k.size()):
+		if k[q - 1] == 2 and k[q] == 0 and _on_pad(E.pts[q + 1]) and not _on_pad(E.pts[q]):
+			k[q] = 2
+			break
+	for q in range(k.size() - 2, -1, -1):
+		if k[q + 1] == 2 and k[q] == 0 and _on_pad(E.pts[q]) and not _on_pad(E.pts[q + 1]):
+			k[q] = 2
+			break
+	E.kind = k
+
+
+## S2: is this spot on a levelled piazza?
+func _on_pad(p: Vector2) -> bool:
+	return is_finite(_pad_at(p))
+
+
+## S2: the height of the levelled piazza this spot is on, or INF.
+func _pad_at(p: Vector2) -> float:
+	for s in services:
+		if s.has("pad_y") and (s.at as Vector2).distance_squared_to(p) < 1600.0 and Towns.on_piazza(s.at, p):
+			return float(s.pad_y)
+	return INF
+
+
+## S2: the height the rows of stones are counted from near here: the nearest levelled piazza's, so that a lane's wall and the
+## piazza's wall have their rows at the same heights where they meet.
+func _rows_from(p: Vector2) -> float:
+	var best := INF
+	var y := 0.0
+	for s in services:
+		if s.has("pad_y") and (s.at as Vector2).distance_squared_to(p) < best:
+			best = (s.at as Vector2).distance_squared_to(p)
+			y = float(s.pad_y)
+	return y + 0.05
+
+
+## S2: the paving and houses that lie beside lanes, by 4 m squares, for _paved_beside.
+func _beside_lanes() -> Dictionary:
+	var out := {}
+	for list in [plots.wedges, plots.houses.map(func(h): return h.poly)]:
+		for w in list:
+			var box := Rect2(w[0], Vector2.ZERO)
+			for p in w:
+				box = box.expand(p)
+			for ix in range(floori(box.position.x / 4.0), floori(box.end.x / 4.0) + 1):
+				for iz in range(floori(box.position.y / 4.0), floori(box.end.y / 4.0) + 1):
+					var k := Vector2i(ix, iz)
+					if not out.has(k):
+						out[k] = []
+					out[k].append(PackedVector2Array(w))
+	return out
+
+
+func _paved_beside(grid: Dictionary, p: Vector2) -> bool:
+	for w: PackedVector2Array in grid.get(Vector2i(floori(p.x / 4.0), floori(p.y / 4.0)), []):
+		if Geometry2D.is_point_in_polygon(p, w):
+			return true
+	return false
+
+
+var lane_stone := LaneStone.new()            # S2
 
 func _draw_yards() -> void:
 	if _replanned:
@@ -16063,6 +16271,8 @@ func _f2_key_lanes() -> String:
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex" and h.has("path"):
 			fronts.append([int(h.path), h.m, int(h.get("level", 1))])
+	if StoneRun.on("stone"):                                   # S2: what lies beside a lane decides where its edging and walls run
+		fronts.append([plots.wedges, plots.houses.map(func(h): return h.poly), true])
 	return "%s|%s|%s|%s|%s" % [str(hash([plots.lines, lane_ys, fronts])), str(hash(Levelling.pads)), _f2_sig.look, str(lanes_plain), str(hash(Play.cfg.get("lane_surface", {}))) + str(Play.on)]
 
 

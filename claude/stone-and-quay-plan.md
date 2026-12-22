@@ -168,7 +168,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - **Blue cobbles.** The ramp landings and some paving look blue-purple in shade. Bring them to the town's stone colour.
   - *Done when* the corner view beside picture 3 shows no hole that reads as empty space, in sun and in shade.
 
-- [ ] **S2 · Lanes.**
+- [x] **S2 (v1.317) · Lanes.**
   - Lane side walls and edge bands become the S1 wall with the S1 caps. Where a lane wall meets a piazza wall, **the stones carry
     on round the corner**, with no straight seam.
   - Lane paving: small worn cobbles with earth and grit in the joints, in the piazza's colours. Keep the rule that a lane starts

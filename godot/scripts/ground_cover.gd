@@ -47,6 +47,7 @@ func _ready() -> void:
 		_meshes.tuft.append(_blades(rng, 13, 0.36, 0.016, 0.42, Color(0.27, 0.27, 0.15), Color(0.56, 0.51, 0.35)))
 		_meshes.weed.append(_blades(rng, 10, 0.15, 0.05, 1.0, Color(0.16, 0.21, 0.11), Color(0.31, 0.37, 0.21)))
 		_meshes.scrub.append(_dome(rng, 3))
+	LaneStone.plants = {"weed": _meshes.weed, "tuft": _meshes.tuft, "mat": _mat}   # S2: the same weeds grow at the foot of stone walls
 	Look.ready()
 	var brng := RandomNumberGenerator.new()                  # B1: hillside bushes, a few shapes used again and again
 	brng.seed = 991

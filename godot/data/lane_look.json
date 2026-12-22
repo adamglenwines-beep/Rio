@@ -1,0 +1,14 @@
+{
+ "about": "S2 and S3 (stone and quay run): how lanes are drawn while Test tools 'New stonework' is on (scripts/lane_stone.gd; the stones themselves: piazza_look.json fit). No rule reads this. paving: which of the piazza floors a lane is laid in, its look following the houses along it as before (play.json lane_surface): paving_levels = for looks 1 to 5, the row of piazza_look.json floors.levels it takes its earth from (1 = the most earth). wall_from: metres the ground must fall away beside a lane before its edge becomes a wall with caps. wall_out: metres beside the lane where the fall is measured. sink: metres a wall goes down into the ground. cap_depth: front to back of the caps on a lane's wall, metres. kerb_depth, kerb_sink: the edging stones of a paved lane on level ground: front to back, and how far they lie below a wall's caps. split: long lanes are cut into squares of this many metres, so only the near ones are drawn stone by stone. few: how many of the block shapes lanes use (fewer = quicker to draw). foot: the ground at the foot of lane walls and piazza walls: wide = metres the strip of dirt reaches, dirt = its colour, strong = how much it covers, loose_per_m / weeds_per_m / tufts_per_m = loose stones, leafy weeds and grass tufts for each metre of wall, size = loose stones' smallest and largest, metres, out = how far from the wall they lie, range = metres the plants are drawn to.",
+ "paving": "cobbles",
+ "paving_levels": [1, 2, 3, 4, 4],
+ "wall_from": 0.16,
+ "wall_out": 0.4,
+ "sink": 0.4,
+ "cap_depth": 0.4,
+ "kerb_depth": 0.3,
+ "kerb_sink": 0.035,
+ "split": 32.0,
+ "few": 4,
+ "foot": {"wide": 0.95, "dirt": [0.5, 0.41, 0.29], "strong": 0.95, "loose_per_m": 0.5, "weeds_per_m": 1.1, "tufts_per_m": 0.5, "size": [0.06, 0.2], "out": [0.12, 0.8], "range": 60.0}
+}
