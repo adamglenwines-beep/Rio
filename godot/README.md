@@ -1179,6 +1179,15 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.337 · The new mules
+- **New mules**, in place of the angular ones: a modelled animal with a painted coat, upright mane, harness, saddle cloth, canvas bags, a
+  roll on top and a lead rope. Four coats and four canvases. A four-beat walk in 16 moments, blended as the people's is.
+- Drawn as the people are (`near_m`, light figure beyond it, light figure's shadow): 7,281 triangles near, 1,593 far (the old one had 786).
+  `kit/people/mule.res`, `mule_c/_n.webp`, `shaders/mule.gdshader`. `--oldmule` brings the old one back. Trips and rules unchanged.
+- **Checked** in the PC renderer on Porto Vecchio's piazza, standing and walking, near and at 18 m. **Not timed** on a late save.
+- **What falls short:** his muzzle is a little long and plain close up (Adam: fine zoomed out); he carries the same full load both ways.
+- How he was made: `tools/kit/people/new/README.md`. Picture: `docs/progress/people/v1337-mules.jpg`.
+
 ## v1.63 · Lateen boats: leudo, tartana, sailing gozzo (11 Dec 2026)
 - Three new Blender boats from branch `kit-boats` (notes `tools/kit/props/BOATS.md`, list
   `data/kit_boats.json`, read by `prop_kit.gd`), on display in the harbour; nothing in the game uses them yet:

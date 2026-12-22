@@ -14,3 +14,9 @@ needed to change them. The scripts were written for a cloud workspace and have i
   `frames.py woman`, `pack.py` (writes `man.bin`, `woman.bin` and the pictures), then `godot/tools/bake_people.gd`.
   Needs `pip install bpy scipy opencv-python-headless`, and
   `gcc -O3 -march=native -ffast-math -shared -fPIC xpbd.c -o xpbd.so -lm`.
+
+## The mule (23 Dec 2026)
+
+Everything about him is made here; no outside model is used. `mule_sculpt.py` (the body, as joined muscles and bones), `mule_build.py` (hooves,
+ears, mane, tail, harness, simulated bags), `mats_m.py` and `mscene.py` (coat and cloth), `mule_low.py` (light model and pictures),
+`mule_frames.py` (bones and walk), `pack.py mule`, then `godot/tools/bake_people.gd -- mule`. Also needs `pip install scikit-image`.

@@ -1,8 +1,8 @@
 import numpy as np,cv2,sys,os
 OUT='/home/claude/t/kit/people/';os.makedirs(OUT,exist_ok=True)
 def g(v): return np.stack([v[...,0],v[...,2],-v[...,1]],-1)
-for k in('man','woman'):
-    D=np.load(k+'_frames.npz');X=g(D['X']);n=len(X);o=open(f'{OUT}{k}.bin','wb')
+for k in(sys.argv[1:] or ('man','woman')):
+    D=np.load(k+'_frames.npz');X=g(D['X']-[0,-.2*(k=='mule'),0]);n=len(X);o=open(f'{OUT}{k}.bin','wb')
     np.array([n,2],np.int32).tofile(o);np.array([D['stride']],np.float32).tofile(o)
     for T,TU,TP,N in((D['T'],D['TU'],D['TP'],D['N']),(D['FT'],D['FU'],D['FP'],D['FN'])):
         N=g(N);c=np.c_[T.reshape(-1),np.round(TU.reshape(-1,2)*8192),np.repeat(TP,3)].astype(np.int64)

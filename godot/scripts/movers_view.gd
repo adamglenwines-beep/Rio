@@ -17,6 +17,7 @@ var frame_us := 0                      # the last frame's update, in microsecond
 var walkers := {}                      # v1.278: kit/people/walkers.res: kind -> {"frames": the walk in 12 moments, then standing, "stride"}
 static var figures := true             # v1.278: off (flag --moverblocks) = the plain blocks
 static var detailed := true            # the new man and woman (kit/people/people.res); off (flag --oldpeople) = the plain ones of v1.278
+static var oldmule := false            # the low-poly mule of v1.278 (flag --oldmule) in place of kit/people/mule.res
 
 
 func _ready() -> void:
@@ -25,6 +26,8 @@ func _ready() -> void:
 		figures = false
 	if OS.get_cmdline_user_args().has("--oldpeople"):
 		detailed = false
+	if OS.get_cmdline_user_args().has("--oldmule"):
+		oldmule = true
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--peopleshots="):
 			_people_shots(a.trim_prefix("--peopleshots="))
@@ -45,9 +48,11 @@ func _ready() -> void:
 	var looks := {}
 	if detailed and ResourceLoader.exists("res://kit/people/people.res"):
 		var people: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
-		for kind in people:                                  # "man" and "woman": in full, and "_far" with few triangles
+		if oldmule == false and ResourceLoader.exists("res://kit/people/mule.res"):
+			people = people.merged((load("res://kit/people/mule.res") as Resource).get_meta("people"))
+		for kind in people:                                  # "man", "woman" and "mule": in full, and "_far" with few triangles
 			var m := ShaderMaterial.new()
-			m.shader = load("res://shaders/people.gdshader")
+			m.shader = load("res://shaders/mule.gdshader" if kind == "mule" else "res://shaders/people.gdshader")
 			m.set_shader_parameter("colour", load("res://kit/people/%s_c.webp" % kind))
 			m.set_shader_parameter("bumps", load("res://kit/people/%s_n.webp" % kind))
 			m.set_shader_parameter("woman", kind == "woman")

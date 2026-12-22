@@ -1,11 +1,14 @@
 extends SceneTree
 ## Makes kit/people/people.res from man.bin and woman.bin (tools/kit/people/new/pack.py): kind -> {"frames": the walk in 16
 ## moments, then standing, "far": the same with few triangles, "stride"}. Each mesh carries the way to the next moment.
-## Run: godot --headless --path godot -s res://tools/bake_people.gd
+## Run: godot --headless --path godot -s res://tools/bake_people.gd   (with "-- mule": mule.res from mule.bin)
 
 func _initialize() -> void:
 	var out := {}
-	for kind in ["man", "woman"]:
+	var kinds := OS.get_cmdline_user_args()
+	if kinds.is_empty():
+		kinds = PackedStringArray(["man", "woman"])
+	for kind in kinds:
 		var f := FileAccess.open("res://kit/people/%s.bin" % kind, FileAccess.READ)
 		var n := f.get_32()
 		var levels := f.get_32()
@@ -61,7 +64,7 @@ func _initialize() -> void:
 		out[kind] = one
 	var r := Resource.new()
 	r.set_meta("people", out)
-	print("saved ", ResourceSaver.save(r, "res://kit/people/people.res", ResourceSaver.FLAG_COMPRESS))
+	print("saved ", ResourceSaver.save(r, "res://kit/people/%s.res" % ("people" if kinds.has("man") else kinds[0]), ResourceSaver.FLAG_COMPRESS))
 	quit()
 
 

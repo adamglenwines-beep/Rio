@@ -7,6 +7,10 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## New mules, v1.337 (23 Dec 2026, from a chat)
+Adam sent a pack donkey picture as the target. Modelled, simulated and baked in the chat, then put straight in, as the stone and quay run
+had finished. He looked at the head (muzzle a little long) and chose to leave it. A cart of the same standard is next.
+
 ## Repo tidy-up, 23 Dec 2026 (no change to the game, still v1.336)
 Adam agreed to it once the stone and quay run had finished. Taken out: the frozen browser build (`godot-web/`), pictures in
 `docs/progress/` and `godot/screenshots/` from before 17 Dec, and Godot's `.import` files for the screenshots. Kept: newer pictures,
