@@ -32,6 +32,11 @@ steps, changed house colours, added props and garbled the writing.
 | `11-level1-getting-by-target.jpg` | Only its plain stone lintels, wooden doors, rough mossy stone foot. Not its grey stone |
 | `12-level1-poor-target.jpg` | Only its roof timbers at the gable, plain brick chimney, few plants. Not its grey stone |
 | `13-level1-houses-BEFORE-v1.310.jpg` | Level 1 houses before: poor, getting by, prosperous. Still true: v1.311's new windows, doors and plants were taken out again in v1.312 |
+| `14-boat-mooring-adam-notes-BEFORE.jpg` | His notes on boats: "Why not here?" (an empty pier at Cala) and "Chaotic" (Porto Vecchio) |
+| `15-sea-floor-round-hulls-BUG.jpg` | Sea floor showing in the water at a tartana's bow and along a leudo's side |
+| `16-sea-cross-hatched-BEFORE.jpg` | The sea looking "a little cross hatched" |
+| `17-cliffs-terraces-BEFORE.jpg` | Cala del Ceppo's hill now: streaked cliffs, brown banks with green stripes |
+| `18-cliffs-terraces-target-MAIN.jpg` | **The cliff and terrace target** |
 
 ## What Adam decided (22 Dec)
 - Lanes: cobbles, smaller and plainer than the piazza's slabs, in the same colours. The 3rd and 4th pictures were weighed in
@@ -43,8 +48,13 @@ steps, changed house colours, added props and garbled the writing.
 - Quay: **a paved shore.** The player draws the sea edge and the ground behind is paved back to the lane or piazza. In this
   first version people walk on it, boats tie up to it, and the dockhouse can stand on it.
 - From before and still true: a quay is open to any town that can pay for it; boats never pass through a pier or wall.
-- This lifts his 21 Dec hold on putting the new stones on lanes. **Terrace walls are still on hold, and so are house
-  bases, except under Level 1 houses (Part H).**
+- This lifts his 21 Dec hold on putting the new stones on lanes. **House bases are still on hold,
+  except under Level 1 houses (Part H).** The hold on terrace walls was lifted at 11:30 pm (Part C).
+- **Boats, added 22 Dec, 11:30 pm** (Part M): gozzi tie up **side by side, nose in**. Rules and looks change **together**: where a
+  boat ties up is where its catch comes ashore. When a pier is full he likes all three of: the town's other piers, the beach,
+  and neat rows on buoys. The order is his too: other piers, then empty
+  beach only, then buoys (M1). **Do not change boat sizes in this run**: he asked about it, and
+  Claude's advice was to judge them again once the mooring is tidy.
 - **Level 1 houses, added 22 Dec, 11:30 pm** (Part H): on Capraia their walls become **honey stone**, in place of the dark
   volcanic colour. Other islands keep their own colours. **Shutter and door colours stay as they are in the game today**, trade
   colours included, although the pictures show faded ones. This job goes in before the quay.
@@ -74,6 +84,9 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 - "Open ground walking" (W1, W2), `--oldwalk`
 - "Quay" (all Q chunks), `--noquay`
 - "New hillside and plaster" (L chunks), `--oldhill`
+- "New mooring" (M1), `--oldmooring`
+- "New cliffs and terraces" (C chunks), `--oldcliffs`
+- F1 is a plain bug and needs no switch. F2 goes under the sea's own switch or a new one, whichever is simpler
 - "Level 1 stone houses" (H chunks), `--oldlevel1`. Off = as v1.312 (the same houses as v1.310).
 
 ## Where things are (read from the code at v1.310; check, do not trust)
@@ -105,6 +118,39 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - `data/look.json` `w2`: the three wall pictures. **`wall_stone_c.jpg`, on 3 houses in 10, is a photo of a cliff face, not a
     built wall.** All three share one bump picture, `stone_wall_n.jpg`, which only fits the first.
   - `data/kit.json` `rules.house`: chances of corner stones, string course and foot band (`plinth`) by wealth.
+
+---
+
+## Part F: three quick jobs, first (added by Adam, 22 Dec, 11:30 pm)
+
+- [ ] **F1 · No sea floor round the ships** (picture 15). A bug.
+  - The sea is left out inside each hull (`shaders/water.gdshader`, `boats` / `hulls`; `scripts/sea.gd` `hull_outline`,
+    `hull_kind`, `_feed_hulls`). **Likely cause at the tartana:** `hull_outline` multiplies by the boat's inverse transform, which
+    takes out the node's own scale, so a tartana drawn at 0.72 (`boat_sizes.gd`) gets a full-size hole, about 39% too big.
+  - **Likely cause at the leudo**, which is not scaled: `dy * hull_flare` widens the hole where a wave stands above the waterline.
+    Check this; also the outline band and the roll shift. The hole must never pass the hull's skin at that height.
+  - **Check the gozzo and the sailing gozzo too** (Adam asked). They take their outline from a water mask, not the hull.
+  - Water must still not show inside any boat.
+  - *Done when* close pictures of all four boats, at rest and sailing, in calm and high waves, from bow, side and above, show
+    neither sea floor outside the hull nor water inside it.
+
+- [ ] **F2 · The cross-hatched sea** (picture 16).
+  - **Likely cause:** `r1` and `r3` are the same `ripple_tex`, one turned 34 degrees, and v1.307 draws both strongly as light and
+    dark (`face`, `sea3.chop` 1.0). The shader's own notes say two such layers once wove "into a tartan". Check whether the crossing
+    waves of the `mixed` preset add to it: switch each off in turn and look.
+  - **Break the pattern up; do not just fade it** (Adam: OK). For example bend the layers by slow noise, let the strength and
+    direction change from patch to patch, or use a second, different ripple picture. Keep the livelier look of v1.307.
+  - *Done when* no weave shows from his height, close up or in the wide view, in daylight, in still pictures and a row of frames.
+
+- [ ] **F3 · Shore rocks along the rest of that side of Capraia.**
+  - Adam likes the new rocks at Cala. Carry them on along that side of the island, from Cala del Ceppo (61, 64) to Porto Vecchio
+    (74, -78) and on along the same coast. `data/sea_rocks.json` `spots`, `scripts/sea_rocks.gd`; same models, same look.
+  - **Leave a gap at Porto Vecchio** so it looks as if boats can land in its harbour, as `clear` and `open` do at Cala. Leave the
+    sea round existing beaches, ramps and piers open.
+  - Uneven: thick at headlands and under cliffs, thin or none at beaches. Not an even line. Cala was once too crowded at 47.
+  - The rules for boats steering round big rocks, and rocks giving way to built things, hold here too. Every route that works
+    today must still work.
+  - *Done when* pictures show the whole side from the sea and from above, Porto Vecchio's gap, and the sea lane tests pass.
 
 ---
 
@@ -243,6 +289,35 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     round them. Keep the rule tying wear to wealth. **Do not change house colours or models.**
   - *Done when* the chapel and one poor, one middle and one rich house are shown before and after.
 
+## Part M: where boats tie up (added by Adam, 22 Dec, 11:30 pm; before the quay, which uses it)
+
+- [ ] **M1 · Mooring** (picture 14; his other example is a photo of a Ligurian harbour, small bright boats side by side, all at the
+  same angle, noses to the quay).
+  - **What is wrong now:** `_draw_moored` puts a town's idle boats on **one** dock or pier (`_dock_of`), and what does not fit goes
+    at anchor in a line straight out to sea (`beyond`). `_draw_boats` puts fishing boats off the shore nearest their house, 4 m
+    apart (`trades.json` `boats.apart`), though a gozzo is 7 m long, so they overlap. `_live_park` picks a third way.
+  - **One harbour master:** a single place that gives every boat of a town its spot (fishing, idle, route, outpost, founding), so no
+    two overlap. Both the rules and the drawing ask it. Do not leave three systems side by side.
+  - **Gozzi:** side by side, nose in to the pier, dock or quay, about 3 m apart, all at nearly the same angle, with small
+    differences. A line from the bow to the deck. Where two piers are close, leave room to row between.
+  - **Tartane and leudi:** alongside, towards the deep end, by the water depth rule. They get first claim on deep berths, and gozzi
+    take the shallower part.
+  - **When a pier is full** (the order is Adam's decision, 22 Dec, 11:35 pm):
+    1. any other dock, pier or quay of the town in reach, nearest to the boat's drop-off first;
+    2. gozzi: pulled up in a neat row on a gentle beach, clear of the waves, **only if there is empty beach** (Adam). Beach built over
+       by a ramp, house, lane, piazza, quay, pier or anything else is not free, nor is an approved plot or the way to a ramp or
+       pier. If something is built there later, those gozzi move on by this same order;
+    3. everything else: neat rows on mooring buoys, all swinging the same way, in the calmest deep enough water (`calm.gd`), clear
+       of sea lanes, ramps and pier heads. Never a line out to sea.
+  - Ramps still hold one boat each. Boats already at a spot keep it until something is built or removed, so they do not shuffle.
+  - **Rules and looks together:** the catch comes ashore where the boat is. From a berth it is carried down the deck, from the beach
+    carried up, from a buoy rowed in (`live_fish.json` `parking.row_h`). Say how the fish landed and eaten changed over ten days.
+  - Boats never pass through piers, walls, rocks or each other's berths on the way in or out.
+  - Buoys: small and simple, made in code or as one small model. The Pier tool's preview shows how many gozzi and how many big boats
+    would fit.
+  - *Done when* Cala and Porto Vecchio stand beside picture 14 by day and night, his long pier at Cala is used when the first is
+    full, a test finds no two boats overlapping in a town with 25 boats, and one gozzo is followed out and home.
+
 ## Part Q: the quay. The riskiest part, so it comes after everything above is published
 
 - [ ] **Q1 · Draw it and see it.**
@@ -263,7 +338,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   - *Done when* a carrier is followed from boat to quay to piazza to house, and W1's test passes on a quay.
 
 - [ ] **Q3 · Boats and the dockhouse.**
-  - Boats tie up alongside its sea edge. Berths by its length, with the water depth rule and spacing piers use, and the calm water
+  - Boats tie up at its sea edge through M1: gozzi nose in, bigger boats alongside. Berths by its length, with the water depth rule and spacing piers use, and the calm water
     rule. They never pass through it, and sail round it.
   - The dockhouse may stand on it, as it may on a pier, and is the harbour's fixed point there.
   - *Done when* a gozzo, a tartana and a leudo each berth where the depth allows and are refused where it does not; a route runs
@@ -299,6 +374,30 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   - *Done when* a lemon terrace is shown before and after in the PC renderer, near and from 60 m, matching the approved picture;
     the other trees are unchanged; and it is its own published version.
 
+## Part C: cliffs and terraces (pictures 17 and 18; added by Adam, 22 Dec, 11:30 pm)
+
+- [ ] **C1 · Terraces.** `scripts/terrace_walls.gd`, `data/ground.json` `terrace_walls` and `vines`, `tools/kit/terrace.py`,
+  `shaders/field.gdshader`.
+  - From his height they read as brown banks with green stripes. They should read as **dry-stone walls holding level strips of soil
+    with rows of vines**. The walls and vines exist already: find out first why they do not show (colour too near the soil,
+    too small, hidden by distance, the flat face standing in) and write it down.
+  - Walls: greyer and paler than the soil, a dark line of shade at the foot, uneven tops, colour from the island's own stone.
+  - Vines: separate bushy plants on short stakes near the camera, a broken row far off. Not a solid green ribbon.
+  - Dry soil and some grass between rows. Walls end cleanly against rock. Flights of stone steps as in S3's look.
+  - No change to which ground is terraced, or to any rule.
+
+- [ ] **C2 · Cliffs.** `field.gdshader` rock, `main.gd` crags (about line 5710), `tools/kit/rocks.py`.
+  - Now: a smooth slope with a streaked picture and pale blocks stuck on it. Target: cracked grey rock with ledges, upright
+    splits, deep shade in the cracks, and grass and shrubs on the ledges.
+  - Look first at the picture and bumps on the ground itself (two sizes, upright cracks, no long level streaks), as it is the
+    cheapest. Then larger rock pieces set **into** the slope with the same rock on both, so no block looks stuck on. Rubble at the foot.
+  - Outlines may change by drawn pieces only. **The ground's height map, and every rule that reads it, stay as they are.** No rock
+    piece may stand in a lane, plot, terrace or building.
+  - Up to three tries. Keep one only if it clearly beats today's.
+
+*C1 and C2 are done when* the Cala view stands beside picture 18 in the same evening light and at midday, with the wide view of the
+island, and frame times on and off.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff.**
@@ -307,19 +406,20 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.
 
 ## The order, and what to do if time runs out
-S1, S2, S3, S4, W1, W2, H1, H2, H3, L1, L2, Q1, Q2, Q3, R1, T1, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
+F1, F2, F3, S1, S2, S3, S4, W1, W2, H1, H2, H3, L1, L2, M1, Q1, Q2, Q3, R1, T1, C1, C2, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
 small and needs nothing above it.** Then write a short handoff at the last published chunk;
 the next session goes on from the first unticked box. If W1 fails, W2 is drawn for looks only and Q2 waits. If Q1 fails after
 three tries, leave its switch **off**, say so, and do R1.
 
 ## Honest limits (Claude, 22 Dec)
-- S1 to W2 is a fair goal for one night. The rest probably needs a second.
+- F1 to W2 is a fair goal for one night. The rest probably needs two more.
+- Terraces about 75% of picture 18, cliffs about 60% after two or three tries. Mooring: one round, then a second after he has seen it.
 - Stone: about 75 to 80% of the targets from the usual height, less close up. Ramp joins: about 70%. Quay after one try: about
   60%, in simple places only. Hillside: about 60%, as thick grass is dear on his graphics card.
 - Level 1 houses: about 75% of picture 9 from the usual height, and 50 to 60% of pictures 10 to 12 close up. Two or three rounds.
 - The targets have painted light the game cannot fully match.
 
 ## Not in this run
-Cliff rock and terraces (in picture 8, but a large job), terrace walls, bases of Level 2 houses and up, house models and
+Changing boat sizes, bases of Level 2 houses and up, house models and
 colours other than Part H, people stepping
 aside for each other, new coasts, and the rest of the sea rounds.
