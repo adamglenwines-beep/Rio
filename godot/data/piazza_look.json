@@ -106,7 +106,7 @@
   "cap": {"height": 0.13, "overhang": 0.045, "uneven": 0.15, "step": 0.006, "ragged": 0.012, "length": [0.45, 1.0]},
   "colour": {"vary": 0.2},
   "mortar": {"behind": 0.032, "sand": [0.74, 0.65, 0.5], "earth": [0.56, 0.46, 0.34], "town": 0.3, "shade": 0.62, "bump": 0.6, "far_light": 0.9, "joint": 0.022, "joint_dark": 0.55, "far_from": 0.6, "far_to": 0.88},
-  "floors": {"slabs": {"vary": 0.34, "warm": 0.13, "joint_dark": 0.5, "keep_far": 0.92, "calm_from": 70.0, "calm_to": 240.0}, "cobbles": {"tint": [0.76, 0.67, 0.53], "calm": [0.66, 0.59, 0.48], "hue_keep": 0.3, "vary": 0.3, "warm": 0.1, "joint_dark": 0.5, "keep_far": 0.85, "calm_from": 50.0, "calm_to": 200.0}},
+  "floors": {"earth_col": [0.56, 0.485, 0.375], "slabs": {"vary": 0.34, "warm": 0.13, "joint_dark": 0.5, "keep_far": 0.92, "calm_from": 70.0, "calm_to": 240.0}, "cobbles": {"tint": [0.76, 0.67, 0.53], "calm": [0.66, 0.59, 0.48], "hue_keep": 0.3, "vary": 0.3, "warm": 0.1, "joint_dark": 0.5, "keep_far": 0.85, "calm_from": 50.0, "calm_to": 200.0}},
   "paving_warm": [1.1, 1.0, 0.82],
   "shadow_m": 45.0,
   "range_m": 110.0,

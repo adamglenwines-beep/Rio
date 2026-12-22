@@ -11469,6 +11469,7 @@ func _draw_lanes() -> void:
 	var lane_mats := {}
 	_lane_looks = {}
 	var stone: bool = StoneRun.on("stone") and StoneWall.on      # S2: edges and walls in separate stones, floors in worn cobbles
+	LaneStone.ready()
 	var beside := _beside_lanes() if stone else {}
 	if stone:
 		LaneStone.ready()
@@ -11487,6 +11488,8 @@ func _draw_lanes() -> void:
 		var others := ~plots.path_bit(pi)
 		var prev_end := -1e9
 		var isle := isle_name(pts[0]) if pts.size() > 0 else ""
+		var stairs := []                                        # S3: the lane's steps, for LaneStone
+		var was_step := false
 		var edges := [_lane_edge(), _lane_edge()] if stone else []
 		for i in pts.size() - 1:
 			var a := pts[i]
@@ -11517,14 +11520,25 @@ func _draw_lanes() -> void:
 				elif not lane_mats.has(look):
 					lane_mats[look] = _paving_mat(look, false)
 			var mc := (a + b) * 0.5
-			if stone and not stepped and absf(ya - _pad_at(mc)) < 0.15 and _on_pad(mc + na * hw) and _on_pad(mc - na * hw):
+			if stone and not stepped and absf(ya - _pad_at(mc)) < 0.15 and (_on_pad(mc + na * hw) or _on_pad(mc - na * hw)):
 				pass                                               # S2: across a levelled piazza its own floor is walked on; the lane is not drawn over it
+			elif stepped and stone:                               # S3: rows of separate blocks (LaneStone.lane)
+				var sub := maxi(1, ceili(absf(ys[i + 1] - ys[i]) / float(LaneStone.cfg.stairs.rise)))
+				for q in sub:
+					var f0 := float(q) / sub
+					var f1 := float(q + 1) / sub
+					stairs.append([a.lerp(b, f0), na.lerp(nb, f0), a.lerp(b, f1), na.lerp(nb, f1), lerpf(ys[i], ys[i + 1], (f0 + f1) * 0.5) + 0.05, (ys[i + 1] - ys[i]) / sub])
 			elif stepped:
 				mb.quad("stone", _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up, tread_col.darkened(0.05 * (i % 3)))
 			else:
 				mb.quad("cobble_warm" if look == 0 else "lane_%d" % lk[i], _v3(a - na * hw, ya + 0.05), _v3(a + na * hw, ya + 0.05), _v3(b + nb * hw, yb + 0.05), _v3(b - nb * hw, yb + 0.05), up)
 			# the riser where this piece starts higher or lower than the last one ended
-			if prev_end > -1e8 and absf(prev_end - ya) > 0.01:
+			if stone:
+				if prev_end > -1e8 and not (stepped and was_step) and absf(prev_end - ya) > 0.03 and (stepped or was_step):   # S3: the edge of the lane above the first step down
+					var tl := (b - a).normalized() * (1.0 if ya > prev_end else -1.0)
+					stairs.append([a, na, -tl, maxf(prev_end, ya) + 0.055, absf(prev_end - ya)])
+				was_step = stepped
+			elif prev_end > -1e8 and absf(prev_end - ya) > 0.01:
 				var lo := minf(prev_end, ya) + 0.05
 				var hi := maxf(prev_end, ya) + 0.05
 				var t := (b - a).normalized() * (1.0 if ya > prev_end else -1.0)
@@ -11548,6 +11562,8 @@ func _draw_lanes() -> void:
 								kd = 2
 							elif not stepped and look >= int(LS.get("kerb_from", 3)):
 								kd = 1
+							elif stepped:
+								kd = 3
 						if hill:
 							E.low = minf(E.low, gl)
 					var step_up := absf(ys[i + 1] - ys[i]) * 0.5 if stepped else 0.0
@@ -11583,7 +11599,7 @@ func _draw_lanes() -> void:
 			for E in edges:
 				_lane_runs(E, others)
 				E.erase("low")
-			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), func(p: Vector2) -> float: return height(p.x, p.y))
+			lane_stone.lane(pi, edges, StoneWall.tint(Origins.colour(Origins.of_island(isle))), _rows_from(pts[0]), stairs, func(p: Vector2) -> float: return height(p.x, p.y))
 	_lane_mats = lane_mats
 	var lm := mats.duplicate()
 	for k in lane_mats:
@@ -11647,10 +11663,29 @@ func _rows_from(p: Vector2) -> float:
 	return y + 0.05
 
 
+## S3: paving before plots that have no house yet, on falling ground: it would hang in the air at the lane's height.
+func _hangs(w: Array, built: Dictionary) -> bool:
+	var drop := 0.0
+	var c: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
+	var ys := [_pave_y(w[0]), _pave_y(w[1]), _pave_y(w[2]), _pave_y(w[3])]
+	for i in 4:                                                # against the paving as it is drawn: flat between its corners
+		var j := (i + 1) % 4
+		for f: float in [0.0, 0.25, 0.5, 0.75]:
+			var p := (w[i] as Vector2).lerp(w[j], f)
+			drop = maxf(drop, lerpf(ys[i], ys[j], f) - height(p.x, p.y))
+	if drop < float(LaneStone.cfg.get("apron_hang", 0.35)):
+		return false
+	for i in 4:
+		for p: Vector2 in [w[i], ((w[i] as Vector2) + w[(i + 1) % 4]) * 0.5]:
+			if _paved_beside(built, p + (p - c).normalized() * 0.5):
+				return false
+	return true
+
+
 ## S2: the paving and houses that lie beside lanes, by 4 m squares, for _paved_beside.
-func _beside_lanes() -> Dictionary:
+func _beside_lanes(paving := true) -> Dictionary:
 	var out := {}
-	for list in [plots.wedges, plots.houses.map(func(h): return h.poly)]:
+	for list in [plots.wedges if paving else [], plots.houses.map(func(h): return h.poly)]:
 		for w in list:
 			var box := Rect2(w[0], Vector2.ZERO)
 			for p in w:
@@ -11689,7 +11724,10 @@ func _draw_yards() -> void:
 	var mb := MeshBuilder.new()
 	# the paving beside the lanes (aprons before the fronts, thin leftovers). R7: in the surface of the lane it
 	# lies by, so it reads as the lane widening; drawn every time, as a lane's surface changes with its houses
+	var built := _beside_lanes(false) if StoneRun.on("stone") and hill else {}
 	for w in plots.wedges:
+		if not built.is_empty() and _hangs(w, built):
+			continue
 		var wm := "cobble"
 		if Plots.apron_reach:
 			var ns := plots.nearest_sample(((w[0] as Vector2) + w[1] + w[2]) / 3.0)

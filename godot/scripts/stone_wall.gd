@@ -682,6 +682,61 @@ func row(a: Vector2, b: Vector2, y_top: float, out: Vector2, tint_: Color, depth
 		s += l
 
 
+## S3: one step of a stair in a lane: a row of worn blocks from side to side, each as deep as the step is at its place, so on a
+## bend they fan out with no gaps. a, na = the middle of the step's start and its sideways; b, nb = its end; half = half the
+## lane's width; y = the top; rise = how much the step stands above the one before (below 0: under it). Numbers: S.
+func step(a: Vector2, na: Vector2, b: Vector2, nb: Vector2, half: float, y: float, rise: float, tint_: Color, S: Dictionary, key: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed, "step", key])
+	var W: Dictionary = w()
+	var up := 1.0 if rise >= 0.0 else -1.0
+	var hgt := absf(rise) + 0.14
+	var col0 := tint_ * float(S.light)
+	var u := -half
+	while u < half - 0.01:
+		var l := rng.randf_range(float(S.length[0]), float(S.length[1]))
+		if u + l > half - float(S.length[0]) * 0.7:
+			l = half - u
+		var m := u + l * 0.5
+		var p0 := a + na * m
+		var p1 := b + nb * m
+		var way := p1 - p0
+		var deep := way.length()
+		if deep > 0.05:
+			way /= deep
+			var front := rng.randf_range(-1.0, 1.0) * float(S.uneven_edge)
+			var under := float(S.under)
+			var mid := (p0 + p1) * 0.5 + way * up * (under - front) * 0.5   # the front edge faces down the stair; the back runs in under the step above
+			var side := (na + nb).normalized()
+			var yaw := deg_to_rad(rng.randf_range(-1.0, 1.0) * float(S.nudge))
+			var bx := Vector3(side.x, 0, side.y).rotated(Vector3.UP, yaw)
+			var bz := Vector3(-way.x * up, 0, -way.y * up)
+			bz = (bz - bx * bz.dot(bx)).normalized()
+			var top := y + rng.randf_range(-1.0, 1.0) * float(S.uneven_top)
+			var wide := l * (a + na * (u + l)).distance_to(a + na * u) / maxf(l, 0.01)
+			_put(rng, Vector3(mid.x, top - hgt * 0.5, mid.y), bx, Vector3.UP.rotated(bx, rng.randf_range(-0.012, 0.012)), bz,
+				Vector3(maxf(0.1, wide - float(W.gap) - 0.008), hgt, deep + under + front), _colour(rng, col0), 0.25)
+		u += l
+	# what lies between the blocks, and the stair's look from far off
+	if _bed == null:
+		_bed = MeshBuilder.new()
+	var y0 := y - 0.035
+	var A := Vector3(a.x - na.x * half, y0, a.y - na.y * half)
+	var B := Vector3(a.x + na.x * half, y0, a.y + na.y * half)
+	var C := Vector3(b.x + nb.x * half, y0, b.y + nb.y * half)
+	var D := Vector3(b.x - nb.x * half, y0, b.y - nb.y * half)
+	var d := a.distance_to(b)
+	var u0 := float(key % 7) * 3.3
+	_bed.quad("cap", A, B, C, D, Vector3.UP, col0, [Vector2(u0, 0), Vector2(u0 + half * 2.0, 0), Vector2(u0 + half * 2.0, d), Vector2(u0, d)])
+	var e0 := A if up > 0.0 else C
+	var e1 := B if up > 0.0 else D
+	var f := (a - b).normalized() * up
+	var dn := Vector3(0, -hgt, 0)
+	e0 -= Vector3(f.x, 0, f.y) * 0.05                            # behind the blocks' faces, however they stand
+	e1 -= Vector3(f.x, 0, f.y) * 0.05
+	_bed.quad("cap", e0 + dn, e1 + dn, e1, e0, Vector3(f.x, 0, f.y), col0 * 0.8, [Vector2(u0, hgt), Vector2(u0 + half * 2.0, hgt), Vector2(u0 + half * 2.0, 0), Vector2(u0, 0)])
+
+
 ## Put the stones in the scene under `parent` (they were laid in world places; `off` = the parent's own place).
 ## split = metres: a long work is cut into squares of this size, so only the near squares are drawn (0 = in one piece).
 func commit(parent: Node3D, off := Vector3.ZERO, split := 0.0) -> void:

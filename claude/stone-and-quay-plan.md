@@ -179,7 +179,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - Lanes are long. Separate stones only near the camera; past that a flat wall whose colour and size of stone match.
   - *Done when* the corner and wide views stand beside pictures 3 and 6, and a big town's frame and redraw times are given.
 
-- [ ] **S3 · Lane stairs** (pictures 7 and 8).
+- [x] **S3 (v1.318) · Lane stairs** (pictures 7 and 8).
   - Remove the stripes. Each step is a row of worn, separate stone blocks: slightly uneven front edges, lengths and heights,
     dark joints, soft worn corners. Colour varies from stone to stone, never by every third step.
   - Low stone edging or side walls where the ground falls away; grass and dirt creeping in at the sides.

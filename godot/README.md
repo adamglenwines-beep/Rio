@@ -4964,6 +4964,19 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.318 · Lane stairs of separate stones (23 Dec 2026; stone and quay plan S3)
+- Each step is a row of worn blocks with uneven lengths, front edges and tops, dark joints and its own colour stone by stone. The stripes (every
+  third step darker) are gone. Steep stretches get more steps, none higher than 20 cm.
+- On a bend each block is as deep as the step is at its place, so a curved flight fans out with no wedges or gaps.
+- Capped stone sides where the ground falls away; where a flight lies in the ground, dirt, weeds and grass at its sides. Stone lip where a
+  lane meets the first step.
+- **Also fixed:** paving before plots with no house yet hung in the air beside a steep lane (left pictures). It is left out where it would hang
+  more than 35 cm above the ground.
+- Heights people walk at and the rule that carts keep off stairs are untouched. Numbers: `data/lane_look.json` `stairs`.
+- Shown with a villager on a straight and a curved flight drawn at Cala for the picture (the test saves have only one short flight).
+- Cost in the cloud with both flights added: everyday redraw 674 to 720 ms against 678 to 719 ms with the switch off.
+- **Falls short of picture 8:** the blocks are crisper and lighter than the painted, more worn ones.
+
 ## v1.317 · Lanes in the same stonework (23 Dec 2026; stone and quay plan S2)
 - **Walls and edges:** where the ground falls away beside a lane its side is now the piazza's wall of separate stones with flat caps; a paved
   lane on level ground has a row of flat edging stones; an earth lane has none. No white kerbs. The walls round yards cut into the hill too.

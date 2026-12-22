@@ -15,6 +15,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **F3, v1.315:** 72 more sea rocks from Cala to the north point, thick at the points, none in Porto Vecchio's cove. No way out to sea lost.
 - **S1, v1.316:** piazza walls solid with mortar and close stones, level caps, own shadows. White slabs: two causes found and fixed. Blue paving warmed.
 - **S2, v1.317:** lanes, yards and piazzas share one stonework, rows meeting at corners; cobbled lanes; dirt and weeds at walls; clearer slabs.
+- **S3, v1.318:** lane stairs are rows of worn blocks, fanning on bends; hanging paving beside steep lanes gone.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

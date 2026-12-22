@@ -38,11 +38,13 @@ func keep_only(n: int) -> void:
 
 
 ## Lay one lane's edges. sides = for each side a Dictionary {"pts", "top", "bot", "kind", "face"}: the lane's edge point by
-## point; kind[i] = what stands from point i to the next (0 nothing, 1 edging stones, 2 wall).
+## point; kind[i] = what stands from point i to the next (0 nothing, 1 edging stones, 2 wall, 3 steps lying
+## in the ground: only dirt and grass). stairs = [from, its sideways, to, its sideways, height, rise] for each step, or
+## [place, sideways, way out, height, drop] for the lane's own edge above the first step.
 ## ground(Vector2) -> float: the land's height. datum: the height the rows of stones are counted from (the nearest piazza's).
-func lane(li: int, sides: Array, tint: Color, datum: float, ground: Callable) -> void:
+func lane(li: int, sides: Array, tint: Color, datum: float, stairs: Array, ground: Callable) -> void:
 	ready()
-	var key := hash([sides, tint, datum, StoneWall.style])
+	var key := hash([sides, stairs, tint, datum, StoneWall.style])
 	if _kept.has(li):
 		if _kept[li][0] == key:
 			return
@@ -67,6 +69,14 @@ func lane(li: int, sides: Array, tint: Color, datum: float, ground: Callable) ->
 			if kd > 0:
 				_run(sw, foot, S, i, j, kd, tint)
 			i = j
+	var half := (sides[0].pts[0] as Vector2).distance_to(sides[1].pts[0]) * 0.5 if not (sides[0].pts as PackedVector2Array).is_empty() else 1.4
+	var St: Dictionary = cfg.stairs
+	for n in stairs.size():
+		var e: Array = stairs[n]
+		if e.size() == 6:
+			sw.step(e[0], e[1], e[2], e[3], half, e[4], e[5], tint, St, n)
+		else:
+			sw.row(e[0] - e[1] * half, e[0] + e[1] * half, e[3], e[2], tint, float(St.lip_depth), float(e[4]) + 0.12, St.length, [St.uneven_edge, St.uneven_top], n)
 	foot.commit(node, sw, tint)
 	sw.commit(node, Vector3.ZERO, float(cfg.split))
 
@@ -117,7 +127,9 @@ func _run(sw: StoneWall, foot: Foot, S: Dictionary, i: int, j: int, kd: int, tin
 		bot.append(S.bot[k])
 	if line.size() < 2:
 		return
-	if kd == 2:
+	if kd == 3:
+		foot.along(line, float(S.face))
+	elif kd == 2:
 		sw.wall(line, bot, top, float(S.face), tint, true, float(cfg.cap_depth), Callable(), 0.6)
 		foot.along(line, float(S.face))
 	else:
