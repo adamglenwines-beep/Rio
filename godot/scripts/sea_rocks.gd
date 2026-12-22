@@ -1,6 +1,6 @@
 class_name SeaRocks
 extends RefCounted
-## K1 (roofs and shadows run, 17 Dec 2026): rocks in the sea at Cala del Ceppo, as in the test town (branch
+## K1 (roofs and shadows run, 17 Dec 2026): rocks in the sea at Cala del Ceppo (and, F3, along that whole side), as in the test town (branch
 ## test/cala-sea), but as eight small models used again and again (kit/props/rocks/sea_rock_*.glb, made by
 ## tools/kit/rocks/sea_rocks.py), so Godot makes their reduced far versions itself. Numbers in data/sea_rocks.json.
 ## Rules (drawing stays in main.gd):
@@ -43,9 +43,31 @@ static func covers(p: Vector2, margin := 0.0) -> bool:
 	if not on:
 		return false
 	for sp in cfg.get("spots", []):
-		if p.distance_to(Vector2(sp.at[0], sp.at[1])) < float(sp.radius) + margin:
+		if sp.has("box"):
+			if p.x > float(sp.box[0]) and p.y > float(sp.box[1]) and p.x < float(sp.box[2]) and p.y < float(sp.box[3]):
+				return true
+		elif p.distance_to(Vector2(sp.at[0], sp.at[1])) < float(sp.radius) + margin:
 			return true
 	return false
+
+
+## F3 (v1.315): how likely a group of rocks is at p, 0 to 1, for a stretch of coast: most at points of land and under
+## high ground, few or none along a low shore, and patches of nothing in between (slow noise), so it is no even line.
+static func _coast_share(sp: Dictionary, p: Vector2, noise: FastNoiseLite) -> float:
+	var c := Island.coast(p.x, p.y)
+	if c > -0.5 or c < -float(sp.get("out", 9.0)):
+		return 0.0
+	var inl := p - Island.seaward(p.x, p.y) * 14.0             # the ground a little inland: a cliff or a low shore?
+	var W: Dictionary = sp.get("share", {})
+	var cliff := smoothstep(float(W.low), float(W.high), PlotField.height(inl.x, inl.y))
+	var land := 0                                             # a point of land has little land round it, a bay a lot
+	for k in 16:
+		var q := p + Vector2.from_angle(TAU * k / 16.0) * 28.0
+		if Island.coast(q.x, q.y) > 0.0:
+			land += 1
+	var point := 1.0 - smoothstep(4.0, 8.0, float(land))
+	var gap := smoothstep(-0.25, 0.25, noise.get_noise_2d(p.x, p.y))
+	return clampf((float(W.base) + float(W.cliff) * cliff + float(W.point) * point) * lerpf(float(W.gap), 1.0, gap), 0.0, 1.0)
 
 
 ## Place every rock, once, from the real sea floor. `height` is PlotField.height.
@@ -58,15 +80,31 @@ static func place() -> void:
 	if not on:
 		return
 	var id := 0
+	var spot_n := -1
 	for sp in cfg.get("spots", []):
+		spot_n += 1
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(sp.get("seed", 77))
+		var along: bool = sp.has("box")                        # F3: a stretch of coast, not a round spot
 		var at := Vector2(sp.at[0], sp.at[1])
-		var rad := float(sp.radius)
+		var rad := float(sp.get("radius", 1.0e6))
+		var noise := FastNoiseLite.new()
+		noise.seed = int(sp.get("seed", 77))
+		noise.frequency = 1.0 / float(sp.get("gap_size", 40.0))
 		var dirs: Array = sp.get("open", [])                  # open water: [angle in degrees (0 east, 90 south), half width m]
 		var groups := []
 		for g in int(sp.groups):                               # loose groups
 			var gp := Vector2.ZERO
+			if along:
+				var found := false
+				for t in 400:
+					gp = Vector2(rng.randf_range(float(sp.box[0]), float(sp.box[2])), rng.randf_range(float(sp.box[1]), float(sp.box[3])))
+					if rng.randf() < _coast_share(sp, gp, noise):
+						found = true
+						break
+				if found:
+					groups.append(gp)
+				continue
 			for t in 40:
 				var a := rng.randf() * TAU
 				var r := sqrt(rng.randf()) * rad
@@ -83,6 +121,10 @@ static func place() -> void:
 				if p.distance_to(at) > rad:
 					continue
 				var shut := false
+				if along:                                             # another spot's own water is left to it
+					for o in cfg.spots:
+						if not o.has("box") and p.distance_to(Vector2(o.at[0], o.at[1])) < float(o.radius):
+							shut = true
 				for od in dirs:
 					var dv := Vector2(cos(deg_to_rad(float(od[0]))), sin(deg_to_rad(float(od[0]))))
 					var rel := p - at
@@ -121,7 +163,7 @@ static func place() -> void:
 				var hgt := s * tall
 				var sink := hgt * sink_k
 				all.append({"p": p, "y": floor_y - sink, "s": s, "h": hgt, "yaw": rng.randf() * TAU,
-					"k": rng.randi() % int(cfg.get("models", 8)), "top": floor_y - sink + hgt, "id": id})
+					"k": rng.randi() % int(cfg.get("models", 8)), "top": floor_y - sink + hgt, "id": id, "spot": spot_n})
 				id += 1
 
 

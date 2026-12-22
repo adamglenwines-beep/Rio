@@ -4964,6 +4964,14 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.315 · Rocks along the coast from Cala to Porto Vecchio and on (23 Dec 2026; stone and quay plan F3)
+- 72 more sea rocks, the same eight models as at Cala, from Cala del Ceppo past Porto Vecchio to the north point. `data/sea_rocks.json`:
+  a spot may now be a stretch of coast (`box`) in place of a round place. Groups fall most at points of land and under high ground, few along
+  a low shore, with bare patches between (`share`, `gap_size`). Porto Vecchio's cove and its way out to sea are left clear.
+- They take the place of the small boulders there. Boats steer round the big ones, and rocks in the way of a pier, ramp or breakwall go.
+- Checked: the K1 rock test passes with the new rocks; in a late save with three towns all 8 ways between docks and out to sea are open,
+  with rocks and without. Script: `tests/qa/coast.gd` (`--ways` with a save). Picture: `docs/progress/stone-and-quay/F3-*.jpg`.
+
 ## v1.314 · The sea no longer looks woven (23 Dec 2026; stone and quay plan F2)
 - **The fault:** the ripple picture (`ripple_n.png`) is nearly all straight rows, and v1.307 laid two copies of it across each other, both
   strong. Shown by switching parts off in turn: without the ripples no weave, without the crossing swell the weave was still there.

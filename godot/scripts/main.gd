@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.314 · The sea no longer looks woven"
+const VERSION := "v1.315 · Rocks along the coast from Cala to the north point"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -2202,7 +2202,7 @@ func _ready() -> void:
 		if arg == "--dumprocks" and field:                    # SEA2: the sea rocks' places, for tools/sea/cala_floor.py
 			SeaRocks.place()
 			var rl := []
-			for r in SeaRocks.all:
+			for r in SeaRocks.all.filter(func(x): return int(x.get("spot", 0)) == 0):   # (Cala's only: the floor picture is Cala's)
 				rl.append({"x": (r.p as Vector2).x, "z": (r.p as Vector2).y, "s": float(r.s), "y": float(r.y), "top": float(r.top), "id": int(r.id)})
 			var fw := FileAccess.open(ProjectSettings.globalize_path("res://kit/sea/cala_rocks.json"), FileAccess.WRITE)
 			fw.store_string(JSON.stringify({"rocks": rl}))
@@ -5600,7 +5600,7 @@ func _shore_switch() -> void:
 			if m == valley_water:
 				var cuts := []
 				for r in SeaRocks.all:
-					if SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
+					if int(r.get("spot", 0)) == 0 and SeaRocks.cleared.has(int(r.id)) and cuts.size() < 32:
 						cuts.append(Vector4((r.p as Vector2).x, (r.p as Vector2).y, float(r.s) * 0.6, 0.0))
 				m.set_shader_parameter("sea2_ncut", cuts.size())
 				while cuts.size() < 32:
@@ -7257,13 +7257,13 @@ func _ui() -> void:
 		_shore_switch())
 	row.add_child(sea1_btn)
 	sea_rocks_btn = Button.new()                              # K1
-	sea_rocks_btn.text = " Sea rocks at Cala: on " if SeaRocks.on else " Sea rocks at Cala: off "
-	sea_rocks_btn.tooltip_text = "K1: rocks standing in the sea at Cala del Ceppo (in place of the small boulders there). Boats steer round the big ones; a pier or wall built through them clears only those in the way"
+	sea_rocks_btn.text = " Sea rocks: on " if SeaRocks.on else " Sea rocks: off "
+	sea_rocks_btn.tooltip_text = "K1 and F3: rocks standing in the sea from Cala del Ceppo to the north point (in place of the small boulders there). Boats steer round the big ones; a pier or wall built through them clears only those in the way"
 	sea_rocks_btn.focus_mode = Control.FOCUS_NONE
 	sea_rocks_btn.pressed.connect(func():
 		SeaRocks.on = not SeaRocks.on
 		SeaRocks._built = false
-		sea_rocks_btn.text = " Sea rocks at Cala: on " if SeaRocks.on else " Sea rocks at Cala: off "
+		sea_rocks_btn.text = " Sea rocks: on " if SeaRocks.on else " Sea rocks: off "
 		_sea_rocks_draw()
 		if field != null:
 			field._pier_sig = "-"

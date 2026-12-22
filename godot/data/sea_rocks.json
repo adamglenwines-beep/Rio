@@ -41,6 +41,26 @@
     ]
    ],
    "above": 0.75
+  },
+  {
+   "name": "The coast from Cala del Ceppo past Porto Vecchio to the north point",
+   "about": "F3 (v1.315): the same rocks along the rest of that side. box: [smallest x, smallest z, largest x, largest z]; only the water within `out` metres of the shore in it. Groups fall where share is high: base everywhere, more under ground that stands from low to high metres (14 m inland), more at points of land, and only `gap` of it in the bare patches, gap_size metres across. at: where `open` is counted from. clear and open: Porto Vecchio's cove and its way out to sea.",
+   "at": [74.0, -90.0],
+   "box": [18.0, -198.0, 118.0, 60.0],
+   "out": 8.0,
+   "seed": 131,
+   "groups": 84,
+   "per_group": [2, 5],
+   "spread": 2.6,
+   "share": {"base": 0.05, "cliff": 0.45, "point": 0.6, "gap": 0.12, "low": 4.0, "high": 11.0},
+   "gap_size": 40.0,
+   "size": [0.8, 3.4],
+   "depth": [0.25, 3.0],
+   "wet_margin": 0.1,
+   "sink": 0.3,
+   "open": [[-35.0, 16.0]],
+   "clear": [[76.0, -92.0, 27.0]],
+   "above": 0.8
   }
  ],
  "boulder_margin": 15.0,

@@ -142,7 +142,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
     direction change from patch to patch, or use a second, different ripple picture. Keep the livelier look of v1.307.
   - *Done when* no weave shows from his height, close up or in the wide view, in daylight, in still pictures and a row of frames.
 
-- [ ] **F3 · Shore rocks along the rest of that side of Capraia.**
+- [x] **F3 (v1.315) · Shore rocks along the rest of that side of Capraia.**
   - Adam likes the new rocks at Cala. Carry them on along that side of the island, from Cala del Ceppo (61, 64) to Porto Vecchio
     (74, -78) and on along the same coast. `data/sea_rocks.json` `spots`, `scripts/sea_rocks.gd`; same models, same look.
   - **Leave a gap at Porto Vecchio** so it looks as if boats can land in its harbour, as `clear` and `open` do at Cala. Leave the
