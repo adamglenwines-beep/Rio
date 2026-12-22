@@ -398,6 +398,32 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 *C1 and C2 are done when* the Cala view stands beside picture 18 in the same evening light and at midday, with the wide view of the
 island, and frame times on and off.
 
+## Part P: the new man and woman (added by Adam, 23 Dec: "add this to repo, end of run, default in game")
+
+- [ ] **P1 · Swap in the new man and woman.** Small: one tested patch. **Last job before Z1.**
+  - The figures are finished: **do not remake, recolour or re-bake them.** Pictures: `docs/mockups/people/new-villagers.jpg` (before
+    and after); Adam's targets are `target-man.jpg` and `target-manor-lords.jpg` beside it.
+  - The files are already here and nothing uses them yet: `godot/kit/people/people.res`, `man_c/_n.webp`, `woman_c/_n.webp` (keep their
+    committed `.import` settings), `godot/shaders/people.gdshader`, `godot/tools/bake_people.gd`. How they were made:
+    `tools/kit/people/new/README.md`.
+  - Run `git apply --3way claude/people-figures.patch`. It changes `scripts/movers_view.gd` and `data/movers.json` only, and was tested
+    in the PC renderer on v1.315. If W1 has moved those lines, make the same changes by hand:
+    1. `_ready`: "man" and "woman" come from `people.res`, each with a "_far" set, drawn with `people.gdshader`.
+    2. `_moment()`: also gives how far on this person is between two moments of the walk. That goes in the colour's alpha, and
+       the shader blends the two, so the walk is smooth.
+    3. Farther from the camera than `near_m` (30 m, `movers.json`) a person is drawn from the "_far" set.
+  - **On by default.** `--oldpeople` brings the old ones back for comparing. Mules, carts and trips stay as they are.
+  - About 8,000 triangles near and 1,100 far (the old ones had about 1,000). **The hand-made far set is meant**, against the
+    usual rule in `CLAUDE.md`: Godot picks one detail level for a whole MultiMesh, and these MultiMeshes span the town.
+  - Time it on the late save with and without `--oldpeople`, taking turns. If it is slower, lower `near_m` first, then turn shadows off
+    for the "_far" set. Do not cut the models.
+  - Look at the children (drawn as small adults), the seller at the stall, and people on steps and on a slope.
+  - Pictures: `--play --freshstart --freshdays=6 x--shots --peopleshots=<dir>`, with and without `--oldpeople` (the `x--shots` only
+    stops the test start from closing the game first).
+  - Add MakeHuman (CC0) to `CREDITS.md`.
+  - *Done when* old and new are shown side by side in the PC renderer from 6, 20 and 60 m, the timing is written down, and it is its
+    own published version.
+
 ## Part Z: finish
 
 - [ ] **Z1 · Checks and handoff.**
@@ -406,7 +432,7 @@ island, and frame times on and off.
     where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.
 
 ## The order, and what to do if time runs out
-F1, F2, F3, S1, S2, S3, S4, W1, W2, H1, H2, H3, L1, L2, M1, Q1, Q2, Q3, R1, T1, C1, C2, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
+F1, F2, F3, S1, S2, S3, S4, W1, W2, H1, H2, H3, L1, L2, M1, Q1, Q2, Q3, R1, T1, C1, C2, P1, Z1. **If the night is ending early, do T1 (the lemon tree) first: it is
 small and needs nothing above it.** Then write a short handoff at the last published chunk;
 the next session goes on from the first unticked box. If W1 fails, W2 is drawn for looks only and Q2 waits. If Q1 fails after
 three tries, leave its switch **off**, say so, and do R1.

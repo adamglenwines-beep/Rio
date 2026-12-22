@@ -1,0 +1,16 @@
+# The new man and woman (22 Dec 2026)
+
+How `godot/kit/people/people.res` and the four pictures beside it were made. The finished files are in the repo; this is only
+needed to change them. The scripts were written for a cloud workspace and have its paths in them (`/home/claude/w`).
+
+- **Body:** the MakeHuman base mesh, its shapes and bone weights (CC0), taken from the Python package `anny` 0.6.2
+  (`anny/data/mpfb2`, its own LICENSE.md says CC0). `body.py`.
+- **Walk and standing:** the game's own, from `kit/people/test/villager.glb` (Quaternius' Universal Animation Library, CC0).
+  `src_anim.py`.
+- **Clothes:** cut from the body and let fall with a small cloth solver (`xpbd.c`, `xp.py`); her skirt is simulated through the
+  walk (`frames.py`). `man_build.py`, `woman_build.py`, `parts.py`.
+- **Colours and cloth:** worked out in Blender (`mats.py`, `mats_w.py`), then baked on to light models by `low.py`.
+- **Order:** `src_anim.py`, `man_build.py`, `woman_build.py`, `low.py man 2048`, `low.py woman 2048`, `frames.py man`,
+  `frames.py woman`, `pack.py` (writes `man.bin`, `woman.bin` and the pictures), then `godot/tools/bake_people.gd`.
+  Needs `pip install bpy scipy opencv-python-headless`, and
+  `gcc -O3 -march=native -ffast-math -shared -fPIC xpbd.c -o xpbd.so -lm`.
