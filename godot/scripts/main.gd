@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.309 · Piazza stones no longer twinkle"
+const VERSION := "v1.310 · Moving plot corners no longer crashes"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -656,7 +656,7 @@ func _ready() -> void:
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
 			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest") and not " ".join(OS.get_cmdline_user_args()).contains("--tartanashow") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzashots") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzaall"):
+			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cornertest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest") and not " ".join(OS.get_cmdline_user_args()).contains("--tartanashow") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzashots") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzaall"):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -2167,6 +2167,9 @@ func _ready() -> void:
 			return
 		if arg.begins_with("--t2shots=") and field and Engine.has_meta("pd_loaded"):   # T2: the new trees in the three-town game: pictures, frame time, a save and a load
 			_t2_shots(arg.trim_prefix("--t2shots="))
+		if arg == "--cornertest" and field and not Engine.has_meta("corner_done"):   # v1.310: with --play --freshstart, under xvfb: a zone's corner pulled while the town is still being redrawn
+			Engine.set_meta("corner_done", true)
+			_corner_test()
 		if arg.begins_with("--drawtest=") and field and (not OS.get_cmdline_user_args().has("--pdload=" + "") and (Engine.has_meta("pd_loaded") or not " ".join(OS.get_cmdline_user_args()).contains("--pdload="))):        # plot drawing (D1 to D5): with --freshstart (or --pdload=slot), under xvfb: zones drawn by real clicks, pictures in the folder given
 			_pd_test(arg.trim_prefix("--drawtest="))
 		if arg == "--p1test" and field:                      # P1 (v1.220): with --freshstart, under xvfb: a road by clicks gets no plots; one side asked by a drag; approve; a road nearby; save and load
@@ -17769,6 +17772,83 @@ func _pd_bend(only := -1) -> Dictionary:
 				best = {"c": pts[k], "lane": li, "side": outer, "turn": turn,
 					"pts": [e.call(k0, 0.4), e.call(k, 0.4), e.call(k1, 0.4), e.call(k1, 15.0), e.call(k0, 15.0)]}
 	return best
+
+
+## v1.310: a zone's corner pulled (and its houses planned again) while drawing steps from the last change still wait: the
+## town's houses must come through untouched, each with its floor height, and the waiting steps must draw.
+func _corner_test() -> void:
+	field.set_tool("select")
+	field.close_picker()
+	field.show_town(int(Towns.ids()[0]))
+	field.zd_switch(true)
+	for fr in 6:
+		await get_tree().process_frame
+	field.set_tool("zone")
+	var ok := false
+	for ln in field.plots.lines.duplicate():                  # a square beside a lane, the first that gets a house
+		for k in range(2, (ln.pts as PackedVector2Array).size() - 2, 8):
+			for side: float in [1.0, -1.0]:
+				if ok:
+					continue
+				var n: Vector2 = ln.nrm[k] * side
+				var t := Vector2(-n.y, n.x) * 9.0
+				var at: Vector2 = ln.pts[k] + n * (field.plots.half_w + 0.2)
+				PlotDraw.drawing.clear()
+				for q in [at - t, at + t, at + t + n * 16.0, at - t + n * 16.0]:
+					field._hover = q
+					PlotDraw.drawing.append(field._zd_snapped())
+				field.zd_finish()
+				for zid in PlotDraw.zones:
+					ok = ok or not (PlotDraw.zones[zid].houses as Dictionary).is_empty()
+	print("Corner test: a zone drawn: %s, %d houses in the town" % ["yes" if ok else "NO", field.plots.houses.size()])
+	var was := PlotField.spread
+	PlotField.spread = true
+	field._frames_up = 100
+	for by_parts in [false, true]:
+		field.finish_steps()
+		field.refresh()
+		field.finish_steps()
+		var before := field.plots.houses.map(func(h): return field.house_id(h))
+		var rows: int = field.plots.yard_rows.size()
+		field.refresh(true, by_parts)
+		field._f2_keys.clear()                                 # every waiting step really draws
+		var waiting: int = field._steps.size()
+		for zid in PlotDraw.zones:
+			var z: Dictionary = PlotDraw.zones[zid]
+			z.pts[2].p = (z.pts[2].p as Vector2).lerp(z.at, 0.12)
+			field.zd_reshape(int(zid))
+		var after := field.plots.houses.map(func(h): return field.house_id(h))
+		var bare := field.plots.houses.filter(func(h): return not h.has("floor_y")).size()
+		var good: bool = waiting > 0 and before.size() > 0 and after == before and bare == 0 and field.plots.yard_rows.size() == rows
+		print("Corner test%s: %d steps waiting; houses %d before, %d after, %d without a floor height; yards %d, %d: %s" % [" (a road's way)" if by_parts else "", waiting, before.size(), after.size(), bare, rows, field.plots.yard_rows.size(), "PASS" if good else "FAIL"])
+		ok = ok and good
+		field.finish_steps()
+		print("Corner test: the waiting steps drew")
+	# every other plot tool, each followed by a whole redraw: what is planned and what stands (compare two versions line by line)
+	field.refresh()
+	field.finish_steps()
+	var zid0: int = int(PlotDraw.zones.keys()[-1])
+	for what in ["plus", "minus", "rotate", "undo", "redo", "bin one", "undo", "approve all", "road"]:
+		PlotDraw.picked = zid0 if PlotDraw.zones.has(zid0) else -1
+		match what:
+			"plus": field.zd_more(1)
+			"minus": field.zd_more(-1)
+			"rotate": field.zd_rotate()
+			"undo": field.zd_undo()
+			"redo": field.zd_redo()
+			"bin one":
+				var l: Array = field._zd_list(-1)
+				if not l.is_empty():
+					field.zd_bin_one(str(l[0].pid))
+			"approve all": field.zd_approve_all()
+		field.refresh()
+		field.finish_steps()
+		var planned := field._zd_list(-1).map(func(h): return str(h.poly))
+		var stand := field.plots.houses.map(func(h): return str(h.poly) + str(snappedf(float(h.get("floor_y", -99.0)), 0.01)))
+		print("Corner tools: %s: %d planned (%d), %d houses (%d), %d approved, %d empty, paving %d (%d), yards %d" % [what, planned.size(), hash(planned), stand.size(), hash(stand), Play.approved.size(), field._empty.size(), field.plots.wedges.size(), hash(str(field.plots.wedges)), field.plots.yard_rows.size()])
+	PlotField.spread = was
+	print("Corner test: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit()
 
 
 func _pd_test(dir: String) -> void:

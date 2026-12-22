@@ -15224,6 +15224,8 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	var z: Dictionary = PlotDraw.zones[zid]
 	z.houses = keep
 	z["planning"] = true
+	var town_houses: Array = plots.houses                     # v1.310: the town's own houses and yards, put back at the end
+	var town_rows: Array = plots.yard_rows
 	var faces := zd_faces(z)
 	var face: Dictionary = faces[int(z.face) % faces.size()] if not faces.is_empty() else {}
 	_zd_planning = [{"poly": z.poly, "holes": z.holes, "face": face}]
@@ -15282,6 +15284,8 @@ func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 		var c: Vector2 = ((q[0] as Vector2) + (q[1] as Vector2) + (q[2] as Vector2) + (q[3] as Vector2)) * 0.25
 		if Geometry2D.is_point_in_polygon(c, z.poly):
 			z.wedges.append(q)
+	plots.houses = town_houses
+	plots.yard_rows = town_rows
 	z.erase("planning")
 	z["why"] = "" if n > 0 else Suggest.why_none(dry, steep)
 	if not keep.is_empty() or n > 0:

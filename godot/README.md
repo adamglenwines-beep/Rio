@@ -4964,6 +4964,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.310 · Moving plot corners no longer crashes (22 Dec 2026)
+- Adam's crash: `_kit_bases` (`plot_field.gd` 9502), no `floor_y`, after pulling a plot corner.
+- **Cause:** `plots.generate()` emptied `houses`, `wedges` and `yard_rows` in place. `replan_plots()`, `_zd_plan_zone()` and `refresh()` (by parts)
+  put those lists aside before planning and back after it, but held the same list, so they got the raw plan back: planned plots counted as
+  houses, none with a floor height. A drawing step still waiting from the last change then stopped the game.
+- **Fix:** `generate()` makes new lists; `_zd_plan_zone()` puts the town's houses and yards back.
+- **Test:** `--play --freshstart --freshquiet --freshdays=12 --cornertest` under xvfb: a zone's corner pulled while 11 steps wait. Before: 15 houses
+  became 20, none with a floor height, and the same error on the same line. After: 15 and 15, PASS. Plus, minus, rotate, undo, redo, bin and
+  approve, each followed by a whole redraw, give the same plan, houses and paving line for line as v1.309; so does the 12-day fresh start.
+- `--plotedittest` no longer runs (it stops at the "Change plots" tool, in v1.309 too). `--drawtest` was not finished: too slow in the cloud.
+
 ## v1.309 · Piazza stones no longer twinkle (22 Dec 2026)
 - Adam: the piazza's steps and stones "twinkle a little or have tiny black dots" when the camera moves.
 - **Cause:** `rock_face_03_c.jpg` and `_n.jpg` (the surface of every stone laid by `stone_wall.gd`: walls, caps, step blocks) were imported

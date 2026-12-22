@@ -455,10 +455,10 @@ func generate() -> void:
 	too_steep = 0
 	inland_spots = 0
 	lines.clear()
-	houses.clear()
-	wedges.clear()
+	houses = []                                               # v1.310: new lists, not the old ones emptied: replan_plots, _zd_plan_zone and refresh
+	wedges = []                                               # put the last ones aside while this runs, and must get them back whole
 	_tips.clear()
-	yard_rows.clear()
+	yard_rows = []
 	blocks = 0
 	var step: float = cfg.lane.sample_step
 	for pi0 in paths.size():
