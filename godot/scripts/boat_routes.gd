@@ -53,6 +53,14 @@ static func along(way: PackedVector2Array, u: float) -> Dictionary:
 	return {"at": way[way.size() - 1], "yaw": atan2(e.x, e.y)}
 
 
+## How long a course is, in metres.
+static func length(way: PackedVector2Array) -> float:
+	var total := 0.0
+	for k in way.size() - 1:
+		total += way[k].distance_to(way[k + 1])
+	return total
+
+
 ## True if every point from a to b, `step` metres apart, is deep water.
 static func clear(a: Vector2, b: Vector2, deep: Callable, step: float) -> bool:
 	var n := maxi(1, int(ceil(a.distance_to(b) / maxf(0.1, step))))
@@ -75,7 +83,7 @@ static func state(phase: float, S: Dictionary) -> String:
 
 ## Where the boat is and which way it points: {"at": Vector2, "yaw": radians, "state"}.
 ## `home_yaw` is how it lies at its mooring; `seconds` only makes it drift while fishing.
-static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: Dictionary, seconds := 0.0, way := PackedVector2Array()) -> Dictionary:
+static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: Dictionary, seconds := 0.0, way := PackedVector2Array(), first := 0.0) -> Dictionary:
 	var st := state(phase, S)
 	var leg: Vector2 = spot - home
 	var out_yaw := atan2(leg.x, leg.y)
@@ -83,7 +91,10 @@ static func at(phase: float, home: Vector2, home_yaw: float, spot: Vector2, S: D
 		var t0 := (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from)) if st == "out" \
 			else 1.0 - (phase - float(S.back_from)) / maxf(0.001, float(S.back_to) - float(S.back_from))
 		var p := along(way, smoothstep(0.0, 1.0, t0))
-		return {"at": p.at, "yaw": float(p.yaw) + (PI if st == "back" else 0.0), "state": st}
+		var yaw := float(p.yaw) + (PI if st == "back" else 0.0)
+		if first > 0.0:                                          # M1: it backs off its berth (or is warped out sideways) and only then turns
+			yaw = lerp_angle(home_yaw, yaw, smoothstep(first, first + 9.0, smoothstep(0.0, 1.0, t0) * length(way)))
+		return {"at": p.at, "yaw": yaw, "state": st}
 	match st:
 		"out":
 			var t := (phase - float(S.out_from)) / maxf(0.001, float(S.out_to) - float(S.out_from))

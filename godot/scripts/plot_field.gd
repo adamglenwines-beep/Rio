@@ -2093,9 +2093,13 @@ func _sail_outposts() -> void:
 		if ab.is_empty() or int(s.outpost.workers) <= 0:
 			continue
 		var key := str(s.at)
-		var w := Outposts.at(ab[0], ab[1], phase, sea_path(ab[0], ab[1]))
+		var pa := moorings().spot("outpost:" + str(s.at)) if HarbourMaster.on() and land == "island" else {}   # M1: its berth at home
+		var course := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to("outpost:" + str(s.at), pa, ab[1])
+		var w := Outposts.at(course[0], ab[1], phase, course)
 		var at: Vector2 = w.at
 		var head: Vector2 = w.heading
+		if not pa.is_empty():
+			head = moorings().heading(course, at, head, "moored" if str(w.state) == "home" else ("back" if str(w.state) == "back" else "out"), pa, {})
 		var model := str(Outposts.cfg.boats[s.outpost.boat].model)
 		live[key] = true
 		if _outpost_boats.has(key) and is_instance_valid(_outpost_boats[key]) and str(_outpost_boats[key].get_meta("model", "")) != model:
@@ -3450,6 +3454,9 @@ func shore_point(from: Vector2):
 ## their house. Redrawn only when the boats change.
 func _draw_boats() -> void:
 	_draw_trade_props()
+	if HarbourMaster.on() and land == "island":                # M1: the harbour master says where each lies
+		_draw_boats_moored()
+		return
 	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
 	var boat_kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}   # F2
 	var sig := str(boats) + str(boat_kinds_shown) + str(show_houses or view == "boxes") + str(services.size())
@@ -3476,7 +3483,7 @@ func _draw_boats() -> void:
 		if h.kind == "annex" or not boats.has(house_id(h)):
 			continue
 		var on_ramp := false
-		var night := bool((Trades.cfg.trades.get(str(h.get("use", "home")), {}) as Dictionary).get("night", false)) and night_boats_on   # F4: an anchovy family's lampara gozzo
+		var night := night_house(h)   # F4: an anchovy family's lampara gozzo
 		if ramps_on and bool(HS.get("ramp_boats", true)) and not night:   # R9: the nearest free ramp within landing reach is this boat's home
 			var best := -1
 			var bd := float(harbour_cfg().landing_within)
@@ -3536,6 +3543,93 @@ func _draw_boats() -> void:
 					_rig_lampara(boat)
 			if boat and float_boat.is_valid():
 				float_boat.call(boat)
+
+
+## M1 (stone and quay run): the harbour master and what he drew from (scripts/mooring.gd).
+var _moorings: Mooring
+func moorings() -> Mooring:
+	if _moorings == null:
+		_moorings = Mooring.new(self)
+	return _moorings
+
+
+## F4: does this house fish by night, with a lampara?
+func night_house(h: Dictionary) -> bool:
+	return bool((Trades.cfg.trades.get(str(h.get("use", "home")), {}) as Dictionary).get("night", false)) and night_boats_on
+
+
+## M1: the fishing families' boats, each at the place the harbour master gave it, and its day at sea from there.
+func _draw_boats_moored() -> void:
+	var boats: Dictionary = trade.get("boats", {}) if Play.on else {}
+	var kinds_shown: Dictionary = trade.get("boat_kinds", {}) if Play.on else {}
+	var hm := moorings()
+	hm.refresh()
+	var sig := "%s%s%s%d" % [str(boats), str(kinds_shown), str(show_houses or view == "boxes"), hm.version]
+	if sig == _boats_sig:
+		return
+	_boats_sig = sig
+	for c in boats_node.get_children():
+		c.queue_free()
+	hm.draw_buoys(boats_node.get_parent())
+	if boats.is_empty():
+		return
+	var B: Dictionary = Trades.cfg.boats
+	var HS: Dictionary = harbour_cfg().slipway
+	var pick := 0
+	for h in plots.houses:
+		var hid := house_id(h)
+		if h.kind == "annex" or not boats.has(hid):
+			continue
+		var night := night_house(h)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(h.seed) * 131 + 3
+		var kinds: Dictionary = kinds_shown.get(hid, {})
+		for k in int(boats[hid]):
+			var big: bool = not kinds.is_empty() and k >= int(kinds.get("gozzo", 0))
+			var key := "fish:%s:%d" % [hid, k]
+			var sp := hm.spot(key)
+			var hull: Array = B.hulls[rng.randi() % (B.hulls as Array).size()]
+			if sp.is_empty():
+				continue
+			pick += 1
+			if sp.how == "ramp":
+				for s in services:
+					if str(s.kind) == "slipway" and str(s.at) == str(sp.id.ramp):
+						_ramp_boat(h, s, B, HS)
+						break
+				continue
+			var model := str(B.get("tartana", {}).get("model", "tartana")) if big else "gozzo"
+			var boat := PropKit.add(boats_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat",
+				{"HullPaint": Color(hull[0], hull[1], hull[2]), "HullTrim": Color(B.trim[0], B.trim[1], B.trim[2])})
+			if boat == null:
+				continue
+			var plan := hm.day_of(key, pick)
+			boat.position = Vector3(plan.home.x, 0.0, plan.home.y)
+			boat.set_meta("t0", boat.transform)
+			boat.set_meta("house", hid)
+			boat.set_meta("home", plan.home)
+			boat.set_meta("spot", plan.spot)
+			boat.set_meta("way", plan.way)
+			boat.set_meta("first", plan.first)
+			boat.set_meta("sails", plan.ok)
+			boat.set_meta("place", key)
+			boat.set_meta("turn", pick)
+			if night:
+				_rig_lampara(boat)
+			if float_boat.is_valid():
+				float_boat.call(boat)
+			if sp.how == "beach":
+				_beach_boat(boat, sp)
+			else:
+				hm.tie(boat, sp)
+
+
+## M1: a gozzo drawn up on the beach lies and slides as one on a boat ramp does, on the beach's own slope.
+func _beach_boat(boat: Node3D, sp: Dictionary) -> void:
+	var b: Dictionary = sp.beach
+	boat.set_meta("ramp", {"at": sp.at, "dir": b.dir, "yaw": float(sp.yaw), "rest": 0.0, "launch": float(b.launch) + 1.0, "deck": float(b.y), "slope_deg": rad_to_deg(atan(float(b.slope))),
+		"keel": float(HarbourMaster.cfg.beach.keel), "level_over": 0.6})
+	_pose_ramp_boat(boat, 0.0)
 
 
 var night_boats_on: bool:                   # F4: flag --nonightboats: anchovy boats go out by day like the fishing boats, with no lamp
@@ -3679,9 +3773,16 @@ func _draw_moored(delta: float) -> void:
 		if str(s.kind) in ["dock", "boatyard"] and not s.has("site"):
 			docks.append([s.kind, s.at, s.get("dir", Vector2.ZERO), int(s.get("town", 0))])
 	var sig := str(list) + str(docks) + str(boat_load.get("cargo", {}))
+	var by_master := HarbourMaster.on() and land == "island"
+	if by_master:                                              # M1
+		sig += str(Routes.list.size()) + str(moorings().version)
 	if sig == _moored_sig:
 		return
 	_moored_sig = sig
+	if by_master:
+		if moorings().refresh():
+			_draw_boats()
+			_moored_sig = str(list) + str(docks) + str(boat_load.get("cargo", {})) + str(Routes.list.size()) + str(moorings().version)
 	if moored_node == null:
 		moored_node = Node3D.new()
 		moored_node.name = "MooredBoats"
@@ -3690,6 +3791,33 @@ func _draw_moored(delta: float) -> void:
 		c.queue_free()
 	var M: Dictionary = Boatyard.cfg.get("moored", {})
 	Voyages.ready()                                           # (the boats' models; not loaded yet before any voyage)
+	if by_master:
+		var nth := {}
+		for i in list.size():
+			var e: Dictionary = list[i]
+			var kk := "%d:%s" % [int(e.town), str(e.kind)]
+			var key := "load:%d" % int(e.town) if bool(e.loaded) else "idle:%s:%d" % [kk, int(nth.get(kk, 0))]
+			if not bool(e.loaded):
+				nth[kk] = int(nth.get(kk, 0)) + 1
+			var sp := moorings().spot(key)
+			if sp.is_empty():
+				continue
+			var model := str(Voyages.cfg.boats.get(e.kind, {}).get("model", e.kind))
+			var boat := PropKit.add(moored_node, model, Vector3(sp.at.x, 0.0, sp.at.y), rad_to_deg(float(sp.yaw)), str(M.get("variant", "Afloat")))
+			if boat == null:
+				continue
+			boat.name = "Moored_%s_%d" % [e.kind, i]
+			boat.set_meta("moored", e)
+			boat.set_meta("place", key)
+			if bool(e.loaded):
+				_show_cargo(boat, model, boat_load.get("cargo", {}))
+			if float_boat.is_valid():
+				float_boat.call(boat)
+			if sp.how == "beach":
+				_beach_boat(boat, sp)
+			else:
+				moorings().tie(boat, sp)
+		return
 	var by_town := {}
 	for e in list:
 		if not by_town.has(e.town):
@@ -4150,6 +4278,7 @@ func _sail_route_boats() -> void:
 	var S: Dictionary = Trades.cfg.boats.sail
 	var phase := day_phase()
 	var live := {}
+	var nth := 0
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
@@ -4157,10 +4286,25 @@ func _sail_route_boats() -> void:
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var b: Vector2 = (db.at as Vector2) + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(db) + 5.0 + 3.0 * (int(r.id) % 3))
+		if HarbourMaster.on() and land == "island":               # M1: one after the other, not on top of each other
+			var L: Dictionary = HarbourMaster.cfg.sailing
+			phase = maxf(0.0, day_phase() - float(L.late) * (nth % int(L.late_boats)))
+			nth += 1
 		var st := BoatRoutes.state(phase, S)
 		var off := float(Routes.cfg.get("sail", {}).get("stand_off", 0.0))   # out to sea, across, and in: not straight over a headland
 		var way: Array[Vector2] = [a, a + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b + (db.get("dir", Vector2(1, 0)) as Vector2).normalized() * off, b]
-		var course := sea_path(a, b)                              # K2: the boat's course round the land
+		var pa := {}
+		var pb := {}
+		var course: PackedVector2Array
+		if HarbourMaster.on() and land == "island":               # M1: from its own berth to its berth at the other end
+			pa = moorings().spot("route:%d" % int(r.id))
+			pb = moorings().spot("visit:%d" % int(r.id))
+		if not pa.is_empty() and not pb.is_empty():
+			course = moorings().course(int(r.id), pa, pb)
+			a = course[0]
+			b = course[course.size() - 1]
+		else:
+			course = sea_path(a, b)                                 # K2: the boat's course round the land
 		var steered := course.size() > 2 or SeaLanes.is_set()
 		if steered:
 			off = 1.0
@@ -4193,11 +4337,23 @@ func _sail_route_boats() -> void:
 					break
 				left -= seg
 		live[int(r.id)] = true
+		var lies := ""
+		if not pa.is_empty() and not pb.is_empty():               # it backs off its berth and noses into the other one
+			var h2 := moorings().heading(course, at, head, st, pa, pb)
+			head = h2
+			lies = "a" if st == "moored" else ("b" if st == "fishing" else "")
+		var sails := "Afloat" if lies != "" else "Sailing"
+		if _route_boats.has(int(r.id)) and is_instance_valid(_route_boats[int(r.id)]) and str(_route_boats[int(r.id)].get_meta("sails_set", sails)) != sails:
+			_route_boats[int(r.id)].queue_free()                    # sails furled at a berth, set at sea
+			_route_boats.erase(int(r.id))
 		if not _route_boats.has(int(r.id)) or not is_instance_valid(_route_boats[int(r.id)]):
-			var boat := PropKit.add(self, str(Routes.cfg.boats[r.boat].get("model", r.boat)), Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
+			var boat := PropKit.add(self, str(Routes.cfg.boats[r.boat].get("model", r.boat)), Vector3(at.x, 0.0, at.y), 0.0, sails)
 			if boat == null:
 				continue
 			boat.name = "RouteBoat_%d" % int(r.id)
+			boat.set_meta("sails_set", sails)
+			if lies != "":
+				moorings().tie(boat, pa if lies == "a" else pb)
 			_route_boats[int(r.id)] = boat
 			if float_boat.is_valid():
 				float_boat.call(boat)
@@ -6031,9 +6187,17 @@ func _sail_boats() -> void:
 		return
 	var phase := day_phase()
 	var secs := Coin.clock
+	var S0 := S
 	for boat in boats_node.get_children():
 		if not boat.has_meta("sails") or not bool(boat.get_meta("sails")):
 			continue
+		S = S0
+		if boat.has_meta("turn"):                               # M1: neighbours do not leave or come home in the same minute
+			var L: Dictionary = HarbourMaster.cfg.sailing
+			var e := float(L.gozzo_late) * (int(boat.get_meta("turn")) % int(L.gozzo_turns))
+			S = S0.duplicate()
+			S.out_from = minf(float(S0.out_from) + e, lerpf(float(S0.out_from), float(S0.out_to), 0.5))
+			S.back_to = maxf(float(S0.back_to) - e, lerpf(float(S0.back_from), float(S0.back_to), 0.6))   # never later than the rules say
 		var t0: Transform3D = boat.get_meta("t0")
 		var yaw0 := t0.basis.get_euler().y
 		var ph := phase
@@ -6054,7 +6218,10 @@ func _sail_boats() -> void:
 				if dry_boat.is_valid():
 					dry_boat.call(boat, 0.0)
 			ph = float(rp.phase)
-		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()))
+		var w := BoatRoutes.at(ph, boat.get_meta("home"), yaw0, boat.get_meta("spot"), S, secs, boat.get_meta("way", PackedVector2Array()), float(boat.get_meta("first", 0.0)))
+		var rope := boat.get_node_or_null("MooringLine")       # M1: cast off while it is out
+		if rope != null:
+			rope.visible = str(w.state) == "moored"
 		var t := Transform3D(Basis(Vector3.UP, float(w.yaw) - yaw0) * t0.basis, Vector3((w.at as Vector2).x, t0.origin.y, (w.at as Vector2).y))
 		if move_boat.is_valid():
 			move_boat.call(boat, t)
@@ -8059,6 +8226,8 @@ func _pier_preview(mb: MeshBuilder) -> void:
 			elif end_deep >= Routes.depth_need("tartana"):
 				who = "a tartana"
 			var deep_words := (" The water at its end is %s m deep: %s can lie there." % [Routes._m(maxf(0.0, end_deep)), who]) if berths_on and land == "island" else ""
+			if good and HarbourMaster.on() and land == "island":  # M1: how many boats could tie up to it
+				deep_words += " " + moorings().room_words({"id": "new", "town": Towns.active, "line": {"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}, "sides": [1.0, -1.0]})
 			note = ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
 		else:
 			note = str(plan.why)
@@ -11048,6 +11217,8 @@ func live_plan(tid: int) -> Dictionary:
 	var H := harbour_cfg()
 	var set_aside := int(w.get("goods", {}).get("fish", {}).get("set_aside", 0))
 	var first := true
+	if HarbourMaster.on() and land == "island":
+		moorings().refresh()
 	var taken := {"used": berths_of(tid).used}                  # L3: route and outpost boats have first claim on the berths
 	for tr in w.get("trips", []):
 		if str(tr.good) != "fish" or not at_of.has(str(tr.id)):
@@ -11319,6 +11490,29 @@ func _live_marks(F: Dictionary, tid: int) -> void:
 ## of the town that no route or outpost boat holds and is deep enough for a gozzo (the catch is carried along the deck).
 func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken: Dictionary) -> Dictionary:
 	var H := harbour_cfg()
+	if HarbourMaster.on() and land == "island":                # M1: where the harbour master put it; the catch comes ashore there
+		var sp := moorings().spot("fish:%s:0" % hid)
+		if not sp.is_empty():
+			var o := {"kind": {"deck": "berth", "buoy": "buoy"}.get(sp.how, sp.how), "at": sp.land, "row": 0.0, "eff": INF}
+			if drop != null:
+				if sp.how == "deck":
+					var foot: Vector2 = sp.foot
+					for h in moorings().hosts():
+						if str(h.id) == str(sp.id.host):
+							foot = h.line.at
+					o.eff = float(sp.along) + eff.call(foot, drop)
+				elif sp.how == "buoy":
+					o.at = home
+					o.eff = eff.call(home, drop)
+					o.row = float(LiveFish.cfg.parking.row_h)
+				else:
+					o.eff = eff.call(sp.land, drop)
+			if Calm.on():
+				o["calm"] = calm_at(sp.at)
+				o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
+			var one := LiveFish.pick_parking([o])
+			live_parking[hid] = one if not one.is_empty() else o
+			return live_parking[hid]
 	var opts := []
 	if drop == null:
 		return {"kind": "anchor", "at": home, "eff": INF, "row": float(LiveFish.cfg.parking.row_h)}
@@ -14289,7 +14483,7 @@ func work_place(h: Dictionary) -> Dictionary:
 	if live_parking.has(id):                                   # a fishing house with live fish: where its boat lies
 		var pk: Dictionary = live_parking[id]
 		var k := str(pk.get("kind", "anchor"))
-		if k != "anchor" and pk.has("at"):
+		if not (k in ["anchor", "buoy"]) and pk.has("at"):
 			return {"name": str(NW.get(k, k)), "at": pk.at}
 	var T = Trades.cfg.trades.get(use, null)
 	if not (T is Dictionary):

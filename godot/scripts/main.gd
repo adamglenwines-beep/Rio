@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.326 · Weathered plaster"
+const VERSION := "v1.327 · One harbour master for the boats"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -5607,6 +5607,16 @@ func _hill_switched() -> void:
 
 
 func _stone_switched(what: String) -> void:
+	if what == "mooring" and field:                             # M1
+		field.moorings()._sig = ""
+		field.moorings().version += 1
+		if not HarbourMaster.on() and field.moorings().buoy_node != null:
+			field.moorings().buoy_node.queue_free()
+			field.moorings().buoy_node = null
+		field._boats_sig = ""
+		field._moored_sig = ""
+		field.services_changed()
+		field.refresh()
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()

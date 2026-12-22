@@ -24,6 +24,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **H3, v1.324:** Poor Level 1 houses: brick chimney, timber ends, fewer plants. Slate roofs' orange ridges and the cellar door's floating straps mended. Picture `H3-*.jpg`.
 - **L1, v1.325:** Dry grass near the camera, spiky shrubs instead of blobs, half-buried stones, grass on the painted ground. Pictures `L1-*.jpg`.
 - **L2, v1.326:** Weathered plaster on the chapel; missing plaster on houses has a broken edge and depth. Picture `L2-*.jpg`.
+- **M1, v1.327:** one harbour master gives every boat its place: gozzi bow in, big boats alongside, then other piers, the beach, and rows of buoys; places kept and saved. Same 97 fed over ten days. Two pairs of gozzi still brush past each other at dawn.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

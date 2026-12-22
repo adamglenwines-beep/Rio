@@ -852,7 +852,7 @@ static func pick_parking(options: Array) -> Dictionary:
 
 
 static func _rank(kind: String) -> int:
-	return {"anchor": 0, "ramp": 1, "berth": 2}.get(kind, -1)
+	return {"anchor": 0, "buoy": 0, "beach": 1, "ramp": 1, "berth": 2}.get(kind, -1)
 
 
 ## Every fish of the town now, by where it is (for the count and the marks).

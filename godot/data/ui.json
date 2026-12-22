@@ -811,7 +811,7 @@
   "new_card": true,
   "new": {
    "about": "House card run (claude/house-card-plan.md, v1.285 on): the new house card. new_card (beside this) = the switch: off, or flag --oldhousecard, = the card exactly as v1.282. Every word the facts and the card use is in words; the facts are made by scripts/house_facts.gd. people: adults and children to a family (Adam, 20 Dec 2026). Walk words: pace maps the tracking arrows' bands (track.json pace) to the card's word.",
-   "work_names": {"ramp": "the slipway", "berth": "its berth", "shore": "the shore", "anchor": "its boat"},
+   "work_names": {"ramp": "the slipway", "berth": "its berth", "shore": "the shore", "anchor": "its boat", "beach": "the beach"},
    "people": {
     "adults": 2,
     "children": 2

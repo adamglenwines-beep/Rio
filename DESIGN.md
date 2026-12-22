@@ -226,6 +226,11 @@ Built in **stages**, each unlocking bigger boats:
 3. breakwater;
 4. quay.
 
+**Where boats lie (v1.327):** one harbour master gives every boat of a town its place, and both the rules and the drawing ask it.
+Gozzi go bow in, side by side; tartane and leudi alongside in deeper water. When a pier is full: another dock, pier or quay in reach,
+then an empty beach, then neat rows of buoys in calm water. Cargo boats are never drawn up on a beach. Boats keep their place until
+something is built or removed. Numbers: `godot/data/mooring.json`.
+
 ### Out of scope
 
 - Erosion and landslide mechanics.

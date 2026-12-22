@@ -291,7 +291,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 ## Part M: where boats tie up (added by Adam, 22 Dec, 11:30 pm; before the quay, which uses it)
 
-- [ ] **M1 · Mooring** (picture 14; his other example is a photo of a Ligurian harbour, small bright boats side by side, all at the
+- [x] **M1 (v1.327) · Mooring** (picture 14; his other example is a photo of a Ligurian harbour, small bright boats side by side, all at the
   same angle, noses to the quay).
   - **What is wrong now:** `_draw_moored` puts a town's idle boats on **one** dock or pier (`_dock_of`), and what does not fit goes
     at anchor in a line straight out to sea (`beyond`). `_draw_boats` puts fishing boats off the shore nearest their house, 4 m

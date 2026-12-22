@@ -4992,6 +4992,24 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.327 · One harbour master (stone and quay run, M1)
+- **Every boat of a town now gets its place from one set of rules** (`scripts/harbour_master.gd`, numbers in `data/mooring.json`): fishing boats, idle boats, cargo boats,
+  outpost boats and boats loading for a new town. The rules (how long the catch takes ashore) and the drawing both ask it, so they cannot disagree. No two places overlap.
+- **Gozzi** lie side by side, bow in to a dock or pier, about 3 m apart, each with a line to the deck. **Tartane and leudi** lie alongside in the deeper part.
+- **When a pier is full:** any other dock or pier of the town in reach, nearest to where the boat's catch goes first; then a row on an empty beach, clear of the waves; then rows of buoys in the
+  calmest deep enough water, all swinging the same way. If something is built on the beach later, those boats move on by the same order.
+- **Boats keep their place** until something is built or removed. A new boat never makes the others shuffle, and places are saved with the game.
+- **Going out:** each boat has its own course round decks, walls, rocks and the other boats' places. Neighbours do not leave in the same minute, and cargo boats follow one another
+  down the lane. Cargo boats furl their sails at a berth.
+- **The Pier tool** says how many gozzi, or how many tartane, would fit where you are pointing.
+- **Fish over ten days** (the late save, old and new): the same 97 families fed, 2 hungry, 1110 fish spoiled. The catch reaches the shop sooner at Cala (62 to 65 minutes, was 74 to 113)
+  and a little later at Porto Vecchio (126 to 163, was 101 to 149), because more boats now lie on the beach, further from the piazza.
+- **Checked:** `tests/mooring_test.gd` (new, 45 boats on two piers, a ramp, a beach and buoys), and one whole day followed for every boat in the late save. Speed in the cloud: a whole
+  redraw 692 before, 710 after; the picture the same.
+- **What falls short:** two pairs of Porto Vecchio gozzi still brush past each other for a moment at sea at dawn. A cargo boat clips the corner of a deck for one moment in the day at Cala.
+  Where two piers stand close together a boat can be shut in and then stays at its berth all day. 
+- Off: Test tools "New mooring", or `--oldmooring`. Pictures: `docs/progress/stone-and-quay/M1-*.jpg`.
+
 ## v1.326 · Weathered plaster
 Stone and quay run, L2.
 - **Chapel** (and the big church, both lighthouses and the small mule stable, more lightly): stains washed down from under the eaves, grime at
