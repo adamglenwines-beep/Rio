@@ -4964,6 +4964,16 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.309 · Piazza stones no longer twinkle (22 Dec 2026)
+- Adam: the piazza's steps and stones "twinkle a little or have tiny black dots" when the camera moves.
+- **Cause:** `rock_face_03_c.jpg` and `_n.jpg` (the surface of every stone laid by `stone_wall.gd`: walls, caps, step blocks) were imported
+  with `mipmaps/generate=false`, so from any distance the game picked single dots out of the full-size picture. Now `true`. Nothing else changed.
+- **Checked:** a test wall (`StoneWall`, PC renderer in software, 77% scale with FSR and 2x MSAA as in the "smooth" picture setting), camera
+  creeping sideways, old and new in one run. Dots that jump by more than 30 of 255 in a frame: 65,629 to 8,628 at 12 m; 16,742 to 4,132 at 30 m.
+  What is left is mostly stone edges and the gaps between them. Not seen on Adam's PC, nor on a piazza in the game.
+- **Same setting still off** in other pictures drawn in 3D, not touched: `cobble*`, `Paving_Earth/Flags/Marble`, `QuayStone`, `pebbles`, `brick`.
+- Picture: `docs/progress/piazza-look/v1.309/`.
+
 ## v1.308 · New osteria pieces and four rebuilt buildings (22 Dec 2026)
 - Adam approved these Opus 5.6 models. **Replaced under the same names:** the osteria, store house, trade post and mule stable, and the
   osteria's door, hanging signs, signboards, table, barrel table and extras.

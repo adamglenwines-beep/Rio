@@ -7,6 +7,12 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Fix: piazza stones twinkling, v1.309 (chat session, 22 Dec 2026)
+- Mipmaps switched on for `rock_face_03` (colour and bumps). Details and numbers: `godot/README.md` v1.309.
+- **Known crash, not fixed yet:** moving plot corners while the town is still being redrawn stops the game in `_kit_bases` (no `floor_y`).
+  `replan_plots()` keeps `plots.houses` in `built`, but `plots.generate()` clears that same array in place, so `built` ends up holding the raw
+  plan. `_zd_plan_zone()` also leaves the raw plan in `plots.houses`. A drawing step still waiting from the last refresh then draws it.
+
 ## Run: osteria pieces and four buildings, v1.308 (chat session, 22 Dec 2026)
 - Installed Adam's approved models over the old ones, added placing rules for the pergola, woodshed and strings, and five new front pieces
   (lemon tree, bougainvillea, hand cart, dresser, bench). Details and checks: `godot/README.md` v1.308.
