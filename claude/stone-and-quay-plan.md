@@ -123,7 +123,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 
 ## Part F: three quick jobs, first (added by Adam, 22 Dec, 11:30 pm)
 
-- [ ] **F1 · No sea floor round the ships** (picture 15). A bug.
+- [x] **F1 (v1.313) · No sea floor round the ships** (picture 15). A bug.
   - The sea is left out inside each hull (`shaders/water.gdshader`, `boats` / `hulls`; `scripts/sea.gd` `hull_outline`,
     `hull_kind`, `_feed_hulls`). **Likely cause at the tartana:** `hull_outline` multiplies by the boat's inverse transform, which
     takes out the node's own scale, so a tartana drawn at 0.72 (`boat_sizes.gd`) gets a full-size hole, about 39% too big.

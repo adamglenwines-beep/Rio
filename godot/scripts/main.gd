@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.312 · The old house pieces are back"
+const VERSION := "v1.313 · No sea floor beside the boats"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -679,6 +679,17 @@ func _ready() -> void:
 			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
 		if arg == "--webload" and field:                    # v1.141: browser check, after the page is reloaded: is the save still there?
 			print("Web save: after reload: " + ("PASS found " + SaveGame.describe("webtest") if SaveGame.describe("webtest") != "" else "FAIL not found"))
+		if arg.begins_with("--qa=") and field:              # v1.313: a check or picture script kept in its own file (tests/qa/): run(main). --qasave=<slot> loads a save first
+			if not Engine.has_meta("qa_loaded"):
+				Engine.set_meta("qa_loaded", true)
+				for a2 in OS.get_cmdline_user_args():
+					if a2.begins_with("--qasave="):
+						Engine.set_meta("pd_before", true)
+						field.load_game(a2.trim_prefix("--qasave="))
+						return
+			var qa = load(arg.trim_prefix("--qa=")).new()
+			Engine.set_meta("qa_now", qa)                         # (kept while it waits for frames)
+			qa.run(self)
 		if arg == "--hidesea":                             # issue 1, for pictures: every mesh drawn with the water shader hidden
 			var todo: Array = [get_tree().root]
 			var hid := 0
@@ -5350,6 +5361,7 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		for key in ["bright", "sun", "keep"]:
 			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
 	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
+	m.set_shader_parameter("ripple_short_tex", load("res://textures/ripple_short_n.png"))
 	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
 	for key in S3:
 		var v3 = S3[key]
@@ -5564,6 +5576,12 @@ func _water_pc(on: bool) -> void:
 			m.set_shader_parameter("mirror", float(wcfg.pc.mirror) if on else 0.0)
 
 
+## The stone and quay run: one of its switches was pressed in Test tools.
+func _stone_switched(what: String) -> void:
+	if what == "weave":
+		_shore_switch()
+
+
 ## Turn the new shore on or off everywhere it shows.
 func _shore_switch() -> void:
 	for m in [water_mat, valley_water]:
@@ -5576,6 +5594,7 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_sea and depth_ready and m == valley_water else 0.0)   # sea round one
 			m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
+			m.set_shader_parameter("sea3_weave", 1.0 if StoneRun.on("weave") else 0.0)   # F2
 			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
 			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and painted_floor and m == valley_water else 0.0)   # SEA2
 			if m == valley_water:
@@ -6292,10 +6311,14 @@ func _prop_dressing() -> void:
 		while packed.size() < 32:
 			packed.append(Vector4(0, -9999, 1, 0))
 		water_mat.set_shader_parameter("boats", packed)
-		var hl := PackedFloat32Array(PropKit.profile())                 # v1.167: the shader takes six kinds; the test scene has one
-		hl.resize(174)
-		water_mat.set_shader_parameter("hulls", hl)
-		water_mat.set_shader_parameter("hull_steps", PackedFloat32Array([0.25, 0.25, 0.25, 0.25, 0.25, 0.25]))
+		Sea.numbers()
+		var hk := Sea.hull_kind(afloat_boats[0])                        # v1.313: the hull's own slices (sea.gd); this scene shows them all as gozzi
+		var tl := PackedVector4Array()
+		for i in 32:
+			tl.append(Vector4(hk, 0, 0, wy))
+		water_mat.set_shader_parameter("boat_tilt", tl)
+		water_mat.set_shader_parameter("hull_tex", Sea.hull_tex)
+		water_mat.set_shader_parameter("hull_reach", Sea.hull_reach)
 	# stern lines up to bollards on the quay
 	for k in 3:
 		var bp: Vector3 = afloat[k][0]
@@ -7223,6 +7246,7 @@ func _ui() -> void:
 		sea3_btn.text = " Sea: new foam and open sea: on " if sea3_look else " Sea: new foam and open sea: off "
 		_shore_switch())
 	row.add_child(sea3_btn)
+	StoneRun.buttons(row, _stone_switched)                   # the stone and quay run (data/stone_run.json)
 	sea1_btn = Button.new()                                   # SEA1
 	sea1_btn.text = " Clear sea at Cala: on " if sea1_look else " Clear sea at Cala: off "
 	sea1_btn.tooltip_text = "SEA1: clear green-blue water and the net of light at Cala del Ceppo. The gentler sea floor there is read at start (start with --nosea1 for the old floor)"

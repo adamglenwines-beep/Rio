@@ -44,21 +44,19 @@ uniform float break_amount = 0.85;    // how white the breaking lines are
 uniform float surf = 1.3;             // how far the foam at the edge surges out (times foam_width)
 uniform float surf_period = 3.4;
 
-// Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw), using the
-// hull's half-width along its length at the waterline: 29 samples, hull_steps[kind] metres apart,
-// for up to 6 kinds of boat (hulls[kind * 29 + k]). boat_tilt: kind, roll, pitch (radians; v1.167):
-// a rolling or pitching boat's waterline moves towards its low side and grows a little.
+// Floating kit boats: the sea is left out inside each hull (x, z, cos yaw, sin yaw). boat_tilt: kind, roll,
+// pitch (radians), height. v1.313: hull_tex holds each kind's half-width by height over its waterline (hull_low to
+// hull_high, a block of 16 rows a kind) and place along it (hull_reach metres each way), cut from the hull's own skin.
+// Each bit of sea is turned into the boat's own frame, so the hole follows the skin however the boat tips, and it
+// stops hull_inset metres inside the skin.
 uniform int boat_count = 0;
 uniform vec4 boats[32];
 uniform vec4 boat_tilt[32];
-uniform float hulls[174];
-uniform float hull_steps[6];
-uniform float tilt_shift = 0.35;      // metres the cut-out moves towards the low side per radian of roll
-uniform float pitch_shift = 0.0;      // the same along the boat, per radian of pitch
-uniform float tilt_grow = 0.25;       // metres it grows per radian, where the hull is wide (not at its ends)
-uniform float edge_grow = 0.03;       // metres it always grows where the hull is wide
-uniform float hull_draft = 0.25;      // where the sea is more than this below the boat's waterline, the hull is above it: the sea stays
-uniform float hull_flare = 0.8;       // metres the hull widens per metre above its waterline (and narrows below it)
+uniform sampler2D hull_tex : repeat_disable, filter_linear;
+uniform float hull_reach[6];
+uniform float hull_low = -0.6;
+uniform float hull_high = 0.9;
+uniform float hull_inset = 0.015;
 
 // The rolling sea (scripts/sea.gd, data/water.json -> rolling). The surface itself rises and
 // falls: a few long waves added together, worked out from the spot's place in the world, so the
@@ -350,30 +348,26 @@ void fragment() {
 	}
 	for (int i = 0; i < boat_count; i++) {
 		vec2 dv = wpos.xz - boats[i].xy;
-		float hl = hull_steps[clamp(int(boat_tilt[i].x + 0.5), 0, 5)] * 14.0 + 1.5;
+		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
+		float hl = hull_reach[kind] + 1.0;
 		if (dot(dv, dv) > hl * hl) {
 			continue;                         // v1.273: nowhere near this boat
 		}
-		float lx = dv.x * boats[i].z - dv.y * boats[i].w;
-		float lz = dv.x * boats[i].w + dv.y * boats[i].z;
-		int kind = clamp(int(boat_tilt[i].x + 0.5), 0, 5);
-		float roll = boat_tilt[i].y;
-		float pitch = boat_tilt[i].z;
-		// how far this bit of sea stands above (+) or below (-) the boat's waterline here, the boat tilted
-		float dy = wpos.y - (boat_tilt[i].w + lz * sin(pitch) + lx * sin(roll));
-		if (dy < -hull_draft) {
-			continue;                         // the hull is above the sea here: the sea is under it
+		// into the boat's own frame: turn, then undo its pitch, then its roll (sea.gd tips it by pitch, then roll)
+		vec3 q = vec3(dv.x * boats[i].z - dv.y * boats[i].w, wpos.y - boat_tilt[i].w, dv.x * boats[i].w + dv.y * boats[i].z);
+		float cp = cos(boat_tilt[i].z);
+		float sp = sin(boat_tilt[i].z);
+		q = vec3(q.x, q.y * cp - q.z * sp, q.y * sp + q.z * cp);
+		float cr = cos(boat_tilt[i].y);
+		float sr = sin(boat_tilt[i].y);
+		q = vec3(q.x * cr + q.y * sr, -q.x * sr + q.y * cr, q.z);
+		if (q.y < hull_low || abs(q.z) > hull_reach[kind]) {
+			continue;                         // under the hull, or past its ends
 		}
-		lx += roll * tilt_shift;
-		lz += pitch * pitch_shift;
-		float f = lz / max(hull_steps[kind], 0.01) + 14.0;
-		if (f > 0.0 && f < 28.0) {
-			int k = int(floor(f));
-			float half = mix(hulls[kind * 29 + k], hulls[kind * 29 + k + 1], fract(f));
-			float grow = ((abs(roll) + abs(pitch)) * tilt_grow + edge_grow) * smoothstep(0.15, 0.6, half);
-			if (abs(lx) < max(half + dy * hull_flare * smoothstep(0.15, 0.6, half), 0.0) - 0.015 + grow) {
-				discard;
-			}
+		float row = clamp((q.y - hull_low) / (hull_high - hull_low), 0.0, 1.0) * 15.0 + 0.5 + float(kind) * 16.0;
+		float along = (q.z / hull_reach[kind] * 0.5 + 0.5) * 63.0 + 0.5;
+		if (abs(q.x) < textureLod(hull_tex, vec2(along / 64.0, row / 96.0), 0.0).r - hull_inset) {
+			discard;
 		}
 	}
 	if (roll_on > 0.5 && waves_on > 0.5 && shore_on > 0.5) {

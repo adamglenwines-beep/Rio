@@ -7,6 +7,10 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Run: stone and quay, v1.313 on (overnight, 22 to 23 Dec 2026)
+Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per version in `godot/README.md`.
+- **F1, v1.313:** the hole in the sea follows each hull's own slices. Both causes in the plan were right (the tartana's scale, the flare).
+
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its
   pictures, shaders, tools and comparison images are out of the repo (they stay in the history, commit `94f42c4`).

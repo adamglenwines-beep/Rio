@@ -249,17 +249,13 @@
    "max_tip_deg": 9.0
   },
   "hulls": {
-   "_about": "v1.167 (Adam, 14 Dec): the sea is left out inside every boat in the game. Each frame the most boats nearest the camera (the shader holds 32) give the sea their place, heading, roll and pitch; each kind of boat its own waterline outline, measured once from its model (the gozzo's watermask; for the others the hull's widest point at each step along its length, between band_low and band_high metres of the waterline). tilt_shift and pitch_shift: metres the cut-out moves towards the low side per radian of roll and of pitch (pitch_shift 0: moving it along the boat pushed it past the stern); tilt_grow: metres it grows per radian of roll or pitch, and edge_grow always, only where the hull is wide (fading to nothing at bow and stern, so the cut-out never reaches past the hull's ends). Each bit of sea is compared with the boat's tilted waterline above it: where the sea stands higher the outline is widened by flare times the difference (the hull is wider up there), where it stands lower it is narrowed (the hull is narrower down there), and where it is more than draft metres lower the hull is above the sea and nothing is cut. This replaced moving the outline by roll and pitch (tilt_shift, pitch_shift, tilt_grow, kept at 0), which left a wedge of sea cut away beside a rocking gozzo's stern. on: false = the sea as before.",
+   "_about": "The sea is left out inside every boat in the game (v1.167; redone in v1.313, when sea floor showed beside the hulls). Each frame the most boats nearest the camera (the shader holds 32) give the sea their place, heading, roll and pitch. Each kind of boat is cut into level slices once, from the triangles of its own hull skin (the materials named in skins), at the size it is drawn, from low to high metres over its waterline; the hole follows those slices in the boat's own tipped frame and stops inset metres inside the skin, so it can never reach past the hull. on: false = the sea is drawn inside boats too.",
    "on": true,
    "most": 32,
-   "band_low": -0.12,
-   "band_high": 0.18,
-   "tilt_shift": 0.0,
-   "pitch_shift": 0.0,
-   "tilt_grow": 0.0,
-   "edge_grow": 0.04,
-   "draft": 0.25,
-   "flare": 0.8
+   "low": -0.6,
+   "high": 0.9,
+   "inset": 0.015,
+   "skins": ["HullPaint", "HullBottom"]
   },
   "town": {
    "scale": 0.55,

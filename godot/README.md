@@ -4964,6 +4964,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.313 · No sea floor beside the boats (23 Dec 2026; stone and quay plan F1)
+- **The fault:** the hole left in the sea for each boat was measured without the size the boat is drawn at, so the tartana (0.72 of its model)
+  had the hole of the full-size one. For every boat the outline was also the widest point in a band, then widened again where a wave stood high.
+- **Now** each kind of boat is cut into 16 level slices from its own hull skin, at the size it is drawn (`scripts/sea.gd` `hull_shape`,
+  `data/water.json` `rolling.hulls`). The sea turns every spot into the boat's own tipped frame and is left out 1.5 cm inside the skin.
+- **Check:** `--play --qa=res://tests/qa/hulls.gd --out=<dir>` hides the ground and paints the sky magenta, then counts magenta dots: 7 boats
+  (gozzo, sailing gozzo, tartana, leudo; moored and under sail), in the bay and on the swell, from bow, side and above, 126 pictures.
+  v1.312: holes beside every kind, up to 10,700 dots in one picture. v1.313: none over 6 dots. No water inside any boat in the pictures looked at.
+- New: `--qa=<script>` runs a check or picture script kept in its own file (`godot/tests/qa/`); `--qasave=<slot>` loads a save first.
+- Picture: `docs/progress/stone-and-quay/F1-hulls-old-left-new-right.jpg`.
+
 ## v1.312 · The old house pieces are back (22 Dec 2026)
 - Adam found almost all of v1.311's new house pieces worse than the old ones. All of its files are as they were in v1.310: windows, shutters, doors,
   balconies, trims, pipes, washing, plants and outside steps, with their lists, scripts and shaders. The other v1.311 material is out of the repo.

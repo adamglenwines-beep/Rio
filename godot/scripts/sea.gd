@@ -189,84 +189,105 @@ func add_float(node: Node3D, half_len: float, half_wid: float) -> void:
 	floats.append({"node": node, "base": node.transform, "half_len": half_len, "half_wid": half_wid, "hull": hull_kind(node), "roll": 0.0, "pitch": 0.0})
 
 
-static var hull_keys := {}                    # v1.167: a boat model's file -> its kind number in the shader's hull table
-static var hull_table := PackedFloat32Array() # 6 kinds x 29 half-widths
-static var hull_step_table := PackedFloat32Array()
-const HULL_N := 29
+static var hull_keys := {}                    # v1.167: a boat model's file -> its kind number (a block of rows in the hull picture)
+static var hull_tex: ImageTexture             # v1.313: every kind's half-widths, HULL_ROWS heights by HULL_N places along the hull
+static var _hull_img: Image
+static var hull_reach := PackedFloat32Array() # each kind's half length covered by the picture, in metres as drawn
+const HULL_N := 64
+const HULL_ROWS := 16
+const HULL_KINDS := 6
 
 
-## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_outline).
+## v1.167: the kind number of a boat's hull outline, measured once per model (see hull_shape).
 static func hull_kind(node: Node3D) -> int:
 	var key: String = node.scene_file_path if node.scene_file_path != "" else str(node.name)
 	if hull_keys.has(key):
 		return int(hull_keys[key])
-	if hull_table.is_empty():
-		hull_table.resize(6 * HULL_N)
-		hull_step_table.resize(6)
-		hull_step_table.fill(0.25)
-	var k := mini(hull_keys.size(), 5)                    # a seventh kind shares the sixth's outline (none yet)
-	if hull_keys.size() < 6:
-		var o := hull_outline(node)
-		for i in HULL_N:
-			hull_table[k * HULL_N + i] = float((o.half as PackedFloat32Array)[i])
-		hull_step_table[k] = float(o.step)
+	if _hull_img == null:
+		_hull_img = Image.create_empty(HULL_N, HULL_ROWS * HULL_KINDS, false, Image.FORMAT_RF)
+		hull_reach.resize(HULL_KINDS)
+		hull_reach.fill(1.0)
+	var k := mini(hull_keys.size(), HULL_KINDS - 1)       # a seventh kind shares the sixth's outline (none yet)
+	if hull_keys.size() < HULL_KINDS:
+		var o := hull_shape(node)
+		for r in HULL_ROWS:
+			for i in HULL_N:
+				_hull_img.set_pixel(i, k * HULL_ROWS + r, Color((o.half as PackedFloat32Array)[r * HULL_N + i], 0, 0))
+		hull_reach[k] = float(o.reach)
+		var img := _hull_img.duplicate() as Image
+		img.convert(Image.FORMAT_RH)
+		hull_tex = ImageTexture.create_from_image(img)
 	hull_keys[key] = k
 	return k
 
 
-## v1.167: a boat's waterline outline, in the boat's own frame: the half-width at HULL_N steps along
-## its length, centred on the boat's middle. The model's watermask if it has one (the gozzo), else the
-## widest point of its visible meshes between band_low and band_high metres of the waterline.
-static func hull_outline(boat: Node3D) -> Dictionary:
+## v1.313: a boat's hull cut level by level, in metres as drawn, in the boat's own frame: HULL_ROWS heights from
+## hulls.low to hulls.high over its waterline, each with the hull's half-width at HULL_N places along it (0 = no hull
+## there). Read from the skin itself (the meshes' triangles in the hull paints, hulls.skins), so the hole in the sea
+## can stay inside it at every height. Before, one outline was taken from the widest point in a band and widened, and a
+## boat drawn smaller than its model (the tartana) got the hole of the full-size one.
+static func hull_shape(boat: Node3D) -> Dictionary:
 	var H: Dictionary = cfg.get("hulls", {})
-	var lo := float(H.get("band_low", -0.12))
-	var hi := float(H.get("band_high", 0.18))
-	var pts := PackedVector2Array()                        # (x, z) of the points at the waterline
-	var inv := boat.global_transform.affine_inverse() if boat.is_inside_tree() else Transform3D.IDENTITY
-	var mask := boat.find_child("*watermask*", true, false) as MeshInstance3D
-	var meshes: Array = [mask] if mask != null and mask.mesh != null else boat.find_children("*", "MeshInstance3D", true, false)
-	for m in meshes:
+	var lo := float(H.get("low", -0.6))
+	var hi := float(H.get("high", 0.9))
+	var skins: Array = H.get("skins", ["HullPaint", "HullBottom"])
+	var tris := PackedVector3Array()
+	var s := boat.transform.basis.get_scale()               # the size it is drawn at (BoatSizes)
+	for m in boat.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		if mi.mesh == null:
 			continue
-		if mask == null:                                   # only what is shown (the other variants are hidden)
-			var shown := true
-			var n: Node = mi
-			while n != null and n != boat:
-				if n is Node3D and not (n as Node3D).visible:
-					shown = false
-				n = n.get_parent()
-			if not shown:
-				continue
-		var tf: Transform3D = (inv * mi.global_transform) if boat.is_inside_tree() else mi.transform
+		var shown := true
+		var n: Node = mi
+		while n != null and n != boat:                       # only what is shown (the other variants are hidden)
+			if n is Node3D:
+				shown = shown and (n as Node3D).visible
+			n = n.get_parent()
+		if not shown:
+			continue
 		for sidx in mi.mesh.get_surface_count():
-			var arr := mi.mesh.surface_get_arrays(sidx)
-			if arr.is_empty():
+			var mat0: Material = mi.mesh.surface_get_material(sidx)
+			if mat0 == null or not mat0.resource_name in skins:
 				continue
-			for v in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-				var w: Vector3 = tf * v
-				if mask != null or (w.y >= lo and w.y <= hi):
-					pts.append(Vector2(w.x, w.z))
+			var arr := mi.mesh.surface_get_arrays(sidx)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+			for i in idx:
+				tris.append(v[i] * s)                          # the mesh's own frame: afloat, even for a hull lying tipped on a beach
 	var half := PackedFloat32Array()
-	half.resize(HULL_N)
-	var far := 0.0
-	for q in pts:
-		far = maxf(far, absf(q.y))
-	if far < 0.5:
-		return {"half": half, "step": 0.25}
-	var step := far * 2.0 / float(HULL_N - 1) * 1.001
-	for q in pts:
-		var k := int(round(q.y / step)) + HULL_N / 2
-		if k >= 0 and k < HULL_N:
-			half[k] = maxf(half[k], absf(q.x))
-	var last := -1                                          # fill steps that no point fell in, between two that have one
-	for i in HULL_N:
-		if half[i] > 0.0:
-			if last >= 0 and i - last > 1:
-				for j in range(last + 1, i):
-					half[j] = lerpf(half[last], half[i], float(j - last) / float(i - last))
-			last = i
-	return {"half": half, "step": step}
+	half.resize(HULL_N * HULL_ROWS)
+	var reach := 0.5
+	for p in tris:
+		reach = maxf(reach, absf(p.z))
+	var gap := 2.0 * reach / float(HULL_N - 1)
+	var rise := (hi - lo) / float(HULL_ROWS - 1)
+	for t in range(0, tris.size(), 3):
+		var t0 := tris[t]
+		var t1 := tris[t + 1]
+		var t2 := tris[t + 2]
+		var r0 := maxi(int(ceil((minf(t0.y, minf(t1.y, t2.y)) - lo) / rise)) - 1, 0)
+		var r1 := mini(int(floor((maxf(t0.y, maxf(t1.y, t2.y)) - lo) / rise)) + 1, HULL_ROWS - 1)
+		for r in range(r0, r1 + 1):
+			var y := lo + rise * r + 0.0003                  # (a hair off, so no corner lies exactly on the cut)
+			var cut: Array[Vector3] = []
+			for e in 3:
+				var a := tris[t + e]
+				var b := tris[t + (e + 1) % 3]
+				if (a.y - y) * (b.y - y) < 0.0:
+					cut.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
+			if cut.size() != 2:
+				continue
+			var p := cut[0] if cut[0].z < cut[1].z else cut[1]
+			var q := cut[1] if cut[0].z < cut[1].z else cut[0]
+			for i in range(maxi(int(ceil((p.z + reach) / gap)), 0), mini(int(floor((q.z + reach) / gap)), HULL_N - 1) + 1):
+				var x := p.x if q.z - p.z < 0.00001 else lerpf(p.x, q.x, (i * gap - reach - p.z) / (q.z - p.z))
+				half[r * HULL_N + i] = maxf(half[r * HULL_N + i], absf(x))
+	# above the gunwale the skin ends: the hull keeps its last width there, so high water is still kept out
+	for r in range(1, HULL_ROWS):
+		for i in HULL_N:
+			if half[r * HULL_N + i] <= 0.0 and lerpf(lo, hi, float(r) / float(HULL_ROWS - 1)) > 0.0:
+				half[r * HULL_N + i] = half[(r - 1) * HULL_N + i]
+	return {"half": half, "reach": reach}
 
 
 ## v1.167: tell the sea where the boats are, so it is left out inside them: the nearest to the camera
@@ -300,14 +321,11 @@ func _feed_hulls() -> void:
 	mat.set_shader_parameter("boat_count", n)
 	mat.set_shader_parameter("boats", bs)
 	mat.set_shader_parameter("boat_tilt", tl)
-	mat.set_shader_parameter("hulls", hull_table)
-	mat.set_shader_parameter("hull_steps", hull_step_table)
-	mat.set_shader_parameter("tilt_shift", float(H.get("tilt_shift", 0.35)))
-	mat.set_shader_parameter("tilt_grow", float(H.get("tilt_grow", 0.25)))
-	mat.set_shader_parameter("pitch_shift", float(H.get("pitch_shift", 0.0)))
-	mat.set_shader_parameter("edge_grow", float(H.get("edge_grow", 0.03)))
-	mat.set_shader_parameter("hull_draft", float(H.get("draft", 0.25)))
-	mat.set_shader_parameter("hull_flare", float(H.get("flare", 0.8)))
+	mat.set_shader_parameter("hull_tex", hull_tex)
+	mat.set_shader_parameter("hull_reach", hull_reach)
+	mat.set_shader_parameter("hull_low", float(H.get("low", -0.6)))
+	mat.set_shader_parameter("hull_high", float(H.get("high", 0.9)))
+	mat.set_shader_parameter("hull_inset", float(H.get("inset", 0.015)))
 
 
 ## Move a floating thing: it rides the sea at its new place from the next frame (C1).
