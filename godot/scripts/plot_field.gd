@@ -2665,9 +2665,43 @@ func _draw_town_site(root: Node3D, s: Dictionary, mb: MeshBuilder) -> void:
 ## A harbour piece (B1): the kit pieces of a dock, a slipway or a dockhouse, facing the sea, all
 ## at the same deck height above the water.
 ## L4 (v1.221): a breakwall as grey boxes, one a straight run, from below the sea bed to above_water over the sea.
+var walls_store: Node3D = null              # S4: holds them, never shown itself
+var walls_laid := {}                        # S4: a breakwall in stone -> [its parts, its corners]
+
 func _draw_breakwall(root: Node3D, s: Dictionary) -> void:
 	Breakwall.ready()
 	root.position = Vector3.ZERO
+	if StoneRun.on("stone") and StoneWall.on and (s.pts as Array).size() > 1:   # S4: in stone and boulders
+		var line := PackedVector2Array(s.pts)
+		var joined := [false, false]
+		for o in services:
+			if str(o.kind) == "breakwall" and o.has("pts") and o != s:
+				for e in 2:
+					var at: Vector2 = line[0] if e == 0 else line[line.size() - 1]
+					if Breakwall.dist(o.pts, at) < float(Breakwall.cfg.width) * 0.6:
+						joined[e] = true
+		var others := services.filter(func(o): return str(o.kind) == "breakwall" and o.has("pts")).map(func(o): return o.pts)
+		var key := hash([line, joined, others, StoneWall.style])  # laid once, then copied (the copy shares the stones), until it or a wall near it changes
+		if not walls_laid.has(key):
+			for k in walls_laid.keys():                        # one that has gone or changed
+				if not others.has(walls_laid[k][1]) or walls_laid[k][1] == s.pts:
+					walls_laid[k][0].free()
+					walls_laid.erase(k)
+			var laid := Node3D.new()
+			if walls_store == null:
+				walls_store = Node3D.new()
+				walls_store.name = "BreakwallsLaid"
+				walls_store.visible = false
+				add_child(walls_store)
+			walls_store.add_child(laid)
+			walls_laid[key] = [laid, s.pts]
+			var side := BreakwallStone.harbour_side(line, func(q: Vector2) -> float:
+				return Calm.open_share(q, func(p: Vector2) -> bool: return calm_blocked(p)) + (0.0 if height(q.x, q.y) < 0.0 else 1.0))
+			BreakwallStone.ready()
+			BreakwallStone.draw(laid, line, float(Breakwall.cfg.width) * 0.5, float(Breakwall.cfg.above_water), func(p: Vector2) -> float: return height(p.x, p.y),
+				side, joined, StoneWall.tint(Origins.colour(Origins.of_island(isle_name(line[0])))), _floor_mat(int(BreakwallStone.cfg.paving_level), true, str(BreakwallStone.cfg.paving), false, {"at": line[0]}))
+		root.add_child((walls_laid[key][0] as Node3D).duplicate())
+		return
 	var mat := StandardMaterial3D.new()
 	var c: Array = Breakwall.cfg.colour
 	mat.albedo_color = Color(c[0], c[1], c[2])
@@ -7672,6 +7706,10 @@ func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary
 
 ## S2: the floors' materials are made again (the switch, or new numbers).
 func stone_floors_reset() -> void:
+	BreakwallStone.reset()
+	for k in walls_laid:
+		walls_laid[k][0].free()
+	walls_laid = {}
 	for k in mats.keys():
 		if str(k).begins_with("floor_"):
 			mats.erase(k)

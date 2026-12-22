@@ -4964,6 +4964,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+**v1.319 · The breakwall** (stone and quay run, S4; 23 Dec 2026)
+- A breakwall is no longer a grey box. Its harbour side is an upright wall of separate stones with caps, its top is flat paving,
+  and its sea side and rounded outer end are piled boulders of mixed sizes that go on down under the water.
+- The game works out which side is the harbour by itself: it looks from both sides and takes the more sheltered one.
+- Stones and rocks near the water are darker and wet, with a little green weed. The foam forms round it as before.
+- Placing, cost, calm water and where boats may go have not changed. No boulder reaches further out than boats already keep off.
+- A wall is laid once and then copied: a redraw takes under 1 ms for it (70 ms when it is new or changed; cloud times).
+- Drawn by `scripts/breakwall_stone.gd`; numbers in `data/breakwall_look.json`. Off with "New stonework" (`--oldstone`).
+- Falls short: the boulders all share one rock picture, so close up they look related; the end of the paving is square under its
+  rounded heap. Pictures: `docs/progress/stone-and-quay/S4-breakwall-before-left-after-right.jpg`.
+
 ## v1.318 · Lane stairs of separate stones (23 Dec 2026; stone and quay plan S3)
 - Each step is a row of worn blocks with uneven lengths, front edges and tops, dark joints and its own colour stone by stone. The stripes (every
   third step darker) are gone. Steep stretches get more steps, none higher than 20 cm.

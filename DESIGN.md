@@ -471,7 +471,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Materials carried (v1.227).** An approved upgrade's goods are set aside and carried to the house in real loads
   (a person 3, a mule 8, a cart 20; stone takes 2 places) by the town's carts, mules and porters; the building time
   starts when everything has come. It can be called off, and everything goes back.
-- **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (a placeholder
+- **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
+  harbour side, flat paving on top. The game finds the harbour side itself: the calmer water.
+- **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
   refused. Calm water behind it is to make it worth its stone (W1).
 - **Drawing plots by hand (v1.231 to v1.234, plot drawing plan; behind the switch "Draw plots").** As in Manor Lords,

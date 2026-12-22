@@ -187,7 +187,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - People still walk at the right height, and carts still may not use stairs.
   - *Done when* the Cala view stands beside picture 8, with a villager on the stairs, plus one straight and one curved flight.
 
-- [ ] **S4 · The breakwall.**
+- [x] **S4 (v1.319) · The breakwall.**
   - Sea side: piled, weathered boulders of mixed sizes (the kit's sea boulders), going down under the water. Harbour side: an
     upright wall of S1 stones. Top: flat stone paving with caps. The outer end is rounded off with boulders.
   - Bends, joins and the shore end have no gaps. Wet and darker near the waterline. The foam already forms round breakwalls; keep

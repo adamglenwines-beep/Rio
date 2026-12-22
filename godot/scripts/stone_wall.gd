@@ -28,6 +28,8 @@ var _run := 0
 var count := 0
 var datum := NAN                       # S2: the world height the rows are counted from: walls given the same one have their rows at the same heights, so they carry on round a corner
 var few := 0                           # S2: use only this many of the block shapes (fewer batches), 0 = all
+var wet_y := -INF                      # S4: stones lower than this over the sea are dark and wet
+var wet_dark := 0.55
 var _rows_up := PackedFloat32Array()   # heights of the rows' upper edges from the datum up, then down (made as needed)
 var _rows_dn := PackedFloat32Array()
 
@@ -308,6 +310,9 @@ func _put(rng: RandomNumberGenerator, at: Vector3, along: Vector3, up: Vector3, 
 	if b.determinant() < 0.0:                                  # keep the stone the right way out
 		b = Basis(-b.x, b.y, b.z)
 	(_xf[si] as Array).append(Transform3D(b, at))
+	if at.y < wet_y:
+		col = col * lerpf(1.0, wet_dark, clampf((wet_y - at.y) / 0.35, 0.0, 1.0))
+		col.a = 1.0
 	(_col[si] as Array).append(col)
 	(_cus[si] as Array).append(Color(rng.randf(), rng.randf(), rng.randf(), 1.0))
 	count += 1
