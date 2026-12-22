@@ -415,6 +415,17 @@ static func dull(mb: MeshBuilder) -> void:
 			d.paint.c = cs
 
 
+## H3: the ridges and edges of a slate roof in slate, not in clay.
+static func slate(mb: MeshBuilder) -> void:
+	for d in [mb.surf, mb.placed]:
+		if d.has("paint"):
+			var cs: PackedColorArray = d.paint.c
+			for i in cs.size():
+				if cs[i].r > cs[i].b * 1.8 and cs[i].r > 0.5:
+					cs[i] = Color(0.33, 0.345, 0.37)
+			d.paint.c = cs
+
+
 ## Hang a finished roof on its house. With R2 the near one shows only close up, the far one only far off.
 static func attach(root: Node3D, s: Sink, k: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

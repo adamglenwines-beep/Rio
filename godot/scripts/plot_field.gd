@@ -12064,7 +12064,7 @@ func _draw_steps() -> void:
 					if drop < float(T.from):
 						if drop > -0.12:
 							if upf == 0:                         # level with the lane: pots by the door (v1.45)
-								HousePlants.doorstep(info.walls[i].node, bay, h.wealth, int(h.seed), pot_slots(h.m))
+								HousePlants.doorstep(info.walls[i].node, bay, HousePlants.band(h.wealth, house_bare(h)), int(h.seed), pot_slots(h.m))
 							if use_kit:
 								put.call(SP.threshold, at, fy, out3)
 							else:

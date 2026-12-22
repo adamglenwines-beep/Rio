@@ -283,13 +283,25 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	if terrace:
 		for i in n:
 			open_sides.append(face_of.call(i) != "party")
+	var plain: bool = spec.get("plain_poor", false)               # H3: a poor Level 1 house: brick stack, timber ends under the gable
+	if plain and not mats.has("chimney_brick"):
+		var bm := StandardMaterial3D.new()
+		bm.albedo_texture = load("res://textures/Bricks078_c.jpg")
+		bm.normal_enabled = true
+		bm.normal_texture = load("res://textures/Bricks078_n.jpg")
+		bm.albedo_color = Color(0.94, 0.68, 0.58)
+		bm.uv1_triplanar = true
+		bm.uv1_world_triplanar = true
+		bm.uv1_scale = Vector3.ONE * 0.62
+		bm.roughness = 0.95
+		mats["chimney_brick"] = bm
 	var rmat_s: String = spec.get("mat_roof", "roof")
 	var ov_s: float = spec.get("overhang", 0.55)
 	var pitch_s := deg_to_rad(spec.get("pitch", 23.0))
 	var rect := n == 4 and not spec.has("footprint")
 	var draw_roof := func(m: MeshBuilder) -> void:
 		if terrace:
-			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s, eaves, open_sides)
+			roof_polygon(m, pts, hgt, ov_s, pitch_s, rmat_s, eaves, open_sides, plain)
 		elif rect:
 			House._roof(m, spec, spec.w, spec.d, hgt)
 		else:
@@ -300,6 +312,8 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 	draw_roof.call(mb)
 	var far_sink := RoofTiles.far
 	RoofTiles.far = null
+	if rmat_s == "roof_slate":
+		RoofTiles.slate(mb)
 	if spec.get("chimney", true):
 		if terrace:
 			var cen := Vector2.ZERO
@@ -307,8 +321,8 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 				cen += q
 			cen /= n
 			var cmb := MeshBuilder.new()
-			House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3)
-			if tiled:
+			House._chimney(cmb, rng, 2.0, 2.0, hgt + 0.3, plain)
+			if tiled or rmat_s == "roof_slate":
 				RoofTiles.dull(cmb)
 			var cmi := MeshInstance3D.new()
 			cmi.name = "Chimney"
@@ -318,10 +332,10 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			cmi.position = Vector3(cen.x, 0, cen.y)
 			root.add_child(cmi)
 		elif rect:
-			House._chimney(mb, rng, spec.w, spec.d, hgt)
+			House._chimney(mb, rng, spec.w, spec.d, hgt, plain)
 		else:
-			House._chimney(mb, rng, 2.0, 2.0, hgt)
-	if tiled:
+			House._chimney(mb, rng, 2.0, 2.0, hgt, plain)
+	if tiled or rmat_s == "roof_slate":
 		RoofTiles.dull(mb)
 	var all := mats.duplicate()
 	all["wall"] = wall_mat
@@ -350,7 +364,7 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 ## meet it. That is the roof of a house in a row (v1.19). `open_sides` says which gables are
 ## open to view (those get a little more overhang).
 static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pitch: float, rmat: String,
-		eaves: Array = [], open_sides: Array = []) -> void:
+		eaves: Array = [], open_sides: Array = [], timbers := false) -> void:
 	var n := pts.size()
 	var is_eave := []
 	for i in n:
@@ -407,6 +421,11 @@ static func roof_polygon(mb: MeshBuilder, pts: Array, hgt: float, ov: float, pit
 					ts.append(fa / (fa - fb))
 		ts.sort()
 		var gn := Vector3(nrm[i].x, 0, nrm[i].y)
+		if timbers and i < open_sides.size() and open_sides[i]:     # H3: the ends of the roof timbers, under the slopes
+			var gx := Vector3(gb.x - ga.x, 0, gb.y - ga.y).normalized()
+			for f: float in [0.16, 0.34, 0.5, 0.66, 0.84]:
+				var tq: Vector2 = ga.lerp(gb, f)
+				mb.box("wood", _v3(tq, float(roof_h.call(tq)) - (0.13 if f != 0.5 else 0.16)) + gn * 0.07, Vector3(0.13, 0.15, 0.2), Basis(gx, UP, gx.cross(UP)), wood.darkened(0.12))
 		# E1: in upright strips, each corner carrying how far below the roof it is (in its colour's alpha, metres / 16),
 		# so the wall shader can lay the roof edge's shade along the slope; the strips cover what the old fan did
 		var shade_c := func(d: float) -> Color: return Color(1, 1, 1, clampf(d / 16.0, 0.0, 0.49))

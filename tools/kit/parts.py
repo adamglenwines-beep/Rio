@@ -437,7 +437,7 @@ def plank_doors(p, ow, z0, z1, y, arch=None, mat="Door", leaves=2):
     hx = 0.11 if leaves == 2 else ow - 0.14
     p.box("Iron", (hx - 0.02, y - 0.04, z0 + 1.0), (hx + 0.02, y - 0.018, z0 + 1.12), bevel=0.006)
     for sx in (-1, 1):
-        for z in (z0 + 0.3, z0 + 1.6):
+        for z in (z0 + 0.3, z0 + 1.6 if z1 > z0 + 1.7 else z1 - 0.26):      # (a low cellar door: the upper strap stays on the leaf)
             xa, xb = sorted((sx * (ow - 0.3), sx * ow))
             p.box("Iron", (xa, y - 0.008, z - 0.02), (xb, y, z + 0.02), bevel=0.002)
 

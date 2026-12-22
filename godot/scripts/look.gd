@@ -197,6 +197,7 @@ static func level1_spec(spec: Dictionary, base_shows := 0.0) -> void:
 	spec["quoins"] = true
 	spec["plinth"] = bool(level1.foot[wealth]) and base_shows < float(level1.foot.up_to)      # (on a slope the wall itself carries on down)
 	spec["joint_quoins"] = true
+	spec["plain_poor"] = wealth == "poor"
 	if not bool(level1.string_course[wealth]):
 		spec["string_course"] = false
 

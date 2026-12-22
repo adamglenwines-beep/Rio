@@ -63,12 +63,17 @@ static func _retire(wall: Node3D, meshes: Array, near: Vector3, reach: Vector3) 
 				(c as Node3D).visible = not on
 
 
+## H3: which row of `wealth` a house uses: a poor bare stone house has a row of its own, with fewer plants.
+static func band(wealth: String, bare: bool) -> String:
+	return "poor_level1" if bare and wealth == "poor" and StoneRun.on("level1") and cfg.wealth.has("poor_level1") else wealth
+
+
 static func dress(info: Dictionary, spec: Dictionary) -> void:
 	ready()
 	PropKit.ready()
 	if not PropKit.pieces.has("windowbox_flowers"):
 		return
-	var wealth: String = spec.get("wealth", "middle")
+	var wealth: String = band(str(spec.get("wealth", "middle")), spec.has("bare_tint"))
 	var W: Dictionary = cfg.wealth[wealth]
 	var floors: int = spec.floors
 	var gh: float = Kit.dim("ground_h")

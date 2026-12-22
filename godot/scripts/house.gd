@@ -646,11 +646,17 @@ static func _roof_face(mb: MeshBuilder, rmat: String, pts: Array) -> void:
 		mb.tri(rmat, pts[0], pts[1], pts[2], n, Color.WHITE, uv[0], uv[1], uv[2])
 
 
-static func _chimney(mb: MeshBuilder, rng: RandomNumberGenerator, w: float, d: float, hgt: float) -> void:
+static func _chimney(mb: MeshBuilder, rng: RandomNumberGenerator, w: float, d: float, hgt: float, plain := false) -> void:
 	var x := rng.randf_range(-w * 0.28, w * 0.28)
 	var z := rng.randf_range(-d * 0.2, d * 0.2)
 	var base := Vector3(x, hgt + 0.4, z)
 	var hh := rng.randf_range(1.5, 2.1)
+	if plain:                                                # H3: a poor house's square brick stack with an open top
+		hh -= 0.25
+		mb.box("chimney_brick", base + UP * hh * 0.5, Vector3(0.56, hh, 0.56))
+		mb.box("chimney_brick", base + UP * (hh - 0.09), Vector3(0.66, 0.14, 0.66))
+		mb.box("paint", base + UP * (hh + 0.002), Vector3(0.32, 0.012, 0.32), Basis.IDENTITY, Color(0.05, 0.045, 0.04))
+		return
 	mb.box("wall", base + UP * hh * 0.5, Vector3(0.6, hh, 0.6))
 	mb.bbox("stone", base + UP * (hh + 0.05), Vector3(0.78, 0.1, 0.78), Basis.IDENTITY, Color(0.78, 0.74, 0.66))
 	for sx in [-1.0, 1.0]:

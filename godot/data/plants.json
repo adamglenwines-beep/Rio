@@ -1,7 +1,8 @@
 {
-  "about": "Plants on the houses (v1.45). Pieces: data/kit_plants.json. Chances are per place (per window, per balcony, per door, per gap between two bays), by the house's wealth band. box_flowers: a window that already has a window box gets a flowered one. box_extra: an upper window with no box gets a flowered one anyway. sill: pots on the sill of a window with no box and open shutters. rail / balcony: boxes hung on a balcony railing, pots on its floor. doorstep: pots either side of a door (on a slope only where the door is level with the lane). wall_pot: a pot in an iron ring on the wall between two ground-floor bays. range_m: beyond this distance from the camera the piece is not drawn. flowers / pots: colours a house may repaint its red-pink flowers and its glazed pots with. step_pots: the chance that a flight of three or more doorsteps gets a row of pots up its wall side. town: pots placed by hand round the piazza of the town scene, each [piece, variant, x, z, turned degrees].",
+  "about": "Plants on the houses (v1.45). Pieces: data/kit_plants.json. Chances are per place (per window, per balcony, per door, per gap between two bays), by the house's wealth band (poor_level1: a poor bare stone house, H3: fewer). box_flowers: a window that already has a window box gets a flowered one. box_extra: an upper window with no box gets a flowered one anyway. sill: pots on the sill of a window with no box and open shutters. rail / balcony: boxes hung on a balcony railing, pots on its floor. doorstep: pots either side of a door (on a slope only where the door is level with the lane). wall_pot: a pot in an iron ring on the wall between two ground-floor bays. range_m: beyond this distance from the camera the piece is not drawn. flowers / pots: colours a house may repaint its red-pink flowers and its glazed pots with. step_pots: the chance that a flight of three or more doorsteps gets a row of pots up its wall side. town: pots placed by hand round the piazza of the town scene, each [piece, variant, x, z, turned degrees].",
   "on": true,
   "wealth": {
+  "poor_level1": {"box_flowers": 0.7, "box_extra": 0.0, "sill": 0.04, "rail": 0.1, "balcony": 0.12, "doorstep": 0.18, "wall_pot": 0.03},
     "poor": {
       "box_flowers": 1.0,
       "box_extra": 0.15,
@@ -31,6 +32,7 @@
     }
   },
   "doorstep_sets": {
+  "poor_level1": ["Pair"],
     "poor": [
       "Pair"
     ],

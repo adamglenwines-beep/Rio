@@ -4992,6 +4992,16 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.324 · Level 1 houses: chimneys and roof edge
+Stone and quay run, H3. Small.
+- **Poor Level 1 houses** have a plain square brick chimney with an open top, a few timber ends under an open gable, and fewer plants (row
+  `poor_level1` in `data/plants.json`). In a row of houses only the end one has an open gable, so the timbers show there only.
+- **Prosperous houses:** the row of small blocks under the roof edge was checked; it shows. Nothing rebuilt. Roof tiles left alone.
+- **Two old faults mended, on every house:** a slate roof's ridges and edges are slate grey, no longer bright orange, and its clay chimney top is
+  the quieter clay of the other roofs; the two iron straps that floated above the cellar door's arch are on the door's leaves.
+- The slate and door fixes have no switch. The rest goes with "Level 1 stone houses" (`--oldlevel1`).
+- The door was mended in the file itself (`kit/base_door.glb`) and in the tool that makes it (`tools/kit/parts.py`).
+
 ## v1.323 · Level 1 houses: corners, surrounds and the foot
 Stone and quay run, H2. Same houses, same sizes; the stone round the edges.
 - **The flat grey band and the dark base are gone.** On a slope the wall's own stones carry on down into the ground, with no change of colour and no

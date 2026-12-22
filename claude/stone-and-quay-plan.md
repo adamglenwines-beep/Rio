@@ -259,7 +259,7 @@ plot shapes, storeys, costs or rules.
   - Shutters and doors: **colours stay as they are.** Do not fade them.
   - *Done when* poor, getting by and prosperous houses are shown beside pictures 9 to 12, on flat ground and on a slope.
 
-- [ ] **H3 · Roof edge and chimney by wealth.** Small. Skip it if H1 and H2 took long.
+- [x] **H3 (v1.324) · Roof edge and chimney by wealth.** Small. Skip it if H1 and H2 took long.
   - Poor: a few plain timber ends showing under the gable, a plain square brick chimney, fewer plants (`data/plants.json`).
   - Prosperous: the row of small blocks under the roof edge is back since v1.312. Check that it shows; nothing to rebuild.
   - **Leave the roof tiles alone.**
