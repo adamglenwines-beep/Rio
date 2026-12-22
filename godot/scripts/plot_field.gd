@@ -9645,14 +9645,8 @@ func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 		var slot := mesh.surface_get_material(0).resource_name if mesh.surface_get_material(0) else ""
 		if key.get_slice_count("/") > 2:                    # M2: this batch is of one stone
 			km = _stone_km(km, key.get_slice("/", 2))
-		var htint := {"_tint": Color(1.12, 1.10, 1.06), "_slots": ["HouseStone", "HouseStone2"]}                                     # v1.311: the baked house stone takes its town's colour too
-		if key.get_slice_count("/") > 2:
-			htint = {"_tint": Origins.tint(key.get_slice("/", 2), float(Origins.cfg.looks.base_mix)) * 1.1, "_slots": ["HouseStone", "HouseStone2"]}
-		PropKit.ready()
 		if km.has(slot):
 			mmi.material_override = km[slot]
-		elif slot.begins_with("House"):
-			mmi.material_override = PropKit._mat(slot, mesh.surface_get_material(0), htint)
 		if mesh.get_surface_count() > 1:                    # more than one material: a copy with ours set on it
 			if not _kit_copies.has(key):
 				var copy: Mesh = mesh.duplicate()
@@ -9660,8 +9654,6 @@ func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 					var sm2 := mesh.surface_get_material(si)
 					if sm2 and km.has(sm2.resource_name):
 						copy.surface_set_material(si, km[sm2.resource_name])
-					elif sm2 and sm2.resource_name.begins_with("House"):
-						copy.surface_set_material(si, PropKit._mat(sm2.resource_name, sm2, htint))
 				_kit_copies[key] = copy
 			mm.mesh = _kit_copies[key]
 			mmi.material_override = null

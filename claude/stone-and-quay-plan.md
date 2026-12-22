@@ -31,7 +31,7 @@ steps, changed house colours, added props and garbled the writing.
 | `10-level1-prosperous-target.jpg` | Only its trim: pediments, corner stones, the row of small blocks under the roof. Not its grey stone |
 | `11-level1-getting-by-target.jpg` | Only its plain stone lintels, wooden doors, rough mossy stone foot. Not its grey stone |
 | `12-level1-poor-target.jpg` | Only its roof timbers at the gable, plain brick chimney, few plants. Not its grey stone |
-| `13-level1-houses-BEFORE-v1.310.jpg` | Level 1 houses before: poor, getting by, prosperous. v1.311 has since changed the windows, doors and plants |
+| `13-level1-houses-BEFORE-v1.310.jpg` | Level 1 houses before: poor, getting by, prosperous. Still true: v1.311's new windows, doors and plants were taken out again in v1.312 |
 
 ## What Adam decided (22 Dec)
 - Lanes: cobbles, smaller and plainer than the piazza's slabs, in the same colours. The 3rd and 4th pictures were weighed in
@@ -74,7 +74,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 - "Open ground walking" (W1, W2), `--oldwalk`
 - "Quay" (all Q chunks), `--noquay`
 - "New hillside and plaster" (L chunks), `--oldhill`
-- "Level 1 stone houses" (H chunks), `--oldlevel1`. Off = as v1.311.
+- "Level 1 stone houses" (H chunks), `--oldlevel1`. Off = as v1.312 (the same houses as v1.310).
 
 ## Where things are (read from the code at v1.310; check, do not trust)
 - `scripts/stone_wall.gd`, `shaders/stone_wall.gdshader`, `data/piazza_look.json` `wall`: the separate-stone walls. `gap` is
@@ -96,7 +96,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   quay pieces being placed in the old test scene.
 - `scripts/ground_cover.gd` (tufts, weeds, scrub domes, bushes), `data/ground.json`, `shaders/field.gdshader`: the hillside.
 - `shaders/plaster*.gdshader`: plaster.
-- Level 1 houses (read at v1.311):
+- Level 1 houses (read at v1.311; **the v1.311 house pieces were taken out in v1.312**, so windows, doors, trims and plants are the v1.310 ones):
   - `scripts/plot_field.gd` `_sync_houses`: `house_bare(h)` is true for Level 1. `spec.bare_tint` = the island's stone colour times
     `data/lime.json` `bare_shade` (1.25). `spec.stone_tint` colours the dressed stone. `scripts/main.gd` `_house_wall_mat` hands them
     to `shaders/plaster.gdshader` (`bare`, `stone_pick`).
@@ -183,7 +183,8 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
 
 ## Part H: Level 1 houses (added by Adam, 22 Dec, 11:30 pm)
 Pictures 9 to 13. Bare stone houses only (`house_bare`), on every plot shape. **Not** plastered houses at Level 2 and up, and
-not the country cottages. Build on v1.311's new windows, doors, plants and steps: do not remake them. No change to house sizes,
+not the country cottages. **Use the old (v1.310) windows, doors, plants and steps:** Adam rejected the v1.311 ones on 22 Dec and they were
+removed in v1.312. Do not bring them back and do not remake them. No change to house sizes,
 plot shapes, storeys, costs or rules.
 
 - [ ] **H1 · The walls.**
@@ -214,7 +215,7 @@ plot shapes, storeys, costs or rules.
 
 - [ ] **H3 · Roof edge and chimney by wealth.** Small. Skip it if H1 and H2 took long.
   - Poor: a few plain timber ends showing under the gable, a plain square brick chimney, fewer plants (`data/plants.json`).
-  - Prosperous: bring back the row of small blocks under the roof edge, which nearly vanished in v1.311.
+  - Prosperous: the row of small blocks under the roof edge is back since v1.312. Check that it shows; nothing to rebuild.
   - **Leave the roof tiles alone.**
   - Two small faults found on 22 Dec: slate roofs have bright orange ridges and edges, because `RoofTiles.dull` runs only for clay
     roofs (`kit_house.gd`). Two iron straps float above the arch of the cellar door (`kit/base_door.glb`). Fix both.

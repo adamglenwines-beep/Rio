@@ -71,7 +71,7 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 			mi.set_surface_override_material(i, km[sm.resource_name])
 		elif sm is StandardMaterial3D and _packed(sm.resource_name):    # v1.272: textured pack materials (the shrines)
 			PropKit.ready()
-			mi.set_surface_override_material(i, PropKit._mat(sm.resource_name, sm, km.get("_house", {})))
+			mi.set_surface_override_material(i, PropKit._mat(sm.resource_name, sm, {}))
 	parent.add_child(mi)
 	return mi
 
@@ -79,7 +79,7 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 ## A material from one of the Blender packs (buildings, shrines): keep its textures, multiply in the
 ## baked contact shading and let candle flames glow, as PropKit does for the props.
 static func _packed(slot: String) -> bool:
-	return slot.begins_with("Shr") or slot.begins_with("Bld") or slot == "LampGlow" or slot.begins_with("House")   # v1.311: the baked house pieces
+	return slot.begins_with("Shr") or slot.begins_with("Bld") or slot == "LampGlow"
 
 
 ## Place a list of placements (as Facade returns them) under a parent. Each placement:
