@@ -1,0 +1,6 @@
+{
+ "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
+ "switches": {
+  "weave": {"on": true, "off": "--oldweave", "button": "Sea: small waves", "tip": "F2: small waves of many directions, bent by slow noise, so the sea shows no cloth-like weave. Off = v1.313"}
+ }
+}

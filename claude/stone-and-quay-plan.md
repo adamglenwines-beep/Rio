@@ -134,7 +134,7 @@ Each on by default, in Test tools, with a flag to turn it off. Off = as v1.310.
   - *Done when* close pictures of all four boats, at rest and sailing, in calm and high waves, from bow, side and above, show
     neither sea floor outside the hull nor water inside it.
 
-- [ ] **F2 · The cross-hatched sea** (picture 16).
+- [x] **F2 (v1.314) · The cross-hatched sea** (picture 16).
   - **Likely cause:** `r1` and `r3` are the same `ripple_tex`, one turned 34 degrees, and v1.307 draws both strongly as light and
     dark (`face`, `sea3.chop` 1.0). The shader's own notes say two such layers once wove "into a tartan". Check whether the crossing
     waves of the `mixed` preset add to it: switch each off in turn and look.

@@ -429,6 +429,11 @@
   "rock": 2.4,
   "gust": 0.16,
   "sparkle": 1.0,
+  "_weave": "F2 (v1.314; scripts/stone_run.gd weave, --oldweave): the small waves come from a picture of short crests from many sides (textures/ripple_short_n.png) at two sizes, ripples metres a copy each; warp and warp_size: the ground under them is bent this many metres over this many, so rows wander; patch: metres across the patches where one size or the other leads.",
+  "ripples": [10.0, 24.0],
+  "warp": 6.0,
+  "warp_size": 120.0,
+  "patch": 45.0,
   "chop": 1.0
  },
  "sea1": {

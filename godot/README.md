@@ -4964,6 +4964,17 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.314 · The sea no longer looks woven (23 Dec 2026; stone and quay plan F2)
+- **The fault:** the ripple picture (`ripple_n.png`) is nearly all straight rows, and v1.307 laid two copies of it across each other, both
+  strong. Shown by switching parts off in turn: without the ripples no weave, without the crossing swell the weave was still there.
+- **Now** (`scripts/stone_run.gd` switch "Sea: small waves", `--oldweave`): a new picture of short, uneven crests (`ripple_short_n.png`, made by
+  `tools/sea/ripple_short.py`), the ground under it bent by slow noise, and two sizes that take turns from patch to patch, 14 degrees apart.
+  Numbers: `data/water.json` `sea3` `ripples`, `warp`, `warp_size`, `patch`. One more texture read than before at each spot of sea.
+- Tried and dropped: waves from many sides (a faint diamond), and rows bent hard (swirls like a fingerprint).
+- Pictures: `docs/progress/stone-and-quay/F2-sea-old-left-new-right.jpg`. Test script: `tests/qa/sea.gd`.
+- **Use v1.314, not v1.313:** v1.313 on its own does not start (one new file was left out of that commit).
+- `data/stone_run.json` holds the switches of this whole run; each has a button in Test tools.
+
 ## v1.313 · No sea floor beside the boats (23 Dec 2026; stone and quay plan F1)
 - **The fault:** the hole left in the sea for each boat was measured without the size the boat is drawn at, so the tartana (0.72 of its model)
   had the hole of the full-size one. For every boat the outline was also the widest point in a band, then widened again where a wave stood high.

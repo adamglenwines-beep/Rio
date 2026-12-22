@@ -278,6 +278,17 @@ uniform float sea3_sparkle = 1.0;
 uniform vec3 sea3_sun = vec3(1.0);            // the sun's light, set every frame: none at night, warm in the evening
 uniform float sea3_chop = 1.0;                // how strongly the small waves show as light and dark
 
+// No weave (v1.314, Test tools "Sea: no weave"; --oldweave). ripple_tex is nearly all rows one way, and sea round one
+// laid two of it across each other, 34 degrees apart, both strong: that crossed like cloth. Instead: a picture of short
+// waves from many sides (ripple_short_tex, tools/sea/ripple_short.py), its ground bent by slow noise so rows wander, and
+// two sizes of it that take turns from patch to patch, so they are seldom both strong in one place.
+uniform sampler2D ripple_short_tex : repeat_enable, filter_linear_mipmap;
+uniform float sea3_weave = 0.0;               // 1 = the new small waves, 0 = v1.313's
+uniform float sea3_warp = 7.0;                // metres the small waves' ground is bent
+uniform float sea3_warp_size = 90.0;          // metres across one bend
+uniform float sea3_patch = 45.0;              // metres across the patches where one size or the other leads
+uniform vec2 sea3_ripples = vec2(11.0, 27.0); // metres one copy of the picture covers, at each size
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
@@ -689,7 +700,15 @@ void fragment() {
 		// The second layer is the same picture turned by an odd angle and at a size that never lines
 		// up with the first, so the two do not weave into a tartan; and the strength comes and goes
 		// in broad patches, as wind does on real water.
-		vec2 r1 = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
+		bool weave = sea3_on > 0.5 && sea3_weave > 0.5;
+		vec2 wuv = uv;
+		float lead = 0.5;                                 // which of the two sizes leads here
+		if (weave) {
+			wuv += (texture(noise_tex, uv / sea3_warp_size / 4.0 + vec2(0.23, t * 0.0004)).rg - 0.5) * 2.0 * sea3_warp;
+			lead = smoothstep(0.36, 0.64, texture(noise_tex, uv / sea3_patch / 4.0 + vec2(t * 0.0008, 0.61)).b);
+		}
+		vec2 r1 = weave ? texture(ripple_short_tex, wuv / sea3_ripples.x + vec2(t * 0.008, -t * 0.021)).rg - 0.5
+			: texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
 		vec2 u2 = vec2(uv.x * 0.9511 - uv.y * 0.3090, uv.x * 0.3090 + uv.y * 0.9511);      // turned 18 degrees
 		vec2 q2 = polish_on < 0.5 || (hsum > 0.79 && sea3_on < 0.5) ? texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5 : vec2(0.0);
 		vec2 r2 = vec2(q2.x * 0.9511 + q2.y * 0.3090, -q2.x * 0.3090 + q2.y * 0.9511);
@@ -721,8 +740,14 @@ void fragment() {
 		// the small waves, seen: a face tilted to the eye shows the deep, one tilted away shows the sky
 		vec2 eye = normalize(CAMERA_POSITION_WORLD - wpos).xz;
 		vec2 u3 = vec2(uv.x * 0.8290 + uv.y * 0.5592, -uv.x * 0.5592 + uv.y * 0.8290);      // turned 34 degrees
-		vec2 q3 = texture(ripple_tex, u3 / (ripple_tile * 2.7) + vec2(t * 0.009, -t * 0.012)).rg - 0.5;
+		vec2 q3 = weave ? vec2(0.0) : texture(ripple_tex, u3 / (ripple_tile * 2.7) + vec2(t * 0.009, -t * 0.012)).rg - 0.5;
 		vec2 r3 = vec2(q3.x * 0.8290 - q3.y * 0.5592, q3.x * 0.5592 + q3.y * 0.8290);
+		if (weave) {
+			vec2 u4 = vec2(wuv.x * 0.9703 + wuv.y * 0.2419, -wuv.x * 0.2419 + wuv.y * 0.9703);   // turned 14 degrees
+			q3 = texture(ripple_short_tex, u4 / sea3_ripples.y + vec2(-t * 0.004, -t * 0.013)).rg - 0.5;
+			r3 = vec2(q3.x * 0.9703 - q3.y * 0.2419, q3.x * 0.2419 + q3.y * 0.9703) * mix(1.8, 0.35, lead);
+			r1 *= mix(0.35, 1.8, lead);
+		}
 		rip += r3 * ripple_amount * 0.8 * gust * (0.3 + 0.7 * rc);
 		float face = dot(r1 * 0.9 + r3 * 1.1, eye) * (0.25 + 0.75 * rc) * (0.45 + 0.55 * gust) * sea3_chop;
 		col *= clamp(1.0 + face * 1.6, 0.55, 1.6);
