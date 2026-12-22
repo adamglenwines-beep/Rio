@@ -49,6 +49,33 @@ func _tid(s: Dictionary) -> int:
 	return int(towns[int(s.get("town", 0))]) if int(s.get("town", 0)) < towns.size() else -1
 
 
+## Z1 (stone and quay run): something waits only because too few families are free (settlers for a founding boat, a boatwright
+## for a boat on order). After a few days a player would take a family off its job; so does the script (`free_hands` in the
+## plan file). Uses only what a player can do.
+var _short := {}                  # what waits -> [days it has waited, the last of them]
+func _free_hands(tid: int, wanted: int, what: String) -> void:
+	var lack: int = wanted - field.jobless_homes(tid).size()
+	var was: Array = _short.get(what, [0, -1])
+	if lack <= 0:
+		_short.erase(what)
+		return
+	if int(was[1]) != day:
+		_short[what] = [int(was[0]) + 1, day]
+	if int(_short[what][0]) <= int(cfg.free_hands.after):
+		return
+	for tr in cfg.free_hands.trades:
+		while lack > 0:
+			var at_it: Array = field.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == tid and str(h.get("use", "home")) == str(tr))
+			if at_it.size() < 2:
+				break
+			field.picked = at_it[-1].m
+			if field.choose_function("home") != "":
+				break
+			_say("too few families are free (%s): the house at %s is no longer a %s" % [what, at_it[-1].m, str(Trades.cfg.trades[tr].name)])
+			lack = wanted - field.jobless_homes(tid).size()
+	field.close_picker()
+
+
 func _say(what: String) -> void:
 	_did.append(what)
 	print("Fresh start: day %d: %s" % [day, what])
@@ -112,6 +139,7 @@ func _want_boat(tid: int, kind: String) -> String:
 		return "waiting for a boatyard in %s to build a %s" % [str(b.name), kind]
 	for o in Boatyard.orders(b):
 		if str(o.kind) == kind:
+			_free_hands(tid, 1, "a boatwright")
 			return "waiting for the boatyard of %s to finish a %s (%d days of work left; %d boatwright(s), %d free families, %d on order)" % [str(b.name), kind, int(o.left), field.boatwrights(tid).size(), field.jobless_homes(tid).size(), Boatyard.orders(b).size()]
 	var why: String = field.order_boat(tid, kind)
 	if why != "":
@@ -296,6 +324,7 @@ func _do(s: Dictionary) -> String:
 			var need := Voyages.coin_needed(cargo) + Coin.cost("fountain") + int(s.get("purse_left", 0))
 			if int(b.purse) < need:
 				return "waiting for %d coin in %s to load the boat and pay for the well (purse %d)" % [need, str(b.name), int(b.purse)]
+			_free_hands(tid, int(s.settlers), "settlers")
 			var why: String = field.load_boat(dock)
 			if why != "":
 				field.boat_load = {}

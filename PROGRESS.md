@@ -33,6 +33,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **C1, v1.333:** Farm terraces are grey dry-stone walls with uneven tops, single vines on stakes and dry soil. Why the old ones did not show is written in the README.
 - **C2, v1.334:** Steep ground is cracked grey rock with ledges, splits, grass and fallen stones: a drawn skin made beforehand. Heights and rules untouched.
 - **P1, v1.335:** Adam's new man and woman are the people of the town; light figures beyond 20 m and for shadows. --oldpeople brings the old ones back.
+- **Z1, v1.336:** Checks and handoff. The scripted game found a fault in open ground walking (a second lane made walks to the well 17 m longer); mended, and it passes again.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

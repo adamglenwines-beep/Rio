@@ -230,6 +230,10 @@ A **Manor Lords-style hybrid**:
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
 - **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
 - **Bare rock is cracked grey stone with ledges** (v1.334): a drawn skin over the steep ground, made beforehand. The height map and all rules read the same land as before, and the rock sinks away where people build or tread.
+- **The poorest houses on Capraia are bare honey stone** (v1.322 to v1.324): close-laid stones with filled joints, big corner stones, and a foot, chimney and roof edge that get better
+  with wealth. Other islands keep their own stone colour. Looks only.
+- **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
+- **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;
@@ -491,6 +495,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   shortest clear way round wells, stalls, buildings and houses. They get on and off it where a lane meets it level, or by its
   steps; nobody walks through a wall. Quays and ramp landings will use the same rules. What a trip counts is what is walked.
   Nothing may be built where it would shut in a door, the well, a stall or a lane.
+  A lane that runs beside the paving, no more than 1 m higher or lower, always has its own step on to it (v1.336), so
+  drawing another lane never makes a walk longer.
 - **A breakwall has two faces (v1.319).** Piled boulders on the sea side and round the end, an upright stone wall on the
   harbour side, flat paving on top. The game finds the harbour side itself: the calmer water.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder

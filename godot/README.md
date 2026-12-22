@@ -4992,6 +4992,16 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.336 · Walks to the well mended, run finished (stone and quay run, Z1)
+- **Fault mended (v1.320 to v1.335):** with open ground walking on, drawing a second lane on to a piazza could make a whole street's walk to the well about 17 m longer. The first lane lost its
+  own low step down to the paving as soon as another lane led in. Now a lane beside the paving, no more than `low_join` (1 m) higher or lower, always keeps it (`data/open_ground.json`,
+  `households.gd _join_far`). In the late save 1 of 53 houses loses its water with the switch on, where it was 4. New check in `tests/open_ground_test.gd`.
+- **The scripted game** (`--play --freshstart`) got stuck on that fault. It passes again: 92 of 92 steps in 106 days; with `--oldwalk` 113 days, as v1.312. The scripted player now frees a
+  family when a boat has waited more than three days for hands (`free_hands` in `data/fresh_start.json`).
+- **Checks of the whole run:** rule tests, a late save in real frames against v1.312, a save and a load, and every switch off and on. Results, picks, open points and questions:
+  `claude/handoff-2026-12-23-stone-and-quay-run.md`.
+- **What falls short:** no step is drawn where such a lane is joined, so people step over a low wall there.
+
 ## v1.335 · The new man and woman (stone and quay run, P1)
 - **Adam's new villagers are in the game**, in place of the plain ones: bodies, faces, cloth and moving skirts, with six colours of shirt, skirt, trousers and cap. The figures were not
   changed. Mules, carts and every trip stay as they were. `--oldpeople` brings the old ones back.

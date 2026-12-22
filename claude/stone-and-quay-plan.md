@@ -426,7 +426,7 @@ island, and frame times on and off.
 
 ## Part Z: finish
 
-- [ ] **Z1 · Checks and handoff.**
+- [x] **Z1 (v1.336) · Checks and handoff.**
   - The full rule tests; a late save in real frames (`--playtimes`); every switch on and off, taking turns.
   - `claude/handoff-<date>-stone-and-quay-run.md`: what was done, what got worse, Claude's picks, what to look at on his PC and
     where, and questions as tick boxes with a picture beside each. Update `godot/README.md`, `PROGRESS.md`, `DESIGN.md`.

@@ -3,6 +3,11 @@
  "days_most": 200,
  "ticks_per_day": 60,
  "stuck_days": 50,
+ "free_hands": {
+  "about": "Z1 (stone and quay run): when a founding boat has waited `after` days for settlers, or a boat on order for a boatwright, only because too few families are free, the script takes a house off its job, as a player would, trying these trades in order (never a town's last house of that trade). v1.312 finished the plan with one free family to spare; people who walk round stalls cost it one house, whose walk to water came to 140.5 m of the 140 allowed",
+  "after": 3,
+  "trades": ["woodcutter", "quarry", "winemaker", "fibre_gatherer", "lemon_grower"]
+ },
  "keep_plain": 2,
  "marks": {
   "level3": "a house at level 3",

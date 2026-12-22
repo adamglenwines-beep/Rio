@@ -352,6 +352,24 @@ func _join_far(lanes: Array) -> void:
 			var up := absf(_y[i] - G.y)
 			if not best.has(_net[i]) or up < float(best[_net[i]][0]):
 				best[_net[i]] = [up, i]
+		# Z1: a lane beside the paving with no way of its own on to it keeps its low step down, even when another lane
+		# already leads in. Else drawing that other lane would send the whole street up and round by it.
+		var low := float(OpenGround.cfg.get("low_join", 0.0))
+		var n0 := 0
+		for li in lanes.size():
+			var n1: int = n0 + (lanes[li].pts as Array).size()
+			var own := false
+			var pick := []                                        # [height to climb, its point]
+			for i in range(n0, n1):
+				if not mine.has(_net[i]) or G.gates.has(i) or Array(_nb[i][0]).any(func(j): return _pz[j] == k and G.gates.has(j)):
+					own = true                                      # (or not joined at all yet: that is seen to above)
+					break
+				var up := absf(_y[i] - G.y)
+				if up <= low and _p[i].distance_to(_piazzas[k].at) <= 60.0 and (pick.is_empty() or up < float(pick[0])) and on_piazza(_p[i], k):
+					pick = [up, i]
+			if not own and not pick.is_empty():
+				best["lane %d" % li] = pick
+			n0 = n1
 		for t in best:
 			var i: int = best[t][1]
 			var q := G.onto(_p[i])

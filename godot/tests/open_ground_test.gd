@@ -207,6 +207,16 @@ func _init() -> void:
 	ok(M.route(hh4, Vector2(-30, 0), Vector2(30, 0)).size() >= 2, "people take the steps")
 	ok(M.route(hh4, Vector2(-30, 0), Vector2(30, 0), 0.2).is_empty(), "a cart does not")
 	ok(M.route(hh4, Vector2(-30, 0), Vector2(-7, 1), 0.2).size() >= 2, "a cart crosses level paving to a stall")
+	# a lane runs beside the paving 0.8 m above it, then climbs; a second lane, from its high end down on to the paving,
+	# may not make the walk to the well longer
+	var beside := lane(Vector2(30, 14.5), Vector2(0, 14.5), 0.8, 0.8)
+	var climb := lane(Vector2(0, 14.5), Vector2(-10, 14.5), 0.8, 2.6)
+	beside.pts.append_array(climb.pts.slice(1))
+	beside.ys.append_array(climb.ys.slice(1))
+	var home := [{"id": "a", "at": Vector2(25, 16), "y": 0.8}]
+	var e1: float = H.new().house_efforts({"lanes": [beside], "houses": home, "services": services()}, ["water"]).water.a
+	var e2: float = H.new().house_efforts({"lanes": [beside, lane(Vector2(-10, 14.5), Vector2(-7, 8), 2.6, 0.0)], "houses": home, "services": services()}, ["water"]).water.a
+	ok(e1 < 100.0 and e2 < e1 + 1.0, "a second lane on to a piazza makes nobody's walk longer (%.1f, then %.1f)" % [e1, e2])
 	# a piazza with a bay in it: nobody cuts across the bay
 	var bay := PackedFloat32Array()
 	for k in 48:
