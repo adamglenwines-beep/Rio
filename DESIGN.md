@@ -1,5 +1,8 @@
 # Borgo — design document
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 The shared vision for the game. Every working session starts by reading this file.
 When a decision here changes, update this file in the same commit.
 

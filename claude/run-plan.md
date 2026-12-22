@@ -1,5 +1,8 @@
 # Borgo long run: the plan and checklist (agreed with Adam, 10 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 This file is the whole brief for the long Claude Code run. Every session reads it, does the
 next unticked chunk, ticks it off here, and carries on. Adam planned it in a chat on
 10 Dec 2026; the choices below are his unless marked "Claude's pick".

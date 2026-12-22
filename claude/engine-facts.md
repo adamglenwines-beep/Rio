@@ -1,5 +1,8 @@
 # Borgo: things already measured about Godot (read before building)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 Facts found by testing, so no chat or Code run has to find them again or build around a problem that is not there. Add to this file when something new is measured; say how it was measured.
 
 ## Far versions of models: Godot makes them itself (measured 10 Dec 2026, Godot 4.7.2)

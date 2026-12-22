@@ -1,5 +1,8 @@
 # Borgo: Godot test scene (V1)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 A small, flat, hand-laid Ligurian scene to judge the look in a real engine before moving the
 game: a round piazza with a fountain, one lane, and six houses. No generator, terrain, sea,
 trees or gameplay. Built with Godot 4.7.2.

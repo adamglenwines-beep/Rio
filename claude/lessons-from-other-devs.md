@@ -1,5 +1,8 @@
 # Lessons from other developers (Adam, 18 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 From a hydrographer's post on building the shore game Tide Table in Unity with Claude Code, and a guide on driving
 Unity from Claude. Only what fits Borgo is kept. The standing rules are also in CLAUDE.md ("Lessons from other developers").
 

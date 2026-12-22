@@ -1,5 +1,8 @@
 # Piazza look run: the plan and checklist (Adam, 20 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 **Added 20 Dec, 10:57 pm: chunk B1, a smaller tartana. It comes first.**
 
 This file is the whole brief for the piazza look run. Every session reads it, does the next unticked chunk, ticks it

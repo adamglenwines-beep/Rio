@@ -28,24 +28,22 @@ when a design decision changes.
   is its own commit or pair of commits.
 - Fetch `godot-v1` and `main` before starting and build on whatever is newest. Never
   force-push and never overwrite someone else's commits; other sessions may be pushing.
-- **Publishing a Godot build — don't wait for approval:**
+- **PC only since 22 Dec 2026 (Adam: "Browser version not needed", "PC only, no live link").** This overrides every older
+  plan, handoff or note that says otherwise:
+  - Do not build, test, publish or design for the browser version. No web export, no `godot-web/` commit, no web templates.
+  - Do not give Adam the old live link. It stays at v1.306 and is no longer updated.
+  - Effects may use everything the PC renderer (Forward+) has; no browser fallback is needed.
+  - The old size limit on `index.pck` is gone. GitHub still refuses any single file over 100 MiB, and Adam's graphics card
+    (GTX 1050 Ti) is now the limit: time looks on it before calling them cheap.
+  - The `gl_compatibility` renderer may still be used in the cloud for a quick picture, but only the PC renderer counts.
+- **Publishing a Godot build: don't wait for approval:**
   1. Bump the `VERSION` constant in `godot/scripts/main.gd` (e.g. `v1.38 · Plants and
      textured props on display`). It shows in the label at the top of the game.
      `src/version.js` is the old browser game's label; do not use it.
-  2. Rebuild the browser version: `godot --headless --path godot --export-release Web`
-     (writes `godot-web/`).
-  3. Commit on `godot-v1` and push, then push `godot-v1:main` (fast-forward only; if it is
+  2. Commit on `godot-v1` and push, then push `godot-v1:main` (fast-forward only; if it is
      not a fast-forward, merge, never force).
-  4. Wait for the "Publish website" run (`.github/workflows/pages.yml`) for that commit
-     to finish successfully (`gh run list`). It publishes only `godot-web/` and the old
-     browser game, not the whole repo (the repo is over Pages' 1 GB site limit; since 11
-     Dec 2026). The live site cannot be opened from a cloud shell.
-  - **Size limit:** `godot-web/index.pck` must stay under GitHub's 100 MiB per-file limit
-     (104,857,600 bytes). Check `ls -l godot-web/index.pck` before committing. At v1.64 it
-     is 49.2 MiB (51.6 MB): textures are stored lossy since v1.64. Every new texture needs
-     `compress/mode=1` and `compress/lossy_quality=0.85` in its `.import` file.
-  5. Give the user the live link https://adamglenwines-beep.github.io/Rio/godot-web/ and
-     the version label they should see (a hard refresh may be needed).
+  3. Tell Adam the version label he should see. On his PC he pulls `godot-v1` in GitHub Desktop, then opens
+     `godot/project.godot` in Godot and presses F5.
 - Add a section per version to `godot/README.md`, and the run's notes to `PROGRESS.md`.
 - If the user dislikes a round, they can ask to roll `main` back to an earlier version.
 - **Never delete sections from `PROGRESS.md`.** When a run finishes, move its notes to an

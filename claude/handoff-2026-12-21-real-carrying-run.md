@@ -1,5 +1,8 @@
 # Handoff: the real carrying run (21 to 22 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 Brief: `claude/real-carrying-plan.md`: RC1 to RC6 are done (RC0 is skipped, as Adam asked). **Live: v1.304 · Real carrying: fish
 only, mules on a leg, a card for each carrier.** https://adamglenwines-beep.github.io/Rio/godot-web/ (Ctrl+F5 if an older
 label shows). Real carrying is **on** (Test tools "Real carrying"; `--norealcarry`); off = v1.297's rules.

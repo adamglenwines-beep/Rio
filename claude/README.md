@@ -1,5 +1,8 @@
 # Claude's working notes (copies)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 **Newest (21 Dec 2026, real carrying run):** `handoff-2026-12-21-real-carrying-run.md` (v1.298 to v1.304, finished: one walking speed, a 12 minute day, loads, fish carriers you can watch and click, Deliver to, mules on a leg, all food on the map).
 
 **Earlier (20 Dec 2026, night, piazza look run):** `handoff-2026-12-20-piazza-look-run.md` (v1.291 to v1.296: a smaller tartana; the code-drawn piazza's walls and kerb of real stones, built steps, slab or cobble floors, edges and wear). Its brief, `piazza-look-plan.md`, is finished; the handoff ends with questions for Adam as tick boxes. The Cala piazza model (Part P) is still parked.

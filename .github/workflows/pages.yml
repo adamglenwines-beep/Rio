@@ -7,9 +7,8 @@
 # Needs: repo Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
 name: Publish website
 
+# 22 Dec 2026: the game is PC only (Adam), so this no longer runs on every push. It can still be started by hand.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

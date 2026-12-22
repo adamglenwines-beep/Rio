@@ -1,5 +1,8 @@
 # Build bar plan: learn from Manor Lords' bottom bar (Adam, 19 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 Adam asked to look at how Manor Lords lays out its bottom-of-screen icons and apply the layout to Borgo.
 Learn from the layout only; draw our own pictures in our own style. Reference pictures are on Adam's PC only
 (`docs/progress/ml-build-bar/*.jpg`, not committed: another game's screens do not go in a public repo).
@@ -20,7 +23,7 @@ Learn from the layout only; draw our own pictures in our own style. Reference pi
 - Cards: landscape 256 × 192 pictures drawn 104 wide, with name and price as text under the picture.
 - Road drawing: the strip shows "Finish path (Enter)", "Undo point (Backspace)" etc. as buttons.
 
-**Status: B1 to B5 built as v1.272 (19 Dec 2026). Left: the browser build, and own pictures for buildings that share one.
+**Status: B1 to B5 built as v1.272 (19 Dec 2026). Left: own pictures for buildings that share one.
 What differs from this plan is in `godot/README.md`, v1.272.**
 
 ## Chunks (in order; each its own version)

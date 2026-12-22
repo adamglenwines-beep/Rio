@@ -1,5 +1,8 @@
 # House card run: the plan and checklist (Adam, 20 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 This file is the whole brief for the house card run. Every session reads it, does the next unticked chunk, ticks it
 off here, and carries on until every box is ticked or marked. Do not ask Adam anything and do not wait for a yes.
 Details marked "Claude's pick" are ones he has not checked; list them in the handoff.

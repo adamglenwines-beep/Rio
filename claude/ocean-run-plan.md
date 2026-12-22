@@ -1,5 +1,8 @@
 # Borgo ocean run: the plan and checklist (agreed with Adam, 13 Dec 2026)
 
+> **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
+> `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
+
 The whole brief for the first ocean run in Claude Code. Every session reads it, does the next
 unticked chunk, ticks it off here, and carries on. Live at the start: **v1.130 · Tidy-up** on
 `main` and `godot-v1` (the depth run, `claude/depth-run-plan.md`, is finished).
