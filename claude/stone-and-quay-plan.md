@@ -282,7 +282,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     setting (`quality.json`): less on "smooth", least on "smoothest".
   - *Done when* the Cala view stands beside picture 8, and frame times are given with grass on and off.
 
-- [ ] **L2 · Weathered plaster**, chapel first.
+- [x] **L2 (v1.326) · Weathered plaster**, chapel first.
   - The chapel's walls are clean and flat. Add soft stains under the eaves, grime at the foot, faint patches and small areas where
     stone shows through with a soft broken edge.
   - The brown patches of missing plaster on houses look like stickers. Give them a broken edge, a little depth and paler plaster

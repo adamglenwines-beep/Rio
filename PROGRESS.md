@@ -23,6 +23,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **H2, v1.323:** Level 1 houses: the wall's own stone down to the ground, corner stones, worn stone surrounds, a low mossy foot on getting by houses, grass at the wall. Pictures `H2-*.jpg`.
 - **H3, v1.324:** Poor Level 1 houses: brick chimney, timber ends, fewer plants. Slate roofs' orange ridges and the cellar door's floating straps mended. Picture `H3-*.jpg`.
 - **L1, v1.325:** Dry grass near the camera, spiky shrubs instead of blobs, half-buried stones, grass on the painted ground. Pictures `L1-*.jpg`.
+- **L2, v1.326:** Weathered plaster on the chapel; missing plaster on houses has a broken edge and depth. Picture `L2-*.jpg`.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

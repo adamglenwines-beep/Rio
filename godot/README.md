@@ -4992,6 +4992,18 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.326 · Weathered plaster
+Stone and quay run, L2.
+- **Chapel** (and the big church, both lighthouses and the small mule stable, more lightly): stains washed down from under the eaves, grime at
+  the foot, faint patches, and small places where the plaster has gone and stone shows. `scripts/weathering.gd`,
+  `shaders/weathered_plaster.gdshader`, numbers in `data/hill_look.json` `plaster`.
+- **Houses:** missing plaster has a ragged edge, a thin shade under its upper lip and light on its lower one, a sandy undercoat left on the
+  brick near the edge, and a narrow ring of paler plaster outside. How much is missing still follows wear, so the rich house stays clean.
+  House colours and models are unchanged. `shaders/plaster_break.gdshaderinc`.
+- Same switch as v1.325, "New hillside and plaster" (`--oldhill`). It works at once; nothing is built again.
+- Cost: none that shows above the noise (cloud, taking turns: 789 old, 797 new close to three houses; 1265 old, 1240 new wide; ms a frame).
+- The rustic church has only patches of limewash on bare stone, so it is left as it was.
+
 ## v1.325 · The hill: dry grass, spiky shrubs, half-buried stones
 Stone and quay run, L1. Picture 8 is the target.
 - **Real dry grass near the camera** (`scripts/hill_grass.gd`): clumps of blades laid in 8 m squares as the camera moves, all of them up to 32 m,

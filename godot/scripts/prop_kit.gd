@@ -89,6 +89,7 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 			if String(c.name) in vs and String(c.name) != variant:
 				inst.remove_child(c)
 				c.free()
+	_id = id
 	_paint(inst, colours)
 	inst.position = at
 	inst.rotation_degrees.y = yaw_deg
@@ -98,6 +99,7 @@ static func add(parent: Node3D, id: String, at: Vector3, yaw_deg := 0.0, variant
 	return inst
 
 
+static var _id := ""                     # the prop being painted (L2: which building's plaster)
 static func _paint(node: Node, colours: Dictionary) -> void:
 	for c in node.get_children():
 		_paint(c, colours)
@@ -113,7 +115,7 @@ static func _paint(node: Node, colours: Dictionary) -> void:
 		if slot == "WaterMask":      # not for display: main.gd cuts the sea out inside the boat instead
 			mi.visible = false
 			continue
-		mi.set_surface_override_material(i, _mat(slot, src, colours))
+		mi.set_surface_override_material(i, Weathering.material(_id, slot, _mat(slot, src, colours)))
 
 
 static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> StandardMaterial3D:

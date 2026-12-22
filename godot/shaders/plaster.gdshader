@@ -6,6 +6,7 @@ shader_type spatial;
 // repainted rectangles, rain streaks from the eaves and a damp, greenish foot. The project
 // setting wall_paint (0 = plain v1.15 look, 1 = painted) switches every wall at once.
 
+#include "res://shaders/plaster_break.gdshaderinc"
 global uniform float wall_paint;
 // v1.51 "stains that know the windows": 1 = on, 0 = the v1.50 look.
 global uniform float wall_stains;
@@ -265,10 +266,26 @@ void fragment() {
 	float rain_k = mix(1.0, mix(1.0, stain_b.x, is_blank), wall_stains);
 	float patch_mask = max(smoothstep(0.685, 0.70, m), bare);
 	float rim = smoothstep(0.655, 0.685, m) * (1.0 - patch_mask);
+	vec4 brk = vec4(0.0);
+	float m_dx = dFdx(m);
+	float m_dy = dFdy(m);
+	vec2 uv_dx = dFdx(uv);
+	vec2 uv_dy = dFdy(uv);
+	if (wall_broken > 0.5 && bare < 0.5 && an.y < 0.5) {      // L2: a broken edge with some depth, paler plaster round it
+		patch_mask = 0.0;
+		rim = 0.0;
+		if (m > 0.55) {
+			brk = plaster_break(noise_tex, m, 0.692, uv, uv_dx, uv_dy, m_dx, m_dy);
+			patch_mask = brk.x;
+		}
+	}
 	vec2 buv = vec2(uv.x, uv.y) * 0.55;
 	float house_r = fract(sin(top_y * 12.9898 + base_y * 78.233 + tint.r * 37.7) * 43758.5);   // W1/W2: one number per house
 	buv *= mix(1.0, mix(0.82, 1.22, house_r), bare * stone_test);
 	vec3 brick = mix(texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04, stone_pick(buv * 0.7, house_r) * bare_tint * mix(1.0, mix(0.9, 1.08, house_r), stone_test), bare);
+	if (wall_broken > 0.5) {                                  // brick deep in, sandy undercoat still on it round the edge
+		brick = mix(mix(brick, vec3(0.50, 0.40, 0.30), 0.30), vec3(0.62, 0.52, 0.39) * (0.8 + 0.4 * nz2.r), brk.y * 0.85);
+	}
 	col = mix(col, col * 1.12 + 0.03, rim * 0.6);
 	col = mix(col, brick * 0.85, patch_mask * step(0.5, 1.0 - an.y));
 
@@ -277,6 +294,10 @@ void fragment() {
 		pc = mix(pc, pc * 1.10 + 0.03, rim * 0.6);
 		pc = mix(pc, brick * 0.80, patch_mask * step(0.5, 1.0 - an.y));
 		col = mix(col, pc, wall_paint);
+	}
+	if (brk.x + brk.z + abs(brk.w) > 0.0) {
+		col = mix(col, mix(col, vec3(0.92, 0.88, 0.80), 0.30) * 1.03, brk.z * 0.65);
+		col *= brk.w < 0.0 ? 1.0 + 0.55 * brk.w : 1.0 + 0.16 * brk.w;
 	}
 	if (st_on > 0.001) {
 		float wk = smoothstep(0.08, 0.75, wear);          // rich near clean, poor patchy

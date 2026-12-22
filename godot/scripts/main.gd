@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.325 · Dry grass, spiky shrubs and stones on the hill"
+const VERSION := "v1.326 · Weathered plaster"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -5601,6 +5601,7 @@ func _hill_switched() -> void:
 	var yes := StoneRun.on("hill") and PlotField.hill and PlotField.land == "island"
 	HillGrass.ground_look(hill_grass.ground_mat, yes)
 	hill_grass.visible = yes and GroundCover.on
+	RenderingServer.global_shader_parameter_set("wall_broken", 1.0 if StoneRun.on("hill") else 0.0)   # L2
 	if not hill_grass.visible:
 		hill_grass.clear()
 
