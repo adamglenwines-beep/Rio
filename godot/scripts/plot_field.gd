@@ -2707,6 +2707,8 @@ func _draw_harbour(root: Node3D, s: Dictionary) -> void:
 			var sh := PropKit.add(root, "dock_pile_shaft", top, 0.0)
 			if sh:
 				sh.scale = Vector3(1.0, maxf(0.1, top.y - bed), 1.0)
+				if bed < -0.05:
+					sh.add_to_group("sea_pile")                 # the foam round pier legs (scripts/sea_wash.gd)
 	if what == "boatyard" and (Households.cfg.services[s.kind].get("props", []) as Array).size() > 0 and not flag("--boatyardbox"):   # Z2/Z3: the placeholder models, the ramp and rails by code
 		var SB: Dictionary = Households.cfg.services[s.kind]
 		var lv := 2 if flag("--boatyard2") else int(s.get("level", 1))

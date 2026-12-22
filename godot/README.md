@@ -4979,6 +4979,24 @@ With "New time" on:
 - **Do not re-run** the old scripts for these ten. The new ones are in `tools/kit/props/textured_goods/`.
 - Pictures: `docs/progress/new-props/`.
 
+## v1.307 · New foam and open sea (22 Dec 2026; sea round one, PC only)
+- Looks only (Adam): no depth, island shape, shore map, landing or pier rule is changed. Numbers: `data/water.json` `sea3`; shader `sea3_*`.
+- **Foam that ages:** `textures/foam_age.png` (`tools/sea/foam_age.py`) holds how long each dot of foam lasts, so a rising threshold wears it
+  from thick white through lace to nothing. Used by the shore's wash, the wash round things in the water, and a few whitecaps.
+- **Foam round rocks, pier legs and breakwalls:** `scripts/sea_wash.gd` makes a half-metre map of how far each spot is from them. It looks
+  every 20 frames whether anything was built, and makes the map again only then.
+- **Open sea:** a softer blue, crests that bend (`rolling.bend`; the same sums in `sea.gd` and the shader, so boats still ride the drawn sea),
+  waves from more directions (preset `mixed`; `--sea=middle` is the old one), small waves seen as light and dark, wind patches, sun glitter
+  (none at night). The old dashed stripes were `crest_glint`, now off.
+- **Turquoise to blue:** the colour follows a smoothed copy of the depth (`_spread` 14 m). True depths are untouched, so some water looks a
+  little shallower than it is; the Pier tool's depth shading still shows the truth.
+- **Cala:** 20 rocks (was 47), none within 34 m of the landing beach (`sea_rocks.json` `clear`); 766 boulders on the floor picture (`cala_floor.py`).
+- **Old fault mended:** Cala's clear water and sea floor (SEA1, SEA2) came on only once a pier had cleared a rock. They now come on at start.
+- **Switch:** Test tools "Sea: new foam and open sea", flag `--nosea3`. It does not bring back the old wave directions or Cala's old rocks.
+- **Speed:** cloud only (no graphics card), old and new in turns, three rounds: about 7% slower over the town and shore, 2% over open sea.
+  Not timed on Adam's GTX 1050 Ti.
+- Checked: 16 sea, boat, pier and island rule tests pass; `sea_sets_test` fails 2 of 4 as before; `--k1test` passes. Pictures: `docs/progress/sea-round-1/`.
+
 ## v1.305 · New sack, fish crate and stone trough (22 Dec 2026)
 - Adam chose the Opus 5.6 versions after comparing them with Opus 5.5's and Fable 5.2's. They replace the old models under
   the same names, so everywhere that shows a sack, a fish crate or a trough (carriers, boats, houses, stalls) has the new one.

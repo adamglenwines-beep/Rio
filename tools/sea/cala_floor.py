@@ -54,12 +54,19 @@ near_rock = ndimage.distance_transform_edt(~rock_mask) * CELL
 # how crowded the boulders are: near the rocks and the coast (sea wall), with open patches between
 open_n = noise(9.0, 1)
 crowd = np.clip(1.0 - coast / 22.0, 0, 1) * 0.6 + np.clip(1.0 - near_rock / 10.0, 0, 1) * 0.9 + np.clip(open_n * 0.35, -0.5, 0.5)
-crowd = np.clip(crowd, 0, 1) * wet
+# 22 Dec 2026 (Adam: too many rocks, it looks as if no gozzo could land): fewer boulders all over, and an open pale floor in
+# front of the beach (sea_rocks.json "clear": x, z, radius)
+crowd = crowd * 0.7
+beach = np.zeros((PX, PX), np.float32)
+for sp in json.load(open(G + 'data/sea_rocks.json'))['spots']:
+    for cx, cz, cr in sp.get('clear', []):
+        beach = np.maximum(beach, np.clip((cr + 6.0 - np.hypot(XX - cx, ZZ - cz)) / 14.0, 0, 1))
+crowd = np.clip(crowd * (1 - 0.92 * beach), 0, 1) * wet
 
 # height: rocks of the model carried on down to the floor, then boulders, then small stones
 H = np.zeros((PX, PX), np.float32)
 # the model's rocks reach up to the surface, flaring out as they go down
-flare = np.clip(1.0 - near_rock / 1.6, 0, 1) ** 1.5
+flare = np.clip(1.0 - near_rock / 2.6, 0, 1) ** 1.6           # 22 Dec: gentler (was 1.6 m): no dark ring round each rock
 H = np.maximum(H, np.where(wet, np.maximum(depth - 0.05, 0) * flare, 0))   # the rocks carry on below the water, up to it
 
 def dome(cx, cz, r, h, squash, ang, rough_seed):
@@ -106,7 +113,7 @@ for t in range(n_try):
 # pale gravel and small stones in the open patches, weed patches elsewhere
 grav = np.clip((open_n - 0.35) * 1.6, 0, 1) * wet
 weed_n = noise(4.0, 3) * 0.7 + noise(1.2, 4) * 0.3
-weed = np.clip((weed_n - 0.25) * 4.0, 0, 1) * np.clip((depth - 1.2) / 1.5, 0, 1) * (1 - grav) * wet
+weed = np.clip((weed_n - 0.25) * 4.0, 0, 1) * np.clip((depth - 1.2) / 1.5, 0, 1) * (1 - grav) * (1 - 0.7 * beach) * wet
 pebl = np.clip(noise(0.06, 5) * 0.5, -1, 1)
 H += np.where(wet, grav * np.clip(pebl, 0, None) * 0.05, 0)
 

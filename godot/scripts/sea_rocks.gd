@@ -88,6 +88,9 @@ static func place() -> void:
 					var rel := p - at
 					if rel.dot(dv) > -5.0 and absf(rel.cross(dv)) < float(od[1]) + s * 0.5:
 						shut = true
+				for cz in sp.get("clear", []):                       # open beach: [x, z, radius]
+					if p.distance_to(Vector2(cz[0], cz[1])) < float(cz[2]):
+						shut = true
 				if shut:
 					continue
 				var floor_y := PlotField.height(p.x, p.y)

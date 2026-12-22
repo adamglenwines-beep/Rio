@@ -52,7 +52,8 @@
  "rolling": {
   "_about": "The rolling sea (scripts/sea.gd): the surface itself rises and falls. on: off gives the flat sheet of v1.40. preset: which named sea is used (calm, middle, lively; flag --sea=name); a preset's numbers are laid over the ones here. waves: each is [direction, length, height]: direction in degrees (0 = straight in towards the land, plus = slanting towards the east), length in metres from crest to crest, height in metres above still water. steep: how sharp the crests are (0 = smooth humps, 1 = as sharp as they can be without folding). speed: 1 = the speed real waves of that length travel. The waves die away near land: none (shore_min) at the land's edge, full height calm_to metres out, starting calm_from metres out. bump: the slopes are exaggerated this much in the light only (1 = true). shade: how strongly crests lighten and troughs darken. rough and gloss: in the browser, how blurred and how strong the mirrored sky is. whitecaps: foam on the sharpest crests (0 = none); cap_at: how sharp a crest must be (lower = fewer). look: the colour and surface of the rolling sea: zone_shallow: metres from land where turquoise gives way to the palette's shallow colour (the palette's deep colour is reached at deep_at, above); zone_wobble: metres the zone edges wander; deep_gain: the deep colour made richer; reef_amount and reef_reach: dark shapes of rock and weed through the shallows, and how far out; ripple_amount and ripple_tile: fine ripples and the metres one copy covers; lace_tile: metres one copy of the foam net covers; foam_spread: how many foam widths the net reaches out from land; crest_glint: a thread of light along wave tops. mesh: the grid the sea is drawn on. bob: how boats ride it: follow (1 = fully), tip (1 = tip with the slope of the water), max_tip_deg. town: the sheltered harbour's own numbers: scale is its share of the wave heights, and a quay wall can take a little wave against it (shore_min).",
   "on": true,
-  "preset": "middle",
+  "preset": "mixed",
+  "bend": 5.0,
   "waves": [
    [
     5,
@@ -110,6 +111,14 @@
   },
   "presets": {
    "calm": {},
+   "mixed": {
+    "_about": "Sea round one (22 Dec 2026): the middle sea with its waves coming from more directions, so they make no long rows. --sea=middle gives the old one.",
+    "waves": [[7, 44, 0.52], [-24, 28, 0.38], [33, 18, 0.22], [-39, 11, 0.11], [20, 6.4, 0.055], [-52, 3.9, 0.026]],
+    "steep": 0.78,
+    "speed": 0.78,
+    "bump": 1.6,
+    "whitecaps": 0.35
+   },
    "middle": {
     "waves": [
      [
@@ -406,6 +415,26 @@
  },
  "wet_height": 0.6,
  "wet_dark": 0.66,
+ "sea3": {
+  "_about": "Sea round one (22 Dec 2026, Adam: better ocean, waves and foam; looks only, no depth or rule changes). on: Test tools 'Sea: new foam and open sea', flag --nosea3 = the sea of v1.306. shallow, deep: the water's own colour from body[0] to body[1] metres of smoothed depth; _spread: metres the drop from turquoise to blue is smoothed over (colour only); soften: how far the sea floor's fading follows it. foam: fresh foam's colour; air: bubbly water round it; tile: metres a copy of the foam picture (tools/sea/foam_age.py) covers; caps: how many crests break out at sea; cap_life: seconds their foam lasts; shore, rock: metres the wash reaches at an exposed shore and round rocks and walls; beat: seconds between washes on the shore; gust: how much wind patches show; sparkle: the sun's glitter; chop: how strongly the small waves show as light and dark.",
+  "on": true,
+  "shallow": [0.13, 0.42, 0.44],
+  "deep": [0.09, 0.25, 0.37],
+  "body": [2.0, 20.0],
+  "_spread": 14.0,
+  "soften": 0.6,
+  "foam": [0.90, 0.94, 0.94],
+  "air": [0.45, 0.74, 0.72],
+  "tile": 11.0,
+  "caps": 0.0,
+  "cap_life": 6.0,
+  "shore": 3.4,
+  "beat": 6.5,
+  "rock": 2.4,
+  "gust": 0.16,
+  "sparkle": 1.0,
+  "chop": 1.0
+ },
  "sea1": {
   "_about": "SEA1 (roofs and shadows run, 17 Dec 2026; first tried on test/cala-sea): clear water and gentler shallows at Cala del Ceppo only. on: the gentler floor (island files capraia_sea1*.bin, read at start; flags --sea1 / --nosea1) and the water's look (Test tools 'Clear sea at Cala'). at / area: the look is full within area[0] metres of at and gone by area[1]. shallow and deep: the water's own colour from body[0] to body[1] metres of depth; absorb: how fast red, green and blue fade per metre (lower = clearer). The net of light: caus_step: each far net this many times bigger than the one before; caus_swap: metres a screen dot covers where the first far net comes in; caus_gone: where the last has gone; caus_far: the far nets' strength; caus_deep: the nets reach this many times deeper than caustic_depth. flat: share of soft_flat used far off (lower keeps the floor's broad shapes). Colours and net from the test, kept as Adam asked.",
   "on": true,

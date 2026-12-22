@@ -38,6 +38,8 @@ var map_spot := Callable()           # optional: (Vector2) -> the spot's place i
 var waves: Array = []                # each: [dir: Vector2, k, height, reach, omega, phase, length]
 var floats: Array = []               # things riding the water: {node, base, half_len, half_wid}
 var _zoom := 1.0
+static var bend_on := true            # sea round one: crests bend (the shader does the same sums); Test tools, Sea: new foam
+static var bend_m := 5.0             # metres (water.json rolling.bend)
 var set_on := false                  # W3: the long waves rise and fall in sets (the shader does the same sums)
 var set_dir := Vector2(0, -1)
 var set_k := 0.0
@@ -51,6 +53,14 @@ static func numbers() -> Dictionary:
 		var all: Dictionary = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
 		cfg = all.get("rolling", {})
 	return cfg
+
+
+## Sea round one (22 Dec 2026): where the waves think a spot is. Moving it a few metres to and fro along slow curves
+## bends the crests, so the swell is no longer straight rows. The shader's bend() does the same.
+static func bend(p: Vector2) -> Vector2:
+	if not bend_on or bend_m <= 0.0:
+		return p
+	return p + bend_m * Vector2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017))
 
 
 ## The one clock every sea and every boat reads, in seconds.
@@ -119,6 +129,8 @@ func setup(m: ShaderMaterial, y: float, town := false) -> void:
 	while a.size() < MAX_WAVES:
 		a.append(Vector4(0, 1, 1, 0))
 		b.append(Vector4(0, 0, 0, 1.0e6))
+	bend_m = float(cfg.get("bend", 0.0))
+	mat.set_shader_parameter("roll_bend", bend_m if bend_on else 0.0)
 	mat.set_shader_parameter("roll_count", waves.size())
 	mat.set_shader_parameter("roll_a", a)
 	mat.set_shader_parameter("roll_b", b)
@@ -359,6 +371,7 @@ func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 	for step in 3:
 		var calm := calm_at(q) * far
 		var off := Vector2.ZERO
+		var qb := bend(q)
 		h = 0.0
 		var env := 1.0
 		if sets:   # W3: sets, as the shader
@@ -368,7 +381,7 @@ func height_at(p: Vector2, t := -1.0, drawn := true) -> float:
 			if amp == 0.0:
 				continue
 			var w: Array = waves[i]
-			var f: float = w[1] * w[0].dot(q) - w[4] * t + w[5]
+			var f: float = w[1] * w[0].dot(qb) - w[4] * t + w[5]
 			off += w[0] * (w[3] * amp * cos(f))
 			h += amp * (env if float(w[6]) >= set_from else 1.0) * sin(f)
 		q = p - off

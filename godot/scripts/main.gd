@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.306 · Ten new goods and harbour models"
+const VERSION := "v1.307 · New foam and open sea"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -300,6 +300,9 @@ var bushes_btn: Button
 var shade_btn: Button
 var edges_btn: Button
 var sea1_btn: Button
+var sea3_btn: Button
+var sea3_look := true                        # sea round one (22 Dec 2026): new foam and open sea; flag --nosea3
+var shore_rect_now := Vector4.ZERO           # the island's shore map's place, for the foam map (scripts/sea_wash.gd)
 var sea_rocks_btn: Button
 var sea2_btn: Button
 var newtime_btn: Button
@@ -532,6 +535,7 @@ func _ready() -> void:
 			sea2_floor = true
 		if "--nosea2" in OS.get_cmdline_user_args():
 			sea2_floor = false
+	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
 	_roof_now = "--shots" in " ".join(OS.get_cmdline_user_args()) or "--roofsnow" in OS.get_cmdline_user_args()
 	# E1: shade under the roof edges (numbers in data/kit.json roof_shade)
@@ -4988,6 +4992,7 @@ func _island_boulders() -> void:
 	var B: Dictionary = PlotField.V.boulders
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3131
+	SeaWash.boulders.clear()
 	var mbs := {}                                            # X3: one mesh per island, so an uncharted one can hide its rocks
 	for S in Island.isles:                                   # V3: every island that is dressed, the home island first (its rocks are unchanged)
 		if not bool(S.get("decoration", false)) or not (S.cfg as Dictionary).has("boulders"):
@@ -5008,6 +5013,8 @@ func _island_boulders() -> void:
 			var r := lerpf(float(B.size_from), float(B.size_to), pow(rng.randf(), 2.0))
 			var y := maxf(PlotField.height(p.x, p.y), -0.6)
 			var g := rng.randf_range(0.30, 0.46)
+			if y < 0.1:
+				SeaWash.boulders.append([p, r])
 			mb.rock("boulder", Vector3(p.x, y + r * 0.2, p.y), Vector3(r, r * rng.randf_range(0.5, 0.8), r * rng.randf_range(0.7, 1.1)),
 				Color(g * 1.08, g, g * 0.9), rng, 0.0, Basis(Vector3.UP, rng.randf() * TAU))
 	var bm := StandardMaterial3D.new()
@@ -5301,6 +5308,9 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			soft_shore = false
 		if not bool(wcfg.get("close", {}).get("on", true)) or OS.get_cmdline_user_args().has("--noclosewater"):
 			close_water = false
+	if OS.get_cmdline_user_args().has("--nosea3") or not bool(wcfg.get("sea3", {}).get("on", true)):
+		sea3_look = false
+		Sea.bend_on = false
 	for key in ["lagoon", "deep_at", "lagoon_mix", "foam_width", "lap_reach", "lap_amount"]:
 		m.set_shader_parameter(key, float(wcfg[key]))
 	for key in ["lagoon_colour", "foam_colour"]:
@@ -5335,6 +5345,18 @@ func _water_numbers(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("sea2_hmax", float(cf.hmax))
 		for key in ["bright", "sun", "keep"]:
 			m.set_shader_parameter("sea2_" + key, float(wcfg.get("sea2", {}).get(key, 1.0)))
+	m.set_shader_parameter("foam_age_tex", load("res://textures/foam_age.png"))
+	var S3: Dictionary = wcfg.get("sea3", {})                # sea round one: its numbers, all as sea3_<key>
+	for key in S3:
+		var v3 = S3[key]
+		if key.begins_with("_") or key == "on":
+			continue
+		if v3 is Array and v3.size() == 3:
+			m.set_shader_parameter("sea3_" + key, Vector3(v3[0], v3[1], v3[2]) if key == "absorb" else Color(v3[0], v3[1], v3[2]))
+		elif v3 is Array:
+			m.set_shader_parameter("sea3_" + key, Vector2(v3[0], v3[1]))
+		else:
+			m.set_shader_parameter("sea3_" + key, float(v3))
 	var S1: Dictionary = wcfg.get("sea1", {})                # SEA1: its numbers, all as sea1_<key>
 	for key in S1:
 		var sv = S1[key]
@@ -5414,7 +5436,11 @@ func _shore_bake() -> void:
 		valley_water.set_shader_parameter("shore_rect", r.rect)
 		if PlotField.land == "island":                      # W1: the sea floor's height, laid out as the shore map
 			var t0 := Time.get_ticks_msec()
-			valley_water.set_shader_parameter("depth_tex", _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height()))
+			var dtex := _depth_bake((r.img as Image).get_width(), (r.img as Image).get_height())
+			valley_water.set_shader_parameter("depth_tex", dtex)
+			valley_water.set_shader_parameter("soft_depth_tex", SeaWash.soft_depth(dtex.get_image(), float(wcfg.get("sea3", {}).get("_spread", 14.0))))
+			shore_rect_now = r.rect
+			SeaWash.fresh()
 			depth_ready = true
 			if OS.get_cmdline_user_args().has("--timing"):
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
@@ -5448,6 +5474,8 @@ func _floor_light() -> void:
 		return
 	if sun:                                                 # W2 floor and W3 glitter
 		valley_water.set_shader_parameter("sun_dir", sun.global_transform.basis.z.normalized())
+		var up := clampf(sun.light_energy / maxf(float(base.get("sun", 1.0)), 0.01), 0.0, 1.0) if sun.visible else 0.0      # sea round one: no sun glitter at night
+		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
 	if not (depth_sea and painted_floor and depth_ready):
 		return
 	if valley_sea == null:
@@ -5542,6 +5570,8 @@ func _shore_switch() -> void:
 			m.set_shader_parameter("depth_on", 1.0 if depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("floor_on", 1.0 if painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
 			m.set_shader_parameter("close_on", 1.0 if close_water and painted_floor and depth_sea and depth_ready and m == valley_water else 0.0)
+			m.set_shader_parameter("sea3_on", 1.0 if sea3_look and depth_sea and depth_ready and m == valley_water else 0.0)   # sea round one
+			m.set_shader_parameter("roll_bend", Sea.bend_m if Sea.bend_on else 0.0)
 			m.set_shader_parameter("sea1_on", 1.0 if sea1_look and m == valley_water else 0.0)   # SEA1
 			m.set_shader_parameter("sea2_on", 1.0 if sea2_floor and painted_floor and m == valley_water else 0.0)   # SEA2
 			if m == valley_water:
@@ -6623,6 +6653,10 @@ func _process(delta: float) -> void:
 	RoofTiles.pump(-1.0 if _roof_now else -2.0)          # R1: a few near roofs a frame
 	if field != null:
 		field.night_pump()                                # T8: the night's work, one town a frame (switch off by default)
+	if shore_rect_now.z > 0.0 and field and Engine.get_process_frames() % 20 == 0:
+		var wt := SeaWash.build(get_tree(), field.services, shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
+		if wt:
+			valley_water.set_shader_parameter("wash_tex", wt)
 	if SeaRocks.redraw_due and sea_rocks_node != null:      # K1: some rocks were cleared for something built
 		_sea_rocks_draw()
 		_shore_switch()                                  # SEA2: their part under the water goes too
@@ -7175,6 +7209,16 @@ func _ui() -> void:
 		edges_btn.text = " Soft dark edges: on " if Look.edges_on else " Soft dark edges: off "
 		_apply_time())
 	row.add_child(edges_btn)
+	sea3_btn = Button.new()                                   # sea round one
+	sea3_btn.text = " Sea: new foam and open sea: on " if sea3_look else " Sea: new foam and open sea: off "
+	sea3_btn.tooltip_text = "22 Dec: foam round rocks, pier legs and walls, foam that wears away with age, bending waves, a softer blue. Off = the sea of v1.306"
+	sea3_btn.focus_mode = Control.FOCUS_NONE
+	sea3_btn.pressed.connect(func():
+		sea3_look = not sea3_look
+		Sea.bend_on = sea3_look
+		sea3_btn.text = " Sea: new foam and open sea: on " if sea3_look else " Sea: new foam and open sea: off "
+		_shore_switch())
+	row.add_child(sea3_btn)
 	sea1_btn = Button.new()                                   # SEA1
 	sea1_btn.text = " Clear sea at Cala: on " if sea1_look else " Clear sea at Cala: off "
 	sea1_btn.tooltip_text = "SEA1: clear green-blue water and the net of light at Cala del Ceppo. The gentler sea floor there is read at start (start with --nosea1 for the old floor)"

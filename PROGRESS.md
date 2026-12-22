@@ -4968,3 +4968,12 @@ Adam: "Please go ahead with these - unattended, overnight run" (the piazza and b
 ### v1.306 · Ten new goods and harbour models (chat session, 22 Dec 2026)
 - Ten more Opus 5.6 models swapped in under the old names. Same fresh-start results as v1.305. Details in godot/README.md.
 - `index.pck` is 102.8 MB of the 104.9 allowed: the next textured pack needs room made first.
+
+### v1.307 · New foam and open sea (sea round one, chat session, 22 Dec 2026)
+- Details in godot/README.md. Built and judged from still pictures and short rows of frames; the movement needs Adam's eyes.
+- What got worse: a little slower (cloud: 7% near the shore); some water looks shallower than it is; the outline where the ground meets the
+  water is still slightly stepped close up; the small waves at Cala are strong enough to hide some of the floor.
+- Tune next: the speed of the shore's wash, how strongly the small waves show (`sea3.chop`), number of glints.
+- Next rounds agreed in outline (Adam, 22 Dec: visuals only for now): round two, shore waves that rise, break and run up the beach, with wet
+  stones; round three, spray on exposed rocks and trails behind boats. Waiting, not to be built yet: three kinds of coast (gentle, steep,
+  rocky), where every steep site must be reachable by road from a gozzo landing on the same island.

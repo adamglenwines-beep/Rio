@@ -253,8 +253,49 @@ uniform vec2 close_caus = vec2(0.10, 0.95);   // the caustics' soft edge (v1.134
 uniform float close_caus_amount = 0.38;       // in place of caustic_amount
 uniform float wave_far_to = 1000.0;
 
+// Sea round one (22 Dec 2026, data/water.json -> sea3; Test tools "Sea: new foam and open sea"; --nosea3). sea3_on = 0
+// gives the sea of v1.306. Looks only: no depth, shore map or rule about boats is touched.
+// Foam ages: foam_age_tex says how long each dot of foam lasts (red, spread evenly), so a rising threshold wears it from
+// thick white through lace to nothing. Whitecaps, the wash on the shore and the wash round rocks, pier legs and walls
+// (wash_tex, scripts/sea_wash.gd) all use it, each with its own age in seconds since the wave went by.
+uniform float sea3_on = 0.0;
+uniform float roll_bend = 0.0;                // metres the waves' rows are bent (scripts/sea.gd bend() does the same)
+uniform sampler2D foam_age_tex : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D wash_tex : repeat_disable, filter_linear, hint_default_white;
+uniform sampler2D soft_depth_tex : repeat_disable, filter_linear;
+uniform vec3 sea3_shallow : source_color = vec3(0.13, 0.42, 0.44);
+uniform vec3 sea3_deep : source_color = vec3(0.08, 0.24, 0.38);
+uniform vec2 sea3_body = vec2(2.0, 20.0);     // smoothed depth over which the water's own colour goes from one to the other
+uniform float sea3_soften = 0.6;              // how far the floor's fading follows the smoothed depth (0 = the true depth)
+uniform vec3 sea3_foam : source_color = vec3(0.90, 0.94, 0.94);
+uniform vec3 sea3_air : source_color = vec3(0.45, 0.74, 0.72);   // water full of bubbles, under and round fresh foam
+uniform float sea3_tile = 11.0;               // metres one copy of the foam picture covers
+uniform float sea3_caps = 0.55;               // how much of the open sea's crests break (0 = none)
+uniform float sea3_cap_life = 6.0;            // seconds a whitecap's foam lasts
+uniform float sea3_shore = 3.4;               // metres the shore's wash reaches where the coast is exposed
+uniform float sea3_beat = 6.5;                // seconds between one wash and the next
+uniform float sea3_rock = 2.4;                // metres the wash reaches round a rock or wall
+uniform float sea3_gust = 0.16;               // how much wind patches darken and lighten the open sea
+uniform float sea3_sparkle = 1.0;
+uniform vec3 sea3_sun = vec3(1.0);            // the sun's light, set every frame: none at night, warm in the evening
+uniform float sea3_chop = 1.0;                // how strongly the small waves show as light and dark
+
 varying vec3 wpos;
 varying vec2 rest;                    // where this bit of water sits when the sea is still
+
+// sea round one: where the waves think a spot is (scripts/sea.gd bend() does the same sums)
+vec2 bend(vec2 p) {
+	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
+}
+
+// foam left where `amt` (0 to 1) of it should cover: x = cover, y = how thick it is there. far: the picture is too small to see
+vec2 foam_wear(vec2 st, float amt, float far) {
+	vec2 f = texture(foam_age_tex, st).rg;
+	float edge = 0.05 + 0.10 * (1.0 - amt);
+	float c = smoothstep(1.0 - amt - edge, 1.0 - amt + edge, f.r) * smoothstep(0.0, 0.06, amt);
+	float thick = clamp((f.r - (1.0 - amt)) * 2.2, 0.0, 1.0);
+	return vec2(mix(c, amt * (0.35 + 0.65 * f.r), far), mix(thick * (0.72 + 0.28 * f.g), 0.6, far));
+}
 
 // how much of the waves is left at a spot: none (or roll_shore_min) at the land, all in open water
 float roll_calm(vec2 p) {
@@ -285,13 +326,14 @@ void vertex() {
 		float sp = UV.x * roll_zoom;                    // size of the grid's squares here, in metres
 		vec3 off = vec3(0.0);
 		float env = roll_set(w.xz);
+		vec2 wb = bend(w.xz);
 		if (polish_on > 0.5) {                          // W3: no moving surface far out, only its light
 			calm *= 1.0 - smoothstep(wave_far_from, wave_far_to, length(w.xz - CAMERA_POSITION_WORLD.xz));
 		}
 		for (int i = 0; i < roll_count; i++) {
 			// a wave shorter than a few squares cannot be shaped by the grid: leave it to the light
 			float fit = smoothstep(4.0 * sp, 8.0 * sp, roll_b[i].w);
-			float f = roll_a[i].z * dot(roll_a[i].xy, w.xz) - roll_b[i].y * roll_time + roll_b[i].z;
+			float f = roll_a[i].z * dot(roll_a[i].xy, wb) - roll_b[i].y * roll_time + roll_b[i].z;
 			float amp = roll_a[i].w * fit * calm;
 			off.xz += roll_a[i].xy * (roll_b[i].x * amp * cos(f));
 			off.y += amp * (roll_b[i].w >= set_from ? env : 1.0) * sin(f);
@@ -362,6 +404,8 @@ void fragment() {
 		// ---- the sea by depth (ocean run W1) ----
 		dep = spot.z > 0.5 ? max(-textureLod(depth_tex, suv, 0.0).r, 0.0) : depth_far;
 		// v1.273: where the water is so deep that the floor is lost in its colour, none of the floor is worked out
+		float sdep = sea3_on > 0.5 ? (spot.z > 0.5 ? textureLod(soft_depth_tex, suv, 0.0).r : depth_far) : dep;
+		vec3 body3 = mix(sea3_shallow, sea3_deep, smoothstep(sea3_body.x, sea3_body.y, sdep));
 		bool deep_here = dep >= floor_gone;
 		if (deep_here && spot.z > 0.5) {
 			// and along the line of sight too (a steep shore can rise into it)
@@ -372,6 +416,9 @@ void fragment() {
 			float s1d = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(uv, sea1_at)));
 			col = mix(mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, dep)),
 				mix(sea1_shallow, sea1_deep, smoothstep(sea1_body.x, sea1_body.y, dep)), s1d);
+			if (sea3_on > 0.5) {
+				col = body3;
+			}
 		} else {
 		float relief = 0.0;
 		float steep = 0.0;
@@ -470,6 +517,9 @@ void fragment() {
 			}
 			float s1w = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));   // SEA1: how much of Cala's look here
 			float flat_k = sfar * soft_flat * mix(1.0, sea1_flat, s1w);
+			if (sea3_on > 0.5) {
+				flat_k = max(flat_k, 0.8 * smoothstep(0.03, 0.08, max(length(dFdx(uv)), length(dFdy(uv)))));      // no glitter of single pebbles from further off
+			}
 			vec3 sand = floor_sand * mix(pow(sg / max(textureLod(floor_sand_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(1.0), flat_k);
 			vec3 peb = floor_sand * mix(pow(textureGrad(bed_tex, pq, pgx, pgy).rgb * gap / max(textureLod(bed_tex, vec2(0.5), 20.0).rgb, vec3(0.05)), vec3(floor_contrast)), vec3(0.92), flat_k);
 			if (soft_on > 0.5) {
@@ -584,9 +634,16 @@ void fragment() {
 			fl *= mix(soft_edge_dark, 1.0, smoothstep(0.0, soft_edge_depth, fdep));     // wet stones in the thinnest water
 		}
 		float s1b = sea1_on * (1.0 - smoothstep(sea1_area.x, sea1_area.y, distance(fq, sea1_at)));
-		vec3 trans = exp(-mix(depth_absorb, sea1_absorb, s1b) * fdep * path) * (1.0 - smoothstep(floor_gone * 0.7, floor_gone, fdep));
+		float tdep = fdep;
+		if (sea3_on > 0.5) {
+			tdep = mix(fdep, sdep, sea3_soften * smoothstep(0.4, 3.0, fdep));      // a steep drop fades in slowly
+		}
+		vec3 trans = exp(-mix(depth_absorb, sea1_absorb, max(s1b, sea3_on)) * tdep * path) * (1.0 - smoothstep(floor_gone * 0.5, floor_gone * 0.85, max(tdep, dep)));
 		vec3 body = mix(shallow, mix(deep * deep_gain, deep_rich, deep_rich_mix), smoothstep(body_depth.x, body_depth.y, fdep));
 		body = mix(body, mix(sea1_shallow, sea1_deep, smoothstep(sea1_body.x, sea1_body.y, fdep)), s1b);
+		if (sea3_on > 0.5) {
+			body = body3;
+		}
 		col = fl * trans + body * (1.0 - trans);
 		if (soft_on > 0.5) {
 			col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
@@ -615,8 +672,9 @@ void fragment() {
 		float den = 1.0;
 		float gh = 0.0;
 		float env = roll_set(rest);
+		vec2 rb = bend(rest);
 		for (int i = 0; i < roll_count; i++) {
-			float f = roll_a[i].z * dot(roll_a[i].xy, rest) - roll_b[i].y * roll_time + roll_b[i].z;
+			float f = roll_a[i].z * dot(roll_a[i].xy, rb) - roll_b[i].y * roll_time + roll_b[i].z;
 			float amp = roll_a[i].w * rc * smoothstep(2.5 * px, 7.0 * px, roll_b[i].w);
 			float e = roll_b[i].w >= set_from ? env : 1.0;
 			gs += roll_a[i].xy * (roll_a[i].z * amp * e * cos(f));
@@ -626,7 +684,12 @@ void fragment() {
 		vec2 slope = gs / max(den, 0.35) * roll_bump;
 		float hsum = clamp(gh / roll_total * 2.2, -1.0, 1.0);
 		col *= 1.0 + roll_shade * (0.10 * smoothstep(0.1, 0.9, hsum) - 0.12 * smoothstep(-0.1, -0.8, hsum));
-		col += peak_glow * roll_shade * pale * smoothstep(0.35, 0.95, hsum) * rc;
+		if (sea3_on > 0.5) {
+			// light through the thin tops of the waves, in patches, not along whole rows
+			col += sea3_shallow * 0.22 * smoothstep(0.45, 1.0, hsum) * smoothstep(0.35, 0.75, texture(noise_tex, rest * 0.019 + vec2(0.4, t * 0.002)).g) * rc;
+		} else {
+			col += peak_glow * roll_shade * pale * smoothstep(0.35, 0.95, hsum) * rc;
+		}
 
 		// fine ripples, two layers drifting across each other; calmer where the sea is calm
 		// The second layer is the same picture turned by an odd angle and at a size that never lines
@@ -634,7 +697,7 @@ void fragment() {
 		// in broad patches, as wind does on real water.
 		vec2 r1 = texture(ripple_tex, uv / ripple_tile + vec2(t * 0.011, -t * 0.017)).rg - 0.5;
 		vec2 u2 = vec2(uv.x * 0.9511 - uv.y * 0.3090, uv.x * 0.3090 + uv.y * 0.9511);      // turned 18 degrees
-		vec2 q2 = polish_on < 0.5 || hsum > 0.79 ? texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5 : vec2(0.0);
+		vec2 q2 = polish_on < 0.5 || (hsum > 0.79 && sea3_on < 0.5) ? texture(ripple_tex, u2 / (ripple_tile * 0.293) + vec2(-t * 0.019, -t * 0.034)).rg - 0.5 : vec2(0.0);
 		vec2 r2 = vec2(q2.x * 0.9511 + q2.y * 0.3090, -q2.x * 0.3090 + q2.y * 0.9511);
 		float gust = mix(0.35, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, uv * 0.0067 + vec2(t * 0.0021, t * 0.0013)).b));
 		vec2 rip = (r1 + r2 * 0.6) * ripple_amount * gust * (0.45 + 0.55 * rc);
@@ -652,9 +715,101 @@ void fragment() {
 			rip = (broad + (r1 * chop_amount + fine * glitter_amount) * ripple_amount * gust) * (0.45 + 0.55 * rc);
 		}
 		// a thread of light along the tops, broken by the ripples
-		col += vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
+		col += (sea3_on > 0.5 ? 0.0 : 1.0) * vec3(crest_glint) * smoothstep(0.80, 0.99, hsum) * smoothstep(0.05, 0.22, r1.y + r2.x * 0.5) * rc;
 
 		float foam = 0.0;
+		if (sea3_on > 0.5) {
+		// ---- sea round one: foam that ages ----
+		float farf = smoothstep(0.14, 0.8, px);
+		vec2 fst = rest / sea3_tile + vec2(t * 0.0021, -t * 0.0013);
+		// wind patches: darker where ripples stand, paler and smoother between
+		col *= 1.0 + sea3_gust * (0.62 - gust) * rc;
+		// the small waves, seen: a face tilted to the eye shows the deep, one tilted away shows the sky
+		vec2 eye = normalize(CAMERA_POSITION_WORLD - wpos).xz;
+		vec2 u3 = vec2(uv.x * 0.8290 + uv.y * 0.5592, -uv.x * 0.5592 + uv.y * 0.8290);      // turned 34 degrees
+		vec2 q3 = texture(ripple_tex, u3 / (ripple_tile * 2.7) + vec2(t * 0.009, -t * 0.012)).rg - 0.5;
+		vec2 r3 = vec2(q3.x * 0.8290 - q3.y * 0.5592, q3.x * 0.5592 + q3.y * 0.8290);
+		rip += r3 * ripple_amount * 0.8 * gust * (0.3 + 0.7 * rc);
+		float face = dot(r1 * 0.9 + r3 * 1.1, eye) * (0.25 + 0.75 * rc) * (0.45 + 0.55 * gust) * sea3_chop;
+		col *= clamp(1.0 + face * 1.6, 0.55, 1.6);
+		col += sea3_shallow * 0.10 * max(face - 0.12, 0.0) * 4.0;
+		vec2 fm = vec2(0.0);
+		float air = 0.0;
+		// whitecaps: each of the two long waves leaves foam where its crest broke; it stays put and wears away
+		if (rc > 0.25) {
+			for (int i = 0; i < min(roll_count, 2); i++) {
+				float ph = 1.5708 + 0.25 - (roll_a[i].z * dot(roll_a[i].xy, rb) - roll_b[i].y * roll_time + roll_b[i].z);
+				float crest = floor(ph / 6.2832);
+				float age = (ph - crest * 6.2832) / roll_b[i].y;
+				float life = age / sea3_cap_life;
+				float ready = smoothstep(0.75, 1.2, env) * smoothstep(0.25, 0.8, rc) * (i == 0 ? 1.0 : 0.8) * pow(max(1.0 - life, 0.0), 1.3);
+				if (ready > 0.04) {
+					vec2 jump = vec2(fract(crest * 0.618 + float(i) * 0.37), fract(crest * 0.414));
+					vec3 pn = texture(noise_tex, rest * 0.019 + jump).rgb;
+					float where = pn.g * 0.62;
+					if (where > 0.28 - 0.16 * sea3_caps) {
+						where += texture(noise_tex, rest * 0.057 + jump.yx).r * 0.38;
+					}
+					float brk = smoothstep(0.66 - 0.16 * sea3_caps, 0.86 - 0.16 * sea3_caps, where);
+					float amt = brk * 0.62 * ready * smoothstep(0.0, 0.04, life);
+					if (amt > 0.01) {
+						vec2 w3 = foam_wear(fst * 1.4 + jump, amt, farf) * vec2(0.85, 0.75);
+						w3.x = w3.x * (0.45 + 0.55 * smoothstep(0.0, 0.5, w3.y)) + 0.16 * amt * smoothstep(0.1, 0.5, amt);
+						fm = max(fm, w3);
+						air = max(air, amt * amt);
+					}
+				}
+			}
+		}
+		// the wash on the shore: a front comes in, spills up to the land and draws back as lace
+		float shore_w = sea3_shore * mix(0.35, 1.0, expo);
+		if (sd < break_reach) {
+			vec3 a1 = texture(noise_tex, uv * 0.017 + vec2(0.13, 0.57)).rgb;
+			vec3 a2 = texture(noise_tex, uv * 0.11 + vec2(t * 0.004, 0.31)).rgb;
+			float clk = t / sea3_beat + a1.r * 2.6;
+			float n0 = floor(clk);
+			float life = clk - n0;
+			float big = 0.45 + 0.75 * fract(n0 * 0.618 + a1.g * 0.6);             // no two washes alike
+			float sde = sd + (a2.r - 0.5) * 1.5;
+			float reach = shore_w * big * (0.45 + 0.55 * sqrt(life));
+			float amt = (1.0 - smoothstep(reach * 0.25, reach, sde)) * pow(1.0 - life, 0.9) * mix(0.45, 1.0, expo);
+			// the next front on its way in
+			float fr = sde - shore_w * 1.7 * big * (1.0 - life);
+			float inb = smoothstep(-0.45, 0.0, fr) * (1.0 - smoothstep(0.0, 1.6, fr)) * smoothstep(0.15, 0.6, life) * smoothstep(0.35, 0.6, a2.g + 0.25 * expo) * expo;
+			amt = max(amt, inb * 0.8);
+			amt = max(amt, (1.0 - smoothstep(0.05, 0.75, sde)) * 0.62);           // always a thin line at the land itself
+			amt = min(amt, 0.94);
+			if (amt > 0.01) {
+				fm = max(fm, foam_wear(uv / (sea3_tile * 0.62) + vec2(t * 0.003, a1.b * 0.3), amt, farf));
+				air = max(air, amt * amt * 0.8);
+			}
+		}
+		// the wash round rocks, pier legs and walls: it bursts as each long wave arrives, spreads and wears away
+		if (spot.z > 0.5) {
+			float wd = texture(wash_tex, suv).r * 6.0;
+			if (wd < 5.5) {
+				vec3 a1 = texture(noise_tex, uv * 0.031 + vec2(0.71, 0.17)).rgb;
+				vec3 a2 = texture(noise_tex, uv * 0.23 + vec2(t * 0.006, t * 0.004)).rgb;
+				float ph = 1.5708 - (roll_a[0].z * dot(roll_a[0].xy, rb) - roll_b[0].y * roll_time + roll_b[0].z) + a1.r * 3.0;
+				float n0 = floor(ph / 6.2832);
+				float life = ph / 6.2832 - n0;
+				float big = 0.5 + 0.7 * fract(n0 * 0.618 + a1.g);
+				// more on the side the swell comes from
+				float wde = wd + (a2.r - 0.5) * 1.3;
+				float reach = sea3_rock * big * (0.35 + 0.65 * sqrt(life));
+				float amt = (1.0 - smoothstep(reach * 0.1, reach, wde)) * pow(1.0 - life, 1.2) * 0.9;
+				amt = max(amt, (1.0 - smoothstep(0.0, 0.55, wde)) * 0.6);
+				amt = min(amt, 0.94);
+				if (amt > 0.01) {
+					fm = max(fm, foam_wear(uv / (sea3_tile * 0.5) + vec2(-t * 0.003, a1.b * 0.4), amt, farf));
+					air = max(air, amt * amt * 0.8);
+				}
+			}
+		}
+		col = mix(col, sea3_air, air * 0.45);
+		foam = fm.x * mix(0.62, 0.95, fm.y);
+		col = mix(col, sea3_foam * mix(0.80, 1.0, fm.y), foam);
+		} else {
 		// and on the sharpest crests of the open sea
 		float capf = (1.0 - smoothstep(cap_at - 0.16, cap_at + 0.10, den)) * whitecaps * smoothstep(0.0, 0.5, hsum) * rc;
 		// v1.273: the foam is only worked out where some can be: near land, where waves break, on sharp crests
@@ -704,6 +859,7 @@ void fragment() {
 			col = mix(col, foam_colour, foam);
 		}
 		}
+		}
 
 		vec3 wn = normalize(vec3(rip.x - slope.x, 1.0, rip.y - slope.y));
 		float hz = 0.0;
@@ -726,8 +882,18 @@ void fragment() {
 			float far_k = smoothstep(0.03, 1.5, px);
 			float rs2 = max(dot(reflect(-wv, wn), normalize(sun_dir)), 0.0);
 			float glints = smoothstep(0.55, 0.85, texture(noise_tex, uv * 0.9 + vec2(t * 0.05, -t * 0.037)).r);   // separate sparkles close by
-			float gl = pow(rs2, mix(sparkle_power, sparkle_far_power, far_k)) * sparkle * mix(glints * 2.0, 0.12, far_k);
-			EMISSION += sparkle_colour * gl * (1.0 - foam) * smoothstep(0.02, 0.2, sun_dir.y);
+			float s3k = sea3_on > 0.5 ? sea3_sparkle : 1.0;
+			float gl = s3k * pow(rs2, mix(sparkle_power, sparkle_far_power, far_k)) * sparkle * mix(glints * 2.0, 0.12, far_k);
+			if (sea3_on > 0.5) {
+				// glitter: the small ripples, taken steeper than drawn, each flash the sun when they tilt just right
+				vec3 gn = normalize(vec3(rip.x * 4.0 - slope.x, 1.0, rip.y * 4.0 - slope.y));
+				float gr = max(dot(reflect(-wv, gn), normalize(sun_dir)), 0.0);
+				if (gr > 0.965 && px < 1.0) {
+					float tw = texture(noise_tex, uv * 0.47 + vec2(-t * 0.061, t * 0.043)).g;
+					gl += sea3_sparkle * 1.6 * smoothstep(0.965, 0.998, gr) * smoothstep(0.50, 0.72, tw) * (1.0 - smoothstep(0.25, 1.0, px)) * (0.25 + 0.75 * rc);
+				}
+			}
+			EMISSION += (sea3_on > 0.5 ? sea3_sun : vec3(1.0)) * sparkle_colour * gl * (1.0 - foam) * smoothstep(0.02, 0.2, sun_dir.y);
 			EMISSION = mix(EMISSION, haze_colour * haze_glow, hz);
 			SPECULAR *= 1.0 - 0.5 * hz;
 		}
