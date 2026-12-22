@@ -7,6 +7,13 @@ recorded here with the reason.
 **Latest version: see the last entry at the bottom of this file (an overnight series of builds
 started at v1.23 on 10 Dec 2026). The newest entries are at the bottom (v1.18 onwards), and Claude's handoff notes and work order are in the `claude/` folder.**
 
+## Run: osteria pieces and four buildings, v1.308 (chat session, 22 Dec 2026)
+- Installed Adam's approved models over the old ones, added placing rules for the pergola, woodshed and strings, and five new front pieces
+  (lemon tree, bougainvillea, hand cart, dresser, bench). Details and checks: `godot/README.md` v1.308.
+- **Worse:** the osteria and the trade post have about 70% more triangles; speed not timed on Adam's PC.
+- **Next to tune:** how often each piece turns up (`chance_by_level`); see the pergola on a real piazza; building roofs look browner than house roofs.
+- **Still old style:** barrel group, crate stack, amphora group. **Not started:** cottages, boatyards, lighthouse, building site pieces.
+
 ## Run: lateen boats, v1.63 (chat session, 10–11 Dec 2026)
 - Adam chose a leudo, a tartana and a gozzo with a lateen sail, with furled and set sails as
   variants. Built in Blender on branch `kit-boats` (tools/kit/props/boats_sail.py), merged and placed

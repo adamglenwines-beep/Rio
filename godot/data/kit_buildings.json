@@ -1,8 +1,10 @@
 {
  "about": "Buildings pack: Blender-built models that replace things the game used to draw with code (plain boxes). Four buildings (the store house, a chapel, two parish churches), a building-site kit whose pieces are laid along the walls of a house going up (site_*), and the town founding site (townsite_*). Nothing in the game uses them yet. Metres; +Y up; fronts face +Z in Godot. Each entry says where its pivot is. 'size_m': w = x, d = depth (Godot z), h = height; 'aabb_godot' is the box Godot reports for the file. The four buildings each stand on a plain stone base that goes 1.2 m below the ground, so no gap shows on sloping ground. Files with 'variants' hold several child nodes: for site_props and townsite_stone show the one wanted; for site_scaffold and townsite_stake use both nodes together (see their notes). Run pieces are 2.4 m long from their pivot along +X: repeat them along a wall and scale the last one in X to fit. Material names are exact (no .001). Textures are separate shared .jpg files, not inside the .glb: only the roof slate and the terracotta tile are new (kit/props/buildings/tex/); the rest are reused from kit/props/dockhouse/, kit/props/harbour_tex/, kit/props/wells/tex/ and textures/, so do not delete or rename those. Several materials share one texture and differ only in a colour factor ('material_factors'). Keep the imported materials: do not repaint with flat colours. Contact shading is baked into the vertex colour (COLOR_0), to be multiplied into the albedo. 'Paving_Flags' is the flat stone apron in front of each building's door: its UVs are flat and world-scale (u = x / tile_m + 0.5, v = -z / tile_m + 0.5 in Godot axes), so the game's parallax paving shader can be swapped in on that surface; 'paving_height_maps' gives the height map.",
  "textured_slots": [
+  "BarrelOak",
   "BldCloth",
   "BldCoppo",
+  "BldDark",
   "BldDoorGreen",
   "BldEarth",
   "BldFieldstone",
@@ -10,6 +12,8 @@
   "BldIron",
   "BldMarble",
   "BldMortar",
+  "BldParts",
+  "BldPeelOchre",
   "BldPlasterCream",
   "BldPlasterOchre",
   "BldPlasterRose",
@@ -24,7 +28,10 @@
   "BldStoneDark",
   "BldTimber",
   "BldTimberDark",
-  "Paving_Flags"
+  "CratePine",
+  "OsteriaWood",
+  "Paving_Flags",
+  "SackCloth"
  ],
  "texture_sources": {
   "BldRubble": "stone_wall",
@@ -304,38 +311,41 @@
     "pivot": "centre of the footprint at ground level",
     "front": "+Z in Godot",
     "size_m": {
-     "w": 5.87,
-     "d": 5.82,
-     "h": 4.76,
+     "w": 5.76,
+     "d": 6.01,
+     "h": 4.9,
      "min_y": -1.2,
-     "max_y": 3.56,
+     "max_y": 3.7,
      "aabb_godot": {
       "min": [
-       -2.95,
+       -2.86,
        -1.2,
-       -2.67
+       -2.61
       ],
       "max": [
-       2.92,
-       3.56,
-       3.15
+       2.9,
+       3.7,
+       3.4
       ]
      }
     },
-    "tris": 9792,
-    "file_kb": 742,
+    "tris": 11926,
+    "file_kb": 701,
     "materials": [
+     "BarrelOak",
+     "BldCoppo",
+     "BldDark",
+     "BldParts",
+     "BldPeelOchre",
      "BldPlinth",
      "BldRubble",
-     "BldPlasterOchre",
      "BldStone",
-     "BldDark",
-     "BldDoorGreen",
-     "BldIron",
      "BldTimber",
-     "BldCoppo",
+     "BldTimberDark",
+     "CratePine",
+     "OsteriaWood",
      "Paving_Flags",
-     "BldSack"
+     "SackCloth"
     ],
     "plinth": "plain stone base from y = -1.2 to 0 under the whole footprint",
     "apron": {
@@ -345,7 +355,8 @@
      "tile_m": 3.2,
      "height_map": "kit/props/wells/tex/Paving_Flags_h.jpg"
     },
-    "node": "store_house.001"
+    "node": "store_house",
+    "made": "v1.308 (tools/kit/opus56)"
    },
    "chapel": {
     "file": "kit/props/buildings/chapel.glb",

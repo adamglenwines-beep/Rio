@@ -1,10 +1,16 @@
 {
  "about": "Buildings pack 3: the mule stable, made like packs 1 and 2 (tools/kit/props/buildings3.py). Same conventions: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files). New flat colours: BldHay (double-sided), BldLeather.",
  "textured_slots": [
+  "BarrelOak",
+  "BldBrick",
   "BldCoppo",
+  "BldDark",
   "BldDoorGreen",
   "BldIron",
+  "BldLampGlass",
   "BldLinen",
+  "BldParts",
+  "BldPeelOchre",
   "BldPlasterOchre",
   "BldPlinth",
   "BldRope",
@@ -15,7 +21,12 @@
   "BldStripeRed",
   "BldTimber",
   "BldTimberDark",
-  "BldWicker"
+  "BldWicker",
+  "CrateStraw",
+  "OsteriaWood",
+  "Paving_Flags",
+  "SackCloth",
+  "VineCards"
  ],
  "texture_sources": {
   "BldRubble": "stone_wall",
@@ -215,49 +226,51 @@
     "pivot": "centre of the whole footprint (stone block plus lean-to) at ground level: the stone block is x = -1.7 to 4.3, the lean-to x = -4.3 to -1.7, z = -2.1 to 2.1 (Godot)",
     "front": "+Z in Godot",
     "size_m": {
-     "w": 9.3,
-     "d": 5.72,
-     "h": 8.14,
+     "w": 9.16,
+     "d": 5.63,
+     "h": 8.3,
      "min_y": -1.2,
-     "max_y": 6.94,
+     "max_y": 7.1,
      "aabb_godot": {
       "min": [
-       -4.63,
+       -4.54,
        -1.2,
-       -2.62
+       -2.55
       ],
       "max": [
-       4.67,
-       6.94,
-       3.1
+       4.62,
+       7.1,
+       3.08
       ]
      }
     },
-    "tris": 14707,
-    "file_kb": 1127,
+    "tris": 13858,
+    "file_kb": 846,
     "materials": [
-     "BldPlinth",
-     "BldRubble",
-     "BldPlasterOchre",
-     "BldStone",
-     "BldTimberDark",
-     "BldTimber",
-     "BldStoneDark",
-     "BldHay",
-     "BldIron",
-     "BldWicker",
-     "BldRope",
-     "BldDoorGreen",
-     "BldDark",
-     "BldGlass",
+     "BarrelOak",
+     "BldBrick",
      "BldCoppo",
-     "BldLeather",
-     "BldSack",
-     "BldVine"
+     "BldDark",
+     "BldIron",
+     "BldLampGlass",
+     "BldParts",
+     "BldPeelOchre",
+     "BldPlinth",
+     "BldRope",
+     "BldRubble",
+     "BldStone",
+     "BldTimber",
+     "BldTimberDark",
+     "CrateStraw",
+     "OsteriaWood",
+     "Paving_Flags",
+     "SackCloth",
+     "VineCards"
     ],
     "notes": "Fronts face +Z. The trough and the setts reach 0.6 m in front of the wall; the hoist beam sticks out 1.0 m at about 4.8 m up. No mules are modelled (the game draws no animals yet).",
     "plinth": "plain stone base from y = -1.2 to 0 under the 6 x 4.2 m stone block; the lean-to posts stand on stone pads and its flagged floor goes 0.3 m down: it wants level ground",
-    "node": "mule_stable.001"
+    "node": "mule_stable",
+    "made": "v1.308 (tools/kit/opus56)"
    },
    "market_stall": {
     "file": "kit/props/buildings/market_stall.glb",

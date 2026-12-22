@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.307 · New foam and open sea"
+const VERSION := "v1.308 · New osteria pieces and four rebuilt buildings"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -673,7 +673,8 @@ func _ready() -> void:
 					if hq.kind != "annex" and Play.is_approved(hq) and not hq.has("pid"):
 						unstored += 1
 				print("Load test: %d stored plots, %d approved plots not stored, %d built houses with no stored plot" % [Play.fixed.size(), unstored, Play.homes.keys().filter(func(id): return not Play.fixed.has(id)).size()])
-				get_tree().quit()
+				if not "--shots" in " ".join(OS.get_cmdline_user_args()):   # v1.308: with --shots it stays to take the pictures
+					get_tree().quit()
 		if arg == "--websave" and field:                    # v1.141: browser check, first page load: save the new game to slot "webtest"
 			print("Web save: " + ("saved" if SaveGame.save(field, "webtest") else "FAIL " + SaveGame.last_note))
 		if arg == "--webload" and field:                    # v1.141: browser check, after the page is reloaded: is the save still there?
@@ -10107,6 +10108,9 @@ func _os_make(spec: String) -> void:
 	var fixed := int(spec.get_slice(",", 1)) if spec.contains(",") else 0
 	var lvs := [1, 3, 5, 2, 4]
 	var c := _os_candidates()
+	if c.size() < n:                                        # v1.308: a small town: lay piazzettas beside more houses, as the OS3 test does
+		print("Osteria: placed %d piazzettas for the pictures" % _os_add_piazzettas(n - c.size()))
+		c = _os_candidates()
 	var k := 0
 	for h in c:
 		if k >= n:

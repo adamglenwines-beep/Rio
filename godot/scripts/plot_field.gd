@@ -1253,7 +1253,7 @@ func _draw_shop_front(root: Node3D, s: Dictionary, f: Dictionary, mb: MeshBuilde
 		var y := 0.0
 		if str(P.kind) == "wall":
 			var ground := height((at + n * 0.6).x, (at + n * 0.6).y) if hill else 0.0
-			y = maxf(fy, ground)
+			y = ground if bool(P.get("foot", false)) else maxf(fy, ground) + float(P.get("up", 0.0))   # v1.308: "up" lifts the signboard clear of the arch; a piece against the wall stands on the paving in front of it
 		else:
 			y = height(at.x, at.y) if hill else 0.0
 		var node := PropKit.add(root, str(P.prop), Vector3(at.x - o.x, y - o.y, at.y - o.z), yaw, str(P.variant), P.colours)

@@ -131,6 +131,7 @@ static func pick(shop: String, key: String, walls: Array, free: Callable, level:
 	var placed_floor := []                                   # [at, r] of floor pieces placed
 	var has_sign := false
 	var has_awning_over := false
+	var over_w := dw                                         # v1.308: how wide the thing over the door is; signs and lamps beside the door keep outside a pergola
 	var main := ""
 	# 2. the pieces, most important first
 	var P_all: Array = (S.pieces as Array).duplicate()
@@ -170,9 +171,21 @@ static func pick(shop: String, key: String, walls: Array, free: Callable, level:
 				"over_door":
 					x = clampf(dpos, lo + w * 0.5, hi - w * 0.5)
 					var lay := str(P.layer)
-					if L >= w + 2.0 * float(D.corner_clear) - 0.01 and fits.call(lay, x - w * 0.5, x + w * 0.5):
+					var legs := []                                  # v1.308: a pergola's posts, each on clear paving; only on a wall level with it
+					var stands := true
+					for g in P.get("legs", []):
+						var gp: Vector2 = mid + t_dir * (x + float(g[0])) + nrm * float(g[1])
+						legs.append(gp)
+						if steps > 0 or absf(float(W.rise)) > float(P.get("max_rise", 0.15)) or not free.call(gp, 0.25):
+							stands = false
+					if stands and L >= w + 2.0 * float(D.corner_clear) - 0.01 and fits.call(lay, x - w * 0.5, x + w * 0.5):
 						ok = true
+						for gp in legs:
+							placed_floor.append([gp, 0.12])
+						if not legs.is_empty():
+							over_w = w + 2.0 * absf(x - dpos)
 						taken[lay].append([x - w * 0.5, x + w * 0.5])
+						p_lift += float(P.get("lift", 0.0))              # v1.308: the signboard hangs clear above the arch
 						if lay == "mid":
 							has_awning_over = true
 						elif has_awning_over:
@@ -181,18 +194,57 @@ static func pick(shop: String, key: String, walls: Array, free: Callable, level:
 					var gap := float(P.get("gap", 0.4))
 					var xs := []
 					if place == "beside_door":
-						xs = [dpos + dw * 0.5 + gap + w * 0.5, dpos - dw * 0.5 - gap - w * 0.5]
+						xs = [dpos + over_w * 0.5 + gap + w * 0.5, dpos - over_w * 0.5 - gap - w * 0.5]
 					else:
 						xs = [hi - w * 0.5, lo + w * 0.5, (dpos + hi) * 0.5, (dpos + lo) * 0.5]
 					if r.randf() < 0.5:
 						xs.reverse()
 					for xx in xs:
 						x = float(xx)
+						if str(P.layer) == "mid" and absf(x - dpos) < (dw + w) * 0.5 + 0.15:   # v1.308: clear of the door and its open leaves
+							continue
 						if fits.call(str(P.layer), x - w * 0.5, x + w * 0.5):
 							ok = true
 							break
 					if ok:
 						taken[str(P.layer)].append([x - w * 0.5, x + w * 0.5])
+				"against":                                      # v1.308: stands on the paving with its back to the wall
+					var dp := float(P.get("d", 0.5))
+					var lays: Array = P.get("layers", ["floor"])
+					var gx := float(P.get("ground_w", w)) * 0.5      # what it takes at the foot (a climber's leaves are wider than its stem)
+					var spots := [hi - w * 0.5, lo + w * 0.5, r.randf_range(lo + w * 0.5, maxf(lo + w * 0.5, hi - w * 0.5))]
+					if r.randf() < 0.5:
+						spots = [spots[1], spots[0], spots[2]]
+					for xx in spots:
+						x = float(xx)
+						var good := true
+						for ly in lays:
+							var hw := gx if str(ly) == "floor" else w * 0.5
+							if str(ly) == "floor":                       # it hugs the wall, so it may stand nearer the door than a table
+								var near := dw * 0.5 + float(S.get("against_path", 0.25))
+								if x - hw < lo or x + hw > hi or (x - hw < dpos + near and x + hw > dpos - near):
+									good = false
+								for iv in taken.floor.slice(1):
+									if x - hw < float(iv[1]) and x + hw > float(iv[0]):
+										good = false
+							elif not fits.call(str(ly), x - hw, x + hw):
+								good = false
+						for k in 3:                                  # its middle and both ends stand on clear paving
+							var c0: Vector2 = mid + t_dir * (x + gx * 0.8 * (k - 1)) + nrm * (dp * 0.5 + 0.15)
+							if good and not free.call(c0, dp * 0.4):
+								good = false
+							for q in placed_floor:
+								if good and (q[0] as Vector2).distance_to(c0) < float(q[1]) + dp * 0.5:
+									good = false
+						if good:
+							ok = true
+							break
+					if ok:
+						for ly in lays:
+							var hw2 := gx if str(ly) == "floor" else w * 0.5
+							taken[str(ly)].append([x - hw2, x + hw2])
+						for k in 3:
+							placed_floor.append([mid + t_dir * (x + gx * 0.7 * (k - 1)) + nrm * dp * 0.5, dp * 0.5])
 				"out":
 					var pr := float(P.get("r", 0.8))
 					var tries_ := 10
@@ -219,10 +271,10 @@ static func pick(shop: String, key: String, walls: Array, free: Callable, level:
 			if not ok:
 				continue
 			if place != "out":
-				at = mid + t_dir * x
+				at = mid + t_dir * x + nrm * float(P.get("off", 0.0))
 			var yaw_extra := r.randf_range(-1.0, 1.0) * float(P.get("turn", 0.0))
 			out.pieces.append({"prop": str(P.prop), "variant": _key_of(choice), "colours": cols, "at": at, "n": nrm, "kind": "floor" if place == "out" else "wall",
-				"lift": p_lift if place != "out" else 0.0, "turn": yaw_extra})
+				"lift": p_lift if place != "out" else 0.0, "turn": yaw_extra, "foot": place == "against", "up": p_lift - lift})
 			out.keys.append(str(P.id) + ":" + vname)
 			if str(P.get("group", "")) == "sign":
 				has_sign = true

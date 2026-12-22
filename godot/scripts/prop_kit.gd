@@ -129,7 +129,7 @@ static func _mat(slot: String, src: StandardMaterial3D, colours: Dictionary) -> 
 		col = TINT[slot]
 	if not slate and not colours.has(slot) and RoofTiles.on and RoofTiles.model_slots().has(slot):   # R3: clay roofs on models match the tiled roofs' colour
 		col = RoofTiles.model_tint(src, col)
-	var key := "%s|%s%s" % [slot, col.to_html(), "|slate" if slate else ""]
+	var key := "%s|%s%s|%s" % [slot, col.to_html(), "|slate" if slate else "", src.albedo_texture.resource_path if src.albedo_texture else ""]   # v1.308: two packs may use one slot name with different pictures
 	if _mats.has(key):
 		return _mats[key]
 	var m: StandardMaterial3D = src.duplicate()

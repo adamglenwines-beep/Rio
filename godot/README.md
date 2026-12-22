@@ -4964,6 +4964,28 @@ With "New time" on:
 - **Test:** `--play --freshstart --freshquiet --freshdays=30 --foodpicktest` under xvfb: PASS: the panel opens by moving
   the mouse onto Food; fish, shellfish and lemons each tracked by a right-click (marked, banner named) and off again.
 
+## v1.308 · New osteria pieces and four rebuilt buildings (22 Dec 2026)
+- Adam approved these Opus 5.6 models. **Replaced under the same names:** the osteria, store house, trade post and mule stable, and the
+  osteria's door, hanging signs, signboards, table, barrel table and extras.
+- **New front pieces:** a vine pergola, a woodshed, strings of chilli, garlic and onion, and five more of Claude's choosing: a lemon
+  tree in a pot, a climbing bougainvillea, a hand cart, a painted dresser and a bench with cushions.
+- **Placing** (`data/shop_fronts.json`, `shop_fronts.gd`): two new ways. `against`: on the paving with its back to the wall (`w`, `d`, `ground_w`,
+  `off`, `layers`). `over_door` with `legs`: the pergola; its posts need clear paving and a wall level with it, and it takes the awning's place.
+  Fronts are picked afresh, so existing osterias look different from v1.307.
+- **Faults put right:** the signboard ran through the door's arch (the "raise the sign" number was never used when drawing; now `up`); the
+  house's pale foot band showed through an open door (the room picture now stands 0.10 m out); two packs with one material name and colour
+  but different pictures shared the first one's picture (`prop_kit.gd` key).
+- **Triangles, old to new:** osteria 12,745 to 22,195; trade post 11,614 to 19,489; store house 9,792 to 11,926; mule stable 14,707 to
+  13,858; door set 7,304 to 1,604; signs 2,950 to 1,080; signboards 2,595 to 550; table 724 to 1,588; barrel table 676 to 2,030;
+  extras 2,668 to 7,154. New: pergola 2,076, woodshed 4,800, strings 116, lemon 710, bougainvillea 540, cart 3,318, dresser 3,010, bench 956.
+- Pictures are shared files in `kit/props/buildings/tex/` (18 new, about 9 MB), imported in the graphics card's own packed form.
+- **Checks:** a 110-day fresh start: PASS. `--ostest` on that town: 30 fronts, 0 faults, 28 looks, PASS (on one house: only one there faces a
+  piazza); after a load: PASS. `tools/os_check.gd`: none without a door or sign. `tools/front_show.gd` draws nine fronts and the four buildings.
+- **Not checked:** speed on the GTX 1050 Ti, and the PC renderer. The pergola and furniture were seen on test walls, not yet on a real piazza.
+- **Do not re-run** the old scripts for these. The new ones are in `tools/kit/opus56/` (working copies; paths point at the cloud folder).
+- `--osteria=N` lays piazzettas if too few houses face paving; `--loadtest` stays open when `--shots` is given.
+- Pictures: `docs/progress/osteria-v1.308/`.
+
 ## v1.306 · Ten new goods and harbour models (22 Dec 2026)
 - Adam approved these ten Opus 5.6 models. They replace the old ones under the same names, versions and nodes: sack pile,
   barrel, crate, lemon basket, amphora, stone bollard, net heap, rope coil, stone bench, bread display.
