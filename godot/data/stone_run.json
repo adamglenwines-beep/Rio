@@ -42,6 +42,12 @@
    "off": "--noquay",
    "button": "Quay",
    "tip": "Q1 to Q3: the Quay tool in Build, Harbour: draw a stone quay along the water. Off = the tool is not there; quays already built stay"
+  },
+  "cliffs": {
+   "on": true,
+   "off": "--oldcliffs",
+   "button": "New cliffs and terraces",
+   "tip": "C1, C2: grey dry-stone terrace walls with uneven tops, single vines on stakes, dry soil, and cracked grey rock. Off = v1.332"
   }
  }
 }

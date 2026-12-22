@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.332 · The new lemon tree"
+const VERSION := "v1.333 · Terraces that read as terraces"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -5620,6 +5620,12 @@ func _stone_switched(what: String) -> void:
 	if what == "hill" and field:
 		_hill_switched()
 		field.refresh()
+	if what == "cliffs" and field:                             # C1, C2
+		if terrace_walls != null:
+			terrace_walls.again()
+			for tw4 in terrace_walls_more:
+				tw4.again()
+		_rock_look()
 	if what == "weave":
 		_shore_switch()
 	if what == "level1" and field:                             # H1 to H3
@@ -5742,6 +5748,7 @@ func _vine_look() -> void:
 func _rock_look() -> void:
 	if field_mat != null:
 		field_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
+		TerraceLook.ground_look(field_mat)
 		field_mat.set_shader_parameter("rock_fill_other", float(rock_cfg.get("fill_other_islands", 0.0)) if Island.dress_others else 0.0)   # V3
 	if crag_mat != null:
 		crag_mat.set_shader_parameter("rock_amount", float(rock_cfg.amount) if rock_on else 0.0)
@@ -5765,7 +5772,18 @@ func _rock_look() -> void:
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
-		if rock_on:
+		if TerraceLook.on() and rock_on:                       # C1: grey stone, paler than the soil; the flat face behind and far off matches it
+			var W: Dictionary = TerraceLook.cfg.wall
+			var wt := Vector3(W.tint[0], W.tint[1], W.tint[2])
+			terrace_mat.set_shader_parameter("tint", wt)
+			terrace_piece_mat.set_shader_parameter("tint", wt)
+			for m2: ShaderMaterial in [terrace_mat, terrace_piece_mat]:
+				m2.set_shader_parameter("fill", float(W.fill))
+			terrace_mat.set_shader_parameter("gain", float(W.flat))
+			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
+			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
+			terrace_piece_mat.set_shader_parameter("tex_scale", float(w.piece_scale))
+		elif rock_on:
 			var pm: Array = w.piece_tint
 			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
 			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))

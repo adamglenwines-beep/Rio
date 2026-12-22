@@ -376,7 +376,7 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
 
 ## Part C: cliffs and terraces (pictures 17 and 18; added by Adam, 22 Dec, 11:30 pm)
 
-- [ ] **C1 · Terraces.** `scripts/terrace_walls.gd`, `data/ground.json` `terrace_walls` and `vines`, `tools/kit/terrace.py`,
+- [x] **C1 (v1.333) · Terraces.** `scripts/terrace_walls.gd`, `data/ground.json` `terrace_walls` and `vines`, `tools/kit/terrace.py`,
   `shaders/field.gdshader`.
   - From his height they read as brown banks with green stripes. They should read as **dry-stone walls holding level strips of soil
     with rows of vines**. The walls and vines exist already: find out first why they do not show (colour too near the soil,

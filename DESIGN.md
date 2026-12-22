@@ -228,6 +228,7 @@ A **Manor Lords-style hybrid**:
   (v1.330) Boats tie up at its sea edge by the harbour master's rules: gozzi nose in, tartane and leudi alongside, each only where it floats. A quay counts as a town's harbour when it has
   no dock or pier, and a dockhouse may stand against it, out over the water, as against a pier.
 - **Ramps are washed by the sea** (v1.331): each wave runs up a boat ramp and drains back on the sea's own clock, leaving wet stone that dries. Looks only.
+- **Farm terraces are grey dry-stone walls holding level soil** (v1.333): uneven top stones, shade at the foot, single vines on stakes in broken rows. Looks only; which ground is terraced has not changed.
 
 Built in **stages**, each unlocking bigger boats:
 1. beach;

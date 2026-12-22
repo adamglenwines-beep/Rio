@@ -81,6 +81,11 @@ uniform float painted_rows = 1.0;    // the painted green on worked terraces; le
 #include "res://shaders/hill_colour.gdshaderinc"
 uniform sampler2D hill_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float hill_amount = 0.0;
+// C1 (stone and quay run): the level strips of the terraces: dry soil, and grass in patches between the vines (data/cliff_look.json soil)
+uniform float terr_on = 0.0;
+uniform vec3 terr_dry = vec3(0.42, 0.31, 0.20);
+uniform vec3 terr_grass = vec3(0.34, 0.32, 0.15);
+uniform float terr_share = 0.4;
 uniform float hill_near = 4.2;
 uniform float hill_far = 17.0;
 varying vec3 wn;
@@ -188,7 +193,15 @@ void fragment() {
 		float bush = smoothstep(0.55, 0.7, bn);
 		float rows = smoothstep(0.42, 0.52, bn);
 		float green = max(bush, rows * 0.8) * painted_rows;
+		if (terr_on > 0.5 && tilled > 0.0) {
+			soil = terr_dry * (0.78 + 0.44 * n3) * (0.86 + 0.28 * n2);
+			green = smoothstep(-0.07, 0.07, bn * 0.75 + n3 * 0.25 - mix(0.72, 0.3, terr_share));
+			vec3 tuft = texture(hill_tex, wp.xz / hill_near).rgb;
+			vec3 gr = terr_grass * (0.45 + 1.3 * tuft.r);
+			c = mix(c, mix(soil, gr, green * 0.85), tilled);
+		} else {
 		c = mix(c, mix(soil, g_green * (0.75 + 0.5 * n3), green), tilled * 0.9);
+		}
 		ground_w *= 1.0 - 0.6 * green * tilled;
 		ground_w *= 1.0 - 0.5 * relief * scrub * (1.0 - tilled) * (1.0 - worn);
 		// the textured ground goes on before rock and sand, which keep their painted look

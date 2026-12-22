@@ -4992,6 +4992,23 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.333 · Terraces that read as terraces (stone and quay run, C1)
+- **Why the old walls and vines did not show from Adam's height** (looked at first, as the plan asks):
+  1. walls and soil were the same warm brown, so a wall read as a bank of earth;
+  2. the pale top stones, the one thing that marks a wall's edge, were not drawn beyond 120 m, and he looks from about 150 m;
+  3. nothing darkened the foot of a wall, as the wall pieces throw no shadow;
+  4. each vine row was one closed green skin 0.6 m wide with rows 1.25 m apart, so on a narrow strip it hid the soil and most of the wall behind.
+- **Walls** are grey stone, paler than the soil, leaning a little to each island's own stone; every piece differs a little. **Tops are uneven** and are drawn as far as the walls are.
+  A soft dark line lies at the foot. Where a wall stops at rock or open hill, it drops to 62% and ends in a few loose stones.
+- **Vines** are single leafy plants on stakes, about 1 m apart with gaps, on dry soil with grass in patches. From far off they read as broken rows.
+- **Steps** up the walls are laid of worn blocks like the lanes' stairs (S3).
+- Which ground is terraced, and every rule, is unchanged. Switch "New cliffs and terraces" in Test tools; `--oldcliffs` starts without it. Numbers: `data/cliff_look.json`.
+- **Cost** (cloud machine, old and new taking turns, so only the difference counts): wide view no slower; close to a terrace about 6% more, within the run-to-run noise.
+  Whole-town redraw about the same.
+- **What falls short of picture 18:** the hillside still falls in many low walls, not the picture's few bold ones; vines are rounder and brighter at midday than real ones; there is no
+  long flight of steps climbing the whole hill; the shade at the foot is weak in evening light.
+- Pictures: `docs/progress/stone-and-quay/C1-*.jpg`.
+
 ## v1.332 · The new lemon tree (stone and quay run, T1)
 - **The lemon tree Adam approved on 22 December stands on every lemon terrace**, in place of the old one: whole round lemons, darker leaves and a more open crown that shows its limbs.
 - The old lemon is gone: its nine files, and its part of the scripts that make the trees. The other trees, how many there are and where they stand are unchanged (41 lemon trees, as before).
