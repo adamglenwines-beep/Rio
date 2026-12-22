@@ -233,7 +233,7 @@ not the country cottages. **Use the old (v1.310) windows, doors, plants and step
 removed in v1.312. Do not bring them back and do not remake them. No change to house sizes,
 plot shapes, storeys, costs or rules.
 
-- [ ] **H1 · The walls.**
+- [x] **H1 (v1.322) · The walls.**
   - **Honey stone on Capraia.** Give house walls their own colour in data, apart from the quarry stone's colour, so that
     piazzas, lanes, placed buildings, stone goods and the words in the game do not change. Start from `stone_wall_c.jpg` with
     little or no tint and match it by eye to picture 9 in the game's own daylight. Palmaria, Giannutri and Gorgona keep theirs.

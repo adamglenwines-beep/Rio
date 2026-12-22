@@ -18,6 +18,12 @@
    "off": "--oldwalk",
    "button": "Open ground walking",
    "tip": "W1: people cross piazzas in any direction, by the shortest clear way round wells, stalls and houses. Off = v1.319: by way of the middle and 16 places round the edge"
+  },
+  "level1": {
+   "on": true,
+   "off": "--oldlevel1",
+   "button": "Level 1 stone houses",
+   "tip": "H1 to H3: bare stone houses in honey stone on Capraia, with filled joints. Off = v1.312"
   }
  }
 }

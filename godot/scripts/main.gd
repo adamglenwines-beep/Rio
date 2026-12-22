@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.321 · Ramps that join"
+const VERSION := "v1.322 · Level 1 houses in honey stone"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -3845,6 +3845,8 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 			wm.set_shader_parameter("stone_c", load("res://textures/" + str(W2.stones[2])))
 			wm.set_shader_parameter("stone_share", Vector3(W2.share[0], W2.share[1], W2.share[2]))
 		wm.set_shader_parameter("stone_types", 1.0 if Look.w2_on else 0.0)
+		if StoneRun.on("level1"):                                                          # H1: a built stone wall in honey stone
+			Look.level1_wall(wm, spec)
 	Kit.ready()
 	var S: Dictionary = Kit.rules.get("stains", {})
 	if not S.is_empty():
@@ -5580,6 +5582,8 @@ func _water_pc(on: bool) -> void:
 func _stone_switched(what: String) -> void:
 	if what == "weave":
 		_shore_switch()
+	if what == "level1" and field:                             # H1 to H3
+		field.refresh()
 	if what == "walk" and field:                               # W1: the ways are found again
 		field.services_changed()
 		field.refresh()

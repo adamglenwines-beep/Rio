@@ -1,0 +1,38 @@
+{
+ "about": "Part H (stone and quay run): how Level 1 houses, the bare stone ones, look while Test tools 'Level 1 stone houses' is on (scripts/main.gd _house_wall_mat, shaders/plaster.gdshader). Looks only: no rule reads this. walls = the built stone walls a house may have, each with its own bumps (made by tools/textures/level1_walls.py), and how often each is taken; a house keeps its wall. metres = how wide one picture is on the wall. colour = the wall's colour on an island, laid over the picture, for islands whose houses are not built in the colour of the quarry's stone; an island that is not named keeps its own stone's colour (stone.json). Piazzas, lanes, placed buildings and stone goods never read it. stone_varies, warm_varies = how much each stone's light and warmth differ from house to house. house_varies = how much whole houses differ. bumps = strength of the bumps. foot_h = up to about this height, in metres, the wall is laid in larger stones, foot_scale times the size. old_plaster = how much old plaster still clings (0 none; poorer houses more), plaster_col its colour. damp, streaks = the darker foot and the stains run down the wall.",
+ "walls": [
+  {
+   "colour": "level1_wall_a_c.webp",
+   "bumps": "level1_wall_a_n.webp",
+   "share": 0.5,
+   "metres": 2.6
+  },
+  {
+   "colour": "level1_wall_b_c.webp",
+   "bumps": "level1_wall_b_n.webp",
+   "share": 0.5,
+   "metres": 2.4
+  }
+ ],
+ "colour": {
+  "capraia": [
+   1.1,
+   1.04,
+   0.93
+  ]
+ },
+ "stone_varies": 0.14,
+ "warm_varies": 0.035,
+ "house_varies": 0.05,
+ "bumps": 0.8,
+ "foot_h": 0.75,
+ "foot_scale": 1.55,
+ "old_plaster": 0.5,
+ "plaster_col": [
+  0.86,
+  0.79,
+  0.65
+ ],
+ "damp": 0.3,
+ "streaks": 0.18
+}

@@ -4992,6 +4992,22 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.322 · Level 1 houses in honey stone
+Stone and quay run, H1. The walls of the bare stone houses; windows, doors, plants and sizes are as they were.
+- **Capraia's Level 1 houses are honey stone** instead of the dark volcanic colour. The house wall has a colour of its own in
+  `data/level1_look.json` (`colour`), so piazzas, lanes, placed buildings, stone goods and the words in the game are unchanged. Palmaria,
+  Giannutri and Gorgona keep their colours (a house takes the colour of the stone it was built of, as before).
+- **Pale filled joints:** sandy mortar nearly level with the stones, with a thin shadow line. No dark gaps.
+- **Two real walls, each with its own bumps,** made by `tools/textures/level1_walls.py` from two photos already in the project (both CC0,
+  Poly Haven): one of field stones, one laid in courses. The cliff photo and the old shared bumps are no longer used on these houses. The other
+  islands' houses get the new walls too, in their own colours (Claude's pick).
+- Each stone has its own light and warmth, different on every house, so a row does not look copied. A house keeps its look.
+- Larger stones in the lowest 0.75 m; small patches of old plaster, more on poorer houses; a darker, damper foot.
+- **A building site's bare walls** are the wall the finished house will have.
+- Switch "Level 1 stone houses" (`--oldlevel1`). No more triangles or drawing jobs; frame times old and new were within the noise in the cloud.
+- Falls short of picture 9: colour and stones are close from the usual height, but the grey foot band, dark base and cream trims are still the old
+  ones (H2), and there is no grass at the foot yet.
+
 ## v1.321 · Ramps that join
 Stone and quay run, W2. A boat ramp near a piazza or a lane is now built as one piece with it.
 - **How it looks:** from the ramp's top a cobbled way about 5 m wide runs back to the piazza's wall or the lane's edge, with side walls and caps

@@ -40,6 +40,15 @@ uniform sampler2D stone_c : source_color, repeat_enable, filter_linear_mipmap_an
 uniform float stone_types = 0.0;     // W2: 1 = each bare stone house takes one of three stones, in its own island's colour
 uniform vec3 stone_share = vec3(0.5, 0.3, 0.2);   // W2: how often each of the three is taken
 
+// H1 (stone and quay run): the Level 1 stone house: brick_tex is then a built wall with its joints in the alpha (0 in the
+// mortar, else the stone's own number), stone_nrm its own bumps. Numbers in data/level1_look.json.
+uniform float built = 0.0;
+uniform float built_r = 0.5;            // one number per house
+uniform float built_m = 0.38;           // pictures per metre
+uniform vec4 built_a = vec4(0.13, 0.05, 1.0, 0.0);      // stones differ in light, in warmth; bumps; old plaster
+uniform vec4 built_b = vec4(0.75, 1.55, 0.3, 0.18);     // foot height, foot stones' size, damp, streaks
+uniform vec3 built_plaster : source_color = vec3(0.86, 0.79, 0.65);
+
 varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 lpos;      // place in the piece's own metres
@@ -140,6 +149,61 @@ void fragment() {
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
+	if (built > 0.5 && bare > 0.5) {
+		// along the wall whichever way it faces (the old uv squeezes the stones on slanting walls)
+		vec2 way = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5, 0.0));
+		if (way.x + way.y * 0.3 < 0.0) way = -way;
+		vec2 suv = an.y > 0.7 ? wpos.xz : vec2(dot(wpos.xz, way), wpos.y);
+		vec3 n1 = texture(noise_tex, suv * 0.045).rgb;
+		vec3 n2 = texture(noise_tex, suv * 0.17 + vec2(0.37, 0.11)).rgb;
+		// a few courses of larger stones at the foot
+		float line = built_b.x + (n2.r - 0.5) * 0.7;
+		float low = step(h, line);
+		vec2 q = suv * built_m * mix(0.94, 1.08, built_r) + vec2(built_r * 7.3, built_r * 3.1);
+		vec2 dx = dFdx(q);
+		vec2 dy = dFdy(q);
+		float k = mix(1.0, 1.0 / built_b.y, low);
+		vec4 st = textureGrad(brick_tex, q * k + low * vec2(0.31, 0.17), dx * k, dy * k);
+		float is_stone = smoothstep(0.08, 0.2, st.a);
+		float joint = (1.0 - is_stone) + smoothstep(0.035, 0.012, abs(h - line)) * is_stone;     // mortar where the big stones end
+		// each stone's own light and warmth, other on every house, and drifting along the wall so the picture does not repeat
+		float tw = sin(6.2832 * (st.a * 5.3 + built_r * 9.7 + n1.r * 1.3));
+		float ww = sin(6.2832 * (st.a * 8.9 + built_r * 4.3 + n1.g * 1.1));
+		vec3 col = st.rgb * (1.0 + is_stone * tw * built_a.x);
+		col *= mix(vec3(1.0), vec3(1.0 + ww * built_a.y, 1.0, 1.0 - ww * built_a.y * 1.6), is_stone);
+		col = mix(col, vec3(dot(st.rgb, vec3(0.333))) * vec3(1.18, 1.05, 0.84), smoothstep(0.035, 0.012, abs(h - line)) * is_stone);
+		col *= mix(0.9, 1.08, n1.r) * mix(0.95, 1.05, n2.g);
+		col *= bare_tint;
+		// old plaster still clinging: over the joints first, with a frayed edge
+		float m = n1.g * 0.55 + n2.b * 0.35 + n2.r * 0.10 + (1.0 - is_stone) * 0.035 - st.g * 0.05;
+		float pl = smoothstep(0.0, 0.045, m - mix(0.80, 0.60, built_a.w * (0.45 + wear * 0.8)));
+		vec3 pc = built_plaster * mix(0.86, 1.06, texture(detail_tex, suv * 0.22).g) * mix(0.9, 1.05, n1.b);
+		col = mix(col, pc, pl * 0.88 * step(an.y, 0.5));
+		// darker and damper at the foot, stains run down from sills and eaves
+		float foot = smoothstep(1.3, 0.0, h + (n2.r - 0.5) * 1.3);
+		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.64), foot * built_b.z * (0.7 + wear * 0.6));
+		float sst = texture(noise_tex, vec2(suv.x * 0.55, suv.y * 0.022 + 0.4)).r;
+		col *= mix(vec3(1.0), vec3(0.72, 0.70, 0.66), smoothstep(0.45, 0.62, sst) * smoothstep(top_y - base_y, 0.5, h) * built_b.w * (0.5 + wear));
+		if (roof_shade > 0.001 && an.y < 0.5) {
+			float below = roof_d >= 0.0 ? roof_d : top_y - wpos.y;
+			float ln = 1.0 - smoothstep(roof_shade_k.x * 0.35, roof_shade_k.x, below);
+			float fd = 1.0 - smoothstep(0.0, roof_shade_k.z, below);
+			col = mix(col, col * roof_shade_col, max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * roof_shade * step(-0.05, below));
+		}
+		if (an.y < 0.5) {
+			// the wall's own directions, not the model's: right along the wall, up the wall
+			vec3 bn = textureGrad(stone_nrm, q * k + low * vec2(0.31, 0.17), dx * k, dy * k).rgb * 2.0 - 1.0;
+			bn.z = sqrt(max(0.05, 1.0 - dot(bn.xy, bn.xy)));
+			bn.xy *= built_a.z * (1.0 - pl * 0.75);
+			vec3 along = vec3(way.x, 0.0, way.y);
+			vec3 wn = normalize(along * bn.x + vec3(0.0, 1.0, 0.0) * bn.y + wnrm * max(bn.z, 0.2));
+			vec3 vn = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+			NORMAL = vn;
+		}
+		ALBEDO = col * COLOR.rgb;
+		ROUGHNESS = mix(0.82, 0.97, n2.g);
+		SPECULAR = 0.2;
+	} else {
 
 	vec3 base = tint;
 	if (ground_h > 0.0 && h < ground_h) {
@@ -268,4 +332,5 @@ void fragment() {
 	ALBEDO = col * COLOR.rgb;
 	ROUGHNESS = mix(0.95, mix(0.72, 1.0, nz2.g), bare * stone_test);
 	SPECULAR = 0.15;
+	}
 }

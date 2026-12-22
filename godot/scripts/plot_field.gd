@@ -6113,6 +6113,8 @@ func _start_site(h: Dictionary, key: String, t := 0.0) -> Dictionary:
 	var parts := []
 	if bool(Bc.get("kit", true)):                             # F4: the Blender-made site pieces instead of the boxes above
 		parts = _kit_site(root, poly, mid, y0, top, h)
+		if StoneRun.on("level1") and house_bare(h) and not h.has("cottage"):   # H1: the wall going up is the wall it will have
+			Look.level1_site(parts[1], look_stone(h), int(h.get("seed", 0)), float(h.get("floor_y", y0)), y0 + top)
 	else:
 		for m in [mf, mw, mp, mr]:
 			var mi := MeshInstance3D.new()
@@ -12472,6 +12474,8 @@ func _sync_houses() -> void:
 			h.key += "R"
 		if Look.w1_on or Look.w2_on:                             # W1, W2: drawn again when the stone walls are switched
 			h.key += "W%d%d" % [int(Look.w1_on), int(Look.w2_on)]
+		if StoneRun.on("level1") and house_bare(h):              # H1
+			h.key += "L"
 		if Play.on:
 			h.key += "t" + (h.use as String).left(1) + ("c" if Play.colours else "")
 			if Origins.looks:                                    # M2: rebuilt when its stone or roof shows differently
@@ -12528,6 +12532,8 @@ func _sync_houses() -> void:
 				spec["mat_roof"] = "roof_slate"
 			if house_bare(h):                                 # M4: level 1 is rough stone, no plaster
 				spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
+				if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
+					spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
 		if Uses.cfg.uses[h.use].ground == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})
