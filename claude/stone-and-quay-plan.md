@@ -221,14 +221,17 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
   - The files are in `godot/kit/props/trees_lemon2/`: `lemon.gltf` with its pictures, and `lemon_leaves.gdshader`. It has the
     same parts (`Trunk`, `Leaves`, `LeavesFar`), size and pivot rules as the old one. Approved look:
     `docs/mockups/lemon-tree/lemon-before-after.jpg`.
-  - `data/trees.json`: point `files.lemon` at `kit/props/trees_lemon2/lemon.gltf`. Keep the old lemon's files.
+  - `data/trees.json`: point `files.lemon` at `kit/props/trees_lemon2/lemon.gltf`.
   - `scripts/island_trees.gd`, `meshes()`: for this lemon only, `Leaves` and `LeavesFar` each get a ShaderMaterial on
     `lemon_leaves.gdshader`, with `tex` = the imported material's `albedo_texture` and `cut` = 0.45 near, 0.3 far. **This is
     needed:** each leaf card is stored once and the shader draws both sides, so with the normal material leaves vanish from
     behind. Skip the BaseMaterial3D leaf settings for it. `Trunk` stays as it is now.
   - Keep `leaves_lod_bias` 128 and the 45 m near distance, and the committed `.import` settings (mipmaps on, or it glitters).
   - Update the lemon's entry in `data/kit_trees_new.json`: Trunk 724, Leaves 2,454, LeavesFar 512; 5.5 x 5.0 x 5.4 m.
-  - Switch: Test tools "New lemon tree", on by default, `--oldlemon`. Off = as v1.310.
+  - **No switch, and the old lemon goes** (Adam, 22 Dec). Once the new one works, delete `lemon.*` and `lemon_*` from
+    `godot/kit/props/trees_new/` (9 files; leave the palm and oleander), and take the lemon out of `trees_new.py` and
+    `trees_new_tex.py` in `tools/kit/props/` so a rebuild does not bring it back. Check nothing still points at the old files.
+    Note the change in `TREES.md`.
   - **Leave the olive, stone pine and fig alone.** New versions were shown to Adam on 22 Dec and he turned them down. Do not
     change how many trees there are, or where they stand.
   - *Done when* a lemon terrace is shown before and after in the PC renderer, near and from 60 m, matching the approved picture;
