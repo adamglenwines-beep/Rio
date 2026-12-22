@@ -4,7 +4,7 @@ extends Node3D
 ## To change a house, edit its entry in HOUSES below.
 
 const QUAY_Z := 14.0   # the paving ends here and the sea begins
-const VERSION := "v1.322 · Level 1 houses in honey stone"
+const VERSION := "v1.323 · Level 1 corners, surrounds and foot"
 const WONK_LEVELS := [["off", 0.0], ["gentle", 0.5], ["normal", 1.0], ["storybook", 1.6]]
 static var keep_view := {}
 static var plot_mode := false    # true: the empty field for drawing paths (v1.18) instead of the town
@@ -3907,7 +3907,7 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		m.set_shader_parameter("bare_tex", load("res://textures/Planks012_c.jpg"))
 		m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 		return m
-	return {
+	var out := {
 		"Plaster": wall,
 		"Trim": solid.call(trim, 0.8),
 		"Sill": mats["kit_sill"],
@@ -3926,6 +3926,9 @@ func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary:
 		"Lamp": mats["lamp"],
 		"Copper": mats["kit_copper"],
 	}
+	if spec.has("bare_tint") and StoneRun.on("level1"):       # H2: worked stone in the wall's own colour, not cream paint
+		Look.level1_trims(out, spec, wall)
+	return out
 
 
 func _label(text: String, at: Vector3, px := 0.011) -> void:

@@ -101,14 +101,9 @@ static func level1_tint(origin: String, before: Color) -> Color:
 static func level1_wall(wm: ShaderMaterial, spec: Dictionary) -> void:
 	level1_ready()
 	var L := level1
-	var r := float(absi(hash([int(spec.get("seed", 0)), "wall"])) % 10007) / 10007.0
-	var pick := float(absi(hash([int(spec.get("seed", 0)), "which"])) % 10007) / 10007.0
-	var w: Dictionary = L.walls[-1]
-	for one in L.walls:
-		if pick < float(one.share):
-			w = one
-			break
-		pick -= float(one.share)
+	var H := level1_house(int(spec.get("seed", 0)))
+	var r: float = H.r
+	var w: Dictionary = L.walls[H.which]
 	wm.set_shader_parameter("built", 1.0)
 	wm.set_shader_parameter("built_r", r)
 	wm.set_shader_parameter("built_m", 1.0 / float(w.metres))
@@ -118,8 +113,7 @@ static func level1_wall(wm: ShaderMaterial, spec: Dictionary) -> void:
 	wm.set_shader_parameter("built_b", Vector4(float(L.foot_h), float(L.foot_scale), float(L.damp), float(L.streaks)))
 	wm.set_shader_parameter("built_plaster", Color(L.plaster_col[0], L.plaster_col[1], L.plaster_col[2]))
 	var t: Color = spec.bare_tint
-	var k := 1.0 + (fposmod(r * 7.0, 1.0) * 2.0 - 1.0) * float(L.house_varies)
-	wm.set_shader_parameter("bare_tint", Color(t.r * k, t.g * k, t.b * k))
+	wm.set_shader_parameter("bare_tint", Color(t.r * H.k, t.g * H.k, t.b * H.k))
 
 
 ## The bare walls going up on a building site: the wall the finished house will have, in the same places.
@@ -137,3 +131,95 @@ static func level1_site(node: Node, origin: String, seed: int, base_y: float, to
 			var src := mi.mesh.surface_get_material(i)
 			if src != null and src.resource_name in ["BldRubble", "BldFieldstone"]:
 				mi.set_surface_override_material(i, wm)
+
+
+## What a house's own seed settles about its walls: which wall it has, its number and how light it is.
+static func level1_house(seed: int) -> Dictionary:
+	level1_ready()
+	var r := float(absi(hash([seed, "wall"])) % 10007) / 10007.0
+	var pick := float(absi(hash([seed, "which"])) % 10007) / 10007.0
+	var which := (level1.walls as Array).size() - 1
+	for i in (level1.walls as Array).size():
+		if pick < float(level1.walls[i].share):
+			which = i
+			break
+		pick -= float(level1.walls[i].share)
+	return {"r": r, "which": which, "k": 1.0 + (fposmod(r * 7.0, 1.0) * 2.0 - 1.0) * float(level1.house_varies)}
+
+
+## H2: worked stone: the wall's own colour, `pale` of the way to pale stone. course: the height of one corner stone (0 = plain trim).
+static func level1_dressed(tint: Color, pale: float, vary: float, warm: float, grime: float, course := 0.0, r := 0.5) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/dressed_stone.gdshader")
+	var L := level1
+	var c := Color(float(L.mean[0]) * tint.r, float(L.mean[1]) * tint.g, float(L.mean[2]) * tint.b)
+	var P: Array = L.trims.pale_col
+	var top := maxf(maxf(tint.r, tint.g), tint.b)                # (the pale stone leans to the island's own colour too)
+	var p := Color(float(P[0]) * tint.r / top, float(P[1]) * tint.g / top, float(P[2]) * tint.b / top)
+	m.set_shader_parameter("col", c.lerp(p, pale))
+	m.set_shader_parameter("vary", vary)
+	m.set_shader_parameter("warm", warm)
+	m.set_shader_parameter("grime", grime)
+	m.set_shader_parameter("course", course)
+	m.set_shader_parameter("house_r", r)
+	m.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
+	m.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+	return m
+
+
+## H2: a Level 1 house's trims, corner stones and foot, put into its materials by slot (and "slot@node" where one part differs).
+static func level1_trims(km: Dictionary, spec: Dictionary, wall: ShaderMaterial) -> void:
+	level1_ready()
+	var L := level1
+	var wealth := str(spec.get("wealth", "middle"))
+	var t: Color = spec.bare_tint
+	var H := level1_house(int(spec.get("seed", 0)))
+	var g := float(L.trims.grime[wealth])
+	var trim := level1_dressed(t, float(L.trims.pale), float(L.trims.vary), float(L.trims.warm), g)
+	for slot in ["Trim", "Stone", "Sill"]:
+		km[slot] = trim
+	var both := []
+	for level in ["ground_h", "upper_h"]:
+		both.append(level1_dressed(t, float(L.corners.pale[wealth]), float(L.corners.vary), float(L.corners.warm), g, Kit.dim(level) / 8.0, H.r))
+	km["Trim@Quoins"] = both
+	if bool(L.foot[wealth]):
+		var foot: ShaderMaterial = wall.duplicate()
+		foot.set_shader_parameter("built_b", Vector4(50.0, float(L.foot_scale) * 1.25, float(L.damp), 0.0))
+		foot.set_shader_parameter("built_grey", float(L.foot.grey))
+		foot.set_shader_parameter("built_moss", float(L.foot.moss))
+		km["Stone@Plinth"] = foot
+
+
+## H2: what is built of a house by its wealth, handed to the kit as if chosen by hand.
+static func level1_spec(spec: Dictionary, base_shows := 0.0) -> void:
+	level1_ready()
+	var wealth := str(spec.get("wealth", "middle"))
+	spec["quoins"] = true
+	spec["plinth"] = bool(level1.foot[wealth]) and base_shows < float(level1.foot.up_to)      # (on a slope the wall itself carries on down)
+	spec["joint_quoins"] = true
+	if not bool(level1.string_course[wealth]):
+		spec["string_course"] = false
+
+
+## H2: the materials of the base under Level 1 houses of one island's stone and one of the walls: the wall's own stone.
+static func level1_base(km: Dictionary, origin: String, which: int) -> Dictionary:
+	level1_ready()
+	var L := level1
+	var t := level1_tint(origin, Origins.tint(origin, 1.0) * float(Lime.cfg.bare_shade))
+	var wm := ShaderMaterial.new()
+	wm.shader = load("res://shaders/plaster.gdshader")
+	for k in [["detail_tex", "plaster_detail.jpg"], ["noise_tex", "noise.png"]]:
+		wm.set_shader_parameter(k[0], load("res://textures/" + k[1]))
+	wm.set_shader_parameter("bare", 1.0)
+	level1_wall(wm, {"seed": 0, "bare_tint": t})
+	wm.set_shader_parameter("bare_tint", t)
+	wm.set_shader_parameter("built_inst", 1.0)
+	var w: Dictionary = L.walls[which]
+	wm.set_shader_parameter("built_m", 1.0 / float(w.metres))
+	wm.set_shader_parameter("brick_tex", load("res://textures/" + str(w.colour)))
+	wm.set_shader_parameter("stone_nrm", load("res://textures/" + str(w.bumps)))
+	var out := km.duplicate()
+	out["Rubble"] = wm
+	out["Stone"] = level1_dressed(t, float(L.trims.pale), float(L.trims.vary), float(L.trims.warm), float(L.trims.grime.middle))
+	out["Rubble@Quoin"] = level1_dressed(t, float(L.corners.pale.middle), float(L.corners.vary), float(L.corners.warm), float(L.trims.grime.middle), 0.34)
+	return out

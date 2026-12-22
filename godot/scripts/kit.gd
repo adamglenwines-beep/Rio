@@ -67,7 +67,10 @@ static func add(parent: Node3D, id: String, node: String, xf: Transform3D, km: D
 	mi.transform = xf
 	for i in m.get_surface_count():
 		var sm := m.surface_get_material(i)
-		if sm and km.has(sm.resource_name):
+		if sm and km.has(sm.resource_name + "@" + node):      # H2: a node with a stone of its own ("Trim@Quoins")
+			var own = km[sm.resource_name + "@" + node]
+			mi.set_surface_override_material(i, own[0 if id.ends_with("ground") else 1] if own is Array else own)
+		elif sm and km.has(sm.resource_name):
 			mi.set_surface_override_material(i, km[sm.resource_name])
 		elif sm is StandardMaterial3D and _packed(sm.resource_name):    # v1.272: textured pack materials (the shrines)
 			PropKit.ready()

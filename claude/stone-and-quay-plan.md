@@ -246,7 +246,7 @@ plot shapes, storeys, costs or rules.
   - *Done when* a row of Level 1 houses at Cala del Ceppo stands beside picture 9 in sun and in shade, from his usual height and
     close up, with one house from each other island to show it has not changed.
 
-- [ ] **H2 · Corners, surrounds and the foot.**
+- [x] **H2 (v1.323) · Corners, surrounds and the foot.**
   - **Corners:** on every Level 1 house, slightly larger stones in the wall's own colour, set in turn left and right. Prosperous
     houses keep clearer dressed corners (picture 10), in worn stone, not white. No sharp seam where two walls meet.
   - **Surrounds, sills, cornices and string courses:** worn stone a little paler than the wall, not cream paint. Leave out the

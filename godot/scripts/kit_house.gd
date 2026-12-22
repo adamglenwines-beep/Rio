@@ -230,7 +230,22 @@ static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial, 
 			if f == floors - 1:
 				nodes.append(cp.cornice[cornice])
 			for nd in nodes:
-				Kit.add(wn, id, nd, xf, km)
+				var part := Kit.add(wn, id, nd, xf, km)
+				if part != null and nd == "Quoins" and spec.get("joint_quoins", false):   # (3 cm proud: its shadow is never seen, and costs a drawing job each)
+					part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+		# H2: corner stones where this front starts against the next house, so there is no sharp seam between the two walls
+		if spec.get("joint_quoins", false) and face != "party" and not piece_at[i] and face_of.call((i - 1 + n) % n) == "party":
+			var ang := corner_angle(pts, i)
+			var th := snap_angle(ang, true)
+			if absf(ang - float(th)) <= float(Kit.rules.house.get("joint_within", 12.0)):
+				var pd := Vector3(a.x - pts[(i - 1 + n) % n].x, 0, a.y - pts[(i - 1 + n) % n].y).normalized()
+				var pb := Basis(dir, UP, nrm).inverse() * Basis(pd, UP, pd.cross(UP))      # the piece belongs to the wall before this one
+				for f in floors:
+					var part := Kit.add(wn, "corner_%d_%s" % [th, "ground" if f == 0 else "upper"], "Quoins",
+						Transform3D(pb, Vector3(0, 0.0 if f == 0 else gh + uh * (f - 1), 0)), km)
+					if part != null:
+						part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	# gutters under the eaves and drainpipes down the corners (kit.json -> rules.fixings.drain)
 	var D: Dictionary = Kit.rules.get("fixings", {}).get("drain", {})

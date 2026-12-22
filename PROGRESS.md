@@ -20,6 +20,7 @@ Brief: `claude/stone-and-quay-plan.md`. One line per chunk here; details per ver
 - **W1, v1.320:** W1 v1.320: open ground walking; 200 walks round 8 stalls, worst 2% over the shortest; 4 of 53 houses lost the well (they used to walk through a wall); 22 rule tests 0 failed; no slower.
 - **W2, v1.321:** a boat ramp joins the piazza or lane behind it with a cobbled way, steps and stone sides; people walk over it; placing one shows whether it will join. Pictures `W2-*.jpg`.
 - **H1, v1.322:** Level 1 houses have real built stone walls with pale joints, honey-coloured on Capraia; other islands keep their colours. Pictures `H1-*.jpg`.
+- **H2, v1.323:** Level 1 houses: the wall's own stone down to the ground, corner stones, worn stone surrounds, a low mossy foot on getting by houses, grass at the wall. Pictures `H2-*.jpg`.
 
 ## v1.312: the finished house pieces taken out again (chat session, 22 Dec 2026)
 - Adam looked at v1.311 and found almost all of it worse than the old pieces. Every file of v1.311 is back as it was in v1.310, and its

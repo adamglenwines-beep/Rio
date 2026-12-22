@@ -455,6 +455,7 @@ func _refresh_rest(t0: int, t1: int) -> void:
 			_draw_plots()
 			_sync_houses()
 			_draw_steps()
+			_draw_house_feet()
 			_draw_dressing(), "houses"],
 		[func():
 			if not _f2_skip("life", _f2_key_life()):
@@ -9962,7 +9963,9 @@ func _foot_y(at: Vector2, face: String, fy: float) -> float:
 ## outward a little towards its foot (a batter), with a stone band along its top where it shows.
 ## A tall base on a lane gets a cellar door; a middling one gets small barred vents.
 ## Numbers: plots.json -> hill.base.
+var _bases_sig := 0
 func _draw_bases() -> void:
+	_bases_sig = _bases_key()
 	var mb := MeshBuilder.new()
 	for c in base_kit.get_children():
 		c.queue_free()
@@ -10086,6 +10089,30 @@ func _draw_bases() -> void:
 	bases_mi.mesh = mb.commit(mats)
 
 
+## H2: which houses stand on a base of their own wall's stone. When that changes (a house is plastered at Level 2, say) the
+## bases are drawn again.
+func _bases_key() -> int:
+	var out := [StoneRun.on("level1")]
+	if out[0] and hill:
+		for h in plots.houses:
+			if not h.has("cottage") and house_bare(h):
+				out.append([h.m, look_stone(h), int(h.get("seed", 0))])
+	return hash(out)
+
+
+## H2: how much of the base under a house shows, at the most, on its open walls.
+func _base_most(h: Dictionary) -> float:
+	var most := 0.0
+	for i in (h.local as Array).size():
+		var w := _wall(h, i)
+		if w.len < 0.3 or w.face == "party":
+			continue
+		for k in 3:
+			var at: Vector2 = (w.p as Vector2).lerp(w.q, k * 0.5)
+			most = maxf(most, float(h.floor_y) - _foot_y(at + (w.out as Vector2) * 0.45, w.face, float(h.floor_y)))
+	return most
+
+
 ## The base under each house as kit pieces (v1.42, tools/kit/hillside.py): runs of battered rubble
 ## that hang from the floor line into the ground, the dressed band along the top where base
 ## shows, corner stones where two open walls meet, and on lanes a cellar door or barred vents.
@@ -10114,16 +10141,30 @@ func _kit_bases() -> void:
 	var km := _kit_km()
 	var many := {}                                      # "piece/node" -> transforms; drawn as one batch each
 	var of_stone := [""]                                # M2: the stone of the house being drawn
+	var own := [Color()]                                # H2: a Level 1 house's own number, floor height and light, for its batch
+	var customs := {}
 	var put := func(piece: String, node: String, xf: Transform3D) -> void:
 		var key := piece + "/" + node + ("/" + str(of_stone[0]) if of_stone[0] != "" else "")
 		if not many.has(key):
 			many[key] = []
 		many[key].append(xf)
+		if str(of_stone[0]).begins_with("L1-"):
+			if not customs.has(key):
+				customs[key] = []
+			customs[key].append(own[0])
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: it brings its own base
 			continue
 		of_stone[0] = look_stone(h)
 		var fy: float = h.floor_y
+		var plain_base := false                              # H2: the wall's own stone carries on down, with no pale band
+		var kmh := km
+		if StoneRun.on("level1") and house_bare(h):
+			var LH := Look.level1_house(int(h.get("seed", 0)))
+			own[0] = Color(LH.r, fy, LH.k)
+			of_stone[0] = "L1-%s-%d" % [look_stone(h), LH.which]
+			plain_base = not bool(Look.level1.base_band)
+			kmh = _stone_km(km, of_stone[0])
 		var cnt: int = (h.local as Array).size()
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(h.seed) * 131 + 17
@@ -10150,6 +10191,7 @@ func _kit_bases() -> void:
 				feet.append(g)
 			shows[i] = [0.0 if party else float(hs[0]), 0.0 if party else float(hs[segs])]
 			# the runs: as many as fit, all stretched alike, like bays
+			var set_in: Vector2 = -(w.out as Vector2) * (top_out + 0.002 if plain_base and not party else 0.0)   # H2: flush with the wall above
 			var n := maxi(1, int(round(float(w.len) / pw)))
 			var sx := float(w.len) / (n * pw)
 			for j in n:
@@ -10160,13 +10202,13 @@ func _kit_bases() -> void:
 					most = maxf(most, hs[k])
 				if most < -0.05 and not party:
 					continue                            # the ground stands above the floor all along here
-				var mid: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((j + 0.5) / n * float(w.len))
-				var xf := Transform3D(Basis(x3 * sx, Vector3.UP, out3), _v3(mid, fy - 0.004))
+				var mid: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ((j + 0.5) / n * float(w.len)) + set_in
+				var xf := Transform3D(Basis(x3 * sx, Vector3.UP, out3), _v3(mid, fy + (0.03 if plain_base else -0.004)))
 				var names: Array = [P.party] if party else (P.lane_runs if lane else P.runs)
 				put.call("base_2400", names[rng.randi() % names.size()], xf)
 				if most > drop - 0.5:                   # a very tall base: a second run below the first
 					put.call("base_2400", names[rng.randi() % names.size()], xf.translated(Vector3(0, -drop, 0) + out3 * (0.0 if party else minf(float(B.batter_max), lean * drop))))
-				if most > float(B.band_from) and not party:
+				if most > float(B.band_from) and not party and not plain_base:
 					put.call("base_2400", P.band, xf)
 			if w.len < 3.0:
 				continue
@@ -10180,10 +10222,10 @@ func _kit_bases() -> void:
 					var ub := (float(kb) + 0.5) / segs * float(w.len)
 					if hb < float(B.back_vent_from) or ub < 0.9 or ub > float(w.len) - 0.9 or ub - last_u < float(B.back_vent_every):
 						continue
-					var ctrb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ub
+					var ctrb: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * ub + set_in
 					var vyb: float = fy - float(B.back_vent_below)
 					var offb: float = top_out + minf(float(B.batter_max), lean * (fy - vyb))
-					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis_b, _v3(ctrb + (w.out as Vector2) * offb, vyb)), km)
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis_b, _v3(ctrb + (w.out as Vector2) * offb, vyb)), kmh)
 					last_u = ub
 				continue
 			# openings in a base that faces a lane: one cellar door where it is tall enough,
@@ -10194,11 +10236,11 @@ func _kit_bases() -> void:
 			while k < segs:
 				var hh: float = minf(hs[k], hs[k + 1])
 				var u := (float(k) + 0.5) / segs * float(w.len)
-				var ctr: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u
+				var ctr: Vector2 = (w.p as Vector2) + (w.dir as Vector2) * u + set_in
 				var gy: float = maxf(feet[k], feet[k + 1])
 				if not door_done and hh >= float(B.door_from) and u > 1.0 and u < float(w.len) - 1.0:
 					var off: float = top_out + minf(float(B.batter_max), lean * (fy - gy))
-					Kit.add(base_kit, "base_door", "Door", Transform3D(basis, _v3(ctr + (w.out as Vector2) * off, gy)), km)
+					Kit.add(base_kit, "base_door", "Door", Transform3D(basis, _v3(ctr + (w.out as Vector2) * off, gy)), kmh)
 					door_done = true
 					_dbg.append("cellar %.0f,%.1f,%.0f,%.0f" % [ctr.x, gy + 1.0, ctr.y, rad_to_deg(atan2(w.out.x, w.out.y))])
 					k += 3
@@ -10206,7 +10248,7 @@ func _kit_bases() -> void:
 				if hh >= float(B.vent_from) and hh < float(B.door_from) and u > 0.8 and u < float(w.len) - 0.8 and rng.randf() < float(B.vent_chance):
 					var vy: float = gy + hh * 0.5 + 0.05
 					var offv: float = top_out + minf(float(B.batter_max), lean * (fy - vy))
-					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis, _v3(ctr + (w.out as Vector2) * offv, vy)), km)
+					Kit.add(base_kit, "base_vent", "Vent", Transform3D(basis, _v3(ctr + (w.out as Vector2) * offv, vy)), kmh)
 					k += 3
 					continue
 				k += 1
@@ -10227,13 +10269,15 @@ func _kit_bases() -> void:
 				var body: Vector2 = pair[2]              # the way the wall runs from the corner
 				var plus := Vector2(x3.x, x3.z).dot(body) > 0.0
 				var node := ("LaneQuoin" if w.face == "lane" else "Quoin") + ("A" if plus else "B")
-				put.call("base_quoins", node, Transform3D(Basis(x3, Vector3.UP, out3), _v3(pair[1], fy - 0.004)))
-	_kit_batches(many, km, base_kit)
+				put.call("base_quoins", node, Transform3D(Basis(x3, Vector3.UP, out3), _v3(pair[1] - ((a.out as Vector2) + b.out) * (top_out + 0.002) * (1.0 if plain_base else 0.0), fy - 0.004)))
+	_kit_batches(many, km, base_kit, customs)
 
 
 ## M2: the hillside materials in the colour of one stone (made once per stone).
 var _stone_kms := {}
 func _stone_km(km: Dictionary, origin: String) -> Dictionary:
+	if not _stone_kms.has(origin) and origin.begins_with("L1-"):   # H2: "L1-<stone>-<which wall>"
+		_stone_kms[origin] = Look.level1_base(km, origin.get_slice("-", 1), int(origin.get_slice("-", 2)))
 	if not _stone_kms.has(origin):
 		var t := Origins.tint(origin, float(Origins.cfg.looks.base_mix))
 		var out := km.duplicate()
@@ -10251,8 +10295,9 @@ func _stone_km(km: Dictionary, origin: String) -> Dictionary:
 
 
 ## Draw many copies of kit pieces, one batch per kind. many: "piece/node" -> [Transform3D].
-func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
+func _kit_batches(many: Dictionary, km_all: Dictionary, parent: Node3D, customs := {}) -> void:
 	for key in many:
+		var km := km_all
 		var piece: String = key.get_slice("/", 0)
 		var node: String = key.get_slice("/", 1)
 		var mesh := Kit.mesh(piece, node)
@@ -10260,17 +10305,20 @@ func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = customs.has(key)
 		mm.mesh = mesh
 		mm.instance_count = many[key].size()
 		for i in many[key].size():
 			mm.set_instance_transform(i, many[key][i])
+			if customs.has(key):
+				mm.set_instance_custom_data(i, customs[key][i])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		var slot := mesh.surface_get_material(0).resource_name if mesh.surface_get_material(0) else ""
 		if key.get_slice_count("/") > 2:                    # M2: this batch is of one stone
 			km = _stone_km(km, key.get_slice("/", 2))
 		if km.has(slot):
-			mmi.material_override = km[slot]
+			mmi.material_override = km[slot + "@Quoin" if piece == "base_quoins" and km.has(slot + "@Quoin") else slot]
 		if mesh.get_surface_count() > 1:                    # more than one material: a copy with ours set on it
 			if not _kit_copies.has(key):
 				var copy: Mesh = mesh.duplicate()
@@ -10282,6 +10330,87 @@ func _kit_batches(many: Dictionary, km: Dictionary, parent: Node3D) -> void:
 			mm.mesh = _kit_copies[key]
 			mmi.material_override = null
 		parent.add_child(mmi)
+
+
+## H2: a thin, uneven line of dirt, weeds and tufts where a Level 1 house stands on open ground. Never before a door, nor on
+## paving, steps or a piazza. Laid again only when a house or a lane's surface changes.
+var house_feet: Node3D
+var _feet_sig := 0
+func _draw_house_feet() -> void:
+	var bare := []
+	var piazzas := []
+	for sv in services:
+		if Towns.has_piazza(str(sv.kind)) and not sv.has("site"):
+			piazzas.append(sv.at)
+	if hill and show_houses and StoneRun.on("level1"):
+		for h in plots.houses:
+			if house_nodes.has(h.key) and not h.has("cottage") and house_bare(h):
+				bare.append(h)
+	var sig := hash([bare.map(func(h): return h.key), _lane_looks, piazzas])
+	if house_feet != null and sig == _feet_sig:
+		return
+	_feet_sig = sig
+	if house_feet != null:
+		house_feet.queue_free()
+	house_feet = Node3D.new()
+	house_feet.name = "HouseFeet"
+	add_child(house_feet)
+	if bare.is_empty():
+		return
+	Look.level1_ready()
+	var G: Dictionary = Look.level1.grass
+	var B: Dictionary = plots.cfg.hill.base
+	var solid := _beside_lanes(false)
+	var foot := LaneStone.Foot.new(func(p: Vector2) -> float: return _ground_y(p))
+	for h in bare:
+		var info: Dictionary = (house_nodes[h.key] as Node).get_meta("info", {})
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([int(h.seed), "grass"])
+		for i in (h.local as Array).size():
+			var w := _wall(h, i)
+			if w.len < 1.0 or w.face == "party":
+				continue
+			var gaps := []                                       # along the wall: where a door is, and its step
+			if i < (info.get("walls", []) as Array).size():
+				for bay in info.walls[i].bays:
+					if bay.ground in ["door", "archdoor"] or int(bay.get("door_floor", 0)) > 0:
+						gaps.append(float(bay.u))
+			var n := maxi(1, ceili(float(w.len) / 0.6))
+			var run := PackedVector2Array()
+			for k in n + 1:
+				var u := float(w.len) * k / n
+				var at: Vector2 = (w.p as Vector2).lerp(w.q, float(k) / n)
+				var show := maxf(0.0, float(h.floor_y) - _ground_y(at + (w.out as Vector2) * 0.45))
+				var lean: float = float(B.batter_lane) if w.face == "lane" else float(B.batter)
+				at += (w.out as Vector2) * minf(float(B.batter_max), lean * show)
+				var ok := rng.randf() > float(G.gaps) and _foot_open(at + (w.out as Vector2) * 0.4, solid, piazzas)
+				for g: float in gaps:
+					ok = ok and absf(u - g) > float(G.door)
+				if ok:
+					run.append(at)
+				if (not ok or k == n) and not run.is_empty():
+					if run.size() > 1:
+						var t := (run[1] - run[0]).normalized()
+						foot.along(run, 1.0 if Vector2(t.y, -t.x).dot(w.out) > 0.0 else -1.0)
+					run = PackedVector2Array()
+	var sw := StoneWall.new(7)
+	foot.commit(house_feet, sw, StoneWall.tint(Origins.colour(Origins.of_island("Capraia"))))
+	sw.commit(house_feet)
+
+
+## Whether the ground here is open earth: no paved lane or apron, no other house, no piazza and no dug yard.
+func _foot_open(p: Vector2, solid: Dictionary, piazzas: Array) -> bool:
+	if cut_at(p) or _paved_beside(solid, p):
+		return false
+	var ns := plots.nearest_sample(p)
+	if ns[0] >= 0 and ns[2] < 4.5 and _lane_looks.has(ns[0]):
+		var L: PackedInt32Array = _lane_looks[ns[0]]
+		if not L.is_empty() and L[mini(ns[1], L.size() - 1)] > 0:
+			return false
+	for z: Vector2 in piazzas:
+		if p.distance_to(z) < 40.0 and p.distance_to(z) <= Towns.rim(z, (p - z).angle()) + 0.4:
+			return false
+	return true
 
 
 ## What shows a plot's use from the lane (v1.29): a striped awning over each shop front and a
@@ -12488,6 +12617,8 @@ func _sync_houses() -> void:
 		if not want.has(key) or not show_houses:
 			house_nodes[key].queue_free()
 			house_nodes.erase(key)
+	if hill and show_houses and _bases_sig != _bases_key():          # H2
+		_draw_bases()
 	if not show_houses:
 		return
 	for key in want:
@@ -12534,6 +12665,7 @@ func _sync_houses() -> void:
 				spec["bare_tint"] = Origins.tint(ls, 1.0) * float(Lime.cfg.bare_shade)
 				if StoneRun.on("level1"):                          # H1: the wall's own colour, apart from the quarry's stone
 					spec["bare_tint"] = Look.level1_tint(ls, spec.bare_tint)
+					Look.level1_spec(spec, _base_most(h) if hill else 0.0)
 		if Uses.cfg.uses[h.use].ground == "workshop":
 			var ww: Dictionary = (h.walls as Dictionary).duplicate(true)
 			var w0: Dictionary = ww.get(0, {})

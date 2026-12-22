@@ -4992,6 +4992,22 @@ With "New time" on:
 - Rules in `scripts/open_ground.gd` and `households.gd`; numbers in `data/open_ground.json`. Off: "Open ground walking"
   (`--oldwalk`). Pictures: `docs/progress/stone-and-quay/W1-…jpg` (ways drawn in pink, old left, new right).
 
+## v1.323 · Level 1 houses: corners, surrounds and the foot
+Stone and quay run, H2. Same houses, same sizes; the stone round the edges.
+- **The flat grey band and the dark base are gone.** On a slope the wall's own stones carry on down into the ground, with no change of colour and no
+  ledge at the floor line. Vents and cellar doors sit in the same stone.
+- **Corner stones on every Level 1 house,** set in turn left and right: nearly the wall's colour on poor and getting by houses, clearly paler and
+  worn on prosperous ones. They also cover the joint where one house in a row meets the next.
+- **Surrounds, sills, cornices and string courses are worn stone** a little paler than the wall (`shaders/dressed_stone.gdshader`), not cream paint.
+  Only prosperous houses have a string course.
+- **The foot:** poor and prosperous walls run straight into the ground; getting by houses on level ground have a low foot of rough greyer
+  stones with a little moss. Where more than 0.6 m of base shows, the foot is left out, as it would hang halfway up the wall (Claude's pick).
+- **Grass and dirt** along the walls, thin and uneven, from the lane walls' set. None within 1.15 m of a door, on paving, or on a piazza.
+- Shutters and doors keep their colours. Numbers in `data/level1_look.json`. Same switch as H1 ("Level 1 stone houses", `--oldlevel1`).
+- Cost: a close view of a row at Cala del Ceppo has about 6% more drawing jobs (the corner stones); the wide view at most 3% more. Frame and redraw
+  times old and new were within the noise in the cloud.
+- Falls short of pictures 10 to 12: ours are sunnier (they follow picture 9, as asked), and the grass at the foot is thinner than in the pictures.
+
 ## v1.322 · Level 1 houses in honey stone
 Stone and quay run, H1. The walls of the bare stone houses; windows, doors, plants and sizes are as they were.
 - **Capraia's Level 1 houses are honey stone** instead of the dark volcanic colour. The house wall has a colour of its own in
