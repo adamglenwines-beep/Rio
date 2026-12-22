@@ -52,7 +52,8 @@ steps, changed house colours, added props and garbled the writing.
   except under Level 1 houses (Part H).** The hold on terrace walls was lifted at 11:30 pm (Part C).
 - **Boats, added 22 Dec, 11:30 pm** (Part M): gozzi tie up **side by side, nose in**. Rules and looks change **together**: where a
   boat ties up is where its catch comes ashore. When a pier is full he likes all three of: the town's other piers, the beach,
-  and neat rows on buoys. The order between them is Claude's pick. **Do not change boat sizes in this run**: he asked about it, and
+  and neat rows on buoys. The order is his too: other piers, then empty
+  beach only, then buoys (M1). **Do not change boat sizes in this run**: he asked about it, and
   Claude's advice was to judge them again once the mooring is tidy.
 - **Level 1 houses, added 22 Dec, 11:30 pm** (Part H): on Capraia their walls become **honey stone**, in place of the dark
   volcanic colour. Other islands keep their own colours. **Shutter and door colours stay as they are in the game today**, trade
@@ -300,9 +301,11 @@ These are Claude's reading of Adam's newest pictures. Try each once, show it, an
     differences. A line from the bow to the deck. Where two piers are close, leave room to row between.
   - **Tartane and leudi:** alongside, towards the deep end, by the water depth rule. They get first claim on deep berths, and gozzi
     take the shallower part.
-  - **When a pier is full** (Claude's pick of the order):
+  - **When a pier is full** (the order is Adam's decision, 22 Dec, 11:35 pm):
     1. any other dock, pier or quay of the town in reach, nearest to the boat's drop-off first;
-    2. gozzi: pulled up in a neat row on a gentle beach, clear of the waves;
+    2. gozzi: pulled up in a neat row on a gentle beach, clear of the waves, **only if there is empty beach** (Adam). Beach built over
+       by a ramp, house, lane, piazza, quay, pier or anything else is not free, nor is an approved plot or the way to a ramp or
+       pier. If something is built there later, those gozzi move on by this same order;
     3. everything else: neat rows on mooring buoys, all swinging the same way, in the calmest deep enough water (`calm.gd`), clear
        of sea lanes, ramps and pier heads. Never a line out to sea.
   - Ramps still hold one boat each. Boats already at a spot keep it until something is built or removed, so they do not shuffle.
