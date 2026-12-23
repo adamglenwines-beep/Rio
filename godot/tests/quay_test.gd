@@ -71,6 +71,7 @@ func _init() -> void:
 	_lines(W)
 	_curves(W)
 	_out(W)
+	_side_by_side()
 	_steps_down()
 	var c := Quay.cost(256.0)
 	ok(int(c.stone) == 26 and int(c.coin) == 77, "price of 256 m2: %s" % str(c))
@@ -238,6 +239,37 @@ func _out(W: Dictionary) -> void:
 	# a straight mole: land near its start, but none behind it
 	var mole := Quay.plan([Vector2(0, 0.3), Vector2(0, -9)], 1.2, shore(0.05))
 	ok(mole.why == str(W.afloat), "one with only water behind it is refused: " + str(mole.why))
+
+
+## A second quay drawn on from the end of one that stands, at an angle to it: no wedge of water between the two.
+func _side_by_side() -> void:
+	var first := PackedVector2Array(Quay.plan([Vector2(0, -2), Vector2(20, -2)], 1.2, shore(0.05)).poly)
+	var stop := func(p: Vector2) -> String: return "quay" if Geometry2D.is_point_in_polygon(p, first) else ""
+	for turn: float in [-50.0, -25.0, 0.0, 25.0]:                 # out from the land more and more, straight on, back towards it
+		for ends in 2:
+			var a := Vector2(20, -2)
+			var b := a + Vector2.from_angle(deg_to_rad(turn)) * 10.0
+			if ends == 1:                                            # the same at its other end, and drawn the other way round
+				a.x = 0.0
+				b.x = 20.0 - b.x
+			for way in 2:
+				var P := Quay.plan([a, b] if way == 0 else [b, a], 1.2, shore(0.05, stop))
+				var what := "%.0f degrees at its %s, drawn %s it" % [turn, "end" if ends == 0 else "beginning", "from" if way == 0 else "towards"]
+				ok(P.why == "", "a quay on from another, %s: %s" % [what, str(P.why)])
+				var poly := PackedVector2Array(P.poly)
+				var both := Geometry2D.merge_polygons(Geometry2D.offset_polygon(first, 0.06, Geometry2D.JOIN_MITER)[0], Geometry2D.offset_polygon(poly, 0.06, Geometry2D.JOIN_MITER)[0])
+				ok(both.size() == 1, "one whole piece with it, nothing open between: " + what)
+				var over := 0.0
+				for q in Geometry2D.intersect_polygons(first, poly):
+					over += size_of(q)
+				ok(over < 0.5, "and not over it (%.2f m2): %s" % [over, what])
+				var bare := 0
+				for k in 8:                                             # along the first one's side, from just behind the sea edge
+					var q := a + Vector2(0.25 if ends == 0 else -0.25, 0.4 + k * 1.2)
+					if q.y > (b.y - a.y) / absf(b.x - a.x) * 0.25 + a.y + 0.1 and not Geometry2D.is_point_in_polygon(q, Geometry2D.offset_polygon(poly, 0.1)[0]):
+						bare += 1
+				ok(bare == 0, "paved right up to its side (%d bare): %s" % [bare, what])
+				ok((P.pts as Array).any(func(q): return q.distance_to(a) < 0.15), "and its edge begins where the other's ends: " + what)
 
 
 ## A lane that ends at the back of a quay, higher than it: steps down on to the paving, easy ones where there is room, steeper and

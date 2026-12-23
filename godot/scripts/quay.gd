@@ -187,11 +187,21 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		else:
 			for i in [0, pts.size() - 1]:                           # nothing beyond its ends
 				bars.append([pts[i], (pts[i] as Vector2) + (askew.get(i, (pts[maxi(i, 1) - 1] as Vector2).direction_to(pts[maxi(i, 1)]).orthogonal() * side) as Vector2) * 25.0])
+	var wedge := [0, 0]                                         # D3: a quay stands right beside this end, but its side runs off at an angle: so many steps of 5 degrees to it
+	if straight_in == Vector2.ZERO:
+		for e in 2:
+			var i := e * (pts.size() - 1)
+			var out := (pts[maxi(i, 1) - 1] as Vector2).direction_to(pts[maxi(i, 1)])
+			var n := out.orthogonal() * side
+			for k in (0 if askew.has(i) else 16):
+				if str(W.stop.call((pts[i] as Vector2) + n.rotated(_to_side(n, out, e) * k) * 1.5)) == "quay":
+					wedge[e] = k
+					break
 	# rays from the edge into the land; where the edge turns away from the land, a fan of them
 	var from := PackedVector2Array()
 	var dirs := PackedVector2Array()
 	var run := PackedFloat32Array()
-	var of := PackedInt32Array()                               # the piece of the edge each starts from (-1 = one of a fan at a corner, -2 = at an end)
+	var of := PackedInt32Array()                               # the piece of the edge each starts from (-1 = one of a fan at a corner, -2 = at an end, -3 = up to a quay beside it)
 	var s := 0.0
 	var round_ := {}                                           # the pieces of curves
 	for e in S:
@@ -209,6 +219,12 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 				dirs.append(n.rotated(n.angle_to(askew[0]) * k / ceilf(absf(n.angle_to(askew[0])) / deg_to_rad(5.0))))
 				run.append(0.0)
 				of.append(-2)
+		if i == 0:
+			for k in range(wedge[0], 0, -1):
+				from.append(a)
+				dirs.append(n.rotated(_to_side(n, a.direction_to(b), 0) * k))
+				run.append(0.0)
+				of.append(-3)
 		for k in cuts + 1:
 			from.append(a.lerp(b, float(k) / cuts))
 			dirs.append(n)
@@ -221,6 +237,12 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 				dirs.append(n.rotated(n.angle_to(askew[i + 1]) * k / ceilf(absf(n.angle_to(askew[i + 1])) / deg_to_rad(5.0))))
 				run.append(s)
 				of.append(-2)
+		if i == pts.size() - 2:
+			for k in range(1, int(wedge[1]) + 1):
+				from.append(b)
+				dirs.append(n.rotated(_to_side(n, a.direction_to(b), 1) * k))
+				run.append(s)
+				of.append(-3)
 		if i < pts.size() - 2:
 			var n2 := ((pts[i + 2] as Vector2) - b).normalized().orthogonal() * side
 			var turn := n.angle_to(n2)
@@ -232,7 +254,7 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 					run.append(s)
 					of.append(-1)
 	var dist := PackedFloat32Array()
-	var shut := PackedByteArray()                              # 1 = this ray ended at one of `bars`
+	var shut := PackedByteArray()                              # 1 = this ray ended at one of `bars`, or at another quay's side
 	var adrift := PackedInt32Array()                           # the rays that ended over water
 	var steep := 0
 	var inland := 0
@@ -244,7 +266,7 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 		if g0 > float(cfg.edge_land):
 			inland += 1
 		var st := str(W.stop.call(from[i] + dirs[i] * 0.05))
-		if st != "" and i > 1 and i < from.size() - 2:
+		if st != "" and i > int(wedge[0]) + 1 and i < from.size() - 2 - int(wedge[1]):
 			R.why = str(T.crosses) % st
 			return R
 		var most := float(cfg.deep_most) if of[i] != -2 else float(cfg.on_land)
@@ -258,7 +280,7 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 			R.why = str(T.out) % int(cfg.out_most)
 			return R
 		dist.append(m[0])
-		shut.append(1 if str(m[3]) == "edge" else 0)
+		shut.append(1 if str(m[3]) in ["edge", "quay"] else 0)
 		if m[1]:                                                   # stopped by the hill: hardly any room, or a cliff
 			var foot := float(W.ground.call(from[i] + dirs[i] * float(m[0])))
 			var over := float(W.ground.call(from[i] + dirs[i] * (float(m[0]) + 2.0)))
@@ -330,6 +352,11 @@ static func plan(raw: Array, deck: float, W: Dictionary, turns = null) -> Dictio
 	elif poly.size() < 4 or float(R.area) < float(cfg.least_m) * float(cfg.thin):
 		R.why = str(T.steep)
 	return R
+
+
+## D3: five degrees, turned from the way in at an end of the edge (n) towards what stands beside that end (end 0 = its beginning).
+static func _to_side(n: Vector2, along: Vector2, end: int) -> float:
+	return signf(n.angle_to(-along if end == 0 else along)) * deg_to_rad(5.0)
 
 
 ## How far the paving goes from a spot on the edge: [metres, was it stopped by rising ground, metres to the land (INF = it met none),

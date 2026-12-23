@@ -243,6 +243,21 @@ func _no_way_on() -> void:
 	f.plots.add_path([Vector2(80, 10), on], false)
 	f.refresh()
 	check(Q.joined(s), "a lane drawn to its edge leads on to it")
+	await _click(Vector2(104, 14))
+	check(str(f.note) == str(Quay.cfg.words.taken), "a new quay does not begin on one that stands")
+	await _look(Vector2(103, 0))
+	for q in [Vector2(102.4, 3.1), Vector2(102, -10)]:             # on along the shore, from close by its end
+		await _click(q)
+	check(Q.pts.size() == 2 and Q.pts[0] == s.pts[0], "a click close by the end of a quay goes on from that very end")
+	await m._in_key(KEY_ENTER)
+	await _frames(6)
+	check(_quays().size() == 2, "a second quay beside the first")
+	if _quays().size() == 2:
+		var p: PackedVector2Array = f.track_way(Vector2(105, 12), _quays()[1].at)
+		var far := 0.0
+		for i in p.size() - 1:
+			far += p[i].distance_to(p[i + 1])
+		check(Q.joined(_quays()[1]) and far < Vector2(105, 12).distance_to(_quays()[1].at) * 1.3, "people walk straight from one to the other")
 
 
 func _pictures() -> void:

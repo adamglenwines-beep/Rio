@@ -20,7 +20,7 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 		var o := (Vector2(t0.y, -t0.x) + Vector2(t1.y, -t1.x)).normalized()
 		out.append(o)
 		g.append(float(ground.call(ring[i] + o * 0.4)))
-	var kind := PackedInt32Array()                             # 0 = the paving meets the ground, 1 = a wall down, 2 = a wall up, 3 = up to a lane or piazza
+	var kind := PackedInt32Array()                             # 0 = the paving meets the ground, 1 = a wall down, 2 = a wall up, 3 = up to a lane or piazza, 5 = another quay
 	for i in n:
 		var j := (i + 1) % n
 		var m := (ring[i] + ring[j]) * 0.5 + (out[i] + out[j]).normalized() * 0.4
@@ -31,6 +31,9 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 		elif gm - y > float(L.wall_from):
 			k = 3 if str(stop.call(m)) in ["lane", "piazza"] else 2
 		var here := (ring[i] + ring[j]) * 0.5
+		var along := (ring[j] - ring[i]).normalized()
+		if str(stop.call(here + Vector2(along.y, -along.x) * 0.3)) == "quay":
+			k = 5                                                # D3: another quay goes on here: its paving meets this one's, with no row of stones between
 		if doors.any(func(e): return (e[0] as Vector2).distance_to(here) < float(e[1])):
 			k = 4                                                # Q2: its way to a lane leaves here: nothing across it
 		kind.append(k)
@@ -75,7 +78,7 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				1:
 					bot.append(maxf(g[at] - 0.35, -float(L.stone_down)))
 					top.append(y)
-				0:
+				0, 5:
 					bot.append(y - 0.3)
 					top.append(y)
 				_:
@@ -93,15 +96,17 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				var ga := float(ground.call(line[q])) - 0.6
 				var gb := float(ground.call(line[q + 1])) - 0.6
 				mb.quad("core", Vector3(a.x, minf(ga, y - 0.2), a.y), Vector3(b.x, minf(gb, y - 0.2), b.y), Vector3(b.x, y - 0.06, b.y), Vector3(a.x, y - 0.06, a.y), Vector3(o.x, 0, o.y), dark)
-		elif k == 0:                                             # flush: a row of edge stones, and the last of the paving lost in the ground
-			sw.caps(line, top, 1.0, tint, float(L.cap_depth) * 0.6)
-			foot.along(line, 1.0)
+		elif k == 0 or k == 5:                                   # flush: a row of edge stones, and the last of the paving lost in the ground
+			if k == 0:
+				sw.caps(line, top, 1.0, tint, float(L.cap_depth) * 0.6)
+				foot.along(line, 1.0)
 			for q in line.size() - 1:
 				var oa: Vector2 = out[(start + i0 + q) % n] * float(L.ragged)
 				var ob: Vector2 = out[(start + i0 + q + 1) % n] * float(L.ragged)
 				var a := line[q]
 				var b := line[q + 1]
-				mb.quad("core", Vector3(a.x, y - 0.05, a.y), Vector3(b.x, y - 0.05, b.y), Vector3(b.x + ob.x, float(ground.call(b + ob)) - 0.06, b.y + ob.y), Vector3(a.x + oa.x, float(ground.call(a + oa)) - 0.06, a.y + oa.y), Vector3.UP, tint * Color(0.85, 0.82, 0.76))
+				var most := INF if k == 0 else y                  # (D3: under another quay's paving it lies flat)
+				mb.quad("core", Vector3(a.x, y - 0.05, a.y), Vector3(b.x, y - 0.05, b.y), Vector3(b.x + ob.x, minf(float(ground.call(b + ob)), most) - 0.06, b.y + ob.y), Vector3(a.x + oa.x, minf(float(ground.call(a + oa)), most) - 0.06, a.y + oa.y), Vector3.UP, tint * Color(0.85, 0.82, 0.76))
 		else:                                                    # it holds the ground, a lane or the piazza back
 			sw.wall(line, bot, top, -1.0, tint, k == 2, 0.0, Callable(), 0.2)
 			if k == 2:
@@ -117,6 +122,8 @@ static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, 
 				if k == 2:                                       # and the bank behind it, over the edge of the cut
 					var a2 := line[q] + o * 0.6
 					var b2 := line[q + 1] + out[(start + i0 + q + 1) % n] * 0.6
+					if str(stop.call(a2)) == "quay" or str(stop.call(b2)) == "quay":
+						continue                                      # (D3: another quay's paving, no bank)
 					mb.quad("core", Vector3(a.x, top[q] - 0.06, a.y), Vector3(b.x, top[q + 1] - 0.06, b.y), Vector3(b2.x, float(ground.call(b2)) - 0.05, b2.y), Vector3(a2.x, float(ground.call(a2)) - 0.05, a2.y), Vector3.UP, tint * Color(0.75, 0.72, 0.64))
 		i0 = i1
 	var core := StandardMaterial3D.new()

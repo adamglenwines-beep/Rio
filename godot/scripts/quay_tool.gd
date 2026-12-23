@@ -220,21 +220,31 @@ func drawing() -> bool:
 	return f.tool == "place" and f.place_kind == "quay"
 
 
+## D3: the pointer's place; close to the end of a quay that stands it is that end, so that the new one goes on from it without a gap.
+func here() -> Vector2:
+	for s in standing():
+		for q: Vector2 in [s.pts[0], s.pts[-1]]:
+			if q.distance_to(f._hover) < float(Quay.cfg.snap) and not pts.has(q):
+				return q
+	return f._hover
+
+
 func click() -> void:
 	if not Quay.on():
 		f.note = str(Quay.cfg.words.off)
 	elif pts.is_empty():
-		var why := not_here(f._hover)
+		var why := not_here(here())
 		if why != "":
 			_say(why)
 		else:
+			var q := here()
 			drop()
-			pts = [f._hover]
+			pts = [q]
 			f.note = str(Quay.cfg.words.next)
-	elif (pts[-1] as Vector2).distance_to(f._hover) < float(Quay.cfg.least_run):
+	elif (pts[-1] as Vector2).distance_to(here()) < float(Quay.cfg.least_run):
 		_say(str(Quay.cfg.words.short) % [int(Quay.cfg.least_m), int(Quay.cfg.least_run)])
 	else:
-		pts.append(f._hover)
+		pts.append(here())
 		bent.append(curved)
 		_look_again()
 		f.note = words(plan)
@@ -245,6 +255,10 @@ func click() -> void:
 ## D3: why a quay may not begin at a spot ("" = it may).
 func not_here(p: Vector2) -> String:
 	var T: Dictionary = Quay.cfg.words
+	if standing().any(func(s): return p == s.pts[0] or p == s.pts[-1]):   # it goes on from the end of another
+		return ""
+	if not at(p).is_empty():
+		return str(T.taken)
 	var h := PlotField.height(p.x, p.y)
 	if h > float(Quay.cfg.edge_land):
 		return str(T.inland)
@@ -395,17 +409,18 @@ func preview(mb: MeshBuilder) -> void:
 	var bad := Color(0.95, 0.2, 0.12, 0.9)
 	if pts.is_empty():
 		if f._hover_ok:
-			var h := PlotField.height(f._hover.x, f._hover.y)
-			mb.box("preview", Vector3(f._hover.x, maxf(h, 0.0) + 0.14, f._hover.y), Vector3(0.9, 0.06, 0.9), Basis(Vector3.UP, PI / 4), ok if not_here(f._hover) == "" else bad)
+			var p := here()
+			mb.box("preview", Vector3(p.x, maxf(PlotField.height(p.x, p.y), 0.0) + 0.14, p.y), Vector3(0.9, 0.06, 0.9), Basis(Vector3.UP, PI / 4), ok if not_here(p) == "" else bad)
 		return
 	var P := plan
-	var on := f._hover_ok and (pts[-1] as Vector2).distance_to(f._hover) > float(Quay.cfg.least_run)
-	var E := edge(f._hover if on else Vector2.INF)
+	var to := here()
+	var on := f._hover_ok and (pts[-1] as Vector2).distance_to(to) > float(Quay.cfg.least_run)
+	var E := edge(to if on else Vector2.INF)
 	var line: Array = E.pts
 	if on:
-		var moved := _hover.distance_to(f._hover) > 0.4
+		var moved := _hover.distance_to(to) > 0.4
 		if _hover_plan.is_empty() or (moved and Time.get_ticks_msec() - _looked >= int(Quay.cfg.curve.look_every)):
-			_hover = f._hover
+			_hover = to
 			_hover_plan = look(line, E.turns)
 			_words = ""
 			_looked = Time.get_ticks_msec()
@@ -529,7 +544,7 @@ func land_y(p: Vector2) -> float:
 	return float(q.y_deck) if not q.is_empty() else PlotField.height_raw(p.x, p.y)
 
 
-## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp", "pts", "ys" (a short lane to walk),
+## How a quay joins what it touches: [{"kind": "steps" / "level" / "stairs" / "pier" / "ramp" / "quay" ..., "pts", "ys" (a short lane to walk),
 ## and for steps "top", "in" (the way down), "y", "low", "n" (steps), "long"}]
 func ways(s: Dictionary) -> Array:
 	var sig := [s.poly, f.plots.lines.size(), f.plots.lane_length(), hash(f.lane_ys), StoneRun.on("walk"), StoneRun.on("stone")]
@@ -552,9 +567,18 @@ func ways(s: Dictionary) -> Array:
 	return kept[key]
 
 
-## D3: can people walk on to it from a lane or a piazza? (Out over the water in front of a row of houses nothing may touch it.)
-func joined(s: Dictionary) -> bool:
-	return not StoneRun.on("walk") or ways(s).any(func(w): return str(w.kind) in ["level", "stairs", "steps", "way"])
+## D3: can people walk on to it from a lane or a piazza, or over another quay that is joined to one? (Out over the water in front of a row
+## of houses nothing may touch it.) seen = the quays already asked.
+func joined(s: Dictionary, seen := []) -> bool:
+	if not StoneRun.on("walk"):
+		return true
+	var W := ways(s)
+	if W.any(func(w): return str(w.kind) in ["level", "stairs", "steps", "way"]):
+		return true
+	for w in W:
+		if str(w.kind) == "quay" and not seen.has(w.of.at) and joined(w.of, seen + [s.at]):
+			return true
+	return false
 
 
 ## A lane that runs close by but does not touch it: the short stone way there, as a boat ramp has one (RampJoin):
@@ -659,6 +683,20 @@ func _find_ways(s: Dictionary) -> Array:
 			var w := _flight(s, T.at, solid)
 			if not w.is_empty():
 				out.append(w)
+	for o in standing():                                        # D3: another quay that it touches, beside it or in front of it: walked straight over
+		if (o.at as Vector2) == (s.at as Vector2) or (o.at as Vector2).distance_to(s.at) > float(o.get("far", 60.0)) + float(s.far) + 1.0:
+			continue
+		var over := []
+		for i in n:
+			var p := (ring[i] + ring[(i + 1) % n]) * 0.5
+			if Quay.away(o.poly, p + outs[i] * 0.6) == 0.0 and Quay.away(s.poly, p - outs[i] * 0.6) == 0.0 and _clear(p, outs[i], 0.9, 0.5, solid):
+				over.append([p, outs[i]])
+		var last := Vector2.INF
+		for k in over.size():                                      # every few metres, and once at least, from the middle on
+			var e: Array = over[(k + over.size() / 2) % over.size()]
+			if (e[0] as Vector2).distance_to(last) >= float(W.every) or is_inf(last.x):
+				last = e[0]
+				out.append({"kind": "quay", "of": o, "top": e[0], "in": -(e[1] as Vector2), "pts": [(e[0] as Vector2) + (e[1] as Vector2) * 0.9, e[0], (e[0] as Vector2) - (e[1] as Vector2) * 0.9], "ys": [y, y, y]})
 	for e in doors(s):                                          # (walked as a lane of its own: _hh_lanes)
 		out.append({"kind": "way", "top": e[0], "in": Vector2.ZERO, "pts": [e[2].line[0], e[0]], "ys": [y, y]})
 	for o in f.services:                                        # what starts from it
