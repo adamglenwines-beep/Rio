@@ -5,9 +5,9 @@
 #   the stories       tools/run/stories.sh    the real game, played with a mouse and keys that a script moves
 # Nothing is built and nothing is published.
 #
-# Where to look: on GitHub a green tick or a red cross stands beside each commit. Click the cross, then "Details": the run's own page
-# ("Summary") names each test that failed and why, and all that the tests printed can be fetched at its foot for a week.
-# "Re-run all jobs" on that page plays it once more.
+# Where to look: on GitHub a green tick or a red cross stands beside each commit. Click the cross, then "Details", then "Summary" at the
+# top left. That page names each test that failed and why, and all that the tests printed can be fetched at its foot for a week.
+# "Re-run all jobs" at its top right plays it once more.
 #
 # No run for a push that changes only notes (.md) or pictures, or only things the tests never see (docs, the scripts that make the
 # models, the old browser game).
