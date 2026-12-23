@@ -12,6 +12,16 @@ static func has(name: String) -> bool:
 	return "--" + name in OS.get_cmdline_user_args()
 
 
+## Part B of the layouts: only these steps of "Tidier rows" on (--steps=ends,corners); without the flag, those the data has on.
+static func row_steps(plots) -> void:
+	if arg("steps") == "":
+		return
+	var rows: Dictionary = plots.cfg.get("rows", {})
+	for k in rows:
+		if rows[k] is Dictionary and (rows[k] as Dictionary).has("on"):
+			rows[k]["on"] = k in arg("steps").split(",")
+
+
 ## Clear the screen of panels and set the hour (the sun then stays there).
 static func prep(m, hour := 13.0) -> void:
 	for n in ["UI"]:

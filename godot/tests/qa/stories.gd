@@ -51,6 +51,7 @@ func run(main) -> void:
 		place_yaw = 60.0
 		place_dist = 85.0
 		shot_days = 6
+		PlotRows.off = "--oldrows" in OS.get_cmdline_user_args() or id in [9, 11]   # (B1: these two are about added pieces, and the tidier rows leave none on their ground)
 		var t0 := Time.get_ticks_msec()
 		await (all[id] as Callable).call()
 		if not loading.is_empty():

@@ -9,7 +9,7 @@
 #   LOGS=<dir> tools/run/tests.sh          keep what every test printed there (otherwise kept only when one fails)
 # A4 (plots, checks and cliffs run, 23 Dec 2026): a test fails when it
 #   - says that a check failed, or a script error is printed;
-#   - crashes, before its end or while it closes (a signal: exit code 134 and the like);
+#   - crashes, before its end or while it closes (a signal: exit code 134 and the like), or is killed from outside (no memory left);
 #   - runs out of time, prints nothing, or never says how many checks passed ("N checks, 0 failed").
 # Ends with 0 when all is well, 1 when a test failed, 2 when the tests could not start.
 # tools/run/tests_check.sh proves that this script notices each of those.
@@ -105,6 +105,8 @@ one() {
 		why+=("$stop")
 	elif [ $rc = 124 ] || { [ $rc = 137 ] && [ $((SECONDS - t0)) -ge $((T * 4)) ]; }; then
 		why+=("OUT OF TIME: still running after $((T * 4)) s")
+	elif [ $rc = 137 ]; then                                          # (not a crash: Godot never stops itself this way)
+		why+=("KILLED FROM OUTSIDE: exit code 137. Most likely the machine had no memory left: run it again")
 	elif [ $rc -gt 128 ]; then
 		local sig=SIG$(kill -l $((rc - 128)) 2>/dev/null)
 		if [ -n "$said" ]; then why+=("CRASHED WHILE CLOSING, after its $checks checks: exit code $rc, $sig")

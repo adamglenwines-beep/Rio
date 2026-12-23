@@ -3,7 +3,9 @@ extends "res://tests/qa/stories.gd"
 ## (added pieces), how many small plots, how many overlaps, and whether the way a lane was drawn matters. No window needed, about a second a layout:
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/layouts.gd
 ## Flags: --layouts=216  --ways (each layout also with every lane drawn from its other end, and with the lanes drawn in the other order)
-##        --kinds=loop,bend (only these)  --each (a line for every layout)  --seed=1
+##        --kinds=loop,bend (only these)  --each (a line for every layout)  --seed=1  --only=12,40 (only these numbers)
+##        --both (B6: each layout with the old rows and with "Tidier rows", taking turns)  --steps=ends,corners (only these steps of them on)
+##        --plans=<file.json> (every plan written down; tools/run/draw_plans.py draws them, old beside new)
 
 const KINDS := ["bend", "spur", "tee", "sharp", "cross", "converge", "loop", "free", "pair", "loop_end", "grid", "wave"]
 
@@ -17,7 +19,10 @@ func run(main) -> void:
 	m.get_viewport().disable_3d = true
 	var n := int(QA.arg("layouts", "216"))
 	var kinds: Array = Array(QA.arg("kinds").split(",")) if QA.arg("kinds") != "" else KINDS
-	var ways: Array = ["as drawn", "other end", "other order"] if QA.has("ways") else ["as drawn"]
+	var ways: Array = ["as drawn", "other end", "other order"] if QA.has("ways") else (["old rows", "tidier rows"] if QA.has("both") else ["as drawn"])
+	var only: Array = Array(QA.arg("only").split(",")) if QA.arg("only") != "" else []
+	var plans := []                                            # for --plans
+	QA.row_steps(f.plots)
 	f.new_game()
 	f.finish_steps()
 	f.after_refresh = Callable()                              # (plants and trees are not looked at here, and take most of the time)
@@ -29,13 +34,18 @@ func run(main) -> void:
 	var apart := {}                                            # difference between the ways -> how many layouts
 	var worst := [0, 0, "", 0]
 	var t0 := Time.get_ticks_msec()
+	var list := _list(n, kinds, rng)
+	n = list.size()
 	for i in n:
-		rng.seed = hash([int(QA.arg("seed", "1")), i])
-		var kind: String = kinds[i % kinds.size()]
-		var lay := _layout(kind, rng)
+		if not only.is_empty() and not str(i) in only and not str(list[i].get("name", "")) in only:
+			continue
+		var lay: Dictionary = list[i] if list[i].has("lanes") else _layout(list[i].kind, rng, i)
+		var kind: String = list[i].kind
 		var got := []
-		for w in ways:
+		for w in (ways if i % 2 == 0 or not QA.has("both") else [ways[1], ways[0]]):
 			var r := _plan(lay, w)
+			if QA.arg("plans") != "":
+				plans.append(_noted(str(list[i].get("name", "%d %s" % [i, kind])), w, lay, r))
 			var s: Dictionary = sum[w]
 			for k in ["houses", "scraps", "small", "over", "over_m2", "ground", "ms"]:
 				s[k] += r[k]
@@ -68,13 +78,35 @@ func run(main) -> void:
 		ds.sort()
 		print("Layouts, the way of drawing changes the count by: %s; by 5 or more in %d of %d; worst %s (layout %d, %s)" % [
 			", ".join(ds.map(func(d): return "%d in %d" % [d, apart[d]])), five, n, str(worst[3]), worst[1], worst[2]])
+	if QA.arg("plans") != "":
+		var out := FileAccess.open(QA.arg("plans"), FileAccess.WRITE)
+		out.store_string(JSON.stringify(plans))
+		out.close()
 	print("Layouts, houses by kind: " + ", ".join(by_kind.keys().map(func(k): return "%s %.1f" % [k, by_kind[k][1] / float(by_kind[k][0])])))
 	print("Layouts: done, %d layouts in %.0f s" % [n, (Time.get_ticks_msec() - t0) / 1000.0])
 	m.get_tree().quit(0)
 
 
+## The layouts to try: made-up ones here; tests/qa/rows.gd has named ones instead.
+func _list(n: int, kinds: Array, _rng: RandomNumberGenerator) -> Array:
+	return range(n).map(func(i): return {"kind": kinds[i % kinds.size()]})
+
+
+## One plan, written down for tools/run/draw_plans.py.
+func _noted(title: String, way: String, lay: Dictionary, r: Dictionary) -> Dictionary:
+	var flat := func(pts) -> Array: return Array(pts).map(func(q): return [snappedf(q.x, 0.01), snappedf(q.y, 0.01)])
+	var plots := []
+	for h in _planned():
+		plots.append({"poly": flat.call(h.poly), "kind": h.kind, "of": false})
+		for x in h.annexes:
+			plots.append({"poly": flat.call(x.poly), "kind": x.kind, "of": true})
+	return {"name": title, "way": way, "lanes": f.plots.lines.map(func(l): return flat.call(l.pts)), "shape": flat.call(lay.shape),
+		"plots": plots, "paved": f.plots.strips.map(func(q): return flat.call(q)), "houses": r.houses, "scraps": r.scraps, "small": r.small, "over": r.over}
+
+
 ## The layout put on the empty island and its shape ticked. Returns what came of it.
 func _plan(lay: Dictionary, way: String) -> Dictionary:
+	PlotRows.off = way == "old rows" or "--oldrows" in OS.get_cmdline_user_args()
 	var lanes: Array = (lay.lanes as Array).duplicate(true)
 	if way == "other end":
 		for l in lanes:
@@ -83,8 +115,8 @@ func _plan(lay: Dictionary, way: String) -> Dictionary:
 		lanes.reverse()
 	f.plots.clear()
 	PlotDraw.reset()
-	for l in lanes:
-		f.plots.add_path(l, false)
+	for k in lanes.size():
+		f.plots.add_path(lanes[k], k in lay.get("closed", []))
 	f.refresh()
 	f.finish_steps()
 	f.set_tool("zone")
@@ -118,7 +150,8 @@ func _measure(ms: float) -> Dictionary:
 
 
 ## One made-up layout: its lanes and the corners of the shape drawn over them, on open ground somewhere on the island.
-func _layout(kind: String, rng: RandomNumberGenerator) -> Dictionary:
+func _layout(kind: String, rng: RandomNumberGenerator, i := 0) -> Dictionary:
+	rng.seed = hash([int(QA.arg("seed", "1")), i])
 	var lanes := []
 	for tries in 4000:
 		var at := Vector2(rng.randf_range(-140, 600), rng.randf_range(-620, 280))   # (the island lies in this square)
