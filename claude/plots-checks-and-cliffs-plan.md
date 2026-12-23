@@ -256,7 +256,7 @@ Each on its own. Skip one after two tries.
   simple shape is enough.
 - [ ] **E3 · Boats pass through each other less.** About ten moments a day over all boats now. Try leaving and arriving times and slightly
   different ways first. No change to the catch or to trip rules.
-- [ ] **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
+- [x] (nothing to mend: its walk really is 0.1 too long) **E4 · The house that loses its water.** With "Open ground walking" on, 1 of 53 houses in the late save is too far from water. Find out
   why. If the way there is wrong, mend it. If the walk really is too long, leave it and say so.
 
 ## Part F: the inside of the code
