@@ -9,6 +9,31 @@
   "trades": ["woodcutter", "quarry", "winemaker", "fibre_gatherer", "lemon_grower"]
  },
  "keep_plain": 2,
+ "drawn": {
+  "about": "C1 (v1.347): the way Adam plays, and since v1.347 the way --freshstart plays: plots are drawn with the Plots tool, with real clicks (scripts/fresh_plots.gd). A brush step, and a lane with brush_side, then means: draw shapes along the lanes of that town, on free ground nearest its well first, until the town has `free` free places (approved homes nobody lives in yet). The spots of the step (pts, brush_side) are the old way's only (--freshold). `free` of each step = the free places the old way had after the same step, so both towns grow at the same pace. Below, in metres unless it says otherwise. along_each = a shape follows the lane for so many metres for each house he still wants, but at least along_some and at most along_most (a shape over the lane has two sides, so half of it); a rest of free ground shorter than along_least goes with the shape beside it, and no shape is shorter than that. deep = how far back it goes from the lane's edge; the next number is tried where the back would cross itself, on the inside of a sharp bend. look_out = the ground beside a lane counts as free when it is free at each of these distances from the lane's edge; dry_m = and at least so high above the sea. over_lane_every = every so many shapes one goes over the lane and takes the ground on both its sides, where both are free (the tool cuts it in two); the others keep to one side. back_every, back_off = the back of a shape has a corner more, at most one every back_every, where the lane bends more than back_off away from a straight line. look_from = how high the camera looks down from; when a click does not reach the ground he starts again from the next height. shapes_most = the most shapes in one go. empty_most = when so many shapes one after another get no house, though the ground is free and neither too steep nor too far from water, the game is broken. shared_most = square metres: at the end two houses that share more ground than this are a fault, and so is one that no longer stands where it was planned. button_frames = how many pictures long he waits for a round button to come and take clicks. more = when a town has fewer than `below` free places, he draws until it has `free`, at most every `every` days and while it has fewer than homes_most houses: when the next step waits there, for a reason with one of the words of `when` in it, and in a town founded later as soon as more people would come (the plan has plot steps for the first town and only a lane for the others).",
+  "along_each": 7,
+  "along_some": 14,
+  "along_most": 34,
+  "along_least": 9,
+  "deep": [13, 10, 8],
+  "look_out": [1.0, 3.0, 5.5],
+  "dry_m": 0.6,
+  "over_lane_every": 3,
+  "back_every": 6,
+  "back_off": 1.0,
+  "look_from": [75, 95, 60],
+  "shapes_most": 6,
+  "empty_most": 3,
+  "shared_most": 0.5,
+  "button_frames": 240,
+  "more": {
+   "when": ["families", "plain home", "settlers"],
+   "below": 2,
+   "free": 5,
+   "every": 3,
+   "homes_most": 60
+  }
+ },
  "marks": {
   "level3": "a house at level 3",
   "town_level": "the town raised a level",
@@ -78,6 +103,7 @@
   },
   {
    "do": "brush",
+   "free": 6,
    "pts": [
     [
      74.0,
@@ -142,6 +168,7 @@
   },
   {
    "do": "brush",
+   "free": 7,
    "pts": [
     [
      85.4,
@@ -246,6 +273,7 @@
   },
   {
    "do": "brush",
+   "free": 8,
    "pts": [
     [
      88.1,
@@ -339,6 +367,7 @@
   },
   {
    "do": "brush",
+   "free": 6,
    "pts": [
     [
      87.1,
@@ -451,6 +480,7 @@
   },
   {
    "do": "brush",
+   "free": 8,
    "pts": [
     [
      85.5,
@@ -641,6 +671,7 @@
   },
   {
    "do": "lane",
+   "free": 8,
    "town": 0,
    "pts": [
     [
@@ -738,6 +769,7 @@
   },
   {
    "do": "lane",
+   "free": 6,
    "town": 1,
    "island": "giannutri",
    "pts": [

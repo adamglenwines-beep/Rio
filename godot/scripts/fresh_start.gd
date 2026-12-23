@@ -9,12 +9,52 @@ extends RefCounted
 ## It is the yardstick for the depth run: every chunk that adds a step to the game adds it to
 ## the plan, and a chunk that breaks this game is not finished.
 ##
-## Run: godot --headless --path godot -- --play --freshstart        (prints, then quits)
-##      add --freshdays=N to stop after N days (for pictures), --freshquiet for marks only.
+## C1 (v1.347): it plays the way Adam plays. Plots are drawn: every plot of the town comes from a shape clicked on the ground with the
+## Plots tool, ticked, and approved with the hammer, all with the real mouse and keys (scripts/fresh_plots.gd). Nothing else gives a plot,
+## so when that tool breaks this game stops and says at which step. Clicks need a window. The old way (plots suggested along every road,
+## approved with the brush) is kept behind --freshold and needs none.
+##
+## Run: tools/run/fresh_start.sh         (his way; --old: the old way), or
+##      godot --path godot -- --play --freshstart                          (prints, then quits)
+##      godot --headless --path godot -- --play --freshstart --freshold    (the old way)
+##      add --freshdays=N to stop after N days (for pictures), --freshquiet for marks only; his way also --freshsay for a line about every
+##      shape, and --freshlook to see him at it (slower: the 3D picture is off otherwise).
+
+const Hand := preload("res://scripts/fresh_plots.gd")
+
+## C1: checks and pictures that go with --freshstart and were written for the town of the old way: they look for suggested plots and for
+## houses at places they know, and many run without a window. With one of these the old way is played (his_way below).
+const OLD_TOWN := ["--annextest", "--aprontest", "--arrowshots", "--b5test", "--backlanetest", "--barpeek", "--bartest", "--bartime", "--berthtest",
+	"--blocktest", "--boatyardplace", "--brushtest", "--buildbartest", "--buildclick", "--carrycheck", "--carryordertest", "--cartroadtest", "--changeovertest",
+	"--cisterntest", "--clicktest", "--cornercheck", "--cornertest", "--cottagetest", "--directtest", "--dockhouserules", "--dockhousetest", "--entrancetest",
+	"--f1test", "--f2test", "--f3test", "--f4night", "--f4test", "--facetest", "--fixedtest", "--floatcheck", "--foodpicktest", "--foundclick", "--freezetest",
+	"--gathertest", "--ghosttest", "--gorgonatest", "--gozzotest", "--hilllane", "--housecard", "--hullshow", "--isleclick", "--k1test", "--l2check",
+	"--l3test", "--l4test", "--l5test", "--l6test", "--laddertest", "--landroadtest", "--layersclick", "--layertest", "--leveltest", "--markettest",
+	"--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test", "--oldroutetest", "--ostest", "--osteria", "--p1test", "--pavingtest",
+	"--piazzaall", "--piazzaplots", "--piazzashots", "--piazzettatest", "--pierrules", "--piertest", "--plotdump", "--plotedittest", "--propcheck",
+	"--pzleveltest", "--pzmarkettest", "--ramptest", "--roundtest", "--savetest", "--secondwellonly", "--secondwelltest", "--slopetest", "--smallstabletest",
+	"--smokeburn", "--smokecheck", "--storeclick", "--switchtest", "--tartanashow", "--trackfacts", "--tracktest", "--u1test", "--u2test", "--w1test",
+	"--waterlinetest", "--wellclick", "--whyno"]
+## The flags among those, and others, that have more to do when the scripted game is over: the game stays open for them (they quit themselves).
+const GOES_ON := ["--annextest", "--aprontest", "--arrowshots", "--b5test", "--backlanetest", "--barpeek", "--bartest", "--berthtest", "--blocktest",
+	"--buildbartest", "--buildclick", "--carrycheck", "--carryordertest", "--cartroadtest", "--changeovertest", "--cisterntest", "--cornercheck",
+	"--cornertest", "--cottagetest", "--directtest", "--dockhousetest", "--entrancetest", "--f1test", "--f2test", "--f3test", "--f4night", "--f4test",
+	"--facetest", "--fixedtest", "--floatcheck", "--foodpicktest", "--foundclick", "--freezetest", "--gathertest", "--ghosttest", "--gorgonatest",
+	"--gozzotest", "--hilllane", "--housecard", "--hullshow", "--isleclick", "--l2check", "--l3test", "--l4test", "--l5test", "--l6test", "--laddertest",
+	"--landroadtest", "--layersclick", "--leveltest", "--markettest", "--mooredcheck", "--moverscheck", "--mulelocktest", "--o1pc", "--o1test",
+	"--osteria", "--p1test", "--pavingtest", "--pdsave", "--piazzaall", "--piazzaplots", "--piazzashots", "--piazzettatest", "--piertest", "--plotdump",
+	"--plotedittest", "--propcheck", "--pzleveltest", "--pzmarkettest", "--ramptest", "--roundtest", "--savetest", "--secondwellonly", "--secondwelltest",
+	"--shots", "--slopetest", "--smallstabletest", "--smokeburn", "--smokecheck", "--storeclick", "--switchtest", "--tartanashow", "--tracktest", "--u1test",
+	"--u2test", "--w1test", "--waterlinetest", "--wellclick", "--whyno"]
 
 static var cfg := {}
 
 var field: PlotField
+var main: Node = null             # C1: main.gd, for the real mouse and keys (his way only)
+var drawn := false                # C1: his way: plots are drawn with the Plots tool
+var hand = null                   # C1: what draws them (fresh_plots.gd)
+var _more_day := {}               # C1: town id -> the day he last drew more shapes because that town had no room
+var _no_ground := ""              # C1: why the last shapes did not give the free places he wanted
 var day := 0
 var step_i := 0
 var towns := [0]                  # the script's towns in the order it founded them -> town id
@@ -36,6 +76,85 @@ var _courses := []                # K2: courses of boats that have landed (the f
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/fresh_start.json"))
+
+
+## C1: a flag of a list that is among the game's flags ("" = none; "--shots" is also "--shots=<folder>").
+static func _one_of(flags: Array, args: Array) -> String:
+	for a in args:
+		if flags.has(str(a).get_slice("=", 0)):
+			return str(a).get_slice("=", 0)
+	return ""
+
+
+## C1: why this run plays the scripted game the old way ("" = it does not: it plays Adam's way).
+static func old_why(args: Array) -> String:
+	if args.has("--freshold"):
+		return "--freshold asks for it"
+	if args.has("--noplotdraw"):
+		return "--noplotdraw switches Draw plots off"
+	var a := _one_of(OLD_TOWN, args)
+	return "" if a == "" else "%s was written for that town" % a
+
+
+## C1: does this run play the scripted game Adam's way?
+static func his_way(args: Array) -> bool:
+	return args.has("--freshstart") and old_why(args) == ""
+
+
+## Does a flag of this run have more to do when the scripted game is over? (else the game quits)
+static func goes_on(args: Array) -> bool:
+	return _one_of(GOES_ON, args) != ""
+
+
+## C1: what the Plots tool did not do, at which step of the plan ("" = nothing is broken).
+func broken() -> String:
+	if hand == null or str(hand.broke) == "":
+		return ""
+	return "at %s, day %d: %s" % [_step_words(), day, str(hand.broke)]
+
+
+func _step_words() -> String:
+	if step_i >= (cfg.plan as Array).size():
+		return "the end of the plan"
+	return "step %d of %d (%s)" % [step_i + 1, (cfg.plan as Array).size(), str(cfg.plan[step_i].get("say", " ".join(PackedStringArray([str(cfg.plan[step_i].do), str(cfg.plan[step_i].get("kind", cfg.plan[step_i].get("trade", "")))])))).strip_edges()]
+
+
+## C1: his way of approving plots: shapes drawn along the town's lanes until it has `free` free places, or no ground is left beside them (then the
+## game goes on with what it has). Returns what the Plots tool did not do that it must ("" = nothing).
+func _draw(tid: int, free: int, about := "") -> String:
+	var shapes: int = hand.shapes
+	var homes: int = hand.homes
+	var why: String = await hand.draw(tid, free)
+	if broken() != "":
+		return str(hand.broke)
+	_no_ground = why
+	var n: int = hand.homes - homes
+	if hand.shapes > shapes:
+		field.refresh(false)
+		_say("%d shape%s drawn%s: %d house%s planned and approved with the hammer; %d free places in %s%s" % [hand.shapes - shapes, "" if hand.shapes - shapes == 1 else "s", about, n, "" if n == 1 else "s", hand.room(tid), str(Towns.book(tid).name), "" if why == "" else " (%s)" % why])
+	return ""
+
+
+## C1: a town with hardly a free place left gets more shapes, where there is ground: when the next step waits for families or a plain home
+## there, and a town founded later as soon as more people would come (the plan has plot steps for the first town, and only a lane for the others).
+func _more_room() -> void:
+	var M: Dictionary = cfg.drawn.more
+	var waits := -1
+	if step_i < (cfg.plan as Array).size() and (M.when as Array).any(func(w): return blocked.contains(str(w))):
+		waits = _tid(cfg.plan[step_i])
+	for i in towns.size():
+		var tid := int(towns[i])
+		if not bool(Towns.book(tid).founded) or hand.room(tid) >= int(M.below) or day - int(_more_day.get(tid, -99)) < int(M.every):
+			continue
+		var come: bool = i > 0 and Approval.rate(Play.families(tid), float(field.approval_by.get(tid, {}).get("score", 0))) > 0.0
+		if tid != waits and not come:
+			continue
+		if field.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == tid).size() >= int(M.homes_most):
+			continue
+		_more_day[tid] = day
+		await _draw(tid, int(M.free), " because %s" % ("the next step waits" if tid == waits else "the town is full"))
+		if broken() != "":
+			return
 
 
 func _v(q: Array, isle := "") -> Vector2:
@@ -174,12 +293,18 @@ func _do(s: Dictionary) -> String:
 				lane.append(field.services[-1].at as Vector2)
 			field.plots.add_path(lane, false)
 			field.refresh()
+			if s.has("brush_side") and drawn:                   # C1: his way: a shape or more along the new lane
+				_say("a lane is drawn")
+				await _draw(tid, int(s.free), " along it")
+				return str(hand.broke)
 			if s.has("brush_side"):
 				_brush_lane(lane, float(s.brush_side), float(s.get("brush_step", 4.0)))
 				field.refresh(false)
 			_say("a lane is drawn%s" % (" and the plots along it approved" if s.has("brush_side") else ""))
 			return ""
 		"brush":
+			if drawn:                                         # C1: his way: shapes along the lanes, nearest the well first (the spots of the step are the old way's)
+				return await _draw(tid, int(s.free))
 			field._hover_ok = true
 			for q in s.pts:
 				field._hover = _v(q, str(s.get("island", "")))
@@ -547,7 +672,7 @@ func _ahead(plan: Array) -> void:
 			continue
 		if not str(s.do) in ["function", "brush", "place", "export", "perk"]:
 			break
-		if str(s.do) in ["function", "brush"] and _do(s) == "":
+		if str(s.do) in ["function", "brush"] and await _do(s) == "":
 			s["_done"] = true
 			last_done_day = day
 
@@ -604,6 +729,17 @@ func run(f: PlotField, days_most := -1) -> bool:
 	ready()
 	field = f
 	Play.ready()
+	if drawn:                                                 # C1 (v1.347): Adam's way
+		hand = Hand.new()
+		hand.m = main
+		hand.f = field
+		hand.cfg = cfg.drawn
+		hand.say = OS.get_cmdline_user_args().has("--freshsay")
+		if DisplayServer.get_name() == "headless":
+			hand.broke = "there is no window to click in. Run tools/run/fresh_start.sh, or add --freshold for the old way, which needs none"
+			return _broke()
+		field.get_viewport().disable_3d = not OS.get_cmdline_user_args().has("--freshlook")   # the picture is not needed for the clicks, and is most of the time without a good graphics card
+		Engine.time_scale = 0.0                               # the clock stands still while he clicks: the days go by below, so the same clicks give the same game on a slow computer and on a fast one
 	var plan: Array = cfg.plan
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var ticks := int(cfg.ticks_per_day)
@@ -611,23 +747,34 @@ func run(f: PlotField, days_most := -1) -> bool:
 	var t0 := Time.get_ticks_msec()
 	field.new_game()
 	print("Fresh start: a new game on %s. Purse %d, nothing else. The script never adds coin, stone, wood or families." % [PlotField.land, Coin.purse])
+	if drawn:
+		print("Fresh start: played the way Adam does: every plot is drawn with the Plots tool, ticked, and approved with the hammer, with real clicks. Draw plots is %s, suggested plots: %s" % ["on" if PlotDraw.on() else "OFF", "only when asked for" if Suggest.asked() else "ALONG EVERY ROAD"])
+	elif OS.get_cmdline_user_args().has("--freshstart") and not OS.get_cmdline_user_args().has("--freshold"):   # (--freshold prints just what it always did)
+		print("Fresh start: played the old way (plots suggested along every road, approved with the brush): %s" % old_why(OS.get_cmdline_user_args()))
 	var after := 0
 	while day < most:
 		day += 1
 		_did = []
 		# the player's turn: as many steps of the plan, in order, as can be done today
 		while step_i < plan.size():
-			var why := _do(plan[step_i])
+			var why: String = await _do(plan[step_i])
+			if broken() != "":
+				return _broke()
 			if why != "":
 				if why != blocked and not quiet:
 					print("Fresh start: day %d: (next: %s -> %s)" % [day, str(plan[step_i].get("say", plan[step_i].do)), why])
 				blocked = why
-				_ahead(plan)
+				await _ahead(plan)
 				break
 			blocked = ""
 			step_i += 1
 			last_done_day = day
 		_reflex()
+		if drawn:                                               # C1
+			await _more_room()
+			if broken() != "":
+				return _broke()
+			await field.get_tree().process_frame                  # (the window stays alive)
 		if day == most and "--freshturn" in OS.get_cmdline_user_args():   # v1.141: stop after the player's turn (a boat just sent is still at sea)
 			break
 		# the game's own clock, one day
@@ -673,9 +820,31 @@ func run(f: PlotField, days_most := -1) -> bool:
 			if after > int(cfg.coin.days_after):
 				break
 		elif day - last_done_day > int(cfg.stuck_days):
-			print("Fresh start: STUCK for %d days at step %d (%s): %s" % [int(cfg.stuck_days), step_i, str(plan[step_i].get("say", plan[step_i].do)), blocked])
+			print("Fresh start: STUCK for %d days at step %d (%s): %s" % [int(cfg.stuck_days), step_i, str(plan[step_i].get("say", plan[step_i].do)), blocked + ("" if _no_ground == "" else "; plots: " + _no_ground)])
 			break
+	_over()
 	return _report(Time.get_ticks_msec() - t0, step_i >= plan.size())
+
+
+## C1: the clock and the picture as they were.
+func _over() -> void:
+	if drawn:
+		Engine.time_scale = 1.0
+		var args := OS.get_cmdline_user_args()
+		field.get_viewport().disable_3d = not goes_on(args) or _one_of(["--pdsave"], args) != ""   # (a game that saves or closes now needs no picture)
+
+
+## C1: the Plots tool did not do what it must: the game stops here, for with a town of drawn plots nothing after this can be trusted.
+func _broke() -> bool:
+	_over()
+	print("Fresh start: ---- report ----")
+	_drawn_words()
+	print("Fresh start: FAIL %s" % broken())
+	return false
+
+
+func _drawn_words() -> void:
+	print("Fresh start: plots drawn: %d shapes with %d clicks on the ground (%.0f s); %d houses approved with the hammer; %d shapes got no house%s" % [hand.shapes, hand.clicks, hand.ms / 1000.0, hand.homes, hand.empty, "" if str(hand.said) == "" else " (the last: %s)" % str(hand.said)])
 
 
 func _report(ms: int, plan_done: bool) -> bool:
@@ -905,8 +1074,15 @@ func _report(ms: int, plan_done: bool) -> bool:
 	else:
 		print("Fresh start: production records are switched off")
 	print("Fresh start: top-ups by the script: 0 (it has no way to add any)")
-	print("Fresh start: %s" % ("PASS" if ok and coin_ok else "FAIL (%s)" % ("coin piles up" if ok else "not everything was reached, or the records do not add up")))
+	var all := JSON.stringify({"marks": marks, "curve": curve, "records": rec})
+	var wrong := ""
+	if drawn:                                                 # C1
+		_drawn_words()
+		wrong = hand.stand()
+		print("Fresh start: the %d houses approved stand where they were planned, each on ground of its own: %s" % [hand.approved.size(), "yes" if wrong == "" else "NO, " + wrong])
+		print("Fresh start: to compare two runs: every day's coin, goods, families and levels, in one word: %s; where the houses stand: %s" % [all.md5_text(), hand.places()])
+	print("Fresh start: %s" % ("PASS" if ok and coin_ok and wrong == "" else "FAIL (%s)" % (wrong if wrong != "" else "coin piles up" if ok else "not everything was reached, or the records do not add up")))
 	var out := FileAccess.open("user://fresh_start_curve.json", FileAccess.WRITE)
 	if out:
-		out.store_string(JSON.stringify({"marks": marks, "curve": curve, "records": rec}))
-	return ok and coin_ok
+		out.store_string(all)
+	return ok and coin_ok and wrong == ""

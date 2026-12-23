@@ -326,11 +326,12 @@ func _ready() -> void:
 		LiveFish.cfg.on = true
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
-	if not p1_args.is_empty() and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
+	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.347): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
+	if not p1_args.is_empty() and not his_way and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
 		Suggest.mode = "every"
-	if not p1_args.is_empty() and not p1_args.has("--plotdraw") and not Engine.has_meta("pd_mode_set"):   # plot drawing: scripted games and tests keep the old plots unless they ask (once: a load keeps the save's setting)
+	if not p1_args.is_empty() and not his_way and not p1_args.has("--plotdraw") and not Engine.has_meta("pd_mode_set"):   # plot drawing: scripted games and tests keep the old plots unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("pd_mode_set", true)
 		PlotDraw.ready()
 		PlotDraw.mode = "off"
@@ -652,12 +653,17 @@ func _ready() -> void:
 		if arg == "--freshstart" and field and _save_test_before == "" and _pe_before == "" and _wl_before == "" and _ct_before == "" and not Engine.has_meta("co_before") and _level_before == "" and _fixed_before.is_empty() and _sw_count == 0 and not Engine.has_meta("p1_before") and not Engine.has_meta("l4_before") and not Engine.has_meta("u1_before") and not Engine.has_meta("l2_before") and not Engine.has_meta("l3_x") and not Engine.has_meta("w1_before") and not Engine.has_meta("l5_x") and not Engine.has_meta("u2_x") and not Engine.has_meta("l6_pass") and not Engine.has_meta("pd_before"):                 # K1: the fresh-start game, no top-ups (data/fresh_start.json)
 			var fs := FreshStart.new()
 			fs.quiet = OS.get_cmdline_user_args().has("--freshquiet")
+			fs.drawn = his_way                                   # C1 (v1.347): the plots are drawn with the Plots tool, with real clicks
+			fs.main = self
 			var fdays := -1
 			for a2 in OS.get_cmdline_user_args():
 				if a2.begins_with("--freshdays="):
 					fdays = int(a2.trim_prefix("--freshdays="))
-			fs.run(field, fdays)
-			if not "--shots" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--savetest") and not OS.get_cmdline_user_args().has("--cornertest") and not OS.get_cmdline_user_args().has("--foodpicktest") and not OS.get_cmdline_user_args().has("--buildbartest") and not OS.get_cmdline_user_args().has("--buildclick") and not OS.get_cmdline_user_args().has("--cisterntest") and not OS.get_cmdline_user_args().has("--cottagetest") and not OS.get_cmdline_user_args().has("--f4test") and not OS.get_cmdline_user_args().has("--o1test") and not OS.get_cmdline_user_args().has("--freezetest") and not OS.get_cmdline_user_args().has("--o1pc") and not OS.get_cmdline_user_args().has("--f4night") and not OS.get_cmdline_user_args().has("--f3test") and not OS.get_cmdline_user_args().has("--f2test") and not OS.get_cmdline_user_args().has("--f1test") and not OS.get_cmdline_user_args().has("--gorgonatest") and not OS.get_cmdline_user_args().has("--dockhousetest") and not OS.get_cmdline_user_args().has("--bartest") and not OS.get_cmdline_user_args().has("--plotedittest") and not OS.get_cmdline_user_args().has("--smallstabletest") and not OS.get_cmdline_user_args().has("--waterlinetest") and not OS.get_cmdline_user_args().has("--tracktest") and not " ".join(OS.get_cmdline_user_args()).contains("--arrowshots") and not OS.get_cmdline_user_args().has("--p1test") and not OS.get_cmdline_user_args().has("--l4test") and not OS.get_cmdline_user_args().has("--u1test") and not OS.get_cmdline_user_args().has("--l2check") and not OS.get_cmdline_user_args().has("--l3test") and not OS.get_cmdline_user_args().has("--w1test") and not OS.get_cmdline_user_args().has("--l5test") and not OS.get_cmdline_user_args().has("--gathertest") and not OS.get_cmdline_user_args().has("--u2test") and not " ".join(OS.get_cmdline_user_args()).contains("--l6test") and not OS.get_cmdline_user_args().has("--barpeek") and not OS.get_cmdline_user_args().has("--fixedtest") and not OS.get_cmdline_user_args().has("--annextest") and not OS.get_cmdline_user_args().has("--markettest") and not OS.get_cmdline_user_args().has("--piazzettatest") and not OS.get_cmdline_user_args().has("--gozzotest") and not OS.get_cmdline_user_args().has("--pzmarkettest") and not OS.get_cmdline_user_args().has("--mulelocktest") and not OS.get_cmdline_user_args().has("--b5test") and not OS.get_cmdline_user_args().has("--piertest") and not OS.get_cmdline_user_args().has("--berthtest") and not OS.get_cmdline_user_args().has("--carryordertest") and not OS.get_cmdline_user_args().has("--cartroadtest") and not OS.get_cmdline_user_args().has("--changeovertest") and not OS.get_cmdline_user_args().has("--landroadtest") and not OS.get_cmdline_user_args().has("--smokecheck") and not OS.get_cmdline_user_args().has("--smokeburn") and not OS.get_cmdline_user_args().has("--secondwelltest") and not "--secondwellonly" in " ".join(OS.get_cmdline_user_args()) and not OS.get_cmdline_user_args().has("--pzleveltest") and not OS.get_cmdline_user_args().has("--backlanetest") and not OS.get_cmdline_user_args().has("--directtest") and not OS.get_cmdline_user_args().has("--ramptest") and not OS.get_cmdline_user_args().has("--facetest") and not OS.get_cmdline_user_args().has("--aprontest") and not OS.get_cmdline_user_args().has("--blocktest") and not OS.get_cmdline_user_args().has("--roundtest") and not OS.get_cmdline_user_args().has("--pavingtest") and not OS.get_cmdline_user_args().has("--leveltest") and not OS.get_cmdline_user_args().has("--ghosttest") and not OS.get_cmdline_user_args().has("--whyno") and not OS.get_cmdline_user_args().has("--floatcheck") and not OS.get_cmdline_user_args().has("--slopetest") and not OS.get_cmdline_user_args().has("--isleclick") and not OS.get_cmdline_user_args().has("--switchtest") and not OS.get_cmdline_user_args().has("--moverscheck") and not OS.get_cmdline_user_args().has("--laddertest") and not OS.get_cmdline_user_args().has("--wellclick") and not OS.get_cmdline_user_args().has("--mooredcheck") and not OS.get_cmdline_user_args().has("--foundclick") and not OS.get_cmdline_user_args().has("--layersclick") and not OS.get_cmdline_user_args().has("--propcheck") and not " ".join(OS.get_cmdline_user_args()).contains("--housecard") and not OS.get_cmdline_user_args().has("--storeclick") and not OS.get_cmdline_user_args().has("--carrycheck") and not OS.get_cmdline_user_args().has("--cornercheck") and not " ".join(OS.get_cmdline_user_args()).contains("--hullshow") and not " ".join(OS.get_cmdline_user_args()).contains("--plotdump") and not " ".join(OS.get_cmdline_user_args()).contains("--hilllane") and not OS.get_cmdline_user_args().has("--piazzaplots") and not " ".join(OS.get_cmdline_user_args()).contains("--drawtest") and not " ".join(OS.get_cmdline_user_args()).contains("--pdsave") and not " ".join(OS.get_cmdline_user_args()).contains("--osteria=") and not " ".join(OS.get_cmdline_user_args()).contains("--entrancetest") and not " ".join(OS.get_cmdline_user_args()).contains("--tartanashow") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzashots") and not " ".join(OS.get_cmdline_user_args()).contains("--piazzaall"):
+			await fs.run(field, fdays)
+			if fs.broken() != "":                                  # C1: the Plots tool did not do what it must: nothing after this can be trusted
+				get_tree().quit(1)
+				return
+			if not FreshStart.goes_on(OS.get_cmdline_user_args()):
 				get_tree().quit()
 		if arg.begins_with("--loadtest=") and field:        # v1.141: load a slot in a newly opened game, print the town, quit
 			if _save_test_before == "":
@@ -9380,8 +9386,8 @@ func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = button
-		ev.position = sp
-		ev.global_position = sp
+		ev.position = get_viewport().get_final_transform() * sp   # C1 (v1.347): the screen is laid out at 1600 x 900 and scaled to the window: a button press comes in window points, so clicks land in a window of any size
+		ev.global_position = ev.position
 		ev.pressed = pressed
 		Input.parse_input_event(ev)
 		await get_tree().process_frame

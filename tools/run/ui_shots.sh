@@ -12,7 +12,7 @@ for RES in 1280x720 1600x900 1920x1080; do
   N=popup run --play --playtest --tool=use --pick=89,-50 "$@"
   N=start run --play "$@"
   N=test run --play --playtest --testtools "$@"
-  N=production run --play --freshstart --freshdays=24 --freshquiet --production=fish,1 "$@"   # P2: the production screen, three weeks into the fresh-start game
+  N=production run --play --freshstart --freshdays=24 --freshquiet --production=fish,1 "$@"   # P2: the production screen, three weeks into the fresh-start game (C1, v1.347: played the way Adam plays, plots drawn by clicks)
   N=chain run --play --freshstart --freshdays=24 --freshquiet --chain=fish "$@"   # v1.170: the resource chain screen (add --chain=salted_fish to a full fresh-start game for a works' chain)
 done
 rmdir "$OUT/tmp" 2>/dev/null
