@@ -26,7 +26,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **E1, v1.348:** a half-drawn breakwall, pier, piazzetta or building outline goes away when another tool is picked. 32 of 32 checks with real clicks (11 of 31 on v1.339); 12 rule tests.
 - **E4, no version (tools only):** looked into, nothing to mend. The house at the south end of Porto Vecchio's shore lane walks 140.1 to the well and the limit is 140. With "Open ground walking" people go round the bread stall and the clothing stall instead of through them, 0.85 m more, and this house had only 0.76 to spare. The way is the shortest clear one. Moving either stall, or a cistern nearby, gives it water again. Its card rounds, so it reads "140 away. The limit is 140."
 - **B2, v1.349:** At a sharp junction the corner house grows until it meets the rows on both sides, and a crossing gets one in both of its sharp corners. 69 scraps in 96 layouts (107 with the old rows), 1,543 houses (1,539). No house with a wall under 2.4 m.
-- Where it is: B3, lanes that converge, is next; helpers work on C1, D1, D2, D3 with G1 to G6, E2 and E3. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
+- **B3, v1.350:** Where two lanes come together slowly, the row ends in one last house about as wide as the others, and the ground from there to the point is paved. 1,542 houses in 96 layouts (1,539 with the old rows), 69 scraps, no overlaps.
+- Where it is: B4, rows that share one straight back, is next; helpers work on C1, D1, D2, D3 with G1 to G6, E2 and E3. Work in progress goes to the side branch `claude/affectionate-johnson-630bz1`.
 
 ## Carts show their load, v1.339 (23 Dec 2026, from a chat)
 Adam: "it should be able to see what's being carried, and very roughly how full a load it is". His picks: covers stay at random, mules are left alone. Next to look at: a late
