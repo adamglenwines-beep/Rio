@@ -153,35 +153,44 @@ func build(parts: PackedVector3Array, n: int, half: float) -> void:
 	var range_m := float(cfg.range_web if OS.has_feature("web") else cfg.range_pc)
 	for key in many:
 		var node: String = key.get_slice("/", 0)
-		var mesh := Kit.mesh("twall_steps" if node == "Flight" else "twall_2000", node)
-		if node.begins_with("Top"):
-			mesh = TerraceLook.tops()[int(node.trim_prefix("Top"))]
+		var mesh: Mesh = null
+		if node.begins_with("Wall"):                       # D2
+			mesh = TerraceLook.walls()[int(node.trim_prefix("Wall"))]
 		elif node.begins_with("Loose"):
 			mesh = StoneWall.meshes()[int(node.trim_prefix("Loose"))]
 		elif node == "Shade":
 			mesh = TerraceLook.shade()
+		else:
+			mesh = Kit.mesh("twall_steps" if node == "Flight" else "twall_2000", node)
 		if mesh == null:
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = _new and node != "Shade"
+		mm.use_colors = _new
+		mm.use_custom_data = _new and not node.begins_with("Loose")
 		mm.mesh = mesh
 		mm.instance_count = many[key].xf.size()
-		for i in (mm.instance_count if mm.use_colors else 0):
+		for i in (mm.instance_count if _new else 0):
 			mm.set_instance_color(i, many[key].col[i])
+			if mm.use_custom_data:
+				mm.set_instance_custom_data(i, many[key].cus[i])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if node == "Flight" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = float(cfg.cap_range) if node.begins_with("Cap") else range_m
 		mmi.lod_bias = float(cfg.lod_bias)
-		if node.begins_with("Top"):
-			mmi.visibility_range_end = float(TerraceLook.cfg.top.range_m)
+		if node.begins_with("Wall"):
+			mmi.material_override = TerraceLook.wall_material()
+			mmi.lod_bias = 1.0
+		elif node.begins_with("Loose"):
+			mmi.material_override = null                      # (the blocks bring their own)
 		elif node == "Shade":
 			mmi.material_override = TerraceLook.shade_material()
+			mmi.visibility_range_end = float(TerraceLook.cfg.shade.range_m)
 		mmi.visibility_range_end_margin = float(cfg.range_margin)
 		add_child(mmi)
-		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at})
+		_batches.append({"mm": mm, "xf": many[key].xf, "at": many[key].at, "feet": many[key].feet})
 	if _new and not _flights.is_empty():
 		_stairs()
 	visible = on
@@ -221,13 +230,15 @@ func again() -> void:
 	build(_args[0], _args[1], _args[2])
 
 
-func _add(many: Dictionary, node: String, cell: float, at: Vector2, xf: Transform3D, col := Color.WHITE) -> void:
+func _add(many: Dictionary, node: String, cell: float, at: Vector2, xf: Transform3D, col := Color.WHITE, cus := Color(0, 0, 0, 0), feet := []) -> void:
 	var key := "%s/%d,%d" % [node, int(floor(at.x / cell)), int(floor(at.y / cell))]
 	if not many.has(key):
-		many[key] = {"xf": [], "at": PackedVector2Array(), "col": PackedColorArray()}
+		many[key] = {"xf": [], "at": PackedVector2Array(), "col": PackedColorArray(), "cus": PackedColorArray(), "feet": PackedVector2Array()}
+	many[key].feet.append_array(feet)
 	many[key].xf.append(xf)
 	many[key].at.append(at)
 	many[key].col.append(col)
+	many[key].cus.append(cus)
 
 
 ## Pieces along one terrace line (`line` runs along the top edge of the wall, hill on the left).
@@ -245,9 +256,9 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 	var next_steps := rng.randf_range(0.3, 1.0) * _steps_every()
 	var j := 0
 	var prev := line[0]
-	var laid := []                                           # C1: the pieces of this line, one entry each, [] where there is none
+	var laid := []                                           # C1: the pieces of this line, one entry each, empty where there is none
 	for i in np:
-		laid.append([])
+		laid.append({})
 		var d1 := (i + 1) * seg
 		while j < line.size() - 2 and acc[j + 1] < d1:
 			j += 1
@@ -281,7 +292,11 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		var sx := along.length() / plen * float(cfg.overlap)
 		var lean := Vector3(-dn.x * w, hgt, -dn.y * w) / tst      # the piece's up: from foot to top edge
 		if _new:
-			laid[i] = [tm, bm, y_top, y_foot, hgt, out, bx, sx, lean]
+			var half := (i + 0.5) * seg                          # D2: where the terrace line itself is half way along: the piece bows out to it
+			var h := j
+			while h > 0 and acc[h] > half:
+				h -= 1
+			laid[i] = {"at": tm, "a": a, "b": b, "way": dn, "mid": line[h].lerp(line[h + 1], clampf((half - acc[h]) / maxf(acc[h + 1] - acc[h], 1e-6), 0.0, 1.0))}
 			next_steps -= seg
 			if next_steps <= 0.0 and i > 1 and i < np - 2 and parts.y > float(Island.NT.steps_tw) and w < 1.6 and hgt > 0.9:
 				next_steps = _steps_every() * rng.randf_range(0.7, 1.3)
@@ -302,40 +317,93 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			_add(many, "Flight", cell, bm, Transform3D(sb, Vector3(bm.x, y_foot, bm.y) - bx * (step_len * 0.5)))
 			count.steps += 1
 	if _new:
-		_wall_row(laid, cell, runs, many)
+		_wall_row(laid, tst, wf, cell, many)
 
 
-## C1: one line's wall: the faces, a row of uneven stones on top, shade at the foot, and loose stones where it stops.
-func _wall_row(laid: Array, cell: float, runs: Array, many: Dictionary) -> void:
+## D2: the wall where two pieces meet (or at a free end), `p` on the terrace line, `way` straight out from the wall there:
+## [the edge on top, the ground at its foot (Vector3), out (Vector2), how much the ground in front rises or falls a metre].
+## The foot is looked for: where the ground has fallen the whole face.
+func _joint(p: Vector2, way: Vector2, tst: float, wf: float) -> Array:
+	var k := roundf(PlotField.valley_parts(p.x, p.y).x / tst)
+	var run := (1.0 - wf) * tst / maxf(_grad(p).length(), 0.08)
+	for i in 3:
+		var fallen := k - PlotField.valley_parts(p.x + way.x * run, p.y + way.y * run).x / tst
+		run = clampf(run * clampf((1.0 - wf) / maxf(fallen, 0.01), 0.5, 2.0), 0.08, 3.0)
+	var q := p + way * run
+	var r := p + way * (run + 0.05)
+	var foot := minf(PlotField.height(q.x, q.y), PlotField.height(r.x, r.y))
+	var far := p + way * (run + 1.0)
+	return [Vector3(p.x, PlotField.height(p.x, p.y), p.y), Vector3(q.x, foot, q.y), way, clampf(PlotField.height(far.x, far.y) - foot, -0.5, 0.4)]
+
+
+## D2: one line's wall: stretches of single stones that share their joints, so that the wall and its top row run on without a step or a
+## kink; the shade at its foot; and loose stones where it stops. What a stretch carries: shaders/terrace_wall.gdshaderinc.
+func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary) -> void:
 	var L := TerraceLook.cfg
-	var base := TerraceLook.wall_colour(isle)
+	var base := TerraceLook.wall_stone(isle)
+	var upright := float(L.wall.upright)
+	var ends := []                                             # the joint at the start of each piece and, one on, at its end
+	for i in laid.size() + 1:
+		var l: Dictionary = laid[i - 1] if i > 0 else {}
+		var r: Dictionary = laid[i] if i < laid.size() else {}
+		if l.is_empty() and r.is_empty():
+			ends.append([])
+			continue
+		var along: Vector2 = (r.b if not r.is_empty() else l.b) - (l.a if not l.is_empty() else r.a)
+		var way: Vector2 = Vector2(-along.y, along.x).normalized()
+		if way.dot(r.way if not r.is_empty() else l.way) < 0.0:
+			way = -way
+		ends.append(_joint(r.a if not r.is_empty() else l.b, way, tst, wf))
 	for i in laid.size():
 		if laid[i].is_empty():
 			continue
-		var e: Array = laid[i]
-		var tm: Vector2 = e[0]
-		var bm: Vector2 = e[1]
-		var out: Vector3 = e[5]
-		var bx: Vector3 = e[6]
+		var tm: Vector2 = laid[i].at
 		var rng := RandomNumberGenerator.new()                # from the place, so a wall is the same after a redraw
 		rng.seed = hash([int(roundf(tm.x * 10.0)), int(roundf(tm.y * 10.0))])
 		var left: bool = i == 0 or laid[i - 1].is_empty()
 		var right: bool = i == laid.size() - 1 or laid[i + 1].is_empty()
-		var low := float(L.ends.last) if left or right else 1.0
+		var tops := []
+		var highs := []
+		var leans := []
+		for e in 2:                                            # the stretch's two ends: the top edge as drawn, how high, how far it leans
+			var jt: Array = ends[i + e]
+			var top: Vector3 = jt[0]
+			var foot: Vector3 = jt[1]
+			if (left if e == 0 else right):                     # it runs down where the wall stops
+				top = foot.lerp(top, float(L.ends.last))
+			var high := maxf(top.y - foot.y, 0.05)
+			var run := Vector2(top.x - foot.x, top.z - foot.z).length()
+			tops.append(top + Vector3(jt[2].x, 0.0, jt[2].y) * run * upright)
+			highs.append(high)
+			leans.append(run * (1.0 - upright) / high)
+		var o0: Vector2 = ends[i][2]
+		var o1: Vector2 = ends[i + 1][2]
+		var o := (o0 + o1).normalized()
+		var turn := o.angle_to(o1)                             # (x and z of the ground: the other way round than about the upright axis)
+		var out := Vector3(o.x, 0.0, o.y)
+		var mid: Vector3 = (tops[0] + tops[1]) * 0.5
+		var lean: float = (leans[0] + leans[1]) * 0.5
+		var high: float = (highs[0] + highs[1]) * 0.5
+		var flat := Vector2(mid.x, mid.z)
+		var bow := clampf(((laid[i].mid as Vector2) - (laid[i].a + laid[i].b) * 0.5).dot(o), -0.4, 0.4)
+		var xf := Transform3D(Basis((tops[1] - tops[0]) * 0.5, Vector3(-o.x * lean, 1.0, -o.y * lean), out), mid)
+		var cus := Color((leans[1] - leans[0]) * 0.5, (highs[1] - highs[0]) * 0.5, -turn, bow)
 		var g := 1.0 + rng.randf_range(-1.0, 1.0) * float(L.wall.vary)
-		var col := Color(base.r * g, base.g * g, base.b * g)
-		var lean: Vector3 = e[8]
-		_add(many, runs[rng.randi() % runs.size()], cell, tm, Transform3D(Basis(bx * float(e[7]), lean * low, out), Vector3(bm.x, float(e[3]) - float(cfg.sink), bm.y) + out * float(cfg.stand_out)), col)
+		var reach := float(L.wall.stand_out) + float(L.wall.foot.proud[1]) + 0.05      # how far the stones at the foot come out
+		var feet := []
+		for e in 3:
+			feet.append(flat + o * (high * lean + reach) if e == 2 else Vector2(tops[e].x, tops[e].z) + ends[i + e][2] * (highs[e] * leans[e] + reach))
+		var tall := clampf(high / 4.0, 0.01, 0.99) + (1.0 if left else 0.0) + (2.0 if right else 0.0)
+		_add(many, "Wall%d" % (rng.randi() % TerraceLook.walls().size()), cell, tm, xf, Color(base.r * g, base.g * g, base.b * g, tall), cus, feet)
 		count.runs += 1
-		_add(many, "Shade", cell, tm, Transform3D(Basis(bx * float(e[7]), Vector3.UP, out), Vector3(bm.x, float(e[3]), bm.y)))
-		if float(e[4]) * low >= float(L.top.min_height):
-			_add(many, "Top%d" % (rng.randi() % TerraceLook.tops().size()), cell, tm, Transform3D(Basis(bx * float(e[7]), Vector3.UP * rng.randf_range(0.85, 1.1), out),
-				Vector3(bm.x, float(e[3]), bm.y).lerp(Vector3(tm.x, float(e[2]), tm.y), low)), col)
-			count.caps += 1
+		count.caps += 1
+		var foot2 := flat + o * (high * lean)
+		_add(many, "Shade", cell, tm, xf, Color(0.5 + float(ends[i][3]), 0.5 + float(ends[i + 1][3]), 0.0, tall), cus)
 		if left or right:
-			var way := bx if (right and not left) else -bx
+			var span: Vector3 = tops[1] - tops[0]
+			var way := span.normalized() * (1.0 if (right and not left) else -1.0)
 			for k in rng.randi_range(int(L.ends.stones[0]), int(L.ends.stones[1])):
-				var q := Vector2(bm.x, bm.y) + Vector2(way.x, way.z) * rng.randf_range(0.5, 1.0 + float(L.ends.spread)) + Vector2(out.x, out.z) * rng.randf_range(-0.3, 0.6)
+				var q := foot2 + Vector2(way.x, way.z) * rng.randf_range(0.5, 1.0 + float(L.ends.spread)) + o * rng.randf_range(-0.3, 0.6)
 				var z := rng.randf_range(L.ends.size[0], L.ends.size[1])
 				var bs := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))).scaled(Vector3(z * 1.3, z * 0.8, z))
 				var t := g * rng.randf_range(0.85, 1.1)
@@ -424,9 +492,16 @@ func rehide() -> void:
 			sn[0].visible = cover == null or cover.wear_at(sn[1]) <= limit
 	for bt in _batches:
 		var mm: MultiMesh = bt.mm
+		var feet: PackedVector2Array = bt.get("feet", PackedVector2Array())
 		for i in bt.xf.size():
 			var built := cover != null and cover.wear_at(bt.at[i]) > limit
-			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else bt.xf[i])
+			var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else bt.xf[i]
+			if not built and cover != null and not feet.is_empty():
+				for k in 3:                                     # D2: a lane, a yard or a house right at its foot: the stones keep back
+					if cover.wear_at(feet[i * 3 + k]) > limit:
+						xf.basis.z *= float(TerraceLook.cfg.wall.beside)
+						break
+			mm.set_instance_transform(i, xf)
 
 
 ## C1: the flights of steps up the terrace walls, laid of worn blocks like the stairs in the lanes (S3).

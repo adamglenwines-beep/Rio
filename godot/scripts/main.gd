@@ -5790,17 +5790,8 @@ func _rock_look() -> void:
 		for key in ["col_tex", "nrm_tex", "rgh_tex", "has_hgt", "tex_scale", "tint", "gain", "fill"]:
 			terrace_piece_mat.set_shader_parameter(key, terrace_mat.get_shader_parameter(key))
 		terrace_piece_mat.set_shader_parameter("gain", float(w.gain) if rock_on else 0.9)
-		if TerraceLook.on() and rock_on:                       # C1: grey stone, paler than the soil; the flat face behind and far off matches it
-			var W: Dictionary = TerraceLook.cfg.wall
-			var wt := Vector3(W.tint[0], W.tint[1], W.tint[2])
-			terrace_mat.set_shader_parameter("tint", wt)
-			terrace_piece_mat.set_shader_parameter("tint", wt)
-			for m2: ShaderMaterial in [terrace_mat, terrace_piece_mat]:
-				m2.set_shader_parameter("fill", float(W.fill))
-			terrace_mat.set_shader_parameter("gain", float(W.flat))
-			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
-			terrace_piece_mat.set_shader_parameter("nrm_tex", _tex(String(w.piece_nrm) + "_n"))
-			terrace_piece_mat.set_shader_parameter("tex_scale", float(w.piece_scale))
+		if TerraceLook.on() and rock_on:                       # C1, D2: the walls of single stones have their own material; the flat face, seen beside houses and far off, matches it
+			TerraceLook.flat_face(terrace_mat)
 		elif rock_on:
 			var pm: Array = w.piece_tint
 			terrace_piece_mat.set_shader_parameter("col_tex", _tex(String(w.piece_tex) + "_c"))
