@@ -1125,8 +1125,12 @@ static var _pointed := 0
 func _point_uses_here() -> void:
 	if _pointed != get_instance_id() or Households.level_at.is_null():   # after a load the old field is gone: point at this one (v1.330: known by its number, as asking a rule whose field is gone is an error itself)
 		_pointed = get_instance_id()
-		Uses.piazza_touch = func(hh: Dictionary) -> bool: return not osteria_front(hh).is_empty()
-		Households.level_at = func(p: Vector2) -> float: return stand_y(p)   # W1: the height somebody at a spot stands at
+		Uses.piazza_touch = _touches_piazza                    # A4: named functions, never "func(...): ..." here: a nameless one that another script keeps can crash the game as it closes (claude/engine-facts.md)
+		Households.level_at = stand_y                          # W1: the height somebody at a spot stands at
+
+
+func _touches_piazza(h: Dictionary) -> bool:
+	return not osteria_front(h).is_empty()
 
 
 ## O1: keep one osteria record at the piazza's edge for each osteria house, and none for any other house.
@@ -2171,7 +2175,7 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 			var s: Dictionary = Island.isles[i]
 			var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
 			r = sq if i == 0 else r.merge(sq)
-		SeaLanes.setup(func(x: float, z: float) -> float: return PlotField.height(x, z), r)
+		SeaLanes.setup(PlotField.height, r)                    # (A4: kept until the game closes, so by its name)
 	_sync_pier_blocks()
 	return SeaLanes.path(a, b)
 
