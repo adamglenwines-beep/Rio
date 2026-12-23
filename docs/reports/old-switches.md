@@ -7,6 +7,8 @@ Chunk F4 of `claude/plots-checks-and-cliffs-plan.md`, 23 December 2026. Read fro
 
 When something in the game changed, the old way often stayed behind a switch, so that you could compare. There are 224 of these switches now. **127 of them can go**, 56 are in doubt and 41 should stay.
 
+On 15 December you said: "We have a lot of toggles now. I think a lot of them can be removed." The list for you to tick from that day (in the handoff of 15 December) has no ticks in it yet. **This page takes its place**, so you can leave that one. Where the two differ, point 10 of "What I decided" says why.
+
 | | Switches | Lines of code that would go |
 |---|---|---|
 | **Can go**: groups A to J | 108 | about 2,500 |
@@ -23,7 +25,7 @@ When something in the game changed, the old way often stayed behind a switch, so
 |---|---|---|---|---|
 | **A** | People, poorest houses and mooring: decided on 23 December | 7 | about 420 | The town's people, mules and carts, its poorest houses and its moored boats as they were before the last run. |
 | **B** | Paving and stalls | 7 | about 380 | Paving and stalls as they were between v1.88 and v1.188. |
-| **C** | Lanes, piazzas and where houses go | 18 | about 80 | Where the planner puts plots and lanes now with where it put them before. The rules themselves stay as they are. |
+| **C** | Lanes, piazzas and where houses go | 18 | about 80 | Where plots and lanes went before each change. Today's rules stay as they are. |
 | **D** | Boats and harbour | 10 | about 130 | The harbour as it was before v1.181, and the second ship at its first size. |
 | **E** | Cards, top bar and panels | 4 | about 720 | The old house card, the old top bar and the build bar with words. Nothing in the town changes. |
 | **F** | Houses, yards, roofs and piazza stone | 19 | about 330 | Houses, yards, roofs and piazza walls as they were before each change. |
@@ -37,10 +39,11 @@ When something in the game changed, the old way often stayed behind a switch, so
 
 - A switch can be a **button** in Test tools, a **start flag** (a word such as `--oldbar`, which a script adds when it starts the game) or a **line in a data file**. Many have two or three of these. I count each switch once.
 - **Since** is the version that brought the new way. The switch brings back what was there before it.
-- **Still used by** names what would have to change with it. A name such as `ramp_test` is a rule test in `godot/tests`. A **check** is a test inside the game with a start flag of its own. A **handoff** is one of the notes to you in `claude/`.
+- **Still used by** names what would have to change with it. A name such as `ramp_test` is a rule test in `godot/tests`. A **check** is a test inside the game with a start flag of its own. A name that ends in `.sh` or `.gd` is a small program that takes pictures or runs a check for Claude. A **handoff** is one of the notes to you in `claude/`.
+- Some rule tests also switch a thing on when they start. I name only the tests that switch it off, or that look at the switch itself. Older handoffs and plans may name a start flag too. Nothing has to change there.
 - **Lines** are the lines that only the old way uses, plus the switch itself. They are counted with a script and rounded. Lines in rule tests are not counted.
 - The letters A to Q here are my groups, not the letters of the plan. Where I mean the plan, I write "chunk D2 of the plan".
-- Everything here comes from reading the code. I ran the game only to hold the list against the real Test tools panel, and to try three faults (see the end).
+- Most of what is here comes from reading the code. What was tried in the game is under "How this list was made".
 
 ## Can go
 
@@ -82,7 +85,9 @@ You could no longer compare: paving and stalls as they were between v1.88 and v1
 
 **Remove. 18 switches, about 80 lines.** Old rules that let lanes cross piazzas, houses stand on buildings, and plots move. Nearly all are faults that were put right.
 
-You could no longer compare: where the planner puts plots and lanes now with where it put them before. The rules themselves stay as they are.
+You could no longer compare: where plots and lanes went before each change. Today's rules stay as they are.
+
+**First:** Three older questions to you have no answer in the project's notes. A yes to this group answers them: the new shape of the piazza (13 December), lanes that meet the piazza at its corners (14 December), and no lanes over cliffs (15 December). My pick is the new way for all three.
 
 | The old way | Where | Since | Still used by | Why it can go |
 |---|---|---|---|---|
@@ -95,15 +100,15 @@ You could no longer compare: where the planner puts plots and lanes now with whe
 | **Piazza is not open ground.** People cannot cross a piazza from one lane to another, only walk to its well. | `--nopiazzaopen`, `households.json`: `effort.piazza_open` | v1.175 | `piazza_open_test` and `reach_test` compare old and new; one line of `households_test` names it. | A fault put right. |
 | **One way out of each door.** A door joins a lane at one point only, so some walks are far too long. | `--onehook` | v1.175 | The same two tests. | A fault put right. |
 | **Hill plots by the shore's rule.** Fewer plots uphill: steep ground is judged by the stricter rule for the shore. | `--noinland` | v1.168 | Nothing. | You asked for the new rule. |
-| **Lanes meet a piazza mid-side.** A lane runs into the middle of a piazza's side, not to a corner. | `--nomeet`, `towns.json`: `natural_piazza.meet_lanes` | v1.165 | Handoff of 14 Dec asks if you want to keep the new way. | You have not answered that yet. My pick is to keep it: on 20 Dec you said the piazza works well. |
-| **Round piazzas.** Every piazza is a perfect circle. | button "Piazza shape", `--roundpiazza`, `towns.json`: `natural_piazza.on` | v1.151 | Handoff of 13 Dec asks if you want to keep the new shape; handoff of 14 Dec names it. | You have not answered that yet. My pick is to keep it: on 20 Dec you said the piazza works well. The round shape stays in the code for spots where no other fits. |
+| **Lanes meet a piazza mid-side.** A lane runs into the middle of a piazza's side, not to a corner. | `--nomeet`, `towns.json`: `natural_piazza.meet_lanes` | v1.165 | Handoff of 14 Dec asks if you want to keep the new way. | On 20 Dec you said the piazza works well. |
+| **Round piazzas.** Every piazza is a perfect circle. | button "Piazza shape", `--roundpiazza`, `towns.json`: `natural_piazza.on` | v1.151 | Handoff of 13 Dec asks if you want to keep the new shape; handoff of 14 Dec names it. | On 20 Dec you said the piazza works well. The round shape stays in the code for spots where no other fits. |
 | **No houses round a piazza.** No plots face a piazza. | `--nopiazzaplots`, `plots.json`: `piazza_front.on` | v1.169 | Nothing. | You asked for the new way. |
 | **Gaps beside stalls.** A plot that touches a stall or shrine is dropped, which leaves a gap. | `plots.json`: `piazza_front.fit_round_buildings` | v1.169 | Nothing. | A fault put right. |
 | **Gaps between houses.** Odd corners and gaps between houses stay empty. | button "Gap filling", `--nofill` | v1.20 | Nothing. | Two weeks old, and Part B of the plan builds on the new way. |
 | **Slopes ignored.** The same plots on a steep slope as on flat ground. | button "Steepness rules", `--noslope` | v1.27 | Nothing. | Two weeks old. |
 | **Old rule for buildings on a slope.** A building is refused on ground where it can now stand on a stone base. | `households.json`: `services.slope_rule.on` | v1.150 | The check `--slopetest` compares old and new. | A fault put right. |
 | **Piazza lies on the slope.** A piazza follows the slope, with no platform, wall or steps. | button "Piazza levelling", `levelling.json`: `on` | v1.120 | `levelling_test` turns it off once; one test picture (`--piazzaflat`) uses it. | Replaced long ago. |
-| **Lanes over cliffs.** A lane may run over a cliff. | `--nocliffrule`, `plots.json`: `lane.cliff.on` | v1.210 | Handoff of 15 Dec asks if you want to keep the rule for good. `gorgona_test` turns the rule off by its own number, not by this switch. | A fault put right. You have not answered the question yet. My pick is to keep the rule. |
+| **Lanes over cliffs.** A lane may run over a cliff. | `--nocliffrule`, `plots.json`: `lane.cliff.on` | v1.210 | Handoff of 15 Dec asks if you want to keep the rule for good. `gorgona_test` turns the rule off by its own number, not by this switch. | A fault put right. |
 
 ### D · Boats and harbour
 
@@ -143,6 +148,8 @@ You could no longer compare: the old house card, the old top bar and the build b
 
 You could no longer compare: houses, yards, roofs and piazza walls as they were before each change.
 
+**First:** The handoff of 17 December asks for your frame rate with the roof tiles on and off, and the same for the osteria fronts. My pick is that you can skip that. Your PC was timed two days later with both on: one picture took 59 thousandths of a second, and all the houses and other buildings together took about 5 of those.
+
 | The old way | Where | Since | Still used by | Why it can go |
 |---|---|---|---|---|
 | **Every house a plain home.** Every house is a plain home. The work you chose is ignored, and no house shows an awning or a sign. | button "Uses", `--nouses` | v1.29 | Nothing. | Two weeks old, and the town has no trades with it. |
@@ -153,7 +160,7 @@ You could no longer compare: houses, yards, roofs and piazza walls as they were 
 | **Rich and poor look the same.** Every house is drawn as if its families were of middle means. | button "Wealth shown on houses", `households.json`: `shows.wealth_on` | v1.112 | One line of `households_test` checks that the switch is there. | Replaced long ago. Looks only. |
 | **Kiln without smoke.** No smoke or glow at the lime kiln. | button "Kiln smoke", `--nosmoke`, `smoke.json`: `on` | v1.197 | Nothing. | A small look that nobody turns off. |
 | **Weak shade under roofs.** A weak dark band under the roof edge. | button "Roof edge shade", `--noroofshade`, `kit.json`: `rules.roof_shade.on` | v1.237 | Handoff of 17 Dec names it. | The new shade is part of the look you approved. |
-| **Flat roofs.** Painted roofs near the camera too, without round tiles. (The line `swap` does the opposite: round tiles on far-off houses too.) | button "Tiled roofs", `--notiledroofs`, `roofs.json`: `on`, `swap` | v1.243 | Handoff of 17 Dec asks for your frame rate with and without. | "Layers drawn" answers the speed question. The painted roof stays for far-off houses. |
+| **Flat roofs.** Painted roofs near the camera too, without round tiles. (The line `swap` does the opposite: round tiles on far-off houses too.) | button "Tiled roofs", `--notiledroofs`, `roofs.json`: `on`, `swap` | v1.243 | Handoff of 17 Dec asks for your frame rate with and without. | Replaced. The tiles cost little (see "First"). The painted roof stays for far-off houses. |
 | **Redder roofs.** The stronger red of the first tiled roofs. | button "Roof colour", `--nopaleroofs`, `roofs.json`: `pale.on` | v1.271 | Nothing. | You asked for the paler roofs. |
 | **One roof colour for all islands.** The same orange roofs on every island. | `--oneroof`, `roofs.json`: `by_island.on` | v1.284 | Nothing. | You asked for a colour for each island. |
 | **Strong trade colours.** House colours for each trade at full strength. | `--strongcolours`, `trades.json`: `colours.soften.on` | v1.282 | Nothing. | You asked for softer ones. |
@@ -208,7 +215,7 @@ You could no longer compare: the land as it was before each change.
 | **Hide the stick lemon trees.** Nothing now. It hid the sticks that real trees have replaced. | `--nolemontrees`, `islands/capraia.json`: `placeholder_lemon_trees.on`, `islands/giannutri.json`: `placeholder_lemon_trees.on` | v1.81 | Nothing. | Does nothing. |
 | **Old chart islands.** An unexplored island in the brown colours of an old chart. | `--oldchart`, `chart.json`: `look.far_land.on` | v1.282 | Nothing. | You asked for plain far land. |
 | **No signs on the island.** No signs at stone, wood, springs and other resources. | `--nomarks`, `islands/capraia.json`: `marks.on`, `islands/giannutri.json`: `marks.on`, `islands/gorgona.json`: `marks.on`, `islands/palmaria.json`: `marks.on` | v1.65 | Nothing. | The Map layers panel does this now. |
-| **Pots by rule.** No pots on piazzas, and plain clay for all pots. | button "Pots by rule", `dressing.json`: `on`, `clay.on` | v1.124 | `dressing_test` turns it off once. | Chunk G2 of the plan takes the pots off the piazzas, so the switch has almost nothing left to do. Take it out with that chunk. |
+| **Pots by rule.** No pots on piazzas, and plain clay for all pots. | button "Pots by rule", `dressing.json`: `on`, `clay.on` | v1.124 | `dressing_test` turns it off once. | Chunk G2 of the plan takes the pots off the piazzas, so the switch has almost nothing left to do. Take it out after that chunk. |
 
 ### I · Light and shade
 
@@ -341,10 +348,10 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 ### P · Help for a slow computer
 
-**5 switches, about 40 lines.** Off gives a plainer picture. Each hides something that costs time to draw.
+**5 switches, about 40 lines.** Off gives a plainer picture. Each hides something that costs time to draw, but some of them cost little. On 19 December one picture took your PC 59 thousandths of a second. The trees took less than 1 of those, and so did the ground plants with the bushes. The hills have had more plants since then.
 
-- **My suggestion:** keep until your frame rate is known.
-- **Question:** Could the picture quality setting in the menu switch these instead?
+- **My suggestion:** keep until your PC has been timed again.
+- **Question:** Do you want the Picture setting in the menu to switch these, so that the buttons can go?
 
 | Switch | Where | What it does | Since | Still used by |
 |---|---|---|---|---|
@@ -372,7 +379,7 @@ You could no longer compare: nothing you can reach in the game. Someone who edit
 
 ## Should stay
 
-**41 switches.** The plan adds two more, and they should stay for now too: "Tidier rows" (`--oldrows`, Part B, with a line in `plots.json` for each of its steps) and `--blockcliffs` (chunk D1). They come after v1.346, so they are not in the numbers.
+**41 switches.** The plan adds two more, and they should stay for now too: "Tidier rows" (`--oldrows`, Part B, with a line in `plots.json` for each of its steps) and `--blockcliffs` (chunk D1). They come after v1.346, so they are not in the numbers. The same goes for any other switch that this run still adds.
 
 ### From the last runs: not judged yet, or needed for the frame-rate try
 
@@ -451,7 +458,7 @@ These change how the work is done, not what you see.
 - A script searched the game's code for every start flag, the data files for every on/off line, and the Test tools panel for every button. I then read what each of them does.
 - The search found **490 start flags, 443 on/off lines and 171 buttons**. Of these, 180 flags, 176 lines and 124 buttons belong to the 224 switches above. The other 310 flags, 267 lines and 47 buttons are left out as "not old switches": tests, pictures, views, tools, amounts, and lines that state a fact (such as "this workshop needs a spring").
 - At the end a script held this page against the search, and the buttons against the panel of the running game. No switch that you can reach was missing. Three more exist only inside the code, and nothing sets them, so they are not in the numbers: `Households.graph_keep` and `Households.ahead` (old ways to work out the walks; they can go with group K) and `LIGHTING_NEW_BY_DEFAULT` in `main.gd` (it goes with "Lighting: new" in group L).
-- A second session then searched again by itself and held this page against that. It looked at every place where the game, its scripts and its tests use a switch from groups A to K. It tried several old ways in the game. It also took four switches out of a copy: three rule tests then failed, and this page now names them (`town_bar_test`, `households_test`, `sea_sets_test`).
+- A second session then searched again by itself and held this page against that. It looked at every place where the game, its scripts and its tests use a switch from groups A to K. It tried two old ways in the game ("Old piazza walls" and "Stone that does not show"), and the first three faults under "Small faults found on the way". It also took four switches out of a copy: three rule tests then failed, and this page now names them (`town_bar_test`, `households_test`, `sea_sets_test`).
 
 **Where I am not sure**
 
@@ -466,11 +473,14 @@ These change how the work is done, not what you see.
 2. What you chose on 23 December (people, poorest houses, mooring) can go, although the newest handoff still names some of it for the frame-rate try.
 3. A rule that you can switch off with a button or a flag (groups M and N) is in doubt, because you may be using it. A rule that only a data file can switch off (group J) can go, because nobody can press it.
 4. The looks you turned down on 10 December (group L) are in doubt. They are new work that was never used, not old ways.
-5. Trees, ground plants, plants, bushes and parallax (group P) stay until your frame rate is known.
+5. Trees, ground plants, plants, bushes and parallax (group P) stay until your PC has been timed again.
 6. A switch stays when a test is built on it. It can go when only a small part of a test uses it: that part then goes too.
-7. "Pots by rule" goes together with chunk G2 of the plan, and the rest of group H after chunk D2.
+7. "Pots by rule" goes after chunk G2 of the plan, and the rest of group H after chunk D2.
 8. The switches of the last runs stay for now, and so do the two new ones of this plan.
 9. The best time to take switches out is after this run, when chunks F2 and F3 of the plan have moved the code. One group is one version, so that each can be rolled back.
+10. The list of 15 December called 32 switches safe to remove. Of those, 14 can go. 15 are in doubt: they are rules of the game (groups M and N), you may be using them, and tests use most of them. 3 should stay, as tests are built on them (Docks matter, Carrying order, Piazza size counts). "Wealth shown on houses" was on the side to keep for testing. It can go: the look stays, and only one line of a test names the switch.
+11. The questions of 17 December about your frame rate do not hold up groups F and I. The reasons are in those groups.
+12. The questions of 13, 14 and 15 December about piazzas and cliffs do not hold up group C. A yes to that group answers them.
 
 ## Small faults found on the way
 
@@ -483,6 +493,7 @@ This page only lists them. Nothing here is mended yet.
 | "New time" switches off a part of Real carrying and leaves the rest on. | Tried in the game |
 | "Stone walls: bumps" and "Stone walls: mix" do nothing while "Level 1 stone houses" is on. "Crooked" does nothing on the island. | Read in the code |
 | The help text of "Live fish" says that off is the game's rule. It is on. | Read in the code |
+| The help text of "Piazza stonework" speaks only of a piazza's walls and kerb. The switch also reaches the piazza's floor, lanes, garden walls, breakwalls and boat ramps. | Lanes and garden walls tried in the game, the rest read in the code |
 | Work for nothing at every start: the first figures for people are loaded (1.2 MB) and never shown, and the old cliff rocks are placed and hidden. | Read in the code |
 | Work for nothing while you play: strips of paving inside a ring of lanes are worked out at every plan and not drawn. A box version of each building site is made and thrown away. The first plaster is worked out on every wall and painted over. | Read in the code |
 
@@ -505,6 +516,6 @@ Groups A, B and F take away most of the work for nothing.
 | F | `origins_test`, `households_test`, check `--piazzatime`, picture check `house_colours.gd`, and the name `trades soft_on` in the list of `tests/qa/new_game.gd`. |
 | G | `sea_sets_test`: two of its four checks compare with the old sea. The name `Sea: _n_polish` in the list of `tests/qa/new_game.gd`. |
 | H | `dressing_test`. |
+| I | None. |
 | J | `keeping_test`, `households_test`. |
 | K | The message of the check `--k1test`, and the "about" texts that name the flags. |
-| I | None. |
