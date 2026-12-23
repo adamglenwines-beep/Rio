@@ -151,7 +151,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
   - At a sharp junction the corner house grows to meet the rows on both sides. **Where two lanes cross, make one there too.** 60 m² at
     most. Adam left the 56 m² corner house in his picture as it was.
 
-- [ ] **B3 · Lanes that converge** (layout answer 5)
+- [x] v1.350 **B3 · Lanes that converge** (layout answer 5)
   - One last house about as wide as its neighbours, then paving to the point. Needs A7.
 
 - [ ] **B4 · Rows share one straight back** (Adam's purple lines; new, not in the layout review)

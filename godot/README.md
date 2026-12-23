@@ -1179,6 +1179,18 @@ The last chunk of the first playable. Brief: `claude/playable-plan.md`, chunk C1
   per file.** Any new textures or models will push it over unless something is slimmed first.
 - Pictures: `screenshots/review/v1.62-harbour-kit*.jpg`.
 
+## v1.350 · Lanes that come together end in paving
+Third step of Part B (B3): Adam's answer 5 of the layout review.
+
+- **Where two lanes come together slowly, the row ends with one last house about as wide as its neighbours. From there to the point it is paving.**
+  Before, the houses got thinner and thinner, or one very long thin one filled the point.
+- The last house ends where the ground between the lanes is still 3.7 m deep (Claude's pick).
+- It costs a home only on a strip as narrow as the one in the picture: four thin houses are three now.
+- Over 96 made-up layouts, both ways of drawing: 1,542 houses (1,543 in v1.349, 1,539 with the old rows), 69 scraps, no two houses that overlap.
+- Checked: the 8 plot tests, all 11 stories, and 310 approved houses with new shapes drawn round them: none moved.
+- This step alone: `data/plots.json` -> `rows.converge.on`.
+- Picture: `docs/progress/plots-checks-cliffs/b3-lanes-that-converge.jpg`.
+
 ## v1.349 · Corner houses that fill the point
 Second step of Part B (B2): Adam's answer 1 of the layout review.
 
