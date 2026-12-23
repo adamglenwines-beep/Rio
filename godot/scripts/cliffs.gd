@@ -5,6 +5,8 @@ extends Node3D
 ## kit/cliffs/<island>.res; the numbers are in data/cliff_look.json solid. The blocks of v1.339 are still there behind the start flag
 ## --blockcliffs (kit/cliffs/<island>_blocks.res, tools/bake_cliffs.gd, cliff_look.json rock).
 
+const CliffBush := preload("res://scripts/cliff_bush.gd")
+
 static var mat: ShaderMaterial
 var cover: GroundCover
 var _in := Node3D.new()                # everything drawn: shown or not by the switch (the node itself is hidden while an island is uncharted)
@@ -78,8 +80,8 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 			_grow(skin[what], what, bushes)
 		for what in ["stone", "shore"]:
 			_grow(skin[what], what, stones)
+		_draw_many(bushes, _bushes(), S().bushes, _bmat)
 		if cover != null:
-			_draw_many(bushes, cover._meshes["bush_new"], S().bushes, cover._mat)
 			_draw_many(stones, cover._meshes["stone"], S().stones, _stone())
 	else:
 		_scatter(skin.ledge, "shrub")
@@ -88,8 +90,8 @@ func build(isle: String, cover_: GroundCover, ground: ShaderMaterial) -> void:
 
 
 ## D1: bushes along the rock's top edge, on its ledges and in its cracks, leaning out the way the face looks; stones where it ends in
-## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on. Added to lists: by square of
-## 64 m and by which of the models it is, so that each square costs one drawing order.
+## the grass and on the low rock at the water. at = a place, then the way the face looks there, and so on. Added to lists: by which of the
+## models it is and by square of 64 m. The bushes of one square share a model, and so do its stones: each square costs one drawing order.
 func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 	var C: Dictionary = S()[what]
 	var bush := what == "brow" or what == "ledge"
@@ -105,13 +107,21 @@ func _grow(at: PackedVector3Array, what: String, lists: Dictionary) -> void:
 			if k > 0:                                         # its neighbours keep to the face
 				var o := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.6), rng.randf_range(-1.0, 1.0)) * float(C.spread)
 				q += o - n * o.dot(n)
-			var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
-			if not bush:
-				turn = turn * Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)))
 			var cell := Vector3i(0, floori(q.x / 64.0), floori(q.z / 64.0))
+			cell.x = posmod(cell.y * 3 + cell.z * 5, _bushes().size())
+			var t: Transform3D
+			if bush:                                          # its hanging side out of the face, turned a little this way or that
+				var out := (Vector3(n.x, 0.0, n.z) + Vector3(0.001, 0.0, 0.0)).normalized().rotated(Vector3.UP, rng.randf_range(-0.7, 0.7))
+				var side := up.cross(out).normalized()
+				var big := Vector3(rng.randf_range(0.85, 1.25), rng.randf_range(0.8, 1.2), 1.0) * s
+				t = Transform3D(Basis(side * big.x, up * big.y, side.cross(up) * big.z), q - n * s * float(C.sink))
+			else:
+				var turn := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, rng.randf() * TAU)
+				turn = turn * Basis.from_euler(Vector3(rng.randf_range(-0.5, 0.5), 0.0, rng.randf_range(-0.5, 0.5)))
+				t = Transform3D(turn.scaled(Vector3.ONE * s), q - up * s * float(C.sink))
 			if not lists.has(cell):
 				lists[cell] = []
-			lists[cell].append(Transform3D(turn.scaled(Vector3.ONE * s), q - up * s * float(C.sink)))
+			lists[cell].append(t)
 
 
 func _scatter(at: PackedVector3Array, what: String) -> void:
@@ -153,6 +163,18 @@ func _draw_many(lists: Dictionary, meshes: Array, C: Dictionary, m: Material) ->
 		_many.append([mm, lists[cell]])
 
 
+## D1: the cliffs' own bushes (scripts/cliff_bush.gd), a few shapes used again and again on every island.
+static var _bmat: ShaderMaterial
+static var _bush := []
+static func _bushes() -> Array:
+	if _bush.is_empty():
+		_bush = CliffBush.shapes(S().bush)
+		_bmat = ShaderMaterial.new()
+		_bmat.shader = load("res://shaders/cliff_bush.gdshader")
+		_light(_bmat)
+	return _bush
+
+
 static var _smat: ShaderMaterial
 func _stone() -> ShaderMaterial:
 	if _smat == null:
@@ -188,6 +210,8 @@ static func look_solid(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("slab_out", Vector2(C.shape.slabs[0], C.shape.slabs[1]))
 	for k in C.look:
 		var v = C.look[k]
+		if k == "sky_share" or k == "own_light":
+			continue
 		if v is Array:
 			match v.size():
 				2: m.set_shader_parameter(k, Vector2(v[0], v[1]))
@@ -195,7 +219,7 @@ static func look_solid(m: ShaderMaterial) -> void:
 				4: m.set_shader_parameter(k, Vector4(v[0], v[1], v[2], v[3]))
 		elif not v is String:
 			m.set_shader_parameter(k, float(v))
-	_light(m)
+	_light(m)                                              # sky_share and own_light, by the hour
 
 
 ## D1: by day the sky's light is blue, so the rock takes only a share of it and has a little warm light of its own instead; at night
@@ -207,6 +231,8 @@ static func daylight(day: float) -> void:
 	_day = day
 	if mat != null and solid():
 		_light(mat)
+		if _bmat != null:
+			_light(_bmat)
 
 
 static func _light(m: ShaderMaterial) -> void:

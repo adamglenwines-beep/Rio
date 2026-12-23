@@ -116,6 +116,9 @@ void fragment() {
 	}
 	float broken = COLOR.g;
 	tilt *= relief * mix(slab_out.x, slab_out.y, broken);        // as strongly as the rock itself was pushed out there
+	// the tops of the broken rock at the water: plain stone, or the beds would be drawn out over them like cloth
+	float top = smoothstep(3.0, 1.0, wp.y) * smoothstep(0.25, 0.6, n.y);
+	tilt *= 1.0 - 0.8 * top;
 	float a = mix(UV.x, UV.y, step(0.5, side));
 	float v = UV2.x;
 	// close by, the grain of the stone itself: a stone picture drawn out along the beds, so that its cracks run with them
@@ -135,6 +138,7 @@ void fragment() {
 		vec3 up = vec3(0.0, 1.0, 0.0);
 		tilt -= (lv * slab_lean.y + up * slab_lean.x) * gn.x + (lv * slab_lean.x - up * slab_lean.y) * gn.y;
 	}
+	open = mix(open, 0.95, 0.7 * top);
 	float gap = open;
 	open = mix(1.0, open * open, gaps * mix(0.85, 1.0, broken));
 	vec3 nn = normalize(n - (tilt - n * dot(tilt, n)));
