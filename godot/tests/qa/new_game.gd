@@ -215,7 +215,7 @@ func _use_everything() -> void:
 	Growth.speed = "slow"
 	var fs := FreshStart.new()
 	fs.quiet = true
-	fs.run(f, int(QA.arg("days", "106")))                     # places, draws, approves, gives trades, spends points, sends boats, sets routes
+	await fs.run(f, int(QA.arg("days", "106")))               # places, draws, approves, gives trades, spends points, sends boats, sets routes (C1: the old way, which needs no window)
 	f.finish_steps()
 	_say("the scripted game")
 	Growth.speed = "paused"

@@ -10999,6 +10999,8 @@ func _play_tick(delta: float) -> void:
 	var coming := {}                                          # each town has its own arrival clock (F1)
 	var second := false
 	for tid in Towns.ids():
+		if speed <= 0.0:                                         # C1 (v1.354): paused: the wait for the next family stands still. (It began again: who paused every few minutes, to draw plots, got no families at all.)
+			break
 		var b := Towns.book(tid)
 		var wait := Approval.arrival_seconds(Play.families(tid), float(approval_by.get(tid, {}).get("score", 50)), Growth.speed) * Towns.effect("arrival_wait_factor", tid)   # G6: approval sets the pace; G8: perks
 		if wait <= 0.0 or int(Play.room_by.get(tid, 0)) <= 0:
@@ -15540,8 +15542,8 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
-	var fz_btn: Button
-	fz_btn = _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func():
+	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
+	fz_btn.pressed.connect(func():                            # (connected here: a nameless function keeps the button as it was when the function was made)
 		FreezeLog.on = not FreezeLog.on
 		if FreezeLog.on:
 			FreezeLog.start(main_version)

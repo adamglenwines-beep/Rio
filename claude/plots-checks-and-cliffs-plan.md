@@ -184,7 +184,7 @@ one can be turned off alone. It works in drawn shapes **and** in Suggest plots.
 
 ## Part C: the checks play Adam's way
 
-- [ ] **C1 · The scripted game draws its own plots** (tools only)
+- [x] v1.354 **C1 · The scripted game draws its own plots** (tools only)
   - The main check (`--freshstart`) turns Draw plots off and suggests plots along every road. Adam plays the other way. Run his way it
     stops at step 3 of 92, because it does not know how to draw a zone. So "PASS" can be printed while his game is broken.
   - Teach it to draw zones and approve them with the real tool and real clicks. The drawn plots review did this for 52 houses over 108
